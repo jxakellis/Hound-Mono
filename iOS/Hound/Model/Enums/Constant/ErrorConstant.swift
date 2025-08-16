@@ -10,10 +10,10 @@ import UIKit
 
 public enum ErrorConstant {
 
-    static func serverError(errorCode: String, requestId: Int, responseId: Int) -> HoundServerError? {
+    static func serverError(errorCode: String, requestId: Int) -> HoundServerError? {
         // MARK: - GENERAL
         if errorCode == "ER_GENERAL_APP_VERSION_OUTDATED" {
-            return GeneralResponseError.appVersionOutdated(requestId: requestId, responseId: responseId)
+            return GeneralResponseError.appVersionOutdated(requestId: requestId)
         }
         // ER_GENERAL_ENVIRONMENT_INVALID
         // ER_GENERAL_PARSE_FORM_DATA_FAILED
@@ -21,10 +21,10 @@ public enum ErrorConstant {
         // ER_GENERAL_POOL_CONNECTION_FAILED
         // ER_GENERAL_POOL_TRANSACTION_FAILED
         else if errorCode == "ER_GENERAL_APPLE_SERVER_FAILED" {
-            return GeneralResponseError.appleServerFailed(requestId: requestId, responseId: responseId)
+            return GeneralResponseError.appleServerFailed(requestId: requestId)
         }
         else if errorCode == "ER_RATE_LIMIT_EXCEEDED" {
-            return GeneralResponseError.rateLimitExceeded(requestId: requestId, responseId: responseId)
+            return GeneralResponseError.rateLimitExceeded(requestId: requestId)
         }
         // MARK: - VALUE
         // ER_VALUE_MISSING
@@ -32,76 +32,79 @@ public enum ErrorConstant {
         // MARK: - PERMISSION
         // MARK: NO
         else if errorCode == "ER_PERMISSION_NO_USER" {
-            return PermissionResponseError.noUser(requestId: requestId, responseId: responseId)
+            return PermissionResponseError.noUser(requestId: requestId)
         }
         else if errorCode == "ER_PERMISSION_NO_FAMILY" {
-            return PermissionResponseError.noFamily(requestId: requestId, responseId: responseId)
+            return PermissionResponseError.noFamily(requestId: requestId)
         }
         else if errorCode == "ER_PERMISSION_NO_DOG" {
-            return PermissionResponseError.noDog(requestId: requestId, responseId: responseId)
+            return PermissionResponseError.noDog(requestId: requestId)
         }
         else if errorCode == "ER_PERMISSION_NO_LOG" {
-            return PermissionResponseError.noLog(requestId: requestId, responseId: responseId)
+            return PermissionResponseError.noLog(requestId: requestId)
         }
         else if errorCode == "ER_PERMISSION_NO_REMINDER" {
-            return PermissionResponseError.noReminder(requestId: requestId, responseId: responseId)
+            return PermissionResponseError.noReminder(requestId: requestId)
         }
         else if errorCode == "ER_PERMISSION_NO_TRIGGER" {
-            return PermissionResponseError.noTrigger(requestId: requestId, responseId: responseId)
+            return PermissionResponseError.noTrigger(requestId: requestId)
         }
         // MARK: INVALID
         else if errorCode == "ER_PERMISSION_INVALID_FAMILY" {
-            return PermissionResponseError.invalidFamily(requestId: requestId, responseId: responseId)
+            return PermissionResponseError.invalidFamily(requestId: requestId)
+        }
+        else if errorCode == "ER_PERMISSION_SESSION_INVALID" {
+            return PermissionResponseError.invalidSession(requestId: requestId)
         }
         // MARK: - FAMILY
         // MARK: LIMIT
         else if errorCode == "ER_FAMILY_LIMIT_FAMILY_MEMBER_TOO_LOW" {
-            return FamilyResponseError.limitFamilyMemberTooLow(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.limitFamilyMemberTooLow(requestId: requestId)
         }
         else if errorCode == "ER_FAMILY_LIMIT_DOG_TOO_LOW" {
-            return FamilyResponseError.limitDogTooLow(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.limitDogTooLow(requestId: requestId)
         }
         else if errorCode == "ER_FAMILY_LIMIT_LOG_TOO_LOW" {
-            return FamilyResponseError.limitLogTooLow(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.limitLogTooLow(requestId: requestId)
         }
         else if errorCode == "ER_FAMILY_LIMIT_REMINDER_TOO_LOW" {
-            return FamilyResponseError.limitReminderTooLow(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.limitReminderTooLow(requestId: requestId)
         }
         else if errorCode == "ER_FAMILY_LIMIT_TRIGGER_TOO_LOW" {
-            return FamilyResponseError.limitTriggerTooLow(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.limitTriggerTooLow(requestId: requestId)
         }
         else if errorCode == "ER_FAMILY_LIMIT_FAMILY_MEMBER_EXCEEDED" {
-            return FamilyResponseError.limitFamilyMemberExceeded(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.limitFamilyMemberExceeded(requestId: requestId)
         }
         // MARK: DELETED
         else if errorCode == "ER_FAMILY_DELETED_DOG" {
-            return FamilyResponseError.deletedDog(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.deletedDog(requestId: requestId)
         }
         else if errorCode == "ER_FAMILY_DELETED_LOG" {
-            return FamilyResponseError.deletedLog(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.deletedLog(requestId: requestId)
         }
         else if errorCode == "ER_FAMILY_DELETED_REMINDER" {
-            return FamilyResponseError.deletedReminder(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.deletedReminder(requestId: requestId)
         }
         else if errorCode == "ER_FAMILY_DELETED_TRIGGER" {
-            return FamilyResponseError.deletedTrigger(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.deletedTrigger(requestId: requestId)
         }
         // MARK: JOIN
         else if errorCode == "ER_FAMILY_JOIN_FAMILY_CODE_INVALID" {
-            return FamilyResponseError.joinFamilyCodeInvalid(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.joinFamilyCodeInvalid(requestId: requestId)
         }
         else if errorCode == "ER_FAMILY_JOIN_FAMILY_LOCKED" {
-            return FamilyResponseError.joinFamilyLocked(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.joinFamilyLocked(requestId: requestId)
         }
         else if errorCode == "ER_FAMILY_JOIN_IN_FAMILY_ALREADY" {
-            return FamilyResponseError.joinInFamilyAlready(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.joinInFamilyAlready(requestId: requestId)
         }
         // MARK: Leave
         else if errorCode == "ER_FAMILY_LEAVE_SUBSCRIPTION_ACTIVE" {
-            return FamilyResponseError.leaveSubscriptionActive(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.leaveSubscriptionActive(requestId: requestId)
         }
         else if errorCode == "ER_FAMILY_LEAVE_STILL_FAMILY_MEMBERS" {
-            return FamilyResponseError.leaveStillFamilyMembers(requestId: requestId, responseId: responseId)
+            return FamilyResponseError.leaveStillFamilyMembers(requestId: requestId)
         }
         // MARK: - NONE
         return nil
@@ -146,43 +149,35 @@ public enum ErrorConstant {
 
     enum GeneralResponseError {
         /// The app version that the user is using is out dated
-        static func appVersionOutdated(requestId: Int, responseId: Int) -> HoundServerError {
+        static func appVersionOutdated(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "GeneralResponseError.appVersionOutdated",
                 description: "It looks like you're using an outdated version of Hound. Update now for the latest features and improvements!",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
-        static func appleServerFailed(requestId: Int, responseId: Int) -> HoundServerError {
+        static func appleServerFailed(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "GeneralResponseError.appleServerFailed",
                 description: "Hound was unable to contact Apple's iTunes server and complete your request. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
-        static func rateLimitExceeded(requestId: Int, responseId: Int) -> HoundServerError {
+        static func rateLimitExceeded(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "GeneralResponseError.rateLimitExceeded",
                 description: "You have exceeded Hound's rate limit. Please wait 10 seconds before retrying your request.",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
         
         /// GET: != 200...299, e.g. 400, 404, 500
-        static func getFailureResponse(requestId: Int, responseId: Int) -> HoundServerError {
+        static func getFailureResponse(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "GeneralResponseError.getFailureResponse",
                 description: "We experienced an issue while retrieving your data Hound's server. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
 
         /// GET: Request couldn't be constructed, request wasn't sent, request didn't go through, server was down, response was lost, or some other error
@@ -194,14 +189,12 @@ public enum ErrorConstant {
         }
 
         /// CREATE/POST:  != 200...299, e.g. 400, 404, 500
-        static func postFailureResponse(requestId: Int, responseId: Int) -> HoundServerError {
+        static func postFailureResponse(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "GeneralResponseError.postFailureResponse",
                 description: "Hound's server experienced an issue in saving your new data. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
         /// CREATE/POST: Request couldn't be constructed, request wasn't sent, request didn't go through, server was down, response was lost, or some other error
         static func postNoResponse() -> HoundError {
@@ -212,14 +205,12 @@ public enum ErrorConstant {
         }
 
         /// UPDATE/PUT:  != 200...299, e.g. 400, 404, 500
-        static func putFailureResponse(requestId: Int, responseId: Int) -> HoundServerError {
+        static func putFailureResponse(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "GeneralResponseError.putFailureResponse",
                 description: "Hound's server experienced an issue in updating your data. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
         /// UPDATE/PUT: Request couldn't be constructed, request wasn't sent, request didn't go through, server was down, response was lost, or some other error
         static func putNoResponse() -> HoundError {
@@ -230,14 +221,12 @@ public enum ErrorConstant {
         }
 
         /// DELETE:  != 200...299, e.g. 400, 404, 500
-        static func deleteFailureResponse(requestId: Int, responseId: Int) -> HoundServerError {
+        static func deleteFailureResponse(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "GeneralResponseError.deleteFailureResponse",
                 description: "Hound's server experienced an issue in deleting your data. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
         /// DELETE: Request couldn't be constructed, request wasn't sent, request didn't go through, server was down, response was lost, or some other error
         static func deleteNoResponse() -> HoundError {
@@ -249,68 +238,61 @@ public enum ErrorConstant {
     }
 
     enum PermissionResponseError {
-        static func noUser(requestId: Int, responseId: Int) -> HoundServerError {
+        static func noUser(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.noUser",
                 description: "You are attempting to access a user that doesn't exist or you don't have permission to. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
-        static func noFamily(requestId: Int, responseId: Int) -> HoundServerError {
+        static func noFamily(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.noFamily",
                 description: "You are attempting to access a family that doesn't exist or you don't have permission to. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
-        static func noDog(requestId: Int, responseId: Int) -> HoundServerError {
+        static func noDog(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.noDog",
                 description: "You are attempting to access a dog that doesn't exist or you don't have permission to. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
-        static func noLog(requestId: Int, responseId: Int) -> HoundServerError {
+        static func noLog(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.noLog",
                 description: "You are attempting to access a log that doesn't exist or you don't have permission to. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
-        static func noReminder(requestId: Int, responseId: Int) -> HoundServerError {
+        static func noReminder(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.noReminder",
                 description: "You are attempting to access a reminder that doesn't exist or you don't have permission to. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
-        static func noTrigger(requestId: Int, responseId: Int) -> HoundServerError {
+        static func noTrigger(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.noTrigger",
                 description: "You are attempting to access a trigger that doesn't exist or you don't have permission to. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
-
-        static func invalidFamily(requestId: Int, responseId: Int) -> HoundServerError {
+        static func invalidFamily(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.invalidFamily",
                 description: "You are attempting to perform an action that only the family head can perform. Please contact the family head and have them complete this action. \(Constant.Error.contactHoundSupport)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
+                requestId: requestId)
+        }
+        static func invalidSession(requestId: Int) -> HoundServerError {
+            HoundServerError(
+                name: "PermissionResponseError.invalidSession",
+                description: "Your session is invalid. Please sign out and sign back in to continue using Hound.",
+                onTap: nil,
+                requestId: requestId
             )
         }
     }
@@ -318,17 +300,15 @@ public enum ErrorConstant {
     enum FamilyResponseError {
         // MARK: Limit
         // Too Low
-        static func  limitFamilyMemberTooLow(requestId: Int, responseId: Int) -> HoundServerError {
+        static func  limitFamilyMemberTooLow(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.limitFamilyMemberTooLow",
                 // DON'T MAKE THIS MESSAGE DYNAMIC. User is attempting to join a family but failed, therefore familyActiveSubscription will be inaccurate as user currently has no family.
                 description: "This family can only have a limited number of family members! Please have the family head upgrade their subscription before attempting to join this family.",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
-        static func  limitDogTooLow(requestId: Int, responseId: Int) -> HoundServerError {
+        static func  limitDogTooLow(requestId: Int) -> HoundServerError {
             // spell out the number of dogs the family can have
             let formatter = NumberFormatter()
             formatter.numberStyle = .spellOut
@@ -338,11 +318,9 @@ public enum ErrorConstant {
                 name: "FamilyResponseError.limitDogTooLow",
                 description: "Your family can only have \(dogLimitSpelledOut) dog\(Constant.Class.Dog.maximumNumberOfDogs == 1 ? "" : "s")! Please remove an existing dog before trying to add a new one.",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
-        static func  limitLogTooLow(requestId: Int, responseId: Int) -> HoundServerError {
+        static func  limitLogTooLow(requestId: Int) -> HoundServerError {
             // spell out the number of logs a dog can have
             let formatter = NumberFormatter()
             formatter.numberStyle = .spellOut
@@ -352,11 +330,9 @@ public enum ErrorConstant {
                 name: "FamilyResponseError.limitLogTooLow",
                 description: "Your dog can only have \(logLimitSpelledOut) log\(Constant.Class.Dog.maximumNumberOfLogs == 1 ? "" : "s")! Please remove an existing log before trying to add a new one.",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
-        static func  limitReminderTooLow(requestId: Int, responseId: Int) -> HoundServerError {
+        static func  limitReminderTooLow(requestId: Int) -> HoundServerError {
             // spell out the number of logs a dog can have
             let formatter = NumberFormatter()
             formatter.numberStyle = .spellOut
@@ -366,11 +342,9 @@ public enum ErrorConstant {
                 name: "FamilyResponseError.limitReminderTooLow",
                 description: "Your dog can only have \(reminderLimitSpelledOut) reminder\(Constant.Class.Dog.maximumNumberOfReminders == 1 ? "" : "s")! Please remove an existing reminder before trying to add a new one.",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
-        static func  limitTriggerTooLow(requestId: Int, responseId: Int) -> HoundServerError {
+        static func  limitTriggerTooLow(requestId: Int) -> HoundServerError {
             // spell out the number of logs a dog can have
             let formatter = NumberFormatter()
             formatter.numberStyle = .spellOut
@@ -380,13 +354,11 @@ public enum ErrorConstant {
                 name: "FamilyResponseError.limitTriggerTooLow",
                 description: "Your dog can only have \(triggerLimitSpelledOut) trigger\(Constant.Class.Dog.maximumNumberOfTriggers == 1 ? "" : "s")! Please remove an existing trigger before trying to add a new one.",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
 
         // Exceeded
-        static func limitFamilyMemberExceeded(requestId: Int, responseId: Int) -> HoundServerError {
+        static func limitFamilyMemberExceeded(requestId: Int) -> HoundServerError {
             // find out how many family members can be in the family
             let formatter = NumberFormatter()
             formatter.numberStyle = .spellOut
@@ -416,87 +388,71 @@ public enum ErrorConstant {
                 name: "FamilyResponseError.limitFamilyMemberExceeded",
                 description: description,
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
 
         // MARK: Deleted
         /// The dog that the user is trying to access has been marked as deleted
-        static func deletedDog(requestId: Int, responseId: Int) -> HoundServerError {
+        static func deletedDog(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.deletedDog",
                 description: "The dog you are attempting to access has been deleted! Hold on while we refresh your data...",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
         /// The log that the user is trying to access has been marked as deleted
-        static func deletedLog(requestId: Int, responseId: Int) -> HoundServerError {
+        static func deletedLog(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.deletedLog",
                 description: "The log you are attempting to access has been deleted! Hold on while we refresh your data...",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
         /// The reminder that the user is trying to access has been marked as deleted
-        static func deletedReminder(requestId: Int, responseId: Int) -> HoundServerError {
+        static func deletedReminder(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.deletedReminder",
                 description: "The reminder you are attempting to access has been deleted! Hold on while we refresh your data...",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
         /// The trigger that the user is trying to access has been marked as deleted
-        static func deletedTrigger(requestId: Int, responseId: Int) -> HoundServerError {
+        static func deletedTrigger(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.deletedTrigger",
                 description: "The trigger you are attempting to access has been deleted! Hold on while we refresh your data...",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
 
         // MARK: Join
         /// Family code was valid but was not linked to any family
-        static func joinFamilyCodeInvalid(requestId: Int, responseId: Int) -> HoundServerError {
+        static func joinFamilyCodeInvalid(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.joinFamilyCodeInvalid",
                 description: "The family code you input isn't linked to any family. \(Constant.Error.enterValidCode)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
         /// Family code was valid and linked to a family but the family was locked
-        static func  joinFamilyLocked(requestId: Int, responseId: Int) -> HoundServerError {
+        static func  joinFamilyLocked(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.joinFamilyLocked",
                 description: "The family you are trying to join is locked, preventing any new family members from joining. Please have an existing family member unlock it and retry.",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
         /// User is already in a family and therefore can't join a new one
-        static func  joinInFamilyAlready(requestId: Int, responseId: Int) -> HoundServerError {
+        static func  joinInFamilyAlready(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.joinInFamilyAlready",
                 description: "You are already in a family. Please leave your existing family before attempting to join a new one. \(Constant.Error.contactHoundSupport)",
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
 
         // MARK: Leave
-        static func  leaveSubscriptionActive(requestId: Int, responseId: Int) -> HoundServerError {
+        static func  leaveSubscriptionActive(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.leaveSubscriptionActive",
                 description: "You are unable to delete your current family due having an active, auto-renewing subscription. To continue, tap this banner to cancel your subscription. \(Constant.Error.contactHoundSupport)",
@@ -504,11 +460,9 @@ public enum ErrorConstant {
                     // If the user taps the banner, that means they want to cancel their Hound subscription. The only way to cancel a subscription is with Apple's manage subscriptions page.
                     InAppPurchaseManager.showManageSubscriptions()
                 },
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
-        static func  leaveStillFamilyMembers(requestId: Int, responseId: Int) -> HoundServerError {
+        static func  leaveStillFamilyMembers(requestId: Int) -> HoundServerError {
             // if user is family head, then add piece about removing other family members. this error shouldn't happen if the user isn't the family head, and therefore we direct them more toward hound support
             var description = "You are unable to leave your current family. "
             if UserInformation.isUserFamilyHead {
@@ -520,9 +474,7 @@ public enum ErrorConstant {
                 name: "FamilyResponseError.leaveStillFamilyMembers",
                 description: description,
                 onTap: nil,
-                requestId: requestId,
-                responseId: responseId
-            )
+                requestId: requestId)
         }
     }
 

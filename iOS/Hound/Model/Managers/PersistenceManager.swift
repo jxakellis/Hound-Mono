@@ -40,6 +40,8 @@ enum PersistenceManager {
         // GlobalTypes MUST come first, as otherwise other classes (e.g. dog/logs/reminder) that reference it will crash when they get a null reference for GlobalTypes.shared!
         GlobalTypes.load(fromUserDefaults: UserDefaults.standard)
         
+        AuthManager.shared.load(from: UserDefaults.standard)
+        
         UserInformation.load(fromUserDefaults: UserDefaults.standard)
         
         FamilyInformation.load(fromUserDefaults: UserDefaults.standard)
@@ -73,6 +75,8 @@ enum PersistenceManager {
         // MARK: Save App Information
         
         GlobalTypes.persist(toUserDefaults: UserDefaults.standard)
+        
+        AuthManager.shared.persist(to: UserDefaults.standard)
         
         UserInformation.persist(toUserDefaults: UserDefaults.standard)
         
@@ -136,6 +140,8 @@ enum PersistenceManager {
         
         UserInformation.userNotificationToken = nil
         UserDefaults.standard.removeObject(forKey: Constant.Key.userNotificationToken.rawValue)
+        
+        AuthManager.shared.clear()
         
         clearStorageToRejoinFamily()
     }

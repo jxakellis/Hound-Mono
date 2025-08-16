@@ -27,7 +27,7 @@ async function postGoogle(req: express.Request, res: express.Response): Promise<
       identity = await verifyGoogleIdToken(idToken);
     }
     catch (error) {
-      throw new HoundError('Invalid Google ID token', postGoogle, ERROR_CODES.PERMISSION.NO.USER, error);
+      throw new HoundError('Invalid Google ID token', postGoogle, ERROR_CODES.PERMISSION.INVALID.SESSION, error);
     }
 
     const user = await getPublicUserForSub(databaseConnection, identity.sub);
@@ -70,10 +70,9 @@ async function postRefresh(req: express.Request, res: express.Response): Promise
     const token = (await getTokens(databaseConnection, refreshToken)).safeIndex(0);
 
     if (token === undefined) {
-      throw new HoundError('session invalid', postRefresh, ERROR_CODES.PERMISSION.SESSION_INVALID);
+      throw new HoundError('session invalid', postRefresh, ERROR_CODES.PERMISSION.INVALID.SESSION);
     }
 
-    // TODO AUTH this needs to be on diff connection, otherwise these changes will just get rolled back
     if (token.revokedAt !== null) {
       const generalPoolConnection = await getPoolConnection(DatabasePools.general);
       try {
@@ -82,7 +81,7 @@ async function postRefresh(req: express.Request, res: express.Response): Promise
       finally {
         generalPoolConnection.release();
       }
-      throw new HoundError('session invalid', postRefresh, ERROR_CODES.PERMISSION.SESSION_INVALID);
+      throw new HoundError('session invalid', postRefresh, ERROR_CODES.PERMISSION.INVALID.SESSION);
     }
 
     if (token.expiresAt.getTime() <= Date.now()) {
@@ -93,7 +92,7 @@ async function postRefresh(req: express.Request, res: express.Response): Promise
       finally {
         generalPoolConnection.release();
       }
-      throw new HoundError('session invalid', postRefresh, ERROR_CODES.PERMISSION.SESSION_INVALID);
+      throw new HoundError('session invalid', postRefresh, ERROR_CODES.PERMISSION.INVALID.SESSION);
     }
 
     const { accessToken, refreshToken: newRefreshToken } = await rotateRefreshToken(

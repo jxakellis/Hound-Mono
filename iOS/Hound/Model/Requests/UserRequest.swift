@@ -45,19 +45,22 @@ enum UserRequest {
 
     /**
      Creates a user's account on the server
-     If query is successful, automatically sets up UserInformation.userId and returns (true, .successResponse, requestId, responseId)
-     If query isn't successful, returns (false, .failureResponse, requestId, responseId) or (false, .noResponse, requestId, responseId)
+     If query is successful, automatically sets up UserInformation.userId and returns (true, .successResponse, requestId)
+     If query isn't successful, returns (false, .failureResponse, requestId) or (false, .noResponse, requestId)
      */
     @discardableResult static func create(
         errorAlert: ResponseAutomaticErrorAlertTypes,
         sourceFunction: RequestSourceFunctionTypes = .normal,
+        additionalBody: JSONRequestBody? = nil,
         completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
-        RequestUtils.genericPostRequest(
+        let body = UserConfiguration.createBody(addingOntoBody: UserInformation.createBody(addingOntoBody: additionalBody))
+        
+        return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: UserConfiguration.createBody(addingOntoBody: UserInformation.createBody(addingOntoBody: nil))) { responseBody, responseStatus, error in
+            body: body) { responseBody, responseStatus, error in
 
             switch responseStatus {
             case .successResponse:

@@ -7,6 +7,7 @@
 //
 
 import AuthenticationServices
+import GoogleSignIn
 import UIKit
 
 final class ServerLoginIntroductionVC: HoundViewController,
@@ -35,6 +36,9 @@ final class ServerLoginIntroductionVC: HoundViewController,
         UserInformation.userFirstName = appleIDCredential.fullName?.givenName ?? UserInformation.userFirstName
         UserInformation.userLastName = appleIDCredential.fullName?.familyName ?? UserInformation.userLastName
         UserInformation.persist(toUserDefaults: UserDefaults.standard)
+        
+        AuthManager.shared.signInMethod = .apple
+        AuthManager.shared.persist(to: UserDefaults.standard)
         
         signInUser()
     }
@@ -70,22 +74,28 @@ final class ServerLoginIntroductionVC: HoundViewController,
         return button
     }()
     
-    /// Description below the Apple button
-    private let signInWithAppleDescriptionLabel: HoundLabel = {
-        let label = HoundLabel()
-        label.numberOfLines = 0
-        label.lineBreakMode = .byWordWrapping
-        label.adjustsFontSizeToFitWidth = false
-        label.font = Constant.Visual.Font.tertiaryColorDescLabel
-        label.textColor = UIColor.tertiaryLabel
-        label.textAlignment = .center
-        let mode = (UserInformation.userIdentifier == nil) ? "Up" : "In"
-        label.text = """
-            Currently, Hound only offers accounts through the "Sign \(mode) With Apple" feature. \
-            As per Apple, this requires you have an Apple ID with two‐factor authentication enabled.
-            """
-        return label
+    private lazy var signInWithGoogleButton: GIDSignInButton = {
+        let button = GIDSignInButton()
+        button.addTarget(self, action: #selector(didTouchUpInsideSignInWithGoogle), for: .touchUpInside)
+        return button
     }()
+    
+    @objc private func didTouchUpInsideSignInWithGoogle() {
+        GIDSignIn.sharedInstance.signIn(withPresenting: self) { result, error in
+            guard error == nil, let user = result?.user, let idToken = user.idToken?.tokenString else {
+                Constant.Error.GeneralResponseError.getNoResponse().alert()
+                return
+            }
+            
+            UserInformation.userEmail = user.profile?.email
+            UserInformation.userFirstName = user.profile?.givenName
+            UserInformation.userLastName = user.profile?.familyName
+            UserInformation.persist(toUserDefaults: UserDefaults.standard)
+            
+            self.signInWithGoogle(idToken: idToken)
+        }
+    }
+    
     
     /// Stack view containing sign-in button and description
     private var signInStack: UIStackView!
@@ -147,7 +157,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
                     PresentationManager.endFetchingInformationIndicator {
                         guard responseStatus != .failureResponse else {
                             // Show error from GET if it failed:
-                            (houndErrorGet ?? Constant.Error.GeneralResponseError.getFailureResponse(requestId: -1, responseId: -1)).alert()
+                            (houndErrorGet ?? Constant.Error.GeneralResponseError.getFailureResponse(requestId: -1)).alert()
                             return
                         }
                         // If GET succeeded, but userId is still missing, that’s unexpected:
@@ -173,7 +183,57 @@ final class ServerLoginIntroductionVC: HoundViewController,
             }
         }
     }
-
+    
+    private func signInWithGoogle(idToken: String) {
+        PresentationManager.beginFetchingInformationIndicator()
+        DispatchQueue.global().async {
+            let loginResult = AuthManager.shared.loginWithGoogle(idToken: idToken)
+            DispatchQueue.main.async {
+                switch loginResult {
+                case .success:
+                    self.finishGoogleLogin()
+                case .noUser:
+                    UserRequest.create(errorAlert: .automaticallyAlertForNone, additionalBody: [Constant.Key.idToken.rawValue: .string(idToken)]) { responseStatus, _ in
+                        guard responseStatus == .successResponse else {
+                            PresentationManager.endFetchingInformationIndicator {
+                                Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                            }
+                            return
+                        }
+                        DispatchQueue.global().async {
+                            let relogin = AuthManager.shared.loginWithGoogle(idToken: idToken)
+                            DispatchQueue.main.async {
+                                guard relogin == .success else {
+                                    PresentationManager.endFetchingInformationIndicator {
+                                        Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                                    }
+                                    return
+                                }
+                                self.finishGoogleLogin()
+                            }
+                        }
+                    }
+                case .failure:
+                    PresentationManager.endFetchingInformationIndicator {
+                        Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                    }
+                }
+            }
+        }
+    }
+    
+    private func finishGoogleLogin() {
+        UserRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
+            PresentationManager.endFetchingInformationIndicator {
+                guard responseStatus == .successResponse else {
+                    (houndError ?? Constant.Error.GeneralResponseError.getFailureResponse(requestId: -1)).alert()
+                     return
+                }
+                self.dismiss(animated: true, completion: nil)
+            }
+        }
+    }
+    
     // MARK: - Setup Elements
     
     override func addSubViews() {
@@ -181,11 +241,11 @@ final class ServerLoginIntroductionVC: HoundViewController,
         
         view.addSubview(introductionView)
         
-        signInStack = UIStackView(arrangedSubviews: [signInWithAppleButton, signInWithAppleDescriptionLabel])
+        signInStack = UIStackView(arrangedSubviews: [signInWithAppleButton, signInWithGoogleButton])
         signInStack.axis = .vertical
         signInStack.alignment = .center
         signInStack.distribution = .fill
-        signInStack.spacing = 12.5
+        signInStack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
         signInStack.translatesAutoresizingMaskIntoConstraints = false
         introductionView.contentView.addSubview(signInStack)
     }
@@ -217,8 +277,10 @@ final class ServerLoginIntroductionVC: HoundViewController,
         
         // signInWithAppleDescriptionLabel
         NSLayoutConstraint.activate([
-            signInWithAppleDescriptionLabel.widthAnchor.constraint(equalTo: signInWithAppleDescriptionLabel.widthAnchor)
+            signInWithGoogleButton.widthAnchor.constraint(equalTo: introductionView.contentView.widthAnchor),
+            signInWithGoogleButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
+            signInWithGoogleButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
         ])
     }
-
+    
 }

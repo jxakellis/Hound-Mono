@@ -9,19 +9,26 @@
 import Foundation
 
 public enum KeyConstant: String {
-
+    
     // MARK: API Response Body
-
+    
     // client and server
     case result
     case message
     case code
     case name
     case requestId
-    case responseId
-
+    
+    // MARK: Authentication
+    
+    case idToken
+    case accessToken
+    case refreshToken
+    case signInMethod
+    case accessTokenExpiration
+    
     // MARK: Family Information
-
+    
     // client and server
     case familyHeadUserId
     case familyId
@@ -32,15 +39,15 @@ public enum KeyConstant: String {
     case familyMembers
     case familyHeadIsUser
     case previousFamilyMembers
-
+    
     // MARK: User Information
-
+    
     // client
     case userMiddleName
     case userNamePrefix
     case userNameSuffix
     case userNickname
-
+    
     // client and server
     case userId
     case userIdentifier
@@ -49,12 +56,12 @@ public enum KeyConstant: String {
     case userFirstName
     case userLastName
     case userNotificationToken
-
+    
     // MARK: User Configuration
     
     // client
     case previousDogManagerSynchronization
-
+    
     // client and server
     case userConfigurationInterfaceStyle
     case userConfigurationIsHapticsEnabled
@@ -77,13 +84,13 @@ public enum KeyConstant: String {
     case userConfigurationSilentModeEndHour
     case userConfigurationSilentModeStartMinute
     case userConfigurationSilentModeEndMinute
-
+    
     // MARK: App Store Purchase
-
+    
     // client
     case userPurchasedProduct
     case userPurchasedProductFromSubscriptionGroup20965379
-
+    
     // client and server
     case appStoreReceiptURL
     case transactionId
@@ -111,19 +118,19 @@ public enum KeyConstant: String {
     case offlineModeManagerOfflineModeDeletedObjects
     
     // MARK: Dog Manager
-
+    
     // client
     case dogManager
     case dogs
-
+    
     // MARK: Dog
-
+    
     // client
     case dogIcon
     case dogLogs
     case dogReminders
     case dogTriggers
-
+    
     // client and server
     case dogId
     case dogUUID
@@ -133,9 +140,9 @@ public enum KeyConstant: String {
     case dogLastModified
     case dogLastModifiedBy
     case dogIsDeleted
-
+    
     // MARK: Log
-
+    
     // client and server
     case logId
     case logUUID
@@ -161,9 +168,9 @@ public enum KeyConstant: String {
     case valueNumber
     case valueBoolean
     case valueDateTime
-
+    
     // MARK: Reminder
-
+    
     // client and server
     case reminderId
     case reminderUUID
@@ -250,21 +257,21 @@ public enum KeyConstant: String {
     case activationDate
     
     // MARK: Snooze Components
-
+    
     // client
     case snoozeComponents
     // client and server
     case snoozeExecutionInterval
-
+    
     // MARK: Countdown Components
-
+    
     // client
     case countdownComponents
     // client and server
     case countdownExecutionInterval
-
+    
     // MARK: Weekly Components
-
+    
     // client
     case weeklyComponents
     // client and server
@@ -278,9 +285,9 @@ public enum KeyConstant: String {
     case weeklyZonedFriday
     case weeklyZonedSaturday
     case weeklySkippedDate
-
+    
     // MARK: Monthly Components
-
+    
     // client
     case monthlyComponents
     // client and server
@@ -288,9 +295,9 @@ public enum KeyConstant: String {
     case monthlyZonedHour
     case monthlyZonedMinute
     case monthlySkippedDate
-
+    
     // MARK: One Time Components
-
+    
     // client
     case oneTimeComponents
     // client and server
@@ -308,28 +315,28 @@ public enum KeyConstant: String {
     case surveyFeedbackUserCancellationFeedback
     case surveyFeedbackAppExperienceNumberOfStars
     case surveyFeedbackAppExperienceFeedback
-
+    
     case latestAppVersion
-
+    
     // MARK: Local
-
+    
     // client
     case localIsNotificationAuthorized
-
+    
     case localPreviousLogCustomActionNames
     case localPreviousReminderCustomActionNames
-
+    
     case localPreviousDatesUserSurveyFeedbackAppExperienceRequested
     case localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted
     case localPreviousDatesUserReviewRequested
-
+    
     case localAppVersionsWithReleaseNotesShown
-
+    
     case localHasCompletedFirstTimeSetup
     case localHasCompletedHoundIntroductionViewController
     case localHasCompletedRemindersIntroductionViewController
     case localHasCompletedFamilyUpgradeIntroductionViewController
-
+    
     case localAppVersion
     case localHasIncompatibleData
 }

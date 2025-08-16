@@ -50,6 +50,7 @@ enum RequestUtils {
         request originalRequest: URLRequest,
         errorAlert: ResponseAutomaticErrorAlertTypes,
         sourceFunction: RequestSourceFunctionTypes,
+        isRetry: Bool = false,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
         // If there is no internet connection, return noResponse and invoke OfflineModeManager to start attempting to re-sync data once a connection is restored
@@ -71,9 +72,13 @@ enum RequestUtils {
         }
         
         var request = originalRequest
-        if let userIdentifier = UserInformation.userIdentifier {
-            request.setValue(userIdentifier, forHTTPHeaderField: "houndheader-useridentifier")
-        }
+        guard AuthManager.shared.applyAuthentication(to: &request) else {
+                    DispatchQueue.main.async {
+                        let error = Constant.Error.PermissionResponseError.noUser(requestId: -1)
+                        completionHandler(nil, ResponseStatus.failureResponse, error)
+                    }
+                    return nil
+                }
         request.setValue(AppVersion.current.rawValue, forHTTPHeaderField: "houndheader-appversion")
         
         HoundLogger.apiRequest.notice("\(request.httpMethod ?? Constant.Visual.Text.unknownText) Request for \(request.url?.description ?? Constant.Visual.Text.unknownText)")
@@ -81,7 +86,7 @@ enum RequestUtils {
         
         // Create the task that will send the request
         let task = session.dataTask(with: request) { data, response, error in
-            genericRequestResponse(request: request, errorAlert: errorAlert, completionHandler: completionHandler, data: data, URLResponse: response, error: error)
+            genericRequestResponse(originalRequest: originalRequest, request: request, errorAlert: errorAlert, sourceFunction: sourceFunction, isRetry: isRetry, completionHandler: completionHandler, data: data, URLResponse: response, error: error)
         }
         
         // Pass off the task to be executed when its time for it. Handles lots of requests coming in at once
@@ -92,8 +97,11 @@ enum RequestUtils {
     
     /// Parses the response from session.dataTask(with: request). Depending on if the response was a success, failure, or no response, invokes a futher helper function
     private static func genericRequestResponse(
-        request: URLRequest,
-        errorAlert: ResponseAutomaticErrorAlertTypes,
+        originalRequest: URLRequest,
+                request: URLRequest,
+                errorAlert: ResponseAutomaticErrorAlertTypes,
+                sourceFunction: RequestSourceFunctionTypes,
+                isRetry: Bool,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void,
         data: Data?,
         URLResponse: URLResponse?,
@@ -115,8 +123,6 @@ enum RequestUtils {
             ?? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) as? JSONResponseBody
         }()
         
-        //        HoundLogger.apiResponse.debug("\tResponse Body: \(responseBody)")
-        
         guard error == nil, let responseBody = responseBody, let responseStatusCode = responseStatusCode else {
             genericRequestNoResponse(
                 request: request,
@@ -129,6 +135,23 @@ enum RequestUtils {
         }
         
         guard 200...299 ~= responseStatusCode else {
+            if !isRetry,
+               AuthManager.shared.isTokenError(code: responseBody[Constant.Key.code.rawValue] as? String) {
+                if AuthManager.shared.reauthenticateWithIdToken() {
+                    _ = genericRequest(
+                        request: originalRequest,
+                        errorAlert: errorAlert,
+                        sourceFunction: sourceFunction,
+                        isRetry: true,
+                        completionHandler: completionHandler
+                    )
+                    return
+                }
+                else {
+                    PersistenceManager.clearStorageToReloginToAccount()
+                    PresentationManager.lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+                }
+            }
             genericRequestFailureResponse(
                 request: request,
                 errorAlert: errorAlert,
@@ -198,33 +221,32 @@ enum RequestUtils {
         
         let responseErrorCode: String? = responseBody[Constant.Key.code.rawValue] as? String
         let requestId: Int = responseBody[Constant.Key.requestId.rawValue] as? Int ?? -1
-        let responseId: Int = responseBody[Constant.Key.responseId.rawValue] as? Int ?? -1
         
         let responseError: HoundError = {
             // attempt to construct an error from responseErrorCode
-            if let responseErrorCode = responseErrorCode, let error = Constant.Error.serverError(errorCode: responseErrorCode, requestId: requestId, responseId: responseId) {
+            if let responseErrorCode = responseErrorCode, let error = Constant.Error.serverError(errorCode: responseErrorCode, requestId: requestId) {
                 return error
             }
             
             // could not construct an error, use a default error message based upon the http method
             switch request.httpMethod {
             case "PATCH":
-                return Constant.Error.GeneralResponseError.getFailureResponse(requestId: requestId, responseId: responseId)
+                return Constant.Error.GeneralResponseError.getFailureResponse(requestId: requestId)
             case "POST":
-                return Constant.Error.GeneralResponseError.postFailureResponse(requestId: requestId, responseId: responseId)
+                return Constant.Error.GeneralResponseError.postFailureResponse(requestId: requestId)
             case "PUT":
-                return Constant.Error.GeneralResponseError.putFailureResponse(requestId: requestId, responseId: responseId)
+                return Constant.Error.GeneralResponseError.putFailureResponse(requestId: requestId)
             case "DELETE":
-                return Constant.Error.GeneralResponseError.deleteFailureResponse(requestId: requestId, responseId: responseId)
+                return Constant.Error.GeneralResponseError.deleteFailureResponse(requestId: requestId)
             default:
-                return Constant.Error.GeneralResponseError.getFailureResponse(requestId: requestId, responseId: responseId)
+                return Constant.Error.GeneralResponseError.getFailureResponse(requestId: requestId)
             }
         }()
         
         // Any completionHandlers or UI element changes must be done on the main thread
         DispatchQueue.main.async {
             
-            guard responseError.name != Constant.Error.GeneralResponseError.appVersionOutdated(requestId: -1, responseId: -1).name else {
+            guard responseError.name != Constant.Error.GeneralResponseError.appVersionOutdated(requestId: -1).name else {
                 // If the user's app is outdated, it no longer works for hound. Therefore, prevent them from doing anything until they update.
                 // Ignore errorAlert
                 responseError.alert()
@@ -236,22 +258,22 @@ enum RequestUtils {
             }
             
             // if the error happened to be about the user's account or family disappearing or them losing access, then revert them to the login page
-            if responseError.name == Constant.Error.PermissionResponseError.noUser(requestId: -1, responseId: -1).name {
+            if responseError.name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
                 PersistenceManager.clearStorageToReloginToAccount()
                 PresentationManager.lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
             }
-            else if responseError.name == Constant.Error.PermissionResponseError.noFamily(requestId: -1, responseId: -1).name {
+            else if responseError.name == Constant.Error.PermissionResponseError.noFamily(requestId: -1).name {
                 PersistenceManager.clearStorageToRejoinFamily()
                 PresentationManager.lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
             }
             // if the error happens to be because a dog, log, or reminder was deleted, then invoke a low level refresh to update the user's data.
-            else if responseError.name == Constant.Error.FamilyResponseError.deletedDog(requestId: -1, responseId: -1).name ||
-                        responseError.name == Constant.Error.FamilyResponseError.deletedLog(requestId: -1, responseId: -1).name ||
-                        responseError.name == Constant.Error.FamilyResponseError.deletedReminder(requestId: -1, responseId: -1).name ||
-                        responseError.name == Constant.Error.FamilyResponseError.deletedTrigger(requestId: -1, responseId: -1).name {
+            else if responseError.name == Constant.Error.FamilyResponseError.deletedDog(requestId: -1).name ||
+                        responseError.name == Constant.Error.FamilyResponseError.deletedLog(requestId: -1).name ||
+                        responseError.name == Constant.Error.FamilyResponseError.deletedReminder(requestId: -1).name ||
+                        responseError.name == Constant.Error.FamilyResponseError.deletedTrigger(requestId: -1).name {
                 MainTabBarController.shouldSilentlyRefreshDogManager = true
             }
-            else if responseError.name == Constant.Error.GeneralResponseError.rateLimitExceeded(requestId: -1, responseId: -1).name {
+            else if responseError.name == Constant.Error.GeneralResponseError.rateLimitExceeded(requestId: -1).name {
                 DataTaskManager.lastDateRateLimitReceived = Date()
             }
             

@@ -69,6 +69,8 @@
 		A23F6B6B2864B72300D08841 /* TransactionsRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A23F6B6A2864B72300D08841 /* TransactionsRequest.swift */; };
 		A240BCA52884565E00838606 /* DevelopmentConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A240BCA42884565E00838606 /* DevelopmentConstant.swift */; };
 		A245FD8C2E5113DD00D98900 /* LatestAppVersionRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A245FD8B2E5113D800D98900 /* LatestAppVersionRequest.swift */; };
+		A245FD8E2E514A4A00D98900 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A245FD8D2E514A4800D98900 /* AuthManager.swift */; };
+		A245FD902E514E1800D98900 /* AuthRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A245FD8F2E514E1500D98900 /* AuthRequest.swift */; };
 		A247B96825C883680017FE66 /* DogsTableVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A247B96725C883680017FE66 /* DogsTableVC.swift */; };
 		A249619027E3A642006CFDCC /* MainTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A249618E27E3A642006CFDCC /* MainTabBarController.swift */; };
 		A249619127E3A642006CFDCC /* HoundIntroductionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A249618F27E3A642006CFDCC /* HoundIntroductionVC.swift */; };
@@ -341,6 +343,8 @@
 		A240BCA32883A98700838606 /* Configuration.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Configuration.storekit; sourceTree = "<group>"; };
 		A240BCA42884565E00838606 /* DevelopmentConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevelopmentConstant.swift; sourceTree = "<group>"; };
 		A245FD8B2E5113D800D98900 /* LatestAppVersionRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatestAppVersionRequest.swift; sourceTree = "<group>"; };
+		A245FD8D2E514A4800D98900 /* AuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthManager.swift; sourceTree = "<group>"; };
+		A245FD8F2E514E1500D98900 /* AuthRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRequest.swift; sourceTree = "<group>"; };
 		A247B96725C883680017FE66 /* DogsTableVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsTableVC.swift; sourceTree = "<group>"; };
 		A249618E27E3A642006CFDCC /* MainTabBarController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MainTabBarController.swift; sourceTree = "<group>"; };
 		A249618F27E3A642006CFDCC /* HoundIntroductionVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HoundIntroductionVC.swift; sourceTree = "<group>"; };
@@ -794,6 +798,7 @@
 		A258AEED25661530005242E4 /* Managers */ = {
 			isa = PBXGroup;
 			children = (
+				A245FD8D2E514A4800D98900 /* AuthManager.swift */,
 				A20C8E412E389276000837DA /* TimeZoneManager.swift */,
 				A22D1AB32B82098B003E3DDE /* DataTaskManager.swift */,
 				A2B18E3525E8A4C000951AC3 /* PresentationManager.swift */,
@@ -1089,6 +1094,7 @@
 				A2AA5CBE27FE421B00FD0134 /* RequestUtils.swift */,
 				A23DB63327CDBDDB00A3F470 /* UserRequest.swift */,
 				A245FD8B2E5113D800D98900 /* LatestAppVersionRequest.swift */,
+				A245FD8F2E514E1500D98900 /* AuthRequest.swift */,
 				A21AAF242DECDC870077C89D /* GlobalTypesRequest.swift */,
 				A2DF1ABC28865E4A00FE9E3A /* AlertRequest.swift */,
 				A2B00F9D27FA3C2D00C6126E /* FamilyRequest.swift */,
@@ -1569,6 +1575,7 @@
 				A23953352B78191F00098CED /* JSONTypes.swift in Sources */,
 				A2EB7A83285ACEE60063A3B9 /* SettingsSubscriptionVC.swift in Sources */,
 				A2FAB4092E1B6A4900E85392 /* HoundSegmentedControl.swift in Sources */,
+				A245FD8E2E514A4A00D98900 /* AuthManager.swift in Sources */,
 				A28E59C32DFCFB2F0069E687 /* HoundProgressView.swift in Sources */,
 				A249619027E3A642006CFDCC /* MainTabBarController.swift in Sources */,
 				A27C3D8B25B781B4005F46BA /* DogsAddDogVC.swift in Sources */,
@@ -1730,6 +1737,7 @@
 				A27100BD2A74264F002103B6 /* SettingsPagesTVC.swift in Sources */,
 				A28E59C92E022DB40069E687 /* ConstraintConstant.swift in Sources */,
 				A21AAF292DED32210077C89D /* MappingLogActionTypeLogUnitType.swift in Sources */,
+				A245FD902E514E1800D98900 /* AuthRequest.swift in Sources */,
 				A2B18E3825E8A4C000951AC3 /* PresentationManager.swift in Sources */,
 				A239532E2B76075A00098CED /* OfflineModeManager.swift in Sources */,
 				A2DB6A732AF7621B0060F9FB /* MeasurementSystem.swift in Sources */,

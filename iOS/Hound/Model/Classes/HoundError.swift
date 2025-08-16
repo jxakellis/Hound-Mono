@@ -51,13 +51,13 @@ class HoundError: Error {
     func alert() {
         HoundLogger.general.error("HoundError.alert(): Alerting user for error: \(self.description)")
 
-        guard name != Constant.Error.GeneralResponseError.appVersionOutdated(requestId: -1, responseId: -1).name else {
+        guard name != Constant.Error.GeneralResponseError.appVersionOutdated(requestId: -1).name else {
             let vc = AppVersionOutdatedVC()
             PresentationManager.enqueueViewController(vc)
             return
         }
         
-        guard name != Constant.Error.FamilyResponseError.limitFamilyMemberExceeded(requestId: -1, responseId: -1).name else {
+        guard name != Constant.Error.FamilyResponseError.limitFamilyMemberExceeded(requestId: -1).name else {
             let vc = LimitExceededViewController()
             PresentationManager.enqueueViewController(vc)
             return
@@ -76,19 +76,15 @@ final class HoundServerError: HoundError {
     /// The requestId of a request to the Hound server that failed and generated an error
     private(set) var requestId: Int
 
-    /// The responseId of a response from the Hound server due to a request that failed and generated an error
-    private(set) var responseId: Int
-
     // MARK: - Main
     
-    init(name: String, description: String, onTap: (() -> Void)?, requestId: Int, responseId: Int) {
+    init(name: String, description: String, onTap: (() -> Void)?, requestId: Int) {
         self.requestId = requestId
-        self.responseId = responseId
         let userId = UserInformation.userId
 
         /// If onTap isn't specified, this is the default action to take.
         let defaultOnTap: (() -> Void) = {
-            var message = "Name: \(name)\nDescription: \(description)\nRequest ID: \(requestId)\nResponse ID: \(responseId)"
+            var message = "Name: \(name)\nDescription: \(description)\nRequest ID: \(requestId)"
             if let userId = userId {
                 message.append("\nSupport ID: \(userId)")
             }

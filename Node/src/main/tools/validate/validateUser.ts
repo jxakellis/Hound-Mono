@@ -39,7 +39,7 @@ async function validateAndAttachUserId(req: express.Request, res: express.Respon
       const token = authHeader.replace('Bearer ', '');
       const userId = extractUserIdFromAccessToken(token);
       if (userId === undefined) {
-        throw new HoundError('session invalid', validateAndAttachUserId, ERROR_CODES.PERMISSION.SESSION_INVALID);
+        throw new HoundError('session invalid', validateAndAttachUserId, ERROR_CODES.PERMISSION.INVALID.SESSION);
       }
       const user = await getPublicUserForUserId(databaseConnection, userId);
       if (user === undefined || user === null) {
