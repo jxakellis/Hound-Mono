@@ -41,6 +41,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         toUserDefaults.set(LocalConfiguration.localHasCompletedHoundIntroductionViewController, forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
         toUserDefaults.set(LocalConfiguration.localHasCompletedRemindersIntroductionViewController, forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
         toUserDefaults.set(LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController, forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
+        toUserDefaults.set(LocalConfiguration.latestAppVersion, forKey: Constant.Key.latestAppVersion.rawValue)
         
         // Don't persist value. This is purposefully reset everytime the app reopens
         LocalConfiguration.localDateWhenAppLastEnteredBackground = Date()
@@ -96,9 +97,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         fromUserDefaults.value(forKey: Constant.Key.localPreviousDatesUserReviewRequested.rawValue) as? [Date] ?? LocalConfiguration.localPreviousDatesUserReviewRequested
         
         if let rawStrings = fromUserDefaults.value(forKey: Constant.Key.localAppVersionsWithReleaseNotesShown.rawValue) as? [String] {
-            LocalConfiguration.localAppVersionsWithReleaseNotesShown = rawStrings.map { AppVersion(from: $0) }.compactMap({ v in
-                return v
-            })
+            LocalConfiguration.localAppVersionsWithReleaseNotesShown = rawStrings.map { AppVersion(from: $0) }
         }
         
         LocalConfiguration.localHasCompletedHoundIntroductionViewController =
@@ -116,6 +115,8 @@ final class LocalConfiguration: UserDefaultPersistable {
         }
         LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController =
         fromUserDefaults.value(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue) as? Bool ?? LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController
+        LocalConfiguration.latestAppVersion =
+        fromUserDefaults.value(forKey: Constant.Key.latestAppVersion.rawValue) as? String ?? LocalConfiguration.latestAppVersion
     }
     
     // MARK: Sync Related
@@ -215,6 +216,9 @@ final class LocalConfiguration: UserDefaultPersistable {
     
     /// Keeps track of what Hound versions the release notes have been shown for. For example, if we show the release notes for Hound 2.0.0, then we will store 2.0.0 in the array. This makes sure the release notes are only shown once for a given update
     static var localAppVersionsWithReleaseNotesShown: [AppVersion] = []
+
+    /// The latest app version according to the server. Used to determine if the installed app is outdated.
+    static var latestAppVersion: String?
     
     /// Keeps track of if the user has viewed AND completed the family introduction view controller (which helps the user setup their first dog)
     static var localHasCompletedHoundIntroductionViewController: Bool = false

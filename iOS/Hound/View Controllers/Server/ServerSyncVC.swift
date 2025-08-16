@@ -67,18 +67,23 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     
     // MARK: - Properties
     
+    /// What fraction of the loading/progress bar the latest app version request is worth when completed
+    private var getLatestAppVersionProgressFractionOfWhole = (0.5 / 4.0)
+    @objc private dynamic var getLatestAppVersionProgress: Progress?
+    private var getLatestAppVersionProgressObserver: NSKeyValueObservation?
+
     /// What fraction of the loading/progress bar the types request is worth when completed
-    private var getGlobalTypesProgressFractionOfWhole = (0.5 / 3.0)
+    private var getGlobalTypesProgressFractionOfWhole = (0.5 / 4.0)
     @objc private dynamic var getGlobalTypesProgress: Progress?
     private var getGlobalTypesProgressObserver: NSKeyValueObservation?
-    
+
     /// What fraction of the loading/progress bar the user request is worth when completed
-    private var getUserProgressFractionOfWhole = (0.5 / 3.0)
+    private var getUserProgressFractionOfWhole = (0.5 / 4.0)
     @objc private dynamic var getUserProgress: Progress?
     private var getUserProgressObserver: NSKeyValueObservation?
-    
+
     /// What fraction of the loading/progress bar the family request is worth when completed
-    private var getFamilyProgressFractionOfWhole = (0.5 / 3.0)
+    private var getFamilyProgressFractionOfWhole = (0.5 / 4.0)
     @objc private dynamic var getFamilyProgress: Progress?
     private var getFamilyProgressObserver: NSKeyValueObservation?
     
@@ -107,6 +112,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         super.viewWillDisappear(animated)
         
         // As soon as this view disappears, we want to halt the observers to clean up / deallocate resources.
+        getLatestAppVersionProgressObserver?.invalidate()
+        getLatestAppVersionProgressObserver = nil
         getGlobalTypesProgressObserver?.invalidate()
         getGlobalTypesProgressObserver = nil
         getUserProgressObserver?.invalidate()
@@ -124,6 +131,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         troubleshootLoginButton.tag = 0
         troubleshootLoginButton.isHidden = true
         
+        getLatestAppVersionProgress = nil
+        getLatestAppVersionProgressObserver = nil
         getGlobalTypesProgress = nil
         getGlobalTypesProgressObserver = nil
         getUserProgress = nil
@@ -133,8 +142,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         getDogsProgress = nil
         getDogsProgressObserver = nil
         
-        // Before fetching user or any other information, we need types from the server
-        self.getGlobalTypes()
+        // Before fetching user or any other information, retrieve the latest app version then types from the server
+        self.getLatestAppVersion()
     }
     
     /// If we recieved a failure response from a request, redirect the user to the login page in an attempt to recover
@@ -149,9 +158,29 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         troubleshootLoginButton.setTitle("Retry Login", for: .normal)
         troubleshootLoginButton.isHidden = false
     }
-    
+
     // MARK: Get Functions
-    
+
+    private func getLatestAppVersion() {
+        getLatestAppVersionProgress = LatestAppVersionRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
+            guard responseStatus != .failureResponse else {
+                self.failureResponseForRequest()
+                return
+            }
+            self.getGlobalTypes()
+        }
+
+        if getLatestAppVersionProgress != nil {
+            getLatestAppVersionProgressObserver = observe(\.getLatestAppVersionProgress?.fractionCompleted, options: [.new]) { _, change in
+                self.didObserveProgressChange()
+
+                if let optionalNewValue = change.newValue, let newValue = optionalNewValue, newValue == 1.0 {
+                    self.getLatestAppVersionProgressObserver?.invalidate()
+                }
+            }
+        }
+    }
+
     private func getGlobalTypes() {
         getGlobalTypesProgress = GlobalTypesRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
@@ -315,17 +344,19 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     // The .fractionCompleted variable on one of the progress objects was updated. Therefore, we must update our loading bar
     private func didObserveProgressChange() {
         DispatchQueue.main.async {
+            let latestVersionProgress = (self.getLatestAppVersionProgress?.fractionCompleted ?? 0.0) * self.getLatestAppVersionProgressFractionOfWhole
+
             let globalTypesProgress = (self.getGlobalTypesProgress?.fractionCompleted ?? 0.0) * self.getGlobalTypesProgressFractionOfWhole
-            
+
             let userProgress = (self.getUserProgress?.fractionCompleted ?? 0.0) * self.getUserProgressFractionOfWhole
-            
+
             let familyProgress =
             (self.getFamilyProgress?.fractionCompleted ?? 0.0) * self.getFamilyProgressFractionOfWhole
-            
+
             let dogsProgress =
             (self.getDogsProgress?.fractionCompleted ?? 0.0) * self.getDogsProgressFractionOfWhole
-            
-            self.getRequestsProgressView.setProgress(Float(globalTypesProgress + userProgress + familyProgress + dogsProgress), animated: true)
+
+            self.getRequestsProgressView.setProgress(Float(latestVersionProgress + globalTypesProgress + userProgress + familyProgress + dogsProgress), animated: true)
         }
     }
     

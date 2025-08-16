@@ -10,9 +10,22 @@ import CallKit
 import StoreKit
 
 enum ShowBonusInformationManager {
-    
+
+    /// Displays a banner informing the user that a newer app version is available.
+    static func showOutdatedAppVersionBannerIfNeeded() {
+        guard let latestString = LocalConfiguration.latestAppVersion else { return }
+        let latest = AppVersion(from: latestString)
+        guard latest > AppVersion.current else { return }
+        PresentationManager.enqueueBanner(
+            title: Constant.Visual.BannerText.outdatedAppVersionTitle,
+            subtitle: Constant.Visual.BannerText.outdatedAppVersionSubtitle,
+            style: .warning
+        )
+    }
+
     /// Displays release notes about a new version to the user if they have that setting enabled and the app was updated to that new version
     static func showReleaseNotesBannerIfNeeded() {
+        guard AppVersion.allCases.contains(AppVersion.current) else { return }
         if let previous = AppVersion.previousAppVersion {
             guard AppVersion.current > previous else {
                 return

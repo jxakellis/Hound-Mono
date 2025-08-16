@@ -1,5 +1,5 @@
 import express from 'express';
-import { getGlobalTypes } from '../../../controllers/routes/app/globalTypes.js';
+import { getGlobalTypes } from '../../controllers/routes/app/globalTypes.js';
 
 const globalTypesRouter = express.Router({ mergeParams: true });
 

@@ -1,0 +1,16 @@
+import express from 'express';
+
+import { SERVER } from '../../../main/config/constants.js';
+
+function getLatestVersion(req: express.Request, res: express.Response): void {
+  try {
+    return res.locals.hound.sendSuccessResponse({ latestAppVersion: SERVER.LATEST_IOS_APP_VERSION });
+  }
+  catch (error) {
+    return res.locals.hound.sendFailureResponse(error);
+  }
+}
+
+export {
+  getLatestVersion,
+};

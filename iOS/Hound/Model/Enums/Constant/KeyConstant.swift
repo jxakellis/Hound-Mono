@@ -309,6 +309,8 @@ public enum KeyConstant: String {
     case surveyFeedbackAppExperienceNumberOfStars
     case surveyFeedbackAppExperienceFeedback
 
+    case latestAppVersion
+
     // MARK: Local
 
     // client

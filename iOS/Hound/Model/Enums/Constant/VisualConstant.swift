@@ -125,7 +125,13 @@ public enum VisualConstant {
         static let notFamilyHeadInvalidPermissionSubtitle = "Only the family head can modify your family's subscription. Please contact them to complete this action"
         
         // MARK: .warning (banner style)
-        
+
+        static let outdatedAppVersionTitle = "Update Available"
+        static var outdatedAppVersionSubtitle: String {
+            let latest = LocalConfiguration.latestAppVersion ?? "?"
+            return "You're on v\(AppVersion.current.rawValue). Update to v\(latest)."
+        }
+
         static let noEditNotificationSettingsTitle = "Heads Up!"
         static let noEditNotificationSettingsSubtitle = "Notifications are turned off, so you'll need to enable them before you can make any changes"
 

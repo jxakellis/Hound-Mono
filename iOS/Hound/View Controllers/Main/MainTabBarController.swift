@@ -211,7 +211,8 @@ final class MainTabBarController: HoundTabBarController,
         if UserInformation.isUserFamilyHead {
             InAppPurchaseManager.showPriceConsentIfNeeded()
         }
-        
+
+        ShowBonusInformationManager.showOutdatedAppVersionBannerIfNeeded()
         ShowBonusInformationManager.showReleaseNotesBannerIfNeeded()
         
         // Synchronize notifications and timers on each appearance

@@ -8,26 +8,38 @@
 
 import UIKit
 
-enum AppVersion: String, CaseIterable, Comparable {
+enum AppVersion: Comparable {
 
-    case v4_0_0 = "4.0.0"
-    
-    case v4_0_1 = "4.0.1"
-    
-    case v4_1_0 = "4.1.0"
+    case v4_0_0
+    case v4_0_1
+    case v4_1_0
+    case other(String)
 
     // MARK: - Init
-    /// Creates an AppVersion from a raw value. If the raw value does not match a known
-    /// version, defaults to the latest known version.
-    init?(from string: String) {
-        guard let value = AppVersion(rawValue: string) else {
-            return nil
+    /// Creates an AppVersion from a raw value. Unknown values are stored in the `.other` case.
+    init(from string: String) {
+        switch string {
+        case "4.0.0": self = .v4_0_0
+        case "4.0.1": self = .v4_0_1
+        case "4.1.0": self = .v4_1_0
+        default: self = .other(string)
         }
-        self = value
     }
 
+    // MARK: - Raw Value
+    var rawValue: String {
+        switch self {
+        case .v4_0_0: return "4.0.0"
+        case .v4_0_1: return "4.0.1"
+        case .v4_1_0: return "4.1.0"
+        case .other(let value): return value
+        }
+    }
+
+    // MARK: - CaseIterable replacement
+    static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0] }
+
     // MARK: - Comparable
-    
     static func < (lhs: AppVersion, rhs: AppVersion) -> Bool {
         let lhsComponents = lhs.rawValue.split(separator: ".").compactMap { Int($0) }
         let rhsComponents = rhs.rawValue.split(separator: ".").compactMap { Int($0) }
@@ -47,7 +59,6 @@ enum AppVersion: String, CaseIterable, Comparable {
     }
 
     // MARK: - Compatibility
-    
     /// Oldest compatible version of the app. Any version older than this should
     /// have its data considered incompatible.
     static var oldestCompatible: AppVersion { .v4_1_0 }
@@ -68,57 +79,46 @@ enum AppVersion: String, CaseIterable, Comparable {
                 title: "Automations",
                 description: "Hound can now create reminders for you when you add certain logs.\n\nFor example, setup an automation to get reminded to take Bella out 30 mins after you feed her!"
             )
-            
             builder.addFeature(
                 title: "Fresh Interface",
                 description: "A snazzy look built to shine on iPad, plus a slew of visual enhancements"
             )
-            
             builder.addFeature(
                 title: "Per‑Reminder Notifications",
                 description: "Want to be notified for certain reminders but not others? Now you can choose which reminders send notifications and to who."
             )
-            
             builder.addFeature(
                 title: "New Log Type",
                 description: "When your dog doesn't eat, now you can add a \"Did't Eat 🍽️\" log to track it!"
             )
-            
             builder.addFeature(
                 title: "Skippable Reminders",
                 description: "Easily skip a reminder when playtime runs long."
             )
-            
             builder.addFeature(
                 title: "More Filter Options",
                 description: "Filter your logs by text or time range to fetch just what you need"
             )
-            
             builder.addFeature(
                 title: "Haptics",
                 description: "Give your fingertips a break or feel each tap - flip haptics on or off in Settings."
             )
-            
             builder.addFeature(
                 title: "Time Zones",
                 description: "Hound can now adjust to your desired time zone, allowing you to collaborate from anywhere in the world."
             )
-            
             builder.addFeature(
                 title: "Duplicate-able Reminders",
                 description: "Copy a reminder and tweak the details in seconds."
             )
-            
             builder.addFeature(
                 title: "Release Notes",
                 description: "This page keeps you up to date on every new trick."
             )
-            
             builder.addFeature(
                 title: "Reliable Timing",
                 description: "We tuned up our calculations so reminders pop up right on cue."
             )
-            
             builder.addFeature(
                 title: "New App Icon",
                 description: "Spot Hound faster with our crisp new look."
@@ -126,46 +126,39 @@ enum AppVersion: String, CaseIterable, Comparable {
             return builder.buildAttributedString()
         case .v4_1_0:
             var builder = ReleaseNotesBuilder()
-            
             builder.addFeature(
                 title: "Log Favoriting",
                 description: "Show some love! Logs can now be liked by family members, and the creator will get a notification when someone taps the heart."
             )
-
             builder.addFeature(
                 title: "Log Sorting",
                 description: "Sort your logs however you like—by start date, end date, when they were created, or when they were last modified."
             )
-
             builder.addFeature(
                 title: "Log Attributes",
                 description: "Add more detail to your logs with new attributes like Stool Quality, Food Type, Appetite, Vaccine Type, Medicine Name, and Training Outcome."
             )
-
             builder.addFeature(
                 title: "Automation History",
                 description: "See when each automation last activated, so you always know the most recent action it took."
             )
-
             builder.addFeature(
                 title: "Log History Tracking",
                 description: "Each log now keeps track of when it was created, when it was modified, and who made the changes."
             )
-            
             return builder.buildAttributedString()
+        case .other:
+            return NSAttributedString(string: "")
         }
     }
 
     // MARK: - Helpers
-    
     static var current: AppVersion {
         guard let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String else {
             return AppVersion.allCases.max() ?? AppVersion.oldestCompatible
         }
-        
-        return AppVersion(from: version) ?? AppVersion.allCases.max() ?? AppVersion.oldestCompatible
+        return AppVersion(from: version)
     }
-    
+
     static var previousAppVersion: AppVersion?
-        
 }
