@@ -1,7 +1,7 @@
 import { type Queryable, type ResultSetHeader, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { LIMIT } from '../../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
-import { type NotYetCreatedDogLogsRow } from '../../../main/types/rows/DogLogsRow.js';
+import { type DogLogsRow, type NotYetCreatedDogLogsRow } from '../../../main/types/rows/DogLogsRow.js';
 import { getAllLogsForDogUUID } from '../../get/logs/getLogs.js';
 import { formatKnownString, formatUnknownString } from '../../../main/format/formatObject.js';
 import { createMultipleLogAttributeValues } from './createLogAttributeValue.js';
@@ -58,4 +58,30 @@ async function createSingleLog(databaseConnection: Queryable, log: NotYetCreated
   return result.insertId;
 }
 
-export { createSingleLog };
+/**
+ * Queries the database to create multiple logs. If the query is successful, then returns
+ * the created logs. If a problem is encountered, creates and throws custom error
+ */
+async function createMultipleLogs(
+  databaseConnection: Queryable,
+  logs: NotYetCreatedDogLogsRow[],
+): Promise<DogLogsRow[]> {
+  const promises: Promise<number>[] = [];
+  logs.forEach((log) => {
+    promises.push(createSingleLog(databaseConnection, log));
+  });
+
+  const logIds = await Promise.all(promises);
+
+  const someLog = logs.safeIndex(0);
+  if (someLog === undefined || someLog === null) {
+    return [];
+  }
+
+  const notDeletedLogs = await getAllLogsForDogUUID(databaseConnection, someLog.dogUUID, false);
+  const notDeletedReturnLogs = notDeletedLogs.filter((logFromDatabase) => logIds.includes(logFromDatabase.logId));
+
+  return notDeletedReturnLogs;
+}
+
+export { createSingleLog, createMultipleLogs };

@@ -15,6 +15,16 @@ async function deleteLogForLogUUID(databaseConnection: Queryable, logUUID: strin
 }
 
 /**
+ *  Queries the database to delete multiple logs. If the query is successful, then returns
+ *  If a problem is encountered, creates and throws custom error
+ */
+async function deleteLogsForLogUUIDs(databaseConnection: Queryable, logUUIDs: string[], userId: string): Promise<void> {
+  const promises = logUUIDs.map((logUUID) => deleteLogForLogUUID(databaseConnection, logUUID, userId));
+
+  await Promise.all(promises);
+}
+
+/**
  *  Queries the database to delete all logs for a dogUUID. If the query is successful, then returns
  *  If an error is encountered, creates and throws custom error
  */
@@ -28,4 +38,4 @@ async function deleteAllLogsForDogUUID(databaseConnection: Queryable, dogUUID: s
   );
 }
 
-export { deleteLogForLogUUID, deleteAllLogsForDogUUID };
+export { deleteLogForLogUUID, deleteLogsForLogUUIDs, deleteAllLogsForDogUUID };

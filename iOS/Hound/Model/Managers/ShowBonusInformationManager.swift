@@ -16,6 +16,7 @@ enum ShowBonusInformationManager {
         guard let latestString = LocalConfiguration.latestAppVersion else { return }
         let latest = AppVersion(from: latestString)
         guard latest > AppVersion.current else { return }
+        // TODO LATesT APP VERSION revise the text displayed and allow user to tap to open app store
         PresentationManager.enqueueBanner(
             title: Constant.Visual.BannerText.outdatedAppVersionTitle,
             subtitle: Constant.Visual.BannerText.outdatedAppVersionSubtitle,

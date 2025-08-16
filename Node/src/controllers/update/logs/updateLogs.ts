@@ -111,4 +111,17 @@ async function updateLogForLog(databaseConnection: Queryable, log: NotYetUpdated
   await Promise.all(secondBatchPromises);
 }
 
-export { updateLogForLog };
+/**
+ * Queries the database to update multiple logs. If the query is successful, then return the provided logs
+ * If a problem is encountered, creates and throws custom error
+ */
+async function updateLogsForLogs(databaseConnection: Queryable, logs: NotYetUpdatedDogLogsRow[]): Promise<void> {
+  const promises: Promise<void>[] = [];
+  logs.forEach((log) => {
+    promises.push(updateLogForLog(databaseConnection, log));
+  });
+
+  await Promise.all(promises);
+}
+
+export { updateLogForLog, updateLogsForLogs };
