@@ -1,0 +1,29 @@
+import type { Server as HTTPServer } from 'http';
+import type { Server as HTTPSServer } from 'https';
+
+import { serverLogger } from '../logging/loggers.js';
+import { restoreAlarmNotificationsForAllFamilies } from '../tools/notifications/alarm/restoreAlarmNotification.js';
+import { verifyDatabasePools } from '../database/databaseConnections.js';
+import { ENV } from '../config/env.js';
+
+async function configureServer(server: HTTPServer | HTTPSServer): Promise<NodeJS.Timeout> {
+  return new Promise((resolve) => {
+    // We can only create an HTTPS server on the AWS instance. Otherwise we create a HTTP server.
+    server.listen(ENV.SERVER_PORT, async () => {
+      serverLogger.info(`Running HTTPS server on port ${ENV.SERVER_PORT}; ${ENV.NODE_ENV} database`);
+
+      await restoreAlarmNotificationsForAllFamilies();
+
+      // Invoke this interval every DATABASE_MAINTENANCE_INTERVAL, tests database connections and delete certain things
+      const databaseMaintenanceIntervalObject = setInterval(async () => {
+        serverLogger.info(`Performing ${ENV.DB_MAINTENANCE_INTERVAL / 1000} second maintenance`);
+
+        await verifyDatabasePools();
+      }, ENV.DB_MAINTENANCE_INTERVAL);
+
+      resolve(databaseMaintenanceIntervalObject);
+    });
+  });
+}
+
+export { configureServer };

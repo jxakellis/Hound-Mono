@@ -1,0 +1,38 @@
+/* cspell: disable */
+{
+  "compilerOptions": {
+    // The ECMAScript target version for the emitted JS files.
+    "target": "es2022",
+    // Specifies the module code generation: "None", "CommonJS", "AMD", "System", "UMD", "ES6", "ES2015", "ESNext"
+    "module": "nodenext",
+    // Determines how module resolution works, "node" works in the Node.js-style module resolution.
+    "moduleResolution": "nodenext",
+    "verbatimModuleSyntax": true,
+    // Specifies the location where the compiled JS files will be.
+    "outDir": "./built",
+    // keep imports resolving from here in Node as the base:
+    "baseUrl": ".",
+    // Enable all strict type checking options.
+    "strict": true,
+    // Allow default imports from modules with no default export.
+    "esModuleInterop": true,
+    // Skip type checking of all declaration files (*.d.ts).
+    "skipLibCheck": false,
+    // Disallow inconsistently-cased references to the same file.
+    "forceConsistentCasingInFileNames": true,
+    // Enable strict null checks where variables can't be null unless explicitly declared.
+    "strictNullChecks": true,
+    // Disallow indexing objects unless they are explicitly declared as indexable.
+    "noPropertyAccessFromIndexSignature": true,
+    // Emit more detailed error messages.
+    "extendedDiagnostics": true,
+    // Disallow unreachable code.
+    "allowUnreachableCode": false,
+    // Disallow unused labels.
+    "allowUnusedLabels": false,
+    "noImplicitAny": true,
+  },
+  
+  // Specifies the root files and patterns to include in the compilation.
+  "include": ["./src/**/*"],
+}

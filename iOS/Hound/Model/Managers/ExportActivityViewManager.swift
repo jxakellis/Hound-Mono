@@ -1,0 +1,169 @@
+//
+//  ExportActivityViewManager.swift
+//  Hound
+//
+//  Created by Jonathan Xakellis on 9/12/22.
+//  Copyright © 2023 Jonathan Xakellis. All rights reserved.
+//
+
+import UIKit
+
+enum ExportActivityViewManager {
+
+    /// Verifys that the family has space for a new family member and is unlocked. If conditions are passed, meaning the family can have a new user join, constructs an activityViewController with the information to share (i.e. the familyCode and short description of Hound) then presents it on viewController
+    static func shareFamilyCode(familyCode: String) {
+        guard let globalPresenter = PresentationManager.lastFromGlobalPresenterStack else {
+            Constant.Error.ExportError.shareFamilyCode().alert()
+            return
+        }
+
+        // Check that the family has space for at least one new member, otherwise block them from sharing the family.
+        guard FamilyInformation.familyMembers.count < FamilyInformation.familyActiveSubscription.numberOfFamilyMembers else {
+            SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
+                guard let vc = vc else {
+                    // Error message automatically handled
+                    return
+                }
+                
+                PresentationManager.enqueueViewController(vc)
+            }
+            return
+        }
+
+        /*
+         // Make sure that the family is unlocked so new
+        guard FamilyInformation.familyIsLocked == false else {
+            PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.invalidLockedFamilyShareTitle, subtitle: Constant.Visual.BannerText.invalidLockedFamilyShareSubtitle, style: .danger)
+            return
+        }
+         */
+
+        let shareHoundText = "Connect our family with Hound! It streamlines our pet care routine with shared logs and timely reminders to look after our dog.\n\nJoin my Hound family today by using the following code: \(familyCode)\n\nhttps://apps.apple.com/app/hound-dog-schedule-organizer/id1564604025"
+
+        exportToActivityViewController(objectToShare: [shareHoundText], globalPresenter: globalPresenter)
+    }
+
+    static func exportLogs(dogUUIDLogTuples: [(UUID, Log)]) {
+        PresentationManager.beginFetchingInformationIndicator()
+
+        guard let globalPresenter = PresentationManager.lastFromGlobalPresenterStack else {
+            PresentationManager.endFetchingInformationIndicator {
+                Constant.Error.ExportError.exportLogs().alert()
+            }
+            return
+        }
+
+        // Attempt to get a url to the user's document directory
+        guard let documentsDirectoryURL = try? FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true) else {
+            PresentationManager.endFetchingInformationIndicator {
+                Constant.Error.ExportError.exportLogs().alert()
+            }
+            return
+        }
+
+        // Specifies a short style, typically numeric only, such as “11/23/37” or “3:30 PM”.
+        let dateString = Date().houndFormatted(.formatStyle(date: .numeric, time: .omitted), displayTimeZone: UserConfiguration.timeZone).replacingOccurrences(of: "/", with: "-")
+
+        let houndExportedLogsURL: URL = documentsDirectoryURL.appendingPathComponent("Hound-Exported-Logs-\(dateString)").appendingPathExtension("csv")
+        // Header for CSV file
+        var logsString = "Family Member,Dog Name,Action,Start Date,Duration,End Date,Unit,Attribute(s),Note\n"
+        // to speed up runtime, save a dictionary of dogUUIDs keys and dogNames values here. Skips searching for same dog repeatedly
+        var dogUUIDToDogNames: [UUID: String] = [:]
+        // to speed up runtime, save a dictionary of userIds keys and full names values here. Skips searching for same family member repeatedly
+        var userIdToFamilyMemberFullName: [String: String] = [:]
+
+        // Individual rows for CSV file
+        for dogUUIDLogTuple in dogUUIDLogTuples {
+            let dogUUID = dogUUIDLogTuple.0
+            let log = dogUUIDLogTuple.1
+
+            var familyMemberFullName = userIdToFamilyMemberFullName[log.logCreatedBy]
+            if familyMemberFullName == nil {
+                // if we don't have familyMemberFullName stored in the dictionary for quick reference, store it
+                familyMemberFullName = FamilyInformation.findFamilyMember(userId: log.logCreatedBy)?.displayFullName ?? Constant.Visual.Text.unknownName
+                userIdToFamilyMemberFullName[log.logCreatedBy] = familyMemberFullName
+            }
+
+            var dogName = dogUUIDToDogNames[dogUUID]
+            if dogName == nil {
+                // if we don't have dogName stored in the dictionary for quick reference, store it
+                dogName = DogManager.globalDogManager?.findDog(dogUUID: dogUUID)?.dogName ?? Constant.Visual.Text.unknownName
+                dogUUIDToDogNames[dogUUID] = dogName
+            }
+
+           // neither should be nil as in the odd case we can't locate either, we just put in Constant.Visual.Text.unknownName in its place
+            guard let dogName = dogName, let familyMemberFullName = familyMemberFullName else {
+                continue
+            }
+
+            let logActionType = log.logActionType.convertToReadableName(customActionName: log.logCustomActionName)
+
+            // January 25, 2023 at 7:53 AM
+            let format = HoundDateFormat.template("MMMMdyyyyhma")
+            let logStartDate = log.logStartDate.houndFormatted(format, displayTimeZone: UserConfiguration.timeZone)
+            
+            let logDuration = log.readableDuration ?? ""
+            let logEndDate = {
+                guard let logEndDate = log.logEndDate else {
+                    return ""
+                }
+                
+                return logEndDate.houndFormatted(format, displayTimeZone: UserConfiguration.timeZone)
+            }()
+            
+            let logUnit = {
+                guard let logUnitType = log.logUnitType, let logNumberOfLogUnits = log.logNumberOfLogUnits else {
+                    return ""
+                }
+                
+                return logUnitType.pluralReadableValueWithNumUnits(logNumberOfLogUnits: logNumberOfLogUnits) ?? ""
+            }()
+            
+            let logNote = log.logNote
+            
+            let logAttributes = log.readableAttributeValues.joined(separator: ", ")
+
+            var logString = ""
+            logString.append("\(familyMemberFullName.formatIntoCSV()),")
+            logString.append("\(dogName.csvEscaped()),")
+            logString.append("\(logActionType.csvEscaped()),")
+            logString.append("\(logStartDate.csvEscaped()),")
+            logString.append("\(logDuration.csvEscaped()),")
+            logString.append("\(logEndDate.csvEscaped()),")
+            logString.append("\(logUnit.csvEscaped()),")
+            logString.append("\(logAttributes.csvEscaped()),")
+            logString.append("\(logNote.csvEscaped())")
+            logString.append("\n")
+
+            logsString.append(logString)
+        }
+
+        guard (try? logsString.write(to: houndExportedLogsURL, atomically: true, encoding: .utf8)) != nil else {
+            PresentationManager.endFetchingInformationIndicator {
+                Constant.Error.ExportError.exportLogs().alert()
+            }
+            return
+        }
+
+        PresentationManager.endFetchingInformationIndicator {
+            exportToActivityViewController(objectToShare: [houndExportedLogsURL], globalPresenter: globalPresenter)
+        }
+    }
+
+    /// Creates an activityViewController used to share the objects passed. We purposefully pass through globalPresenter here, so if earlier in the flow one of the invoking functions can't resolve a globalPresenter, we are able to present a custom error message then and there
+    private static func exportToActivityViewController(objectToShare: [Any], globalPresenter: UIViewController) {
+        let activityViewController = UIActivityViewController(activityItems: objectToShare, applicationActivities: nil)
+        // Configure so that iPads won't crash
+        activityViewController.popoverPresentationController?.sourceView = globalPresenter.view
+
+        // exclude some activity types from the list (optional)
+        activityViewController.excludedActivityTypes =
+        [ UIActivity.ActivityType.addToReadingList ]
+
+        if #available(iOS 15.4, *) {
+            activityViewController.excludedActivityTypes?.append(UIActivity.ActivityType.sharePlay)
+        }
+
+        PresentationManager.enqueueViewController(activityViewController)
+    }
+}

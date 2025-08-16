@@ -1,0 +1,125 @@
+//
+//  SettingsSubscriptionCancelReasonTVC.swift
+//  Hound
+//
+//  Created by Jonathan Xakellis on 1/28/24.
+//  Copyright © 2024 Jonathan Xakellis. All rights reserved.
+//
+
+import UIKit
+
+protocol SettingsSubscriptionCancelReasonTVCDelegate: AnyObject {
+    func didSetCustomIsSelected(cell: SettingsSubscriptionCancelReasonTVC, isCustomSelected: Bool)
+}
+
+final class SettingsSubscriptionCancelReasonTVC: HoundTableViewCell {
+    
+    // MARK: - Elements
+    
+    private let containerView: HoundView = {
+        let view = HoundView()
+        view.backgroundColor = UIColor.systemBackground
+        view.layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
+        view.layer.cornerCurve = .continuous
+        return view
+    }()
+    
+    private let cancellationReasonLabel: HoundLabel = {
+        let label = HoundLabel(huggingPriority: 300, compressionResistancePriority: 300)
+        label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
+        return label
+    }()
+    
+    private let checkmarkButton: HoundButton = {
+        let button = HoundButton(huggingPriority: 250, compressionResistancePriority: 250)
+        
+        button.isUserInteractionEnabled = false
+        
+        button.isHidden = true
+        button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .normal)
+        button.tintColor = UIColor.systemGreen
+        
+        button.backgroundCircleTintColor = UIColor.systemBackground
+        
+        return button
+    }()
+    
+    // MARK: - Properties
+    
+    static let reuseIdentifier = "SettingsSubscriptionCancelReasonTVC"
+    
+    /// The cancellation reason this cell is displaying
+    private(set) var cancellationReason: SubscriptionCancellationReason?
+    
+    /// isSelected and setSelected are used and modified by the system when a user physically taps on a cell. If we use either of these, this will mess up our own tracking and processes for the selection process
+    private var isCustomSelected: Bool = false
+    
+    private weak var delegate: SettingsSubscriptionCancelReasonTVCDelegate?
+    
+    // MARK: - Setup
+    
+    func setup(delegate: SettingsSubscriptionCancelReasonTVCDelegate, cancellationReason: SubscriptionCancellationReason, isCustomSelected: Bool) {
+        self.delegate = delegate
+        self.cancellationReason = cancellationReason
+        
+        setCustomSelected(isCustomSelected, animated: false)
+    }
+    
+    // MARK: - Functions
+    
+    /// isSelected and setSelected are used and modified by the system when a user physically taps on a cell. If we use either of these, this will mess up our own tracking and processes for the selection process
+    func setCustomSelected(_ selected: Bool, animated: Bool) {
+        isCustomSelected = selected
+        
+        delegate?.didSetCustomIsSelected(cell: self, isCustomSelected: isCustomSelected)
+        
+        UIView.animate(withDuration: animated ? Constant.Visual.Animation.selectSingleElement : 0.0) {
+            self.checkmarkButton.isHidden = !self.isCustomSelected
+            
+            self.containerView.applyStyle(self.isCustomSelected ? .greenSelectionBorder : .labelBorder)
+            
+            self.cancellationReasonLabel.text = self.cancellationReason?.readableValue ?? Constant.Visual.Text.unknownText
+        }
+    }
+    // MARK: - Setup Elements
+    
+    override func setupGeneratedViews() {
+        super.setupGeneratedViews()
+    }
+    
+    override func addSubViews() {
+        super.addSubViews()
+        contentView.addSubview(containerView)
+        containerView.addSubview(cancellationReasonLabel)
+        containerView.addSubview(checkmarkButton)
+    }
+    
+    override func setupConstraints() {
+        super.setupConstraints()
+        
+        // containerView
+        NSLayoutConstraint.activate([
+            containerView.topAnchor.constraint(equalTo: contentView.topAnchor),
+            containerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+            containerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            containerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
+        ])
+
+        // cancellationReasonLabel
+        NSLayoutConstraint.activate([
+            cancellationReasonLabel.topAnchor.constraint(equalTo: containerView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
+            cancellationReasonLabel.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
+            cancellationReasonLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori)
+        ])
+        
+        // checkmarkButton
+        NSLayoutConstraint.activate([
+            checkmarkButton.topAnchor.constraint(equalTo: containerView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset / 2.0),
+            checkmarkButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -(Constant.Constraint.Spacing.absoluteVertInset / 2.0)),
+            checkmarkButton.leadingAnchor.constraint(greaterThanOrEqualTo: cancellationReasonLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
+            checkmarkButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.contentIntraHori),
+            checkmarkButton.createSquareAspectRatio()
+        ])
+    }
+
+}
