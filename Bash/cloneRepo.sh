@@ -6,12 +6,15 @@ REPO_URL="${REPO_URL:-git@github.com:jxakellis/Hound-Mono.git}"
 BRANCH="${BRANCH:-main}"
 
 # ------------------------- Directories ------------------------
-PARENT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
-NODE_DIR="${PARENT_DIR}/Node"
+# Directory containing this script (Bash/)
+SCRIPT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
+# Root of the repository (one level up from Bash/)
+HOUND_SERVER_DIR="$( cd -- "${SCRIPT_DIR}/.." &> /dev/null && pwd )"
+# Directory outside the repo used for cloning/backups
+PARENT_DIR="$( cd -- "${HOUND_SERVER_DIR}/.." &> /dev/null && pwd )"
+# Path to the Node project within the repo
+NODE_DIR="${HOUND_SERVER_DIR}/Node"
 PM2_CONFIG="${NODE_DIR}/pm2.config.cjs"
-
-TS="$(date +%Y%m%d-%H%M%S)"
-ENV_BACKUP="${PARENT_DIR}/.env.hound_backup.${TS}"
 
 echo
 echo "BEGIN SCRIPT"

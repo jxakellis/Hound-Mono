@@ -6,10 +6,11 @@ echo "BEGIN SCRIPT"
 echo
 
 # --- Helpers ---------------------------------------------------------------
-
-# Resolve directories relative to this script (no 'cd' to $HOME)
-PARENT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
-NODE_DIR="${PARENT_DIR}/Node"
+# Directory containing this script
+SCRIPT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
+# Root of the repository (one level up from Bash/)
+HOUND_SERVER_DIR="$( cd -- "${SCRIPT_DIR}/.." &> /dev/null && pwd )"
+NODE_DIR="${HOUND_SERVER_DIR}/Node"
 LOG_DIR="${NODE_DIR}/logs"
 
 # Cross-platform file size (macOS + Linux)
@@ -32,7 +33,7 @@ trap 'echo; echo "SCRIPT FAILED (exit $?)" >&2; echo' ERR
 echo
 echo "DIRECTORIES"
 echo
-echo "PARENT DIRECTORY: ${PARENT_DIR}"
+echo "REPOSITORY DIRECTORY: ${REPO_DIR}"
 
 # --- Update Repository -----------------------------------------------------
 
@@ -40,22 +41,22 @@ echo
 echo "UPDATING REPOSITORY"
 echo
 
-if [[ ! -d "${PARENT_DIR}/.git" ]]; then
-  echo "ERROR: '${PARENT_DIR}' is not a git repo. Aborting." >&2
+if [[ ! -d "${REPO_DIR}/.git" ]]; then
+  echo "ERROR: '${REPO_DIR}' is not a git repo. Aborting." >&2
   exit 1
 fi
 
 echo "Ensuring clean working tree"
-git -C "${PARENT_DIR}" reset --hard
+git -C "${REPO_DIR}" reset --hard
 
 echo "Fetching latest (with prune)"
-git -C "${PARENT_DIR}" fetch --all --prune
+git -C "${REPO_DIR}" fetch --all --prune
 
 echo "Switching to 'main' (if not already)"
-git -C "${PARENT_DIR}" checkout main
+git -C "${REPO_DIR}" checkout main
 
 echo "Pulling latest 'main' with rebase"
-git -C "${PARENT_DIR}" pull --rebase --autostash origin main
+git -C "${REPO_DIR}" pull --rebase --autostash origin main
 
 # --- Install Dependencies --------------------------------------------------
 
@@ -77,8 +78,8 @@ echo
 echo "GRANTING PERMISSIONS FOR THIS SCRIPT"
 chmod a+rwx "${BASH_SOURCE[0]}"
 
-echo "GRANTING PRIVILEGES FOR '${PARENT_DIR}' (broad)"
-chmod -R a+rwx "${PARENT_DIR}/"
+echo "GRANTING PRIVILEGES FOR '${REPO_DIR}' (broad)"
+chmod -R a+rwx "${REPO_DIR}/"
 
 # --- Log Management --------------------------------------------------------
 
