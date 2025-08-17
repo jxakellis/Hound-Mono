@@ -11,17 +11,12 @@ const LIMIT = {
   /// If we have too many jobs scheduled at once, it could slow performance.
   // Additionally, there could be uncaught jobs getting duplicated that won't get noticed with a high limit
   NUMBER_OF_SCHEDULED_JOBS_ALLOWED: 1000000,
-  // A user can have <= the number listed below of logs for each dog. E.g. if 100,000 then the family can have <= 100,000 logs per dog
   // IMPORTANT: If you modify this value, change the value on Hound app's DogConstant
   NUMBER_OF_LOGS_PER_DOG: 100000,
-  // TODO EFFICENCY when checking this limit, instead of querying all logs/remidners for a given dog/family/whatever, we should only queyr the NUMBER of them that exist (and not the actual billion records)
-  // A user can have <= the number listed below of reminders for each dog. E.g. if 10 then the family can have <= 10 reminders per dog
   // IMPORTANT: If you modify this value, change the value on Hound app's DogConstant
   NUMBER_OF_REMINDERS_PER_DOG: 100,
-  // A user can have <= the number listed below of triggers for each dog. E.g. if 10 then the family can have <= 10 triggers per dog
   // IMPORTANT: If you modify this value, change the value on Hound app's DogConstant
   NUMBER_OF_TRIGGERS_PER_DOG: 25,
-  // A family can have <= the number listed below of dogs. E.g. if 10 then the family can have <= 10 dogs
   // IMPORTANT: If you modify this value, change the value on Hound app's DogConstant
   NUMBER_OF_DOGS_PER_FAMILY: 10,
 };
@@ -51,30 +46,21 @@ const NOTIFICATION = {
     USER: {
       // user terminated the Hound app (disabling their loud notifications)
       TERMINATE: 'NOTIFICATION_CATEGORY_USER_TERMINATE',
-      // user was kicked from their family
       KICKED: 'NOTIFICATION_CATEGORY_USER_KICKED',
     },
-    // for notifications about a family's status
     FAMILY: {
-      // Family member joined the family
       JOIN: 'NOTIFICATION_CATEGORY_FAMILY_JOIN',
-      // Family member left the family
       LEAVE: 'NOTIFICATION_CATEGORY_FAMILY_LEAVE',
-      // Family member locked the family
       LOCK: 'NOTIFICATION_CATEGORY_FAMILY_LOCK',
     },
-    // for notifications about logs
     LOG: {
       /*
        NOTE: If you add more categories for this section, you will have to update the rest of the Hound code to recognize this.
        Components specific rely upon checking for LOG.CREATED exactly instead of checking for LOG.*
       */
-      // Family member created a log of care
       CREATED: 'NOTIFICATION_CATEGORY_LOG_CREATED',
-      // Family member liked a log
       LIKED: 'NOTIFICATION_CATEGORY_LOG_LIKED',
     },
-    // for notifications about reminder's alarms
     REMINDER: {
       /*
        NOTE: If you add more categories for this section, you will have to update the rest of the Hound code to recognize this.
@@ -82,6 +68,56 @@ const NOTIFICATION = {
       */
       ALARM: 'NOTIFICATION_CATEGORY_REMINDER_ALARM',
     },
+  },
+};
+
+const DURATION = {
+  APPLE_KEYS_CACHE_TTL_MS: 60 * 60 * 1000,
+  APN_NOTIFICATION_EXPIRY_SECONDS: 300,
+};
+
+const LENGTH = {
+  ERROR: {
+    SOURCE_FUNCTIONS: 500,
+    NAME: 500,
+    MESSAGE: 500,
+    CODE: 500,
+    STACK: 2500,
+    DEBUG_INFO: 2500,
+  },
+  REQUEST: {
+    IP: 32,
+    METHOD: 6,
+    ORIGINAL_URL: 500,
+    BODY: 2000,
+    APP_VERSION: 10,
+    USER_ID: 64,
+    FAMILY_ID: 64,
+  },
+  SURVEY: {
+    USER_CANCELLATION_FEEDBACK: 1000,
+    APP_EXPERIENCE_FEEDBACK: 1000,
+    DEVICE_MODEL: 100,
+    DEVICE_SYSTEM_VERSION: 10,
+    DEVICE_APP_VERSION: 10,
+    DEVICE_LOCALE: 100,
+  },
+  DOG: {
+    UUID: 36,
+    NAME: 32,
+  },
+  LOG: {
+    UUID: 36,
+    NOTE: 500,
+    CUSTOM_ACTION_NAME: 32,
+  },
+  REMINDER: {
+    UUID: 36,
+    CUSTOM_ACTION_NAME: 32,
+  },
+  APP_STORE_NOTIFICATION: {
+    TYPE: 100,
+    VERSION: 3,
   },
 };
 
@@ -198,5 +234,5 @@ const SUBSCRIPTION = {
 };
 
 export {
-  SERVER, LIMIT, NOTIFICATION, SUBSCRIPTION,
+  SERVER, LIMIT, NOTIFICATION, DURATION, LENGTH, SUBSCRIPTION,
 };

@@ -85,24 +85,31 @@ enum AuthManager: UserDefaultPersistable {
     static func loginWithGoogle(idToken: String, completion: @escaping (LoginResult) -> Void) {
         login(idToken: idToken, method: .google, request: AuthRequest.postGoogle, completion: completion)
     }
-    
+
     static func loginWithApple(idToken: String, completion: @escaping (LoginResult) -> Void) {
         login(idToken: idToken, method: .apple, request: AuthRequest.postApple, completion: completion)
     }
-    
+
     private typealias LoginRequestFunction = (String, ResponseAutomaticErrorAlertTypes, RequestSourceFunctionTypes, @escaping (String?, String?, ResponseStatus, HoundError?) -> Void) -> Progress?
-    
+
     private static func login(
         idToken: String,
         method: SignInMethod,
         request: @escaping (String, ResponseAutomaticErrorAlertTypes, RequestSourceFunctionTypes, @escaping (String?, String?, ResponseStatus, HoundError?) -> Void) -> Progress?,
-        completion: @escaping (LoginResult) -> Void
+        completion: @escaping (LoginResult) -> Void,
+        accountCreationAttempted: Bool = false
     ) {
         AuthManager.signInMethod = method
         _ = request(idToken, .automaticallyAlertForNone, .normal) { access, refresh, status, error in
             guard status == .successResponse, let access = access, let refresh = refresh else {
-                // TODO does this create an infinite recursion of calls?
-                handleLoginFailure(idToken: idToken, method: method, request: request, error: error, completion: completion)
+                handleLoginFailure(
+                    idToken: idToken,
+                    method: method,
+                    request: request,
+                    error: error,
+                    completion: completion,
+                    accountCreationAttempted: accountCreationAttempted
+                )
                 return
             }
             AuthManager.signInMethod = method
@@ -123,10 +130,17 @@ enum AuthManager: UserDefaultPersistable {
         method: SignInMethod,
         request: @escaping (String, ResponseAutomaticErrorAlertTypes, RequestSourceFunctionTypes, @escaping (String?, String?, ResponseStatus, HoundError?) -> Void) -> Progress?,
         error: HoundError?,
-        completion: @escaping (LoginResult) -> Void
+        completion: @escaping (LoginResult) -> Void,
+        accountCreationAttempted: Bool
     ) {
         let name = error?.name
         if name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
+            guard accountCreationAttempted == false else {
+                AuthManager.signInMethod = nil
+                completion(.noUser)
+                return
+            }
+
             let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
             UserRequest.create(errorAlert: .automaticallyAlertForNone, additionalBody: body) { createStatus, _ in
                 guard createStatus == .successResponse else {
@@ -134,7 +148,13 @@ enum AuthManager: UserDefaultPersistable {
                     completion(.noUser)
                     return
                 }
-                login(idToken: idToken, method: method, request: request, completion: completion)
+                login(
+                    idToken: idToken,
+                    method: method,
+                    request: request,
+                    completion: completion,
+                    accountCreationAttempted: true
+                )
             }
         }
         else if name == Constant.Error.PermissionResponseError.invalidSignInMethod(requestId: -1).name {

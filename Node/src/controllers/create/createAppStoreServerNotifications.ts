@@ -16,6 +16,7 @@ import { createUpdateTransaction } from './createTransactions.js';
 
 import { type Queryable, databaseQuery } from '../../main/database/databaseQuery.js';
 import { type AppStoreServerNotificationsRow, appStoreServerNotificationsColumns } from '../../main/types/rows/AppStoreServerNotificationsRow.js';
+import { LENGTH } from '../../main/config/constants.js';
 /**
 * Extracts data from parameters provided and attempts to insert a corresponding notification into the appStoreServerNotification table.
 * If a duplicate key is found for notificationUUID, a no-op operation is performed.
@@ -36,19 +37,19 @@ async function insertAppStoreServerNotification(
 ): Promise<boolean> {
   // https://developer.apple.com/documentation/appstoreservernotifications/responsebodyv2decodedpayload
   // The in-app purchase event for which the App Store sent this version 2 notification.
-  const notificationType = formatKnownString(notification.notificationType, 100);
+  const notificationType = formatKnownString(notification.notificationType, LENGTH.APP_STORE_NOTIFICATION.TYPE);
   // Additional information that identifies the notification event, or an empty string. The subtype applies only to select version 2 notifications.
-  const subtype = formatUnknownString(notification.subtype, 100);
+  const subtype = formatUnknownString(notification.subtype, LENGTH.APP_STORE_NOTIFICATION.TYPE);
   // A unique identifier for the notification. Use this value to identify a duplicate notification.
   const { notificationUUID } = notification;
   // A string that indicates the App Store Server Notification version number.
-  const version = formatKnownString(notification.version, 3);
+  const version = formatKnownString(notification.version, LENGTH.APP_STORE_NOTIFICATION.VERSION);
   // The UNIX time, in milliseconds, that the App Store signed the JSON Web Signature data.
   const signedDate = formatDate(formatNumber(notification.signedDate));
 
   // https://developer.apple.com/documentation/appstoreservernotifications/data
   // The unique identifier of the app that the notification applies to. This property is available for apps that are downloaded from the App Store; it isn’t present in the sandbox environment.
-  const dataAppAppleId = formatUnknownString(data.appAppleId, 100);
+  const dataAppAppleId = formatUnknownString(data.appAppleId, LENGTH.APP_STORE_NOTIFICATION.TYPE);
   // The bundle identifier of the app.
   const dataBundleId = data.bundleId;
   // The version of the build that identifies an iteration of the bundle.
@@ -72,7 +73,7 @@ async function insertAppStoreServerNotification(
   // The Boolean value that indicates whether the App Store is attempting to automatically renew an expired subscription.
   const renewalInfoIsInBillingRetryPeriod = formatBoolean(renewalInfo.isInBillingRetryPeriod);
   // The offer code or the promotional offer identifier.
-  const renewalInfoOfferIdentifier = formatUnknownString(renewalInfo.offerIdentifier, 100);
+  const renewalInfoOfferIdentifier = formatUnknownString(renewalInfo.offerIdentifier, LENGTH.APP_STORE_NOTIFICATION.TYPE);
   // The type of subscription offer.
   const renewalInfoOfferType = renewalInfo.offerType;
   // The original transaction identifier of a purchase.
@@ -102,7 +103,7 @@ async function insertAppStoreServerNotification(
   // A Boolean value that indicates whether the user upgraded to another subscription.
   const transactionInfoIsUpgraded = formatBoolean(transactionInfo.isUpgraded);
   // The identifier that contains the promo code or the promotional offer identifier.
-  const transactionInfoOfferIdentifier = formatUnknownString(transactionInfo.offerIdentifier, 100);
+  const transactionInfoOfferIdentifier = formatUnknownString(transactionInfo.offerIdentifier, LENGTH.APP_STORE_NOTIFICATION.TYPE);
   // A value that represents the promotional offer type.
   const transactionInfoOfferType = transactionInfo.offerType;
   // The UNIX time, in milliseconds, that represents the purchase date of the original transaction identifier.

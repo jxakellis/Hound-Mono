@@ -1,5 +1,5 @@
 import { type Queryable, type ResultSetHeader, databaseQuery } from '../../../main/database/databaseQuery.js';
-import { LIMIT } from '../../../main/config/constants.js';
+import { LIMIT, LENGTH } from '../../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { type DogLogsRow, type NotYetCreatedDogLogsRow } from '../../../main/types/rows/DogLogsRow.js';
 import { getAllLogsForDogUUID } from '../../get/logs/getLogs.js';
@@ -40,11 +40,11 @@ async function createSingleLog(databaseConnection: Queryable, log: NotYetCreated
           0,
           )`,
     [
-      formatKnownString(log.logUUID, 36),
+      formatKnownString(log.logUUID, LENGTH.LOG.UUID),
       log.dogUUID,
-      log.logStartDate, log.logEndDate, formatKnownString(log.logNote, 500), log.logActionTypeId, formatKnownString(log.logCustomActionName, 32),
+      log.logStartDate, log.logEndDate, formatKnownString(log.logNote, LENGTH.LOG.NOTE), log.logActionTypeId, formatKnownString(log.logCustomActionName, LENGTH.LOG.CUSTOM_ACTION_NAME),
       log.logUnitTypeId, log.logNumberOfLogUnits,
-      formatUnknownString(log.logCreatedByReminderUUID, 36),
+      formatUnknownString(log.logCreatedByReminderUUID, LENGTH.LOG.UUID),
       log.logCreatedBy,
       // none, default values
     ],

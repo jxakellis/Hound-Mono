@@ -3,6 +3,7 @@ import { type NotYetUpdatedDogRemindersRow } from '../../../main/types/rows/DogR
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { formatKnownString } from '../../../main/format/formatObject.js';
 import { updateReminderRecipientForReminder } from './updateReminderRecipient.js';
+import { LENGTH } from '../../../main/config/constants.js';
 
 /**
  *  Queries the database to create a update reminder. If the query is successful, then returns the provided reminder
@@ -32,7 +33,11 @@ async function updateReminderForReminder(
     reminderTimeZone = ?
     WHERE reminderUUID = ?`,
     [
-      reminder.reminderActionTypeId, formatKnownString(reminder.reminderCustomActionName, 32), reminder.reminderType, reminder.reminderIsTriggerResult, reminder.reminderIsEnabled,
+      reminder.reminderActionTypeId,
+      formatKnownString(reminder.reminderCustomActionName, LENGTH.REMINDER.CUSTOM_ACTION_NAME),
+      reminder.reminderType,
+      reminder.reminderIsTriggerResult,
+      reminder.reminderIsEnabled,
       reminder.reminderExecutionBasis, reminder.reminderExecutionDate,
       reminder.reminderLastModifiedBy,
       reminder.snoozeExecutionInterval, reminder.countdownExecutionInterval,
@@ -43,7 +48,7 @@ async function updateReminderForReminder(
       reminder.monthlyZonedDay, reminder.monthlyZonedHour, reminder.monthlyZonedMinute, reminder.monthlySkippedDate,
       reminder.oneTimeDate,
       reminder.reminderTimeZone,
-      reminder.reminderUUID,
+      formatKnownString(reminder.reminderUUID, LENGTH.REMINDER.UUID),
     ],
   ));
 

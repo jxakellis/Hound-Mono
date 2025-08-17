@@ -9,6 +9,7 @@ import { findDogLogAttributeDiff } from '../../../main/types/rows/DogLogAttribut
 import { createMultipleLogAttributeValues } from '../../../controllers/create/logs/createLogAttributeValue.js';
 import { updateMultipleLogAttributeValues } from './updateLogAttributeValue.js';
 import { deleteMultipleLogAttributeValues } from '../../../controllers/delete/logs/deleteLogAttributeValue.js';
+import { LENGTH } from '../../../main/config/constants.js';
 
 /**
  *  Queries the database to update a log. If the query is successful, then returns
@@ -55,8 +56,8 @@ async function updateLogForLog(databaseConnection: Queryable, log: NotYetUpdated
     WHERE logUUID = ?`,
       [
         log.logStartDate, log.logEndDate,
-        log.logActionTypeId, formatKnownString(log.logCustomActionName, 32),
-        formatKnownString(log.logNote, 500), log.logUnitTypeId, log.logNumberOfLogUnits,
+        log.logActionTypeId, formatKnownString(log.logCustomActionName, LENGTH.LOG.CUSTOM_ACTION_NAME),
+        formatKnownString(log.logNote, LENGTH.LOG.NOTE), log.logUnitTypeId, log.logNumberOfLogUnits,
         // logCreatedByReminderUUID can't be updated once the reminder is created
         // none, default values
         log.logLastModifiedBy,

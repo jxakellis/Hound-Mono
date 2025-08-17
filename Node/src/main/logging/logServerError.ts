@@ -3,6 +3,7 @@ import { DatabasePools, getPoolConnection } from '../database/databaseConnection
 import { databaseQuery } from '../database/databaseQuery.js';
 import { HoundError } from '../config/errors.js';
 import { formatKnownString, formatUnknownString } from '../format/formatObject.js';
+import { LENGTH } from '../config/constants.js';
 
 function printServerError(houndError: HoundError): void {
   const readableError = houndError.toJSON();
@@ -50,12 +51,12 @@ async function logServerError(houndError: HoundError): Promise<void> {
           )`,
       [
       // none, default value
-        formatKnownString(readableError.sourceFunctions, 500),
-        formatKnownString(readableError.name, 500),
-        formatKnownString(readableError.message, 500),
-        formatKnownString(readableError.code, 500),
-        formatKnownString(readableError.stack, 2500),
-        formatUnknownString(readableError.debugInfo, 2500),
+        formatKnownString(readableError.sourceFunctions, LENGTH.ERROR.SOURCE_FUNCTIONS),
+        formatKnownString(readableError.name, LENGTH.ERROR.NAME),
+        formatKnownString(readableError.message, LENGTH.ERROR.MESSAGE),
+        formatKnownString(readableError.code, LENGTH.ERROR.CODE),
+        formatKnownString(readableError.stack, LENGTH.ERROR.STACK),
+        formatUnknownString(readableError.debugInfo, LENGTH.ERROR.DEBUG_INFO),
       ],
     ).finally(() => {
       generalPoolConnection.release();

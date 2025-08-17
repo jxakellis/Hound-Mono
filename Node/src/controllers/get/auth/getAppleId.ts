@@ -3,10 +3,8 @@ import jwt from 'jsonwebtoken';
 import { KEYUTIL, KJUR, RSAKey } from 'jsrsasign';
 import { ENV } from '../../../main/config/env.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
+import { DURATION } from '../../../main/config/constants.js';
 import { formatArray, formatBoolean, formatDict, formatNumber, formatUnknownString } from '../../../main/format/formatObject.js';
-
-let cachedAppleKeys: { keys: Array<AppleJwk> } | undefined;
-let cachedAppleKeysFetchedAt = 0;
 
 export interface AppleIdentity {
   sub: string;
@@ -23,8 +21,40 @@ type AppleJwk = {
   use?: string;
 };
 
+let cachedAppleKeys: { keys: Array<AppleJwk> } | undefined;
+let cachedAppleKeysFetchedAt = 0;
+
+function formatAppleJwk(raw?: unknown): AppleJwk | undefined {
+  const dict = formatDict(raw);
+  if (dict === undefined) {
+    return undefined;
+  }
+  const kty = formatUnknownString(dict['kty']);
+  const kid = formatUnknownString(dict['kid']);
+  const n = formatUnknownString(dict['n']);
+  const e = formatUnknownString(dict['e']);
+  const alg = formatUnknownString(dict['alg']);
+  const use = formatUnknownString(dict['use']);
+  if (kty !== 'RSA' || kid === undefined || n === undefined || e === undefined) {
+    return undefined;
+  }
+  const jwk: AppleJwk = {
+    kty: 'RSA',
+    kid,
+    n,
+    e,
+  };
+  if (alg !== undefined) {
+    jwk.alg = alg;
+  }
+  if (use !== undefined) {
+    jwk.use = use;
+  }
+  return jwk;
+}
+
 async function fetchAppleKeys(): Promise<{ keys: Array<AppleJwk> }> {
-  if (cachedAppleKeys !== undefined && Date.now() - cachedAppleKeysFetchedAt < 60 * 60 * 1000) {
+  if (cachedAppleKeys !== undefined && Date.now() - cachedAppleKeysFetchedAt < DURATION.APPLE_KEYS_CACHE_TTL_MS) {
     return cachedAppleKeys;
   }
   return new Promise((resolve, reject) => {
@@ -42,34 +72,21 @@ async function fetchAppleKeys(): Promise<{ keys: Array<AppleJwk> }> {
         });
         res.on('end', () => {
           try {
-            const parsed = JSON.parse(data);
-            const parsedDict = formatDict(parsed);
-            if (parsedDict === undefined) {
-              throw new Error('Apple keys not an object');
+            const parsed = formatDict(JSON.parse(data));
+            const rawKeys = formatArray(parsed?.['keys']);
+            if (parsed === undefined || rawKeys === undefined) {
+              throw new Error('keys missing');
             }
-            const keysArrayUnknown = formatArray(parsedDict['keys']);
-            if (keysArrayUnknown === undefined) {
-              throw new Error('Apple keys missing');
-            }
-
             const keys: AppleJwk[] = [];
-            keysArrayUnknown.forEach((key) => {
-              const keyDict = formatDict(key);
-              const kid = formatUnknownString(keyDict?.['kid']);
-              const kty = formatUnknownString(keyDict?.['kty']);
-              const n = formatUnknownString(keyDict?.['n']);
-              const e = formatUnknownString(keyDict?.['e']);
-              const alg = formatUnknownString(keyDict?.['alg']);
-              const use = formatUnknownString(keyDict?.['use']);
-
-              if (kty === 'RSA' && kid !== undefined && n !== undefined && e !== undefined) {
-                const appleKey: AppleJwk = { kty: 'RSA', kid, n, e };
-                if (alg !== undefined) appleKey.alg = alg;
-                if (use !== undefined) appleKey.use = use;
-                keys.push(appleKey);
+            rawKeys.forEach((key) => {
+              const formatted = formatAppleJwk(key);
+              if (formatted !== undefined) {
+                keys.push(formatted);
               }
             });
-
+            if (keys.length === 0) {
+              throw new Error('no valid keys');
+            }
             const json = { keys };
             cachedAppleKeys = json;
             cachedAppleKeysFetchedAt = Date.now();

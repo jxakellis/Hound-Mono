@@ -5,17 +5,18 @@ import { DatabasePools, getPoolConnection } from '../database/databaseConnection
 import { type ResultSetHeader, databaseQuery } from '../database/databaseQuery.js';
 import { formatUnknownString, formatKnownString } from '../format/formatObject.js';
 import { HoundError, ERROR_CODES } from '../config/errors.js';
+import { LENGTH } from '../config/constants.js';
 
 // Outputs request to the console and logs to database
 async function logRequest(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
   try {
-    const ip = formatUnknownString(req.ip, 32);
+    const ip = formatUnknownString(req.ip, LENGTH.REQUEST.IP);
 
-    const method = formatUnknownString(req.method, 6);
+    const method = formatUnknownString(req.method, LENGTH.REQUEST.METHOD);
 
-    const originalUrl = formatUnknownString(req.originalUrl, 500);
+    const originalUrl = formatUnknownString(req.originalUrl, LENGTH.REQUEST.ORIGINAL_URL);
 
-    const body = formatUnknownString(JSON.stringify(req.body), 2000);
+    const body = formatUnknownString(JSON.stringify(req.body), LENGTH.REQUEST.BODY);
 
     requestLogger.debug(`Request for ${method} ${originalUrl}`);
 
@@ -96,7 +97,7 @@ async function addAppVersionToLogRequest(requestId: number, appVersion: string):
                 SET requestAppVersion = ?
                 WHERE requestId = ?`,
       [
-        formatKnownString(appVersion, 10),
+        formatKnownString(appVersion, LENGTH.REQUEST.APP_VERSION),
         requestId,
       ],
     ).finally(() => {
@@ -125,7 +126,7 @@ async function addUserActivityToLatestRequestDate(requestId: number, authUserId:
       generalPoolConnection,
       'UPDATE users SET userLatestRequestDate = UTC_TIMESTAMP(3) WHERE userId = ?',
       [
-        formatKnownString(authUserId, 64),
+        formatKnownString(authUserId, LENGTH.REQUEST.USER_ID),
       ],
     ).finally(() => {
       generalPoolConnection.release();
@@ -155,7 +156,7 @@ async function addUserIdToLogRequest(requestId: number, authUserId: string): Pro
                       SET requestUserId = ?
                       WHERE requestId = ?`,
       [
-        formatKnownString(authUserId, 64),
+        formatKnownString(authUserId, LENGTH.REQUEST.USER_ID),
         requestId,
       ],
     ).finally(() => {
@@ -186,7 +187,7 @@ async function addFamilyIdToLogRequest(requestId: number, authFamilyId: string):
                             SET requestFamilyId = ?
                             WHERE requestId = ?`,
       [
-        formatKnownString(authFamilyId, 64),
+        formatKnownString(authFamilyId, LENGTH.REQUEST.FAMILY_ID),
         requestId,
       ],
     ).finally(() => {

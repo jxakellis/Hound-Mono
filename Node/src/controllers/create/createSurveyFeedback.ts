@@ -4,6 +4,7 @@ import { type NotYetCreatedSurveyFeedbackCancelSubscriptionRow, type SurveyFeedb
 import { type NotYetCreatedSurveyFeedbackAppExperienceRow, type SurveyFeedbackAppExperienceRow } from '../../main/types/rows/SurveyFeedbackAppExperienceRow.js';
 import { formatKnownString } from '../../main/format/formatObject.js';
 import { ERROR_CODES, HoundError } from '../../main/config/errors.js';
+import { LENGTH } from '../../main/config/constants.js';
 
 async function createSurveyFeedbackForCancelSubscription(databaseConnection: Queryable, surveyFeedbackCancelSubscription: SurveyFeedbackCancelSubscriptionRow): Promise<void> {
   // If there is a placeholder transactionId of -1, then leave the value as null so that we don't try to insert this value
@@ -31,7 +32,11 @@ async function createSurveyFeedbackForCancelSubscription(databaseConnection: Que
       // none, default values
       surveyFeedbackCancelSubscription.surveyFeedbackId,
       activeSubscriptionTransactionId,
-      surveyFeedbackCancelSubscription.surveyFeedbackUserCancellationReason, formatKnownString(surveyFeedbackCancelSubscription.surveyFeedbackUserCancellationFeedback, 1000),
+      surveyFeedbackCancelSubscription.surveyFeedbackUserCancellationReason,
+      formatKnownString(
+        surveyFeedbackCancelSubscription.surveyFeedbackUserCancellationFeedback,
+        LENGTH.SURVEY.USER_CANCELLATION_FEEDBACK,
+      ),
     ],
   );
 }
@@ -51,7 +56,11 @@ async function createSurveyFeedbackForAppExperience(databaseConnection: Queryabl
     [
       // none, default values
       surveyFeedbackAppExperience.surveyFeedbackId,
-      surveyFeedbackAppExperience.surveyFeedbackAppExperienceNumberOfStars, formatKnownString(surveyFeedbackAppExperience.surveyFeedbackAppExperienceFeedback, 1000),
+      surveyFeedbackAppExperience.surveyFeedbackAppExperienceNumberOfStars,
+      formatKnownString(
+        surveyFeedbackAppExperience.surveyFeedbackAppExperienceFeedback,
+        LENGTH.SURVEY.APP_EXPERIENCE_FEEDBACK,
+      ),
     ],
   );
 }
@@ -81,8 +90,22 @@ async function createSurveyFeedbackForSurveyFeedback(
     [
       surveyFeedback.userId, surveyFeedback.familyId,
       surveyFeedback.surveyFeedbackType,
-      formatKnownString(surveyFeedback.surveyFeedbackDeviceMetricModel, 100), formatKnownString(surveyFeedback.surveyFeedbackDeviceMetricSystemVersion, 10),
-      formatKnownString(surveyFeedback.surveyFeedbackDeviceMetricAppVersion, 10), formatKnownString(surveyFeedback.surveyFeedbackDeviceMetricLocale, 100),
+      formatKnownString(
+        surveyFeedback.surveyFeedbackDeviceMetricModel,
+        LENGTH.SURVEY.DEVICE_MODEL,
+      ),
+      formatKnownString(
+        surveyFeedback.surveyFeedbackDeviceMetricSystemVersion,
+        LENGTH.SURVEY.DEVICE_SYSTEM_VERSION,
+      ),
+      formatKnownString(
+        surveyFeedback.surveyFeedbackDeviceMetricAppVersion,
+        LENGTH.SURVEY.DEVICE_APP_VERSION,
+      ),
+      formatKnownString(
+        surveyFeedback.surveyFeedbackDeviceMetricLocale,
+        LENGTH.SURVEY.DEVICE_LOCALE,
+      ),
     ],
   );
 

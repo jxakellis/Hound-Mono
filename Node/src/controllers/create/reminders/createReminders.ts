@@ -1,7 +1,7 @@
 import { type DogRemindersRow, type NotYetCreatedDogRemindersRow } from '../../../main/types/rows/DogRemindersRow.js';
 
 import { type Queryable, type ResultSetHeader, databaseQuery } from '../../../main/database/databaseQuery.js';
-import { LIMIT } from '../../../main/config/constants.js';
+import { LIMIT, LENGTH } from '../../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { getAllRemindersForDogUUID } from '../../get/reminders/getReminders.js';
 import { createMultipleReminderRecipients } from './createReminderRecipient.js';
@@ -58,9 +58,13 @@ async function createSingleReminder(
             ?
             )`,
     [
-      reminder.dogUUID,
-      reminder.reminderUUID,
-      reminder.reminderActionTypeId, formatKnownString(reminder.reminderCustomActionName, 32), reminder.reminderType, reminder.reminderIsTriggerResult, reminder.reminderIsEnabled,
+      formatKnownString(reminder.dogUUID, LENGTH.DOG.UUID),
+      formatKnownString(reminder.reminderUUID, LENGTH.REMINDER.UUID),
+      reminder.reminderActionTypeId,
+      formatKnownString(reminder.reminderCustomActionName, LENGTH.REMINDER.CUSTOM_ACTION_NAME),
+      reminder.reminderType,
+      reminder.reminderIsTriggerResult,
+      reminder.reminderIsEnabled,
       reminder.reminderExecutionBasis, reminder.reminderExecutionDate,
       reminder.reminderCreatedBy,
       reminder.snoozeExecutionInterval,

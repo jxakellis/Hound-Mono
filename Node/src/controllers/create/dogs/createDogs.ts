@@ -1,5 +1,5 @@
 import { type Queryable, type ResultSetHeader, databaseQuery } from '../../../main/database/databaseQuery.js';
-import { LIMIT } from '../../../main/config/constants.js';
+import { LIMIT, LENGTH } from '../../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { type NotYetCreatedDogsRow } from '../../../main/types/rows/DogsRow.js';
 import { getAllDogsForFamilyId } from '../../get/dogs/getDogs.js';
@@ -36,8 +36,8 @@ async function createDogForFamilyId(databaseConnection: Queryable, dog: NotYetCr
           )`,
     [
       dog.familyId,
-      formatKnownString(dog.dogUUID, 36),
-      formatKnownString(dog.dogName, 32),
+      formatKnownString(dog.dogUUID, LENGTH.DOG.UUID),
+      formatKnownString(dog.dogName, LENGTH.DOG.NAME),
       dog.dogCreatedBy,
     ],
   );
