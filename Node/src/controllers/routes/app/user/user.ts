@@ -6,7 +6,7 @@ import { updateUserForUserId } from '../../../update/users/updateUser.js';
 import { deleteUserForUserId } from '../../../delete/users/deleteUser.js';
 import { ERROR_CODES, HoundError } from '../../../../main/config/errors.js';
 
-import { formatNumber, formatUnknownString } from '../../../../main/format/formatObject.js';
+import { formatDict, formatNumber, formatUnknownString } from '../../../../main/format/formatObject.js';
 import { verifyGoogleIdToken } from '../../../get/auth/getGoogleId.js';
 import { verifyAppleIdToken } from '../../../get/auth/getAppleId.js';
 
@@ -44,11 +44,18 @@ async function createUser(req: express.Request, res: express.Response): Promise<
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', createUser, ERROR_CODES.VALUE.MISSING);
     }
+    const dict = formatDict(req.body);
+    if (dict === undefined || dict === null) {
+      throw new HoundError('Invalid request body', createUser, ERROR_CODES.VALUE.INVALID);
+    }
 
     // Determine user identity either from idToken or legacy userIdentifier header
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const idToken = formatUnknownString(req.body['idToken']);
-    const userIdentifier = formatUnknownString(req.headers['houndheader-useridentifier']);
+    const idToken = formatUnknownString(dict['idToken']);
+    let userIdentifier: string | undefined;
+    if (idToken === undefined || idToken === null) {
+      userIdentifier = formatUnknownString(req.headers['houndheader-useridentifier']);
+    }
     let sub: string | undefined;
     let userEmail: string | undefined;
     let userEmailVerified = false;
@@ -61,8 +68,8 @@ async function createUser(req: express.Request, res: express.Response): Promise<
         sub = identity.sub;
         userEmail = formatUnknownString(identity.email);
         userEmailVerified = identity.emailVerified ?? false;
-        userFirstName = formatUnknownString(identity.givenName) ?? formatUnknownString(req.body['userFirstName']);
-        userLastName = formatUnknownString(identity.familyName) ?? formatUnknownString(req.body['userLastName']);
+        userFirstName = formatUnknownString(identity.givenName) ?? formatUnknownString(dict['userFirstName']);
+        userLastName = formatUnknownString(identity.familyName) ?? formatUnknownString(dict['userLastName']);
       }
       catch {
         const identity = await verifyAppleIdToken(idToken).catch(() => undefined);
@@ -73,58 +80,39 @@ async function createUser(req: express.Request, res: express.Response): Promise<
         userEmail = formatUnknownString(identity.email);
         userEmailVerified = identity.emailVerified ?? false;
         // Apple tokens do not include name information
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        userFirstName = formatUnknownString(req.body['userFirstName']);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        userLastName = formatUnknownString(req.body['userLastName']);
+        userFirstName = formatUnknownString(dict['userFirstName']);
+        userLastName = formatUnknownString(dict['userLastName']);
       }
     }
     else {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      userEmail = formatUnknownString(req.body['userEmail']);
+      userEmail = formatUnknownString(dict['userEmail']);
       userEmailVerified = false;
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      userFirstName = formatUnknownString(req.body['userFirstName']);
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      userLastName = formatUnknownString(req.body['userLastName']);
+      userFirstName = formatUnknownString(dict['userFirstName']);
+      userLastName = formatUnknownString(dict['userLastName']);
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userNotificationToken = formatUnknownString(req.body['userNotificationToken']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationIsNotificationEnabled = formatNumber(req.body['userConfigurationIsNotificationEnabled']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationIsLoudNotificationEnabled = formatNumber(req.body['userConfigurationIsLoudNotificationEnabled']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationIsLogNotificationEnabled = formatNumber(req.body['userConfigurationIsLogNotificationEnabled']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationIsReminderNotificationEnabled = formatNumber(req.body['userConfigurationIsReminderNotificationEnabled']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationMeasurementSystem = formatNumber(req.body['userConfigurationMeasurementSystem']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationInterfaceStyle = formatNumber(req.body['userConfigurationInterfaceStyle']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationIsHapticsEnabled = formatNumber(req.body['userConfigurationIsHapticsEnabled']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationUsesDeviceTimeZone = formatNumber(req.body['userConfigurationUsesDeviceTimeZone']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationUserTimeZone = formatUnknownString(req.body['userConfigurationUserTimeZone']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationDeviceTimeZone = formatUnknownString(req.body['userConfigurationDeviceTimeZone']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationSnoozeLength = formatNumber(req.body['userConfigurationSnoozeLength']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationNotificationSound = formatUnknownString(req.body['userConfigurationNotificationSound']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationIsSilentModeEnabled = formatNumber(req.body['userConfigurationIsSilentModeEnabled']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationSilentModeStartHour = formatNumber(req.body['userConfigurationSilentModeStartHour']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationSilentModeEndHour = formatNumber(req.body['userConfigurationSilentModeEndHour']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationSilentModeStartMinute = formatNumber(req.body['userConfigurationSilentModeStartMinute']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const userConfigurationSilentModeEndMinute = formatNumber(req.body['userConfigurationSilentModeEndMinute']);
+    if (sub === undefined && userIdentifier === undefined) {
+      throw new HoundError('userIdentifier or idToken missing', createUser, ERROR_CODES.VALUE.MISSING);
+    }
+
+    const userNotificationToken = formatUnknownString(dict['userNotificationToken']);
+    const userConfigurationIsNotificationEnabled = formatNumber(dict['userConfigurationIsNotificationEnabled']);
+    const userConfigurationIsLoudNotificationEnabled = formatNumber(dict['userConfigurationIsLoudNotificationEnabled']);
+    const userConfigurationIsLogNotificationEnabled = formatNumber(dict['userConfigurationIsLogNotificationEnabled']);
+    const userConfigurationIsReminderNotificationEnabled = formatNumber(dict['userConfigurationIsReminderNotificationEnabled']);
+    const userConfigurationMeasurementSystem = formatNumber(dict['userConfigurationMeasurementSystem']);
+    const userConfigurationInterfaceStyle = formatNumber(dict['userConfigurationInterfaceStyle']);
+    const userConfigurationIsHapticsEnabled = formatNumber(dict['userConfigurationIsHapticsEnabled']);
+    const userConfigurationUsesDeviceTimeZone = formatNumber(dict['userConfigurationUsesDeviceTimeZone']);
+    const userConfigurationUserTimeZone = formatUnknownString(dict['userConfigurationUserTimeZone']);
+    const userConfigurationDeviceTimeZone = formatUnknownString(dict['userConfigurationDeviceTimeZone']);
+    const userConfigurationSnoozeLength = formatNumber(dict['userConfigurationSnoozeLength']);
+    const userConfigurationNotificationSound = formatUnknownString(dict['userConfigurationNotificationSound']);
+    const userConfigurationIsSilentModeEnabled = formatNumber(dict['userConfigurationIsSilentModeEnabled']);
+    const userConfigurationSilentModeStartHour = formatNumber(dict['userConfigurationSilentModeStartHour']);
+    const userConfigurationSilentModeEndHour = formatNumber(dict['userConfigurationSilentModeEndHour']);
+    const userConfigurationSilentModeStartMinute = formatNumber(dict['userConfigurationSilentModeStartMinute']);
+    const userConfigurationSilentModeEndMinute = formatNumber(dict['userConfigurationSilentModeEndMinute']);
 
     if (userConfigurationIsNotificationEnabled === undefined || userConfigurationIsNotificationEnabled === null) {
       throw new HoundError('userConfigurationIsNotificationEnabled missing', createUser, ERROR_CODES.VALUE.MISSING);
