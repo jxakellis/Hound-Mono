@@ -2,7 +2,6 @@ import { type Queryable, databaseQuery } from '../../../main/database/databaseQu
 import { hash } from '../../../main/format/hash.js';
 import { type UserConfigurationRow } from '../../../main/types/rows/UserConfigurationRow.js';
 
-// TODO FUTURE we should merge the user config and user information into 1 table.
 async function updateUserNotificationToken(
   databaseConnection: Queryable,
   userId: string,

@@ -135,7 +135,7 @@ enum AuthManager: UserDefaultPersistable {
         completion: @escaping (LoginResult) -> Void,
         accountCreationAttempted: Bool
     ) {
-        // TODO we need to handle failing logins better. reauthenticating is great. however, if reauth fails (so the user needs to login to google/apple again, we need to direct them to the login page. ideally, this just means dismissing to server sync page which then will open the login page.
+        // TODO AUTH we need to handle failing logins better. reauthenticating is great. however, if reauth fails (so the user needs to login to google/apple again, we need to direct them to the login page. ideally, this just means dismissing to server sync page which then will open the login page.
         let name = error?.name
         if name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
             guard accountCreationAttempted == false else {

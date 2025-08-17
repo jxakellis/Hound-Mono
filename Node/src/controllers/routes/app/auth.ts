@@ -6,7 +6,7 @@ import { HoundError, ERROR_CODES } from '../../../main/config/errors.js';
 import { revokeAllTokensForUser, revokeSingleTokensForUser, rotateRefreshToken } from '../../../controllers/update/auth/updateToken.js';
 import { createRefreshToken } from '../../../controllers/create/auth/createToken.js';
 import { generateRefreshTokenString, hashRefreshToken, signUserIdToAccessToken } from '../../../main/types/rows/RefreshTokenRow.js';
-import { getPublicUserForSub } from '../../../controllers/get/users/getUser.js';
+import { getPublicUserForSub, getPublicUserForUserIdentifier } from '../../../controllers/get/users/getUser.js';
 import { verifyGoogleIdToken } from '../../../controllers/get/auth/getGoogleId.js';
 import { verifyAppleIdToken } from '../../../controllers/get/auth/getAppleId.js';
 import { HTTP_STATUS } from '../../../main/config/constants.js';
@@ -44,7 +44,14 @@ async function handleThirdPartyLogin(
       throw code;
     }
 
-    const user = await getPublicUserForSub(databaseConnection, identity.sub);
+    let user;
+    if (provider === 'Google') {
+      user = await getPublicUserForSub(databaseConnection, identity.sub);
+    }
+    else if (provider === 'Apple') {
+      user = await getPublicUserForUserIdentifier(databaseConnection, identity.sub);
+    }
+
     if (user === undefined) {
       throw new HoundError('No user found or invalid permissions', handleThirdPartyLogin, ERROR_CODES.PERMISSION.NO.USER);
     }

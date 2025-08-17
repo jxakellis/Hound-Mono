@@ -107,7 +107,7 @@ class LimitExceededViewController: BluePawVC {
             upgradeSubscriptionOrBackButton.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 35),
             upgradeSubscriptionOrBackButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             upgradeSubscriptionOrBackButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            upgradeSubscriptionOrBackButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: contentView),
+            upgradeSubscriptionOrBackButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
             upgradeSubscriptionOrBackButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
         ])
     }
