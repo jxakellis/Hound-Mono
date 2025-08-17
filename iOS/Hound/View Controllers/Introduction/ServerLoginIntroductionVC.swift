@@ -30,7 +30,6 @@ final class ServerLoginIntroductionVC: HoundViewController,
         }
 
         // Persist Apple ID info (only available on first sign–in) into UserInformation & UserDefaults
-        UserInformation.userIdentifier = appleIDCredential.user
         UserInformation.userEmail = appleIDCredential.email ?? UserInformation.userEmail
         UserInformation.userFirstName = appleIDCredential.fullName?.givenName ?? UserInformation.userFirstName
         UserInformation.userLastName = appleIDCredential.fullName?.familyName ?? UserInformation.userLastName
@@ -64,9 +63,8 @@ final class ServerLoginIntroductionVC: HoundViewController,
 
     private let introductionView = HoundIntroductionView()
 
-    /// "Sign In/Up with Apple" button; its type depends on whether userIdentifier exists
     private lazy var signInWithAppleButton: ASAuthorizationAppleIDButton = {
-        let buttonType: ASAuthorizationAppleIDButton.ButtonType = (UserInformation.userIdentifier != nil) ? .signIn : .signUp
+        let buttonType: ASAuthorizationAppleIDButton.ButtonType = .continue
         let button = ASAuthorizationAppleIDButton(type: buttonType, style: .whiteOutline)
         button.translatesAutoresizingMaskIntoConstraints = false
         button.layer.cornerRadius = CGFloat.greatestFiniteMagnitude
@@ -121,18 +119,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         introductionView.backgroundImageView.image = UIImage(named: "darkTealMeadowsMenWalkingDogs")
 
         introductionView.pageHeaderLabel.text = "Welcome to Hound"
-
-        if UserInformation.userIdentifier != nil {
-            introductionView.pageDescriptionLabel.text = """
-            Sign in to your existing Hound account below. If you don't have one, \
-            creating or joining a family will come soon...
-            """
-        }
-        else {
-            introductionView.pageDescriptionLabel.text = """
-            Create your Hound account below. Creating or joining a family will come soon...
-            """
-        }
+        introductionView.pageDescriptionLabel.text = "Create or Sign in to your existing Hound account below. Creating or joining a family will come soon..."
     }
 
     // MARK: - Functions

@@ -1,9 +1,9 @@
 import express from 'express';
+import jwt from 'jsonwebtoken';
 import { addUserActivityToLatestRequestDate, addUserIdToLogRequest } from '../../logging/logRequest.js';
 import { formatDict, formatUnknownString } from '../../format/formatObject.js';
 import { HoundError, ERROR_CODES } from '../../config/errors.js';
 import { hash } from '../../format/hash.js';
-import jwt from 'jsonwebtoken';
 import { ENV } from '../../config/env.js';
 
 import { updateUserForUserIdentifierHashedUserIdentifier } from '../../../controllers/update/users/updateUser.js';
@@ -38,7 +38,10 @@ async function validateAndAttachUserId(req: express.Request, res: express.Respon
       const token = authHeader.replace('Bearer ', '');
       let decoded;
       try {
-        decoded = jwt.verify(token, ENV.HOUND_JWT_SECRET);
+        decoded = jwt.verify(token, ENV.HOUND_JWT_SECRET, {
+          issuer: 'hound',
+          audience: ENV.APP_BUNDLE_ID,
+        });
       }
       catch (error) {
         if (error instanceof jwt.TokenExpiredError) {

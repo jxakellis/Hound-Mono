@@ -17,11 +17,6 @@ final class UserInformation: UserDefaultPersistable {
     static func persist(toUserDefaults: UserDefaults) {
         let keychain = KeychainSwift()
 
-        if let userIdentifier = UserInformation.userIdentifier {
-            keychain.set(userIdentifier, forKey: Constant.Key.userIdentifier.rawValue)
-            UserDefaults.standard.set(userIdentifier, forKey: Constant.Key.userIdentifier.rawValue)
-        }
-
         if let email = UserInformation.userEmail {
             keychain.set(email, forKey: Constant.Key.userEmail.rawValue)
             UserDefaults.standard.set(email, forKey: Constant.Key.userEmail.rawValue)
@@ -48,12 +43,6 @@ final class UserInformation: UserDefaultPersistable {
     static func load(fromUserDefaults: UserDefaults) {
         // These values are retrieved from Sign In With Apple so therefore need to be persisted specially. All other values can be retrieved using these values.
         let keychain = KeychainSwift()
-
-        UserInformation.userIdentifier =
-            keychain.get(Constant.Key.userIdentifier.rawValue)
-                ?? fromUserDefaults.value(forKey: Constant.Key.userIdentifier.rawValue) as? String
-                ?? Constant.Development.developmentDatabaseTestUserIdentifier
-                ?? UserInformation.userIdentifier
 
         UserInformation.userEmail =
             keychain.get(Constant.Key.userEmail.rawValue)
@@ -84,8 +73,6 @@ final class UserInformation: UserDefaultPersistable {
     // MARK: - Properties
 
     static var userId: String?
-
-    static var userIdentifier: String?
 
     static var familyId: String?
 

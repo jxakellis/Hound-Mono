@@ -8,6 +8,7 @@
 
 import Foundation
 import KeychainSwift
+import GoogleSignIn
 
 /// Represents which sign in method is currently active for the user.
 enum SignInMethod: String {
@@ -200,12 +201,14 @@ enum AuthManager: UserDefaultPersistable {
     private static var refreshInProgress = false
     private static var refreshWaiters: [(Bool) -> Void] = []
 
-    /// Ensures that the current access token exists and is not expired. Returns
-    /// true in the completion handler if a valid token is available.
+    /// Ensures that the current access token exists and is not expired. This
+    /// check subtracts 30 seconds from the server-provided expiration to
+    /// account for potential clock skew and proactively refresh the token.
+    /// Returns true in the completion handler if a valid token is available.
     static func ensureAccessTokenValid(completion: @escaping (Bool) -> Void) {
         if let token = AuthManager.accessToken,
            let exp = AuthManager.accessTokenExpiration,
-           exp > Date() {
+           exp > Date().addingTimeInterval(30) {
             completion(true)
             return
         }
@@ -236,19 +239,31 @@ enum AuthManager: UserDefaultPersistable {
     }
 
     /// Called when server indicates token is invalid. Attempts to reauthenticate
-    /// using stored credentials. Returns true on success.
+    /// using stored credentials, refreshing provider tokens if needed. Returns
+    /// true on success.
     static func reauthenticate(completion: @escaping (Bool) -> Void) {
         switch AuthManager.signInMethod {
         case .google:
-            guard let idToken = AuthManager.idToken else {
-                completion(false)
-                return
-            }
-            AuthManager.accessToken = nil
-            AuthManager.refreshToken = nil
-            AuthManager.accessTokenExpiration = nil
-            loginWithGoogle(idToken: idToken) { result in
-                completion(result == .success)
+            GIDSignIn.sharedInstance.restorePreviousSignIn { user, error in
+                guard error == nil, let user = user else {
+                    completion(false)
+                    return
+                }
+                user.refreshTokensIfNeeded { refreshedUser, refreshError in
+                    guard refreshError == nil,
+                          let refreshedUser = refreshedUser,
+                          let idToken = refreshedUser.idToken?.tokenString
+                    else {
+                        completion(false)
+                        return
+                    }
+                    AuthManager.accessToken = nil
+                    AuthManager.refreshToken = nil
+                    AuthManager.accessTokenExpiration = nil
+                    loginWithGoogle(idToken: idToken) { result in
+                        completion(result == .success)
+                    }
+                }
             }
         case .apple:
             guard let idToken = AuthManager.idToken else {

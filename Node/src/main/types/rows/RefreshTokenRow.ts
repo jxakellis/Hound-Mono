@@ -25,12 +25,24 @@ type RefreshTokenRow = {
 };
 
 function signUserIdToAccessToken(userId: string): string {
-  return jwt.sign({ userId }, ENV.HOUND_JWT_SECRET, { algorithm: 'HS256', expiresIn: DURATION.ACCESS_TOKEN_EXPIRES_IN });
+  return jwt.sign(
+    { userId },
+    ENV.HOUND_JWT_SECRET,
+    {
+      algorithm: 'HS256',
+      expiresIn: DURATION.ACCESS_TOKEN_EXPIRES_IN,
+      issuer: 'hound',
+      audience: ENV.APP_BUNDLE_ID,
+    },
+  );
 }
 
 function extractUserIdFromAccessToken(token: string): string | undefined {
   try {
-    const decoded = jwt.verify(token, ENV.HOUND_JWT_SECRET);
+    const decoded = jwt.verify(token, ENV.HOUND_JWT_SECRET, {
+      issuer: 'hound',
+      audience: ENV.APP_BUNDLE_ID,
+    });
     const dict = formatDict(decoded);
     const userId = formatUnknownString(dict?.['userId']);
     return userId;

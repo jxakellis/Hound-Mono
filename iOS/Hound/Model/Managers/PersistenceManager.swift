@@ -121,15 +121,10 @@ enum PersistenceManager {
         UserDefaults.standard.set(LocalConfiguration.localPreviousDatesUserReviewRequested, forKey: Constant.Key.localPreviousDatesUserReviewRequested.rawValue)
     }
 
-    /// Removes values stored in the keychain and UserDefaults for userIdentifier and userId. Additionally, invokes clearStorageToRejoinFamily().
+    /// Removes values stored in the keychain and UserDefaults for userId. Additionally, invokes clearStorageToRejoinFamily().
     static func clearStorageToReloginToAccount() {
         /// We write these changes to storage immediately. If not, could cause funky issues if not persisted.
         let keychain = KeychainSwift()
-
-        // Clear userIdentifier out of storage so user is forced to login page again
-        UserInformation.userIdentifier = nil
-        keychain.delete(Constant.Key.userIdentifier.rawValue)
-        UserDefaults.standard.removeObject(forKey: Constant.Key.userIdentifier.rawValue)
 
         UserInformation.userId = nil
         keychain.delete(Constant.Key.userId.rawValue)

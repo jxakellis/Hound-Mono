@@ -49,7 +49,6 @@ public enum KeyConstant: String {
 
     // client and server
     case userId
-    case userIdentifier
     case userAppAccountToken
     case userEmail
     case userFirstName
