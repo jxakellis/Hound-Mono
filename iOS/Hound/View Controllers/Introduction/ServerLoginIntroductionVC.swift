@@ -11,40 +11,40 @@ import GoogleSignIn
 import UIKit
 
 final class ServerLoginIntroductionVC: HoundViewController,
-    ASAuthorizationControllerDelegate,
-    ASAuthorizationControllerPresentationContextProviding,
-    UITextFieldDelegate {
+                                       ASAuthorizationControllerDelegate,
+                                       ASAuthorizationControllerPresentationContextProviding,
+                                       UITextFieldDelegate {
     // MARK: - ASAuthorizationControllerPresentationContextProviding
-
+    
     func presentationAnchor(for _: ASAuthorizationController) -> ASPresentationAnchor {
         // Return the window into which the authorization controller should present
         return view.window ?? ASPresentationAnchor()
     }
-
+    
     // MARK: - ASAuthorizationControllerDelegate
-
+    
     func authorizationController(controller _: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
         guard let appleIDCredential = authorization.credential as? ASAuthorizationAppleIDCredential else {
             Constant.Error.SignInWithAppleError.other().alert()
             return
         }
-
+        
         // Persist Apple ID info (only available on first sign–in) into UserInformation & UserDefaults
         UserInformation.userEmail = appleIDCredential.email ?? UserInformation.userEmail
         UserInformation.userFirstName = appleIDCredential.fullName?.givenName ?? UserInformation.userFirstName
         UserInformation.userLastName = appleIDCredential.fullName?.familyName ?? UserInformation.userLastName
         UserInformation.persist()
-
+        
         guard let tokenData = appleIDCredential.identityToken,
               let idToken = String(data: tokenData, encoding: .utf8)
         else {
             Constant.Error.SignInWithAppleError.notSignedIn().alert()
             return
         }
-
+        
         signInWithApple(idToken: idToken)
     }
-
+    
     func authorizationController(controller _: ASAuthorizationController, didCompleteWithError error: Error) {
         // Handle errors from Sign In with Apple
         guard let authError = error as? ASAuthorizationError else { return }
@@ -58,11 +58,11 @@ final class ServerLoginIntroductionVC: HoundViewController,
             Constant.Error.SignInWithAppleError.other().alert()
         }
     }
-
+    
     // MARK: - Elements
-
+    
     private let introductionView = HoundIntroductionView()
-
+    
     private lazy var signInWithAppleButton: ASAuthorizationAppleIDButton = {
         let buttonType: ASAuthorizationAppleIDButton.ButtonType = .continue
         let button = ASAuthorizationAppleIDButton(type: buttonType, style: .whiteOutline)
@@ -74,68 +74,74 @@ final class ServerLoginIntroductionVC: HoundViewController,
         button.layer.borderColor = HoundBorderStyle.labelBorder.borderColor.cgColor
         return button
     }()
-
-    private lazy var signInWithGoogleButton: GIDSignInButton = {
-        let button = GIDSignInButton()
+    
+    private lazy var signInWithGoogleButton: HoundButton = {
+        let button = HoundButton()
+        // TODO make this appear more google like. this needs a custom image for google or something
+        button.setTitle("Continue with Google", for: .normal)
+        button.setTitleColor(.label, for: .normal)
+        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.backgroundColor = UIColor.systemBackground
+        button.applyStyle(.labelBorder)
         button.addTarget(self, action: #selector(didTouchUpInsideSignInWithGoogle), for: .touchUpInside)
         return button
     }()
-
+    
     @objc private func didTouchUpInsideSignInWithGoogle() {
         GIDSignIn.sharedInstance.signIn(withPresenting: self) { result, error in
             guard error == nil, let user = result?.user, let idToken = user.idToken?.tokenString else {
                 Constant.Error.GeneralResponseError.getNoResponse().alert()
                 return
             }
-
+            
             UserInformation.userEmail = user.profile?.email
             UserInformation.userFirstName = user.profile?.givenName
             UserInformation.userLastName = user.profile?.familyName
             UserInformation.persist()
-
+            
             self.signInWithGoogle(idToken: idToken)
         }
     }
-
+    
     /// Stack view containing sign-in button and description
     private var signInStack: UIStackView!
-
+    
     // MARK: - Main
-
+    
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
         modalPresentationStyle = .fullScreen
     }
-
+    
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
-
+        
         introductionView.backgroundImageView.image = UIImage(named: "darkTealMeadowsMenWalkingDogs")
-
+        
         introductionView.pageHeaderLabel.text = "Welcome to Hound"
         // TODO TEXT reword this a bit
         introductionView.pageDescriptionLabel.text = "Create or sign in to your Hound account below. Creating or joining a family will come soon..."
     }
-
+    
     // MARK: - Functions
-
+    
     @objc private func didTouchUpInsideSignInWithApple() {
         let appleIDProvider = ASAuthorizationAppleIDProvider()
         let request = appleIDProvider.createRequest()
         request.requestedScopes = [.fullName, .email]
-
+        
         let authorizationController = ASAuthorizationController(authorizationRequests: [request])
         authorizationController.delegate = self
         authorizationController.presentationContextProvider = self
         authorizationController.performRequests()
     }
-
+    
     private func signInWithApple(idToken: String) {
         PresentationManager.beginFetchingInformationIndicator()
         AuthManager.loginWithApple(idToken: idToken) { loginResult in
@@ -167,7 +173,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
             }
         }
     }
-
+    
     private func signInWithGoogle(idToken: String) {
         PresentationManager.beginFetchingInformationIndicator()
         AuthManager.loginWithGoogle(idToken: idToken) { loginResult in
@@ -199,7 +205,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
             }
         }
     }
-
+    
     private func finishLogin() {
         UserRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
             PresentationManager.endFetchingInformationIndicator {
@@ -211,14 +217,14 @@ final class ServerLoginIntroductionVC: HoundViewController,
             }
         }
     }
-
+    
     // MARK: - Setup Elements
-
+    
     override func addSubViews() {
         super.addSubViews()
-
+        
         view.addSubview(introductionView)
-
+        
         signInStack = UIStackView(arrangedSubviews: [signInWithAppleButton, signInWithGoogleButton])
         signInStack.axis = .vertical
         signInStack.alignment = .center
@@ -227,10 +233,10 @@ final class ServerLoginIntroductionVC: HoundViewController,
         signInStack.translatesAutoresizingMaskIntoConstraints = false
         introductionView.contentView.addSubview(signInStack)
     }
-
+    
     override func setupConstraints() {
         super.setupConstraints()
-
+        
         // introductionView
         NSLayoutConstraint.activate([
             introductionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -238,21 +244,21 @@ final class ServerLoginIntroductionVC: HoundViewController,
             introductionView.topAnchor.constraint(equalTo: view.topAnchor),
             introductionView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
-
+        
         // signInStack
         NSLayoutConstraint.activate([
             signInStack.centerXAnchor.constraint(equalTo: introductionView.contentView.centerXAnchor),
             signInStack.centerYAnchor.constraint(equalTo: introductionView.contentView.centerYAnchor),
             signInStack.widthAnchor.constraint(equalTo: introductionView.contentView.widthAnchor)
         ])
-
+        
         // signInWithAppleButton
         NSLayoutConstraint.activate([
             signInWithAppleButton.widthAnchor.constraint(equalTo: introductionView.contentView.widthAnchor),
             signInWithAppleButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
             signInWithAppleButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
         ])
-
+        
         // signInWithAppleDescriptionLabel
         NSLayoutConstraint.activate([
             signInWithGoogleButton.widthAnchor.constraint(equalTo: introductionView.contentView.widthAnchor),
