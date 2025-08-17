@@ -160,7 +160,7 @@ async function postLogout(req: express.Request, res: express.Response): Promise<
     // dont send notifs to users that signed out on purpose
     await updateUserNotificationToken(databaseConnection, authUserId, undefined);
 
-    return res.locals.hound.sendSuccessResponse({}, HTTP_STATUS.NO_CONTENT);
+    return res.locals.hound.sendSuccessResponse('', HTTP_STATUS.SUCCESS);
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

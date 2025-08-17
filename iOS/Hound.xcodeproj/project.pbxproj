@@ -35,17 +35,6 @@
 		A2173DAE2B095CE90000C08A /* LogTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2173DAD2B095CE90000C08A /* LogTVC.swift */; };
 		A2173DB22B0970150000C08A /* TimeIntervalExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2173DB12B0970150000C08A /* TimeIntervalExtension.swift */; };
 		A218EA3227F6A5D90051159C /* NotificationPermissionsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A218EA3127F6A5D90051159C /* NotificationPermissionsManager.swift */; };
-		A21921C32A76DF7200EBF165 /* silk.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A21921B72A76DF7200EBF165 /* silk.mp3 */; };
-		A21921C42A76DF7200EBF165 /* radar.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A21921B82A76DF7200EBF165 /* radar.mp3 */; };
-		A21921C52A76DF7200EBF165 /* stargaze.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A21921B92A76DF7200EBF165 /* stargaze.mp3 */; };
-		A21921C62A76DF7200EBF165 /* waves.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A21921BA2A76DF7200EBF165 /* waves.mp3 */; };
-		A21921C72A76DF7200EBF165 /* signal.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A21921BB2A76DF7200EBF165 /* signal.mp3 */; };
-		A21921C82A76DF7200EBF165 /* presto.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A21921BC2A76DF7200EBF165 /* presto.mp3 */; };
-		A21921C92A76DF7200EBF165 /* twinkle.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A21921BD2A76DF7200EBF165 /* twinkle.mp3 */; };
-		A21921CB2A76DF7200EBF165 /* illuminate.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A21921BF2A76DF7200EBF165 /* illuminate.mp3 */; };
-		A21921CC2A76DF7200EBF165 /* sencha.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A21921C02A76DF7200EBF165 /* sencha.mp3 */; };
-		A21921CD2A76DF7200EBF165 /* circuit.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A21921C12A76DF7200EBF165 /* circuit.mp3 */; };
-		A21921CE2A76DF7200EBF165 /* silence.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A21921C22A76DF7200EBF165 /* silence.mp3 */; };
 		A2194D2E2A61E6A400A22AC7 /* SKProductExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2194D2D2A61E6A400A22AC7 /* SKProductExtension.swift */; };
 		A21AAF1A2DECD53B0077C89D /* LogActionType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21AAF192DECD5360077C89D /* LogActionType.swift */; };
 		A21AAF1C2DECD7E80077C89D /* ReminderActionType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21AAF1B2DECD7E10077C89D /* ReminderActionType.swift */; };
@@ -71,6 +60,17 @@
 		A245FD8C2E5113DD00D98900 /* LatestAppVersionRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A245FD8B2E5113D800D98900 /* LatestAppVersionRequest.swift */; };
 		A245FD8E2E514A4A00D98900 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A245FD8D2E514A4800D98900 /* AuthManager.swift */; };
 		A245FD902E514E1800D98900 /* AuthRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A245FD8F2E514E1500D98900 /* AuthRequest.swift */; };
+		A245FD9C2E5256C900D98900 /* silk.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A245FD982E5256C900D98900 /* silk.mp3 */; };
+		A245FD9D2E5256C900D98900 /* stargaze.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A245FD992E5256C900D98900 /* stargaze.mp3 */; };
+		A245FD9E2E5256C900D98900 /* twinkle.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A245FD9A2E5256C900D98900 /* twinkle.mp3 */; };
+		A245FD9F2E5256C900D98900 /* circuit.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A245FD912E5256C900D98900 /* circuit.mp3 */; };
+		A245FDA02E5256C900D98900 /* radar.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A245FD942E5256C900D98900 /* radar.mp3 */; };
+		A245FDA12E5256C900D98900 /* sencha.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A245FD952E5256C900D98900 /* sencha.mp3 */; };
+		A245FDA22E5256C900D98900 /* signal.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A245FD962E5256C900D98900 /* signal.mp3 */; };
+		A245FDA32E5256C900D98900 /* illuminate.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A245FD922E5256C900D98900 /* illuminate.mp3 */; };
+		A245FDA42E5256C900D98900 /* silence.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A245FD972E5256C900D98900 /* silence.mp3 */; };
+		A245FDA52E5256C900D98900 /* waves.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A245FD9B2E5256C900D98900 /* waves.mp3 */; };
+		A245FDA62E5256C900D98900 /* presto.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A245FD932E5256C900D98900 /* presto.mp3 */; };
 		A247B96825C883680017FE66 /* DogsTableVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A247B96725C883680017FE66 /* DogsTableVC.swift */; };
 		A249619027E3A642006CFDCC /* MainTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A249618E27E3A642006CFDCC /* MainTabBarController.swift */; };
 		A249619127E3A642006CFDCC /* HoundIntroductionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A249618F27E3A642006CFDCC /* HoundIntroductionVC.swift */; };
@@ -192,8 +192,6 @@
 		A2BAFC142E494B43004C3983 /* MappingLogActionTypeLogAttributeType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC132E494B36004C3983 /* MappingLogActionTypeLogAttributeType.swift */; };
 		A2BAFC172E494FD8004C3983 /* LogAttributeValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC162E494FD1004C3983 /* LogAttributeValue.swift */; };
 		A2BAFC1B2E4978E9004C3983 /* LogsAddLogManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC1A2E4978E1004C3983 /* LogsAddLogManagerView.swift */; };
-		A2BAFC352E4C19FF004C3983 /* Info-Debug.plist in Resources */ = {isa = PBXBuildFile; fileRef = A2BAFC332E4C19FF004C3983 /* Info-Debug.plist */; };
-		A2BAFC362E4C19FF004C3983 /* Info-Release.plist in Resources */ = {isa = PBXBuildFile; fileRef = A2BAFC342E4C19FF004C3983 /* Info-Release.plist */; };
 		A2BD897C2669A8D200E7BBE5 /* UIApplicationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BD897B2669A8D200E7BBE5 /* UIApplicationExtension.swift */; };
 		A2C1FEB928D55CC9005C21D3 /* CompletionTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C1FEB828D55CC9005C21D3 /* CompletionTracker.swift */; };
 		A2C2951C2E08CA45008F1054 /* NSCoderExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C2951B2E08CA41008F1054 /* NSCoderExtension.swift */; };
@@ -308,17 +306,6 @@
 		A2173DAD2B095CE90000C08A /* LogTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogTVC.swift; sourceTree = "<group>"; };
 		A2173DB12B0970150000C08A /* TimeIntervalExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeIntervalExtension.swift; sourceTree = "<group>"; };
 		A218EA3127F6A5D90051159C /* NotificationPermissionsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermissionsManager.swift; sourceTree = "<group>"; };
-		A21921B72A76DF7200EBF165 /* silk.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = silk.mp3; path = "../../../../Hound-iOS-Resources/Audio/mp3/silk.mp3"; sourceTree = "<group>"; };
-		A21921B82A76DF7200EBF165 /* radar.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = radar.mp3; path = "../../../../Hound-iOS-Resources/Audio/mp3/radar.mp3"; sourceTree = "<group>"; };
-		A21921B92A76DF7200EBF165 /* stargaze.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = stargaze.mp3; path = "../../../../Hound-iOS-Resources/Audio/mp3/stargaze.mp3"; sourceTree = "<group>"; };
-		A21921BA2A76DF7200EBF165 /* waves.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = waves.mp3; path = "../../../../Hound-iOS-Resources/Audio/mp3/waves.mp3"; sourceTree = "<group>"; };
-		A21921BB2A76DF7200EBF165 /* signal.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = signal.mp3; path = "../../../../Hound-iOS-Resources/Audio/mp3/signal.mp3"; sourceTree = "<group>"; };
-		A21921BC2A76DF7200EBF165 /* presto.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = presto.mp3; path = "../../../../Hound-iOS-Resources/Audio/mp3/presto.mp3"; sourceTree = "<group>"; };
-		A21921BD2A76DF7200EBF165 /* twinkle.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = twinkle.mp3; path = "../../../../Hound-iOS-Resources/Audio/mp3/twinkle.mp3"; sourceTree = "<group>"; };
-		A21921BF2A76DF7200EBF165 /* illuminate.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = illuminate.mp3; path = "../../../../Hound-iOS-Resources/Audio/mp3/illuminate.mp3"; sourceTree = "<group>"; };
-		A21921C02A76DF7200EBF165 /* sencha.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = sencha.mp3; path = "../../../../Hound-iOS-Resources/Audio/mp3/sencha.mp3"; sourceTree = "<group>"; };
-		A21921C12A76DF7200EBF165 /* circuit.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = circuit.mp3; path = "../../../../Hound-iOS-Resources/Audio/mp3/circuit.mp3"; sourceTree = "<group>"; };
-		A21921C22A76DF7200EBF165 /* silence.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = silence.mp3; path = "../../../../Hound-iOS-Resources/Audio/mp3/silence.mp3"; sourceTree = "<group>"; };
 		A2194D2D2A61E6A400A22AC7 /* SKProductExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SKProductExtension.swift; sourceTree = "<group>"; };
 		A21AAF192DECD5360077C89D /* LogActionType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogActionType.swift; sourceTree = "<group>"; };
 		A21AAF1B2DECD7E10077C89D /* ReminderActionType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderActionType.swift; sourceTree = "<group>"; };
@@ -345,6 +332,17 @@
 		A245FD8B2E5113D800D98900 /* LatestAppVersionRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatestAppVersionRequest.swift; sourceTree = "<group>"; };
 		A245FD8D2E514A4800D98900 /* AuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthManager.swift; sourceTree = "<group>"; };
 		A245FD8F2E514E1500D98900 /* AuthRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRequest.swift; sourceTree = "<group>"; };
+		A245FD912E5256C900D98900 /* circuit.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = circuit.mp3; sourceTree = "<group>"; };
+		A245FD922E5256C900D98900 /* illuminate.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = illuminate.mp3; sourceTree = "<group>"; };
+		A245FD932E5256C900D98900 /* presto.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = presto.mp3; sourceTree = "<group>"; };
+		A245FD942E5256C900D98900 /* radar.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = radar.mp3; sourceTree = "<group>"; };
+		A245FD952E5256C900D98900 /* sencha.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = sencha.mp3; sourceTree = "<group>"; };
+		A245FD962E5256C900D98900 /* signal.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = signal.mp3; sourceTree = "<group>"; };
+		A245FD972E5256C900D98900 /* silence.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = silence.mp3; sourceTree = "<group>"; };
+		A245FD982E5256C900D98900 /* silk.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = silk.mp3; sourceTree = "<group>"; };
+		A245FD992E5256C900D98900 /* stargaze.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = stargaze.mp3; sourceTree = "<group>"; };
+		A245FD9A2E5256C900D98900 /* twinkle.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = twinkle.mp3; sourceTree = "<group>"; };
+		A245FD9B2E5256C900D98900 /* waves.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = waves.mp3; sourceTree = "<group>"; };
 		A247B96725C883680017FE66 /* DogsTableVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsTableVC.swift; sourceTree = "<group>"; };
 		A249618E27E3A642006CFDCC /* MainTabBarController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MainTabBarController.swift; sourceTree = "<group>"; };
 		A249618F27E3A642006CFDCC /* HoundIntroductionVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HoundIntroductionVC.swift; sourceTree = "<group>"; };
@@ -1237,17 +1235,17 @@
 		A2F996A227569F4400605D03 /* mp3 */ = {
 			isa = PBXGroup;
 			children = (
-				A21921C12A76DF7200EBF165 /* circuit.mp3 */,
-				A21921BF2A76DF7200EBF165 /* illuminate.mp3 */,
-				A21921BC2A76DF7200EBF165 /* presto.mp3 */,
-				A21921B82A76DF7200EBF165 /* radar.mp3 */,
-				A21921C02A76DF7200EBF165 /* sencha.mp3 */,
-				A21921BB2A76DF7200EBF165 /* signal.mp3 */,
-				A21921C22A76DF7200EBF165 /* silence.mp3 */,
-				A21921B72A76DF7200EBF165 /* silk.mp3 */,
-				A21921B92A76DF7200EBF165 /* stargaze.mp3 */,
-				A21921BD2A76DF7200EBF165 /* twinkle.mp3 */,
-				A21921BA2A76DF7200EBF165 /* waves.mp3 */,
+				A245FD912E5256C900D98900 /* circuit.mp3 */,
+				A245FD922E5256C900D98900 /* illuminate.mp3 */,
+				A245FD932E5256C900D98900 /* presto.mp3 */,
+				A245FD942E5256C900D98900 /* radar.mp3 */,
+				A245FD952E5256C900D98900 /* sencha.mp3 */,
+				A245FD962E5256C900D98900 /* signal.mp3 */,
+				A245FD972E5256C900D98900 /* silence.mp3 */,
+				A245FD982E5256C900D98900 /* silk.mp3 */,
+				A245FD992E5256C900D98900 /* stargaze.mp3 */,
+				A245FD9A2E5256C900D98900 /* twinkle.mp3 */,
+				A245FD9B2E5256C900D98900 /* waves.mp3 */,
 			);
 			path = mp3;
 			sourceTree = "<group>";
@@ -1387,23 +1385,21 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A2BAFC352E4C19FF004C3983 /* Info-Debug.plist in Resources */,
-				A2BAFC362E4C19FF004C3983 /* Info-Release.plist in Resources */,
-				A21921CD2A76DF7200EBF165 /* circuit.mp3 in Resources */,
+				A245FD9C2E5256C900D98900 /* silk.mp3 in Resources */,
+				A245FD9D2E5256C900D98900 /* stargaze.mp3 in Resources */,
+				A245FD9E2E5256C900D98900 /* twinkle.mp3 in Resources */,
+				A245FD9F2E5256C900D98900 /* circuit.mp3 in Resources */,
+				A245FDA02E5256C900D98900 /* radar.mp3 in Resources */,
+				A245FDA12E5256C900D98900 /* sencha.mp3 in Resources */,
+				A245FDA22E5256C900D98900 /* signal.mp3 in Resources */,
+				A245FDA32E5256C900D98900 /* illuminate.mp3 in Resources */,
+				A245FDA42E5256C900D98900 /* silence.mp3 in Resources */,
+				A245FDA52E5256C900D98900 /* waves.mp3 in Resources */,
+				A245FDA62E5256C900D98900 /* presto.mp3 in Resources */,
 				A29E7D2D2A77173700F5D857 /* wav in Resources */,
 				A2E66CA925534A8A0068CCA6 /* LaunchScreen.storyboard in Resources */,
 				A2E66CA625534A8A0068CCA6 /* Assets.xcassets in Resources */,
-				A21921C32A76DF7200EBF165 /* silk.mp3 in Resources */,
-				A21921C72A76DF7200EBF165 /* signal.mp3 in Resources */,
-				A21921C52A76DF7200EBF165 /* stargaze.mp3 in Resources */,
-				A21921C92A76DF7200EBF165 /* twinkle.mp3 in Resources */,
-				A21921C42A76DF7200EBF165 /* radar.mp3 in Resources */,
 				A2AB6C1E2E0269DE004EE121 /* TODO.md in Resources */,
-				A21921C62A76DF7200EBF165 /* waves.mp3 in Resources */,
-				A21921CB2A76DF7200EBF165 /* illuminate.mp3 in Resources */,
-				A21921CE2A76DF7200EBF165 /* silence.mp3 in Resources */,
-				A21921C82A76DF7200EBF165 /* presto.mp3 in Resources */,
-				A21921CC2A76DF7200EBF165 /* sencha.mp3 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

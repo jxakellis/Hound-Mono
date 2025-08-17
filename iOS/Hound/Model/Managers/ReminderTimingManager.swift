@@ -51,7 +51,7 @@ final class ReminderTimingManager {
 
         for dog in dogManager.dogs {
             for reminder in dog.dogReminders.dogReminders {
-                guard reminder.reminderIsEnabled, let reminderExecutionDate = reminder.reminderExecutionDate else {
+                guard reminder.reminderIsEnabled, reminder.reminderExecutionDate != nil else {
                     removeTimer(reminderUUID: reminder.reminderUUID, type: .alarmTimer)
                     removeTimer(reminderUUID: reminder.reminderUUID, type: .disableIsSkippingTimer)
                     continue

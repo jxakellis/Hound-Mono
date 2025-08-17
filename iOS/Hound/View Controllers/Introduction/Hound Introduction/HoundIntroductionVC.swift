@@ -49,7 +49,7 @@ final class HoundIntroductionVC: HoundViewController,
 
     // MARK: Dog Manager
 
-    private var dogManager: DogManager = .globalDogManager ?? DogManager()
+    private var dogManager: DogManager = LocalConfiguration.globalDogManager ?? DogManager()
 
     func setDogManager(sender _: Sender, dogManager: DogManager) {
         self.dogManager = dogManager

@@ -163,6 +163,7 @@ enum RequestUtils {
                                 request: originalRequest,
                                 errorAlert: errorAlert,
                                 sourceFunction: sourceFunction,
+                                requiresAuth: true,
                                 isRetry: true,
                                 completionHandler: completionHandler
                             )

@@ -32,7 +32,6 @@ public enum KeyConstant: String {
     case familyHeadUserId
     case familyId
     case familyCode
-    case familyIsLocked
     case familyKickUserId
     case familyActiveSubscription
     case familyMembers

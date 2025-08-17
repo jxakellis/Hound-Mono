@@ -66,17 +66,16 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       try {
         const identity = await verifyGoogleIdToken(idToken);
         sub = identity.sub;
+        userIdentifier = undefined;
         userEmail = formatUnknownString(identity.email);
         userEmailVerified = identity.emailVerified ?? false;
         userFirstName = formatUnknownString(identity.givenName) ?? formatUnknownString(dict['userFirstName']);
         userLastName = formatUnknownString(identity.familyName) ?? formatUnknownString(dict['userLastName']);
       }
       catch {
-        const identity = await verifyAppleIdToken(idToken).catch(() => undefined);
-        if (identity === undefined) {
-          throw new HoundError('Invalid ID token', createUser, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
-        }
-        sub = identity.sub;
+        const identity = await verifyAppleIdToken(idToken);
+        sub = undefined;
+        userIdentifier = identity.sub;
         userEmail = formatUnknownString(identity.email);
         userEmailVerified = identity.emailVerified ?? false;
         // Apple tokens do not include name information

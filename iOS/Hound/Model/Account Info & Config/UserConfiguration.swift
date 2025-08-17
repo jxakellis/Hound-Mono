@@ -12,60 +12,64 @@ import UIKit
 final class UserConfiguration: UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
 
-    static func persist(toUserDefaults: UserDefaults) {
-        toUserDefaults.set(UserConfiguration.interfaceStyle.rawValue, forKey: Constant.Key.userConfigurationInterfaceStyle.rawValue)
-        toUserDefaults.set(UserConfiguration.measurementSystem.rawValue, forKey: Constant.Key.userConfigurationMeasurementSystem.rawValue)
-        toUserDefaults.set(UserConfiguration.isHapticsEnabled, forKey: Constant.Key.userConfigurationIsHapticsEnabled.rawValue)
-        toUserDefaults.set(UserConfiguration.usesDeviceTimeZone, forKey: Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue)
-        toUserDefaults.set(UserConfiguration.userTimeZone?.identifier, forKey: Constant.Key.userConfigurationUserTimeZone.rawValue)
+    static func persist() {
+        UserDefaults.standard.set(UserConfiguration.interfaceStyle.rawValue, forKey: Constant.Key.userConfigurationInterfaceStyle.rawValue)
+        UserDefaults.standard.set(UserConfiguration.measurementSystem.rawValue, forKey: Constant.Key.userConfigurationMeasurementSystem.rawValue)
+        UserDefaults.standard.set(UserConfiguration.isHapticsEnabled, forKey: Constant.Key.userConfigurationIsHapticsEnabled.rawValue)
+        UserDefaults.standard.set(UserConfiguration.usesDeviceTimeZone, forKey: Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue)
+        UserDefaults.standard.set(UserConfiguration.userTimeZone?.identifier, forKey: Constant.Key.userConfigurationUserTimeZone.rawValue)
 
-        toUserDefaults.set(UserConfiguration.notificationSound.rawValue, forKey: Constant.Key.userConfigurationNotificationSound.rawValue)
+        UserDefaults.standard.set(UserConfiguration.notificationSound.rawValue, forKey: Constant.Key.userConfigurationNotificationSound.rawValue)
 
-        toUserDefaults.set(UserConfiguration.isNotificationEnabled, forKey: Constant.Key.userConfigurationIsNotificationEnabled.rawValue)
-        toUserDefaults.set(UserConfiguration.isLoudNotificationEnabled, forKey: Constant.Key.userConfigurationIsLoudNotificationEnabled.rawValue)
-        toUserDefaults.set(UserConfiguration.isLogNotificationEnabled, forKey: Constant.Key.userConfigurationIsLogNotificationEnabled.rawValue)
-        toUserDefaults.set(UserConfiguration.isReminderNotificationEnabled, forKey: Constant.Key.userConfigurationIsReminderNotificationEnabled.rawValue)
+        UserDefaults.standard.set(UserConfiguration.isNotificationEnabled, forKey: Constant.Key.userConfigurationIsNotificationEnabled.rawValue)
+        UserDefaults.standard.set(UserConfiguration.isLoudNotificationEnabled, forKey: Constant.Key.userConfigurationIsLoudNotificationEnabled.rawValue)
+        UserDefaults.standard.set(UserConfiguration.isLogNotificationEnabled, forKey: Constant.Key.userConfigurationIsLogNotificationEnabled.rawValue)
+        UserDefaults.standard.set(UserConfiguration.isReminderNotificationEnabled, forKey: Constant.Key.userConfigurationIsReminderNotificationEnabled.rawValue)
 
-        toUserDefaults.set(UserConfiguration.isSilentModeEnabled, forKey: Constant.Key.userConfigurationIsSilentModeEnabled.rawValue)
-        toUserDefaults.set(UserConfiguration.silentModeStartHour, forKey: Constant.Key.userConfigurationSilentModeStartHour.rawValue)
-        toUserDefaults.set(UserConfiguration.silentModeEndHour, forKey: Constant.Key.userConfigurationSilentModeEndHour.rawValue)
-        toUserDefaults.set(UserConfiguration.silentModeStartMinute, forKey: Constant.Key.userConfigurationSilentModeStartMinute.rawValue)
-        toUserDefaults.set(UserConfiguration.silentModeEndMinute, forKey: Constant.Key.userConfigurationSilentModeEndMinute.rawValue)
+        UserDefaults.standard.set(UserConfiguration.isSilentModeEnabled, forKey: Constant.Key.userConfigurationIsSilentModeEnabled.rawValue)
+        UserDefaults.standard.set(UserConfiguration.silentModeStartHour, forKey: Constant.Key.userConfigurationSilentModeStartHour.rawValue)
+        UserDefaults.standard.set(UserConfiguration.silentModeEndHour, forKey: Constant.Key.userConfigurationSilentModeEndHour.rawValue)
+        UserDefaults.standard.set(UserConfiguration.silentModeStartMinute, forKey: Constant.Key.userConfigurationSilentModeStartMinute.rawValue)
+        UserDefaults.standard.set(UserConfiguration.silentModeEndMinute, forKey: Constant.Key.userConfigurationSilentModeEndMinute.rawValue)
     }
 
-    static func load(fromUserDefaults: UserDefaults) {
+    static func retrieve() {
         // NOTE: User Configuration is stored on the Hound server and retrieved synced. However, if the user is in offline mode, they will need these values. Therefore, use local storage as a second backup for these values
 
-        if let interfaceStyleInt = fromUserDefaults.value(forKey: Constant.Key.userConfigurationInterfaceStyle.rawValue) as? Int {
+        if let interfaceStyleInt = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationInterfaceStyle.rawValue) as? Int {
             UserConfiguration.interfaceStyle = UIUserInterfaceStyle(rawValue: interfaceStyleInt) ?? UserConfiguration.interfaceStyle
         }
-        if let measurementSystemInt = fromUserDefaults.value(forKey: Constant.Key.userConfigurationMeasurementSystem.rawValue) as? Int {
+        if let measurementSystemInt = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationMeasurementSystem.rawValue) as? Int {
             UserConfiguration.measurementSystem = MeasurementSystem(rawValue: measurementSystemInt) ?? UserConfiguration.measurementSystem
         }
-        UserConfiguration.isHapticsEnabled = fromUserDefaults.value(forKey: Constant.Key.userConfigurationIsHapticsEnabled.rawValue) as? Bool ?? UserConfiguration.isHapticsEnabled
-        UserConfiguration.usesDeviceTimeZone = fromUserDefaults.value(forKey: Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue) as? Bool ?? UserConfiguration.usesDeviceTimeZone
+        UserConfiguration.isHapticsEnabled = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationIsHapticsEnabled.rawValue) as? Bool ?? UserConfiguration.isHapticsEnabled
+        UserConfiguration.usesDeviceTimeZone = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue) as? Bool ?? UserConfiguration.usesDeviceTimeZone
         UserConfiguration.userTimeZone = {
-            if let str = fromUserDefaults.value(forKey: Constant.Key.userConfigurationUserTimeZone.rawValue) as? String {
+            if let str = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationUserTimeZone.rawValue) as? String {
                 return TimeZone(identifier: str)
             }
             return nil
         }() ?? UserConfiguration.userTimeZone
 
-        UserConfiguration.snoozeLength = fromUserDefaults.value(forKey: Constant.Key.userConfigurationSnoozeLength.rawValue) as? Double ?? UserConfiguration.snoozeLength
+        UserConfiguration.snoozeLength = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationSnoozeLength.rawValue) as? Double ?? UserConfiguration.snoozeLength
 
-        UserConfiguration.isNotificationEnabled = fromUserDefaults.value(forKey: Constant.Key.userConfigurationIsNotificationEnabled.rawValue) as? Bool ?? UserConfiguration.isNotificationEnabled
-        UserConfiguration.isLoudNotificationEnabled = fromUserDefaults.value(forKey: Constant.Key.userConfigurationIsLoudNotificationEnabled.rawValue) as? Bool ?? UserConfiguration.isLoudNotificationEnabled
-        UserConfiguration.isLogNotificationEnabled = fromUserDefaults.value(forKey: Constant.Key.userConfigurationIsLogNotificationEnabled.rawValue) as? Bool ?? UserConfiguration.isLogNotificationEnabled
-        UserConfiguration.isReminderNotificationEnabled = fromUserDefaults.value(forKey: Constant.Key.userConfigurationIsReminderNotificationEnabled.rawValue) as? Bool ?? UserConfiguration.isReminderNotificationEnabled
-        if let notificationSoundString = fromUserDefaults.value(forKey: Constant.Key.userConfigurationNotificationSound.rawValue) as? String {
+        UserConfiguration.isNotificationEnabled = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationIsNotificationEnabled.rawValue) as? Bool ?? UserConfiguration.isNotificationEnabled
+        UserConfiguration.isLoudNotificationEnabled = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationIsLoudNotificationEnabled.rawValue) as? Bool ?? UserConfiguration.isLoudNotificationEnabled
+        UserConfiguration.isLogNotificationEnabled = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationIsLogNotificationEnabled.rawValue) as? Bool ?? UserConfiguration.isLogNotificationEnabled
+        UserConfiguration.isReminderNotificationEnabled = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationIsReminderNotificationEnabled.rawValue) as? Bool ?? UserConfiguration.isReminderNotificationEnabled
+        if let notificationSoundString = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationNotificationSound.rawValue) as? String {
             UserConfiguration.notificationSound = NotificationSound(rawValue: notificationSoundString) ?? UserConfiguration.notificationSound
         }
 
-        UserConfiguration.isSilentModeEnabled = fromUserDefaults.value(forKey: Constant.Key.userConfigurationIsSilentModeEnabled.rawValue) as? Bool ?? UserConfiguration.isSilentModeEnabled
-        UserConfiguration.silentModeStartHour = fromUserDefaults.value(forKey: Constant.Key.userConfigurationSilentModeStartHour.rawValue) as? Int ?? UserConfiguration.silentModeStartHour
-        UserConfiguration.silentModeEndHour = fromUserDefaults.value(forKey: Constant.Key.userConfigurationSilentModeEndHour.rawValue) as? Int ?? UserConfiguration.silentModeEndHour
-        UserConfiguration.silentModeStartMinute = fromUserDefaults.value(forKey: Constant.Key.userConfigurationSilentModeStartMinute.rawValue) as? Int ?? UserConfiguration.silentModeStartMinute
-        UserConfiguration.silentModeEndMinute = fromUserDefaults.value(forKey: Constant.Key.userConfigurationSilentModeEndMinute.rawValue) as? Int ?? UserConfiguration.silentModeEndMinute
+        UserConfiguration.isSilentModeEnabled = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationIsSilentModeEnabled.rawValue) as? Bool ?? UserConfiguration.isSilentModeEnabled
+        UserConfiguration.silentModeStartHour = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationSilentModeStartHour.rawValue) as? Int ?? UserConfiguration.silentModeStartHour
+        UserConfiguration.silentModeEndHour = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationSilentModeEndHour.rawValue) as? Int ?? UserConfiguration.silentModeEndHour
+        UserConfiguration.silentModeStartMinute = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationSilentModeStartMinute.rawValue) as? Int ?? UserConfiguration.silentModeStartMinute
+        UserConfiguration.silentModeEndMinute = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationSilentModeEndMinute.rawValue) as? Int ?? UserConfiguration.silentModeEndMinute
+    }
+    
+    static func reset() {
+        // TODO implement this
     }
 
     // MARK: - Main

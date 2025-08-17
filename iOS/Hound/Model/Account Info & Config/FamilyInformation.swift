@@ -12,26 +12,24 @@ import Foundation
 final class FamilyInformation: UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
 
-    static func persist(toUserDefaults: UserDefaults) {
-        toUserDefaults.set(familyHeadUserId, forKey: Constant.Key.familyHeadUserId.rawValue)
-        toUserDefaults.set(familyCode, forKey: Constant.Key.familyCode.rawValue)
-        toUserDefaults.set(familyIsLocked, forKey: Constant.Key.familyIsLocked.rawValue)
-
+    static func persist() {
+        UserDefaults.standard.set(familyHeadUserId, forKey: Constant.Key.familyHeadUserId.rawValue)
+        UserDefaults.standard.set(familyCode, forKey: Constant.Key.familyCode.rawValue)
+    
         if let dataPreviousFamilyMembers = try? NSKeyedArchiver.archivedData(withRootObject: previousFamilyMembers, requiringSecureCoding: false) {
-            toUserDefaults.set(dataPreviousFamilyMembers, forKey: Constant.Key.previousFamilyMembers.rawValue)
+            UserDefaults.standard.set(dataPreviousFamilyMembers, forKey: Constant.Key.previousFamilyMembers.rawValue)
         }
         if let dataFamilyMembers = try? NSKeyedArchiver.archivedData(withRootObject: familyMembers, requiringSecureCoding: false) {
-            toUserDefaults.set(dataFamilyMembers, forKey: Constant.Key.familyMembers.rawValue)
+            UserDefaults.standard.set(dataFamilyMembers, forKey: Constant.Key.familyMembers.rawValue)
         }
         if let dataActiveFamilySubscription = try? NSKeyedArchiver.archivedData(withRootObject: familyActiveSubscription, requiringSecureCoding: false) {
-            toUserDefaults.set(dataActiveFamilySubscription, forKey: Constant.Key.familyActiveSubscription.rawValue)
+            UserDefaults.standard.set(dataActiveFamilySubscription, forKey: Constant.Key.familyActiveSubscription.rawValue)
         }
     }
 
-    static func load(fromUserDefaults: UserDefaults) {
-        FamilyInformation.familyHeadUserId = fromUserDefaults.value(forKey: Constant.Key.familyHeadUserId.rawValue) as? String
-        FamilyInformation.familyCode = fromUserDefaults.value(forKey: Constant.Key.familyCode.rawValue) as? String
-        FamilyInformation.familyIsLocked = fromUserDefaults.value(forKey: Constant.Key.familyIsLocked.rawValue) as? Bool ?? FamilyInformation.familyIsLocked
+    static func retrieve() {
+        FamilyInformation.familyHeadUserId = UserDefaults.standard.value(forKey: Constant.Key.familyHeadUserId.rawValue) as? String
+        FamilyInformation.familyCode = UserDefaults.standard.value(forKey: Constant.Key.familyCode.rawValue) as? String
 
         if let dataPreviousFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.previousFamilyMembers.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataPreviousFamilyMembers) {
             unarchiver.requiresSecureCoding = false
@@ -77,6 +75,20 @@ final class FamilyInformation: UserDefaultPersistable {
             HoundLogger.general.error("FamilyInformation.load: Failed to construct dataFamilyActiveSubscription or construct unarchiver for dataFamilyActiveSubscription")
         }
     }
+    
+    static func reset() {
+        familyHeadUserId = nil
+        familyCode = nil
+        previousFamilyMembers.removeAll()
+        familyMembers.removeAll()
+        familySubscriptions.removeAll()
+        
+        UserDefaults.standard.removeObject(forKey: Constant.Key.familyHeadUserId.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.familyCode.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.previousFamilyMembers.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.familyMembers.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.familyActiveSubscription.rawValue)
+    }
 
     // MARK: - Properties
 
@@ -84,9 +96,6 @@ final class FamilyInformation: UserDefaultPersistable {
 
     /// The code used by new users to join the family
     private(set) static var familyCode: String?
-
-    /// If a family is locked, then no new members can join. Only the family head can lock and unlock the family.
-    static var familyIsLocked: Bool = false
 
     /// Users that used to be in the family
     private(set) static var previousFamilyMembers: [FamilyMember] = []
@@ -103,9 +112,6 @@ final class FamilyInformation: UserDefaultPersistable {
         let oldUserIds = Set(familyMembers.map { $0.userId })
         if let familyHeadUserId = fromBody[Constant.Key.familyHeadUserId.rawValue] as? String {
             self.familyHeadUserId = familyHeadUserId
-        }
-        if let familyIsLocked = fromBody[Constant.Key.familyIsLocked.rawValue] as? Bool {
-            self.familyIsLocked = familyIsLocked
         }
         if let familyCode = fromBody[Constant.Key.familyCode.rawValue] as? String {
             self.familyCode = familyCode
@@ -193,7 +199,7 @@ final class FamilyInformation: UserDefaultPersistable {
     }
 
     private static func updateRemindersForFamilyMemberChanges(addedUserIds: Set<String>, removedUserIds: Set<String>) {
-        guard let dogManager = DogManager.globalDogManager else { return }
+        guard let dogManager = LocalConfiguration.globalDogManager else { return }
         for dog in dogManager.dogs {
             for reminder in dog.dogReminders.dogReminders {
                 var recipients = Set(reminder.reminderRecipientUserIds)

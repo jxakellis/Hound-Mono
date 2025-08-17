@@ -101,7 +101,7 @@ final class ReminderAlarmManager {
                             ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
                         }
 
-                        if let dogManager = DogManager.globalDogManager,
+                        if let dogManager = LocalConfiguration.globalDogManager,
                            let mainTBC = MainTabBarController.mainTabBarController {
                             let vc = LogsAddLogVC()
                             vc.setup(delegate: mainTBC, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)

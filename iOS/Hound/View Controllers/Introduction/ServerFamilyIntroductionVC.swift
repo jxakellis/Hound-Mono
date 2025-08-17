@@ -39,10 +39,8 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         // A family code input can only contain the alphabet, numbers, and a dash (exclude 0, O, I, L). We automatically convert lowercase to uppercase.
         let acceptableCharacters = "ABCDEFGHJKMNPQRSTUVWXYZ123456789-"
         var containsInvalidCharacter = false
-        for character in uppercasedUpdatedText {
-            if acceptableCharacters.firstIndex(of: character) == nil {
-                containsInvalidCharacter = true
-            }
+        for character in uppercasedUpdatedText where acceptableCharacters.firstIndex(of: character) == nil {
+            containsInvalidCharacter = true
         }
         guard !containsInvalidCharacter else {
             return false

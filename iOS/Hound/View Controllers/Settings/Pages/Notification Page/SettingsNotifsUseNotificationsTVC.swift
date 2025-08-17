@@ -141,7 +141,7 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
     }
 
     private func synchronizeUseNotificationsDescriptionLabel() {
-        let dogCount = DogManager.globalDogManager?.dogs.count ?? 1
+        let dogCount = LocalConfiguration.globalDogManager?.dogs.count ?? 1
 
         descriptionLabel.attributedText = {
             let message = NSMutableAttributedString(

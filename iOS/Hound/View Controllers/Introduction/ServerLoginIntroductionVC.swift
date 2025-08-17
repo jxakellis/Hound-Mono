@@ -33,7 +33,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         UserInformation.userEmail = appleIDCredential.email ?? UserInformation.userEmail
         UserInformation.userFirstName = appleIDCredential.fullName?.givenName ?? UserInformation.userFirstName
         UserInformation.userLastName = appleIDCredential.fullName?.familyName ?? UserInformation.userLastName
-        UserInformation.persist(toUserDefaults: UserDefaults.standard)
+        UserInformation.persist()
 
         guard let tokenData = appleIDCredential.identityToken,
               let idToken = String(data: tokenData, encoding: .utf8)
@@ -91,7 +91,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
             UserInformation.userEmail = user.profile?.email
             UserInformation.userFirstName = user.profile?.givenName
             UserInformation.userLastName = user.profile?.familyName
-            UserInformation.persist(toUserDefaults: UserDefaults.standard)
+            UserInformation.persist()
 
             self.signInWithGoogle(idToken: idToken)
         }
@@ -119,7 +119,8 @@ final class ServerLoginIntroductionVC: HoundViewController,
         introductionView.backgroundImageView.image = UIImage(named: "darkTealMeadowsMenWalkingDogs")
 
         introductionView.pageHeaderLabel.text = "Welcome to Hound"
-        introductionView.pageDescriptionLabel.text = "Create or Sign in to your existing Hound account below. Creating or joining a family will come soon..."
+        // TODO TEXT reword this a bit
+        introductionView.pageDescriptionLabel.text = "Create or sign in to your Hound account below. Creating or joining a family will come soon..."
     }
 
     // MARK: - Functions

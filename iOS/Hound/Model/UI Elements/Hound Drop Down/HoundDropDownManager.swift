@@ -93,7 +93,8 @@ final class HoundDropDownManager<T: HoundDropDownType> {
             )
             entry.dropDown = drop
             entries[identifier] = entry
-        } else {
+        }
+        else {
             entry.dropDown?.updateReferenceFrame(referenceFrame)
         }
 
@@ -139,7 +140,8 @@ final class HoundDropDownManager<T: HoundDropDownType> {
 
         if !dropDown.isDown {
             delegate.willShowDropDown(identifier, animated: true)
-        } else {
+        }
+        else {
             dropDown.hideDropDown(animated: true)
         }
     }

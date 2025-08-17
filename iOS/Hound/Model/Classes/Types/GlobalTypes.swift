@@ -52,7 +52,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
 
     /// Persists all of the LocalConfiguration variables and the globalGlobalTypes to the specified UserDefaults
-    static func persist(toUserDefaults: UserDefaults) {
+    static func persist() {
         guard let globalTypes = GlobalTypes.shared else {
             HoundLogger.general.error("GlobalTypes.persist: GlobalTypes.shared is nil, cannot persist to UserDefaults")
             return
@@ -60,7 +60,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
 
         do {
             let dataGlobalTypes = try NSKeyedArchiver.archivedData(withRootObject: globalTypes, requiringSecureCoding: false)
-            toUserDefaults.set(dataGlobalTypes, forKey: Constant.Key.globalTypes.rawValue)
+            UserDefaults.standard.set(dataGlobalTypes, forKey: Constant.Key.globalTypes.rawValue)
         }
         catch {
             HoundLogger.general.error("GlobalTypes.persist: Failed to persist globalTypes with NSKeyedArchiver: \(error)")
@@ -68,10 +68,10 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     }
 
     /// Load all of the LocalConfiguration variables and the globalGlobalTypes from the specified UserDefaults
-    static func load(fromUserDefaults: UserDefaults) {
-        guard let dataGlobalTypes = fromUserDefaults.data(forKey: Constant.Key.globalTypes.rawValue) else {
+    static func retrieve() {
+        guard let dataGlobalTypes = UserDefaults.standard.data(forKey: Constant.Key.globalTypes.rawValue) else {
             HoundLogger.general.error("GlobalTypes.load: No data found for globalTypes in UserDefaults")
-            GlobalTypes.shared = nil
+            GlobalTypes.reset()
             return
         }
         do {
@@ -82,19 +82,21 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             }
             else {
                 HoundLogger.general.error("GlobalTypes.load: Failed to decode globalTypes with unarchiver")
-                GlobalTypes.shared = nil
-                // clear dogManager and previousDogManagerSynchronization as if those try to init without global types, the app will crash
-                // client needs to fetch global types from server
-                PersistenceManager.clearDogManagerStorage()
+                GlobalTypes.reset()
             }
         }
         catch {
             HoundLogger.general.error("GlobalTypes.load: Failed to unarchive globalTypes: \(error)")
-            GlobalTypes.shared = nil
-            // clear dogManager and previousDogManagerSynchronization as if those try to init without global types, the app will crash
-            // client needs to fetch global types from server
-            PersistenceManager.clearDogManagerStorage()
+            GlobalTypes.reset()
         }
+    }
+    
+    static func reset() {
+        GlobalTypes.shared = nil
+        UserDefaults.standard.removeObject(forKey: Constant.Key.globalTypes.rawValue)
+        // clear dogManager and previousDogManagerSynchronization as if those try to init without global types, the app will crash
+        // client needs to fetch global types from server
+        LocalConfiguration.resetDogManager()
     }
 
     // MARK: - Properties

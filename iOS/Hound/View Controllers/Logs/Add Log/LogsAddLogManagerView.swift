@@ -122,10 +122,8 @@ final class LogsAddLogManagerView: HoundView,
         acceptableCharacters.append(decimalSeparator)
 
         var containsInvalidCharacter = false
-        for character in updatedText {
-            if acceptableCharacters.firstIndex(of: character) == nil {
-                containsInvalidCharacter = true
-            }
+        for character in updatedText where acceptableCharacters.firstIndex(of: character) == nil {
+            containsInvalidCharacter = true
         }
         guard containsInvalidCharacter == false else {
             return false
@@ -135,10 +133,8 @@ final class LogsAddLogManagerView: HoundView,
 
         let occurancesOfDecimalSeparator = {
             var count = 0
-            for char in updatedText {
-                if char == decimalSeparator {
-                    count += 1
-                }
+            for char in updatedText where char == decimalSeparator {
+                count += 1
             }
             return count
         }()

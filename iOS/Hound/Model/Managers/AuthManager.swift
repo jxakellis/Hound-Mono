@@ -7,8 +7,8 @@
 //
 
 import Foundation
-import KeychainSwift
 import GoogleSignIn
+import KeychainSwift
 
 /// Represents which sign in method is currently active for the user.
 enum SignInMethod: String {
@@ -32,8 +32,8 @@ enum AuthManager: UserDefaultPersistable {
 
     // MARK: - Persistence
 
-    static func persist(toUserDefaults: UserDefaults) {
-        toUserDefaults.set(signInMethod?.rawValue, forKey: Constant.Key.signInMethod.rawValue)
+    static func persist() {
+        UserDefaults.standard.set(signInMethod?.rawValue, forKey: Constant.Key.signInMethod.rawValue)
         if let idToken = idToken {
             keychain.set(idToken, forKey: Constant.Key.idToken.rawValue)
         }
@@ -44,32 +44,33 @@ enum AuthManager: UserDefaultPersistable {
             keychain.set(refreshToken, forKey: Constant.Key.refreshToken.rawValue)
         }
         if let accessTokenExpiration = accessTokenExpiration {
-            toUserDefaults.set(accessTokenExpiration.timeIntervalSince1970, forKey: Constant.Key.accessTokenExpiration.rawValue)
+            UserDefaults.standard.set(accessTokenExpiration.timeIntervalSince1970, forKey: Constant.Key.accessTokenExpiration.rawValue)
         }
     }
 
-    static func load(fromUserDefaults: UserDefaults) {
-        if let methodString = fromUserDefaults.string(forKey: Constant.Key.signInMethod.rawValue) {
+    static func retrieve() {
+        if let methodString = UserDefaults.standard.string(forKey: Constant.Key.signInMethod.rawValue) {
             signInMethod = SignInMethod(rawValue: methodString)
         }
         idToken = keychain.get(Constant.Key.idToken.rawValue)
         accessToken = keychain.get(Constant.Key.accessToken.rawValue)
         refreshToken = keychain.get(Constant.Key.refreshToken.rawValue)
-        if let expInterval = fromUserDefaults.object(forKey: Constant.Key.accessTokenExpiration.rawValue) as? TimeInterval {
+        if let expInterval = UserDefaults.standard.object(forKey: Constant.Key.accessTokenExpiration.rawValue) as? TimeInterval {
             accessTokenExpiration = Date(timeIntervalSince1970: expInterval)
         }
     }
 
-    static func clear() {
+    static func reset() {
         signInMethod = nil
         idToken = nil
         accessToken = nil
         refreshToken = nil
         accessTokenExpiration = nil
+        
+        UserDefaults.standard.removeObject(forKey: Constant.Key.signInMethod.rawValue)
         keychain.delete(Constant.Key.idToken.rawValue)
         keychain.delete(Constant.Key.accessToken.rawValue)
         keychain.delete(Constant.Key.refreshToken.rawValue)
-        UserDefaults.standard.removeObject(forKey: Constant.Key.signInMethod.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.accessTokenExpiration.rawValue)
     }
 
@@ -134,6 +135,7 @@ enum AuthManager: UserDefaultPersistable {
         completion: @escaping (LoginResult) -> Void,
         accountCreationAttempted: Bool
     ) {
+        // TODO we need to handle failing logins better. reauthenticating is great. however, if reauth fails (so the user needs to login to google/apple again, we need to direct them to the login page. ideally, this just means dismissing to server sync page which then will open the login page.
         let name = error?.name
         if name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
             guard accountCreationAttempted == false else {
@@ -206,7 +208,7 @@ enum AuthManager: UserDefaultPersistable {
     /// account for potential clock skew and proactively refresh the token.
     /// Returns true in the completion handler if a valid token is available.
     static func ensureAccessTokenValid(completion: @escaping (Bool) -> Void) {
-        if let token = AuthManager.accessToken,
+        if  AuthManager.accessToken != nil,
            let exp = AuthManager.accessTokenExpiration,
            exp > Date().addingTimeInterval(30) {
             completion(true)

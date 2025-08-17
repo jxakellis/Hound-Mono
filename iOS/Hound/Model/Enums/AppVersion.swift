@@ -12,6 +12,7 @@ enum AppVersion: Comparable {
     case v4_0_0
     case v4_0_1
     case v4_1_0
+    case v4_2_0
     case other(String)
 
     // MARK: - Init
@@ -22,6 +23,7 @@ enum AppVersion: Comparable {
         case "4.0.0": self = .v4_0_0
         case "4.0.1": self = .v4_0_1
         case "4.1.0": self = .v4_1_0
+        case "4.2.0": self = .v4_2_0
         default: self = .other(string)
         }
     }
@@ -33,13 +35,14 @@ enum AppVersion: Comparable {
         case .v4_0_0: return "4.0.0"
         case .v4_0_1: return "4.0.1"
         case .v4_1_0: return "4.1.0"
+        case .v4_2_0: return "4.2.0"
         case let .other(value): return value
         }
     }
 
     // MARK: - CaseIterable replacement
 
-    static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0] }
+    static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0, v4_2_0] }
 
     // MARK: - Comparable
 
@@ -65,7 +68,7 @@ enum AppVersion: Comparable {
 
     /// Oldest compatible version of the app. Any version older than this should
     /// have its data considered incompatible.
-    static var oldestCompatible: AppVersion { .v4_1_0 }
+    static var oldestCompatible: AppVersion { .v4_2_0 }
 
     static func isCompatible(previous: AppVersion?) -> Bool {
         guard let prev = previous else {
@@ -151,6 +154,10 @@ enum AppVersion: Comparable {
                 title: "Log History Tracking",
                 description: "Each log now keeps track of when it was created, when it was modified, and who made the changes."
             )
+            return builder.buildAttributedString()
+        case .v4_2_0:
+            let builder = ReleaseNotesBuilder()
+            // TODO RELEASE NOTES
             return builder.buildAttributedString()
         case .other:
             return NSAttributedString(string: "")

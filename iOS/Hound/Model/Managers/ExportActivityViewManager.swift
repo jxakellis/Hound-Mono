@@ -29,14 +29,6 @@ enum ExportActivityViewManager {
             return
         }
 
-        /*
-          // Make sure that the family is unlocked so new
-         guard FamilyInformation.familyIsLocked == false else {
-             PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.invalidLockedFamilyShareTitle, subtitle: Constant.Visual.BannerText.invalidLockedFamilyShareSubtitle, style: .danger)
-             return
-         }
-          */
-
         let shareHoundText = "Connect our family with Hound! It streamlines our pet care routine with shared logs and timely reminders to look after our dog.\n\nJoin my Hound family today by using the following code: \(familyCode)\n\nhttps://apps.apple.com/app/hound-dog-schedule-organizer/id1564604025"
 
         exportToActivityViewController(objectToShare: [shareHoundText], globalPresenter: globalPresenter)
@@ -86,7 +78,7 @@ enum ExportActivityViewManager {
             var dogName = dogUUIDToDogNames[dogUUID]
             if dogName == nil {
                 // if we don't have dogName stored in the dictionary for quick reference, store it
-                dogName = DogManager.globalDogManager?.findDog(dogUUID: dogUUID)?.dogName ?? Constant.Visual.Text.unknownName
+                dogName = LocalConfiguration.globalDogManager?.findDog(dogUUID: dogUUID)?.dogName ?? Constant.Visual.Text.unknownName
                 dogUUIDToDogNames[dogUUID] = dogName
             }
 

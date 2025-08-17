@@ -14,7 +14,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     // MARK: - ServerFamilyIntroductionVCDelegate
 
     func didCreateOrJoinFamily() {
-        DogManager.globalDogManager = nil
+        LocalConfiguration.globalDogManager = nil
     }
 
     // MARK: - Elements
@@ -23,6 +23,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryHeaderLabel
         label.textColor = .systemBackground
+        label.numberOfLines = 0
+        label.textAlignment = .center
         return label
     }()
 
@@ -96,9 +98,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
-        // if no stored user info, then they need to sign in so don't show welcome back
-        welcomeBackLabel.isHidden = (UserInformation.userFirstName == nil && UserInformation.userLastName == nil)
-        welcomeBackLabel.text = "Welcome Back, \(UserInformation.userFirstName ?? UserInformation.userLastName ?? Constant.Visual.Text.unknownName)"
+        
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -124,8 +124,14 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
 
     // MARK: - Functions
+    
+    // TODO BUG if certain requests here fail the retry button doesnt always appear. a lot of the times nothing happens (like an error appears, but the button to go to the login page or retry login never appears).
 
     private func repeatableSetup() {
+        // if no stored user info, then they need to sign in so don't show welcome back
+        welcomeBackLabel.isHidden = (UserInformation.userFirstName == nil && UserInformation.userLastName == nil)
+        welcomeBackLabel.text = "Welcome Back, \(UserInformation.userFirstName ?? UserInformation.userLastName ?? Constant.Visual.Text.unknownName)"
+        
         // reset troubleshootLoginButton incase it is needed again for another issue
         troubleshootLoginButton.tag = 0
         troubleshootLoginButton.isHidden = true
@@ -296,7 +302,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
 
     private func getDogs() {
-        let dogManager = DogManager.globalDogManager ?? DogManager()
+        let dogManager = LocalConfiguration.globalDogManager ?? DogManager()
         // we want to use our own custom error message
         getDogsProgress = DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogManager: dogManager) { newDogManager, responseStatus, _ in
             guard responseStatus != .failureResponse else {
@@ -304,7 +310,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 return
             }
 
-            DogManager.globalDogManager = newDogManager
+            LocalConfiguration.globalDogManager = newDogManager
 
             // hasn't shown configuration to create/update dog
             if LocalConfiguration.localHasCompletedHoundIntroductionViewController == false {

@@ -42,12 +42,12 @@ final class MainTabBarController: HoundTabBarController,
 
     // MARK: - Dog Manager
 
-    private var dogManager: DogManager = .globalDogManager ?? DogManager()
+    private var dogManager: DogManager = LocalConfiguration.globalDogManager ?? DogManager()
 
     /// Sets dog manager; when the value changes, propagate timers and child VCs
     func setDogManager(sender: Sender, dogManager: DogManager) {
         self.dogManager = dogManager
-        DogManager.globalDogManager = dogManager
+        LocalConfiguration.globalDogManager = dogManager
 
         // If not coming from ServerSyncVC, initialize timers
         if (sender.lastLocation is ServerSyncVC) == false {

@@ -9,6 +9,7 @@
 import Foundation
 
 protocol UserDefaultPersistable {
-    static func persist(toUserDefaults: UserDefaults)
-    static func load(fromUserDefaults: UserDefaults)
+    static func persist()
+    static func retrieve()
+    static func reset()
 }

@@ -15,19 +15,24 @@ protocol OfflineModeManagerDelegate: AnyObject {
 final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
 
-    static func persist(toUserDefaults: UserDefaults) {
+    static func persist() {
         if let dataShared = try? NSKeyedArchiver.archivedData(withRootObject: shared, requiringSecureCoding: false) {
-            toUserDefaults.set(dataShared, forKey: Constant.Key.offlineModeManagerShared.rawValue)
+            UserDefaults.standard.set(dataShared, forKey: Constant.Key.offlineModeManagerShared.rawValue)
         }
     }
 
-    static func load(fromUserDefaults _: UserDefaults) {
+    static func retrieve() {
         if let dataShared: Data = UserDefaults.standard.data(forKey: Constant.Key.offlineModeManagerShared.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataShared) {
             unarchiver.requiresSecureCoding = false
             if let shared = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? OfflineModeManager {
                 OfflineModeManager.shared = shared
             }
         }
+    }
+    
+    static func reset() {
+        OfflineModeManager.shared = OfflineModeManager()
+        UserDefaults.standard.removeObject(forKey: Constant.Key.offlineModeManagerShared.rawValue)
     }
 
     // MARK: - NSCoding
@@ -127,7 +132,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
 
     /// Returns true upon finding the first dog, reminder, or log which has needsSyncedWithHoundServer set to true. Returns false if no dog, reminder, or log needs synced.
     private var isDogManagerSyncNeeded: Bool {
-        for dog in DogManager.globalDogManager?.dogs ?? [] {
+        for dog in LocalConfiguration.globalDogManager?.dogs ?? [] {
             if dog.offlineModeComponents.needsSyncedWithHoundServer == true {
                 return true
             }
@@ -325,7 +330,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
 
     /// Helper function for sync. Attempts to sync getDogManager. Invokes sync or noResponseForSync depending upon its result when it completes.
     private func helperSyncGetDogManager() {
-        guard let globalDogManager = DogManager.globalDogManager else {
+        guard let globalDogManager = LocalConfiguration.globalDogManager else {
             // Unable to retrieve a dogManager to use to sync from.
             shouldGetDogManager = false
             syncNextObject()
@@ -383,7 +388,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 }
 
                 // If the dog got added back into the dogManager, remove it again and then push the change to everything else
-                if let globalDogManager = DogManager.globalDogManager, globalDogManager.removeDog(dogUUID: deletedDog.dogUUID) == true {
+                if let globalDogManager = LocalConfiguration.globalDogManager, globalDogManager.removeDog(dogUUID: deletedDog.dogUUID) == true {
                     self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
                 }
 
@@ -408,7 +413,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 }
 
                 // If the dog got added back into the dogManager, remove it again and then push the change to everything else
-                if let globalDogManager = DogManager.globalDogManager, globalDogManager.findDog(dogUUID: deletedReminder.dogUUID)?.dogReminders.removeReminder(reminderUUID: deletedReminder.reminderUUID) == true {
+                if let globalDogManager = LocalConfiguration.globalDogManager, globalDogManager.findDog(dogUUID: deletedReminder.dogUUID)?.dogReminders.removeReminder(reminderUUID: deletedReminder.reminderUUID) == true {
                     self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
                 }
 
@@ -433,7 +438,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 }
 
                 // If the dog got added back into the dogManager, remove it again and then push the change to everything else
-                if let globalDogManager = DogManager.globalDogManager, globalDogManager.findDog(dogUUID: deletedLog.dogUUID)?.dogLogs.removeLog(logUUID: deletedLog.logUUID) == true {
+                if let globalDogManager = LocalConfiguration.globalDogManager, globalDogManager.findDog(dogUUID: deletedLog.dogUUID)?.dogLogs.removeLog(logUUID: deletedLog.logUUID) == true {
                     self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
                 }
 
@@ -458,7 +463,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 }
 
                 // If the dog got added back into the dogManager, remove it again and then push the change to everything else
-                if let globalDogManager = DogManager.globalDogManager, globalDogManager.findDog(dogUUID: deletedTrigger.dogUUID)?.dogTriggers.removeTrigger(triggerUUID: deletedTrigger.triggerUUID) == true {
+                if let globalDogManager = LocalConfiguration.globalDogManager, globalDogManager.findDog(dogUUID: deletedTrigger.dogUUID)?.dogTriggers.removeTrigger(triggerUUID: deletedTrigger.triggerUUID) == true {
                     self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
                 }
 
@@ -711,7 +716,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
 
     /// Helper function for sync. Attempts to sync, in order of priority, unsynced dogs, reminders, and logs. Invokes sync or noResponseForSync depending upon its result when it completes.
     private func helperSyncDogsRemindersLogsTriggers() {
-        guard let globalDogManager = DogManager.globalDogManager else {
+        guard let globalDogManager = LocalConfiguration.globalDogManager else {
             syncNextObject()
             return
         }
@@ -832,7 +837,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         }
 
         // We have finished syncing everything. Push an update to the MainTabBarVC with the update dogManager
-        if let globalDogManager = DogManager.globalDogManager {
+        if let globalDogManager = LocalConfiguration.globalDogManager {
             delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
         }
 

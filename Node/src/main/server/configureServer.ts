@@ -1,5 +1,5 @@
 import type { Server as HTTPServer } from 'http';
-import type { Server as HTTPSServer } from 'https';
+import { Server as HTTPSServer } from 'https';
 
 import { serverLogger } from '../logging/loggers.js';
 import { restoreAlarmNotificationsForAllFamilies } from '../tools/notifications/alarm/restoreAlarmNotification.js';
@@ -10,7 +10,8 @@ async function configureServer(server: HTTPServer | HTTPSServer): Promise<NodeJS
   return new Promise((resolve) => {
     // We can only create an HTTPS server on the AWS instance. Otherwise we create a HTTP server.
     server.listen(ENV.SERVER_PORT, async () => {
-      serverLogger.info(`Running HTTPS server on port ${ENV.SERVER_PORT}; ${ENV.NODE_ENV} database`);
+      const protocol = server instanceof HTTPSServer ? 'HTTPS' : 'HTTP';
+      serverLogger.info(`Running ${protocol} server on port ${ENV.SERVER_PORT}; ${ENV.NODE_ENV} database`);
 
       await restoreAlarmNotificationsForAllFamilies();
 

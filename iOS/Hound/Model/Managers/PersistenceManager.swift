@@ -28,7 +28,11 @@ enum PersistenceManager {
 
         // If the previousAppVersion is less than the oldestCompatibleAppVersion, the user's data is no longer compatible and therefore should be redownloaded.
         if !AppVersion.isCompatible(previous: AppVersion.previousAppVersion) {
-            clearDogManagerStorage()
+            if (AppVersion.previousAppVersion ?? .v4_1_0) < AppVersion.v4_2_0 {
+                // account based changes in 4.2.0
+                clearStorageToReloginToAccount()
+            }
+            LocalConfiguration.resetDogManager()
         }
 
         UserDefaults.standard.set(AppVersion.current.rawValue, forKey: Constant.Key.localAppVersion.rawValue)
@@ -38,19 +42,13 @@ enum PersistenceManager {
         // MARK: Load App Information
 
         // GlobalTypes MUST come first, as otherwise other classes (e.g. dog/logs/reminder) that reference it will crash when they get a null reference for GlobalTypes.shared!
-        GlobalTypes.load(fromUserDefaults: UserDefaults.standard)
-
-        AuthManager.load(fromUserDefaults: UserDefaults.standard)
-
-        UserInformation.load(fromUserDefaults: UserDefaults.standard)
-
-        FamilyInformation.load(fromUserDefaults: UserDefaults.standard)
-
-        UserConfiguration.load(fromUserDefaults: UserDefaults.standard)
-
-        LocalConfiguration.load(fromUserDefaults: UserDefaults.standard)
-
-        OfflineModeManager.load(fromUserDefaults: UserDefaults.standard)
+        GlobalTypes.retrieve()
+        AuthManager.retrieve()
+        UserInformation.retrieve()
+        FamilyInformation.retrieve()
+        UserConfiguration.retrieve()
+        LocalConfiguration.retrieve()
+        OfflineModeManager.retrieve()
     }
 
     /// Called by App or Scene Delegate when entering the background, used to save information, can be called when terminating for a slightly modifed case.
@@ -72,21 +70,13 @@ enum PersistenceManager {
             }
         }
 
-        // MARK: Save App Information
-
-        GlobalTypes.persist(toUserDefaults: UserDefaults.standard)
-
-        AuthManager.persist(toUserDefaults: UserDefaults.standard)
-
-        UserInformation.persist(toUserDefaults: UserDefaults.standard)
-
-        FamilyInformation.persist(toUserDefaults: UserDefaults.standard)
-
-        UserConfiguration.persist(toUserDefaults: UserDefaults.standard)
-
-        LocalConfiguration.persist(toUserDefaults: UserDefaults.standard)
-
-        OfflineModeManager.persist(toUserDefaults: UserDefaults.standard)
+        GlobalTypes.persist()
+        AuthManager.persist()
+        UserInformation.persist()
+        FamilyInformation.persist()
+        UserConfiguration.persist()
+        LocalConfiguration.persist()
+        OfflineModeManager.persist()
     }
 
     static func didBecomeActive() {
@@ -123,53 +113,19 @@ enum PersistenceManager {
 
     /// Removes values stored in the keychain and UserDefaults for userId. Additionally, invokes clearStorageToRejoinFamily().
     static func clearStorageToReloginToAccount() {
-        /// We write these changes to storage immediately. If not, could cause funky issues if not persisted.
-        let keychain = KeychainSwift()
-
-        UserInformation.userId = nil
-        keychain.delete(Constant.Key.userId.rawValue)
-        UserDefaults.standard.removeObject(forKey: Constant.Key.userId.rawValue)
-
-        UserInformation.userAppAccountToken = nil
-        UserDefaults.standard.removeObject(forKey: Constant.Key.userAppAccountToken.rawValue)
-
-        UserInformation.userNotificationToken = nil
-        UserDefaults.standard.removeObject(forKey: Constant.Key.userNotificationToken.rawValue)
-
-        AuthManager.clear()
+        UserInformation.reset()
+        AuthManager.reset()
 
         clearStorageToRejoinFamily()
     }
 
     /// Removes values stored in the keychain and UserDefaults for localHasCompletedHoundIntroductionViewController, localHasCompletedRemindersIntroductionViewController, localHasCompletedFamilyUpgradeIntroductionViewController, previousDogManagerSynchronization, and dogManager.
     static func clearStorageToRejoinFamily() {
-        // We write these changes to storage immediately. If not, could cause funky issues if not persisted.
-
-        // MARK: User Information
-
         UserInformation.familyId = nil
         UserDefaults.standard.removeObject(forKey: Constant.Key.familyId.rawValue)
-
-        // MARK: Local Configuration
-
-        LocalConfiguration.localHasCompletedHoundIntroductionViewController = false
-        UserDefaults.standard.set(LocalConfiguration.localHasCompletedHoundIntroductionViewController, forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
-
-        LocalConfiguration.localHasCompletedRemindersIntroductionViewController = false
-        UserDefaults.standard.set(LocalConfiguration.localHasCompletedRemindersIntroductionViewController, forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
-
-        LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController = false
-        UserDefaults.standard.set(LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController, forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
-
-        clearDogManagerStorage()
-    }
-
-    static func clearDogManagerStorage() {
-        LocalConfiguration.previousDogManagerSynchronization = nil
-        UserDefaults.standard.removeObject(forKey: Constant.Key.previousDogManagerSynchronization.rawValue)
-        DogManager.globalDogManager = nil
-        UserDefaults.standard.removeObject(forKey: Constant.Key.dogManager.rawValue)
-        OfflineModeManager.shared = OfflineModeManager()
-        UserDefaults.standard.removeObject(forKey: Constant.Key.offlineModeManagerShared.rawValue)
+        
+        FamilyInformation.reset()
+        LocalConfiguration.reset()
+        LocalConfiguration.resetDogManager()
     }
 }

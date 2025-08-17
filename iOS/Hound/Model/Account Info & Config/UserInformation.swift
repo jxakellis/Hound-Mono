@@ -13,67 +13,63 @@ import KeychainSwift
 final class UserInformation: UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
 
-    /// Persists all of the UserInformation variables to the specified UserDefaults and, selectively, some to KeychainSwift
-    static func persist(toUserDefaults: UserDefaults) {
+    static func persist() {
         let keychain = KeychainSwift()
 
+        UserDefaults.standard.set(UserInformation.userId, forKey: Constant.Key.userId.rawValue)
+        UserDefaults.standard.set(UserInformation.familyId, forKey: Constant.Key.familyId.rawValue)
+        UserDefaults.standard.set(UserInformation.userAppAccountToken, forKey: Constant.Key.userAppAccountToken.rawValue)
+        UserDefaults.standard.set(UserInformation.userNotificationToken, forKey: Constant.Key.userNotificationToken.rawValue)
+        
         if let email = UserInformation.userEmail {
             keychain.set(email, forKey: Constant.Key.userEmail.rawValue)
-            UserDefaults.standard.set(email, forKey: Constant.Key.userEmail.rawValue)
         }
-
         if let firstName = UserInformation.userFirstName {
             keychain.set(firstName, forKey: Constant.Key.userFirstName.rawValue)
-            UserDefaults.standard.set(firstName, forKey: Constant.Key.userFirstName.rawValue)
         }
-
         if let lastName = UserInformation.userLastName {
             keychain.set(lastName, forKey: Constant.Key.userLastName.rawValue)
-            UserDefaults.standard.set(lastName, forKey: Constant.Key.userLastName.rawValue)
         }
 
-        // The important
-        toUserDefaults.set(UserInformation.userId, forKey: Constant.Key.userId.rawValue)
-        toUserDefaults.set(UserInformation.familyId, forKey: Constant.Key.familyId.rawValue)
-        toUserDefaults.set(UserInformation.userAppAccountToken, forKey: Constant.Key.userAppAccountToken.rawValue)
-        toUserDefaults.set(UserInformation.userNotificationToken, forKey: Constant.Key.userNotificationToken.rawValue)
     }
 
-    /// Loads all of the UserInformation variables from the specified UserDefaults and, selectively, some from KeychainSwift
-    static func load(fromUserDefaults: UserDefaults) {
-        // These values are retrieved from Sign In With Apple so therefore need to be persisted specially. All other values can be retrieved using these values.
+    static func retrieve() {
         let keychain = KeychainSwift()
 
-        UserInformation.userEmail =
-            keychain.get(Constant.Key.userEmail.rawValue)
-                ?? fromUserDefaults.value(forKey: Constant.Key.userEmail.rawValue) as? String
-                ?? UserInformation.userEmail
-
+        UserInformation.userId = UserDefaults.standard.value(forKey: Constant.Key.userId.rawValue) as? String
+        UserInformation.familyId = UserDefaults.standard.value(forKey: Constant.Key.familyId.rawValue) as? String
+        UserInformation.userAppAccountToken = UserDefaults.standard.value(forKey: Constant.Key.userAppAccountToken.rawValue) as? String
+        UserInformation.userNotificationToken = UserDefaults.standard.value(forKey: Constant.Key.userNotificationToken.rawValue) as? String
+        
+        UserInformation.userEmail = keychain.get(Constant.Key.userEmail.rawValue)
         UserInformation.userFirstName =
             keychain.get(Constant.Key.userFirstName.rawValue)
-                ?? fromUserDefaults.value(forKey: Constant.Key.userFirstName.rawValue) as? String
-                ?? UserInformation.userFirstName
-
         UserInformation.userLastName =
             keychain.get(Constant.Key.userLastName.rawValue)
-                ?? fromUserDefaults.value(forKey: Constant.Key.userLastName.rawValue) as? String
-                ?? UserInformation.userLastName
-
-        // MARK: Load Rest of User Information (excluding that which was loaded from the keychain)
-
-        UserInformation.userId = fromUserDefaults.value(forKey: Constant.Key.userId.rawValue) as? String ?? UserInformation.userId ?? Constant.Development.developmentDatabaseTestUserId
-
-        UserInformation.familyId = fromUserDefaults.value(forKey: Constant.Key.familyId.rawValue) as? String ?? UserInformation.familyId
-
-        UserInformation.userAppAccountToken = fromUserDefaults.value(forKey: Constant.Key.userAppAccountToken.rawValue) as? String ?? UserInformation.userAppAccountToken
-
-        UserInformation.userNotificationToken = fromUserDefaults.value(forKey: Constant.Key.userNotificationToken.rawValue) as? String ?? UserInformation.userNotificationToken
+    }
+    
+    static func reset() {
+        UserInformation.userId = nil
+        UserInformation.familyId = nil
+        UserInformation.userAppAccountToken = nil
+        UserInformation.userNotificationToken = nil
+        
+        // Don't remove name/email. this is important as sign in with apple only provides this once.
+//        UserInformation.userEmail
+//        UserInformation.userFirstName
+//        UserInformation.userLastName
+        
+        UserDefaults.standard.removeObject(forKey: Constant.Key.userId.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.familyId.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.userAppAccountToken.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.userNotificationToken.rawValue)
     }
 
     // MARK: - Properties
 
     static var userId: String?
 
+    // TODO FUTURE this should live in family information, not user information
     static var familyId: String?
 
     static var userAppAccountToken: String?

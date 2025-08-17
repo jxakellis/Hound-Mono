@@ -14,114 +14,140 @@ final class LocalConfiguration: UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
 
     /// Persists all of the LocalConfiguration variables and the globalDogManager to the specified UserDefaults
-    static func persist(toUserDefaults: UserDefaults) {
-        toUserDefaults.set(LocalConfiguration.previousDogManagerSynchronization, forKey: Constant.Key.previousDogManagerSynchronization.rawValue)
+    static func persist() {
+        UserDefaults.standard.set(LocalConfiguration.previousDogManagerSynchronization, forKey: Constant.Key.previousDogManagerSynchronization.rawValue)
 
-        if let dogManager = DogManager.globalDogManager, let dataDogManager = try? NSKeyedArchiver.archivedData(withRootObject: dogManager, requiringSecureCoding: false) {
-            toUserDefaults.set(dataDogManager, forKey: Constant.Key.dogManager.rawValue)
+        if let dogManager = LocalConfiguration.globalDogManager, let dataDogManager = try? NSKeyedArchiver.archivedData(withRootObject: dogManager, requiringSecureCoding: false) {
+            UserDefaults.standard.set(dataDogManager, forKey: Constant.Key.dogManager.rawValue)
         }
-
         if let dataLocalPreviousLogCustomActionNames = try? NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousLogCustomActionNames, requiringSecureCoding: false) {
-            toUserDefaults.set(dataLocalPreviousLogCustomActionNames, forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue)
+            UserDefaults.standard.set(dataLocalPreviousLogCustomActionNames, forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue)
         }
         if let dataLocalPreviousReminderCustomActionNames = try? NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousReminderCustomActionNames, requiringSecureCoding: false) {
-            toUserDefaults.set(dataLocalPreviousReminderCustomActionNames, forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue)
+            UserDefaults.standard.set(dataLocalPreviousReminderCustomActionNames, forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue)
         }
-
-        toUserDefaults.set(LocalConfiguration.localIsNotificationAuthorized, forKey: Constant.Key.localIsNotificationAuthorized.rawValue)
-
-        toUserDefaults.set(LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested, forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceRequested.rawValue)
-
-        toUserDefaults.set(LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted, forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted.rawValue)
-
+        UserDefaults.standard.set(LocalConfiguration.localIsNotificationAuthorized, forKey: Constant.Key.localIsNotificationAuthorized.rawValue)
+        UserDefaults.standard.set(LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested, forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceRequested.rawValue)
+        UserDefaults.standard.set(LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted, forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted.rawValue)
         let versionsRaw = LocalConfiguration.localAppVersionsWithReleaseNotesShown.map { $0.rawValue }
-        toUserDefaults.set(versionsRaw, forKey: Constant.Key.localAppVersionsWithReleaseNotesShown.rawValue)
-
-        toUserDefaults.set(LocalConfiguration.localHasCompletedHoundIntroductionViewController, forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
-        toUserDefaults.set(LocalConfiguration.localHasCompletedRemindersIntroductionViewController, forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
-        toUserDefaults.set(LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController, forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
-        toUserDefaults.set(LocalConfiguration.latestAppVersion, forKey: Constant.Key.latestAppVersion.rawValue)
+        UserDefaults.standard.set(versionsRaw, forKey: Constant.Key.localAppVersionsWithReleaseNotesShown.rawValue)
+        UserDefaults.standard.set(LocalConfiguration.localHasCompletedHoundIntroductionViewController, forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
+        UserDefaults.standard.set(LocalConfiguration.localHasCompletedRemindersIntroductionViewController, forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
+        UserDefaults.standard.set(LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController, forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
+        UserDefaults.standard.set(LocalConfiguration.latestAppVersion, forKey: Constant.Key.latestAppVersion.rawValue)
 
         // Don't persist value. This is purposefully reset everytime the app reopens
         LocalConfiguration.localDateWhenAppLastEnteredBackground = Date()
     }
 
     /// Load all of the LocalConfiguration variables and the globalDogManager from the specified UserDefaults
-    static func load(fromUserDefaults: UserDefaults) {
-        LocalConfiguration.previousDogManagerSynchronization = fromUserDefaults.value(forKey: Constant.Key.previousDogManagerSynchronization.rawValue) as? Date ?? LocalConfiguration.previousDogManagerSynchronization
+    static func retrieve() {
+        LocalConfiguration.previousDogManagerSynchronization = UserDefaults.standard.value(forKey: Constant.Key.previousDogManagerSynchronization.rawValue) as? Date ?? LocalConfiguration.previousDogManagerSynchronization
 
         if let dataDogManager: Data = UserDefaults.standard.data(forKey: Constant.Key.dogManager.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataDogManager) {
             unarchiver.requiresSecureCoding = false
 
             if let dogManager = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? DogManager {
-                DogManager.globalDogManager = dogManager
+                LocalConfiguration.globalDogManager = dogManager
             }
             else {
                 // if nil, then decode failed or there was an issue. therefore, set the interval back to past so we can refresh from the server
                 HoundLogger.general.error("Failed to decode dogManager with unarchiver")
-                PersistenceManager.clearDogManagerStorage()
+                LocalConfiguration.resetDogManager()
             }
         }
         else {
             // if nil, then decode failed or there was an issue. therefore, set the interval back to past so we can refresh from the server
             HoundLogger.general.error("Failed to construct dataDogManager or construct unarchiver for dogManager")
-            PersistenceManager.clearDogManagerStorage()
+            LocalConfiguration.resetDogManager()
         }
 
-        if let dataLocalPreviousLogCustomActionNames: Data = fromUserDefaults.data(forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataLocalPreviousLogCustomActionNames) {
+        if let dataLocalPreviousLogCustomActionNames: Data = UserDefaults.standard.data(forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataLocalPreviousLogCustomActionNames) {
             unarchiver.requiresSecureCoding = false
 
             LocalConfiguration.localPreviousLogCustomActionNames = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [PreviousLogCustomActionName] ?? LocalConfiguration.localPreviousLogCustomActionNames
         }
 
-        if let dataLocalPreviousReminderCustomActionNames: Data = fromUserDefaults.data(forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataLocalPreviousReminderCustomActionNames) {
+        if let dataLocalPreviousReminderCustomActionNames: Data = UserDefaults.standard.data(forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataLocalPreviousReminderCustomActionNames) {
             unarchiver.requiresSecureCoding = false
 
             LocalConfiguration.localPreviousReminderCustomActionNames = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [PreviousReminderCustomActionName] ?? LocalConfiguration.localPreviousReminderCustomActionNames
         }
 
         LocalConfiguration.localIsNotificationAuthorized =
-            fromUserDefaults.value(forKey: Constant.Key.localIsNotificationAuthorized.rawValue) as? Bool
+            UserDefaults.standard.value(forKey: Constant.Key.localIsNotificationAuthorized.rawValue) as? Bool
                 ?? LocalConfiguration.localIsNotificationAuthorized
 
         LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested =
-            fromUserDefaults.value(forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceRequested.rawValue) as? [Date]
+            UserDefaults.standard.value(forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceRequested.rawValue) as? [Date]
                 ?? LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested
 
         LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted =
-            fromUserDefaults.value(forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted.rawValue) as? [Date]
+            UserDefaults.standard.value(forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted.rawValue) as? [Date]
                 ?? LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted
 
         LocalConfiguration.localPreviousDatesUserReviewRequested =
-            fromUserDefaults.value(forKey: Constant.Key.localPreviousDatesUserReviewRequested.rawValue) as? [Date] ?? LocalConfiguration.localPreviousDatesUserReviewRequested
+            UserDefaults.standard.value(forKey: Constant.Key.localPreviousDatesUserReviewRequested.rawValue) as? [Date] ?? LocalConfiguration.localPreviousDatesUserReviewRequested
 
-        if let rawStrings = fromUserDefaults.value(forKey: Constant.Key.localAppVersionsWithReleaseNotesShown.rawValue) as? [String] {
+        if let rawStrings = UserDefaults.standard.value(forKey: Constant.Key.localAppVersionsWithReleaseNotesShown.rawValue) as? [String] {
             LocalConfiguration.localAppVersionsWithReleaseNotesShown = rawStrings.map { AppVersion(from: $0) }
         }
 
         LocalConfiguration.localHasCompletedHoundIntroductionViewController =
-            fromUserDefaults.value(forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue) as? Bool
+            UserDefaults.standard.value(forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue) as? Bool
                 ?? LocalConfiguration.localHasCompletedHoundIntroductionViewController
 
         LocalConfiguration.localHasCompletedRemindersIntroductionViewController =
-            fromUserDefaults.value(forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue) as? Bool
+            UserDefaults.standard.value(forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue) as? Bool
                 ?? LocalConfiguration.localHasCompletedRemindersIntroductionViewController
 
         // Before 4.0.0 "localHasCompletedFamilyUpgradeIntroductionViewController" was "localHasCompletedSettingsFamilyIntroductionViewController"
-        if let legacyValue = fromUserDefaults.value(forKey: "localHasCompletedSettingsFamilyIntroductionViewController") as? Bool {
-            fromUserDefaults.set(legacyValue, forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
-            fromUserDefaults.removeObject(forKey: "localHasCompletedSettingsFamilyIntroductionViewController")
+        if let legacyValue = UserDefaults.standard.value(forKey: "localHasCompletedSettingsFamilyIntroductionViewController") as? Bool {
+            UserDefaults.standard.set(legacyValue, forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
+            UserDefaults.standard.removeObject(forKey: "localHasCompletedSettingsFamilyIntroductionViewController")
         }
         LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController =
-            fromUserDefaults.value(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue) as? Bool ?? LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController
+            UserDefaults.standard.value(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue) as? Bool ?? LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController
         LocalConfiguration.latestAppVersion =
-            fromUserDefaults.value(forKey: Constant.Key.latestAppVersion.rawValue) as? String ?? LocalConfiguration.latestAppVersion
+            UserDefaults.standard.value(forKey: Constant.Key.latestAppVersion.rawValue) as? String ?? LocalConfiguration.latestAppVersion
+    }
+    
+    static func reset() {
+        resetDogManager()
+        LocalConfiguration.localPreviousLogCustomActionNames = []
+        LocalConfiguration.localPreviousReminderCustomActionNames = []
+        // these values need to remain persisted through all versions/accounts
+//        LocalConfiguration.localIsNotificationAuthorized
+//        LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested
+//        LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted
+//        LocalConfiguration.localAppVersionsWithReleaseNotesShown
+        LocalConfiguration.localHasCompletedHoundIntroductionViewController = false
+        LocalConfiguration.localHasCompletedRemindersIntroductionViewController = false
+        LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController = false
+        LocalConfiguration.latestAppVersion = nil
+        
+        UserDefaults.standard.removeObject(forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.latestAppVersion.rawValue)
+    }
+    
+    static func resetDogManager() {
+        LocalConfiguration.previousDogManagerSynchronization = nil
+        LocalConfiguration.globalDogManager = nil
+        UserDefaults.standard.removeObject(forKey: Constant.Key.previousDogManagerSynchronization.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.dogManager.rawValue)
+        
+        OfflineModeManager.reset()
     }
 
     // MARK: Sync Related
 
     /// For our first every dogManager sync, we want to retrieve ever dog, reminder, and log (which can be a LOT of data as accounts accumlate logs over the years). To get everything the family has ever added, we set our last sync as far back in time as it will go. This will retrieve everything
     static var previousDogManagerSynchronization: Date?
+    static var globalDogManager: DogManager?
 
     // MARK: Log Related
 
