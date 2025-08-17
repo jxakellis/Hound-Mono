@@ -6,11 +6,10 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-import XCTest
 @testable import Hound
+import XCTest
 
 final class CountdownComponentsTests: XCTestCase {
-
     func testReminderIntegrationAcrossDST() {
         let base = TestHelper.date("2024-03-10T06:30:00Z")
         let tz = TimeZone(identifier: "America/New_York")!
@@ -32,5 +31,4 @@ final class CountdownComponentsTests: XCTestCase {
         // 2 minute countdown results in 2024-05-01T12:02:00Z
         XCTAssertEqual(rem.reminderExecutionDate, TestHelper.date("2024-05-01T12:02:00Z"))
     }
-
 }

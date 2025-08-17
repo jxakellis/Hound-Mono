@@ -6,11 +6,10 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-import XCTest
 @testable import Hound
+import XCTest
 
 final class WeeklyComponentsTests: XCTestCase {
-    
     func testNextExecutionBasic() {
         let comp = TestHelper.weekly(days: [.monday], hour: 9, minute: 30, skipped: nil)
         let tz = TimeZone(identifier: "America/Los_Angeles")!
@@ -19,7 +18,7 @@ final class WeeklyComponentsTests: XCTestCase {
         // next Monday 9:30 PDT is 2024-06-03T16:30:00Z
         XCTAssertEqual(next, TestHelper.date("2024-06-03T16:30:00Z"))
     }
-    
+
     func testNextExecutionSkipping() {
         let comp = TestHelper.weekly(days: [.sunday], hour: 6, minute: 0, skipped: TestHelper.date("2024-06-02T06:00:00Z"))
         let tz = TestHelper.utc
@@ -28,7 +27,7 @@ final class WeeklyComponentsTests: XCTestCase {
         // first occurrence 2024-06-02T06:00:00Z is skipped so next is 2024-06-09T06:00:00Z
         XCTAssertEqual(next, TestHelper.date("2024-06-09T06:00:00Z"))
     }
-    
+
     func testPreviousExecutionDST() {
         let comp = TestHelper.weekly(days: [.monday], hour: 2, minute: 30, skipped: nil)
         let tz = TimeZone(identifier: "America/New_York")!
@@ -37,7 +36,7 @@ final class WeeklyComponentsTests: XCTestCase {
         // previous Monday 2:30 AM EDT is 2024-03-11T06:30:00Z
         XCTAssertEqual(prev, TestHelper.date("2024-03-11T06:30:00Z"))
     }
-    
+
     func testLocalConversions() {
         let comp = TestHelper.weekly(days: [.sunday], hour: 23, minute: 0, skipped: nil)
         let pst = TimeZone(identifier: "America/Los_Angeles")!
@@ -50,7 +49,7 @@ final class WeeklyComponentsTests: XCTestCase {
         let localWeekdays = comp.localWeekdays(reminderExecutionBasis: basis, reminderTimeZone: pst, displayTimeZone: utc)
         XCTAssertEqual(Set(localWeekdays), Set(pst.convert(weekdays: [.sunday], hour: 23, minute: 0, to: utc, referenceDate: basis)))
     }
-    
+
     func testMultipleWeekdayNextAndPrevious() {
         let comp = TestHelper.weekly(days: [.monday, .wednesday], hour: 8, minute: 45, skipped: nil)
         let tz = TestHelper.utc
@@ -62,7 +61,7 @@ final class WeeklyComponentsTests: XCTestCase {
         // previous occurrence is Monday 2024-05-13 at 08:45 UTC
         XCTAssertEqual(prev, TestHelper.date("2024-05-13T08:45:00Z"))
     }
-    
+
     func testDSTFallBackNextExecution() {
         let comp = TestHelper.weekly(days: [.sunday], hour: 1, minute: 30, skipped: nil)
         let tz = TimeZone(identifier: "America/New_York")!
@@ -71,7 +70,7 @@ final class WeeklyComponentsTests: XCTestCase {
         // next Sunday 1:30 AM occurs on 2024-10-20T05:30:00Z
         XCTAssertEqual(next, TestHelper.date("2024-10-20T05:30:00Z"))
     }
-    
+
     func testSetZonedWeekdaysValidation() {
         let comp = TestHelper.weekly(days: Weekday.allCases, hour: 0, minute: 0, skipped: nil)
         let result = comp.setZonedWeekdays([])
@@ -80,7 +79,7 @@ final class WeeklyComponentsTests: XCTestCase {
         XCTAssertTrue(comp.setZonedWeekdays([.tuesday, .thursday]))
         XCTAssertEqual(Set(comp.zonedWeekdays), Set([.tuesday, .thursday]))
     }
-    
+
     func testConfigureUpdatesComponents() {
         let comp = TestHelper.weekly(days: Weekday.allCases, hour: 0, minute: 0, skipped: nil)
         let tz = TestHelper.utc
@@ -91,7 +90,7 @@ final class WeeklyComponentsTests: XCTestCase {
         XCTAssertEqual(comp.zonedMinute, 34)
         XCTAssertEqual(Set(comp.zonedWeekdays), Set([.monday]))
     }
-    
+
     func testConfigureWithInvalidWeekdaysStillUpdatesTime() {
         let comp = TestHelper.weekly(days: Weekday.allCases, hour: 0, minute: 0, skipped: nil)
         let tz = TestHelper.utc
@@ -102,7 +101,7 @@ final class WeeklyComponentsTests: XCTestCase {
         XCTAssertEqual(comp.zonedMinute, 2)
         XCTAssertEqual(Set(comp.zonedWeekdays), Set(Weekday.allCases))
     }
-    
+
     func testNextExecutionHandlesDSTSpringForward() {
         let comp = TestHelper.weekly(days: [.sunday], hour: 2, minute: 30, skipped: nil)
         let tz = TestHelper.utc
@@ -111,7 +110,7 @@ final class WeeklyComponentsTests: XCTestCase {
         // next Sunday 2:30 UTC is 2024-03-03T02:30:00Z
         XCTAssertEqual(next, TestHelper.date("2024-03-03T02:30:00Z"))
     }
-    
+
     func testLocalWeekdaysCrossMidnight() {
         let comp = TestHelper.weekly(days: [.sunday], hour: 23, minute: 30, skipped: nil)
         let utc = TestHelper.utc
@@ -120,7 +119,7 @@ final class WeeklyComponentsTests: XCTestCase {
         let local = comp.localWeekdays(reminderExecutionBasis: basis, reminderTimeZone: utc, displayTimeZone: tokyo)
         XCTAssertEqual(Set(local), Set(utc.convert(weekdays: [.sunday], hour: 23, minute: 30, to: tokyo, referenceDate: basis)))
     }
-    
+
     func testReadableRecurranceFormatting() {
         let comp = TestHelper.weekly(days: [.monday, .wednesday], hour: 9, minute: 0, skipped: nil)
         let pst = TimeZone(identifier: "America/Los_Angeles")!
@@ -134,7 +133,7 @@ final class WeeklyComponentsTests: XCTestCase {
         let expected = "\(daysString) at \(time)"
         XCTAssertEqual(rec, expected)
     }
-    
+
     func testReminderIntegrationWithSkipping() {
         let tz = TimeZone(identifier: "UTC")!
         let basis = TestHelper.date("2024-06-01T00:00:00Z")
@@ -149,7 +148,7 @@ final class WeeklyComponentsTests: XCTestCase {
         // first execution 2024-06-02T08:00:00Z was skipped so new execution is 2024-06-09T08:00:00Z
         XCTAssertEqual(next, TestHelper.date("2024-06-09T08:00:00Z"))
     }
-    
+
     func testNoWeekdaysProducesNil() {
         let comp = WeeklyComponents(zonedSunday: false, zonedMonday: false,
                                     zonedTuesday: false, zonedWednesday: false,
@@ -160,24 +159,24 @@ final class WeeklyComponentsTests: XCTestCase {
         XCTAssertNil(comp.nextExecutionDate(reminderExecutionBasis: basis, reminderTimeZone: tz))
         XCTAssertNil(comp.previousExecutionDate(reminderExecutionBasis: basis, reminderTimeZone: tz))
     }
-    
+
     func testReadableDaysOfWeekAggregations() {
         let tz = TestHelper.utc
         let basis = TestHelper.date("2024-05-01T00:00:00Z")
-        
+
         let everyday = TestHelper.weekly(days: Weekday.allCases, hour: 0, minute: 0, skipped: nil)
         XCTAssertEqual(everyday.readableDaysOfWeek(reminderExecutionBasis: basis, reminderTimeZone: tz), "Everyday")
-        
+
         let weekdays = TestHelper.weekly(days: [.monday, .tuesday, .wednesday, .thursday, .friday], hour: 0, minute: 0, skipped: nil)
         XCTAssertEqual(weekdays.readableDaysOfWeek(reminderExecutionBasis: basis, reminderTimeZone: tz), "Weekdays")
-        
+
         let weekends = TestHelper.weekly(days: [.sunday, .saturday], hour: 0, minute: 0, skipped: nil)
         XCTAssertEqual(weekends.readableDaysOfWeek(reminderExecutionBasis: basis, reminderTimeZone: tz), "Weekends")
-        
+
         let abbrev = TestHelper.weekly(days: [.tuesday, .thursday], hour: 0, minute: 0, skipped: nil)
         XCTAssertEqual(abbrev.readableDaysOfWeek(reminderExecutionBasis: basis, reminderTimeZone: tz), "Tu, Th")
     }
-    
+
     func testReadableRecurranceReferenceDateDSTDifference() {
         let comp = TestHelper.weekly(days: [.monday], hour: 9, minute: 0, skipped: nil)
         let newYork = TimeZone(identifier: "America/New_York")!
@@ -190,18 +189,18 @@ final class WeeklyComponentsTests: XCTestCase {
         XCTAssertEqual(summerRec.normalizeSpaces(), "Monday at 1:00 PM")
         XCTAssertNotEqual(winterRec, summerRec)
     }
-    
+
     func testReferenceDateChangesWeekdayOutput() {
         let comp = TestHelper.weekly(days: [.monday], hour: 7, minute: 0, skipped: nil)
         let pst = TimeZone(identifier: "America/Los_Angeles")!
         let tokyo = TimeZone(identifier: "Asia/Tokyo")!
-        
+
         let winter = TestHelper.date("2024-01-15T00:00:00Z")
         let summer = TestHelper.date("2024-07-15T00:00:00Z")
-        
+
         let winterReadable = comp.readableDaysOfWeek(reminderExecutionBasis: winter, reminderTimeZone: pst, displayTimeZone: tokyo)
         let summerReadable = comp.readableDaysOfWeek(reminderExecutionBasis: summer, reminderTimeZone: pst, displayTimeZone: tokyo)
-        
+
         XCTAssertEqual(winterReadable, "Tuesday")
         XCTAssertEqual(summerReadable, "Monday")
     }
