@@ -7,80 +7,44 @@ import { revokeAllTokensForUser, revokeSingleTokensForUser, rotateRefreshToken }
 import { createRefreshToken } from '../../../controllers/create/auth/createToken.js';
 import { generateRefreshTokenString, hashRefreshToken, signUserIdToAccessToken } from '../../../main/types/rows/RefreshTokenRow.js';
 import { getPublicUserForSub } from '../../../controllers/get/users/getUser.js';
-import { verifyGoogleIdToken, type GoogleIdentity } from '../../../controllers/get/auth/getGoogleId.js';
-import { verifyAppleIdToken, type AppleIdentity } from '../../../controllers/get/auth/getAppleId.js';
+import { verifyGoogleIdToken } from '../../../controllers/get/auth/getGoogleId.js';
+import { verifyAppleIdToken } from '../../../controllers/get/auth/getAppleId.js';
 
-async function postGoogle(req: express.Request, res: express.Response): Promise<void> {
+type Identity = { sub: string };
+
+async function handleThirdPartyLogin(
+  req: express.Request,
+  res: express.Response,
+  provider: 'Google' | 'Apple',
+  verifier: (idToken: string) => Promise<Identity>,
+): Promise<void> {
   try {
     const dict = formatDict(req.body);
     const idToken = formatUnknownString(dict?.['idToken']);
     if (idToken === undefined || idToken === null) {
-      throw new HoundError('idToken missing', postGoogle, ERROR_CODES.VALUE.MISSING);
-    }
-    const { databaseConnection } = res.locals.hound;
-    if (databaseConnection === undefined || databaseConnection === null) {
-      throw new HoundError('databaseConnection missing', postGoogle, ERROR_CODES.VALUE.MISSING);
-    }
-
-    let identity: GoogleIdentity | undefined;
-
-    try {
-        identity = await verifyGoogleIdToken(idToken);
-    }
-    catch (error) {
-        const code = error instanceof HoundError ? error : new HoundError('Invalid Google ID token', postGoogle, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD, error);
-        throw code;
-    }
-
-    const user = await getPublicUserForSub(databaseConnection, identity.sub);
-    if (user === undefined) {
-      throw new HoundError('No user found or invalid permissions', postGoogle, ERROR_CODES.PERMISSION.NO.USER);
-    }
-
-    const refreshToken = generateRefreshTokenString();
-    const tokenHash = hashRefreshToken(refreshToken);
-    await createRefreshToken(
-      databaseConnection,
-      user.userId,
-      tokenHash,
-      req.get('user-agent') ?? undefined,
-      req.ip,
-    );
-    const accessToken = signUserIdToAccessToken(user.userId);
-    return res.locals.hound.sendSuccessResponse({ accessToken, refreshToken });
-  }
-  catch (error) {
-    const code = error instanceof HoundError ? error : new HoundError(undefined, postGoogle, undefined, error);
-    const status = code.houndDeclarationCode === ERROR_CODES.VALUE.MISSING.ERROR_CODE_FROM_ERROR_CODES ? 400 : 401;
-    return res.locals.hound.sendFailureResponse(code, status);
-  }
-}
-
-async function postApple(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    const dict = formatDict(req.body);
-    const idToken = formatUnknownString(dict?.['idToken']);
-    if (idToken === undefined || idToken === null) {
-      throw new HoundError('idToken missing', postApple, ERROR_CODES.VALUE.MISSING);
+      throw new HoundError('idToken missing', handleThirdPartyLogin, ERROR_CODES.VALUE.MISSING);
     }
 
     const { databaseConnection } = res.locals.hound;
     if (databaseConnection === undefined || databaseConnection === null) {
-      throw new HoundError('databaseConnection missing', postApple, ERROR_CODES.VALUE.MISSING);
+      throw new HoundError('databaseConnection missing', handleThirdPartyLogin, ERROR_CODES.VALUE.MISSING);
     }
 
-    let identity: AppleIdentity | undefined;
+    let identity: Identity;
     try {
-      identity = await verifyAppleIdToken(idToken);
+      identity = await verifier(idToken);
     }
     catch (error) {
-      const code = error instanceof HoundError ? error : new HoundError('Invalid Apple ID token', postApple, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD, error);
+      const message = `Invalid ${provider} ID token` as const;
+      const code = error instanceof HoundError
+        ? error
+        : new HoundError(message, handleThirdPartyLogin, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD, error);
       throw code;
     }
 
     const user = await getPublicUserForSub(databaseConnection, identity.sub);
     if (user === undefined) {
-      throw new HoundError('No user found or invalid permissions', postApple, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('No user found or invalid permissions', handleThirdPartyLogin, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     const refreshToken = generateRefreshTokenString();
@@ -96,10 +60,18 @@ async function postApple(req: express.Request, res: express.Response): Promise<v
     return res.locals.hound.sendSuccessResponse({ accessToken, refreshToken });
   }
   catch (error) {
-    const code = error instanceof HoundError ? error : new HoundError(undefined, postApple, undefined, error);
+    const code = error instanceof HoundError ? error : new HoundError(undefined, handleThirdPartyLogin, undefined, error);
     const status = code.houndDeclarationCode === ERROR_CODES.VALUE.MISSING.ERROR_CODE_FROM_ERROR_CODES ? 400 : 401;
     return res.locals.hound.sendFailureResponse(code, status);
   }
+}
+
+async function postGoogle(req: express.Request, res: express.Response): Promise<void> {
+  return handleThirdPartyLogin(req, res, 'Google', verifyGoogleIdToken);
+}
+
+async function postApple(req: express.Request, res: express.Response): Promise<void> {
+  return handleThirdPartyLogin(req, res, 'Apple', verifyAppleIdToken);
 }
 
 async function postRefresh(req: express.Request, res: express.Response): Promise<void> {

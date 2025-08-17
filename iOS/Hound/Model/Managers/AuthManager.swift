@@ -32,19 +32,7 @@ enum AuthManager: UserDefaultPersistable {
     // MARK: - Persistence
     
     static func persist(toUserDefaults: UserDefaults) {
-        if let methodString = toUserDefaults.string(forKey: Constant.Key.signInMethod.rawValue) {
-            signInMethod = SignInMethod(rawValue: methodString)
-        }
-        idToken = keychain.get(Constant.Key.idToken.rawValue)
-        accessToken = keychain.get(Constant.Key.accessToken.rawValue)
-        refreshToken = keychain.get(Constant.Key.refreshToken.rawValue)
-        if let expInterval = toUserDefaults.object(forKey: Constant.Key.accessTokenExpiration.rawValue) as? TimeInterval {
-            accessTokenExpiration = Date(timeIntervalSince1970: expInterval)
-        }
-    }
-    
-    static func load(fromUserDefaults: UserDefaults) {
-        fromUserDefaults.set(signInMethod?.rawValue, forKey: Constant.Key.signInMethod.rawValue)
+        toUserDefaults.set(signInMethod?.rawValue, forKey: Constant.Key.signInMethod.rawValue)
         if let idToken = idToken {
             keychain.set(idToken, forKey: Constant.Key.idToken.rawValue)
         }
@@ -55,7 +43,19 @@ enum AuthManager: UserDefaultPersistable {
             keychain.set(refreshToken, forKey: Constant.Key.refreshToken.rawValue)
         }
         if let accessTokenExpiration = accessTokenExpiration {
-            fromUserDefaults.set(accessTokenExpiration.timeIntervalSince1970, forKey: Constant.Key.accessTokenExpiration.rawValue)
+            toUserDefaults.set(accessTokenExpiration.timeIntervalSince1970, forKey: Constant.Key.accessTokenExpiration.rawValue)
+        }
+    }
+    
+    static func load(fromUserDefaults: UserDefaults) {
+        if let methodString = fromUserDefaults.string(forKey: Constant.Key.signInMethod.rawValue) {
+            signInMethod = SignInMethod(rawValue: methodString)
+        }
+        idToken = keychain.get(Constant.Key.idToken.rawValue)
+        accessToken = keychain.get(Constant.Key.accessToken.rawValue)
+        refreshToken = keychain.get(Constant.Key.refreshToken.rawValue)
+        if let expInterval = fromUserDefaults.object(forKey: Constant.Key.accessTokenExpiration.rawValue) as? TimeInterval {
+            accessTokenExpiration = Date(timeIntervalSince1970: expInterval)
         }
     }
     
@@ -85,13 +85,13 @@ enum AuthManager: UserDefaultPersistable {
     static func loginWithGoogle(idToken: String, completion: @escaping (LoginResult) -> Void) {
         login(idToken: idToken, method: .google, request: AuthRequest.postGoogle, completion: completion)
     }
-
+    
     static func loginWithApple(idToken: String, completion: @escaping (LoginResult) -> Void) {
         login(idToken: idToken, method: .apple, request: AuthRequest.postApple, completion: completion)
     }
-
+    
     private typealias LoginRequestFunction = (String, ResponseAutomaticErrorAlertTypes, RequestSourceFunctionTypes, @escaping (String?, String?, ResponseStatus, HoundError?) -> Void) -> Progress?
-
+    
     private static func login(
         idToken: String,
         method: SignInMethod,
@@ -140,7 +140,7 @@ enum AuthManager: UserDefaultPersistable {
                 completion(.noUser)
                 return
             }
-
+            
             let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
             UserRequest.create(errorAlert: .automaticallyAlertForNone, additionalBody: body) { createStatus, _ in
                 guard createStatus == .successResponse else {
@@ -258,17 +258,13 @@ enum AuthManager: UserDefaultPersistable {
         switch AuthManager.signInMethod {
         case .google, .apple:
             ensureAccessTokenValid { valid in
-                if valid, let token = AuthManager.accessToken {
-                    var req = request
-                    req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-                    completion(req, true)
-                }
-                else if AuthManager.refreshToken == nil {
-                    completion(request, true)
-                }
-                else {
+                guard valid, let token = AuthManager.accessToken else {
                     completion(nil, false)
+                    return
                 }
+                var req = request
+                req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+                completion(req, true)
             }
         case .none:
             completion(nil, false)
