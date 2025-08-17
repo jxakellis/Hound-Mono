@@ -114,6 +114,7 @@ enum PersistenceManager {
     /// Removes values stored in the keychain and UserDefaults for userId. Additionally, invokes clearStorageToRejoinFamily().
     static func clearStorageToReloginToAccount() {
         UserInformation.reset()
+        UserConfiguration.reset()
         AuthManager.reset()
 
         clearStorageToRejoinFamily()

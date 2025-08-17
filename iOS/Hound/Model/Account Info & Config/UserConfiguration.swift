@@ -69,7 +69,24 @@ final class UserConfiguration: UserDefaultPersistable {
     }
     
     static func reset() {
-        // TODO USERCONFIG implement this
+        UserConfiguration.interfaceStyle = defaultInterfaceStyle
+        UserConfiguration.measurementSystem = defaultMeasurementSystem
+        UserConfiguration.isHapticsEnabled = defaultIsHapticsEnabled
+        UserConfiguration.usesDeviceTimeZone = defaultUsesDeviceTimeZone
+        UserConfiguration.userTimeZone = defaultUserTimeZone
+        UserConfiguration.snoozeLength = defaultSnoozeLength
+
+        UserConfiguration.isNotificationEnabled = defaultIsNotificationEnabled
+        UserConfiguration.isLoudNotificationEnabled = defaultIsLoudNotificationEnabled
+        UserConfiguration.isLogNotificationEnabled = defaultIsLogNotificationEnabled
+        UserConfiguration.isReminderNotificationEnabled = defaultIsReminderNotificationEnabled
+        UserConfiguration.notificationSound = defaultNotificationSound
+
+        UserConfiguration.isSilentModeEnabled = defaultIsSilentModeEnabled
+        UserConfiguration.silentModeStartHour = defaultSilentModeStartHour
+        UserConfiguration.silentModeEndHour = defaultSilentModeEndHour
+        UserConfiguration.silentModeStartMinute = defaultSilentModeStartMinute
+        UserConfiguration.silentModeEndMinute = defaultSilentModeEndMinute
     }
 
     // MARK: - Main
@@ -134,18 +151,14 @@ final class UserConfiguration: UserDefaultPersistable {
 
     // MARK: - In-App Appearance Related
 
-    private static var storedInterfaceStyle: UIUserInterfaceStyle = .unspecified
-    static var interfaceStyle: UIUserInterfaceStyle {
-        get {
-            storedInterfaceStyle
-        }
-        set {
-            storedInterfaceStyle = newValue
+    private static var defaultInterfaceStyle: UIUserInterfaceStyle = .unspecified
+    static var interfaceStyle: UIUserInterfaceStyle = defaultInterfaceStyle {
+        didSet {
             NotificationCenter.default.post(name: .didUpdateUserInterfaceStyle, object: nil)
         }
     }
-
-    static var measurementSystem: MeasurementSystem = {
+    
+    private static var defaultMeasurementSystem: MeasurementSystem = {
         if #available(iOS 16, *) {
             switch Locale.current.measurementSystem {
             case .metric:
@@ -162,10 +175,13 @@ final class UserConfiguration: UserDefaultPersistable {
             return Locale.current.usesMetricSystem ? .metric : .imperial
         }
     }()
+    static var measurementSystem: MeasurementSystem = defaultMeasurementSystem
 
-    static var isHapticsEnabled: Bool = true
+    private static var defaultIsHapticsEnabled: Bool = true
+    static var isHapticsEnabled: Bool = defaultIsHapticsEnabled
 
-    static var usesDeviceTimeZone: Bool = true {
+    private static var defaultUsesDeviceTimeZone: Bool = true
+    static var usesDeviceTimeZone: Bool = defaultUsesDeviceTimeZone {
         didSet {
             if oldValue != usesDeviceTimeZone {
                 NotificationCenter.default.post(name: .didUpdateUserTimeZone, object: nil)
@@ -173,7 +189,8 @@ final class UserConfiguration: UserDefaultPersistable {
         }
     }
 
-    static var userTimeZone: TimeZone? {
+    private static var defaultUserTimeZone: TimeZone?
+    static var userTimeZone: TimeZone? = defaultUserTimeZone {
         didSet {
             if oldValue != userTimeZone {
                 NotificationCenter.default.post(name: .didUpdateUserTimeZone, object: nil)
@@ -192,36 +209,40 @@ final class UserConfiguration: UserDefaultPersistable {
 
     // MARK: - Alarm Timing Related
 
-    static var snoozeLength: Double = .init(60 * 5)
+    private static var defaultSnoozeLength: Double = .init(60 * 5)
+    static var snoozeLength: Double = defaultSnoozeLength
 
     // MARK: - iOS Notification Related
 
-    /// This should be stored on the server as it is important to only send notifications to devices that can use them. This will always be overriden by the user upon reinstall if its state is different in that new install.
-    static var isNotificationEnabled: Bool = false
+    private static var defaultIsNotificationEnabled: Bool = false
+    static var isNotificationEnabled: Bool = defaultIsNotificationEnabled
 
-    /// Determines if the app should send the user loud notifications. Loud notification bypass most iPhone settings to play at max volume (Do Not Disturb, ringer off, volume off...)
-    static var isLoudNotificationEnabled: Bool = false
+    private static var defaultIsLoudNotificationEnabled: Bool = false
+    static var isLoudNotificationEnabled: Bool = defaultIsLoudNotificationEnabled
 
-    /// Determines if the server should send the user notifications when a log is created (or other similar actions)
-    static var isLogNotificationEnabled: Bool = true
+    private static var defaultIsLogNotificationEnabled: Bool = true
+    static var isLogNotificationEnabled: Bool = defaultIsLogNotificationEnabled
 
-    /// Determines if the server should send the user notifications when a reminder's alarm triggers (or other similar actions)
-    static var isReminderNotificationEnabled: Bool = true
+    private static var defaultIsReminderNotificationEnabled: Bool = true
+    static var isReminderNotificationEnabled: Bool = defaultIsReminderNotificationEnabled
 
-    /// Sound a notification will play
-    static var notificationSound: NotificationSound = .radar
+    private static var defaultNotificationSound: NotificationSound = .radar
+    static var notificationSound: NotificationSound = defaultNotificationSound
 
-    static var isSilentModeEnabled: Bool = false
+    private static var defaultIsSilentModeEnabled: Bool = false
+    static var isSilentModeEnabled: Bool = defaultIsSilentModeEnabled
 
-    /// Hour of the day, in UTC, that silent mode will start. During silent mode, no notifications will be sent to the user. Default 10 PM
-    static var silentModeStartHour: Int = 22
+    private static var defaultSilentModeStartHour: Int = 22 // 10 PM
+    static var silentModeStartHour: Int = defaultSilentModeStartHour
 
-    /// Hour of the day, in UTC, that silent mode will end. During silent mode, no notifications will be sent to the user. Default 5 AM
-    static var silentModeEndHour: Int = 5
+    private static var defaultSilentModeEndHour: Int = 5 // 5 AM
+    static var silentModeEndHour: Int = defaultSilentModeEndHour
 
-    static var silentModeStartMinute: Int = 0
+    private static var defaultSilentModeStartMinute: Int = 0
+    static var silentModeStartMinute: Int = defaultSilentModeStartMinute
 
-    static var silentModeEndMinute: Int = 0
+    private static var defaultSilentModeEndMinute: Int = 0
+    static var silentModeEndMinute: Int = defaultSilentModeEndMinute
 }
 
 extension UserConfiguration {
@@ -252,6 +273,7 @@ extension UserConfiguration {
         body[Constant.Key.userConfigurationSilentModeStartMinute.rawValue] = .int(UserConfiguration.silentModeStartMinute)
         body[Constant.Key.userConfigurationSilentModeEndMinute.rawValue] = .int(UserConfiguration.silentModeEndMinute)
 
+        // TODO on the front end and on the backend move userNotificationToken from the users table / UserInformation into the user config table / UserConfiguration
         // userNotificationToken is synced through UserRequest.update. Therefore, include it in the UserConfiguration body with the rest of the information that is updated. This is especially important for offline mode, which, if it detects a noResponse in UserRequest.update, re-syncs all of the UserConfiguration.
         body[Constant.Key.userNotificationToken.rawValue] = .string(UserInformation.userNotificationToken)
         return body
