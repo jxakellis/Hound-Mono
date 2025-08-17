@@ -18,16 +18,11 @@ enum SignInMethod: String {
 /// Manages authentication information such as Google idToken and Hound
 /// access/refresh tokens. Tokens are persisted to the keychain/NSUserDefaults
 /// and automatically refreshed when expired.
-final class AuthManager: UserDefaultPersistable {
-    
-    // MARK: - UserDefaultPersistable
-    
-    
-    
-    
+enum AuthManager: UserDefaultPersistable {
+
     // MARK: - Stored Properties
     private static let keychain = KeychainSwift()
-    
+
     private(set) static var signInMethod: SignInMethod? = nil
     private(set) static var googleIdToken: String? = nil
     private(set) static var accessToken: String? = nil
@@ -81,63 +76,143 @@ final class AuthManager: UserDefaultPersistable {
     enum GoogleLoginResult {
         case success
         case noUser
+        case invalidSignIn
+        case tokenExpired
         case failure
     }
-    
-    static func loginWithGoogle(idToken: String) -> GoogleLoginResult {
-       // TODO
-    }
-    
-    private func refreshTokens() -> Bool {
-        // TODO
-        return true
-    }
-    
-    /// Ensures that the current access token exists and is not expired. Returns
-    /// true if a valid token is available.
-    func ensureAccessTokenValid() -> Bool {
-        // TODO
-        return false
-    }
-    
-    /// Called when server indicates token is invalid. Attempts to reauthenticate
-    /// using stored idToken. Returns true on success.
-    func reauthenticateWithIdToken() -> Bool {
-        // TODO
-    }
-    
-    // MARK: - Request Helpers
-    /// Adds the appropriate authentication headers to a request. Returns false
-    /// if authentication could not be applied (e.g., missing tokens).
-    func applyAuthentication(to request: inout URLRequest) -> Bool {
-        switch signInMethod {
-        case .google:
-            guard ensureAccessTokenValid(), let accessToken = accessToken else { return false }
-            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
-            return true
-        case .apple:
-            if let userIdentifier = UserInformation.userIdentifier {
-                request.setValue(userIdentifier, forHTTPHeaderField: "houndheader-useridentifier")
-                return true
+
+    static func loginWithGoogle(idToken: String, completion: @escaping (GoogleLoginResult) -> Void) {
+        AuthRequest.postGoogle(idToken: idToken, errorAlert: .automaticallyAlertForNone) { access, refresh, status, error in
+            guard status == .successResponse, let access = access, let refresh = refresh else {
+                let name = error?.name
+                if name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
+                    completion(.noUser)
+                } else if name == Constant.Error.PermissionResponseError.invalidSignInMethod(requestId: -1).name {
+                    completion(.invalidSignIn)
+                } else if name == Constant.Error.PermissionResponseError.tokenExpired(requestId: -1).name {
+                    completion(.tokenExpired)
+                } else {
+                    completion(.failure)
+                }
+                return
             }
-            return false
-        case .none:
-            if let userIdentifier = UserInformation.userIdentifier {
-                request.setValue(userIdentifier, forHTTPHeaderField: "houndheader-useridentifier")
-                return true
+            AuthManager.signInMethod = .google
+            AuthManager.googleIdToken = idToken
+            AuthManager.accessToken = access
+            AuthManager.refreshToken = refresh
+            if let exp = decodeExpiration(fromJWT: access) {
+                AuthManager.accessTokenExpiration = Date(timeIntervalSince1970: TimeInterval(exp))
             }
-            return false
+            completion(.success)
         }
     }
-    
-    /// Determines if a server error code indicates an invalid/expired token.
-    func isTokenError(code: String?) -> Bool {
-        guard let code = code else { return false }
-        return code == "ER_PERMISSION_TOKEN_EXPIRED" || code == "ER_PERMISSION_SESSION_INVALID"
+
+    private static func refreshTokens(completion: @escaping (Bool) -> Void) {
+        guard let refresh = AuthManager.refreshToken else {
+            completion(false)
+            return
+        }
+        AuthRequest.postRefresh(refreshToken: refresh, errorAlert: .automaticallyAlertForNone) { access, newRefresh, status, _ in
+            guard status == .successResponse, let access = access, let newRefresh = newRefresh else {
+                completion(false)
+                return
+            }
+            AuthManager.accessToken = access
+            AuthManager.refreshToken = newRefresh
+            if let exp = decodeExpiration(fromJWT: access) {
+                AuthManager.accessTokenExpiration = Date(timeIntervalSince1970: TimeInterval(exp))
+            }
+            completion(true)
+        }
     }
-    
+
+    /// Ensures that the current access token exists and is not expired. Returns
+    /// true in the completion handler if a valid token is available.
+    static func ensureAccessTokenValid(completion: @escaping (Bool) -> Void) {
+        if let token = AuthManager.accessToken,
+           let exp = AuthManager.accessTokenExpiration,
+           exp > Date() {
+            completion(true)
+            return
+        }
+        refreshTokens(completion: completion)
+    }
+
+    /// Called when server indicates token is invalid. Attempts to reauthenticate
+    /// using stored credentials. Returns true on success.
+    static func reauthenticate(completion: @escaping (Bool) -> Void) {
+        switch AuthManager.signInMethod {
+        case .google:
+            guard let idToken = AuthManager.googleIdToken else {
+                completion(false)
+                return
+            }
+            loginWithGoogle(idToken: idToken) { result in
+                completion(result == .success)
+            }
+        case .apple, .none:
+            completion(false)
+        }
+    }
+
+    // MARK: - Request Helpers
+    /// Adds the appropriate authentication headers to a request. Completion
+    /// handler returns the updated request and success state.
+    static func applyAuthentication(to request: URLRequest, completion: @escaping (URLRequest?, Bool) -> Void) {
+        switch AuthManager.signInMethod {
+        case .google:
+            ensureAccessTokenValid { valid in
+                guard valid, let token = AuthManager.accessToken else {
+                    completion(nil, false)
+                    return
+                }
+                var req = request
+                req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+                completion(req, true)
+            }
+        case .apple:
+            if let userIdentifier = UserInformation.userIdentifier {
+                var req = request
+                req.setValue(userIdentifier, forHTTPHeaderField: "houndheader-useridentifier")
+                completion(req, true)
+            } else {
+                completion(nil, false)
+            }
+        case .none:
+            if let userIdentifier = UserInformation.userIdentifier {
+                var req = request
+                req.setValue(userIdentifier, forHTTPHeaderField: "houndheader-useridentifier")
+                completion(req, true)
+            } else {
+                completion(nil, false)
+            }
+        }
+    }
+
+    // Determines the type of auth-related error returned by the server.
+    enum AuthErrorType {
+        case tokenExpired
+        case invalidSession
+        case invalidSignInMethod
+        case none
+    }
+
+    static func authErrorType(for error: HoundError?) -> AuthErrorType {
+        guard let name = error?.name else { return .none }
+        if name == Constant.Error.PermissionResponseError.tokenExpired(requestId: -1).name {
+            return .tokenExpired
+        }
+        if name == Constant.Error.PermissionResponseError.invalidSession(requestId: -1).name {
+            return .invalidSession
+        }
+        if name == Constant.Error.PermissionResponseError.invalidSignInMethod(requestId: -1).name {
+            return .invalidSignInMethod
+        }
+        return .none
+    }
+
     // MARK: - Helpers
-    private func update(accessToken: String) {
+    private static func update(accessToken: String) {
         self.accessToken = accessToken
         if let exp = decodeExpiration(fromJWT: accessToken) {
             self.accessTokenExpiration = Date(timeIntervalSince1970: TimeInterval(exp))
@@ -145,8 +220,8 @@ final class AuthManager: UserDefaultPersistable {
             self.accessTokenExpiration = nil
         }
     }
-    
-    private func decodeExpiration(fromJWT token: String) -> Int? {
+
+    private static func decodeExpiration(fromJWT token: String) -> Int? {
         let segments = token.split(separator: ".")
         guard segments.count > 1 else { return nil }
         var base64 = String(segments[1])

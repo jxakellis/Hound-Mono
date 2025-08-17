@@ -37,8 +37,8 @@ final class ServerLoginIntroductionVC: HoundViewController,
         UserInformation.userLastName = appleIDCredential.fullName?.familyName ?? UserInformation.userLastName
         UserInformation.persist(toUserDefaults: UserDefaults.standard)
         
-        AuthManager.shared.signInMethod = .apple
-        AuthManager.shared.persist(to: UserDefaults.standard)
+        AuthManager.signInMethod = .apple
+        AuthManager.persist(toUserDefaults: UserDefaults.standard)
         
         signInUser()
     }
@@ -186,37 +186,31 @@ final class ServerLoginIntroductionVC: HoundViewController,
     
     private func signInWithGoogle(idToken: String) {
         PresentationManager.beginFetchingInformationIndicator()
-        DispatchQueue.global().async {
-            let loginResult = AuthManager.shared.loginWithGoogle(idToken: idToken)
-            DispatchQueue.main.async {
-                switch loginResult {
-                case .success:
-                    self.finishGoogleLogin()
-                case .noUser:
-                    UserRequest.create(errorAlert: .automaticallyAlertForNone, additionalBody: [Constant.Key.idToken.rawValue: .string(idToken)]) { responseStatus, _ in
-                        guard responseStatus == .successResponse else {
+        AuthManager.loginWithGoogle(idToken: idToken) { loginResult in
+            switch loginResult {
+            case .success:
+                self.finishGoogleLogin()
+            case .noUser:
+                UserRequest.create(errorAlert: .automaticallyAlertForNone, additionalBody: [Constant.Key.idToken.rawValue: .string(idToken)]) { responseStatus, _ in
+                    guard responseStatus == .successResponse else {
+                        PresentationManager.endFetchingInformationIndicator {
+                            Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                        }
+                        return
+                    }
+                    AuthManager.loginWithGoogle(idToken: idToken) { relogin in
+                        guard relogin == .success else {
                             PresentationManager.endFetchingInformationIndicator {
                                 Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
                             }
                             return
                         }
-                        DispatchQueue.global().async {
-                            let relogin = AuthManager.shared.loginWithGoogle(idToken: idToken)
-                            DispatchQueue.main.async {
-                                guard relogin == .success else {
-                                    PresentationManager.endFetchingInformationIndicator {
-                                        Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
-                                    }
-                                    return
-                                }
-                                self.finishGoogleLogin()
-                            }
-                        }
+                        self.finishGoogleLogin()
                     }
-                case .failure:
-                    PresentationManager.endFetchingInformationIndicator {
-                        Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
-                    }
+                }
+            case .failure, .invalidSignIn, .tokenExpired:
+                PresentationManager.endFetchingInformationIndicator {
+                    Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
                 }
             }
         }

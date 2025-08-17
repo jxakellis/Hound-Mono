@@ -71,28 +71,28 @@ enum RequestUtils {
             return nil
         }
         
-        var request = originalRequest
-        guard AuthManager.shared.applyAuthentication(to: &request) else {
-                    DispatchQueue.main.async {
-                        let error = Constant.Error.PermissionResponseError.noUser(requestId: -1)
-                        completionHandler(nil, ResponseStatus.failureResponse, error)
-                    }
-                    return nil
+        var progress: Progress? = nil
+        AuthManager.applyAuthentication(to: originalRequest) { authedRequest, success in
+            guard success, var request = authedRequest else {
+                DispatchQueue.main.async {
+                    let error = Constant.Error.PermissionResponseError.noUser(requestId: -1)
+                    completionHandler(nil, ResponseStatus.failureResponse, error)
                 }
-        request.setValue(AppVersion.current.rawValue, forHTTPHeaderField: "houndheader-appversion")
-        
-        HoundLogger.apiRequest.notice("\(request.httpMethod ?? Constant.Visual.Text.unknownText) Request for \(request.url?.description ?? Constant.Visual.Text.unknownText)")
-        //        HoundLogger.apiRequest.debug("\tRequest Body: \(String(data: request.httpBody ?? Data(), encoding: .utf8) ?? Constant.Visual.Text.unknownText)")
-        
-        // Create the task that will send the request
-        let task = session.dataTask(with: request) { data, response, error in
-            genericRequestResponse(originalRequest: originalRequest, request: request, errorAlert: errorAlert, sourceFunction: sourceFunction, isRetry: isRetry, completionHandler: completionHandler, data: data, URLResponse: response, error: error)
+                return
+            }
+            request.setValue(AppVersion.current.rawValue, forHTTPHeaderField: "houndheader-appversion")
+
+            HoundLogger.apiRequest.notice("\(request.httpMethod ?? Constant.Visual.Text.unknownText) Request for \(request.url?.description ?? Constant.Visual.Text.unknownText)")
+
+            let task = session.dataTask(with: request) { data, response, error in
+                genericRequestResponse(originalRequest: originalRequest, request: request, errorAlert: errorAlert, sourceFunction: sourceFunction, isRetry: isRetry, completionHandler: completionHandler, data: data, URLResponse: response, error: error)
+            }
+
+            DataTaskManager.enqueueTask(dataTask: task)
+            progress = task.progress
         }
-        
-        // Pass off the task to be executed when its time for it. Handles lots of requests coming in at once
-        DataTaskManager.enqueueTask(dataTask: task)
-        
-        return task.progress
+
+        return progress
     }
     
     /// Parses the response from session.dataTask(with: request). Depending on if the response was a success, failure, or no response, invokes a futher helper function
@@ -135,21 +135,45 @@ enum RequestUtils {
         }
         
         guard 200...299 ~= responseStatusCode else {
-            if !isRetry,
-               AuthManager.shared.isTokenError(code: responseBody[Constant.Key.code.rawValue] as? String) {
-                if AuthManager.shared.reauthenticateWithIdToken() {
-                    _ = genericRequest(
-                        request: originalRequest,
-                        errorAlert: errorAlert,
-                        sourceFunction: sourceFunction,
-                        isRetry: true,
-                        completionHandler: completionHandler
-                    )
+            if !isRetry {
+                let requestId = responseBody[Constant.Key.requestId.rawValue] as? Int ?? -1
+                let codeStr = responseBody[Constant.Key.code.rawValue] as? String
+                let serverError = codeStr.flatMap { Constant.Error.serverError(errorCode: $0, requestId: requestId) }
+                switch AuthManager.authErrorType(for: serverError) {
+                case .tokenExpired, .invalidSession:
+                    AuthManager.reauthenticate { success in
+                        if success {
+                            _ = genericRequest(
+                                request: originalRequest,
+                                errorAlert: errorAlert,
+                                sourceFunction: sourceFunction,
+                                isRetry: true,
+                                completionHandler: completionHandler
+                            )
+                        } else {
+                            PersistenceManager.clearStorageToReloginToAccount()
+                            PresentationManager.lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+                            genericRequestFailureResponse(
+                                request: request,
+                                errorAlert: errorAlert,
+                                completionHandler: completionHandler,
+                                responseBody: responseBody
+                            )
+                        }
+                    }
                     return
-                }
-                else {
+                case .invalidSignInMethod:
                     PersistenceManager.clearStorageToReloginToAccount()
                     PresentationManager.lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+                    genericRequestFailureResponse(
+                        request: request,
+                        errorAlert: errorAlert,
+                        completionHandler: completionHandler,
+                        responseBody: responseBody
+                    )
+                    return
+                case .none:
+                    break
                 }
             }
             genericRequestFailureResponse(

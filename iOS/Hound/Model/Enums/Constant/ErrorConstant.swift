@@ -53,8 +53,14 @@ public enum ErrorConstant {
         else if errorCode == "ER_PERMISSION_INVALID_FAMILY" {
             return PermissionResponseError.invalidFamily(requestId: requestId)
         }
-        else if errorCode == "ER_PERMISSION_SESSION_INVALID" {
+        else if errorCode == "ER_PERMISSION_INVALID_SESSION" {
             return PermissionResponseError.invalidSession(requestId: requestId)
+        }
+        else if errorCode == "ER_PERMISSION_INVALID_SIGNIN_METHOD" {
+            return PermissionResponseError.invalidSignInMethod(requestId: requestId)
+        }
+        else if errorCode == "ER_PERMISSION_TOKEN_EXPIRED" {
+            return PermissionResponseError.tokenExpired(requestId: requestId)
         }
         // MARK: - FAMILY
         // MARK: LIMIT
@@ -291,6 +297,22 @@ public enum ErrorConstant {
             HoundServerError(
                 name: "PermissionResponseError.invalidSession",
                 description: "Your session is invalid. Please sign out and sign back in to continue using Hound.",
+                onTap: nil,
+                requestId: requestId
+            )
+        }
+        static func invalidSignInMethod(requestId: Int) -> HoundServerError {
+            HoundServerError(
+                name: "PermissionResponseError.invalidSignInMethod",
+                description: "Your sign in method is no longer valid. Please sign in again to continue using Hound.",
+                onTap: nil,
+                requestId: requestId
+            )
+        }
+        static func tokenExpired(requestId: Int) -> HoundServerError {
+            HoundServerError(
+                name: "PermissionResponseError.tokenExpired",
+                description: "Your authentication token has expired. Attempting to refresh…",
                 onTap: nil,
                 requestId: requestId
             )

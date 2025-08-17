@@ -24,10 +24,11 @@ async function postGoogle(req: express.Request, res: express.Response): Promise<
     let identity: GoogleIdentity | undefined;
 
     try {
-      identity = await verifyGoogleIdToken(idToken);
+        identity = await verifyGoogleIdToken(idToken);
     }
     catch (error) {
-      throw new HoundError('Invalid Google ID token', postGoogle, ERROR_CODES.PERMISSION.INVALID.SESSION, error);
+        const code = error instanceof HoundError ? error : new HoundError('Invalid Google ID token', postGoogle, ERROR_CODES.PERMISSION.INVALID_SIGNIN_METHOD, error);
+        throw code;
     }
 
     const user = await getPublicUserForSub(databaseConnection, identity.sub);
@@ -92,7 +93,7 @@ async function postRefresh(req: express.Request, res: express.Response): Promise
       finally {
         generalPoolConnection.release();
       }
-      throw new HoundError('session invalid', postRefresh, ERROR_CODES.PERMISSION.INVALID.SESSION);
+      throw new HoundError('token expired', postRefresh, ERROR_CODES.PERMISSION.TOKEN.EXPIRED);
     }
 
     const { accessToken, refreshToken: newRefreshToken } = await rotateRefreshToken(

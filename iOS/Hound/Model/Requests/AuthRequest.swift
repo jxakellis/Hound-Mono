@@ -8,34 +8,94 @@
 
 import Foundation
 
-/// Static wrapper for retrieving the latest app version from the server.
+/// Wrapper for authentication related requests to the Hound server.
 enum AuthRequest {
 
     static var baseURL: URL { RequestUtils.baseURL.appendingPathComponent("/auth") }
 
-    @discardableResult static func get(
+    @discardableResult static func postGoogle(
+        idToken: String,
+        errorAlert: ResponseAutomaticErrorAlertTypes,
+        sourceFunction: RequestSourceFunctionTypes = .normal,
+        completionHandler: @escaping (String?, String?, ResponseStatus, HoundError?) -> Void
+    ) -> Progress? {
+        let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
+        return RequestUtils.genericPostRequest(
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            url: baseURL.appendingPathComponent("google"),
+            body: body
+        ) { responseBody, responseStatus, error in
+            var access: String? = nil
+            var refresh: String? = nil
+            if responseStatus == .successResponse,
+               let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
+                access = result[Constant.Key.accessToken.rawValue] as? String
+                refresh = result[Constant.Key.refreshToken.rawValue] as? String
+            }
+            completionHandler(access, refresh, responseStatus, error)
+        }
+    }
+
+    @discardableResult static func postRefresh(
+        refreshToken: String,
+        errorAlert: ResponseAutomaticErrorAlertTypes,
+        sourceFunction: RequestSourceFunctionTypes = .normal,
+        completionHandler: @escaping (String?, String?, ResponseStatus, HoundError?) -> Void
+    ) -> Progress? {
+        let body: JSONRequestBody = [Constant.Key.refreshToken.rawValue: .string(refreshToken)]
+        return RequestUtils.genericPostRequest(
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            url: baseURL.appendingPathComponent("refresh"),
+            body: body
+        ) { responseBody, responseStatus, error in
+            var access: String? = nil
+            var refresh: String? = nil
+            if responseStatus == .successResponse,
+               let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
+                access = result[Constant.Key.accessToken.rawValue] as? String
+                refresh = result[Constant.Key.refreshToken.rawValue] as? String
+            }
+            completionHandler(access, refresh, responseStatus, error)
+        }
+    }
+
+    @discardableResult static func postLogout(
+        refreshToken: String?,
         errorAlert: ResponseAutomaticErrorAlertTypes,
         sourceFunction: RequestSourceFunctionTypes = .normal,
         completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
-        RequestUtils.genericGetRequest(
+        var body: JSONRequestBody = [:]
+        if let refreshToken { body[Constant.Key.refreshToken.rawValue] = .string(refreshToken) }
+        return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
+            url: baseURL.appendingPathComponent("logout"),
+            body: body
+        ) { _, responseStatus, error in
+            completionHandler(responseStatus, error)
+        }
+    }
+
+    @discardableResult static func getUserId(
+        errorAlert: ResponseAutomaticErrorAlertTypes,
+        sourceFunction: RequestSourceFunctionTypes = .normal,
+        completionHandler: @escaping (String?, ResponseStatus, HoundError?) -> Void
+    ) -> Progress? {
+        return RequestUtils.genericGetRequest(
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            url: baseURL.appendingPathComponent("userId"),
             body: [:]
         ) { responseBody, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                completionHandler(responseStatus, error)
-                return
+            var userId: String? = nil
+            if responseStatus == .successResponse,
+               let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
+                userId = result[Constant.Key.userId.rawValue] as? String
             }
-
-            if let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody,
-               let version = result[Constant.Key.latestAppVersion.rawValue] as? String {
-                LocalConfiguration.latestAppVersion = version
-                UserDefaults.standard.set(version, forKey: Constant.Key.latestAppVersion.rawValue)
-            }
-
-            completionHandler(responseStatus, error)
+            completionHandler(userId, responseStatus, error)
         }
     }
 }

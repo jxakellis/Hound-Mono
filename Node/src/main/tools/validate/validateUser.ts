@@ -1,13 +1,12 @@
 import express from 'express';
 import { addUserActivityToLatestRequestDate, addUserIdToLogRequest } from '../../logging/logRequest.js';
-import {
-  formatUnknownString,
-} from '../../format/formatObject.js';
+import { formatDict, formatUnknownString } from '../../format/formatObject.js';
 import { HoundError, ERROR_CODES } from '../../config/errors.js';
 import { hash } from '../../format/hash.js';
+import jwt from 'jsonwebtoken';
+import { ENV } from '../../config/env.js';
 
 import { updateUserForUserIdentifierHashedUserIdentifier } from '../../../controllers/update/users/updateUser.js';
-import { extractUserIdFromAccessToken } from '../../../main/types/rows/RefreshTokenRow.js';
 import { getPublicUserForUserId, getPublicUserForUserIdentifier } from '../../../controllers/get/users/getUser.js';
 
 async function validateAndAttachUserId(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
@@ -37,7 +36,19 @@ async function validateAndAttachUserId(req: express.Request, res: express.Respon
     }
     else if (authHeader !== undefined && authHeader.startsWith('Bearer ')) {
       const token = authHeader.replace('Bearer ', '');
-      const userId = extractUserIdFromAccessToken(token);
+      let decoded;
+      try {
+        decoded = jwt.verify(token, ENV.HOUND_JWT_SECRET);
+      }
+      catch (error) {
+        if (error instanceof jwt.TokenExpiredError) {
+          throw new HoundError('token expired', validateAndAttachUserId, ERROR_CODES.PERMISSION.TOKEN.EXPIRED, error);
+        }
+        throw new HoundError('session invalid', validateAndAttachUserId, ERROR_CODES.PERMISSION.INVALID.SESSION, error);
+      }
+
+      const dict = formatDict(decoded);
+      const userId = formatUnknownString(dict?.['userId']);
       if (userId === undefined) {
         throw new HoundError('session invalid', validateAndAttachUserId, ERROR_CODES.PERMISSION.INVALID.SESSION);
       }
