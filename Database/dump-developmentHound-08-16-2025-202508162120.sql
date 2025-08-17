@@ -984,30 +984,16 @@ CREATE TABLE `previousRequests` (
   `requestUserId` varchar(64) DEFAULT NULL,
   `requestFamilyId` varchar(64) DEFAULT NULL,
   `requestAppVersion` varchar(10) DEFAULT NULL,
+  `responseStatus` smallint(6) DEFAULT NULL,
+  `responseDate` datetime(3) DEFAULT NULL,
+  `responseBody` varchar(500) DEFAULT NULL,
   PRIMARY KEY (`requestId`),
   KEY `IX_prevReq_requestDate` (`requestDate`),
   KEY `IX_prevReq_user` (`requestUserId`),
   KEY `IX_prevReq_family` (`requestFamilyId`),
-  KEY `IX_prevReq_method` (`requestMethod`)
-) ENGINE=InnoDB AUTO_INCREMENT=1309488 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `previousResponses`
---
-
-DROP TABLE IF EXISTS `previousResponses`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `previousResponses` (
-  `responseId` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `requestId` bigint(20) unsigned NOT NULL,
-  `responseStatus` smallint(6) DEFAULT NULL,
-  `responseDate` datetime(3) NOT NULL,
-  `responseBody` varchar(500) DEFAULT NULL,
-  PRIMARY KEY (`responseId`),
-  UNIQUE KEY `UN_previousResponses` (`requestId`)
-) ENGINE=InnoDB AUTO_INCREMENT=1308807 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  KEY `IX_prevReq_method` (`requestMethod`),
+  KEY `IX_responseStatus` (`responseStatus`)
+) ENGINE=InnoDB AUTO_INCREMENT=1315679 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1027,7 +1013,7 @@ CREATE TABLE `previousServerErrors` (
   `errorStack` varchar(2500) DEFAULT NULL,
   `errorDebugInfo` varchar(2500) DEFAULT NULL,
   PRIMARY KEY (`errorId`)
-) ENGINE=InnoDB AUTO_INCREMENT=586 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1470 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1039,16 +1025,43 @@ DROP TABLE IF EXISTS `previousUsers`;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `previousUsers` (
   `userId` char(64) NOT NULL,
-  `userIdentifier` varchar(64) NOT NULL,
+  `userIdentifier` varchar(64) DEFAULT NULL,
+  `sub` char(21) DEFAULT NULL,
   `userApplicationUsername` varchar(36) NOT NULL,
   `userEmail` varchar(254) DEFAULT NULL,
+  `userEmailVerified` tinyint(1) NOT NULL DEFAULT 0,
   `userFirstName` varchar(32) DEFAULT NULL,
   `userLastName` varchar(32) DEFAULT NULL,
   `userNotificationToken` varchar(256) DEFAULT NULL,
   `userAccountCreationDate` datetime(3) NOT NULL,
   `userLatestRequestDate` datetime(3) NOT NULL,
   `userAccountDeletionDate` datetime(3) NOT NULL,
-  KEY `INDEX_userId` (`userId`)
+  KEY `INDEX_userId` (`userId`),
+  CONSTRAINT `CHECK_sub_userIdentifier` CHECK (`sub` is not null or `userIdentifier` is not null)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `refreshTokens`
+--
+
+DROP TABLE IF EXISTS `refreshTokens`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `refreshTokens` (
+  `refreshTokenId` char(36) NOT NULL,
+  `userId` char(64) NOT NULL,
+  `tokenHash` char(64) NOT NULL,
+  `createdAt` datetime(3) NOT NULL,
+  `expiresAt` datetime(3) NOT NULL,
+  `revokedAt` datetime(3) DEFAULT NULL,
+  `replacedBy` char(36) DEFAULT NULL,
+  `userAgent` varchar(255) DEFAULT NULL,
+  `ip` varbinary(16) DEFAULT NULL,
+  PRIMARY KEY (`refreshTokenId`),
+  UNIQUE KEY `UN_tokenHash` (`tokenHash`),
+  KEY `IX_userId` (`userId`),
+  KEY `IX_tokenHash` (`tokenHash`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1259,9 +1272,11 @@ DROP TABLE IF EXISTS `users`;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `users` (
   `userId` char(64) NOT NULL,
-  `userIdentifier` varchar(64) NOT NULL,
+  `userIdentifier` varchar(64) DEFAULT NULL,
+  `sub` char(21) DEFAULT NULL,
   `userAppAccountToken` varchar(36) NOT NULL,
   `userEmail` varchar(254) DEFAULT NULL,
+  `userEmailVerified` tinyint(1) NOT NULL DEFAULT 0,
   `userFirstName` varchar(32) DEFAULT NULL,
   `userLastName` varchar(32) DEFAULT NULL,
   `userNotificationToken` varchar(256) DEFAULT NULL,
@@ -1270,7 +1285,8 @@ CREATE TABLE `users` (
   PRIMARY KEY (`userId`),
   UNIQUE KEY `UN_userIdentifier` (`userIdentifier`),
   UNIQUE KEY `UN_userApplicationUsername` (`userAppAccountToken`),
-  CONSTRAINT `CHECK_userEmail` CHECK (`userEmail` <> '')
+  CONSTRAINT `CHECK_userEmail` CHECK (`userEmail` <> ''),
+  CONSTRAINT `CHECK_sub_userIdentifier` CHECK (`sub` is not null or `userIdentifier` is not null)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 ALTER DATABASE `developmentHound` CHARACTER SET latin1 COLLATE latin1_swedish_ci ;
@@ -1338,4 +1354,4 @@ ALTER DATABASE `developmentHound` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-08-12 19:34:02
+-- Dump completed on 2025-08-16 21:20:37
