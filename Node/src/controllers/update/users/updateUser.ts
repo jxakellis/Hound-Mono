@@ -6,7 +6,7 @@ async function updateUserNotificationToken(
   databaseConnection: Queryable,
   userId: string,
   userNotificationToken?: string,
-) {
+): Promise<void> {
   await databaseQuery(
     databaseConnection,
     `UPDATE users

@@ -29,15 +29,14 @@ async function deleteUserForUserId(databaseConnection: Queryable, userId: string
     await deleteFamilyLeaveFamilyForUserIdFamilyId(databaseConnection, userId, family.familyId, familyActiveSubscription);
   }
 
-  // TODO have previous users track userIdentifier and sub
   await databaseQuery(
     databaseConnection,
     `INSERT INTO previousUsers
     (
       userId,
-      userIdentifier,
+      userIdentifier, sub,
       userApplicationUsername,
-      userEmail,
+      userEmail, userEmailVerified,
       userFirstName,
       userLastName,
       userNotificationToken,
@@ -47,11 +46,11 @@ async function deleteUserForUserId(databaseConnection: Queryable, userId: string
       )
       SELECT 
       userId,
-      userIdentifier,
+      userIdentifier, sub,
       userAppAccountToken, 
-      userEmail, 
-      userFirstName, 
-      userLastName, 
+      userEmail, userEmailVerified,
+      userFirstName,
+      userLastName,
       userNotificationToken, 
       userAccountCreationDate, 
       UTC_TIMESTAMP(3),
