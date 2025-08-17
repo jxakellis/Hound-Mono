@@ -2,13 +2,12 @@
 
 ## 🚀 Now
 DONE
+GOOGLE SIGN-IN
+SERVER SIDE APPLE ID VERIFICATION
 BATCH LOG UPDATES
 SERVER SHOULD SEND LATEST VERSION
 
 WIP
-- GOOGLE SIGN-IN
-    - Add “Sign in with Google” alongside Apple ID.
-
 - PREPARE FUTURE VERSIONS FOR SCHEAM CHANGES IN API RESPONS
     - instead of being { message: ""} or { result: "" }, make it more flexible
     - right now we cause the api response to be tightly coupled and not allow passage of extra data
@@ -32,9 +31,6 @@ WIP
             }
         "other shit": {}
     }
-    
-- SERVER SIDE APPLE ID VERIFICATION
-    - Send `identityToken` + `authorizationCode` to backend for validation and secure user extraction.
 
 ---
 
