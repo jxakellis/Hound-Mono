@@ -6,8 +6,8 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
-import os.log
 import GoogleSignIn
+import os.log
 import UIKit
 import UserNotifications
 
@@ -178,7 +178,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     }
     
     func application(_ app: UIApplication, open url: URL,
-        options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
+        options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
         return GIDSignIn.sharedInstance.handle(url)
     }
 

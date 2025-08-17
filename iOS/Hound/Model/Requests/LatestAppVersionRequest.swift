@@ -22,7 +22,8 @@ enum LatestAppVersionRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: [:]
+            body: [:],
+            requiresAuth: false
         ) { responseBody, responseStatus, error in
             guard responseStatus != .failureResponse else {
                 completionHandler(responseStatus, error)

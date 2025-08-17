@@ -25,7 +25,8 @@ enum GlobalTypesRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: [:]) { responseBody, responseStatus, error in
+            body: [:],
+            requiresAuth: false) { responseBody, responseStatus, error in
                 guard responseStatus != .failureResponse else {
                     completionHandler(responseStatus, error)
                     return

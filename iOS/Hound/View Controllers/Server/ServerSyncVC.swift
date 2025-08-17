@@ -201,7 +201,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             
             if AuthManager.signInMethod != nil && AuthManager.refreshToken != nil {
                 self.getUser()
-            } else {
+            }
+            else {
                 
                 // we have the user sign into their apple id, then attempt to first create an account then get an account (if the creates fails) then throw an error message (if the get fails too).
                 // if all succeeds, then the user information and user configuration is loaded

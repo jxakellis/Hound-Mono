@@ -50,6 +50,7 @@ enum RequestUtils {
         request originalRequest: URLRequest,
         errorAlert: ResponseAutomaticErrorAlertTypes,
         sourceFunction: RequestSourceFunctionTypes,
+        requiresAuth: Bool,
         isRetry: Bool = false,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
@@ -72,25 +73,40 @@ enum RequestUtils {
         }
         
         var progress: Progress? = nil
-        AuthManager.applyAuthentication(to: originalRequest) { authedRequest, success in
-            guard success, var request = authedRequest else {
-                DispatchQueue.main.async {
-                    let error = Constant.Error.PermissionResponseError.noUser(requestId: -1)
-                    completionHandler(nil, ResponseStatus.failureResponse, error)
+        if requiresAuth {
+            AuthManager.applyAuthentication(to: originalRequest) { authedRequest, success in
+                guard success, var request = authedRequest else {
+                    DispatchQueue.main.async {
+                        let error = Constant.Error.PermissionResponseError.noUser(requestId: -1)
+                        completionHandler(nil, ResponseStatus.failureResponse, error)
+                    }
+                    return
                 }
-                return
+                request.setValue(AppVersion.current.rawValue, forHTTPHeaderField: "houndheader-appversion")
+
+                HoundLogger.apiRequest.notice("\(request.httpMethod ?? Constant.Visual.Text.unknownText) Request for \(request.url?.description ?? Constant.Visual.Text.unknownText)")
+
+                let task = session.dataTask(with: request) { data, response, error in
+                    genericRequestResponse(originalRequest: originalRequest, request: request, errorAlert: errorAlert, sourceFunction: sourceFunction, isRetry: isRetry, completionHandler: completionHandler, data: data, URLResponse: response, error: error)
+                }
+
+                DataTaskManager.enqueueTask(dataTask: task)
+                progress = task.progress
             }
-            request.setValue(AppVersion.current.rawValue, forHTTPHeaderField: "houndheader-appversion")
-
-            HoundLogger.apiRequest.notice("\(request.httpMethod ?? Constant.Visual.Text.unknownText) Request for \(request.url?.description ?? Constant.Visual.Text.unknownText)")
-
-            let task = session.dataTask(with: request) { data, response, error in
-                genericRequestResponse(originalRequest: originalRequest, request: request, errorAlert: errorAlert, sourceFunction: sourceFunction, isRetry: isRetry, completionHandler: completionHandler, data: data, URLResponse: response, error: error)
-            }
-
-            DataTaskManager.enqueueTask(dataTask: task)
-            progress = task.progress
+            return progress
         }
+
+        var request = originalRequest
+        request.setValue(AppVersion.current.rawValue, forHTTPHeaderField: "houndheader-appversion")
+
+        HoundLogger.apiRequest.notice("\(request.httpMethod ?? Constant.Visual.Text.unknownText) Request for \(request.url?.description ?? Constant.Visual.Text.unknownText)")
+
+        let task = session.dataTask(with: request) { data, response, error in
+            genericRequestResponse(originalRequest: originalRequest, request: request, errorAlert: errorAlert, sourceFunction: sourceFunction, isRetry: isRetry, completionHandler: completionHandler, data: data, URLResponse: response, error: error)
+        }
+
+        DataTaskManager.enqueueTask(dataTask: task)
+        progress = task.progress
 
         return progress
     }
@@ -331,6 +347,7 @@ extension RequestUtils {
         sourceFunction: RequestSourceFunctionTypes,
         url: URL,
         body: JSONRequestBody,
+        requiresAuth: Bool = true,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
         
@@ -347,7 +364,8 @@ extension RequestUtils {
         return genericRequest(
             request: request,
             errorAlert: errorAlert,
-            sourceFunction: sourceFunction
+            sourceFunction: sourceFunction,
+            requiresAuth: requiresAuth
         ) { responseBody, responseStatus, error in
             completionHandler(responseBody, responseStatus, error)
         }
@@ -359,6 +377,7 @@ extension RequestUtils {
         sourceFunction: RequestSourceFunctionTypes,
         url: URL,
         body: JSONRequestBody,
+        requiresAuth: Bool = true,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
         
@@ -375,11 +394,12 @@ extension RequestUtils {
         return genericRequest(
             request: request,
             errorAlert: errorAlert,
-            sourceFunction: sourceFunction
+            sourceFunction: sourceFunction,
+            requiresAuth: requiresAuth
         ) { responseBody, responseStatus, error in
             completionHandler(responseBody, responseStatus, error)
         }
-        
+
     }
     
     /// Perform a generic get request at the specified url with provided body; assumes URL params are already provided. completionHandler is on the .main thread.
@@ -388,6 +408,7 @@ extension RequestUtils {
         sourceFunction: RequestSourceFunctionTypes,
         url: URL,
         body: JSONRequestBody,
+        requiresAuth: Bool = true,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
         
@@ -404,7 +425,8 @@ extension RequestUtils {
         return genericRequest(
             request: request,
             errorAlert: errorAlert,
-            sourceFunction: sourceFunction
+            sourceFunction: sourceFunction,
+            requiresAuth: requiresAuth
         ) { responseBody, responseStatus, error in
             completionHandler(responseBody, responseStatus, error)
         }
@@ -417,6 +439,7 @@ extension RequestUtils {
         sourceFunction: RequestSourceFunctionTypes,
         url: URL,
         body: JSONRequestBody,
+        requiresAuth: Bool = true,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
         
@@ -433,7 +456,8 @@ extension RequestUtils {
         return genericRequest(
             request: request,
             errorAlert: errorAlert,
-            sourceFunction: sourceFunction
+            sourceFunction: sourceFunction,
+            requiresAuth: requiresAuth
         ) { responseBody, responseStatus, error  in
             completionHandler(responseBody, responseStatus, error)
         }

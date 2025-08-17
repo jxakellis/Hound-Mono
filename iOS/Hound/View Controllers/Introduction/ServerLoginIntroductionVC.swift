@@ -99,7 +99,6 @@ final class ServerLoginIntroductionVC: HoundViewController,
         }
     }
     
-    
     /// Stack view containing sign-in button and description
     private var signInStack: UIStackView!
     

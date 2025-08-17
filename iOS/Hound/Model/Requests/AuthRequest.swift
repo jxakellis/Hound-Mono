@@ -26,8 +26,8 @@ enum AuthRequest {
             url: baseURL.appendingPathComponent("google"),
             body: body
         ) { responseBody, responseStatus, error in
-            var access: String? = nil
-            var refresh: String? = nil
+            var access: String?
+            var refresh: String?
             if responseStatus == .successResponse,
                let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
                 access = result[Constant.Key.accessToken.rawValue] as? String
@@ -50,8 +50,8 @@ enum AuthRequest {
             url: baseURL.appendingPathComponent("apple"),
             body: body
         ) { responseBody, responseStatus, error in
-            var access: String? = nil
-            var refresh: String? = nil
+            var access: String?
+            var refresh: String?
             if responseStatus == .successResponse,
                let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
                 access = result[Constant.Key.accessToken.rawValue] as? String
@@ -74,8 +74,8 @@ enum AuthRequest {
             url: baseURL.appendingPathComponent("refresh"),
             body: body
         ) { responseBody, responseStatus, error in
-            var access: String? = nil
-            var refresh: String? = nil
+            var access: String?
+            var refresh: String?
             if responseStatus == .successResponse,
                let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
                 access = result[Constant.Key.accessToken.rawValue] as? String
@@ -114,7 +114,7 @@ enum AuthRequest {
             url: baseURL.appendingPathComponent("userId"),
             body: [:]
         ) { responseBody, responseStatus, error in
-            var userId: String? = nil
+            var userId: String?
             if responseStatus == .successResponse,
                let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
                 userId = result[Constant.Key.userId.rawValue] as? String

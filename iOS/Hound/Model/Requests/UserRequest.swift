@@ -55,12 +55,13 @@ enum UserRequest {
         completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
         let body = UserConfiguration.createBody(addingOntoBody: UserInformation.createBody(addingOntoBody: additionalBody))
-        
+
         return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body) { responseBody, responseStatus, error in
+            body: body,
+            requiresAuth: false) { responseBody, responseStatus, error in
 
             switch responseStatus {
             case .successResponse:

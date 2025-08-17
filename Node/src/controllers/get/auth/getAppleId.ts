@@ -37,8 +37,8 @@ export async function verifyAppleIdToken(idToken: string): Promise<AppleIdentity
     throw new HoundError('Invalid Apple token payload', verifyAppleIdToken, ERROR_CODES.PERMISSION.INVALID_SIGNIN_METHOD);
   }
 
-  const kid = (decoded.header as Record<string, string>).kid;
-  const alg = (decoded.header as Record<string, string>).alg;
+  const { kid } = decoded.header;
+  const { alg } = decoded.header;
 
   const jwks = await fetchAppleKeys();
   const jwk = jwks.keys.find((k) => k.kid === kid);
@@ -66,7 +66,7 @@ export async function verifyAppleIdToken(idToken: string): Promise<AppleIdentity
     throw new HoundError('Apple token expired', verifyAppleIdToken, ERROR_CODES.PERMISSION.TOKEN.EXPIRED);
   }
 
-  const sub = payload.sub;
+  const { sub } = payload;
   if (typeof sub !== 'string') {
     throw new HoundError('Apple token missing sub', verifyAppleIdToken, ERROR_CODES.PERMISSION.INVALID_SIGNIN_METHOD);
   }
