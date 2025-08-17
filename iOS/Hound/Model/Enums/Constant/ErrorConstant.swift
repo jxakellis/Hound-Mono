@@ -141,7 +141,6 @@ public enum ErrorConstant {
 
     private static let contactHoundSupport: String = "If the issue persists, please contact Hound support."
     private static let restartHoundAndRetry: String = "If the issue persists, please restart and retry."
-    private static let potentialHoundServerOutage: String = "If the issue persists, Hound's server may be experiencing an outage."
     private static let verifyInternetConnection: String = "Please verify that you are connected to the internet and retry."
     private static let tryShorterOne: String = "Please try a shorter one."
     private static let enterValidCode: String = "Please enter in a valid code and retry."
@@ -221,7 +220,7 @@ public enum ErrorConstant {
         static func getNoResponse() -> HoundError {
             HoundError(
                 name: "GeneralResponseError.getNoResponse",
-                description: "We were unable to reach Hound's server and retrieve your data. \(Constant.Error.verifyInternetConnection) \(Constant.Error.potentialHoundServerOutage)",
+                description: "We were unable to reach Hound's server and retrieve your data. \(Constant.Error.verifyInternetConnection)",
                 onTap: nil
             )
         }
@@ -240,7 +239,7 @@ public enum ErrorConstant {
         static func postNoResponse() -> HoundError {
             HoundError(
                 name: "GeneralResponseError.postNoResponse",
-                description: "We were unable to reach Hound's server and save your new data. \(Constant.Error.verifyInternetConnection) \(Constant.Error.potentialHoundServerOutage)",
+                description: "We were unable to reach Hound's server and save your new data. \(Constant.Error.verifyInternetConnection)",
                 onTap: nil
             )
         }
@@ -259,7 +258,7 @@ public enum ErrorConstant {
         static func putNoResponse() -> HoundError {
             HoundError(
                 name: "GeneralResponseError.putNoResponse",
-                description: "We were unable to reach Hound's server and update your data. \(Constant.Error.verifyInternetConnection) \(Constant.Error.potentialHoundServerOutage)",
+                description: "We were unable to reach Hound's server and update your data. \(Constant.Error.verifyInternetConnection)",
                 onTap: nil
             )
         }
@@ -278,7 +277,7 @@ public enum ErrorConstant {
         static func deleteNoResponse() -> HoundError {
             HoundError(
                 name: "GeneralResponseError.deleteNoResponse",
-                description: "We were unable to reach Hound's server to delete your data. \(Constant.Error.verifyInternetConnection) \(Constant.Error.potentialHoundServerOutage)",
+                description: "We were unable to reach Hound's server to delete your data. \(Constant.Error.verifyInternetConnection)",
                 onTap: nil
             )
         }

@@ -33,7 +33,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
         label.attributedText = {
             let message = NSMutableAttributedString(
-                string: "The family code is the key your family. Have a prospective family member input the code above to join your family (case-insensitive).",
+                string: "Have a prospective family member input the code above to join your family.",
                 attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
             )
 
@@ -105,7 +105,8 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
     private let leaveFamilyDescriptionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 220, compressionResistancePriority: 220)
-        label.text = "Family members can freely join or leave families. The head can only leave by deleting the family, which requires all other members to leave first (or be kicked)."
+        // TODO TEXT leaveFamilyDescriptionLabel improve this quality to be more in line with hounds text quality.
+        label.text = FamilyInformation.familyHeadUserId != UserInformation.userId ? "Family members can freely join or leave families." : "In order to delete your family, all members to must first leave (or be kicked)."
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.adjustsFontSizeToFitWidth = false

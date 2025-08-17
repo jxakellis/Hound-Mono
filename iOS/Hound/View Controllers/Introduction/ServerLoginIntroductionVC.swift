@@ -82,7 +82,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         let button = HoundButton()
         button.shouldRoundCorners = true
         
-        button.setImage(UITraitCollection.current.userInterfaceStyle == .dark ? continueWithGoogleDark : continueWithGoogleLight, for: .normal)
+        button.setBackgroundImage(UITraitCollection.current.userInterfaceStyle == .dark ? continueWithGoogleDark : continueWithGoogleLight, for: .normal)
         button.imageView?.contentMode = .scaleAspectFit
         
         button.addTarget(self, action: #selector(didTouchUpInsideSignInWithGoogle), for: .touchUpInside)
@@ -142,7 +142,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
-            signInWithGoogleButton.setImage(UITraitCollection.current.userInterfaceStyle == .dark ? continueWithGoogleDark : continueWithGoogleLight, for: .normal)
+            signInWithGoogleButton.setBackgroundImage(UITraitCollection.current.userInterfaceStyle == .dark ? continueWithGoogleDark : continueWithGoogleLight, for: .normal)
             signInWithGoogleButton.imageView?.contentMode = .scaleAspectFit
         }
     }
