@@ -17,7 +17,7 @@ async function validateAndAttachFamilyId(req: express.Request, res: express.Resp
       throw new HoundError('databaseConnection missing', validateAndAttachFamilyId, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', validateAndAttachFamilyId, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', validateAndAttachFamilyId, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     // queries the database to find familyIds associated with the userId

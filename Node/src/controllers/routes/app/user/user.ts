@@ -27,7 +27,7 @@ async function getUser(req: express.Request, res: express.Response): Promise<voi
     const result = await getPrivateCombinedUsersInformation(databaseConnection, authUserId);
 
     if (result === undefined || result === null) {
-      throw new HoundError('No user found or invalid permissions', getUser, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', getUser, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     return res.locals.hound.sendSuccessResponse(result);
@@ -210,7 +210,7 @@ async function updateUser(req: express.Request, res: express.Response): Promise<
       throw new HoundError('databaseConnection missing', updateUser, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', updateUser, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', updateUser, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
@@ -292,7 +292,7 @@ async function deleteUser(req: express.Request, res: express.Response): Promise<
       throw new HoundError('databaseConnection missing', deleteUser, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', deleteUser, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', deleteUser, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     await deleteUserForUserId(

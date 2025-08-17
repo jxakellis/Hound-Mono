@@ -191,7 +191,7 @@ public enum ErrorConstant {
         static func appleServerFailed(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "GeneralResponseError.appleServerFailed",
-                description: "Hound was unable to contact Apple's iTunes server and complete your request. \(Constant.Error.restartHoundAndRetry)",
+                description: "Hound couldn't reach Apple's iTunes server. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
                 requestId: requestId
             )
@@ -210,7 +210,7 @@ public enum ErrorConstant {
         static func getFailureResponse(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "GeneralResponseError.getFailureResponse",
-                description: "We experienced an issue while retrieving your data Hound's server. \(Constant.Error.restartHoundAndRetry)",
+                description: "We had trouble getting your data from Hound's server. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
                 requestId: requestId
             )
@@ -220,7 +220,7 @@ public enum ErrorConstant {
         static func getNoResponse() -> HoundError {
             HoundError(
                 name: "GeneralResponseError.getNoResponse",
-                description: "We were unable to reach Hound's server and retrieve your data. \(Constant.Error.verifyInternetConnection)",
+                description: "We couldn't reach Hound's server to fetch your data. \(Constant.Error.verifyInternetConnection)",
                 onTap: nil
             )
         }
@@ -229,7 +229,7 @@ public enum ErrorConstant {
         static func postFailureResponse(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "GeneralResponseError.postFailureResponse",
-                description: "Hound's server experienced an issue in saving your new data. \(Constant.Error.restartHoundAndRetry)",
+                description: "Hound couldn't save your data. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
                 requestId: requestId
             )
@@ -239,7 +239,7 @@ public enum ErrorConstant {
         static func postNoResponse() -> HoundError {
             HoundError(
                 name: "GeneralResponseError.postNoResponse",
-                description: "We were unable to reach Hound's server and save your new data. \(Constant.Error.verifyInternetConnection)",
+                description: "We couldn't reach Hound's server to save your data. \(Constant.Error.verifyInternetConnection)",
                 onTap: nil
             )
         }
@@ -248,7 +248,7 @@ public enum ErrorConstant {
         static func putFailureResponse(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "GeneralResponseError.putFailureResponse",
-                description: "Hound's server experienced an issue in updating your data. \(Constant.Error.restartHoundAndRetry)",
+                description: "Hound couldn't update your data. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
                 requestId: requestId
             )
@@ -258,7 +258,7 @@ public enum ErrorConstant {
         static func putNoResponse() -> HoundError {
             HoundError(
                 name: "GeneralResponseError.putNoResponse",
-                description: "We were unable to reach Hound's server and update your data. \(Constant.Error.verifyInternetConnection)",
+                description: "We couldn't reach Hound's server to update your data. \(Constant.Error.verifyInternetConnection)",
                 onTap: nil
             )
         }
@@ -267,7 +267,7 @@ public enum ErrorConstant {
         static func deleteFailureResponse(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "GeneralResponseError.deleteFailureResponse",
-                description: "Hound's server experienced an issue in deleting your data. \(Constant.Error.restartHoundAndRetry)",
+                description: "Hound couldn't delete your data. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
                 requestId: requestId
             )
@@ -277,7 +277,7 @@ public enum ErrorConstant {
         static func deleteNoResponse() -> HoundError {
             HoundError(
                 name: "GeneralResponseError.deleteNoResponse",
-                description: "We were unable to reach Hound's server to delete your data. \(Constant.Error.verifyInternetConnection)",
+                description: "We couldn't reach Hound's server to delete your data. \(Constant.Error.verifyInternetConnection)",
                 onTap: nil
             )
         }
@@ -287,7 +287,7 @@ public enum ErrorConstant {
         static func noUser(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.noUser",
-                description: "You are attempting to access a user that doesn't exist or you don't have permission to. \(Constant.Error.restartHoundAndRetry)",
+                description: "That user doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
                 requestId: requestId
             )
@@ -296,7 +296,7 @@ public enum ErrorConstant {
         static func noFamily(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.noFamily",
-                description: "You are attempting to access a family that doesn't exist or you don't have permission to. \(Constant.Error.restartHoundAndRetry)",
+                description: "That family doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
                 requestId: requestId
             )
@@ -305,7 +305,7 @@ public enum ErrorConstant {
         static func noDog(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.noDog",
-                description: "You are attempting to access a dog that doesn't exist or you don't have permission to. \(Constant.Error.restartHoundAndRetry)",
+                description: "That dog doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
                 requestId: requestId
             )
@@ -314,7 +314,7 @@ public enum ErrorConstant {
         static func noLog(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.noLog",
-                description: "You are attempting to access a log that doesn't exist or you don't have permission to. \(Constant.Error.restartHoundAndRetry)",
+                description: "That log doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
                 requestId: requestId
             )
@@ -323,7 +323,7 @@ public enum ErrorConstant {
         static func noReminder(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.noReminder",
-                description: "You are attempting to access a reminder that doesn't exist or you don't have permission to. \(Constant.Error.restartHoundAndRetry)",
+                description: "That reminder doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
                 requestId: requestId
             )
@@ -332,7 +332,7 @@ public enum ErrorConstant {
         static func noTrigger(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.noTrigger",
-                description: "You are attempting to access a trigger that doesn't exist or you don't have permission to. \(Constant.Error.restartHoundAndRetry)",
+                description: "That trigger doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil,
                 requestId: requestId
             )
@@ -341,7 +341,7 @@ public enum ErrorConstant {
         static func invalidFamily(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.invalidFamily",
-                description: "You are attempting to perform an action that only the family head can perform. Please contact the family head and have them complete this action. \(Constant.Error.contactHoundSupport)",
+                description: "Only the family head can do this. Ask them to finish it. \(Constant.Error.contactHoundSupport)",
                 onTap: nil,
                 requestId: requestId
             )
@@ -350,7 +350,7 @@ public enum ErrorConstant {
         static func invalidSession(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.invalidSession",
-                description: "Your session is invalid. Please sign out and sign back in to continue using Hound.",
+                description: "Your session is invalid. Sign out and back in to keep using Hound.",
                 onTap: nil,
                 requestId: requestId
             )
@@ -359,7 +359,7 @@ public enum ErrorConstant {
         static func invalidSignInMethod(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.invalidSignInMethod",
-                description: "Your sign in method is no longer valid. Please sign in again to continue using Hound.",
+                description: "Your sign-in method is no longer valid. Sign in again to continue using Hound.",
                 onTap: nil,
                 requestId: requestId
             )
@@ -368,7 +368,7 @@ public enum ErrorConstant {
         static func tokenExpired(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "PermissionResponseError.tokenExpired",
-                description: "Your authentication token has expired. Attempting to refresh…",
+                description: "Your authentication token expired. Refreshing…",
                 onTap: nil,
                 requestId: requestId
             )
@@ -383,7 +383,7 @@ public enum ErrorConstant {
             HoundServerError(
                 name: "FamilyResponseError.limitFamilyMemberTooLow",
                 // DON'T MAKE THIS MESSAGE DYNAMIC. User is attempting to join a family but failed, therefore familyActiveSubscription will be inaccurate as user currently has no family.
-                description: "This family can only have a limited number of family members! Please have the family head upgrade their subscription before attempting to join this family.",
+                description: "This family has reached its member limit. Ask the family head to upgrade before joining.",
                 onTap: nil,
                 requestId: requestId
             )
@@ -397,7 +397,7 @@ public enum ErrorConstant {
 
             return HoundServerError(
                 name: "FamilyResponseError.limitDogTooLow",
-                description: "Your family can only have \(dogLimitSpelledOut) dog\(Constant.Class.Dog.maximumNumberOfDogs == 1 ? "" : "s")! Please remove an existing dog before trying to add a new one.",
+                description: "Your family can only have \(dogLimitSpelledOut) dog\(Constant.Class.Dog.maximumNumberOfDogs == 1 ? "" : "s"). Remove one before adding another.",
                 onTap: nil,
                 requestId: requestId
             )
@@ -411,7 +411,7 @@ public enum ErrorConstant {
 
             return HoundServerError(
                 name: "FamilyResponseError.limitLogTooLow",
-                description: "Your dog can only have \(logLimitSpelledOut) log\(Constant.Class.Dog.maximumNumberOfLogs == 1 ? "" : "s")! Please remove an existing log before trying to add a new one.",
+                description: "Your dog can only have \(logLimitSpelledOut) log\(Constant.Class.Dog.maximumNumberOfLogs == 1 ? "" : "s"). Remove one before adding another.",
                 onTap: nil,
                 requestId: requestId
             )
@@ -425,7 +425,7 @@ public enum ErrorConstant {
 
             return HoundServerError(
                 name: "FamilyResponseError.limitReminderTooLow",
-                description: "Your dog can only have \(reminderLimitSpelledOut) reminder\(Constant.Class.Dog.maximumNumberOfReminders == 1 ? "" : "s")! Please remove an existing reminder before trying to add a new one.",
+                description: "Your dog can only have \(reminderLimitSpelledOut) reminder\(Constant.Class.Dog.maximumNumberOfReminders == 1 ? "" : "s"). Remove one before adding another.",
                 onTap: nil,
                 requestId: requestId
             )
@@ -439,7 +439,7 @@ public enum ErrorConstant {
 
             return HoundServerError(
                 name: "FamilyResponseError.limitTriggerTooLow",
-                description: "Your dog can only have \(triggerLimitSpelledOut) trigger\(Constant.Class.Dog.maximumNumberOfTriggers == 1 ? "" : "s")! Please remove an existing trigger before trying to add a new one.",
+                description: "Your dog can only have \(triggerLimitSpelledOut) trigger\(Constant.Class.Dog.maximumNumberOfTriggers == 1 ? "" : "s"). Remove one before adding another.",
                 onTap: nil,
                 requestId: requestId
             )
@@ -458,7 +458,7 @@ public enum ErrorConstant {
                 from: numberOfExceededFamilyMembers as NSNumber) ?? "\(numberOfExceededFamilyMembers)"
 
             // user could be family head or they could be a family member
-            var description = "Your family is over the \(familyMemberLimitSpelledOut) member limit, so data can't be added or updated. Please "
+            var description = "Your family is over the \(familyMemberLimitSpelledOut)-member limit, so data can't be added or updated. Please "
 
             if UserInformation.isUserFamilyHead == false {
                 description.append("ask the the family head to ")
@@ -468,7 +468,7 @@ public enum ErrorConstant {
                 description.append("remove \(numberOfExceededFamilyMembersSpelledOut) member\(numberOfExceededFamilyMembers == 1 ? "" : "s") or ")
             }
 
-            description.append("upgrade your subscription to get things wagging again.")
+            description.append("upgrade your subscription.")
 
             return HoundServerError(
                 name: "FamilyResponseError.limitFamilyMemberExceeded",
@@ -484,7 +484,7 @@ public enum ErrorConstant {
         static func deletedDog(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.deletedDog",
-                description: "The dog you are attempting to access has been deleted! Hold on while we refresh your data...",
+                description: "That dog was deleted. Refreshing your data...",
                 onTap: nil,
                 requestId: requestId
             )
@@ -494,7 +494,7 @@ public enum ErrorConstant {
         static func deletedLog(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.deletedLog",
-                description: "The log you are attempting to access has been deleted! Hold on while we refresh your data...",
+                description: "That log was deleted. Refreshing your data...",
                 onTap: nil,
                 requestId: requestId
             )
@@ -504,7 +504,7 @@ public enum ErrorConstant {
         static func deletedReminder(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.deletedReminder",
-                description: "The reminder you are attempting to access has been deleted! Hold on while we refresh your data...",
+                description: "That reminder was deleted. Refreshing your data...",
                 onTap: nil,
                 requestId: requestId
             )
@@ -514,7 +514,7 @@ public enum ErrorConstant {
         static func deletedTrigger(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.deletedTrigger",
-                description: "The trigger you are attempting to access has been deleted! Hold on while we refresh your data...",
+                description: "That trigger was deleted. Refreshing your data...",
                 onTap: nil,
                 requestId: requestId
             )
@@ -536,7 +536,7 @@ public enum ErrorConstant {
         static func joinFamilyLocked(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.joinFamilyLocked",
-                description: "The family you are trying to join is locked, preventing any new family members from joining. Please have an existing family member unlock it and retry.",
+                description: "The family you're trying to join is locked. Ask a member to unlock it and try again.",
                 onTap: nil,
                 requestId: requestId
             )
@@ -546,7 +546,7 @@ public enum ErrorConstant {
         static func joinInFamilyAlready(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.joinInFamilyAlready",
-                description: "You are already in a family. Please leave your existing family before attempting to join a new one. \(Constant.Error.contactHoundSupport)",
+                description: "You're already in a family. Leave it before joining another. \(Constant.Error.contactHoundSupport)",
                 onTap: nil,
                 requestId: requestId
             )
@@ -557,7 +557,7 @@ public enum ErrorConstant {
         static func leaveSubscriptionActive(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.leaveSubscriptionActive",
-                description: "You are unable to delete your current family due having an active, auto-renewing subscription. To continue, tap this banner to cancel your subscription. \(Constant.Error.contactHoundSupport)",
+                description: "You can't delete this family while a subscription is active. Tap this banner to cancel it. \(Constant.Error.contactHoundSupport)",
                 onTap: {
                     // If the user taps the banner, that means they want to cancel their Hound subscription. The only way to cancel a subscription is with Apple's manage subscriptions page.
                     InAppPurchaseManager.showManageSubscriptions()
@@ -568,9 +568,9 @@ public enum ErrorConstant {
 
         static func leaveStillFamilyMembers(requestId: Int) -> HoundServerError {
             // if user is family head, then add piece about removing other family members. this error shouldn't happen if the user isn't the family head, and therefore we direct them more toward hound support
-            var description = "You are unable to leave your current family. "
+            var description = "You can't leave your family right now. "
             if UserInformation.isUserFamilyHead {
-                description.append("Please remove all existing family members before attempting to leave. ")
+                description.append("Remove all members first. ")
             }
             description.append("\(Constant.Error.contactHoundSupport)")
 
@@ -585,7 +585,7 @@ public enum ErrorConstant {
         static func subscriptionDifferentAccount(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.subscriptionDifferentAccount",
-                description: "This Apple ID already has an active subscription linked to a different Hound account. Please sign in with that account to manage or cancel the subscription.",
+                description: "This Apple ID already has a subscription for another Hound account. Sign in with that account to manage or cancel it.",
                 onTap: nil,
                 requestId: requestId
             )
@@ -600,7 +600,7 @@ public enum ErrorConstant {
         static func productRequestInProgress() -> HoundError {
             HoundError(
                 name: "InAppPurchaseError.productRequestInProgress",
-                description: "There is a in-app purchase product request currently in progress. You are unable to initiate another in-app purchase product request until the first one has finished processing. \(Constant.Error.restartHoundAndRetry)",
+                description: "An in-app purchase product request is already in progress. Wait for it to finish before trying again. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil
             )
         }
@@ -609,7 +609,7 @@ public enum ErrorConstant {
         static func productRequestFailed() -> HoundError {
             HoundError(
                 name: "InAppPurchaseError.productRequestFailed",
-                description: "Your in-app purchase product request has failed. \(Constant.Error.restartHoundAndRetry)",
+                description: "Your in-app purchase product request failed. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil
             )
         }
@@ -618,7 +618,7 @@ public enum ErrorConstant {
         static func productRequestNotFound() -> HoundError {
             HoundError(
                 name: "InAppPurchaseError.productRequestNotFound",
-                description: "Your in-app purchase product request did not return any results. \(Constant.Error.restartHoundAndRetry)",
+                description: "No in-app purchase products were found. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil
             )
         }
@@ -629,7 +629,7 @@ public enum ErrorConstant {
         static func purchaseRestricted() -> HoundError {
             HoundError(
                 name: "InAppPurchaseError.purchaseRestricted",
-                description: "Your device is restricted from accessing the Apple App Store and is unable to make in-app purchases. Please remove this restriction before attempting to make another in-app purchase.",
+                description: "This device is restricted from the App Store and can't make purchases. Remove the restriction before trying again.",
                 onTap: nil
             )
         }
@@ -638,7 +638,7 @@ public enum ErrorConstant {
         static func purchasePermission() -> HoundError {
             HoundError(
                 name: "InAppPurchaseError.purchasePermission",
-                description: "You are attempting to perform an action that only the family head can perform. Please contact the family head and have them complete this action. \(Constant.Error.contactHoundSupport)",
+                description: "Only the family head can do this. Ask them to complete the action. \(Constant.Error.contactHoundSupport)",
                 onTap: nil
             )
         }
@@ -647,7 +647,7 @@ public enum ErrorConstant {
         static func purchaseInProgress() -> HoundError {
             HoundError(
                 name: "InAppPurchaseError.purchaseInProgress",
-                description: "There is an in-app purchase currently in progress. You are unable to initiate another in-app purchase until the first one has finished processing. \(Constant.Error.restartHoundAndRetry)",
+                description: "An in-app purchase is already in progress. Wait for it to finish. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil
             )
         }
@@ -656,7 +656,7 @@ public enum ErrorConstant {
         static func purchaseDeferred() -> HoundError {
             HoundError(
                 name: "InAppPurchaseError.purchaseDeferred",
-                description: "Your in-app purchase is pending an approval from your parent. To complete your purchase, please have your parent approve the request within 24 hours.",
+                description: "Your purchase is waiting on parent approval. Have them approve it within 24 hours to complete it.",
                 onTap: nil
             )
         }
@@ -665,7 +665,7 @@ public enum ErrorConstant {
         static func purchaseFailed() -> HoundError {
             HoundError(
                 name: "InAppPurchaseError.purchaseFailed",
-                description: "Your in-app purchase has failed. \(Constant.Error.restartHoundAndRetry)",
+                description: "Your in-app purchase failed. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil
             )
         }
@@ -674,7 +674,7 @@ public enum ErrorConstant {
         static func purchaseUnknown() -> HoundError {
             HoundError(
                 name: "InAppPurchaseError.purchaseUnknown",
-                description: "Your in-app purchase has experienced an unknown error. \(Constant.Error.restartHoundAndRetry)",
+                description: "Your in-app purchase hit an unknown error. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil
             )
         }
@@ -685,7 +685,7 @@ public enum ErrorConstant {
         static func restorePermission() -> HoundError {
             HoundError(
                 name: "InAppPurchaseError.restorePermission",
-                description: "You are attempting to perform an action that only the family head can perform. Please contact the family head and have them complete this action. \(Constant.Error.contactHoundSupport)",
+                description: "Only the family head can do this. Ask them to finish it. \(Constant.Error.contactHoundSupport)",
                 onTap: nil
             )
         }
@@ -694,7 +694,7 @@ public enum ErrorConstant {
         static func restoreInProgress() -> HoundError {
             HoundError(
                 name: "InAppPurchaseError.restoreInProgress",
-                description: "There is an in-app purchase restoration currently in progress. You are unable to initiate another in-app purchase restoration until the first one has finished processing. \(Constant.Error.restartHoundAndRetry)",
+                description: "An in-app purchase restoration is already in progress. Wait for it to finish. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil
             )
         }
@@ -702,7 +702,7 @@ public enum ErrorConstant {
         static func restoreFailed() -> HoundError {
             HoundError(
                 name: "InAppPurchaseError.restoreFailed",
-                description: "Your in-app purchase restoration has failed. \(Constant.Error.restartHoundAndRetry)",
+                description: "Your in-app purchase restoration failed. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil
             )
         }
@@ -712,7 +712,7 @@ public enum ErrorConstant {
         static func backgroundPurchaseInProgress() -> HoundError {
             HoundError(
                 name: "InAppPurchaseError.backgroundPurchaseInProgress",
-                description: "There is a transaction currently being processed in the background. This is likely due to a subscription renewal. Please wait a moment for this to finish processing. \(Constant.Error.restartHoundAndRetry)",
+                description: "A transaction is processing in the background, likely a subscription renewal. Please wait. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil
             )
         }
@@ -747,7 +747,7 @@ public enum ErrorConstant {
         static func canceled() -> HoundError {
             HoundError(
                 name: "SignInWithAppleError.canceled",
-                description: "The 'Sign In With Apple' page was prematurely canceled. \(Constant.Error.restartHoundAndRetry)",
+                description: "The 'Sign In With Apple' page was canceled early. \(Constant.Error.restartHoundAndRetry)",
                 onTap: nil
             )
         }
@@ -755,7 +755,7 @@ public enum ErrorConstant {
         static func notSignedIn() -> HoundError {
             HoundError(
                 name: "SignInWithAppleError.notSignedIn",
-                description: "The 'Sign In With Apple' page failed as you have no Apple ID. Please create an Apple ID with two-factor authentication enabled and retry.",
+                description: "The 'Sign In With Apple' page failed because you're not signed in. Create an Apple ID with two-factor authentication and try again.",
                 onTap: nil
             )
         }
@@ -763,7 +763,7 @@ public enum ErrorConstant {
         static func other() -> HoundError {
             HoundError(
                 name: "SignInWithAppleError.other",
-                description: "The 'Sign In With Apple' page failed. Please make sure you have an Apple ID with two-factor authentication enabled and retry.",
+                description: "The 'Sign In With Apple' page failed. Make sure you have an Apple ID with two-factor authentication and try again.",
                 onTap: nil
             )
         }
@@ -773,7 +773,7 @@ public enum ErrorConstant {
         static func unknown() -> HoundError {
             HoundError(
                 name: "UnknownError.unknown",
-                description: "Hound has experienced an unknown error. \(Constant.Error.contactHoundSupport)",
+                description: "Hound ran into an unknown error. \(Constant.Error.contactHoundSupport)",
                 onTap: nil
             )
         }

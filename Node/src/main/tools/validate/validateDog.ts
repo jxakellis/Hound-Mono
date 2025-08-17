@@ -18,7 +18,7 @@ async function validateAndAttachDog(req: express.Request, res: express.Response,
       throw new HoundError('databaseConnection missing', validateAndAttachDog, ERROR_CODES.VALUE.MISSING);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', validateAndAttachDog, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', validateAndAttachDog, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access

@@ -17,7 +17,7 @@ async function attachActiveSubscription(req: express.Request, res: express.Respo
       throw new HoundError('databaseConnection missing', attachActiveSubscription, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', attachActiveSubscription, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', attachActiveSubscription, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     const familyActiveSubscription = await getActiveTransaction(databaseConnection, authUserId);

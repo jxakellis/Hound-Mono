@@ -21,7 +21,7 @@ async function getFamily(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('databaseConnection missing', getFamily, ERROR_CODES.VALUE.MISSING);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', getFamily, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', getFamily, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
 
     const { authFamilyActiveSubscription } = res.locals.hound.authenticated;
@@ -52,7 +52,7 @@ async function createFamily(req: express.Request, res: express.Response): Promis
       throw new HoundError('databaseConnection missing', createFamily, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', createFamily, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', createFamily, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     const result = await createFamilyForUserId(databaseConnection, authUserId);
@@ -74,7 +74,7 @@ async function updateFamily(req: express.Request, res: express.Response): Promis
       throw new HoundError('databaseConnection missing', updateFamily, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', updateFamily, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', updateFamily, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     const { authFamilyId } = res.locals.hound.authenticated;
@@ -101,10 +101,10 @@ async function deleteFamily(req: express.Request, res: express.Response): Promis
       throw new HoundError('databaseConnection missing', deleteFamily, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', deleteFamily, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', deleteFamily, ERROR_CODES.PERMISSION.NO.USER);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', deleteFamily, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', deleteFamily, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access

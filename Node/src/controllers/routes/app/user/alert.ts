@@ -10,7 +10,7 @@ async function createTerminateAlert(req: express.Request, res: express.Response)
     // For certain paths, its ok for validatedIds to be possibly undefined, e.g. getReminders, if validatedReminderUUIDs is undefined, then we use validatedDogUUID to get all dogs
     const { authUserId } = res.locals.hound.authenticated;
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', createTerminateAlert, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', createTerminateAlert, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     createTerminateNotification(authUserId);

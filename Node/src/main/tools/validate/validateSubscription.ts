@@ -16,10 +16,10 @@ async function validateSubscription(req: express.Request, res: express.Response,
       throw new HoundError('databaseConnection missing', validateSubscription, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', validateSubscription, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', validateSubscription, ERROR_CODES.PERMISSION.NO.USER);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', validateSubscription, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', validateSubscription, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
 
     const numberOfFamilyMembers = res.locals.hound.authenticated.authFamilyActiveSubscription?.numberOfFamilyMembers;

@@ -16,7 +16,7 @@ async function getTransactions(req: express.Request, res: express.Response): Pro
       throw new HoundError('databaseConnection missing', getTransactions, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', getTransactions, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', getTransactions, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     const result = await getAllTransactions(databaseConnection, authUserId);
@@ -40,7 +40,7 @@ async function createTransactions(req: express.Request, res: express.Response): 
       throw new HoundError('databaseConnection missing', createTransactions, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', createTransactions, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', createTransactions, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access

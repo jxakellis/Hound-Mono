@@ -30,7 +30,7 @@ async function validateAndAttachUserId(req: express.Request, res: express.Respon
         }
       }
       if (user === undefined || user === null) {
-        throw new HoundError('No user found or invalid permissions', validateAndAttachUserId, ERROR_CODES.PERMISSION.NO.USER);
+        throw new HoundError('User not found or permission denied', validateAndAttachUserId, ERROR_CODES.PERMISSION.NO.USER);
       }
       res.locals.hound.authenticated.authUserId = user.userId;
     }
@@ -57,13 +57,13 @@ async function validateAndAttachUserId(req: express.Request, res: express.Respon
       }
       const user = await getPublicUserForUserId(databaseConnection, userId);
       if (user === undefined || user === null) {
-        throw new HoundError('No user found or invalid permissions', validateAndAttachUserId, ERROR_CODES.PERMISSION.NO.USER);
+        throw new HoundError('User not found or permission denied', validateAndAttachUserId, ERROR_CODES.PERMISSION.NO.USER);
       }
 
       res.locals.hound.authenticated.authUserId = userId;
     }
     else {
-      throw new HoundError('No user found or invalid permissions', validateAndAttachUserId, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', validateAndAttachUserId, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     const { requestId } = res.locals.hound;

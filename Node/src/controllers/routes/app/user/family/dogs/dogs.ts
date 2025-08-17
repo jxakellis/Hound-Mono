@@ -21,10 +21,10 @@ async function getDogs(req: express.Request, res: express.Response): Promise<voi
       throw new HoundError('databaseConnection missing', getDogs, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', getDogs, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', getDogs, ERROR_CODES.PERMISSION.NO.USER);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', getDogs, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', getDogs, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
 
     const previousDogManagerSynchronization = formatDate(req.query['previousDogManagerSynchronization'] ?? req.query['userConfigurationPreviousDogManagerSynchronization']);
@@ -75,7 +75,7 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('databaseConnection missing', createDog, ERROR_CODES.VALUE.MISSING);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', createDog, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', createDog, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
     if (unauthNewDogDict === undefined || unauthNewDogDict === null) {
       throw new HoundError('unauthNewDogDict missing', createDog, ERROR_CODES.VALUE.MISSING);
@@ -86,7 +86,7 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const dogName = formatUnknownString(unauthNewDogDict?.['dogName']);
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', createDog, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', createDog, ERROR_CODES.PERMISSION.NO.USER);
     }
     if (dogUUID === undefined || dogUUID === null) {
       throw new HoundError('dogUUID missing', createDog, ERROR_CODES.VALUE.MISSING);
@@ -120,7 +120,7 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('databaseConnection missing', updateDog, ERROR_CODES.VALUE.MISSING);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', updateDog, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', updateDog, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
     if (authDog === undefined || authDog === null) {
       throw new HoundError('authDog missing', updateDog, ERROR_CODES.VALUE.MISSING);
@@ -158,10 +158,10 @@ async function deleteDog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('databaseConnection missing', deleteDog, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', deleteDog, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', deleteDog, ERROR_CODES.PERMISSION.NO.USER);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', deleteDog, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', deleteDog, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
     if (authDog === undefined || authDog === null) {
       throw new HoundError('authDog missing', deleteDog, ERROR_CODES.VALUE.MISSING);

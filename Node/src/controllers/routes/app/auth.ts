@@ -53,7 +53,7 @@ async function handleThirdPartyLogin(
     }
 
     if (user === undefined) {
-      throw new HoundError('No user found or invalid permissions', handleThirdPartyLogin, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', handleThirdPartyLogin, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     const refreshToken = generateRefreshTokenString();
@@ -152,7 +152,7 @@ async function postLogout(req: express.Request, res: express.Response): Promise<
       throw new HoundError('databaseConnection missing', postLogout, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', postLogout, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', postLogout, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     const dict = formatDict(req.body);
@@ -178,7 +178,7 @@ async function getUserId(req: express.Request, res: express.Response): Promise<v
   try {
     const { authUserId } = res.locals.hound.authenticated;
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', getUserId, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', getUserId, ERROR_CODES.PERMISSION.NO.USER);
     }
 
     return res.locals.hound.sendSuccessResponse({ userId: authUserId });

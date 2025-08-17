@@ -66,10 +66,10 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('databaseConnection missing', createLog, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', createLog, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', createLog, ERROR_CODES.PERMISSION.NO.USER);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', createLog, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', createLog, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
     if (authDog === undefined || authDog === null) {
       throw new HoundError('authDog missing', createLog, ERROR_CODES.VALUE.MISSING);
@@ -174,7 +174,7 @@ async function updateLog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('databaseConnection missing', updateLog, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', updateLog, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', updateLog, ERROR_CODES.PERMISSION.NO.USER);
     }
     if (authLogs === undefined || authLogs === null || authLogs.length === 0) {
       throw new HoundError('authLog missing', updateLog, ERROR_CODES.VALUE.MISSING);
@@ -270,7 +270,7 @@ async function deleteLog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('databaseConnection missing', deleteLog, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', deleteLog, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', deleteLog, ERROR_CODES.PERMISSION.NO.USER);
     }
     if (authLogs === undefined || authLogs === null || authLogs.length === 0) {
       throw new HoundError('authLog missing', deleteLog, ERROR_CODES.VALUE.MISSING);

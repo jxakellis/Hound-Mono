@@ -66,10 +66,10 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
       throw new HoundError('databaseConnection missing', createTrigger, ERROR_CODES.VALUE.MISSING);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', createTrigger, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', createTrigger, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', createTrigger, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', createTrigger, ERROR_CODES.PERMISSION.NO.USER);
     }
     if (authDog === undefined || authDog === null) {
       throw new HoundError('authDog missing', createTrigger, ERROR_CODES.VALUE.MISSING);
@@ -203,7 +203,7 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
       throw new HoundError('databaseConnection missing', updateTrigger, ERROR_CODES.VALUE.MISSING);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', updateTrigger, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', updateTrigger, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
     if (authTriggers === undefined || authTriggers === null) {
       throw new HoundError('authTriggers missing', updateTrigger, ERROR_CODES.VALUE.MISSING);
@@ -340,10 +340,10 @@ async function deleteTrigger(req: express.Request, res: express.Response): Promi
       throw new HoundError('databaseConnection missing', deleteTrigger, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', deleteTrigger, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', deleteTrigger, ERROR_CODES.PERMISSION.NO.USER);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', deleteTrigger, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', deleteTrigger, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
     if (authTriggers === undefined || authTriggers === null) {
       throw new HoundError('authTriggers missing', deleteTrigger, ERROR_CODES.VALUE.MISSING);

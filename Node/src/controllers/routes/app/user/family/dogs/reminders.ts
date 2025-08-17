@@ -67,10 +67,10 @@ async function createReminder(req: express.Request, res: express.Response): Prom
       throw new HoundError('databaseConnection missing', createReminder, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', createReminder, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', createReminder, ERROR_CODES.PERMISSION.NO.USER);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', createReminder, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', createReminder, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
     if (authDog === undefined || authDog === null) {
       throw new HoundError('authDog missing', createReminder, ERROR_CODES.VALUE.MISSING);
@@ -257,7 +257,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
       throw new HoundError('databaseConnection missing', updateReminder, ERROR_CODES.VALUE.MISSING);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', updateReminder, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', updateReminder, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
     if (authReminders === undefined || authReminders === null) {
       throw new HoundError('authReminders missing', updateReminder, ERROR_CODES.VALUE.MISSING);
@@ -439,10 +439,10 @@ async function deleteReminder(req: express.Request, res: express.Response): Prom
       throw new HoundError('databaseConnection missing', deleteReminder, ERROR_CODES.VALUE.MISSING);
     }
     if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('No user found or invalid permissions', deleteReminder, ERROR_CODES.PERMISSION.NO.USER);
+      throw new HoundError('User not found or permission denied', deleteReminder, ERROR_CODES.PERMISSION.NO.USER);
     }
     if (authFamilyId === undefined || authFamilyId === null) {
-      throw new HoundError('No family found or invalid permissions', deleteReminder, ERROR_CODES.PERMISSION.NO.FAMILY);
+      throw new HoundError('Family not found or permission denied', deleteReminder, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
     if (authReminders === undefined || authReminders === null) {
       throw new HoundError('authReminders missing', deleteReminder, ERROR_CODES.VALUE.MISSING);

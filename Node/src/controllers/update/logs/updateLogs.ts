@@ -20,10 +20,10 @@ async function updateLogForLog(databaseConnection: Queryable, log: NotYetUpdated
   const existingLog = await getLogForLogUUID(databaseConnection, log.logUUID, false);
 
   if (existingLog === undefined) {
-    throw new HoundError('No log found or invalid permissions', updateLogForLog, ERROR_CODES.VALUE.MISSING);
+    throw new HoundError('Log not found or permission denied', updateLogForLog, ERROR_CODES.VALUE.MISSING);
   }
   if (userId === undefined) {
-    throw new HoundError('No user found or invalid permissions', updateLogForLog, ERROR_CODES.VALUE.MISSING);
+    throw new HoundError('User not found or permission denied', updateLogForLog, ERROR_CODES.VALUE.MISSING);
   }
 
   const oldLikeUserIds = existingLog.logLikedByUserIds;
