@@ -10,6 +10,7 @@ import { getPublicUserForSub } from '../../../controllers/get/users/getUser.js';
 import { verifyGoogleIdToken } from '../../../controllers/get/auth/getGoogleId.js';
 import { verifyAppleIdToken } from '../../../controllers/get/auth/getAppleId.js';
 import { HTTP_STATUS } from '../../../main/config/constants.js';
+import { updateUserNotificationToken } from '../../../controllers/update/users/updateUser.js';
 
 type Identity = { sub: string };
 
@@ -156,6 +157,8 @@ async function postLogout(req: express.Request, res: express.Response): Promise<
     else {
       await revokeAllTokensForUser(databaseConnection, authUserId);
     }
+    // dont send notifs to users that signed out on purpose
+    await updateUserNotificationToken(databaseConnection, authUserId, undefined);
 
     return res.locals.hound.sendSuccessResponse({}, HTTP_STATUS.NO_CONTENT);
   }

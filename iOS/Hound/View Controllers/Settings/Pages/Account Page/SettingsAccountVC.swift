@@ -204,8 +204,20 @@ final class SettingsAccountVC: HoundScrollViewController {
         let signOutAlertController = UIAlertController(title: "Are you sure you want to sign out?", message: nil, preferredStyle: .alert)
 
         let signOutAlertAction = UIAlertAction(title: "Sign Out", style: .default) { _ in
-            PersistenceManager.clearStorageToReloginToAccount()
-            self.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+            PresentationManager.beginFetchingInformationIndicator()
+            self.signOutButton.isLoading = true
+
+            AuthRequest.postLogout(refreshToken: AuthManager.refreshToken, errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
+                PresentationManager.endFetchingInformationIndicator {
+                    self.signOutButton.isLoading = false
+                    guard responseStatus == .successResponse else {
+                        return
+                    }
+
+                    PersistenceManager.clearStorageToReloginToAccount()
+                    self.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+                }
+            }
         }
         signOutAlertController.addAction(signOutAlertAction)
 

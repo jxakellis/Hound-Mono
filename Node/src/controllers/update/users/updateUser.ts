@@ -2,6 +2,19 @@ import { type Queryable, databaseQuery } from '../../../main/database/databaseQu
 import { hash } from '../../../main/format/hash.js';
 import { type UserConfigurationRow } from '../../../main/types/rows/UserConfigurationRow.js';
 
+async function updateUserNotificationToken(
+  databaseConnection: Queryable,
+  userId: string,
+  userNotificationToken?: string,
+) {
+  await databaseQuery(
+    databaseConnection,
+    `UPDATE users
+      SET userNotificationToken = ?
+      WHERE userId = ?`,
+    [userNotificationToken, userId],
+  );
+}
 /**
  *  Queries the database to update a user. If the query is successful, then returns
  *  If a problem is encountered, creates and throws custom error
@@ -34,13 +47,7 @@ async function updateUserForUserId(
 
   const promises = [];
   if (userNotificationToken !== undefined && userNotificationToken !== null) {
-    promises.push(databaseQuery(
-      databaseConnection,
-      `UPDATE users
-      SET userNotificationToken = ?
-      WHERE userId = ?`,
-      [userNotificationToken, userId],
-    ));
+    promises.push(updateUserNotificationToken(databaseConnection, userId, userNotificationToken));
   }
   if (userConfigurationIsNotificationEnabled !== undefined && userConfigurationIsNotificationEnabled !== null) {
     promises.push(databaseQuery(
@@ -223,4 +230,4 @@ async function updateUserForUserIdentifierHashedUserIdentifier(
   );
 }
 
-export { updateUserForUserId, updateUserForUserIdentifierHashedUserIdentifier };
+export { updateUserNotificationToken, updateUserForUserId, updateUserForUserIdentifierHashedUserIdentifier };
