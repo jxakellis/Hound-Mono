@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "lint": "eslint \"src/**/*.{ts,tsx}\" --max-warnings=0",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc",
     "startServer": "node ./built/main/server/instantiateServer.js | pino-pretty -c -t",
     "houndServer": "sudo npm run typecheck && sudo npm run startServer",
     "localServer": "npm run typecheck && npm run startServer"

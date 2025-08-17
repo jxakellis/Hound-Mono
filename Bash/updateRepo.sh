@@ -40,10 +40,13 @@ if [[ ! -d "${HOUND_SERVER_DIR}/.git" ]]; then
   exit 1
 fi
 
-git -C "${HOUND_SERVER_DIR}" reset --hard
-git -C "${HOUND_SERVER_DIR}" fetch --all --prune
-
 DEFAULT_BRANCH="main"
+# Fetch remote refs
+git -C "${HOUND_SERVER_DIR}" fetch --all --prune
+# Hard reset to remote branch (discards local commits/changes)
+git -C "${HOUND_SERVER_DIR}" reset --hard "origin/${DEFAULT_BRANCH}"
+# Remove untracked files/dirs (keeps ignored files like .env)
+git -C "${HOUND_SERVER_DIR}" clean -fd
 git -C "${HOUND_SERVER_DIR}" checkout "${DEFAULT_BRANCH}"
 git -C "${HOUND_SERVER_DIR}" pull --rebase --autostash origin "${DEFAULT_BRANCH}"
 
