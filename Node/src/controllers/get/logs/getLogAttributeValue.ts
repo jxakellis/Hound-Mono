@@ -9,8 +9,7 @@ async function getLogAttributeValuesForLogUUID(
     databaseConnection,
     `SELECT ${dogLogAttributeValueColumns}
        FROM dogLogAttributeValue dlav
-      WHERE dlav.logUUID = ?
-      LIMIT 18446744073709551615`,
+      WHERE dlav.logUUID = ?`,
     [logUUID],
   );
 }
@@ -24,8 +23,7 @@ async function getLogAttributeValuesForLogUUIDs(
     databaseConnection,
     `SELECT ${dogLogAttributeValueColumns}
        FROM dogLogAttributeValue dlav
-      WHERE dlav.logUUID IN (?)
-      LIMIT 18446744073709551615`,
+      WHERE dlav.logUUID IN (?)`,
     [logUUIDs],
   );
 }

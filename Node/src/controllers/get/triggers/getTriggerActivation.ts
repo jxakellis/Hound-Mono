@@ -9,8 +9,7 @@ async function getTriggerActivationsForTriggerUUID(
     databaseConnection,
     `SELECT ${dogTriggerActivationColumns}
            FROM dogTriggerActivation dta
-          WHERE dta.triggerUUID = ?
-          LIMIT 18446744073709551615`,
+          WHERE dta.triggerUUID = ?`,
     [triggerUUID],
   );
 }
@@ -25,8 +24,7 @@ DogTriggerActivationRow)[]>(
     databaseConnection,
     `SELECT ${dogTriggerActivationColumns}
              FROM dogTriggerActivation dta
-            WHERE dta.triggerUUID IN (?)
-            LIMIT 18446744073709551615`,
+            WHERE dta.triggerUUID IN (?)`,
     [triggerUUIDs],
     );
 }

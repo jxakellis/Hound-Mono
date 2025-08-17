@@ -56,8 +56,7 @@ async function getFamilyMembersForFamilyId(databaseConnection: Queryable, family
     `SELECT ${publicUsersColumns}
     FROM familyMembers fm
     JOIN users u ON fm.userId = u.userId
-    WHERE fm.familyId = ?
-    LIMIT 18446744073709551615`,
+    WHERE fm.familyId = ?`,
     [familyId],
   );
 
@@ -76,8 +75,7 @@ async function getPreviousFamilyMembersForFamilyId(databaseConnection: Queryable
     `SELECT ${previousFamilyMembersColumns}
     FROM previousFamilyMembers pfm
     WHERE familyId = ?
-    ORDER BY familyMemberLeaveDate DESC
-    LIMIT 18446744073709551615`,
+    ORDER BY familyMemberLeaveDate DESC`,
     [familyId],
   );
 

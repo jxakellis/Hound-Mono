@@ -33,8 +33,7 @@ DogsRow & DogRemindersRow)[]>(
       WHERE d.dogIsDeleted = 0
       AND dr.reminderIsDeleted = 0 
       AND dr.reminderExecutionDate IS NOT NULL
-      AND TIMESTAMPDIFF(MICROSECOND, UTC_TIMESTAMP(3), dr.reminderExecutionDate) >= 0
-      LIMIT 18446744073709551615`,
+      AND TIMESTAMPDIFF(MICROSECOND, UTC_TIMESTAMP(3), dr.reminderExecutionDate) >= 0`,
       ).finally(() => {
         generalPoolConnection.release();
       });

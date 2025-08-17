@@ -44,16 +44,14 @@ async function getAllRemindersForDogUUID(databaseConnection: Queryable, dogUUID:
       databaseConnection,
       `SELECT ${dogRemindersColumns}
       FROM dogReminders dr
-      WHERE dogUUID = ? AND TIMESTAMPDIFF(MICROSECOND, COALESCE(reminderLastModified, reminderCreated), ?) <= 0
-      LIMIT 18446744073709551615`,
+      WHERE dogUUID = ? AND TIMESTAMPDIFF(MICROSECOND, COALESCE(reminderLastModified, reminderCreated), ?) <= 0`,
       [dogUUID, previousDogManagerSynchronization],
     )
     : await databaseQuery<DogRemindersRow[]>(
       databaseConnection,
       `SELECT ${dogRemindersColumns}
       FROM dogReminders dr
-      WHERE dogUUID = ?
-      LIMIT 18446744073709551615`,
+      WHERE dogUUID = ?`,
       [dogUUID],
     );
 

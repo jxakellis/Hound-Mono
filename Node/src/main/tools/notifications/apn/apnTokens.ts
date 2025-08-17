@@ -46,8 +46,7 @@ async function getAllFamilyMemberTokens(familyId: string): Promise<UserConfigura
     FROM users u
     JOIN userConfiguration uc ON u.userId = uc.userId
     JOIN familyMembers fm ON u.userId = fm.userId
-    WHERE fm.familyId = ? AND u.userNotificationToken IS NOT NULL AND uc.userConfigurationIsNotificationEnabled = 1
-    LIMIT 18446744073709551615`,
+    WHERE fm.familyId = ? AND u.userNotificationToken IS NOT NULL AND uc.userConfigurationIsNotificationEnabled = 1`,
     [familyId],
   ).finally(() => {
     generalPoolConnection.release();
@@ -73,8 +72,7 @@ async function getOtherFamilyMemberTokens(userId: string, familyId: string): Pro
     FROM users u
     JOIN userConfiguration uc ON u.userId = uc.userId
     JOIN familyMembers fm ON u.userId = fm.userId
-    WHERE u.userId != ? AND fm.familyId = ? AND u.userNotificationToken IS NOT NULL AND uc.userConfigurationIsNotificationEnabled = 1
-    LIMIT 18446744073709551615`,
+    WHERE u.userId != ? AND fm.familyId = ? AND u.userNotificationToken IS NOT NULL AND uc.userConfigurationIsNotificationEnabled = 1`,
     [userId, familyId],
   ).finally(() => {
     generalPoolConnection.release();
@@ -92,8 +90,7 @@ async function getFamilyMemberTokensForUserIds(familyId: string, userIds: string
     FROM users u
     JOIN userConfiguration uc ON u.userId = uc.userId
     JOIN familyMembers fm ON u.userId = fm.userId
-    WHERE fm.familyId = ? AND u.userId IN (?) AND u.userNotificationToken IS NOT NULL AND uc.userConfigurationIsNotificationEnabled = 1
-    LIMIT 18446744073709551615`,
+    WHERE fm.familyId = ? AND u.userId IN (?) AND u.userNotificationToken IS NOT NULL AND uc.userConfigurationIsNotificationEnabled = 1`,
     [familyId, userIds],
   ).finally(() => {
     generalPoolConnection.release();

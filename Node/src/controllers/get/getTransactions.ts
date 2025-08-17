@@ -76,8 +76,7 @@ async function getAllTransactions(databaseConnection: Queryable, familyMemberUse
     `SELECT ${transactionsColumns}
     FROM transactions t
     WHERE userId = ? AND revocationReason IS NULL 
-    ORDER BY purchaseDate DESC, expiresDate DESC
-    LIMIT 18446744073709551615`,
+    ORDER BY purchaseDate DESC, expiresDate DESC`,
     [family.familyHeadUserId],
   );
 

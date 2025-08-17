@@ -49,16 +49,14 @@ async function getAllLogsForDogUUID(databaseConnection: Queryable, dogUUID: stri
       databaseConnection,
       `SELECT ${dogLogsColumns}
       FROM dogLogs dl
-      WHERE dogUUID = ? AND TIMESTAMPDIFF(MICROSECOND, COALESCE(logLastModified, logCreated), ?) <= 0
-      LIMIT 18446744073709551615`,
+      WHERE dogUUID = ? AND TIMESTAMPDIFF(MICROSECOND, COALESCE(logLastModified, logCreated), ?) <= 0`,
       [dogUUID, previousDogManagerSynchronization],
     )
     : await databaseQuery<DogLogsRow[]>(
       databaseConnection,
       `SELECT ${dogLogsColumns}
       FROM dogLogs dl
-      WHERE dogUUID = ?
-      LIMIT 18446744073709551615`,
+      WHERE dogUUID = ?`,
       [dogUUID],
     );
 

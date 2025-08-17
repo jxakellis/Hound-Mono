@@ -118,8 +118,7 @@ async function getAllDogsForFamilyId(
         OR TIMESTAMPDIFF(MICROSECOND, COALESCE(dl.logLastModified, dl.logCreated), ?) <= 0
         OR TIMESTAMPDIFF(MICROSECOND, COALESCE(dt.triggerLastModified, dt.triggerCreated), ?) <= 0
       )
-      GROUP BY d.dogUUID
-      LIMIT 18446744073709551615`,
+      GROUP BY d.dogUUID`,
       [familyId, previousDogManagerSynchronization, previousDogManagerSynchronization, previousDogManagerSynchronization, previousDogManagerSynchronization],
     )
     // User is requesting a complete copy of dogs, therefore we can assume they have a blank copy
@@ -129,8 +128,7 @@ async function getAllDogsForFamilyId(
       `SELECT ${dogsColumns}
       FROM dogs d
       WHERE familyId = ?
-      GROUP BY dogUUID
-      LIMIT 18446744073709551615`,
+      GROUP BY dogUUID`,
       [familyId],
     );
 

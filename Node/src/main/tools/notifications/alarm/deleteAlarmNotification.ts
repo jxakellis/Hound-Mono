@@ -21,8 +21,7 @@ async function deleteAlarmNotificationsForFamily(familyId: string): Promise<void
       `SELECT ${dogRemindersColumns}
       FROM dogReminders dr
       JOIN dogs d ON dr.dogUUID = d.dogUUID
-      WHERE d.familyId = ? AND d.dogIsDeleted = 0 AND dr.reminderIsDeleted = 0 
-      LIMIT 18446744073709551615`,
+      WHERE d.familyId = ? AND d.dogIsDeleted = 0 AND dr.reminderIsDeleted = 0 `,
       [familyId],
     ).finally(() => {
       generalPoolConnection.release();

@@ -9,8 +9,7 @@ async function getTriggerLogReactionsForTriggerUUID(
     databaseConnection,
     `SELECT ${dogTriggerLogReactionColumns}
            FROM dogTriggerLogReaction dtlr
-          WHERE dtlr.triggerUUID = ?
-          LIMIT 18446744073709551615`,
+          WHERE dtlr.triggerUUID = ?`,
     [triggerUUID],
   );
 }
@@ -25,8 +24,7 @@ DogTriggerLogReactionRow)[]>(
     databaseConnection,
     `SELECT ${dogTriggerLogReactionColumns}
              FROM dogTriggerLogReaction dtlr
-            WHERE dtlr.triggerUUID IN (?)
-            LIMIT 18446744073709551615`,
+            WHERE dtlr.triggerUUID IN (?)`,
     [triggerUUIDs],
     );
 }

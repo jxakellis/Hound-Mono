@@ -9,8 +9,7 @@ async function getReminderNotificationUsersForReminderUUID(
     databaseConnection,
     `SELECT ${dogReminderRecipientColumns}
            FROM dogReminderRecipient drr
-          WHERE drr.reminderUUID = ?
-          LIMIT 18446744073709551615`,
+          WHERE drr.reminderUUID = ?`,
     [reminderUUID],
   );
 }
@@ -24,8 +23,7 @@ async function getReminderNotificationUsersForReminderUUIDs(
     databaseConnection,
     `SELECT ${dogReminderRecipientColumns}
            FROM dogReminderRecipient drr
-          WHERE drr.reminderUUID IN (?)
-          LIMIT 18446744073709551615`,
+          WHERE drr.reminderUUID IN (?)`,
     [reminderUUIDs],
   );
 }

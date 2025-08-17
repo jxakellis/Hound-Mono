@@ -77,8 +77,7 @@ async function getAffiliateTransactionsForOfferIdentifier(databaseConnection: Qu
                                 SELECT familyId FROM previousFamilyMembers WHERE userId = t.userId
                                 )
                                 )
-                                )
-                                LIMIT 18446744073709551615`,
+                                )`,
     [offerIdentifier],
   );
 

@@ -6,8 +6,7 @@ async function getLogLikesForLogUUID(databaseConnection: Queryable, logUUID: str
     databaseConnection,
     `SELECT ${dogLogLikeColumns}
        FROM dogLogLike dll
-      WHERE dll.logUUID = ?
-      LIMIT 18446744073709551615`,
+      WHERE dll.logUUID = ?`,
     [logUUID],
   );
 }
@@ -18,8 +17,7 @@ async function getLogLikesForLogUUIDs(databaseConnection: Queryable, logUUIDs: s
     databaseConnection,
     `SELECT ${dogLogLikeColumns}
        FROM dogLogLike dll
-      WHERE dll.logUUID IN (?)
-      LIMIT 18446744073709551615`,
+      WHERE dll.logUUID IN (?)`,
     [logUUIDs],
   );
 }

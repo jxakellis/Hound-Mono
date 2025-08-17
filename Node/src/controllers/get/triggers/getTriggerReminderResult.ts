@@ -27,8 +27,7 @@ DogTriggerReminderResultRow)[]>(
     databaseConnection,
     `SELECT ${dogTriggerReminderResultColumns}
              FROM dogTriggerReminderResult dtrr
-            WHERE dtrr.triggerUUID IN (?)
-            LIMIT 18446744073709551615`,
+            WHERE dtrr.triggerUUID IN (?)`,
     [triggerUUIDs],
     );
 }
