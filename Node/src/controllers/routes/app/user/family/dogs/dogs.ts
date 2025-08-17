@@ -8,7 +8,7 @@ import { updateDogForDog } from '../../../../../update/dogs/updateDogs.js';
 
 import { deleteDogForFamilyIdDogUUID } from '../../../../../delete/dogs/deleteDogs.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
-
+import { LENGTH } from '../../../../../../main/config/constants.js';
 import { formatDate, formatUnknownString } from '../../../../../../main/format/formatObject.js';
 
 async function getDogs(req: express.Request, res: express.Response): Promise<void> {
@@ -82,7 +82,7 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const dogUUID = formatUnknownString(unauthNewDogDict?.['dogUUID'], 36);
+    const dogUUID = formatUnknownString(unauthNewDogDict?.['dogUUID'], LENGTH.DOG.UUID);
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const dogName = formatUnknownString(unauthNewDogDict?.['dogName']);
     if (authUserId === undefined || authUserId === null) {

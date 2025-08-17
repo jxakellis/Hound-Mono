@@ -7,13 +7,14 @@ import { createSingleLog, createMultipleLogs } from '../../../../../create/logs/
 
 import { deleteLogForLogUUID, deleteLogsForLogUUIDs } from '../../../../../delete/logs/deleteLogs.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
+import { LENGTH } from '../../../../../../main/config/constants.js';
 
 import {
   formatArray, formatDate, formatNumber, formatUnknownString,
 } from '../../../../../../main/format/formatObject.js';
 import { createLogLikeNotification } from '../../../../../../main/tools/notifications/alert/createLogLikeNotification.js';
 import { initNotYetCreatedDogLogAttributeValue } from '../../../../../../main/types/rows/DogLogAttributeValueRow.js';
-import { updateLogForLog, updateLogsForLogs } from '../../../../../../controllers/update/logs/updateLogs.js';
+import { updateLogsForLogs } from '../../../../../../controllers/update/logs/updateLogs.js';
 import { type NotYetCreatedDogLogsRow, type NotYetUpdatedDogLogsRow } from '../../../../../../main/types/rows/DogLogsRow.js';
 
 async function getLogs(req: express.Request, res: express.Response): Promise<void> {
@@ -80,7 +81,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
     const logs: NotYetCreatedDogLogsRow[] = [];
 
     unauthLogsDict.forEach((unauthNewLogDict) => {
-      const logUUID = formatUnknownString(unauthNewLogDict['logUUID'], 36);
+      const logUUID = formatUnknownString(unauthNewLogDict['logUUID'], LENGTH.LOG.UUID);
       if (logUUID === undefined || logUUID === null) {
         throw new HoundError('logUUID missing', createLog, ERROR_CODES.VALUE.MISSING);
       }
@@ -134,8 +135,8 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
       });
     });
 
-    if (logs.length === 1) {
-      const singleLog = logs.safeIndex(0);
+    const singleLog = logs.safeIndex(0);
+    if (logs.length === 1 && singleLog !== undefined) {
       const result = await createSingleLog(databaseConnection, singleLog);
       await createLogNotification(
         databaseConnection,

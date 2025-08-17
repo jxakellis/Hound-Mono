@@ -1,6 +1,7 @@
 import { type Queryable, type ResultSetHeader, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { formatUnknownString } from '../../../main/format/formatObject.js';
 import { type NotYetCreatedDogLogAttributeValueRow } from '../../../main/types/rows/DogLogAttributeValueRow.js';
+import { LENGTH } from '../../../main/config/constants.js';
 
 /**
  * Inserts a single attribute value row and returns the new attributeValueId.
@@ -20,7 +21,7 @@ async function createSingleLogAttributeValue(
       value.logAttributeTypeId,
       value.valueType,
       value.logAttributeOptionId,
-      formatUnknownString(value?.valueText, 500),
+      formatUnknownString(value?.valueText, LENGTH.LOG.NOTE),
       value.valueNumber,
       value.valueBoolean,
       value.valueDateTime,

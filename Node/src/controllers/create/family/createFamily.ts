@@ -1,10 +1,9 @@
 import { type Queryable, type RowDataPacket, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { hash } from '../../../main/format/hash.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
+import { FAMILY } from '../../../main/config/constants.js';
 
 import { getFamilyForUserId } from '../../get/family/getFamily.js';
-
-const familyCodeLength = 8;
 
 /* cSpell:disable */
 const swearWords = [
@@ -412,7 +411,7 @@ const swearWords = [
   'ZOOPHILIA',
 ];
 
-const filteredSwearWords = swearWords.filter((word) => word.length <= familyCodeLength);
+const filteredSwearWords = swearWords.filter((word) => word.length <= FAMILY.CODE_LENGTH);
 
 function includesSwearWord(string: string): boolean {
   for (let i = 0; i < filteredSwearWords.length; i += 1) {
@@ -426,8 +425,7 @@ function includesSwearWord(string: string): boolean {
 }
 
 // O and 0 + L and I are all removed because they look similar
-const characters = 'ABCDEFGHJKMNPQRSTUVWXYZ123456789';
-const charactersLength = characters.length;
+const charactersLength = FAMILY.CODE_CHARACTERS.length;
 
 // Makes a code for a family to use that consists of A-Z and 0-9
 function generateCode(): string {
@@ -437,13 +435,13 @@ function generateCode(): string {
     return Math.floor(Math.random() * max);
   }
 
-  while (familyCode.length < familyCodeLength) {
-    for (let i = 0; i < familyCodeLength; i += 1) {
-      familyCode += characters.charAt(getRandomInt(charactersLength));
+  while (familyCode.length < FAMILY.CODE_LENGTH) {
+    for (let i = 0; i < FAMILY.CODE_LENGTH; i += 1) {
+      familyCode += FAMILY.CODE_CHARACTERS.charAt(getRandomInt(charactersLength));
     }
 
     // If we have a completed familyCode, check if for swear words
-    if (familyCode.length === familyCodeLength && includesSwearWord(familyCode) === true) {
+    if (familyCode.length === FAMILY.CODE_LENGTH && includesSwearWord(familyCode) === true) {
       familyCode = '';
     }
   }

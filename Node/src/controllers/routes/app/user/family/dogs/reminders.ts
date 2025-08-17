@@ -8,6 +8,7 @@ import { createMultipleReminders } from '../../../../../create/reminders/createR
 import { updateRemindersForReminders } from '../../../../../update/reminders/updateReminders.js';
 
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
+import { LENGTH } from '../../../../../../main/config/constants.js';
 
 import {
   formatDate, formatNumber, formatUnknownString, formatArray,
@@ -83,7 +84,7 @@ async function createReminder(req: express.Request, res: express.Response): Prom
     const defaultUserIds = familyMembers.map((fm) => fm.userId);
 
     unauthRemindersDict.forEach((unauthNewReminderDict) => {
-      const reminderUUID = formatUnknownString(unauthNewReminderDict['reminderUUID'], 36);
+      const reminderUUID = formatUnknownString(unauthNewReminderDict['reminderUUID'], LENGTH.REMINDER.UUID);
       const reminderActionTypeId = formatNumber(unauthNewReminderDict['reminderActionTypeId']);
       const reminderCustomActionName = formatUnknownString(unauthNewReminderDict['reminderCustomActionName']);
       const reminderType = formatUnknownString(unauthNewReminderDict['reminderType']);
@@ -119,7 +120,7 @@ async function createReminder(req: express.Request, res: express.Response): Prom
         ? notifUsersRaw.map((id) => formatUnknownString(id) ?? '').filter((id) => id !== '')
         : defaultUserIds;
 
-      const reminderTimeZone = formatUnknownString(unauthNewReminderDict['reminderTimeZone'], 100);
+      const reminderTimeZone = formatUnknownString(unauthNewReminderDict['reminderTimeZone'], LENGTH.TIME_ZONE);
 
       if (reminderUUID === undefined || reminderUUID === null) {
         throw new HoundError('reminderUUID missing', createReminder, ERROR_CODES.VALUE.MISSING);
@@ -303,7 +304,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
       const reminderRecipientUserIds = notifUsersRaw !== undefined
         ? notifUsersRaw.map((id) => formatUnknownString(id) ?? '').filter((id) => id !== '')
         : [];
-      const reminderTimeZone = formatUnknownString(authReminder.unauthNewReminderDict?.['reminderTimeZone'], 100) ?? 'UTC';
+      const reminderTimeZone = formatUnknownString(authReminder.unauthNewReminderDict?.['reminderTimeZone'], LENGTH.TIME_ZONE);
 
       if (reminderActionTypeId === undefined || reminderActionTypeId === null) {
         throw new HoundError('reminderActionTypeId missing', updateReminder, ERROR_CODES.VALUE.MISSING);

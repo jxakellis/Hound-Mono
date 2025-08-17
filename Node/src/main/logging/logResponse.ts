@@ -5,12 +5,13 @@ import { DatabasePools, getPoolConnection } from '../database/databaseConnection
 import { databaseQuery } from '../database/databaseQuery.js';
 import { formatUnknownString } from '../format/formatObject.js';
 import { HoundError } from '../config/errors.js';
+import { LENGTH } from '../config/constants.js';
 
 // Outputs response to the console and logs to database
 async function logResponse(req: express.Request, res: express.Response, responseStatus: number | undefined, forResponseBody: string | undefined): Promise<void> {
-  const originalUrl = formatUnknownString(req.originalUrl, 500);
+  const originalUrl = formatUnknownString(req.originalUrl, LENGTH.REQUEST.ORIGINAL_URL);
 
-  const responseBody = formatUnknownString(forResponseBody, 500);
+  const responseBody = formatUnknownString(forResponseBody, LENGTH.RESPONSE.BODY);
 
   responseLogger.debug(`Response for ${req.method} at ${originalUrl} with body ${responseBody}`);
 

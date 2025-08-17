@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import { KEYUTIL, KJUR, RSAKey } from 'jsrsasign';
 import { ENV } from '../../../main/config/env.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
-import { DURATION } from '../../../main/config/constants.js';
+import { DURATION, HTTP_STATUS } from '../../../main/config/constants.js';
 import { formatArray, formatBoolean, formatDict, formatNumber, formatUnknownString } from '../../../main/format/formatObject.js';
 
 export interface AppleIdentity {
@@ -54,14 +54,14 @@ function formatAppleJwk(raw?: unknown): AppleJwk | undefined {
 }
 
 async function fetchAppleKeys(): Promise<{ keys: Array<AppleJwk> }> {
-  if (cachedAppleKeys !== undefined && Date.now() - cachedAppleKeysFetchedAt < DURATION.APPLE_KEYS_CACHE_TTL_MS) {
+  if (cachedAppleKeys !== undefined && Date.now() - cachedAppleKeysFetchedAt < ENV.DB_CACHE_APPLE_KEYS_TTL_MS) {
     return cachedAppleKeys;
   }
   return new Promise((resolve, reject) => {
     https
       .get('https://appleid.apple.com/auth/keys', (res) => {
         const { statusCode } = res;
-        if (statusCode !== 200) {
+        if (statusCode !== HTTP_STATUS.SUCCESS) {
           res.resume();
           reject(new HoundError('Unable to fetch Apple ID keys', fetchAppleKeys, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD));
           return;

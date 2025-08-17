@@ -4,7 +4,7 @@ import { type Queryable, databaseQuery } from '../../main/database/databaseQuery
 import { extractTransactionIdFromAppStoreReceiptURL } from '../../main/tools/appStoreConnectAPI/extractTransactionId.js';
 import { queryAllSubscriptionsForTransactionId } from '../../main/tools/appStoreConnectAPI/queryTransactions.js';
 import { getFamilyForUserId } from '../get/family/getFamily.js';
-import { SUBSCRIPTION } from '../../main/config/constants.js';
+import { SUBSCRIPTION, LENGTH } from '../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../main/config/errors.js';
 import { logServerError } from '../../main/logging/logServerError.js';
 import { formatDate, formatUnknownString } from '../../main/format/formatObject.js';
@@ -120,7 +120,7 @@ async function createUpdateTransaction(
       // We undefined-coalesce the values here in the case they don't exist
       renewalInfo?.autoRenewProductId ?? transactionInfo.productId, renewalInfo?.autoRenewStatus ?? 1,
       transactionInfo.environment, formatDate(transactionInfo.expiresDate), transactionInfo.inAppOwnershipType,
-      formatUnknownString(transactionInfo.offerIdentifier, 64), transactionInfo.offerType, transactionInfo.originalTransactionId, transactionInfo.productId,
+      formatUnknownString(transactionInfo.offerIdentifier, LENGTH.APP_STORE.OFFER_IDENTIFIER), transactionInfo.offerType, transactionInfo.originalTransactionId, transactionInfo.productId,
       formatDate(transactionInfo.purchaseDate), transactionInfo.quantity, transactionInfo.revocationReason, transactionInfo.subscriptionGroupIdentifier,
       transactionInfo.transactionId, transactionInfo.transactionReason, transactionInfo.webOrderLineItemId,
       // We pass through the true, non undefined-coalesced, values here for the UPDATE statement

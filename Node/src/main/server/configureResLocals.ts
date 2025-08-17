@@ -1,6 +1,7 @@
 import express from 'express';
 import type { PoolConnection } from 'mysql2';
 import { HoundError, ERROR_CODES } from '../config/errors.js';
+import { HTTP_STATUS } from '../config/constants.js';
 import { logResponse } from '../logging/logResponse.js';
 import { logServerError } from '../logging/logServerError.js';
 import { databaseQuery, type SQLQueryLogEntry } from '../database/databaseQuery.js';
@@ -119,7 +120,7 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
       unauthSurveyFeedbackDict: {},
     },
     hasSentResponse: false,
-    sendSuccessResponse: async function sendSuccessResponse(body: NonNullable<unknown>, status = 200): Promise<void> {
+    sendSuccessResponse: async function sendSuccessResponse(body: NonNullable<unknown>, status = HTTP_STATUS.SUCCESS): Promise<void> {
       // Check to see if the request has an active databaseConnection
       // If it does, then we attempt to COMMIT or ROLLBACK (and if they fail, the functions release() anyways)
       // if there is no active transaction, then we attempt to release the databaseConnection
@@ -158,7 +159,7 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
       res.locals.hound.hasSentResponse = true;
       res.status(status).json(response);
     },
-    sendFailureResponse: async function sendFailureResponse(error?: unknown, status = 400): Promise<void> {
+    sendFailureResponse: async function sendFailureResponse(error?: unknown, status = HTTP_STATUS.CLIENT_ERROR): Promise<void> {
       // Check to see if the request has an active databaseConnection
       // If it does, then we attempt to COMMIT or ROLLBACK (and if they fail, the functions release() anyways)
       // if there is no active transaction, then we attempt to release the databaseConnection

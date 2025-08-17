@@ -8,6 +8,7 @@ import { type UserConfigurationRow } from '../../../main/types/rows/UserConfigur
 import { formatEmail, formatUnknownString } from '../../../main/format/formatObject.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import type { PublicUsersRow } from '../../../main/types/rows/UsersRow.js';
+import { LENGTH } from '../../../main/config/constants.js';
 
 /**
 *  Queries the database to create a user. If the query is successful, then returns the userId.
@@ -72,12 +73,12 @@ async function createUserForUserIdentifierOrSub(
             )`,
       [
         userId,
-        formatUnknownString(userIdentifier, 64), sub,
+        formatUnknownString(userIdentifier, LENGTH.USER.IDENTIFIER), sub,
         crypto.randomUUID(),
         formatEmail(userEmail), userEmailVerified,
-        formatUnknownString(userFirstName, 32),
-        formatUnknownString(userLastName, 32),
-        formatUnknownString(userNotificationToken, 256),
+        formatUnknownString(userFirstName, LENGTH.USER.FIRST_NAME),
+        formatUnknownString(userLastName, LENGTH.USER.LAST_NAME),
+        formatUnknownString(userNotificationToken, LENGTH.USER.NOTIFICATION_TOKEN),
         // none, default value
         // none, default value
       ],
@@ -135,8 +136,8 @@ async function createUserForUserIdentifierOrSub(
         userConfiguration.userConfigurationInterfaceStyle,
         userConfiguration.userConfigurationIsHapticsEnabled,
         userConfiguration.userConfigurationUsesDeviceTimeZone,
-        formatUnknownString(userConfiguration.userConfigurationUserTimeZone, 100),
-        formatUnknownString(userConfiguration.userConfigurationDeviceTimeZone, 100),
+        formatUnknownString(userConfiguration.userConfigurationUserTimeZone, LENGTH.TIME_ZONE),
+        formatUnknownString(userConfiguration.userConfigurationDeviceTimeZone, LENGTH.TIME_ZONE),
         userConfiguration.userConfigurationSnoozeLength,
         userConfiguration.userConfigurationNotificationSound,
         userConfiguration.userConfigurationIsSilentModeEnabled,

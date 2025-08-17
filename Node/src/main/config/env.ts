@@ -32,8 +32,12 @@ export const ENV = cleanEnv(process.env, {
   DB_POOL_QUEUE_LIMIT: num(),
   // How long the database connection can stay idle before being killed (in seconds)
   DB_CONNECTION_WAIT_TIMEOUT: num(),
+  // Time in milliseconds before a connection attempt is abandoned.
+  DB_CONNECT_TIMEOUT_MS: num(),
   // How long to cache the results of database types (in milliseconds)
   DB_CACHE_TYPE_TTL_MS: num(),
+  // How long to cache the results of apple keys api call (in ms)
+  DB_CACHE_APPLE_KEYS_TTL_MS: num(),
 
   // App
   APP_BUNDLE_ID: str(),

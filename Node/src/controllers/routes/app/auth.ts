@@ -9,6 +9,7 @@ import { generateRefreshTokenString, hashRefreshToken, signUserIdToAccessToken }
 import { getPublicUserForSub } from '../../../controllers/get/users/getUser.js';
 import { verifyGoogleIdToken } from '../../../controllers/get/auth/getGoogleId.js';
 import { verifyAppleIdToken } from '../../../controllers/get/auth/getAppleId.js';
+import { HTTP_STATUS } from '../../../main/config/constants.js';
 
 type Identity = { sub: string };
 
@@ -61,7 +62,9 @@ async function handleThirdPartyLogin(
   }
   catch (error) {
     const code = error instanceof HoundError ? error : new HoundError(undefined, handleThirdPartyLogin, undefined, error);
-    const status = code.houndDeclarationCode === ERROR_CODES.VALUE.MISSING.ERROR_CODE_FROM_ERROR_CODES ? 400 : 401;
+    const status = code.houndDeclarationCode === ERROR_CODES.VALUE.MISSING.ERROR_CODE_FROM_ERROR_CODES
+      ? HTTP_STATUS.CLIENT_ERROR
+      : HTTP_STATUS.UNAUTHORIZED;
     return res.locals.hound.sendFailureResponse(code, status);
   }
 }
@@ -126,7 +129,9 @@ async function postRefresh(req: express.Request, res: express.Response): Promise
   }
   catch (error) {
     const code = error instanceof HoundError ? error : new HoundError(undefined, postRefresh, undefined, error);
-    const status = code.houndDeclarationCode === ERROR_CODES.VALUE.MISSING.ERROR_CODE_FROM_ERROR_CODES ? 400 : 401;
+    const status = code.houndDeclarationCode === ERROR_CODES.VALUE.MISSING.ERROR_CODE_FROM_ERROR_CODES
+      ? HTTP_STATUS.CLIENT_ERROR
+      : HTTP_STATUS.UNAUTHORIZED;
     return res.locals.hound.sendFailureResponse(code, status);
   }
 }

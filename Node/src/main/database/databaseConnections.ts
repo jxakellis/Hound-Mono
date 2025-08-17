@@ -1,8 +1,8 @@
 import mysql2, { type PoolConnection } from 'mysql2';
 
 import { HoundError } from '../config/errors.js';
-
 import { serverLogger } from '../logging/loggers.js';
+import { DATABASE } from '../config/constants.js';
 import { databaseQuery } from './databaseQuery.js';
 import { ENV } from '../config/env.js';
 
@@ -35,7 +35,7 @@ async function createDatabasePool(): Promise<mysql2.Pool> {
       // The maximum number of databaseConnections to create at once.
       connectionLimit: ENV.DB_POOL_CONN_LIMIT,
       // Time in milliseconds before a connection attempt is abandoned.
-      connectTimeout: 5000,
+      connectTimeout: ENV.DB_CONNECT_TIMEOUT_MS,
       // Enables handling of big numbers (larger than Number.MAX_SAFE_INTEGER).
       supportBigNumbers: true,
       // When dealing with big numbers, they are returned as strings.
@@ -170,7 +170,7 @@ async function verifyDatabasePools(): Promise<void> {
 // Attempts to gracefully end all of the database pools
 async function endDatabasePools(): Promise<void> {
   return new Promise((resolve) => {
-    const numberOfEndsNeeded = 2;
+    const numberOfEndsNeeded = DATABASE.NUMBER_OF_POOL_ENDS_NEEDED;
     let numberOfEndsCompleted = 0;
 
     function checkForCompletion(): void {

@@ -8,6 +8,7 @@ import { updateTriggersForTriggers } from '../../../../../update/triggers/update
 
 import { deleteTriggersTriggerUUIDs } from '../../../../../delete/triggers/deleteTriggers.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
+import { LENGTH } from '../../../../../../main/config/constants.js';
 
 import {
   formatArray,
@@ -79,7 +80,7 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
 
     const triggers: NotYetCreatedDogTriggersRow[] = [];
     unauthTriggersDict.forEach((unauthNewTriggerDict) => {
-      const triggerUUID = formatUnknownString(unauthNewTriggerDict['triggerUUID'], 36);
+      const triggerUUID = formatUnknownString(unauthNewTriggerDict['triggerUUID'], LENGTH.TRIGGER.UUID);
       if (triggerUUID === undefined || triggerUUID === null) {
         throw new HoundError('triggerUUID missing', createTrigger, ERROR_CODES.VALUE.MISSING);
       }
