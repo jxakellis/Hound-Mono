@@ -37,7 +37,7 @@ final class TimeZoneMonitor {
     }
 
     func updateDeviceTimeZoneOnServer() {
-        guard UserInformation.userId != nil && UserInformation.userIdentifier != nil else {
+        guard UserInformation.userId != nil, AuthManager.signInMethod != nil else {
             HoundLogger.general.error("TimeZoneMonitor.updateDeviceTimeZoneOnServer: Unable to send time zone to server")
             return
         }

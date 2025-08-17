@@ -1,6 +1,5 @@
 import express from 'express';
 
-import { OAuth2Client } from 'google-auth-library';
 import { getPrivateCombinedUsersInformation } from '../../../get/users/getUser.js';
 import { createUserForUserIdentifierOrSub } from '../../../create/users/createUser.js';
 import { updateUserForUserId } from '../../../update/users/updateUser.js';
@@ -8,7 +7,8 @@ import { deleteUserForUserId } from '../../../delete/users/deleteUser.js';
 import { ERROR_CODES, HoundError } from '../../../../main/config/errors.js';
 
 import { formatBoolean, formatNumber, formatUnknownString } from '../../../../main/format/formatObject.js';
-import { ENV } from '../../../../main/config/env.js';
+import { verifyGoogleIdToken } from '../../../get/auth/getGoogleId.js';
+import { verifyAppleIdToken } from '../../../get/auth/getAppleId.js';
 
 async function getUser(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -56,14 +56,28 @@ async function createUser(req: express.Request, res: express.Response): Promise<
     let userLastName: string | undefined;
 
     if (idToken !== undefined && idToken !== null) {
-      const client = new OAuth2Client(ENV.GID_CLIENT_ID);
-      const ticket = await client.verifyIdToken({ idToken, audience: ENV.GID_CLIENT_ID });
-      const payload = ticket.getPayload();
-      sub = payload?.sub;
-      userEmail = formatUnknownString(payload?.email);
-      userEmailVerified = formatBoolean(payload?.email_verified) ?? false;
-      userFirstName = formatUnknownString(payload?.given_name);
-      userLastName = formatUnknownString(payload?.family_name);
+      try {
+        const identity = await verifyGoogleIdToken(idToken);
+        sub = identity.sub;
+        userEmail = formatUnknownString(identity.email);
+        userEmailVerified = identity.emailVerified ?? false;
+        userFirstName = formatUnknownString(identity.givenName) ?? formatUnknownString(req.body['userFirstName']);
+        userLastName = formatUnknownString(identity.familyName) ?? formatUnknownString(req.body['userLastName']);
+      }
+      catch {
+        const identity = await verifyAppleIdToken(idToken).catch(() => undefined);
+        if (identity === undefined) {
+          throw new HoundError('Invalid ID token', createUser, ERROR_CODES.PERMISSION.INVALID_SIGNIN_METHOD);
+        }
+        sub = identity.sub;
+        userEmail = formatUnknownString(identity.email);
+        userEmailVerified = identity.emailVerified ?? false;
+        // Apple tokens do not include name information
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        userFirstName = formatUnknownString(req.body['userFirstName']);
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        userLastName = formatUnknownString(req.body['userLastName']);
+      }
     }
     else {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access

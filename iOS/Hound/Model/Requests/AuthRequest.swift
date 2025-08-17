@@ -37,6 +37,30 @@ enum AuthRequest {
         }
     }
 
+    @discardableResult static func postApple(
+        idToken: String,
+        errorAlert: ResponseAutomaticErrorAlertTypes,
+        sourceFunction: RequestSourceFunctionTypes = .normal,
+        completionHandler: @escaping (String?, String?, ResponseStatus, HoundError?) -> Void
+    ) -> Progress? {
+        let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
+        return RequestUtils.genericPostRequest(
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            url: baseURL.appendingPathComponent("apple"),
+            body: body
+        ) { responseBody, responseStatus, error in
+            var access: String? = nil
+            var refresh: String? = nil
+            if responseStatus == .successResponse,
+               let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
+                access = result[Constant.Key.accessToken.rawValue] as? String
+                refresh = result[Constant.Key.refreshToken.rawValue] as? String
+            }
+            completionHandler(access, refresh, responseStatus, error)
+        }
+    }
+
     @discardableResult static func postRefresh(
         refreshToken: String,
         errorAlert: ResponseAutomaticErrorAlertTypes,

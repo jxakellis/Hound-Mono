@@ -2,7 +2,8 @@
 
 ## 🚀 Now
 DONE
-
+BATCH LOG UPDATES
+SERVER SHOULD SEND LATEST VERSION
 
 WIP
 - GOOGLE SIGN-IN
@@ -34,15 +35,6 @@ WIP
     
 - SERVER SIDE APPLE ID VERIFICATION
     - Send `identityToken` + `authorizationCode` to backend for validation and secure user extraction.
-    
-- BATCH LOG UPDATES
-  - Convert LogsRequest into a batch updater (like RemindersRequest).  
-  - Update offline-mode manager to send log and reminder changes in batches per dog
-  
-- SERVER SHOULD SEND LATEST VERSION
-    - only do it when the app first opens (maybe tie into get globaltypes call)
-    - store the latest app version
-    - if we open dog manager and detect latest version is diff, have banner saying new version available
 
 ---
 

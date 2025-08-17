@@ -36,11 +36,14 @@ final class ServerLoginIntroductionVC: HoundViewController,
         UserInformation.userFirstName = appleIDCredential.fullName?.givenName ?? UserInformation.userFirstName
         UserInformation.userLastName = appleIDCredential.fullName?.familyName ?? UserInformation.userLastName
         UserInformation.persist(toUserDefaults: UserDefaults.standard)
-        
-        AuthManager.signInMethod = .apple
-        AuthManager.persist(toUserDefaults: UserDefaults.standard)
-        
-        signInUser()
+
+        guard let tokenData = appleIDCredential.identityToken,
+              let idToken = String(data: tokenData, encoding: .utf8) else {
+            Constant.Error.SignInWithAppleError.notSignedIn().alert()
+            return
+        }
+
+        signInWithApple(idToken: idToken)
     }
     
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
@@ -146,40 +149,34 @@ final class ServerLoginIntroductionVC: HoundViewController,
         authorizationController.performRequests()
     }
     
-    /// Kick off the user sign‐in / sign‐up flow, showing activity indicator and dismissing on success.
-    private func signInUser() {
+    private func signInWithApple(idToken: String) {
         PresentationManager.beginFetchingInformationIndicator()
-        
-        UserRequest.create(errorAlert: .automaticallyAlertForNone) { responseStatus, houndErrorCreate in
-            guard responseStatus != .failureResponse else {
-                // If creation failed, try “get” in case the account already exists:
-                UserRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndErrorGet in
-                    PresentationManager.endFetchingInformationIndicator {
-                        guard responseStatus != .failureResponse else {
-                            // Show error from GET if it failed:
-                            (houndErrorGet ?? Constant.Error.GeneralResponseError.getFailureResponse(requestId: -1)).alert()
+        AuthManager.loginWithApple(idToken: idToken) { loginResult in
+            switch loginResult {
+            case .success:
+                self.finishLogin()
+            case .noUser:
+                UserRequest.create(errorAlert: .automaticallyAlertForNone, additionalBody: [Constant.Key.idToken.rawValue: .string(idToken)]) { responseStatus, _ in
+                    guard responseStatus == .successResponse else {
+                        PresentationManager.endFetchingInformationIndicator {
+                            Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                        }
+                        return
+                    }
+                    AuthManager.loginWithApple(idToken: idToken) { relogin in
+                        guard relogin == .success else {
+                            PresentationManager.endFetchingInformationIndicator {
+                                Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                            }
                             return
                         }
-                        // If GET succeeded, but userId is still missing, that’s unexpected:
-                        guard UserInformation.userId != nil else {
-                            (houndErrorGet ?? Constant.Error.GeneralResponseError.getNoResponse()).alert()
-                            return
-                        }
-                        self.dismiss(animated: true, completion: nil)
+                        self.finishLogin()
                     }
                 }
-                return
-            }
-            
-            // On successful create (or no‐response but userId set):
-            guard UserInformation.userId != nil else {
-                (houndErrorCreate ?? Constant.Error.GeneralResponseError.getNoResponse()).alert()
-                return
-            }
-            
-            // All good; dismiss:
-            PresentationManager.endFetchingInformationIndicator {
-                self.dismiss(animated: true, completion: nil)
+            case .failure, .invalidSignIn, .tokenExpired:
+                PresentationManager.endFetchingInformationIndicator {
+                    Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                }
             }
         }
     }
@@ -189,7 +186,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         AuthManager.loginWithGoogle(idToken: idToken) { loginResult in
             switch loginResult {
             case .success:
-                self.finishGoogleLogin()
+                self.finishLogin()
             case .noUser:
                 UserRequest.create(errorAlert: .automaticallyAlertForNone, additionalBody: [Constant.Key.idToken.rawValue: .string(idToken)]) { responseStatus, _ in
                     guard responseStatus == .successResponse else {
@@ -205,7 +202,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
                             }
                             return
                         }
-                        self.finishGoogleLogin()
+                        self.finishLogin()
                     }
                 }
             case .failure, .invalidSignIn, .tokenExpired:
@@ -216,12 +213,12 @@ final class ServerLoginIntroductionVC: HoundViewController,
         }
     }
     
-    private func finishGoogleLogin() {
+    private func finishLogin() {
         UserRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
             PresentationManager.endFetchingInformationIndicator {
                 guard responseStatus == .successResponse else {
                     (houndError ?? Constant.Error.GeneralResponseError.getFailureResponse(requestId: -1)).alert()
-                     return
+                    return
                 }
                 self.dismiss(animated: true, completion: nil)
             }

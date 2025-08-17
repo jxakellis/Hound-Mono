@@ -97,8 +97,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     override func viewDidLoad() {
         super.viewDidLoad()
         self.eligibleForGlobalPresenter = true
-        // if no userIdentifier, then they need to sign in so don't show welcome back
-        welcomeBackLabel.isHidden = UserInformation.userIdentifier == nil || (UserInformation.userFirstName == nil && UserInformation.userLastName == nil)
+        // if no stored user info, then they need to sign in so don't show welcome back
+        welcomeBackLabel.isHidden = (UserInformation.userFirstName == nil && UserInformation.userLastName == nil)
         welcomeBackLabel.text = "Welcome Back, \(UserInformation.userFirstName ?? UserInformation.userLastName ?? Constant.Visual.Text.unknownName)"
     }
     
@@ -199,11 +199,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 return
             }
             
-            if UserInformation.userIdentifier != nil {
+            if AuthManager.signInMethod != nil && AuthManager.refreshToken != nil {
                 self.getUser()
-            }
-            // placeholder userId, therefore we need to have them login to even know who they are
-            else {
+            } else {
                 
                 // we have the user sign into their apple id, then attempt to first create an account then get an account (if the creates fails) then throw an error message (if the get fails too).
                 // if all succeeds, then the user information and user configuration is loaded
@@ -239,7 +237,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 return
             }
             
-            guard UserInformation.userIdentifier != nil && UserInformation.userId != nil else {
+            guard UserInformation.userId != nil else {
                 // If the user just has no internet, then show a button that lets them try again
                 if responseStatus == .noResponse {
                     self.noResponseForRequest()
