@@ -111,7 +111,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         stack.addArrangedSubview(signInWithAppleButton)
         stack.addArrangedSubview(signInWithGoogleButton)
         stack.axis = .vertical
-        stack.alignment = .fill
+        stack.alignment = .center
         stack.distribution = .fill
         stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
         return stack
@@ -258,7 +258,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
             make.width.equalTo(introductionView.contentView.snp.width)
         }
         
-        let ratio: CGFloat = {
+        let ratioOfGoogleButtonImage: CGFloat = {
             guard let image = continueWithGoogleLight else {
                 // 1x/2x/3x should all be this ratio
                 return 398.0 / 88.0
@@ -268,12 +268,16 @@ final class ServerLoginIntroductionVC: HoundViewController,
         }()
         
         signInWithAppleButton.snp.makeConstraints { make in
-            make.width.equalTo(signInWithGoogleButton.snp.width)
-            make.height.equalTo(signInWithGoogleButton.snp.height)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
+            
+            make.width.equalTo(signInWithAppleButton.snp.height).multipliedBy(ratioOfGoogleButtonImage)
         }
         signInWithGoogleButton.snp.makeConstraints { make in
-            make.width.equalTo(signInWithGoogleButton.snp.height).multipliedBy(ratio)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
             
+            make.width.equalTo(signInWithGoogleButton.snp.height).multipliedBy(ratioOfGoogleButtonImage)
         }
     }
 }
