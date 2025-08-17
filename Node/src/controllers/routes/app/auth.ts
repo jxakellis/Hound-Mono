@@ -157,7 +157,7 @@ async function postLogout(req: express.Request, res: express.Response): Promise<
       await revokeAllTokensForUser(databaseConnection, authUserId);
     }
 
-    return res.locals.hound.sendSuccessResponse({}, 204);
+    return res.locals.hound.sendSuccessResponse({}, HTTP_STATUS.NO_CONTENT);
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

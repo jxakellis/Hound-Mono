@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { formatDict, formatUnknownString } from '../../format/formatObject.js';
 import { ENV } from '../../config/env.js';
+import { DURATION } from '../../config/constants.js';
 
 const refreshTokenColumns = `
 rt.userId,
@@ -24,7 +25,7 @@ type RefreshTokenRow = {
 };
 
 function signUserIdToAccessToken(userId: string): string {
-  return jwt.sign({ userId }, ENV.HOUND_JWT_SECRET, { algorithm: 'HS256', expiresIn: '15m' });
+  return jwt.sign({ userId }, ENV.HOUND_JWT_SECRET, { algorithm: 'HS256', expiresIn: DURATION.ACCESS_TOKEN_EXPIRES_IN });
 }
 
 function extractUserIdFromAccessToken(token: string): string | undefined {
