@@ -125,7 +125,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
 
     // MARK: - Functions
     
-    // TODO BUG if certain requests here fail the retry button doesnt always appear. a lot of the times nothing happens (like an error appears, but the button to go to the login page or retry login never appears).
+    // TODO BUG if certain requests here fail the retry button / relogin doesnt always appear. a lot of the times nothing happens (like an error appears, but the button to go to the login page or retry login never appears) and the progress bar stops but there is no action for the user to take. diagnose what is causing this and fix it
 
     private func repeatableSetup() {
         // if no stored user info, then they need to sign in so don't show welcome back
