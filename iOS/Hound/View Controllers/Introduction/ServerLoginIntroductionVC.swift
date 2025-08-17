@@ -8,6 +8,7 @@
 
 import AuthenticationServices
 import GoogleSignIn
+import SnapKit
 import UIKit
 
 final class ServerLoginIntroductionVC: HoundViewController,
@@ -75,14 +76,15 @@ final class ServerLoginIntroductionVC: HoundViewController,
         return button
     }()
     
+    let continueWithGoogleLight = UIImage(named: "continueWithGoogleLight")
+    let continueWithGoogleDark = UIImage(named: "continueWithGoogleDark")
     private lazy var signInWithGoogleButton: HoundButton = {
         let button = HoundButton()
-        // TODO make this appear more google like. this needs a custom image for google or something. right now it looks nothing lik the sign in with google button (but GID sign in button looks weird and can't really have its appearance configured)
-        button.setTitle("Continue with Google", for: .normal)
-        button.setTitleColor(.label, for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
-        button.backgroundColor = UIColor.systemBackground
-        button.applyStyle(.labelBorder)
+        button.shouldRoundCorners = true
+        
+        button.setImage(UITraitCollection.current.userInterfaceStyle == .dark ? continueWithGoogleDark : continueWithGoogleLight, for: .normal)
+        button.imageView?.contentMode = .scaleAspectFit
+        
         button.addTarget(self, action: #selector(didTouchUpInsideSignInWithGoogle), for: .touchUpInside)
         return button
     }()
@@ -104,7 +106,16 @@ final class ServerLoginIntroductionVC: HoundViewController,
     }
     
     /// Stack view containing sign-in button and description
-    private var signInStack: UIStackView!
+    private lazy var signInStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.addArrangedSubview(signInWithAppleButton)
+        stack.addArrangedSubview(signInWithGoogleButton)
+        stack.axis = .vertical
+        stack.alignment = .fill
+        stack.distribution = .fill
+        stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
+        return stack
+    }()
     
     // MARK: - Main
     
@@ -125,8 +136,15 @@ final class ServerLoginIntroductionVC: HoundViewController,
         introductionView.backgroundImageView.image = UIImage(named: "darkTealMeadowsMenWalkingDogs")
         
         introductionView.pageHeaderLabel.text = "Welcome to Hound"
-        // TODO TEXT reword this a bit. this can be slightly more concise and maybe a little more hound like. 
-        introductionView.pageDescriptionLabel.text = "Create or sign in to your Hound account below. Creating or joining a family will come soon..."
+        introductionView.pageDescriptionLabel.text = "Create or sign in to your Hound account below..."
+    }
+    
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
+            signInWithGoogleButton.setImage(UITraitCollection.current.userInterfaceStyle == .dark ? continueWithGoogleDark : continueWithGoogleLight, for: .normal)
+            signInWithGoogleButton.imageView?.contentMode = .scaleAspectFit
+        }
     }
     
     // MARK: - Functions
@@ -225,45 +243,37 @@ final class ServerLoginIntroductionVC: HoundViewController,
         
         view.addSubview(introductionView)
         
-        signInStack = UIStackView(arrangedSubviews: [signInWithAppleButton, signInWithGoogleButton])
-        signInStack.axis = .vertical
-        signInStack.alignment = .center
-        signInStack.distribution = .fill
-        signInStack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
-        signInStack.translatesAutoresizingMaskIntoConstraints = false
         introductionView.contentView.addSubview(signInStack)
     }
     
     override func setupConstraints() {
         super.setupConstraints()
         
-        // introductionView
-        NSLayoutConstraint.activate([
-            introductionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            introductionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            introductionView.topAnchor.constraint(equalTo: view.topAnchor),
-            introductionView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        ])
+        introductionView.snp.makeConstraints { make in
+            make.edges.equalTo(view.snp.edges)
+        }
         
-        // signInStack
-        NSLayoutConstraint.activate([
-            signInStack.centerXAnchor.constraint(equalTo: introductionView.contentView.centerXAnchor),
-            signInStack.centerYAnchor.constraint(equalTo: introductionView.contentView.centerYAnchor),
-            signInStack.widthAnchor.constraint(equalTo: introductionView.contentView.widthAnchor)
-        ])
+        signInStack.snp.makeConstraints { make in
+            make.center.equalTo(introductionView.contentView.snp.center)
+            make.width.equalTo(introductionView.contentView.snp.width)
+        }
         
-        // signInWithAppleButton
-        NSLayoutConstraint.activate([
-            signInWithAppleButton.widthAnchor.constraint(equalTo: introductionView.contentView.widthAnchor),
-            signInWithAppleButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            signInWithAppleButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
-        ])
+        let ratio: CGFloat = {
+            guard let image = continueWithGoogleLight else {
+                // 1x/2x/3x should all be this ratio
+                return 398.0 / 88.0
+            }
+            // manually calculate incase something changes (it shouldnt)
+            return image.size.width / image.size.height
+        }()
         
-        // signInWithAppleDescriptionLabel
-        NSLayoutConstraint.activate([
-            signInWithGoogleButton.widthAnchor.constraint(equalTo: introductionView.contentView.widthAnchor),
-            signInWithGoogleButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            signInWithGoogleButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
-        ])
+        signInWithAppleButton.snp.makeConstraints { make in
+            make.width.equalTo(signInWithGoogleButton.snp.width)
+            make.height.equalTo(signInWithGoogleButton.snp.height)
+        }
+        signInWithGoogleButton.snp.makeConstraints { make in
+            make.width.equalTo(signInWithGoogleButton.snp.height).multipliedBy(ratio)
+            
+        }
     }
 }
