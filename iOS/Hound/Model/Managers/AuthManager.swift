@@ -135,7 +135,6 @@ enum AuthManager: UserDefaultPersistable {
         completion: @escaping (LoginResult) -> Void,
         accountCreationAttempted: Bool
     ) {
-        // TODO AUTH we need to handle failing logins better. Reauthenticating is great most of the time as it gives us a new token from the hound server. however, if reauth fails due to the underlying idtoken being wrong/expired (so the user needs to login to google/apple again), we need to direct them to the login page. ideally, this just means dismissing to server sync page which then will open the login page.
         let name = error?.name
         if name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
             guard accountCreationAttempted == false else {
@@ -160,17 +159,13 @@ enum AuthManager: UserDefaultPersistable {
                 )
             }
         }
-        else if name == Constant.Error.PermissionResponseError.invalidSignInMethod(requestId: -1).name {
-            AuthManager.signInMethod = nil
-            completion(.invalidSignIn)
-        }
-        else if name == Constant.Error.PermissionResponseError.tokenExpired(requestId: -1).name {
-            AuthManager.signInMethod = nil
-            completion(.tokenExpired)
-        }
         else {
-            AuthManager.signInMethod = nil
-            completion(.failure)
+            // there are 3 possible cases:
+            // 1. Constant.Error.PermissionResponseError.invalidSignInMethod (need to sign in again b/c idToken is expired for Google/Apple)
+            // 2. Constant.Error.PermissionResponseError.tokenExpired. This shouldn't be possible login would have gotten a new, refreshed token
+            // 3. Unknown error
+            // Regardless of this,  force the suer to login again since the login just failed
+            forceUserToReLogin()
         }
     }
 
@@ -256,6 +251,7 @@ enum AuthManager: UserDefaultPersistable {
                           let refreshedUser = refreshedUser,
                           let idToken = refreshedUser.idToken?.tokenString
                     else {
+                        forceUserToReLogin()
                         completion(false)
                         return
                     }
@@ -269,6 +265,7 @@ enum AuthManager: UserDefaultPersistable {
             }
         case .apple:
             guard let idToken = AuthManager.idToken else {
+                forceUserToReLogin()
                 completion(false)
                 return
             }
@@ -279,6 +276,7 @@ enum AuthManager: UserDefaultPersistable {
                 completion(result == .success)
             }
         case .none:
+            forceUserToReLogin()
             completion(false)
         }
     }
@@ -341,4 +339,13 @@ enum AuthManager: UserDefaultPersistable {
               let exp = json["exp"] as? Int else { return nil }
         return exp
     }
+    
+    private static func forceUserToReLogin() {
+        PersistenceManager.clearStorageToReloginToAccount()
+
+        if let currentPresentedViewController = PresentationManager.currentPresentedViewController, !(currentPresentedViewController is ServerLoginIntroductionVC) {
+            currentPresentedViewController.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+        }
+    }
+    
 }

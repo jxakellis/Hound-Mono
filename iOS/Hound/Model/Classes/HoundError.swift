@@ -53,14 +53,14 @@ class HoundError: Error {
         HoundLogger.general.error("HoundError.alert(): Alerting user for error: \(description)")
 
         guard name != Constant.Error.GeneralResponseError.appVersionOutdated(requestId: -1).name else {
-            // TODO BUG prevent duplicates of this view controller. if we get ,multiple of this error, we get the same error over and over and multiple duplicate vcs
+            guard PresentationManager.isViewControllerEnqueued(AppVersionOutdatedVC.self) == false else { return }
             let vc = AppVersionOutdatedVC()
             PresentationManager.enqueueViewController(vc)
             return
         }
 
         guard name != Constant.Error.FamilyResponseError.limitFamilyMemberExceeded(requestId: -1).name else {
-            // TODO BUG prevent duplicates of this view controller. if we get ,multiple of this error, we get the same error over and over
+            guard PresentationManager.isViewControllerEnqueued(LimitExceededViewController.self) == false else { return }
             let vc = LimitExceededViewController()
             PresentationManager.enqueueViewController(vc)
             return

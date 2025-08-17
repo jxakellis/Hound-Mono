@@ -77,7 +77,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
     
     private lazy var signInWithGoogleButton: HoundButton = {
         let button = HoundButton()
-        // TODO make this appear more google like. this needs a custom image for google or something
+        // TODO make this appear more google like. this needs a custom image for google or something. right now it looks nothing lik the sign in with google button (but GID sign in button looks weird and can't really have its appearance configured)
         button.setTitle("Continue with Google", for: .normal)
         button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
@@ -125,7 +125,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         introductionView.backgroundImageView.image = UIImage(named: "darkTealMeadowsMenWalkingDogs")
         
         introductionView.pageHeaderLabel.text = "Welcome to Hound"
-        // TODO TEXT reword this a bit. this can be slightly more concise and maybe a little more hound like
+        // TODO TEXT reword this a bit. this can be slightly more concise and maybe a little more hound like. 
         introductionView.pageDescriptionLabel.text = "Create or sign in to your Hound account below. Creating or joining a family will come soon..."
     }
     

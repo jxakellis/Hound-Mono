@@ -117,6 +117,13 @@ enum PresentationManager {
             completionHandler?()
         }
     }
+    
+    static func isViewControllerEnqueued<T: UIViewController>(_ type: T.Type) -> Bool {
+            if currentPresentedViewController is T {
+                return true
+            }
+            return viewControllerPresentationQueue.contains { $0 is T }
+        }
 
     static func enqueueViewController(_ viewController: UIViewController, forceToFront: Bool = false) {
         enqueue(viewController, forceToFront: forceToFront)

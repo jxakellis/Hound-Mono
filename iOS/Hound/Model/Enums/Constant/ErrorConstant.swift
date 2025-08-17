@@ -458,21 +458,18 @@ public enum ErrorConstant {
             let numberOfExceededFamilyMembersSpelledOut = formatter.string(
                 from: numberOfExceededFamilyMembers as NSNumber) ?? "\(numberOfExceededFamilyMembers)"
 
-            // TODO TEXT this is way too verbose. make this more concise but still sound hound like while still communicating the message
             // user could be family head or they could be a family member
-            var description = "Your family is exceeding it's \(familyMemberLimitSpelledOut) family member limit and is unable to have data added or updated. "
-
-            description.append("To restore functionality, please ")
+            var description = "Your family is over the \(familyMemberLimitSpelledOut) member limit, so data can't be added or updated. Please "
 
             if UserInformation.isUserFamilyHead == false {
-                description.append("have the family head ")
+                description.append("ask the the family head to ")
             }
 
             if numberOfExceededFamilyMembers >= 1 {
-                description.append("remove \(numberOfExceededFamilyMembersSpelledOut) family member\(numberOfExceededFamilyMembers == 1 ? "" : "s") or ")
+                description.append("remove \(numberOfExceededFamilyMembersSpelledOut) member\(numberOfExceededFamilyMembers == 1 ? "" : "s") or ")
             }
 
-            description.append("upgrade your subscription.")
+            description.append("upgrade your subscription to get things wagging again.")
 
             return HoundServerError(
                 name: "FamilyResponseError.limitFamilyMemberExceeded",
