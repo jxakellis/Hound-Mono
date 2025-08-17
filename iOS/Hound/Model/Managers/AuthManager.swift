@@ -196,6 +196,9 @@ enum AuthManager: UserDefaultPersistable {
         }
     }
     
+    private static var refreshInProgress = false
+    private static var refreshWaiters: [(Bool) -> Void] = []
+    
     /// Ensures that the current access token exists and is not expired. Returns
     /// true in the completion handler if a valid token is available.
     static func ensureAccessTokenValid(completion: @escaping (Bool) -> Void) {
@@ -205,16 +208,26 @@ enum AuthManager: UserDefaultPersistable {
             completion(true)
             return
         }
+        if refreshInProgress {
+            refreshWaiters.append(completion)
+            return
+        }
+        refreshInProgress = true
         refreshTokens { refreshed in
-            guard refreshed else {
+            if refreshed == false {
                 reauthenticate { success in
-                    if success == false {
-                        PersistenceManager.clearStorageToReloginToAccount()
-                    }
+                    if success == false { PersistenceManager.clearStorageToReloginToAccount() }
+                    // release waiters
+                    let waiters = refreshWaiters; refreshWaiters.removeAll()
+                    refreshInProgress = false
+                    waiters.forEach { $0(success) }
                     completion(success)
                 }
                 return
             }
+            let waiters = refreshWaiters; refreshWaiters.removeAll()
+            refreshInProgress = false
+            waiters.forEach { $0(true) }
             completion(true)
         }
     }
