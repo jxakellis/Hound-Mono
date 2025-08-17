@@ -15,7 +15,7 @@ enum ShowBonusInformationManager {
         guard let latestString = LocalConfiguration.latestAppVersion else { return }
         let latest = AppVersion(from: latestString)
         guard latest > AppVersion.current else { return }
-        // TODO: LATesT APP VERSION revise the text displayed and allow user to tap to open app store
+        // TODO: LATEST APP VERSION rmake this diplay an info one. revise the text displayed. make it sound more hound like. something to the effect of "update available" and then include the new version plus text about tap here to update. then if the user taps it, open the app store link to hound / redirect them so they can update
         PresentationManager.enqueueBanner(
             title: Constant.Visual.BannerText.outdatedAppVersionTitle,
             subtitle: Constant.Visual.BannerText.outdatedAppVersionSubtitle,
