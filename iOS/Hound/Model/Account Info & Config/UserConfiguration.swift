@@ -273,7 +273,7 @@ extension UserConfiguration {
         body[Constant.Key.userConfigurationSilentModeStartMinute.rawValue] = .int(UserConfiguration.silentModeStartMinute)
         body[Constant.Key.userConfigurationSilentModeEndMinute.rawValue] = .int(UserConfiguration.silentModeEndMinute)
 
-        // TODO on the front end and on the backend move userNotificationToken from the users table / UserInformation into the user config table / UserConfiguration
+        // TODO on the front end and on the backend move userNotificationToken from the users table / UserInformation into the user config table / UserConfiguration. however, also make this backwards compatible so old accounts on different versions still work properly.
         // userNotificationToken is synced through UserRequest.update. Therefore, include it in the UserConfiguration body with the rest of the information that is updated. This is especially important for offline mode, which, if it detects a noResponse in UserRequest.update, re-syncs all of the UserConfiguration.
         body[Constant.Key.userNotificationToken.rawValue] = .string(UserInformation.userNotificationToken)
         return body
