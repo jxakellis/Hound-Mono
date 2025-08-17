@@ -15,7 +15,7 @@ async function rotateRefreshToken(
   const newId = await createRefreshToken(connection, current.userId, tokenHash, userAgent, ip);
   await databaseQuery<ResultSetHeader>(
     connection,
-    'UPDATE refreshTokens SET revokedAt = UTC_TIMESTAMP(3), replacedBy = ? WHERE refreshTokenId = ?',
+    'UPDATE refreshTokens SET revokedAt = UTC_TIMESTAMP(3), replacedBy = ? WHERE refreshTokenId = ? AND revokedAt IS NULL',
     [newId, current.refreshTokenId],
   );
   const accessToken = signUserIdToAccessToken(current.userId);
