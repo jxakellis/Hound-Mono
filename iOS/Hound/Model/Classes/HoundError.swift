@@ -53,7 +53,7 @@ class HoundError: Error {
         HoundLogger.general.error("HoundError.alert(): Alerting user for error: \(description)")
 
         guard name != Constant.Error.GeneralResponseError.appVersionOutdated(requestId: -1).name else {
-            // TODO BUG prevent duplicates of this view controller. if we get ,multiple of this error, we get the same error over and over
+            // TODO BUG prevent duplicates of this view controller. if we get ,multiple of this error, we get the same error over and over and multiple duplicate vcs
             let vc = AppVersionOutdatedVC()
             PresentationManager.enqueueViewController(vc)
             return
