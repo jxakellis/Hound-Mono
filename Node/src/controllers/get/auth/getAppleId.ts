@@ -3,8 +3,10 @@ import jwt from 'jsonwebtoken';
 import { KEYUTIL, KJUR, RSAKey } from 'jsrsasign';
 import { ENV } from '../../../main/config/env.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
-import { DURATION, HTTP_STATUS } from '../../../main/config/constants.js';
-import { formatArray, formatBoolean, formatDict, formatNumber, formatUnknownString } from '../../../main/format/formatObject.js';
+import { HTTP_STATUS } from '../../../main/config/constants.js';
+import {
+  formatArray, formatBoolean, formatDict, formatNumber, formatUnknownString,
+} from '../../../main/format/formatObject.js';
 
 export interface AppleIdentity {
   sub: string;

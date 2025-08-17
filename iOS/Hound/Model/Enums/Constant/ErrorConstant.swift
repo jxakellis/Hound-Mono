@@ -128,6 +128,9 @@ public enum ErrorConstant {
         else if errorCode == "ER_FAMILY_LEAVE_STILL_FAMILY_MEMBERS" {
             return FamilyResponseError.leaveStillFamilyMembers(requestId: requestId)
         }
+        else if errorCode == "ER_FAMILY_SUBSCRIPTION_DIFFERENT_ACCOUNT" {
+            return FamilyResponseError.subscriptionDifferentAccount(requestId: requestId)
+        }
 
         // MARK: - NONE
 
@@ -577,6 +580,15 @@ public enum ErrorConstant {
             return HoundServerError(
                 name: "FamilyResponseError.leaveStillFamilyMembers",
                 description: description,
+                onTap: nil,
+                requestId: requestId
+            )
+        }
+
+        static func subscriptionDifferentAccount(requestId: Int) -> HoundServerError {
+            HoundServerError(
+                name: "FamilyResponseError.subscriptionDifferentAccount",
+                description: "This Apple ID already has an active subscription linked to a different Hound account. Please sign in with that account to manage or cancel the subscription.",
                 onTap: nil,
                 requestId: requestId
             )

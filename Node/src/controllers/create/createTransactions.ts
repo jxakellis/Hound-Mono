@@ -4,10 +4,12 @@ import { type Queryable, databaseQuery } from '../../main/database/databaseQuery
 import { extractTransactionIdFromAppStoreReceiptURL } from '../../main/tools/appStoreConnectAPI/extractTransactionId.js';
 import { queryAllSubscriptionsForTransactionId } from '../../main/tools/appStoreConnectAPI/queryTransactions.js';
 import { getFamilyForUserId } from '../get/family/getFamily.js';
+import { getTransactionOwner } from '../get/getTransactions.js';
 import { SUBSCRIPTION, LENGTH } from '../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../main/config/errors.js';
 import { logServerError } from '../../main/logging/logServerError.js';
-import { formatDate, formatUnknownString } from '../../main/format/formatObject.js';
+import { formatDate, formatNumber, formatUnknownString } from '../../main/format/formatObject.js';
+import { getPrivateCombinedUsersInformation } from '../get/users/getUser.js';
 
 /**
  * Processes and updates a transaction in the database.
@@ -73,6 +75,18 @@ async function createUpdateTransaction(
     throw new HoundError('correspondingProduct missing', createUpdateTransaction, ERROR_CODES.VALUE.MISSING);
   }
 
+  // Ensure that this transaction is owned by the requesting user.
+  const existingOwnerUserId = await getTransactionOwner(
+    databaseConnection,
+    transactionInfo.appAccountToken,
+    formatNumber(transactionInfo.transactionId),
+    formatNumber(transactionInfo.originalTransactionId),
+  );
+
+  if (existingOwnerUserId !== undefined && existingOwnerUserId !== userId) {
+    throw new HoundError('Transaction belongs to a different user', createUpdateTransaction, ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT);
+  }
+
   const { numberOfFamilyMembers } = correspondingProduct;
 
   const family = await getFamilyForUserId(databaseConnection, userId);
@@ -83,6 +97,17 @@ async function createUpdateTransaction(
 
   if (family.familyHeadUserId !== userId) {
     throw new HoundError('You are not the family head. Only the family head can modify the family subscription', createUpdateTransaction, ERROR_CODES.PERMISSION.INVALID.FAMILY);
+  }
+
+  const user = await getPrivateCombinedUsersInformation(databaseConnection, userId);
+
+  if (user === undefined || user === null) {
+    throw new HoundError('user missing', createUpdateTransaction, ERROR_CODES.VALUE.MISSING);
+  }
+
+  if (transactionInfo.appAccountToken !== undefined && transactionInfo.appAccountToken !== null
+    && transactionInfo.appAccountToken !== user.userAppAccountToken) {
+    throw new HoundError('appAccountToken does not match authenticated user', createUpdateTransaction, ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT);
   }
 
   // We attempt to insert the transaction.

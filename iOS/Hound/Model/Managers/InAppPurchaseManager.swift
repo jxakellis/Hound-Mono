@@ -284,9 +284,14 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                 return
             }
 
-            TransactionsRequest.create(errorAlert: .automaticallyAlertForNone) { responseStatus, _ in
+            TransactionsRequest.create(errorAlert: .automaticallyAlertForNone) { responseStatus, error in
                 self.backgroundPurchaseInProgress = false
                 guard responseStatus == .successResponse else {
+                    if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount(requestId: -1).name {
+                        for completedTransaction in completedTransactionsInQueue {
+                            SKPaymentQueue.default().finishTransaction(completedTransaction)
+                        }
+                    }
                     return
                 }
 
@@ -319,8 +324,13 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                 return
             }
 
-            TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
+            TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { responseStatus, error in
                 guard responseStatus == .successResponse else {
+                    if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount(requestId: -1).name {
+                        for restoredTransaction in restoredTransactionsInQueue {
+                            SKPaymentQueue.default().finishTransaction(restoredTransaction)
+                        }
+                    }
                     productRestoreCompletionHandler(false)
                     self.productRestoreCompletionHandler = nil
                     return
@@ -358,8 +368,11 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                     }
                     keychain.set(true, forKey: Constant.Key.userPurchasedProduct.rawValue)
 
-                    TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
+                    TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { responseStatus, error in
                         guard responseStatus == .successResponse else {
+                            if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount(requestId: -1).name {
+                                SKPaymentQueue.default().finishTransaction(transaction)
+                            }
                             productPurchaseCompletionHandler(nil)
                             self.productPurchaseCompletionHandler = nil
                             return
@@ -381,8 +394,11 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                     // A transaction that restores content previously purchased by the user.
                     // Read the original property to obtain information about the original purchase.
 
-                    TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
+                    TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { responseStatus, error in
                         guard responseStatus == .successResponse else {
+                            if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount(requestId: -1).name {
+                                SKPaymentQueue.default().finishTransaction(transaction)
+                            }
                             productPurchaseCompletionHandler(nil)
                             self.productPurchaseCompletionHandler = nil
                             return
