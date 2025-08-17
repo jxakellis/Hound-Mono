@@ -75,12 +75,14 @@ function configureApp(app: express.Application): void {
       error: unknown,
       req: express.Request,
       res: express.Response,
-    ) => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      _next: express.NextFunction,
+    ): Promise<void> => {
       const houndError = error instanceof HoundError
         ? error
         : new HoundError(undefined, configureApp, undefined, error);
       await logServerError(houndError);
-      return res.locals.hound.sendFailureResponse(houndError);
+      res.locals.hound.sendFailureResponse(houndError);
     },
   );
 }

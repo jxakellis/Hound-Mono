@@ -340,7 +340,9 @@ enum RequestUtils {
 extension RequestUtils {
     // MARK: - Generic GET, POST, PUT, and DELETE requests
 
-    /// Perform a generic get request at the specified url with NO body; assumes URL params are already provided. completionHandler is on the .main thread.
+    /// Perform a generic **GET** request at the specified URL. Assumes any query
+    /// parameters are already encoded in the URL. `completionHandler` is invoked
+    /// on the main thread.
     static func genericGetRequest(
         errorAlert: ResponseAutomaticErrorAlertTypes,
         sourceFunction: RequestSourceFunctionTypes,
@@ -349,7 +351,6 @@ extension RequestUtils {
         requiresAuth: Bool = true,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
-        // create request to send
         var request = URLRequest(url: url)
 
         // specify http method
@@ -369,7 +370,9 @@ extension RequestUtils {
         }
     }
 
-    /// Perform a generic get request at the specified url with provided body; assumes URL params are already provided. completionHandler is on the .main thread.
+    /// Perform a generic **POST** request at the specified URL with the
+    /// provided body. Assumes URL parameters are already encoded. The
+    /// `completionHandler` is invoked on the main thread.
     static func genericPostRequest(
         errorAlert: ResponseAutomaticErrorAlertTypes,
         sourceFunction: RequestSourceFunctionTypes,
@@ -378,10 +381,8 @@ extension RequestUtils {
         requiresAuth: Bool = true,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
-        // create request to send
         var request = URLRequest(url: url)
 
-        // specify http method
         request.httpMethod = "POST"
 
         request.addValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -398,7 +399,9 @@ extension RequestUtils {
         }
     }
 
-    /// Perform a generic get request at the specified url with provided body; assumes URL params are already provided. completionHandler is on the .main thread.
+    /// Perform a generic **PUT** request at the specified URL with the provided
+    /// body. Assumes URL parameters are already encoded. The
+    /// `completionHandler` is invoked on the main thread.
     static func genericPutRequest(
         errorAlert: ResponseAutomaticErrorAlertTypes,
         sourceFunction: RequestSourceFunctionTypes,
@@ -427,7 +430,9 @@ extension RequestUtils {
         }
     }
 
-    /// Perform a generic get request at the specified url with NO body; assumes URL params are already provided. completionHandler is on the .main thread.
+    /// Perform a generic **DELETE** request at the specified URL with the provided
+    /// body. Assumes URL parameters are already encoded. The
+    /// `completionHandler` is invoked on the main thread.
     static func genericDeleteRequest(
         errorAlert: ResponseAutomaticErrorAlertTypes,
         sourceFunction: RequestSourceFunctionTypes,

@@ -8,6 +8,7 @@
 
 import CallKit
 import StoreKit
+import UIKit
 
 enum ShowBonusInformationManager {
     /// Displays a banner informing the user that a newer app version is available.
@@ -15,12 +16,14 @@ enum ShowBonusInformationManager {
         guard let latestString = LocalConfiguration.latestAppVersion else { return }
         let latest = AppVersion(from: latestString)
         guard latest > AppVersion.current else { return }
-        // TODO: LATEST APP VERSION rmake this diplay an info one. revise the text displayed. make it sound more hound like. something to the effect of "update available" and then include the new version plus text about tap here to update. then if the user taps it, open the app store link to hound / redirect them so they can update
         PresentationManager.enqueueBanner(
             title: Constant.Visual.BannerText.outdatedAppVersionTitle,
             subtitle: Constant.Visual.BannerText.outdatedAppVersionSubtitle,
-            style: .warning
-        )
+            style: .info
+        ) {
+            guard let url = URL(string: "https://apps.apple.com/app/hound-family-dog-organizer/id1564604025") else { return }
+            UIApplication.shared.open(url)
+        }
     }
 
     /// Displays release notes about a new version to the user if they have that setting enabled and the app was updated to that new version

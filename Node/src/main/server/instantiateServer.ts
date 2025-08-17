@@ -108,7 +108,6 @@ process.on('SIGUSR2', async () => {
   await shutdown();
 });
 
-// TODO ARCHITECTURE Consider using Express’s built‑in error‑handling middleware (app.use((err, req, res, next) => …)) to catch unhandled errors before they reach the global process.on handlers.
 process.on('uncaughtException', async (error, origin) => {
   // uncaught error happened somewhere
   // Specifically await logServerError here to ensure that the error is logged before the server shuts down
