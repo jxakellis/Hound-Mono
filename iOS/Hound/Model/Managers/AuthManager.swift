@@ -204,7 +204,7 @@ enum AuthManager: UserDefaultPersistable {
                         return
                     }
                     completion(true)
-                }
+        }
     }
     
     /// Called when server indicates token is invalid. Attempts to reauthenticate

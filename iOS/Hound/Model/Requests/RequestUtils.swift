@@ -72,7 +72,7 @@ enum RequestUtils {
             return nil
         }
         
-        var progress: Progress? = nil
+        var progress: Progress?
         if requiresAuth {
             AuthManager.applyAuthentication(to: originalRequest) { authedRequest, success in
                 guard success, var request = authedRequest else {
@@ -166,7 +166,8 @@ enum RequestUtils {
                                 isRetry: true,
                                 completionHandler: completionHandler
                             )
-                        } else {
+                        }
+                        else {
                             PersistenceManager.clearStorageToReloginToAccount()
                             PresentationManager.lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
                             genericRequestFailureResponse(
