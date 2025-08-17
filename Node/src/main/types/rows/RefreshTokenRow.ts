@@ -25,15 +25,17 @@ type RefreshTokenRow = {
 };
 
 function signUserIdToAccessToken(userId: string): string {
+  const options: jwt.SignOptions = {
+    algorithm: 'HS256',
+    // this should be a "ms.StringValue" but that type isn't exported to cast to
+    expiresIn: DURATION.ACCESS_TOKEN_EXPIRES_IN_SECS,
+    issuer: 'hound',
+    audience: ENV.APP_BUNDLE_ID,
+  };
   return jwt.sign(
     { userId },
     ENV.HOUND_JWT_SECRET,
-    {
-      algorithm: 'HS256',
-      expiresIn: DURATION.ACCESS_TOKEN_EXPIRES_IN,
-      issuer: 'hound',
-      audience: ENV.APP_BUNDLE_ID,
-    },
+    options,
   );
 }
 

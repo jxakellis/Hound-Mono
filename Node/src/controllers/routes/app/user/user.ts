@@ -6,7 +6,7 @@ import { updateUserForUserId } from '../../../update/users/updateUser.js';
 import { deleteUserForUserId } from '../../../delete/users/deleteUser.js';
 import { ERROR_CODES, HoundError } from '../../../../main/config/errors.js';
 
-import { formatBoolean, formatNumber, formatUnknownString } from '../../../../main/format/formatObject.js';
+import { formatNumber, formatUnknownString } from '../../../../main/format/formatObject.js';
 import { verifyGoogleIdToken } from '../../../get/auth/getGoogleId.js';
 import { verifyAppleIdToken } from '../../../get/auth/getAppleId.js';
 

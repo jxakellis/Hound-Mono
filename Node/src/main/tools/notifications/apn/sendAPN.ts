@@ -147,7 +147,7 @@ function sendAPN(
 
   // A UNIX timestamp when the notification should expire. If the notification cannot be delivered to the device, APNS will retry until it expires
   // An expiry of 0 indicates that the notification expires immediately, therefore no retries will be attempted.
-  notification.expiry = Math.floor(Date.now() / 1000) + DURATION.APN_NOTIFICATION_EXPIRY_SECONDS;
+  notification.expiry = Math.floor(Date.now() / 1000) + DURATION.APN_NOTIFICATION_EXPIRY_SECS;
 
   // The type of the notification. The value of this header is alert or background. Specify alert when the delivery of your notification displays an alert, plays a sound, or badges your app's icon. Specify background for silent notifications that do not interact with the user.
   // The value of this header must accurately reflect the contents of your notification's payload. If there is a mismatch, or if the header is missing on required systems, APNs may delay the delivery of the notification or drop it altogether.
