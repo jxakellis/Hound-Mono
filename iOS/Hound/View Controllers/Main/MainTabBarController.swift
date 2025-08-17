@@ -215,8 +215,15 @@ final class MainTabBarController: HoundTabBarController,
         ShowBonusInformationManager.showOutdatedAppVersionBannerIfNeeded()
         ShowBonusInformationManager.showReleaseNotesBannerIfNeeded()
 
-        // Synchronize notifications and timers on each appearance
+        // Synchronize notifications, time zone, and timers on each appearance
         NotificationPermissionsManager.synchronizeNotificationAuthorization()
+
+        if let token = UserInformation.userNotificationToken {
+            let body: JSONRequestBody = [Constant.Key.userNotificationToken.rawValue: .string(token)]
+            UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body) { _, _ in }
+        }
+
+        TimeZoneMonitor.shared.updateDeviceTimeZoneOnServer()
         ReminderTimingManager.initializeReminderTimers(dogManager: dogManager)
 
         guard didSetupCustomSubviews == false else { return }

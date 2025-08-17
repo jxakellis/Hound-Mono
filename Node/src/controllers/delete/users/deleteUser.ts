@@ -29,6 +29,7 @@ async function deleteUserForUserId(databaseConnection: Queryable, userId: string
     await deleteFamilyLeaveFamilyForUserIdFamilyId(databaseConnection, userId, family.familyId, familyActiveSubscription);
   }
 
+  // TODO have previous users track userIdentifier and sub
   await databaseQuery(
     databaseConnection,
     `INSERT INTO previousUsers

@@ -67,8 +67,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
         HoundLogger.general.notice("AppDelegate.didRegisterForRemoteNotificationsWithDeviceToken: Registered for remote notifications for token: \(token)")
 
-        // If the new deviceToken is different from the saved deviceToken (i.e. there is a new token or there was no token saved), then we should attempt to update the server
+        // If the new deviceToken is different from the saved deviceToken (i.e. there is a new token or there was no token saved), then store it and attempt to update the server
         guard token != UserInformation.userNotificationToken else { return }
+
+        UserInformation.userNotificationToken = token
 
         guard UserInformation.userId != nil, AuthManager.signInMethod != nil else {
             HoundLogger.general.error("AppDelegate.didRegisterForRemoteNotificationsWithDeviceToken: Unable to send token to server")
@@ -83,8 +85,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             guard responseStatus != .failureResponse else {
                 return
             }
-
-            UserInformation.userNotificationToken = token
         }
     }
 
