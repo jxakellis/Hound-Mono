@@ -1,5 +1,5 @@
 //
-//  CompatibleDataTypeForJSON.swift
+//  JSONTypes.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 2/10/24.
@@ -18,17 +18,17 @@ enum JSONValue {
     case bool(Bool?)
     case array([JSONValue?])
     case object([String: JSONValue?])
-    
+
     func toAny() -> Any? {
         switch self {
-        case .string(let str): return str
-        case .int(let int): return int
-        case .double(let dbl): return dbl
-        case .bool(let bool): return bool
-        case .array(let arr):
+        case let .string(str): return str
+        case let .int(int): return int
+        case let .double(dbl): return dbl
+        case let .bool(bool): return bool
+        case let .array(arr):
             // For JSON, NSNull represents nil elements in arrays
             return arr.map { $0?.toAny() ?? NSNull() }
-        case .object(let obj):
+        case let .object(obj):
             // Remove any nil values if needed, or keep as NSNull
             var dict = [String: Any]()
             for (key, value) in obj {

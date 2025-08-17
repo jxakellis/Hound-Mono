@@ -19,10 +19,10 @@ extension Array where Element: CustomStringConvertible {
         switch count {
         case 0: return ""
         case 1: return self[0].description
-        case 2: return self.map { $0.description }.joined(separator: endingSeparator)
+        case 2: return map { $0.description }.joined(separator: endingSeparator)
         default:
-            let allButLast = self.dropLast().map { $0.description }.joined(separator: separator)
-            return "\(allButLast)\(endingSeparator)\(self.last!.description)" // swiftlint:disable:this force_unwrapping
+            let allButLast = dropLast().map { $0.description }.joined(separator: separator)
+            return "\(allButLast)\(endingSeparator)\(last!.description)" // swiftlint:disable:this force_unwrapping
         }
     }
 }

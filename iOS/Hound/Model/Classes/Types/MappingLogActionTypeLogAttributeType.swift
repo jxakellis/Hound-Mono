@@ -9,20 +9,19 @@
 import UIKit
 
 final class MappingLogActionTypeLogAttributeType: NSObject, Comparable, NSCoding {
-    
     // MARK: - Comparable
-    
+
     static func < (lhs: MappingLogActionTypeLogAttributeType, rhs: MappingLogActionTypeLogAttributeType) -> Bool {
         return lhs.mappingId < rhs.mappingId
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? MappingLogActionTypeLogAttributeType else { return false }
-        return other.mappingId == self.mappingId
+        return other.mappingId == mappingId
     }
-    
+
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         guard
             let decodedMappingId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.mappingId.rawValue),
@@ -37,23 +36,23 @@ final class MappingLogActionTypeLogAttributeType: NSObject, Comparable, NSCoding
             logAttributeTypeId: decodedLogAttributeTypeId
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(mappingId, forKey: Constant.Key.mappingId.rawValue)
         aCoder.encodeRigid(logActionTypeId, forKey: Constant.Key.logActionTypeId.rawValue)
         aCoder.encodeRigid(logAttributeTypeId, forKey: Constant.Key.logAttributeTypeId.rawValue)
     }
-    
+
     // MARK: - Properties
-    
+
     private(set) var mappingId: Int
     private(set) var logActionTypeId: Int
     private(set) var logAttributeTypeId: Int
-    
+
     // MARK: - Main
-    
+
     init(
         mappingId: Int,
         logActionTypeId: Int,
@@ -64,7 +63,7 @@ final class MappingLogActionTypeLogAttributeType: NSObject, Comparable, NSCoding
         self.logAttributeTypeId = logAttributeTypeId
         super.init()
     }
-    
+
     convenience init?(fromBody: JSONResponseBody) {
         guard
             let mappingIdVal = fromBody[Constant.Key.mappingId.rawValue] as? Int,
@@ -73,7 +72,7 @@ final class MappingLogActionTypeLogAttributeType: NSObject, Comparable, NSCoding
         else {
             return nil
         }
-        
+
         self.init(
             mappingId: mappingIdVal,
             logActionTypeId: logActionTypeIdVal,

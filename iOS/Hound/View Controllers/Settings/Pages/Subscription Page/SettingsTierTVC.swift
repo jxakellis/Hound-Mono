@@ -1,5 +1,5 @@
 //
-//  SettingsSubscriptionTierTVC.swift
+//  SettingsTierTVC.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 6/15/22.
@@ -14,9 +14,8 @@ protocol SettingsSubscriptionTierTVCDelegate: AnyObject {
 }
 
 final class SettingsSubscriptionTierTVC: HoundTableViewCell {
-
     // MARK: - Elements
-    
+
     private let containerView: HoundView = {
         let view = HoundView()
         view.shouldRoundCorners = true
@@ -24,7 +23,7 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
         view.backgroundColor = UIColor.systemBackground
         return view
     }()
-    
+
     private let alignmentViewForSavePercent: HoundView = {
         let view = HoundView()
         view.isHidden = true
@@ -44,7 +43,7 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
         label.staticCornerRadius = nil
         return label
     }()
-    
+
     private lazy var priceStack: UIStackView = {
         let stackView = UIStackView(arrangedSubviews: [totalPriceLabel, monthlyPriceLabel])
         stackView.axis = .vertical
@@ -54,7 +53,7 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
         stackView.translatesAutoresizingMaskIntoConstraints = false
         return stackView
     }()
-    
+
     private let totalPriceLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 340, compressionResistancePriority: 340)
         // font set in attributed
@@ -73,16 +72,16 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
 
     private let checkmarkImageView: HoundImageView = {
         let imageView = HoundImageView(huggingPriority: 320, compressionResistancePriority: 320)
-        
+
         imageView.isHidden = true
         imageView.image = UIImage(systemName: "checkmark.circle.fill")
         imageView.tintColor = UIColor.systemGreen
-        
+
         return imageView
     }()
 
     // MARK: - Properties
-    
+
     static let reuseIdentifier = "SettingsSubscriptionTierTVC"
 
     /// The SKProduct this cell is displaying
@@ -101,7 +100,7 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
 
         setCustomSelected(isCustomSelected, animated: false)
     }
-    
+
     // MARK: - Functions
 
     /// isSelected and setSelected are used and modified by the system when a user physically taps on a cell. If we use either of these, this will mess up our own tracking and processes for the selection process
@@ -111,9 +110,9 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
         if isCustomSelected == true {
             delegate?.didSetCustomIsSelectedToTrue(cell: self)
         }
-        
+
         // this must come first as savePercentLabel.text changes
-        self.setupPriceLabels()
+        setupPriceLabels()
 
         UIView.animate(withDuration: animated ? Constant.Visual.Animation.selectSingleElement : 0.0) {
             self.checkmarkImageView.isHidden = !self.isCustomSelected
@@ -136,8 +135,8 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
 
         // Make the number more visually appealing by rounding to the nearest x.x9.
         let roundedMonthlySubscriptionPrice = (Int(ceil(monthlySubscriptionPrice * 100)) % 10) >= 5
-        ? (ceil(monthlySubscriptionPrice * 10) / 10) - 0.01 // round up to nearest x.x9
-        : (floor(monthlySubscriptionPrice * 10) / 10) - 0.01 // round down to nearest x.x9
+            ? (ceil(monthlySubscriptionPrice * 10) / 10) - 0.01 // round up to nearest x.x9
+            : (floor(monthlySubscriptionPrice * 10) / 10) - 0.01 // round down to nearest x.x9
 
         // Converts whatever the price, unit, and numberOfUnits is into an approximate monthly price: $2.99, €1.99, ¥9.99
         let roundedMonthlyPriceWithCurrencySymbol = "\(product.priceLocale.currencySymbol ?? "")\(String(format: "%.2f", roundedMonthlySubscriptionPrice))"
@@ -175,8 +174,8 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
             // Round up to the nearest 5
             // 20 -> 20, 21 -> 25, 22 -> 25, 23 -> 25, 24 -> 25, 25 -> 25
             unroundedPercentageSaved = (unroundedPercentageSaved % 5 > 0)
-            ? (unroundedPercentageSaved + 5) - (unroundedPercentageSaved % 5)
-            : unroundedPercentageSaved
+                ? (unroundedPercentageSaved + 5) - (unroundedPercentageSaved % 5)
+                : unroundedPercentageSaved
 
             savePercentLabel.text = " SAVE \(unroundedPercentageSaved)%   "
 
@@ -191,9 +190,10 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
 
         totalPriceLabel.attributedText = {
             // "" -> "6 months - $59.99"
-            let message: NSMutableAttributedString = NSMutableAttributedString(
+            let message = NSMutableAttributedString(
                 string: precalculatedDynamicSubscriptionLengthAndPriceText,
-                attributes: discountedTotalPriceTextAttributes)
+                attributes: discountedTotalPriceTextAttributes
+            )
 
             // "1 month - $19.99 " -> "1 months - $19.99" (NO-OP)
             // "6 months - $59.99 " -> "6 months - $59.99 $119.99"
@@ -205,8 +205,8 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
 
                 message.append(
                     NSAttributedString(
-                    string: fullPriceText,
-                    attributes: fullTotalPricePrimaryTextAttributes
+                        string: fullPriceText,
+                        attributes: fullTotalPricePrimaryTextAttributes
                     )
                 )
             }
@@ -219,16 +219,16 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
             guard let expiresDate = FamilyInformation.familyActiveSubscription.expiresDate else {
                 return ""
             }
-            
+
             let expiresYear = Calendar.user.component(.year, from: expiresDate)
             let currentYear = Calendar.user.component(.year, from: Date())
-            
+
             // January 25 OR January 25, 2023
             let template = expiresYear == currentYear ? "MMMMd" : "MMMMdyyyy"
 
             guard FamilyInformation.familyActiveSubscription.productId == product.productIdentifier else {
                 // This cell isn't the active subscription, however it is set to renew
-                if FamilyInformation.familyActiveSubscription.autoRenewStatus == true && FamilyInformation.familyActiveSubscription.autoRenewProductId == product.productIdentifier {
+                if FamilyInformation.familyActiveSubscription.autoRenewStatus == true, FamilyInformation.familyActiveSubscription.autoRenewProductId == product.productIdentifier {
                     return ", renewing \(expiresDate.houndFormatted(.template(template), displayTimeZone: UserConfiguration.timeZone))"
                 }
                 return ""
@@ -238,17 +238,14 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
             return ", \(FamilyInformation.familyActiveSubscription.autoRenewStatus == true && FamilyInformation.familyActiveSubscription.autoRenewProductId == product.productIdentifier ? "renewing" : "expiring") \(expiresDate.houndFormatted(.template(template), displayTimeZone: UserConfiguration.timeZone))"
         }()
 
-        monthlyPriceLabel.attributedText = {
-            NSAttributedString(
-                string: "\(roundedMonthlyPriceWithCurrencySymbol) / month\(activeSubscriptionExpirationText)",
-                attributes: monthlyPriceTextAttributes
-            )
-        }()
+        monthlyPriceLabel.attributedText = NSAttributedString(
+            string: "\(roundedMonthlyPriceWithCurrencySymbol) / month\(activeSubscriptionExpirationText)",
+            attributes: monthlyPriceTextAttributes
+        )
     }
 
     /// Converts period unit and numberOfUnits into string, e.g. "3 days", "1 week", "6 months"
     private func convertPeriodUnit(unit: SKProduct.PeriodUnit, numberOfUnits: Int) -> String {
-
         // Display x year as 12x months
         guard unit != .year else {
             return "\(numberOfUnits * 12) months"
@@ -273,9 +270,9 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
 
         return string
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         super.setupGeneratedViews()
     }
@@ -291,7 +288,7 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
 
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         // containerView
         NSLayoutConstraint.activate([
             containerView.topAnchor.constraint(equalTo: contentView.topAnchor),
@@ -299,7 +296,7 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
             containerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             containerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
         ])
-        
+
         // alignmentViewForSavePercent
         NSLayoutConstraint.activate([
             alignmentViewForSavePercent.topAnchor.constraint(equalTo: containerView.topAnchor),
@@ -313,14 +310,14 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
             savePercentLabel.centerXAnchor.constraint(equalTo: alignmentViewForSavePercent.centerXAnchor),
             savePercentLabel.centerYAnchor.constraint(equalTo: alignmentViewForSavePercent.centerYAnchor)
         ])
-        
+
         // priceStack
         NSLayoutConstraint.activate([
             priceStack.topAnchor.constraint(equalTo: containerView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
             priceStack.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
             priceStack.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset)
         ])
-        
+
         // checkmarkImageView
         NSLayoutConstraint.activate([
             checkmarkImageView.leadingAnchor.constraint(greaterThanOrEqualTo: priceStack.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
@@ -330,5 +327,4 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
             checkmarkImageView.createSquareAspectRatio()
         ])
     }
-
 }

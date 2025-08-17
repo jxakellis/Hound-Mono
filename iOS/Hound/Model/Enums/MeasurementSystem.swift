@@ -9,20 +9,19 @@
 import Foundation
 
 enum MeasurementSystem: Int, CaseIterable {
-    
     init?(rawValue: Int) {
         for system in MeasurementSystem.allCases where system.rawValue == rawValue {
             self = system
             return
         }
-        
+
         return nil
     }
-    
+
     case imperial = 0
     case metric = 1
     case both = 2
-    
+
     func readableMeasurementSystem() -> String {
         switch self {
         case .imperial:
@@ -33,5 +32,4 @@ enum MeasurementSystem: Int, CaseIterable {
             return "Both"
         }
     }
-    
 }

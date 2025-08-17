@@ -9,13 +9,13 @@
 import UIKit
 
 enum AppVersion: Comparable {
-
     case v4_0_0
     case v4_0_1
     case v4_1_0
     case other(String)
 
     // MARK: - Init
+
     /// Creates an AppVersion from a raw value. Unknown values are stored in the `.other` case.
     init(from string: String) {
         switch string {
@@ -27,19 +27,22 @@ enum AppVersion: Comparable {
     }
 
     // MARK: - Raw Value
+
     var rawValue: String {
         switch self {
         case .v4_0_0: return "4.0.0"
         case .v4_0_1: return "4.0.1"
         case .v4_1_0: return "4.1.0"
-        case .other(let value): return value
+        case let .other(value): return value
         }
     }
 
     // MARK: - CaseIterable replacement
+
     static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0] }
 
     // MARK: - Comparable
+
     static func < (lhs: AppVersion, rhs: AppVersion) -> Bool {
         let lhsComponents = lhs.rawValue.split(separator: ".").compactMap { Int($0) }
         let rhsComponents = rhs.rawValue.split(separator: ".").compactMap { Int($0) }
@@ -59,6 +62,7 @@ enum AppVersion: Comparable {
     }
 
     // MARK: - Compatibility
+
     /// Oldest compatible version of the app. Any version older than this should
     /// have its data considered incompatible.
     static var oldestCompatible: AppVersion { .v4_1_0 }
@@ -71,6 +75,7 @@ enum AppVersion: Comparable {
     }
 
     // MARK: - Release Notes
+
     var releaseNotes: NSAttributedString {
         switch self {
         case .v4_0_0, .v4_0_1:
@@ -153,6 +158,7 @@ enum AppVersion: Comparable {
     }
 
     // MARK: - Helpers
+
     static var current: AppVersion {
         guard let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String else {
             return AppVersion.allCases.max() ?? AppVersion.oldestCompatible

@@ -1,5 +1,5 @@
 //
-//  SettingsTableViewCell.swift
+//  SettingsPagesTVC.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 7/28/23.
@@ -14,7 +14,7 @@ enum SettingsPages: String, CaseIterable {
     case subscription = "Subscription"
     case appearance = "Appearance"
     case notifications = "Notifications"
-    
+
     case website = "Website"
     case feedback = "Feedback"
     case support = "Support"
@@ -22,7 +22,7 @@ enum SettingsPages: String, CaseIterable {
     case eula = "EULA"
     case privacyPolicy = "Privacy Policy"
     case termsAndConditions = "Terms and Conditions"
-    
+
     var url: URL? {
         switch self {
         case .account:
@@ -51,7 +51,7 @@ enum SettingsPages: String, CaseIterable {
             return URL(string: "https://www.houndorganizer.com/terms")
         }
     }
-    
+
     var image: UIImage? {
         switch self {
         case .account:
@@ -83,61 +83,60 @@ enum SettingsPages: String, CaseIterable {
 }
 
 final class SettingsPagesTVC: HoundTableViewCell {
-    
     // MARK: - Elements
-    
+
     let containerView: HoundView = {
         let view = HoundView()
         view.backgroundColor = UIColor.systemBlue
         return view
     }()
-    
+
     private let pageImageView: HoundImageView = {
         let imageView = HoundImageView()
-        
+
         imageView.tintColor = UIColor.systemBackground
-        
+
         return imageView
     }()
-    
+
     private let headerLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 280, compressionResistancePriority: 280)
         label.font = Constant.Visual.Font.primaryRegularLabel
         label.textColor = UIColor.systemBackground
         return label
     }()
-    
+
     private let chevronImageView: HoundImageView = {
         let imageView = HoundImageView()
-        
+
         imageView.alpha = 0.75
         imageView.image = UIImage(systemName: "chevron.right")
         imageView.tintColor = UIColor.systemBackground
-        
+
         return imageView
     }()
-    
+
     // MARK: - Properties
-    
+
     var page: SettingsPages?
-    
+
     static let reuseIdentifier = "SettingsPagesTVC"
-    
+
     // MARK: - Setup
-    
+
     func setup(page: SettingsPages) {
         self.page = page
-        
+
         pageImageView.image = page.image
         headerLabel.text = page.rawValue
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(containerView)
@@ -145,14 +144,14 @@ final class SettingsPagesTVC: HoundTableViewCell {
         containerView.addSubview(headerLabel)
         containerView.addSubview(chevronImageView)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         let pageImageViewInset: CGFloat = 5.0
         // pageImageView inset relative to headerLabel inset
         let pageViewRelativeVertInset = -Constant.Constraint.Spacing.absoluteVertInset + pageImageViewInset
-        
+
         // containerView
         NSLayoutConstraint.activate([
             containerView.topAnchor.constraint(equalTo: contentView.topAnchor),
@@ -160,7 +159,7 @@ final class SettingsPagesTVC: HoundTableViewCell {
             containerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             containerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
         ])
-        
+
         // pageImageView
         NSLayoutConstraint.activate([
             pageImageView.topAnchor.constraint(equalTo: headerLabel.topAnchor, constant: pageViewRelativeVertInset),
@@ -168,7 +167,7 @@ final class SettingsPagesTVC: HoundTableViewCell {
             pageImageView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: pageImageViewInset),
             pageImageView.createAspectRatio(1.0)
         ])
-        
+
         // headerLabel
         NSLayoutConstraint.activate([
             headerLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
@@ -177,7 +176,7 @@ final class SettingsPagesTVC: HoundTableViewCell {
             headerLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight),
             headerLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: contentView)
         ])
-        
+
         // chevronImageView
         NSLayoutConstraint.activate([
             chevronImageView.leadingAnchor.constraint(equalTo: headerLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
@@ -188,5 +187,4 @@ final class SettingsPagesTVC: HoundTableViewCell {
             chevronImageView.createMaxHeight(Constant.Constraint.Button.chevronMaxHeight)
         ])
     }
-    
 }

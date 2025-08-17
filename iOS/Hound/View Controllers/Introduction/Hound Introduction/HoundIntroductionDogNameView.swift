@@ -13,15 +13,14 @@ protocol HoundIntroductionDogNameViewDelegate: AnyObject {
 }
 
 final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGestureRecognizerDelegate {
-
     // MARK: - UITextFieldDelegate
 
-    func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
+    func textFieldShouldBeginEditing(_: UITextField) -> Bool {
         dogManager?.dogs.first == nil
     }
 
-    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        self.dismissKeyboard()
+    func textFieldShouldReturn(_: UITextField) -> Bool {
+        dismissKeyboard()
         dogNameTextField.isEnabled = false
         continueButton.isEnabled = false
         delegate?.willContinue(dogName: inputDogName)
@@ -38,7 +37,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
 
     // MARK: - UIGestureRecognizerDelegate
 
-    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+    func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
         return true
     }
 
@@ -110,8 +109,8 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
 
     // MARK: - Functions
 
-    @objc private func didTouchUpInsideContinue(_ sender: Any) {
-        self.dismissKeyboard()
+    @objc private func didTouchUpInsideContinue(_: Any) {
+        dismissKeyboard()
         dogNameTextField.isEnabled = false
         continueButton.isEnabled = false
         delegate?.willContinue(dogName: inputDogName)
@@ -120,7 +119,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
     // MARK: - Setup Elements
 
     override func setupGeneratedViews() {
-        self.backgroundColor = UIColor.systemBackground
+        backgroundColor = UIColor.systemBackground
         super.setupGeneratedViews()
     }
 
@@ -151,7 +150,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
             mainStack.centerYAnchor.constraint(equalTo: introductionView.contentView.centerYAnchor),
             mainStack.leadingAnchor.constraint(equalTo: introductionView.contentView.leadingAnchor),
             mainStack.trailingAnchor.constraint(equalTo: introductionView.contentView.trailingAnchor),
-            
+
             dogNameTextField.heightAnchor.constraint(equalTo: continueButton.heightAnchor),
 
             continueButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: self),

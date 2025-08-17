@@ -1,5 +1,5 @@
 //
-//  DogsMainScreenTableViewCellReminder.swift
+//  ReminderTVC.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 2/2/21.
@@ -10,17 +10,16 @@ import SnapKit
 import UIKit
 
 final class DogsReminderTVC: HoundTableViewCell {
-    
-    // TODO VISUAL add back animations for when TVCs are selected. reminder, log, etc... its tricky because it shouldnt select the whole cell (we are offset by abshori on each side) but we cant also make the table view inset b/c then when you swipe to delete, then it will look weird and not start from the edge of the screen. is there a way to isnet cells so the swipe to delete/interact starts at the edge of ths screen but the actual content inside is inset (and the deafult selection animation looks fine?).
-    
+    // TODO: VISUAL add back animations for when TVCs are selected. reminder, log, etc... its tricky because it shouldnt select the whole cell (we are offset by abshori on each side) but we cant also make the table view inset b/c then when you swipe to delete, then it will look weird and not start from the edge of the screen. is there a way to isnet cells so the swipe to delete/interact starts at the edge of ths screen but the actual content inside is inset (and the deafult selection animation looks fine?).
+
     // MARK: - Elements
-    
+
     let containerView: HoundView = {
         let view = HoundView()
         view.backgroundColor = UIColor.systemBackground
         return view
     }()
-    
+
     private let reminderActionIconLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 290, compressionResistancePriority: 290)
         label.textAlignment = .center
@@ -28,36 +27,37 @@ final class DogsReminderTVC: HoundTableViewCell {
         label.font = UIFont.systemFont(ofSize: 42.5, weight: .medium)
         return label
     }()
+
     private let triggerResultIndicatorImageView: HoundImageView = {
         let imageView = HoundImageView()
         imageView.image = UIImage(systemName: "sparkles")
         imageView.tintColor = UIColor.systemBlue
         return imageView
     }()
-    
+
     private let reminderActionTextLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryHeaderLabel
         return label
     }()
-    
+
     private let intervalLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
         return label
     }()
-    
+
     private let nextAlarmLabel: HoundLabel = {
         let label = HoundLabel()
         label.backgroundColor = UIColor.secondarySystemBackground
         // font set in attributed text closure
         label.shouldInsetText = true
-        
+
         label.shouldRoundCorners = true
         label.staticCornerRadius = nil
         return label
     }()
-    
+
     private lazy var nestedLabelStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(reminderActionTextLabel)
@@ -66,6 +66,7 @@ final class DogsReminderTVC: HoundTableViewCell {
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
     }()
+
     private lazy var labelStack: HoundStackView = {
         let stack = HoundStackView(huggingPriority: 280, compressionResistancePriority: 280)
         stack.addArrangedSubview(nestedLabelStack)
@@ -77,110 +78,110 @@ final class DogsReminderTVC: HoundTableViewCell {
 
     private let chevronImageView: HoundImageView = {
         let imageView = HoundImageView(huggingPriority: 300, compressionResistancePriority: 300)
-       
+
         imageView.alpha = 0.75
         imageView.image = UIImage(systemName: "chevron.right")
         imageView.tintColor = UIColor.systemGray4
-        
+
         return imageView
     }()
-    
+
     private let notificationBellImageView: HoundImageView = {
         let imageView = HoundImageView()
-        
+
         imageView.image = UIImage(systemName: "bell.slash")
         imageView.tintColor = UIColor.systemGray4
-        
+
         return imageView
     }()
-    
+
     private let timeZoneIndicatorImageView: HoundImageView = {
-            let imageView = HoundImageView()
+        let imageView = HoundImageView()
 
-            imageView.image = UIImage(systemName: "globe")
-            imageView.tintColor = UIColor.systemGray4
+        imageView.image = UIImage(systemName: "globe")
+        imageView.tintColor = UIColor.systemGray4
 
-            return imageView
-        }()
-    
+        return imageView
+    }()
+
     // MARK: - Properties
-    
+
     static let reuseIdentifier = "DogsReminderTVC"
-    
+
     var dogUUID: UUID?
     var reminder: Reminder?
-    
+
     private let reminderEnabledElementAlpha: CGFloat = 1.0
     private let reminderDisabledElementAlpha: CGFloat = 0.4
-    
+
     // MARK: - Setup
-    
+
     func setup(dogUUID: UUID, reminder: Reminder) {
         self.dogUUID = dogUUID
         self.reminder = reminder
-        
+
         reminderActionIconLabel.text = reminder.reminderActionType.emoji
         reminderActionIconLabel.alpha = reminder.reminderIsEnabled ? reminderEnabledElementAlpha : reminderDisabledElementAlpha
         reminderActionIconLabel.isHidden = reminder.reminderIsTriggerResult
-        
+
         triggerResultIndicatorImageView.alpha = reminder.reminderIsEnabled ? reminderEnabledElementAlpha : reminderDisabledElementAlpha
         triggerResultIndicatorImageView.isHidden = !reminder.reminderIsTriggerResult
-        
+
         reminderActionTextLabel.text = reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName)
         reminderActionTextLabel.alpha = reminder.reminderIsEnabled ? reminderEnabledElementAlpha : reminderDisabledElementAlpha
-        
+
         intervalLabel.text = reminder.readableRecurrance()
         intervalLabel.alpha = reminder.reminderIsEnabled ? reminderEnabledElementAlpha : reminderDisabledElementAlpha
-        
+
         chevronImageView.alpha = (reminder.reminderIsEnabled ? reminderEnabledElementAlpha : reminderDisabledElementAlpha) * 0.75
         notificationBellImageView.alpha = reminder.reminderIsEnabled ? reminderEnabledElementAlpha : reminderDisabledElementAlpha
-        
+
         let reminderEnabled = reminder.reminderIsEnabled
         let userIsRecipient = reminder.reminderRecipientUserIds.contains { $0 == UserInformation.userId ?? Constant.Visual.Text.unknownUserId }
         let hasRecipients = !reminder.reminderRecipientUserIds.isEmpty
-        
+
         let shouldShowBell =
-        reminderEnabled && (
-            !userIsRecipient ||
-            (hasRecipients && !UserConfiguration.isNotificationEnabled) ||
-            (hasRecipients && !UserConfiguration.isReminderNotificationEnabled)
-        )
-        
+            reminderEnabled && (
+                !userIsRecipient ||
+                    (hasRecipients && !UserConfiguration.isNotificationEnabled) ||
+                    (hasRecipients && !UserConfiguration.isReminderNotificationEnabled)
+            )
+
         notificationBellImageView.isHidden = !shouldShowBell
         timeZoneIndicatorImageView.isHidden = !reminder.reminderIsEnabled || !reminder.usesTimeZone || UserConfiguration.timeZone.identifier == reminder.reminderTimeZone.identifier
-        
+
         reloadNextAlarmLabel()
     }
-    
+
     // MARK: - Function
-    
+
     func reloadNextAlarmLabel() {
         guard let reminder = reminder else { return }
-        
+
         guard reminder.reminderIsEnabled == true, let executionDate = reminder.reminderExecutionDate else {
             nextAlarmLabel.isHidden = true
             return
         }
-        
+
         nextAlarmLabel.isHidden = false
-        
+
         guard Date().distance(to: executionDate) > 0 else {
             nextAlarmLabel.attributedText = NSAttributedString(string: "No More Time Left", attributes: [.font: Constant.Visual.Font.emphasizedSecondaryRegularLabel])
             return
         }
-        
+
         nextAlarmLabel.attributedText = {
             let message = NSMutableAttributedString(
                 string: reminder.snoozeComponents.isSnoozing ? "Snoozing: " : "Remind In: ",
                 attributes: [.font: Constant.Visual.Font.emphasizedSecondaryRegularLabel]
             )
-            
+
             message.append(NSAttributedString(string: Date().distance(to: executionDate).readable(capitalizeWords: false, abbreviationLevel: .short, maxComponents: 2, enforceSequentialComponents: true), attributes: [.font: Constant.Visual.Font.secondaryRegularLabel]))
-            
+
             return message
         }()
     }
-    
+
     // MARK: - Setup Elements
 
     override func addSubViews() {
@@ -196,7 +197,7 @@ final class DogsReminderTVC: HoundTableViewCell {
 
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         containerView.snp.makeConstraints { make in
             make.top.equalTo(contentView.snp.top)
             // Use .high priority to avoid breaking during table view height estimation
@@ -204,26 +205,26 @@ final class DogsReminderTVC: HoundTableViewCell {
             make.leading.equalTo(contentView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(contentView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-        
+
         reminderActionIconLabel.snp.makeConstraints { make in
             make.top.equalTo(labelStack.snp.top).inset(Constant.Constraint.Spacing.contentTightIntraHori)
             make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.height.equalTo(reminderActionIconLabel.snp.width)
         }
-        
+
         triggerResultIndicatorImageView.snp.makeConstraints { make in
             make.top.equalTo(reminderActionIconLabel.snp.top).offset(Constant.Constraint.Spacing.contentTightIntraHori)
             make.bottom.equalTo(reminderActionIconLabel.snp.bottom).inset(Constant.Constraint.Spacing.contentTightIntraHori)
             make.leading.equalTo(reminderActionIconLabel.snp.leading).offset(Constant.Constraint.Spacing.contentTightIntraHori)
             make.trailing.equalTo(reminderActionIconLabel.snp.trailing).inset(Constant.Constraint.Spacing.contentTightIntraHori)
         }
-        
+
         labelStack.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
             make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.leading.equalTo(reminderActionIconLabel.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
         }
-        
+
         chevronImageView.snp.makeConstraints { make in
             make.leading.equalTo(labelStack.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
@@ -232,14 +233,14 @@ final class DogsReminderTVC: HoundTableViewCell {
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
             make.width.equalTo(chevronImageView.snp.height).multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
-        
+
         notificationBellImageView.snp.makeConstraints { make in
             make.centerX.equalTo(chevronImageView.snp.centerX)
             make.centerY.equalTo(reminderActionTextLabel.snp.centerY)
             make.height.equalTo(chevronImageView.snp.height)
             make.width.equalTo(notificationBellImageView.snp.height)
         }
-        
+
         timeZoneIndicatorImageView.snp.makeConstraints { make in
             make.centerX.equalTo(chevronImageView.snp.centerX)
             make.centerY.equalTo(nextAlarmLabel.snp.centerY)
@@ -247,5 +248,4 @@ final class DogsReminderTVC: HoundTableViewCell {
             make.width.equalTo(timeZoneIndicatorImageView.snp.height)
         }
     }
-
 }

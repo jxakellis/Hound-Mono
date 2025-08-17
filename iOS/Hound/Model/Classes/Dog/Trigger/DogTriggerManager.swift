@@ -9,10 +9,9 @@
 import UIKit
 
 final class DogTriggerManager: NSObject, NSCoding, NSCopying {
-    
     // MARK: - NSCopying
-    
-    func copy(with zone: NSZone? = nil) -> Any {
+
+    func copy(with _: NSZone? = nil) -> Any {
         let copy = DogTriggerManager()
         for trigger in dogTriggers {
             if let triggerCopy = trigger.copy() as? Trigger {
@@ -21,24 +20,24 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
         }
         return copy
     }
-    
+
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         guard let dogTriggers: [Trigger] = aDecoder.decodeOptionalObject(forKey: KeyConstant.dogTriggers.rawValue) else {
             return nil
         }
-        
+
         self.init(dogTriggers: dogTriggers)
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(dogTriggers,
-                      forKey: KeyConstant.dogTriggers.rawValue)
+                           forKey: KeyConstant.dogTriggers.rawValue)
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? DogTriggerManager else {
             return false
@@ -46,49 +45,49 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
         if dogTriggers != other.dogTriggers { return false }
         return true
     }
-    
+
     // MARK: - Properties
-    
+
     private(set) var dogTriggers: [Trigger] = []
-    
+
     // MARK: - Main
-    
+
     override init() {
         super.init()
     }
-    
+
     init(dogTriggers: [Trigger] = []) {
         super.init()
         addTriggers(dogTriggers: dogTriggers)
     }
-    
+
     convenience init(
         fromTriggerBodies: [JSONResponseBody],
         dogTriggerManagerToOverride: DogTriggerManager?
     ) {
         self.init(dogTriggers:
-                    dogTriggerManagerToOverride?.dogTriggers ?? []
+            dogTriggerManagerToOverride?.dogTriggers ?? []
         )
-        
+
         for fromBody in fromTriggerBodies {
             let triggerId = fromBody[KeyConstant.triggerId.rawValue] as? Int
             let triggerUUID = UUID.fromString(
                 UUIDString: fromBody[KeyConstant.triggerUUID.rawValue] as? String
             )
             let triggerIsDeleted = fromBody[KeyConstant.triggerIsDeleted.rawValue] as? Bool
-            
+
             guard triggerId != nil,
                   let triggerUUID = triggerUUID,
                   let triggerIsDeleted = triggerIsDeleted
             else {
                 continue
             }
-            
+
             guard triggerIsDeleted == false else {
                 removeTrigger(triggerUUID: triggerUUID)
                 continue
             }
-            
+
             if let trigger = Trigger(
                 fromBody: fromBody,
                 triggerToOverride: findTrigger(triggerUUID: triggerUUID)
@@ -97,9 +96,9 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
             }
         }
     }
-    
+
     // MARK: - Functions
-    
+
     /// finds and returns the reference of a trigger matching the given UUID
     func findTrigger(
         triggerUUID: UUID
@@ -108,7 +107,7 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
             $0.triggerUUID == triggerUUID
         }
     }
-    
+
     /// Helper function: remove existing then append without sorting
     private func addTriggerWithoutSorting(
         trigger: Trigger
@@ -118,13 +117,13 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
         }
         dogTriggers.append(trigger)
     }
-    
+
     /// If a trigger with the same UUID exists, replaces it, then sorts
     func addTrigger(trigger: Trigger) {
         addTriggerWithoutSorting(trigger: trigger)
         dogTriggers.sort(by: { $0 <= $1 })
     }
-    
+
     /// Invokes addTrigger(trigger:) for each, sorting once
     func addTriggers(
         dogTriggers: [Trigger]
@@ -134,7 +133,7 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
         }
         self.dogTriggers.sort(by: { $0 <= $1 })
     }
-    
+
     /// Returns true if at least one trigger was removed by UUID
     @discardableResult
     func removeTrigger(
@@ -149,10 +148,10 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
             didRemoveObject = true
             return true
         }
-        
+
         return didRemoveObject
     }
-    
+
     func matchingActivatedTriggers(log: Log) -> [Trigger] {
         return dogTriggers.filter { trigger in trigger.shouldActivateTrigger(log: log) }
     }

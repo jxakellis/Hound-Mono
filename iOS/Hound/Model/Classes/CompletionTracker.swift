@@ -1,5 +1,5 @@
 //
-//  Completion.swift
+//  CompletionTracker.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/16/22.
@@ -10,7 +10,6 @@ import Foundation
 
 /// CompletionTracker helps manage the progress of multiple async API queries. It checks that these tasks were all successful in order to invoke successfulCompletionHandler or otherwise invokes failureCompletionHandler
 final class CompletionTracker: NSObject {
-    
     // MARK: - Properties
 
     /// Number of completions of current tasks
@@ -23,13 +22,13 @@ final class CompletionTracker: NSObject {
     private var completionTrackerFinished = false
 
     /// Completion handler invoked every time a task successfully completes
-    private var completedTaskCompletionHandler: (() -> Void)
+    private var completedTaskCompletionHandler: () -> Void
 
     /// Completion handler invoked if all tasks successfully complete
-    private var completedAllTasksCompletionHandler: (() -> Void)
+    private var completedAllTasksCompletionHandler: () -> Void
 
     /// Completion handler invoked if one or more of the tasks failed
-    private var failedTaskCompletionHandler: (() -> Void)
+    private var failedTaskCompletionHandler: () -> Void
 
     // MARK: - Main
 
@@ -40,9 +39,9 @@ final class CompletionTracker: NSObject {
         self.failedTaskCompletionHandler = failedTaskCompletionHandler
         super.init()
     }
-    
+
     // MARK: - Computed Properties
-    
+
     /// Returns true if either a task has failed or all tasks have completed, meaning the CompletionTracker invoked the corresponding completionHandler and will invoke no further action
     var isFinished: Bool {
         return completionTrackerFinished

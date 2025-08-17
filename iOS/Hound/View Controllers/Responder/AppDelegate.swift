@@ -14,14 +14,13 @@ import UserNotifications
 @UIApplicationMain
 
 final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
         HoundLogger.lifecycle.notice("Application Did Finish Launching with Options")
-        
+
         // MUST come first, as other things might rely on user defaults
         PersistenceManager.loadUserDefaults()
-        
+
         // Get InAppPurchaseManager to pre-load products
         InAppPurchaseManager.initialize()
         // Trigger the initialization of NetworkManager and start monitoring
@@ -34,43 +33,43 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
     // MARK: UISceneSession Lifecycle
 
-    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+    func application(_: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options _: UIScene.ConnectionOptions) -> UISceneConfiguration {
         // Called when a new scene session is being created.
         // Use this function to select a configuration to create the new scene with.
         return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
     }
-    
-    func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {
+
+    func application(_: UIApplication, didDiscardSceneSessions _: Set<UISceneSession>) {
         HoundLogger.lifecycle.notice("Application Did Discard Scene Sessions")
         // DO NOT CALL IMPORTANT LIFECYCLE OPERATIONS FROM HERE, IF ASSOCIATED SCENE OPERATION EXISTS (e.g. sceneDidEnterBackground), USE THAT INSTEAD. These function are inconsistent as should be only used as backups, as scene drive lifecycle takes precedence
         PersistenceManager.didEnterBackground(isTerminating: true)
     }
 
-    func applicationWillEnterForeground(_ application: UIApplication) {
+    func applicationWillEnterForeground(_: UIApplication) {
         HoundLogger.lifecycle.notice("Application Will Enter Foreground")
         // DO NOT CALL IMPORTANT LIFECYCLE OPERATIONS FROM HERE, IF ASSOCIATED SCENE OPERATION EXISTS (e.g. sceneDidEnterBackground), USE THAT INSTEAD. These function are inconsistent as should be only used as backups, as scene drive lifecycle takes precedence
     }
 
-    func applicationDidEnterBackground(_ application: UIApplication) {
+    func applicationDidEnterBackground(_: UIApplication) {
         HoundLogger.lifecycle.notice("Application Did Enter Background")
         // DO NOT CALL IMPORTANT LIFECYCLE OPERATIONS FROM HERE, IF ASSOCIATED SCENE OPERATION EXISTS (e.g. sceneDidEnterBackground), USE THAT INSTEAD. These function are inconsistent as should be only used as backups, as scene drive lifecycle takes precedence
     }
 
-    func applicationWillTerminate(_ application: UIApplication) {
+    func applicationWillTerminate(_: UIApplication) {
         HoundLogger.lifecycle.notice("Application Will Terminate")
         // DO NOT CALL IMPORTANT LIFECYCLE OPERATIONS FROM HERE, IF ASSOCIATED SCENE OPERATION EXISTS (e.g. sceneDidEnterBackground), USE THAT INSTEAD. These function are inconsistent as should be only used as backups, as scene drive lifecycle takes precedence
         PersistenceManager.didEnterBackground(isTerminating: true)
     }
 
-    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+    func application(_: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         let tokenParts = deviceToken.map { data in String(format: "%02.2hhx", data) }
         let token = tokenParts.joined()
-        
+
         HoundLogger.general.notice("AppDelegate.didRegisterForRemoteNotificationsWithDeviceToken: Registered for remote notifications for token: \(token)")
 
         // If the new deviceToken is different from the saved deviceToken (i.e. there is a new token or there was no token saved), then we should attempt to update the server
         guard token != UserInformation.userNotificationToken else { return }
-        
+
         guard UserInformation.userId != nil, AuthManager.signInMethod != nil else {
             HoundLogger.general.error("AppDelegate.didRegisterForRemoteNotificationsWithDeviceToken: Unable to send token to server")
             return
@@ -84,12 +83,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             guard responseStatus != .failureResponse else {
                 return
             }
-            
+
             UserInformation.userNotificationToken = token
         }
     }
 
-    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+    func application(_: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         HoundLogger.general.error("didFailToRegisterForRemoteNotificationsWithError: Failed to register for remote notifications with error: \(error.localizedDescription)")
     }
 
@@ -99,12 +98,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             completionHandler(.noData)
             return
         }
-        
+
         guard let category = aps["category"] as? String else {
             completionHandler(.noData)
             return
         }
-        
+
         if category.contains("NOTIFICATION_CATEGORY_USER_KICKED") {
             // user was kicked from their family so we should back them into the server sync meny
             PresentationManager.lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
@@ -148,7 +147,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         else if category.contains("NOTIFICATION_CATEGORY_REMINDER") {
             // check to see if we have a reminderLastModified available to us
             if let reminderLastModifiedString = userInfo["reminderLastModified"] as? String, let reminderLastModified = reminderLastModifiedString.formatISO8601IntoDate() {
-                
                 if let previousDogManagerSynchronization = LocalConfiguration.previousDogManagerSynchronization, previousDogManagerSynchronization.distance(to: reminderLastModified) > 0 {
                     // If the reminder was modified after the last time we synced our whole dogManager, then that means our local reminder is out of date.
                     // This makes our local reminder untrustworthy. The server reminder could have been deleted (and we don't know), the server reminder could have been created (and we don't have it locally), or the server reminder could have had its timing changes (and our locally timing will be inaccurate).
@@ -170,16 +168,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         }
 
         completionHandler(.noData)
-        return
-    }
-    
-    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-        return [.portrait]
-    }
-    
-    func application(_ app: UIApplication, open url: URL,
-        options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        return GIDSignIn.sharedInstance.handle(url)
     }
 
+    func application(_: UIApplication, supportedInterfaceOrientationsFor _: UIWindow?) -> UIInterfaceOrientationMask {
+        return [.portrait]
+    }
+
+    func application(_: UIApplication, open url: URL,
+                     options _: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        return GIDSignIn.sharedInstance.handle(url)
+    }
 }

@@ -9,7 +9,6 @@
 import UIKit
 
 enum ExportActivityViewManager {
-
     /// Verifys that the family has space for a new family member and is unlocked. If conditions are passed, meaning the family can have a new user join, constructs an activityViewController with the information to share (i.e. the familyCode and short description of Hound) then presents it on viewController
     static func shareFamilyCode(familyCode: String) {
         guard let globalPresenter = PresentationManager.lastFromGlobalPresenterStack else {
@@ -24,19 +23,19 @@ enum ExportActivityViewManager {
                     // Error message automatically handled
                     return
                 }
-                
+
                 PresentationManager.enqueueViewController(vc)
             }
             return
         }
 
         /*
-         // Make sure that the family is unlocked so new
-        guard FamilyInformation.familyIsLocked == false else {
-            PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.invalidLockedFamilyShareTitle, subtitle: Constant.Visual.BannerText.invalidLockedFamilyShareSubtitle, style: .danger)
-            return
-        }
-         */
+          // Make sure that the family is unlocked so new
+         guard FamilyInformation.familyIsLocked == false else {
+             PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.invalidLockedFamilyShareTitle, subtitle: Constant.Visual.BannerText.invalidLockedFamilyShareSubtitle, style: .danger)
+             return
+         }
+          */
 
         let shareHoundText = "Connect our family with Hound! It streamlines our pet care routine with shared logs and timely reminders to look after our dog.\n\nJoin my Hound family today by using the following code: \(familyCode)\n\nhttps://apps.apple.com/app/hound-dog-schedule-organizer/id1564604025"
 
@@ -91,7 +90,7 @@ enum ExportActivityViewManager {
                 dogUUIDToDogNames[dogUUID] = dogName
             }
 
-           // neither should be nil as in the odd case we can't locate either, we just put in Constant.Visual.Text.unknownName in its place
+            // neither should be nil as in the odd case we can't locate either, we just put in Constant.Visual.Text.unknownName in its place
             guard let dogName = dogName, let familyMemberFullName = familyMemberFullName else {
                 continue
             }
@@ -101,26 +100,26 @@ enum ExportActivityViewManager {
             // January 25, 2023 at 7:53 AM
             let format = HoundDateFormat.template("MMMMdyyyyhma")
             let logStartDate = log.logStartDate.houndFormatted(format, displayTimeZone: UserConfiguration.timeZone)
-            
+
             let logDuration = log.readableDuration ?? ""
             let logEndDate = {
                 guard let logEndDate = log.logEndDate else {
                     return ""
                 }
-                
+
                 return logEndDate.houndFormatted(format, displayTimeZone: UserConfiguration.timeZone)
             }()
-            
+
             let logUnit = {
                 guard let logUnitType = log.logUnitType, let logNumberOfLogUnits = log.logNumberOfLogUnits else {
                     return ""
                 }
-                
+
                 return logUnitType.pluralReadableValueWithNumUnits(logNumberOfLogUnits: logNumberOfLogUnits) ?? ""
             }()
-            
+
             let logNote = log.logNote
-            
+
             let logAttributes = log.readableAttributeValues.joined(separator: ", ")
 
             var logString = ""
@@ -158,7 +157,7 @@ enum ExportActivityViewManager {
 
         // exclude some activity types from the list (optional)
         activityViewController.excludedActivityTypes =
-        [ UIActivity.ActivityType.addToReadingList ]
+            [UIActivity.ActivityType.addToReadingList]
 
         if #available(iOS 15.4, *) {
             activityViewController.excludedActivityTypes?.append(UIActivity.ActivityType.sharePlay)

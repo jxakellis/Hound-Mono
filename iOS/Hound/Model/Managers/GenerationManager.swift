@@ -12,17 +12,16 @@ enum GenerationManager {
     private static func generateRandomAlphanumericString(ofLength: Int) -> String {
         let characters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
         var randomString = ""
-        
-        for _ in 0..<ofLength {
+
+        for _ in 0 ..< ofLength {
             randomString.append(characters.randomElement() ?? Character(""))
         }
-        
+
         return randomString
     }
-    
+
     /// For a given dogManager, generates numberOfLogs of logs total and distrubutes them randomly among its dogs. Once all of these logs have been added to the Hound server, invoked completionHandler
     static func generateRandomLogs(toDogManager: DogManager, numberOfLogs: Int, completionHandler: (() -> Void)?) {
-        
         let completionTracker = CompletionTracker(numberOfTasks: numberOfLogs) {
             // Do nothing if one task was completed
         } completedAllTasksCompletionHandler: {
@@ -33,31 +32,31 @@ enum GenerationManager {
             completionHandler?()
         }
 
-        for i in 0..<numberOfLogs {
+        for i in 0 ..< numberOfLogs {
             guard let logActionType = GlobalTypes.shared.logActionTypes.randomElement() else {
                 return
             }
             // If the logActionType is custom, then 50% chance for a random note and 50% chance for no note
             let logCustomActionName = logActionType.allowsCustom
-            ? (Int.random(in: 0...1) == 0 ? generateRandomAlphanumericString(ofLength: Int.random(in: 0...32)) : nil)
-            : nil
-            
+                ? (Int.random(in: 0 ... 1) == 0 ? generateRandomAlphanumericString(ofLength: Int.random(in: 0 ... 32)) : nil)
+                : nil
+
             let referenceDate = Calendar.user.date(byAdding: .month, value: -1, to: Date()) ?? Date(timeIntervalSinceReferenceDate: 0.0)
             let logStartDate = referenceDate.addingTimeInterval(
-                Double.random(in: 0.0...referenceDate.distance(to: Date()))
+                Double.random(in: 0.0 ... referenceDate.distance(to: Date()))
             )
-            let logEndDate = Int.random(in: 0...1) == 0
-            ? nil
-            : logStartDate.addingTimeInterval(Double.random(in: 0.0...logStartDate.distance(to: Date())))
-            
-            let logNote = Int.random(in: 0...1) == 0
-            ? nil
-            : generateRandomAlphanumericString(ofLength: Int.random(in: 0...100))
-            
+            let logEndDate = Int.random(in: 0 ... 1) == 0
+                ? nil
+                : logStartDate.addingTimeInterval(Double.random(in: 0.0 ... logStartDate.distance(to: Date())))
+
+            let logNote = Int.random(in: 0 ... 1) == 0
+                ? nil
+                : generateRandomAlphanumericString(ofLength: Int.random(in: 0 ... 100))
+
             let logUnitType = logActionType.associatedLogUnitTypes.randomElement()
-            
-            let logNumberOfUnits = Double.random(in: 0.0...1000.0)
-            
+
+            let logNumberOfUnits = Double.random(in: 0.0 ... 1000.0)
+
             let log = Log(
                 logId: nil,
                 logActionTypeId: logActionType.logActionTypeId,
@@ -69,31 +68,31 @@ enum GenerationManager {
                 logNumberOfUnits: logNumberOfUnits,
                 logCreatedByReminderUUID: nil
             )
-            
+
             let dog = toDogManager.dogs.randomElement()
-            
+
             guard let dog = dog else {
                 continue
             }
-            
+
             DispatchQueue.main.asyncAfter(deadline: .now() + (Double(i) * 0.1)) {
                 guard completionTracker.isFinished == false else {
                     return
                 }
-                
+
                 LogsRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dog.dogUUID, log: log) { responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         completionTracker.failedTask()
                         return
                     }
-                    
+
                     completionTracker.completedTask()
                     dog.dogLogs.addLog(log: log, invokeDogTriggers: false)
                 }
             }
         }
     }
-    
+
     /// Generates a representative set of two dogs with realistic reminders, logs, and automations
     /// for use in App Store screenshots. Data is relative to the user's current time zone.
     /// Both dogs have routines that show clear, real-world use of Hound across today/yesterday.
@@ -124,13 +123,13 @@ enum GenerationManager {
             UserConfiguration.measurementSystem == .metric ? "km" : "mi"
         }
         func foodUnitSymbol() -> String { "cup" }
-        
+
         // --- 1. Dogs ---
         let bella = Dog()
         bella.changeDogName(dogName: "Bella")
         let charlie = Dog()
         charlie.changeDogName(dogName: "Charlie")
-        
+
         // --- 2. Reminders ---
         if let pottyId = reminderTypeId("potty") {
             let countdown = CountdownComponents()
@@ -166,7 +165,7 @@ enum GenerationManager {
             )
             bella.dogReminders.addReminder(reminder: reminder)
         }
-        
+
         // Charlie: Feed (8:00am), Water (12:00pm), Walk (6:00pm) - all days
         if let feedId = reminderTypeId("feed") {
             let weekly = WeeklyComponents()
@@ -207,11 +206,11 @@ enum GenerationManager {
             )
             charlie.dogReminders.addReminder(reminder: reminder)
         }
-        
+
         // --- 3. Triggers / Automations ---
         bella.dogTriggers.addTriggers(dogTriggers: Constant.Class.Trigger.defaultTriggers)
         charlie.dogTriggers.addTriggers(dogTriggers: Constant.Class.Trigger.defaultTriggers)
-        
+
         // --- 4. Logs (balanced between aesthetic, realistic, and feature showcase) ---
         func addLog(
             to dog: Dog,
@@ -236,7 +235,7 @@ enum GenerationManager {
             )
             dog.dogLogs.addLog(log: log, invokeDogTriggers: false)
         }
-        
+
         // Bella (Yesterday and Today)
         addLog(
             to: bella,
@@ -288,7 +287,7 @@ enum GenerationManager {
             start: todayAt(18, 58),
             note: "After training"
         )
-        
+
         // Charlie (Yesterday and Today)
         addLog(
             to: charlie,
@@ -349,11 +348,10 @@ enum GenerationManager {
             unitSymbol: walkUnitSymbol(),
             units: 1.2
         )
-        
+
         // --- 5. Compose manager ---
         let manager = DogManager()
         manager.addDogs(dogs: [bella, charlie])
         return manager
     }
-
 }

@@ -9,7 +9,6 @@
 import UIKit
 
 extension String {
-    
     static func convert(hour: Int, minute: Int) -> String {
         // Build a date with the hour/minute (date is arbitrary, e.g., Jan 1, 2000)
         var components = DateComponents()
@@ -31,12 +30,11 @@ extension String {
         let attributedString = NSAttributedString(string: self, attributes: [.font: font])
 
         let greatestFiniteMagnitudeBounding = attributedString.boundingRect(with:
-                                                                    CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude), options: .usesLineFragmentOrigin, context: nil)
+            CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude), options: .usesLineFragmentOrigin, context: nil)
         let boundHeight = height ?? greatestFiniteMagnitudeBounding.height
         let boundWidth = width ?? greatestFiniteMagnitudeBounding.width
 
         return CGSize(width: boundWidth, height: boundHeight)
-
     }
 
     /// Takes an ISO8601 string from the Hound server then attempts to create a Date
@@ -52,7 +50,6 @@ extension String {
         formatterWithoutMilliseconds.formatOptions = [.withDashSeparatorInDate, .withColonSeparatorInTime, .withFullDate, .withTime]
 
         return formatterWithMilliseconds.date(from: self) ?? formatterWithoutMilliseconds.date(from: self)
-
     }
 
     /// If string contains a , or a ",  replaces all occurances of double-quotes with a pair of double quotes then encloses field in double quotes
@@ -72,34 +69,34 @@ extension String {
 
         return string
     }
-    
+
     func csvEscaped(delimiter: Character = ",", quote: Character = "\"") -> String {
-           var s = self
+        var s = self
 
-           // Double any embedded quotes
-           if s.contains(quote) {
-               let q = String(quote)
-               s = s.replacingOccurrences(of: q, with: q + q)
-           }
+        // Double any embedded quotes
+        if s.contains(quote) {
+            let q = String(quote)
+            s = s.replacingOccurrences(of: q, with: q + q)
+        }
 
-           // Decide whether quoting is required
-           let needsQuotes =
-               s.contains(delimiter) ||
-               s.contains(quote) ||
-               s.contains("\n") ||
-               s.contains("\r") ||
-               s.hasPrefix(" ") ||
-               s.hasSuffix(" ")
+        // Decide whether quoting is required
+        let needsQuotes =
+            s.contains(delimiter) ||
+            s.contains(quote) ||
+            s.contains("\n") ||
+            s.contains("\r") ||
+            s.hasPrefix(" ") ||
+            s.hasSuffix(" ")
 
-           return needsQuotes ? "\(quote)\(s)\(quote)" : s
-       }
-    
-    func hasText() -> Bool {
-        return self.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+        return needsQuotes ? "\(quote)\(s)\(quote)" : s
     }
-    
+
+    func hasText() -> Bool {
+        return trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+    }
+
     /// Helper to replace all kinds of non-breaking/narrow spaces with regular spaces
     func normalizeSpaces() -> String {
-        self.replacingOccurrences(of: "\u{202F}", with: " ").replacingOccurrences(of: "\u{00A0}", with: " ")
+        replacingOccurrences(of: "\u{202F}", with: " ").replacingOccurrences(of: "\u{00A0}", with: " ")
     }
 }

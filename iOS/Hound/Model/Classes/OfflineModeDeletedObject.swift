@@ -9,34 +9,33 @@
 import Foundation
 
 class OfflineModeDeletedObject: NSObject, NSCoding {
-    
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDeletedDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
         self.init(
             deletedDate: decodedDeletedDate ?? Date()
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(deletedDate, forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
     }
-    
+
     // MARK: - Equatable
-    
+
     /// Two OfflineModeDeletedObject are only equal if they are subclasses of OfflineModeDeletedObject whp's overriden == method says they are equal
     override func isEqual(_ rhs: Any?) -> Bool {
         guard let rhs = rhs as? OfflineModeDeletedObject else {
             return false
         }
-        
+
         guard type(of: self) == type(of: rhs) else {
             return false
         }
-        
+
         if let lhs = self as? OfflineModeDeletedDog, let rhs = rhs as? OfflineModeDeletedDog {
             return lhs == rhs
         }
@@ -49,25 +48,24 @@ class OfflineModeDeletedObject: NSObject, NSCoding {
         else if let lhs = self as? OfflineModeDeletedTrigger, let rhs = rhs as? OfflineModeDeletedTrigger {
             return lhs == rhs
         }
-        
+
         return false
     }
-    
+
     // MARK: - Properties
-    
+
     var deletedDate: Date
-    
+
     // MARK: - Main
-    
+
     init(deletedDate: Date) {
         self.deletedDate = deletedDate
     }
 }
 
 final class OfflineModeDeletedDog: OfflineModeDeletedObject {
-    
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
         let decodedDeletedDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
@@ -76,33 +74,33 @@ final class OfflineModeDeletedDog: OfflineModeDeletedObject {
             deletedDate: decodedDeletedDate ?? Date()
         )
     }
-    
+
     override func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(dogUUID.uuidString, forKey: Constant.Key.dogUUID.rawValue)
         aCoder.encodeRigid(deletedDate, forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
     }
-    
+
     // MARK: - Equatable
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? OfflineModeDeletedDog else {
             return false
         }
-        
-        if self.dogUUID != other.dogUUID { return false }
-        if self.deletedDate != other.deletedDate { return false }
-        
+
+        if dogUUID != other.dogUUID { return false }
+        if deletedDate != other.deletedDate { return false }
+
         return true
     }
-    
+
     // MARK: - Properties
-    
+
     var dogUUID: UUID
-    
+
     // MARK: - Main
-    
+
     init(dogUUID: UUID, deletedDate: Date) {
         self.dogUUID = dogUUID
         super.init(deletedDate: deletedDate)
@@ -110,9 +108,8 @@ final class OfflineModeDeletedDog: OfflineModeDeletedObject {
 }
 
 final class OfflineModeDeletedReminder: OfflineModeDeletedObject {
-    
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
         let decodedReminderUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.reminderUUID.rawValue))
@@ -123,36 +120,36 @@ final class OfflineModeDeletedReminder: OfflineModeDeletedObject {
             deletedDate: decodedDeletedDate ?? Date()
         )
     }
-    
+
     override func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(dogUUID.uuidString, forKey: Constant.Key.dogUUID.rawValue)
         aCoder.encodeRigid(reminderUUID.uuidString, forKey: Constant.Key.reminderUUID.rawValue)
         aCoder.encodeRigid(deletedDate, forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
     }
-    
+
     // MARK: - Equatable
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? OfflineModeDeletedReminder else {
             return false
         }
-        
-        if self.dogUUID != other.dogUUID { return false }
-        if self.reminderUUID != other.reminderUUID { return false }
-        if self.deletedDate != other.deletedDate { return false }
-        
+
+        if dogUUID != other.dogUUID { return false }
+        if reminderUUID != other.reminderUUID { return false }
+        if deletedDate != other.deletedDate { return false }
+
         return true
     }
-    
+
     // MARK: - Properties
-    
+
     var dogUUID: UUID
     var reminderUUID: UUID
-    
+
     // MARK: - Main
-    
+
     init(dogUUID: UUID, reminderUUID: UUID, deletedDate: Date) {
         self.dogUUID = dogUUID
         self.reminderUUID = reminderUUID
@@ -161,9 +158,8 @@ final class OfflineModeDeletedReminder: OfflineModeDeletedObject {
 }
 
 final class OfflineModeDeletedLog: OfflineModeDeletedObject {
-    
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
         let decodedLogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.logUUID.rawValue))
@@ -174,34 +170,34 @@ final class OfflineModeDeletedLog: OfflineModeDeletedObject {
             deletedDate: decodedDeletedDate ?? Date()
         )
     }
-    
+
     override func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(dogUUID.uuidString, forKey: Constant.Key.dogUUID.rawValue)
         aCoder.encodeRigid(logUUID.uuidString, forKey: Constant.Key.logUUID.rawValue)
         aCoder.encodeRigid(deletedDate, forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? OfflineModeDeletedLog else {
             return false
         }
-        
-        if self.dogUUID != other.dogUUID { return false }
-        if self.logUUID != other.logUUID { return false }
-        if self.deletedDate != other.deletedDate { return false }
-        
+
+        if dogUUID != other.dogUUID { return false }
+        if logUUID != other.logUUID { return false }
+        if deletedDate != other.deletedDate { return false }
+
         return true
     }
-    
+
     // MARK: - Properties
-    
+
     var dogUUID: UUID
     var logUUID: UUID
-    
+
     // MARK: - Main
-    
+
     init(dogUUID: UUID, logUUID: UUID, deletedDate: Date) {
         self.dogUUID = dogUUID
         self.logUUID = logUUID
@@ -210,9 +206,8 @@ final class OfflineModeDeletedLog: OfflineModeDeletedObject {
 }
 
 final class OfflineModeDeletedTrigger: OfflineModeDeletedObject {
-    
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
         let decodedTriggerUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.triggerUUID.rawValue))
@@ -223,34 +218,34 @@ final class OfflineModeDeletedTrigger: OfflineModeDeletedObject {
             deletedDate: decodedDeletedDate ?? Date()
         )
     }
-    
+
     override func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(dogUUID.uuidString, forKey: Constant.Key.dogUUID.rawValue)
         aCoder.encodeRigid(triggerUUID.uuidString, forKey: Constant.Key.triggerUUID.rawValue)
         aCoder.encodeRigid(deletedDate, forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? OfflineModeDeletedTrigger else {
             return false
         }
-        
-        if self.dogUUID != other.dogUUID { return false }
-        if self.triggerUUID != other.triggerUUID { return false }
-        if self.deletedDate != other.deletedDate { return false }
-        
+
+        if dogUUID != other.dogUUID { return false }
+        if triggerUUID != other.triggerUUID { return false }
+        if deletedDate != other.deletedDate { return false }
+
         return true
     }
-    
+
     // MARK: - Properties
-    
+
     var dogUUID: UUID
     var triggerUUID: UUID
-    
+
     // MARK: - Main
-    
+
     init(dogUUID: UUID, triggerUUID: UUID, deletedDate: Date) {
         self.dogUUID = dogUUID
         self.triggerUUID = triggerUUID

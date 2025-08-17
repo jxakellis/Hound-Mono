@@ -9,25 +9,24 @@
 import UIKit
 
 final class ReminderActionType: NSObject, Comparable, NSCoding {
-    
     // MARK: - Comparable
-    
+
     static func < (lhs: ReminderActionType, rhs: ReminderActionType) -> Bool {
         if lhs.sortOrder != rhs.sortOrder {
             return lhs.sortOrder < rhs.sortOrder
         }
         return lhs.reminderActionTypeId < rhs.reminderActionTypeId
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? ReminderActionType else {
             return false
         }
-        return other.reminderActionTypeId == self.reminderActionTypeId
+        return other.reminderActionTypeId == reminderActionTypeId
     }
-    
+
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         guard
             let decodedReminderActionTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.reminderActionTypeId.rawValue),
@@ -51,10 +50,10 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
             allowsCustom: decodedAllowsCustom
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(reminderActionTypeId, forKey: Constant.Key.reminderActionTypeId.rawValue)
         aCoder.encodeRigid(internalValue, forKey: Constant.Key.internalValue.rawValue)
         aCoder.encodeRigid(readableValue, forKey: Constant.Key.readableValue.rawValue)
@@ -63,9 +62,9 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
         aCoder.encodeRigid(isDefault, forKey: Constant.Key.isDefault.rawValue)
         aCoder.encodeRigid(allowsCustom, forKey: Constant.Key.allowsCustom.rawValue)
     }
-    
+
     // MARK: - Properties
-    
+
     private(set) var reminderActionTypeId: Int
     private(set) var internalValue: String
     private(set) var readableValue: String
@@ -73,29 +72,29 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
     private(set) var sortOrder: Int
     private(set) var isDefault: Bool
     private(set) var allowsCustom: Bool
-    
+
     var associatedLogActionTypes: [LogActionType] {
         let matchingMappings = GlobalTypes.shared.mappingLogActionTypeReminderActionType.filter {
             $0.reminderActionTypeId == self.reminderActionTypeId
         }
-        
+
         let logIds = matchingMappings.map { $0.logActionTypeId }
-        
+
         let results = GlobalTypes.shared.logActionTypes.filter {
             logIds.contains($0.logActionTypeId)
         }
-        
+
         // all reminder actions should map to at least one log action type
         if results.count < 1 {
-            HoundLogger.general.warning("associatedLogActionTypes: Expected to find >= 1 LogActionType for ReminderActionType \(self.reminderActionTypeId), but found \(results.count).")
+            HoundLogger.general.warning("associatedLogActionTypes: Expected to find >= 1 LogActionType for ReminderActionType \(reminderActionTypeId), but found \(results.count).")
             return []
         }
-        
+
         return results
     }
-    
+
     // MARK: - Initialization
-    
+
     init(
         reminderActionTypeId: Int,
         internalValue: String,
@@ -114,7 +113,7 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
         self.allowsCustom = allowsCustom
         super.init()
     }
-    
+
     convenience init?(fromBody: JSONResponseBody) {
         guard
             let idVal = fromBody[Constant.Key.reminderActionTypeId.rawValue] as? Int,
@@ -127,7 +126,7 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
         else {
             return nil
         }
-        
+
         self.init(
             reminderActionTypeId: idVal,
             internalValue: internalVal,
@@ -138,9 +137,9 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
             allowsCustom: allowsCustomVal
         )
     }
-    
+
     // MARK: - Readable Conversion
-    
+
     static func find(reminderActionTypeId: Int) -> ReminderActionType {
         guard let found = GlobalTypes.shared.reminderActionTypes.first(where: { $0.reminderActionTypeId == reminderActionTypeId }) else {
             HoundLogger.general.error("ReminderActionType.find: No ReminderActionType found for id \(reminderActionTypeId). Returning default ReminderActionType.")
@@ -148,24 +147,24 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
         }
         return found
     }
-    
+
     func convertToReadableName(
         customActionName: String?,
         includeMatchingEmoji: Bool = false,
     ) -> String {
         var result = ""
-        
+
         if allowsCustom, let name = customActionName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
             result += name
         }
         else {
             result += readableValue
         }
-        
+
         if includeMatchingEmoji {
             result += " " + emoji
         }
-        
+
         return result
     }
 }

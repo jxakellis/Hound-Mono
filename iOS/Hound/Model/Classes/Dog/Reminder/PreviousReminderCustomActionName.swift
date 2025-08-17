@@ -9,7 +9,6 @@
 import Foundation
 
 class PreviousReminderCustomActionName: NSObject, NSCoding {
-
     // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
@@ -24,31 +23,30 @@ class PreviousReminderCustomActionName: NSObject, NSCoding {
 
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(reminderActionTypeId, forKey: Constant.Key.reminderActionTypeId.rawValue)
         aCoder.encodeRigid(reminderCustomActionName, forKey: Constant.Key.reminderCustomActionName.rawValue)
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? PreviousReminderCustomActionName else {
             return false
         }
-        return other.reminderActionTypeId == self.reminderActionTypeId && other.reminderCustomActionName == self.reminderCustomActionName
+        return other.reminderActionTypeId == reminderActionTypeId && other.reminderCustomActionName == reminderCustomActionName
     }
 
     // MARK: - Properties
-    
+
     private(set) var reminderActionTypeId: Int
     private(set) var reminderCustomActionName: String
-    
+
     static let maxStored = 3
-    
+
     // MARK: - Main
-    
+
     init(reminderActionTypeId: Int, reminderCustomActionName: String) {
         self.reminderActionTypeId = reminderActionTypeId
         self.reminderCustomActionName = reminderCustomActionName
         super.init()
     }
-    
 }

@@ -1,18 +1,17 @@
 import UIKit
 
 final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCorners {
-    
     // MARK: - HoundUIProtocol
-    
+
     var properties: JSONRequestBody = [:]
-    
+
     // MARK: - Properties
 
     var shouldAutomaticallyAdjustHeight: Bool = false {
         didSet {
             if shouldAutomaticallyAdjustHeight {
-                self.invalidateIntrinsicContentSize()
-                self.layoutIfNeeded()
+                invalidateIntrinsicContentSize()
+                layoutIfNeeded()
             }
         }
     }
@@ -22,7 +21,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
     var emptyStateEnabled: Bool = false
     /// Message string to show if table is empty and no custom view is set.
     var emptyStateMessage: String = "No content available..."
-    var emptyStateMessageColor: UIColor = UIColor.label
+    var emptyStateMessageColor: UIColor = .label
     /// Minimum height for the empty state (when using automatic height adjustment).
     var minimumEmptyStateHeight: CGFloat = 60.0
 
@@ -34,14 +33,14 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
     }
 
     var borderWidth: Double {
-        get { Double(self.layer.borderWidth) }
-        set { self.layer.borderWidth = CGFloat(newValue) }
+        get { Double(layer.borderWidth) }
+        set { layer.borderWidth = CGFloat(newValue) }
     }
 
     var borderColor: UIColor? {
         didSet {
             if let borderColor = borderColor {
-                self.layer.borderColor = borderColor.cgColor
+                layer.borderColor = borderColor.cgColor
             }
         }
     }
@@ -49,7 +48,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
     var shadowColor: UIColor? {
         didSet {
             if let shadowColor = shadowColor {
-                self.layer.shadowColor = shadowColor.cgColor
+                layer.shadowColor = shadowColor.cgColor
             }
         }
     }
@@ -57,7 +56,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
     var shadowOffset: CGSize? {
         didSet {
             if let shadowOffset = shadowOffset {
-                self.layer.shadowOffset = shadowOffset
+                layer.shadowOffset = shadowOffset
             }
         }
     }
@@ -65,7 +64,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
     var shadowRadius: CGFloat? {
         didSet {
             if let shadowRadius = shadowRadius {
-                self.layer.shadowRadius = shadowRadius
+                layer.shadowRadius = shadowRadius
             }
         }
     }
@@ -73,7 +72,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
     var shadowOpacity: Float? {
         didSet {
             if let shadowOpacity = shadowOpacity {
-                self.layer.shadowOpacity = shadowOpacity
+                layer.shadowOpacity = shadowOpacity
             }
         }
     }
@@ -82,7 +81,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
 
     override var intrinsicContentSize: CGSize {
         if shouldAutomaticallyAdjustHeight {
-            self.layoutIfNeeded()
+            layoutIfNeeded()
             let totalRows = numberOfRowsInAllSections()
             if totalRows == 0 && emptyStateEnabled {
                 // If empty, ensure there's at least enough space for the empty state
@@ -113,29 +112,29 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
 
     override var isUserInteractionEnabled: Bool {
         didSet {
-            self.alpha = isUserInteractionEnabled ? 1 : 0.5
+            alpha = isUserInteractionEnabled ? 1 : 0.5
         }
     }
 
     // MARK: - Main
-    
+
     init(style: UITableView.Style, huggingPriority: Float = UILayoutPriority.defaultLow.rawValue, compressionResistancePriority: Float = UILayoutPriority.defaultLow.rawValue) {
         super.init(frame: .zero, style: style)
-        self.setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .horizontal)
-        self.setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .vertical)
-        self.setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .horizontal)
-        self.setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .vertical)
-        self.applyDefaultSetup()
+        setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .horizontal)
+        setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .vertical)
+        setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .horizontal)
+        setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .vertical)
+        applyDefaultSetup()
     }
-    
+
     init() {
         super.init(frame: .zero, style: .plain)
         let priority = UILayoutPriority.defaultLow.rawValue
-        self.setContentHuggingPriority(UILayoutPriority(priority), for: .horizontal)
-        self.setContentHuggingPriority(UILayoutPriority(priority), for: .vertical)
-        self.setContentCompressionResistancePriority(UILayoutPriority(priority), for: .horizontal)
-        self.setContentCompressionResistancePriority(UILayoutPriority(priority), for: .vertical)
-        self.applyDefaultSetup()
+        setContentHuggingPriority(UILayoutPriority(priority), for: .horizontal)
+        setContentHuggingPriority(UILayoutPriority(priority), for: .vertical)
+        setContentCompressionResistancePriority(UILayoutPriority(priority), for: .horizontal)
+        setContentCompressionResistancePriority(UILayoutPriority(priority), for: .vertical)
+        applyDefaultSetup()
     }
 
     override init(frame: CGRect, style: UITableView.Style) {
@@ -147,7 +146,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-    
+
     override func layoutSubviews() {
         super.layoutSubviews()
         checkForOversizedFrame()
@@ -155,16 +154,16 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
     }
 
     // MARK: - Override Functions
-    
+
     private func applyDefaultSetup() {
-        self.contentMode = .scaleToFill
-        self.showsHorizontalScrollIndicator = false
-        self.showsVerticalScrollIndicator = false
-        self.separatorStyle = .none
-        self.translatesAutoresizingMaskIntoConstraints = false
-        self.sectionHeaderTopPadding = 0
-        self.backgroundColor = .systemBackground
-        
+        contentMode = .scaleToFill
+        showsHorizontalScrollIndicator = false
+        showsVerticalScrollIndicator = false
+        separatorStyle = .none
+        translatesAutoresizingMaskIntoConstraints = false
+        sectionHeaderTopPadding = 0
+        backgroundColor = .systemBackground
+
         HoundSizeDebugView.install(on: self)
         updateCornerRounding()
         updateEmptyStateIfNeeded()
@@ -173,7 +172,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
     override func reloadData() {
         super.reloadData()
         if shouldAutomaticallyAdjustHeight {
-            self.invalidateIntrinsicContentSize()
+            invalidateIntrinsicContentSize()
         }
         updateEmptyStateIfNeeded()
     }
@@ -185,7 +184,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
         // UI has changed its appearance to dark/light mode
         if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
             if let shadowColor = shadowColor {
-                self.layer.shadowColor = shadowColor.cgColor
+                layer.shadowColor = shadowColor.cgColor
             }
         }
     }
@@ -204,7 +203,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
         let dataSource = self.dataSource
         let sections = dataSource?.numberOfSections?(in: self) ?? 1
         var totalRows = 0
-        for section in 0..<sections {
+        for section in 0 ..< sections {
             totalRows += dataSource?.tableView(self, numberOfRowsInSection: section) ?? 0
         }
         return totalRows
@@ -213,11 +212,11 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
     /// Call this after data changes to update the empty state view.
     private func updateEmptyStateIfNeeded() {
         let totalRows = numberOfRowsInAllSections()
-        guard emptyStateEnabled && totalRows == 0 else {
+        guard emptyStateEnabled, totalRows == 0 else {
             emptyStateView?.removeFromSuperview()
             return
         }
-        
+
         if emptyStateView == nil {
             let label = HoundLabel()
             // this label will get resized like crazy when the table view is resized, but we dont really care so disable the message
@@ -228,14 +227,14 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
             label.adjustsFontSizeToFitWidth = false
             label.text = emptyStateMessage
             label.textColor = emptyStateMessageColor
-            
+
             setEmptyStateView(label)
         }
         if let emptyView = emptyStateView, emptyView.superview !== self {
-            self.addSubview(emptyView)
+            addSubview(emptyView)
             NSLayoutConstraint.activate([
-                emptyView.centerYAnchor.constraint(equalTo: self.centerYAnchor),
-                emptyView.centerXAnchor.constraint(equalTo: self.centerXAnchor)
+                emptyView.centerYAnchor.constraint(equalTo: centerYAnchor),
+                emptyView.centerXAnchor.constraint(equalTo: centerXAnchor)
             ])
         }
     }

@@ -1,5 +1,5 @@
 //
-//  Constants.swift
+//  Constant.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 7/20/25.

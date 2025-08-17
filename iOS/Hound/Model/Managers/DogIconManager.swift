@@ -9,7 +9,6 @@
 import UIKit
 
 enum DogIconManager {
-
     final class LocalDogIcon {
         // MARK: - Main
 
@@ -22,7 +21,6 @@ enum DogIconManager {
 
         var dogUUID: UUID
         var dogIcon: UIImage
-
     }
 
     // MARK: - Get Dog Icon
@@ -34,7 +32,7 @@ enum DogIconManager {
         let imagePickMethodAlertController = UIAlertController(title: "Choose Image", message: "Your personal dog icons aren't shared with other family members", preferredStyle: .actionSheet)
 
         imagePickMethodAlertController.addAction(UIAlertAction(title: "Camera", style: .default, handler: { _ in
-            if UIImagePickerController .isSourceTypeAvailable(UIImagePickerController.SourceType.camera) {
+            if UIImagePickerController.isSourceTypeAvailable(UIImagePickerController.SourceType.camera) {
                 imagePickerController.sourceType = UIImagePickerController.SourceType.camera
                 imagePickerController.allowsEditing = true
                 imagePickerController.cameraCaptureMode = .photo
@@ -52,7 +50,7 @@ enum DogIconManager {
             PresentationManager.enqueueViewController(imagePickerController)
         }))
 
-        imagePickMethodAlertController.addAction(UIAlertAction.init(title: "Cancel", style: .cancel, handler: nil))
+        imagePickMethodAlertController.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
 
         return (imagePickerController, imagePickMethodAlertController)
     }()
@@ -124,7 +122,6 @@ enum DogIconManager {
 
     /// Removes all LocalDogIcons stored in LocalConfiguration.dogIcons that match the provided dogUUID, then adds a LocalDogIcon to LocalConfiguration.dogIcons with the provided dogUUID and dogIcon.
     static func addIcon(dogUUID: UUID, dogIcon: UIImage) {
-
         removeIcon(dogUUID: dogUUID)
 
         // need a url to perform any read/writes to

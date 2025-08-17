@@ -9,18 +9,17 @@
 import Foundation
 
 final class TriggerLogReaction: NSObject, NSCoding, NSCopying {
-    
     // MARK: - NSCopying
-    
-    func copy(with zone: NSZone? = nil) -> Any {
+
+    func copy(with _: NSZone? = nil) -> Any {
         let copy = TriggerLogReaction()
         // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
-        copy.logActionTypeId = self.logActionTypeId
-        copy.logCustomActionName = self.logCustomActionName
-        
+        copy.logActionTypeId = logActionTypeId
+        copy.logCustomActionName = logCustomActionName
+
         return copy
     }
-    
+
     // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
@@ -35,12 +34,12 @@ final class TriggerLogReaction: NSObject, NSCoding, NSCopying {
         aCoder.encodeRigid(logActionTypeId, forKey: Constant.Key.logActionTypeId.rawValue)
         aCoder.encodeRigid(logCustomActionName, forKey: Constant.Key.logCustomActionName.rawValue)
     }
-    
+
     // MARK: - Properties
 
     private(set) var logActionTypeId: Int = Constant.Class.Log.defaultLogActionTypeId
     private(set) var logCustomActionName: String = ""
-    
+
     // MARK: - Main
 
     init(logActionTypeId: Int? = nil, logCustomActionName: String? = nil) {
@@ -48,14 +47,14 @@ final class TriggerLogReaction: NSObject, NSCoding, NSCopying {
         self.logCustomActionName = logCustomActionName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? self.logCustomActionName
         super.init()
     }
-    
+
     convenience init(fromBody: JSONResponseBody, toOverride: TriggerLogReaction?) {
         let logActionTypeId = fromBody[Constant.Key.logActionTypeId.rawValue] as? Int ?? toOverride?.logActionTypeId
         let logCustomActionName = fromBody[Constant.Key.logCustomActionName.rawValue] as? String ?? toOverride?.logCustomActionName
-        
+
         self.init(logActionTypeId: logActionTypeId, logCustomActionName: logCustomActionName)
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? TriggerLogReaction else {
             return false
@@ -64,18 +63,17 @@ final class TriggerLogReaction: NSObject, NSCoding, NSCopying {
         if logCustomActionName != other.logCustomActionName { return false }
         return true
     }
-    
+
     // MARK: - Functions
-    
+
     func readableName(includeMatchingEmoji: Bool) -> String {
         return LogActionType.find(logActionTypeId: logActionTypeId).convertToReadableName(customActionName: logCustomActionName, includeMatchingEmoji: includeMatchingEmoji)
     }
-    
+
     func createBody() -> JSONRequestBody {
         var body: JSONRequestBody = [:]
         body[Constant.Key.logActionTypeId.rawValue] = .int(logActionTypeId)
         body[Constant.Key.logCustomActionName.rawValue] = .string(logCustomActionName)
         return body
-        
     }
 }

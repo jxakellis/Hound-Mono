@@ -9,7 +9,6 @@
 import Foundation
 
 enum SubscriptionGroup20965379Product: String, CaseIterable {
-
     // This order is specific, the lower indicies get sorted to the first positions
     case sixFamilyMembersOneYear = "com.jonathanxakellis.hound.sixfamilymembers.oneyear"
     case sixFamilyMembersSixMonth = "com.jonathanxakellis.hound.sixfamilymembers.sixmonth"
@@ -22,9 +21,8 @@ enum SubscriptionGroup20965379Product: String, CaseIterable {
 }
 
 final class Subscription: NSObject, NSCoding {
-    
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedTransactionId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.transactionId.rawValue)
         let decodedProductId = aDecoder.decodeOptionalString(forKey: Constant.Key.productId.rawValue)
@@ -46,7 +44,7 @@ final class Subscription: NSObject, NSCoding {
             internalAutoRenewProductId: decodedAutoRenewProductId
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
 
@@ -65,7 +63,7 @@ final class Subscription: NSObject, NSCoding {
         aCoder.encodeRigid(autoRenewStatus, forKey: Constant.Key.autoRenewStatus.rawValue)
         aCoder.encodeRigid(autoRenewProductId, forKey: Constant.Key.autoRenewProductId.rawValue)
     }
-    
+
     // MARK: - Properties
 
     /// Transaction Id that of the subscription purchase
@@ -114,7 +112,7 @@ final class Subscription: NSObject, NSCoding {
         self.autoRenewProductId = autoRenewProductId
         super.init()
     }
-    
+
     private convenience init(
         internalTransactionId: Int?,
         internalProductId: String?,
@@ -159,5 +157,4 @@ final class Subscription: NSObject, NSCoding {
             internalAutoRenewProductId: autoRenewProductId
         )
     }
-
 }

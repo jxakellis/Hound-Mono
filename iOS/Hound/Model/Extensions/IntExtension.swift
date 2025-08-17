@@ -22,10 +22,10 @@ extension Int {
             return "th"
         }
     }
-    
+
     /**
      Converts a `TimeInterval` to a human-readable string.
-     
+
      - Parameters:
        - capitalizeWords: If `true`, capitalizes the first letter of each time component.
        - abbreviationLevel: The abbreviation level to use (`.short`, `.medium`, or `.long`).

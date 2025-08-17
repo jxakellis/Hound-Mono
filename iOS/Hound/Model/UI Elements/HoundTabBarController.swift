@@ -9,15 +9,14 @@
 import UIKit
 
 class HoundTabBarController: UITabBarController, HoundUIProtocol, HoundUIKitProtocol {
-    
     // MARK: - HoundUIProtocol
-    
+
     var properties: JSONRequestBody = [:]
-    
+
     // MARK: - HoundUIProtocol
-    
+
     private var didSetupGeneratedViews = false
-    internal func setupGeneratedViews() {
+    func setupGeneratedViews() {
         guard !didSetupGeneratedViews else {
             HoundLogger.general.warning("SomeHoundView.setupGeneratedViews: Attempting to re-invoke setupGeneratedViews for \(String(describing: type(of: self)))")
             return
@@ -26,27 +25,25 @@ class HoundTabBarController: UITabBarController, HoundUIProtocol, HoundUIKitProt
         addSubViews()
         setupConstraints()
     }
-    
+
     private var didAddSubViews = false
-    internal func addSubViews() {
+    func addSubViews() {
         guard !didAddSubViews else {
             HoundLogger.general.warning("SomeHoundView.addSubViews: Attempting to re-invoke addSubViews for \(String(describing: type(of: self)))")
             return
         }
         didAddSubViews = true
-        return
     }
-    
+
     private var didSetupConstraints = false
-    internal func setupConstraints() {
+    func setupConstraints() {
         guard !didSetupConstraints else {
             HoundLogger.general.warning("SomeHoundView.setupConstraints: Attempting to re-invoke setupConstraints for \(String(describing: type(of: self)))")
             return
         }
         didSetupConstraints = true
-        return
     }
-    
+
     // MARK: - Properties
 
     /// If true, upon viewIsAppearing and viewDidDisappear, the viewController will add or remove itself from the presentation manager's global presenter stack
@@ -57,9 +54,9 @@ class HoundTabBarController: UITabBarController, HoundUIProtocol, HoundUIKitProt
             }
         }
     }
-    
+
     // MARK: - Main
-    
+
     override func loadView() {
         super.loadView()
         setupGeneratedViews()

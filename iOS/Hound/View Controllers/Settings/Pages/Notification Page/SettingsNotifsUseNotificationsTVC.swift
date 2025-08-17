@@ -13,24 +13,23 @@ protocol SettingsNotifsUseNotificationsTVCDelegate: AnyObject {
 }
 
 final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
-    
     // MARK: - Elements
-    
+
     private let headerLabel: HoundLabel = {
         let label = HoundLabel()
         label.text = "Use Notifications"
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         return label
     }()
-    
+
     private let isNotificationEnabledSwitch: HoundSwitch = {
         let uiSwitch = HoundSwitch(huggingPriority: 260, compressionResistancePriority: 260)
-        
+
         uiSwitch.isOn = UserConfiguration.isNotificationEnabled
-        
+
         return uiSwitch
     }()
-    
+
     private let descriptionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 240, compressionResistancePriority: 240)
         label.text = "Notifications help you stay up to date about the status of your dogs, reminders, and Hound family. "
@@ -41,10 +40,10 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
         label.textColor = UIColor.secondaryLabel
         return label
     }()
-    
-    @objc private func didToggleIsNotificationEnabled(_ sender: Any) {
+
+    @objc private func didToggleIsNotificationEnabled(_: Any) {
         let beforeUpdateIsNotificationEnabled = UserConfiguration.isNotificationEnabled
-        
+
         UNUserNotificationCenter.current().getNotificationSettings { permission in
             // needed as  UNUserNotificationCenter.current().getNotificationSettings on other thread
             DispatchQueue.main.async {
@@ -55,9 +54,9 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
                     // the switch has been manually flicked by the user to invoke this, so don't call synchronizeValues as that would cause the switch to be animated for a second time
                     self.synchronizeUseNotificationsDescriptionLabel()
                     self.delegate?.didToggleIsNotificationEnabled()
-                    
+
                     let body: JSONRequestBody = [Constant.Key.userConfigurationIsNotificationEnabled.rawValue: .bool(UserConfiguration.isNotificationEnabled)]
-                    
+
                     UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
                         guard responseStatus != .failureResponse else {
                             // Revert local values to previous state due to an error
@@ -69,21 +68,21 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
                     }
                 case .denied:
                     // nothing to update (as permissions denied) so we don't tell the server anything
-                    
+
                     // Permission is denied, so we want to flip the switch back to its proper off position
                     let switchDisableTimer = Timer(fire: Date().addingTimeInterval(0.25), interval: -1, repeats: false) { _ in
                         self.synchronizeValues(animated: true)
                     }
-                    
+
                     RunLoop.main.add(switchDisableTimer, forMode: .common)
-                    
+
                     // Attempt to re-direct the user to their iPhone's settings for Hound, so they can enable notifications
                     guard let url = URL(string: UIApplication.openSettingsURLString), UIApplication.shared.canOpenURL(url) else {
                         // If we can't redirect the user, then just user a generic pop-up
                         PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.notificationsDisabledTitle, subtitle: Constant.Visual.BannerText.notificationsDisabledSubtitle, style: .danger)
                         return
                     }
-                    
+
                     UIApplication.shared.open(url)
                 case .notDetermined:
                     // don't advise the user if they want to turn on notifications. we already know that the user wants to turn on notification because they just toggle a switch to turn them on
@@ -101,85 +100,85 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
                 }
             }
         }
-        
     }
-    
+
     // MARK: - Properties
-    
+
     static let reuseIdentifier = "SettingsNotifsUseNotificationsTVC"
-    
+
     private weak var delegate: SettingsNotifsUseNotificationsTVCDelegate?
-    
+
     // MARK: - Main
-    
+
     override func prepareForReuse() {
         super.prepareForReuse()
         synchronizeValues(animated: false)
     }
-    
+
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         synchronizeValues(animated: false)
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-    
+
     // MARK: - Setup
-    
+
     func setup(delegate: SettingsNotifsUseNotificationsTVCDelegate) {
         self.delegate = delegate
     }
-    
+
     // MARK: - Functions
-    
+
     /// Updates the displayed values to reflect the values stored.
     private func synchronizeValues(animated: Bool) {
         isNotificationEnabledSwitch.setOn(UserConfiguration.isNotificationEnabled, animated: animated)
-        
+
         synchronizeUseNotificationsDescriptionLabel()
     }
-    
+
     private func synchronizeUseNotificationsDescriptionLabel() {
         let dogCount = DogManager.globalDogManager?.dogs.count ?? 1
-        
+
         descriptionLabel.attributedText = {
             let message = NSMutableAttributedString(
                 string: "Notifications help you stay up to date about both the status of your dog\(dogCount <= 1 ? "" : "s") and Hound family. ",
                 attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
             )
-            
+
             if UserConfiguration.isNotificationEnabled == false {
                 message.append(NSMutableAttributedString(
                     string: "You can't modify the settings below until you enable notifications.",
-                    attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel])
+                    attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
+                )
                 )
             }
-            
+
             return message
         }()
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(headerLabel)
         contentView.addSubview(isNotificationEnabledSwitch)
         contentView.addSubview(descriptionLabel)
-        
+
         isNotificationEnabledSwitch.addTarget(self, action: #selector(didToggleIsNotificationEnabled), for: .valueChanged)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         // headerLabel
         NSLayoutConstraint.activate([
             headerLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
@@ -187,14 +186,14 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
             headerLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight),
             headerLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: contentView)
         ])
-        
+
         // isNotificationEnabledSwitch
         NSLayoutConstraint.activate([
             isNotificationEnabledSwitch.centerYAnchor.constraint(equalTo: headerLabel.centerYAnchor),
             isNotificationEnabledSwitch.leadingAnchor.constraint(equalTo: headerLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
             isNotificationEnabledSwitch.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
         ])
-        
+
         // descriptionLabel
         NSLayoutConstraint.activate([
             descriptionLabel.topAnchor.constraint(equalTo: headerLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
@@ -203,5 +202,4 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
             descriptionLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset)
         ])
     }
-    
 }

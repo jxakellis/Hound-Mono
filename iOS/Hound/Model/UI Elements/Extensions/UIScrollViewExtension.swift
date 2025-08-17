@@ -11,10 +11,10 @@ import UIKit
 extension UIScrollView {
     func onlyScrollIfBigger() {
         // Only bounce if content is larger
-        self.alwaysBounceVertical = false
+        alwaysBounceVertical = false
         // Allow bounce if scrollable
-        self.bounces = true
+        bounces = true
         // Default: scrolling is enabled if needed
-        self.isScrollEnabled = true
+        isScrollEnabled = true
     }
 }

@@ -13,7 +13,7 @@ extension UUID {
         guard let UUIDString = UUIDString else {
             return nil
         }
-        
+
         return UUID(uuidString: UUIDString)
     }
 }

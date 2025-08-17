@@ -18,19 +18,19 @@ enum TimeAgoQuickSelect: String, CaseIterable {
     case twoHoursAgo = "2 hrs ago"
     case fourHoursAgo = "4 hrs ago"
     case eightHoursAgo = "8 hrs ago"
-    
+
     static func optionsOccurringBeforeDate(startingPoint: Date, occurringOnOrBefore: Date) -> [TimeAgoQuickSelect] {
         return TimeAgoQuickSelect.allCases.filter { timeQuickSelectOption in
             guard let valueInSeconds = timeQuickSelectOption.valueInSeconds() else {
                 // If timeQuickSelectOption has no valueInSeconds, then assume it is a valid option (e.g. .custom)
                 return true
             }
-            
+
             // Important that this is a <= comparision. If you provide Date() for startingPoint and occurringOnOrBefore, then it isn't deterministic. Sometimes the Dates()s are the exact same, and sometimes they are off by a few microseconds.
             return startingPoint.addingTimeInterval(valueInSeconds) <= occurringOnOrBefore
         }
     }
-    
+
     /// Returns how many seconds ago the TimeAgoQuickSelect represents. .now represents 0.0 seconds ago, .fiveMinsAgo represents -300.0 seconds ago, and .custom represents nil
     func valueInSeconds() -> Double? {
         switch self {
@@ -66,19 +66,19 @@ enum AfterTimeQuickSelect: String, CaseIterable {
     case inTwoHours = "After 2 hrs"
     case inFourHours = "After 4 hrs"
     case inEightHours = "After 8 hrs"
-    
+
     static func optionsOccurringAfterDate(startingPoint: Date, occurringOnOrAfter: Date) -> [AfterTimeQuickSelect] {
         return AfterTimeQuickSelect.allCases.filter { timeQuickSelectOption in
             guard let valueInSeconds = timeQuickSelectOption.valueInSeconds() else {
                 // If timeQuickSelectOption has no valueInSeconds, then assume it is a valid option (e.g. .custom)
                 return true
             }
-            
+
             // Important that this is a >= comparision. If you provide Date() for startingPoint and occurringOnOrAfter, then it isn't deterministic. Sometimes the Dates()s are the exact same, and sometimes they are off by a few microseconds.
             return startingPoint.addingTimeInterval(valueInSeconds) >= occurringOnOrAfter
         }
     }
-    
+
     func time(startingPoint: Date) -> Date? {
         guard self != .now else {
             return Date()
@@ -86,14 +86,14 @@ enum AfterTimeQuickSelect: String, CaseIterable {
         guard self != .custom else {
             return nil
         }
-        
-        guard let valueInSeconds = self.valueInSeconds() else {
+
+        guard let valueInSeconds = valueInSeconds() else {
             return nil
         }
-        
+
         return startingPoint.addingTimeInterval(valueInSeconds)
     }
-    
+
     /// Returns how many seconds ago the TimeAgoQuickSelect represents. .now represents 0.0 seconds ago, .fiveMinsAgo represents -300.0 seconds ago, and .custom represents nil
     private func valueInSeconds() -> Double? {
         switch self {

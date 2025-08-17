@@ -9,15 +9,15 @@
 import Foundation
 
 enum AbbreviationLevel {
-    case short   // e.g. "5s"
-    case medium  // e.g. "5 sec"
-    case long    // e.g. "5 seconds"
+    case short // e.g. "5s"
+    case medium // e.g. "5 sec"
+    case long // e.g. "5 seconds"
 }
 
 extension Double {
     /**
      Converts a `Double` to a human-readable string.
-     
+
      - Parameters:
        - capitalizeWords: If `true`, capitalizes the first letter of each time component.
        - abbreviationLevel: The abbreviation level to use (`.short`, `.medium`, or `.long`).
@@ -30,19 +30,18 @@ extension Double {
         maxComponents: Int? = nil,
         enforceSequentialComponents: Bool = false
     ) -> String {
-        
         // Convert total seconds to absolute integer value for easier processing
-        let totalSeconds = abs(Int(self.rounded()))
-        
+        let totalSeconds = abs(Int(rounded()))
+
         // Split into time units (weeks, days, hours, minutes, seconds)
         let units: [(value: Int, short: String, medium: String, long: String)] = [
-            (totalSeconds / 604800, "w", "wk", "week"),                         // weeks
-            ((totalSeconds % 604800) / 86400, "d", "day", "day"),               // days
-            ((totalSeconds % 86400) / 3600, "h", "hr", "hour"),                 // hours
-            ((totalSeconds % 3600) / 60, "m", "min", "minute"),                 // minutes
-            (totalSeconds % 60, "s", "sec", "second")                           // seconds
+            (totalSeconds / 604_800, "w", "wk", "week"), // weeks
+            ((totalSeconds % 604_800) / 86400, "d", "day", "day"), // days
+            ((totalSeconds % 86400) / 3600, "h", "hr", "hour"), // hours
+            ((totalSeconds % 3600) / 60, "m", "min", "minute"), // minutes
+            (totalSeconds % 60, "s", "sec", "second") // seconds
         ]
-        
+
         // Helper function to format a single unit string according to abbreviation style
         func formattedUnit(value: Int, short: String, medium: String, long: String) -> String {
             switch abbreviationLevel {
@@ -54,21 +53,21 @@ extension Double {
                 return "\(value) \(value == 1 ? long : "\(long)s")"
             }
         }
-        
+
         var components: [String] = []
-        
+
         if enforceSequentialComponents {
             // Find the first nonzero unit (e.g., first is hours for 1h 5m)
             guard let firstNonzeroIndex = units.firstIndex(where: { $0.value > 0 }) else {
                 // All components are zero, show "0 seconds" in selected abbreviation style
                 return formattedUnit(value: 0, short: "s", medium: "sec", long: "second")
             }
-            
+
             let maxSequential = maxComponents ?? units.count
             var sequentialCount = 0
-            
+
             // Only add consecutive nonzero units after the first, stop if a zero is found
-            for i in firstNonzeroIndex..<units.count {
+            for i in firstNonzeroIndex ..< units.count {
                 let (value, short, medium, long) = units[i]
                 if value == 0 { break }
                 components.append(formattedUnit(value: value, short: short, medium: medium, long: long))
@@ -90,7 +89,7 @@ extension Double {
                 return formattedUnit(value: 0, short: "s", medium: "sec", long: "second")
             }
         }
-        
+
         // Apply capitalization if needed, then join with spaces
         return components
             .map { capitalizeWords ? $0.capitalized : $0.lowercased() }

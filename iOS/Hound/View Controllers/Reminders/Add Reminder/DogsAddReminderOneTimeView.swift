@@ -1,5 +1,5 @@
 //
-//  DogsAddReminderOneTimeVC.swift
+//  DogsAddReminderOneTimeView.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 5/30/21.
@@ -14,44 +14,43 @@ protocol DogsAddReminderOneTimeViewDelegate: AnyObject {
 }
 
 final class DogsAddReminderOneTimeView: HoundView {
-    
     // MARK: - Elements
-    
+
     private lazy var oneTimeDatePicker: HoundDatePicker = {
         let datePicker = HoundDatePicker(huggingPriority: 240, compressionResistancePriority: 260)
         datePicker.datePickerMode = .dateAndTime
         datePicker.preferredDatePickerStyle = .wheels
         datePicker.minuteInterval = Constant.Development.minuteInterval
-        
+
         datePicker.date = Date.roundDate(targetDate: Date(), roundingInterval: Double(60 * datePicker.minuteInterval), roundingMethod: .up)
-        
+
         // they can't choose a one time alarm that isn't in the future, otherwise there is no point
         datePicker.minimumDate = Date.roundDate(targetDate: Date(), roundingInterval: Double(60 * datePicker.minuteInterval), roundingMethod: .up)
-        
+
         datePicker.addTarget(self, action: #selector(didUpdateOneTimeDatePicker), for: .valueChanged)
-        
+
         return datePicker
     }()
-    
-    @objc private func didUpdateOneTimeDatePicker(_ sender: Any) {
+
+    @objc private func didUpdateOneTimeDatePicker(_: Any) {
         delegate?.didUpdateDescriptionLabel()
         delegate?.willDismissKeyboard()
     }
-    
+
     // MARK: - Properties
-    
+
     private weak var delegate: DogsAddReminderOneTimeViewDelegate?
     private(set) var currentTimeZone: TimeZone = .current
-    
+
     private var oneTimeDate: Date {
         oneTimeDatePicker.date
     }
-    
+
     /// One-time component represented by the current UI state.
     var currentComponent: OneTimeComponents {
         OneTimeComponents(oneTimeDate: oneTimeDate)
     }
-    
+
     var descriptionLabelText: String {
         let formatter = DateFormatter()
         formatter.dateStyle = .long
@@ -60,9 +59,9 @@ final class DogsAddReminderOneTimeView: HoundView {
         let dateString = formatter.string(from: oneTimeDatePicker.date)
         return "Reminder will sound once on \(dateString) then automatically delete"
     }
-    
+
     // MARK: - Setup
-    
+
     func setup(
         delegate: DogsAddReminderOneTimeViewDelegate,
         components: OneTimeComponents?,
@@ -76,27 +75,27 @@ final class DogsAddReminderOneTimeView: HoundView {
         }
         delegate.didUpdateDescriptionLabel()
     }
-    
+
     // MARK: - Time Zone
-    
+
     func updateDisplayedTimeZone(_ newTimeZone: TimeZone) {
         guard newTimeZone != currentTimeZone else { return }
-        
+
         currentTimeZone = newTimeZone
         oneTimeDatePicker.timeZone = newTimeZone
         delegate?.didUpdateDescriptionLabel()
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func addSubViews() {
         super.addSubViews()
         addSubview(oneTimeDatePicker)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         // oneTimeDatePicker
         NSLayoutConstraint.activate([
             oneTimeDatePicker.topAnchor.constraint(equalTo: topAnchor),
@@ -107,5 +106,4 @@ final class DogsAddReminderOneTimeView: HoundView {
             oneTimeDatePicker.createMaxHeight(Constant.Constraint.Input.megaDatePickerMaxHeight)
         ])
     }
-    
 }

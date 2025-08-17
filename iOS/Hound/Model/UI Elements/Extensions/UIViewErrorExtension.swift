@@ -23,7 +23,6 @@ private var originalCornerRadiusKey: UInt8 = 4
 private var originalCornerCurveKey: UInt8 = 5
 
 extension UIView {
-
     /// Optional message describing an input error. Setting a non-nil value
     /// outlines the view in red and displays the message below it. Setting to
     /// `nil` removes the error UI.
@@ -39,6 +38,7 @@ extension UIView {
             showErrorMessage(message)
         }
     }
+
     var errorMessageChangesBorder: Bool {
         get {
             (objc_getAssociatedObject(self, &errorMessageChangesBorderKey) as? Bool) ?? true
@@ -61,12 +61,12 @@ extension UIView {
             objc_setAssociatedObject(self, &houndErrorLabelKey, newLabel, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             label = newLabel
 
-            if let superview = self.superview {
+            if let superview = superview {
                 superview.addSubview(newLabel)
                 NSLayoutConstraint.activate([
-                    newLabel.topAnchor.constraint(equalTo: self.bottomAnchor),
-                    newLabel.leadingAnchor.constraint(equalTo: self.leadingAnchor),
-                    newLabel.trailingAnchor.constraint(equalTo: self.trailingAnchor)
+                    newLabel.topAnchor.constraint(equalTo: bottomAnchor),
+                    newLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
+                    newLabel.trailingAnchor.constraint(equalTo: trailingAnchor)
                 ])
             }
         }
@@ -77,7 +77,7 @@ extension UIView {
         if objc_getAssociatedObject(self, &originalBorderWidthKey) == nil {
             objc_setAssociatedObject(self, &originalBorderWidthKey, layer.borderWidth, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
-        
+
         if let styleable = self as? HoundBorderStylable {
             if objc_getAssociatedObject(self, &originalBorderColorKey) == nil {
                 objc_setAssociatedObject(self, &originalBorderColorKey, styleable.borderColor, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
@@ -98,7 +98,7 @@ extension UIView {
                 objc_setAssociatedObject(self, &originalCornerCurveKey, layer.cornerCurve, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             }
         }
-        
+
         guard errorMessageChangesBorder else {
             return
         }
@@ -119,7 +119,7 @@ extension UIView {
             label.removeFromSuperview()
             objc_setAssociatedObject(self, &houndErrorLabelKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
-        
+
         guard errorMessageChangesBorder else {
             return
         }

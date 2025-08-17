@@ -9,9 +9,8 @@
 import UIKit
 
 final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
-    
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         guard
             let logActionTypes: [LogActionType] = aDecoder.decodeOptionalObject(forKey: Constant.Key.logActionType.rawValue),
@@ -36,10 +35,10 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             mappingLogActionTypeLogAttributeType: mappingLogActionTypeLogAttributeType
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(logActionTypes, forKey: Constant.Key.logActionType.rawValue)
         aCoder.encodeRigid(reminderActionTypes, forKey: Constant.Key.reminderActionType.rawValue)
         aCoder.encodeRigid(mappingLogActionTypeReminderActionType, forKey: Constant.Key.mappingLogActionTypeReminderActionType.rawValue)
@@ -49,16 +48,16 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         aCoder.encodeRigid(logAttributeOptions, forKey: Constant.Key.logAttributeOption.rawValue)
         aCoder.encodeRigid(mappingLogActionTypeLogAttributeType, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue)
     }
-    
+
     // MARK: - UserDefaultPersistable
-    
+
     /// Persists all of the LocalConfiguration variables and the globalGlobalTypes to the specified UserDefaults
     static func persist(toUserDefaults: UserDefaults) {
         guard let globalTypes = GlobalTypes.shared else {
             HoundLogger.general.error("GlobalTypes.persist: GlobalTypes.shared is nil, cannot persist to UserDefaults")
             return
         }
-        
+
         do {
             let dataGlobalTypes = try NSKeyedArchiver.archivedData(withRootObject: globalTypes, requiringSecureCoding: false)
             toUserDefaults.set(dataGlobalTypes, forKey: Constant.Key.globalTypes.rawValue)
@@ -67,7 +66,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             HoundLogger.general.error("GlobalTypes.persist: Failed to persist globalTypes with NSKeyedArchiver: \(error)")
         }
     }
-    
+
     /// Load all of the LocalConfiguration variables and the globalGlobalTypes from the specified UserDefaults
     static func load(fromUserDefaults: UserDefaults) {
         guard let dataGlobalTypes = fromUserDefaults.data(forKey: Constant.Key.globalTypes.rawValue) else {
@@ -97,9 +96,9 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             PersistenceManager.clearDogManagerStorage()
         }
     }
-    
+
     // MARK: - Properties
-    
+
     private(set) var logActionTypes: [LogActionType]
     private(set) var reminderActionTypes: [ReminderActionType]
     private(set) var mappingLogActionTypeReminderActionType: [MappingLogActionTypeReminderActionType]
@@ -108,11 +107,11 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     private(set) var logAttributeTypes: [LogAttributeType]
     private(set) var logAttributeOptions: [LogAttributeOption]
     private(set) var mappingLogActionTypeLogAttributeType: [MappingLogActionTypeLogAttributeType]
-    
+
     static var shared: GlobalTypes!
-    
+
     // MARK: - Initialization
-    
+
     init(
         logActionTypes: [LogActionType],
         reminderActionTypes: [ReminderActionType],
@@ -158,7 +157,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         }
         super.init()
     }
-    
+
     convenience init?(fromBody: JSONResponseBody) {
         guard
             let logActionTypeArr = fromBody[Constant.Key.logActionType.rawValue] as? [JSONResponseBody],
@@ -173,7 +172,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             HoundLogger.general.error("GlobalTypes.init: Unable to decode types for GlobalTypes. fromBody is as follows \(fromBody)")
             return nil
         }
-        
+
         let latMapped = logActionTypeArr.compactMap { LogActionType(fromBody: $0) }
         let ratMapped = reminderActionTypeArr.compactMap { ReminderActionType(fromBody: $0) }
         let mlatratMapped = mappingLogActionTypeReminderActionTypeArr.compactMap { MappingLogActionTypeReminderActionType(fromBody: $0) }
@@ -182,7 +181,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         let lattMapped = logAttributeTypeArr.compactMap { LogAttributeType(fromBody: $0) }
         let laoMapped = logAttributeOptionArr.compactMap { LogAttributeOption(fromBody: $0) }
         let mlatlatMapped = mappingLogActionTypeLogAttributeTypeArr.compactMap { MappingLogActionTypeLogAttributeType(fromBody: $0) }
-        
+
         self.init(
             logActionTypes: latMapped,
             reminderActionTypes: ratMapped,

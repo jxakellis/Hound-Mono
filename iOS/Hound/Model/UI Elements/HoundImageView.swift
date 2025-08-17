@@ -9,13 +9,12 @@
 import UIKit
 
 class HoundImageView: UIImageView, HoundUIProtocol, HoundDynamicCorners {
-    
     // MARK: - HoundUIProtocol
-    
+
     var properties: JSONRequestBody = [:]
-    
+
     // MARK: - Properties
-    
+
     var staticCornerRadius: CGFloat? = Constant.Visual.Layer.defaultCornerRadius
     /// If true, self.layer.cornerRadius = self.bounds.height / 2 is applied upon bounds change. Otherwise, self.layer.cornerRadius = 0 is applied upon bounds change.
     var shouldRoundCorners: Bool = false {
@@ -23,35 +22,36 @@ class HoundImageView: UIImageView, HoundUIProtocol, HoundDynamicCorners {
             updateCornerRounding()
         }
     }
-    
+
     // MARK: - Override Properties
-    
+
     /// Resize corner radius when the bounds change
     override var bounds: CGRect {
         didSet {
             updateCornerRounding()
-            self.updateScaleImagePointSize()
-            self.checkForOversizedFrame()
+            updateScaleImagePointSize()
+            checkForOversizedFrame()
         }
     }
-    
+
     override var image: UIImage? {
         didSet {
-            self.updateScaleImagePointSize()
+            updateScaleImagePointSize()
         }
     }
-    
+
     var shouldAutoAdjustAlpha = false {
         didSet {
             guard let preAdjustmentAlpha = preAdjustmentAlpha else {
                 return
             }
-            
+
             // adjust super.alpha to avoid triggering our self.alpha override
             super.alpha = preAdjustmentAlpha
             self.preAdjustmentAlpha = nil
         }
     }
+
     private var preAdjustmentAlpha: CGFloat?
     override var isUserInteractionEnabled: Bool {
         didSet {
@@ -64,78 +64,77 @@ class HoundImageView: UIImageView, HoundUIProtocol, HoundDynamicCorners {
             }
         }
     }
-    
+
     override var alpha: CGFloat {
         didSet {
-            self.preAdjustmentAlpha = alpha
+            preAdjustmentAlpha = alpha
         }
     }
-    
+
     // MARK: - Main
-    
+
     init(huggingPriority: Float = UILayoutPriority.defaultLow.rawValue, compressionResistancePriority: Float = UILayoutPriority.defaultLow.rawValue) {
         super.init(frame: .zero)
-        self.setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .horizontal)
-        self.setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .vertical)
-        self.setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .horizontal)
-        self.setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .vertical)
-        self.applyDefaultSetup()
+        setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .horizontal)
+        setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .vertical)
+        setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .horizontal)
+        setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .vertical)
+        applyDefaultSetup()
     }
-    
+
     init() {
         super.init(frame: .zero)
         let priority = UILayoutPriority.defaultLow.rawValue
-        self.setContentHuggingPriority(UILayoutPriority(priority), for: .horizontal)
-        self.setContentHuggingPriority(UILayoutPriority(priority), for: .vertical)
-        self.setContentCompressionResistancePriority(UILayoutPriority(priority), for: .horizontal)
-        self.setContentCompressionResistancePriority(UILayoutPriority(priority), for: .vertical)
-        self.applyDefaultSetup()
+        setContentHuggingPriority(UILayoutPriority(priority), for: .horizontal)
+        setContentHuggingPriority(UILayoutPriority(priority), for: .vertical)
+        setContentCompressionResistancePriority(UILayoutPriority(priority), for: .horizontal)
+        setContentCompressionResistancePriority(UILayoutPriority(priority), for: .vertical)
+        applyDefaultSetup()
     }
-    
+
     override init(image: UIImage?) {
         super.init(image: image)
-        self.applyDefaultSetup()
+        applyDefaultSetup()
     }
-    
+
     override init(image: UIImage?, highlightedImage: UIImage?) {
         super.init(image: image, highlightedImage: highlightedImage)
-        self.applyDefaultSetup()
+        applyDefaultSetup()
     }
-    
+
     override init(frame: CGRect) {
         super.init(frame: frame)
-        self.applyDefaultSetup()
+        applyDefaultSetup()
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-    
+
     override func layoutSubviews() {
         super.layoutSubviews()
         checkForOversizedFrame()
     }
-    
+
     // MARK: - Functions
-    
+
     private func applyDefaultSetup() {
-        self.contentMode = .scaleAspectFit
-        self.translatesAutoresizingMaskIntoConstraints = false
-        
+        contentMode = .scaleAspectFit
+        translatesAutoresizingMaskIntoConstraints = false
+
         HoundSizeDebugView.install(on: self)
-        
+
         updateCornerRounding()
         updateScaleImagePointSize()
     }
-    
+
     /// If there is a current, symbol image, scales its point size to the smallest dimension of bounds
     private func updateScaleImagePointSize() {
         guard let image = image, image.isSymbolImage == true else { return }
-        
+
         let smallestDimension = bounds.height <= bounds.width ? bounds.height : bounds.width
-        
-        super.image = image.applyingSymbolConfiguration(UIImage.SymbolConfiguration.init(pointSize: smallestDimension))
+
+        super.image = image.applyingSymbolConfiguration(UIImage.SymbolConfiguration(pointSize: smallestDimension))
     }
-    
 }

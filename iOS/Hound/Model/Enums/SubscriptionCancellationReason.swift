@@ -9,7 +9,6 @@
 import Foundation
 
 enum SubscriptionCancellationReason: CaseIterable {
-    
     case tooExpensive
     case lackingKeyFeatures
     case foundBetterAlternative
@@ -18,7 +17,7 @@ enum SubscriptionCancellationReason: CaseIterable {
     case tooManyBugs
     case updateMadeThingsWorse
     case somethingElse
-    
+
     /// The standardized, internal readable value that corresponds to each case, e.g. "tooExpensive" for .tooExpensive
     var internalValue: String {
         switch self {
@@ -40,7 +39,7 @@ enum SubscriptionCancellationReason: CaseIterable {
             return "somethingElse"
         }
     }
-    
+
     /// The readable value that corresponds to each case, e.g. "Too Expensive 💸" for .tooExpensive
     var readableValue: String {
         switch self {
@@ -62,5 +61,4 @@ enum SubscriptionCancellationReason: CaseIterable {
             return "Something Else 📝"
         }
     }
-    
 }

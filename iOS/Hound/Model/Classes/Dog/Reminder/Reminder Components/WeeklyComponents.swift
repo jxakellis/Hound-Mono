@@ -16,55 +16,55 @@ enum Weekday: Int, CaseIterable, Comparable {
     case thursday
     case friday
     case saturday
-    
+
     var shortAbbreviation: String {
         switch self {
-        case .sunday:    return "Su"
-        case .monday:    return "M"
-        case .tuesday:   return "Tu"
+        case .sunday: return "Su"
+        case .monday: return "M"
+        case .tuesday: return "Tu"
         case .wednesday: return "W"
-        case .thursday:  return "Th"
-        case .friday:    return "F"
-        case .saturday:  return "Sa"
+        case .thursday: return "Th"
+        case .friday: return "F"
+        case .saturday: return "Sa"
         }
     }
+
     var longName: String {
         switch self {
-        case .sunday:    return "Sunday"
-        case .monday:    return "Monday"
-        case .tuesday:   return "Tuesday"
+        case .sunday: return "Sunday"
+        case .monday: return "Monday"
+        case .tuesday: return "Tuesday"
         case .wednesday: return "Wednesday"
-        case .thursday:  return "Thursday"
-        case .friday:    return "Friday"
-        case .saturday:  return "Saturday"
+        case .thursday: return "Thursday"
+        case .friday: return "Friday"
+        case .saturday: return "Saturday"
         }
     }
-    
+
     static func < (lhs: Weekday, rhs: Weekday) -> Bool { lhs.rawValue < rhs.rawValue }
 }
 
 final class WeeklyComponents: NSObject, NSCoding, NSCopying {
-    
     // MARK: - NSCopying
-    
-    func copy(with zone: NSZone? = nil) -> Any {
+
+    func copy(with _: NSZone? = nil) -> Any {
         let copy = WeeklyComponents()
-        copy.zonedSunday = self.zonedSunday
-        copy.zonedMonday = self.zonedMonday
-        copy.zonedTuesday = self.zonedTuesday
-        copy.zonedWednesday = self.zonedWednesday
-        copy.zonedThursday = self.zonedThursday
-        copy.zonedFriday = self.zonedFriday
-        copy.zonedSaturday = self.zonedSaturday
-        copy.zonedHour = self.zonedHour
-        copy.zonedMinute = self.zonedMinute
-        copy.skippedDate = self.skippedDate
-        
+        copy.zonedSunday = zonedSunday
+        copy.zonedMonday = zonedMonday
+        copy.zonedTuesday = zonedTuesday
+        copy.zonedWednesday = zonedWednesday
+        copy.zonedThursday = zonedThursday
+        copy.zonedFriday = zonedFriday
+        copy.zonedSaturday = zonedSaturday
+        copy.zonedHour = zonedHour
+        copy.zonedMinute = zonedMinute
+        copy.skippedDate = skippedDate
+
         return copy
     }
-    
+
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         let zonedSunday = aDecoder.decodeOptionalBool(forKey: Constant.Key.weeklyZonedSunday.rawValue)
         let zonedMonday = aDecoder.decodeOptionalBool(forKey: Constant.Key.weeklyZonedMonday.rawValue)
@@ -76,7 +76,7 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         let zonedHour = aDecoder.decodeOptionalInteger(forKey: Constant.Key.weeklyZonedHour.rawValue)
         let zonedMinute = aDecoder.decodeOptionalInteger(forKey: Constant.Key.weeklyZonedMinute.rawValue)
         let skippedDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.weeklySkippedDate.rawValue)
-        
+
         self.init(
             zonedSunday: zonedSunday,
             zonedMonday: zonedMonday,
@@ -90,10 +90,10 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
             skippedDate: skippedDate
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(zonedSunday, forKey: Constant.Key.weeklyZonedSunday.rawValue)
         aCoder.encodeRigid(zonedMonday, forKey: Constant.Key.weeklyZonedMonday.rawValue)
         aCoder.encodeRigid(zonedTuesday, forKey: Constant.Key.weeklyZonedTuesday.rawValue)
@@ -107,7 +107,7 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
             aCoder.encodeRigid(skippedDate, forKey: Constant.Key.weeklySkippedDate.rawValue)
         }
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? WeeklyComponents else {
             return false
@@ -125,9 +125,9 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         if skippedDate != other.skippedDate { return false }
         return true
     }
-    
+
     // MARK: - Properties
-    
+
     private var zonedSunday: Bool = true
     private var zonedMonday: Bool = true
     private var zonedTuesday: Bool = true
@@ -146,6 +146,7 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         if zonedSaturday { weekdays.append(.saturday) }
         return weekdays
     }
+
     @discardableResult
     func setZonedWeekdays(_ weekdays: [Weekday]) -> Bool {
         guard !weekdays.isEmpty else {
@@ -160,22 +161,22 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         zonedSaturday = weekdays.contains(.saturday)
         return true
     }
-    
+
     var zonedHour: Int = Constant.Class.ReminderComponent.defaultZonedHour
     var zonedMinute: Int = Constant.Class.ReminderComponent.defaultZonedMinute
-    
+
     /// The date at which the user changed the isSkipping to true.  If is skipping is true, then a certain log date was appended. If unskipped, then we have to remove that previously added log. Slight caveat: if the skip log was modified (by the user changing its date) we don't remove it.
     var skippedDate: Date?
     var isSkipping: Bool {
         skippedDate != nil
     }
-    
+
     // MARK: - Main
-    
+
     override init() {
         super.init()
     }
-    
+
     convenience init(
         zonedSunday: Bool? = nil,
         zonedMonday: Bool? = nil,
@@ -200,7 +201,7 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         self.zonedMinute = zonedMinute ?? self.zonedMinute
         self.skippedDate = skippedDate ?? self.skippedDate
     }
-    
+
     convenience init(fromBody: JSONResponseBody, componentToOverride: WeeklyComponents?) {
         let weeklyZonedSunday: Bool? = fromBody[Constant.Key.weeklyZonedSunday.rawValue] as? Bool ?? componentToOverride?.zonedSunday
         let weeklyZonedMonday: Bool? = fromBody[Constant.Key.weeklyZonedMonday.rawValue] as? Bool ?? componentToOverride?.zonedMonday
@@ -212,7 +213,7 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         let weeklyZonedHour: Int? = fromBody[Constant.Key.weeklyZonedHour.rawValue] as? Int ?? componentToOverride?.zonedHour
         let weeklyZonedMinute: Int? = fromBody[Constant.Key.weeklyZonedMinute.rawValue] as? Int ?? componentToOverride?.zonedMinute
         let weeklySkippedDate: Date? = (fromBody[Constant.Key.weeklySkippedDate.rawValue] as? String)?.formatISO8601IntoDate() ?? componentToOverride?.skippedDate
-        
+
         self.init(
             zonedSunday: weeklyZonedSunday,
             zonedMonday: weeklyZonedMonday,
@@ -226,33 +227,33 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
             skippedDate: weeklySkippedDate
         )
     }
-    
+
     // MARK: - Functions
-    
+
     func localTimeOfDay(reminderExecutionBasis: Date, reminderTimeZone: TimeZone, displayTimeZone: TimeZone? = nil) -> (hour: Int, minute: Int) {
         let referenceDate = notSkippingExecutionDate(
             reminderExecutionBasis: reminderExecutionBasis,
             reminderTimeZone: reminderTimeZone
         )
-        
+
         return reminderTimeZone.convert(hour: zonedHour, minute: zonedMinute, to: displayTimeZone ?? reminderTimeZone, referenceDate: referenceDate ?? reminderExecutionBasis)
     }
-    
+
     func localWeekdays(reminderExecutionBasis: Date, reminderTimeZone: TimeZone, displayTimeZone: TimeZone? = nil) -> [Weekday] {
         let referenceDate = notSkippingExecutionDate(
             reminderExecutionBasis: reminderExecutionBasis,
             reminderTimeZone: reminderTimeZone
         )
-        
+
         return reminderTimeZone.convert(weekdays: zonedWeekdays, hour: zonedHour, minute: zonedMinute, to: displayTimeZone ?? reminderTimeZone, referenceDate: referenceDate ?? reminderExecutionBasis)
     }
-    
+
     func readableDaysOfWeek(reminderExecutionBasis: Date, reminderTimeZone: TimeZone, displayTimeZone: TimeZone? = nil) -> String {
         let referenceDate = notSkippingExecutionDate(
             reminderExecutionBasis: reminderExecutionBasis,
             reminderTimeZone: reminderTimeZone
         )
-        
+
         let mappedWeekdays = reminderTimeZone.convert(
             weekdays: zonedWeekdays,
             hour: zonedHour,
@@ -269,26 +270,26 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
             return mappedWeekdays.sorted().map { abbreviate ? $0.shortAbbreviation : $0.longName }.joined(separator: ", ")
         }
     }
-    
+
     func readableTimeOfDay(reminderExecutionBasis: Date, reminderTimeZone: TimeZone, displayTimeZone: TimeZone? = nil) -> String {
         let referenceDate = notSkippingExecutionDate(
             reminderExecutionBasis: reminderExecutionBasis,
             reminderTimeZone: reminderTimeZone
         )
-        
+
         let (hour, minute) = reminderTimeZone.convert(hour: zonedHour, minute: zonedMinute, to: displayTimeZone ?? reminderTimeZone, referenceDate: referenceDate ?? reminderExecutionBasis)
         return String.convert(hour: hour, minute: minute)
     }
-    
+
     func readableRecurrance(reminderExecutionBasis: Date, reminderTimeZone: TimeZone, displayTimeZone: TimeZone? = nil) -> String {
         let readableDaysOfWeek = readableDaysOfWeek(reminderExecutionBasis: reminderExecutionBasis, reminderTimeZone: reminderTimeZone, displayTimeZone: displayTimeZone)
         let readableTimeOfDay = readableTimeOfDay(reminderExecutionBasis: reminderExecutionBasis, reminderTimeZone: reminderTimeZone, displayTimeZone: displayTimeZone)
-    
+
         return readableDaysOfWeek.appending(" at \(readableTimeOfDay)")
     }
-    
+
     // MARK: - Mutation
-    
+
     /// Updates the component using a date in the provided time zone and a set of weekdays.
     /// - Returns: `true` if weekdays were valid and applied.
     @discardableResult
@@ -299,16 +300,16 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         zonedMinute = comps.minute ?? zonedMinute
         return setZonedWeekdays(weekdays)
     }
-    
+
     // MARK: - Timing
-    
+
     /// Determines the next execution date, considering isSkipping state, based on `reminderTimeZone`.
     func nextExecutionDate(reminderExecutionBasis: Date, reminderTimeZone: TimeZone) -> Date? {
         return isSkipping
-        ? skippingExecutionDate(reminderExecutionBasis: reminderExecutionBasis, reminderTimeZone: reminderTimeZone)
-        : notSkippingExecutionDate(reminderExecutionBasis: reminderExecutionBasis, reminderTimeZone: reminderTimeZone)
+            ? skippingExecutionDate(reminderExecutionBasis: reminderExecutionBasis, reminderTimeZone: reminderTimeZone)
+            : notSkippingExecutionDate(reminderExecutionBasis: reminderExecutionBasis, reminderTimeZone: reminderTimeZone)
     }
-    
+
     /// Finds the next execution date after `reminderExecutionBasis`, using zoned weekdays/hours/minutes in the specified `reminderTimeZone`.
     /// Skipping state is NOT factored in.
     /// - Returns: The closest valid future execution date (or default date if none found).
@@ -316,7 +317,7 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         let futureDates = futureExecutionDates(reminderExecutionBasis: reminderExecutionBasis, reminderTimeZone: reminderTimeZone)
         return futureDates.first(where: { $0 > reminderExecutionBasis })
     }
-    
+
     /// If a reminder is skipping, find the next soonest execution date after the skipped one.
     /// Returns: The next valid execution date strictly after the skipped one, or default date if none found.
     private func skippingExecutionDate(reminderExecutionBasis: Date, reminderTimeZone: TimeZone) -> Date? {
@@ -326,13 +327,13 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         let futureDates = futureExecutionDates(reminderExecutionBasis: reminderExecutionBasis, reminderTimeZone: reminderTimeZone)
         return futureDates.first(where: { $0 > nextExecution })
     }
-    
+
     /// Finds the most recent valid execution date strictly before `reminderExecutionBasis`
     /// based on the component's zoned weekdays, hour, and minute, in the specified `reminderTimeZone`.
     /// Robust to DST and ambiguous/skipped times.
     func previousExecutionDate(reminderExecutionBasis: Date, reminderTimeZone: TimeZone) -> Date? {
         let calendar = Calendar.fromZone(reminderTimeZone)
-        
+
         let searchBasis = reminderExecutionBasis.addingTimeInterval(-1)
         var latestPrevious: Date?
         // Try all active weekdays to find the most recent valid date < basis
@@ -342,7 +343,7 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
             components.hour = zonedHour
             components.minute = zonedMinute
             components.second = 0
-            
+
             // Use direction: .backward to get previous matching
             if let previous = calendar.nextDate(
                 after: searchBasis,
@@ -362,7 +363,7 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         // Return the latest found or your chosen default
         return latestPrevious
     }
-    
+
     /// Computes the next three valid execution dates (in strict chronological order) in the specified source time zone,
     /// using the object's zoned weekdays, hour, and minute, relative to `reminderExecutionBasis`.
     /// This function is robust to DST changes, ambiguous times, and ensures results are always valid for the zone provided.
@@ -370,9 +371,9 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         let calendar = Calendar.fromZone(reminderTimeZone)
         var dates: [Date] = []
         var searchBasis = reminderExecutionBasis
-        
+
         // Compute the next 3 valid, non-ambiguous, non-skipped occurrences.
-        for _ in 0..<3 {
+        for _ in 0 ..< 3 {
             var soonest: Date?
             for zonedWeekday in zonedWeekdays {
                 var components = DateComponents()
@@ -380,7 +381,7 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
                 components.hour = zonedHour
                 components.minute = zonedMinute
                 components.second = 0
-                
+
                 // Use .nextTimePreservingSmallerComponents to handle DST and real-world scheduling.
                 if let next = calendar.nextDate(
                     after: searchBasis,
@@ -407,12 +408,12 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
             }
         }
         return dates.sorted { d1, d2 in
-            return d1 < d2
+            d1 < d2
         }
     }
-    
+
     // MARK: - Request
-    
+
     func createBody() -> JSONRequestBody {
         var body: JSONRequestBody = [:]
         body[Constant.Key.weeklyZonedSunday.rawValue] = .bool(zonedSunday)

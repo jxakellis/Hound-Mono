@@ -10,7 +10,6 @@ import Foundation
 
 /// Static wrapper for retrieving the latest app version from the server.
 enum LatestAppVersionRequest {
-
     static var baseURL: URL { RequestUtils.baseURL.appendingPathComponent("/latestVersion") }
 
     @discardableResult static func get(

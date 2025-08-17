@@ -1,5 +1,5 @@
 //
-//  SettingsNotifsTableHeaderV.swift
+//  PageSheetHeaderFooterView.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 7/30/23.
@@ -9,24 +9,23 @@
 import UIKit
 
 class PageSheetHeaderFooterView: HoundHeaderFooterView {
-    
     // MARK: - Elements
-    
+
     private let pageSheetHeaderView = HoundPageSheetHeaderView()
-    
+
     // MARK: - Setup
-    
+
     func setup(title: String) {
         pageSheetHeaderView.pageHeaderLabel.text = title
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(pageSheetHeaderView)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
         NSLayoutConstraint.activate([
@@ -37,5 +36,4 @@ class PageSheetHeaderFooterView: HoundHeaderFooterView {
             pageSheetHeaderView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
         ])
     }
-    
 }

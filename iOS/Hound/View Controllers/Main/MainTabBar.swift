@@ -9,7 +9,6 @@
 import UIKit
 
 final class MainTabBar: UITabBar {
-
     // MARK: - Properties
 
     private var shapeLayer: CAShapeLayer?
@@ -17,20 +16,20 @@ final class MainTabBar: UITabBar {
 
     // MARK: - Main
 
-    override func draw(_ rect: CGRect) {
+    override func draw(_: CGRect) {
         addShape()
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        self.isTranslucent = true
-        self.layer.cornerRadius = Constant.Visual.Layer.imageCoveringViewCornerRadius
-        self.layer.cornerCurve = .continuous
+        isTranslucent = true
+        layer.cornerRadius = Constant.Visual.Layer.imageCoveringViewCornerRadius
+        layer.cornerCurve = .continuous
     }
-    
+
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
-        
+
         // UI has changed its appearance to dark/light mode
         if #available(iOS 13.0, *), traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
             // same as addShape
@@ -45,13 +44,11 @@ final class MainTabBar: UITabBar {
     private func addShape() {
         let shapeLayer = CAShapeLayer()
 
-        shapeLayer.path = {
-            UIBezierPath(
-                roundedRect: bounds,
-                byRoundingCorners: [.topLeft, .topRight],
-                cornerRadii: CGSize(width: radii, height: 0.0)
-            ).cgPath
-        }()
+        shapeLayer.path = UIBezierPath(
+            roundedRect: bounds,
+            byRoundingCorners: [.topLeft, .topRight],
+            cornerRadii: CGSize(width: radii, height: 0.0)
+        ).cgPath
         // same as traitCollectionDidChange
         shapeLayer.strokeColor = UIColor.systemGray4.cgColor
         shapeLayer.fillColor = UIColor.systemBackground.cgColor
@@ -71,5 +68,4 @@ final class MainTabBar: UITabBar {
 
         self.shapeLayer = shapeLayer
     }
-
 }

@@ -13,68 +13,67 @@ protocol SettingsSubscriptionCancelSuggestionsVCDelegate: AnyObject {
 }
 
 final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, UITextViewDelegate {
-    
     // MARK: - UITextViewDelegate
-    
+
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
         // Don't allow new lines; treat as "done"
         guard text != "\n" else {
-            self.dismissKeyboard()
+            dismissKeyboard()
             return false
         }
-        
+
         let currentText = textView.text ?? ""
         guard let stringRange = Range(range, in: currentText) else { return false }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
         return updatedText.count <= Constant.Class.Feedback.subscriptionCancellationSuggestionCharacterLimit
     }
-    
+
     // MARK: - Elements
 
     private let pageHeaderView: HoundPageSheetHeaderView = {
         let view = HoundPageSheetHeaderView(huggingPriority: 350, compressionResistancePriority: 350)
         view.useLeftTextAlignment = false
-        
+
         view.pageHeaderLabel.text = "Sorry to See You Go!"
         view.pageHeaderLabel.textColor = UIColor.systemBackground
-        
+
         view.isDescriptionEnabled = true
         view.pageDescriptionLabel.text = "What could we do to improve?"
         view.pageDescriptionLabel.textColor = UIColor.systemBackground
-        
+
         view.backButton.tintColor = UIColor.systemBackground
         view.backButton.backgroundCircleTintColor = nil
-        
+
         return view
     }()
-    
+
     private lazy var suggestionTextView: HoundTextView = {
         let textView = HoundTextView(huggingPriority: 320, compressionResistancePriority: 320)
         textView.delegate = self
-        
+
         textView.backgroundColor = UIColor.systemBackground
         textView.textColor = UIColor.label
-        
+
         textView.font = Constant.Visual.Font.primaryRegularLabel
-        
+
         textView.applyStyle(.labelBorder)
-        
+
         textView.placeholder = "Share any suggestions or issues..."
-        
+
         return textView
     }()
-    
+
     private lazy var continueButton: HoundButton = {
         let button = HoundButton(huggingPriority: 310, compressionResistancePriority: 310)
-        
+
         button.setTitle("Cancel Subscription", for: .normal)
         button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        
+
         button.backgroundColor = UIColor.systemBackground
-        
-         button.applyStyle(.labelBorder)
-        
+
+        button.applyStyle(.labelBorder)
+
         let action = UIAction { [weak self] _ in
             guard let self = self else {
                 return
@@ -88,76 +87,76 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
                 )
                 return
             }
-            
+
             SurveyFeedbackRequest.create(
                 errorAlert: .automaticallyAlertForNone,
                 userCancellationReason: self.cancellationReason,
                 userCancellationFeedback: self.suggestionTextView.text ?? ""
-            ) { _, _ in return }
-            
+            ) { _, _ in }
+
             InAppPurchaseManager.showManageSubscriptions()
             delegate?.didShowManageSubscriptions()
         }
         button.addAction(action, for: .touchUpInside)
-        
+
         return button
     }()
-    
+
     // MARK: - Properties
-    
+
     private weak var delegate: SettingsSubscriptionCancelSuggestionsVCDelegate?
-    
+
     /// The cancellationReason passed from the previous VC
     private var cancellationReason: SubscriptionCancellationReason?
-    
+
     // MARK: - Main
-    
+
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
-        self.modalPresentationStyle = .fullScreen
+        modalPresentationStyle = .fullScreen
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.eligibleForGlobalPresenter = true
+        eligibleForGlobalPresenter = true
     }
-    
+
     // MARK: - Setup
-    
+
     func setup(delegate: SettingsSubscriptionCancelSuggestionsVCDelegate, cancellationReason: SubscriptionCancellationReason?) {
         self.delegate = delegate
         self.cancellationReason = cancellationReason
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         view.backgroundColor = UIColor.systemBlue
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
         containerView.addSubview(pageHeaderView)
         containerView.addSubview(suggestionTextView)
         containerView.addSubview(continueButton)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         // pageHeaderView
         NSLayoutConstraint.activate([
             pageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor),
             pageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
             pageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
         ])
-        
+
         // suggestionTextView
         NSLayoutConstraint.activate([
             suggestionTextView.topAnchor.constraint(equalTo: pageHeaderView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
@@ -166,7 +165,7 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
             suggestionTextView.createHeightMultiplier(Constant.Constraint.Input.textViewHeightMultiplier, relativeToWidthOf: containerView),
             suggestionTextView.createMaxHeight(Constant.Constraint.Input.textViewMaxHeight)
         ])
-        
+
         // continueButton
         NSLayoutConstraint.activate([
             continueButton.topAnchor.constraint(equalTo: suggestionTextView.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),

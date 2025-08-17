@@ -17,7 +17,7 @@ enum NotificationSound: String, CaseIterable {
 
         return nil
     }
-    
+
     case radar = "Radar"
     // case apex = "Apex"
     // case beacon = "Beacon"

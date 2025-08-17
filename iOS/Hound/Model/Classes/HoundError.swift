@@ -17,9 +17,10 @@ class HoundError: Error {
     private(set) var description: String
 
     /// If a HoundError is generated, a banner is shown for it, and the user taps the banner, this is the action that will be taken (after the banner is tapped).
-    private(set) var onTap: (() -> Void)
+    private(set) var onTap: () -> Void
 
     // MARK: - Main
+
     init(name: String, description: String, onTap: (() -> Void)?) {
         self.name = name
         self.description = description
@@ -49,14 +50,14 @@ class HoundError: Error {
 
     /// Alerts the user to this error. If the error is an appVersionOutdated error, presents a undismissable alert to update the app (bricking Hound until they update). Otherwise, presents a banner about the error
     func alert() {
-        HoundLogger.general.error("HoundError.alert(): Alerting user for error: \(self.description)")
+        HoundLogger.general.error("HoundError.alert(): Alerting user for error: \(description)")
 
         guard name != Constant.Error.GeneralResponseError.appVersionOutdated(requestId: -1).name else {
             let vc = AppVersionOutdatedVC()
             PresentationManager.enqueueViewController(vc)
             return
         }
-        
+
         guard name != Constant.Error.FamilyResponseError.limitFamilyMemberExceeded(requestId: -1).name else {
             let vc = LimitExceededViewController()
             PresentationManager.enqueueViewController(vc)
@@ -70,14 +71,13 @@ class HoundError: Error {
 }
 
 final class HoundServerError: HoundError {
-
     // MARK: - Properties
 
     /// The requestId of a request to the Hound server that failed and generated an error
     private(set) var requestId: Int
 
     // MARK: - Main
-    
+
     init(name: String, description: String, onTap: (() -> Void)?, requestId: Int) {
         self.requestId = requestId
         let userId = UserInformation.userId

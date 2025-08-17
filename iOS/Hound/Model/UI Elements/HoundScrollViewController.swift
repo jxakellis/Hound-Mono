@@ -13,7 +13,7 @@ enum HoundScrollViewDetent: CaseIterable {
     case third
     case medium
     case large
-    
+
     fileprivate var identifier: UISheetPresentationController.Detent.Identifier {
         switch self {
         case .third:
@@ -24,7 +24,7 @@ enum HoundScrollViewDetent: CaseIterable {
             return .large
         }
     }
-    
+
     fileprivate var detent: UISheetPresentationController.Detent {
         if #available(iOS 16.0, *) {
             switch self {
@@ -56,9 +56,8 @@ extension UISheetPresentationController.Detent.Identifier {
 }
 
 class HoundScrollViewController: HoundViewController {
-    
     // MARK: - Elements
-    
+
     let scrollView: HoundScrollView = {
         let scrollView = HoundScrollView()
         scrollView.onlyScrollIfBigger()
@@ -67,22 +66,22 @@ class HoundScrollViewController: HoundViewController {
         scrollView.contentInsetAdjustmentBehavior = .never
         return scrollView
     }()
-    
-    let containerView: HoundView = HoundView()
-    
+
+    let containerView: HoundView = .init()
+
     // MARK: - Properties
-    
+
     private var detents: [HoundScrollViewDetent] = []
     private var initialDetent: HoundScrollViewDetent?
-    
+
     // MARK: - Main
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         addSubViews()
         setupConstraints()
     }
-    
+
     override func viewSafeAreaInsetsDidChange() {
         super.viewSafeAreaInsetsDidChange()
         // Set the top content inset so the scroll view's content initially starts just below the safe area (e.g., under the notch or status bar).
@@ -92,9 +91,9 @@ class HoundScrollViewController: HoundViewController {
         // This avoids the scroll view appearing already scrolled down due to system adjustments when the inset is changed.
         scrollView.contentOffset.y = -view.safeAreaInsets.top
     }
-    
+
     // MARK: - Setup
-    
+
     func configureDents(
         detents: [HoundScrollViewDetent] = HoundScrollViewDetent.allCases,
         initialDetent: HoundScrollViewDetent
@@ -103,42 +102,42 @@ class HoundScrollViewController: HoundViewController {
         self.initialDetent = initialDetent
         configureDetents()
     }
-    
+
     // MARK: - Functions
-    
+
     func scrollDescendantViewToVisibleIfNeeded(_ targetView: UIView, verticalPadding: CGFloat = Constant.Constraint.Spacing.absoluteVertInset) {
         // Convert the target view's frame to the scrollView's coordinate system
         let targetRect = containerView.convert(targetView.frame, from: targetView.superview)
         let paddedRect = targetRect.insetBy(dx: 0, dy: -verticalPadding)
-        
+
         let visibleRect = CGRect(origin: scrollView.contentOffset, size: scrollView.bounds.size)
-        
+
         if !visibleRect.contains(paddedRect) {
             scrollView.scrollRectToVisible(paddedRect, animated: true)
         }
     }
-    
+
     private func configureDetents() {
-        guard let sheet = self.sheetPresentationController else { return }
+        guard let sheet = sheetPresentationController else { return }
         guard let initialDetent = initialDetent, !detents.isEmpty else { return }
         sheet.detents = detents.map { $0.detent }
         sheet.selectedDetentIdentifier = initialDetent.identifier
         sheet.prefersGrabberVisible = true
         sheet.prefersScrollingExpandsWhenScrolledToEdge = true
     }
-    
+
     // MARK: - Setup
-    
+
     override func addSubViews() {
         view.addSubview(scrollView)
         scrollView.addSubview(containerView)
     }
-    
+
     override func setupConstraints() {
         scrollView.snp.makeConstraints { make in
             make.edges.equalTo(view.snp.edges)
         }
-        
+
         containerView.snp.makeConstraints { make in
             make.top.equalTo(scrollView.contentLayoutGuide.snp.top)
             make.bottom.equalTo(scrollView.contentLayoutGuide.snp.bottom)

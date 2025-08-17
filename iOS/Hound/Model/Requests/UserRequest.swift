@@ -10,8 +10,7 @@ import Foundation
 
 /// Static word needed to conform to protocol. Enum preferred to a class as you can't instance an enum that is all static
 enum UserRequest {
-
-    static var baseURL: URL { RequestUtils.baseURL.appendingPathComponent("/user")}
+    static var baseURL: URL { RequestUtils.baseURL.appendingPathComponent("/user") }
     /**
      If query is successful, automatically sets up UserInformation and UserConfiguration and returns (true, .successResponse)
      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
@@ -25,21 +24,22 @@ enum UserRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: [:]) { responseBody, responseStatus, error in
-                guard responseStatus != .failureResponse else {
-                    completionHandler(responseStatus, error)
-                    return
-                }
-                
-                if responseStatus == .noResponse {
-                    OfflineModeManager.shared.didGetNoResponse(type: .userRequestGet)
-                }
-                else if let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                    UserInformation.setup(fromBody: result)
-                    UserConfiguration.setup(fromBody: result)
-                }
-                
+            body: [:]
+        ) { responseBody, responseStatus, error in
+            guard responseStatus != .failureResponse else {
                 completionHandler(responseStatus, error)
+                return
+            }
+
+            if responseStatus == .noResponse {
+                OfflineModeManager.shared.didGetNoResponse(type: .userRequestGet)
+            }
+            else if let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
+                UserInformation.setup(fromBody: result)
+                UserConfiguration.setup(fromBody: result)
+            }
+
+            completionHandler(responseStatus, error)
         }
     }
 
@@ -61,8 +61,8 @@ enum UserRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body,
-            requiresAuth: false) { responseBody, responseStatus, error in
-
+            requiresAuth: false
+        ) { responseBody, responseStatus, error in
             switch responseStatus {
             case .successResponse:
                 if let userId = responseBody?[Constant.Key.result.rawValue] as? String {
@@ -94,17 +94,18 @@ enum UserRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body) { _, responseStatus, error in
-                guard responseStatus != .failureResponse else {
-                    completionHandler(responseStatus, error)
-                    return
-                }
-                
-                if responseStatus == .noResponse {
-                    OfflineModeManager.shared.didGetNoResponse(type: .userRequestUpdate)
-                }
-                
+            body: body
+        ) { _, responseStatus, error in
+            guard responseStatus != .failureResponse else {
                 completionHandler(responseStatus, error)
+                return
+            }
+
+            if responseStatus == .noResponse {
+                OfflineModeManager.shared.didGetNoResponse(type: .userRequestUpdate)
+            }
+
+            completionHandler(responseStatus, error)
         }
     }
 
@@ -122,7 +123,8 @@ enum UserRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body) { _, responseStatus, error in
+            body: body
+        ) { _, responseStatus, error in
             switch responseStatus {
             case .successResponse:
                 PersistenceManager.clearStorageToReloginToAccount()

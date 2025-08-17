@@ -13,7 +13,6 @@ protocol HoundIntroductionDogIconViewDelegate: AnyObject {
 }
 
 final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-
     // MARK: - UIImagePickerControllerDelegate
 
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
@@ -44,7 +43,7 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
         button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
         button.backgroundColor = UIColor.systemBackground
-         button.applyStyle(.labelBorder)
+        button.applyStyle(.labelBorder)
         return button
     }()
 
@@ -75,11 +74,11 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
 
     // MARK: - Functions
 
-    @objc private func didTouchUpInsideDogIcon(_ sender: Any) {
+    @objc private func didTouchUpInsideDogIcon(_: Any) {
         PresentationManager.enqueueActionSheet(DogIconManager.openCameraOrGalleryForDogIconActionSheet, sourceView: dogIconButton)
     }
 
-    @objc private func didTouchUpInsideFinish(_ sender: Any) {
+    @objc private func didTouchUpInsideFinish(_: Any) {
         dogIconButton.isEnabled = false
         finishButton.isEnabled = false
         delegate?.willFinish(dogIcon: dogIcon)

@@ -9,9 +9,8 @@
 import UIKit
 
 class HoundTableHeaderFooterView: HoundHeaderFooterView {
-    
     // MARK: - Views
-    
+
     private let headerLabel: HoundLabel = {
         let label = HoundLabel()
         label.numberOfLines = 0
@@ -20,20 +19,20 @@ class HoundTableHeaderFooterView: HoundHeaderFooterView {
         label.font = Constant.Visual.Font.emphasizedSecondaryHeaderLabel
         return label
     }()
-    
+
     // MARK: - Setup
-    
+
     func setTitle(_ title: String) {
         headerLabel.text = title
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(headerLabel)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
         NSLayoutConstraint.activate([

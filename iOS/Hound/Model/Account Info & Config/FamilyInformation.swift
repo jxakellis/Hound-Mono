@@ -10,14 +10,13 @@ import Foundation
 
 /// Configuration that is local to the app only. If the app is reinstalled then this data should be pulled down from the cloud
 final class FamilyInformation: UserDefaultPersistable {
-    
     // MARK: - UserDefaultPersistable
-    
+
     static func persist(toUserDefaults: UserDefaults) {
         toUserDefaults.set(familyHeadUserId, forKey: Constant.Key.familyHeadUserId.rawValue)
         toUserDefaults.set(familyCode, forKey: Constant.Key.familyCode.rawValue)
         toUserDefaults.set(familyIsLocked, forKey: Constant.Key.familyIsLocked.rawValue)
-        
+
         if let dataPreviousFamilyMembers = try? NSKeyedArchiver.archivedData(withRootObject: previousFamilyMembers, requiringSecureCoding: false) {
             toUserDefaults.set(dataPreviousFamilyMembers, forKey: Constant.Key.previousFamilyMembers.rawValue)
         }
@@ -28,15 +27,15 @@ final class FamilyInformation: UserDefaultPersistable {
             toUserDefaults.set(dataActiveFamilySubscription, forKey: Constant.Key.familyActiveSubscription.rawValue)
         }
     }
-    
+
     static func load(fromUserDefaults: UserDefaults) {
         FamilyInformation.familyHeadUserId = fromUserDefaults.value(forKey: Constant.Key.familyHeadUserId.rawValue) as? String
         FamilyInformation.familyCode = fromUserDefaults.value(forKey: Constant.Key.familyCode.rawValue) as? String
         FamilyInformation.familyIsLocked = fromUserDefaults.value(forKey: Constant.Key.familyIsLocked.rawValue) as? Bool ?? FamilyInformation.familyIsLocked
-       
-        if let dataPreviousFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.previousFamilyMembers.rawValue), let unarchiver = try? NSKeyedUnarchiver.init(forReadingFrom: dataPreviousFamilyMembers) {
+
+        if let dataPreviousFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.previousFamilyMembers.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataPreviousFamilyMembers) {
             unarchiver.requiresSecureCoding = false
-            
+
             if let previousFamilyMembers = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [FamilyMember] {
                 FamilyInformation.previousFamilyMembers = previousFamilyMembers
             }
@@ -47,10 +46,10 @@ final class FamilyInformation: UserDefaultPersistable {
         else {
             HoundLogger.general.error("FamilyInformation.load: Failed to construct dataPreviousFamilyMembers or construct unarchiver for dataPreviousFamilyMembers")
         }
-        
-        if let dataFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.familyMembers.rawValue), let unarchiver = try? NSKeyedUnarchiver.init(forReadingFrom: dataFamilyMembers) {
+
+        if let dataFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.familyMembers.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataFamilyMembers) {
             unarchiver.requiresSecureCoding = false
-            
+
             if let familyMembers = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [FamilyMember] {
                 FamilyInformation.familyMembers = familyMembers
             }
@@ -61,10 +60,10 @@ final class FamilyInformation: UserDefaultPersistable {
         else {
             HoundLogger.general.error("FamilyInformation.load: Failed to construct dataFamilyMembers or construct unarchiver for dataFamilyMembers")
         }
-        
-        if let dataFamilyActiveSubscription: Data = UserDefaults.standard.data(forKey: Constant.Key.familyActiveSubscription.rawValue), let unarchiver = try? NSKeyedUnarchiver.init(forReadingFrom: dataFamilyActiveSubscription) {
+
+        if let dataFamilyActiveSubscription: Data = UserDefaults.standard.data(forKey: Constant.Key.familyActiveSubscription.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataFamilyActiveSubscription) {
             unarchiver.requiresSecureCoding = false
-            
+
             if let familyActiveSubscription = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? Subscription {
                 // The familyActiveSubscription should always have isActive true. However, decodeBool might decode it as false if no key exists for that value.
                 familyActiveSubscription.isActive = true
@@ -78,9 +77,9 @@ final class FamilyInformation: UserDefaultPersistable {
             HoundLogger.general.error("FamilyInformation.load: Failed to construct dataFamilyActiveSubscription or construct unarchiver for dataFamilyActiveSubscription")
         }
     }
-    
+
     // MARK: - Properties
-    
+
     private(set) static var familyHeadUserId: String?
 
     /// The code used by new users to join the family
@@ -98,7 +97,7 @@ final class FamilyInformation: UserDefaultPersistable {
     private(set) static var familySubscriptions: [Subscription] = []
 
     // MARK: - Main
-    
+
     /// Sets the FamilyInformation values equal to all the values found in the fromBody. The key for the each fromBody value must match the name of the FamilyInformation property exactly in order to be used. The value must also be able to be converted into the proper data type.
     static func setup(fromBody: JSONResponseBody) {
         let oldUserIds = Set(familyMembers.map { $0.userId })
@@ -131,21 +130,20 @@ final class FamilyInformation: UserDefaultPersistable {
             }
 
             previousFamilyMembers.sort(by: { $0 <= $1 })
-
         }
         if let familyActiveSubscriptionBody = fromBody[Constant.Key.familyActiveSubscription.rawValue] as? JSONResponseBody {
             let familyActiveSubscription = Subscription(fromBody: familyActiveSubscriptionBody)
             addFamilySubscription(subscription: familyActiveSubscription)
         }
-        
+
         let newUserIds = Set(familyMembers.map { $0.userId })
-                   let added = newUserIds.subtracting(oldUserIds)
-                   let removed = oldUserIds.subtracting(newUserIds)
-                   updateRemindersForFamilyMemberChanges(addedUserIds: added, removedUserIds: removed)
+        let added = newUserIds.subtracting(oldUserIds)
+        let removed = oldUserIds.subtracting(newUserIds)
+        updateRemindersForFamilyMemberChanges(addedUserIds: added, removedUserIds: removed)
     }
-    
+
     // MARK: - Computed Properties
-    
+
     static var familyActiveSubscription: Subscription {
         let potentialSubscription = familySubscriptions.first { subscription in
             subscription.isActive
@@ -153,9 +151,9 @@ final class FamilyInformation: UserDefaultPersistable {
 
         return potentialSubscription ?? Constant.Class.Subscription.defaultSubscription
     }
-    
+
     // MARK: - Functions
-    
+
     static func findFamilyMember(userId: String?) -> FamilyMember? {
         guard let userId = userId else {
             return nil
@@ -178,7 +176,7 @@ final class FamilyInformation: UserDefaultPersistable {
 
         if subscription.isActive {
             // There can only be one active subscription, so remove tag from others
-            familySubscriptions.forEach { existingSubscription in
+            for existingSubscription in familySubscriptions {
                 existingSubscription.isActive = false
             }
             // Active subscription goes at the beginning
@@ -193,17 +191,16 @@ final class FamilyInformation: UserDefaultPersistable {
     static func clearAllFamilySubscriptions() {
         familySubscriptions.removeAll()
     }
-    
+
     private static func updateRemindersForFamilyMemberChanges(addedUserIds: Set<String>, removedUserIds: Set<String>) {
-            guard let dogManager = DogManager.globalDogManager else { return }
-            for dog in dogManager.dogs {
-                for reminder in dog.dogReminders.dogReminders {
-                    var recipients = Set(reminder.reminderRecipientUserIds)
-                    recipients.formUnion(addedUserIds)
-                    recipients.subtract(removedUserIds)
-                    reminder.reminderRecipientUserIds = Array(recipients)
-                }
+        guard let dogManager = DogManager.globalDogManager else { return }
+        for dog in dogManager.dogs {
+            for reminder in dog.dogReminders.dogReminders {
+                var recipients = Set(reminder.reminderRecipientUserIds)
+                recipients.formUnion(addedUserIds)
+                recipients.subtract(removedUserIds)
+                reminder.reminderRecipientUserIds = Array(recipients)
             }
         }
-
+    }
 }

@@ -1,5 +1,5 @@
 //
-//  DropDownParentDogTableViewCell.swift
+//  HoundDropDownTVC.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 5/2/21.
@@ -10,7 +10,6 @@ import SnapKit
 import UIKit
 
 class HoundDropDownTVC: HoundTableViewCell {
-
     // MARK: - Elements
 
     let label: HoundLabel = {
@@ -27,7 +26,7 @@ class HoundDropDownTVC: HoundTableViewCell {
     private var trailing: NSLayoutConstraint!
 
     // MARK: - Properties
-    
+
     static let singleLineHeight = (Constant.Constraint.Spacing.absoluteVertInset * 1.125) + Constant.Visual.Font.primaryRegularLabel.lineHeight + (Constant.Constraint.Spacing.absoluteVertInset * 1.125)
     static let reuseIdentifier = "HoundDropDownTVC"
 
@@ -42,7 +41,7 @@ class HoundDropDownTVC: HoundTableViewCell {
         guard selected != isCustomSelected else { return }
 
         isCustomSelected = selected
-        
+
         guard animated else {
             UIView.performWithoutAnimation {
                 self.contentView.backgroundColor = selected ? UIColor.systemBlue : UIColor.systemBackground
@@ -50,12 +49,11 @@ class HoundDropDownTVC: HoundTableViewCell {
             }
             return
         }
-        
+
         UIView.animate(withDuration: Constant.Visual.Animation.selectSingleElement) {
             self.contentView.backgroundColor = selected ? UIColor.systemBlue : UIColor.systemBackground
             self.label.textColor = selected ? UIColor.white : UIColor.label
         }
-
     }
 
     override func setupGeneratedViews() {

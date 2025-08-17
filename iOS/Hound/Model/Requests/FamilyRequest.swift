@@ -10,7 +10,6 @@ import Foundation
 
 /// Static word needed to conform to protocol. Enum preferred to a class as you can't instance an enum that is all static
 enum FamilyRequest {
-    
     static var baseURL: URL { UserRequest.baseURL.appendingPathComponent("/family") }
 
     /**
@@ -26,20 +25,21 @@ enum FamilyRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: [:]) { responseBody, responseStatus, error in
-                guard responseStatus != .failureResponse else {
-                    completionHandler(responseStatus, error)
-                    return
-                }
-                
-                if responseStatus == .noResponse {
-                    OfflineModeManager.shared.didGetNoResponse(type: .familyRequestGet)
-                }
-                else if let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                    FamilyInformation.setup(fromBody: result)
-                }
-                
+            body: [:]
+        ) { responseBody, responseStatus, error in
+            guard responseStatus != .failureResponse else {
                 completionHandler(responseStatus, error)
+                return
+            }
+
+            if responseStatus == .noResponse {
+                OfflineModeManager.shared.didGetNoResponse(type: .familyRequestGet)
+            }
+            else if let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
+                FamilyInformation.setup(fromBody: result)
+            }
+
+            completionHandler(responseStatus, error)
         }
     }
 
@@ -57,7 +57,8 @@ enum FamilyRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: [:]) { _, responseStatus, error in
+            body: [:]
+        ) { _, responseStatus, error in
             switch responseStatus {
             case .successResponse:
                 PersistenceManager.clearStorageToRejoinFamily()
@@ -82,12 +83,13 @@ enum FamilyRequest {
         completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
         let attemptingToJoinFamily = body[Constant.Key.familyCode.rawValue] != nil
-        
+
         return RequestUtils.genericPutRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body) { _, responseStatus, error in
+            body: body
+        ) { _, responseStatus, error in
             switch responseStatus {
             case .successResponse:
                 if attemptingToJoinFamily {
@@ -119,7 +121,8 @@ enum FamilyRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body) { _, responseStatus, error in
+            body: body
+        ) { _, responseStatus, error in
             switch responseStatus {
             case .successResponse:
                 PersistenceManager.clearStorageToRejoinFamily()

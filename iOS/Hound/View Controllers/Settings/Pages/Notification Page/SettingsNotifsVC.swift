@@ -1,27 +1,26 @@
 import UIKit
 
 final class SettingsNotifsVC: HoundViewController, UITableViewDelegate, UITableViewDataSource, SettingsNotifsUseNotificationsTVCDelegate {
-    
     // MARK: - SettingsNotifsUseNotificationsTVCDelegate
-    
+
     func didToggleIsNotificationEnabled() {
         synchronizeAllIsEnabled()
     }
-    
+
     // MARK: - Properties
-    
+
     private static var settingsNotifsVC: SettingsNotifsVC?
-    
+
     private var settingsNotifsCategoriesVC: SettingsNotifsCategoriesVC?
-    
+
     private var settingsNotifsAlarmsVC: SettingsNotifsAlarmsVC?
-    
+
     private lazy var tableView = {
         let tableView = HoundTableView()
         tableView.delegate = self
         tableView.dataSource = self
-        
-        settingsNotifsTVCReuseIdentifiers.forEach { identifier in
+
+        for identifier in settingsNotifsTVCReuseIdentifiers {
             switch identifier {
             case SettingsNotifsUseNotificationsTVC.reuseIdentifier:
                 tableView.register(SettingsNotifsUseNotificationsTVC.self, forCellReuseIdentifier: identifier)
@@ -35,37 +34,37 @@ final class SettingsNotifsVC: HoundViewController, UITableViewDelegate, UITableV
                 fatalError("You must register all table view cells")
             }
         }
-        
+
         return tableView
     }()
-    
+
     private let settingsNotifsTVCReuseIdentifiers = [
         SettingsNotifsUseNotificationsTVC.reuseIdentifier,
         SettingsNotifsSilentModeTVC.reuseIdentifier,
         SettingsNotifsCategoriesTVC.reuseIdentifier,
         SettingsNotifsAlarmsTVC.reuseIdentifier
     ]
-    
+
     // MARK: - Main
-    
+
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
-        self.modalPresentationStyle = .pageSheet
+        modalPresentationStyle = .pageSheet
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.eligibleForGlobalPresenter = true
+        eligibleForGlobalPresenter = true
         SettingsNotifsVC.settingsNotifsVC = self
     }
-    
+
     // MARK: - Functions
-    
+
     func synchronizeAllIsEnabled() {
         if let silentModeRow = settingsNotifsTVCReuseIdentifiers.firstIndex(of: SettingsNotifsSilentModeTVC.reuseIdentifier) {
             let silentModeCellIndexPath = IndexPath(row: silentModeRow, section: 0)
@@ -74,14 +73,14 @@ final class SettingsNotifsVC: HoundViewController, UITableViewDelegate, UITableV
         settingsNotifsCategoriesVC?.synchronizeAllIsEnabled()
         settingsNotifsAlarmsVC?.synchronizeAllIsEnabled()
     }
-    
+
     func synchronizeAllValues(animated: Bool) {
         synchronizeAllIsEnabled()
         if let useNotificationsRow = settingsNotifsTVCReuseIdentifiers.firstIndex(of: SettingsNotifsUseNotificationsTVC.reuseIdentifier) {
             let useNotificationsIndexPath = IndexPath(row: useNotificationsRow, section: 0)
             tableView.reloadRows(at: [useNotificationsIndexPath], with: .fade)
         }
-        
+
         if let silentModeRow = settingsNotifsTVCReuseIdentifiers.firstIndex(of: SettingsNotifsSilentModeTVC.reuseIdentifier) {
             let silentModeCellIndexPath = IndexPath(row: silentModeRow, section: 0)
             tableView.reloadRows(at: [silentModeCellIndexPath], with: .fade)
@@ -89,27 +88,27 @@ final class SettingsNotifsVC: HoundViewController, UITableViewDelegate, UITableV
         settingsNotifsCategoriesVC?.synchronizeAllValues(animated: animated)
         settingsNotifsAlarmsVC?.synchronizeAllValues(animated: animated)
     }
-    
+
     static func didSynchronizeNotificationAuthorization() {
         SettingsNotifsVC.settingsNotifsVC?.synchronizeAllValues(animated: true)
     }
-    
+
     // MARK: - Table View Data Source
-    
-    func numberOfSections(in tableView: UITableView) -> Int {
+
+    func numberOfSections(in _: UITableView) -> Int {
         1
     }
-    
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+
+    func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
         settingsNotifsTVCReuseIdentifiers.count
     }
-    
-    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+
+    func tableView(_: UITableView, viewForHeaderInSection _: Int) -> UIView? {
         let headerView = PageSheetHeaderFooterView()
         headerView.setup(title: "Notifications")
         return headerView
     }
-    
+
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard indexPath.row < settingsNotifsTVCReuseIdentifiers.count else {
             return HoundTableViewCell()
@@ -121,7 +120,7 @@ final class SettingsNotifsVC: HoundViewController, UITableViewDelegate, UITableV
         }
         return cell
     }
-    
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         let identifier = settingsNotifsTVCReuseIdentifiers[indexPath.row]
@@ -136,19 +135,19 @@ final class SettingsNotifsVC: HoundViewController, UITableViewDelegate, UITableV
             break
         }
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         view.backgroundColor = UIColor.systemBackground
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
         view.addSubview(tableView)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
         NSLayoutConstraint.activate([

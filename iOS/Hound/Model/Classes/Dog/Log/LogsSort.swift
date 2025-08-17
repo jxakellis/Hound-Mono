@@ -13,9 +13,9 @@ enum LogsDateType: CaseIterable {
     case logEndDate
     case createdDate
     case modifiedDate
-    
+
     static let defaultDateType = LogsDateType.logStartDate
-    
+
     var readableValue: String {
         switch self {
         case .createdDate:
@@ -28,7 +28,7 @@ enum LogsDateType: CaseIterable {
             return "End Date"
         }
     }
-    
+
     func dateForDateType(_ log: Log) -> Date {
         switch self {
         case .createdDate:
@@ -41,16 +41,16 @@ enum LogsDateType: CaseIterable {
             return log.logEndDate ?? log.logStartDate
         }
     }
-    
+
     func compare(lhs: Log, rhs: Log) -> ComparisonResult {
-        return self.dateForDateType(lhs).compare(self.dateForDateType(rhs))
+        return dateForDateType(lhs).compare(dateForDateType(rhs))
     }
 }
 
 enum LogsSortDirection: CaseIterable {
     case descending
     case ascending
-    
+
     static let defaultSortDirection = LogsSortDirection.descending
 
     var readableValue: String {
@@ -64,71 +64,70 @@ enum LogsSortDirection: CaseIterable {
 }
 
 final class LogsSort: NSObject, NSCopying {
-    
     // MARK: - NSCopying
-    
-    func copy(with zone: NSZone? = nil) -> Any {
+
+    func copy(with _: NSZone? = nil) -> Any {
         let copy = LogsSort()
-        copy.dateType = self.dateType
-        copy.sortDirection = self.sortDirection
+        copy.dateType = dateType
+        copy.sortDirection = sortDirection
         return copy
     }
-    
+
     // MARK: - Equatable
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? LogsSort else {
             return false
         }
-        
-        return self.dateType == other.dateType && self.sortDirection == other.sortDirection
+
+        return dateType == other.dateType && sortDirection == other.sortDirection
     }
-    
+
     // MARK: - Properties
-    
-    var dateType: LogsDateType = LogsDateType.defaultDateType
-    
-    var sortDirection: LogsSortDirection = LogsSortDirection.defaultSortDirection
-    
+
+    var dateType: LogsDateType = .defaultDateType
+
+    var sortDirection: LogsSortDirection = .defaultSortDirection
+
     // MARK: - Computed Properties
-    
+
     var availableFields: [LogsDateType] {
         return LogsDateType.allCases
     }
-    
+
     var availableDirections: [LogsSortDirection] {
         return LogsSortDirection.allCases
     }
-    
+
     var hasActiveSort: Bool {
-        return self.dateType != LogsDateType.defaultDateType || self.sortDirection != LogsSortDirection.defaultSortDirection
+        return dateType != LogsDateType.defaultDateType || sortDirection != LogsSortDirection.defaultSortDirection
     }
-    
+
     // MARK: - Main
-    
+
     init(dateType: LogsDateType? = nil, sortDirection: LogsSortDirection? = nil) {
         self.dateType = dateType ?? self.dateType
         self.sortDirection = sortDirection ?? self.sortDirection
     }
-    
+
     // MARK: - Function
-    
+
     func reset() {
-        self.dateType = LogsDateType.defaultDateType
-        self.sortDirection = LogsSortDirection.defaultSortDirection
+        dateType = LogsDateType.defaultDateType
+        sortDirection = LogsSortDirection.defaultSortDirection
     }
-    
+
     func sort(_ logs: [Log]) -> [Log] {
-        return LogsSort.sort(logs, dateType: self.dateType, sortDirection: self.sortDirection)
+        return LogsSort.sort(logs, dateType: dateType, sortDirection: sortDirection)
     }
-    
+
     /// Sorts an array of logs based on the current sort field and direction.
     static func sort(_ logs: [Log], dateType: LogsDateType, sortDirection: LogsSortDirection) -> [Log] {
         let sortedLogs: [Log] = logs.sorted { (lhs: Log, rhs: Log) in
             let comparisonResult = dateType.compare(lhs: lhs, rhs: rhs)
             return sortDirection == .ascending ? (comparisonResult == .orderedAscending) : (comparisonResult == .orderedDescending)
         }
-        
+
         return sortedLogs
     }
 }

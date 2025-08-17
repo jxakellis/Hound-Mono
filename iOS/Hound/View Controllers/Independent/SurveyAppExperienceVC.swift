@@ -10,44 +10,43 @@ import StoreKit
 import UIKit
 
 class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
-    
     // MARK: - UITextViewDelegate
-    
+
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
         // Don't allow the user to add a new line. If they do, we interpret that as the user hitting the done button.
         guard text != "\n" else {
-            self.dismissKeyboard()
+            dismissKeyboard()
             return false
         }
-        
+
         // get the current text, or use an empty string if that failed
         let currentText = textView.text ?? ""
-        
+
         // attempt to read the range they are trying to change, or exit if we can't
         guard let stringRange = Range(range, in: currentText) else { return false }
-        
+
         // add their new text to the existing text
         let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
-        
+
         // make sure the result is under logNoteCharacterLimit
         return updatedText.count <= Constant.Class.Feedback.appExperienceSuggestionCharacterLimit
     }
-    
+
     // MARK: - Elements
-    
+
     private let pageHeaderView: HoundPageSheetHeaderView = {
         let view = HoundPageSheetHeaderView(huggingPriority: 350, compressionResistancePriority: 350)
         view.useLeftTextAlignment = false
-        
+
         view.pageHeaderLabel.text = "How Are You Enjoying Hound?"
         view.pageHeaderLabel.textColor = UIColor.systemBackground
-        
+
         view.backButton.tintColor = UIColor.systemBackground
         view.backButton.backgroundCircleTintColor = nil
-        
+
         return view
     }()
-    
+
     private lazy var oneStarButton: HoundButton = {
         let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
         button.setImage(UIImage(systemName: "star"), for: .normal)
@@ -55,7 +54,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         button.addTarget(self, action: #selector(didTapStar), for: .touchUpInside)
         return button
     }()
-    
+
     private lazy var twoStarButton: HoundButton = {
         let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
         button.setImage(UIImage(systemName: "star"), for: .normal)
@@ -63,7 +62,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         button.addTarget(self, action: #selector(didTapStar), for: .touchUpInside)
         return button
     }()
-    
+
     private lazy var threeStarButton: HoundButton = {
         let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
         button.setImage(UIImage(systemName: "star"), for: .normal)
@@ -71,7 +70,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         button.addTarget(self, action: #selector(didTapStar), for: .touchUpInside)
         return button
     }()
-    
+
     private lazy var fourStarButton: HoundButton = {
         let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
         button.setImage(UIImage(systemName: "star"), for: .normal)
@@ -79,7 +78,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         button.addTarget(self, action: #selector(didTapStar), for: .touchUpInside)
         return button
     }()
-    
+
     private lazy var fiveStarButton: HoundButton = {
         let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
         button.setImage(UIImage(systemName: "star"), for: .normal)
@@ -87,7 +86,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         button.addTarget(self, action: #selector(didTapStar), for: .touchUpInside)
         return button
     }()
-    
+
     /// Stack view containing all star rating buttons
     private lazy var starsStackView: UIStackView = {
         let stackView = UIStackView(arrangedSubviews: [oneStarButton, twoStarButton, threeStarButton, fourStarButton, fiveStarButton])
@@ -97,13 +96,13 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         stackView.translatesAutoresizingMaskIntoConstraints = false
         return stackView
     }()
-    
+
     @objc private func didTapStar(_ sender: Any) {
         guard let tappedStar = sender as? HoundButton else { return }
-        
+
         indexOfUserStarRating = orderedStarButtons.firstIndex(of: tappedStar)
     }
-    
+
     private let descriptionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 270, compressionResistancePriority: 270)
         label.text = "What could we do to improve?"
@@ -115,86 +114,85 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         label.textColor = UIColor.systemBackground
         return label
     }()
-    
+
     private let suggestionTextView: HoundTextView = {
         let textView = HoundTextView(huggingPriority: 260, compressionResistancePriority: 260)
-        
+
         textView.backgroundColor = UIColor.systemBackground
         textView.textColor = UIColor.label
         textView.font = Constant.Visual.Font.primaryRegularLabel
         textView.placeholder = "Share any thoughts, suggestions, or issues..."
-        
+
         textView.applyStyle(.labelBorder)
         return textView
     }()
-    
+
     private lazy var submitButton: HoundButton = {
         let button = HoundButton()
-        
+
         button.setTitle("Submit", for: .normal)
         button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        
+
         button.backgroundColor = UIColor.systemBackground
-        
+
         button.applyStyle(.labelBorder)
-        
+
         // Continue button is disabled until the user selects a rating
         button.isEnabled = false
-        
+
         button.addTarget(self, action: #selector(didTapSubmit), for: .touchUpInside)
-        
+
         return button
     }()
-    
-    @objc private func didTapSubmit(_ sender: Any) {
+
+    @objc private func didTapSubmit(_: Any) {
         guard let indexOfUserStarRating = indexOfUserStarRating else { return }
-        
+
         let numStars = (indexOfUserStarRating + 1)
-        
+
         // for numberOfStars, adjust the index 0-4 of the star rating to its actual 1-5 value.
         SurveyFeedbackRequest.create(errorAlert: .automaticallyAlertForNone, numberOfStars: numStars, appExperienceFeedback: suggestionTextView.text ?? "") { _, _ in
-            return
         }
-        
+
         HapticsManager.notification(.success)
-        self.dismiss(animated: true) {
+        dismiss(animated: true) {
             // After we successfully submit this survey and dismiss the view, thank the user
             PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.surveyFeedbackAppExperienceTitle, subtitle: Constant.Visual.BannerText.surveyFeedbackAppExperienceSubtitle, style: .success)
-            
+
             guard numStars >= 4 else {
                 return
             }
-            
+
             guard let window = UIApplication.keyWindow?.windowScene else {
                 HoundLogger.general.error("SurveyAppExperienceVC.didTapSubmit: Window not established for user to rate Hound")
                 return
             }
-            
+
             // Delay this call slightly so that current ui elements have time to complete
             DispatchQueue.main.async {
                 HoundLogger.general.notice("SurveyAppExperienceVC.didTapSubmit: Asking user to rate Hound")
-                
+
                 if #available(iOS 16, *) {
                     AppStore.requestReview(in: window)
                 }
                 else {
                     SKStoreReviewController.requestReview(in: window)
                 }
-               
+
                 LocalConfiguration.localPreviousDatesUserReviewRequested.append(Date())
                 PersistenceManager.persistRateReviewRequestedDates()
             }
         }
     }
-    
+
     // MARK: - Properties
-    
+
     /// An ordered array of the star buttons, where index 0 is 1 star and index 4 is 5 stars
     private var orderedStarButtons: [HoundButton] {
         return [oneStarButton, twoStarButton, threeStarButton, fourStarButton, fiveStarButton]
     }
-    
+
     private var storedIndexOfUserStarRating: Int?
     /// The index of what star the user rated Hound (1 star = 0 & 5 stars = 4)
     private var indexOfUserStarRating: Int? {
@@ -204,85 +202,85 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         set {
             let oldValue = storedIndexOfUserStarRating
             storedIndexOfUserStarRating = newValue
-            
+
             guard let indexOfUserStarRating = indexOfUserStarRating, oldValue != indexOfUserStarRating else {
                 // The rating is being set to nil or the new rating is the same as the old rating, so clear all of the stars and the rating
                 storedIndexOfUserStarRating = nil
-                
+
                 UIView.animate(withDuration: Constant.Visual.Animation.selectSingleElement) {
                     // A star isn't selected so the user can't submit
                     self.submitButton.isEnabled = false
-                    self.orderedStarButtons.forEach { starButton in
+                    for starButton in self.orderedStarButtons {
                         starButton.isUserInteractionEnabled = false
                         starButton.setImage(UIImage(systemName: "star"), for: .normal)
                     }
                 } completion: { _ in
-                    self.orderedStarButtons.forEach { starButton in
+                    for starButton in self.orderedStarButtons {
                         starButton.isUserInteractionEnabled = true
                     }
                 }
                 return
             }
-            
+
             // Find the number of stars the user rated
             // If the user rated 3 stars, then we want to change stars 1, 2, and 3 to being the selected filled star image, and change stars 4 and 5 to the unfilled star iamge
             let selectedStarButtons = indexOfUserStarRating >= orderedStarButtons.count ? orderedStarButtons : Array(orderedStarButtons.prefix(through: indexOfUserStarRating))
             let unselectedStarButtons = orderedStarButtons.filter { starButton in
-                return selectedStarButtons.contains(starButton) == false
+                selectedStarButtons.contains(starButton) == false
             }
-            
+
             UIView.animate(withDuration: Constant.Visual.Animation.selectSingleElement) {
                 // A star is selected so the user can now submit
                 self.submitButton.isEnabled = true
-                selectedStarButtons.forEach { selectedStarButton in
+                for selectedStarButton in selectedStarButtons {
                     selectedStarButton.isUserInteractionEnabled = false
                     selectedStarButton.setImage(UIImage(systemName: "star.fill"), for: .normal)
                 }
-                unselectedStarButtons.forEach { unselectedStarButton in
+                for unselectedStarButton in unselectedStarButtons {
                     unselectedStarButton.isUserInteractionEnabled = false
                     unselectedStarButton.setImage(UIImage(systemName: "star"), for: .normal)
                 }
             } completion: { _ in
-                selectedStarButtons.forEach { selectedStarButton in
+                for selectedStarButton in selectedStarButtons {
                     selectedStarButton.isUserInteractionEnabled = true
                 }
-                unselectedStarButtons.forEach { unselectedStarButton in
+                for unselectedStarButton in unselectedStarButtons {
                     unselectedStarButton.isUserInteractionEnabled = true
                 }
             }
         }
     }
-    
+
     // MARK: - Main
-    
+
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
-        self.modalPresentationStyle = .fullScreen
+        modalPresentationStyle = .fullScreen
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.eligibleForGlobalPresenter = true
-        
+        eligibleForGlobalPresenter = true
+
         // When this view controller is constructed, check that we requested survey feedback for app exp
         LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested.append(Date())
-        
-        self.suggestionTextView.delegate = self
+
+        suggestionTextView.delegate = self
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         view.backgroundColor = UIColor.systemBlue
-        
+
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
         containerView.addSubview(pageHeaderView)
@@ -291,24 +289,24 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         containerView.addSubview(suggestionTextView)
         containerView.addSubview(submitButton)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         // pageHeaderView
         NSLayoutConstraint.activate([
             pageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor),
             pageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
             pageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
         ])
-        
+
         // starsStackView
         NSLayoutConstraint.activate([
             starsStackView.topAnchor.constraint(equalTo: pageHeaderView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
             starsStackView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset * 2.0),
             starsStackView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
         ])
-        
+
         // Make all stars equal size and square
         for starButton in orderedStarButtons {
             NSLayoutConstraint.activate([
@@ -317,14 +315,14 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
                 starButton.createSquareAspectRatio()
             ])
         }
-        
+
         // descriptionLabel
         NSLayoutConstraint.activate([
             descriptionLabel.topAnchor.constraint(equalTo: starsStackView.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
             descriptionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             descriptionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
         ])
-        
+
         // suggestionTextView
         NSLayoutConstraint.activate([
             suggestionTextView.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
@@ -333,7 +331,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
             suggestionTextView.createHeightMultiplier(Constant.Constraint.Input.textViewHeightMultiplier, relativeToWidthOf: view),
             suggestionTextView.createMaxHeight(Constant.Constraint.Input.textViewMaxHeight)
         ])
-        
+
         // submitButton
         NSLayoutConstraint.activate([
             submitButton.topAnchor.constraint(equalTo: suggestionTextView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),

@@ -9,57 +9,55 @@
 import UIKit
 
 final class HoundDatePicker: UIDatePicker, HoundUIProtocol {
-    
     // MARK: - HoundUIProtocol
-    
+
     var properties: JSONRequestBody = [:]
-    
+
     // MARK: - Main
-    
+
     init(huggingPriority: Float = UILayoutPriority.defaultLow.rawValue, compressionResistancePriority: Float = UILayoutPriority.defaultLow.rawValue) {
         super.init(frame: .zero)
-        self.setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .horizontal)
-        self.setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .vertical)
-        self.setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .horizontal)
-        self.setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .vertical)
-        self.applyDefaultSetup()
+        setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .horizontal)
+        setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .vertical)
+        setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .horizontal)
+        setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .vertical)
+        applyDefaultSetup()
     }
-    
+
     init() {
         super.init(frame: .zero)
         let priority = UILayoutPriority.defaultLow.rawValue
-        self.setContentHuggingPriority(UILayoutPriority(priority), for: .horizontal)
-        self.setContentHuggingPriority(UILayoutPriority(priority), for: .vertical)
-        self.setContentCompressionResistancePriority(UILayoutPriority(priority), for: .horizontal)
-        self.setContentCompressionResistancePriority(UILayoutPriority(priority), for: .vertical)
-        self.applyDefaultSetup()
+        setContentHuggingPriority(UILayoutPriority(priority), for: .horizontal)
+        setContentHuggingPriority(UILayoutPriority(priority), for: .vertical)
+        setContentCompressionResistancePriority(UILayoutPriority(priority), for: .horizontal)
+        setContentCompressionResistancePriority(UILayoutPriority(priority), for: .vertical)
+        applyDefaultSetup()
     }
-    
+
     override init(frame: CGRect) {
         super.init(frame: frame)
-        self.applyDefaultSetup()
+        applyDefaultSetup()
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-    
+
     override func layoutSubviews() {
         super.layoutSubviews()
         checkForOversizedFrame()
     }
-    
+
     // MARK: - Functions
-    
+
     private func applyDefaultSetup() {
-        self.contentMode = .scaleToFill
-        self.contentHorizontalAlignment = .center
-        self.contentVerticalAlignment = .center
-        self.translatesAutoresizingMaskIntoConstraints = false
-        self.timeZone = UserConfiguration.timeZone
-        
+        contentMode = .scaleToFill
+        contentHorizontalAlignment = .center
+        contentVerticalAlignment = .center
+        translatesAutoresizingMaskIntoConstraints = false
+        timeZone = UserConfiguration.timeZone
+
         HoundSizeDebugView.install(on: self)
     }
-    
 }

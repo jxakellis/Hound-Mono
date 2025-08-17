@@ -10,7 +10,6 @@ import Foundation
 import UIKit
 
 final class HoundAlarmAlertController: UIAlertController {
-    
     // MARK: - Properties
 
     /// If nil, this HoundAlarmAlertController has not been combined. If non-nil, this HoundAlarmAlertController has been combined into another HoundAlarmAlertController.
@@ -27,7 +26,7 @@ final class HoundAlarmAlertController: UIAlertController {
     /// UIAlertController can't be subclassed. Therefore, we can't override the init functions.
     func setup(dogUUID: UUID, reminder: Reminder) {
         self.dogUUID = dogUUID
-        self.reminders = [reminder]
+        reminders = [reminder]
     }
 
     // MARK: - Functions
@@ -43,14 +42,14 @@ final class HoundAlarmAlertController: UIAlertController {
         guard let selfReminder = reminders?.first, let absorbedReminder = absorbFromAlarmAlertController.reminders?.first else {
             return false
         }
-        
+
         // Check that both HoundAlarmAlertController both reference the same dog
         guard let selfDogUUID = dogUUID, let absorbedDogUUID = absorbFromAlarmAlertController.dogUUID, selfDogUUID == absorbedDogUUID else {
             return false
         }
 
         // Check that both HoundAlarmAlertController both reference reminders with the same reminderActionType
-        guard selfReminder.reminderActionType == absorbedReminder.reminderActionType  else {
+        guard selfReminder.reminderActionType == absorbedReminder.reminderActionType else {
             return false
         }
 
@@ -60,7 +59,7 @@ final class HoundAlarmAlertController: UIAlertController {
         }
 
         // Both HoundAlarmAlertController are the same. Add their components together
-        self.reminders = (self.reminders ?? []) + (absorbFromAlarmAlertController.reminders ?? [])
+        reminders = (reminders ?? []) + (absorbFromAlarmAlertController.reminders ?? [])
 
         // absorbFromAlarmAlertController should now be dismantled
         absorbFromAlarmAlertController.absorbedIntoAlarmAlertController = self

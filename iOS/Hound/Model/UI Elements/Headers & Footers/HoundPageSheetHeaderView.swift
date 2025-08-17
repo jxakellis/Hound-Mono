@@ -10,9 +10,8 @@ import SnapKit
 import UIKit
 
 final class HoundPageSheetHeaderView: HoundView {
-    
     // MARK: - Elements
-    
+
     lazy var pageHeaderLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 500, compressionResistancePriority: 500)
         label.text = "Default Page Header"
@@ -23,19 +22,19 @@ final class HoundPageSheetHeaderView: HoundView {
         label.textAlignment = useLeftTextAlignment ? .left : .center
         return label
     }()
-    
+
     let backButton: HoundButton = {
         let button = HoundButton(huggingPriority: 490, compressionResistancePriority: 490)
-        
+
         button.tintColor = UIColor.label
         button.setImage(UIImage(systemName: "xmark.circle"), for: .normal)
         button.backgroundCircleTintColor = UIColor.systemBackground
-        
+
         button.shouldRoundCorners = true
         button.shouldDismissParentViewController = true
         return button
     }()
-    
+
     lazy var pageDescriptionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 480, compressionResistancePriority: 480)
         label.text = "Default Page Description"
@@ -47,9 +46,9 @@ final class HoundPageSheetHeaderView: HoundView {
         label.isHidden = !isDescriptionEnabled
         return label
     }()
-    
+
     // MARK: - Properties
-    
+
     var useLeftTextAlignment: Bool = true {
         didSet {
             pageHeaderLabel.textAlignment = useLeftTextAlignment ? .left : .center
@@ -57,29 +56,29 @@ final class HoundPageSheetHeaderView: HoundView {
             remakeHeaderAndDescriptionConstraints()
         }
     }
-    
+
     var isDescriptionEnabled: Bool = false {
         didSet {
             pageDescriptionLabel.isHidden = !isDescriptionEnabled
             remakeHeaderAndDescriptionConstraints()
         }
     }
-    
+
     // MARK: - Functions
-    
+
     // MARK: - Setup Elements
-    
+
     override func addSubViews() {
         super.addSubViews()
-        self.addSubview(backButton)
-        self.addSubview(pageHeaderLabel)
-        self.addSubview(pageDescriptionLabel)
+        addSubview(backButton)
+        addSubview(pageHeaderLabel)
+        addSubview(pageDescriptionLabel)
     }
-    
+
     private func remakeHeaderAndDescriptionConstraints() {
         // in the process of remaking header constraints when description is still active (not remade yet), may run into issues, so remove description first
         pageDescriptionLabel.snp.removeConstraints()
-        
+
         pageHeaderLabel.snp.remakeConstraints { make in
             make.top.equalTo(self.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
             if useLeftTextAlignment {
@@ -88,12 +87,12 @@ final class HoundPageSheetHeaderView: HoundView {
             else {
                 make.centerX.equalTo(self.snp.centerX)
             }
-            
+
             if pageDescriptionLabel.isHidden {
                 make.bottom.equalTo(self.snp.bottom)
             }
         }
-        
+
         pageDescriptionLabel.snp.remakeConstraints { make in
             if !pageDescriptionLabel.isHidden {
                 make.top.equalTo(pageHeaderLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
@@ -102,9 +101,10 @@ final class HoundPageSheetHeaderView: HoundView {
             }
         }
     }
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         backButton.snp.makeConstraints { make in
             make.top.equalTo(self.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
             // the header should be at least as tall as the back btn
@@ -115,9 +115,7 @@ final class HoundPageSheetHeaderView: HoundView {
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.circleMaxHeight)
             make.width.equalTo(backButton.snp.height)
         }
-        
-        remakeHeaderAndDescriptionConstraints()
-        
-    }
 
+        remakeHeaderAndDescriptionConstraints()
+    }
 }

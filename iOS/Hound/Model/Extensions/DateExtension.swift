@@ -11,7 +11,7 @@ import Foundation
 enum HoundDateFormat {
     case formatStyle(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle)
     case template(String)
-    
+
     /// Returns a formatted string for the supplied date based on the style, in the given time zone.
     func string(from date: Date, displayTimeZone: TimeZone) -> String {
         switch self {
@@ -28,15 +28,14 @@ enum HoundDateFormat {
 }
 
 extension Date {
-    
     func ISO8601FormatWithFractionalSeconds() -> String {
-        self.ISO8601Format(Date.ISO8601FormatStyle.init(dateSeparator: .dash, dateTimeSeparator: .standard, timeSeparator: .colon, includingFractionalSeconds: true))
+        ISO8601Format(Date.ISO8601FormatStyle(dateSeparator: .dash, dateTimeSeparator: .standard, timeSeparator: .colon, includingFractionalSeconds: true))
     }
-    
+
     func houndFormatted(_ format: HoundDateFormat, displayTimeZone: TimeZone) -> String {
         format.string(from: self, displayTimeZone: displayTimeZone)
     }
-    
+
     /// Returns a rounded version of targetDate depending on roundingInterval, e.g. targetDate 18:41:51 -> rounded 18:42:00 for RI of 10 but for a RI of 5 rounded 18:41:50
     static func roundDate(targetDate: Date, roundingInterval: Double, roundingMethod: FloatingPointRoundingRule) -> Date {
         let rounded = Date(timeIntervalSinceReferenceDate: (targetDate.timeIntervalSinceReferenceDate / roundingInterval).rounded(roundingMethod) * roundingInterval)

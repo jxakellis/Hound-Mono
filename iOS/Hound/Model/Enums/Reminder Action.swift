@@ -9,16 +9,15 @@
 import Foundation
 
 enum ReminderAction: CaseIterable, Comparable {
-    
     // MARK: - Comparable
-    
+
     static func < (lhs: ReminderAction, rhs: ReminderAction) -> Bool {
         let lhsIndex = ReminderAction.allCases.firstIndex(of: lhs) ?? .max
         let rhsIndex = ReminderAction.allCases.firstIndex(of: rhs) ?? .max
-        
+
         return lhsIndex <= rhsIndex
     }
-    
+
     // MARK: - Main
 
     init?(internalValue: String) {
@@ -27,10 +26,10 @@ enum ReminderAction: CaseIterable, Comparable {
             self = action
             return
         }
-        
+
         return nil
     }
-    
+
     // common
     case feed
     case water
@@ -47,7 +46,7 @@ enum ReminderAction: CaseIterable, Comparable {
     case doctor
 
     case custom
-    
+
     /// The standardized, internal readable value that corresponds to each case, e.g. "feed" for .feed
     var internalValue: String {
         switch self {
@@ -75,7 +74,7 @@ enum ReminderAction: CaseIterable, Comparable {
             return LogAndReminderActionConstant.InternalValue.custom.rawValue
         }
     }
-    
+
     /// The readable value that corresponds to each case, e.g. "Feed" for .feed
     var readableValue: String {
         switch self {
@@ -103,7 +102,7 @@ enum ReminderAction: CaseIterable, Comparable {
             return LogAndReminderActionConstant.ReadableValue.custom.rawValue
         }
     }
-    
+
     /// The readable emoji that corresponds to each case, e.g. 🍗 for .feed
     var readableEmoji: String {
         switch self {
@@ -138,15 +137,14 @@ enum ReminderAction: CaseIterable, Comparable {
             guard self == .medicine || self == .custom else {
                 return self.readableValue
             }
-            
+
             if let reminderCustomActionName = reminderCustomActionName, reminderCustomActionName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
                 return reminderCustomActionName
             }
-            
+
             return self.readableValue
         }()
-        
-        return includeMatchingEmoji ? fullReadableNameWithoutEmoji.appending(" \(self.readableEmoji)") : fullReadableNameWithoutEmoji
-    }
 
+        return includeMatchingEmoji ? fullReadableNameWithoutEmoji.appending(" \(readableEmoji)") : fullReadableNameWithoutEmoji
+    }
 }

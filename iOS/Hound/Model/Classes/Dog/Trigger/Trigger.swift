@@ -1,5 +1,5 @@
 //
-//  trigger.swift
+//  Trigger.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 5/14/25.
@@ -9,19 +9,19 @@
 import UIKit
 
 enum TriggerType: String, CaseIterable {
-    
     init?(rawValue: String) {
         for type in TriggerType.allCases where type.rawValue.lowercased() == rawValue.lowercased() {
             self = type
             return
         }
-        
+
         self = .timeDelay
         return
     }
+
     case timeDelay
     case fixedTime
-    
+
     var readable: String {
         switch self {
         case .timeDelay: return "After a Delay"
@@ -31,39 +31,38 @@ enum TriggerType: String, CaseIterable {
 }
 
 final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
-    
     // MARK: - NSCopying
-    
-    func copy(with zone: NSZone? = nil) -> Any {
+
+    func copy(with _: NSZone? = nil) -> Any {
         let copy = Trigger()
         // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
-        copy.triggerId = self.triggerId
-        copy.triggerUUID = self.triggerUUID
-        copy.triggerCreated = self.triggerCreated
-        copy.triggerCreatedBy = self.triggerCreatedBy
-        copy.triggerLastModified = self.triggerLastModified
-        copy.triggerLastModifiedBy = self.triggerLastModifiedBy
+        copy.triggerId = triggerId
+        copy.triggerUUID = triggerUUID
+        copy.triggerCreated = triggerCreated
+        copy.triggerCreatedBy = triggerCreatedBy
+        copy.triggerLastModified = triggerLastModified
+        copy.triggerLastModifiedBy = triggerLastModifiedBy
         for logActionReaction in triggerLogReactions {
             if let logActionReactionCopy = logActionReaction.copy() as? TriggerLogReaction {
                 copy.triggerLogReactions.append(logActionReactionCopy)
             }
         }
-        copy.triggerReminderResult = self.triggerReminderResult.copy() as? TriggerReminderResult ?? TriggerReminderResult()
-        copy.triggerType = self.triggerType
-        
-        copy.timeDelayComponents = self.timeDelayComponents.copy() as? TriggerTimeDelayComponents ?? TriggerTimeDelayComponents()
-        copy.fixedTimeComponents = self.fixedTimeComponents.copy() as? TriggerFixedTimeComponents ?? TriggerFixedTimeComponents()
-        
-        copy.triggerManualCondition = self.triggerManualCondition
-        copy.triggerAlarmCreatedCondition = self.triggerAlarmCreatedCondition
-        copy.triggerActivations = self.triggerActivations.compactMap({ $0.copy() as? TriggerActivation })
-        copy.offlineModeComponents = self.offlineModeComponents.copy() as? OfflineModeComponents ?? OfflineModeComponents()
-        
+        copy.triggerReminderResult = triggerReminderResult.copy() as? TriggerReminderResult ?? TriggerReminderResult()
+        copy.triggerType = triggerType
+
+        copy.timeDelayComponents = timeDelayComponents.copy() as? TriggerTimeDelayComponents ?? TriggerTimeDelayComponents()
+        copy.fixedTimeComponents = fixedTimeComponents.copy() as? TriggerFixedTimeComponents ?? TriggerFixedTimeComponents()
+
+        copy.triggerManualCondition = triggerManualCondition
+        copy.triggerAlarmCreatedCondition = triggerAlarmCreatedCondition
+        copy.triggerActivations = triggerActivations.compactMap { $0.copy() as? TriggerActivation }
+        copy.offlineModeComponents = offlineModeComponents.copy() as? OfflineModeComponents ?? OfflineModeComponents()
+
         return copy
     }
-    
+
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         let triggerId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.triggerId.rawValue)
         let triggerUUID = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.triggerUUID.rawValue))
@@ -74,15 +73,15 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         let triggerLogReactions: [TriggerLogReaction]? = aDecoder.decodeOptionalObject(forKey: Constant.Key.triggerLogReactions.rawValue)
         let triggerReminderResult: TriggerReminderResult? = aDecoder.decodeOptionalObject(forKey: Constant.Key.triggerReminderResult.rawValue)
         let triggerType = TriggerType(rawValue: aDecoder.decodeOptionalString(forKey: Constant.Key.triggerType.rawValue) ?? Constant.Class.Trigger.defaultTriggerType.rawValue)
-        
+
         let triggerTimeDelayComponents: TriggerTimeDelayComponents? = aDecoder.decodeOptionalObject(forKey: Constant.Key.triggerTimeDelayComponents.rawValue)
         let triggerFixedTimeComponents: TriggerFixedTimeComponents? = aDecoder.decodeOptionalObject(forKey: Constant.Key.triggerFixedTimeComponents.rawValue)
-        
+
         let triggerManualCondition = aDecoder.decodeOptionalBool(forKey: Constant.Key.triggerManualCondition.rawValue) ?? Constant.Class.Trigger.defaultTriggerManualCondition
         let triggerAlarmCreatedCondition = aDecoder.decodeOptionalBool(forKey: Constant.Key.triggerAlarmCreatedCondition.rawValue) ?? Constant.Class.Trigger.defaultTriggerAlarmCreatedCondition
         let triggerActivations: [TriggerActivation]? = aDecoder.decodeOptionalObject(forKey: Constant.Key.triggerActivations.rawValue)
         let offlineModeComponents: OfflineModeComponents? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeComponents.rawValue)
-        
+
         self.init(
             triggerId: triggerId,
             triggerUUID: triggerUUID,
@@ -101,10 +100,10 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
             offlineModeComponents: offlineModeComponents
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         if let triggerId = triggerId {
             aCoder.encodeRigid(triggerId, forKey: Constant.Key.triggerId.rawValue)
         }
@@ -120,17 +119,17 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         aCoder.encodeRigid(triggerLogReactions, forKey: Constant.Key.triggerLogReactions.rawValue)
         aCoder.encodeRigid(triggerReminderResult, forKey: Constant.Key.triggerReminderResult.rawValue)
         aCoder.encodeRigid(triggerType.rawValue, forKey: Constant.Key.triggerType.rawValue)
-        
+
         aCoder.encodeRigid(timeDelayComponents, forKey: Constant.Key.triggerTimeDelayComponents.rawValue)
-        
+
         aCoder.encodeRigid(fixedTimeComponents, forKey: Constant.Key.triggerFixedTimeComponents.rawValue)
-        
+
         aCoder.encodeRigid(triggerManualCondition, forKey: Constant.Key.triggerManualCondition.rawValue)
         aCoder.encodeRigid(triggerAlarmCreatedCondition, forKey: Constant.Key.triggerAlarmCreatedCondition.rawValue)
         aCoder.encodeRigid(triggerActivations, forKey: Constant.Key.triggerActivations.rawValue)
         aCoder.encodeRigid(offlineModeComponents, forKey: Constant.Key.offlineModeComponents.rawValue)
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? Trigger else {
             return false
@@ -151,9 +150,9 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         if triggerActivations != other.triggerActivations { return false }
         return true
     }
-    
+
     // MARK: - Comparable
-    
+
     static func < (lhs: Trigger, rhs: Trigger) -> Bool {
         // 1. timeDelay comes before fixedTime
         switch (lhs.triggerType, rhs.triggerType) {
@@ -179,7 +178,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
             case (.month, _): return false
             default: break
             }
-            
+
             // One with smaller fixed time type amount comes first
             // If equal, need a different tie breaker
             if lhs.fixedTimeComponents.triggerFixedTimeTypeAmount < rhs.fixedTimeComponents.triggerFixedTimeTypeAmount {
@@ -188,7 +187,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
             else if lhs.fixedTimeComponents.triggerFixedTimeTypeAmount > rhs.fixedTimeComponents.triggerFixedTimeTypeAmount {
                 return false
             }
-            
+
             // One with smaller fixed time hour comes first
             // If equal, need a different tie breaker
             if lhs.fixedTimeComponents.triggerFixedTimeHour < rhs.fixedTimeComponents.triggerFixedTimeHour {
@@ -197,7 +196,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
             else if lhs.fixedTimeComponents.triggerFixedTimeHour > rhs.fixedTimeComponents.triggerFixedTimeHour {
                 return false
             }
-            
+
             // One with smaller fixed time minute comes first
             // If equal, need a different tie breaker
             if lhs.fixedTimeComponents.triggerFixedTimeMinute < rhs.fixedTimeComponents.triggerFixedTimeMinute {
@@ -207,7 +206,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
                 return false
             }
         }
-        
+
         // 3. compare trigger id, the smaller/oldest one should come first
         switch (lhs.triggerId, rhs.triggerId) {
         case let (lhsId, rhsId) where lhsId == nil && rhsId == nil: break
@@ -216,25 +215,24 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         case let (lhsId, rhsId) where lhsId! <= rhsId!: return true // swiftlint:disable:this force_unwrapping
         default: break
         }
-        
+
         // If all else fails, compare triggerUUID
         return lhs.triggerUUID.uuidString <= rhs.triggerUUID.uuidString
-        
     }
-    
+
     // MARK: - Properties
-    
+
     /// The triggerId given to this trigger from the Hound database
     var triggerId: Int?
-    
+
     /// The UUID of this dynamic log that is generated locally upon creation. Useful in identifying the dynamic log before/in the process of creating it
-    var triggerUUID: UUID = UUID()
-    
-    private(set) var triggerCreated: Date = Date()
+    var triggerUUID: UUID = .init()
+
+    private(set) var triggerCreated: Date = .init()
     private(set) var triggerCreatedBy: String = Constant.Class.Log.defaultUserId
     private(set) var triggerLastModified: Date?
     private(set) var triggerLastModifiedBy: String?
-    
+
     private(set) var triggerLogReactions: [TriggerLogReaction] = [] {
         didSet {
             triggerLogReactions.sort { lhs, rhs in
@@ -242,14 +240,15 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
                 let rhsType = LogActionType.find(logActionTypeId: rhs.logActionTypeId)
                 let lhsOrder = lhsType.sortOrder
                 let rhsOrder = rhsType.sortOrder
-                
+
                 if lhsOrder != rhsOrder { return lhsOrder < rhsOrder }
                 if lhs.logActionTypeId != rhs.logActionTypeId { return lhs.logActionTypeId < rhs.logActionTypeId }
-                
+
                 return lhs.logCustomActionName.localizedCaseInsensitiveCompare(rhs.logCustomActionName) == .orderedAscending
             }
         }
     }
+
     func setTriggerLogReactions(_ newLogReactions: [TriggerLogReaction]) -> Bool {
         if newLogReactions.isEmpty { return false }
         var seen = Set<String>()
@@ -259,27 +258,27 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         }
         return true
     }
-    
-    var triggerReminderResult: TriggerReminderResult = TriggerReminderResult()
-    
+
+    var triggerReminderResult: TriggerReminderResult = .init()
+
     var triggerType: TriggerType = Constant.Class.Trigger.defaultTriggerType
-    
-    private(set) var timeDelayComponents: TriggerTimeDelayComponents = TriggerTimeDelayComponents()
-    private(set) var fixedTimeComponents: TriggerFixedTimeComponents = TriggerFixedTimeComponents()
-    
+
+    private(set) var timeDelayComponents: TriggerTimeDelayComponents = .init()
+    private(set) var fixedTimeComponents: TriggerFixedTimeComponents = .init()
+
     /// If true, the trigger will be activated by logs that were manually created by the user (no reminder/alarm)
     var triggerManualCondition: Bool = Constant.Class.Trigger.defaultTriggerManualCondition
     /// If true, the trigger will be activated by logs that were automatically created by an alarm
     var triggerAlarmCreatedCondition: Bool = Constant.Class.Trigger.defaultTriggerAlarmCreatedCondition
-    
+
     /// Tracks dates when this trigger was last activated
     private(set) var triggerActivations: [TriggerActivation] = []
-    
+
     /// Components that are used to track an object to determine whether it was synced with the Hound server and whether it needs to be when the device comes back online
-    private(set) var offlineModeComponents: OfflineModeComponents = OfflineModeComponents()
-    
+    private(set) var offlineModeComponents: OfflineModeComponents = .init()
+
     // MARK: - Main
-    
+
     init(
         triggerId: Int? = nil,
         triggerUUID: UUID? = nil,
@@ -307,14 +306,14 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         self.triggerLogReactions = triggerLogReactions ?? self.triggerLogReactions
         self.triggerReminderResult = triggerReminderResult ?? self.triggerReminderResult
         self.triggerType = triggerType ?? self.triggerType
-        self.timeDelayComponents = triggerTimeDelayComponents ?? self.timeDelayComponents
-        self.fixedTimeComponents = triggerFixedTimeComponents ?? self.fixedTimeComponents
+        timeDelayComponents = triggerTimeDelayComponents ?? timeDelayComponents
+        fixedTimeComponents = triggerFixedTimeComponents ?? fixedTimeComponents
         self.triggerManualCondition = triggerManualCondition ?? self.triggerManualCondition
         self.triggerAlarmCreatedCondition = triggerAlarmCreatedCondition ?? self.triggerAlarmCreatedCondition
         self.triggerActivations = triggerActivations ?? self.triggerActivations
         self.offlineModeComponents = offlineModeComponents ?? self.offlineModeComponents
     }
-    
+
     /// Provide a dictionary literal of reminder trigger properties to instantiate reminder trigger. Optionally, provide a reminder trigger to override with new properties from fromBody.
     convenience init?(fromBody: JSONResponseBody, triggerToOverride: Trigger?) {
         // Don't pull triggerId or triggerIsDeleted from triggerToOverride. A valid fromBody needs to provide this itself
@@ -322,17 +321,17 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         let triggerUUID = UUID.fromString(UUIDString: fromBody[Constant.Key.triggerUUID.rawValue] as? String)
         let triggerCreated = (fromBody[Constant.Key.triggerCreated.rawValue] as? String)?.formatISO8601IntoDate()
         let triggerIsDeleted = fromBody[Constant.Key.triggerIsDeleted.rawValue] as? Bool
-        
+
         guard let triggerId = triggerId, let triggerUUID = triggerUUID, let triggerCreated = triggerCreated, let triggerIsDeleted = triggerIsDeleted else {
             return nil
         }
-        
+
         guard triggerIsDeleted == false else {
             return nil
         }
-        
+
         let triggerLastModified = (fromBody[Constant.Key.triggerLastModified.rawValue] as? String)?.formatISO8601IntoDate()
-        
+
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer server update takes precedence over our offline update
         if let triggerToOverride = triggerToOverride, let initialAttemptedSyncDate = triggerToOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= triggerLastModified ?? triggerCreated {
             self.init(
@@ -354,37 +353,37 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
             )
             return
         }
-        
+
         // if the reminder trigger is the same, then we pull values from triggerToOverride
         // if the reminder trigger is updated, then we pull values from fromBody
         let triggerCreatedBy = fromBody[Constant.Key.triggerCreatedBy.rawValue] as? String ?? triggerToOverride?.triggerCreatedBy
         let triggerLastModifiedBy = fromBody[Constant.Key.triggerLastModifiedBy.rawValue] as? String ?? triggerToOverride?.triggerLastModifiedBy
-        
+
         let reactionsBody = fromBody[Constant.Key.triggerLogReactions.rawValue] as? [JSONResponseBody]
         let triggerLogReactions = reactionsBody?.compactMap { body -> TriggerLogReaction? in
             guard let id = body[Constant.Key.logActionTypeId.rawValue] as? Int else { return nil }
             let name = body[Constant.Key.logCustomActionName.rawValue] as? String
             return TriggerLogReaction(logActionTypeId: id, logCustomActionName: name)
         } ?? triggerToOverride?.triggerLogReactions
-        
+
         let triggerReminderResult: TriggerReminderResult? = {
             guard let body = fromBody[Constant.Key.triggerReminderResult.rawValue] as? JSONResponseBody else {
                 return nil
             }
-            
+
             return TriggerReminderResult(fromBody: body, toOverride: triggerToOverride?.triggerReminderResult)
         }() ?? triggerToOverride?.triggerReminderResult.copy() as? TriggerReminderResult
-        
+
         let triggerType: TriggerType? = {
             guard let triggerTypeString = fromBody[Constant.Key.triggerType.rawValue] as? String else {
                 return nil
             }
             return TriggerType(rawValue: triggerTypeString)
         }() ?? triggerToOverride?.triggerType
-        
+
         let triggerTimeDelayComponents = TriggerTimeDelayComponents(fromBody: fromBody, componentToOverride: triggerToOverride?.timeDelayComponents)
         let triggerFixedTimeComponents = TriggerFixedTimeComponents(fromBody: fromBody, componentToOverride: triggerToOverride?.fixedTimeComponents)
-        
+
         let triggerManualCondition = fromBody[Constant.Key.triggerManualCondition.rawValue] as? Bool ?? triggerToOverride?.triggerManualCondition
         let triggerAlarmCreatedCondition = fromBody[Constant.Key.triggerAlarmCreatedCondition.rawValue] as? Bool ?? triggerToOverride?.triggerAlarmCreatedCondition
         let activationsBody = fromBody[Constant.Key.triggerActivations.rawValue] as? [JSONResponseBody]
@@ -392,7 +391,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
             guard let date = (body[Constant.Key.activationDate.rawValue] as? String)?.formatISO8601IntoDate() else { return nil }
             return TriggerActivation(activationDate: date)
         } ?? triggerToOverride?.triggerActivations
-        
+
         self.init(
             triggerId: triggerId,
             triggerUUID: triggerUUID,
@@ -411,14 +410,14 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
             offlineModeComponents: nil
         )
     }
-    
+
     // MARK: - Functions
-    
+
     /// Append an activation date when this trigger is activated
     func recordActivation(on date: Date = Date()) {
         triggerActivations.append(TriggerActivation(activationDate: date))
     }
-    
+
     func readableTime() -> String {
         switch triggerType {
         case .timeDelay:
@@ -427,7 +426,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
             return fixedTimeComponents.readableTime()
         }
     }
-    
+
     func shouldActivateTrigger(log: Log) -> Bool {
         if triggerManualCondition == false && log.logCreatedByReminderUUID == nil {
             return false
@@ -435,17 +434,17 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         if triggerAlarmCreatedCondition == false && log.logCreatedByReminderUUID != nil {
             return false
         }
-        
+
         for reaction in triggerLogReactions where reaction.logActionTypeId == log.logActionTypeId {
             guard reaction.logCustomActionName.hasText() else {
                 return true
             }
             if reaction.logCustomActionName == log.logCustomActionName { return true }
         }
-        
+
         return false
     }
-    
+
     func nextReminderDate(afterDate date: Date, in inTimeZone: TimeZone = UserConfiguration.timeZone) -> Date? {
         switch triggerType {
         case .timeDelay:
@@ -454,26 +453,26 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
             return fixedTimeComponents.nextReminderDate(afterDate: date, in: inTimeZone)
         }
     }
-    
+
     func nextReminderDate(afterLog log: Log, in inTimeZone: TimeZone = UserConfiguration.timeZone) -> Date? {
         let date = log.logEndDate ?? log.logStartDate
-        
+
         return nextReminderDate(afterDate: date, in: inTimeZone)
     }
-    
+
     /// Attempts to construct a reminder for the trigger result of this trigger, after the given log's end date (or start date). However, if this reminder is in the past, return nil as we don't want to create a reminder that is already overdue.
     func createTriggerResultReminder(afterLog log: Log, in inTimeZone: TimeZone = UserConfiguration.timeZone, currentDate: Date = Date()) -> Reminder? {
         guard let executionDate = nextReminderDate(afterLog: log, in: inTimeZone) else {
             return nil
         }
-        
+
         // Allow for proper construction of the reminder result and if it already happened, then we don't need it
         guard executionDate > currentDate else {
             return nil
         }
-        
+
         recordActivation(on: currentDate)
-        
+
         return Reminder(
             reminderActionTypeId: triggerReminderResult.reminderActionTypeId,
             reminderCustomActionName: triggerReminderResult.reminderCustomActionName,
@@ -484,7 +483,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
             oneTimeComponents: OneTimeComponents(oneTimeDate: executionDate)
         )
     }
-    
+
     func createBody(dogUUID: UUID) -> JSONRequestBody {
         var body: JSONRequestBody = [:]
         body[Constant.Key.dogUUID.rawValue] = .string(dogUUID.uuidString)
@@ -498,10 +497,10 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         body[Constant.Key.triggerReminderResult.rawValue] = .object(triggerReminderResult.createBody())
         body[Constant.Key.triggerType.rawValue] = .string(triggerType.rawValue)
         body.merge(timeDelayComponents.createBody()) { _, new in
-            return new
+            new
         }
         body.merge(fixedTimeComponents.createBody()) { _, new in
-            return new
+            new
         }
         body[Constant.Key.triggerManualCondition.rawValue] = .bool(triggerManualCondition)
         body[Constant.Key.triggerAlarmCreatedCondition.rawValue] = .bool(triggerAlarmCreatedCondition)

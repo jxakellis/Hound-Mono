@@ -9,10 +9,9 @@
 import UIKit
 
 final class DogManager: NSObject, NSCoding, NSCopying {
-    
     // MARK: - NSCopying
-    
-    func copy(with zone: NSZone? = nil) -> Any {
+
+    func copy(with _: NSZone? = nil) -> Any {
         let copy = DogManager()
         for dog in dogs {
             if let dogCopy = dog.copy() as? Dog {
@@ -21,20 +20,20 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         }
         return copy
     }
-    
+
     // MARK: - NSCoding
-    
+
     required init?(coder aDecoder: NSCoder) {
         let decodedDogs: [Dog]? = aDecoder.decodeOptionalObject(forKey: Constant.Key.dogs.rawValue)
         dogs = decodedDogs ?? dogs
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(dogs, forKey: Constant.Key.dogs.rawValue)
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? DogManager else {
             return false
@@ -42,52 +41,52 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         if dogs != other.dogs { return false }
         return true
     }
-    
+
     // MARK: - Properties
-    
+
     /// This dogManager is typically used for persistence. If we are passing a dogManager through area of code not easily navigated by view controllers
     static var globalDogManager: DogManager?
-    
+
     /// Stores all the dogs. This is get only to make sure integrite of dogs added is kept
     private(set) var dogs: [Dog] = []
-    
+
     // MARK: - Main
-    
+
     override init() {
         super.init()
     }
-    
+
     /// initializes, sets dogs to []
     /// Provide an array of dictionary literal of dog properties to instantiate dogs. Provide a dogManager to have the dogs add themselves into, update themselves in, or delete themselves from.
     convenience init?(fromDogBodies: [JSONResponseBody], dogManagerToOverride: DogManager?) {
         self.init()
-        self.addDogs(dogs: dogManagerToOverride?.dogs ?? [])
-        
+        addDogs(dogs: dogManagerToOverride?.dogs ?? [])
+
         for fromBody in fromDogBodies {
             // Don't pull these properties from overrideDog. A valid fromBody needs to provide this itself
             let dogId: Int? = fromBody[Constant.Key.dogId.rawValue] as? Int
             let dogUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.dogUUID.rawValue] as? String)
             let dogIsDeleted: Bool? = fromBody[Constant.Key.dogIsDeleted.rawValue] as? Bool
-            
+
             guard dogId != nil, let dogUUID = dogUUID, let dogIsDeleted = dogIsDeleted else {
                 // couldn't construct essential components to intrepret dog
                 continue
             }
-            
+
             guard dogIsDeleted == false else {
                 DogIconManager.removeIcon(dogUUID: dogUUID)
                 removeDog(dogUUID: dogUUID)
                 continue
             }
-            
+
             if let dog = Dog(fromBody: fromBody, dogToOverride: findDog(dogUUID: dogUUID)) {
                 addDog(dog: dog)
             }
         }
     }
-    
+
     // MARK: - Computed Properties
-    
+
     /// Returns true if ANY the dogs present has at least 1 CREATED reminder
     var hasCreatedReminder: Bool {
         for dog in dogs where dog.dogReminders.dogReminders.isEmpty == false {
@@ -95,58 +94,56 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         }
         return false
     }
-    
+
     // MARK: - Functions
-    
+
     /// Returns reference of a dog with the given dogUUID
     func findDog(dogUUID: UUID) -> Dog? {
         dogs.first(where: { $0.dogUUID == dogUUID })
     }
-    
+
     /// Helper function allows us to use the same logic for addDog and addDogs and allows us to only sort at the end. Without this function, addDogs would invoke addDog repeadly and sortDogs() with each call.
     func addDogWithoutSorting(dog: Dog) {
-        
         // removes any existing dogs that have the same dogUUID as they would cause problems.
         dogs.removeAll { d in
-            return d.dogUUID == dog.dogUUID
+            d.dogUUID == dog.dogUUID
         }
-        
+
         dogs.append(dog)
     }
-    
+
     /// Checks to see if a dog is already present. If its dogUUID is, then is removes the old dog and replaces it with the new.
     func addDog(dog: Dog) {
-        
         addDogWithoutSorting(dog: dog)
-        
+
         dogs.sort(by: { $0 <= $1 })
     }
-    
+
     /// Adds array of dogs with addDog(dog: Dog) repition  (but only sorts once at the end to be more efficent)
     func addDogs(dogs: [Dog]) {
         for dog in dogs {
             addDogWithoutSorting(dog: dog)
         }
-        
+
         self.dogs.sort(by: { $0 <= $1 })
     }
-    
+
     /// Returns true if it removed at least one dog with the same dogUUID
     @discardableResult func removeDog(dogUUID: UUID) -> Bool {
         var didRemoveObject = false
-        
+
         dogs.removeAll { d in
             guard d.dogUUID == dogUUID else {
                 return false
             }
-            
+
             didRemoveObject = true
             return true
         }
-        
+
         return didRemoveObject
     }
-    
+
     /// Returns an array of tuples [[(dogUUID, log)]]. This array has all of the logs for all of the dogs grouped by the unique day/month/year they occurred on.
     ///
     /// The previous implementation collected every matching log and performed an additional sort before grouping. For large
@@ -160,7 +157,7 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         var sequences: [DogLogSequence] = []
 
         for dog in dogs {
-            if filter.filteredDogsUUIDs.isEmpty == false && filter.filteredDogsUUIDs.contains(dog.dogUUID) == false {
+            if filter.filteredDogsUUIDs.isEmpty == false, filter.filteredDogsUUIDs.contains(dog.dogUUID) == false {
                 continue
             }
 
@@ -184,7 +181,7 @@ final class DogManager: NSObject, NSCoding, NSCopying {
                 if timeRangeField.dateForDateType(log) < filter.timeRangeFromDate { return false }
                 if timeRangeField.dateForDateType(log) > filter.timeRangeToDate { return false }
             }
-        
+
             if filter.searchText.isEmpty == false && log.matchesSearchText(filter.searchText) == false {
                 return false
             }
@@ -207,8 +204,8 @@ final class DogManager: NSObject, NSCoding, NSCopying {
             // Find the next "best" log among all dogs, according to the sort order
             for i in sequences.indices {
                 // Advance each sequence to the next log that satisfies the filters
-                while sequences[i].index < sequences[i].logs.count &&
-                        logPassesFilter(sequences[i].logs[sequences[i].index]) == false {
+                while sequences[i].index < sequences[i].logs.count,
+                      logPassesFilter(sequences[i].logs[sequences[i].index]) == false {
                     sequences[i].index += 1
                 }
 
@@ -258,26 +255,26 @@ final class DogManager: NSObject, NSCoding, NSCopying {
 
         return allLogsGroupedByDate
     }
-    
+
     /// Iterates through all dogs for a given array of dogUUIDs. Finds all reminders for each of those dogs where the reminder is enabled, its reminderActionType matches, and its reminderCustomActionName matches.
     func matchingReminders(dogUUIDs: [UUID], logActionType: LogActionType, logCustomActionName: String?) -> [(UUID, Reminder)] {
         var allMatchingReminders: [(UUID, Reminder)] = []
-        
+
         // Find the dogs that are currently selected
         let dogs = dogs.filter { dog in
             dogUUIDs.contains(dog.dogUUID)
         }
-        
+
         // Search through all of the dogs currently selected. For each dog, find the matching reminders
         for dog in dogs {
             let matchingReminders = dog.matchingReminders(logActionType: logActionType, logCustomActionName: logCustomActionName)
-            
+
             // We found any reminders that match, map them with their dogUUID to return them
-            allMatchingReminders += matchingReminders.map({ reminder in
+            allMatchingReminders += matchingReminders.map { reminder in
                 (dog.dogUUID, reminder)
-            })
+            }
         }
-        
+
         return allMatchingReminders
     }
 }

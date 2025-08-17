@@ -9,25 +9,24 @@
 import UIKit
 
 final class LogUnitType: NSObject, Comparable, NSCoding {
-    
     // MARK: - Comparable
-    
+
     static func < (lhs: LogUnitType, rhs: LogUnitType) -> Bool {
         if lhs.sortOrder != rhs.sortOrder {
             return lhs.sortOrder < rhs.sortOrder
         }
         return lhs.logUnitTypeId < rhs.logUnitTypeId
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? LogUnitType else {
             return false
         }
-        return other.logUnitTypeId == self.logUnitTypeId
+        return other.logUnitTypeId == logUnitTypeId
     }
-    
+
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         guard
             let logUnitTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.logUnitTypeId.rawValue),
@@ -42,7 +41,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         else {
             return nil
         }
-        
+
         self.init(
             logUnitTypeId: logUnitTypeId,
             unitSymbol: unitSymbol,
@@ -55,10 +54,10 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
             sortOrder: sortOrder
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(logUnitTypeId, forKey: Constant.Key.logUnitTypeId.rawValue)
         aCoder.encodeRigid(unitSymbol, forKey: Constant.Key.unitSymbol.rawValue)
         aCoder.encodeRigid(readableValue, forKey: Constant.Key.readableValue.rawValue)
@@ -69,9 +68,9 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         aCoder.encodeRigid(isUnitLength, forKey: Constant.Key.isUnitLength.rawValue)
         aCoder.encodeRigid(sortOrder, forKey: Constant.Key.sortOrder.rawValue)
     }
-    
+
     // MARK: - Properties
-    
+
     private(set) var logUnitTypeId: Int
     private(set) var unitSymbol: String
     private(set) var readableValue: String
@@ -81,9 +80,9 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
     private(set) var isUnitVolume: Bool
     private(set) var isUnitLength: Bool
     private(set) var sortOrder: Int
-    
+
     // MARK: - Initialization
-    
+
     init(
         logUnitTypeId: Int,
         unitSymbol: String,
@@ -106,7 +105,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         self.sortOrder = sortOrder
         super.init()
     }
-    
+
     convenience init?(fromBody: JSONResponseBody) {
         guard
             let idVal = fromBody[Constant.Key.logUnitTypeId.rawValue] as? Int,
@@ -121,7 +120,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         else {
             return nil
         }
-        
+
         self.init(
             logUnitTypeId: idVal,
             unitSymbol: symbolVal,
@@ -134,9 +133,9 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
             sortOrder: sortOrderVal
         )
     }
-    
+
     // MARK: - Functions
-    
+
     static func find(logUnitTypeId: Int) -> LogUnitType {
         guard let found = GlobalTypes.shared.logUnitTypes.first(where: { $0.logUnitTypeId == logUnitTypeId }) else {
             HoundLogger.general.error("LogUnitType.find: No LogUnitType found for id \(logUnitTypeId). Returning default LogUnitType.")
@@ -144,59 +143,59 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         }
         return found
     }
-    
+
     /// Produces a logNumberOfLogUnits that is more readable to the user. We accomplish this by rounding the double to two decimal places. Additionally, the decimal separator is varied based on locale (e.g. period in U.S.)
     static func readableRoundedNumUnits(logNumberOfLogUnits: Double?) -> String? {
         guard let logNumberOfLogUnits = logNumberOfLogUnits, logNumberOfLogUnits >= 0.01 else {
             // If logNumberOfLogUnits isn't greater than 0.01, we have nothing to display, return nil
             return nil
         }
-        
+
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.locale = Locale.current
         formatter.minimumFractionDigits = 0
         formatter.maximumFractionDigits = 2
-        
+
         return formatter.string(from: logNumberOfLogUnits as NSNumber)
     }
-    
+
     static func convertStringToDouble(logNumberOfLogUnits: String?) -> Double? {
         guard let logNumberOfLogUnits = logNumberOfLogUnits else {
             return nil
         }
-        
+
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.locale = Locale.current
         formatter.minimumFractionDigits = 0
         formatter.maximumFractionDigits = 2
         let doubleValue = formatter.number(from: logNumberOfLogUnits)?.doubleValue
-        
+
         // If logNumberOfLogUnits isn't greater than 0.01, we have nothing to display, return nil
         return (doubleValue ?? 0.0) >= 0.01 ? doubleValue : nil
     }
-    
+
     /// Produces a logUnitType that is more readable to the user. We accomplish this by changing the plurality of a log unit if needed : "cup" -> "cups" (changed needed if numberOfUnits != 1); "g" -> "g" (no change needed ever).
     func pluralReadableValueNoNumUnits(logNumberOfLogUnits: Double?) -> String? {
         let logNumberOfLogUnits = logNumberOfLogUnits ?? 0.0
-        
-        return (abs(logNumberOfLogUnits - 1.0) < 0.0001) ? self.readableValue : self.readableValue.appending("s")
+
+        return (abs(logNumberOfLogUnits - 1.0) < 0.0001) ? readableValue : readableValue.appending("s")
     }
-    
+
     /// Produces a logUnitType and logNumberOfLogUnits that is more readable to the user. Converts the unit and value of units into the correct system.For example: .cup, 1.5 -> "1.5 cups"; .g, 1.0 -> "1g" Also if the logUnit is in the wrong measurement system, e.g. its grams and the user wants imperial,
     func pluralReadableValueWithNumUnits(logNumberOfLogUnits: Double, toTargetSystem: MeasurementSystem = UserConfiguration.measurementSystem) -> String? {
         let (convertedLogUnit, convertedLogNumberOfLogUnits) = LogUnitTypeConverter.convert(logUnitType: self, numberOfLogUnits: logNumberOfLogUnits, toTargetSystem: toTargetSystem)
-        
+
         // Take our raw values and convert them to something more readable
         let pluralReadableValueNoNumUnits = convertedLogUnit.pluralReadableValueNoNumUnits(logNumberOfLogUnits: convertedLogNumberOfLogUnits)
         let readableNumUnits = LogUnitType.readableRoundedNumUnits(logNumberOfLogUnits: convertedLogNumberOfLogUnits)
-        
+
         guard let pluralReadableValueNoNumUnits = pluralReadableValueNoNumUnits, let readableNumUnits = readableNumUnits else {
             // If we reach this point it likely measure that readableIndividualLogNumberOfLogUnits was < 0.01, which would wouldn't be displayed, so nil was returned
             return nil
         }
-        
+
         return "\(readableNumUnits) \(pluralReadableValueNoNumUnits)"
     }
 }

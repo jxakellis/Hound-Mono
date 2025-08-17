@@ -9,12 +9,11 @@
 import UIKit
 
 final class Sender: NSObject {
-    
     // MARK: - Properties
 
     let source: AnyObject?
     var lastLocation: AnyObject?
-    
+
     // MARK: - Main
 
     init(source: AnyObject, lastLocation: AnyObject) {
@@ -33,5 +32,4 @@ final class Sender: NSObject {
             self.lastLocation = lastLocation
         }
     }
-
 }

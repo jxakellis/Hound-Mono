@@ -28,8 +28,10 @@ public enum SubscriptionConstant {
             numberOfFamilyMembers: defaultSubscriptionNumberOfFamilyMembers,
             isActive: true,
             autoRenewStatus: true,
-            autoRenewProductId: defaultProductId)
+            autoRenewProductId: defaultProductId
+        )
     }
+
     static let defaultSubscriptionNumberOfFamilyMembers = 1
     static let defaultSubscriptionSpelledOutNumberOfFamilyMembers = "one"
     static let defaultProductId = "com.jonathanxakellis.hound.default"
@@ -37,12 +39,12 @@ public enum SubscriptionConstant {
 
 public enum DogConstant {
     static let defaultDogName: String = "Bella"
-    
+
     static let dogNameCharacterLimit: Int = 32
     // IMPORTANT: If you modify this value, change the value on Hound server's globalConstant LIMIT
     static let maximumNumberOfDogs = 10
     // IMPORTANT: If you modify this value, change the value on Hound server's globalConstant LIMIT
-    static let maximumNumberOfLogs = 100000
+    static let maximumNumberOfLogs = 100_000
     // IMPORTANT: If you modify this value, change the value on Hound server's globalConstant LIMIT
     static let maximumNumberOfReminders = 100
     // IMPORTANT: If you modify this value, change the value on Hound server's globalConstant LIMIT
@@ -53,6 +55,7 @@ public enum LogConstant {
     static var defaultUserId: String {
         UserInformation.userId ?? Constant.Visual.Text.unknownHash
     }
+
     static let defaultLogActionTypeId = 1
     static var defaultLogStartDate: Date { Date() }
     static let logCustomActionNameCharacterLimit: Int = 32
@@ -67,10 +70,12 @@ public enum ReminderConstant {
     static var defaultReminderRecipientUserIds: [String] {
         FamilyInformation.familyMembers.map { $0.userId }
     }
+
     static let reminderCustomActionNameCharacterLimit: Int = 32
     static var defaultReminders: [Reminder] {
-        [ defaultReminderOne, defaultReminderTwo, defaultReminderThree, defaultReminderFour ]
+        [defaultReminderOne, defaultReminderTwo, defaultReminderThree, defaultReminderFour]
     }
+
     private static var defaultReminderOne: Reminder {
         let reminder = Reminder()
         reminder.reminderActionTypeId = 3
@@ -78,6 +83,7 @@ public enum ReminderConstant {
         reminder.countdownComponents.executionInterval = Constant.Class.ReminderComponent.defaultCountdownExecutionInterval
         return reminder
     }
+
     private static var defaultReminderTwo: Reminder {
         let reminder = Reminder()
         reminder.reminderActionTypeId = 1
@@ -85,6 +91,7 @@ public enum ReminderConstant {
         // 7:00 AM local time
         return reminder
     }
+
     private static var defaultReminderThree: Reminder {
         let reminder = Reminder()
         reminder.reminderActionTypeId = 1
@@ -93,6 +100,7 @@ public enum ReminderConstant {
         reminder.weeklyComponents.zonedHour = 11
         return reminder
     }
+
     private static var defaultReminderFour: Reminder {
         let reminder = Reminder()
         reminder.reminderActionTypeId = 1
@@ -105,7 +113,7 @@ public enum ReminderConstant {
 
 public enum ReminderComponentConstant {
     static let defaultCountdownExecutionInterval: Double = 60 * 60 * 2
-    
+
     static let defaultZonedDay: Int = 1
     static var defaultZonedHour: Int = 7
     static var defaultZonedMinute: Int = 0

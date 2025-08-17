@@ -9,15 +9,14 @@
 import UIKit
 
 class BluePawVC: HoundViewController {
-
     // MARK: - Elements
-    
+
     private let houndPaw: HoundPawImageView = {
         let imageView = HoundPawImageView(huggingPriority: 340, compressionResistancePriority: 340)
-        
+
         return imageView
     }()
-    
+
     let headerLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 330, compressionResistancePriority: 330)
         label.textAlignment = .center
@@ -28,7 +27,7 @@ class BluePawVC: HoundViewController {
         label.textColor = UIColor.systemBackground
         return label
     }()
-    
+
     let descriptionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 320, compressionResistancePriority: 320)
         label.textAlignment = .center
@@ -39,42 +38,42 @@ class BluePawVC: HoundViewController {
         label.textColor = UIColor.secondarySystemBackground
         return label
     }()
-    
+
     let backButton: HoundButton = {
         let button = HoundButton(huggingPriority: 350, compressionResistancePriority: 350)
-        
+
         button.tintColor = UIColor.systemBackground
         button.setImage(UIImage(systemName: "xmark.circle"), for: .normal)
         button.setTitleColor(.systemBackground, for: .normal)
         button.backgroundCircleTintColor = UIColor.systemBlue
-        
+
         button.shouldDismissParentViewController = true
         return button
     }()
 
     let contentView: HoundView = {
         let view = HoundView(huggingPriority: 310, compressionResistancePriority: 310)
-        
+
         return view
     }()
-    
+
     // MARK: - Main
-    
+
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
-        self.modalPresentationStyle = .fullScreen
+        modalPresentationStyle = .fullScreen
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
 
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         view.backgroundColor = UIColor.systemBlue
-        
+
         super.setupGeneratedViews()
     }
 
@@ -89,7 +88,7 @@ class BluePawVC: HoundViewController {
 
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         // backButton
         NSLayoutConstraint.activate([
             backButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
@@ -130,5 +129,4 @@ class BluePawVC: HoundViewController {
             contentView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset)
         ])
     }
-
 }

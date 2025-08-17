@@ -14,13 +14,13 @@ extension Calendar {
         calendar.timeZone = timeZone
         return calendar.range(of: component, in: larger, for: date)
     }
-    
+
     static func fromZone(_ timeZone: TimeZone) -> Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         return calendar
     }
-    
+
     static var user: Calendar {
         return Calendar.fromZone(UserConfiguration.timeZone)
     }

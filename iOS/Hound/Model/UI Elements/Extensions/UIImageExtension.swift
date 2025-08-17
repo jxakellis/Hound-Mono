@@ -10,7 +10,7 @@ import UIKit
 
 extension UIImage {
     func isEqualToImage(image: UIImage) -> Bool {
-        let data1 = self.pngData()
+        let data1 = pngData()
         let data2 = image.pngData()
         return data1 == data2
     }

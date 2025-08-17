@@ -16,9 +16,9 @@ protocol HoundDynamicCorners: AnyObject {
 extension HoundDynamicCorners where Self: UIView {
     func updateCornerRounding() {
         if shouldRoundCorners {
-            self.layer.masksToBounds = true
-            self.layer.cornerRadius = shouldRoundCorners ? (staticCornerRadius ?? (self.bounds.height / 2.0)) : 0.0
-            self.layer.cornerCurve = .continuous
+            layer.masksToBounds = true
+            layer.cornerRadius = shouldRoundCorners ? (staticCornerRadius ?? (bounds.height / 2.0)) : 0.0
+            layer.cornerCurve = .continuous
         }
     }
 }

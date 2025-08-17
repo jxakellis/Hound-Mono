@@ -10,7 +10,6 @@ import Foundation
 
 /// Wrapper for authentication related requests to the Hound server.
 enum AuthRequest {
-
     static var baseURL: URL { RequestUtils.baseURL.appendingPathComponent("/auth") }
 
     @discardableResult static func postGoogle(

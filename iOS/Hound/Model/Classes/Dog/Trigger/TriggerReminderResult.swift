@@ -9,18 +9,17 @@
 import Foundation
 
 final class TriggerReminderResult: NSObject, NSCoding, NSCopying {
-    
     // MARK: - NSCopying
-    
-    func copy(with zone: NSZone? = nil) -> Any {
+
+    func copy(with _: NSZone? = nil) -> Any {
         let copy = TriggerReminderResult()
         // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
-        copy.reminderActionTypeId = self.reminderActionTypeId
-        copy.reminderCustomActionName = self.reminderCustomActionName
-        
+        copy.reminderActionTypeId = reminderActionTypeId
+        copy.reminderCustomActionName = reminderCustomActionName
+
         return copy
     }
-    
+
     // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
@@ -35,7 +34,7 @@ final class TriggerReminderResult: NSObject, NSCoding, NSCopying {
         aCoder.encodeRigid(reminderActionTypeId, forKey: Constant.Key.reminderActionTypeId.rawValue)
         aCoder.encodeRigid(reminderCustomActionName, forKey: Constant.Key.reminderCustomActionName.rawValue)
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? TriggerReminderResult else {
             return false
@@ -44,16 +43,16 @@ final class TriggerReminderResult: NSObject, NSCoding, NSCopying {
         if reminderCustomActionName != other.reminderCustomActionName { return false }
         return true
     }
-    
+
     // MARK: - Properties
 
     private(set) var reminderActionTypeId: Int = Constant.Class.Reminder.defaultReminderActionTypeId
     private(set) var reminderCustomActionName: String = ""
-    
+
     var readableName: String {
         return ReminderActionType.find(reminderActionTypeId: reminderActionTypeId).convertToReadableName(customActionName: reminderCustomActionName, includeMatchingEmoji: true)
     }
-    
+
     // MARK: - Main
 
     init(reminderActionTypeId: Int? = nil, reminderCustomActionName: String? = nil) {
@@ -61,21 +60,20 @@ final class TriggerReminderResult: NSObject, NSCoding, NSCopying {
         self.reminderCustomActionName = reminderCustomActionName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? self.reminderCustomActionName
         super.init()
     }
-    
+
     convenience init(fromBody: JSONResponseBody, toOverride: TriggerReminderResult?) {
         let reminderActionTypeId = fromBody[Constant.Key.reminderActionTypeId.rawValue] as? Int ?? toOverride?.reminderActionTypeId
         let reminderCustomActionName = fromBody[Constant.Key.reminderCustomActionName.rawValue] as? String ?? toOverride?.reminderCustomActionName
-        
+
         self.init(reminderActionTypeId: reminderActionTypeId, reminderCustomActionName: reminderCustomActionName)
     }
-    
+
     // MARK: - Functions
-    
+
     func createBody() -> JSONRequestBody {
         var body: JSONRequestBody = [:]
         body[Constant.Key.reminderActionTypeId.rawValue] = .int(reminderActionTypeId)
         body[Constant.Key.reminderCustomActionName.rawValue] = .string(reminderCustomActionName)
         return body
-        
     }
 }

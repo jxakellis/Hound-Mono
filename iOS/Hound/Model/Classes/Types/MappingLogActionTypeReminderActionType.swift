@@ -9,22 +9,21 @@
 import UIKit
 
 final class MappingLogActionTypeReminderActionType: NSObject, Comparable, NSCoding {
-    
     // MARK: - Comparable
-    
+
     static func < (lhs: MappingLogActionTypeReminderActionType, rhs: MappingLogActionTypeReminderActionType) -> Bool {
         return lhs.mappingId < rhs.mappingId
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? MappingLogActionTypeReminderActionType else {
             return false
         }
-        return other.mappingId == self.mappingId
+        return other.mappingId == mappingId
     }
-    
+
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         guard
             let mappingId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.mappingId.rawValue),
@@ -39,23 +38,23 @@ final class MappingLogActionTypeReminderActionType: NSObject, Comparable, NSCodi
             reminderActionTypeId: reminderActionTypeId
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(mappingId, forKey: Constant.Key.mappingId.rawValue)
         aCoder.encodeRigid(logActionTypeId, forKey: Constant.Key.logActionTypeId.rawValue)
         aCoder.encodeRigid(reminderActionTypeId, forKey: Constant.Key.reminderActionTypeId.rawValue)
     }
-    
+
     // MARK: - Properties
-    
+
     private(set) var mappingId: Int
     private(set) var logActionTypeId: Int
     private(set) var reminderActionTypeId: Int
-    
+
     // MARK: - Initialization
-    
+
     init(
         mappingId: Int,
         logActionTypeId: Int,
@@ -66,7 +65,7 @@ final class MappingLogActionTypeReminderActionType: NSObject, Comparable, NSCodi
         self.reminderActionTypeId = reminderActionTypeId
         super.init()
     }
-    
+
     convenience init?(fromBody: JSONResponseBody) {
         guard
             let mappingIdVal = fromBody[Constant.Key.mappingId.rawValue] as? Int,
@@ -75,7 +74,7 @@ final class MappingLogActionTypeReminderActionType: NSObject, Comparable, NSCodi
         else {
             return nil
         }
-        
+
         self.init(
             mappingId: mappingIdVal,
             logActionTypeId: logActionTypeIdVal,

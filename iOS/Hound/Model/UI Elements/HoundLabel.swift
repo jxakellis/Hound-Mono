@@ -10,39 +10,38 @@ import SnapKit
 import UIKit
 
 final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCorners {
-    
     // MARK: - HoundUIProtocol
-    
+
     var properties: JSONRequestBody = [:]
-    
+
     // MARK: - Properties
-    
+
     var debugCheckForOversizedFrame: Bool = true
-    
+
     var staticCornerRadius: CGFloat? = Constant.Visual.Layer.defaultCornerRadius
     var shouldRoundCorners: Bool = false {
         didSet {
             updateCornerRounding()
         }
     }
-    
+
     var borderWidth: Double {
         get {
-            Double(self.layer.borderWidth)
+            Double(layer.borderWidth)
         }
         set {
-            self.layer.borderWidth = CGFloat(newValue)
+            layer.borderWidth = CGFloat(newValue)
         }
     }
-    
+
     var borderColor: UIColor? {
         didSet {
             if let borderColor = borderColor {
-                self.layer.borderColor = borderColor.cgColor
+                layer.borderColor = borderColor.cgColor
             }
         }
     }
-    
+
     override var bounds: CGRect {
         didSet {
             if oldValue != bounds {
@@ -50,45 +49,48 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             }
         }
     }
-    
+
     override var isEnabled: Bool {
         didSet {
-            self.isUserInteractionEnabled = isEnabled
-            self.alpha = isEnabled ? 1 : 0.5
+            isUserInteractionEnabled = isEnabled
+            alpha = isEnabled ? 1 : 0.5
         }
     }
-    
+
     var textInsets: UIEdgeInsets = .zero {
         didSet { setNeedsDisplay(); invalidateIntrinsicContentSize() }
     }
-    
-    var customTextInsets: UIEdgeInsets = UIEdgeInsets(
+
+    var customTextInsets: UIEdgeInsets = .init(
         top: ConstraintConstant.Spacing.contentTightIntraVert,
         left: ConstraintConstant.Spacing.contentIntraHori,
         bottom: ConstraintConstant.Spacing.contentTightIntraVert,
-        right: ConstraintConstant.Spacing.contentIntraHori) {
-            didSet {
-                textInsets = shouldInsetText ? customTextInsets : .zero
-                updatePlaceholderLabel()
-            }
+        right: ConstraintConstant.Spacing.contentIntraHori
+    ) {
+        didSet {
+            textInsets = shouldInsetText ? customTextInsets : .zero
+            updatePlaceholderLabel()
         }
+    }
+
     var shouldInsetText: Bool = false {
         didSet {
             textInsets = shouldInsetText ? customTextInsets : .zero
             updatePlaceholderLabel()
         }
     }
-    
+
     // MARK: - Placeholder and Background Label
-    
+
     var placeholder: String? {
         didSet {
             placeholderLabel?.text = placeholder
             updatePlaceholderLabel()
         }
     }
+
     private var placeholderLabel: UILabel?
-    
+
     /// Color of the outlined background label. When set, a duplicate label is
     /// inserted behind this label with an outline matching this color. Set to
     /// `nil` to remove the background label.
@@ -97,13 +99,14 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             updateBackgroundLabel()
         }
     }
+
     private var backgroundLabel: UILabel?
     private let backgroundLabelStrokeWidthScale: CGFloat = 0.8
-    
+
     override func drawText(in rect: CGRect) {
         super.drawText(in: rect.inset(by: textInsets))
     }
-    
+
     override func textRect(forBounds bounds: CGRect, limitedToNumberOfLines numberOfLines: Int) -> CGRect {
         let insetBounds = bounds.inset(by: textInsets)
         let textRect = super.textRect(forBounds: insetBounds, limitedToNumberOfLines: numberOfLines)
@@ -114,13 +117,13 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             height: textRect.height + textInsets.top + textInsets.bottom
         )
     }
-    
+
     override var intrinsicContentSize: CGSize {
         let size = super.intrinsicContentSize
         return CGSize(width: size.width + textInsets.left + textInsets.right,
                       height: size.height + textInsets.top + textInsets.bottom)
     }
-    
+
     override var text: String? {
         didSet {
             if oldValue != text {
@@ -129,7 +132,7 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             }
         }
     }
-    
+
     override var attributedText: NSAttributedString? {
         didSet {
             if oldValue != attributedText {
@@ -138,7 +141,7 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             }
         }
     }
-    
+
     override var numberOfLines: Int {
         didSet {
             if oldValue != numberOfLines {
@@ -147,7 +150,7 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             }
         }
     }
-    
+
     override var contentMode: UIView.ContentMode {
         didSet {
             if oldValue != contentMode {
@@ -156,7 +159,7 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             }
         }
     }
-    
+
     override var textAlignment: NSTextAlignment {
         didSet {
             if oldValue != textAlignment {
@@ -165,7 +168,7 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             }
         }
     }
-    
+
     override var lineBreakMode: NSLineBreakMode {
         didSet {
             if oldValue != lineBreakMode {
@@ -174,7 +177,7 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             }
         }
     }
-    
+
     override var baselineAdjustment: UIBaselineAdjustment {
         didSet {
             if oldValue != baselineAdjustment {
@@ -183,7 +186,7 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             }
         }
     }
-    
+
     override var adjustsFontSizeToFitWidth: Bool {
         didSet {
             if oldValue != adjustsFontSizeToFitWidth {
@@ -192,7 +195,7 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             }
         }
     }
-    
+
     override var minimumScaleFactor: CGFloat {
         didSet {
             if oldValue != minimumScaleFactor {
@@ -201,7 +204,7 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             }
         }
     }
-    
+
     override var font: UIFont! {
         didSet {
             if oldValue != font {
@@ -211,93 +214,92 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             }
         }
     }
-    
+
     // MARK: - Main
-    
+
     init(huggingPriority: Float = UILayoutPriority.defaultLow.rawValue, compressionResistancePriority: Float = UILayoutPriority.defaultLow.rawValue) {
         super.init(frame: .zero)
-        self.setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .horizontal)
-        self.setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .vertical)
-        self.setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .horizontal)
-        self.setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .vertical)
-        self.applyDefaultSetup()
+        setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .horizontal)
+        setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .vertical)
+        setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .horizontal)
+        setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .vertical)
+        applyDefaultSetup()
     }
-    
+
     init() {
         super.init(frame: .zero)
         let priority = UILayoutPriority.defaultLow.rawValue
-        self.setContentHuggingPriority(UILayoutPriority(priority), for: .horizontal)
-        self.setContentHuggingPriority(UILayoutPriority(priority), for: .vertical)
-        self.setContentCompressionResistancePriority(UILayoutPriority(priority), for: .horizontal)
-        self.setContentCompressionResistancePriority(UILayoutPriority(priority), for: .vertical)
-        self.applyDefaultSetup()
+        setContentHuggingPriority(UILayoutPriority(priority), for: .horizontal)
+        setContentHuggingPriority(UILayoutPriority(priority), for: .vertical)
+        setContentCompressionResistancePriority(UILayoutPriority(priority), for: .horizontal)
+        setContentCompressionResistancePriority(UILayoutPriority(priority), for: .vertical)
+        applyDefaultSetup()
     }
-    
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         applyDefaultSetup()
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-    
+
     override func layoutSubviews() {
         super.layoutSubviews()
         if debugCheckForOversizedFrame {
             checkForOversizedFrame()
         }
     }
-    
+
     override func didMoveToSuperview() {
         super.didMoveToSuperview()
         // Reattach background label to the new superview if needed
         updateBackgroundLabel()
     }
-    
+
     // MARK: - Override Functions
-    
+
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         updateDynamicBorderColor(using: previousTraitCollection)
-        
+
         // UI has changed its appearance to dark/light mode
         if #available(iOS 13.0, *), traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
             updateBackgroundLabel()
         }
     }
-    
+
     // MARK: - Functions
-    
+
     private func applyDefaultSetup() {
-        self.numberOfLines = 1
-        self.contentMode = .left
-        self.textAlignment = .natural
-        self.lineBreakMode = .byTruncatingTail
-        self.baselineAdjustment = .alignBaselines
-        self.adjustsFontSizeToFitWidth = true
-        self.minimumScaleFactor = 0.825
-        self.font = Constant.Visual.Font.primaryRegularLabel
-        
-        self.translatesAutoresizingMaskIntoConstraints = false
-        
+        numberOfLines = 1
+        contentMode = .left
+        textAlignment = .natural
+        lineBreakMode = .byTruncatingTail
+        baselineAdjustment = .alignBaselines
+        adjustsFontSizeToFitWidth = true
+        minimumScaleFactor = 0.825
+        font = Constant.Visual.Font.primaryRegularLabel
+
+        translatesAutoresizingMaskIntoConstraints = false
+
         HoundSizeDebugView.install(on: self)
-        
+
         updateCornerRounding()
     }
-    
+
     private func updatePlaceholderLabel() {
-        
         let usesPlaceholderLabel = !(placeholder?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-        
+
         guard usesPlaceholderLabel else {
             placeholderLabel?.snp.removeConstraints()
             placeholderLabel?.removeFromSuperview()
             placeholderLabel = nil
             return
         }
-        
+
         if placeholderLabel == nil {
             let label = UILabel()
             label.textColor = .placeholderText
@@ -306,15 +308,15 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             label.text = placeholder
             placeholderLabel = label
         }
-        
+
         guard let placeholderLabel = placeholderLabel else {
             return
         }
-        
+
         let isEmpty: Bool = (text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-        
+
         placeholderLabel.isHidden = !isEmpty
-        
+
         placeholderLabel.numberOfLines = numberOfLines
         placeholderLabel.contentMode = contentMode
         placeholderLabel.textAlignment = textAlignment
@@ -323,12 +325,12 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
         placeholderLabel.adjustsFontSizeToFitWidth = adjustsFontSizeToFitWidth
         placeholderLabel.minimumScaleFactor = minimumScaleFactor
         placeholderLabel.font = font
-        
+
         if placeholderLabel.superview != self {
             placeholderLabel.removeFromSuperview()
             addSubview(placeholderLabel)
         }
-        
+
         placeholderLabel.snp.remakeConstraints { make in
             if shouldInsetText {
                 make.edges.equalTo(self.snp.edges).inset(textInsets)
@@ -338,7 +340,7 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             }
         }
     }
-    
+
     private func updateBackgroundLabel() {
         guard let color = backgroundLabelColor else {
             backgroundLabel?.snp.removeConstraints()
@@ -346,17 +348,17 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             backgroundLabel = nil
             return
         }
-        
+
         if backgroundLabel == nil {
             let label = UILabel()
             label.translatesAutoresizingMaskIntoConstraints = false
             backgroundLabel = label
         }
-        
+
         guard let backgroundLabel = backgroundLabel else {
             return
         }
-        
+
         if backgroundLabel.superview !== superview, let superview = superview {
             backgroundLabel.snp.removeConstraints()
             backgroundLabel.removeFromSuperview()
@@ -365,7 +367,7 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
                 make.edges.equalTo(self.snp.edges).inset(textInsets)
             }
         }
-        
+
         backgroundLabel.numberOfLines = numberOfLines
         backgroundLabel.contentMode = contentMode
         backgroundLabel.textAlignment = textAlignment
@@ -374,12 +376,11 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
         backgroundLabel.adjustsFontSizeToFitWidth = adjustsFontSizeToFitWidth
         backgroundLabel.minimumScaleFactor = minimumScaleFactor
         backgroundLabel.font = font
-        
-        backgroundLabel.attributedText = NSAttributedString(string: self.text ?? "", attributes: [
+
+        backgroundLabel.attributedText = NSAttributedString(string: text ?? "", attributes: [
             .strokeColor: color as Any,
             .foregroundColor: color as Any,
-            .strokeWidth: self.font.pointSize * self.backgroundLabelStrokeWidthScale
+            .strokeWidth: font.pointSize * backgroundLabelStrokeWidthScale
         ])
     }
-    
 }

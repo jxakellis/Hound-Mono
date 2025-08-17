@@ -12,53 +12,52 @@ import UIKit
 /// and handles safe replacement (activation, deactivation) if the multiplier is changed.
 /// All references and changes should be made through this class.
 final class GeneralLayoutConstraint {
-    
     // MARK: - Properties
-    
+
     /// The minimum allowed multiplier (to avoid UIKit bugs from multiplier == 0.0)
     static let minimumMultiplier: CGFloat = 0.00000001
 
     /// The currently active NSLayoutConstraint managed by this wrapper.
     private(set) var constraint: NSLayoutConstraint
-    
+
     /// The original constant value.
     let originalConstant: CGFloat
-    
+
     /// The original multiplier value, if applicable.
     let originalMultiplier: CGFloat?
-    
+
     /// Tracks if the constraint is in a "collapsed" state.
     var isCollapsed: Bool {
         return abs(multiplier ?? 1.0) < Self.minimumMultiplier
     }
-    
+
     // MARK: - Init
-    
+
     /// Wraps an existing NSLayoutConstraint, capturing its initial constant and multiplier (if any).
     init(_ wrapping: NSLayoutConstraint) {
-        self.constraint = wrapping
-        self.originalConstant = wrapping.constant
-        self.originalMultiplier = GeneralLayoutConstraint.extractMultiplier(from: wrapping)
+        constraint = wrapping
+        originalConstant = wrapping.constant
+        originalMultiplier = GeneralLayoutConstraint.extractMultiplier(from: wrapping)
     }
-    
+
     // MARK: - API
-    
+
     /// The current constant.
     var constant: CGFloat {
         get { constraint.constant }
         set { constraint.constant = newValue }
     }
-    
+
     /// The current multiplier (if any).
     var multiplier: CGFloat? {
         GeneralLayoutConstraint.extractMultiplier(from: constraint)
     }
-    
+
     var isActive: Bool {
         get { constraint.isActive }
         set { constraint.isActive = newValue }
     }
-    
+
     /// Change the multiplier. If a zero multiplier is passed, will coalesce to minimumMultiplier instead.
     func setMultiplier(_ newMultiplier: CGFloat) {
         // Coalesce zero to minimumMultiplier for UIKit safety
@@ -77,7 +76,7 @@ final class GeneralLayoutConstraint {
         }
         swapConstraint(to: newConstraint)
     }
-    
+
     /// Restore both constant and multiplier to original values.
     func restore() {
         constraint.constant = originalConstant
@@ -85,9 +84,9 @@ final class GeneralLayoutConstraint {
             setMultiplier(origMultiplier)
         }
     }
-    
+
     // MARK: - Internal Replacement
-    
+
     /// Swaps the currently managed NSLayoutConstraint for a new one, activating and deactivating as needed.
     private func swapConstraint(to newConstraint: NSLayoutConstraint) {
         let wasActive = constraint.isActive
@@ -99,24 +98,24 @@ final class GeneralLayoutConstraint {
         if wasActive {
             NSLayoutConstraint.activate([newConstraint])
         }
-        self.constraint = newConstraint
+        constraint = newConstraint
     }
-    
+
     // MARK: - Helpers
-    
+
     /// Attempts to extract the multiplier from the constraint (KVC, as UIKit doesn't expose this).
     private static func extractMultiplier(from constraint: NSLayoutConstraint) -> CGFloat? {
-        if constraint.firstAttribute != .notAnAttribute && constraint.secondItem != nil {
+        if constraint.firstAttribute != .notAnAttribute, constraint.secondItem != nil {
             return (constraint.value(forKey: "multiplier") as? CGFloat)
         }
         return nil
     }
-    
+
     /// Build a new constraint by copying all parameters except multiplier, and using the specified multiplier.
     private static func rebuildConstraint(from old: NSLayoutConstraint, withMultiplier multiplier: CGFloat) -> NSLayoutConstraint? {
         guard let firstItem = old.firstItem else { return nil }
         let secondItem = old.secondItem
-        
+
         if old.firstAttribute == .notAnAttribute || secondItem == nil {
             return nil
         }

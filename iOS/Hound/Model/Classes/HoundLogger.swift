@@ -12,25 +12,25 @@ import UIKit
 struct HoundLogger {
     static var general = HoundLogger(subsystem: "com.example.Pupotty", category: "General")
     static var lifecycle = HoundLogger(subsystem: "com.example.Pupotty", category: "Life Cycle")
-    static var apiRequest  = HoundLogger(subsystem: "com.example.Pupotty", category: "API Request")
+    static var apiRequest = HoundLogger(subsystem: "com.example.Pupotty", category: "API Request")
     static var apiResponse = HoundLogger(subsystem: "com.example.Pupotty", category: "API Response")
-    
+
     private let logger: Logger
     private let category: String
     private let forwardToLogger: Bool = false
-    
+
     init(subsystem: String, category: String) {
-        self.logger = Logger(subsystem: subsystem, category: category)
+        logger = Logger(subsystem: subsystem, category: category)
         self.category = category
     }
-    
+
     private static let timeFormat: HoundDateFormat = .template("HH:mm:ss")
-    
+
     private func formattedMessage(_ message: String) -> String {
         let time = Date().houndFormatted(Self.timeFormat, displayTimeZone: TimeZone.current)
         return "\(time) [\(category)] \(message)"
     }
-    
+
     func notice(_ message: String) {
         let formatted = formattedMessage(message)
         print(formatted)
@@ -38,7 +38,7 @@ struct HoundLogger {
             logger.notice("\(message)")
         }
     }
-    
+
     func debug(_ message: String) {
         let formatted = formattedMessage(message)
         print(formatted)
@@ -46,7 +46,7 @@ struct HoundLogger {
             logger.debug("\(message)")
         }
     }
-    
+
     func error(_ message: String) {
         let formatted = formattedMessage(message)
         print(formatted)
@@ -54,7 +54,7 @@ struct HoundLogger {
             logger.error("\(message)")
         }
     }
-    
+
     func fault(_ message: String) {
         let formatted = formattedMessage(message)
         print(formatted)
@@ -62,7 +62,7 @@ struct HoundLogger {
             logger.fault("\(message)")
         }
     }
-    
+
     func warning(_ message: String) {
         let formatted = formattedMessage(message)
         print(formatted)

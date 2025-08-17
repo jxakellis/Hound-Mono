@@ -1,5 +1,5 @@
 //
-//  LogAttributeOptions.swift
+//  LogAttributeOption.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 8/10/25.
@@ -9,23 +9,22 @@
 import UIKit
 
 final class LogAttributeOption: NSObject, Comparable, NSCoding {
-    
     // MARK: - Comparable
-    
+
     static func < (lhs: LogAttributeOption, rhs: LogAttributeOption) -> Bool {
         if lhs.sortOrder != rhs.sortOrder {
             return lhs.sortOrder < rhs.sortOrder
         }
         return lhs.logAttributeOptionId < rhs.logAttributeOptionId
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? LogAttributeOption else { return false }
-        return other.logAttributeOptionId == self.logAttributeOptionId
+        return other.logAttributeOptionId == logAttributeOptionId
     }
-    
+
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         guard
             let decodedId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.logAttributeOptionId.rawValue),
@@ -44,27 +43,27 @@ final class LogAttributeOption: NSObject, Comparable, NSCoding {
             sortOrder: decodedSort
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(logAttributeOptionId, forKey: Constant.Key.logAttributeOptionId.rawValue)
         aCoder.encodeRigid(logAttributeTypeId, forKey: Constant.Key.logAttributeTypeId.rawValue)
         aCoder.encodeRigid(internalValue, forKey: Constant.Key.internalValue.rawValue)
         aCoder.encodeRigid(readableValue, forKey: Constant.Key.readableValue.rawValue)
         aCoder.encodeRigid(sortOrder, forKey: Constant.Key.sortOrder.rawValue)
     }
-    
+
     // MARK: - Properties
-    
+
     private(set) var logAttributeOptionId: Int
     private(set) var logAttributeTypeId: Int
     private(set) var internalValue: String
     private(set) var readableValue: String
     private(set) var sortOrder: Int
-    
+
     // MARK: - Main
-    
+
     init(
         logAttributeOptionId: Int,
         logAttributeTypeId: Int,
@@ -79,7 +78,7 @@ final class LogAttributeOption: NSObject, Comparable, NSCoding {
         self.sortOrder = sortOrder
         super.init()
     }
-    
+
     convenience init?(fromBody: JSONResponseBody) {
         guard
             let idVal = fromBody[Constant.Key.logAttributeOptionId.rawValue] as? Int,
@@ -90,7 +89,7 @@ final class LogAttributeOption: NSObject, Comparable, NSCoding {
         else {
             return nil
         }
-        
+
         self.init(
             logAttributeOptionId: idVal,
             logAttributeTypeId: typeIdVal,
@@ -99,9 +98,9 @@ final class LogAttributeOption: NSObject, Comparable, NSCoding {
             sortOrder: sortOrderVal
         )
     }
-    
+
     // MARK: - Functions
-    
+
     static func find(logAttributeOptionId: Int) -> LogAttributeOption {
         guard let found = GlobalTypes.shared.logAttributeOptions.first(where: { $0.logAttributeOptionId == logAttributeOptionId }) else {
             HoundLogger.general.error("LogAttributeOption.find: No LogAttributeOption found for id \(logAttributeOptionId). Returning default LogAttributeOption.")

@@ -9,23 +9,22 @@
 import UIKit
 
 final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
-    
     // MARK: - Elements
-    
+
     private let headerLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 290, compressionResistancePriority: 300)
         label.text = "Silent Hours"
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         return label
     }()
-    
+
     private lazy var isSilentModeEnabledSwitch: HoundSwitch = {
         let uiSwitch = HoundSwitch(huggingPriority: 300, compressionResistancePriority: 300)
         uiSwitch.isOn = UserConfiguration.isSilentModeEnabled
         uiSwitch.addTarget(self, action: #selector(didToggleIsSilentModeEnabled), for: .valueChanged)
         return uiSwitch
     }()
-    
+
     private lazy var silentModeStartHoursDatePicker: HoundDatePicker = {
         let datePicker = HoundDatePicker(huggingPriority: 280, compressionResistancePriority: 280)
         datePicker.datePickerMode = .time
@@ -35,7 +34,7 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
         datePicker.addTarget(self, action: #selector(didUpdateSilentModeStartHours), for: .valueChanged)
         return datePicker
     }()
-    
+
     private lazy var silentModeEndHoursDatePicker: HoundDatePicker = {
         let datePicker = HoundDatePicker(huggingPriority: 270, compressionResistancePriority: 270)
         datePicker.datePickerMode = .time
@@ -45,14 +44,14 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
         datePicker.addTarget(self, action: #selector(didUpdateSilentModeEndHours), for: .valueChanged)
         return datePicker
     }()
-    
+
     private let timeRangeToLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 280, compressionResistancePriority: 280)
         label.text = "to"
         label.font = Constant.Visual.Font.primaryRegularLabel
         return label
     }()
-    
+
     private let descriptionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 260, compressionResistancePriority: 260)
         label.text = "Configure a time range where you won't recieve notifications (including alarms)."
@@ -63,14 +62,14 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
         label.textColor = UIColor.secondaryLabel
         return label
     }()
-    
+
     private lazy var disabledTapGesture: UITapGestureRecognizer = {
         let gesture = UITapGestureRecognizer(target: self, action: #selector(showDisabledBanner))
         gesture.cancelsTouchesInView = false
         return gesture
     }()
-    
-    @objc private func showDisabledBanner(_ sender: Any) {
+
+    @objc private func showDisabledBanner(_: Any) {
         guard UserConfiguration.isNotificationEnabled == false else { return }
         PresentationManager.enqueueBanner(
             title: Constant.Visual.BannerText.noEditNotificationSettingsTitle,
@@ -78,17 +77,17 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
             style: .warning
         )
     }
-    
-    @objc private func didToggleIsSilentModeEnabled(_ sender: Any) {
+
+    @objc private func didToggleIsSilentModeEnabled(_: Any) {
         let beforeUpdateIsSilentModeEnabled = UserConfiguration.isSilentModeEnabled
-        
+
         UserConfiguration.isSilentModeEnabled = isSilentModeEnabledSwitch.isOn
-        
+
         let body: JSONRequestBody = [Constant.Key.userConfigurationIsSilentModeEnabled.rawValue: .bool(UserConfiguration.isSilentModeEnabled)]
-        
+
         // cant choose silent mode time when silent mode is disabled
         synchronizeDatePickers(animated: true)
-        
+
         UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 // Revert local values to previous state due to an error
@@ -98,8 +97,8 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
             }
         }
     }
-    
-    @objc private func didUpdateSilentModeStartHours(_ sender: Any) {
+
+    @objc private func didUpdateSilentModeStartHours(_: Any) {
         let beforeUpdateSilentModeStartHour = UserConfiguration.silentModeStartHour
         let beforeUpdateSilentModeStartMinute = UserConfiguration.silentModeStartMinute
 
@@ -121,8 +120,8 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
             }
         }
     }
-    
-    @objc private func didUpdateSilentModeEndHours(_ sender: Any) {
+
+    @objc private func didUpdateSilentModeEndHours(_: Any) {
         let beforeUpdateSilentModeEndHour = UserConfiguration.silentModeEndHour
         let beforeUpdateSilentModeEndMinute = UserConfiguration.silentModeEndMinute
 
@@ -144,37 +143,37 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
             }
         }
     }
-    
+
     // MARK: - Properties
-    
+
     static let reuseIdentifier = "SettingsNotifsSilentModeTVC"
-    
+
     // MARK: - Main
-    
+
     override func prepareForReuse() {
         super.prepareForReuse()
         synchronizeValues(animated: false)
     }
-    
+
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         synchronizeValues(animated: false)
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-    
+
     // MARK: - Functions
-    
+
     /// Updates the displayed values to reflect the values stored.
     private func synchronizeValues(animated: Bool) {
         isSilentModeEnabledSwitch.isEnabled = UserConfiguration.isNotificationEnabled
         isSilentModeEnabledSwitch.setOn(UserConfiguration.isSilentModeEnabled, animated: animated)
         synchronizeDatePickers(animated: animated)
     }
-    
+
     private func synchronizeDatePickers(animated: Bool) {
         silentModeStartHoursDatePicker.isEnabled = UserConfiguration.isNotificationEnabled && UserConfiguration.isSilentModeEnabled
         silentModeEndHoursDatePicker.isEnabled = UserConfiguration.isNotificationEnabled && UserConfiguration.isSilentModeEnabled
@@ -197,13 +196,13 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
             animated: animated
         )
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(headerLabel)
@@ -214,10 +213,10 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
         contentView.addSubview(descriptionLabel)
         contentView.addGestureRecognizer(disabledTapGesture)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         // headerLabel
         NSLayoutConstraint.activate([
             headerLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
@@ -225,14 +224,14 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
             headerLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight),
             headerLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: contentView)
         ])
-        
+
         // isNotificationEnabledSwitch
         NSLayoutConstraint.activate([
             isSilentModeEnabledSwitch.centerYAnchor.constraint(equalTo: headerLabel.centerYAnchor),
             isSilentModeEnabledSwitch.leadingAnchor.constraint(equalTo: headerLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
             isSilentModeEnabledSwitch.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
         ])
-        
+
         // silentModeStartHoursDatePicker
         NSLayoutConstraint.activate([
             silentModeStartHoursDatePicker.topAnchor.constraint(equalTo: headerLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
@@ -241,14 +240,14 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
             silentModeStartHoursDatePicker.createMaxHeight(Constant.Constraint.Input.segmentedMaxHeight),
             silentModeStartHoursDatePicker.createAspectRatio(2.75)
         ])
-        
+
         // timeRangeToLabel
         NSLayoutConstraint.activate([
             timeRangeToLabel.leadingAnchor.constraint(equalTo: silentModeStartHoursDatePicker.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
             timeRangeToLabel.centerYAnchor.constraint(equalTo: silentModeStartHoursDatePicker.centerYAnchor),
             timeRangeToLabel.heightAnchor.constraint(equalTo: silentModeStartHoursDatePicker.heightAnchor)
         ])
-        
+
         // silentModeStartHoursDatePicker
         NSLayoutConstraint.activate([
             silentModeEndHoursDatePicker.leadingAnchor.constraint(equalTo: timeRangeToLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
@@ -257,7 +256,7 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
             silentModeEndHoursDatePicker.heightAnchor.constraint(equalTo: silentModeStartHoursDatePicker.heightAnchor),
             silentModeEndHoursDatePicker.widthAnchor.constraint(equalTo: silentModeStartHoursDatePicker.widthAnchor)
         ])
-        
+
         // descriptionLabel
         NSLayoutConstraint.activate([
             descriptionLabel.topAnchor.constraint(equalTo: silentModeStartHoursDatePicker.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
@@ -266,5 +265,4 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
             descriptionLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset)
         ])
     }
-    
 }

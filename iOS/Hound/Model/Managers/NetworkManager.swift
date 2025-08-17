@@ -11,14 +11,14 @@ import Network
 
 final class NetworkManager: NSObject {
     @objc static let shared = NetworkManager()
-    
+
     private let queue = DispatchQueue.global()
     private let monitor: NWPathMonitor
-    
+
     @objc private(set) dynamic var isConnected: Bool = false
     /// True once NWPathMonitor has provided at least one status update
     private(set) var hasDeterminedConnectivity: Bool = false
-    
+
     override private init() {
         monitor = NWPathMonitor()
         super.init()

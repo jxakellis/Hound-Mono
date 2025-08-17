@@ -12,7 +12,6 @@ import MediaPlayer
 import UIKit
 
 enum AudioManager {
-
     private static var sharedPlayer: AVAudioPlayer?
 
     static var isPlaying: Bool {
@@ -54,7 +53,6 @@ enum AudioManager {
             shouldVibrate = false
             AudioManager.sharedPlayer?.stop()
         }
-
     }
 
     // MARK: - Silent Audio
@@ -79,12 +77,10 @@ enum AudioManager {
                 try AVAudioSession.sharedInstance().setActive(true)
 
                 AudioManager.sharedPlayer?.play()
-
             }
             catch {
                 HoundLogger.general.error("AudioManager.playSilenceAudio: Encountered an error: \(error.localizedDescription)")
             }
-
         }
     }
 
@@ -97,7 +93,7 @@ enum AudioManager {
     static func playLoudNotification() {
         // make sure the user wants loud notifications
         // don't check for if there are enabled reminders, as client could be out of sync with server which has a reminder
-        guard UserConfiguration.isNotificationEnabled && UserConfiguration.isLoudNotificationEnabled && UIApplication.shared.applicationState == .background else { return }
+        guard UserConfiguration.isNotificationEnabled, UserConfiguration.isLoudNotificationEnabled, UIApplication.shared.applicationState == .background else { return }
 
         shouldVibrate = true
         loopVibrate()
@@ -132,14 +128,12 @@ enum AudioManager {
                 try AVAudioSession.sharedInstance().setActive(true)
 
                 AudioManager.sharedPlayer?.play()
-
             }
             catch {
                 HoundLogger.general.error("AudioManager.playLoudNotification: Encountered an error: \(error.localizedDescription)")
             }
         }
     }
-
 }
 
 extension MPVolumeView {

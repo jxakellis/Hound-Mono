@@ -9,7 +9,6 @@
 import UIKit
 
 final class HoundPawImageView: HoundImageView {
-
     // MARK: - Main
 
     override init(huggingPriority: Float = UILayoutPriority.defaultLow.rawValue, compressionResistancePriority: Float = UILayoutPriority.defaultLow.rawValue) {
@@ -44,8 +43,8 @@ final class HoundPawImageView: HoundImageView {
     // MARK: - Functions
 
     private func updatePawImage() {
-        self.image = UITraitCollection.current.userInterfaceStyle == .dark
-        ? UIImage.init(named: "blackPaw") ?? UIImage()
-        : UIImage.init(named: "whitePaw") ?? UIImage()
+        image = UITraitCollection.current.userInterfaceStyle == .dark
+            ? UIImage(named: "blackPaw") ?? UIImage()
+            : UIImage(named: "whitePaw") ?? UIImage()
     }
 }

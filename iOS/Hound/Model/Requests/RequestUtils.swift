@@ -36,7 +36,7 @@ enum ResponseStatus {
 /// abstractions used by other endpoint classes to make their request to the server, not used anywhere else in hound so therefore internal to endpoints and api requests.
 enum RequestUtils {
     static var baseURL: URL { URL(string: Constant.Development.url) ?? URL(fileURLWithPath: "foo") }
-    
+
     private static let session = URLSession(configuration: {
         let sessionConfig = URLSessionConfiguration.default
         sessionConfig.timeoutIntervalForRequest = 15.0
@@ -44,7 +44,7 @@ enum RequestUtils {
         sessionConfig.waitsForConnectivity = false
         return sessionConfig
     }())
-    
+
     /// Takes an already constructed URLRequest and executes it, returning it in a compeltion handler. This is the basis to all URL requests
     private static func genericRequest(
         request originalRequest: URLRequest,
@@ -56,22 +56,22 @@ enum RequestUtils {
     ) -> Progress? {
         // If there is no internet connection, return noResponse and invoke OfflineModeManager to start attempting to re-sync data once a connection is restored
         // If sourceFunction is normal and OfflineModeManager is actively syncing, return noResponse as we want OfflineModeManager to finish syncing before trying to perform any more requests
-        guard NetworkManager.shared.isConnected && (sourceFunction != .normal || OfflineModeManager.shared.isSyncInProgress == false) else {
+        guard NetworkManager.shared.isConnected, sourceFunction != .normal || OfflineModeManager.shared.isSyncInProgress == false else {
             // Any completionHandlers or UI element changes must be done on the main thread
             DispatchQueue.main.async {
                 let houndError = Constant.Error.GeneralRequestError.noInternetConnection()
                 if errorAlert == .automaticallyAlertForAll {
                     houndError.alert()
                 }
-                
+
                 completionHandler(nil, ResponseStatus.noResponse, houndError)
-                
+
                 // We can't perform the request because there is no internet connection. Have offline sync manager start monitoring for when connectivity is restored. This has to be after completionHandler, otherwise there will be nothing to sync so OfflineModeManager won't monitor anything
                 OfflineModeManager.shared.startMonitoring()
             }
             return nil
         }
-        
+
         var progress: Progress?
         if requiresAuth {
             AuthManager.applyAuthentication(to: originalRequest) { authedRequest, success in
@@ -110,14 +110,14 @@ enum RequestUtils {
 
         return progress
     }
-    
+
     /// Parses the response from session.dataTask(with: request). Depending on if the response was a success, failure, or no response, invokes a futher helper function
     private static func genericRequestResponse(
         originalRequest: URLRequest,
-                request: URLRequest,
-                errorAlert: ResponseAutomaticErrorAlertTypes,
-                sourceFunction: RequestSourceFunctionTypes,
-                isRetry: Bool,
+        request: URLRequest,
+        errorAlert: ResponseAutomaticErrorAlertTypes,
+        sourceFunction: RequestSourceFunctionTypes,
+        isRetry: Bool,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void,
         data: Data?,
         URLResponse: URLResponse?,
@@ -125,20 +125,20 @@ enum RequestUtils {
     ) {
         // extract status code from URLResponse
         let responseStatusCode: Int? = (URLResponse as? HTTPURLResponse)?.statusCode
-        
+
         // parse response from json
         let responseBody: JSONResponseBody? = {
             // if no data or if no status code, then request failed
             guard let data = data else {
                 return nil
             }
-            
+
             // try to serialize data as "result" form with array of info first, if that fails, revert to regular "message" and "error" format
             return try?
-            JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) as? [String: [JSONResponseBody]]
-            ?? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) as? JSONResponseBody
+                JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) as? [String: [JSONResponseBody]]
+                ?? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) as? JSONResponseBody
         }()
-        
+
         guard error == nil, let responseBody = responseBody, let responseStatusCode = responseStatusCode else {
             genericRequestNoResponse(
                 request: request,
@@ -149,8 +149,8 @@ enum RequestUtils {
             )
             return
         }
-        
-        guard 200...299 ~= responseStatusCode else {
+
+        guard 200 ... 299 ~= responseStatusCode else {
             if !isRetry {
                 let requestId = responseBody[Constant.Key.requestId.rawValue] as? Int ?? -1
                 let codeStr = responseBody[Constant.Key.code.rawValue] as? String
@@ -201,14 +201,14 @@ enum RequestUtils {
             )
             return
         }
-        
+
         genericRequestSuccessResponse(
             request: request,
             completionHandler: completionHandler,
             responseBody: responseBody
         )
     }
-    
+
     /// Handles a case of a no response from a data task query
     private static func genericRequestNoResponse(
         request: URLRequest,
@@ -220,7 +220,7 @@ enum RequestUtils {
         // assume an error is no response as that implies request/response failure, meaning the end result of no response is the same
         HoundLogger.apiResponse.warning(
             "No \(request.httpMethod ?? Constant.Visual.Text.unknownText) Response for \(request.url?.description ?? Constant.Visual.Text.unknownText)\nData Task Error: \(error?.localizedDescription ?? Constant.Visual.Text.unknownText)")
-        
+
         let responseError: HoundError = {
             switch request.httpMethod {
             case "PATCH":
@@ -235,20 +235,20 @@ enum RequestUtils {
                 return Constant.Error.GeneralResponseError.getNoResponse()
             }
         }()
-        
+
         // Any completionHandlers or UI element changes must be done on the main thread
         DispatchQueue.main.async {
             if errorAlert == .automaticallyAlertForAll {
                 responseError.alert()
             }
-            
+
             completionHandler(responseBody, .noResponse, responseError)
-            
+
             // We can't perform the request because there is no internet connection. Have offline sync manager start monitoring for when connectivity is restored. This has to be after completionHandler, otherwise there will be nothing to sync so OfflineModeManager won't monitor anything
             OfflineModeManager.shared.startMonitoring()
         }
     }
-    
+
     /// Handles a case of a failure response from a data task query
     private static func genericRequestFailureResponse(
         request: URLRequest,
@@ -259,16 +259,16 @@ enum RequestUtils {
         // Our request went through but was invalid
         HoundLogger.apiResponse.warning(
             "Failure \(request.httpMethod ?? Constant.Visual.Text.unknownText) Response for \(request.url?.description ?? Constant.Visual.Text.unknownText)\n Message: \(responseBody[Constant.Key.message.rawValue] as? String ?? Constant.Visual.Text.unknownText)\n Code: \(responseBody[Constant.Key.code.rawValue] as? String ?? Constant.Visual.Text.unknownText)\n Type:\(responseBody[Constant.Key.name.rawValue] as? String ?? Constant.Visual.Text.unknownText)")
-        
+
         let responseErrorCode: String? = responseBody[Constant.Key.code.rawValue] as? String
         let requestId: Int = responseBody[Constant.Key.requestId.rawValue] as? Int ?? -1
-        
+
         let responseError: HoundError = {
             // attempt to construct an error from responseErrorCode
             if let responseErrorCode = responseErrorCode, let error = Constant.Error.serverError(errorCode: responseErrorCode, requestId: requestId) {
                 return error
             }
-            
+
             // could not construct an error, use a default error message based upon the http method
             switch request.httpMethod {
             case "PATCH":
@@ -283,21 +283,20 @@ enum RequestUtils {
                 return Constant.Error.GeneralResponseError.getFailureResponse(requestId: requestId)
             }
         }()
-        
+
         // Any completionHandlers or UI element changes must be done on the main thread
         DispatchQueue.main.async {
-            
             guard responseError.name != Constant.Error.GeneralResponseError.appVersionOutdated(requestId: -1).name else {
                 // If the user's app is outdated, it no longer works for hound. Therefore, prevent them from doing anything until they update.
                 // Ignore errorAlert
                 responseError.alert()
                 return
             }
-            
+
             if errorAlert == .automaticallyAlertForAll || errorAlert == .automaticallyAlertOnlyForFailure {
                 responseError.alert()
             }
-            
+
             // if the error happened to be about the user's account or family disappearing or them losing access, then revert them to the login page
             if responseError.name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
                 PersistenceManager.clearStorageToReloginToAccount()
@@ -309,19 +308,19 @@ enum RequestUtils {
             }
             // if the error happens to be because a dog, log, or reminder was deleted, then invoke a low level refresh to update the user's data.
             else if responseError.name == Constant.Error.FamilyResponseError.deletedDog(requestId: -1).name ||
-                        responseError.name == Constant.Error.FamilyResponseError.deletedLog(requestId: -1).name ||
-                        responseError.name == Constant.Error.FamilyResponseError.deletedReminder(requestId: -1).name ||
-                        responseError.name == Constant.Error.FamilyResponseError.deletedTrigger(requestId: -1).name {
+                responseError.name == Constant.Error.FamilyResponseError.deletedLog(requestId: -1).name ||
+                responseError.name == Constant.Error.FamilyResponseError.deletedReminder(requestId: -1).name ||
+                responseError.name == Constant.Error.FamilyResponseError.deletedTrigger(requestId: -1).name {
                 MainTabBarController.shouldSilentlyRefreshDogManager = true
             }
             else if responseError.name == Constant.Error.GeneralResponseError.rateLimitExceeded(requestId: -1).name {
                 DataTaskManager.lastDateRateLimitReceived = Date()
             }
-            
+
             completionHandler(responseBody, .failureResponse, responseError)
         }
     }
-    
+
     /// Handles a case of a success response from a data task query
     private static func genericRequestSuccessResponse(
         request: URLRequest,
@@ -330,7 +329,7 @@ enum RequestUtils {
     ) {
         // Our request was valid and successful
         HoundLogger.apiResponse.notice("Success \(request.httpMethod ?? Constant.Visual.Text.unknownText) Response for \(request.url?.description ?? Constant.Visual.Text.unknownText)")
-        
+
         // Any completionHandlers or UI element changes must be done on the main thread
         DispatchQueue.main.async {
             completionHandler(responseBody, .successResponse, nil)
@@ -339,9 +338,8 @@ enum RequestUtils {
 }
 
 extension RequestUtils {
-    
     // MARK: - Generic GET, POST, PUT, and DELETE requests
-    
+
     /// Perform a generic get request at the specified url with NO body; assumes URL params are already provided. completionHandler is on the .main thread.
     static func genericGetRequest(
         errorAlert: ResponseAutomaticErrorAlertTypes,
@@ -351,17 +349,16 @@ extension RequestUtils {
         requiresAuth: Bool = true,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
-        
         // create request to send
         var request = URLRequest(url: url)
-        
+
         // specify http method
         request.httpMethod = "PATCH"
-        
+
         request.addValue("application/json", forHTTPHeaderField: "Content-Type")
         let serializableBody = body.toAnyDictionary()
         request.httpBody = try? JSONSerialization.data(withJSONObject: serializableBody)
-        
+
         return genericRequest(
             request: request,
             errorAlert: errorAlert,
@@ -371,7 +368,7 @@ extension RequestUtils {
             completionHandler(responseBody, responseStatus, error)
         }
     }
-    
+
     /// Perform a generic get request at the specified url with provided body; assumes URL params are already provided. completionHandler is on the .main thread.
     static func genericPostRequest(
         errorAlert: ResponseAutomaticErrorAlertTypes,
@@ -381,17 +378,16 @@ extension RequestUtils {
         requiresAuth: Bool = true,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
-        
         // create request to send
         var request = URLRequest(url: url)
-        
+
         // specify http method
         request.httpMethod = "POST"
-        
+
         request.addValue("application/json", forHTTPHeaderField: "Content-Type")
         let serializableBody = body.toAnyDictionary()
         request.httpBody = try? JSONSerialization.data(withJSONObject: serializableBody)
-        
+
         return genericRequest(
             request: request,
             errorAlert: errorAlert,
@@ -400,9 +396,8 @@ extension RequestUtils {
         ) { responseBody, responseStatus, error in
             completionHandler(responseBody, responseStatus, error)
         }
-
     }
-    
+
     /// Perform a generic get request at the specified url with provided body; assumes URL params are already provided. completionHandler is on the .main thread.
     static func genericPutRequest(
         errorAlert: ResponseAutomaticErrorAlertTypes,
@@ -412,17 +407,16 @@ extension RequestUtils {
         requiresAuth: Bool = true,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
-        
         // create request to send
         var request = URLRequest(url: url)
-        
+
         // specify http method
         request.httpMethod = "PUT"
-        
+
         request.addValue("application/json", forHTTPHeaderField: "Content-Type")
         let serializableBody = body.toAnyDictionary()
         request.httpBody = try? JSONSerialization.data(withJSONObject: serializableBody)
-        
+
         return genericRequest(
             request: request,
             errorAlert: errorAlert,
@@ -431,9 +425,8 @@ extension RequestUtils {
         ) { responseBody, responseStatus, error in
             completionHandler(responseBody, responseStatus, error)
         }
-        
     }
-    
+
     /// Perform a generic get request at the specified url with NO body; assumes URL params are already provided. completionHandler is on the .main thread.
     static func genericDeleteRequest(
         errorAlert: ResponseAutomaticErrorAlertTypes,
@@ -443,25 +436,23 @@ extension RequestUtils {
         requiresAuth: Bool = true,
         completionHandler: @escaping (JSONResponseBody?, ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
-        
         // create request to send
         var request = URLRequest(url: url)
-        
+
         // specify http method
         request.httpMethod = "DELETE"
-        
+
         request.addValue("application/json", forHTTPHeaderField: "Content-Type")
         let serializableBody = body.toAnyDictionary()
         request.httpBody = try? JSONSerialization.data(withJSONObject: serializableBody)
-        
+
         return genericRequest(
             request: request,
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             requiresAuth: requiresAuth
-        ) { responseBody, responseStatus, error  in
+        ) { responseBody, responseStatus, error in
             completionHandler(responseBody, responseStatus, error)
         }
     }
-    
 }

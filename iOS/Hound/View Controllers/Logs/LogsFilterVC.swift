@@ -21,38 +21,37 @@ enum LogsFilterDropDownTypes: String, HoundDropDownType {
 }
 
 class LogsFilterVC: HoundScrollViewController,
-                    HoundDropDownDataSource,
-                    HoundDropDownManagerDelegate,
-                    UITextFieldDelegate,
-                    UIAdaptivePresentationControllerDelegate {
-    
+    HoundDropDownDataSource,
+    HoundDropDownManagerDelegate,
+    UITextFieldDelegate,
+    UIAdaptivePresentationControllerDelegate {
     // MARK: - UITextFieldDelegate
-    
-    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        self.dismissKeyboard()
+
+    func textFieldShouldReturn(_: UITextField) -> Bool {
+        dismissKeyboard()
         return false
     }
-    
+
     // MARK: - UIGestureRecognizerDelegate
-    
-    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+
+    func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
         return true
     }
-    
+
     // MARK: - UIAdaptivePresentationControllerDelegate
-    
-    func presentationControllerShouldDismiss(_ presentationController: UIPresentationController) -> Bool {
+
+    func presentationControllerShouldDismiss(_: UIPresentationController) -> Bool {
         return !didUpdateInitialFilter
     }
-    
-    func presentationControllerDidAttemptToDismiss(_ presentationController: UIPresentationController) {
+
+    func presentationControllerDidAttemptToDismiss(_: UIPresentationController) {
         if didUpdateInitialFilter {
             presentUnsavedChangesAlert()
         }
     }
-    
+
     // MARK: - Elements
-    
+
     private lazy var pageHeaderView: HoundPageSheetHeaderView = {
         let view = HoundPageSheetHeaderView(huggingPriority: 350, compressionResistancePriority: 350)
         view.pageHeaderLabel.text = "Filter"
@@ -60,21 +59,21 @@ class LogsFilterVC: HoundScrollViewController,
         view.backButton.addTarget(self, action: #selector(didTapBack), for: .touchUpInside)
         return view
     }()
-    
+
     private let timeRangeSectionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 340, compressionResistancePriority: 340)
         label.text = "Time Range"
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         return label
     }()
-    
+
     private lazy var timeRangeFieldLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 335, compressionResistancePriority: 335)
         label.font = Constant.Visual.Font.primaryRegularLabel
         label.applyStyle(.thinGrayBorder)
         label.shouldInsetText = true
         label.placeholder = "Select a date to filter by..."
-        
+
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(
             dropDownManager.showHideDropDownGesture(
@@ -83,10 +82,10 @@ class LogsFilterVC: HoundScrollViewController,
             )
         )
         dropDownManager.register(identifier: .filterTimeRange, label: label, autoscroll: .firstOpen)
-        
+
         return label
     }()
-    
+
     private lazy var timeRangeFromDatePicker: HoundDatePicker = {
         let picker = HoundDatePicker()
         picker.datePickerMode = .dateAndTime
@@ -94,14 +93,14 @@ class LogsFilterVC: HoundScrollViewController,
         picker.addTarget(self, action: #selector(didChangeFromDate(_:)), for: .valueChanged)
         return picker
     }()
-    
+
     private let timeRangeToHeaderLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 300, compressionResistancePriority: 300)
         label.text = "to"
         label.font = Constant.Visual.Font.primaryRegularLabel
         return label
     }()
-    
+
     private lazy var timeRangeToDatePicker: HoundDatePicker = {
         let picker = HoundDatePicker()
         picker.datePickerMode = .dateAndTime
@@ -109,7 +108,7 @@ class LogsFilterVC: HoundScrollViewController,
         picker.addTarget(self, action: #selector(didChangeToDate(_:)), for: .valueChanged)
         return picker
     }()
-    
+
     private lazy var timeRangeDateStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(timeRangeFromDatePicker)
@@ -120,7 +119,7 @@ class LogsFilterVC: HoundScrollViewController,
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
     }()
-    
+
     private lazy var timeRangeStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(timeRangeSectionLabel)
@@ -130,27 +129,27 @@ class LogsFilterVC: HoundScrollViewController,
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
     }()
-    
+
     private let onlyShowMyLikesSectionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 235, compressionResistancePriority: 235)
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         label.text = "Only Show My Likes"
         return label
     }()
-    
+
     private lazy var onlyShowMyLikesSwitch: HoundSwitch = {
         let uiSwitch = HoundSwitch(huggingPriority: 230, compressionResistancePriority: 230)
         uiSwitch.addTarget(self, action: #selector(didToggleOnlyShowMyLikes), for: .valueChanged)
         return uiSwitch
     }()
-    
+
     private let searchSectionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 300, compressionResistancePriority: 300)
         label.text = "Search Text"
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         return label
     }()
-    
+
     private lazy var searchTextField: HoundTextField = {
         let textField = HoundTextField(huggingPriority: 295, compressionResistancePriority: 295)
         textField.delegate = self
@@ -162,21 +161,21 @@ class LogsFilterVC: HoundScrollViewController,
         textField.returnKeyType = .done
         return textField
     }()
-    
+
     private let dogsSectionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 290, compressionResistancePriority: 290)
         label.text = "Dogs"
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         return label
     }()
-    
+
     private lazy var filterDogsLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 280, compressionResistancePriority: 280)
         label.font = Constant.Visual.Font.primaryRegularLabel
         label.applyStyle(.thinGrayBorder)
         label.placeholder = "Select a dog (or dogs)..."
         label.shouldInsetText = true
-        
+
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(
             dropDownManager.showHideDropDownGesture(
@@ -185,24 +184,24 @@ class LogsFilterVC: HoundScrollViewController,
             )
         )
         dropDownManager.register(identifier: .filterDogs, label: label, autoscroll: .firstOpen)
-        
+
         return label
     }()
-    
+
     private let logActionsSectionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 270, compressionResistancePriority: 270)
         label.text = "Actions"
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         return label
     }()
-    
+
     private lazy var filterLogActionsSectionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 260, compressionResistancePriority: 260)
         label.font = Constant.Visual.Font.primaryRegularLabel
         label.applyStyle(.thinGrayBorder)
         label.placeholder = "Select an action (or actions)..."
         label.shouldInsetText = true
-        
+
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(
             dropDownManager.showHideDropDownGesture(
@@ -211,24 +210,24 @@ class LogsFilterVC: HoundScrollViewController,
             )
         )
         dropDownManager.register(identifier: .filterLogActions, label: label, autoscroll: .firstOpen)
-        
+
         return label
     }()
-    
+
     private let familyMembersSectionLabel: HoundLabel = {
         let label = HoundLabel()
         label.text = "Family Members"
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         return label
     }()
-    
+
     private lazy var filterFamilyMembersLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 240, compressionResistancePriority: 240)
         label.font = Constant.Visual.Font.primaryRegularLabel
         label.applyStyle(.thinGrayBorder)
         label.placeholder = "Select a family member (or members)..."
         label.shouldInsetText = true
-        
+
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(
             dropDownManager.showHideDropDownGesture(
@@ -237,160 +236,161 @@ class LogsFilterVC: HoundScrollViewController,
             )
         )
         dropDownManager.register(identifier: .filterFamilyMembers, label: label, autoscroll: .firstOpen)
-        
+
         return label
     }()
-    
+
     private lazy var resetButton: HoundButton = {
         let button = HoundButton(huggingPriority: 220, compressionResistancePriority: 220)
-        
+
         button.setTitle("Reset", for: .normal)
         button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        
+
         button.backgroundColor = UIColor.systemBackground
-        
+
         button.applyStyle(.labelBorder)
-        
+
         button.addTarget(self, action: #selector(didTapResetFilter), for: .touchUpInside)
-        
+
         return button
     }()
-    
+
     private lazy var applyButton: HoundButton = {
         let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
-        
+
         button.setTitle("Apply", for: .normal)
         button.setTitleColor(.systemBackground, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        
+
         button.backgroundColor = UIColor.systemBlue
-        
+
         button.shouldRoundCorners = true
-        
+
         button.addTarget(self, action: #selector(didTapApplyFilter), for: .touchUpInside)
-        
+
         return button
     }()
-    
+
     private lazy var dropDownManager = HoundDropDownManager<LogsFilterDropDownTypes>(
         rootView: containerView,
         dataSource: self,
         delegate: self
     )
-    
-    @objc private func didTapBack(_ sender: Any) {
+
+    @objc private func didTapBack(_: Any) {
         guard didUpdateInitialFilter else {
-            self.dismiss(animated: true)
+            dismiss(animated: true)
             return
         }
         presentUnsavedChangesAlert()
     }
-    
+
     @objc private func didChangeFromDate(_ sender: UIDatePicker) {
         guard let filter = filter else { return }
         filter.setTimeRangeFromDate(sender.date)
         // timeRangeFromDate could have overwritten timeRangeToDate, so timeRangeToDate could have been rewritten
         timeRangeToDatePicker.setDate(filter.timeRangeToDate, animated: true)
     }
-    
+
     @objc private func didChangeToDate(_ sender: UIDatePicker) {
         guard let filter = filter else { return }
         filter.setTimeRangeToDate(sender.date)
         // timeRangeToDate could have overwritten timeRangeFromDate, so timeRangeFromDate could have been rewritten
         timeRangeFromDatePicker.setDate(filter.timeRangeFromDate, animated: true)
     }
-    
+
     @objc private func didToggleOnlyShowMyLikes(_ sender: HoundSwitch) {
         filter?.onlyShowMyLikes = sender.isOn
     }
-    
+
     @objc private func didChangeSearchText(_ sender: UITextField) {
         filter?.searchText = sender.text ?? ""
     }
-    
-    @objc private func didTapResetFilter(_ sender: Any) {
+
+    @objc private func didTapResetFilter(_: Any) {
         filter?.reset()
         if let filter = filter {
             delegate?.didUpdateLogsFilter(logsFilter: filter)
         }
-        self.dismiss(animated: true)
+        dismiss(animated: true)
     }
-    
-    @objc private func didTapApplyFilter(_ sender: Any) {
+
+    @objc private func didTapApplyFilter(_: Any) {
         guard let filter = filter else { return }
-        
+
         delegate?.didUpdateLogsFilter(logsFilter: filter)
-        self.dismiss(animated: true)
+        dismiss(animated: true)
     }
-    
+
     // MARK: - Properties
-    
+
     private weak var delegate: LogsFilterDelegate?
-    
+
     private var filter: LogsFilter?
     private var initialFilter: LogsFilter?
-    
+
     private var didUpdateInitialFilter: Bool {
         guard let filter = filter, let initialFilter = initialFilter else { return false }
         return filter != initialFilter
     }
-    
+
     // MARK: - Main
-    
+
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
-        self.modalPresentationStyle = .pageSheet
+        modalPresentationStyle = .pageSheet
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.eligibleForGlobalPresenter = true
-        
-        self.presentationController?.delegate = self
+        eligibleForGlobalPresenter = true
+
+        presentationController?.delegate = self
     }
-    
+
     // MARK: - Setup
-    
+
     func setup(delegate: LogsFilterDelegate, filter: LogsFilter) {
         self.delegate = delegate
         self.filter = (filter.copy() as? LogsFilter) ?? filter
-        self.initialFilter = (filter.copy() as? LogsFilter) ?? self.initialFilter
-        
+        initialFilter = (filter.copy() as? LogsFilter) ?? initialFilter
+
         updateTimeRangeField(animated: false)
-        
+
         timeRangeFromDatePicker.setDate(filter.timeRangeFromDate, animated: false)
         timeRangeToDatePicker.setDate(filter.timeRangeToDate, animated: false)
-        
+
         searchTextField.text = filter.searchText
         onlyShowMyLikesSwitch.setOn(filter.onlyShowMyLikes, animated: false)
-        
+
         updateFilterDogText()
         updateFilterLogActionsText()
         updateFilterFamilyMembersText()
     }
-    
+
     // MARK: - Functions
-    
-    private func updateTimeRangeField(animated: Bool) {
+
+    private func updateTimeRangeField(animated _: Bool) {
         guard let filter = filter else { return }
         timeRangeFieldLabel.text = filter.timeRangeField?.readableValue
         let isHidden = filter.timeRangeField == nil
-        
+
         guard timeRangeDateStack.isHidden != isHidden else { return }
         timeRangeDateStack.isHidden = isHidden
         remakeTimeRangeDateConstraints()
-        
+
         UIView.animate(withDuration: isHidden ? Constant.Visual.Animation.hideMultipleElements : Constant.Visual.Animation.showMultipleElements) {
             self.view.setNeedsLayout()
             self.view.layoutIfNeeded()
         }
     }
+
     private func updateFilterDogText() {
         if let filter = filter, filter.filteredDogsUUIDs.count >= 1 {
             filterDogsLabel.text = {
@@ -398,11 +398,11 @@ class LogsFilterVC: HoundScrollViewController,
                     // The user only has one dog selected to filter by
                     return filter.dogManagerForDogUUIDs.findDog(dogUUID: dogUUID)?.dogName ?? Constant.Visual.Text.unknownName
                 }
-                else if filter.filteredDogsUUIDs.count > 1 && filter.filteredDogsUUIDs.count < filter.availableDogs.count {
+                else if filter.filteredDogsUUIDs.count > 1, filter.filteredDogsUUIDs.count < filter.availableDogs.count {
                     // The user has multiple, but not all, dogs selected to filter by
                     return "Multiple"
                 }
-                
+
                 // The user has all dogs selected to filter by
                 return "All"
             }()
@@ -412,6 +412,7 @@ class LogsFilterVC: HoundScrollViewController,
             filterDogsLabel.text = nil
         }
     }
+
     private func updateFilterLogActionsText() {
         if let filter = filter, filter.filteredLogActionActionTypeIds.count >= 1 {
             filterLogActionsSectionLabel.text = {
@@ -419,11 +420,11 @@ class LogsFilterVC: HoundScrollViewController,
                     // The user only has one log action selected to filter by
                     return LogActionType.find(logActionTypeId: logActionTypeId).convertToReadableName(customActionName: nil, includeMatchingEmoji: true)
                 }
-                else if filter.filteredLogActionActionTypeIds.count > 1 && filter.filteredLogActionActionTypeIds.count < filter.availableLogActions.count {
+                else if filter.filteredLogActionActionTypeIds.count > 1, filter.filteredLogActionActionTypeIds.count < filter.availableLogActions.count {
                     // The user has multiple, but not all, log actions selected to filter by
                     return "Multiple"
                 }
-                
+
                 // The user has all log actions selected to filter by
                 return "All"
             }()
@@ -433,6 +434,7 @@ class LogsFilterVC: HoundScrollViewController,
             filterLogActionsSectionLabel.text = nil
         }
     }
+
     private func updateFilterFamilyMembersText() {
         if let filter = filter, filter.filteredFamilyMemberUserIds.count >= 1 {
             filterFamilyMembersLabel.text = {
@@ -440,11 +442,11 @@ class LogsFilterVC: HoundScrollViewController,
                     // The user only has one family member selected to filter by
                     return FamilyInformation.findFamilyMember(userId: userId)?.displayFullName ?? Constant.Visual.Text.unknownName
                 }
-                else if filter.filteredFamilyMemberUserIds.count > 1 && filter.filteredFamilyMemberUserIds.count < filter.availableFamilyMembers.count {
+                else if filter.filteredFamilyMemberUserIds.count > 1, filter.filteredFamilyMemberUserIds.count < filter.availableFamilyMembers.count {
                     // The user has multiple, but not all, family members selected to filter by
                     return "Multiple"
                 }
-                
+
                 // The user has all family members selected to filter by
                 return "All"
             }()
@@ -454,9 +456,9 @@ class LogsFilterVC: HoundScrollViewController,
             filterFamilyMembersLabel.text = nil
         }
     }
-    
+
     // MARK: - Drop Down
-    
+
     @objc private func didTapScreen(sender: UITapGestureRecognizer) {
         dropDownManager.hideDropDownIfNotTapped(sender: sender)
         if let senderView = sender.view {
@@ -467,10 +469,10 @@ class LogsFilterVC: HoundScrollViewController,
             }
         }
     }
-    
+
     func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
         guard let type = identifier as? LogsFilterDropDownTypes else { return }
-        
+
         let rows: CGFloat = {
             switch type {
             case .filterTimeRange: return CGFloat(filter?.availableTimeRangeFields.count ?? 0)
@@ -479,16 +481,16 @@ class LogsFilterVC: HoundScrollViewController,
             case .filterFamilyMembers: return CGFloat(filter?.availableFamilyMembers.count ?? 0)
             }
         }()
-        
+
         dropDownManager.show(
             identifier: type,
             numberOfRowsToShow: min(6.5, rows),
             animated: animated
         )
     }
-    
+
     // MARK: - Drop Down Data Source
-    
+
     func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
         guard let filter = filter else { return }
         guard let type = identifier as? LogsFilterDropDownTypes else { return }
@@ -511,8 +513,8 @@ class LogsFilterVC: HoundScrollViewController,
             cell.label.text = familyMember.displayFullName ?? Constant.Visual.Text.unknownName
         }
     }
-    
-    func numberOfRows(section: Int, identifier: any HoundDropDownType) -> Int {
+
+    func numberOfRows(section _: Int, identifier: any HoundDropDownType) -> Int {
         guard let filter = filter else {
             return 0
         }
@@ -528,7 +530,7 @@ class LogsFilterVC: HoundScrollViewController,
             return filter.availableFamilyMembers.count
         }
     }
-    
+
     func numberOfSections(identifier: any HoundDropDownType) -> Int {
         guard let type = identifier as? LogsFilterDropDownTypes else { return 0 }
         switch type {
@@ -536,13 +538,13 @@ class LogsFilterVC: HoundScrollViewController,
             return 1
         }
     }
-    
+
     func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType) {
         guard let filter = filter else { return }
         guard let type = identifier as? LogsFilterDropDownTypes else { return }
         guard let dropDown = dropDownManager.dropDown(for: type) else { return }
         guard let cell = dropDown.dropDownTableView?.cellForRow(at: indexPath) as? HoundDropDownTVC else { return }
-        
+
         switch type {
         case .filterTimeRange:
             guard !cell.isCustomSelected else {
@@ -551,19 +553,19 @@ class LogsFilterVC: HoundScrollViewController,
                 updateTimeRangeField(animated: true)
                 return
             }
-            
+
             if let previouslySelected = filter.timeRangeField, let previouslySelectedIndex = filter.availableTimeRangeFields.firstIndex(of: previouslySelected) {
                 let previouslySelectedIndexPath = IndexPath(row: previouslySelectedIndex, section: 0)
                 let previousSelectedCell = dropDown.dropDownTableView?.cellForRow(at: previouslySelectedIndexPath) as? HoundDropDownTVC
                 previousSelectedCell?.setCustomSelected(false)
             }
-            
+
             cell.setCustomSelected(true)
-            
+
             let type = filter.availableTimeRangeFields[indexPath.row]
             filter.timeRangeField = type
             updateTimeRangeField(animated: true)
-            
+
             dropDown.hideDropDown(animated: true)
         case .filterDogs:
             let dogSelected = filter.availableDogs[indexPath.row]
@@ -576,7 +578,7 @@ class LogsFilterVC: HoundScrollViewController,
             }
             cell.setCustomSelected(!cell.isCustomSelected)
             updateFilterDogText()
-            
+
             if beforeSelectNumberOfDogsSelected == 0 || filter.filteredDogsUUIDs.count == filter.availableDogs.count {
                 dropDown.hideDropDown(animated: true)
             }
@@ -589,10 +591,10 @@ class LogsFilterVC: HoundScrollViewController,
             else {
                 filter.filteredLogActionActionTypeIds.insert(selectedLogAction.logActionTypeId)
             }
-            
+
             cell.setCustomSelected(!cell.isCustomSelected)
             updateFilterLogActionsText()
-            
+
             if beforeSelectNumberOfLogActionsSelected == 0 || filter.filteredLogActionActionTypeIds.count == filter.availableLogActions.count {
                 dropDown.hideDropDown(animated: true)
             }
@@ -607,13 +609,13 @@ class LogsFilterVC: HoundScrollViewController,
             }
             cell.setCustomSelected(!cell.isCustomSelected)
             updateFilterFamilyMembersText()
-            
+
             if beforeSelectNumberOfFamilyMembersSelected == 0 || filter.filteredFamilyMemberUserIds.count == filter.availableFamilyMembers.count {
                 dropDown.hideDropDown(animated: true)
             }
         }
     }
-    
+
     func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath? {
         guard let filter = filter else { return nil }
         guard let type = identifier as? LogsFilterDropDownTypes else { return nil }
@@ -644,71 +646,71 @@ class LogsFilterVC: HoundScrollViewController,
         }
         return nil
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         view.backgroundColor = UIColor.systemBackground
-        
+
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
         containerView.addSubview(pageHeaderView)
-        
+
         containerView.addSubview(timeRangeStack)
-        
+
         containerView.addSubview(onlyShowMyLikesSectionLabel)
         containerView.addSubview(onlyShowMyLikesSwitch)
-        
+
         containerView.addSubview(searchSectionLabel)
         containerView.addSubview(searchTextField)
-        
+
         containerView.addSubview(filterDogsLabel)
         containerView.addSubview(dogsSectionLabel)
-        
+
         containerView.addSubview(filterLogActionsSectionLabel)
         containerView.addSubview(logActionsSectionLabel)
-        
+
         containerView.addSubview(filterFamilyMembersLabel)
         containerView.addSubview(familyMembersSectionLabel)
-        
+
         containerView.addSubview(resetButton)
         containerView.addSubview(applyButton)
-        
+
         let didTapScreenGesture = UITapGestureRecognizer(target: self, action: #selector(didTapScreen(sender:)))
         didTapScreenGesture.delegate = self
         didTapScreenGesture.cancelsTouchesInView = false
         view.addGestureRecognizer(didTapScreenGesture)
     }
-    
+
     private func remakeTimeRangeDateConstraints() {
         timeRangeFromDatePicker.snp.remakeConstraints { make in
-            if !timeRangeDateStack.isHidden && !timeRangeFromDatePicker.isHidden {
+            if !timeRangeDateStack.isHidden, !timeRangeFromDatePicker.isHidden {
                 make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier).priority(.high)
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
             }
         }
-        
+
         timeRangeToDatePicker.snp.remakeConstraints { make in
-            if !timeRangeDateStack.isHidden && !timeRangeToDatePicker.isHidden {
+            if !timeRangeDateStack.isHidden, !timeRangeToDatePicker.isHidden {
                 make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier).priority(.high)
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
             }
         }
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         // pageHeaderView
         NSLayoutConstraint.activate([
             pageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor),
             pageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
             pageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
         ])
-        
+
         timeRangeStack.snp.makeConstraints { make in
             make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.trailing.equalTo(containerView).inset(Constant.Constraint.Spacing.absoluteHoriInset)
@@ -721,9 +723,9 @@ class LogsFilterVC: HoundScrollViewController,
             make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
-        
+
         remakeTimeRangeDateConstraints()
-        
+
         // onlyShowMyLikesSectionLabel
         NSLayoutConstraint.activate([
             onlyShowMyLikesSectionLabel.topAnchor.constraint(equalTo: timeRangeStack.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
@@ -732,13 +734,13 @@ class LogsFilterVC: HoundScrollViewController,
             onlyShowMyLikesSectionLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: view),
             onlyShowMyLikesSectionLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight)
         ])
-        
+
         // onlyShowMyLikesSwitch
         NSLayoutConstraint.activate([
             onlyShowMyLikesSwitch.centerYAnchor.constraint(equalTo: onlyShowMyLikesSectionLabel.centerYAnchor),
             onlyShowMyLikesSwitch.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
         ])
-        
+
         // searchSectionLabel
         NSLayoutConstraint.activate([
             searchSectionLabel.topAnchor.constraint(equalTo: onlyShowMyLikesSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
@@ -747,7 +749,7 @@ class LogsFilterVC: HoundScrollViewController,
             searchSectionLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: view),
             searchSectionLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight)
         ])
-        
+
         // searchTextField
         NSLayoutConstraint.activate([
             searchTextField.topAnchor.constraint(equalTo: searchSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
@@ -756,7 +758,7 @@ class LogsFilterVC: HoundScrollViewController,
             searchTextField.createHeightMultiplier(Constant.Constraint.Input.textFieldHeightMultiplier, relativeToWidthOf: view),
             searchTextField.createMaxHeight(Constant.Constraint.Input.textFieldMaxHeight)
         ])
-        
+
         // dogsSectionLabel
         NSLayoutConstraint.activate([
             dogsSectionLabel.topAnchor.constraint(equalTo: searchTextField.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
@@ -765,7 +767,7 @@ class LogsFilterVC: HoundScrollViewController,
             dogsSectionLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight),
             dogsSectionLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: view)
         ])
-        
+
         // filterDogsLabel
         NSLayoutConstraint.activate([
             filterDogsLabel.topAnchor.constraint(equalTo: dogsSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
@@ -774,7 +776,7 @@ class LogsFilterVC: HoundScrollViewController,
             filterDogsLabel.createMaxHeight(Constant.Constraint.Input.textFieldMaxHeight),
             filterDogsLabel.createHeightMultiplier(Constant.Constraint.Input.textFieldHeightMultiplier, relativeToWidthOf: view)
         ])
-        
+
         // logActionsSectionLabel
         NSLayoutConstraint.activate([
             logActionsSectionLabel.topAnchor.constraint(equalTo: filterDogsLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
@@ -783,7 +785,7 @@ class LogsFilterVC: HoundScrollViewController,
             logActionsSectionLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight),
             logActionsSectionLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: view)
         ])
-        
+
         // filterLogActionsSectionLabel
         NSLayoutConstraint.activate([
             filterLogActionsSectionLabel.topAnchor.constraint(equalTo: logActionsSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
@@ -791,9 +793,9 @@ class LogsFilterVC: HoundScrollViewController,
             filterLogActionsSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
             filterLogActionsSectionLabel.createMaxHeight(Constant.Constraint.Input.textFieldMaxHeight),
             filterLogActionsSectionLabel.createHeightMultiplier(Constant.Constraint.Input.textFieldHeightMultiplier, relativeToWidthOf: view)
-            
+
         ])
-        
+
         // familyMembersSectionLabel
         NSLayoutConstraint.activate([
             familyMembersSectionLabel.topAnchor.constraint(equalTo: filterLogActionsSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
@@ -801,9 +803,9 @@ class LogsFilterVC: HoundScrollViewController,
             familyMembersSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
             familyMembersSectionLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight),
             familyMembersSectionLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: view)
-            
+
         ])
-        
+
         // filterFamilyMembersLabel
         NSLayoutConstraint.activate([
             filterFamilyMembersLabel.topAnchor.constraint(equalTo: familyMembersSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
@@ -812,7 +814,7 @@ class LogsFilterVC: HoundScrollViewController,
             filterFamilyMembersLabel.createMaxHeight(Constant.Constraint.Input.textFieldMaxHeight),
             filterFamilyMembersLabel.createHeightMultiplier(Constant.Constraint.Input.textFieldHeightMultiplier, relativeToWidthOf: view)
         ])
-        
+
         // applyButton
         NSLayoutConstraint.activate([
             applyButton.topAnchor.constraint(equalTo: filterFamilyMembersLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
@@ -821,7 +823,7 @@ class LogsFilterVC: HoundScrollViewController,
             applyButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
             applyButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
         ])
-        
+
         // resetButton
         NSLayoutConstraint.activate([
             resetButton.topAnchor.constraint(equalTo: applyButton.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
@@ -832,5 +834,4 @@ class LogsFilterVC: HoundScrollViewController,
             resetButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
         ])
     }
-    
 }

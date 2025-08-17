@@ -13,7 +13,6 @@ protocol RemindersIntroductionVCDelegate: AnyObject {
 }
 
 final class RemindersIntroductionVC: HoundViewController {
-    
     // MARK: - Elements
 
     private let introductionView = HoundIntroductionView()
@@ -56,7 +55,7 @@ final class RemindersIntroductionVC: HoundViewController {
 
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
-        self.modalPresentationStyle = .fullScreen
+        modalPresentationStyle = .fullScreen
     }
 
     required init?(coder: NSCoder) {
@@ -66,7 +65,7 @@ final class RemindersIntroductionVC: HoundViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.eligibleForGlobalPresenter = true
+        eligibleForGlobalPresenter = true
 
         introductionView.backgroundImageView.image = UIImage(named: "creamBackyardCoupleTeachingDogTrick")
         introductionView.pageHeaderLabel.text = "Reminders"
@@ -87,7 +86,7 @@ final class RemindersIntroductionVC: HoundViewController {
 
     // MARK: - Functions
 
-    @objc private func didTouchUpInsideSetUpReminders(_ sender: Any) {
+    @objc private func didTouchUpInsideSetUpReminders(_: Any) {
         setUpRemindersButton.isEnabled = false
         maybeLaterButton.isEnabled = false
 
@@ -146,7 +145,7 @@ final class RemindersIntroductionVC: HoundViewController {
         }
     }
 
-    @objc private func didTouchUpInsideMaybeLater(_ sender: Any) {
+    @objc private func didTouchUpInsideMaybeLater(_: Any) {
         setUpRemindersButton.isEnabled = false
         maybeLaterButton.isEnabled = false
 

@@ -10,19 +10,18 @@ import UIKit
 
 /// Mirrors dogLogAttributeValue. Holds exactly one value matching its attribute type's valueType.
 final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
-
     // MARK: - NSCopying
 
-    func copy(with zone: NSZone? = nil) -> Any {
+    func copy(with _: NSZone? = nil) -> Any {
         let copy = LogAttributeValue(
-            attributeValueId: self.attributeValueId,
-            logAttributeTypeId: self.logAttributeTypeId,
-            valueType: self.valueType,
-            logAttributeOptionId: self.logAttributeOptionId,
-            valueText: self.valueText,
-            valueNumber: self.valueNumber,
-            valueBoolean: self.valueBoolean,
-            valueDateTime: self.valueDateTime
+            attributeValueId: attributeValueId,
+            logAttributeTypeId: logAttributeTypeId,
+            valueType: valueType,
+            logAttributeOptionId: logAttributeOptionId,
+            valueText: valueText,
+            valueNumber: valueNumber,
+            valueBoolean: valueBoolean,
+            valueDateTime: valueDateTime
         )
         return copy
     }
@@ -71,24 +70,23 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         if let valueNumber = valueNumber { aCoder.encodeRigid(valueNumber, forKey: Constant.Key.valueNumber.rawValue) }
         if let valueBoolean = valueBoolean { aCoder.encodeRigid(valueBoolean, forKey: Constant.Key.valueBoolean.rawValue) }
         if let valueDateTime = valueDateTime { aCoder.encodeRigid(valueDateTime.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.valueDateTime.rawValue) }
-       
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? LogAttributeValue else {
             return false
         }
-        if self.attributeValueId != other.attributeValueId { return false }
-        if self.logAttributeTypeId != other.logAttributeTypeId { return false }
-        if self.valueType != other.valueType { return false }
-        if self.logAttributeOptionId != other.logAttributeOptionId { return false }
-        if self.valueText != other.valueText { return false }
-        if self.valueNumber != other.valueNumber { return false }
-        if self.valueBoolean != other.valueBoolean { return false }
-        if self.valueDateTime != other.valueDateTime { return false }
+        if attributeValueId != other.attributeValueId { return false }
+        if logAttributeTypeId != other.logAttributeTypeId { return false }
+        if valueType != other.valueType { return false }
+        if logAttributeOptionId != other.logAttributeOptionId { return false }
+        if valueText != other.valueText { return false }
+        if valueNumber != other.valueNumber { return false }
+        if valueBoolean != other.valueBoolean { return false }
+        if valueDateTime != other.valueDateTime { return false }
         return true
     }
-    
+
     // MARK: - Comparable
 
     static func < (lhs: LogAttributeValue, rhs: LogAttributeValue) -> Bool {

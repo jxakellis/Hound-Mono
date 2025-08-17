@@ -10,28 +10,26 @@ import Foundation
 
 /// Static word needed to conform to protocol. Enum preferred to a class as you can't instance an enum that is all static
 enum TransactionsRequest {
-
     static var baseURLWithoutParams: URL { FamilyRequest.baseURL.appendingPathComponent("/transactions") }
 
     /**
-     If query is successful, automatically manages FamilyInformation.familySubscriptions and returns (true, .successResponse)
-     If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-    */
+      If query is successful, automatically manages FamilyInformation.familySubscriptions and returns (true, .successResponse)
+      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
+     */
     @discardableResult static func get(
         errorAlert: ResponseAutomaticErrorAlertTypes,
         sourceFunction: RequestSourceFunctionTypes = .normal,
         completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
     ) -> Progress? {
-
         RequestUtils.genericGetRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURLWithoutParams,
-            body: [:]) { responseBody, responseStatus, error in
+            body: [:]
+        ) { responseBody, responseStatus, error in
             switch responseStatus {
             case .successResponse:
                 if let result = responseBody?[Constant.Key.result.rawValue] as? [JSONResponseBody] {
-
                     FamilyInformation.clearAllFamilySubscriptions()
                     for subscription in result {
                         FamilyInformation.addFamilySubscription(subscription: Subscription(fromBody: subscription))
@@ -51,10 +49,10 @@ enum TransactionsRequest {
     }
 
     /**
-     Sends a request with the user's base64 encoded appStoreRecieptURL for the user to create a subscription.
-     If query is successful, automatically manages FamilyInformation.familySubscriptions and returns (true, .successResponse)
-     If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-    */
+      Sends a request with the user's base64 encoded appStoreRecieptURL for the user to create a subscription.
+      If query is successful, automatically manages FamilyInformation.familySubscriptions and returns (true, .successResponse)
+      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
+     */
     @discardableResult static func create(
         errorAlert: ResponseAutomaticErrorAlertTypes,
         sourceFunction: RequestSourceFunctionTypes = .normal,
@@ -81,7 +79,8 @@ enum TransactionsRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURLWithoutParams,
-            body: body) { responseBody, responseStatus, error in
+            body: body
+        ) { responseBody, responseStatus, error in
             switch responseStatus {
             case .successResponse:
                 if let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {

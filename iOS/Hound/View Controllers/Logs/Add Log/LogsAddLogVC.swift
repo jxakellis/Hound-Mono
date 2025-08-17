@@ -13,98 +13,98 @@ protocol LogsAddLogDelegate: AnyObject {
 }
 
 final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelegate {
-    
     // MARK: - UIGestureRecognizerDelegate
-    
-    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+
+    func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
         return true
     }
-    
+
     // MARK: - LogsAddLogManagerViewDelegate
-    
+
     func scrollDescendantViewToVisibleIfNeeded(_ view: UIView) {
         super.scrollDescendantViewToVisibleIfNeeded(view)
     }
-    
+
     // MARK: - Elements
-    
+
     // MARK: editPageHeaderView
+
     private lazy var editPageHeaderView: HoundEditPageHeaderView = {
         let view = HoundEditPageHeaderView(huggingPriority: 300, compressionResistancePriority: 300)
-        
+
         view.trailingButton.setImage(UIImage(systemName: "trash.circle"), for: .normal)
-        
+
         view.trailingButton.addTarget(self, action: #selector(didTouchUpInsideRemoveLog), for: .touchUpInside)
-        
+
         return view
     }()
-    
+
     private let logsAddLogManagerView: LogsAddLogManagerView = {
         let managerView = LogsAddLogManagerView()
         return managerView
     }()
-    
+
     private lazy var backButton: HoundButton = {
         let button = HoundButton()
-        
+
         button.tintColor = UIColor.systemGray2
         button.setImage(UIImage(systemName: "arrow.backward.circle.fill"), for: .normal)
         button.setTitleColor(.systemBackground, for: .normal)
         button.backgroundCircleTintColor = UIColor.systemBackground
-        
+
         button.addTarget(self, action: #selector(didTouchUpInsideBack), for: .touchUpInside)
-        
+
         return button
     }()
-    
+
     private lazy var saveLogButton: HoundButton = {
         let button = HoundButton()
-        
+
         button.tintColor = UIColor.systemBlue
         button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .normal)
         button.setTitleColor(.systemBackground, for: .normal)
         button.backgroundCircleTintColor = UIColor.systemBackground
-        
+
         button.addTarget(self, action: #selector(didTouchUpInsideSaveLog), for: .touchUpInside)
-        
+
         return button
     }()
-    
-    @objc private func didTouchUpInsideBack(_ sender: Any) {
+
+    @objc private func didTouchUpInsideBack(_: Any) {
         guard logsAddLogManagerView.didUpdateInitialValues else {
-            self.dismiss(animated: true)
+            dismiss(animated: true)
             return
         }
-        
+
         presentUnsavedChangesAlert()
     }
-    
-    @objc private func didTouchUpInsideSaveLog(_ sender: Any) {
+
+    @objc private func didTouchUpInsideSaveLog(_: Any) {
         let newLog = logsAddLogManagerView.constructLog(showErrorIfFailed: true)
-        
+
         guard let newLog = newLog else {
             return
         }
-        
+
         // Check to see if we are updating or adding a log
         guard let dogUUIDToUpdate = dogUUIDToUpdate, logToUpdate != nil else {
             willAddLog(dogUUIDs: newLog.dogUUIDs, log: newLog.log)
             return
         }
-        
+
         willUpdateLog(dogUUID: dogUUIDToUpdate, log: newLog.log)
     }
-    
-    @objc private func didTouchUpInsideRemoveLog(_ sender: Any) {
+
+    @objc private func didTouchUpInsideRemoveLog(_: Any) {
         guard let dogUUIDToUpdate = dogUUIDToUpdate else { return }
         guard let logToUpdate = logToUpdate else { return }
-        
+
         let removeLogConfirmation = UIAlertController(
             title: "Are you sure you want to delete this log?",
             message: nil,
             preferredStyle: .alert
         )
-        
+
         let removeAlertAction = UIAlertAction(title: "Delete", style: .destructive) { _ in
             LogsRequest.delete(
                 errorAlert: .automaticallyAlertOnlyForFailure,
@@ -114,7 +114,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 guard responseStatus == .failureResponse else {
                     return
                 }
-                
+
                 self.dogManager.findDog(dogUUID: dogUUIDToUpdate)?
                     .dogLogs.removeLog(logUUID: logToUpdate.logUUID)
                 self.delegate?.didUpdateDogManager(
@@ -128,66 +128,66 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 }
             }
         }
-        
+
         let cancelAlertAction = UIAlertAction(title: "Cancel", style: .cancel, handler: nil)
-        
+
         removeLogConfirmation.addAction(removeAlertAction)
         removeLogConfirmation.addAction(cancelAlertAction)
-        
+
         PresentationManager.enqueueAlert(removeLogConfirmation)
     }
-    
+
     // MARK: - Properties
-    
+
     private weak var delegate: LogsAddLogDelegate?
-    
-    private var dogManager: DogManager = DogManager()
+
+    private var dogManager: DogManager = .init()
     private var dogUUIDToUpdate: UUID?
     private var logToUpdate: Log?
-    
+
     // MARK: - Main
-    
+
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
-        self.modalPresentationStyle = .fullScreen
+        modalPresentationStyle = .fullScreen
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.eligibleForGlobalPresenter = true
-        self.enableSwipeBackToDismiss = true
+        eligibleForGlobalPresenter = true
+        enableSwipeBackToDismiss = true
     }
-    
+
     private var didAskManagerToOpenInitialDropdown = false
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        
+
         let saveButtonTop = saveLogButton.convert(saveLogButton.bounds, to: view).minY
         let backButtonTop = backButton.convert(backButton.bounds, to: view).minY
         let buttonTop = min(saveButtonTop, backButtonTop)
-        
+
         let distanceFromBottom = view.bounds.height - buttonTop
-        
+
         let minInset = distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
-        
+
         scrollView.contentInset.bottom = max(scrollView.contentInset.bottom, minInset)
-        
+
         if !didAskManagerToOpenInitialDropdown {
             view.layoutIfNeeded()
             logsAddLogManagerView.layoutIfNeeded()
-            
+
             logsAddLogManagerView.maybeAutoOpenInitialDropdownIfNeeded()
             didAskManagerToOpenInitialDropdown = true
         }
     }
-    
+
     // MARK: - Setup
-    
+
     func setup(delegate: LogsAddLogDelegate,
                dogManager: DogManager,
                dogUUIDToUpdate: UUID?,
@@ -196,7 +196,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         self.dogManager = dogManager
         self.dogUUIDToUpdate = dogUUIDToUpdate
         self.logToUpdate = logToUpdate
-        
+
         if dogUUIDToUpdate != nil {
             editPageHeaderView.setTitle("Edit Log")
             editPageHeaderView.isTrailingButtonEnabled = true
@@ -205,34 +205,34 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             editPageHeaderView.setTitle("Create Log")
             editPageHeaderView.isTrailingButtonEnabled = false
         }
-        
+
         logsAddLogManagerView.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: dogUUIDToUpdate, logToUpdate: logToUpdate)
     }
-    
+
     /// Prefill the add log view controller with initial values when logging from an alarm.
     func prefill(reminderUUID: UUID, dogUUID: UUID, logActionType: LogActionType, logStartDate: Date) {
         loadViewIfNeeded()
         logsAddLogManagerView.prefill(reminderUUID: reminderUUID, dogUUID: dogUUID, logActionType: logActionType, logStartDate: logStartDate)
     }
-    
+
     // MARK: - Drop Down Handling
-    
+
     @objc private func didTapScreen(sender: UITapGestureRecognizer) {
         logsAddLogManagerView.didTapScreen(sender: sender)
     }
-    
+
     // MARK: - Add / Update Log Tasks
-    
+
     private func willAddLog(dogUUIDs: [UUID], log: Log) {
         saveLogButton.isLoading = true
-        
+
         // Only retrieve matchingReminders if switch is on.
         let matchingReminders: [(UUID, Reminder)] = dogManager.matchingReminders(
             dogUUIDs: dogUUIDs,
             logActionType: LogActionType.find(logActionTypeId: log.logActionTypeId),
             logCustomActionName: log.logCustomActionName
         )
-        
+
         var triggerRemindersByDogUUID: [UUID: [Reminder]] = [:]
         let completionTracker = CompletionTracker(
             numberOfTasks: dogUUIDs.count + matchingReminders.count
@@ -248,7 +248,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 guard let dog = self.dogManager.findDog(dogUUID: dogUUID) else {
                     return
                 }
-                
+
                 // silently try to create trigger reminders
                 RemindersRequest.create(
                     errorAlert: .automaticallyAlertForNone,
@@ -262,7 +262,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                     self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                 }
             }
-            
+
             self.saveLogButton.isLoading = false
             HapticsManager.notification(.success)
             self.dismiss(animated: true) {
@@ -272,10 +272,10 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         } failedTaskCompletionHandler: {
             self.saveLogButton.isLoading = false
         }
-        
-        matchingReminders.forEach { dogUUID, matchingReminder in
+
+        for (dogUUID, matchingReminder) in matchingReminders {
             matchingReminder.enableIsSkipping(skippedDate: log.logStartDate)
-            
+
             RemindersRequest.update(
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dogUUID,
@@ -288,12 +288,12 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 completionTracker.completedTask()
             }
         }
-        
+
         for dogUUID in dogUUIDs {
             // Each dog needs its own newLog object with its own unique UUID
             let logToAdd = log.copy() as? Log ?? Log()
             logToAdd.setUUID(UUID())
-            
+
             LogsRequest.create(
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dogUUID,
@@ -303,13 +303,13 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                     completionTracker.failedTask()
                     return
                 }
-                
+
                 // Request was successful, so add the new custom action name locally
                 LocalConfiguration.addLogCustomAction(
                     logActionType: logToAdd.logActionType,
                     logCustomActionName: logToAdd.logCustomActionName
                 )
-                
+
                 if let result = self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.addLog(log: logToAdd, invokeDogTriggers: true) {
                     let reminders = result.0
                     let activatedTriggers = result.1
@@ -331,15 +331,15 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                         }
                     }
                 }
-                
+
                 completionTracker.completedTask()
             }
         }
     }
-    
+
     private func willUpdateLog(dogUUID: UUID, log: Log) {
         saveLogButton.isLoading = true
-        
+
         LogsRequest.update(
             errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: dogUUID,
@@ -349,13 +349,13 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             guard responseStatus != .failureResponse else {
                 return
             }
-            
+
             // Request was successful, so store the custom action name locally
             LocalConfiguration.addLogCustomAction(
                 logActionType: log.logActionType,
                 logCustomActionName: log.logCustomActionName
             )
-            
+
             // we are updating an existing log, so never invoke triggers, thats for new logs
             self.dogManager.findDog(dogUUID: dogUUID)?
                 .dogLogs.addLog(log: log, invokeDogTriggers: false)
@@ -363,7 +363,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 sender: Sender(source: self, lastLocation: self),
                 dogManager: self.dogManager
             )
-            
+
             HapticsManager.notification(.success)
             self.dismiss(animated: true) {
                 // Request reviews or surveys after dismissal
@@ -371,23 +371,23 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             }
         }
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         view.backgroundColor = UIColor.systemBackground
-        
+
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
         view.addSubview(saveLogButton)
         view.addSubview(backButton)
-        
+
         containerView.addSubview(editPageHeaderView)
         containerView.addSubview(logsAddLogManagerView)
-        
+
         let didTapScreenGesture = UITapGestureRecognizer(
             target: self,
             action: #selector(didTapScreen(sender:))
@@ -396,23 +396,23 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         didTapScreenGesture.cancelsTouchesInView = false
         view.addGestureRecognizer(didTapScreenGesture)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         editPageHeaderView.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top)
             make.leading.equalTo(containerView.snp.leading)
             make.trailing.equalTo(containerView.snp.trailing)
         }
-        
+
         logsAddLogManagerView.snp.makeConstraints { make in
             make.top.equalTo(editPageHeaderView.snp.bottom)
             make.leading.equalTo(containerView.snp.leading)
             make.trailing.equalTo(containerView.snp.trailing)
             make.bottom.equalTo(containerView.snp.bottom)
         }
-        
+
         saveLogButton.snp.makeConstraints { make in
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
@@ -420,7 +420,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeCircleMaxHeight)
             make.width.equalTo(saveLogButton.snp.height)
         }
-        
+
         backButton.snp.makeConstraints { make in
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
@@ -428,7 +428,5 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeCircleMaxHeight)
             make.width.equalTo(backButton.snp.height)
         }
-        
     }
-    
 }

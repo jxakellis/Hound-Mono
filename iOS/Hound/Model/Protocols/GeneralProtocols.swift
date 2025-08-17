@@ -1,5 +1,5 @@
 //
-//  HoundUIProtocol.swift
+//  GeneralProtocols.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 2/10/24.

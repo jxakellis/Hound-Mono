@@ -9,13 +9,12 @@
 import UIKit
 
 class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCorners {
-    
     // MARK: - HoundUIProtocol
-    
+
     var properties: JSONRequestBody = [:]
-    
+
     // MARK: - Properties
-    
+
     var staticCornerRadius: CGFloat?
     /// If true, self.layer.cornerRadius = self.bounds.height / 2 is applied upon bounds change. Otherwise, self.layer.cornerRadius = 0 is applied upon bounds change.
     var shouldRoundCorners: Bool = false {
@@ -23,44 +22,45 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
             updateCornerRounding()
         }
     }
-    
+
     /// If true, upon .touchUpInside the button will dismiss the closest parent UIViewController.
     var shouldDismissParentViewController: Bool = false {
         didSet {
             if shouldDismissParentViewController {
-                self.addTarget(self, action: #selector(dismissParentViewController), for: .touchUpInside)
+                addTarget(self, action: #selector(dismissParentViewController), for: .touchUpInside)
             }
             else {
-                self.removeTarget(self, action: #selector(dismissParentViewController), for: .touchUpInside)
+                removeTarget(self, action: #selector(dismissParentViewController), for: .touchUpInside)
             }
         }
     }
+
     @objc private func dismissParentViewController() {
-        self.closestParentViewController?.dismiss(animated: true)
+        closestParentViewController?.dismiss(animated: true)
     }
-    
+
     var borderWidth: Double {
-        get { Double(self.layer.borderWidth) }
-        set { self.layer.borderWidth = CGFloat(newValue) }
+        get { Double(layer.borderWidth) }
+        set { layer.borderWidth = CGFloat(newValue) }
     }
-    
+
     var borderColor: UIColor? {
         didSet {
             if let borderColor = borderColor {
-                self.layer.borderColor = borderColor.cgColor
+                layer.borderColor = borderColor.cgColor
             }
         }
     }
-    
+
     var backgroundCircleTintColor: UIColor? {
         didSet {
             updateBackgroundCircle()
         }
     }
-    
+
     /// Using UIImageView to avoid button recursion/layout issues.
     private var backgroundCircleView: UIImageView?
-    
+
     /// The activity indicator used when the button is in a loading state.
     private var loadingIndicator: UIActivityIndicatorView?
     private var beforeLoadingTintColor: UIColor?
@@ -73,9 +73,9 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
     var isLoading: Bool = false {
         didSet { updateLoadingState() }
     }
-    
+
     // MARK: - Override Properties
-    
+
     /// Resize corner radius when the bounds change
     override var bounds: CGRect {
         didSet {
@@ -87,97 +87,97 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
             else {
                 updateScaleImagePointSize()
             }
-            self.updateBackgroundCircle()
+            updateBackgroundCircle()
         }
     }
-    
+
     override var isEnabled: Bool {
         didSet {
-            self.alpha = isEnabled ? 1 : 0.5
+            alpha = isEnabled ? 1 : 0.5
         }
     }
-    
+
     override var isHidden: Bool {
         didSet {
             backgroundCircleView?.isHidden = isHidden
         }
     }
-    
+
     // MARK: - Main
-    
+
     init(huggingPriority: Float = UILayoutPriority.defaultLow.rawValue, compressionResistancePriority: Float = UILayoutPriority.defaultLow.rawValue) {
         super.init(frame: .zero)
-        self.setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .horizontal)
-        self.setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .vertical)
-        self.setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .horizontal)
-        self.setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .vertical)
-        self.applyDefaultSetup()
+        setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .horizontal)
+        setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .vertical)
+        setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .horizontal)
+        setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .vertical)
+        applyDefaultSetup()
     }
-    
+
     init() {
         super.init(frame: .zero)
         let priority = UILayoutPriority.defaultLow.rawValue
-        self.setContentHuggingPriority(UILayoutPriority(priority), for: .horizontal)
-        self.setContentHuggingPriority(UILayoutPriority(priority), for: .vertical)
-        self.setContentCompressionResistancePriority(UILayoutPriority(priority), for: .horizontal)
-        self.setContentCompressionResistancePriority(UILayoutPriority(priority), for: .vertical)
-        self.applyDefaultSetup()
+        setContentHuggingPriority(UILayoutPriority(priority), for: .horizontal)
+        setContentHuggingPriority(UILayoutPriority(priority), for: .vertical)
+        setContentCompressionResistancePriority(UILayoutPriority(priority), for: .horizontal)
+        setContentCompressionResistancePriority(UILayoutPriority(priority), for: .vertical)
+        applyDefaultSetup()
     }
-    
+
     override init(frame: CGRect) {
         super.init(frame: frame)
-        self.applyDefaultSetup()
+        applyDefaultSetup()
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-    
+
     override func layoutSubviews() {
         super.layoutSubviews()
         checkForOversizedFrame()
     }
-    
+
     // MARK: - Override Functions
-    
+
     override func setImage(_ image: UIImage?, for state: UIControl.State) {
         super.setImage(image, for: state)
         updateScaleImagePointSize()
     }
-    
+
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         updateDynamicBorderColor(using: previousTraitCollection)
     }
-    
+
     // MARK: - Functions
-    
+
     private func applyDefaultSetup() {
-        self.contentHorizontalAlignment = .center
-        self.contentVerticalAlignment = .center
-        self.contentMode = .scaleToFill
-        self.translatesAutoresizingMaskIntoConstraints = false
-        
+        contentHorizontalAlignment = .center
+        contentVerticalAlignment = .center
+        contentMode = .scaleToFill
+        translatesAutoresizingMaskIntoConstraints = false
+
         HoundSizeDebugView.install(on: self)
-        
+
         updateCornerRounding()
         updateScaleImagePointSize()
     }
-    
+
     /// Scales SF Symbols via UIButton.Configuration when present; otherwise falls back to per-state config.
     private func updateScaleImagePointSize() {
         let w = bounds.width, h = bounds.height
         guard w > 0, h > 0 else { return }
         let symbolConfig = UIImage.SymbolConfiguration(pointSize: min(w, h))
-        
+
         if var cfg = configuration {
             // Configuration-based path (clobbered otherwise by your update handler).
             cfg.preferredSymbolConfigurationForImage = symbolConfig
             configuration = cfg
             return
         }
-        
+
         // Fallback for non-configuration buttons.
         for state: UIControl.State in [.normal, .selected, .highlighted, .disabled, .focused] {
             if let img = image(for: state), img.isSymbolImage {
@@ -185,7 +185,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
             }
         }
     }
-    
+
     private func updateBackgroundCircle() {
         guard let backgroundCircleTintColor = backgroundCircleTintColor else {
             // Remove background circle if tint is cleared
@@ -193,7 +193,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
             backgroundCircleView = nil
             return
         }
-        
+
         // If it doesn't exist, create it and insert below imageView
         if backgroundCircleView == nil {
             let image = UIImageView(image: UIImage(systemName: "circle.fill"))
@@ -204,13 +204,13 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
             else {
                 addSubview(image)
             }
-            
+
             backgroundCircleView = image
         }
-        
+
         // Update color and frame each time
         backgroundCircleView?.tintColor = backgroundCircleTintColor
-        
+
         let multiplier = 1.05
         let width = bounds.width / multiplier
         let height = bounds.height / multiplier
@@ -218,11 +218,12 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
             x: (bounds.width / 2.0) - (width / 2),
             y: (bounds.height / 2.0) - (height / 2),
             width: width,
-            height: height)
-        
+            height: height
+        )
+
         backgroundCircleView?.frame = adjustedBounds
     }
-    
+
     private func updateLoadingState() {
         if isLoading {
             guard loadingIndicator == nil else { return }
@@ -243,16 +244,16 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
                     self.beforeLoadingBorderColor = self.borderColor
                     self.borderColor = UIColor.systemGray2
                 }
-                
+
                 self.titleLabel?.alpha = 0
                 self.imageView?.alpha = 0
-                
+
                 let indicator = UIActivityIndicatorView(style: .large)
                 indicator.translatesAutoresizingMaskIntoConstraints = false
                 indicator.hidesWhenStopped = true
                 indicator.startAnimating()
                 indicator.color = UIColor.systemBackground
-                
+
                 self.addSubview(indicator)
                 NSLayoutConstraint.activate([
                     indicator.centerYAnchor.constraint(equalTo: self.centerYAnchor),
@@ -267,10 +268,10 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
                 indicator.stopAnimating()
                 indicator.removeFromSuperview()
                 self.loadingIndicator = nil
-                
+
                 self.titleLabel?.alpha = 1
                 self.imageView?.alpha = 1
-                
+
                 if let before = self.beforeLoadingUserInteractionEnabled {
                     self.isUserInteractionEnabled = before
                     self.beforeLoadingUserInteractionEnabled = nil
@@ -294,5 +295,4 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
             }
         }
     }
-    
 }

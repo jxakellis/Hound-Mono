@@ -9,13 +9,12 @@
 import UIKit
 
 enum NotificationPermissionsManager {
-
     /**
      If localIsNotificationAuthorized == true && isNotificationEnabled == true, invokes registerForRemoteNotifications then the completionHandler.
      If shouldAdviseUserBeforeRequestingNotifications == false && localIsNotificationAuthorized == false, invokes registerForRemoteNotifications then the completionHandler.
      If shouldAdviseUserBeforeRequestingNotifications == false && localIsNotificationAuthorized == false, invokes performNotificationAuthorizationRequest()
      If shouldAdviseUserBeforeRequestingNotifications == true, presents alert controller that asks the user if they want to turn on notifications. If they say yes, invokes performNotificationAuthorizationRequest(), otherwise invokes registerForRemoteNotifications then the completionHandler.
-     
+
      performNotificationAuthorizationRequest() uses Apple's requestAuthorization to show the classic "Turn On Notifications" message. If they say yes, then we are able to send the user notifications, if they say no, then we are unable to send the user notifications. Regardless of the result, we update LocalConfiguration and contact the Hound server.
      */
     static func requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: Bool, completionHandler: (() -> Void)?) {
@@ -60,7 +59,7 @@ enum NotificationPermissionsManager {
         func performNotificationAuthorizationRequest() {
             let beforeUpdateIsNotificationEnabled = UserConfiguration.isNotificationEnabled
             let beforeUpdateIsLoudNotificationEnabled = UserConfiguration.isLoudNotificationEnabled
-            
+
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge, .carPlay]) { isGranted, _ in
                 LocalConfiguration.localIsNotificationAuthorized = isGranted
                 registerForRemoteNotificationsIfAuthorized()
@@ -81,14 +80,13 @@ enum NotificationPermissionsManager {
                         UserConfiguration.isLoudNotificationEnabled = beforeUpdateIsLoudNotificationEnabled
                         return
                     }
-                    
+
                     DispatchQueue.main.async {
                         completionHandler?()
                     }
                 }
             }
         }
-
     }
 
     private static func registerForRemoteNotificationsIfAuthorized() {
@@ -169,5 +167,4 @@ enum NotificationPermissionsManager {
             }
         }
     }
-
 }

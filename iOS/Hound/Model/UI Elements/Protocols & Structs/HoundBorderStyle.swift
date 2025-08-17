@@ -1,5 +1,5 @@
 //
-//  GenerlViewStyle.swift
+//  HoundBorderStyle.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 7/3/25.
@@ -12,7 +12,7 @@ struct HoundBorderStyle {
     var borderColor: UIColor
     var borderWidth: Double
     var shouldRoundCorners: Bool
-    
+
     static let thinLabelBorder = HoundBorderStyle(
         borderColor: UIColor.label,
         borderWidth: 2,
@@ -30,13 +30,13 @@ struct HoundBorderStyle {
         borderWidth: 0.5,
         shouldRoundCorners: true
     )
-    
+
     static let greenSelectionBorder = HoundBorderStyle(
         borderColor: UIColor.systemGreen,
         borderWidth: 4,
         shouldRoundCorners: true
     )
-    
+
     static let redBorder = HoundBorderStyle(
         borderColor: UIColor.systemRed,
         borderWidth: 2,
@@ -52,9 +52,9 @@ protocol HoundBorderStylable: AnyObject {
 
 extension HoundBorderStylable where Self: UIView {
     func applyStyle(_ style: HoundBorderStyle) {
-        self.borderColor = style.borderColor
-        self.borderWidth = style.borderWidth
-        self.shouldRoundCorners = style.shouldRoundCorners
+        borderColor = style.borderColor
+        borderWidth = style.borderWidth
+        shouldRoundCorners = style.shouldRoundCorners
     }
 }
 

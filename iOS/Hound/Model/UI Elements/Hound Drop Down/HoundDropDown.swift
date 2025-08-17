@@ -28,56 +28,57 @@ protocol HoundDropDownDataSource {
     func numberOfRows(section: Int, identifier: any HoundDropDownType) -> Int
     /// Returns number section in the dropDownMenu
     func numberOfSections(identifier: any HoundDropDownType) -> Int
-    
+
     /// Called when an item is selected in the dropdown menu
     func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType)
-    
+
     /// Returns index path of the first selected item if it exists
     func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath?
 }
 
 final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate, UITableViewDataSource {
     typealias Identifier = T
-    
+
     // MARK: - UITableViewDelegate & UITableViewDataSource
-    func numberOfSections(in tableView: UITableView) -> Int {
+
+    func numberOfSections(in _: UITableView) -> Int {
         guard let identifier = identifier else {
             return 0
         }
-        
+
         return (dropDownDataSource?.numberOfSections(identifier: identifier) ?? 0)
     }
-    
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+
+    func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
         guard let identifier = identifier else {
             return 0
         }
-        
+
         return (dropDownDataSource?.numberOfRows(section: section, identifier: identifier) ?? 0)
     }
-    
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+
+    func tableView(_: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard let identifier = identifier else {
             return HoundDropDownTVC()
         }
-        
+
         let cell: HoundDropDownTVC = (dropDownTableView?.dequeueReusableCell(withIdentifier: HoundDropDownTVC.reuseIdentifier) as? HoundDropDownTVC ?? HoundDropDownTVC())
-        
+
         dropDownDataSource?.setupCellForDropDown(cell: cell, indexPath: indexPath, identifier: identifier)
-        
+
         return cell
     }
-    
-    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+
+    func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
         guard let identifier = identifier else {
             return
         }
-        
+
         HapticsManager.selectionChanged()
-        
+
         dropDownDataSource?.selectItemInDropDown(indexPath: indexPath, identifier: identifier)
     }
-    
+
     // Converts `indexPath` into the index path expected by the data source when the dropdown is displayed in `.up` direction.
 //    private func translatedIndexPath(_ indexPath: IndexPath) -> IndexPath {
 //        guard direction == .up, let identifier = identifier else { return indexPath }
@@ -85,9 +86,9 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
 //        let newRow = max(totalRows - 1 - indexPath.row, 0)
 //        return IndexPath(row: newRow, section: indexPath.section)
 //    }
-    
+
     // MARK: - Properties
-    
+
     /// The DropDownIdentifier is to differentiate if you are using multiple Xibs
     private var identifier: Identifier?
     // Table View
@@ -98,13 +99,13 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
     private var direction: HoundDropDownDirection = .down
     private var autoscrollBehavior: HoundDropDownAutoscroll = .never
     private var didAutoScroll: Bool = false
-    
+
     // Other Variables
     private var viewPositionReference: CGRect?
     private(set) var isDown: Bool = false
-    
+
     // MARK: - DropDown Methods
-    
+
     /// Make Table View Programatically
     func setupDropDown(
         identifier: Identifier,
@@ -115,20 +116,20 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
         autoscrollBehavior: HoundDropDownAutoscroll = .never
     ) {
         self.identifier = identifier
-        self.dropDownDataSource = dataSource
+        dropDownDataSource = dataSource
         self.viewPositionReference = viewPositionReference
-        self.dropDownViewWidth = viewPositionReference.width
-        self.dropDownViewOffset = offset
+        dropDownViewWidth = viewPositionReference.width
+        dropDownViewOffset = offset
         self.direction = direction
         self.autoscrollBehavior = autoscrollBehavior
-        self.didAutoScroll = false
-        
+        didAutoScroll = false
+
         // The shadow on self so it can expand as much as it wants, border on dropDownTableView so it and the subviews can be masked / clipped.
-        self.shadowColor = UIColor.label
-        self.shadowOffset = CGSize(width: 0, height: direction == .down ? 2.5 : -2.5)
-        self.shadowRadius = 5.0
-        self.shadowOpacity = 0.5
-        
+        shadowColor = UIColor.label
+        shadowOffset = CGSize(width: 0, height: direction == .down ? 2.5 : -2.5)
+        shadowRadius = 5.0
+        shadowOpacity = 0.5
+
         let originY: CGFloat
         if direction == .down {
             originY = viewPositionReference.maxY + offset
@@ -136,62 +137,62 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
         else {
             originY = viewPositionReference.minY - offset
         }
-        self.frame = CGRect(x: viewPositionReference.minX, y: originY, width: 0, height: 0)
-        
+        frame = CGRect(x: viewPositionReference.minX, y: originY, width: 0, height: 0)
+
         let dropDownTableView = HoundTableView(frame: CGRect(x: 0, y: 0, width: 0, height: 0))
         self.dropDownTableView = dropDownTableView
-        
+
         dropDownTableView.estimatedRowHeight = HoundDropDownTVC.singleLineHeight
         dropDownTableView.register(HoundDropDownTVC.self, forCellReuseIdentifier: HoundDropDownTVC.reuseIdentifier)
-        
+
         // The shadow on self so it can expand as much as it wants, border on dropDownTableView so it and the subviews can be masked / clipped.
         dropDownTableView.applyStyle(.thinGrayBorder)
-        
+
         dropDownTableView.delegate = self
         dropDownTableView.dataSource = self
-        
-        self.addSubview(dropDownTableView)
+
+        addSubview(dropDownTableView)
     }
-    
+
     /// Update the reference frame used to position the dropdown
     func updateReferenceFrame(_ referenceFrame: CGRect) {
-        self.viewPositionReference = referenceFrame
-        self.dropDownViewWidth = referenceFrame.width
+        viewPositionReference = referenceFrame
+        dropDownViewWidth = referenceFrame.width
     }
-    
+
     /// Shows Drop Down Menu, hides it if already present. The height of the dropdown shown will be equal to the rowHeight of the individual dropdown cells multiplied by the numberOfRowsToShow
     func showDropDown(numberOfRowsToShow numberOfRows: CGFloat, animated: Bool, direction: HoundDropDownDirection? = nil) {
         guard let identifier = identifier else {
             return
         }
-        
+
         guard isDown == false else {
-            self.hideDropDown(animated: animated)
+            hideDropDown(animated: animated)
             return
         }
-        
+
         guard let dropDownTableView = dropDownTableView, let viewPositionReference = viewPositionReference else { return }
-        
+
         self.direction = direction ?? self.direction
-        
+
         let heightSpecifiedForNumberOfRows = numberOfRows * dropDownTableView.estimatedRowHeight
         let heightNeededToDisplayAllRows: CGFloat = {
             var heightNeeded: CGFloat = 0.0
             let numberOfSections = dropDownDataSource?.numberOfSections(identifier: identifier) ?? 0
-            
-            for i in 0..<numberOfSections {
+
+            for i in 0 ..< numberOfSections {
                 let numberOfRows = dropDownDataSource?.numberOfRows(section: i, identifier: identifier) ?? 0
                 heightNeeded += CGFloat(numberOfRows) * dropDownTableView.estimatedRowHeight
             }
-            
+
             return heightNeeded
         }()
-        
+
         self.dropDownTableView?.isScrollEnabled = heightNeededToDisplayAllRows > heightSpecifiedForNumberOfRows
-        
+
         self.dropDownTableView?.reloadData()
         self.dropDownTableView?.layoutIfNeeded()
-        
+
         isDown = true
         let anchorY: CGFloat
         if direction == .down {
@@ -200,26 +201,26 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
         else {
             anchorY = viewPositionReference.minY - dropDownViewOffset
         }
-        
-        self.frame = CGRect(x: viewPositionReference.minX, y: anchorY, width: dropDownViewWidth, height: 0)
+
+        frame = CGRect(x: viewPositionReference.minX, y: anchorY, width: dropDownViewWidth, height: 0)
         dropDownTableView.frame = CGRect(x: 0, y: 0, width: dropDownViewWidth, height: 0)
-        
-        let shadowPad = max((self.shadowRadius ?? 0.0) + abs(self.shadowOffset?.height ?? 0.0), 0.0)
-        
+
+        let shadowPad = max((shadowRadius ?? 0.0) + abs(shadowOffset?.height ?? 0.0), 0.0)
+
         let availableSpace: CGFloat
         if direction == .down {
-            availableSpace = max((self.superview?.frame.height ?? 0.0) - anchorY - shadowPad, 0.0)
+            availableSpace = max((superview?.frame.height ?? 0.0) - anchorY - shadowPad, 0.0)
         }
         else {
             availableSpace = max(anchorY - shadowPad, 0.0)
         }
-        
+
         // First, we don't want to make the drop down larger than the space needed to display all of its content. So we limit its size to the theoretical maximum space it would need to display all of its content
         // Second, we don't want the drop down larger than the available space in the superview. So we cap its size at the available vertical space.
         let height = min(min(heightSpecifiedForNumberOfRows, heightNeededToDisplayAllRows), availableSpace)
-        
+
         let maxOffset = max(dropDownTableView.contentSize.height - height, 0)
-        
+
         if autoscrollBehavior == .always || (autoscrollBehavior == .firstOpen && !didAutoScroll) {
             if let indexPath = dropDownDataSource?.firstSelectedIndexPath(identifier: identifier),
                indexPath.section < dropDownTableView.numberOfSections,
@@ -231,12 +232,12 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
                 didAutoScroll = true
             }
         }
-        
-        if self.direction == .up && !didAutoScroll {
+
+        if self.direction == .up, !didAutoScroll {
             let bottomOffset = maxOffset
             dropDownTableView.setContentOffset(CGPoint(x: 0, y: bottomOffset), animated: false)
         }
-        
+
         UIView.animate(withDuration: animated ? 0.7 : 0.0, delay: 0, usingSpringWithDamping: 0.6, initialSpringVelocity: 0.05, options: .curveLinear, animations: {
             if self.direction == .down {
                 self.frame.size = CGSize(width: self.dropDownViewWidth, height: height)
@@ -244,18 +245,17 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
             else {
                 self.frame = CGRect(x: self.frame.minX, y: viewPositionReference.minY - self.dropDownViewOffset - height, width: self.dropDownViewWidth, height: height)
             }
-            
+
             dropDownTableView.frame.size = CGSize(width: self.dropDownViewWidth, height: height)
         })
-        
     }
-    
+
     /// Hides DropDownMenu
     func hideDropDown(animated: Bool) {
         guard isDown else { return }
-        
+
         isDown = false
-        
+
         let originY: CGFloat
         if let viewPositionReference = viewPositionReference {
             if direction == .down {
@@ -268,7 +268,7 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
         else {
             originY = frame.minY
         }
-        
+
         UIView.animate(withDuration: animated ? 0.5 : 0, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.3, options: .curveLinear, animations: {
             if self.direction == .up {
                 self.frame.origin.y = originY

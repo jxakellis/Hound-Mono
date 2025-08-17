@@ -11,14 +11,12 @@ import KeychainSwift
 import StoreKit
 
 // This main class provides a streamlined way to perform the main two queries
-final class InAppPurchaseManager {
-
+enum InAppPurchaseManager {
     /// Initialized InternalInAppPurchaseManager.shared. This creates the InternalInAppPurchaseManager() object, and this in turn sets that object as a observer for the PaymentQueue and as a observer for the price increase consent
     static func initialize() {
         _ = InternalInAppPurchaseManager.shared
-        
+
         InternalInAppPurchaseManager.shared.fetchProducts { _ in
-            return
         }
     }
 
@@ -88,7 +86,6 @@ final class InAppPurchaseManager {
 
 // Handles the important code of InAppPurchases with Apple server communication. Segmented from main class to reduce clutter
 private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDelegate, SKPaymentTransactionObserver, SKPaymentQueueDelegate {
-
     // MARK: - Properties
 
     static let shared = InternalInAppPurchaseManager()
@@ -106,7 +103,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
 
     // MARK: - Consent To Subscription Price Increase
 
-    func paymentQueueShouldShowPriceConsent(_ paymentQueue: SKPaymentQueue) -> Bool {
+    func paymentQueueShouldShowPriceConsent(_: SKPaymentQueue) -> Bool {
         // Check to make sure that mainTabBarController exists and is loaded.
         guard MainTabBarController.isInViewHierarchy else {
             // The mainTabBarController doesn't exist yet and/or isn't loaded. Therefore we should defer until its loaded. mainTabBarController will call showPriceConsentIfNeeded once it loads and take care of the deferrment
@@ -136,28 +133,28 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
             completionHandler(nil)
             return
         }
-    
+
         guard productsRequestCompletionHandler == nil else {
             // If another request is initated while there is currently an on going request, we want to reject that request
             completionHandler(Constant.Error.InAppPurchaseError.productRequestInProgress())
             return
         }
 
-        let request = SKProductsRequest(productIdentifiers: Set(SubscriptionGroup20965379Product.allCases.compactMap({ $0.rawValue })))
+        let request = SKProductsRequest(productIdentifiers: Set(SubscriptionGroup20965379Product.allCases.compactMap { $0.rawValue }))
         request.delegate = self
         request.start()
         productsRequestCompletionHandler = completionHandler
     }
 
     /// Get available products from Apple Servers
-    func productsRequest(_ request: SKProductsRequest, didReceive response: SKProductsResponse) {
+    func productsRequest(_: SKProductsRequest, didReceive response: SKProductsResponse) {
         let products = response.products.sorted(by: { unknownProduct1, unknownProduct2 in
             // The product with a product identifier that is closer to index 0 of the InAppPurchase enum allCases should come first. If a product identifier is unknown, the known one comes first. If both product identiifers are known, we have the <= productIdentifer come first.
 
             let product1 = SubscriptionGroup20965379Product(rawValue: unknownProduct1.productIdentifier)
             let product2 = SubscriptionGroup20965379Product(rawValue: unknownProduct2.productIdentifier)
 
-            if product1 == nil && product2 == nil {
+            if product1 == nil, product2 == nil {
                 // the product identifiers aren't known to us. Therefore we should sort based upon the product identifier strings themselves
                 return unknownProduct1.productIdentifier <= unknownProduct2.productIdentifier
             }
@@ -180,7 +177,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
 
             // the product with product identifier that has the lower index in .allCases of the InAppPurchase enum comes first
             return indexOfProduct1 <= indexOfProduct2
-            })
+        })
 
         // Call everything on async thread. Otherwise, productsRequestCompletionHandler will be set to nil slightly before productsRequestCompletionHandler(result, result) can be called, therefore not calling the completionHandler.
         DispatchQueue.main.async {
@@ -189,16 +186,16 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                 self.productsRequestCompletionHandler = nil
                 return
             }
-            
-            self.subscriptionProducts = products.filter({ product in
+
+            self.subscriptionProducts = products.filter { product in
                 product.subscriptionPeriod != nil
-            })
+            }
             self.productsRequestCompletionHandler?(nil)
         }
     }
 
     /// Observe if there was an error when retrieving the products
-    func request(_ request: SKRequest, didFailWithError error: Error) {
+    func request(_: SKRequest, didFailWithError error: Error) {
         HoundLogger.general.error("InAppPurchaseManager.request: Error retrieving in-app purchase products: \(error.localizedDescription)")
         // return to completion handler then reset for next products request
         DispatchQueue.main.async {
@@ -259,7 +256,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
     }
 
     // Observe a transaction state
-    func paymentQueue(_ queue: SKPaymentQueue, updatedTransactions transactions: [SKPaymentTransaction]) {
+    func paymentQueue(_: SKPaymentQueue, updatedTransactions transactions: [SKPaymentTransaction]) {
         // Only the family head can perform in-app purchases. This guard statement is here to stop background purchases from attempting to process. They will always fail if the user isn't the family head so no reason to even attempt them.
         guard UserInformation.isUserFamilyHead else { return }
 
@@ -272,7 +269,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                 transaction.transactionState == .failed
             }
 
-            failedTransactionsInQueue.forEach { failedTransaction in
+            for failedTransaction in failedTransactionsInQueue {
                 SKPaymentQueue.default().finishTransaction(failedTransaction)
             }
 
@@ -294,7 +291,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                 }
 
                 // If successful, then we know ALL of the completed transactions in queue have been updated
-                completedTransactionsInQueue.forEach { completedTransaction in
+                for completedTransaction in completedTransactionsInQueue {
                     SKPaymentQueue.default().finishTransaction(completedTransaction)
                 }
 
@@ -330,7 +327,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                 }
 
                 // If successful, then we know ALL of the completed transactions in queue have been updated
-                restoredTransactionsInQueue.forEach { restoredTransaction in
+                for restoredTransaction in restoredTransactionsInQueue {
                     SKPaymentQueue.default().finishTransaction(restoredTransaction)
                 }
 
@@ -402,20 +399,19 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                     Constant.Error.InAppPurchaseError.purchaseDeferred().alert()
                     productPurchaseCompletionHandler(nil)
                     self.productPurchaseCompletionHandler = nil
-                    //  Don't finish transaction, it is still in a processing state
+                //  Don't finish transaction, it is still in a processing state
                 @unknown default:
                     Constant.Error.InAppPurchaseError.purchaseUnknown().alert()
                     productPurchaseCompletionHandler(nil)
                     self.productPurchaseCompletionHandler = nil
                     // Don't finish transaction, we can't confirm if it succeeded or failed
                 }
-
             }
         }
     }
 
     /// This delegate function is called when the user starts an in-app purchase in the App Store, and the transaction continues in your app. Specifically, if your app is already installed, the function is called automatically. If your app is not yet installed when the user starts the in-app purchase in the App Store, the user gets a notification when the app installation is complete. This function is called when the user taps the notification. Otherwise, if the user opens the app manually, this function is called only if the app is opened soon after the purchase was started.
-    func paymentQueue(_ queue: SKPaymentQueue, shouldAddStorePayment payment: SKPayment, for product: SKProduct) -> Bool {
+    func paymentQueue(_: SKPaymentQueue, shouldAddStorePayment payment: SKPayment, for _: SKProduct) -> Bool {
         SKPaymentQueue.default().add(payment)
         return true
     }
@@ -473,7 +469,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
         SKPaymentQueue.default().restoreCompletedTransactions()
     }
 
-    func paymentQueue(_ queue: SKPaymentQueue, restoreCompletedTransactionsFailedWithError error: Error) {
+    func paymentQueue(_: SKPaymentQueue, restoreCompletedTransactionsFailedWithError _: Error) {
         DispatchQueue.main.async {
             if self.productRestoreCompletionHandler != nil {
                 Constant.Error.InAppPurchaseError.restoreFailed().alert()
@@ -483,5 +479,4 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
             self.productRestoreCompletionHandler = nil
         }
     }
-
 }

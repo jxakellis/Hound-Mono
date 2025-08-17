@@ -14,7 +14,6 @@ protocol FamilyUpgradeIntroductionVCDelegate: AnyObject {
 }
 
 final class FamilyUpgradeIntroductionVC: HoundViewController {
-
     // MARK: - Elements
 
     private let introductionView = HoundIntroductionView()
@@ -56,7 +55,7 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
 
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
-        self.modalPresentationStyle = .fullScreen
+        modalPresentationStyle = .fullScreen
     }
 
     required init?(coder: NSCoder) {
@@ -66,28 +65,32 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.eligibleForGlobalPresenter = true
+        eligibleForGlobalPresenter = true
 
         introductionView.backgroundImageView.image = UIImage(named: "darkGreenForestWithMountainsFamilyWalkingDog")
         introductionView.pageHeaderLabel.text = "Family"
 
         introductionView.pageDescriptionLabel.attributedText = {
-            let message: NSMutableAttributedString = NSMutableAttributedString(
+            let message = NSMutableAttributedString(
                 string: "No need to go it alone! Grow your Hound family to ",
-                attributes: [.font: Constant.Visual.Font.primaryRegularLabel])
+                attributes: [.font: Constant.Visual.Font.primaryRegularLabel]
+            )
 
             message.append(NSAttributedString(
                 string: "six members",
-                attributes: [.font: Constant.Visual.Font.emphasizedPrimaryRegularLabel]))
+                attributes: [.font: Constant.Visual.Font.emphasizedPrimaryRegularLabel]
+            ))
 
             message.append(NSAttributedString(
                 string: " with Hound+. ",
-                attributes: [.font: Constant.Visual.Font.primaryRegularLabel]))
+                attributes: [.font: Constant.Visual.Font.primaryRegularLabel]
+            ))
 
             if self.userPurchasedProductFromSubscriptionGroup20965379 == false {
                 message.append(NSAttributedString(
                     string: "Try it out today with a one week free trial.",
-                    attributes: [.font: Constant.Visual.Font.primaryRegularLabel]))
+                    attributes: [.font: Constant.Visual.Font.primaryRegularLabel]
+                ))
             }
 
             return message
@@ -107,8 +110,8 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
 
     // MARK: - Functions
 
-    @objc private func didTouchUpInsideUpgrade(_ sender: Any) {
-        self.dismiss(animated: true) {
+    @objc private func didTouchUpInsideUpgrade(_: Any) {
+        dismiss(animated: true) {
             self.delegate?.didTouchUpInsideUpgrade()
         }
     }

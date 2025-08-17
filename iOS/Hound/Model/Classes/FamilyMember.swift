@@ -1,5 +1,5 @@
 //
-//  Family.swift
+//  FamilyMember.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 4/5/22.
@@ -9,9 +9,8 @@
 import Foundation
 
 final class FamilyMember: NSObject, NSCoding, Comparable {
-    
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedUserId = aDecoder.decodeOptionalString(forKey: Constant.Key.userId.rawValue)
         let decodedUserFirstName = aDecoder.decodeOptionalString(forKey: Constant.Key.userFirstName.rawValue)
@@ -23,10 +22,10 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
             internalLastName: decodedUserLastName
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(userId, forKey: Constant.Key.userId.rawValue)
         if let firstName = firstName {
             aCoder.encodeRigid(firstName, forKey: Constant.Key.userFirstName.rawValue)
@@ -35,9 +34,9 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
             aCoder.encodeRigid(lastName, forKey: Constant.Key.userLastName.rawValue)
         }
     }
-    
+
     // MARK: - Comparable
-    
+
     static func < (lhs: FamilyMember, rhs: FamilyMember) -> Bool {
         // the family head should always be first
         if lhs.isUserFamilyHead == true {
@@ -48,11 +47,11 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
             // 2nd element is head so should come before therefore return false
             return false
         }
-        
+
         // Sort based upon name
         let lhsName = lhs.displayFullName ?? ""
         let rhsName = rhs.displayFullName ?? ""
-        
+
         if lhsName.isEmpty && rhsName.isEmpty {
             // Both names are blank, use userId to determine order
             return lhs.userId <= rhs.userId
@@ -66,14 +65,14 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
             // no rhs name but has lhs name
             return true
         }
-        
+
         // Neither names are empty
         // "Bella" would come before "Zach"
         return lhsName <= rhsName
     }
 
     // MARK: - Properties
-    
+
     /// The family member's userId
     private(set) var userId: String
 
@@ -82,7 +81,7 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
 
     /// The family member's last name
     private(set) var lastName: String?
-    
+
     // MARK: - Main
 
     init(userId: String, firstName: String?, lastName: String?) {
@@ -91,7 +90,7 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
         self.lastName = lastName
         super.init()
     }
-    
+
     private convenience init(
         internalUserId: String?,
         internalFirstName: String?,
@@ -115,26 +114,26 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
             internalLastName: lastName
         )
     }
-    
+
     // MARK: - Computed Properties
-    
+
     /// True if this object's userId matches FamilyInformation.familyHeadUserId
     var isUserFamilyHead: Bool {
-        return self.userId == FamilyInformation.familyHeadUserId
+        return userId == FamilyInformation.familyHeadUserId
     }
-    
+
     /// True if this object's userId matches UserInformation.userId
     var isUserSelf: Bool {
-        return self.userId == UserInformation.userId
+        return userId == UserInformation.userId
     }
-    
+
     /// The family member's full name. Handles cases where the first name and/or last name may be ""
     var displayFullName: String? {
         let trimmedFirstName = firstName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let trimmedLastName = lastName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 
         // check to see if anything is blank
-        if trimmedFirstName.isEmpty && trimmedLastName.isEmpty {
+        if trimmedFirstName.isEmpty, trimmedLastName.isEmpty {
             return nil
         }
         // we know one of OR both of the trimmedFirstName and trimmedLast name are != nil &&.isEmpty == false
@@ -159,7 +158,7 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
         else if let trimmedLastName = lastName?.trimmingCharacters(in: .whitespacesAndNewlines) {
             return trimmedLastName
         }
-        
+
         return nil
     }
 }
