@@ -458,7 +458,7 @@ public enum ErrorConstant {
             let numberOfExceededFamilyMembersSpelledOut = formatter.string(
                 from: numberOfExceededFamilyMembers as NSNumber) ?? "\(numberOfExceededFamilyMembers)"
 
-            // TODO TEXT this is way too verbose. make this more concise but still sound hound like
+            // TODO TEXT this is way too verbose. make this more concise but still sound hound like while still communicating the message
             // user could be family head or they could be a family member
             var description = "Your family is exceeding it's \(familyMemberLimitSpelledOut) family member limit and is unable to have data added or updated. "
 
