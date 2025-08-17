@@ -13,7 +13,7 @@ function releaseDatabaseConnection(res: express.Response): void {
     return;
   }
 
-  const connectionWithLog = res.locals.hound.databaseConnection as PoolConnection & { houndQueryLog?: SQLQueryLogEntry[] };
+  const connectionWithLog: PoolConnection & { houndQueryLog?: SQLQueryLogEntry[] } = res.locals.hound.databaseConnection;
 
   if (connectionWithLog.houndQueryLog !== undefined) {
     const { houndQueryLog } = connectionWithLog;
@@ -240,6 +240,9 @@ async function configureResLocals(req: express.Request, res: express.Response, n
   let requestPoolConnection: PoolConnection | undefined;
   try {
     requestPoolConnection = await getPoolConnection(DatabasePools.request);
+    if (requestPoolConnection === undefined || requestPoolConnection === null) {
+      throw new HoundError('Invalid pool connection', configureResLocals, ERROR_CODES.GENERAL.POOL_CONNECTION_FAILED);
+    }
     (requestPoolConnection as PoolConnection & { houndQueryLog: SQLQueryLogEntry[] }).houndQueryLog = [];
   }
   catch (databaseConnectionError) {

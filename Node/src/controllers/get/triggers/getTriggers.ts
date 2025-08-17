@@ -1,9 +1,9 @@
-import type { DogTriggerReminderResultRow } from '../../../main/types/rows/DogTriggerReminderResultRow.js';
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { type DogTriggersRow, dogTriggersColumns } from '../../../main/types/rows/DogTriggersRow.js';
 import { getTriggerLogReactionsForTriggerUUID, getTriggerLogReactionsForTriggerUUIDs } from './getTriggerLogReaction.js';
 import { getTriggerReminderResultForTriggerUUID, getTriggerReminderResultForTriggerUUIDs } from './getTriggerReminderResult.js';
 import { getTriggerActivationsForTriggerUUID, getTriggerActivationsForTriggerUUIDs } from './getTriggerActivation.js';
+import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 
 /**
  * If you are querying a single element from the database, previousTriggerManagerSynchronization is not taken.
@@ -40,7 +40,10 @@ async function getTriggerForTriggerUUID(
   ]);
 
   trigger.triggerLogReactions = triggerLogReactions;
-  trigger.triggerReminderResult = triggerReminderResult as DogTriggerReminderResultRow;
+  if (triggerReminderResult === undefined) {
+    throw new HoundError('Trigger reminder result missing', getTriggerForTriggerUUID, ERROR_CODES.VALUE.MISSING);
+  }
+  trigger.triggerReminderResult = triggerReminderResult;
   trigger.triggerActivations = triggerActivations;
 
   return trigger;

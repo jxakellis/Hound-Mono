@@ -64,9 +64,12 @@ async function getDogForDogUUID(
       getAllTriggersForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization),
     ]);
 
-    (dog as DogsRowWithRemindersLogsTriggers).dogReminders = reminders;
-    (dog as DogsRowWithRemindersLogsTriggers).dogLogs = logs;
-    (dog as DogsRowWithRemindersLogsTriggers).dogTriggers = triggers;
+    return {
+      ...dog,
+      dogReminders: reminders,
+      dogLogs: logs,
+      dogTriggers: triggers,
+    };
   }
 
   return dog;
@@ -136,38 +139,22 @@ async function getAllDogsForFamilyId(
   }
 
   if (includeRemindersLogsTriggers === true) {
-    const reminderPromises: Promise<DogRemindersRow[]>[] = [];
-    // add all the reminders we want to retrieving into an array, 1:1 corresponding to dogs
-    dogs.forEach((dog) => reminderPromises.push(getAllRemindersForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization)));
+    const reminderPromises: Promise<DogRemindersRow[]>[] = dogs.map((dog) => getAllRemindersForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization));
+    const logPromises: Promise<DogLogsRow[]>[] = dogs.map((dog) => getAllLogsForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization));
+    const triggerPromises: Promise<DogTriggersRow[]>[] = dogs.map((dog) => getAllTriggersForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization));
 
-    // resolve this array (or throw error for whole request if there is a problem)
-    const remindersForDogs = await Promise.all(reminderPromises);
-    // since reminderPromises is 1:1 and index the same as dogs, we can take the resolved reminderPromises and assign to the dogs in the dogs array
-    remindersForDogs.forEach((remindersForDog, index) => {
-      (dogs[index] as DogsRowWithRemindersLogsTriggers).dogReminders = remindersForDog;
-    });
+    const [remindersForDogs, logsForDogs, triggersForDogs] = await Promise.all([
+      Promise.all(reminderPromises),
+      Promise.all(logPromises),
+      Promise.all(triggerPromises),
+    ]);
 
-    const logPromises: Promise<DogLogsRow[]>[] = [];
-    // add all the logs we want to retrieving into an array, 1:1 corresponding to dogs
-    dogs.forEach((dog) => logPromises.push(getAllLogsForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization)));
-
-    // resolve this array (or throw error for whole request if there is a problem)
-    const logsForDogs = await Promise.all(logPromises);
-    // since logPromises is 1:1 and index the same as dogs, we can take the resolved logPromises and assign to the dogs in the dogs array
-    logsForDogs.forEach((logsForDog, index) => {
-      (dogs[index] as DogsRowWithRemindersLogsTriggers).dogLogs = logsForDog;
-    });
-
-    const triggerPromises: Promise<DogTriggersRow[]>[] = [];
-    // add all the triggers we want to retrieving into an array, 1:1 corresponding to dogs
-    dogs.forEach((dog) => triggerPromises.push(getAllTriggersForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization)));
-
-    // resolve this array (or throw error for whole request if there is a problem)
-    const triggersForDogs = await Promise.all(triggerPromises);
-    // since triggerPromises is 1:1 and index the same as dogs, we can take the resolved triggerPromises and assign to the dogs in the dogs array
-    triggersForDogs.forEach((triggersForDog, index) => {
-      (dogs[index] as DogsRowWithRemindersLogsTriggers).dogTriggers = triggersForDog;
-    });
+    dogs = dogs.map((dog, index) => ({
+      ...dog,
+      dogReminders: remindersForDogs[index],
+      dogLogs: logsForDogs[index],
+      dogTriggers: triggersForDogs[index],
+    }));
   }
 
   return dogs;

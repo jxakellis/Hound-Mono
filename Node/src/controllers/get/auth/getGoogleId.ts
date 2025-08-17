@@ -1,7 +1,7 @@
 import { OAuth2Client } from 'google-auth-library';
 import { ENV } from '../../../main/config/env.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
-import { formatNumber } from 'src/main/format/formatObject.js';
+import { formatNumber } from '../../../main/format/formatObject.js';
 
 const oauthClient = new OAuth2Client(ENV.GID_CLIENT_ID);
 

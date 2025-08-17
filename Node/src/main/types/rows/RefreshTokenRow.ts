@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import { formatDict, formatUnknownString } from 'src/main/format/formatObject.js';
+import { formatDict, formatUnknownString } from '../../format/formatObject.js';
 import { ENV } from '../../config/env.js';
 
 const refreshTokenColumns = `

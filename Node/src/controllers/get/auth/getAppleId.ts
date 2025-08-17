@@ -3,9 +3,9 @@ import jwt from 'jsonwebtoken';
 import { KEYUTIL, KJUR, RSAKey } from 'jsrsasign';
 import { ENV } from '../../../main/config/env.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
-import { formatBoolean, formatNumber, formatUnknownString } from '../../../main/format/formatObject.js';
+import { formatArray, formatBoolean, formatDict, formatNumber, formatUnknownString } from '../../../main/format/formatObject.js';
 
-let cachedAppleKeys: { keys: Array<Record<string, string>> } | undefined;
+let cachedAppleKeys: { keys: Array<AppleJwk> } | undefined;
 let cachedAppleKeysFetchedAt = 0;
 
 export interface AppleIdentity {
@@ -42,8 +42,35 @@ async function fetchAppleKeys(): Promise<{ keys: Array<AppleJwk> }> {
         });
         res.on('end', () => {
           try {
-            // TODO FIX we should utilize some sort of hound formatDict/Number/etc or a custom method. dont blindly cast...
-            const json = JSON.parse(data) as { keys: Array<AppleJwk> };
+            const parsed = JSON.parse(data);
+            const parsedDict = formatDict(parsed);
+            if (parsedDict === undefined) {
+              throw new Error('Apple keys not an object');
+            }
+            const keysArrayUnknown = formatArray(parsedDict['keys']);
+            if (keysArrayUnknown === undefined) {
+              throw new Error('Apple keys missing');
+            }
+
+            const keys: AppleJwk[] = [];
+            keysArrayUnknown.forEach((key) => {
+              const keyDict = formatDict(key);
+              const kid = formatUnknownString(keyDict?.['kid']);
+              const kty = formatUnknownString(keyDict?.['kty']);
+              const n = formatUnknownString(keyDict?.['n']);
+              const e = formatUnknownString(keyDict?.['e']);
+              const alg = formatUnknownString(keyDict?.['alg']);
+              const use = formatUnknownString(keyDict?.['use']);
+
+              if (kty === 'RSA' && kid !== undefined && n !== undefined && e !== undefined) {
+                const appleKey: AppleJwk = { kty: 'RSA', kid, n, e };
+                if (alg !== undefined) appleKey.alg = alg;
+                if (use !== undefined) appleKey.use = use;
+                keys.push(appleKey);
+              }
+            });
+
+            const json = { keys };
             cachedAppleKeys = json;
             cachedAppleKeysFetchedAt = Date.now();
             resolve(json);
@@ -85,16 +112,19 @@ export async function verifyAppleIdToken(idToken: string): Promise<AppleIdentity
     throw new HoundError('Invalid Apple ID token', verifyAppleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
   }
 
-  // TODO FIX we should utilize some sort of hound formatDict/Number/etc or a custom method. dont blindly cast...
-  const publicKey = KEYUTIL.getKey(jwk) as RSAKey;
-  const valid = KJUR.jws.JWS.verify(idToken, publicKey, [alg]);
+  const publicKeyCandidate = KEYUTIL.getKey(jwk);
+  if (!(publicKeyCandidate instanceof RSAKey)) {
+    throw new HoundError('Invalid Apple ID key', verifyAppleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
+  }
+  const valid = KJUR.jws.JWS.verify(idToken, publicKeyCandidate, [alg]);
   if (valid === false) {
     throw new HoundError('Invalid Apple ID token', verifyAppleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
   }
 
-  // TODO FIX we should utilize some sort of hound formatDict/Number/etc or a custom method. dont blindly cast...
-  const payload = decoded.payload as Record<string, unknown>;
-
+  const payload = formatDict(decoded.payload);
+  if (payload === undefined) {
+    throw new HoundError('Invalid Apple token payload', verifyAppleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
+  }
   if (payload['iss'] !== 'https://appleid.apple.com') {
     throw new HoundError('Unexpected Apple token issuer', verifyAppleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
   }

@@ -41,8 +41,9 @@ const databaseQuery = <T>(
       SQLVars,
       (error, result) => {
         const durationMs = Date.now() - startTime;
-        const connectionWithLog = databaseConnection as Queryable & { houndQueryLog?: SQLQueryLogEntry[] };
-        connectionWithLog.houndQueryLog?.push({ sql: SQLString, durationMs });
+        const connectionWithLog: Queryable & { houndQueryLog?: SQLQueryLogEntry[] } = databaseConnection;
+        connectionWithLog.houndQueryLog = connectionWithLog.houndQueryLog ?? [];
+        connectionWithLog.houndQueryLog.push({ sql: SQLString, durationMs });
         if (result === undefined || result === null) {
           // error when trying to do query to database
           serverLogger.debug(`Error querying database: ${error}\n\n SQLString: ${SQLString}\n\nSQLVariables: ${JSON.stringify(SQLVars)}`);
