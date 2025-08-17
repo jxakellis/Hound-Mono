@@ -28,7 +28,7 @@ async function postGoogle(req: express.Request, res: express.Response): Promise<
         identity = await verifyGoogleIdToken(idToken);
     }
     catch (error) {
-        const code = error instanceof HoundError ? error : new HoundError('Invalid Google ID token', postGoogle, ERROR_CODES.PERMISSION.INVALID_SIGNIN_METHOD, error);
+        const code = error instanceof HoundError ? error : new HoundError('Invalid Google ID token', postGoogle, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD, error);
         throw code;
     }
 
@@ -74,7 +74,7 @@ async function postApple(req: express.Request, res: express.Response): Promise<v
       identity = await verifyAppleIdToken(idToken);
     }
     catch (error) {
-      const code = error instanceof HoundError ? error : new HoundError('Invalid Apple ID token', postApple, ERROR_CODES.PERMISSION.INVALID_SIGNIN_METHOD, error);
+      const code = error instanceof HoundError ? error : new HoundError('Invalid Apple ID token', postApple, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD, error);
       throw code;
     }
 

@@ -20,17 +20,17 @@ enum SignInMethod: String {
 /// and automatically refreshed when expired.
 enum AuthManager: UserDefaultPersistable {
     // MARK: - Stored Properties
-
+    
     private static let keychain = KeychainSwift()
-
+    
     private(set) static var signInMethod: SignInMethod?
     private(set) static var idToken: String?
     private(set) static var accessToken: String?
     private(set) static var refreshToken: String?
     private(set) static var accessTokenExpiration: Date?
-
+    
     // MARK: - Persistence
-
+    
     static func persist(toUserDefaults: UserDefaults) {
         if let methodString = toUserDefaults.string(forKey: Constant.Key.signInMethod.rawValue) {
             signInMethod = SignInMethod(rawValue: methodString)
@@ -42,7 +42,7 @@ enum AuthManager: UserDefaultPersistable {
             accessTokenExpiration = Date(timeIntervalSince1970: expInterval)
         }
     }
-
+    
     static func load(fromUserDefaults: UserDefaults) {
         fromUserDefaults.set(signInMethod?.rawValue, forKey: Constant.Key.signInMethod.rawValue)
         if let idToken = idToken {
@@ -58,7 +58,7 @@ enum AuthManager: UserDefaultPersistable {
             fromUserDefaults.set(accessTokenExpiration.timeIntervalSince1970, forKey: Constant.Key.accessTokenExpiration.rawValue)
         }
     }
-
+    
     static func clear() {
         signInMethod = nil
         idToken = nil
@@ -71,9 +71,9 @@ enum AuthManager: UserDefaultPersistable {
         UserDefaults.standard.removeObject(forKey: Constant.Key.signInMethod.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.accessTokenExpiration.rawValue)
     }
-
+    
     // MARK: - Login & Refresh
-
+    
     enum LoginResult {
         case success
         case noUser
@@ -81,75 +81,31 @@ enum AuthManager: UserDefaultPersistable {
         case tokenExpired
         case failure
     }
-
+    
     static func loginWithGoogle(idToken: String, completion: @escaping (LoginResult) -> Void) {
-        AuthManager.signInMethod = .google
-        AuthRequest.postGoogle(idToken: idToken, errorAlert: .automaticallyAlertForNone) { access, refresh, status, error in
-            guard status == .successResponse, let access = access, let refresh = refresh else {
-                let name = error?.name
-                if name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
-                    // Attempt to create the account then retry login
-                    let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
-                    UserRequest.create(errorAlert: .automaticallyAlertForNone, additionalBody: body) { createStatus, _ in
-                        guard createStatus == .successResponse else {
-                            completion(.noUser)
-                            return
-                        }
-                        loginWithGoogle(idToken: idToken, completion: completion)
-                    }
-                }
-                else if name == Constant.Error.PermissionResponseError.invalidSignInMethod(requestId: -1).name {
-                    completion(.invalidSignIn)
-                }
-                else if name == Constant.Error.PermissionResponseError.tokenExpired(requestId: -1).name {
-                    completion(.tokenExpired)
-                }
-                else {
-                    completion(.failure)
-                }
-                AuthManager.signInMethod = nil
-                return
-            }
-            AuthManager.signInMethod = .google
-            AuthManager.idToken = idToken
-            AuthManager.accessToken = access
-            AuthManager.refreshToken = refresh
-            if let exp = decodeExpiration(fromJWT: access) {
-                AuthManager.accessTokenExpiration = Date(timeIntervalSince1970: TimeInterval(exp))
-            }
-            completion(.success)
-        }
+        login(idToken: idToken, method: .google, request: AuthRequest.postGoogle, completion: completion)
     }
-
+    
     static func loginWithApple(idToken: String, completion: @escaping (LoginResult) -> Void) {
-        AuthManager.signInMethod = .apple
-        AuthRequest.postApple(idToken: idToken, errorAlert: .automaticallyAlertForNone) { access, refresh, status, error in
+        login(idToken: idToken, method: .apple, request: AuthRequest.postApple, completion: completion)
+    }
+    
+    private typealias LoginRequestFunction = (String, ResponseAutomaticErrorAlertTypes, RequestSourceFunctionTypes, @escaping (String?, String?, ResponseStatus, HoundError?) -> Void) -> Progress?
+    
+    private static func login(
+        idToken: String,
+        method: SignInMethod,
+        request: @escaping (String, ResponseAutomaticErrorAlertTypes, RequestSourceFunctionTypes, @escaping (String?, String?, ResponseStatus, HoundError?) -> Void) -> Progress?,
+        completion: @escaping (LoginResult) -> Void
+    ) {
+        AuthManager.signInMethod = method
+        _ = request(idToken, .automaticallyAlertForNone, .normal) { access, refresh, status, error in
             guard status == .successResponse, let access = access, let refresh = refresh else {
-                let name = error?.name
-                if name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
-                    // Attempt to create the account then retry login
-                    let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
-                    UserRequest.create(errorAlert: .automaticallyAlertForNone, additionalBody: body) { createStatus, _ in
-                        guard createStatus == .successResponse else {
-                            completion(.noUser)
-                            return
-                        }
-                        loginWithApple(idToken: idToken, completion: completion)
-                    }
-                }
-                else if name == Constant.Error.PermissionResponseError.invalidSignInMethod(requestId: -1).name {
-                    completion(.invalidSignIn)
-                }
-                else if name == Constant.Error.PermissionResponseError.tokenExpired(requestId: -1).name {
-                    completion(.tokenExpired)
-                }
-                else {
-                    completion(.failure)
-                }
-                AuthManager.signInMethod = nil
+                // TODO does this create an infinite recursion of calls?
+                handleLoginFailure(idToken: idToken, method: method, request: request, error: error, completion: completion)
                 return
             }
-            AuthManager.signInMethod = .apple
+            AuthManager.signInMethod = method
             AuthManager.idToken = idToken
             AuthManager.accessToken = access
             AuthManager.refreshToken = refresh
@@ -159,7 +115,42 @@ enum AuthManager: UserDefaultPersistable {
             completion(.success)
         }
     }
-
+    
+    /// Handles login failures by attempting account creation when needed and
+    /// mapping server errors to `LoginResult`.
+    private static func handleLoginFailure(
+        idToken: String,
+        method: SignInMethod,
+        request: @escaping (String, ResponseAutomaticErrorAlertTypes, RequestSourceFunctionTypes, @escaping (String?, String?, ResponseStatus, HoundError?) -> Void) -> Progress?,
+        error: HoundError?,
+        completion: @escaping (LoginResult) -> Void
+    ) {
+        let name = error?.name
+        if name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
+            let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
+            UserRequest.create(errorAlert: .automaticallyAlertForNone, additionalBody: body) { createStatus, _ in
+                guard createStatus == .successResponse else {
+                    AuthManager.signInMethod = nil
+                    completion(.noUser)
+                    return
+                }
+                login(idToken: idToken, method: method, request: request, completion: completion)
+            }
+        }
+        else if name == Constant.Error.PermissionResponseError.invalidSignInMethod(requestId: -1).name {
+            AuthManager.signInMethod = nil
+            completion(.invalidSignIn)
+        }
+        else if name == Constant.Error.PermissionResponseError.tokenExpired(requestId: -1).name {
+            AuthManager.signInMethod = nil
+            completion(.tokenExpired)
+        }
+        else {
+            AuthManager.signInMethod = nil
+            completion(.failure)
+        }
+    }
+    
     private static func refreshTokens(completion: @escaping (Bool) -> Void) {
         guard let refresh = AuthManager.refreshToken else {
             completion(false)
@@ -168,25 +159,23 @@ enum AuthManager: UserDefaultPersistable {
         AuthRequest.postRefresh(
             refreshToken: refresh,
             errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .normal,
-            completionHandler: { access, newRefresh, status, _ in
-                guard status == .successResponse,
-                      let access = access,
-                      let newRefresh = newRefresh
-                else {
-                    completion(false)
-                    return
-                }
-                AuthManager.accessToken = access
-                AuthManager.refreshToken = newRefresh
-                if let exp = decodeExpiration(fromJWT: access) {
-                    AuthManager.accessTokenExpiration = Date(timeIntervalSince1970: TimeInterval(exp))
-                }
-                completion(true)
+            sourceFunction: .normal
+        ) { access, newRefresh, status, _ in
+            guard status == .successResponse,
+                  let access = access,
+                  let newRefresh = newRefresh else {
+                completion(false)
+                return
             }
-        )
+            AuthManager.accessToken = access
+            AuthManager.refreshToken = newRefresh
+            if let exp = decodeExpiration(fromJWT: access) {
+                AuthManager.accessTokenExpiration = Date(timeIntervalSince1970: TimeInterval(exp))
+            }
+            completion(true)
+        }
     }
-
+    
     /// Ensures that the current access token exists and is not expired. Returns
     /// true in the completion handler if a valid token is available.
     static func ensureAccessTokenValid(completion: @escaping (Bool) -> Void) {
@@ -209,7 +198,7 @@ enum AuthManager: UserDefaultPersistable {
             completion(true)
         }
     }
-
+    
     /// Called when server indicates token is invalid. Attempts to reauthenticate
     /// using stored credentials. Returns true on success.
     static func reauthenticate(completion: @escaping (Bool) -> Void) {
@@ -240,9 +229,9 @@ enum AuthManager: UserDefaultPersistable {
             completion(false)
         }
     }
-
+    
     // MARK: - Request Helpers
-
+    
     /// Adds the appropriate authentication headers to a request. Completion
     /// handler returns the updated request and success state.
     static func applyAuthentication(to request: URLRequest, completion: @escaping (URLRequest?, Bool) -> Void) {
@@ -265,7 +254,7 @@ enum AuthManager: UserDefaultPersistable {
             completion(nil, false)
         }
     }
-
+    
     // Determines the type of auth-related error returned by the server.
     enum AuthErrorType {
         case tokenExpired
@@ -273,7 +262,7 @@ enum AuthManager: UserDefaultPersistable {
         case invalidSignInMethod
         case none
     }
-
+    
     static func authErrorType(for error: HoundError?) -> AuthErrorType {
         guard let name = error?.name else { return .none }
         if name == Constant.Error.PermissionResponseError.tokenExpired(requestId: -1).name {
@@ -287,19 +276,9 @@ enum AuthManager: UserDefaultPersistable {
         }
         return .none
     }
-
+    
     // MARK: - Helpers
-
-    private static func update(accessToken: String) {
-        self.accessToken = accessToken
-        if let exp = decodeExpiration(fromJWT: accessToken) {
-            accessTokenExpiration = Date(timeIntervalSince1970: TimeInterval(exp))
-        }
-        else {
-            accessTokenExpiration = nil
-        }
-    }
-
+    
     private static func decodeExpiration(fromJWT token: String) -> Int? {
         let segments = token.split(separator: ".")
         guard segments.count > 1 else { return nil }

@@ -1,6 +1,6 @@
 import express from 'express';
 import {
-  formatArray, formatUnknownString,
+  formatArray, formatDict, formatUnknownString,
 } from '../../format/formatObject.js';
 import { HoundError, ERROR_CODES } from '../../config/errors.js';
 import { type StringKeyDict } from '../../types/StringKeyDict.js';
@@ -21,18 +21,18 @@ async function validateAndAttachTrigger(req: express.Request, res: express.Respo
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const masterUnvalidatedTriggersDict = formatArray(req.body['dogTriggers'] ?? [req.body]) as (StringKeyDict[] | undefined);
-
-    if (masterUnvalidatedTriggersDict === undefined || masterUnvalidatedTriggersDict === null) {
+    const unknownArray = formatArray(req.body['dogTriggers'] ?? [req.body]);
+    if (unknownArray === undefined || unknownArray === null) {
       return next();
     }
+    const masterUnvalidatedDict = unknownArray.map((item) => formatDict(item)).filter((item) => item !== undefined && item !== null);
 
     // 1:1 arrays of unauthTriggersDict and getTriggerForTriggerUUID promise.
     const triggerPromises: Promise<DogTriggersRow | undefined>[] = [];
     const unvalidatedTriggerDictsForPromises: StringKeyDict[] = [];
 
     // query for all triggers provided
-    masterUnvalidatedTriggersDict.forEach((unauthNewTriggerDict) => {
+    masterUnvalidatedDict.forEach((unauthNewTriggerDict) => {
       const triggerUUID = formatUnknownString(unauthNewTriggerDict['triggerUUID']);
 
       if (triggerUUID === undefined || triggerUUID === null) {
@@ -64,7 +64,7 @@ async function validateAndAttachTrigger(req: express.Request, res: express.Respo
           undefined,
           `
           index ${index};
-          authDogs.length ${authDogs.length}; masterUnvalidatedTriggersDict.length ${masterUnvalidatedTriggersDict.length};
+          authDogs.length ${authDogs.length}; masterUnvalidatedTriggersDict.length ${masterUnvalidatedDict.length};
           triggerPromises.length ${triggerPromises.length}; unvalidatedTriggerDictsForPromises.length ${unvalidatedTriggerDictsForPromises};
           unvalidatedTriggerDictForQueriedTrigger.triggerUUID ${unvalidatedTriggerDictForQueriedTrigger['triggerUUID']};
           queriedTrigger.triggerId ${queriedTrigger.triggerId}; queriedTrigger.triggerUUID ${queriedTrigger.triggerUUID}; queriedTrigger.dogUUID ${queriedTrigger.dogUUID}

@@ -1,6 +1,7 @@
 import { OAuth2Client } from 'google-auth-library';
 import { ENV } from '../../../main/config/env.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
+import { formatNumber } from 'src/main/format/formatObject.js';
 
 const oauthClient = new OAuth2Client(ENV.GID_CLIENT_ID);
 
@@ -14,14 +15,24 @@ export interface GoogleIdentity {
 }
 
 export async function verifyGoogleIdToken(idToken: string): Promise<GoogleIdentity> {
-  const ticket = await oauthClient.verifyIdToken({
-    idToken,
-    audience: ENV.GID_CLIENT_ID,
-  });
+  let ticket;
+  try {
+    ticket = await oauthClient.verifyIdToken({
+      idToken,
+      audience: ENV.GID_CLIENT_ID,
+    });
+  }
+  catch (error) {
+    throw new HoundError('Invalid Google ID token', verifyGoogleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD, error);
+  }
 
   const payload = ticket.getPayload();
   if (payload === undefined || payload === null) {
     throw new HoundError('Invalid Google token payload', verifyGoogleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
+  }
+
+  if (payload.aud !== ENV.GID_CLIENT_ID) {
+    throw new HoundError('Unexpected Google token audience', verifyGoogleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
   }
 
   // Extra hardening beyond the library’s checks
@@ -31,7 +42,8 @@ export async function verifyGoogleIdToken(idToken: string): Promise<GoogleIdenti
   }
 
   const nowSec = Math.floor(Date.now() / 1000);
-  if (typeof payload.exp !== 'number' || payload.exp <= nowSec) {
+  const exp = formatNumber(payload.exp);
+  if (exp === undefined || exp <= nowSec) {
     throw new HoundError('Google token expired', verifyGoogleIdToken, ERROR_CODES.PERMISSION.TOKEN.EXPIRED);
   }
 

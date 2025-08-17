@@ -1,6 +1,6 @@
 import { type PoolConnection } from 'mysql2';
 import { type TransactionsRow } from '../types/rows/TransactionsRow.js';
-import type { StringKeyDict as HoundDict } from '../types/StringKeyDict.js';
+import type { StringKeyDict } from '../types/StringKeyDict.js';
 import type { DogsRow } from '../types/rows/DogsRow.js';
 import type { DogLogsRow } from '../types/rows/DogLogsRow.js';
 import type { DogRemindersRow } from '../types/rows/DogRemindersRow.js';
@@ -22,17 +22,17 @@ declare module 'express-serve-static-core' {
                 authUserId?: string
                 authFamilyId?: string
                 authFamilyActiveSubscription?: TransactionsRow,
-                authDogs: { authDog: DogsRow, unauthNewDogDict: (HoundDict | undefined) }[]
-                authLogs: { authLog: DogLogsRow, unauthNewLogDict: (HoundDict | undefined) }[]
-                authReminders: { authReminder: DogRemindersRow, unauthNewReminderDict: (HoundDict | undefined) }[]
-                authTriggers: { authTrigger: DogTriggersRow, unauthNewTriggerDict: (HoundDict | undefined) }[]
+                authDogs: { authDog: DogsRow, unauthNewDogDict: (StringKeyDict | undefined) }[]
+                authLogs: { authLog: DogLogsRow, unauthNewLogDict: (StringKeyDict | undefined) }[]
+                authReminders: { authReminder: DogRemindersRow, unauthNewReminderDict: (StringKeyDict | undefined) }[]
+                authTriggers: { authTrigger: DogTriggersRow, unauthNewTriggerDict: (StringKeyDict | undefined) }[]
             },
             unauthenticated: {
-                unauthDogsDict: HoundDict[]
-                unauthLogsDict: HoundDict[]
-                unauthRemindersDict: HoundDict[]
-                unauthTriggersDict: HoundDict[]
-                unauthSurveyFeedbackDict: HoundDict
+                unauthDogsDict: StringKeyDict[]
+                unauthLogsDict: StringKeyDict[]
+                unauthRemindersDict: StringKeyDict[]
+                unauthTriggersDict: StringKeyDict[]
+                unauthSurveyFeedbackDict: StringKeyDict
             }
             hasSentResponse: boolean
             sendSuccessResponse(body: NonNullable<unknown>, status?: number): Promise<void>

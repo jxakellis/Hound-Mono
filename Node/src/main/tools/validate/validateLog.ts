@@ -1,6 +1,6 @@
 import express from 'express';
 import {
-  formatArray, formatUnknownString,
+  formatArray, formatDict, formatUnknownString,
 } from '../../format/formatObject.js';
 import { HoundError, ERROR_CODES } from '../../config/errors.js';
 import { type DogLogsRow } from '../../types/rows/DogLogsRow.js';
@@ -21,18 +21,19 @@ async function validateAndAttachLog(req: express.Request, res: express.Response,
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const masterUnvalidatedLogsDict = formatArray(req.body['dogLogs'] ?? [req.body]) as (StringKeyDict[] | undefined);
+    const unknownArray = formatArray(req.body['dogLogs'] ?? [req.body]);
 
-    if (masterUnvalidatedLogsDict === undefined || masterUnvalidatedLogsDict === null) {
+    if (unknownArray === undefined || unknownArray === null) {
       return next();
     }
+    const masterUnvalidatedDict = unknownArray.map((item) => formatDict(item)).filter((item) => item !== undefined && item !== null);
 
     // 1:1 arrays of unauthLogsDict and getLogForLogUUID promise.
     const logPromises: Promise<DogLogsRow | undefined>[] = [];
     const unvalidatedLogDictsForPromises: StringKeyDict[] = [];
 
     // query for all logs provided
-    masterUnvalidatedLogsDict.forEach((unauthNewLogDict) => {
+    masterUnvalidatedDict.forEach((unauthNewLogDict) => {
       const logUUID = formatUnknownString(unauthNewLogDict['logUUID']);
 
       if (logUUID === undefined || logUUID == null) {

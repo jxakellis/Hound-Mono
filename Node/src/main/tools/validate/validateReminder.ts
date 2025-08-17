@@ -1,6 +1,6 @@
 import express from 'express';
 import {
-  formatArray, formatUnknownString,
+  formatArray, formatDict, formatUnknownString,
 } from '../../format/formatObject.js';
 import { HoundError, ERROR_CODES } from '../../config/errors.js';
 import { type DogRemindersRow } from '../../types/rows/DogRemindersRow.js';
@@ -21,18 +21,18 @@ async function validateAndAttachReminder(req: express.Request, res: express.Resp
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const masterUnvalidatedRemindersDict = formatArray(req.body['dogReminders'] ?? [req.body]) as (StringKeyDict[] | undefined);
-
-    if (masterUnvalidatedRemindersDict === undefined || masterUnvalidatedRemindersDict === null) {
+    const unknownArray = formatArray(req.body['dogReminders'] ?? [req.body]);
+    if (unknownArray === undefined || unknownArray === null) {
       return next();
     }
+    const masterUnvalidatedDict = unknownArray.map((item) => formatDict(item)).filter((item) => item !== undefined && item !== null);
 
     // 1:1 arrays of unauthRemindersDict and getReminderForReminderUUID promise.
     const reminderPromises: Promise<DogRemindersRow | undefined>[] = [];
     const unvalidatedReminderDictsForPromises: StringKeyDict[] = [];
 
     // query for all reminders provided
-    masterUnvalidatedRemindersDict.forEach((unauthNewReminderDict) => {
+    masterUnvalidatedDict.forEach((unauthNewReminderDict) => {
       const reminderUUID = formatUnknownString(unauthNewReminderDict['reminderUUID']);
 
       if (reminderUUID === undefined || reminderUUID === null) {
@@ -64,7 +64,7 @@ async function validateAndAttachReminder(req: express.Request, res: express.Resp
           undefined,
           `
           index ${index};
-          authDogs.length ${authDogs.length}; masterUnvalidatedRemindersDict.length ${masterUnvalidatedRemindersDict.length};
+          authDogs.length ${authDogs.length}; masterUnvalidatedRemindersDict.length ${masterUnvalidatedDict.length};
           reminderPromises.length ${reminderPromises.length}; unvalidatedReminderDictsForPromises.length ${unvalidatedReminderDictsForPromises};
           unvalidatedReminderDictForQueriedReminder.reminderUUID ${unvalidatedReminderDictForQueriedReminder['reminderUUID']};
           queriedReminder.reminderId ${queriedReminder.reminderId}; queriedReminder.reminderUUID ${queriedReminder.reminderUUID}; queriedReminder.dogUUID ${queriedReminder.dogUUID}

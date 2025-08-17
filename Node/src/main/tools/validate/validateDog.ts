@@ -1,6 +1,6 @@
 import express from 'express';
 import {
-  formatArray, formatUnknownString,
+  formatArray, formatDict, formatUnknownString,
 } from '../../format/formatObject.js';
 import { HoundError, ERROR_CODES } from '../../config/errors.js';
 
@@ -22,26 +22,27 @@ async function validateAndAttachDog(req: express.Request, res: express.Response,
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const masterUnvalidatedDogsDict = formatArray(req.body['dogs']
+    const unknownArray = formatArray(req.body['dogs']
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       ?? req.body['dogReminders']
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       ?? req.body['dogLogs']
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       ?? req.body['dogTriggers']
-      ?? [req.body]) as (StringKeyDict[] | undefined);
+      ?? [req.body]);
 
-    if (masterUnvalidatedDogsDict === undefined || masterUnvalidatedDogsDict === null) {
+    if (unknownArray === undefined || unknownArray === null) {
       // We have no dogUUIDs to validate
       return next();
     }
+    const masterUnvalidatedDict = unknownArray.map((item) => formatDict(item)).filter((item) => item !== undefined && item !== null);
 
     // 1:1 arrays of unauthDogsDict and getDogForDogUUID promise.
     const dogPromises: Promise<DogsRow | undefined>[] = [];
     const unvalidatedDogDictsForPromises: StringKeyDict[] = [];
 
     // query for all dogs provided
-    masterUnvalidatedDogsDict.forEach((unauthNewDogDict) => {
+    masterUnvalidatedDict.forEach((unauthNewDogDict) => {
       const dogUUID = formatUnknownString(unauthNewDogDict['dogUUID']);
 
       if (dogUUID === undefined || dogUUID === null) {

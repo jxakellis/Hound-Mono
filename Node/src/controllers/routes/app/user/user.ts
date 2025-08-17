@@ -67,7 +67,7 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       catch {
         const identity = await verifyAppleIdToken(idToken).catch(() => undefined);
         if (identity === undefined) {
-          throw new HoundError('Invalid ID token', createUser, ERROR_CODES.PERMISSION.INVALID_SIGNIN_METHOD);
+          throw new HoundError('Invalid ID token', createUser, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
         }
         sub = identity.sub;
         userEmail = formatUnknownString(identity.email);

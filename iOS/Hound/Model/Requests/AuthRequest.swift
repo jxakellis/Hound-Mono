@@ -23,7 +23,8 @@ enum AuthRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL.appendingPathComponent("google"),
-            body: body
+            body: body,
+            requiresAuth: false
         ) { responseBody, responseStatus, error in
             var access: String?
             var refresh: String?
@@ -47,7 +48,8 @@ enum AuthRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL.appendingPathComponent("apple"),
-            body: body
+            body: body,
+            requiresAuth: false
         ) { responseBody, responseStatus, error in
             var access: String?
             var refresh: String?
@@ -71,7 +73,8 @@ enum AuthRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL.appendingPathComponent("refresh"),
-            body: body
+            body: body,
+            requiresAuth: false
         ) { responseBody, responseStatus, error in
             var access: String?
             var refresh: String?
