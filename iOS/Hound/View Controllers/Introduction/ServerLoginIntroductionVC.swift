@@ -125,7 +125,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         introductionView.backgroundImageView.image = UIImage(named: "darkTealMeadowsMenWalkingDogs")
         
         introductionView.pageHeaderLabel.text = "Welcome to Hound"
-        // TODO TEXT reword this a bit
+        // TODO TEXT reword this a bit. this can be slightly more concise and maybe a little more hound like
         introductionView.pageDescriptionLabel.text = "Create or sign in to your Hound account below. Creating or joining a family will come soon..."
     }
     
