@@ -803,6 +803,7 @@ final class DogsAddTriggerManagerView: HoundView,
 
 extension DogsAddTriggerManagerView: UITextFieldDelegate {
     func textFieldShouldReturn(_: UITextField) -> Bool {
-        dismissKeyboard(); return false
+        dismissKeyboard()
+        return false
     }
 }

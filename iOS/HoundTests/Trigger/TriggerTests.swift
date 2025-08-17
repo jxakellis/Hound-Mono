@@ -98,7 +98,9 @@ final class TriggerTests: XCTestCase {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
         var comps = cal.dateComponents(in: tz, from: basis)
-        comps.hour = 15; comps.minute = 0; comps.second = 0
+        comps.hour = 15
+        comps.minute = 0
+        comps.second = 0
         let expected = cal.date(from: comps)!
         XCTAssertEqual(next, expected)
         // when past time, roll over next day

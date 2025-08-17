@@ -18,7 +18,9 @@ final class TimeZoneExtensionTests: XCTestCase {
         let calendar = Calendar(identifier: .gregorian)
         var comps = calendar.dateComponents(in: est, from: ref)
         comps.day = comps.day ?? 1
-        comps.hour = 23; comps.minute = 30; comps.second = 0
+        comps.hour = 23
+        comps.minute = 30
+        comps.second = 0
         comps.timeZone = est
         let date = calendar.date(from: comps)!
         let expected = calendar.dateComponents(in: pst, from: date)
@@ -37,7 +39,9 @@ final class TimeZoneExtensionTests: XCTestCase {
         for day in weekdays {
             var comps = calendar.dateComponents([.year, .month], from: ref)
             comps.day = 2 + (day.rawValue - 1)
-            comps.hour = 23; comps.minute = 0; comps.second = 0
+            comps.hour = 23
+            comps.minute = 0
+            comps.second = 0
             comps.timeZone = gmt
             let date = calendar.date(from: comps)!
             let out = calendar.dateComponents(in: tokyo, from: date)
@@ -55,7 +59,9 @@ final class TimeZoneExtensionTests: XCTestCase {
         var comps = cal.dateComponents(in: est, from: reference)
         let daysInMonth = cal.range(of: .day, in: .month, for: reference, in: est)!.count
         comps.day = min(31, daysInMonth)
-        comps.hour = 1; comps.minute = 45; comps.second = 0
+        comps.hour = 1
+        comps.minute = 45
+        comps.second = 0
         let date = cal.date(from: comps)!
         let expComp = cal.dateComponents(in: berlin, from: date)
         let daysMonthBerlin = cal.range(of: .day, in: .month, for: date, in: berlin)!.count
@@ -72,7 +78,9 @@ final class TimeZoneExtensionTests: XCTestCase {
         let result = ist.convert(hour: 9, minute: 0, to: gmt, referenceDate: ref)
         var comps = Calendar(identifier: .gregorian).dateComponents(in: ist, from: ref)
         comps.day = comps.day ?? 1
-        comps.hour = 9; comps.minute = 0; comps.second = 0
+        comps.hour = 9
+        comps.minute = 0
+        comps.second = 0
         comps.timeZone = ist
         let cal = Calendar(identifier: .gregorian)
         let date = cal.date(from: comps)!
