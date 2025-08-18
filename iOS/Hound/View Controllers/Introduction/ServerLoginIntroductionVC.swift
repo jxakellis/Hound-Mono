@@ -64,7 +64,6 @@ final class ServerLoginIntroductionVC: HoundViewController,
     
     private let introductionView = HoundIntroductionView()
     
-    // TODO FUTURE we shoule really custom build the look to the sign in w google button. it currently just doesnt like up with how the continue with apple button looks
     private lazy var signInWithAppleButton: ASAuthorizationAppleIDButton = {
         let buttonType: ASAuthorizationAppleIDButton.ButtonType = .continue
         let button = ASAuthorizationAppleIDButton(type: buttonType, style: .whiteOutline)

@@ -105,8 +105,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
     private let leaveFamilyDescriptionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 220, compressionResistancePriority: 220)
-        // TODO TEXT leaveFamilyDescriptionLabel improve this quality to be more in line with hounds text quality.
-        label.text = FamilyInformation.familyHeadUserId != UserInformation.userId ? "Family members can freely join or leave families." : "In order to delete your family, all members to must first leave (or be kicked)."
+        label.text = FamilyInformation.familyHeadUserId != UserInformation.userId ? "Family members can freely join or leave families" : "In order to delete your family, all members to must first leave (or be kicked)"
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.adjustsFontSizeToFitWidth = false
