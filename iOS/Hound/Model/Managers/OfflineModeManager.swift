@@ -202,7 +202,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         }
     }
 
-    /// Invoke this function if a dog, reminder, or log was attempted to be deleted, however it failed due to no response from the Hound server
+    /// Invoke this function if a dog, reminder, log, or trigger was attempted to be deleted, however it failed due to no response from the Hound server
     func addDeletedObjectToQueue(object: OfflineModeDeletedObject) {
         // Ensure that the queue doesn't already have the deleted object waiting in it.
         guard offlineModeDeletedObjects.contains(where: { o in
@@ -221,11 +221,15 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             if objectOne is OfflineModeDeletedDog { return true }
             if objectTwo is OfflineModeDeletedDog { return false }
 
-            // OfflineModeDeletedReminder comes next (after dogs)
+            // OfflineModeDeletedReminder comes next
             if objectOne is OfflineModeDeletedReminder { return true }
             if objectTwo is OfflineModeDeletedReminder { return false }
+            
+            // OfflineModeDeletedTrigger comes next
+            if objectOne is OfflineModeDeletedTrigger { return true }
+            if objectTwo is OfflineModeDeletedTrigger { return false }
 
-            // OfflineModeDeletedLog comes after reminders
+            // OfflineModeDeletedLog comes next
             if objectOne is OfflineModeDeletedLog { return true }
             if objectTwo is OfflineModeDeletedLog { return false }
 
@@ -360,8 +364,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
 
     /// Helper function for sync. Attempts to sync a deleted object. Invokes sync or noResponseForSync depending upon its result when it completes.
     private func helperSyncDeletedObject() {
-        // offlineModeDeletedObjects is already be sorted
-        // Primary sort / grouping: dog then reminders then logs
+        // offlineModeDeletedObjects is already sorted
+        // Primary sort / grouping: dog then reminders then logs then triggers
         // Secondary sort within primary group: deletedDate
 
         guard let offlineModeDeletedObject = offlineModeDeletedObjects.first else {
@@ -382,13 +386,27 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     return
                 }
 
-                // Got a response for this request. Whether it was successful or a failure, clear this object from being sync'd
-                self.offlineModeDeletedObjects.removeAll { o in
-                    o == deletedDog
+                // Got a response for this request. Whether it was successful or a failure, clear this object and any
+                // associated deletions for the dog from being synced
+                self.offlineModeDeletedObjects.removeAll { object in
+                    if let dog = object as? OfflineModeDeletedDog {
+                        return dog == deletedDog
+                    }
+                    if let reminder = object as? OfflineModeDeletedReminder {
+                        return reminder.dogUUID == deletedDog.dogUUID
+                    }
+                    if let log = object as? OfflineModeDeletedLog {
+                        return log.dogUUID == deletedDog.dogUUID
+                    }
+                    if let trigger = object as? OfflineModeDeletedTrigger {
+                        return trigger.dogUUID == deletedDog.dogUUID
+                    }
+                    return false
                 }
 
                 // If the dog got added back into the dogManager, remove it again and then push the change to everything else
-                if let globalDogManager = LocalConfiguration.globalDogManager, globalDogManager.removeDog(dogUUID: deletedDog.dogUUID) == true {
+                if let globalDogManager = LocalConfiguration.globalDogManager,
+                   globalDogManager.removeDog(dogUUID: deletedDog.dogUUID) == true {
                     self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
                 }
 
@@ -807,7 +825,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         }
     }
 
-    /// Helper function for sync. Attempts to sync, in order of priority, unsynced dogs, reminders, and logs. Invokes sync or noResponseForSync depending upon its result when it completes.
+    /// Helper function for sync. Attempts to sync, in order of priority, unsynced dogs, reminders, triggers, and logs. Invokes sync or noResponseForSync depending upon its result when it completes.
     private func helperSyncDogsRemindersLogsTriggers() {
         guard let globalDogManager = LocalConfiguration.globalDogManager else {
             syncNextObject()
@@ -823,7 +841,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             (dog1.offlineModeComponents.initialAttemptedSyncDate ?? dog1.offlineModeComponents.initialCreationDate) <= (dog2.offlineModeComponents.initialAttemptedSyncDate ?? dog2.offlineModeComponents.initialCreationDate)
         }
 
-        // If we have dogs to sync, sync them first before the reminders and logs
+        // If we have dogs to sync, sync them before the reminders, triggers, and logs
         guard syncNeededDogs.isEmpty == true else {
             helperSyncDogs(syncNeededDogs: syncNeededDogs)
             return
@@ -842,9 +860,28 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             return (reminder1.offlineModeComponents.initialAttemptedSyncDate ?? reminder1.offlineModeComponents.initialCreationDate) <= (reminder2.offlineModeComponents.initialAttemptedSyncDate ?? reminder2.offlineModeComponents.initialCreationDate)
         }
 
-        // If we have reminders to sync, sync them first before the logs
+        // If we have reminders to sync, sync them before triggers and logs
         guard syncNeededReminders.isEmpty == true else {
             helperSyncReminders(syncNeededReminders: syncNeededReminders)
+            return
+        }
+
+        // Find all triggers that need to be synced and order them by oldest initialAttemptedSyncDate (index 0) to newest (index end)
+        let syncNeededTriggers = globalDogManager.dogs.flatMap { dog -> [(UUID, Trigger)] in
+            return dog.dogTriggers.dogTriggers
+                .filter { $0.offlineModeComponents.needsSyncedWithHoundServer }
+                .map { (dog.dogUUID, $0) } // Create a tuple of dogUUID and trigger
+        }
+        .sorted { tuple1, tuple2 in
+            let trigger1 = tuple1.1
+            let trigger2 = tuple2.1
+            // If a trigger is in this array, needsSyncedWithHoundServer is true, which means that initialAttemptedSyncDate should not be nil.
+            return (trigger1.offlineModeComponents.initialAttemptedSyncDate ?? trigger1.offlineModeComponents.initialCreationDate) <= (trigger2.offlineModeComponents.initialAttemptedSyncDate ?? trigger2.offlineModeComponents.initialCreationDate)
+        }
+
+        // If we have triggers to sync, sync them before the logs
+        guard syncNeededTriggers.isEmpty == true else {
+            helperSyncTriggers(syncNeededTriggers: syncNeededTriggers)
             return
         }
 
@@ -867,26 +904,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             return
         }
 
-        // Find all triggers that need to be synced and order them by oldest initialAttemptedSyncDate (index 0) to newest (index end)
-        let syncNeededTriggers = globalDogManager.dogs.flatMap { dog -> [(UUID, Trigger)] in
-            return dog.dogTriggers.dogTriggers
-                .filter { $0.offlineModeComponents.needsSyncedWithHoundServer }
-                .map { (dog.dogUUID, $0) } // Create a tuple of dogUUID and trigger
-        }
-        .sorted { tuple1, tuple2 in
-            let trigger1 = tuple1.1
-            let trigger2 = tuple2.1
-            // If a trigger is in this array, needsSyncedWithHoundServer is true, which means that initialAttemptedSyncDate should not be nil.
-            return (trigger1.offlineModeComponents.initialAttemptedSyncDate ?? trigger1.offlineModeComponents.initialCreationDate) <= (trigger2.offlineModeComponents.initialAttemptedSyncDate ?? trigger2.offlineModeComponents.initialCreationDate)
-        }
-
-        // If we have triggers to sync, sync them first before the logs
-        guard syncNeededTriggers.isEmpty == true else {
-            helperSyncTriggers(syncNeededTriggers: syncNeededTriggers)
-            return
-        }
-
-        // We have synced all the dogs, reminders, and logs
+        // We have synced all the dogs, reminders, triggers, and logs
         syncNextObject()
     }
 
@@ -915,9 +933,9 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
 
         // Start sync-ing updates according to priority:
         //      1. deleted dogs
-        //      2. deleted reminders/logs
+        //      2. deleted reminders/logs/triggers
         //      3. dogs
-        //      4. reminders/logs
+        //      4. reminders/triggers/logs
 
         guard offlineModeDeletedObjects.isEmpty == true else {
             helperSyncDeletedObject()
