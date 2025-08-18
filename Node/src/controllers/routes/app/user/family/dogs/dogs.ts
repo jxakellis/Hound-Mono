@@ -45,7 +45,7 @@ async function getDogs(req: express.Request, res: express.Response): Promise<voi
         throw new HoundError('getDogForDogUUID possiblyDeletedDog missing', getDogs, ERROR_CODES.VALUE.MISSING);
       }
 
-      return res.locals.hound.sendSuccessResponse(possiblyDeletedDog);
+      return res.locals.hound.sendSuccessResponse({ legacy: { result: possiblyDeletedDog }, data: { row: possiblyDeletedDog } });
     }
 
     const possiblyDeletedDogs = await getAllDogsForFamilyId(
@@ -56,7 +56,7 @@ async function getDogs(req: express.Request, res: express.Response): Promise<voi
       previousDogManagerSynchronization,
     );
 
-    return res.locals.hound.sendSuccessResponse(possiblyDeletedDogs);
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: possiblyDeletedDogs }, data: { rows: possiblyDeletedDogs } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -95,14 +95,14 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('dogName missing', createDog, ERROR_CODES.VALUE.MISSING);
     }
 
-    const result = await createDogForFamilyId(databaseConnection, {
+    const dogId = await createDogForFamilyId(databaseConnection, {
       familyId: authFamilyId,
       dogUUID,
       dogName,
       dogCreatedBy: authUserId,
     });
 
-    return res.locals.hound.sendSuccessResponse(result);
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: dogId }, data: { id: dogId } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -140,7 +140,7 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
       dogLastModifiedBy: authUserId,
     });
 
-    return res.locals.hound.sendSuccessResponse('');
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -169,7 +169,7 @@ async function deleteDog(req: express.Request, res: express.Response): Promise<v
 
     await deleteDogForFamilyIdDogUUID(databaseConnection, authFamilyId, authDog.authDog.dogUUID, authUserId);
 
-    return res.locals.hound.sendSuccessResponse('');
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

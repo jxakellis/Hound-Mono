@@ -1,15 +1,36 @@
-type ResponseBodyType = {
+import type { StringKeyDict } from './StringKeyDict.js';
+
+type LegacyResponseBodyType = {
     message: string
     code: string
     sourceFunctions: string
     name: string
     stack: undefined
     debugInfo: undefined
-    // THE RESPONSE SHOULD NEVER INCLUDE THE STACK. THAT IS CONFIDENTIAL
-    requestId?: number
 } | {
     result: unknown
-    requestId?: number
 };
 
-export { type ResponseBodyType };
+type SuccessBodyType = {
+    data: StringKeyDict
+    legacy: LegacyResponseBodyType
+}
+
+type ResponseBodyType = {
+    // all
+    requestId?: number
+    // success
+    data?: StringKeyDict
+    // failure
+    error?: {
+        message: string
+        code: string
+        sourceFunctions: string
+        name: string
+        // make this explicity undefined so we dont accidently include it
+        stack: undefined
+        debugInfo: undefined
+    }
+} & LegacyResponseBodyType
+
+export { type SuccessBodyType, type ResponseBodyType };

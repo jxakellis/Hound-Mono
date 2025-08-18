@@ -5,6 +5,7 @@ import type { DogsRow } from '../types/rows/DogsRow.js';
 import type { DogLogsRow } from '../types/rows/DogLogsRow.js';
 import type { DogRemindersRow } from '../types/rows/DogRemindersRow.js';
 import type { DogTriggersRow } from '../types/rows/DogTriggersRow.js';
+import type { SuccessBodyType } from '../types/ResponseBodyType.js';
 
 declare global {
     interface Error {
@@ -35,7 +36,7 @@ declare module 'express-serve-static-core' {
                 unauthSurveyFeedbackDict: StringKeyDict
             }
             hasSentResponse: boolean
-            sendSuccessResponse(body: NonNullable<unknown>, status?: number): Promise<void>
+            sendSuccessResponse(body: SuccessBodyType, status?: number): Promise<void>
             sendFailureResponse(error?: unknown, status?: number): Promise<void>
         }
     }

@@ -15,7 +15,7 @@ async function createTerminateAlert(req: express.Request, res: express.Response)
 
     createTerminateNotification(authUserId);
 
-    return res.locals.hound.sendSuccessResponse('');
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

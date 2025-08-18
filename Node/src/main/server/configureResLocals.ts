@@ -6,7 +6,7 @@ import { logResponse } from '../logging/logResponse.js';
 import { logServerError } from '../logging/logServerError.js';
 import { databaseQuery, type SQLQueryLogEntry } from '../database/databaseQuery.js';
 import { DatabasePools, getPoolConnection } from '../database/databaseConnections.js';
-import { type ResponseBodyType } from '../types/ResponseBodyType.js';
+import { type ResponseBodyType, type SuccessBodyType } from '../types/ResponseBodyType.js';
 import { requestLogger } from '../logging/loggers.js';
 
 function releaseDatabaseConnection(res: express.Response): void {
@@ -120,7 +120,7 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
       unauthSurveyFeedbackDict: {},
     },
     hasSentResponse: false,
-    sendSuccessResponse: async function sendSuccessResponse(body: NonNullable<unknown>, status = HTTP_STATUS.SUCCESS): Promise<void> {
+    sendSuccessResponse: async function sendSuccessResponse(body: SuccessBodyType, status = HTTP_STATUS.SUCCESS): Promise<void> {
       // Check to see if the request has an active databaseConnection
       // If it does, then we attempt to COMMIT or ROLLBACK (and if they fail, the functions release() anyways)
       // if there is no active transaction, then we attempt to release the databaseConnection
@@ -145,15 +145,20 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
         return;
       }
 
-      // If we user provided an error, then we convert that error to JSON and use it as the body
-
-      const response: ResponseBodyType = { result: body };
+      // TODO FUTURE remove legacy stuff
+      const response: ResponseBodyType = {
+        ...body.legacy,
+        requestId: res.locals.hound.requestId,
+        data: body.data,
+        error: undefined,
+      };
 
       await logResponse(req, res, status, JSON.stringify(response));
 
-      if (req.originalUrl !== '/watchdog') {
-        // need to update watchdog so it recognizes pattern of requestId. currently can only recognize {'result':''} as success
-        response.requestId = res.locals.hound.requestId ?? -1;
+      if (req.originalUrl === '/watchdog') {
+        res.locals.hound.hasSentResponse = true;
+        res.status(200).json({ result: '' });
+        return;
       }
 
       res.locals.hound.hasSentResponse = true;
@@ -200,19 +205,30 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
 
       await logResponse(req, res, status, JSON.stringify(unsafeForUsersResponseDoNotSendWithoutRemovingPrivateInfo));
 
-      const safeResponse: ResponseBodyType = {
+      if (req.originalUrl === '/watchdog') {
+        res.locals.hound.hasSentResponse = true;
+        res.status(400);
+        return;
+      }
+
+      // TODO FUTURE remove legacy stuff
+      const response: ResponseBodyType = {
         ...unsafeForUsersResponseDoNotSendWithoutRemovingPrivateInfo,
         stack: undefined,
         debugInfo: undefined,
-      };
-
-      if (req.originalUrl !== '/watchdog') {
-        // need to update watchdog so it recognizes pattern of requestId. currently can only recognize {'result':''} as success
-        safeResponse.requestId = res.locals.hound.requestId ?? -1;
-      }
+        requestId: res.locals.hound.requestId,
+        data: undefined,
+        error: {
+          ...unsafeForUsersResponseDoNotSendWithoutRemovingPrivateInfo,
+          // explicity remove stack and debug info
+          stack: undefined,
+          debugInfo: undefined,
+        },
+        legacy: undefined,
+      } as unknown as ResponseBodyType;
 
       res.locals.hound.hasSentResponse = true;
-      res.status(status).json(safeResponse);
+      res.status(status).json(response);
     },
   };
 

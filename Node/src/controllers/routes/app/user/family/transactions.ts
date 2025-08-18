@@ -25,7 +25,7 @@ async function getTransactions(req: express.Request, res: express.Response): Pro
       throw new HoundError('result missing', getTransactions, ERROR_CODES.VALUE.MISSING);
     }
 
-    return res.locals.hound.sendSuccessResponse(result);
+    return res.locals.hound.sendSuccessResponse({ legacy: { result }, data: { rows: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -58,7 +58,7 @@ async function createTransactions(req: express.Request, res: express.Response): 
       throw new HoundError('result missing', createTransactions, ERROR_CODES.VALUE.MISSING);
     }
 
-    return res.locals.hound.sendSuccessResponse(result);
+    return res.locals.hound.sendSuccessResponse({ legacy: { result }, data: { row: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

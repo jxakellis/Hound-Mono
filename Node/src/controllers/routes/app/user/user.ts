@@ -30,7 +30,7 @@ async function getUser(req: express.Request, res: express.Response): Promise<voi
       throw new HoundError('User not found or permission denied', getUser, ERROR_CODES.PERMISSION.NO.USER);
     }
 
-    return res.locals.hound.sendSuccessResponse(result);
+    return res.locals.hound.sendSuccessResponse({ legacy: { result }, data: { row: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -163,7 +163,7 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       throw new HoundError('userConfigurationSilentModeEndMinute missing', createUser, ERROR_CODES.VALUE.MISSING);
     }
 
-    const result = await createUserForUserIdentifierOrSub(
+    const userId = await createUserForUserIdentifierOrSub(
       databaseConnection,
       {
         userConfigurationIsNotificationEnabled,
@@ -193,7 +193,7 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       userNotificationToken,
     );
 
-    return res.locals.hound.sendSuccessResponse(result);
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: userId }, data: { id: userId } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -275,7 +275,7 @@ async function updateUser(req: express.Request, res: express.Response): Promise<
       userNotificationToken,
     );
 
-    return res.locals.hound.sendSuccessResponse('');
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -300,7 +300,7 @@ async function deleteUser(req: express.Request, res: express.Response): Promise<
       authUserId,
     );
 
-    return res.locals.hound.sendSuccessResponse('');
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

@@ -66,7 +66,7 @@ async function handleThirdPartyLogin(
       req.ip,
     );
     const accessToken = signUserIdToAccessToken(user.userId);
-    return res.locals.hound.sendSuccessResponse({ accessToken, refreshToken });
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { accessToken, refreshToken } });
   }
   catch (error) {
     const code = error instanceof HoundError ? error : new HoundError(undefined, handleThirdPartyLogin, undefined, error);
@@ -133,7 +133,7 @@ async function postRefresh(req: express.Request, res: express.Response): Promise
       req.ip,
     );
 
-    return res.locals.hound.sendSuccessResponse({ accessToken, refreshToken: newRefreshToken });
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { accessToken, refreshToken: newRefreshToken } });
   }
   catch (error) {
     const code = error instanceof HoundError ? error : new HoundError(undefined, postRefresh, undefined, error);
@@ -167,7 +167,7 @@ async function postLogout(req: express.Request, res: express.Response): Promise<
     // dont send notifs to users that signed out on purpose
     await updateUserNotificationToken(databaseConnection, authUserId, undefined);
 
-    return res.locals.hound.sendSuccessResponse('', HTTP_STATUS.SUCCESS);
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } }, HTTP_STATUS.SUCCESS);
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -181,7 +181,7 @@ async function getUserId(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('User not found or permission denied', getUserId, ERROR_CODES.PERMISSION.NO.USER);
     }
 
-    return res.locals.hound.sendSuccessResponse({ userId: authUserId });
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { id: authUserId } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

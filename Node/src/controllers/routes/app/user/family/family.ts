@@ -35,7 +35,7 @@ async function getFamily(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('result missing', getFamily, ERROR_CODES.VALUE.MISSING);
     }
 
-    return res.locals.hound.sendSuccessResponse(result);
+    return res.locals.hound.sendSuccessResponse({ legacy: { result }, data: { row: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -55,9 +55,9 @@ async function createFamily(req: express.Request, res: express.Response): Promis
       throw new HoundError('User not found or permission denied', createFamily, ERROR_CODES.PERMISSION.NO.USER);
     }
 
-    const result = await createFamilyForUserId(databaseConnection, authUserId);
+    const familyId = await createFamilyForUserId(databaseConnection, authUserId);
 
-    return res.locals.hound.sendSuccessResponse(result);
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: familyId }, data: { id: familyId } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -84,7 +84,7 @@ async function updateFamily(req: express.Request, res: express.Response): Promis
     const familyIsLocked = formatBoolean(req.body['familyIsLocked']);
 
     await updateFamilyForUserIdFamilyId(databaseConnection, authUserId, authFamilyId, familyCode, familyIsLocked);
-    return res.locals.hound.sendSuccessResponse('');
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -121,7 +121,7 @@ async function deleteFamily(req: express.Request, res: express.Response): Promis
       await deleteFamilyLeaveFamilyForUserIdFamilyId(databaseConnection, authUserId, authFamilyId, authFamilyActiveSubscription);
     }
 
-    return res.locals.hound.sendSuccessResponse('');
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

@@ -51,7 +51,7 @@ async function getGlobalTypes(req: express.Request, res: express.Response): Prom
       mappingLogActionTypeLogAttributeType,
     };
 
-    return res.locals.hound.sendSuccessResponse(result);
+    return res.locals.hound.sendSuccessResponse({ legacy: { result }, data: { rows: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
