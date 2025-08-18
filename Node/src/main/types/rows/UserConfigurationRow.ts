@@ -1,4 +1,5 @@
 const userConfigurationColumns = `
+uc.userNotificationToken,
 uc.userConfigurationIsNotificationEnabled,
 uc.userConfigurationIsLoudNotificationEnabled, 
 uc.userConfigurationIsLogNotificationEnabled,
@@ -15,15 +16,12 @@ uc.userConfigurationIsSilentModeEnabled,
 uc.userConfigurationSilentModeStartHour, 
 uc.userConfigurationSilentModeEndHour,
 uc.userConfigurationSilentModeStartMinute,
-uc.userConfigurationSilentModeEndMinute,
-uc.userConfigurationSilentModeStartHour AS userConfigurationSilentModeStartUTCHour,
-uc.userConfigurationSilentModeEndHour AS userConfigurationSilentModeEndUTCHour,
-uc.userConfigurationSilentModeStartMinute AS userConfigurationSilentModeStartUTCMinute,
-uc.userConfigurationSilentModeEndMinute AS userConfigurationSilentModeEndUTCMinute
+uc.userConfigurationSilentModeEndMinute
 `;
 
 type UserConfigurationRow = {
     // NOTE: database booleans (tinyint(1)) are returned as 0 or 1 numbers, not booleans. therefore, we have to use number instead of boolean
+    userNotificationToken?: string
     userConfigurationIsNotificationEnabled: number
     userConfigurationIsLoudNotificationEnabled: number
     userConfigurationIsLogNotificationEnabled: number

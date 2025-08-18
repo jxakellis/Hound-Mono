@@ -9,7 +9,7 @@ async function updateUserNotificationToken(
 ): Promise<void> {
   await databaseQuery(
     databaseConnection,
-    `UPDATE users
+    `UPDATE userConfiguration
       SET userNotificationToken = ?
       WHERE userId = ?`,
     [userNotificationToken, userId],

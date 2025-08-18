@@ -11,7 +11,7 @@ async function getPrivateCombinedUsersInformation(databaseConnection: Queryable,
   const result = await databaseQuery<PrivateCombinedUsersInformation[]>(
     databaseConnection,
     `SELECT ${privateUsersColumns}, fm.familyId, ${userConfigurationColumns}
-    FROM users u 
+    FROM users u
     JOIN userConfiguration uc ON u.userId = uc.userId
     LEFT JOIN familyMembers fm ON u.userId = fm.userId
     WHERE u.userId = ?

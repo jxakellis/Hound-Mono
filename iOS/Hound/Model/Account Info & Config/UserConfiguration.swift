@@ -18,6 +18,7 @@ final class UserConfiguration: UserDefaultPersistable {
         UserDefaults.standard.set(UserConfiguration.isHapticsEnabled, forKey: Constant.Key.userConfigurationIsHapticsEnabled.rawValue)
         UserDefaults.standard.set(UserConfiguration.usesDeviceTimeZone, forKey: Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue)
         UserDefaults.standard.set(UserConfiguration.userTimeZone?.identifier, forKey: Constant.Key.userConfigurationUserTimeZone.rawValue)
+        UserDefaults.standard.set(UserConfiguration.userNotificationToken, forKey: Constant.Key.userNotificationToken.rawValue)
 
         UserDefaults.standard.set(UserConfiguration.notificationSound.rawValue, forKey: Constant.Key.userConfigurationNotificationSound.rawValue)
 
@@ -50,6 +51,7 @@ final class UserConfiguration: UserDefaultPersistable {
             }
             return nil
         }() ?? UserConfiguration.userTimeZone
+        UserConfiguration.userNotificationToken = UserDefaults.standard.value(forKey: Constant.Key.userNotificationToken.rawValue) as? String
 
         UserConfiguration.snoozeLength = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationSnoozeLength.rawValue) as? Double ?? UserConfiguration.snoozeLength
 
@@ -74,6 +76,7 @@ final class UserConfiguration: UserDefaultPersistable {
         UserConfiguration.isHapticsEnabled = defaultIsHapticsEnabled
         UserConfiguration.usesDeviceTimeZone = defaultUsesDeviceTimeZone
         UserConfiguration.userTimeZone = defaultUserTimeZone
+        UserConfiguration.userNotificationToken = nil
         UserConfiguration.snoozeLength = defaultSnoozeLength
 
         UserConfiguration.isNotificationEnabled = defaultIsNotificationEnabled
@@ -130,6 +133,9 @@ final class UserConfiguration: UserDefaultPersistable {
         }
         if let notificationSoundString = body[Constant.Key.userConfigurationNotificationSound.rawValue] as? String, let notificationSound = NotificationSound(rawValue: notificationSoundString) {
             self.notificationSound = notificationSound
+        }
+        if let userNotificationToken = body[Constant.Key.userNotificationToken.rawValue] as? String {
+            self.userNotificationToken = userNotificationToken
         }
 
         if let isSilentModeEnabled = body[Constant.Key.userConfigurationIsSilentModeEnabled.rawValue] as? Bool {
@@ -214,6 +220,8 @@ final class UserConfiguration: UserDefaultPersistable {
 
     // MARK: - iOS Notification Related
 
+    static var userNotificationToken: String?
+
     private static var defaultIsNotificationEnabled: Bool = false
     static var isNotificationEnabled: Bool = defaultIsNotificationEnabled
 
@@ -272,10 +280,7 @@ extension UserConfiguration {
         body[Constant.Key.userConfigurationSilentModeEndHour.rawValue] = .int(UserConfiguration.silentModeEndHour)
         body[Constant.Key.userConfigurationSilentModeStartMinute.rawValue] = .int(UserConfiguration.silentModeStartMinute)
         body[Constant.Key.userConfigurationSilentModeEndMinute.rawValue] = .int(UserConfiguration.silentModeEndMinute)
-
-        // TODO on the front end and on the backend move userNotificationToken from the users table / UserInformation into the user config table / UserConfiguration. however, also make this backwards compatible so old accounts on different versions still work properly.
-        // userNotificationToken is synced through UserRequest.update. Therefore, include it in the UserConfiguration body with the rest of the information that is updated. This is especially important for offline mode, which, if it detects a noResponse in UserRequest.update, re-syncs all of the UserConfiguration.
-        body[Constant.Key.userNotificationToken.rawValue] = .string(UserInformation.userNotificationToken)
+        body[Constant.Key.userNotificationToken.rawValue] = .string(UserConfiguration.userNotificationToken)
         return body
     }
 }

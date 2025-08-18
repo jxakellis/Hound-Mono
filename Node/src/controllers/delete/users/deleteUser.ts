@@ -37,22 +37,18 @@ async function deleteUserForUserId(databaseConnection: Queryable, userId: string
       userIdentifier, sub,
       userApplicationUsername,
       userEmail, userEmailVerified,
-      userFirstName,
-      userLastName,
-      userNotificationToken,
+      userFirstName, userLastName,
       userAccountCreationDate,
       userLatestRequestDate,
       userAccountDeletionDate
       )
-      SELECT 
+      SELECT
       userId,
       userIdentifier, sub,
-      userAppAccountToken, 
+      userAppAccountToken,
       userEmail, userEmailVerified,
-      userFirstName,
-      userLastName,
-      userNotificationToken, 
-      userAccountCreationDate, 
+      userFirstName, userLastName,
+      userAccountCreationDate,
       UTC_TIMESTAMP(3),
       UTC_TIMESTAMP(3)
       FROM users u

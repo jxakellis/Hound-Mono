@@ -49,36 +49,30 @@ async function createUserForUserIdentifierOrSub(
     databaseQuery(
       databaseConnection,
       `INSERT INTO users
-        (
-          userId,
-          userIdentifier, sub,
-          userAppAccountToken,
-          userEmail, userEmailVerified,
-          userFirstName,
-          userLastName,
-          userNotificationToken,
-          userAccountCreationDate,
-          userLatestRequestDate
-          ) 
-          VALUES (
-            ?,
-            ?, ?,
-            ?,
-            ?, ?,
-            ?,
-            ?,
-            ?,
-            UTC_TIMESTAMP(3),
-            UTC_TIMESTAMP(3)
-            )`,
+          (
+            userId,
+            userIdentifier, sub,
+            userAppAccountToken,
+            userEmail, userEmailVerified,
+            userFirstName, userLastName,
+            userAccountCreationDate,
+            userLatestRequestDate
+            )
+            VALUES (
+              ?,
+              ?, ?,
+              ?,
+              ?, ?,
+              ?, ?,
+              UTC_TIMESTAMP(3),
+              UTC_TIMESTAMP(3)
+              )`,
       [
         userId,
         formatUnknownString(userIdentifier, LENGTH.USER.IDENTIFIER), sub,
         crypto.randomUUID(),
         formatEmail(userEmail), userEmailVerified,
-        formatUnknownString(userFirstName, LENGTH.USER.FIRST_NAME),
-        formatUnknownString(userLastName, LENGTH.USER.LAST_NAME),
-        formatUnknownString(userNotificationToken, LENGTH.USER.NOTIFICATION_TOKEN),
+        formatUnknownString(userFirstName, LENGTH.USER.FIRST_NAME), formatUnknownString(userLastName, LENGTH.USER.LAST_NAME),
         // none, default value
         // none, default value
       ],
@@ -86,8 +80,9 @@ async function createUserForUserIdentifierOrSub(
     databaseQuery(
       databaseConnection,
       `INSERT INTO userConfiguration
-              (
+                (
                 userId,
+                userNotificationToken,
                 userConfigurationIsNotificationEnabled,
                 userConfigurationIsLoudNotificationEnabled,
                 userConfigurationIsLogNotificationEnabled,
@@ -124,10 +119,12 @@ async function createUserForUserIdentifierOrSub(
                   ?,
                   ?,
                   ?,
+                  ?,
                   ?
                   ) `,
       [
         userId,
+        formatUnknownString(userNotificationToken, LENGTH.USER.NOTIFICATION_TOKEN),
         userConfiguration.userConfigurationIsNotificationEnabled,
         userConfiguration.userConfigurationIsLoudNotificationEnabled,
         userConfiguration.userConfigurationIsLogNotificationEnabled,

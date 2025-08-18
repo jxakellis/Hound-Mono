@@ -218,7 +218,7 @@ final class MainTabBarController: HoundTabBarController,
         // Synchronize notifications, time zone, and timers on each appearance
         NotificationPermissionsManager.synchronizeNotificationAuthorization()
 
-        if let token = UserInformation.userNotificationToken {
+        if let token = UserConfiguration.userNotificationToken {
             let body: JSONRequestBody = [Constant.Key.userNotificationToken.rawValue: .string(token)]
             UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body) { _, _ in }
         }

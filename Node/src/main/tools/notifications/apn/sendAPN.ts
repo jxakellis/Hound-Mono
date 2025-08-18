@@ -85,6 +85,7 @@ function sendAPN(
   const { userNotificationToken } = userConfig;
 
   if (userNotificationToken === undefined || userNotificationToken === null) {
+    apnLogger.debug('sendAPN userNotificationToken is undefined or null');
     return;
   }
 

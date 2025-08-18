@@ -3,8 +3,7 @@ u.userId,
 u.userAppAccountToken,
 u.userEmail,
 u.userFirstName,
-u.userLastName,
-u.userNotificationToken
+u.userLastName
 `;
 
 type PrivateUsersRow = {
@@ -14,7 +13,6 @@ type PrivateUsersRow = {
     userEmail?: string
     userFirstName?: string
     userLastName?: string
-    userNotificationToken?: string
 };
 
 const publicUsersColumns = `
