@@ -2,7 +2,6 @@ const familiesColumns = `
 f.familyHeadUserId,
 f.familyId,
 f.familyCode,
-f.familyIsLocked,
 f.familyAccountCreationDate
 `;
 
@@ -11,7 +10,6 @@ type FamiliesRow = {
     familyHeadUserId: string
     familyId: string
     familyCode: string
-    familyIsLocked: number
     familyAccountCreationDate: Date
 };
 

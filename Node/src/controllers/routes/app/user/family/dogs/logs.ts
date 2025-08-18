@@ -146,7 +146,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
         singleLog.logActionTypeId,
         singleLog.logCustomActionName,
       );
-      // TODO this should return the log itself and not the id
+      // TODO return log created
       return res.locals.hound.sendSuccessResponse(({ legacy: { result: logId }, data: { id: logId } }));
     }
 
@@ -254,6 +254,7 @@ async function updateLog(req: express.Request, res: express.Response): Promise<v
 
     await Promise.all(notificationPromises);
 
+    // TODO return log(s) updated
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
@@ -278,6 +279,8 @@ async function deleteLog(req: express.Request, res: express.Response): Promise<v
     }
 
     if (authLogs.length === 1) {
+      // TODO this pattern isn't great. we should really have two diff paths for log vs. logs and handle accordingly
+      // TODO return uuid of deleted log
       await deleteLogForLogUUID(databaseConnection, authLogs[0].authLog.logUUID, authUserId);
       return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
     }
@@ -285,6 +288,7 @@ async function deleteLog(req: express.Request, res: express.Response): Promise<v
     const logUUIDs = authLogs.map((authLog) => authLog.authLog.logUUID);
     await deleteLogsForLogUUIDs(databaseConnection, logUUIDs, authUserId);
 
+    // TODO return uuid of deleted logs
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {

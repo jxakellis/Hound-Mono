@@ -30,10 +30,6 @@ async function addFamilyMember(databaseConnection: Queryable, userId: string, fo
     // result length is zero so there are no families with that familyCode
     throw new HoundError('familyForFamilyCode missing; familyCode is not linked to any family', addFamilyMember, ERROR_CODES.FAMILY.JOIN.FAMILY_CODE_INVALID);
   }
-  // familyCode exists and is linked to a family, now check if family is locked against new members
-  if (familyForFamilyCode.familyIsLocked === 1) {
-    throw new HoundError('Family is locked', addFamilyMember, ERROR_CODES.FAMILY.JOIN.FAMILY_LOCKED);
-  }
 
   // the familyCode is valid and linked to an UNLOCKED family
   const userCurrentFamily = await getFamilyForUserId(databaseConnection, userId);
@@ -95,48 +91,4 @@ async function addFamilyMember(databaseConnection: Queryable, userId: string, fo
   await createFamilyMemberJoinNotification(databaseConnection, userId, familyForFamilyCode.familyId);
 }
 
-/**
-          * Helper method for updateFamilyForFamilyId, switches the family familyIsLocked status
-          */
-async function updateIsLocked(databaseConnection: Queryable, userId: string, familyId: string, familyIsLocked: boolean): Promise<void> {
-  await databaseQuery(
-    databaseConnection,
-    `UPDATE families
-              SET familyIsLocked = ?
-              WHERE familyId = ?`,
-    [familyIsLocked, familyId],
-  );
-
-  await createFamilyLockedNotification(databaseConnection, userId, familyId, familyIsLocked);
-}
-
-/**
-            *  Queries the database to update a family to add a new user. If the query is successful, then returns
-            *  If a problem is encountered, creates and throws custom error
-            */
-async function updateFamilyForUserIdFamilyId(
-  databaseConnection: Queryable,
-  userId: string,
-  familyId?: string,
-  familyCode?: string,
-  familyIsLocked?: boolean,
-): Promise<void> {
-  // DO NOT let a family update its family head. This would allow one family to utilize multiple free trials.
-  // memberA could redeem a free trial, family uses it, switch fh to memberB, memberB redeems a free trial, family uses it, etc.
-  if (familyId === undefined || familyId === null) {
-    if (familyCode !== undefined && familyCode !== null) {
-      await addFamilyMember(databaseConnection, userId, familyCode);
-      return;
-    }
-  }
-  else if (familyId !== undefined && familyId !== null) {
-    if (familyIsLocked !== undefined && familyIsLocked !== null) {
-      await updateIsLocked(databaseConnection, userId, familyId, familyIsLocked);
-      return;
-    }
-  }
-
-  throw new HoundError('No matching values provided', updateFamilyForUserIdFamilyId, ERROR_CODES.VALUE.MISSING);
-}
-
-export { updateFamilyForUserIdFamilyId };
+export { addFamilyMember };

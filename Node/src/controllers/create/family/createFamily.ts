@@ -501,14 +501,12 @@ async function createFamilyForUserId(databaseConnection: Queryable, userId: stri
           familyHeadUserId,
           familyId,
           familyCode,
-          familyIsLocked,
           familyAccountCreationDate
           )
           VALUES (
             ?,
             ?,
             ?,
-            0,
             UTC_TIMESTAMP(3)
             )`,
       [

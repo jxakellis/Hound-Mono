@@ -89,7 +89,7 @@ async function getPreviousFamilyMembersForFamilyId(databaseConnection: Queryable
  * @param {*} databaseConnection
  * @param {*} familyId
  * @param {*} familyActiveSubscription
- * @returns A key-value pairing of {userId (of familyHead), familyCode, familyIsLocked, familyMembers (array), previousFamilyMembers (array), familyActiveSubscription (object)}
+ * @returns A key-value pairing of {userId (of familyHead), familyCode, familyMembers (array), previousFamilyMembers (array), familyActiveSubscription (object)}
  * @throws If an error is encountered
  */
 async function getAllFamilyInformationForFamilyId(databaseConnection: Queryable, familyId: string, familyActiveSubscription: TransactionsRow): Promise<FamilyInformation | undefined> {

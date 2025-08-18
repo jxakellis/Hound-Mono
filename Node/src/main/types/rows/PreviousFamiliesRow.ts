@@ -2,7 +2,6 @@ const previousFamiliesColumns = `
 pf.familyId,
 pf.userId,
 pf.familyCode,
-pf.familyIsLocked,
 pf.familyAccountCreationDate,
 pf.familyAccountDeletionDate
 `;
@@ -12,7 +11,6 @@ type PreviousFamiliesRow = {
     familyId: string
     userId: string
     familyCode: string
-    familyIsLocked: number
     familyAccountCreationDate: Date
     familyAccountDeletionDate: Date
 };

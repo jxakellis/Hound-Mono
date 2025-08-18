@@ -80,10 +80,8 @@ async function updateFamily(req: express.Request, res: express.Response): Promis
     const { authFamilyId } = res.locals.hound.authenticated;
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const familyCode = formatUnknownString(req.body['familyCode']);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const familyIsLocked = formatBoolean(req.body['familyIsLocked']);
 
-    await updateFamilyForUserIdFamilyId(databaseConnection, authUserId, authFamilyId, familyCode, familyIsLocked);
+    await updateFamilyForUserIdFamilyId(databaseConnection, authUserId, authFamilyId, familyCode);
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {

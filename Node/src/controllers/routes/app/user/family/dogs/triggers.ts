@@ -323,6 +323,7 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
 
     await updateTriggersForTriggers(databaseConnection, triggers);
 
+    // TODO return update triggers
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
@@ -355,6 +356,7 @@ async function deleteTrigger(req: express.Request, res: express.Response): Promi
       authUserId,
     );
 
+    // TODO return deleted trigger uuids
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {

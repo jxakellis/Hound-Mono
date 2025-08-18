@@ -46,9 +46,9 @@ async function deleteFamily(databaseConnection: Queryable, familyId: string, fam
       databaseConnection,
       `INSERT INTO previousFamilies
           (
-            familyId, familyHeadUserId, familyCode, familyIsLocked, familyAccountCreationDate, familyAccountDeletionDate
+            familyId, familyHeadUserId, familyCode, familyAccountCreationDate, familyAccountDeletionDate
             )
-            SELECT familyId, familyHeadUserId, familyCode, familyIsLocked, familyAccountCreationDate, UTC_TIMESTAMP(3)
+            SELECT familyId, familyHeadUserId, familyCode, familyAccountCreationDate, UTC_TIMESTAMP(3)
             FROM families f
             WHERE familyId = ?`,
       [familyId],

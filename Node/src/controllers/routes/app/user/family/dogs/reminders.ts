@@ -422,6 +422,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
       );
     });
 
+    // TODO return updated reminders
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
@@ -455,6 +456,7 @@ async function deleteReminder(req: express.Request, res: express.Response): Prom
       authUserId,
     );
 
+    // TODO return deleted reminder uuids
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {

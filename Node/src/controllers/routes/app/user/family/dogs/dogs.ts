@@ -102,6 +102,7 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
       dogCreatedBy: authUserId,
     });
 
+    // TODO return dog created
     return res.locals.hound.sendSuccessResponse({ legacy: { result: dogId }, data: { id: dogId } });
   }
   catch (error) {
@@ -140,6 +141,7 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
       dogLastModifiedBy: authUserId,
     });
 
+    // TODO return dog updated
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
@@ -169,6 +171,7 @@ async function deleteDog(req: express.Request, res: express.Response): Promise<v
 
     await deleteDogForFamilyIdDogUUID(databaseConnection, authFamilyId, authDog.authDog.dogUUID, authUserId);
 
+    // TODO return dog deleted uuid
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
