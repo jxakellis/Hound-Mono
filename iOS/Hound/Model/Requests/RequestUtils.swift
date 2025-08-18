@@ -55,7 +55,7 @@ enum ResponseBodyEnvelope<T: Decodable>: Decodable {
     case success(requestId: Int?, data: T)
     case failure(requestId: Int?, error: ResponseError)
 
-    // TOODO what happens if this initializer throws? do we catc that? where does this error goes and what happens
+    // TODO what happens if this initializer throws? do we catc that? where does this error goes and what happens
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: DynamicKey.self)
 
