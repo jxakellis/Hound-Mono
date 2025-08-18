@@ -186,7 +186,7 @@ final class ReminderTimingManager {
             reminder.resetForNextAlarm()
             didCompleteForReminderTimer(reminderUUID: reminder.reminderUUID, type: .disableIsSkippingTimer)
 
-            RemindersRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: reminderTimer.dogUUID, reminders: [reminder]) { responseStatusReminderUpdate, _ in
+            RemindersRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: reminderTimer.dogUUID, dogReminders: [reminder]) { responseStatusReminderUpdate, _ in
                 guard responseStatusReminderUpdate != .failureResponse else {
                     return
                 }

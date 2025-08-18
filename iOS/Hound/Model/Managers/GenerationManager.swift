@@ -80,7 +80,7 @@ enum GenerationManager {
                     return
                 }
 
-                LogsRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dog.dogUUID, log: log) { responseStatus, _ in
+                LogsRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dog.dogUUID, dogLogs: [log]) { responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         completionTracker.failedTask()
                         return

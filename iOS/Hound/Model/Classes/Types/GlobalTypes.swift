@@ -90,7 +90,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             GlobalTypes.reset()
         }
     }
-    
+
     static func reset() {
         GlobalTypes.shared = nil
         UserDefaults.standard.removeObject(forKey: Constant.Key.globalTypes.rawValue)

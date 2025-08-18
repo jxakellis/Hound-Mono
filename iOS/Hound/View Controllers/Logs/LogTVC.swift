@@ -144,7 +144,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             updateLikeButtonBadge(animated: true)
 
             button.isEnabled = false
-            LogsRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, log: log) { responseStatus, _ in
+            LogsRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogLogs: [log]) { responseStatus, _ in
                 button.isEnabled = true
                 // if success response or no response, then its fine and acceptable (offline mode can handle it)
                 guard responseStatus == .failureResponse else {

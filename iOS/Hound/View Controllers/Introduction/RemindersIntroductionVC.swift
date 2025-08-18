@@ -125,7 +125,7 @@ final class RemindersIntroductionVC: HoundViewController {
             }
 
             if !reminders.isEmpty {
-                RemindersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, reminders: reminders) { responseStatus, _ in
+                RemindersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogReminders: reminders) { responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         completionTracker.failedTask()
                         return

@@ -11,10 +11,6 @@ import Foundation
 enum DogsRequest {
     static var baseURL: URL { FamilyRequest.baseURL.appendingPathComponent("/dogs") }
 
-    /**
-     If query is successful, automatically combines client-side and server-side dogs and returns (dog, .successResponse)
-     If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse)
-     */
     @discardableResult static func get(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -48,34 +44,26 @@ enum DogsRequest {
             sourceFunction: sourceFunction,
             url: url,
             body: body
-        ) { responseBody, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(nil, responseStatus, error)
-                return
-            }
-
-            // Either completed successfully or no response from the server, we can proceed as usual
-
-            if responseStatus == .noResponse {
-                // If we got no response from a get request, then communicate to OfflineModeManager so it will sync the dogManager from the server when it begins to sync
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
             }
-            else if let newDogBody = responseBody?[Constant.Key.result.rawValue] as? [String: Any] {
-                // If we got a dogBody, use it. This can only happen if responseStatus != .noResponse.
-                completionHandler(Dog(fromBody: newDogBody, dogToOverride: dog.copy() as? Dog), responseStatus, error)
+
+            guard result.status != .failureResponse else {
+                completionHandler(nil, result.status, result.houndError)
                 return
             }
 
-            // Either no response or no new, updated information from the Hound server
-            completionHandler(dog, responseStatus, error)
+            if case let .success(_, data)? = result.envelope,
+               let newDogBody = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
+                completionHandler(Dog(fromBody: newDogBody, dogToOverride: dog.copy() as? Dog), result.status, result.houndError)
+                return
+            }
+
+            completionHandler(dog, result.status, result.houndError)
         }
     }
 
-    /**
-     If query is successful, automatically combines client-side and server-side dogManagers and returns (dogManager, .successResponse)
-     If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse)
-     */
     @discardableResult static func get(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -102,37 +90,32 @@ enum DogsRequest {
             return nil
         }
 
-        // If the query is successful, we want new previousDogManagerSynchronization to be before the query took place. This ensures that any changes that might have occured DURING our query will be synced at a future date.
-        let previousDogManagerSynchronization = Date()
-
         return RequestUtils.genericGetRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: url,
             body: [:]
-        ) { responseBody, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(nil, responseStatus, error)
-                return
-            }
-
-            // Either completed successfully or no response from the server, we can proceed as usual
-
-            if responseStatus == .noResponse {
-                // If we got no response from a get request, then communicate to OfflineModeManager so it will sync the dogManager from the server when it begins to sync
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
             }
-            else if let dogBodies = responseBody?[Constant.Key.result.rawValue] as? [[String: Any]] {
-                // If we got dogBodies, use them. This can only happen if responseStatus != .noResponse.
-                LocalConfiguration.previousDogManagerSynchronization = previousDogManagerSynchronization
 
-                completionHandler(DogManager(fromDogBodies: dogBodies, dogManagerToOverride: dogManager.copy() as? DogManager), responseStatus, error)
+            guard result.status != .failureResponse else {
+                completionHandler(nil, result.status, result.houndError)
                 return
             }
 
-            // Either no response or no new, updated information from the Hound server
-            completionHandler(dogManager, responseStatus, error)
+            if case let .success(_, data)? = result.envelope,
+               let newDogBodies = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                completionHandler(
+                    DogManager(fromDogBodies: newDogBodies, dogManagerToOverride: dogManager.copy() as? DogManager),
+                    result.status,
+                    result.houndError
+                )
+                return
+            }
+
+            completionHandler(dogManager, result.status, result.houndError)
         }
     }
 
@@ -153,33 +136,25 @@ enum DogsRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { responseBody, responseStatus, error in
-            // As long as we got a response from the server, it no longers needs synced. Success or failure
-            if responseStatus != .noResponse {
-                dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: nil)
-            }
+        ) { (result: ResponseResult<JSONResponseData>) in
+            dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
 
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(responseStatus, error)
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
                 return
             }
 
-            // Either completed successfully or no response from the server, we can proceed as usual
             if let dogIcon = dog.dogIcon {
                 DogIconManager.addIcon(dogUUID: dog.dogUUID, dogIcon: dogIcon)
             }
 
-            if responseStatus == .noResponse {
-                // If we got no response, then mark the dog to be updated later
-                dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
-            }
-            else if let dogId = responseBody?[Constant.Key.result.rawValue] as? Int {
-                // If we got a dogId, use it. This can only happen if responseStatus != .noResponse.
+            if case let .success(_, data)? = result.envelope,
+               let dogId = data.toJSONResponseBody[Constant.Key.id.rawValue] as? Int {
                 dog.dogId = dogId
+                return
             }
 
-            completionHandler(responseStatus, error)
+            completionHandler(result.status, result.houndError)
         }
     }
 
@@ -200,29 +175,19 @@ enum DogsRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { _, responseStatus, error in
-            // As long as we got a response from the server, it no longers needs synced. Success or failure
-            if responseStatus != .noResponse {
-                dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: nil)
-            }
+        ) { (result: ResponseResult<JSONResponseData>) in
+            dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
 
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(responseStatus, error)
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
                 return
             }
 
-            // Either completed successfully or no response from the server, we can proceed as usual
             if let dogIcon = dog.dogIcon {
                 DogIconManager.addIcon(dogUUID: dog.dogUUID, dogIcon: dogIcon)
             }
 
-            if responseStatus == .noResponse {
-                // If we got no response, then mark the dog to be updated later
-                dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
-            }
-
-            completionHandler(responseStatus, error)
+            completionHandler(result.status, result.houndError)
         }
     }
 
@@ -243,22 +208,19 @@ enum DogsRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { _, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(responseStatus, error)
-                return
-            }
-
-            // Either completed successfully or no response from the server, we can proceed as usual
-            DogIconManager.removeIcon(dogUUID: dogUUID)
-
-            if responseStatus == .noResponse {
-                // If we got no response, then mark the dog to be deleted later
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .noResponse {
                 OfflineModeManager.shared.addDeletedObjectToQueue(object: OfflineModeDeletedDog(dogUUID: dogUUID, deletedDate: Date()))
             }
 
-            completionHandler(responseStatus, error)
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
+                return
+            }
+
+            DogIconManager.removeIcon(dogUUID: dogUUID)
+
+            completionHandler(result.status, result.houndError)
         }
     }
 }

@@ -124,7 +124,7 @@ enum PersistenceManager {
     static func clearStorageToRejoinFamily() {
         UserInformation.familyId = nil
         UserDefaults.standard.removeObject(forKey: Constant.Key.familyId.rawValue)
-        
+
         FamilyInformation.reset()
         LocalConfiguration.reset()
         LocalConfiguration.resetDogManager()

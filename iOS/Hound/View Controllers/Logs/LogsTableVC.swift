@@ -330,7 +330,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         LogsRequest.delete(
             errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: dogUUID,
-            logUUID: log.logUUID
+            logUUIDs: [log.logUUID]
         ) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 return

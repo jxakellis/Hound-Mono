@@ -8,14 +8,9 @@
 
 import Foundation
 
-/// Static word needed to conform to protocol. Enum preferred to a class as you can't instance an enum that is all static
 enum TransactionsRequest {
     static var baseURLWithoutParams: URL { FamilyRequest.baseURL.appendingPathComponent("/transactions") }
 
-    /**
-      If query is successful, automatically manages FamilyInformation.familySubscriptions and returns (true, .successResponse)
-      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult static func get(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -26,33 +21,19 @@ enum TransactionsRequest {
             sourceFunction: sourceFunction,
             url: baseURLWithoutParams,
             body: [:]
-        ) { responseBody, responseStatus, error in
-            switch responseStatus {
-            case .successResponse:
-                if let result = responseBody?[Constant.Key.result.rawValue] as? [JSONResponseBody] {
-                    FamilyInformation.clearAllFamilySubscriptions()
-                    for subscription in result {
-                        FamilyInformation.addFamilySubscription(subscription: Subscription(fromBody: subscription))
-                    }
-
-                    completionHandler(.successResponse, error)
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if case let .success(_, data)? = result.envelope,
+               let resultArr = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                FamilyInformation.clearAllFamilySubscriptions()
+                for subscription in resultArr {
+                    FamilyInformation.addFamilySubscription(subscription: Subscription(fromBody: subscription))
                 }
-                else {
-                    completionHandler(.failureResponse, error)
-                }
-            case .failureResponse:
-                completionHandler(responseStatus, error)
-            case .noResponse:
-                completionHandler(responseStatus, error)
             }
+
+            completionHandler(result.status, result.houndError)
         }
     }
 
-    /**
-      Sends a request with the user's base64 encoded appStoreRecieptURL for the user to create a subscription.
-      If query is successful, automatically manages FamilyInformation.familySubscriptions and returns (true, .successResponse)
-      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult static func create(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -80,23 +61,14 @@ enum TransactionsRequest {
             sourceFunction: sourceFunction,
             url: baseURLWithoutParams,
             body: body
-        ) { responseBody, responseStatus, error in
-            switch responseStatus {
-            case .successResponse:
-                if let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                    let familyActiveSubscription = Subscription(fromBody: result)
-                    FamilyInformation.addFamilySubscription(subscription: familyActiveSubscription)
-
-                    completionHandler(.successResponse, error)
-                }
-                else {
-                    completionHandler(.failureResponse, error)
-                }
-            case .failureResponse:
-                completionHandler(responseStatus, error)
-            case .noResponse:
-                completionHandler(responseStatus, error)
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if case let .success(_, data)? = result.envelope,
+               let row = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
+                let familyActiveSubscription = Subscription(fromBody: row)
+                FamilyInformation.addFamilySubscription(subscription: familyActiveSubscription)
             }
+
+            completionHandler(result.status, result.houndError)
         }
     }
 }

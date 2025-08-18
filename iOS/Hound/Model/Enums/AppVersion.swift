@@ -157,7 +157,7 @@ enum AppVersion: Comparable {
             return builder.buildAttributedString()
         case .v4_2_0:
             let builder = ReleaseNotesBuilder()
-            // TODO RELEASE NOTES
+            // TODO: RELEASE NOTES
             return builder.buildAttributedString()
         case .other:
             return NSAttributedString(string: "")

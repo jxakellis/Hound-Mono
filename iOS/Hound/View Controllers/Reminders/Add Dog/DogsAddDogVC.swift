@@ -380,7 +380,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
                 }
 
                 if createdReminders.count >= 1 {
-                    RemindersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, reminders: createdReminders) { responseStatusReminderCreate, _ in
+                    RemindersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogReminders: createdReminders) { responseStatusReminderCreate, _ in
                         guard responseStatusReminderCreate != .failureResponse else {
                             return
                         }
@@ -453,7 +453,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
             completionTracker.completedTask()
 
             if createdReminders.count >= 1 {
-                RemindersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, reminders: createdReminders) { responseStatusReminderCreate, _ in
+                RemindersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogReminders: createdReminders) { responseStatusReminderCreate, _ in
                     guard responseStatusReminderCreate != .failureResponse else {
                         completionTracker.failedTask()
                         return
@@ -474,7 +474,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
             }
 
             if updatedReminders.count >= 1 {
-                RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, reminders: updatedReminders) { responseStatusReminderUpdate, _ in
+                RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogReminders: updatedReminders) { responseStatusReminderUpdate, _ in
                     guard responseStatusReminderUpdate != .failureResponse else {
                         completionTracker.failedTask()
                         return

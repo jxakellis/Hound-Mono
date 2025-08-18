@@ -8,7 +8,6 @@
 
 import Foundation
 
-/// Wrapper for authentication related requests to the Hound server.
 enum AuthRequest {
     static var baseURL: URL { RequestUtils.baseURL.appendingPathComponent("/auth") }
 
@@ -25,15 +24,16 @@ enum AuthRequest {
             url: baseURL.appendingPathComponent("google"),
             body: body,
             requiresAuth: false
-        ) { responseBody, responseStatus, error in
+        ) { (result: ResponseResult<JSONResponseData>) in
             var access: String?
             var refresh: String?
-            if responseStatus == .successResponse,
-               let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                access = result[Constant.Key.accessToken.rawValue] as? String
-                refresh = result[Constant.Key.refreshToken.rawValue] as? String
+            if result.status == .successResponse,
+               case let .success(_, data)? = result.envelope {
+                let body = data.toJSONResponseBody
+                access = body[Constant.Key.accessToken.rawValue] as? String
+                refresh = body[Constant.Key.refreshToken.rawValue] as? String
             }
-            completionHandler(access, refresh, responseStatus, error)
+            completionHandler(access, refresh, result.status, result.houndError)
         }
     }
 
@@ -50,15 +50,16 @@ enum AuthRequest {
             url: baseURL.appendingPathComponent("apple"),
             body: body,
             requiresAuth: false
-        ) { responseBody, responseStatus, error in
+        ) { (result: ResponseResult<JSONResponseData>) in
             var access: String?
             var refresh: String?
-            if responseStatus == .successResponse,
-               let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                access = result[Constant.Key.accessToken.rawValue] as? String
-                refresh = result[Constant.Key.refreshToken.rawValue] as? String
+            if result.status == .successResponse,
+               case let .success(_, data)? = result.envelope {
+                let body = data.toJSONResponseBody
+                access = body[Constant.Key.accessToken.rawValue] as? String
+                refresh = body[Constant.Key.refreshToken.rawValue] as? String
             }
-            completionHandler(access, refresh, responseStatus, error)
+            completionHandler(access, refresh, result.status, result.houndError)
         }
     }
 
@@ -75,15 +76,16 @@ enum AuthRequest {
             url: baseURL.appendingPathComponent("refresh"),
             body: body,
             requiresAuth: false
-        ) { responseBody, responseStatus, error in
+        ) { (result: ResponseResult<JSONResponseData>) in
             var access: String?
             var refresh: String?
-            if responseStatus == .successResponse,
-               let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                access = result[Constant.Key.accessToken.rawValue] as? String
-                refresh = result[Constant.Key.refreshToken.rawValue] as? String
+            if result.status == .successResponse,
+               case let .success(_, data)? = result.envelope {
+                let body = data.toJSONResponseBody
+                access = body[Constant.Key.accessToken.rawValue] as? String
+                refresh = body[Constant.Key.refreshToken.rawValue] as? String
             }
-            completionHandler(access, refresh, responseStatus, error)
+            completionHandler(access, refresh, result.status, result.houndError)
         }
     }
 
@@ -100,8 +102,8 @@ enum AuthRequest {
             sourceFunction: sourceFunction,
             url: baseURL.appendingPathComponent("logout"),
             body: body
-        ) { _, responseStatus, error in
-            completionHandler(responseStatus, error)
+        ) { (result: ResponseResult<JSONResponseData>) in
+            completionHandler(result.status, result.houndError)
         }
     }
 
@@ -115,13 +117,13 @@ enum AuthRequest {
             sourceFunction: sourceFunction,
             url: baseURL.appendingPathComponent("userId"),
             body: [:]
-        ) { responseBody, responseStatus, error in
+        ) { (result: ResponseResult<JSONResponseData>) in
             var userId: String?
-            if responseStatus == .successResponse,
-               let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                userId = result[Constant.Key.userId.rawValue] as? String
+            if result.status == .successResponse,
+               case let .success(_, data)? = result.envelope {
+                userId = data.toJSONResponseBody[Constant.Key.id.rawValue] as? String
             }
-            completionHandler(userId, responseStatus, error)
+            completionHandler(userId, result.status, result.houndError)
         }
     }
 }

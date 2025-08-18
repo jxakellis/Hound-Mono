@@ -146,6 +146,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
         singleLog.logActionTypeId,
         singleLog.logCustomActionName,
       );
+      // TODO this should return the log itself and not the id
       return res.locals.hound.sendSuccessResponse(({ legacy: { result: logId }, data: { id: logId } }));
     }
 

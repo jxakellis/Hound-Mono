@@ -69,7 +69,7 @@ final class UserConfiguration: UserDefaultPersistable {
         UserConfiguration.silentModeStartMinute = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationSilentModeStartMinute.rawValue) as? Int ?? UserConfiguration.silentModeStartMinute
         UserConfiguration.silentModeEndMinute = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationSilentModeEndMinute.rawValue) as? Int ?? UserConfiguration.silentModeEndMinute
     }
-    
+
     static func reset() {
         UserConfiguration.interfaceStyle = defaultInterfaceStyle
         UserConfiguration.measurementSystem = defaultMeasurementSystem
@@ -163,7 +163,7 @@ final class UserConfiguration: UserDefaultPersistable {
             NotificationCenter.default.post(name: .didUpdateUserInterfaceStyle, object: nil)
         }
     }
-    
+
     private static var defaultMeasurementSystem: MeasurementSystem = {
         if #available(iOS 16, *) {
             switch Locale.current.measurementSystem {
@@ -181,6 +181,7 @@ final class UserConfiguration: UserDefaultPersistable {
             return Locale.current.usesMetricSystem ? .metric : .imperial
         }
     }()
+
     static var measurementSystem: MeasurementSystem = defaultMeasurementSystem
 
     private static var defaultIsHapticsEnabled: Bool = true

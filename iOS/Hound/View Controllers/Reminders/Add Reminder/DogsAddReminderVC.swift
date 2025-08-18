@@ -185,7 +185,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
             RemindersRequest.update(
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: reminderToUpdateDogUUID,
-                reminders: [reminder],
+                dogReminders: [reminder],
                 completionHandler: completionHandler
             )
         }
@@ -193,7 +193,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
             RemindersRequest.create(
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: reminderToUpdateDogUUID,
-                reminders: [reminder],
+                dogReminders: [reminder],
                 completionHandler: completionHandler
             )
         }
@@ -221,7 +221,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
         RemindersRequest.create(
             errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: reminderToUpdateDogUUID,
-            reminders: [duplicateReminder]
+            dogReminders: [duplicateReminder]
         ) { [weak self] responseStatus, _ in
             guard let self = self else { return }
             view.isUserInteractionEnabled = true

@@ -8,13 +8,9 @@
 
 import Foundation
 
-/// Static word needed to conform to protocol. Enum preferred to a class as you can't instance an enum that is all static
 enum GlobalTypesRequest {
     static var baseURL: URL { RequestUtils.baseURL.appendingPathComponent("/globalTypes") }
-    /**
-     If query is successful, automatically sets up UserInformation and UserConfiguration and returns (true, .successResponse)
-     If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
+
     @discardableResult static func get(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -26,22 +22,23 @@ enum GlobalTypesRequest {
             url: baseURL,
             body: [:],
             requiresAuth: false
-        ) { responseBody, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                completionHandler(responseStatus, error)
+        ) { (result: ResponseResult<JSONResponseData>) in
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
                 return
             }
 
-            if let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                GlobalTypes.shared = GlobalTypes(fromBody: result)
+            if case let .success(_, data)? = result.envelope,
+               let body = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? JSONResponseBody {
+                GlobalTypes.shared = GlobalTypes(fromBody: body)
             }
 
             guard GlobalTypes.shared != nil else {
-                completionHandler(.failureResponse, error)
+                completionHandler(.failureResponse, result.houndError)
                 return
             }
 
-            completionHandler(responseStatus, error)
+            completionHandler(result.status, result.houndError)
         }
     }
 }

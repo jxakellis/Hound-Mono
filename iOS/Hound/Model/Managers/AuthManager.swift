@@ -66,7 +66,7 @@ enum AuthManager: UserDefaultPersistable {
         accessToken = nil
         refreshToken = nil
         accessTokenExpiration = nil
-        
+
         UserDefaults.standard.removeObject(forKey: Constant.Key.signInMethod.rawValue)
         keychain.delete(Constant.Key.idToken.rawValue)
         keychain.delete(Constant.Key.accessToken.rawValue)
@@ -203,7 +203,7 @@ enum AuthManager: UserDefaultPersistable {
     /// account for potential clock skew and proactively refresh the token.
     /// Returns true in the completion handler if a valid token is available.
     static func ensureAccessTokenValid(completion: @escaping (Bool) -> Void) {
-        if  AuthManager.accessToken != nil,
+        if AuthManager.accessToken != nil,
            let exp = AuthManager.accessTokenExpiration,
            exp > Date().addingTimeInterval(30) {
             completion(true)
@@ -339,7 +339,7 @@ enum AuthManager: UserDefaultPersistable {
               let exp = json["exp"] as? Int else { return nil }
         return exp
     }
-    
+
     private static func forceUserToReLogin() {
         PersistenceManager.clearStorageToReloginToAccount()
 
@@ -347,5 +347,4 @@ enum AuthManager: UserDefaultPersistable {
             currentPresentedViewController.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
         }
     }
-    
 }

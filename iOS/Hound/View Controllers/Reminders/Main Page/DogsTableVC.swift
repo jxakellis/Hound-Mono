@@ -394,7 +394,7 @@ final class DogsTableVC: HoundTableViewController {
                     self.tableView.reloadData()
                 }
 
-                LogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, log: log) { responseStatusLogCreate, _ in
+                LogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogLogs: [log]) { responseStatusLogCreate, _ in
                     guard responseStatusLogCreate != .failureResponse else {
                         return
                     }
@@ -416,7 +416,7 @@ final class DogsTableVC: HoundTableViewController {
 
                     if !createdReminders.isEmpty {
                         // silently try to create trigger reminders
-                        RemindersRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminders: createdReminders) { responseStatus, _ in
+                        RemindersRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogReminders: createdReminders) { responseStatus, _ in
                             guard responseStatus != .failureResponse else {
                                 return
                             }
@@ -441,7 +441,7 @@ final class DogsTableVC: HoundTableViewController {
             reminder.enableIsSkipping(skippedDate: Date())
 
             // make request to the server, if successful then we persist the data. If there is an error, then we discard to data to keep client and server in sync (as server wasn't able to update)
-            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminders: [reminder]) { responseStatusReminderUpdate, _ in
+            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminder]) { responseStatusReminderUpdate, _ in
                 guard responseStatusReminderUpdate != .failureResponse else {
                     return
                 }
@@ -459,7 +459,7 @@ final class DogsTableVC: HoundTableViewController {
 
                 if !createdReminders.isEmpty {
                     // silently try to create trigger reminders
-                    RemindersRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminders: createdReminders) { responseStatus, _ in
+                    RemindersRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogReminders: createdReminders) { responseStatus, _ in
                         guard responseStatus != .failureResponse else {
                             return
                         }
@@ -489,7 +489,7 @@ final class DogsTableVC: HoundTableViewController {
         reminder.enableIsSkipping(skippedDate: Date())
 
         // make request to the server, if successful then we persist the data. If there is an error, then we discard to data to keep client and server in sync (as server wasn't able to update)
-        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminders: [reminder]) { responseStatusReminderUpdate, _ in
+        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminder]) { responseStatusReminderUpdate, _ in
             guard responseStatusReminderUpdate != .failureResponse else {
                 return
             }
@@ -534,7 +534,7 @@ final class DogsTableVC: HoundTableViewController {
         reminder.disableIsSkipping()
 
         // make request to the server, if successful then we persist the data. If there is an error, then we discard to data to keep client and server in sync (as server wasn't able to update)
-        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, reminders: [reminder]) { responseStatusReminderUpdate, _ in
+        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogReminders: [reminder]) { responseStatusReminderUpdate, _ in
             guard responseStatusReminderUpdate != .failureResponse else {
                 return
             }
@@ -549,7 +549,7 @@ final class DogsTableVC: HoundTableViewController {
             }
 
             // log to remove from unlog event. Attempt to delete the log server side
-            LogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, logUUID: logToRemove.logUUID) { responseStatusLogDelete, _ in
+            LogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, logUUIDs: [logToRemove.logUUID]) { responseStatusLogDelete, _ in
                 guard responseStatusLogDelete != .failureResponse else {
                     return
                 }

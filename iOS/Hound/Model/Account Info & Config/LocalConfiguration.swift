@@ -111,7 +111,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         LocalConfiguration.latestAppVersion =
             UserDefaults.standard.value(forKey: Constant.Key.latestAppVersion.rawValue) as? String ?? LocalConfiguration.latestAppVersion
     }
-    
+
     static func reset() {
         resetDogManager()
         LocalConfiguration.localPreviousLogCustomActionNames = []
@@ -125,7 +125,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         LocalConfiguration.localHasCompletedRemindersIntroductionViewController = false
         LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController = false
         LocalConfiguration.latestAppVersion = nil
-        
+
         UserDefaults.standard.removeObject(forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
@@ -133,13 +133,13 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.latestAppVersion.rawValue)
     }
-    
+
     static func resetDogManager() {
         LocalConfiguration.previousDogManagerSynchronization = nil
         LocalConfiguration.globalDogManager = nil
         UserDefaults.standard.removeObject(forKey: Constant.Key.previousDogManagerSynchronization.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.dogManager.rawValue)
-        
+
         OfflineModeManager.reset()
     }
 

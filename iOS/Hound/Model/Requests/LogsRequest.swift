@@ -12,10 +12,15 @@ enum LogsRequest {
     static var baseURL: URL { DogsRequest.baseURL.appendingPathComponent("/logs") }
     static var baseURLForLike: URL { baseURL.appendingPathComponent("/like") }
 
-    /**
-     If query is successful, automatically combines client-side and server-side logs and returns (log, .successResponse)
-     If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse)
-     */
+    private static func createBody(dogUUID: UUID, dogLogs: [Log]) -> JSONRequestBody {
+        let logBodies = dogLogs.map { $0.createBody(dogUUID: dogUUID) }
+
+        let body: JSONRequestBody = [Constant.Key.dogLogs.rawValue: .array(
+            logBodies.map { .object($0.compactMapValues { $0 }) }
+        )]
+        return body
+    }
+
     @discardableResult static func get(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -30,150 +35,166 @@ enum LogsRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { responseBody, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(nil, responseStatus, error)
-                return
-            }
-
-            // Either completed successfully or no response from the server, we can proceed as usual
-
-            if responseStatus == .noResponse {
-                // If we got no response from a get request, then communicate to OfflineModeManager so it will sync the dogManager from the server when it begins to sync
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
             }
-            else if let logBody = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                // If we got a logBody, use it. This can only happen if responseStatus != .noResponse.
-                completionHandler(Log(fromBody: logBody, logToOverride: log.copy() as? Log), responseStatus, error)
+
+            guard result.status != .failureResponse else {
+                completionHandler(nil, result.status, result.houndError)
                 return
             }
 
-            // Either no response or no new, updated information from the Hound server
-            completionHandler(log, responseStatus, error)
+            var logsBody: [JSONResponseBody]?
+            if case let .success(_, data)? = result.envelope {
+                let json = data.toJSONResponseBody
+                if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                    logsBody = array
+                }
+                else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
+                    logsBody = [single]
+                }
+            }
+
+            if let logBody = logsBody?.first {
+                completionHandler(Log(fromBody: logBody, logToOverride: log.copy() as? Log), result.status, result.houndError)
+                return
+            }
+
+            completionHandler(log, result.status, result.houndError)
         }
     }
 
-    /**
-     If query is successful, automatically assigns logId to log and returns (true, .successResponse)
-     If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult static func create(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
-        log: Log,
+        dogLogs: [Log],
         completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        let body = log.createBody(dogUUID: dogUUID)
+        guard !dogLogs.isEmpty else {
+            completionHandler(.successResponse, nil)
+            return nil
+        }
+
+        let body = createBody(dogUUID: dogUUID, dogLogs: dogLogs)
 
         return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { responseBody, responseStatus, error in
-            // As long as we got a response from the server, it no longers needs synced. Success or failure
-            if responseStatus != .noResponse {
-                log.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: nil)
+        ) { (result: ResponseResult<JSONResponseData>) in
+            for log in dogLogs {
+                log.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(responseStatus, error)
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
                 return
             }
 
-            // Either completed successfully or no response from the server, we can proceed as usual
-
-            if responseStatus == .noResponse {
-                // If we got no response, then mark the log to be updated later
-                log.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
+            var dogsBody: [JSONResponseBody]?
+            if case let .success(_, data)? = result.envelope {
+                let json = data.toJSONResponseBody
+                if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                    dogsBody = array
+                }
+                else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
+                    dogsBody = [single]
+                }
             }
-            else if let logId = responseBody?[Constant.Key.result.rawValue] as? Int {
-                // If we got a logId, use it. This can only happen if responseStatus != .noResponse.
-                log.logId = logId
+
+            if let bodies = dogsBody {
+                for body in bodies {
+                    guard let id = body[Constant.Key.logId.rawValue] as? Int,
+                          let uuidString = body[Constant.Key.logUUID.rawValue] as? String,
+                          let uuid = UUID.fromString(UUIDString: uuidString) else { continue }
+                    dogLogs.first(where: { $0.logUUID == uuid })?.logId = id
+                }
             }
 
-            completionHandler(responseStatus, error)
+            completionHandler(result.status, result.houndError)
         }
     }
 
-    /**
-     If query is successful, automatically DEFAULT-DOES-NOTHING and returns (true, .successResponse)
-     If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult static func update(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
-        log: Log,
+        dogLogs: [Log],
         completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        let body = log.createBody(dogUUID: dogUUID)
+        guard dogLogs.count >= 1 else {
+            completionHandler(.successResponse, nil)
+            return nil
+        }
 
-        // make put request, assume body valid as constructed with function
+        let body = createBody(dogUUID: dogUUID, dogLogs: dogLogs)
+
         return RequestUtils.genericPutRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { _, responseStatus, error in
-            // As long as we got a response from the server, it no longers needs synced. Success or failure
-            if responseStatus != .noResponse {
-                log.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: nil)
+        ) { (result: ResponseResult<JSONResponseData>) in
+            for log in dogLogs {
+                log.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(responseStatus, error)
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
                 return
             }
 
-            if responseStatus == .noResponse {
-                // If we got no response, then mark the log to be updated later
-                log.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
-            }
-
-            completionHandler(responseStatus, error)
+            completionHandler(result.status, result.houndError)
         }
     }
 
-    /**
-     If query is successful, automatically DEFAULT-DOES-NOTHING and returns (true, .successResponse)
-     If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult static func delete(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
-        logUUID: UUID,
+        logUUIDs: [UUID],
         completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        var body: JSONRequestBody = [:]
-        body[Constant.Key.dogUUID.rawValue] = .string(dogUUID.uuidString)
-        body[Constant.Key.logUUID.rawValue] = .string(logUUID.uuidString)
+        guard logUUIDs.count >= 1 else {
+            completionHandler(.successResponse, nil)
+            return nil
+        }
+
+        let body: JSONRequestBody = {
+            var logBodies: [JSONRequestBody] = []
+            for UUID in logUUIDs {
+                var entry: JSONRequestBody = [:]
+                entry[Constant.Key.dogUUID.rawValue] = .string(dogUUID.uuidString)
+                entry[Constant.Key.logUUID.rawValue] = .string(UUID.uuidString)
+                logBodies.append(entry)
+            }
+            return [Constant.Key.dogLogs.rawValue: .array(
+                logBodies.map { .object($0.compactMapValues { $0 }) }
+            )]
+        }()
 
         return RequestUtils.genericDeleteRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { _, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(responseStatus, error)
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .noResponse {
+                for uuid in logUUIDs {
+                    OfflineModeManager.shared.addDeletedObjectToQueue(
+                        object: OfflineModeDeletedLog(dogUUID: dogUUID, logUUID: uuid, deletedDate: Date())
+                    )
+                }
+            }
+
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
                 return
             }
-
-            // Either completed successfully or no response from the server, we can proceed as usual
-
-            if responseStatus == .noResponse {
-                // If we got no response, then mark the log to be deleted later
-                OfflineModeManager.shared.addDeletedObjectToQueue(object: OfflineModeDeletedLog(dogUUID: dogUUID, logUUID: logUUID, deletedDate: Date()))
-            }
-
-            completionHandler(responseStatus, error)
+            completionHandler(result.status, result.houndError)
         }
     }
 }

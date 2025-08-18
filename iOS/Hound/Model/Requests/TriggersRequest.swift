@@ -11,7 +11,6 @@ import Foundation
 enum TriggersRequest {
     static var baseURL: URL { DogsRequest.baseURL.appendingPathComponent("/dogTriggers") }
 
-    /// Returns an array of reminder trigger bodies under the key "dogTriggers".
     private static func createBody(
         dogUUID: UUID,
         dogTriggers: [Trigger]
@@ -23,15 +22,7 @@ enum TriggersRequest {
         )]
         return body
     }
-}
 
-extension TriggersRequest {
-    // MARK: - Public Functions
-
-    /**
-     If query is successful, combines client-side and server-side dogTriggers and returns (trigger, .successResponse).
-     If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse).
-     */
     @discardableResult static func get(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -50,59 +41,40 @@ extension TriggersRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { responseBody, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(nil, responseStatus, error)
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .noResponse {
+                OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
+            }
+
+            guard result.status != .failureResponse else {
+                completionHandler(nil, result.status, result.houndError)
                 return
             }
 
-            // Either completed successfully or no response from the server, we can proceed as usual
-            let triggersBody: [JSONResponseBody]? = {
-                if let array = responseBody?[Constant.Key.result.rawValue] as? [JSONResponseBody] {
-                    return array
+            var triggersBody: [JSONResponseBody]?
+            if case let .success(_, data)? = result.envelope {
+                let json = data.toJSONResponseBody
+                if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                    triggersBody = array
                 }
-                else if let single = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                    return [single]
+                else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
+                    triggersBody = [single]
                 }
-                else {
-                    return nil
-                }
-            }()
-
-            if responseStatus == .noResponse {
-                // If we got no response from a get request, then communicate to OfflineModeManager so it will sync the dogManager from the server when it begins to sync
-                OfflineModeManager.shared.didGetNoResponse(
-                    type: .dogManagerGet
-                )
             }
-            else if let triggerBody = triggersBody?.first {
-                // If we got a triggerBody, use it. This can only happen if responseStatus != .noResponse.
-                let override = trigger.copy() as? Trigger
+
+            if let triggerBody = triggersBody?.first {
                 completionHandler(
-                    Trigger(
-                        fromBody: triggerBody,
-                        triggerToOverride: override
-                    ),
-                    responseStatus,
-                    error
+                    Trigger(fromBody: triggerBody, triggerToOverride: trigger.copy() as? Trigger),
+                    result.status,
+                    result.houndError
                 )
                 return
             }
 
-            // Either no response or no new, updated information from the Hound server
-            completionHandler(
-                trigger,
-                responseStatus,
-                error
-            )
+            completionHandler(trigger, result.status, result.houndError)
         }
     }
 
-    /**
-     If query is successful, creates triggers and returns (.successResponse).
-     If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse).
-     */
     @discardableResult static func create(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -113,76 +85,49 @@ extension TriggersRequest {
             HoundError?
         ) -> Void
     ) -> Progress? {
-        // There should be triggers to actually create
         guard dogTriggers.count >= 1 else {
             completionHandler(.successResponse, nil)
             return nil
         }
 
-        let body = createBody(
-            dogUUID: dogUUID,
-            dogTriggers: dogTriggers
-        )
+        let body = createBody(dogUUID: dogUUID, dogTriggers: dogTriggers)
 
         return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { responseBody, responseStatus, error in
-            // As long as we got a response from the server, it no longers needs synced. Success or failure
-            if responseStatus != .noResponse {
-                for trigger in dogTriggers {
-                    trigger.offlineModeComponents
-                        .updateInitialAttemptedSyncDate(
-                            initialAttemptedSyncDate: nil
-                        )
-                }
+        ) { (result: ResponseResult<JSONResponseData>) in
+            for trigger in dogTriggers {
+                trigger.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(responseStatus, error)
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
                 return
             }
 
-            // Either completed successfully or no response from the server, we can proceed as usual
-            let triggersBody: [JSONResponseBody]? = {
-                if let array = responseBody?[Constant.Key.result.rawValue] as? [JSONResponseBody] {
-                    return array
+            var triggersBody: [JSONResponseBody]?
+            if case let .success(_, data)? = result.envelope {
+                let json = data.toJSONResponseBody
+                if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                    triggersBody = array
                 }
-                else if let single = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                    return [single]
-                }
-                else {
-                    return nil
-                }
-            }()
-
-            if responseStatus == .noResponse {
-                // If we got no response, then mark the triggers to be updated later
-                for trigger in dogTriggers {
-                    trigger.offlineModeComponents
-                        .updateInitialAttemptedSyncDate(
-                            initialAttemptedSyncDate: Date()
-                        )
+                else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
+                    triggersBody = [single]
                 }
             }
-            else if let bodies = triggersBody {
-                // For each body, get the UUID and id. We use the uuid to locate the reminder so we can assign it its id
+
+            if let bodies = triggersBody {
                 for body in bodies {
                     guard let id = body[Constant.Key.triggerId.rawValue] as? Int,
                           let uuidString = body[Constant.Key.triggerUUID.rawValue] as? String,
-                          let uuid = UUID.fromString(UUIDString: uuidString)
-                    else {
-                        continue
-                    }
-
+                          let uuid = UUID.fromString(UUIDString: uuidString) else { continue }
                     dogTriggers.first(where: { $0.triggerUUID == uuid })?.triggerId = id
                 }
             }
 
-            completionHandler(responseStatus, error)
+            completionHandler(result.status, result.houndError)
         }
     }
 
@@ -196,7 +141,6 @@ extension TriggersRequest {
             HoundError?
         ) -> Void
     ) -> Progress? {
-        // There should be reminders to actually update
         guard dogTriggers.count >= 1 else {
             completionHandler(.successResponse, nil)
             return nil
@@ -209,28 +153,17 @@ extension TriggersRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { _, responseStatus, error in
-            // As long as we got a response from the server, it no longers needs synced. Success or failure
-            if responseStatus != .noResponse {
-                for trigger in dogTriggers {
-                    trigger.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: nil)
-                }
+        ) { (result: ResponseResult<JSONResponseData>) in
+            for trigger in dogTriggers {
+                trigger.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(responseStatus, error)
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
                 return
             }
 
-            if responseStatus == .noResponse {
-                // If we got no response, then mark the reminders to be updated later
-                for trigger in dogTriggers {
-                    trigger.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
-                }
-            }
-
-            completionHandler(responseStatus, error)
+            completionHandler(result.status, result.houndError)
         }
     }
 
@@ -244,7 +177,6 @@ extension TriggersRequest {
             HoundError?
         ) -> Void
     ) -> Progress? {
-        // There should be reminders to actually delete
         guard triggerUUIDs.count >= 1 else {
             completionHandler(.successResponse, nil)
             return nil
@@ -268,28 +200,21 @@ extension TriggersRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { _, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(responseStatus, error)
-                return
-            }
-
-            // Either completed successfully or no response from the server, we can proceed as usual
-
-            if responseStatus == .noResponse {
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .noResponse {
                 for uuid in triggerUUIDs {
-                    OfflineModeManager.shared
-                        .addDeletedObjectToQueue(object:
-                            OfflineModeDeletedTrigger(
-                                dogUUID: dogUUID,
-                                triggerUUID: uuid,
-                                deletedDate: Date()
-                            ))
+                    OfflineModeManager.shared.addDeletedObjectToQueue(
+                        object: OfflineModeDeletedTrigger(dogUUID: dogUUID, triggerUUID: uuid, deletedDate: Date())
+                    )
                 }
             }
 
-            completionHandler(responseStatus, error)
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
+                return
+            }
+
+            completionHandler(result.status, result.houndError)
         }
     }
 }

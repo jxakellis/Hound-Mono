@@ -19,7 +19,7 @@ final class UserInformation: UserDefaultPersistable {
         UserDefaults.standard.set(UserInformation.userId, forKey: Constant.Key.userId.rawValue)
         UserDefaults.standard.set(UserInformation.familyId, forKey: Constant.Key.familyId.rawValue)
         UserDefaults.standard.set(UserInformation.userAppAccountToken, forKey: Constant.Key.userAppAccountToken.rawValue)
-        
+
         if let email = UserInformation.userEmail {
             keychain.set(email, forKey: Constant.Key.userEmail.rawValue)
         }
@@ -29,7 +29,6 @@ final class UserInformation: UserDefaultPersistable {
         if let lastName = UserInformation.userLastName {
             keychain.set(lastName, forKey: Constant.Key.userLastName.rawValue)
         }
-
     }
 
     static func retrieve() {
@@ -38,24 +37,24 @@ final class UserInformation: UserDefaultPersistable {
         UserInformation.userId = UserDefaults.standard.value(forKey: Constant.Key.userId.rawValue) as? String
         UserInformation.familyId = UserDefaults.standard.value(forKey: Constant.Key.familyId.rawValue) as? String
         UserInformation.userAppAccountToken = UserDefaults.standard.value(forKey: Constant.Key.userAppAccountToken.rawValue) as? String
-        
+
         UserInformation.userEmail = keychain.get(Constant.Key.userEmail.rawValue)
         UserInformation.userFirstName =
             keychain.get(Constant.Key.userFirstName.rawValue)
         UserInformation.userLastName =
             keychain.get(Constant.Key.userLastName.rawValue)
     }
-    
+
     static func reset() {
         UserInformation.userId = nil
         UserInformation.familyId = nil
         UserInformation.userAppAccountToken = nil
-        
+
         // Don't remove name/email. this is important as sign in with apple only provides this once.
 //        UserInformation.userEmail
 //        UserInformation.userFirstName
 //        UserInformation.userLastName
-        
+
         UserDefaults.standard.removeObject(forKey: Constant.Key.userId.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.familyId.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.userAppAccountToken.rawValue)
@@ -65,7 +64,7 @@ final class UserInformation: UserDefaultPersistable {
 
     static var userId: String?
 
-    // TODO FUTURE this should live in family information, not user information
+    // TODO: FUTURE this should live in family information, not user information
     static var familyId: String?
 
     static var userAppAccountToken: String?

@@ -192,7 +192,7 @@ final class ReminderAlarmManager {
         reminder.snoozeComponents.changeExecutionInterval(UserConfiguration.snoozeLength)
 
         // make request to the server, if successful then we persist the data. If there is an error, then we discard to data to keep client and server in sync (as server wasn't able to update)
-        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminders: [reminder]) { responseStatus, _ in
+        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminder]) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 return
             }
@@ -220,7 +220,7 @@ final class ReminderAlarmManager {
             reminder.resetForNextAlarm()
 
             // make request to the server, if successful then we persist the data. If there is an error, then we discard to data to keep client and server in sync (as server wasn't able to update)
-            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminders: [reminder]) { responseStatus, _ in
+            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminder]) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
                     return
                 }
@@ -244,7 +244,7 @@ final class ReminderAlarmManager {
         }
         else {
             reminder.resetForNextAlarm()
-            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminders: [reminder]) { responseStatus, _ in
+            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminder]) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
                     return
                 }

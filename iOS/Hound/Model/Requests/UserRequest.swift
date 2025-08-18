@@ -8,13 +8,9 @@
 
 import Foundation
 
-/// Static word needed to conform to protocol. Enum preferred to a class as you can't instance an enum that is all static
 enum UserRequest {
     static var baseURL: URL { RequestUtils.baseURL.appendingPathComponent("/user") }
-    /**
-     If query is successful, automatically sets up UserInformation and UserConfiguration and returns (true, .successResponse)
-     If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
+
     @discardableResult static func get(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -25,29 +21,25 @@ enum UserRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: [:]
-        ) { response in
-            guard responseStatus != .failureResponse else {
-                completionHandler(responseStatus, error)
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .noResponse {
+                OfflineModeManager.shared.didGetNoResponse(type: .userRequestGet)
+            }
+
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
                 return
             }
 
-            if responseStatus == .noResponse {
-                OfflineModeManager.shared.didGetNoResponse(type: .userRequestGet)
-            }
-            else if let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                UserInformation.setup(fromBody: result)
-                UserConfiguration.setup(fromBody: result)
+            if case let .success(_, data)? = result.envelope, let row = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
+                UserInformation.setup(fromBody: row)
+                UserConfiguration.setup(fromBody: row)
             }
 
-            completionHandler(responseStatus, error)
+            completionHandler(result.status, result.houndError)
         }
     }
 
-    /**
-     Creates a user's account on the server
-     If query is successful, automatically sets up UserInformation.userId and returns (true, .successResponse, requestId)
-     If query isn't successful, returns (false, .failureResponse, requestId) or (false, .noResponse, requestId)
-     */
     @discardableResult static func create(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -62,28 +54,15 @@ enum UserRequest {
             url: baseURL,
             body: body,
             requiresAuth: false
-        ) { responseBody, responseStatus, error in
-            switch responseStatus {
-            case .successResponse:
-                if let userId = responseBody?[Constant.Key.result.rawValue] as? String {
-                    UserInformation.userId = userId
-                    completionHandler(.successResponse, error)
-                }
-                else {
-                    completionHandler(.failureResponse, error)
-                }
-            case .failureResponse:
-                completionHandler(responseStatus, error)
-            case .noResponse:
-                completionHandler(responseStatus, error)
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if case let .success(_, data)? = result.envelope, let id = data.toJSONResponseBody[Constant.Key.id.rawValue] as? String {
+                UserInformation.userId = id
             }
+
+            completionHandler(result.status, result.houndError)
         }
     }
 
-    /**
-     If query is successful, automatically DEFAULT-DOES-NOTHING and returns (true, .successResponse)
-     If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult static func update(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -95,24 +74,20 @@ enum UserRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { _, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                completionHandler(responseStatus, error)
-                return
-            }
-
-            if responseStatus == .noResponse {
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .userRequestUpdate)
             }
 
-            completionHandler(responseStatus, error)
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
+                return
+            }
+
+            completionHandler(result.status, result.houndError)
         }
     }
 
-    /**
-     If query is successful, automatically invokes PersistenceManager.clearStorageToReloginToAccount() and returns (true, .successResponse)
-     If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult static func delete(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -124,16 +99,12 @@ enum UserRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { _, responseStatus, error in
-            switch responseStatus {
-            case .successResponse:
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .successResponse {
                 PersistenceManager.clearStorageToReloginToAccount()
-                completionHandler(responseStatus, error)
-            case .failureResponse:
-                completionHandler(responseStatus, error)
-            case .noResponse:
-                completionHandler(responseStatus, error)
             }
+
+            completionHandler(result.status, result.houndError)
         }
     }
 }

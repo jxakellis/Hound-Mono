@@ -15,7 +15,8 @@ final class OneTimeComponentsTests: XCTestCase {
         setenv("TZ", identifier, 1)
         NSTimeZone.resetSystemTimeZone()
         defer {
-            if let orig = original { setenv("TZ", orig, 1) } else { unsetenv("TZ") }
+            if let orig = original { setenv("TZ", orig, 1) }
+            else { unsetenv("TZ") }
             NSTimeZone.resetSystemTimeZone()
         }
         return try body()

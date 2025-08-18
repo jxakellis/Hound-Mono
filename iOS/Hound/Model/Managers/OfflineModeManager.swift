@@ -8,6 +8,7 @@
 
 import UIKit
 
+// TODO FUTURE have offline mode manager leverage our bulk api calls instead of 1 by 1
 protocol OfflineModeManagerDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
@@ -29,7 +30,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             }
         }
     }
-    
+
     static func reset() {
         OfflineModeManager.shared = OfflineModeManager()
         UserDefaults.standard.removeObject(forKey: Constant.Key.offlineModeManagerShared.rawValue)
@@ -425,7 +426,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
                 dogUUID: deletedLog.dogUUID,
-                logUUID: deletedLog.logUUID
+                logUUIDs: [deletedLog.logUUID]
             ) { responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
@@ -558,7 +559,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
                 dogUUID: syncNeededReminder.0,
-                reminders: [syncNeededReminder.1]
+                dogReminders: [syncNeededReminder.1]
             ) { responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
@@ -578,7 +579,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             errorAlert: .automaticallyAlertForNone,
             sourceFunction: .offlineModeManager,
             dogUUID: syncNeededReminder.0,
-            reminders: [syncNeededReminder.1]
+            dogReminders: [syncNeededReminder.1]
         ) { responseStatus, _ in
             guard responseStatus != .noResponse else {
                 self.noResponseForSync()
@@ -619,7 +620,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
                 dogUUID: syncNeededLog.0,
-                log: syncNeededLog.1
+                dogLogs: [syncNeededLog.1]
             ) { responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
@@ -639,7 +640,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             errorAlert: .automaticallyAlertForNone,
             sourceFunction: .offlineModeManager,
             dogUUID: syncNeededLog.0,
-            log: syncNeededLog.1
+            dogLogs: [syncNeededLog.1]
         ) { responseStatus, _ in
             guard responseStatus != .noResponse else {
                 self.noResponseForSync()

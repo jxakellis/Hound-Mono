@@ -109,7 +109,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             LogsRequest.delete(
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dogUUIDToUpdate,
-                logUUID: logToUpdate.logUUID
+                logUUIDs: [logToUpdate.logUUID]
             ) { responseStatus, _ in
                 guard responseStatus == .failureResponse else {
                     return
@@ -253,7 +253,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 RemindersRequest.create(
                     errorAlert: .automaticallyAlertForNone,
                     dogUUID: dogUUID,
-                    reminders: reminders
+                    dogReminders: reminders
                 ) { responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         return
@@ -279,7 +279,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             RemindersRequest.update(
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dogUUID,
-                reminders: [matchingReminder]
+                dogReminders: [matchingReminder]
             ) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
                     completionTracker.failedTask()
@@ -297,7 +297,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             LogsRequest.create(
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dogUUID,
-                log: logToAdd
+                dogLogs: [logToAdd]
             ) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
                     completionTracker.failedTask()
@@ -343,7 +343,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         LogsRequest.update(
             errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: dogUUID,
-            log: log
+            dogLogs: [log]
         ) { responseStatus, _ in
             self.saveLogButton.isLoading = false
             guard responseStatus != .failureResponse else {

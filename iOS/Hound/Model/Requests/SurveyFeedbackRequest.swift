@@ -12,11 +12,6 @@ import UIKit
 enum SurveyFeedbackRequest {
     static var baseURL: URL { FamilyRequest.baseURL.appendingPathComponent("/surveyFeedback") }
 
-    /**
-       Invoke function when user fills out the feedback survey for why they are cancelling their Hound+ subscription.
-       If query is successful, automatically DEFAULT-DOES-NOTHING and returns (true, .successResponse)
-       If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult static func create(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -32,11 +27,6 @@ enum SurveyFeedbackRequest {
         return create(errorAlert: errorAlert, sourceFunction: sourceFunction, body: body, completionHandler: completionHandler)
     }
 
-    /**
-       Invoke function when user fills out the feedback survey for their experience with Hound
-       If query is successful, automatically DEFAULT-DOES-NOTHING and returns (true, .successResponse)
-       If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult static func create(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -65,11 +55,6 @@ enum SurveyFeedbackRequest {
         }
     }
 
-    /**
-       Sends a generic surveyFeedback request to the Hound server, appending a variety of device metrics to the passed body
-       If query is successful, automatically DEFAULT-DOES-NOTHING and returns (true, .successResponse)
-       If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult private static func create(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -91,8 +76,8 @@ enum SurveyFeedbackRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { _, responseStatus, error in
-            completionHandler(responseStatus, error)
+        ) { (result: ResponseResult<JSONResponseData>) in
+            completionHandler(result.status, result.houndError)
         }
     }
 }

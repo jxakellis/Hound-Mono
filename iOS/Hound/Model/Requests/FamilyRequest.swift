@@ -8,14 +8,9 @@
 
 import Foundation
 
-/// Static word needed to conform to protocol. Enum preferred to a class as you can't instance an enum that is all static
 enum FamilyRequest {
     static var baseURL: URL { UserRequest.baseURL.appendingPathComponent("/family") }
 
-    /**
-     If query is successful, automatically sets up FamilyInformation and returns (true, .successResponse)
-     If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult static func get(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -26,28 +21,24 @@ enum FamilyRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: [:]
-        ) { responseBody, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                completionHandler(responseStatus, error)
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .noResponse {
+                OfflineModeManager.shared.didGetNoResponse(type: .familyRequestGet)
+            }
+
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
                 return
             }
 
-            if responseStatus == .noResponse {
-                OfflineModeManager.shared.didGetNoResponse(type: .familyRequestGet)
-            }
-            else if let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                FamilyInformation.setup(fromBody: result)
+            if case let .success(_, data)? = result.envelope, let row = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
+                FamilyInformation.setup(fromBody: row)
             }
 
-            completionHandler(responseStatus, error)
+            completionHandler(result.status, result.houndError)
         }
     }
 
-    /**
-     Sends a request for the user to create their own family.
-     If query is successful, automatically invokes PersistenceManager.clearStorageToRejoinFamily() and returns (true, .successResponse)
-     If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult static func create(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -58,24 +49,14 @@ enum FamilyRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: [:]
-        ) { _, responseStatus, error in
-            switch responseStatus {
-            case .successResponse:
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .successResponse {
                 PersistenceManager.clearStorageToRejoinFamily()
-                completionHandler(responseStatus, error)
-            case .failureResponse:
-                completionHandler(responseStatus, error)
-            case .noResponse:
-                completionHandler(responseStatus, error)
             }
+            completionHandler(result.status, result.houndError)
         }
     }
 
-    /**
-     Update specific piece(s) of the family
-     If query is successful, automatically invokes PersistenceManager.clearStorageToRejoinFamily() and returns (true, .successResponse)
-     If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult static func update(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -89,28 +70,18 @@ enum FamilyRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { _, responseStatus, error in
-            switch responseStatus {
-            case .successResponse:
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .successResponse {
                 if attemptingToJoinFamily {
                     // User successfully joined a new family
+                    // Must reset for new family (it's not guaranteed clearStorageToRejoinFamily was called if they were in a family before but now aren't, e.g. they were kicked)
                     PersistenceManager.clearStorageToRejoinFamily()
                 }
-                completionHandler(responseStatus, error)
-            case .failureResponse:
-                completionHandler(responseStatus, error)
-            case .noResponse:
-                completionHandler(responseStatus, error)
             }
+            completionHandler(result.status, result.houndError)
         }
     }
 
-    /**
-     If the user is a familyMember, lets the user leave the family.
-     If the user is a familyHead and are the only member, deletes the family.
-     If query is successful, automatically invokes PersistenceManager.clearStorageToRejoinFamily() and returns (true, .successResponse)
-     If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
-     */
     @discardableResult static func delete(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -122,16 +93,11 @@ enum FamilyRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { _, responseStatus, error in
-            switch responseStatus {
-            case .successResponse:
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .successResponse {
                 PersistenceManager.clearStorageToRejoinFamily()
-                completionHandler(responseStatus, error)
-            case .failureResponse:
-                completionHandler(responseStatus, error)
-            case .noResponse:
-                completionHandler(responseStatus, error)
             }
+            completionHandler(result.status, result.houndError)
         }
     }
 }

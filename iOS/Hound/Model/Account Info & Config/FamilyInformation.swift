@@ -15,7 +15,7 @@ final class FamilyInformation: UserDefaultPersistable {
     static func persist() {
         UserDefaults.standard.set(familyHeadUserId, forKey: Constant.Key.familyHeadUserId.rawValue)
         UserDefaults.standard.set(familyCode, forKey: Constant.Key.familyCode.rawValue)
-    
+
         if let dataPreviousFamilyMembers = try? NSKeyedArchiver.archivedData(withRootObject: previousFamilyMembers, requiringSecureCoding: false) {
             UserDefaults.standard.set(dataPreviousFamilyMembers, forKey: Constant.Key.previousFamilyMembers.rawValue)
         }
@@ -75,14 +75,14 @@ final class FamilyInformation: UserDefaultPersistable {
             HoundLogger.general.error("FamilyInformation.load: Failed to construct dataFamilyActiveSubscription or construct unarchiver for dataFamilyActiveSubscription")
         }
     }
-    
+
     static func reset() {
         familyHeadUserId = nil
         familyCode = nil
         previousFamilyMembers.removeAll()
         familyMembers.removeAll()
         familySubscriptions.removeAll()
-        
+
         UserDefaults.standard.removeObject(forKey: Constant.Key.familyHeadUserId.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.familyCode.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.previousFamilyMembers.rawValue)

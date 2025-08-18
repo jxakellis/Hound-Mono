@@ -8,7 +8,6 @@
 
 import Foundation
 
-/// Static wrapper for retrieving the latest app version from the server.
 enum LatestAppVersionRequest {
     static var baseURL: URL { RequestUtils.baseURL.appendingPathComponent("/latestVersion") }
 
@@ -23,19 +22,19 @@ enum LatestAppVersionRequest {
             url: baseURL,
             body: [:],
             requiresAuth: false
-        ) { responseBody, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                completionHandler(responseStatus, error)
+        ) { (result: ResponseResult<JSONResponseData>) in
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
                 return
             }
 
-            if let result = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody,
-               let version = result[Constant.Key.latestAppVersion.rawValue] as? String {
+            if case let .success(_, data)? = result.envelope,
+               let version = data.toJSONResponseBody[Constant.Key.latestAppVersion.rawValue] as? String {
                 LocalConfiguration.latestAppVersion = version
                 UserDefaults.standard.set(version, forKey: Constant.Key.latestAppVersion.rawValue)
             }
 
-            completionHandler(responseStatus, error)
+            completionHandler(result.status, result.houndError)
         }
     }
 }

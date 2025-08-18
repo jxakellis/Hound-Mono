@@ -11,35 +11,18 @@ import Foundation
 public enum KeyConstant: String {
     // MARK: API Response Body
 
-    // client and server
     case requestId
-    
+
     case data
-    
+    case id
+    case row
+    case rows
+
     case error
     case message
     case code
     case sourceFunctions
     case name
-    
-    /*
-     type ResponseBodyType = {
-         // all
-         requestId?: number
-         // success
-         data?: StringKeyDict
-         // failure
-         error?: {
-             message: string
-             code: string
-             sourceFunctions: string
-             name: string
-             // make this explicity undefined so we dont accidently include it
-             stack: undefined
-             debugInfo: undefined
-         }
-
-     */
 
     // MARK: Authentication
 
@@ -51,7 +34,6 @@ public enum KeyConstant: String {
 
     // MARK: Family Information
 
-    // client and server
     case familyHeadUserId
     case familyId
     case familyCode
@@ -63,26 +45,18 @@ public enum KeyConstant: String {
 
     // MARK: User Information
 
-    // client
-    case userMiddleName
-    case userNamePrefix
-    case userNameSuffix
-    case userNickname
-
-    // client and server
     case userId
     case userAppAccountToken
     case userEmail
     case userFirstName
     case userLastName
-    case userNotificationToken
 
     // MARK: User Configuration
 
-    // client
     case previousDogManagerSynchronization
 
-    // client and server
+    case userNotificationToken
+
     case userConfigurationInterfaceStyle
     case userConfigurationIsHapticsEnabled
     case userConfigurationMeasurementSystem
@@ -107,11 +81,9 @@ public enum KeyConstant: String {
 
     // MARK: App Store Purchase
 
-    // client
     case userPurchasedProduct
     case userPurchasedProductFromSubscriptionGroup20965379
 
-    // client and server
     case appStoreReceiptURL
     case transactionId
     case productId
@@ -139,19 +111,16 @@ public enum KeyConstant: String {
 
     // MARK: Dog Manager
 
-    // client
     case dogManager
     case dogs
 
     // MARK: Dog
 
-    // client
     case dogIcon
     case dogLogs
     case dogReminders
     case dogTriggers
 
-    // client and server
     case dogId
     case dogUUID
     case dogName
@@ -163,7 +132,6 @@ public enum KeyConstant: String {
 
     // MARK: Log
 
-    // client and server
     case logId
     case logUUID
     case logActionTypeId
@@ -285,23 +253,17 @@ public enum KeyConstant: String {
 
     // MARK: Snooze Components
 
-    // client
     case snoozeComponents
-    // client and server
     case snoozeExecutionInterval
 
     // MARK: Countdown Components
 
-    // client
     case countdownComponents
-    // client and server
     case countdownExecutionInterval
 
     // MARK: Weekly Components
 
-    // client
     case weeklyComponents
-    // client and server
     case weeklyZonedHour
     case weeklyZonedMinute
     case weeklyZonedSunday
@@ -315,9 +277,7 @@ public enum KeyConstant: String {
 
     // MARK: Monthly Components
 
-    // client
     case monthlyComponents
-    // client and server
     case monthlyZonedDay
     case monthlyZonedHour
     case monthlyZonedMinute
@@ -325,9 +285,7 @@ public enum KeyConstant: String {
 
     // MARK: One Time Components
 
-    // client
     case oneTimeComponents
-    // client and server
     case oneTimeDate
 
     // MARK: Survey Feedback
@@ -343,11 +301,12 @@ public enum KeyConstant: String {
     case surveyFeedbackAppExperienceNumberOfStars
     case surveyFeedbackAppExperienceFeedback
 
+    // MARK: Latest App Version
+
     case latestAppVersion
 
     // MARK: Local
 
-    // client
     case localIsNotificationAuthorized
 
     case localPreviousLogCustomActionNames

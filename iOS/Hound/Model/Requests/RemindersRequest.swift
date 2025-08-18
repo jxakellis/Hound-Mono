@@ -9,26 +9,17 @@
 import Foundation
 
 enum RemindersRequest {
-    static var baseURL: URL { DogsRequest.baseURL.appendingPathComponent("/reminders") }
+    static var baseURL: URL { DogsRequest.baseURL.appendingPathComponent("/dogReminders") }
 
-    /// Returns an array of reminder bodies under the key "reminders". E.g. { reminders : [{reminder1}, {reminder2}] }
-    private static func createBody(dogUUID: UUID, reminders: [Reminder]) -> JSONRequestBody {
-        let reminderBodies = reminders.map { $0.createBody(dogUUID: dogUUID) }
+    private static func createBody(dogUUID: UUID, dogReminders: [Reminder]) -> JSONRequestBody {
+        let reminderBodies = dogReminders.map { $0.createBody(dogUUID: dogUUID) }
 
         let body: JSONRequestBody = [Constant.Key.dogReminders.rawValue: .array(
             reminderBodies.map { .object($0.compactMapValues { $0 }) }
         )]
         return body
     }
-}
 
-extension RemindersRequest {
-    // MARK: - Public Functions
-
-    /**
-     If query is successful, automatically combines client-side and server-side reminders and returns (reminder, .successResponse)
-     If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse)
-     */
     @discardableResult static func get(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
@@ -43,114 +34,79 @@ extension RemindersRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { responseBody, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(nil, responseStatus, error)
-                return
-            }
-
-            // Either completed successfully or no response from the server, we can proceed as usual
-            let remindersBody: [JSONResponseBody]? = {
-                if let remindersBody = responseBody?[Constant.Key.result.rawValue] as? [JSONResponseBody] {
-                    return remindersBody
-                }
-                else if let reminderBody = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                    return [reminderBody]
-                }
-                else {
-                    return nil
-                }
-            }()
-
-            if responseStatus == .noResponse {
-                // If we got no response from a get request, then communicate to OfflineModeManager so it will sync the dogManager from the server when it begins to sync
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
             }
-            else if let reminderBody = remindersBody?.first {
-                // If we got a reminderBody, use it. This can only happen if responseStatus != .noResponse.
-                completionHandler(Reminder(fromBody: reminderBody, reminderToOverride: reminder.copy() as? Reminder), responseStatus, error)
+
+            guard result.status != .failureResponse else {
+                completionHandler(nil, result.status, result.houndError)
                 return
             }
 
-            // Either no response or no new, updated information from the Hound server
-            completionHandler(reminder, responseStatus, error)
+            var remindersBody: [JSONResponseBody]?
+            // TODO: we have a lot of .success optional decodes from envolope all throughout hound. however, this might be flawed. if an enveleop decode fails (when it should have succeeded) we silently fail and just dont update info. instead, we should detect then somehow and then print a warning message out. need to do this for every spot that decodes from envelope.
+            if case let .success(_, data)? = result.envelope {
+                let json = data.toJSONResponseBody
+                if let arr = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] { remindersBody = arr }
+ else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { remindersBody = [single] }
+            }
+
+            if let reminderBody = remindersBody?.first {
+                completionHandler(Reminder(fromBody: reminderBody, reminderToOverride: reminder.copy() as? Reminder), result.status, result.houndError)
+                return
+            }
+
+            completionHandler(reminder, result.status, result.houndError)
         }
     }
 
-    /**
-     If query is successful, automatically client-side and server-side reminders and returns (reminders, .successResponse)
-     If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse)
-     */
     @discardableResult static func create(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
-        reminders: [Reminder],
+        dogReminders: [Reminder],
         completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        // There should be reminders to actually create
-        guard reminders.count >= 1 else {
+        guard dogReminders.count >= 1 else {
             completionHandler(.successResponse, nil)
             return nil
         }
 
-        let body = createBody(dogUUID: dogUUID, reminders: reminders)
+        let body = createBody(dogUUID: dogUUID, dogReminders: dogReminders)
 
         return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { responseBody, responseStatus, error in
-            // As long as we got a response from the server, it no longers needs synced. Success or failure
-            if responseStatus != .noResponse {
-                for reminder in reminders {
-                    reminder.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: nil)
-                }
+        ) { (result: ResponseResult<JSONResponseData>) in
+            for reminder in dogReminders {
+                reminder.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(responseStatus, error)
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
                 return
             }
 
-            // Either completed successfully or no response from the server, we can proceed as usual
-            let remindersBody: [JSONResponseBody]? = {
-                if let remindersBody = responseBody?[Constant.Key.result.rawValue] as? [JSONResponseBody] {
-                    return remindersBody
-                }
-                else if let reminderBody = responseBody?[Constant.Key.result.rawValue] as? JSONResponseBody {
-                    return [reminderBody]
-                }
-                else {
-                    return nil
-                }
-            }()
-
-            if responseStatus == .noResponse {
-                // If we got no response, then mark the reminders to be updated later
-                for reminder in reminders {
-                    reminder.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
-                }
+            var remindersBody: [JSONResponseBody]?
+            if case let .success(_, data)? = result.envelope {
+                let json = data.toJSONResponseBody
+                if let arr = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] { remindersBody = arr }
+ else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { remindersBody = [single] }
             }
-            else if let remindersBody = remindersBody {
+
+            if let remindersBody = remindersBody {
                 for reminderBody in remindersBody {
-                    // For each reminderBody, get the reminderUUID and reminderId. We use the reminderUUID to locate the reminder so we can assign it its reminderId
-                    guard let reminderId = reminderBody[Constant.Key.reminderId.rawValue] as? Int, let reminderUUID = UUID.fromString(UUIDString: reminderBody[Constant.Key.reminderUUID.rawValue] as? String) else {
-                        continue
-                    }
-
-                    let reminder = reminders.first { reminder in
-                        reminder.reminderUUID == reminderUUID
-                    }
-
+                    guard let reminderId = reminderBody[Constant.Key.reminderId.rawValue] as? Int,
+                          let reminderUUID = UUID.fromString(UUIDString: reminderBody[Constant.Key.reminderUUID.rawValue] as? String) else { continue }
+                    let reminder = dogReminders.first { $0.reminderUUID == reminderUUID }
                     reminder?.reminderId = reminderId
                 }
             }
 
-            completionHandler(responseStatus, error)
+            completionHandler(result.status, result.houndError)
         }
     }
 
@@ -158,44 +114,32 @@ extension RemindersRequest {
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
-        reminders: [Reminder],
+        dogReminders: [Reminder],
         completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        // There should be reminders to actually update
-        guard reminders.count >= 1 else {
+        guard dogReminders.count >= 1 else {
             completionHandler(.successResponse, nil)
             return nil
         }
 
-        let body = createBody(dogUUID: dogUUID, reminders: reminders)
+        let body = createBody(dogUUID: dogUUID, dogReminders: dogReminders)
 
         return RequestUtils.genericPutRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { _, responseStatus, error in
-            // As long as we got a response from the server, it no longers needs synced. Success or failure
-            if responseStatus != .noResponse {
-                for reminder in reminders {
-                    reminder.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: nil)
-                }
+        ) { (result: ResponseResult<JSONResponseData>) in
+            for reminder in dogReminders {
+                reminder.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(responseStatus, error)
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
                 return
             }
 
-            if responseStatus == .noResponse {
-                // If we got no response, then mark the reminders to be updated later
-                for reminder in reminders {
-                    reminder.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
-                }
-            }
-
-            completionHandler(responseStatus, error)
+            completionHandler(result.status, result.houndError)
         }
     }
 
@@ -206,7 +150,6 @@ extension RemindersRequest {
         reminderUUIDs: [UUID],
         completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        // There should be reminders to actually delete
         guard reminderUUIDs.count >= 1 else {
             completionHandler(.successResponse, nil)
             return nil
@@ -230,23 +173,21 @@ extension RemindersRequest {
             sourceFunction: sourceFunction,
             url: baseURL,
             body: body
-        ) { _, responseStatus, error in
-            guard responseStatus != .failureResponse else {
-                // If there was a failureResponse, there was something purposefully wrong with the request
-                completionHandler(responseStatus, error)
-                return
-            }
-
-            // Either completed successfully or no response from the server, we can proceed as usual
-
-            if responseStatus == .noResponse {
-                // If we got no response, then mark the reminder to be deleted later
+        ) { (result: ResponseResult<JSONResponseData>) in
+            if result.status == .noResponse {
                 for reminderUUID in reminderUUIDs {
-                    OfflineModeManager.shared.addDeletedObjectToQueue(object: OfflineModeDeletedReminder(dogUUID: dogUUID, reminderUUID: reminderUUID, deletedDate: Date()))
+                    OfflineModeManager.shared.addDeletedObjectToQueue(
+                        object: OfflineModeDeletedReminder(dogUUID: dogUUID, reminderUUID: reminderUUID, deletedDate: Date())
+                    )
                 }
             }
 
-            completionHandler(responseStatus, error)
+            guard result.status != .failureResponse else {
+                completionHandler(result.status, result.houndError)
+                return
+            }
+
+            completionHandler(result.status, result.houndError)
         }
     }
 }
