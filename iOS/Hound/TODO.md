@@ -37,6 +37,9 @@ API SCHEMA FORMAT CHANGES
     
 - 24 HOUR TIME/CLOCK SETTING
 
+- OFFLINE MODE MANAGER FOR EVERYTHING
+    - have it also sync user config changes too so settings work
+
 - VISUAL CHANGES IMMEDIATELY FOR API CALLS
     - on almost all api calls we wait to update the UI (e.g. add/remove element) until call completes
     - ideally we should do that automatically, then, if it fails (aka != success && != no response), we revert the change
