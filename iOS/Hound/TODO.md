@@ -6,31 +6,7 @@ GOOGLE SIGN-IN
 SERVER SIDE APPLE ID VERIFICATION
 BATCH LOG UPDATES
 SERVER SHOULD SEND LATEST VERSION
-
-WIP
-- PREPARE FUTURE VERSIONS FOR SCHEAM CHANGES IN API RESPONS
-    - instead of being { message: ""} or { result: "" }, make it more flexible
-    - right now we cause the api response to be tightly coupled and not allow passage of extra data
-     change all decoding to support legacy and future
-     OLD OLD OLD
-     {
-        message: ""
-    }
-    { 
-        result: ""
-    }
-    { 
-        result: INSERT ID OF ITEM / ITEM ITSELF / ARRAY OF ITEMS
-    }
-    NEW NEW NEW
-    {
-        "message": ""
-        "data": 
-            { 
-                dog/dogs/log/user:
-            }
-        "other shit": {}
-    }
+API SCHEMA FORMAT CHANGES
 
 ---
 
