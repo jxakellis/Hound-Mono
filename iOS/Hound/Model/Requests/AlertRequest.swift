@@ -18,9 +18,9 @@ enum AlertRequest {
        If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,

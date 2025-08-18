@@ -157,7 +157,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
         view.isUserInteractionEnabled = false
         saveReminderButton.isLoading = true
 
-        let completionHandler: (ResponseStatus, HoundError?) -> Void = { [weak self] responseStatus, _ in
+        let completionHandler: (ResponseStatusType, HoundError?) -> Void = { [weak self] responseStatus, _ in
             guard let self = self else { return }
             view.isUserInteractionEnabled = true
             self.saveReminderButton.isLoading = false

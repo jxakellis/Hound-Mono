@@ -17,9 +17,9 @@ enum FamilyRequest {
      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func get(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RequestUtils.genericGetRequest(
             errorAlert: errorAlert,
@@ -49,9 +49,9 @@ enum FamilyRequest {
      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         RequestUtils.genericPostRequest(
             errorAlert: errorAlert,
@@ -77,10 +77,10 @@ enum FamilyRequest {
      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func update(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         body: JSONRequestBody,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let attemptingToJoinFamily = body[Constant.Key.familyCode.rawValue] != nil
 
@@ -112,10 +112,10 @@ enum FamilyRequest {
      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func delete(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         body: JSONRequestBody = [:],
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         RequestUtils.genericDeleteRequest(
             errorAlert: errorAlert,

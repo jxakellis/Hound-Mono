@@ -1,5 +1,11 @@
 import type { StringKeyDict } from './StringKeyDict.js';
 
+// TODO FUTURE we can't fully depreciate this. we will have to still support formats to tell old users to update
+// this means
+//      We keep our existing/new format of { requestId, data: {}, error: {} }
+//      then we add the only part of the legacy format we need { code: "ER_GENERAL_APP_VERSION_OUTDATED" }
+//      then drop all other legacy shit { result, message, etc... }
+//      so final will be { requestId, data: {}, error: {}, code: "ER_GENERAL_APP_VERSION_OUTDATED" }
 type LegacyResponseBodyType = {
     message: string
     code: string

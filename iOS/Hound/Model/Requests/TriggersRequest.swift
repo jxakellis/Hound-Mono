@@ -33,13 +33,13 @@ extension TriggersRequest {
      If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse).
      */
     @discardableResult static func get(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         trigger: Trigger,
         completionHandler: @escaping (
             Trigger?,
-            ResponseStatus,
+            ResponseStatusType,
             HoundError?
         ) -> Void
     ) -> Progress? {
@@ -104,12 +104,12 @@ extension TriggersRequest {
      If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse).
      */
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogTriggers: [Trigger],
         completionHandler: @escaping (
-            ResponseStatus,
+            ResponseStatusType,
             HoundError?
         ) -> Void
     ) -> Progress? {
@@ -187,12 +187,12 @@ extension TriggersRequest {
     }
 
     @discardableResult static func update(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogTriggers: [Trigger],
         completionHandler: @escaping (
-            ResponseStatus,
+            ResponseStatusType,
             HoundError?
         ) -> Void
     ) -> Progress? {
@@ -235,12 +235,12 @@ extension TriggersRequest {
     }
 
     @discardableResult static func delete(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         triggerUUIDs: [UUID],
         completionHandler: @escaping (
-            ResponseStatus,
+            ResponseStatusType,
             HoundError?
         ) -> Void
     ) -> Progress? {

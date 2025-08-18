@@ -16,10 +16,10 @@ enum DogsRequest {
      If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse)
      */
     @discardableResult static func get(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dog: Dog,
-        completionHandler: @escaping (Dog?, ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else {
             completionHandler(nil, .failureResponse, nil)
@@ -77,10 +77,10 @@ enum DogsRequest {
      If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse)
      */
     @discardableResult static func get(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogManager: DogManager,
-        completionHandler: @escaping (DogManager?, ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (DogManager?, ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else {
             completionHandler(nil, .failureResponse, nil)
@@ -141,10 +141,10 @@ enum DogsRequest {
      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dog: Dog,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body = dog.createBody()
 
@@ -188,10 +188,10 @@ enum DogsRequest {
      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func update(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dog: Dog,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body = dog.createBody()
 
@@ -231,10 +231,10 @@ enum DogsRequest {
      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func delete(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body: JSONRequestBody = [Constant.Key.dogUUID.rawValue: .string(dogUUID.uuidString)]
 

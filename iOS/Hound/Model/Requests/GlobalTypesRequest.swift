@@ -16,9 +16,9 @@ enum GlobalTypesRequest {
      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func get(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         RequestUtils.genericGetRequest(
             errorAlert: errorAlert,

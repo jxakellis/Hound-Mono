@@ -18,11 +18,11 @@ enum SurveyFeedbackRequest {
        If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         userCancellationReason: SubscriptionCancellationReason?,
         userCancellationFeedback: String,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         var body: JSONRequestBody = [:]
         body[Constant.Key.surveyFeedbackType.rawValue] = .string(SurveyFeedbackType.cancelSubscription.rawValue)
@@ -38,11 +38,11 @@ enum SurveyFeedbackRequest {
        If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         numberOfStars: Int,
         appExperienceFeedback: String,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body: JSONRequestBody = [
             Constant.Key.surveyFeedbackType.rawValue: .string(SurveyFeedbackType.appExperience.rawValue),
@@ -71,10 +71,10 @@ enum SurveyFeedbackRequest {
        If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult private static func create(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         body: JSONRequestBody,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         var bodyWithDeviceMetrics = body
         bodyWithDeviceMetrics[Constant.Key.surveyFeedbackDeviceMetricModel.rawValue] = .string(UIDevice.current.model)

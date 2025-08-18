@@ -70,7 +70,7 @@ async function handleThirdPartyLogin(
   }
   catch (error) {
     const code = error instanceof HoundError ? error : new HoundError(undefined, handleThirdPartyLogin, undefined, error);
-    const status = code.houndDeclarationCode === ERROR_CODES.VALUE.MISSING.ERROR_CODE_FROM_ERROR_CODES
+    const status = code.houndDeclarationCode === ERROR_CODES.VALUE.MISSING.RAW
       ? HTTP_STATUS.CLIENT_ERROR
       : HTTP_STATUS.UNAUTHORIZED;
     return res.locals.hound.sendFailureResponse(code, status);
@@ -137,7 +137,7 @@ async function postRefresh(req: express.Request, res: express.Response): Promise
   }
   catch (error) {
     const code = error instanceof HoundError ? error : new HoundError(undefined, postRefresh, undefined, error);
-    const status = code.houndDeclarationCode === ERROR_CODES.VALUE.MISSING.ERROR_CODE_FROM_ERROR_CODES
+    const status = code.houndDeclarationCode === ERROR_CODES.VALUE.MISSING.RAW
       ? HTTP_STATUS.CLIENT_ERROR
       : HTTP_STATUS.UNAUTHORIZED;
     return res.locals.hound.sendFailureResponse(code, status);

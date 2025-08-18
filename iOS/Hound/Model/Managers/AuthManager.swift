@@ -92,12 +92,12 @@ enum AuthManager: UserDefaultPersistable {
         login(idToken: idToken, method: .apple, request: AuthRequest.postApple, completion: completion)
     }
 
-    private typealias LoginRequestFunction = (String, ResponseAutomaticErrorAlertTypes, RequestSourceFunctionTypes, @escaping (String?, String?, ResponseStatus, HoundError?) -> Void) -> Progress?
+    private typealias LoginRequestFunction = (String, ResponseAutomaticErrorAlertType, RequestSourceFunctionType, @escaping (String?, String?, ResponseStatusType, HoundError?) -> Void) -> Progress?
 
     private static func login(
         idToken: String,
         method: SignInMethod,
-        request: @escaping (String, ResponseAutomaticErrorAlertTypes, RequestSourceFunctionTypes, @escaping (String?, String?, ResponseStatus, HoundError?) -> Void) -> Progress?,
+        request: @escaping (String, ResponseAutomaticErrorAlertType, RequestSourceFunctionType, @escaping (String?, String?, ResponseStatusType, HoundError?) -> Void) -> Progress?,
         completion: @escaping (LoginResult) -> Void,
         accountCreationAttempted: Bool = false
     ) {
@@ -130,7 +130,7 @@ enum AuthManager: UserDefaultPersistable {
     private static func handleLoginFailure(
         idToken: String,
         method: SignInMethod,
-        request: @escaping (String, ResponseAutomaticErrorAlertTypes, RequestSourceFunctionTypes, @escaping (String?, String?, ResponseStatus, HoundError?) -> Void) -> Progress?,
+        request: @escaping (String, ResponseAutomaticErrorAlertType, RequestSourceFunctionType, @escaping (String?, String?, ResponseStatusType, HoundError?) -> Void) -> Progress?,
         error: HoundError?,
         completion: @escaping (LoginResult) -> Void,
         accountCreationAttempted: Bool

@@ -14,9 +14,9 @@ enum AuthRequest {
 
     @discardableResult static func postGoogle(
         idToken: String,
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
-        completionHandler: @escaping (String?, String?, ResponseStatus, HoundError?) -> Void
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (String?, String?, ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
         return RequestUtils.genericPostRequest(
@@ -39,9 +39,9 @@ enum AuthRequest {
 
     @discardableResult static func postApple(
         idToken: String,
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
-        completionHandler: @escaping (String?, String?, ResponseStatus, HoundError?) -> Void
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (String?, String?, ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
         return RequestUtils.genericPostRequest(
@@ -64,9 +64,9 @@ enum AuthRequest {
 
     @discardableResult static func postRefresh(
         refreshToken: String,
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
-        completionHandler: @escaping (String?, String?, ResponseStatus, HoundError?) -> Void
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (String?, String?, ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body: JSONRequestBody = [Constant.Key.refreshToken.rawValue: .string(refreshToken)]
         return RequestUtils.genericPostRequest(
@@ -89,9 +89,9 @@ enum AuthRequest {
 
     @discardableResult static func postLogout(
         refreshToken: String?,
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         var body: JSONRequestBody = [:]
         if let refreshToken { body[Constant.Key.refreshToken.rawValue] = .string(refreshToken) }
@@ -106,9 +106,9 @@ enum AuthRequest {
     }
 
     @discardableResult static func getUserId(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
-        completionHandler: @escaping (String?, ResponseStatus, HoundError?) -> Void
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (String?, ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RequestUtils.genericGetRequest(
             errorAlert: errorAlert,

@@ -30,11 +30,11 @@ extension RemindersRequest {
      If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse)
      */
     @discardableResult static func get(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         reminder: Reminder,
-        completionHandler: @escaping (Reminder?, ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (Reminder?, ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body: JSONRequestBody = reminder.createBody(dogUUID: dogUUID)
 
@@ -83,11 +83,11 @@ extension RemindersRequest {
      If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse)
      */
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         reminders: [Reminder],
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         // There should be reminders to actually create
         guard reminders.count >= 1 else {
@@ -155,11 +155,11 @@ extension RemindersRequest {
     }
 
     @discardableResult static func update(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         reminders: [Reminder],
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         // There should be reminders to actually update
         guard reminders.count >= 1 else {
@@ -200,11 +200,11 @@ extension RemindersRequest {
     }
 
     @discardableResult static func delete(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         reminderUUIDs: [UUID],
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         // There should be reminders to actually delete
         guard reminderUUIDs.count >= 1 else {

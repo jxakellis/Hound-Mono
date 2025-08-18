@@ -17,11 +17,11 @@ enum LogsRequest {
      If query isn't successful, returns (nil, .failureResponse) or (nil, .noResponse)
      */
     @discardableResult static func get(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         log: Log,
-        completionHandler: @escaping (Log?, ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (Log?, ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body: JSONRequestBody = log.createBody(dogUUID: dogUUID)
 
@@ -59,11 +59,11 @@ enum LogsRequest {
      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         log: Log,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body = log.createBody(dogUUID: dogUUID)
 
@@ -104,11 +104,11 @@ enum LogsRequest {
      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func update(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         log: Log,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body = log.createBody(dogUUID: dogUUID)
 
@@ -144,11 +144,11 @@ enum LogsRequest {
      If query isn't successful, returns (false, .failureResponse) or (false, .noResponse)
      */
     @discardableResult static func delete(
-        errorAlert: ResponseAutomaticErrorAlertTypes,
-        sourceFunction: RequestSourceFunctionTypes = .normal,
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         logUUID: UUID,
-        completionHandler: @escaping (ResponseStatus, HoundError?) -> Void
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         var body: JSONRequestBody = [:]
         body[Constant.Key.dogUUID.rawValue] = .string(dogUUID.uuidString)

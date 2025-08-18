@@ -12,11 +12,34 @@ public enum KeyConstant: String {
     // MARK: API Response Body
 
     // client and server
-    case result
+    case requestId
+    
+    case data
+    
+    case error
     case message
     case code
+    case sourceFunctions
     case name
-    case requestId
+    
+    /*
+     type ResponseBodyType = {
+         // all
+         requestId?: number
+         // success
+         data?: StringKeyDict
+         // failure
+         error?: {
+             message: string
+             code: string
+             sourceFunctions: string
+             name: string
+             // make this explicity undefined so we dont accidently include it
+             stack: undefined
+             debugInfo: undefined
+         }
+
+     */
 
     // MARK: Authentication
 
