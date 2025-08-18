@@ -284,21 +284,23 @@ enum AuthManager: UserDefaultPersistable {
     // MARK: - Request Helpers
 
     /// Adds the appropriate authentication headers to a request. Completion
-    /// handler returns the updated request and success state.
-    static func applyAuthentication(to request: URLRequest, completion: @escaping (URLRequest?, Bool) -> Void) {
+    /// handler returns the updated request or an authentication error.
+    static func applyAuthentication(to request: URLRequest, completion: @escaping (URLRequest?, HoundError?) -> Void) {
         switch AuthManager.signInMethod {
         case .google, .apple:
             ensureAccessTokenValid { valid in
                 guard valid, let token = AuthManager.accessToken else {
-                    completion(nil, false)
+                    let error = Constant.Error.PermissionResponseError.invalidSession(requestId: -1)
+                    completion(nil, error)
                     return
                 }
                 var req = request
                 req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-                completion(req, true)
+                completion(req, nil)
             }
         case .none:
-            completion(nil, false)
+            let error = Constant.Error.PermissionResponseError.noUser(requestId: -1)
+            completion(nil, error)
         }
     }
 

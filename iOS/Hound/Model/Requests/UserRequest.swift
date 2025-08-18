@@ -31,9 +31,14 @@ enum UserRequest {
                 return
             }
 
-            if case let .success(_, data)? = result.envelope, let row = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
-                UserInformation.setup(fromBody: row)
-                UserConfiguration.setup(fromBody: row)
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope, let row = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
+                    UserInformation.setup(fromBody: row)
+                    UserConfiguration.setup(fromBody: row)
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in UserRequest.get")
+                }
             }
 
             completionHandler(result.status, result.houndError)
@@ -55,8 +60,13 @@ enum UserRequest {
             body: body,
             requiresAuth: false
         ) { (result: ResponseResult<JSONResponseData>) in
-            if case let .success(_, data)? = result.envelope, let id = data.toJSONResponseBody[Constant.Key.id.rawValue] as? String {
-                UserInformation.userId = id
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope, let id = data.toJSONResponseBody[Constant.Key.id.rawValue] as? String {
+                    UserInformation.userId = id
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in UserRequest.create")
+                }
             }
 
             completionHandler(result.status, result.houndError)

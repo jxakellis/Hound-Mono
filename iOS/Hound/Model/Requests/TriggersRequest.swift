@@ -52,13 +52,18 @@ enum TriggersRequest {
             }
 
             var triggersBody: [JSONResponseBody]?
-            if case let .success(_, data)? = result.envelope {
-                let json = data.toJSONResponseBody
-                if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
-                    triggersBody = array
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let json = data.toJSONResponseBody
+                    if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                        triggersBody = array
+                    }
+                    else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
+                        triggersBody = [single]
+                    }
                 }
-                else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
-                    triggersBody = [single]
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in TriggersRequest.get")
                 }
             }
 
@@ -108,13 +113,18 @@ enum TriggersRequest {
             }
 
             var triggersBody: [JSONResponseBody]?
-            if case let .success(_, data)? = result.envelope {
-                let json = data.toJSONResponseBody
-                if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
-                    triggersBody = array
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let json = data.toJSONResponseBody
+                    if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                        triggersBody = array
+                    }
+                    else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
+                        triggersBody = [single]
+                    }
                 }
-                else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
-                    triggersBody = [single]
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in TriggersRequest.create")
                 }
             }
 

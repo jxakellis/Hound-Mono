@@ -28,9 +28,14 @@ enum GlobalTypesRequest {
                 return
             }
 
-            if case let .success(_, data)? = result.envelope,
-               let body = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? JSONResponseBody {
-                GlobalTypes.shared = GlobalTypes(fromBody: body)
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope,
+                   let body = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? JSONResponseBody {
+                    GlobalTypes.shared = GlobalTypes(fromBody: body)
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in GlobalTypesRequest.get")
+                }
             }
 
             guard GlobalTypes.shared != nil else {

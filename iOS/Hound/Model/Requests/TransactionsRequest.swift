@@ -22,11 +22,16 @@ enum TransactionsRequest {
             url: baseURLWithoutParams,
             body: [:]
         ) { (result: ResponseResult<JSONResponseData>) in
-            if case let .success(_, data)? = result.envelope,
-               let resultArr = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
-                FamilyInformation.clearAllFamilySubscriptions()
-                for subscription in resultArr {
-                    FamilyInformation.addFamilySubscription(subscription: Subscription(fromBody: subscription))
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope,
+                   let resultArr = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                    FamilyInformation.clearAllFamilySubscriptions()
+                    for subscription in resultArr {
+                        FamilyInformation.addFamilySubscription(subscription: Subscription(fromBody: subscription))
+                    }
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in TransactionsRequest.get")
                 }
             }
 
@@ -62,10 +67,15 @@ enum TransactionsRequest {
             url: baseURLWithoutParams,
             body: body
         ) { (result: ResponseResult<JSONResponseData>) in
-            if case let .success(_, data)? = result.envelope,
-               let row = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
-                let familyActiveSubscription = Subscription(fromBody: row)
-                FamilyInformation.addFamilySubscription(subscription: familyActiveSubscription)
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope,
+                   let row = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
+                    let familyActiveSubscription = Subscription(fromBody: row)
+                    FamilyInformation.addFamilySubscription(subscription: familyActiveSubscription)
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in TransactionsRequest.create")
+                }
             }
 
             completionHandler(result.status, result.houndError)

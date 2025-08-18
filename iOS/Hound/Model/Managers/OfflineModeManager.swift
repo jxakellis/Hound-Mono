@@ -8,7 +8,6 @@
 
 import UIKit
 
-// TODO FUTURE have offline mode manager leverage our bulk api calls instead of 1 by 1. there is sometimes an order of importance for which items get sync'd (e.g. deleted items before we try to create, update, delete stuff; or we perform dog changes before its nested itself, etc...). however, a lot of the times multiple things could be sync'd at the same time but we simply sync 1 by 1. leverage the bulk api calls for CUD requests on logs, remidners, triggers
 protocol OfflineModeManagerDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
@@ -397,75 +396,138 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             }
         }
         else if let deletedReminder = offlineModeDeletedObject as? OfflineModeDeletedReminder {
+            let dogUUID = deletedReminder.dogUUID
+            var reminderUUIDs: [UUID] = []
+            for object in offlineModeDeletedObjects {
+                if let reminder = object as? OfflineModeDeletedReminder, reminder.dogUUID == dogUUID {
+                    reminderUUIDs.append(reminder.reminderUUID)
+                }
+                else {
+                    break
+                }
+            }
+
             RemindersRequest.delete(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
-                dogUUID: deletedReminder.dogUUID,
-                reminderUUIDs: [deletedReminder.reminderUUID]
+                dogUUID: dogUUID,
+                reminderUUIDs: reminderUUIDs
             ) { responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
 
-                // Got a response for this request. Whether it was successful or a failure, clear this object from being sync'd
                 self.offlineModeDeletedObjects.removeAll { o in
-                    o == deletedReminder
+                    if let reminder = o as? OfflineModeDeletedReminder {
+                        return reminder.dogUUID == dogUUID && reminderUUIDs.contains(reminder.reminderUUID)
+                    }
+                    return false
                 }
 
-                // If the dog got added back into the dogManager, remove it again and then push the change to everything else
-                if let globalDogManager = LocalConfiguration.globalDogManager, globalDogManager.findDog(dogUUID: deletedReminder.dogUUID)?.dogReminders.removeReminder(reminderUUID: deletedReminder.reminderUUID) == true {
-                    self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
+                if let globalDogManager = LocalConfiguration.globalDogManager,
+                   let dog = globalDogManager.findDog(dogUUID: dogUUID) {
+                    var didUpdate = false
+                    for uuid in reminderUUIDs {
+                        if dog.dogReminders.removeReminder(reminderUUID: uuid) == true {
+                            didUpdate = true
+                        }
+                    }
+                    if didUpdate {
+                        self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
+                    }
                 }
 
                 self.syncNextObject()
             }
         }
         else if let deletedLog = offlineModeDeletedObject as? OfflineModeDeletedLog {
+            let dogUUID = deletedLog.dogUUID
+            var logUUIDs: [UUID] = []
+            for object in offlineModeDeletedObjects {
+                if let log = object as? OfflineModeDeletedLog, log.dogUUID == dogUUID {
+                    logUUIDs.append(log.logUUID)
+                }
+                else {
+                    break
+                }
+            }
+
             LogsRequest.delete(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
-                dogUUID: deletedLog.dogUUID,
-                logUUIDs: [deletedLog.logUUID]
+                dogUUID: dogUUID,
+                logUUIDs: logUUIDs
             ) { responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
 
-                // Got a response for this request. Whether it was successful or a failure, clear this object from being sync'd
                 self.offlineModeDeletedObjects.removeAll { o in
-                    o == deletedLog
+                    if let log = o as? OfflineModeDeletedLog {
+                        return log.dogUUID == dogUUID && logUUIDs.contains(log.logUUID)
+                    }
+                    return false
                 }
 
-                // If the dog got added back into the dogManager, remove it again and then push the change to everything else
-                if let globalDogManager = LocalConfiguration.globalDogManager, globalDogManager.findDog(dogUUID: deletedLog.dogUUID)?.dogLogs.removeLog(logUUID: deletedLog.logUUID) == true {
-                    self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
+                if let globalDogManager = LocalConfiguration.globalDogManager,
+                   let dog = globalDogManager.findDog(dogUUID: dogUUID) {
+                    var didUpdate = false
+                    for uuid in logUUIDs {
+                        if dog.dogLogs.removeLog(logUUID: uuid) == true {
+                            didUpdate = true
+                        }
+                    }
+                    if didUpdate {
+                        self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
+                    }
                 }
 
                 self.syncNextObject()
             }
         }
         else if let deletedTrigger = offlineModeDeletedObject as? OfflineModeDeletedTrigger {
+            let dogUUID = deletedTrigger.dogUUID
+            var triggerUUIDs: [UUID] = []
+            for object in offlineModeDeletedObjects {
+                if let trigger = object as? OfflineModeDeletedTrigger, trigger.dogUUID == dogUUID {
+                    triggerUUIDs.append(trigger.triggerUUID)
+                }
+                else {
+                    break
+                }
+            }
+
             TriggersRequest.delete(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
-                dogUUID: deletedTrigger.dogUUID,
-                triggerUUIDs: [deletedTrigger.triggerUUID]
+                dogUUID: dogUUID,
+                triggerUUIDs: triggerUUIDs
             ) { responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
 
-                // Got a response for this request. Whether it was successful or a failure, clear this object from being sync'd
                 self.offlineModeDeletedObjects.removeAll { o in
-                    o == deletedTrigger
+                    if let trigger = o as? OfflineModeDeletedTrigger {
+                        return trigger.dogUUID == dogUUID && triggerUUIDs.contains(trigger.triggerUUID)
+                    }
+                    return false
                 }
 
-                // If the dog got added back into the dogManager, remove it again and then push the change to everything else
-                if let globalDogManager = LocalConfiguration.globalDogManager, globalDogManager.findDog(dogUUID: deletedTrigger.dogUUID)?.dogTriggers.removeTrigger(triggerUUID: deletedTrigger.triggerUUID) == true {
-                    self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
+                if let globalDogManager = LocalConfiguration.globalDogManager,
+                   let dog = globalDogManager.findDog(dogUUID: dogUUID) {
+                    var didUpdate = false
+                    for uuid in triggerUUIDs {
+                        if dog.dogTriggers.removeTrigger(triggerUUID: uuid) == true {
+                            didUpdate = true
+                        }
+                    }
+                    if didUpdate {
+                        self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
+                    }
                 }
 
                 self.syncNextObject()
@@ -532,186 +594,216 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         }
     }
 
-    /// Helper function for sync. Attempts to sync all of the unsynced reminders. Recursively invokes itself until all syncNeededReminders have been synced. Invokes sync or noResponseForSync depending upon its result when it completes.
+    /// Helper function for sync. Attempts to sync all of the unsynced reminders. Groups reminders by dog and performs bulk create/update requests.
     private func helperSyncReminders(syncNeededReminders: [(UUID, Reminder)]) {
-        // Create a copy so that we can remove elements
         var syncNeededReminders = syncNeededReminders
 
-        // Get the first reminder, which has the more priority, and attempt to sync it
-        guard let syncNeededReminder = syncNeededReminders.first else {
+        guard let first = syncNeededReminders.first else {
             // There are no more reminders that need synced
             syncNextObject()
             return
         }
 
-        // syncNeededReminder exists so its safe to remove the first element from syncNeededReminders
-        syncNeededReminders.removeFirst()
+        let dogUUID = first.0
+        let currentReminders = syncNeededReminders.filter { $0.0 == dogUUID }.map { $0.1 }
+        syncNeededReminders.removeAll { $0.0 == dogUUID }
 
-        guard syncNeededReminder.1.offlineModeComponents.needsSyncedWithHoundServer == true else {
-            // Reinvoke helperSyncReminders, except with syncNeededReminders which has this current syncNeededReminder removed
-            helperSyncReminders(syncNeededReminders: syncNeededReminders)
-            return
+        let remindersToCreate = currentReminders.filter { $0.reminderId == nil }
+        let remindersToUpdate = currentReminders.filter { $0.reminderId != nil }
+
+        func continueSync() {
+            self.helperSyncReminders(syncNeededReminders: syncNeededReminders)
         }
 
-        guard syncNeededReminder.1.reminderId != nil else {
-            // offlineModeReminder doesn't have a dogId, so it hasn't been created on the server
+        if remindersToCreate.isEmpty == false {
             RemindersRequest.create(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
-                dogUUID: syncNeededReminder.0,
-                dogReminders: [syncNeededReminder.1]
+                dogUUID: dogUUID,
+                dogReminders: remindersToCreate
             ) { responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
 
-                // No need to call the delegate. Object's id is automatically assigned to the value from the server, initialAttemptedSyncDate is automatically set to nil, and we locally have all the information about this object
-
-                // Reinvoke helperSyncReminders, except with syncNeededReminders which has this current syncNeededReminder removed
-                self.helperSyncReminders(syncNeededReminders: syncNeededReminders)
+                if remindersToUpdate.isEmpty == false {
+                    RemindersRequest.update(
+                        errorAlert: .automaticallyAlertForNone,
+                        sourceFunction: .offlineModeManager,
+                        dogUUID: dogUUID,
+                        dogReminders: remindersToUpdate
+                    ) { responseStatus, _ in
+                        guard responseStatus != .noResponse else {
+                            self.noResponseForSync()
+                            return
+                        }
+                        continueSync()
+                    }
+                }
+                else {
+                    continueSync()
+                }
             }
-            return
         }
-
-        // offlineModeReminder has a reminderId, so its already been created on the server
-        RemindersRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: syncNeededReminder.0,
-            dogReminders: [syncNeededReminder.1]
-        ) { responseStatus, _ in
-            guard responseStatus != .noResponse else {
-                self.noResponseForSync()
-                return
+        else if remindersToUpdate.isEmpty == false {
+            RemindersRequest.update(
+                errorAlert: .automaticallyAlertForNone,
+                sourceFunction: .offlineModeManager,
+                dogUUID: dogUUID,
+                dogReminders: remindersToUpdate
+            ) { responseStatus, _ in
+                guard responseStatus != .noResponse else {
+                    self.noResponseForSync()
+                    return
+                }
+                continueSync()
             }
-
-            // No need to call the delegate. initialAttemptedSyncDate is automatically set to nil and we locally have all the information about this object
-
-            // Reinvoke helperSyncReminders, except with syncNeededReminders which has this current syncNeededReminder removed
-            self.helperSyncReminders(syncNeededReminders: syncNeededReminders)
+        }
+        else {
+            continueSync()
         }
     }
 
-    /// Helper function for sync. Attempts to sync all of the unsynced logs. Recursively invokes itself until all syncNeededLogs have been synced. Invokes sync or noResponseForSync depending upon its result when it completes.
+    /// Helper function for sync. Attempts to sync all of the unsynced logs. Groups logs by dog and performs bulk create/update requests.
     private func helperSyncLogs(syncNeededLogs: [(UUID, Log)]) {
-        // Create a copy so that we can remove elements
         var syncNeededLogs = syncNeededLogs
 
-        // Get the first log, which has the more priority, and attempt to sync it
-        guard let syncNeededLog = syncNeededLogs.first else {
+        guard let first = syncNeededLogs.first else {
             // There are no more logs that need synced
             syncNextObject()
             return
         }
 
-        // syncNeededLog exists so its safe to remove the first element from syncNeededLogs
-        syncNeededLogs.removeFirst()
+        let dogUUID = first.0
+        let currentLogs = syncNeededLogs.filter { $0.0 == dogUUID }.map { $0.1 }
+        syncNeededLogs.removeAll { $0.0 == dogUUID }
 
-        guard syncNeededLog.1.offlineModeComponents.needsSyncedWithHoundServer == true else {
-            // Reinvoke helperSyncLogs, except with syncNeededLogs which has this current syncNeededLog removed
-            helperSyncLogs(syncNeededLogs: syncNeededLogs)
-            return
+        let logsToCreate = currentLogs.filter { $0.logId == nil }
+        let logsToUpdate = currentLogs.filter { $0.logId != nil }
+
+        func continueSync() {
+            self.helperSyncLogs(syncNeededLogs: syncNeededLogs)
         }
 
-        guard syncNeededLog.1.logId != nil else {
-            // offlineModeLog doesn't have a dogId, so it hasn't been created on the server
+        if logsToCreate.isEmpty == false {
             LogsRequest.create(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
-                dogUUID: syncNeededLog.0,
-                dogLogs: [syncNeededLog.1]
+                dogUUID: dogUUID,
+                dogLogs: logsToCreate
             ) { responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
 
-                // No need to call the delegate. Object's id is automatically assigned to the value from the server, initialAttemptedSyncDate is automatically set to nil, and we locally have all the information about this object
-
-                // Reinvoke helperSyncLogs, except with syncNeededLogs which has this current syncNeededLog removed
-                self.helperSyncLogs(syncNeededLogs: syncNeededLogs)
+                if logsToUpdate.isEmpty == false {
+                    LogsRequest.update(
+                        errorAlert: .automaticallyAlertForNone,
+                        sourceFunction: .offlineModeManager,
+                        dogUUID: dogUUID,
+                        dogLogs: logsToUpdate
+                    ) { responseStatus, _ in
+                        guard responseStatus != .noResponse else {
+                            self.noResponseForSync()
+                            return
+                        }
+                        continueSync()
+                    }
+                }
+                else {
+                    continueSync()
+                }
             }
-            return
         }
-
-        // offlineModeLog has a logId, so its already been created on the server
-        LogsRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: syncNeededLog.0,
-            dogLogs: [syncNeededLog.1]
-        ) { responseStatus, _ in
-            guard responseStatus != .noResponse else {
-                self.noResponseForSync()
-                return
+        else if logsToUpdate.isEmpty == false {
+            LogsRequest.update(
+                errorAlert: .automaticallyAlertForNone,
+                sourceFunction: .offlineModeManager,
+                dogUUID: dogUUID,
+                dogLogs: logsToUpdate
+            ) { responseStatus, _ in
+                guard responseStatus != .noResponse else {
+                    self.noResponseForSync()
+                    return
+                }
+                continueSync()
             }
-
-            // No need to call the delegate. initialAttemptedSyncDate is automatically set to nil and we locally have all the information about this object
-
-            // Reinvoke helperSyncLogs, except with syncNeededLogs which has this current syncNeededLog removed
-            self.helperSyncLogs(syncNeededLogs: syncNeededLogs)
+        }
+        else {
+            continueSync()
         }
     }
 
-    /// Helper function for sync. Attempts to sync all of the unsynced triggers. Recursively invokes itself until all syncNeededTriggers have been synced. Invokes sync or noResponseForSync depending upon its result when it completes.
+    /// Helper function for sync. Attempts to sync all of the unsynced triggers. Groups triggers by dog and performs bulk create/update requests.
     private func helperSyncTriggers(syncNeededTriggers: [(UUID, Trigger)]) {
-        // Create a copy so that we can remove elements
         var syncNeededTriggers = syncNeededTriggers
 
-        // Get the first trigger, which has the more priority, and attempt to sync it
-        guard let syncNeededTrigger = syncNeededTriggers.first else {
+        guard let first = syncNeededTriggers.first else {
             // There are no more triggers that need synced
             syncNextObject()
             return
         }
 
-        // syncNeededTrigger exists so its safe to remove the first element from syncNeededTriggers
-        syncNeededTriggers.removeFirst()
+        let dogUUID = first.0
+        let currentTriggers = syncNeededTriggers.filter { $0.0 == dogUUID }.map { $0.1 }
+        syncNeededTriggers.removeAll { $0.0 == dogUUID }
 
-        guard syncNeededTrigger.1.offlineModeComponents.needsSyncedWithHoundServer == true else {
-            // Reinvoke helperSyncTriggers, except with syncNeededTriggers which has this current syncNeededTrigger removed
-            helperSyncTriggers(syncNeededTriggers: syncNeededTriggers)
-            return
+        let triggersToCreate = currentTriggers.filter { $0.triggerId == nil }
+        let triggersToUpdate = currentTriggers.filter { $0.triggerId != nil }
+
+        func continueSync() {
+            self.helperSyncTriggers(syncNeededTriggers: syncNeededTriggers)
         }
 
-        guard syncNeededTrigger.1.triggerId != nil else {
-            // offlineModeTrigger doesn't have a dogId, so it hasn't been created on the server
+        if triggersToCreate.isEmpty == false {
             TriggersRequest.create(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
-                dogUUID: syncNeededTrigger.0,
-                dogTriggers: [syncNeededTrigger.1]
+                dogUUID: dogUUID,
+                dogTriggers: triggersToCreate
             ) { responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
 
-                // No need to call the delegate. Object's id is automatically assigned to the value from the server, initialAttemptedSyncDate is automatically set to nil, and we locally have all the information about this object
-
-                // Reinvoke helperSyncTriggers, except with syncNeededTriggers which has this current syncNeededTrigger removed
-                self.helperSyncTriggers(syncNeededTriggers: syncNeededTriggers)
+                if triggersToUpdate.isEmpty == false {
+                    TriggersRequest.update(
+                        errorAlert: .automaticallyAlertForNone,
+                        sourceFunction: .offlineModeManager,
+                        dogUUID: dogUUID,
+                        dogTriggers: triggersToUpdate
+                    ) { responseStatus, _ in
+                        guard responseStatus != .noResponse else {
+                            self.noResponseForSync()
+                            return
+                        }
+                        continueSync()
+                    }
+                }
+                else {
+                    continueSync()
+                }
             }
-            return
         }
-
-        // offlineModeTrigger has a triggerId, so its already been created on the server
-        TriggersRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: syncNeededTrigger.0,
-            dogTriggers: [syncNeededTrigger.1]
-        ) { responseStatus, _ in
-            guard responseStatus != .noResponse else {
-                self.noResponseForSync()
-                return
+        else if triggersToUpdate.isEmpty == false {
+            TriggersRequest.update(
+                errorAlert: .automaticallyAlertForNone,
+                sourceFunction: .offlineModeManager,
+                dogUUID: dogUUID,
+                dogTriggers: triggersToUpdate
+            ) { responseStatus, _ in
+                guard responseStatus != .noResponse else {
+                    self.noResponseForSync()
+                    return
+                }
+                continueSync()
             }
-
-            // No need to call the delegate. initialAttemptedSyncDate is automatically set to nil and we locally have all the information about this object
-
-            // Reinvoke helperSyncTriggers, except with syncNeededTriggers which has this current syncNeededTrigger removed
-            self.helperSyncTriggers(syncNeededTriggers: syncNeededTriggers)
+        }
+        else {
+            continueSync()
         }
     }
 

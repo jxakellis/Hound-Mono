@@ -27,11 +27,15 @@ enum AuthRequest {
         ) { (result: ResponseResult<JSONResponseData>) in
             var access: String?
             var refresh: String?
-            if result.status == .successResponse,
-               case let .success(_, data)? = result.envelope {
-                let body = data.toJSONResponseBody
-                access = body[Constant.Key.accessToken.rawValue] as? String
-                refresh = body[Constant.Key.refreshToken.rawValue] as? String
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let body = data.toJSONResponseBody
+                    access = body[Constant.Key.accessToken.rawValue] as? String
+                    refresh = body[Constant.Key.refreshToken.rawValue] as? String
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.postGoogle")
+                }
             }
             completionHandler(access, refresh, result.status, result.houndError)
         }
@@ -53,11 +57,15 @@ enum AuthRequest {
         ) { (result: ResponseResult<JSONResponseData>) in
             var access: String?
             var refresh: String?
-            if result.status == .successResponse,
-               case let .success(_, data)? = result.envelope {
-                let body = data.toJSONResponseBody
-                access = body[Constant.Key.accessToken.rawValue] as? String
-                refresh = body[Constant.Key.refreshToken.rawValue] as? String
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let body = data.toJSONResponseBody
+                    access = body[Constant.Key.accessToken.rawValue] as? String
+                    refresh = body[Constant.Key.refreshToken.rawValue] as? String
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.postApple")
+                }
             }
             completionHandler(access, refresh, result.status, result.houndError)
         }
@@ -79,11 +87,15 @@ enum AuthRequest {
         ) { (result: ResponseResult<JSONResponseData>) in
             var access: String?
             var refresh: String?
-            if result.status == .successResponse,
-               case let .success(_, data)? = result.envelope {
-                let body = data.toJSONResponseBody
-                access = body[Constant.Key.accessToken.rawValue] as? String
-                refresh = body[Constant.Key.refreshToken.rawValue] as? String
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let body = data.toJSONResponseBody
+                    access = body[Constant.Key.accessToken.rawValue] as? String
+                    refresh = body[Constant.Key.refreshToken.rawValue] as? String
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.postRefresh")
+                }
             }
             completionHandler(access, refresh, result.status, result.houndError)
         }
@@ -119,9 +131,13 @@ enum AuthRequest {
             body: [:]
         ) { (result: ResponseResult<JSONResponseData>) in
             var userId: String?
-            if result.status == .successResponse,
-               case let .success(_, data)? = result.envelope {
-                userId = data.toJSONResponseBody[Constant.Key.id.rawValue] as? String
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    userId = data.toJSONResponseBody[Constant.Key.id.rawValue] as? String
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.getUserId")
+                }
             }
             completionHandler(userId, result.status, result.houndError)
         }

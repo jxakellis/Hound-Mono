@@ -45,11 +45,15 @@ enum RemindersRequest {
             }
 
             var remindersBody: [JSONResponseBody]?
-            // TODO: we have a lot of .success optional decodes from envolope all throughout hound. however, this might be flawed. if an enveleop decode fails (when it should have succeeded) we silently fail and just dont update info. instead, we should detect then somehow and then print a warning message out. need to do this for every spot that decodes from envelope.
-            if case let .success(_, data)? = result.envelope {
-                let json = data.toJSONResponseBody
-                if let arr = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] { remindersBody = arr }
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let json = data.toJSONResponseBody
+                    if let arr = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] { remindersBody = arr }
  else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { remindersBody = [single] }
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in RemindersRequest.get")
+                }
             }
 
             if let reminderBody = remindersBody?.first {
@@ -91,10 +95,15 @@ enum RemindersRequest {
             }
 
             var remindersBody: [JSONResponseBody]?
-            if case let .success(_, data)? = result.envelope {
-                let json = data.toJSONResponseBody
-                if let arr = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] { remindersBody = arr }
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let json = data.toJSONResponseBody
+                    if let arr = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] { remindersBody = arr }
  else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { remindersBody = [single] }
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in RemindersRequest.create")
+                }
             }
 
             if let remindersBody = remindersBody {

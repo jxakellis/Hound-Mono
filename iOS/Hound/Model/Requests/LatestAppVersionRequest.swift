@@ -28,10 +28,15 @@ enum LatestAppVersionRequest {
                 return
             }
 
-            if case let .success(_, data)? = result.envelope,
-               let version = data.toJSONResponseBody[Constant.Key.latestAppVersion.rawValue] as? String {
-                LocalConfiguration.latestAppVersion = version
-                UserDefaults.standard.set(version, forKey: Constant.Key.latestAppVersion.rawValue)
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope,
+                   let version = data.toJSONResponseBody[Constant.Key.latestAppVersion.rawValue] as? String {
+                    LocalConfiguration.latestAppVersion = version
+                    UserDefaults.standard.set(version, forKey: Constant.Key.latestAppVersion.rawValue)
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in LatestAppVersionRequest.get")
+                }
             }
 
             completionHandler(result.status, result.houndError)

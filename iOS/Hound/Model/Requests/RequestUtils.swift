@@ -55,7 +55,6 @@ enum ResponseBodyEnvelope<T: Decodable>: Decodable {
     case success(requestId: Int?, data: T)
     case failure(requestId: Int?, error: ResponseError)
 
-    // TODO what happens if this initializer throws? do we catc that? where does this error goes and what happens
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: DynamicKey.self)
 
@@ -74,10 +73,50 @@ enum ResponseBodyEnvelope<T: Decodable>: Decodable {
 }
 
 struct ResponseResult<T: Decodable> {
-    // TODO: is there a way to enforce envelope better? if status is success, then check that we have data and no error (if no data then print an error/warning messge, if error ir present, then also print a message and remove the error block). do a similar but inverse thing for .failure. also if its no response, the the whole envelope should be nil
     let status: ResponseStatusType
     let envelope: ResponseBodyEnvelope<T>?
     let houndError: HoundError?
+
+    init(status: ResponseStatusType, envelope: ResponseBodyEnvelope<T>?, houndError: HoundError?) {
+        self.status = status
+
+        var adjustedEnvelope = envelope
+        var adjustedHoundError = houndError
+
+        switch status {
+        case .successResponse:
+            if adjustedEnvelope == nil {
+                HoundLogger.apiResponse.warning("Success status but envelope is nil")
+            }
+            if case .failure = adjustedEnvelope {
+                HoundLogger.apiResponse.warning("Success status but error envelope received. Dropping error block.")
+                adjustedEnvelope = nil
+            }
+            if adjustedHoundError != nil {
+                HoundLogger.apiResponse.warning("Success status should not have HoundError. Ignoring error.")
+                adjustedHoundError = nil
+            }
+        case .failureResponse:
+            if adjustedEnvelope == nil {
+                HoundLogger.apiResponse.warning("Failure status but envelope is nil")
+            }
+            if case .success = adjustedEnvelope {
+                HoundLogger.apiResponse.warning("Failure status but success envelope received. Dropping data block.")
+                adjustedEnvelope = nil
+            }
+            if adjustedHoundError == nil {
+                HoundLogger.apiResponse.warning("Failure status missing HoundError")
+            }
+        case .noResponse:
+            if adjustedEnvelope != nil {
+                HoundLogger.apiResponse.warning("No response should not have an envelope. Ignoring envelope.")
+                adjustedEnvelope = nil
+            }
+        }
+
+        self.envelope = adjustedEnvelope
+        self.houndError = adjustedHoundError
+    }
 }
 
 private enum HoundJSON {
@@ -86,7 +125,9 @@ private enum HoundJSON {
 
 /// abstractions used by other endpoint classes to make their request to the server, not used anywhere else in hound so therefore internal to endpoints and api requests.
 enum RequestUtils {
-    static var baseURL: URL { URL(string: Constant.Development.url) ?? URL(fileURLWithPath: "foo") }
+    static var baseURL: URL {
+        URL(string: Constant.Development.url)! // swiftlint:disable:this force_unwrapping
+    }
 
     private static let session = URLSession(configuration: {
         let sessionConfig = URLSessionConfiguration.default
@@ -199,19 +240,18 @@ enum RequestUtils {
         }
 
         guard !requiresAuth else {
-            var progress: Progress?
-            // TODO: progress returned isnt really the correct value if apply auth isnt synchronous (sometimes it is, sometimes it isnt). figure out the correct way to return the right progress if this value isn't linking correctly.
-            AuthManager.applyAuthentication(to: originalRequest) { authedRequest, success in
-                guard success, var req = authedRequest else {
+            let progress = Progress(totalUnitCount: 1)
+            AuthManager.applyAuthentication(to: originalRequest) { authedRequest, authError in
+                guard var req = authedRequest else {
                     DispatchQueue.main.async {
-                        // TODO: if apply authentication fails, is this really the right error to return. should it be more dynamic? this feels a bit stupid
-                        let houndError = Constant.Error.PermissionResponseError.noUser(requestId: -1)
+                        let houndError = authError ?? Constant.Error.PermissionResponseError.invalidSession(requestId: -1)
                         completion(ResponseResult(status: .failureResponse, envelope: nil, houndError: houndError))
                     }
                     return
                 }
                 req.setValue(AppVersion.current.rawValue, forHTTPHeaderField: "houndheader-appversion")
-                progress = startTask(req)
+                let taskProgress = startTask(req)
+                progress.addChild(taskProgress, withPendingUnitCount: 1)
             }
             return progress
         }

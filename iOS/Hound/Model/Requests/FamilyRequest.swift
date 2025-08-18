@@ -31,8 +31,13 @@ enum FamilyRequest {
                 return
             }
 
-            if case let .success(_, data)? = result.envelope, let row = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
-                FamilyInformation.setup(fromBody: row)
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope, let row = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
+                    FamilyInformation.setup(fromBody: row)
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in FamilyRequest.get")
+                }
             }
 
             completionHandler(result.status, result.houndError)

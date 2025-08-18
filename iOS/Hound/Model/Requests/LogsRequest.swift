@@ -46,13 +46,18 @@ enum LogsRequest {
             }
 
             var logsBody: [JSONResponseBody]?
-            if case let .success(_, data)? = result.envelope {
-                let json = data.toJSONResponseBody
-                if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
-                    logsBody = array
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let json = data.toJSONResponseBody
+                    if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                        logsBody = array
+                    }
+                    else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
+                        logsBody = [single]
+                    }
                 }
-                else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
-                    logsBody = [single]
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in LogsRequest.get")
                 }
             }
 
@@ -95,13 +100,18 @@ enum LogsRequest {
             }
 
             var dogsBody: [JSONResponseBody]?
-            if case let .success(_, data)? = result.envelope {
-                let json = data.toJSONResponseBody
-                if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
-                    dogsBody = array
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let json = data.toJSONResponseBody
+                    if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                        dogsBody = array
+                    }
+                    else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
+                        dogsBody = [single]
+                    }
                 }
-                else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
-                    dogsBody = [single]
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in LogsRequest.create")
                 }
             }
 

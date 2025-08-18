@@ -54,10 +54,15 @@ enum DogsRequest {
                 return
             }
 
-            if case let .success(_, data)? = result.envelope,
-               let newDogBody = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
-                completionHandler(Dog(fromBody: newDogBody, dogToOverride: dog.copy() as? Dog), result.status, result.houndError)
-                return
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope,
+                   let newDogBody = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
+                    completionHandler(Dog(fromBody: newDogBody, dogToOverride: dog.copy() as? Dog), result.status, result.houndError)
+                    return
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogsRequest.get(dog:)")
+                }
             }
 
             completionHandler(dog, result.status, result.houndError)
@@ -105,14 +110,19 @@ enum DogsRequest {
                 return
             }
 
-            if case let .success(_, data)? = result.envelope,
-               let newDogBodies = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
-                completionHandler(
-                    DogManager(fromDogBodies: newDogBodies, dogManagerToOverride: dogManager.copy() as? DogManager),
-                    result.status,
-                    result.houndError
-                )
-                return
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope,
+                   let newDogBodies = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                    completionHandler(
+                        DogManager(fromDogBodies: newDogBodies, dogManagerToOverride: dogManager.copy() as? DogManager),
+                        result.status,
+                        result.houndError
+                    )
+                    return
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogsRequest.get(dogManager:)")
+                }
             }
 
             completionHandler(dogManager, result.status, result.houndError)
@@ -148,10 +158,15 @@ enum DogsRequest {
                 DogIconManager.addIcon(dogUUID: dog.dogUUID, dogIcon: dogIcon)
             }
 
-            if case let .success(_, data)? = result.envelope,
-               let dogId = data.toJSONResponseBody[Constant.Key.id.rawValue] as? Int {
-                dog.dogId = dogId
-                return
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope,
+                   let dogId = data.toJSONResponseBody[Constant.Key.id.rawValue] as? Int {
+                    dog.dogId = dogId
+                    return
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogsRequest.create")
+                }
             }
 
             completionHandler(result.status, result.houndError)
