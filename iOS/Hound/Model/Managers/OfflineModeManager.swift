@@ -446,10 +446,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 if let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     var didUpdate = false
-                    for uuid in reminderUUIDs {
-                        if dog.dogReminders.removeReminder(reminderUUID: uuid) == true {
-                            didUpdate = true
-                        }
+                    for uuid in reminderUUIDs where dog.dogReminders.removeReminder(reminderUUID: uuid){
+                        didUpdate = true
                     }
                     if didUpdate {
                         self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
@@ -492,10 +490,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 if let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     var didUpdate = false
-                    for uuid in logUUIDs {
-                        if dog.dogLogs.removeLog(logUUID: uuid) == true {
-                            didUpdate = true
-                        }
+                    for uuid in logUUIDs where dog.dogLogs.removeLog(logUUID: uuid) {
+                        didUpdate = true
                     }
                     if didUpdate {
                         self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
@@ -538,10 +534,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 if let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     var didUpdate = false
-                    for uuid in triggerUUIDs {
-                        if dog.dogTriggers.removeTrigger(triggerUUID: uuid) == true {
-                            didUpdate = true
-                        }
+                    for uuid in triggerUUIDs where  dog.dogTriggers.removeTrigger(triggerUUID: uuid) {
+                        didUpdate = true
                     }
                     if didUpdate {
                         self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
