@@ -8,7 +8,7 @@
 
 import UIKit
 
-// TODO FUTURE have offline mode manager leverage our bulk api calls instead of 1 by 1
+// TODO FUTURE have offline mode manager leverage our bulk api calls instead of 1 by 1. there is sometimes an order of importance for which items get sync'd (e.g. deleted items before we try to create, update, delete stuff; or we perform dog changes before its nested itself, etc...). however, a lot of the times multiple things could be sync'd at the same time but we simply sync 1 by 1. leverage the bulk api calls for CUD requests on logs, remidners, triggers
 protocol OfflineModeManagerDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
