@@ -8,6 +8,11 @@ BATCH LOG UPDATES
 SERVER SHOULD SEND LATEST VERSION
 API SCHEMA FORMAT CHANGES
 
+WIP
+ - create or update api calls should return the full object itself (dogs, logs, remidners...), not just the id or nothing. this will help ensure that client reflects what the server has
+ 
+ - implement a "mismatch" detector for create / update paths. basically the idea is simple, we have a log we want to create / update. from the server, we will then get the items created/updated. we update our local store with the new id/createdDate/modifiedDate/etc.... (since the server writes to those values) Then, we compare to see if the local item equals the server item. if they don't, then there is some data mismatch going on.
+
 ---
 
 ## 🎯 Future
