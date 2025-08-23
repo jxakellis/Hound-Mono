@@ -4,6 +4,9 @@ import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
 import { getFamilyForUserId } from '../../get/family/getFamily.js';
+import { getPublicUserForUserId } from '../../get/users/getUser.js';
+import { getTransactionIdsWithoutLinksForAppAccountToken } from '../../get/transactions/getTransactions.js';
+import { createTransactionLinkIfNotExists } from '../transactions/createTransactionLink.js';
 
 /* cSpell:disable */
 const swearWords = [
@@ -536,7 +539,20 @@ async function createFamilyForUserId(databaseConnection: Queryable, userId: stri
 
   await Promise.all(promises);
 
-  // TODO transactions. find all unlinked transactions for a user and link them to this family
+  const user = await getPublicUserForUserId(databaseConnection, userId);
+  const appAccountToken = user?.userAppAccountToken;
+
+  if (appAccountToken !== undefined && appAccountToken !== null) {
+    const orphanedTransactionIds = await getTransactionIdsWithoutLinksForAppAccountToken(
+      databaseConnection,
+      appAccountToken,
+    );
+
+    const linkPromises = orphanedTransactionIds.map((transactionId) =>
+      createTransactionLinkIfNotExists(databaseConnection, transactionId, userId, familyId),
+    );
+    await Promise.all(linkPromises);
+  }
 
   return familyId;
 }

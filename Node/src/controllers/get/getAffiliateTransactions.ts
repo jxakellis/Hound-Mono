@@ -38,12 +38,15 @@ async function getAffiliateTransactionsForOfferIdentifier(databaseConnection: Qu
     `WITH oldestTransactions AS (
             SELECT
             ${transactionsColumns},
-            RANK() OVER (PARTITION BY userId ORDER BY purchaseDate ASC) AS transactionRank
+            tl.userId,
+            RANK() OVER (PARTITION BY tl.userId ORDER BY purchaseDate ASC) AS transactionRank
             FROM transactions t
+            JOIN transactionLinks tl ON t.transactionId = tl.transactionId
             ),
             qualifiedTransactions AS (
                 SELECT
-                ${transactionsColumns}
+                ${transactionsColumns},
+                userId
                 FROM oldestTransactions t
                 WHERE t.transactionRank = 1 AND t.offerIdentifier = ?
                 ),
@@ -59,6 +62,7 @@ async function getAffiliateTransactionsForOfferIdentifier(databaseConnection: Qu
                     qualifiedTransactionsWithUserInformation AS (
                         SELECT
                         ${transactionsColumns},
+                        t.userId,
                         ui.currentFamilyId,
                         IFNULL(ui.numberOfPreviousFamilies, 0) AS numberOfPreviousFamilies
                         FROM qualifiedTransactions t
@@ -70,7 +74,7 @@ async function getAffiliateTransactionsForOfferIdentifier(databaseConnection: Qu
                         qualifiedTransactionsWithUserInformation t
                         WHERE
                         IFNULL(t.numberOfPreviousFamilies, 0) = 0
-                        OR (IFNULL(t.numberOfPreviousFamilies, 0) = 1 
+                        OR (IFNULL(t.numberOfPreviousFamilies, 0) = 1
                         AND (
                             t.currentFamilyId IS NULL
                             OR t.currentFamilyId IN (

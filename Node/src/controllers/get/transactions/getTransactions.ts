@@ -83,6 +83,23 @@ async function getValidTransactionsForFamilyId(databaseConnection: Queryable, fa
   return results;
 }
 
+async function getTransactionIdsWithoutLinksForAppAccountToken(
+  databaseConnection: Queryable,
+  appAccountToken: string,
+): Promise<number[]> {
+  const results = await databaseQuery<{ transactionId: number }[]>(
+    databaseConnection,
+    `SELECT DISTINCT t.transactionId
+    FROM transactions t
+    JOIN appStoreServerNotifications assn ON assn.transactionInfoTransactionId = t.transactionId
+    LEFT JOIN transactionLinks tl ON tl.transactionId = t.transactionId
+    WHERE tl.transactionId IS NULL AND assn.transactionInfoAppAccountToken = ?`,
+    [appAccountToken],
+  );
+
+  return results.map((row) => row.transactionId);
+}
+
 async function getTransactionUserId(databaseConnection: Queryable, transactionId: number, originalTransactionId: number, appAccountToken: string): Promise<string | undefined> {
   const tlResult = await getTransactionLinkForTransactionId(databaseConnection, transactionId);
   if (tlResult !== undefined && tlResult !== null) {
@@ -115,5 +132,9 @@ async function getTransactionUserId(databaseConnection: Queryable, transactionId
 }
 
 export {
-  getActiveTransactionForFamilyId, getValidTransactionsForOriginalTransactionId, getValidTransactionsForFamilyId, getTransactionUserId,
+  getActiveTransactionForFamilyId,
+  getValidTransactionsForOriginalTransactionId,
+  getValidTransactionsForFamilyId,
+  getTransactionIdsWithoutLinksForAppAccountToken,
+  getTransactionUserId,
 };
