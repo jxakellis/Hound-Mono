@@ -19,12 +19,15 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 
 # 🎯 Future
 
-# GROWTH
+# GROWTH & Engagement
 - REFERRAL PROGRAM
     - “Give a Month, Get a Month”: users share a code; when a friend signs up and completes 30 days, both receive a free month. See how Monarch Money does it  
     - Build referral page that users can get a code to share with other users
     - They can also track the progress of their rewards
     - Only get reward if user actually buys subscription
+- Community Features
+  - Optional in-app feed to share pet moments; family chat or notes section.
+  - Include moderation tools and the ability to mute or report content.
     
 # FEATURE SETS
 - LOG ANALYTICS PAGE (like DogLog)
@@ -74,6 +77,9 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 - LOG TEMPLATES
     - allow users to save frequently used log formats (e.g., walk, feeding)
     - templates prefill fields to speed up creation
+- Location‑Based Reminders
+  - Trigger reminders when arriving at or leaving locations like home, the dog park, or the vet clinic.
+  - Include geofence management and battery‑friendly location updates.
 
 # UI & STYLING
 - CUSTOM ALARM UI
