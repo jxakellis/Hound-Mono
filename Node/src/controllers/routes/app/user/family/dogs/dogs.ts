@@ -13,8 +13,7 @@ import { formatDate, formatUnknownString } from '../../../../../../main/format/f
 
 async function getDogs(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     const { authUserId, authFamilyId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
@@ -65,8 +64,7 @@ async function getDogs(req: express.Request, res: express.Response): Promise<voi
 
 async function createDog(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authUserId } = res.locals.hound.authenticated;
     const { unauthDogsDict } = res.locals.hound.unauthenticated;
@@ -112,8 +110,7 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
 
 async function updateDog(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authDogs, authUserId } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
@@ -151,8 +148,7 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
 
 async function deleteDog(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authDogs, authUserId } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);

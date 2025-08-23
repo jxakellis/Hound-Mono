@@ -9,8 +9,7 @@ import { getLogForLogUUID } from '../../../controllers/get/logs/getLogs.js';
 
 async function validateAndAttachLog(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     const { authDogs } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {

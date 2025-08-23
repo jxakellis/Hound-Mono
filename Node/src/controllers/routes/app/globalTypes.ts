@@ -13,8 +13,7 @@ import { getAllMappingLogActionTypeLogAttributeType } from '../../../controllers
 
 async function getGlobalTypes(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', getGlobalTypes, ERROR_CODES.VALUE.MISSING);

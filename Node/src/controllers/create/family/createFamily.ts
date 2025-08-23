@@ -481,16 +481,12 @@ async function generateUniqueFamilyCode(databaseConnection: Queryable): Promise<
   */
 async function createFamilyForUserId(databaseConnection: Queryable, userId: string): Promise<string> {
   const familyId = hash(userId);
-
-  // check if the user is already in a family
   const family = await getFamilyForUserId(databaseConnection, userId);
 
-  // validate that the user is not in a family
   if (family !== undefined && family !== null) {
     throw new HoundError('User is already in a family', createFamilyForUserId, ERROR_CODES.FAMILY.JOIN.IN_FAMILY_ALREADY);
   }
 
-  // create a family code for the new family
   const familyCode = await generateUniqueFamilyCode(databaseConnection);
 
   const promises = [
@@ -539,6 +535,8 @@ async function createFamilyForUserId(databaseConnection: Queryable, userId: stri
   ];
 
   await Promise.all(promises);
+
+  // TODO transactions. find all unlinked transactions for a user and link them to this family
 
   return familyId;
 }

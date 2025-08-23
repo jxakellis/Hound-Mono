@@ -1,5 +1,5 @@
 const transactionsColumns = `
-t.userId,
+t.originalTransactionId,
 t.transactionId,
 t.productId,
 t.purchaseDate,
@@ -13,7 +13,7 @@ t.offerIdentifier
 
 type TransactionsRow = {
     // NOTE: database booleans (tinyint(1)) are returned as 0 or 1 numbers, not booleans. therefore, we have to use number instead of boolean
-    userId: string
+    originalTransactionId: number
     transactionId: number
     productId: string
     purchaseDate: Date

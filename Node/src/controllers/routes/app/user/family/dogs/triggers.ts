@@ -18,8 +18,7 @@ import { type NotYetCreatedDogTriggersRow, type NotYetUpdatedDogTriggersRow } fr
 
 async function getTriggers(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     const { authDogs } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
@@ -56,8 +55,7 @@ async function getTriggers(req: express.Request, res: express.Response): Promise
 
 async function createTrigger(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authDogs, authUserId } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
@@ -195,8 +193,7 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
 
 async function updateTrigger(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authTriggers, authUserId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
@@ -333,8 +330,7 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
 
 async function deleteTrigger(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authTriggers, authUserId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {

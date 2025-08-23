@@ -149,27 +149,27 @@ const LENGTH = {
   },
 };
 
-const DEFAULT_SUBSCRIPTION_USER_ID = '0123456789012345678901234567890123456789012345678901234567890123';
 const DEFAULT_SUBSCRIPTION_PURCHASE_DATE = new Date('0000-01-01T00:00:00+0000');
 const DEFAULT_SUBSCRIPTION_EXPIRES_DATE = new Date('3000-01-01T00:00:00+0000');
 const DEFAULT_SUBSCRIPTION_PRODUCT_ID = 'com.jonathanxakellis.hound.default';
 const DEFAULT_SUBSCRIPTION_NUMBER_OF_FAMILY_MEMBERS = 1;
+const DEFAULT_SUBSCRIPTION_OPTION: TransactionsRow = {
+  originalTransactionId: -1,
+  transactionId: -1,
+  productId: DEFAULT_SUBSCRIPTION_PRODUCT_ID,
+  purchaseDate: DEFAULT_SUBSCRIPTION_PURCHASE_DATE,
+  expiresDate: DEFAULT_SUBSCRIPTION_EXPIRES_DATE,
+  numberOfFamilyMembers: DEFAULT_SUBSCRIPTION_NUMBER_OF_FAMILY_MEMBERS,
+  autoRenewStatus: 1,
+  autoRenewProductId: DEFAULT_SUBSCRIPTION_PRODUCT_ID,
+  revocationReason: undefined,
+  offerIdentifier: undefined,
+};
 
-const SUBSCRIPTIONS: TransactionsRow[] = [
+const SUBSCRIPTION_OPTIONS: TransactionsRow[] = [
+  DEFAULT_SUBSCRIPTION_OPTION,
   {
-    userId: DEFAULT_SUBSCRIPTION_USER_ID,
-    transactionId: -1,
-    productId: DEFAULT_SUBSCRIPTION_PRODUCT_ID,
-    purchaseDate: DEFAULT_SUBSCRIPTION_PURCHASE_DATE,
-    expiresDate: DEFAULT_SUBSCRIPTION_EXPIRES_DATE,
-    numberOfFamilyMembers: DEFAULT_SUBSCRIPTION_NUMBER_OF_FAMILY_MEMBERS,
-    autoRenewStatus: 1,
-    autoRenewProductId: DEFAULT_SUBSCRIPTION_PRODUCT_ID,
-    revocationReason: undefined,
-    offerIdentifier: undefined,
-  },
-  {
-    userId: DEFAULT_SUBSCRIPTION_USER_ID,
+    originalTransactionId: -1,
     transactionId: -1,
     productId: 'com.jonathanxakellis.hound.twofamilymemberstwodogs.monthly',
     purchaseDate: DEFAULT_SUBSCRIPTION_PURCHASE_DATE,
@@ -181,7 +181,7 @@ const SUBSCRIPTIONS: TransactionsRow[] = [
     offerIdentifier: undefined,
   },
   {
-    userId: DEFAULT_SUBSCRIPTION_USER_ID,
+    originalTransactionId: -1,
     transactionId: -1,
     productId: 'com.jonathanxakellis.hound.fourfamilymembersfourdogs.monthly',
     purchaseDate: DEFAULT_SUBSCRIPTION_PURCHASE_DATE,
@@ -193,7 +193,7 @@ const SUBSCRIPTIONS: TransactionsRow[] = [
     offerIdentifier: undefined,
   },
   {
-    userId: DEFAULT_SUBSCRIPTION_USER_ID,
+    originalTransactionId: -1,
     transactionId: -1,
     productId: 'com.jonathanxakellis.hound.sixfamilymemberssixdogs.monthly',
     purchaseDate: DEFAULT_SUBSCRIPTION_PURCHASE_DATE,
@@ -205,7 +205,7 @@ const SUBSCRIPTIONS: TransactionsRow[] = [
     offerIdentifier: undefined,
   },
   {
-    userId: DEFAULT_SUBSCRIPTION_USER_ID,
+    originalTransactionId: -1,
     transactionId: -1,
     productId: 'com.jonathanxakellis.hound.tenfamilymemberstendogs.monthly',
     purchaseDate: DEFAULT_SUBSCRIPTION_PURCHASE_DATE,
@@ -217,7 +217,7 @@ const SUBSCRIPTIONS: TransactionsRow[] = [
     offerIdentifier: undefined,
   },
   {
-    userId: DEFAULT_SUBSCRIPTION_USER_ID,
+    originalTransactionId: -1,
     transactionId: -1,
     productId: 'com.jonathanxakellis.hound.sixfamilymembers.onemonth',
     purchaseDate: DEFAULT_SUBSCRIPTION_PURCHASE_DATE,
@@ -229,7 +229,7 @@ const SUBSCRIPTIONS: TransactionsRow[] = [
     offerIdentifier: undefined,
   },
   {
-    userId: DEFAULT_SUBSCRIPTION_USER_ID,
+    originalTransactionId: -1,
     transactionId: -1,
     productId: 'com.jonathanxakellis.hound.sixfamilymembers.sixmonth',
     purchaseDate: DEFAULT_SUBSCRIPTION_PURCHASE_DATE,
@@ -241,7 +241,7 @@ const SUBSCRIPTIONS: TransactionsRow[] = [
     offerIdentifier: undefined,
   },
   {
-    userId: DEFAULT_SUBSCRIPTION_USER_ID,
+    originalTransactionId: -1,
     transactionId: -1,
     productId: 'com.jonathanxakellis.hound.sixfamilymembers.oneyear',
     purchaseDate: DEFAULT_SUBSCRIPTION_PURCHASE_DATE,
@@ -257,8 +257,8 @@ const SUBSCRIPTIONS: TransactionsRow[] = [
 const SUBSCRIPTION = {
   DEFAULT_SUBSCRIPTION_PRODUCT_ID,
   DEFAULT_SUBSCRIPTION_NUMBER_OF_FAMILY_MEMBERS,
-  // The in app purchase offerings for subscriptions (default indicates free / no payment)
-  SUBSCRIPTIONS,
+  DEFAULT_SUBSCRIPTION_OPTION,
+  SUBSCRIPTION_OPTIONS,
 };
 
 export {

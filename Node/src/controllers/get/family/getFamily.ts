@@ -6,8 +6,6 @@ import { type TransactionsRow } from '../../../main/types/rows/TransactionsRow.j
 import { type PublicUsersRow, publicUsersColumns } from '../../../main/types/rows/UsersRow.js';
 
 async function getFamilyForFamilyId(databaseConnection: Queryable, familyId: string): Promise<FamiliesRow | undefined> {
-  // family id is validated, therefore we know familyMembers is >= 1 for familyId
-  // find which family member is the head
   const familiesResult = await databaseQuery<FamiliesRow[]>(
     databaseConnection,
     `SELECT ${familiesColumns}
@@ -20,12 +18,6 @@ async function getFamilyForFamilyId(databaseConnection: Queryable, familyId: str
   return familiesResult.safeIndex(0);
 }
 
-/**
- * @param {*} databaseConnection
- * @param {*} userId the userId of a family member of some family
- * @returns familyId of the user's family or undefined
- * @throws If an error is encountered
- */
 async function getFamilyForUserId(databaseConnection: Queryable, userId: string): Promise<FamiliesRow | undefined> {
   const result = await databaseQuery<FamiliesRow[]>(
     databaseConnection,
@@ -44,12 +36,19 @@ async function getFamilyForUserId(databaseConnection: Queryable, userId: string)
   return result.safeIndex(0);
 }
 
-/**
- * @param {*} databaseConnection
- * @param {*} familyId
- * @returns An array of familyMembers (userId, userFirstName, userLastName), representing each user currently in the family
- * @throws If an error is encountered
- */
+async function getFamilyForFamilyCode(databaseConnection: Queryable, familyCode: string): Promise<FamiliesRow | undefined> {
+  const result = await databaseQuery<FamiliesRow[]>(
+    databaseConnection,
+    `SELECT ${familiesColumns}
+    FROM families f
+    WHERE familyCode = ?
+    LIMIT 1`,
+    [familyCode],
+  );
+
+  return result.safeIndex(0);
+}
+
 async function getFamilyMembersForFamilyId(databaseConnection: Queryable, familyId: string): Promise<PublicUsersRow[]> {
   const result = await databaseQuery<PublicUsersRow[]>(
     databaseConnection,
@@ -63,12 +62,6 @@ async function getFamilyMembersForFamilyId(databaseConnection: Queryable, family
   return result;
 }
 
-/**
- * @param {*} databaseConnection
- * @param {*} familyId
- * @returns An array of previousFamilyMembers (userId, userFirstName, userLastName), representing the most recent record of each user that has left the family
- * @throws If an error is encountered
- */
 async function getPreviousFamilyMembersForFamilyId(databaseConnection: Queryable, familyId: string): Promise<PreviousFamilyMembersRow[]> {
   const result = await databaseQuery<PreviousFamilyMembersRow[]>(
     databaseConnection,
@@ -79,19 +72,11 @@ async function getPreviousFamilyMembersForFamilyId(databaseConnection: Queryable
     [familyId],
   );
 
-  // Only return one instance for each userId. I.e. if a user left a family multiple times, return the previousFamilyMember object for the most recent leave
   const uniquePreviousFamilyMembers = result.filter((previousFamilyMember, index) => index === result.findIndex((iter) => iter.userId === previousFamilyMember.userId));
 
   return uniquePreviousFamilyMembers;
 }
 
-/**
- * @param {*} databaseConnection
- * @param {*} familyId
- * @param {*} familyActiveSubscription
- * @returns A key-value pairing of {userId (of familyHead), familyCode, familyMembers (array), previousFamilyMembers (array), familyActiveSubscription (object)}
- * @throws If an error is encountered
- */
 async function getAllFamilyInformationForFamilyId(databaseConnection: Queryable, familyId: string, familyActiveSubscription: TransactionsRow): Promise<FamilyInformation | undefined> {
   const family = await getFamilyForFamilyId(databaseConnection, familyId);
 
@@ -113,5 +98,5 @@ async function getAllFamilyInformationForFamilyId(databaseConnection: Queryable,
 }
 
 export {
-  getFamilyForFamilyId, getFamilyForUserId, getFamilyMembersForFamilyId, getAllFamilyInformationForFamilyId,
+  getFamilyForFamilyId, getFamilyForUserId, getFamilyForFamilyCode, getFamilyMembersForFamilyId, getAllFamilyInformationForFamilyId,
 };

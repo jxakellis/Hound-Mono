@@ -61,6 +61,19 @@ async function getPublicUserForSub(databaseConnection: Queryable, sub?: string):
   return result.safeIndex(0);
 }
 
+async function getPublicUserForAppAccountToken(databaseConnection: Queryable, appAccountToken?: string): Promise<PublicUsersRow | undefined> {
+  const result = await databaseQuery<PublicUsersRow[]>(
+    databaseConnection,
+    `SELECT ${publicUsersColumns}
+    FROM users u
+    WHERE u.userAppAccountToken = ?
+    LIMIT 1`,
+    [appAccountToken],
+  );
+
+  return result.safeIndex(0);
+}
+
 export {
-  getPrivateCombinedUsersInformation, getPublicUserForUserId, getPublicUserForUserIdentifier, getPublicUserForSub,
+  getPrivateCombinedUsersInformation, getPublicUserForUserId, getPublicUserForUserIdentifier, getPublicUserForSub, getPublicUserForAppAccountToken,
 };

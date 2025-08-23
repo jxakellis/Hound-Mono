@@ -10,9 +10,9 @@ import { requestLogger } from '../../main/logging/loggers.js';
 
 import { validateSignedPayload } from '../../main/tools/appStoreConnectAPI/validateSignedPayload.js';
 
-import { getTransactionOwner } from '../get/getTransactions.js';
+import { getTransactionUserId } from '../get/transactions/getTransactions.js';
 
-import { createUpdateTransaction } from './createTransactions.js';
+import { upsertTransactionIfValid } from './transactions/createTransactions.js';
 
 import { type Queryable, databaseQuery } from '../../main/database/databaseQuery.js';
 import { type AppStoreServerNotificationsRow, appStoreServerNotificationsColumns } from '../../main/types/rows/AppStoreServerNotificationsRow.js';
@@ -270,17 +270,25 @@ async function createASSNForSignedPayload(databaseConnection: Queryable, signedP
   }
 
   const transactionId = formatNumber(transactionInfo.transactionId);
+  const originalTransactionId = formatNumber(transactionInfo.originalTransactionId);
+  const appAccountToken = formatUnknownString(transactionInfo.appAccountToken);
 
   // Check to see if the notification provided a transactionId
   if (transactionId === undefined || transactionId === null) {
     throw new HoundError('transactionId missing', createASSNForSignedPayload, ERROR_CODES.VALUE.MISSING);
   }
+  if (originalTransactionId === undefined || originalTransactionId === null) {
+    throw new HoundError('originalTransactionId missing', createASSNForSignedPayload, ERROR_CODES.VALUE.MISSING);
+  }
+  if (appAccountToken === undefined || appAccountToken === null) {
+    throw new HoundError('appAccountToken missing', createASSNForSignedPayload, ERROR_CODES.VALUE.MISSING);
+  }
 
-  const userId = await getTransactionOwner(
+  const userId = await getTransactionUserId(
     databaseConnection,
-    transactionInfo.appAccountToken,
     transactionId,
-    formatNumber(transactionInfo.originalTransactionId),
+    originalTransactionId,
+    appAccountToken,
   );
 
   if (userId === undefined || userId === null) {
@@ -289,7 +297,7 @@ async function createASSNForSignedPayload(databaseConnection: Queryable, signedP
     return;
   }
 
-  await createUpdateTransaction(
+  await upsertTransactionIfValid(
     databaseConnection,
     userId,
     renewalInfo,

@@ -19,8 +19,7 @@ import { type NotYetCreatedDogLogsRow, type NotYetUpdatedDogLogsRow } from '../.
 
 async function getLogs(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     const { authDogs, authLogs } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
@@ -55,8 +54,7 @@ async function getLogs(req: express.Request, res: express.Response): Promise<voi
 
 async function createLog(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     const { authUserId, authFamilyId, authDogs } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
@@ -264,8 +262,7 @@ async function updateLog(req: express.Request, res: express.Response): Promise<v
 
 async function deleteLog(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     const { authLogs, authUserId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {

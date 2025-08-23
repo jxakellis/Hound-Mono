@@ -1,25 +1,23 @@
 import express from 'express';
-import { getAllTransactions, getActiveTransaction } from '../../../../get/getTransactions.js';
+import { getActiveTransactionForFamilyId, getValidTransactionsForFamilyId } from '../../../../get/transactions/getTransactions.js';
 
-import { createTransactionForAppStoreReceiptURL } from '../../../../create/createTransactions.js';
+import { upsertTransactionForAppStoreReceiptURL } from '../../../../create/transactions/createTransactions.js';
 import { ERROR_CODES, HoundError } from '../../../../../main/config/errors.js';
 
 import { formatUnknownString } from '../../../../../main/format/formatObject.js';
 
 async function getTransactions(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
     const { databaseConnection } = res.locals.hound;
-    const { authUserId } = res.locals.hound.authenticated;
+    const { authFamilyId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', getTransactions, ERROR_CODES.VALUE.MISSING);
     }
-    if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('User not found or permission denied', getTransactions, ERROR_CODES.PERMISSION.NO.USER);
+    if (authFamilyId === undefined || authFamilyId === null) {
+      throw new HoundError('Family not found or permission denied', getTransactions, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
 
-    const result = await getAllTransactions(databaseConnection, authUserId);
+    const result = await getValidTransactionsForFamilyId(databaseConnection, authFamilyId);
 
     if (result === undefined || result === null) {
       throw new HoundError('result missing', getTransactions, ERROR_CODES.VALUE.MISSING);
@@ -35,12 +33,12 @@ async function getTransactions(req: express.Request, res: express.Response): Pro
 async function createTransactions(req: express.Request, res: express.Response): Promise<void> {
   try {
     const { databaseConnection } = res.locals.hound;
-    const { authUserId } = res.locals.hound.authenticated;
+    const { authFamilyId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', createTransactions, ERROR_CODES.VALUE.MISSING);
     }
-    if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('User not found or permission denied', createTransactions, ERROR_CODES.PERMISSION.NO.USER);
+    if (authFamilyId === undefined || authFamilyId === null) {
+      throw new HoundError('Family not found or permission denied', createTransactions, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
@@ -49,10 +47,10 @@ async function createTransactions(req: express.Request, res: express.Response): 
       throw new HoundError('appStoreReceiptURL missing', createTransactions, ERROR_CODES.VALUE.MISSING);
     }
 
-    await createTransactionForAppStoreReceiptURL(databaseConnection, authUserId, appStoreReceiptURL);
+    await upsertTransactionForAppStoreReceiptURL(databaseConnection, authFamilyId, appStoreReceiptURL);
 
     // After we have updated the stored transactions, we want to return the new active subscription to the user.
-    const result = await getActiveTransaction(databaseConnection, authUserId);
+    const result = await getActiveTransactionForFamilyId(databaseConnection, authFamilyId);
 
     if (result === undefined || result === null) {
       throw new HoundError('result missing', createTransactions, ERROR_CODES.VALUE.MISSING);

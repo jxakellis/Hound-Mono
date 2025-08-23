@@ -1,6 +1,6 @@
 import express from 'express';
 import { ERROR_CODES, HoundError } from '../../config/errors.js';
-import { getActiveTransaction } from '../../../controllers/get/getTransactions.js';
+import { getActiveTransactionForFamilyId } from '../../../controllers/get/transactions/getTransactions.js';
 
 /**
  * Checks the family's subscription
@@ -9,18 +9,17 @@ import { getActiveTransaction } from '../../../controllers/get/getTransactions.j
  */
 async function attachActiveSubscription(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
-    const { authUserId } = res.locals.hound.authenticated;
+    const { authFamilyId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', attachActiveSubscription, ERROR_CODES.VALUE.MISSING);
     }
-    if (authUserId === undefined || authUserId === null) {
-      throw new HoundError('User not found or permission denied', attachActiveSubscription, ERROR_CODES.PERMISSION.NO.USER);
+    if (authFamilyId === undefined || authFamilyId === null) {
+      throw new HoundError('Family not found or permission denied', attachActiveSubscription, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
 
-    const familyActiveSubscription = await getActiveTransaction(databaseConnection, authUserId);
+    const familyActiveSubscription = await getActiveTransactionForFamilyId(databaseConnection, authFamilyId);
 
     res.locals.hound.authenticated.authFamilyActiveSubscription = familyActiveSubscription;
   }

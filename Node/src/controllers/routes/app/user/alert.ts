@@ -5,8 +5,7 @@ import { createTerminateNotification } from '../../../../main/tools/notification
 
 async function createTerminateAlert(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     // For certain paths, its ok for validatedIds to be possibly undefined, e.g. getReminders, if validatedReminderUUIDs is undefined, then we use validatedDogUUID to get all dogs
     const { authUserId } = res.locals.hound.authenticated;
     if (authUserId === undefined || authUserId === null) {

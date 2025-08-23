@@ -8,8 +8,7 @@ import { getFamilyMembersForFamilyId } from '../../../controllers/get/family/get
  */
 async function validateSubscription(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
+    
     const { databaseConnection } = res.locals.hound;
     const { authUserId, authFamilyId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {

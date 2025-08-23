@@ -7,7 +7,6 @@ import { logServerError } from '../../logging/logServerError.js';
 import { formatUnknownString } from '../../format/formatObject.js';
 import { ENV } from '../../config/env.js';
 
-/// Takes a signedPayload from an App Store Server Notification. Returns payload if successfully decoded, otherwise returns undefined.
 async function validateNotificationSignedPayload(signedPayload: string): Promise<DecodedNotificationPayload | undefined> {
   let payload: DecodedNotificationPayload;
   try {
@@ -32,7 +31,6 @@ async function validateNotificationSignedPayload(signedPayload: string): Promise
   return payload;
 }
 
-/// Takes a signedTransactionInfo from the payload of an App Store Server Notification. Returns payload if successfully decoded, otherwise returns undefined.
 async function validateTransactionSignedPayload(signedTransactionInfo: string): Promise<JWSTransactionDecodedPayload | undefined> {
   let payload: JWSTransactionDecodedPayload;
   try {
@@ -57,7 +55,6 @@ async function validateTransactionSignedPayload(signedTransactionInfo: string): 
   return payload;
 }
 
-/// Takes a signedRenewalInfo from the payload of an App Store Server Notification. Returns payload if successfully decoded, otherwise returns undefined.
 async function validateRenewalInfoSignedPayload(signedRenewalInfo: string): Promise<JWSRenewalInfoDecodedPayload | undefined> {
   let payload: JWSRenewalInfoDecodedPayload;
   try {
@@ -75,16 +72,9 @@ async function validateRenewalInfoSignedPayload(signedRenewalInfo: string): Prom
     return undefined;
   }
 
-  // renewalInfo has no bundleId
-
   return payload;
 }
 
-/**
-* @param {*} signedPayload signedPayload from an App Store Server Notification.
-* @returns Extracted and validated components from signedPayload
-* @throws If validation fails due to invalid payload or values
-*/
 async function validateSignedPayload(signedPayload: string): Promise<{
   notification: DecodedNotificationPayload;
   data: NotificationData;
@@ -97,7 +87,6 @@ async function validateSignedPayload(signedPayload: string): Promise<{
     throw new HoundError('notification missing', validateSignedPayload, ERROR_CODES.VALUE.MISSING);
   }
 
-  // The object that contains the app metadata and signed renewal and transaction information.
   const { data } = notification;
 
   const transactionInfo = await validateTransactionSignedPayload(data.signedTransactionInfo);
@@ -109,11 +98,6 @@ async function validateSignedPayload(signedPayload: string): Promise<{
   if (renewalInfo === undefined || renewalInfo === null) {
     throw new HoundError('renewalInfo missing', validateSignedPayload, ERROR_CODES.VALUE.MISSING);
   }
-
-  /*
-  Allow transactions from other environments. We just mark their origin in the database. This allows App Store connect to test the production version of the app with sandbox transactions
-
-  */
 
   return {
     notification, data, renewalInfo, transactionInfo,

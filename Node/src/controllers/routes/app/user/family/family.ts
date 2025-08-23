@@ -1,20 +1,17 @@
 import express from 'express';
 
+import { addFamilyMember } from 'src/controllers/update/family/updateFamily.js';
 import { getAllFamilyInformationForFamilyId } from '../../../../get/family/getFamily.js';
 
 import { createFamilyForUserId } from '../../../../create/family/createFamily.js';
 
-import { updateFamilyForUserIdFamilyId } from '../../../../update/family/updateFamily.js';
-
-import { deleteFamilyLeaveFamilyForUserIdFamilyId, kickFamilyMemberForUserIdFamilyId } from '../../../../delete/family/deleteFamily.js';
+import { deleteOrLeaveFamily, kickFamilyMember } from '../../../../delete/family/deleteFamily.js';
 import { ERROR_CODES, HoundError } from '../../../../../main/config/errors.js';
 
-import { formatBoolean, formatUnknownString } from '../../../../../main/format/formatObject.js';
+import { formatUnknownString } from '../../../../../main/format/formatObject.js';
 
 async function getFamily(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
     const { databaseConnection } = res.locals.hound;
     const { authFamilyId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
@@ -44,8 +41,6 @@ async function getFamily(req: express.Request, res: express.Response): Promise<v
 
 async function createFamily(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
     const { databaseConnection } = res.locals.hound;
     const { authUserId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
@@ -66,8 +61,6 @@ async function createFamily(req: express.Request, res: express.Response): Promis
 
 async function updateFamily(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
     const { databaseConnection } = res.locals.hound;
     const { authUserId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
@@ -77,11 +70,13 @@ async function updateFamily(req: express.Request, res: express.Response): Promis
       throw new HoundError('User not found or permission denied', updateFamily, ERROR_CODES.PERMISSION.NO.USER);
     }
 
-    const { authFamilyId } = res.locals.hound.authenticated;
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const familyCode = formatUnknownString(req.body['familyCode']);
+    if (familyCode === undefined || familyCode === null) {
+      throw new HoundError('familyCode missing', updateFamily, ERROR_CODES.VALUE.MISSING);
+    }
 
-    await updateFamilyForUserIdFamilyId(databaseConnection, authUserId, authFamilyId, familyCode);
+    await addFamilyMember(databaseConnection, authUserId, familyCode);
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
@@ -91,8 +86,6 @@ async function updateFamily(req: express.Request, res: express.Response): Promis
 
 async function deleteFamily(req: express.Request, res: express.Response): Promise<void> {
   try {
-    // Confirm that databaseConnection and validatedIds are defined and non-null first.
-    // Before diving into any specifics of this function, we want to confirm the very basics 1. connection to database 2. permissions to do functionality
     const { databaseConnection } = res.locals.hound;
     const { authUserId, authFamilyId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
@@ -113,10 +106,10 @@ async function deleteFamily(req: express.Request, res: express.Response): Promis
     }
 
     if (familyKickUserId !== undefined && familyKickUserId !== null) {
-      await kickFamilyMemberForUserIdFamilyId(databaseConnection, authUserId, authFamilyId, familyKickUserId);
+      await kickFamilyMember(databaseConnection, authUserId, authFamilyId, familyKickUserId);
     }
     else {
-      await deleteFamilyLeaveFamilyForUserIdFamilyId(databaseConnection, authUserId, authFamilyId, authFamilyActiveSubscription);
+      await deleteOrLeaveFamily(databaseConnection, authUserId, authFamilyId, authFamilyActiveSubscription);
     }
 
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });

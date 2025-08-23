@@ -1,41 +1,22 @@
 import { type JWSRenewalInfoDecodedPayload, type JWSTransactionDecodedPayload } from 'app-store-server-api';
-import { type Queryable, databaseQuery } from '../../main/database/databaseQuery.js';
+import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 
-import { extractTransactionIdFromAppStoreReceiptURL } from '../../main/tools/appStoreConnectAPI/extractTransactionId.js';
-import { queryAllSubscriptionsForTransactionId } from '../../main/tools/appStoreConnectAPI/queryTransactions.js';
-import { getFamilyForUserId } from '../get/family/getFamily.js';
-import { getTransactionOwner } from '../get/getTransactions.js';
-import { SUBSCRIPTION, LENGTH } from '../../main/config/constants.js';
-import { ERROR_CODES, HoundError } from '../../main/config/errors.js';
-import { logServerError } from '../../main/logging/logServerError.js';
-import { formatDate, formatNumber, formatUnknownString } from '../../main/format/formatObject.js';
-import { getPrivateCombinedUsersInformation } from '../get/users/getUser.js';
+import { extractTransactionIdFromAppStoreReceiptURL } from '../../../main/tools/appStoreConnectAPI/extractTransactionId.js';
+import { queryAllSubscriptionsForTransactionId } from '../../../main/tools/appStoreConnectAPI/queryTransactions.js';
+import { getFamilyForUserId } from '../../get/family/getFamily.js';
+import { getTransactionUserId } from '../../get/transactions/getTransactions.js';
+import { SUBSCRIPTION, LENGTH } from '../../../main/config/constants.js';
+import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
+import { formatDate, formatNumber, formatUnknownString } from '../../../main/format/formatObject.js';
+import { createTransactionLinkIfNotExists } from './createTransactionLink.js';
+import { clearRenewalStatusFromOldTransactions } from '../../../controllers/update/transactions/updateTransactions.js';
 
-/**
- * Processes and updates a transaction in the database.
- * This function carries out the following operations:
- * 1. Validates the provided transaction data, ensuring that it matches the expected environment and ownership type.
- * 2. Checks for the family head user associated with the provided user ID.
- * 3. Attempts to insert the transaction into the database.
- *    a. If the transaction already exists (due to a duplicate transactionId), it updates specific values that might have changed since the transaction was last created.
- *    b. If there's a non-duplicate key error, the function throws an error.
- * 4. Ensures that the most recent transaction for the user has the appropriate auto-renewal status.
- * @param databaseConnection The database connection object.
- * @param userId The ID of the user associated with the transaction.
- * @param renewalInfo Optional renewal info associated with the transaction.
- * @param transactionInfo Detailed transaction info to be processed.
- * @returns Promise<void>
- * @throws {HoundError} If the environment does not match, ownership type is not 'PURCHASED', or if the product ID does not correspond to an existing subscription.
- * @throws {HoundError} If the user is not the head of the family.
- */
-async function createUpdateTransaction(
+async function upsertTransactionIfValid(
   databaseConnection: Queryable,
   userId: string,
   renewalInfo: JWSRenewalInfoDecodedPayload | undefined,
   transactionInfo: JWSTransactionDecodedPayload,
 ): Promise<void> {
-  // userId
-
   // https://developer.apple.com/documentation/appstoreservernotifications/jwstransactiondecodedpayload
   // appAccountToken; A UUID that associates the transaction with a user on your own service. If your app doesn’t provide an appAccountToken, this string is empty. For more information, see appAccountToken(_:).
   // autoRenewStatus; The product identifier of the subscription that will renew when the current subscription expires. autoRenewProductId == productId when a subscription is created
@@ -66,48 +47,51 @@ async function createUpdateTransaction(
   // Allow transactions from other environments. We just mark their origin in the database. This allows App Store connect to test the production version of the app with sandbox transactions
 
   if (transactionInfo.inAppOwnershipType !== 'PURCHASED') {
-    throw new HoundError(`inAppOwnershipType must be 'PURCHASED', not '${transactionInfo.inAppOwnershipType}'`, createUpdateTransaction, ERROR_CODES.VALUE.INVALID);
+    throw new HoundError(`inAppOwnershipType must be 'PURCHASED', not '${transactionInfo.inAppOwnershipType}'`, upsertTransactionIfValid, ERROR_CODES.VALUE.INVALID);
   }
 
-  const correspondingProduct = SUBSCRIPTION.SUBSCRIPTIONS.find((subscription) => subscription.productId === transactionInfo.productId);
+  const correspondingProduct = SUBSCRIPTION.SUBSCRIPTION_OPTIONS.find((subscription) => subscription.productId === transactionInfo.productId);
 
   if (correspondingProduct === undefined || correspondingProduct === null) {
-    throw new HoundError('correspondingProduct missing', createUpdateTransaction, ERROR_CODES.VALUE.MISSING);
+    throw new HoundError('correspondingProduct missing', upsertTransactionIfValid, ERROR_CODES.VALUE.MISSING);
   }
 
-  // Ensure that this transaction is owned by the requesting user.
-  const existingOwnerUserId = await getTransactionOwner(
+  const transactionId = formatNumber(transactionInfo.transactionId);
+  const originalTransactionId = formatNumber(transactionInfo.originalTransactionId);
+  const { appAccountToken } = transactionInfo;
+
+  if (transactionId === undefined || transactionId === null) {
+    throw new HoundError('transactionId missing', upsertTransactionIfValid, ERROR_CODES.VALUE.MISSING);
+  }
+  if (originalTransactionId === undefined || originalTransactionId === null) {
+    throw new HoundError('originalTransactionId missing', upsertTransactionIfValid, ERROR_CODES.VALUE.MISSING);
+  }
+  if (appAccountToken === undefined || appAccountToken === null) {
+    throw new HoundError('appAccountToken missing', upsertTransactionIfValid, ERROR_CODES.VALUE.MISSING);
+  }
+
+  const existingOwnerUserId = await getTransactionUserId(
     databaseConnection,
-    transactionInfo.appAccountToken,
-    formatNumber(transactionInfo.transactionId),
-    formatNumber(transactionInfo.originalTransactionId),
+    transactionId,
+    originalTransactionId,
+    appAccountToken,
   );
 
   if (existingOwnerUserId !== undefined && existingOwnerUserId !== userId) {
-    throw new HoundError('Transaction belongs to a different user', createUpdateTransaction, ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT);
+    throw new HoundError(
+      `Transaction belongs to a different user ${userId} ${existingOwnerUserId} ${transactionId} ${originalTransactionId} ${appAccountToken}`,
+      upsertTransactionIfValid,
+      ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT,
+    );
   }
-
-  const { numberOfFamilyMembers } = correspondingProduct;
 
   const family = await getFamilyForUserId(databaseConnection, userId);
 
   if (family === undefined || family === null) {
-    throw new HoundError('family missing', createUpdateTransaction, ERROR_CODES.VALUE.MISSING);
+    throw new HoundError('family missing', upsertTransactionIfValid, ERROR_CODES.VALUE.MISSING);
   }
-
   if (family.familyHeadUserId !== userId) {
-    throw new HoundError('You are not the family head. Only the family head can modify the family subscription', createUpdateTransaction, ERROR_CODES.PERMISSION.INVALID.FAMILY);
-  }
-
-  const user = await getPrivateCombinedUsersInformation(databaseConnection, userId);
-
-  if (user === undefined || user === null) {
-    throw new HoundError('user missing', createUpdateTransaction, ERROR_CODES.VALUE.MISSING);
-  }
-
-  if (transactionInfo.appAccountToken !== undefined && transactionInfo.appAccountToken !== null
-    && transactionInfo.appAccountToken !== user.userAppAccountToken) {
-    throw new HoundError('appAccountToken does not match authenticated user', createUpdateTransaction, ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT);
+    throw new HoundError('You are not the family head. Only the family head can modify the family subscription', upsertTransactionIfValid, ERROR_CODES.PERMISSION.INVALID.FAMILY);
   }
 
   // We attempt to insert the transaction.
@@ -117,7 +101,6 @@ async function createUpdateTransaction(
     databaseConnection,
     `INSERT INTO transactions
       (
-        userId,
         numberOfFamilyMembers,
         autoRenewProductId, autoRenewStatus,
         environment, expiresDate, inAppOwnershipType,
@@ -127,7 +110,6 @@ async function createUpdateTransaction(
         )
         VALUES
         (
-          ?,
           ?,
           ?, ?,
           ?, ?, ?,
@@ -140,8 +122,7 @@ async function createUpdateTransaction(
           autoRenewStatus = CASE WHEN ? IS NOT NULL THEN ? ELSE autoRenewStatus END,
           revocationReason = ?`,
     [
-      userId,
-      numberOfFamilyMembers,
+      correspondingProduct.numberOfFamilyMembers,
       // We undefined-coalesce the values here in the case they don't exist
       renewalInfo?.autoRenewProductId ?? transactionInfo.productId, renewalInfo?.autoRenewStatus ?? 1,
       transactionInfo.environment, formatDate(transactionInfo.expiresDate), transactionInfo.inAppOwnershipType,
@@ -155,68 +136,31 @@ async function createUpdateTransaction(
     ],
   );
 
-  /*
-          * Find the most recent transaction, with the most up-to-date autoRenewStatus, for a userId
-          * If the transaction is the most recent, leave its autoRenewStatus alone
-          * If the transaction isn't the most recent, then it cannot possibly be renewing.
-          * Upgrades make new transactions (so new transaction is now renewing) and downgrades update existing transactions (so existing transaction is still renewing)
-          */
-
-  await databaseQuery(
-    databaseConnection,
-    `
-            UPDATE transactions t
-            JOIN (
-              SELECT transactionId, autoRenewProductId, autoRenewStatus
-              FROM transactions
-              WHERE userId = ? AND revocationReason IS NULL
-              ORDER BY purchaseDate DESC
-              LIMIT 1
-              ) mrt
-              ON t.userId = ?
-              SET t.autoRenewStatus =
-              CASE
-              WHEN t.transactionId = mrt.transactionId THEN mrt.autoRenewStatus
-              ELSE 0
-              END`,
-    [userId, userId],
-  );
+  await createTransactionLinkIfNotExists(databaseConnection, transactionId, userId, family.familyId);
+  await clearRenewalStatusFromOldTransactions(databaseConnection, userId);
 }
 
-async function createTransactionForAppStoreReceiptURL(databaseConnection: Queryable, userId: string, appStoreReceiptURL: string): Promise<void> {
+async function upsertTransactionForAppStoreReceiptURL(databaseConnection: Queryable, userId: string, appStoreReceiptURL: string): Promise<void> {
   const transactionId = extractTransactionIdFromAppStoreReceiptURL(appStoreReceiptURL);
 
   if (transactionId === undefined || transactionId === null) {
-    throw new HoundError('transactionId couldn\'t be constructed with extractTransactionIdFromAppStoreReceiptURL', createTransactionForAppStoreReceiptURL, ERROR_CODES.VALUE.MISSING);
+    throw new HoundError('transactionId couldn\'t be constructed with extractTransactionIdFromAppStoreReceiptURL', upsertTransactionForAppStoreReceiptURL, ERROR_CODES.VALUE.MISSING);
   }
 
   const subscriptions = await queryAllSubscriptionsForTransactionId(transactionId.toString());
 
   if (subscriptions.length === 0) {
-    throw new HoundError('subscriptions couldn\'t be queried with querySubscriptionStatusesFromAppStoreAPI', createTransactionForAppStoreReceiptURL, ERROR_CODES.VALUE.MISSING);
+    throw new HoundError('subscriptions couldn\'t be queried with querySubscriptionStatusesFromAppStoreAPI', upsertTransactionForAppStoreReceiptURL, ERROR_CODES.VALUE.MISSING);
   }
 
-  // Create an array of Promises
-  const subscriptionPromises = subscriptions.map((subscription) => createUpdateTransaction(
+  const promises = subscriptions.map((subscription) => upsertTransactionIfValid(
     databaseConnection,
     userId,
     subscription.renewalInfo,
     subscription.transactionInfo,
-  ).catch((error) => {
-    // Log or handle the error here, it won't propagate further
-    logServerError(
-      new HoundError(
-        `Failed to create transaction for transactionId ${subscription.transactionInfo.transactionId}`,
-        createTransactionForAppStoreReceiptURL,
-        undefined,
-        error,
-      ),
-    );
-    return undefined;
-  }));
+  ));
 
-  // Execute all Promises concurrently
-  await Promise.allSettled(subscriptionPromises);
+  await Promise.allSettled(promises);
 }
 
-export { createUpdateTransaction, createTransactionForAppStoreReceiptURL };
+export { upsertTransactionIfValid, upsertTransactionForAppStoreReceiptURL };
