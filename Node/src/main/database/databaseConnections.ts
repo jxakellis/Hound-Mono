@@ -43,13 +43,11 @@ async function createDatabasePool(): Promise<mysql2.Pool> {
       dateStrings: false,
       timezone: 'Z',
     });
-
-    // Allow the connections from the databasePool to idle for DATABASE_CONNECTION_WAIT_TIMEOUT seconds before being killed
-    await databaseQuery(
-      databasePool,
-      'SET session wait_timeout = ?',
-      [ENV.DB_CONNECTION_WAIT_TIMEOUT],
-    );
+    // Ensure each connection in the pool has appropriate session settings
+    databasePool.on('connection', (connection) => {
+      connection.query('SET session wait_timeout = ?', [ENV.DB_CONNECTION_WAIT_TIMEOUT]);
+      connection.query('SET session max_execution_time = ?', [ENV.DB_STATEMENT_TIMEOUT_MS]);
+    });
 
     // Make sure the databasePool can reach an arbitrary database table
     await databaseQuery(

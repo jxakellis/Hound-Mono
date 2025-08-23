@@ -74,6 +74,8 @@ const INITIAL_ENV = cleanEnv(process.env, {
   DB_CONNECTION_WAIT_TIMEOUT: num(),
   // Time in milliseconds before a connection attempt is abandoned.
   DB_CONNECT_TIMEOUT_MS: num(),
+  // Maximum time to allow a single statement to run (in milliseconds)
+  DB_STATEMENT_TIMEOUT_MS: num(),
   // How long to cache the results of database types (in milliseconds)
   DB_CACHE_TYPE_TTL_MS: num(),
   // How long to cache the results of apple keys api call (in ms)

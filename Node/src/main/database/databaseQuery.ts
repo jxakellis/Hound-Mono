@@ -2,6 +2,7 @@ import { type ResultSetHeader, type RowDataPacket } from 'mysql2';
 import { HoundError } from '../config/errors.js';
 import { type Queryable } from '../types/Queryable.js';
 import { serverLogger } from '../logging/loggers.js';
+import { ENV } from '../config/env.js';
 
 // Define the 'impossible' type to force callers to specify a type parameter for the function.
 // type MustSpecifyType<T> = T & { __mustSpecifyType__: void };
@@ -37,8 +38,7 @@ const databaseQuery = <T>(
   return new Promise<T>((resolve, reject) => {
     const startTime = Date.now();
     databaseConnection.query(
-      SQLString,
-      SQLVars,
+      { sql: SQLString, values: SQLVars, timeout: ENV.DB_STATEMENT_TIMEOUT_MS },
       (error, result) => {
         const durationMs = Date.now() - startTime;
         const connectionWithLog: Queryable & { houndQueryLog?: SQLQueryLogEntry[] } = databaseConnection;
