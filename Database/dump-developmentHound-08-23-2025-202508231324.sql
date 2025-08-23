@@ -49,7 +49,7 @@ CREATE TABLE `appStoreServerNotifications` (
   `renewalInfoRenewalDate` datetime(3) DEFAULT NULL COMMENT '// The UNIX time, in milliseconds, that the most recent auto-renewable subscription purchase expires.',
   `renewalInfoSignedDate` datetime(3) DEFAULT NULL COMMENT 'The UNIX time, in milliseconds, that the App Store signed the JSON Web Signature data.',
   `transactionInfoAppAccountToken` char(36) DEFAULT NULL COMMENT 'A UUID that associates the transaction with a user on your own service. If your app doesn’t provide an appAccountToken, this string is empty. For more information, see appAccountToken(_:).',
-  `transactionInfoBundleId` enum('com.example.Pupotty') DEFAULT NULL COMMENT 'The bundle identifier of the app.',
+  `transactionInfoBundleId` varchar(100) DEFAULT NULL,
   `transactionInfoEnvironment` enum('Sandbox','Production') DEFAULT NULL COMMENT 'The server environment, either sandbox or production.',
   `transactionInfoExpiresDate` datetime(3) DEFAULT NULL COMMENT 'The UNIX time, in milliseconds, the subscription expires or renews.',
   `transactionInfoInAppOwnershipType` varchar(32) DEFAULT NULL,
@@ -329,7 +329,7 @@ CREATE TABLE `dogLogs` (
   CONSTRAINT `dl_CHECK_flags` CHECK (`logIsDeleted` in (0,1)),
   CONSTRAINT `dl_CHECK_units` CHECK (`logNumberOfLogUnits` is null or `logNumberOfLogUnits` >= 0),
   CONSTRAINT `dl_CHECK_dates` CHECK (`logEndDate` is null or `logStartDate` is null or `logEndDate` >= `logStartDate`)
-) ENGINE=InnoDB AUTO_INCREMENT=1130 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1131 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 ALTER DATABASE `developmentHound` CHARACTER SET latin1 COLLATE latin1_swedish_ci ;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -396,7 +396,7 @@ CREATE TABLE `dogReminderRecipient` (
   KEY `drr_FK_users` (`userId`),
   CONSTRAINT `drr_FK_dogReminders` FOREIGN KEY (`reminderUUID`) REFERENCES `dogReminders` (`reminderUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `drr_FK_users` FOREIGN KEY (`userId`) REFERENCES `users` (`userId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=110 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=115 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -448,7 +448,7 @@ CREATE TABLE `dogReminders` (
   CONSTRAINT `dr_FK_reminderActionType` FOREIGN KEY (`reminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `dr_CHECK_weeklyZoned` CHECK (`weeklyZonedHour` >= 0 and `weeklyZonedHour` <= 23 and `weeklyZonedMinute` >= 0 and `weeklyZonedMinute` <= 59 and (`weeklyZonedSunday` = 1 or `weeklyZonedMonday` = 1 or `weeklyZonedTuesday` = 1 or `weeklyZonedWednesday` = 1 or `weeklyZonedThursday` = 1 or `weeklyZonedFriday` = 1 or `weeklyZonedSaturday` = 1)),
   CONSTRAINT `dr_CHECK_monthlyZoned` CHECK (`monthlyZonedHour` between 0 and 23 and `monthlyZonedMinute` between 0 and 59 and `monthlyZonedDay` between 1 and 31)
-) ENGINE=InnoDB AUTO_INCREMENT=242 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=247 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 ALTER DATABASE `developmentHound` CHARACTER SET latin1 COLLATE latin1_swedish_ci ;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -514,7 +514,7 @@ CREATE TABLE `dogTriggerActivation` (
   UNIQUE KEY `dta_UN_triggerUUID_activationDate` (`triggerUUID`,`activationDate`),
   KEY `INDEX_triggerUUID` (`triggerUUID`),
   CONSTRAINT `dta_FK_dogTriggers` FOREIGN KEY (`triggerUUID`) REFERENCES `dogTriggers` (`triggerUUID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=38 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=39 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -534,7 +534,7 @@ CREATE TABLE `dogTriggerLogReaction` (
   KEY `dtlr_FK_logActionType` (`logActionTypeId`),
   CONSTRAINT `dtlr_FK_dogTriggers` FOREIGN KEY (`triggerUUID`) REFERENCES `dogTriggers` (`triggerUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `dtlr_FK_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -554,7 +554,7 @@ CREATE TABLE `dogTriggerReminderResult` (
   KEY `dtrr_FK_reminderActionType` (`reminderActionTypeId`),
   CONSTRAINT `dtrr_FK_dogTriggers` FOREIGN KEY (`triggerUUID`) REFERENCES `dogTriggers` (`triggerUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `dtrr_FK_reminderActionType` FOREIGN KEY (`reminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -593,7 +593,7 @@ CREATE TABLE `dogTriggers` (
   CONSTRAINT `dt_FK_reminderActionType` FOREIGN KEY (`resultReminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `CHECK_timeDelay` CHECK (`triggerTimeDelay` > 0),
   CONSTRAINT `CHECK_fixedTime` CHECK (`triggerFixedTimeHour` >= 0 and `triggerFixedTimeHour` <= 23 and `triggerFixedTimeMinute` >= 0 and `triggerFixedTimeMinute` <= 59 and `triggerFixedTimeTypeAmount` >= 0)
-) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 ALTER DATABASE `developmentHound` CHARACTER SET latin1 COLLATE latin1_swedish_ci ;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -665,7 +665,7 @@ CREATE TABLE `dogs` (
   UNIQUE KEY `dogs_UN_dogUUID` (`dogUUID`),
   KEY `INDEX_familyId` (`familyId`),
   CONSTRAINT `d_FK_families` FOREIGN KEY (`familyId`) REFERENCES `families` (`familyId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=59 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=60 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 ALTER DATABASE `developmentHound` CHARACTER SET latin1 COLLATE latin1_swedish_ci ;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -703,7 +703,6 @@ CREATE TABLE `families` (
   `familyId` char(64) NOT NULL,
   `familyHeadUserId` char(64) NOT NULL COMMENT 'familyHead userId',
   `familyCode` char(8) NOT NULL,
-  `familyIsLocked` tinyint(1) NOT NULL,
   `familyAccountCreationDate` datetime(3) NOT NULL,
   PRIMARY KEY (`familyId`),
   UNIQUE KEY `UN_familyCode` (`familyCode`,`familyHeadUserId`),
@@ -940,7 +939,6 @@ CREATE TABLE `previousFamilies` (
   `familyId` char(64) NOT NULL,
   `familyHeadUserId` char(64) NOT NULL,
   `familyCode` char(8) NOT NULL,
-  `familyIsLocked` tinyint(1) NOT NULL,
   `familyAccountCreationDate` datetime(3) NOT NULL,
   `familyAccountDeletionDate` datetime(3) NOT NULL,
   KEY `INDEX_familyId` (`familyId`)
@@ -993,7 +991,7 @@ CREATE TABLE `previousRequests` (
   KEY `IX_prevReq_family` (`requestFamilyId`),
   KEY `IX_prevReq_method` (`requestMethod`),
   KEY `IX_responseStatus` (`responseStatus`)
-) ENGINE=InnoDB AUTO_INCREMENT=1315679 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1316343 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1013,7 +1011,7 @@ CREATE TABLE `previousServerErrors` (
   `errorStack` varchar(2500) DEFAULT NULL,
   `errorDebugInfo` varchar(2500) DEFAULT NULL,
   PRIMARY KEY (`errorId`)
-) ENGINE=InnoDB AUTO_INCREMENT=1470 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1946 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1032,7 +1030,6 @@ CREATE TABLE `previousUsers` (
   `userEmailVerified` tinyint(1) NOT NULL DEFAULT 0,
   `userFirstName` varchar(32) DEFAULT NULL,
   `userLastName` varchar(32) DEFAULT NULL,
-  `userNotificationToken` varchar(256) DEFAULT NULL,
   `userAccountCreationDate` datetime(3) NOT NULL,
   `userLatestRequestDate` datetime(3) NOT NULL,
   `userAccountDeletionDate` datetime(3) NOT NULL,
@@ -1195,6 +1192,88 @@ CREATE TABLE `surveyFeedbackCancelSubscription` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `transactionLinks`
+--
+
+DROP TABLE IF EXISTS `transactionLinks`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `transactionLinks` (
+  `transactionId` bigint(20) unsigned NOT NULL,
+  `userId` char(64) NOT NULL,
+  `familyId` char(64) NOT NULL,
+  PRIMARY KEY (`transactionId`),
+  UNIQUE KEY `UQ_transactionLinks_pair` (`familyId`,`userId`),
+  KEY `IX_transactionLinks_familyId` (`familyId`),
+  KEY `IX_transactionLinks_userId` (`userId`),
+  CONSTRAINT `FK_transactionLinks_families` FOREIGN KEY (`familyId`) REFERENCES `families` (`familyId`) ON DELETE CASCADE,
+  CONSTRAINT `FK_transactionLinks_transactions` FOREIGN KEY (`transactionId`) REFERENCES `transactions` (`transactionId`) ON DELETE CASCADE,
+  CONSTRAINT `FK_transactionLinks_users` FOREIGN KEY (`userId`) REFERENCES `users` (`userId`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`admin`@`%`*/ /*!50003 TRIGGER BEFORE_INSERT_tl_VALIDATE
+BEFORE INSERT ON transactionLinks
+FOR EACH ROW
+BEGIN
+  -- family must not be linked to a different user
+  IF EXISTS (SELECT 1 FROM transactionLinks WHERE familyId = NEW.familyId AND userId <> NEW.userId) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'familyId already linked to a different userId';
+  END IF;
+
+  -- user must not be linked to a different family
+  IF EXISTS (SELECT 1 FROM transactionLinks WHERE userId = NEW.userId AND familyId <> NEW.familyId) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'userId already linked to a different familyId';
+  END IF;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`admin`@`%`*/ /*!50003 TRIGGER BEFORE_UPDATE_tl_VALIDATE
+BEFORE UPDATE ON transactionLinks
+FOR EACH ROW
+BEGIN
+  -- If either side changes, re-check bijection
+  IF (NEW.familyId <> OLD.familyId OR NEW.userId <> OLD.userId) THEN
+    IF EXISTS (SELECT 1 FROM transactionLinks WHERE familyId = NEW.familyId AND userId <> NEW.userId AND transactionId <> OLD.transactionId) THEN
+      SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'familyId already linked to a different userId';
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM transactionLinks WHERE userId = NEW.userId AND familyId <> NEW.familyId AND transactionId <> OLD.transactionId) THEN
+      SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'userId already linked to a different familyId';
+    END IF;
+  END IF;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+
+--
 -- Table structure for table `transactions`
 --
 
@@ -1202,9 +1281,8 @@ DROP TABLE IF EXISTS `transactions`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `transactions` (
-  `userId` char(64) NOT NULL COMMENT 'The user that made this transaction',
   `numberOfFamilyMembers` tinyint(3) unsigned NOT NULL COMMENT 'The number of family members this transaction, if its a subscription, gives the family access to',
-  `autoRenewProductId` enum('com.jonathanxakellis.hound.twofamilymemberstwodogs.monthly','com.jonathanxakellis.hound.fourfamilymembersfourdogs.monthly','com.jonathanxakellis.hound.sixfamilymemberssixdogs.monthly','com.jonathanxakellis.hound.tenfamilymemberstendogs.monthly','com.jonathanxakellis.hound.sixfamilymembers.onemonth','com.jonathanxakellis.hound.sixfamilymembers.sixmonth','com.jonathanxakellis.hound.sixfamilymembers.oneyear') NOT NULL COMMENT 'The product identifier of the product that renews at the next billing period.',
+  `autoRenewProductId` varchar(100) NOT NULL,
   `autoRenewStatus` tinyint(1) NOT NULL COMMENT 'The renewal status for an auto-renewable subscription.',
   `didUtilizeOfferIdentifier` tinyint(1) DEFAULT 0 COMMENT 'True if transaction had an offerIdentifier and a family member joined the family. False otherwise',
   `environment` enum('Sandbox','Production') NOT NULL COMMENT 'The server environment, either Sandbox or Production.',
@@ -1223,7 +1301,6 @@ CREATE TABLE `transactions` (
   `webOrderLineItemId` bigint(20) unsigned NOT NULL COMMENT 'The unique identifier of subscription purchase events across devices, including subscription renewals.',
   PRIMARY KEY (`transactionId`),
   KEY `INDEX_expiresDate` (`expiresDate`),
-  KEY `INDEX_userId` (`userId`),
   CONSTRAINT `CHECK_quantity` CHECK (`quantity` is null or `quantity` >= 1),
   CONSTRAINT `CHECK_numberOfFamilyMembers` CHECK (`numberOfFamilyMembers` is null or `numberOfFamilyMembers` >= 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -1255,6 +1332,7 @@ CREATE TABLE `userConfiguration` (
   `userConfigurationUsesDeviceTimeZone` tinyint(1) NOT NULL,
   `userConfigurationUserTimeZone` varchar(100) DEFAULT NULL,
   `userConfigurationDeviceTimeZone` varchar(100) NOT NULL,
+  `userNotificationToken` varchar(256) DEFAULT NULL,
   PRIMARY KEY (`userId`),
   CONSTRAINT `uc_FK_users` FOREIGN KEY (`userId`) REFERENCES `users` (`userId`),
   CONSTRAINT `CHECK_interfaceStyle` CHECK (`userConfigurationInterfaceStyle` <= 2),
@@ -1279,7 +1357,6 @@ CREATE TABLE `users` (
   `userEmailVerified` tinyint(1) NOT NULL DEFAULT 0,
   `userFirstName` varchar(32) DEFAULT NULL,
   `userLastName` varchar(32) DEFAULT NULL,
-  `userNotificationToken` varchar(256) DEFAULT NULL,
   `userAccountCreationDate` datetime(3) NOT NULL,
   `userLatestRequestDate` datetime(3) NOT NULL,
   PRIMARY KEY (`userId`),
@@ -1354,4 +1431,4 @@ ALTER DATABASE `developmentHound` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-08-16 21:20:37
+-- Dump completed on 2025-08-23 13:24:46
