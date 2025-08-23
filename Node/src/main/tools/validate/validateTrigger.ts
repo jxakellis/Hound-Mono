@@ -9,7 +9,6 @@ import { getTriggerForTriggerUUID } from '../../../controllers/get/triggers/getT
 
 async function validateAndAttachTrigger(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
   try {
-    
     const { databaseConnection } = res.locals.hound;
     const { authDogs } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {

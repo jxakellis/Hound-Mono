@@ -18,9 +18,7 @@ import { updateLogsForLogs } from '../../../../../../controllers/update/logs/upd
 import { type NotYetCreatedDogLogsRow, type NotYetUpdatedDogLogsRow } from '../../../../../../main/types/rows/DogLogsRow.js';
 
 async function getLogs(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authDogs, authLogs } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
     const authLog = authLogs.safeIndex(0);
@@ -53,9 +51,7 @@ async function getLogs(req: express.Request, res: express.Response): Promise<voi
 }
 
 async function createLog(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authUserId, authFamilyId, authDogs } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
     const { unauthLogsDict } = res.locals.hound.unauthenticated;
@@ -261,9 +257,7 @@ async function updateLog(req: express.Request, res: express.Response): Promise<v
 }
 
 async function deleteLog(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authLogs, authUserId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', deleteLog, ERROR_CODES.VALUE.MISSING);

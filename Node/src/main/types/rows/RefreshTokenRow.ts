@@ -5,6 +5,7 @@ import { ENV } from '../../config/env.js';
 import { DURATION } from '../../config/constants.js';
 
 const refreshTokenColumns = `
+rt.refreshTokenId,
 rt.userId,
 rt.tokenHash,
 rt.createdAt,

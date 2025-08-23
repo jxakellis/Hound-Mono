@@ -9,7 +9,6 @@ import { type FamilyMembersRow, familyMembersColumns } from '../../types/rows/Fa
 
 async function validateAndAttachFamilyId(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
   try {
-    
     const { databaseConnection } = res.locals.hound;
     const { authUserId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {

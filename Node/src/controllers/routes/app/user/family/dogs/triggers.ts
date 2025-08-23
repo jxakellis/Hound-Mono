@@ -17,9 +17,7 @@ import {
 import { type NotYetCreatedDogTriggersRow, type NotYetUpdatedDogTriggersRow } from '../../../../../../main/types/rows/DogTriggersRow.js';
 
 async function getTriggers(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authDogs } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
     if (databaseConnection === undefined || databaseConnection === null) {
@@ -54,9 +52,7 @@ async function getTriggers(req: express.Request, res: express.Response): Promise
 }
 
 async function createTrigger(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authDogs, authUserId } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
     const { unauthTriggersDict } = res.locals.hound.unauthenticated;
@@ -192,9 +188,7 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
 }
 
 async function updateTrigger(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authTriggers, authUserId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', updateTrigger, ERROR_CODES.VALUE.MISSING);
@@ -329,9 +323,7 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
 }
 
 async function deleteTrigger(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authTriggers, authUserId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', deleteTrigger, ERROR_CODES.VALUE.MISSING);

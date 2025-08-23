@@ -11,9 +11,7 @@ import { verifyGoogleIdToken } from '../../../get/auth/getGoogleId.js';
 import { verifyAppleIdToken } from '../../../get/auth/getAppleId.js';
 
 async function getUser(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authUserId } = res.locals.hound.authenticated;
 
     if (databaseConnection === undefined || databaseConnection === null) {
@@ -200,9 +198,7 @@ async function createUser(req: express.Request, res: express.Response): Promise<
 }
 
 async function updateUser(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authUserId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', updateUser, ERROR_CODES.VALUE.MISSING);
@@ -281,9 +277,7 @@ async function updateUser(req: express.Request, res: express.Response): Promise<
 }
 
 async function deleteUser(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authUserId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', deleteUser, ERROR_CODES.VALUE.MISSING);

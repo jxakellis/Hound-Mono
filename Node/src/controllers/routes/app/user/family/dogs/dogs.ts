@@ -12,9 +12,7 @@ import { LENGTH } from '../../../../../../main/config/constants.js';
 import { formatDate, formatUnknownString } from '../../../../../../main/format/formatObject.js';
 
 async function getDogs(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authUserId, authFamilyId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', getDogs, ERROR_CODES.VALUE.MISSING);
@@ -63,9 +61,7 @@ async function getDogs(req: express.Request, res: express.Response): Promise<voi
 }
 
 async function createDog(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authUserId } = res.locals.hound.authenticated;
     const { unauthDogsDict } = res.locals.hound.unauthenticated;
     const unauthNewDogDict = unauthDogsDict.safeIndex(0);
@@ -109,9 +105,7 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
 }
 
 async function updateDog(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authDogs, authUserId } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
     if (databaseConnection === undefined || databaseConnection === null) {
@@ -147,9 +141,7 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
 }
 
 async function deleteDog(req: express.Request, res: express.Response): Promise<void> {
-  try {
-    
-    const { databaseConnection } = res.locals.hound;
+  try {const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authDogs, authUserId } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
     if (databaseConnection === undefined || databaseConnection === null) {

@@ -1,5 +1,5 @@
 import type { Queryable } from '../../../main/types/Queryable.js';
-import { hashRefreshToken, type RefreshTokenRow } from '../../../main/types/rows/RefreshTokenRow.js';
+import { hashRefreshToken, refreshTokenColumns, type RefreshTokenRow } from '../../../main/types/rows/RefreshTokenRow.js';
 import { databaseQuery } from '../../../main/database/databaseQuery.js';
 
 async function getTokens(
@@ -10,7 +10,7 @@ async function getTokens(
 
   const rows = await databaseQuery<RefreshTokenRow[]>(
     databaseConnection,
-    'SELECT * FROM refreshTokens WHERE tokenHash = ? LIMIT 1',
+    `SELECT ${refreshTokenColumns} FROM refreshTokens WHERE tokenHash = ? LIMIT 1`,
     [tokenHash],
   );
 

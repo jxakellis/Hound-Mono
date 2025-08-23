@@ -8,7 +8,6 @@ import { getFamilyMembersForFamilyId } from '../../../controllers/get/family/get
  */
 async function validateSubscription(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
   try {
-    
     const { databaseConnection } = res.locals.hound;
     const { authUserId, authFamilyId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {

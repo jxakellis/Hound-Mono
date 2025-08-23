@@ -10,7 +10,6 @@ import { getDogForDogUUID } from '../../../controllers/get/dogs/getDogs.js';
 
 async function validateAndAttachDog(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
   try {
-    
     const { databaseConnection } = res.locals.hound;
     const { authFamilyId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
