@@ -71,8 +71,7 @@ async function sendAPNNotificationForFamilyHelper(familyId: string, reminderUUID
     const notificationRows = await getReminderNotificationUsersForReminderUUID(generalPoolConnection, reminderUUID);
     const userIds = notificationRows.map((n) => n.userId);
 
-    // send immediate APN notification for family
-    const customPayload = { reminderUUID, reminderLastModified: reminder.reminderLastModified ?? reminder.reminderCreated };
+    const customPayload = { dogUUID: reminder.dogUUID, reminderUUID, reminderLastModified: reminder.reminderLastModified ?? reminder.reminderCreated };
 
     if (userIds.length > 0) {
       sendNotificationForFamilyMembers(familyId, userIds, NOTIFICATION.CATEGORY.REMINDER.ALARM, alertTitle, alertBody, customPayload);

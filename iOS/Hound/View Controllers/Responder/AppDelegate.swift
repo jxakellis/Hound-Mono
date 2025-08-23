@@ -14,6 +14,12 @@ import UserNotifications
 @UIApplicationMain
 
 final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    private enum NotificationAction: String {
+        case logNow = "NOTIFICATION_ACTION_LOG_NOW"
+        case snooze = "NOTIFICATION_ACTION_SNOOZE"
+        case dismiss = "NOTIFICATION_ACTION_DISMISS"
+    }
+
     func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
         HoundLogger.lifecycle.notice("Application Did Finish Launching with Options")
@@ -27,6 +33,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         _ = NetworkManager.shared
         // Monitor changes to the system time zone
         _ = TimeZoneMonitor.shared
+
+        UNUserNotificationCenter.current().delegate = self
+        configureNotificationActions()
 
         return true
     }
@@ -168,6 +177,74 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         }
 
         completionHandler(.noData)
+    }
+
+    func userNotificationCenter(_: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        guard let action = NotificationAction(rawValue: response.actionIdentifier) else {
+            completionHandler()
+            return
+        }
+
+        let userInfo = response.notification.request.content.userInfo
+
+        // TODO TEST that this works (does server send the right info?) and stuff works
+        guard let dogUUIDString = userInfo[Constant.Key.dogUUID.rawValue] as? String,
+              let reminderUUIDString = userInfo[Constant.Key.reminderUUID.rawValue] as? String,
+              let dogUUID = UUID(uuidString: dogUUIDString),
+              let reminderUUID = UUID(uuidString: reminderUUIDString),
+              let dog = LocalConfiguration.globalDogManager?.findDog(dogUUID: dogUUID),
+              let reminder = dog.dogReminders.findReminder(reminderUUID: reminderUUID) else {
+            completionHandler()
+            return
+        }
+
+        switch action {
+        case .logNow:
+            ReminderAlarmManager.userSelectedPrepareToLogAlarm(dogUUID: dogUUID, reminder: reminder)
+            ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+
+            if let dogManager = LocalConfiguration.globalDogManager,
+               let mainTBC = MainTabBarController.mainTabBarController,
+               let logActionType = reminder.reminderActionType.associatedLogActionTypes.first {
+                let vc = LogsAddLogVC()
+                vc.setup(delegate: mainTBC, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
+                vc.prefill(reminderUUID: reminder.reminderUUID, dogUUID: dogUUID, logActionType: logActionType, logStartDate: Date())
+                PresentationManager.enqueueViewController(vc, forceToFront: true)
+            }
+        case .snooze:
+            ReminderAlarmManager.userSelectedSnoozeAlarm(dogUUID: dogUUID, reminder: reminder)
+            ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+        case .dismiss:
+            ReminderAlarmManager.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: reminder)
+            ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+        }
+
+        completionHandler()
+    }
+
+    private func configureNotificationActions() {
+        let logAction = UNNotificationAction(
+            identifier: NotificationAction.logNow.rawValue,
+            title: "Log Now",
+            options: [.foreground]
+        )
+        let snoozeAction = UNNotificationAction(
+            identifier: NotificationAction.snooze.rawValue,
+            title: "Snooze",
+            options: []
+        )
+        let dismissAction = UNNotificationAction(
+            identifier: NotificationAction.dismiss.rawValue,
+            title: "Dismiss",
+            options: [.destructive]
+        )
+        let reminderCategory = UNNotificationCategory(
+            identifier: "NOTIFICATION_CATEGORY_REMINDER",
+            actions: [logAction, snoozeAction, dismissAction],
+            intentIdentifiers: [],
+            options: []
+        )
+        UNUserNotificationCenter.current().setNotificationCategories([reminderCategory])
     }
 
     func application(_: UIApplication, supportedInterfaceOrientationsFor _: UIWindow?) -> UIInterfaceOrientationMask {

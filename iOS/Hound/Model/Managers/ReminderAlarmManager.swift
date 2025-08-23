@@ -187,7 +187,7 @@ final class ReminderAlarmManager {
     }
 
     /// User responded to the reminder's alarm that popped up on their screen. They selected to 'Snooze' the reminder. Therefore we modify the timing data so the reminder turns into .snooze mode, alerting them again soon. We don't add a log
-    private static func userSelectedSnoozeAlarm(dogUUID: UUID, reminder: Reminder) {
+    static func userSelectedSnoozeAlarm(dogUUID: UUID, reminder: Reminder) {
         reminder.resetForNextAlarm()
         reminder.snoozeComponents.changeExecutionInterval(UserConfiguration.snoozeLength)
 
@@ -202,7 +202,7 @@ final class ReminderAlarmManager {
     }
 
     /// User responded to the reminder's alarm that popped up on their screen. They selected to 'Dismiss' the reminder. Therefore we reset the timing data and don't add a log.
-    private static func userSelectedDismissAlarm(dogUUID: UUID, reminder: Reminder) {
+    static func userSelectedDismissAlarm(dogUUID: UUID, reminder: Reminder) {
         // special case. Once a oneTime reminder executes, it must be delete. Therefore there are special server queries.
         if reminder.reminderType == .oneTime {
             // just make request to delete reminder for oneTime remidner
@@ -232,7 +232,7 @@ final class ReminderAlarmManager {
 
     /// User chose to log the reminder, so prepare the reminder for logging by updating its timing data
     /// but do not actually create a log yet.
-    private static func userSelectedPrepareToLogAlarm(dogUUID: UUID, reminder: Reminder) {
+    static func userSelectedPrepareToLogAlarm(dogUUID: UUID, reminder: Reminder) {
         if reminder.reminderType == .oneTime {
             RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminder.reminderUUID]) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
