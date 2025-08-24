@@ -8,7 +8,6 @@ import { createUserKickedNotification } from '../../../main/tools/notifications/
 import { type TransactionsRow } from '../../../main/types/rows/TransactionsRow.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { SUBSCRIPTION } from '../../../main/config/constants.js';
-import { removeUserFromAllReminderNotifications } from '../reminders/deleteReminderRecipientFamily.js';
 
 async function deleteFamilyHelper(databaseConnection: Queryable, familyId: string, familyActiveSubscription: TransactionsRow): Promise<void> {
   const familyMembers = await getFamilyMembersForFamilyId(databaseConnection, familyId);
@@ -46,54 +45,39 @@ async function deleteFamilyHelper(databaseConnection: Queryable, familyId: strin
 }
 
 async function leaveFamilyHelper(databaseConnection: Queryable, userId: string): Promise<void> {
-  const family = await getFamilyForUserId(databaseConnection, userId);
-  await databaseQuery(
-    databaseConnection,
-    `INSERT INTO previousFamilyMembers
-                      (
-                        familyId, userId, familyMemberJoinDate, userFirstName, userLastName, familyMemberLeaveDate, familyMemberLeaveReason
-                        ) 
-                        SELECT fm.familyId, fm.userId, fm.familyMemberJoinDate, u.userFirstName, u.userLastName, UTC_TIMESTAMP(3), 'userLeft' 
-                        FROM familyMembers fm
-                        JOIN users u ON fm.userId = u.userId
-                        WHERE fm.userId = ?`,
-    [userId],
-  );
+  await createPreviousFamilyMemberForUserId(databaseConnection, userId, 'userLeft');
 
+  // user is automatically removed from reminder notifications by FKs
   await databaseQuery(
     databaseConnection,
     'DELETE f FROM familyMembers f WHERE f.userId = ?',
     [userId],
   );
-  if (family !== undefined) {
-    await removeUserFromAllReminderNotifications(databaseConnection, family.familyId, userId);
-  }
 }
 
-async function kickFamilyMember(databaseConnection: Queryable, userId: string, familyId: string, kickedUserId: string): Promise<void> {
-  if (userId === kickedUserId) {
+async function kickFamilyMember(databaseConnection: Queryable, familyHeadUserId: string, familyId: string, kickedUserId: string): Promise<void> {
+  if (familyHeadUserId === kickedUserId) {
     throw new HoundError('You can\'t kick yourself from your own family', kickFamilyMember, ERROR_CODES.VALUE.INVALID);
   }
 
-  const family = await getFamilyForUserId(databaseConnection, userId);
+  const family = await getFamilyForUserId(databaseConnection, familyHeadUserId);
 
   if (family === undefined || family === null) {
     throw new HoundError('family missing', kickFamilyMember, ERROR_CODES.VALUE.MISSING);
   }
 
-  if (family.familyHeadUserId !== userId) {
+  if (family.familyHeadUserId !== familyHeadUserId) {
     throw new HoundError('You are not the family head. Only the family head can kick family members', kickFamilyMember, ERROR_CODES.PERMISSION.INVALID.FAMILY);
   }
 
   await createPreviousFamilyMemberForUserId(databaseConnection, kickedUserId, 'userKicked');
 
+  // user is automatically removed from reminder notifications by FKs
   await databaseQuery(
     databaseConnection,
     'DELETE fm FROM familyMembers fm WHERE fm.userId = ?',
     [kickedUserId],
   );
-
-  await removeUserFromAllReminderNotifications(databaseConnection, familyId, userId);
 
   await createFamilyMemberLeaveNotification(databaseConnection, kickedUserId, familyId);
   await createUserKickedNotification(kickedUserId);
