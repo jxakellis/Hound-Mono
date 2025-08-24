@@ -966,3 +966,103 @@ ALTER TABLE `dogLogAttributeValue`
     FOREIGN KEY (`logAttributeOptionId`, `logAttributeTypeId`)
       REFERENCES `logAttributeOption` (`logAttributeOptionId`, `logAttributeTypeId`)
     ON UPDATE CASCADE;
+    
+   
+   
+  -- foreign key fixes
+   -- fk
+   -- fk
+   
+   ALTER TABLE `dogLogs`
+  DROP FOREIGN KEY `dl_FK_logActionTypeId_logActionType`;
+ALTER TABLE `dogLogs`
+  ADD CONSTRAINT `dl_FK_logActionTypeId_logActionType`
+    FOREIGN KEY (`logActionTypeId`)
+    REFERENCES `logActionType` (`logActionTypeId`)
+    ON UPDATE CASCADE;
+    
+   
+ALTER TABLE `dogReminderRecipient`
+  DROP FOREIGN KEY `drr_FK_userId_users`;
+ALTER TABLE `dogReminderRecipient`
+  ADD CONSTRAINT `drr_FK_userId_familyMembers`
+    FOREIGN KEY (`userId`) REFERENCES `familyMembers` (`userId`)
+    ON DELETE CASCADE ON UPDATE CASCADE;
+    
+   
+ALTER TABLE `dogReminders`
+  DROP FOREIGN KEY `dr_FK_reminderActionTypeId_reminderActionType`;
+ALTER TABLE `dogReminders`
+  ADD CONSTRAINT `dr_FK_reminderActionTypeId_reminderActionType`
+    FOREIGN KEY (`reminderActionTypeId`)
+    REFERENCES `reminderActionType` (`reminderActionTypeId`)
+    ON UPDATE CASCADE;
+    
+
+ALTER TABLE `dogTriggerLogReaction`
+  DROP FOREIGN KEY `dtlr_FK_logActionTypeId_logActionType`;
+ALTER TABLE `dogTriggerLogReaction`
+  ADD CONSTRAINT `dtlr_FK_logActionTypeId_logActionType`
+    FOREIGN KEY (`logActionTypeId`)
+    REFERENCES `logActionType` (`logActionTypeId`)
+    ON UPDATE CASCADE;
+    
+   
+ALTER TABLE `dogTriggerReminderResult`
+  DROP FOREIGN KEY `dtrr_FK_reminderActionTypeId_reminderActionType`;
+ALTER TABLE `dogTriggerReminderResult`
+  ADD CONSTRAINT `dtrr_FK_reminderActionTypeId_reminderActionType`
+    FOREIGN KEY (`reminderActionTypeId`)
+    REFERENCES `reminderActionType` (`reminderActionTypeId`)
+    ON UPDATE CASCADE;
+    
+   
+ALTER TABLE `dogTriggers`
+  DROP FOREIGN KEY `dt_FK_resultReminderActionTypeId_reminderActionType`;
+  
+ 
+ ALTER TABLE `logAttributeOption`
+  DROP FOREIGN KEY `lao_FK_logAttributeTypeId_logAttributeType`;
+ALTER TABLE `logAttributeOption`
+  ADD CONSTRAINT `lao_FK_logAttributeTypeId_logAttributeType`
+    FOREIGN KEY (`logAttributeTypeId`)
+    REFERENCES `logAttributeType` (`logAttributeTypeId`)
+    ON UPDATE CASCADE;
+    
+   
+ALTER TABLE `mappingLogActionTypeLogAttributeType`
+  DROP FOREIGN KEY `mlatlat_FK_logAttributeTypeId_logAttributeType`;
+ALTER TABLE `mappingLogActionTypeLogAttributeType`
+  ADD CONSTRAINT `mlatlat_FK_logAttributeTypeId_logAttributeType`
+    FOREIGN KEY (`logAttributeTypeId`)
+    REFERENCES `logAttributeType` (`logAttributeTypeId`)
+    ON UPDATE CASCADE;
+    
+   
+ALTER TABLE `mappingLogActionTypeLogUnitType`
+  DROP FOREIGN KEY `mlatlut_FK_logActionTypeId_logActionType`,
+  DROP FOREIGN KEY `mlatlut_FK_logUnitTypeId_logUnitType`;
+ALTER TABLE `mappingLogActionTypeLogUnitType`
+  ADD CONSTRAINT `mlatlut_FK_logActionTypeId_logActionType`
+    FOREIGN KEY (`logActionTypeId`)
+    REFERENCES `logActionType` (`logActionTypeId`)
+    ON UPDATE CASCADE,
+  ADD CONSTRAINT `mlatlut_FK_logUnitTypeId_logUnitType`
+    FOREIGN KEY (`logUnitTypeId`)
+    REFERENCES `logUnitType` (`logUnitTypeId`)
+    ON UPDATE CASCADE;
+    
+ALTER TABLE `transactionLinks`
+  DROP FOREIGN KEY `tl_FK_familyId_families`,
+  DROP FOREIGN KEY `tl_FK_transactionId_transactions`,
+  DROP FOREIGN KEY `tl_FK_userId_families`;
+ALTER TABLE `transactionLinks`
+  ADD CONSTRAINT `tl_FK_familyId_families`
+    FOREIGN KEY (`familyId`) REFERENCES `families` (`familyId`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `tl_FK_transactionId_transactions`
+    FOREIGN KEY (`transactionId`) REFERENCES `transactions` (`transactionId`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `tl_FK_userId_families`
+    FOREIGN KEY (`userId`) REFERENCES `families` (`familyHeadUserId`)
+    ON DELETE CASCADE ON UPDATE CASCADE;
