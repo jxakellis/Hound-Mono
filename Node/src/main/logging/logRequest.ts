@@ -40,35 +40,38 @@ async function logRequest(req: express.Request, res: express.Response, next: exp
     // This pool connection is obtained manually here. Therefore we must also release it manually.
     // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
-    const result = await databaseQuery<ResultSetHeader>(
-      generalPoolConnection,
-      `INSERT INTO previousRequests
-        (
-          requestIP,
-          requestDate,
-          requestMethod,
-          requestOriginalURL,
-          requestBody
-          )
-          VALUES 
+    try {
+      const result = await databaseQuery<ResultSetHeader>(
+        generalPoolConnection,
+        `INSERT INTO previousRequests
           (
-            ?,
-            UTC_TIMESTAMP(3), 
-            ?, 
-            ?, 
-            ?
-            )`,
-      [
-        ip,
-        // none, default value
-        method,
-        originalUrl,
-        body,
-      ],
-    ).finally(() => {
+            requestIP,
+            requestDate,
+            requestMethod,
+            requestOriginalURL,
+            requestBody
+            )
+            VALUES
+            (
+              ?,
+              UTC_TIMESTAMP(3),
+              ?,
+              ?,
+              ?
+              )`,
+        [
+          ip,
+          // none, default value
+          method,
+          originalUrl,
+          body,
+        ],
+      );
+      res.locals.hound.requestId = result.insertId;
+    }
+    finally {
       generalPoolConnection.release();
-    });
-    res.locals.hound.requestId = result.insertId;
+    }
   }
   catch (error) {
     logServerError(
@@ -91,18 +94,19 @@ async function addAppVersionToLogRequest(requestId: number, appVersion: string):
     // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
 
-    await databaseQuery(
-      generalPoolConnection,
-      `UPDATE previousRequests
-                SET requestAppVersion = ?
-                WHERE requestId = ?`,
-      [
-        formatKnownString(appVersion, LENGTH.REQUEST.APP_VERSION),
-        requestId,
-      ],
-    ).finally(() => {
+    try {
+      await databaseQuery(
+        generalPoolConnection,
+        'UPDATE previousRequests SET requestAppVersion = ? WHERE requestId = ?',
+        [
+          formatKnownString(appVersion, LENGTH.REQUEST.APP_VERSION),
+          requestId,
+        ],
+      );
+    }
+    finally {
       generalPoolConnection.release();
-    });
+    }
   }
   catch (error) {
     logServerError(
@@ -122,15 +126,18 @@ async function addUserActivityToLatestRequestDate(requestId: number, authUserId:
     // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
 
-    await databaseQuery(
-      generalPoolConnection,
-      'UPDATE users SET userLatestRequestDate = UTC_TIMESTAMP(3) WHERE userId = ?',
-      [
-        formatKnownString(authUserId, LENGTH.REQUEST.USER_ID),
-      ],
-    ).finally(() => {
+    try {
+      await databaseQuery(
+        generalPoolConnection,
+        'UPDATE users SET userLatestRequestDate = UTC_TIMESTAMP(3) WHERE userId = ?',
+        [
+          formatKnownString(authUserId, LENGTH.REQUEST.USER_ID),
+        ],
+      );
+    }
+    finally {
       generalPoolConnection.release();
-    });
+    }
   }
   catch (error) {
     logServerError(
@@ -150,18 +157,19 @@ async function addUserIdToLogRequest(requestId: number, authUserId: string): Pro
     // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
 
-    await databaseQuery(
-      generalPoolConnection,
-      `UPDATE previousRequests
-                      SET requestUserId = ?
-                      WHERE requestId = ?`,
-      [
-        formatKnownString(authUserId, LENGTH.REQUEST.USER_ID),
-        requestId,
-      ],
-    ).finally(() => {
+    try {
+      await databaseQuery(
+        generalPoolConnection,
+        'UPDATE previousRequests SET requestUserId = ? WHERE requestId = ?',
+        [
+          formatKnownString(authUserId, LENGTH.REQUEST.USER_ID),
+          requestId,
+        ],
+      );
+    }
+    finally {
       generalPoolConnection.release();
-    });
+    }
   }
   catch (error) {
     logServerError(
@@ -181,18 +189,19 @@ async function addFamilyIdToLogRequest(requestId: number, authFamilyId: string):
     // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
 
-    await databaseQuery(
-      generalPoolConnection,
-      `UPDATE previousRequests
-                            SET requestFamilyId = ?
-                            WHERE requestId = ?`,
-      [
-        formatKnownString(authFamilyId, LENGTH.REQUEST.FAMILY_ID),
-        requestId,
-      ],
-    ).finally(() => {
+    try {
+      await databaseQuery(
+        generalPoolConnection,
+        'UPDATE previousRequests SET requestFamilyId = ? WHERE requestId = ?',
+        [
+          formatKnownString(authFamilyId, LENGTH.REQUEST.FAMILY_ID),
+          requestId,
+        ],
+      );
+    }
+    finally {
       generalPoolConnection.release();
-    });
+    }
   }
   catch (error) {
     logServerError(

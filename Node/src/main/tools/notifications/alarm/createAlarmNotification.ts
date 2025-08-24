@@ -26,10 +26,8 @@ async function sendAPNNotificationForFamilyHelper(familyId: string, reminderUUID
     // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
 
-    let reminderActionTypes;
-    let reminders;
     try {
-      [reminderActionTypes, reminders] = await Promise.all([
+      const [reminderActionTypes, reminders] = await Promise.all([
         getAllReminderActionTypes(generalPoolConnection),
         // get the dogName, reminderAction, and reminderCustomActionName for the given reminderUUID
         // the reminderUUID has to exist to search and we check to make sure the dogUUID isn't null (to make sure the dog still exists too)
@@ -44,42 +42,42 @@ async function sendAPNNotificationForFamilyHelper(familyId: string, reminderUUID
           [reminderUUID],
           ),
       ]);
+
+      const reminder = reminders.safeIndex(0);
+
+      // Check to make sure the required information of the reminder exists
+      if (reminder === undefined || reminder === null) {
+        return;
+      }
+
+      // Maximum possible length of message: 2 (raw) + 32 (variable) = 34 (> ALERT_TITLE_LIMIT)
+      const alertTitle = `⏱ ${reminder.dogName}`;
+
+      const reminderAction = reminderActionTypes.find((rat) => rat.reminderActionTypeId === reminder.reminderActionTypeId);
+
+      if (reminderAction === undefined) {
+        throw new Error(`Reminder action type ${reminder.reminderActionTypeId} not found`);
+      }
+
+      // Maximum possible length of message: 17 (raw) + 32 (variable) = 49 (<= ALERT_BODY_LIMIT)
+      let alertBody = `Lend a hand with ${convertActionTypeToFinalReadable(reminderAction, true, reminder.reminderCustomActionName)}`;
+
+      if (reminder.snoozeExecutionInterval !== undefined && reminder.snoozeExecutionInterval !== null) {
+        // Maximum possible length of message: 45 (raw) + 32 (variable) = 77 (<= ALERT_BODY_LIMIT)
+        alertBody = `It's been a bit, remember to lend a hand with ${convertActionTypeToFinalReadable(reminderAction, true, reminder.reminderCustomActionName)}`;
+      }
+
+      const notificationRows = await getReminderNotificationUsersForReminderUUID(generalPoolConnection, reminderUUID);
+      const userIds = notificationRows.map((n) => n.userId);
+
+      const customPayload = { dogUUID: reminder.dogUUID, reminderUUID, reminderLastModified: reminder.reminderLastModified ?? reminder.reminderCreated };
+
+      if (userIds.length > 0) {
+        sendNotificationForFamilyMembers(familyId, userIds, NOTIFICATION.CATEGORY.REMINDER.ALARM, alertTitle, alertBody, customPayload);
+      }
     }
     finally {
       generalPoolConnection.release();
-    }
-
-    const reminder = reminders.safeIndex(0);
-
-    // Check to make sure the required information of the reminder exists
-    if (reminder === undefined || reminder === null) {
-      return;
-    }
-
-    // Maximum possible length of message: 2 (raw) + 32 (variable) = 34 (> ALERT_TITLE_LIMIT)
-    const alertTitle = `⏱ ${reminder.dogName}`;
-
-    const reminderAction = reminderActionTypes.find((rat) => rat.reminderActionTypeId === reminder.reminderActionTypeId);
-
-    if (reminderAction === undefined) {
-      throw new Error(`Reminder action type ${reminder.reminderActionTypeId} not found`);
-    }
-
-    // Maximum possible length of message: 17 (raw) + 32 (variable) = 49 (<= ALERT_BODY_LIMIT)
-    let alertBody = `Lend a hand with ${convertActionTypeToFinalReadable(reminderAction, true, reminder.reminderCustomActionName)}`;
-
-    if (reminder.snoozeExecutionInterval !== undefined && reminder.snoozeExecutionInterval !== null) {
-      // Maximum possible length of message: 45 (raw) + 32 (variable) = 77 (<= ALERT_BODY_LIMIT)
-      alertBody = `It's been a bit, remember to lend a hand with ${convertActionTypeToFinalReadable(reminderAction, true, reminder.reminderCustomActionName)}`;
-    }
-
-    const notificationRows = await getReminderNotificationUsersForReminderUUID(generalPoolConnection, reminderUUID);
-    const userIds = notificationRows.map((n) => n.userId);
-
-    const customPayload = { dogUUID: reminder.dogUUID, reminderUUID, reminderLastModified: reminder.reminderLastModified ?? reminder.reminderCreated };
-
-    if (userIds.length > 0) {
-      sendNotificationForFamilyMembers(familyId, userIds, NOTIFICATION.CATEGORY.REMINDER.ALARM, alertTitle, alertBody, customPayload);
     }
   }
   catch (error) {
