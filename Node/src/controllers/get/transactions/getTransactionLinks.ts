@@ -21,12 +21,14 @@ async function getTransactionLinksForTransactionIds(
   databaseConnection: Queryable,
   transactionIds: number[],
 ): Promise<TransactionLinksRow[]> {
+  if (transactionIds.length === 0) {
+    return [];
+  }
   const results = await databaseQuery<TransactionLinksRow[]>(
     databaseConnection,
     `SELECT ${transactionLinksColumns}
            FROM transactionLinks tl
-          WHERE tl.transactionId IN (?)
-          LIMIT 1`,
+          WHERE tl.transactionId IN (?)`,
     [transactionIds],
   );
   return results;
