@@ -109,14 +109,17 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
     const { threadId } = databaseConnection;
     serverLogger.info(`Testing databaseConnection with threadId ${threadId}`);
 
-    await databaseQuery(
-      databaseConnection,
-      `SELECT 1
+    try {
+      await databaseQuery(
+        databaseConnection,
+        `SELECT 1
       FROM users u
       LIMIT 1`,
-    ).finally(() => {
-      databaseConnection?.release();
-    });
+      );
+    }
+    finally {
+      databaseConnection.release();
+    }
 
     serverLogger.info(`Successfully tested databaseConnection with threadId ${threadId}`);
   }

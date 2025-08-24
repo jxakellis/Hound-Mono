@@ -22,21 +22,24 @@ async function restoreAlarmNotificationsForAllFamilies(): Promise<void> {
     // This pool connection is obtained manually here. Therefore we must also release it manually.
     // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
-
-    // for ALL reminders get: familyId, reminderUUID, dogName, reminderExecutionDate, reminderAction, and reminderCustomActionName
-    const alarmNotificationInformationResult = await databaseQuery<(
+    let alarmNotificationInformationResult: (DogsRow & DogRemindersRow)[];
+    try {
+      // for ALL reminders get: familyId, reminderUUID, dogName, reminderExecutionDate, reminderAction, and reminderCustomActionName
+      alarmNotificationInformationResult = await databaseQuery<(
 DogsRow & DogRemindersRow)[]>(
-      generalPoolConnection,
-      `SELECT ${dogsColumns}, ${dogRemindersColumns}
+        generalPoolConnection,
+        `SELECT ${dogsColumns}, ${dogRemindersColumns}
       FROM dogReminders dr
       JOIN dogs d ON d.dogUUID = dr.dogUUID
       WHERE d.dogIsDeleted = 0
-      AND dr.reminderIsDeleted = 0 
+      AND dr.reminderIsDeleted = 0
       AND dr.reminderExecutionDate IS NOT NULL
       AND TIMESTAMPDIFF(MICROSECOND, UTC_TIMESTAMP(3), dr.reminderExecutionDate) >= 0`,
-      ).finally(() => {
-        generalPoolConnection.release();
-      });
+        );
+    }
+    finally {
+      generalPoolConnection.release();
+    }
 
     // for every reminder that exists (with a valid reminderExecutionDate that is in the future), we invoke createAlarmNotificationForAll for it
     alarmNotificationInformationResult.forEach((alarmNotificationInformation) => {

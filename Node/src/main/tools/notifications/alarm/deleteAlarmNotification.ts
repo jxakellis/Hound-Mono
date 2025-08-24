@@ -15,17 +15,21 @@ async function deleteAlarmNotificationsForFamily(familyId: string): Promise<void
     // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
 
-    // get all the reminders for the family
-    const reminders = await databaseQuery<DogRemindersRow[]>(
-      generalPoolConnection,
-      `SELECT ${dogRemindersColumns}
+    let reminders: DogRemindersRow[];
+    try {
+      // get all the reminders for the family
+      reminders = await databaseQuery<DogRemindersRow[]>(
+        generalPoolConnection,
+        `SELECT ${dogRemindersColumns}
       FROM dogReminders dr
       JOIN dogs d ON dr.dogUUID = d.dogUUID
       WHERE d.familyId = ? AND d.dogIsDeleted = 0 AND dr.reminderIsDeleted = 0 `,
-      [familyId],
-    ).finally(() => {
+        [familyId],
+      );
+    }
+    finally {
       generalPoolConnection.release();
-    });
+    }
 
     reminders.forEach((reminder) => cancelJobForFamilyForReminder(familyId, reminder.reminderUUID));
   }

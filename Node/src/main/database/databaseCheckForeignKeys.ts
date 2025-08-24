@@ -8,20 +8,18 @@ interface FkRow extends RowDataPacket {
   tableSchema: string;
   tableName: string;
   constraintName: string;
-  fkColsCsv: string; // comma-joined, ordered by ORDINAL_POSITION
+  fkColsCsv: string;
 }
 
 interface IndexRow extends RowDataPacket {
   tableSchema: string;
   tableName: string;
   indexName: string;
-  idxColsCsv: string; // comma-joined, ordered by SEQ_IN_INDEX
+  idxColsCsv: string;
 }
 
 async function checkForeignKeyIndexes(): Promise<void> {
   const schema = ENV.NODE_ENV === 'Production' ? ENV.DB_PROD_DATABASE : ENV.DB_DEV_DATABASE;
-
-  const databaseConnection = await getPoolConnection(DatabasePools.general);
 
   const fkQuery = `
     SELECT
@@ -45,6 +43,8 @@ async function checkForeignKeyIndexes(): Promise<void> {
     WHERE s.TABLE_SCHEMA = ?
     GROUP BY s.TABLE_SCHEMA, s.TABLE_NAME, s.INDEX_NAME
   `;
+
+  const databaseConnection = await getPoolConnection(DatabasePools.general);
 
   try {
     const [fkRows, idxRows] = await Promise.all([

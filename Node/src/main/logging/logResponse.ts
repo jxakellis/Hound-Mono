@@ -24,18 +24,21 @@ async function logResponse(req: express.Request, res: express.Response, response
     // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
 
-    await databaseQuery(
-      generalPoolConnection,
-      'UPDATE previousRequests SET responseStatus = ?, responseDate = UTC_TIMESTAMP(3), responseBody = ? WHERE requestId = ?',
-      [
-        responseStatus,
-        // none, default value
-        responseBody,
-        res.locals.hound.requestId,
-      ],
-    ).finally(() => {
+    try {
+      await databaseQuery(
+        generalPoolConnection,
+        'UPDATE previousRequests SET responseStatus = ?, responseDate = UTC_TIMESTAMP(3), responseBody = ? WHERE requestId = ?',
+        [
+          responseStatus,
+          // none, default value
+          responseBody,
+          res.locals.hound.requestId,
+        ],
+      );
+    }
+    finally {
       generalPoolConnection.release();
-    });
+    }
   }
   catch (error) {
     logServerError(

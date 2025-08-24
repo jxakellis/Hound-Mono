@@ -28,15 +28,16 @@ async function logServerError(houndError: HoundError): Promise<void> {
     // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
 
-    await databaseQuery(
-      generalPoolConnection,
-      `INSERT INTO previousServerErrors
+    try {
+      await databaseQuery(
+        generalPoolConnection,
+        `INSERT INTO previousServerErrors
       (
         errorDate,
-        errorSourceFunctions, 
-        errorName, 
-        errorMessage, 
-        errorCode, 
+        errorSourceFunctions,
+        errorName,
+        errorMessage,
+        errorCode,
         errorStack,
         errorDebugInfo
         )
@@ -49,18 +50,20 @@ async function logServerError(houndError: HoundError): Promise<void> {
           ?,
           ?
           )`,
-      [
-      // none, default value
-        formatKnownString(readableError.sourceFunctions, LENGTH.ERROR.SOURCE_FUNCTIONS),
-        formatKnownString(readableError.name, LENGTH.ERROR.NAME),
-        formatKnownString(readableError.message, LENGTH.ERROR.MESSAGE),
-        formatKnownString(readableError.code, LENGTH.ERROR.CODE),
-        formatKnownString(readableError.stack, LENGTH.ERROR.STACK),
-        formatUnknownString(readableError.debugInfo, LENGTH.ERROR.DEBUG_INFO),
-      ],
-    ).finally(() => {
+        [
+        // none, default value
+          formatKnownString(readableError.sourceFunctions, LENGTH.ERROR.SOURCE_FUNCTIONS),
+          formatKnownString(readableError.name, LENGTH.ERROR.NAME),
+          formatKnownString(readableError.message, LENGTH.ERROR.MESSAGE),
+          formatKnownString(readableError.code, LENGTH.ERROR.CODE),
+          formatKnownString(readableError.stack, LENGTH.ERROR.STACK),
+          formatUnknownString(readableError.debugInfo, LENGTH.ERROR.DEBUG_INFO),
+        ],
+      );
+    }
+    finally {
       generalPoolConnection.release();
-    });
+    }
   }
   catch (error) {
     printServerError(

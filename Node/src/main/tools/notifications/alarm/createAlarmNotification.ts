@@ -26,23 +26,28 @@ async function sendAPNNotificationForFamilyHelper(familyId: string, reminderUUID
     // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
 
-    const [reminderActionTypes, reminders] = await Promise.all([
-      getAllReminderActionTypes(generalPoolConnection),
-      // get the dogName, reminderAction, and reminderCustomActionName for the given reminderUUID
-      // the reminderUUID has to exist to search and we check to make sure the dogUUID isn't null (to make sure the dog still exists too)
-      databaseQuery<(
-        DogsRow & DogRemindersRow)[]>(
-        generalPoolConnection,
-        `SELECT ${dogsColumns}, ${dogRemindersColumns}
+    let reminderActionTypes;
+    let reminders;
+    try {
+      [reminderActionTypes, reminders] = await Promise.all([
+        getAllReminderActionTypes(generalPoolConnection),
+        // get the dogName, reminderAction, and reminderCustomActionName for the given reminderUUID
+        // the reminderUUID has to exist to search and we check to make sure the dogUUID isn't null (to make sure the dog still exists too)
+        databaseQuery<(
+          DogsRow & DogRemindersRow)[]>(
+          generalPoolConnection,
+          `SELECT ${dogsColumns}, ${dogRemindersColumns}
               FROM dogReminders dr
               JOIN dogs d ON dr.dogUUID = d.dogUUID
-              WHERE d.dogUUID IS NOT NULL AND dr.reminderUUID = ? AND d.dogIsDeleted = 0 AND dr.reminderIsDeleted = 0 AND dr.reminderExecutionDate IS NOT NULL 
+              WHERE d.dogUUID IS NOT NULL AND dr.reminderUUID = ? AND d.dogIsDeleted = 0 AND dr.reminderIsDeleted = 0 AND dr.reminderExecutionDate IS NOT NULL
               LIMIT 1`,
-        [reminderUUID],
-        ),
-    ]).finally(() => {
+          [reminderUUID],
+          ),
+      ]);
+    }
+    finally {
       generalPoolConnection.release();
-    });
+    }
 
     const reminder = reminders.safeIndex(0);
 
