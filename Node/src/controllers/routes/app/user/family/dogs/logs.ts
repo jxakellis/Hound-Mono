@@ -5,7 +5,7 @@ import { getLogForLogUUID, getAllLogsForDogUUID } from '../../../../../get/logs/
 
 import { createSingleLog, createMultipleLogs } from '../../../../../create/logs/createLogs.js';
 
-import { deleteLogForLogUUID, deleteLogsForLogUUIDs } from '../../../../../delete/logs/deleteLogs.js';
+import { markLogDeletedForUUID, markLogsDeletedForUUIDs } from '../../../../../delete/logs/deleteLogs.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
 import { LENGTH } from '../../../../../../main/config/constants.js';
 
@@ -275,12 +275,12 @@ async function deleteLog(req: express.Request, res: express.Response): Promise<v
     if (authLogs.length === 1) {
       // TODO API this pattern isn't great. we should really have two diff paths for log vs. logs and handle accordingly
       // TODO API return uuid of deleted log
-      await deleteLogForLogUUID(databaseConnection, authLogs[0].authLog.logUUID, authUserId);
+      await markLogDeletedForUUID(databaseConnection, authLogs[0].authLog.logUUID, authUserId);
       return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
     }
 
     const logUUIDs = authLogs.map((authLog) => authLog.authLog.logUUID);
-    await deleteLogsForLogUUIDs(databaseConnection, logUUIDs, authUserId);
+    await markLogsDeletedForUUIDs(databaseConnection, logUUIDs, authUserId);
 
     // TODO API return uuid of deleted logs
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });

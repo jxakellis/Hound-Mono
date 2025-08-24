@@ -9,7 +9,6 @@ import { type TransactionsRow } from '../../../main/types/rows/TransactionsRow.j
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { SUBSCRIPTION } from '../../../main/config/constants.js';
 import { removeUserFromAllReminderNotifications } from '../reminders/deleteReminderRecipientFamily.js';
-import { deleteTransactionLinksForFamilyId } from '../transactions/deleteTransactionLink.js';
 
 async function deleteFamilyHelper(databaseConnection: Queryable, familyId: string, familyActiveSubscription: TransactionsRow): Promise<void> {
   const familyMembers = await getFamilyMembersForFamilyId(databaseConnection, familyId);
@@ -36,26 +35,14 @@ async function deleteFamilyHelper(databaseConnection: Queryable, familyId: strin
   //  They will forfeit the rest of their active subscription (if it exists) by deleting their family.
   //  However, they are safe from an accidental renewal
 
-  const promises = [
-    deleteTransactionLinksForFamilyId(databaseConnection, familyId),
-    createPreviousFamilyMemberForFamilyId(databaseConnection, familyId, 'familyDeleted'),
-  ];
-  await Promise.all(promises);
+  await createPreviousFamilyMemberForFamilyId(databaseConnection, familyId, 'familyDeleted');
 
-  // dogs and all sub nested things will be deleted when family is deleted
-  await databaseQuery(
-    databaseConnection,
-    'DELETE fm FROM familyMembers fm WHERE fm.familyId = ?',
-    [familyId],
-  );
-
+  // dogs, family members, and all sub-nested things will be deleted when the family is deleted
   await databaseQuery(
     databaseConnection,
     'DELETE f FROM families f WHERE f.familyId = ?',
     [familyId],
   );
-
-  await Promise.all(promises);
 }
 
 async function leaveFamilyHelper(databaseConnection: Queryable, userId: string): Promise<void> {

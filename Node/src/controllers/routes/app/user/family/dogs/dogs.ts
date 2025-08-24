@@ -6,7 +6,7 @@ import { createDogForFamilyId } from '../../../../../create/dogs/createDogs.js';
 
 import { updateDogForDog } from '../../../../../update/dogs/updateDogs.js';
 
-import { deleteDogForFamilyIdDogUUID } from '../../../../../delete/dogs/deleteDogs.js';
+import { markDogsDeletedForFamilyId } from '../../../../../delete/dogs/deleteDogs.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
 import { LENGTH } from '../../../../../../main/config/constants.js';
 import { formatDate, formatUnknownString } from '../../../../../../main/format/formatObject.js';
@@ -161,7 +161,7 @@ async function deleteDog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('authDog missing', deleteDog, ERROR_CODES.VALUE.MISSING);
     }
 
-    await deleteDogForFamilyIdDogUUID(databaseConnection, authFamilyId, authDog.authDog.dogUUID, authUserId);
+    await markDogsDeletedForFamilyId(databaseConnection, authFamilyId, authDog.authDog.dogUUID, authUserId);
 
     // TODO API return dog deleted uuid
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });

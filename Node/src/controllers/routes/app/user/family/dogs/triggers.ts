@@ -6,7 +6,7 @@ import { createTriggersForTriggers } from '../../../../../create/triggers/create
 
 import { updateTriggersForTriggers } from '../../../../../update/triggers/updateTriggers.js';
 
-import { deleteTriggersTriggerUUIDs } from '../../../../../delete/triggers/deleteTriggers.js';
+import { markTriggersDeletedForUUIDs } from '../../../../../delete/triggers/deleteTriggers.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
 import { LENGTH } from '../../../../../../main/config/constants.js';
 
@@ -342,7 +342,7 @@ async function deleteTrigger(req: express.Request, res: express.Response): Promi
       throw new HoundError('authTriggers missing', deleteTrigger, ERROR_CODES.VALUE.MISSING);
     }
 
-    await deleteTriggersTriggerUUIDs(
+    await markTriggersDeletedForUUIDs(
       databaseConnection,
       authTriggers.map((authTrigger) => authTrigger.authTrigger.triggerUUID),
       authUserId,

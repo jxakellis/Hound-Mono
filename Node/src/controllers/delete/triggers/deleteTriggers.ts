@@ -4,7 +4,7 @@ import { type Queryable, databaseQuery } from '../../../main/database/databaseQu
  *  Queries the database to delete a single trigger. If the query is successful, then returns
  *  If an error is encountered, creates and throws custom error
  */
-async function deleteTriggerForTriggerUUID(databaseConnection: Queryable, triggerUUID: string, userId: string): Promise<void> {
+async function markTriggerDeletedForUUID(databaseConnection: Queryable, triggerUUID: string, userId: string): Promise<void> {
   await databaseQuery(
     databaseConnection,
     `UPDATE dogTriggers
@@ -21,10 +21,10 @@ async function deleteTriggerForTriggerUUID(databaseConnection: Queryable, trigge
  *  Queries the database to delete multiple triggers. If the query is successful, then returns
  *  If a problem is encountered, creates and throws custom error
  */
-async function deleteTriggersTriggerUUIDs(databaseConnection: Queryable, triggerUUIDs: string[], userId: string): Promise<void> {
+async function markTriggersDeletedForUUIDs(databaseConnection: Queryable, triggerUUIDs: string[], userId: string): Promise<void> {
   const promises = [];
   for (let i = 0; i < triggerUUIDs.length; i += 1) {
-    promises.push(deleteTriggerForTriggerUUID(databaseConnection, triggerUUIDs[i], userId));
+    promises.push(markTriggerDeletedForUUID(databaseConnection, triggerUUIDs[i], userId));
   }
 
   await Promise.all(promises);
@@ -34,7 +34,7 @@ async function deleteTriggersTriggerUUIDs(databaseConnection: Queryable, trigger
  *  Queries the database to delete all triggers for a dogUUID. If the query is successful, then returns
  *  If an error is encountered, creates and throws custom error
  */
-async function deleteAllTriggersForDogUUID(databaseConnection: Queryable, dogUUID: string, userId: string): Promise<void> {
+async function markAllTriggersDeletedForDogUUID(databaseConnection: Queryable, dogUUID: string, userId: string): Promise<void> {
   await databaseQuery(
     databaseConnection,
     `UPDATE dogTriggers
@@ -47,4 +47,4 @@ async function deleteAllTriggersForDogUUID(databaseConnection: Queryable, dogUUI
   );
 }
 
-export { deleteTriggersTriggerUUIDs, deleteAllTriggersForDogUUID };
+export { markTriggersDeletedForUUIDs, markAllTriggersDeletedForDogUUID };

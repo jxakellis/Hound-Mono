@@ -4,7 +4,7 @@ import { type Queryable, databaseQuery } from '../../../main/database/databaseQu
  *  Queries the database to delete a log. If the query is successful, then returns
  *  If an error is encountered, creates and throws custom error
  */
-async function deleteLogForLogUUID(databaseConnection: Queryable, logUUID: string, userId: string): Promise<void> {
+async function markLogDeletedForUUID(databaseConnection: Queryable, logUUID: string, userId: string): Promise<void> {
   await databaseQuery(
     databaseConnection,
     `UPDATE dogLogs
@@ -18,8 +18,8 @@ async function deleteLogForLogUUID(databaseConnection: Queryable, logUUID: strin
  *  Queries the database to delete multiple logs. If the query is successful, then returns
  *  If a problem is encountered, creates and throws custom error
  */
-async function deleteLogsForLogUUIDs(databaseConnection: Queryable, logUUIDs: string[], userId: string): Promise<void> {
-  const promises = logUUIDs.map((logUUID) => deleteLogForLogUUID(databaseConnection, logUUID, userId));
+async function markLogsDeletedForUUIDs(databaseConnection: Queryable, logUUIDs: string[], userId: string): Promise<void> {
+  const promises = logUUIDs.map((logUUID) => markLogDeletedForUUID(databaseConnection, logUUID, userId));
 
   await Promise.all(promises);
 }
@@ -28,7 +28,7 @@ async function deleteLogsForLogUUIDs(databaseConnection: Queryable, logUUIDs: st
  *  Queries the database to delete all logs for a dogUUID. If the query is successful, then returns
  *  If an error is encountered, creates and throws custom error
  */
-async function deleteAllLogsForDogUUID(databaseConnection: Queryable, dogUUID: string, userId: string): Promise<void> {
+async function markAllLogsDeletedForDogUUID(databaseConnection: Queryable, dogUUID: string, userId: string): Promise<void> {
   await databaseQuery(
     databaseConnection,
     `UPDATE dogLogs
@@ -38,4 +38,4 @@ async function deleteAllLogsForDogUUID(databaseConnection: Queryable, dogUUID: s
   );
 }
 
-export { deleteLogForLogUUID, deleteLogsForLogUUIDs, deleteAllLogsForDogUUID };
+export { markLogDeletedForUUID, markLogsDeletedForUUIDs, markAllLogsDeletedForDogUUID };

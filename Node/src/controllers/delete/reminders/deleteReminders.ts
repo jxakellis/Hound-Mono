@@ -2,11 +2,7 @@ import { type Queryable, databaseQuery } from '../../../main/database/databaseQu
 import { deleteAlarmNotificationsForReminder } from '../../../main/tools/notifications/alarm/deleteAlarmNotification.js';
 import { getAllRemindersForDogUUID } from '../../get/reminders/getReminders.js';
 
-/**
- *  Queries the database to delete a single reminder. If the query is successful, then returns
- *  If an error is encountered, creates and throws custom error
- */
-async function deleteReminderForFamilyIdReminderUUID(
+async function markReminderDeletedForUUID(
   databaseConnection: Queryable,
   familyId: string,
   reminderUUID: string,
@@ -24,11 +20,7 @@ async function deleteReminderForFamilyIdReminderUUID(
   deleteAlarmNotificationsForReminder(familyId, reminderUUID);
 }
 
-/**
- *  Queries the database to delete multiple reminders. If the query is successful, then returns
- *  If a problem is encountered, creates and throws custom error
- */
-async function deleteRemindersForFamilyIdReminderUUIDs(
+async function markRemindersDeletedForUUIDs(
   databaseConnection: Queryable,
   familyId: string,
   reminderUUIDs: string[],
@@ -36,17 +28,13 @@ async function deleteRemindersForFamilyIdReminderUUIDs(
 ): Promise<void> {
   const promises = [];
   for (let i = 0; i < reminderUUIDs.length; i += 1) {
-    promises.push(deleteReminderForFamilyIdReminderUUID(databaseConnection, familyId, reminderUUIDs[i], userId));
+    promises.push(markReminderDeletedForUUID(databaseConnection, familyId, reminderUUIDs[i], userId));
   }
 
   await Promise.all(promises);
 }
 
-/**
- *  Queries the database to delete all reminders for a dogUUID. If the query is successful, then returns
- *  If an error is encountered, creates and throws custom error
- */
-async function deleteAllRemindersForFamilyIdDogUUID(
+async function markAllRemindersDeletedForDogUUID(
   databaseConnection: Queryable,
   familyId: string,
   dogUUID: string,
@@ -68,4 +56,4 @@ async function deleteAllRemindersForFamilyIdDogUUID(
   notDeletedReminders.forEach((notDeletedReminder) => deleteAlarmNotificationsForReminder(familyId, notDeletedReminder.reminderUUID));
 }
 
-export { deleteRemindersForFamilyIdReminderUUIDs, deleteAllRemindersForFamilyIdDogUUID };
+export { markRemindersDeletedForUUIDs, markAllRemindersDeletedForDogUUID };

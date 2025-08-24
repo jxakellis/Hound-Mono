@@ -15,7 +15,7 @@ import {
 } from '../../../../../../main/format/formatObject.js';
 import { type NotYetCreatedDogRemindersRow, type NotYetUpdatedDogRemindersRow } from '../../../../../../main/types/rows/DogRemindersRow.js';
 import { getFamilyMembersForFamilyId } from '../../../../../../controllers/get/family/getFamily.js';
-import { deleteRemindersForFamilyIdReminderUUIDs } from '../../../../../../controllers/delete/reminders/deleteReminders.js';
+import { markRemindersDeletedForUUIDs } from '../../../../../../controllers/delete/reminders/deleteReminders.js';
 
 async function getReminders(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -441,7 +441,7 @@ async function deleteReminder(req: express.Request, res: express.Response): Prom
       throw new HoundError('authReminders missing', deleteReminder, ERROR_CODES.VALUE.MISSING);
     }
 
-    await deleteRemindersForFamilyIdReminderUUIDs(
+    await markRemindersDeletedForUUIDs(
       databaseConnection,
       authFamilyId,
       authReminders.map((authReminder) => authReminder.authReminder.reminderUUID),
