@@ -18,7 +18,8 @@ import { getFamilyMembersForFamilyId } from '../../../../../../controllers/get/f
 import { deleteRemindersForFamilyIdReminderUUIDs } from '../../../../../../controllers/delete/reminders/deleteReminders.js';
 
 async function getReminders(req: express.Request, res: express.Response): Promise<void> {
-  try {const { databaseConnection } = res.locals.hound;
+  try {
+    const { databaseConnection } = res.locals.hound;
     const { authDogs } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
     if (databaseConnection === undefined || databaseConnection === null) {
@@ -53,7 +54,8 @@ async function getReminders(req: express.Request, res: express.Response): Promis
 }
 
 async function createReminder(req: express.Request, res: express.Response): Promise<void> {
-  try {const { databaseConnection } = res.locals.hound;
+  try {
+    const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authDogs, authUserId } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
     const { unauthRemindersDict } = res.locals.hound.unauthenticated;
@@ -242,7 +244,8 @@ async function createReminder(req: express.Request, res: express.Response): Prom
 }
 
 async function updateReminder(req: express.Request, res: express.Response): Promise<void> {
-  try {const { databaseConnection } = res.locals.hound;
+  try {
+    const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authReminders, authUserId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', updateReminder, ERROR_CODES.VALUE.MISSING);
@@ -413,7 +416,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
       );
     });
 
-    // TODO return updated reminders
+    // TODO API return updated reminders
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
@@ -422,7 +425,8 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
 }
 
 async function deleteReminder(req: express.Request, res: express.Response): Promise<void> {
-  try {const { databaseConnection } = res.locals.hound;
+  try {
+    const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authReminders, authUserId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', deleteReminder, ERROR_CODES.VALUE.MISSING);
@@ -444,7 +448,7 @@ async function deleteReminder(req: express.Request, res: express.Response): Prom
       authUserId,
     );
 
-    // TODO return deleted reminder uuids
+    // TODO API return deleted reminder uuids
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {

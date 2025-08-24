@@ -153,6 +153,11 @@ async function upsertTransactionForAppStoreReceiptURL(databaseConnection: Querya
     throw new HoundError('subscriptions couldn\'t be queried with querySubscriptionStatusesFromAppStoreAPI', upsertTransactionForAppStoreReceiptURL, ERROR_CODES.VALUE.MISSING);
   }
 
+  // Attempt to upsert every transaction for the receipt. If any transaction
+  // fails (for example, because it's already linked to a different family), we
+  // want to surface that failure to the caller so they can take action. Using
+  // Promise.all ensures the first rejection bubbles up instead of silently
+  // ignoring errors as Promise.allSettled would.
   const promises = subscriptions.map((subscription) => upsertTransactionIfValid(
     databaseConnection,
     userId,
@@ -160,7 +165,7 @@ async function upsertTransactionForAppStoreReceiptURL(databaseConnection: Querya
     subscription.transactionInfo,
   ));
 
-  await Promise.allSettled(promises);
+  await Promise.all(promises);
 }
 
 export { upsertTransactionIfValid, upsertTransactionForAppStoreReceiptURL };

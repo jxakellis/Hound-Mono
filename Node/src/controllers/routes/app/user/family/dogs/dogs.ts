@@ -12,7 +12,8 @@ import { LENGTH } from '../../../../../../main/config/constants.js';
 import { formatDate, formatUnknownString } from '../../../../../../main/format/formatObject.js';
 
 async function getDogs(req: express.Request, res: express.Response): Promise<void> {
-  try {const { databaseConnection } = res.locals.hound;
+  try {
+    const { databaseConnection } = res.locals.hound;
     const { authUserId, authFamilyId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', getDogs, ERROR_CODES.VALUE.MISSING);
@@ -61,7 +62,8 @@ async function getDogs(req: express.Request, res: express.Response): Promise<voi
 }
 
 async function createDog(req: express.Request, res: express.Response): Promise<void> {
-  try {const { databaseConnection } = res.locals.hound;
+  try {
+    const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authUserId } = res.locals.hound.authenticated;
     const { unauthDogsDict } = res.locals.hound.unauthenticated;
     const unauthNewDogDict = unauthDogsDict.safeIndex(0);
@@ -96,7 +98,7 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
       dogCreatedBy: authUserId,
     });
 
-    // TODO return dog created
+    // TODO API return dog created
     return res.locals.hound.sendSuccessResponse({ legacy: { result: dogId }, data: { id: dogId } });
   }
   catch (error) {
@@ -105,7 +107,8 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
 }
 
 async function updateDog(req: express.Request, res: express.Response): Promise<void> {
-  try {const { databaseConnection } = res.locals.hound;
+  try {
+    const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authDogs, authUserId } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
     if (databaseConnection === undefined || databaseConnection === null) {
@@ -132,7 +135,7 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
       dogLastModifiedBy: authUserId,
     });
 
-    // TODO return dog updated
+    // TODO API return dog updated
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {
@@ -141,7 +144,8 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
 }
 
 async function deleteDog(req: express.Request, res: express.Response): Promise<void> {
-  try {const { databaseConnection } = res.locals.hound;
+  try {
+    const { databaseConnection } = res.locals.hound;
     const { authFamilyId, authDogs, authUserId } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
     if (databaseConnection === undefined || databaseConnection === null) {
@@ -159,7 +163,7 @@ async function deleteDog(req: express.Request, res: express.Response): Promise<v
 
     await deleteDogForFamilyIdDogUUID(databaseConnection, authFamilyId, authDog.authDog.dogUUID, authUserId);
 
-    // TODO return dog deleted uuid
+    // TODO API return dog deleted uuid
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {

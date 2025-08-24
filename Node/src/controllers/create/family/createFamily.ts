@@ -4,7 +4,7 @@ import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
 import { getFamilyForUserId } from '../../get/family/getFamily.js';
-import { getPublicUserForUserId } from '../../get/users/getUser.js';
+import { getPrivateCombinedUsersInformation } from '../../get/users/getUser.js';
 import { getTransactionIdsWithoutLinksForAppAccountToken } from '../../get/transactions/getTransactions.js';
 import { createTransactionLinkIfNotExists } from '../transactions/createTransactionLink.js';
 
@@ -539,7 +539,7 @@ async function createFamilyForUserId(databaseConnection: Queryable, userId: stri
 
   await Promise.all(promises);
 
-  const user = await getPublicUserForUserId(databaseConnection, userId);
+  const user = await getPrivateCombinedUsersInformation(databaseConnection, userId);
   const appAccountToken = user?.userAppAccountToken;
 
   if (appAccountToken !== undefined && appAccountToken !== null) {
@@ -548,9 +548,7 @@ async function createFamilyForUserId(databaseConnection: Queryable, userId: stri
       appAccountToken,
     );
 
-    const linkPromises = orphanedTransactionIds.map((transactionId) =>
-      createTransactionLinkIfNotExists(databaseConnection, transactionId, userId, familyId),
-    );
+    const linkPromises = orphanedTransactionIds.map((transactionId) => createTransactionLinkIfNotExists(databaseConnection, transactionId, userId, familyId));
     await Promise.all(linkPromises);
   }
 

@@ -44,7 +44,6 @@ async function createUserForUserIdentifierOrSub(
 
   const userId = hash(userIdentifier ?? sub ?? crypto.randomUUID());
 
-  // TODO AUTH TRANSACTIONS we need to sync the userAppAccountToken properly for transactions. no matter if a user is apple or google
   const promises = [
     databaseQuery(
       databaseConnection,
