@@ -1,4 +1,3 @@
-import { createPreviousFamilyForFamilyId } from '../../../controllers/create/family/createPreviousFamily.js';
 import { createPreviousFamilyMemberForFamilyId, createPreviousFamilyMemberForUserId } from '../../../controllers/create/family/createPreviousFamilyMember.js';
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 
@@ -39,25 +38,11 @@ async function deleteFamilyHelper(databaseConnection: Queryable, familyId: strin
 
   const promises = [
     deleteTransactionLinksForFamilyId(databaseConnection, familyId),
-    createPreviousFamilyForFamilyId(databaseConnection, familyId),
     createPreviousFamilyMemberForFamilyId(databaseConnection, familyId, 'familyDeleted'),
   ];
   await Promise.all(promises);
 
-  await databaseQuery(
-    databaseConnection,
-    `DELETE dtrr, dtlr, dt, drr, dr, dl, d
-    FROM dogs d
-    LEFT JOIN dogLogs dl ON d.dogUUID = dl.dogUUID
-    LEFT JOIN dogReminders dr ON d.dogUUID = dr.dogUUID
-    LEFT JOIN dogReminderRecipient drr ON dr.reminderUUID = drr.reminderUUID
-    LEFT JOIN dogTriggers dt ON d.dogUUID = dt.dogUUID
-    LEFT JOIN dogTriggerLogReaction dtlr ON dt.triggerUUID = dtlr.triggerUUID
-    LEFT JOIN dogTriggerReminderResult dtrr ON dt.triggerUUID = dtrr.triggerUUID
-    WHERE d.familyId = ?`,
-    [familyId],
-  );
-
+  // dogs and all sub nested things will be deleted when family is deleted
   await databaseQuery(
     databaseConnection,
     'DELETE fm FROM familyMembers fm WHERE fm.familyId = ?',
@@ -90,7 +75,7 @@ async function leaveFamilyHelper(databaseConnection: Queryable, userId: string):
 
   await databaseQuery(
     databaseConnection,
-    'DELETE familyMembers WHERE userId = ?',
+    'DELETE f FROM familyMembers f WHERE f.userId = ?',
     [userId],
   );
   if (family !== undefined) {
@@ -117,7 +102,7 @@ async function kickFamilyMember(databaseConnection: Queryable, userId: string, f
 
   await databaseQuery(
     databaseConnection,
-    'DELETE familyMembers WHERE userId = ?',
+    'DELETE fm FROM familyMembers fm WHERE fm.userId = ?',
     [kickedUserId],
   );
 
