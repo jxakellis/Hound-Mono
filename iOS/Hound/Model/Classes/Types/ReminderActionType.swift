@@ -34,7 +34,6 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
             let decodedReadableValue = aDecoder.decodeOptionalString(forKey: Constant.Key.readableValue.rawValue),
             let decodedEmoji = aDecoder.decodeOptionalString(forKey: Constant.Key.emoji.rawValue),
             let decodedSortOrder = aDecoder.decodeOptionalInteger(forKey: Constant.Key.sortOrder.rawValue),
-            let decodedIsDefault = aDecoder.decodeOptionalBool(forKey: Constant.Key.isDefault.rawValue),
             let decodedAllowsCustom = aDecoder.decodeOptionalBool(forKey: Constant.Key.allowsCustom.rawValue)
         else {
             return nil
@@ -46,7 +45,6 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
             readableValue: decodedReadableValue,
             emoji: decodedEmoji,
             sortOrder: decodedSortOrder,
-            isDefault: decodedIsDefault,
             allowsCustom: decodedAllowsCustom
         )
     }
@@ -59,7 +57,6 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
         aCoder.encodeRigid(readableValue, forKey: Constant.Key.readableValue.rawValue)
         aCoder.encodeRigid(emoji, forKey: Constant.Key.emoji.rawValue)
         aCoder.encodeRigid(sortOrder, forKey: Constant.Key.sortOrder.rawValue)
-        aCoder.encodeRigid(isDefault, forKey: Constant.Key.isDefault.rawValue)
         aCoder.encodeRigid(allowsCustom, forKey: Constant.Key.allowsCustom.rawValue)
     }
 
@@ -70,7 +67,6 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
     private(set) var readableValue: String
     private(set) var emoji: String
     private(set) var sortOrder: Int
-    private(set) var isDefault: Bool
     private(set) var allowsCustom: Bool
 
     var associatedLogActionTypes: [LogActionType] {
@@ -101,7 +97,6 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
         readableValue: String,
         emoji: String,
         sortOrder: Int,
-        isDefault: Bool,
         allowsCustom: Bool
     ) {
         self.reminderActionTypeId = reminderActionTypeId
@@ -109,7 +104,6 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
         self.readableValue = readableValue
         self.emoji = emoji
         self.sortOrder = sortOrder
-        self.isDefault = isDefault
         self.allowsCustom = allowsCustom
         super.init()
     }
@@ -121,7 +115,6 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
             let readableVal = fromBody[Constant.Key.readableValue.rawValue] as? String,
             let emojiVal = fromBody[Constant.Key.emoji.rawValue] as? String,
             let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue] as? Int,
-            let isDefaultVal = fromBody[Constant.Key.isDefault.rawValue] as? Bool,
             let allowsCustomVal = fromBody[Constant.Key.allowsCustom.rawValue] as? Bool
         else {
             return nil
@@ -133,7 +126,6 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
             readableValue: readableVal,
             emoji: emojiVal,
             sortOrder: sortOrderVal,
-            isDefault: isDefaultVal,
             allowsCustom: allowsCustomVal
         )
     }

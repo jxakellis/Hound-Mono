@@ -222,7 +222,6 @@ public enum KeyConstant: String {
     case internalValue
     case readableValue
     case sortOrder
-    case isDefault
 
     // MARK: Trigger
 

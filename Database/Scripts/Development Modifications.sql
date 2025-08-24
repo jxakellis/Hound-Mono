@@ -151,3 +151,755 @@ BEGIN
 END//
 
 DELIMITER ;
+
+
+-- schema fixes
+
+-- schema fixes
+
+-- schema fixes
+
+-- schema fixes
+
+-- schema fixes
+
+
+
+-- dogLogLike
+-- dogLogLike
+-- dogLogLike
+ALTER TABLE `dogLogLike`
+  DROP INDEX `UNIQUE_logUUID_userId`,
+  DROP INDEX `UQ_dogLogLike_log_user`,
+  DROP INDEX `INDEX_logUUID`,
+  DROP INDEX `IX_dogLogLike_userId`,
+  DROP FOREIGN KEY `dll_FK_log`,
+  DROP FOREIGN KEY `dll_FK_logs`;
+ ALTER TABLE `dogLogLike`
+  ADD CONSTRAINT `UN_logUUID_userId` UNIQUE (`logUUID`, `userId`),
+  ADD INDEX `IX_userId` (`userId`),
+  ADD CONSTRAINT `FK_logUUID`
+      FOREIGN KEY (`logUUID`) REFERENCES `dogLogs` (`logUUID`)
+      ON DELETE CASCADE ON UPDATE CASCADE;
+-- undo changes
+ALTER TABLE `dogLogLike`
+  DROP FOREIGN KEY `FK_logUUID`;
+ALTER TABLE `dogLogLike`
+  DROP INDEX `UN_logUUID_userId`,
+  DROP INDEX `IX_userId`;
+ALTER TABLE `dogLogLike`
+  ADD CONSTRAINT `dll_UN_logUUID_userId` UNIQUE (`logUUID`, `userId`),
+  ADD INDEX `dll_IX_userId` (`userId`),
+  ADD CONSTRAINT `dll_FK_logUUID_dogLogs`
+    FOREIGN KEY (`logUUID`) REFERENCES `dogLogs` (`logUUID`)
+    ON DELETE CASCADE ON UPDATE CASCADE;
+     
+     
+-- dogLogs
+-- dogLogs
+-- dogLogs
+     
+     
+
+ALTER TABLE `dogLogs`
+  DROP FOREIGN KEY `dl_FK_dogs`,
+  DROP FOREIGN KEY `dl_FK_logActionType`,
+  DROP FOREIGN KEY `dl_FK_logUnitType`;
+ALTER TABLE `dogLogs`
+  DROP INDEX `dl_FK_dogs`,
+  DROP INDEX `dl_FK_logActionType`,
+  DROP INDEX `dl_FK_logUnitType`,
+  DROP INDEX `dl_FK_createdByReminder`,
+  DROP CONSTRAINT `dl_CHECK_flags`,
+  DROP CONSTRAINT `dl_CHECK_units`,
+  DROP CONSTRAINT `dl_CHECK_dates`;
+ALTER TABLE `dogLogs`
+  ADD INDEX `IX_dogUUID` (`dogUUID`),
+  ADD INDEX `IX_logActionTypeId` (`logActionTypeId`),
+  ADD INDEX `IX_logUnitTypeId` (`logUnitTypeId`),
+  ADD INDEX `IX_logCreatedByReminderUUID` (`logCreatedByReminderUUID`),
+  ADD CONSTRAINT `FK_dogUUID`
+    FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `FK_logActionTypeId`
+    FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `FK_logUnitTypeId`
+    FOREIGN KEY (`logUnitTypeId`) REFERENCES `logUnitType` (`logUnitTypeId`)
+    ON UPDATE CASCADE,
+  ADD CONSTRAINT `CHECK_logIsDeleted`
+    CHECK (`logIsDeleted` IN (0,1)),
+  ADD CONSTRAINT `CHECK_logNumberOfLogUnits`
+    CHECK (`logNumberOfLogUnits` IS NULL OR `logNumberOfLogUnits` >= 0),
+  ADD CONSTRAINT `CHECK_logEndDate`
+    CHECK (`logEndDate` IS NULL OR `logStartDate` IS NULL OR `logEndDate` >= `logStartDate`);
+-- undo changes
+ALTER TABLE `dogLogs`
+  DROP FOREIGN KEY `FK_dogUUID`,
+  DROP FOREIGN KEY `FK_logActionTypeId`,
+  DROP FOREIGN KEY `FK_logUnitTypeId`;
+ALTER TABLE `dogLogs`
+  DROP INDEX `IX_dogUUID`,
+  DROP INDEX `IX_logActionTypeId`,
+  DROP INDEX `IX_logUnitTypeId`,
+  DROP INDEX `IX_logCreatedByReminderUUID`;
+ALTER TABLE `dogLogs`
+  DROP CONSTRAINT `CHECK_logIsDeleted`,
+  DROP CONSTRAINT `CHECK_logNumberOfLogUnits`,
+  DROP CONSTRAINT `CHECK_logEndDate`;
+ALTER TABLE `dogLogs`
+  ADD INDEX `dl_IX_dogUUID` (`dogUUID`),
+  ADD INDEX `dl_IX_logActionTypeId` (`logActionTypeId`),
+  ADD INDEX `dl_IX_logUnitTypeId` (`logUnitTypeId`),
+  ADD INDEX `dl_IX_logCreatedByReminderUUID` (`logCreatedByReminderUUID`),
+  ADD CONSTRAINT `dl_FK_dogUUID_dogs`
+    FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `dl_FK_logActionTypeId_logActionType`
+    FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `dl_FK_logUnitTypeId_logUnitType`
+    FOREIGN KEY (`logUnitTypeId`) REFERENCES `logUnitType` (`logUnitTypeId`)
+    ON UPDATE CASCADE,
+  ADD CONSTRAINT `dl_CHECK_logIsDeleted`
+    CHECK (`logIsDeleted` IN (0,1)),
+  ADD CONSTRAINT `dl_CHECK_logNumberOfLogUnits`
+    CHECK (`logNumberOfLogUnits` IS NULL OR `logNumberOfLogUnits` >= 0),
+  ADD CONSTRAINT `dl_CHECK_logEndDate`
+    CHECK (`logEndDate` IS NULL OR `logStartDate` IS NULL OR `logEndDate` >= `logStartDate`);
+
+
+DELIMITER //
+DROP TRIGGER BEFORE_INSERT_dogLogs_CHECK_dogIsDeleted//
+
+DROP TRIGGER BEFORE_UPDATE_dogLogs_CHECK_logIsDeleted//
+CREATE TRIGGER BEFORE_UPDATE_dogLogs_VALIDATE
+BEFORE UPDATE ON dogLogs
+FOR EACH ROW
+BEGIN
+  IF OLD.logIsDeleted = 1 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Unable to update log marked as deleted';
+  END IF;
+END//
+DELIMITER ;
+
+
+
+-- dogReminderRecipient
+-- dogReminderRecipient
+-- dogReminderRecipient
+
+
+
+ALTER TABLE `dogReminderRecipient`
+  DROP FOREIGN KEY `drr_FK_dogReminders`,
+  DROP FOREIGN KEY `drr_FK_users`;
+ALTER TABLE `dogReminderRecipient`
+  DROP INDEX `drr_UN_reminderUUID_userId`,
+  DROP INDEX `drr_FK_users`;
+ALTER TABLE `dogReminderRecipient`
+  ADD CONSTRAINT `UN_reminderUUID_userId` UNIQUE (`reminderUUID`, `userId`),
+  ADD INDEX `IX_userId` (`userId`),
+  ADD CONSTRAINT `FK_reminderUUID`
+    FOREIGN KEY (`reminderUUID`) REFERENCES `dogReminders` (`reminderUUID`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `FK_userId`
+    FOREIGN KEY (`userId`) REFERENCES `users` (`userId`)
+    ON DELETE CASCADE ON UPDATE CASCADE;
+-- do undo those changes
+ ALTER TABLE `dogReminderRecipient`
+  DROP FOREIGN KEY `FK_reminderUUID`,
+  DROP FOREIGN KEY `FK_userId`;
+ALTER TABLE `dogReminderRecipient`
+  ADD CONSTRAINT `drr_FK_reminderUUID_dogReminders`
+    FOREIGN KEY (`reminderUUID`) REFERENCES `dogReminders` (`reminderUUID`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `drr_FK_userId_users`
+    FOREIGN KEY (`userId`) REFERENCES `users` (`userId`)
+    ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `dogReminderRecipient`
+  DROP INDEX `IX_userId`,
+  ADD INDEX `drr_IX_userId` (`userId`);
+ALTER TABLE `dogReminderRecipient`
+  DROP INDEX `UN_reminderUUID_userId`,
+  ADD CONSTRAINT `drr_UN_reminderUUID_userId` UNIQUE (`reminderUUID`, `userId`);
+    
+ 
+ 
+ -- dogReminders
+ -- dogReminders
+ -- dogReminders
+
+ 
+ 
+ALTER TABLE `dogReminders`
+  DROP FOREIGN KEY `dr_FK_dogs`,
+  DROP FOREIGN KEY `dr_FK_reminderActionType`;
+ALTER TABLE `dogReminders`
+  DROP INDEX `dr_FK_dogs`,
+  DROP INDEX `dr_FK_reminderActionType`,
+  DROP CONSTRAINT `dr_CHECK_weeklyZoned`,
+  DROP CONSTRAINT `dr_CHECK_monthlyZoned`;
+ALTER TABLE `dogReminders`
+  ADD INDEX `dr_IX_dogUUID` (`dogUUID`),
+  ADD INDEX `dr_IX_reminderActionTypeId` (`reminderActionTypeId`),
+  ADD CONSTRAINT `dr_FK_dogUUID_dogs`
+    FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `dr_FK_reminderActionTypeId_reminderActionType`
+    FOREIGN KEY (`reminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `dr_CHECK_weeklyZoned`
+    CHECK (
+      `weeklyZonedHour` >= 0 AND `weeklyZonedHour` <= 23
+      AND `weeklyZonedMinute` >= 0 AND `weeklyZonedMinute` <= 59
+      AND (
+        `weeklyZonedSunday` = 1 OR `weeklyZonedMonday` = 1 OR `weeklyZonedTuesday` = 1
+        OR `weeklyZonedWednesday` = 1 OR `weeklyZonedThursday` = 1
+        OR `weeklyZonedFriday` = 1 OR `weeklyZonedSaturday` = 1
+      )
+    ),
+  ADD CONSTRAINT `dr_CHECK_monthlyZoned`
+    CHECK (
+      `monthlyZonedHour` BETWEEN 0 AND 23
+      AND `monthlyZonedMinute` BETWEEN 0 AND 59
+      AND `monthlyZonedDay` BETWEEN 1 AND 31
+    );
+   
+DELIMITER //
+DROP TRIGGER BEFORE_INSERT_dogReminders_CHECK_dogIsDeleted//
+
+DROP TRIGGER BEFORE_UPDATE_dogReminders_CHECK_reminderIsDeleted//
+CREATE TRIGGER BEFORE_UPDATE_dogReminders_VALIDATE
+BEFORE UPDATE ON dogReminders
+FOR EACH ROW
+BEGIN
+  IF OLD.reminderIsDeleted = 1 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Unable to update reminder marked as deleted';
+  END IF;
+END//
+DELIMITER ;
+
+
+
+-- dogTriggerActivation
+-- dogTriggerActivation
+-- dogTriggerActivation
+
+
+
+ALTER TABLE `dogTriggerActivation`
+  DROP FOREIGN KEY `dta_FK_dogTriggers`;
+ALTER TABLE `dogTriggerActivation`
+  DROP INDEX `INDEX_triggerUUID`;
+ALTER TABLE `dogTriggerActivation`
+  ADD CONSTRAINT `dta_FK_triggerUUID_dogTriggers`
+    FOREIGN KEY (`triggerUUID`) REFERENCES `dogTriggers` (`triggerUUID`)
+    ON DELETE CASCADE ON UPDATE CASCADE;
+    
+   
+   
+-- dogTriggerLogReaction
+-- dogTriggerLogReaction
+-- dogTriggerLogReaction
+
+ALTER TABLE `dogTriggerLogReaction`
+  DROP FOREIGN KEY `dtlr_FK_dogTriggers`,
+  DROP FOREIGN KEY `dtlr_FK_logActionType`;
+
+ALTER TABLE `dogTriggerLogReaction`
+  DROP INDEX `dtlr_FK_logActionType`;
+
+ALTER TABLE `dogTriggerLogReaction`
+  ADD INDEX `dtlr_IX_logActionTypeId` (`logActionTypeId`),
+  ADD CONSTRAINT `dtlr_FK_triggerUUID_dogTriggers`
+    FOREIGN KEY (`triggerUUID`) REFERENCES `dogTriggers` (`triggerUUID`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `dtlr_FK_logActionTypeId_logActionType`
+    FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`)
+    ON DELETE CASCADE ON UPDATE CASCADE;
+   
+   
+   
+-- dogTriggerReminderResult
+-- dogTriggerReminderResult
+-- dogTriggerReminderResult
+
+ALTER TABLE `dogTriggerReminderResult`
+  DROP FOREIGN KEY `dtrr_FK_dogTriggers`,
+  DROP FOREIGN KEY `dtrr_FK_reminderActionType`;
+
+ALTER TABLE `dogTriggerReminderResult`
+  DROP INDEX `dtrr_FK_reminderActionType`;
+
+ALTER TABLE `dogTriggerReminderResult`
+  ADD INDEX `dtrr_IX_reminderActionTypeId` (`reminderActionTypeId`),
+  ADD CONSTRAINT `dtrr_FK_triggerUUID_dogTriggers`
+    FOREIGN KEY (`triggerUUID`) REFERENCES `dogTriggers` (`triggerUUID`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `dtrr_FK_reminderActionTypeId_reminderActionType`
+    FOREIGN KEY (`reminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`)
+    ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+   
+   -- dogTriggers
+-- dogTriggers
+-- dogTriggers
+
+ALTER TABLE `dogTriggers`
+  DROP FOREIGN KEY `dt_FK_dog`,
+  DROP FOREIGN KEY `dt_FK_dogs`,
+  DROP FOREIGN KEY `dt_FK_reminderActionType`;
+
+ALTER TABLE `dogTriggers`
+  DROP INDEX `dt_FK_reminderActionType`,
+  DROP INDEX `IX_dt_createdBy`,
+  DROP INDEX `IX_dt_lastModifiedBy`,
+  DROP INDEX `dt_FK_dog`,
+  DROP CONSTRAINT `CHECK_timeDelay`,
+  DROP CONSTRAINT `CHECK_fixedTime`;
+
+ALTER TABLE `dogTriggers`
+  ADD INDEX `dt_IX_resultReminderActionTypeId` (`resultReminderActionTypeId`),
+  ADD INDEX `dt_IX_triggerCreatedBy` (`triggerCreatedBy`),
+  ADD INDEX `dt_IX_triggerLastModifiedBy` (`triggerLastModifiedBy`),
+  ADD INDEX `dt_IX_dogUUID` (`dogUUID`),
+
+  ADD CONSTRAINT `dt_FK_dogUUID_dogs`
+    FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `dt_FK_resultReminderActionTypeId_reminderActionType`
+    FOREIGN KEY (`resultReminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+
+  ADD CONSTRAINT `dt_CHECK_triggerTimeDelay`
+    CHECK (`triggerTimeDelay` > 0),
+  ADD CONSTRAINT `dt_CHECK_triggerFixedTime`
+    CHECK (
+      `triggerFixedTimeHour` >= 0 AND `triggerFixedTimeHour` <= 23
+      AND `triggerFixedTimeMinute` >= 0 AND `triggerFixedTimeMinute` <= 59
+      AND `triggerFixedTimeTypeAmount` >= 0
+    );
+   
+DELIMITER //
+DROP TRIGGER BEFORE_INSERT_dogTriggers_CHECK_dogIsDeleted//
+
+DROP TRIGGER BEFORE_UPDATE_dogTriggers_CHECK_triggerIsDeleted//
+CREATE TRIGGER BEFORE_UPDATE_dogTriggers_VALIDATE
+BEFORE UPDATE ON dogTriggers
+FOR EACH ROW
+BEGIN
+  IF OLD.triggerIsDeleted = 1 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Unable to update trigger marked as deleted';
+  END IF;
+END//
+DELIMITER ;
+
+
+
+-- dogs
+-- dogs
+-- dogs
+
+
+
+ALTER TABLE `dogs`
+  DROP FOREIGN KEY `d_FK_families`;
+ALTER TABLE `dogs`
+  DROP INDEX `INDEX_familyId`;
+ALTER TABLE `dogs`
+  ADD INDEX `d_IX_familyId` (`familyId`),
+  ADD CONSTRAINT `d_FK_familyId_families`
+    FOREIGN KEY (`familyId`) REFERENCES `families` (`familyId`)
+    ON DELETE CASCADE ON UPDATE CASCADE;
+   
+DELIMITER //
+DROP TRIGGER BEFORE_UPDATE_dogs_CHECK_dogIsDeleted//
+CREATE TRIGGER BEFORE_UPDATE_dogs_VALIDATE
+BEFORE UPDATE ON dogs
+FOR EACH ROW
+BEGIN
+  IF OLD.dogIsDeleted = 1 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Unable to update dog marked as deleted';
+  END IF;
+END//
+DELIMITER ;
+
+
+
+-- families
+-- families
+-- families
+
+ALTER TABLE `families`
+  DROP FOREIGN KEY `f_FK_users`;
+
+ALTER TABLE `families`
+  DROP INDEX `UN_familyCode`,
+  DROP INDEX `f_FK_users`,
+  DROP CONSTRAINT `CHECK_familyCode`;
+
+ALTER TABLE `families`
+  ADD CONSTRAINT `f_UN_familyCode` UNIQUE (`familyCode`),
+  ADD CONSTRAINT `f_UN_familyHeadUserId` UNIQUE (`familyHeadUserId`),
+  ADD INDEX `f_IX_familyHeadUserId` (`familyHeadUserId`),
+  ADD CONSTRAINT `f_FK_familyHeadUserId_users`
+    FOREIGN KEY (`familyHeadUserId`) REFERENCES `users` (`userId`),
+  ADD CONSTRAINT `f_CHECK_familyCode`
+    CHECK (`familyCode` regexp '^[[:upper:][:digit:]]{8}' = 1);
+   
+   
+
+-- familyMembers
+-- familyMembers
+-- familyMembers
+
+ALTER TABLE `familyMembers`
+  DROP FOREIGN KEY `fm_FK_families`,
+  DROP FOREIGN KEY `fm_FK_users`;
+
+ALTER TABLE `familyMembers`
+  DROP INDEX `INDEX_familyId`;
+
+ALTER TABLE `familyMembers`
+  ADD INDEX `fm_IX_familyId` (`familyId`),
+  ADD CONSTRAINT `fm_FK_familyId_families`
+    FOREIGN KEY (`familyId`) REFERENCES `families` (`familyId`),
+  ADD CONSTRAINT `fm_FK_userId_users`
+    FOREIGN KEY (`userId`) REFERENCES `users` (`userId`);
+
+
+ -- logActionType
+-- logActionType
+-- logActionType
+
+ALTER TABLE `logActionType`
+  DROP INDEX `logActionTypes_UN_sortOrder`,
+  DROP INDEX `logActionTypes_UN_internalValue`;
+
+ALTER TABLE `logActionType`
+  ADD CONSTRAINT `lat_UN_sortOrder` UNIQUE (`sortOrder`),
+  ADD CONSTRAINT `lat_UN_internalValue` UNIQUE (`internalValue`);
+
+DROP TRIGGER BEFORE_INSERT_lat_CHECK_isDefault;
+DROP TRIGGER BEFORE_UPDATE_lat_CHECK_isDefault;
+ALTER TABLE logActionType
+DROP COLUMN isDefault;
+
+
+
+-- logAttributeOption
+-- logAttributeOption
+-- logAttributeOption
+
+ALTER TABLE `logAttributeOption`
+  DROP FOREIGN KEY `lao_FK_type`;
+
+ALTER TABLE `logAttributeOption`
+  DROP INDEX `lao_FK_type`;
+
+ALTER TABLE `logAttributeOption`
+  ADD INDEX `lao_IX_logAttributeTypeId` (`logAttributeTypeId`),
+  ADD CONSTRAINT `lao_FK_logAttributeTypeId_logAttributeType`
+    FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`)
+    ON DELETE CASCADE ON UPDATE CASCADE;
+   
+   
+   -- logAttributeType
+-- logAttributeType
+-- logAttributeType
+
+ALTER TABLE `logAttributeType`
+  DROP INDEX `latt_UN_internalValue`,
+  DROP INDEX `latt_UN_sortOrder`;
+
+ALTER TABLE `logAttributeType`
+  ADD CONSTRAINT `lat_UN_internalValue` UNIQUE (`internalValue`),
+  ADD CONSTRAINT `lat_UN_sortOrder` UNIQUE (`sortOrder`);
+ 
+ 
+ -- logUnitType
+-- logUnitType
+-- logUnitType
+
+ALTER TABLE `logUnitType`
+  DROP INDEX `lut_UN_readableValue`,
+  DROP INDEX `lut_UN_unitSymbol`,
+  DROP INDEX `lut_UN_sortOrder`,
+  DROP CONSTRAINT `lut_CHECK_oneDimensionOnly`,
+  DROP CONSTRAINT `lut_CHECK_atLeastOneMeasurementSystem`;
+
+ALTER TABLE `logUnitType`
+  ADD CONSTRAINT `lut_UN_readableValue` UNIQUE (`readableValue`),
+  ADD CONSTRAINT `lut_UN_unitSymbol` UNIQUE (`unitSymbol`),
+  ADD CONSTRAINT `lut_UN_sortOrder` UNIQUE (`sortOrder`),
+  ADD CONSTRAINT `lut_CHECK_isUnitDimension`
+    CHECK (`isUnitMass` + `isUnitVolume` + `isUnitLength` <= 1),
+  ADD CONSTRAINT `lut_CHECK_isMeasurementSystem`
+    CHECK (`isImperial` + `isMetric` >= 1);
+
+
+
+   
+-- mappingLogActionTypeLogAttributeType
+-- mappingLogActionTypeLogAttributeType
+-- mappingLogActionTypeLogAttributeType
+
+ALTER TABLE `mappingLogActionTypeLogAttributeType`
+  DROP FOREIGN KEY `mlatlat_FK_actionType`,
+  DROP FOREIGN KEY `mlatlat_FK_attrType`;
+
+ALTER TABLE `mappingLogActionTypeLogAttributeType`
+  DROP INDEX `mlatlat_UN_action_attribute`,
+  DROP INDEX `mlatlat_FK_attrType`;
+
+ALTER TABLE `mappingLogActionTypeLogAttributeType`
+  ADD CONSTRAINT `mlatlat_UN_logActionTypeId_logAttributeTypeId` UNIQUE (`logActionTypeId`,`logAttributeTypeId`),
+  ADD INDEX `mlatlat_IX_logAttributeTypeId` (`logAttributeTypeId`),
+  ADD CONSTRAINT `mlatlat_FK_logActionTypeId_logActionType`
+    FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`)
+    ON UPDATE CASCADE,
+  ADD CONSTRAINT `mlatlat_FK_logAttributeTypeId_logAttributeType`
+    FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`)
+    ON DELETE CASCADE ON UPDATE CASCADE;
+
+   
+   
+-- mappingLogActionTypeLogUnitType
+-- mappingLogActionTypeLogUnitType
+-- mappingLogActionTypeLogUnitType
+
+ALTER TABLE `mappingLogActionTypeLogUnitType`
+  DROP FOREIGN KEY `mlatlut_FK_logActionType`,
+  DROP FOREIGN KEY `mlatlut_FK_logUnitType`;
+
+ALTER TABLE `mappingLogActionTypeLogUnitType`
+  DROP INDEX `mlatlut_UN_logActionTypeId_logUnitTypeId`,
+  DROP INDEX `mlatlut_FK_logUnitType`;
+
+ALTER TABLE `mappingLogActionTypeLogUnitType`
+  ADD CONSTRAINT `mlatlut_UN_logActionTypeId_logUnitTypeId` UNIQUE (`logActionTypeId`,`logUnitTypeId`),
+  ADD INDEX `mlatlut_IX_logUnitTypeId` (`logUnitTypeId`),
+  ADD CONSTRAINT `mlatlut_FK_logActionTypeId_logActionType`
+    FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`),
+  ADD CONSTRAINT `mlatlut_FK_logUnitTypeId_logUnitType`
+    FOREIGN KEY (`logUnitTypeId`) REFERENCES `logUnitType` (`logUnitTypeId`);
+   
+   
+-- mappingLogActionTypeReminderActionType
+-- mappingLogActionTypeReminderActionType
+-- mappingLogActionTypeReminderActionType
+
+ALTER TABLE `mappingLogActionTypeReminderActionType`
+  DROP FOREIGN KEY `mlatrat_FK_logActionTypes`,
+  DROP FOREIGN KEY `mlatrat_FK_reminderActionTypes`;
+
+ALTER TABLE `mappingLogActionTypeReminderActionType`
+  DROP INDEX `mlatrat_UN_logActionTypeId_reminderActionTypeId`,
+  DROP INDEX `mlatrat_FK_reminderActionTypes`;
+
+ALTER TABLE `mappingLogActionTypeReminderActionType`
+  ADD CONSTRAINT `mlatrat_UN_logActionTypeId_reminderActionTypeId` UNIQUE (`logActionTypeId`,`reminderActionTypeId`),
+  ADD INDEX `mlatrat_IX_reminderActionTypeId` (`reminderActionTypeId`),
+  ADD CONSTRAINT `mlatrat_FK_logActionTypeId_logActionType`
+    FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `mlatrat_FK_reminderActionTypeId_reminderActionType`
+    FOREIGN KEY (`reminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`) ON UPDATE CASCADE;
+   
+   
+DROP TABLE IF EXISTS `previousFamilies`;
+
+
+
+-- previousFamilyMembers
+-- previousFamilyMembers
+-- previousFamilyMembers
+
+ALTER TABLE `previousFamilyMembers`
+  DROP INDEX `INDEX_userId`,
+  DROP INDEX `INDEX_familyId`;
+
+ALTER TABLE `previousFamilyMembers`
+  ADD INDEX `pfm_IX_userId` (`userId`),
+  ADD INDEX `pfm_IX_familyId` (`familyId`);
+
+ 
+ 
+ -- previousRequests
+-- previousRequests
+-- previousRequests
+
+ALTER TABLE `previousRequests`
+  DROP INDEX `IX_prevReq_requestDate`,
+  DROP INDEX `IX_prevReq_user`,
+  DROP INDEX `IX_prevReq_family`,
+  DROP INDEX `IX_prevReq_method`,
+  DROP INDEX `IX_responseStatus`;
+
+ALTER TABLE `previousRequests`
+  ADD INDEX `pr_IX_requestDate` (`requestDate`),
+  ADD INDEX `pr_IX_requestUserId` (`requestUserId`),
+  ADD INDEX `pr_IX_requestFamilyId` (`requestFamilyId`),
+  ADD INDEX `pr_IX_requestMethod` (`requestMethod`),
+  ADD INDEX `pr_IX_responseStatus` (`responseStatus`);
+
+
+DROP TABLE IF EXISTS `previousUsers`;
+
+
+
+-- refreshTokens
+-- refreshTokens
+-- refreshTokens
+
+ALTER TABLE `refreshTokens`
+  DROP INDEX `UN_tokenHash`,
+  DROP INDEX `IX_userId`,
+  DROP INDEX `IX_tokenHash`;
+
+ALTER TABLE `refreshTokens`
+  ADD CONSTRAINT `rt_UN_tokenHash` UNIQUE (`tokenHash`),
+  ADD INDEX `rt_IX_userId` (`userId`);
+
+ 
+ 
+ -- reminderActionType
+-- reminderActionType
+-- reminderActionType
+
+ALTER TABLE `reminderActionType`
+  DROP INDEX `rat_UN_sortOrder`,
+  DROP INDEX `rat_UN_internalValue`;
+
+ALTER TABLE `reminderActionType`
+  ADD CONSTRAINT `rat_UN_sortOrder` UNIQUE (`sortOrder`),
+  ADD CONSTRAINT `rat_UN_internalValue` UNIQUE (`internalValue`);
+ 
+ 
+ DROP TRIGGER BEFORE_INSERT_rat_CHECK_isDefault;
+DROP TRIGGER BEFORE_UPDATE_rat_CHECK_isDefault;
+ALTER TABLE reminderActionType
+DROP COLUMN isDefault;
+
+
+
+-- surveyFeedbackAppExperience
+-- surveyFeedbackAppExperience
+-- surveyFeedbackAppExperience
+
+ALTER TABLE `surveyFeedbackAppExperience`
+  DROP FOREIGN KEY `sfae_FK_surveyFeedback`,
+  DROP CONSTRAINT `surveyFeedbackAppExperience_CHECK`;
+
+ALTER TABLE `surveyFeedbackAppExperience`
+  ADD CONSTRAINT `sfae_FK_surveyFeedbackId_surveyFeedback`
+    FOREIGN KEY (`surveyFeedbackId`) REFERENCES `surveyFeedback` (`surveyFeedbackId`),
+  ADD CONSTRAINT `sfae_CHECK_numberOfStars`
+    CHECK (`surveyFeedbackAppExperienceNumberOfStars` >= 1 AND `surveyFeedbackAppExperienceNumberOfStars` <= 5);
+   
+   
+-- surveyFeedbackCancelSubscription
+-- surveyFeedbackCancelSubscription
+-- surveyFeedbackCancelSubscription
+
+ALTER TABLE `surveyFeedbackCancelSubscription`
+  DROP FOREIGN KEY `sfcs_FK_surveyFeedback`;
+
+ALTER TABLE `surveyFeedbackCancelSubscription`
+  ADD CONSTRAINT `sfcs_FK_surveyFeedbackId_surveyFeedback`
+    FOREIGN KEY (`surveyFeedbackId`) REFERENCES `surveyFeedback` (`surveyFeedbackId`);
+
+
+   
+   
+-- transactionLinks
+-- transactionLinks
+-- transactionLinks
+
+ALTER TABLE `transactionLinks`
+  DROP FOREIGN KEY `FK_transactionLinks_families`,
+  DROP FOREIGN KEY `FK_transactionLinks_transactions`,
+  DROP FOREIGN KEY `FK_transactionLinks_users`;
+
+ALTER TABLE `transactionLinks`
+  DROP INDEX `UQ_transactionLinks_pair`,
+  DROP INDEX `IX_transactionLinks_familyId`,
+  DROP INDEX `IX_transactionLinks_userId`;
+
+ALTER TABLE `transactionLinks`
+  ADD INDEX `tl_IX_familyId` (`familyId`),
+  ADD INDEX `tl_IX_userId` (`userId`),
+
+  ADD CONSTRAINT `tl_FK_familyId_families`
+    FOREIGN KEY (`familyId`) REFERENCES `families` (`familyId`) ON DELETE CASCADE,
+  ADD CONSTRAINT `tl_FK_transactionId_transactions`
+    FOREIGN KEY (`transactionId`) REFERENCES `transactions` (`transactionId`) ON DELETE CASCADE,
+  ADD CONSTRAINT `tl_FK_userId_families`
+    FOREIGN KEY (`userId`) REFERENCES `families` (`familyHeadUserId`) ON DELETE CASCADE;
+   
+   
+   
+-- transactions
+-- transactions
+-- transactions
+
+ALTER TABLE `transactions`
+  DROP INDEX `INDEX_expiresDate`,
+  DROP CONSTRAINT `CHECK_quantity`,
+  DROP CONSTRAINT `CHECK_numberOfFamilyMembers`;
+
+ALTER TABLE `transactions`
+  ADD INDEX `t_IX_expiresDate` (`expiresDate`),
+  ADD CONSTRAINT `t_CHECK_quantity`
+    CHECK (`quantity` IS NULL OR `quantity` >= 1),
+  ADD CONSTRAINT `t_CHECK_numberOfFamilyMembers`
+    CHECK (`numberOfFamilyMembers` IS NULL OR `numberOfFamilyMembers` >= 1);
+
+
+   
+ -- userConfiguration
+-- userConfiguration
+-- userConfiguration
+
+ALTER TABLE `userConfiguration`
+  DROP FOREIGN KEY `uc_FK_users`,
+  DROP CONSTRAINT `CHECK_interfaceStyle`,
+  DROP CONSTRAINT `uc_CHECK_silentModeHour`,
+  DROP CONSTRAINT `uc_CHECK_silentModeMinute`;
+
+ALTER TABLE `userConfiguration`
+  ADD CONSTRAINT `uc_FK_userId_users`
+    FOREIGN KEY (`userId`) REFERENCES `users` (`userId`),
+  ADD CONSTRAINT `uc_CHECK_interfaceStyle`
+    CHECK (`userConfigurationInterfaceStyle` <= 2),
+  ADD CONSTRAINT `uc_CHECK_silentModeHour`
+    CHECK (`userConfigurationSilentModeStartHour` >= 0 AND `userConfigurationSilentModeStartHour` <= 23
+           AND `userConfigurationSilentModeEndHour` >= 0 AND `userConfigurationSilentModeEndHour` <= 23),
+  ADD CONSTRAINT `uc_CHECK_silentModeMinute`
+    CHECK (`userConfigurationSilentModeStartMinute` >= 0 AND `userConfigurationSilentModeStartMinute` <= 59
+           AND `userConfigurationSilentModeEndMinute` >= 0 AND `userConfigurationSilentModeEndMinute` <= 59);
+
+          
+          
+          -- users
+-- users
+-- users
+
+ALTER TABLE `users`
+  DROP INDEX `UN_userIdentifier`,
+  DROP INDEX `UN_userApplicationUsername`,
+  DROP CONSTRAINT `CHECK_userEmail`,
+  DROP CONSTRAINT `CHECK_sub_userIdentifier`;
+
+ALTER TABLE `users`
+  ADD CONSTRAINT `u_UN_userIdentifier` UNIQUE (`userIdentifier`),
+  ADD CONSTRAINT `u_UN_sub` UNIQUE (`sub`),
+  ADD CONSTRAINT `u_UN_userAppAccountToken` UNIQUE (`userAppAccountToken`),
+  ADD CONSTRAINT `u_UN_userEmail` UNIQUE (`userEmail`),
+  ADD CONSTRAINT `u_CHECK_userEmail` CHECK (`userEmail` <> ''),
+  ADD CONSTRAINT `u_CHECK_sub_userIdentifier` CHECK (`sub` IS NOT NULL OR `userIdentifier` IS NOT NULL);
+ 
+ 
+DROP TRIGGER BEFORE_INSERT_users_CHECK_userEmail;
+DROP TRIGGER BEFORE_UPDATE_users_CHECK_userEmail;

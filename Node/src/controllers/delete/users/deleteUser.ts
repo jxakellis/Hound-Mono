@@ -22,33 +22,6 @@ async function deleteUserForUserId(databaseConnection: Queryable, userId: string
 
   await databaseQuery(
     databaseConnection,
-    `INSERT INTO previousUsers
-    (
-      userId,
-      userIdentifier, sub,
-      userApplicationUsername,
-      userEmail, userEmailVerified,
-      userFirstName, userLastName,
-      userAccountCreationDate,
-      userLatestRequestDate,
-      userAccountDeletionDate
-      )
-      SELECT
-      userId,
-      userIdentifier, sub,
-      userAppAccountToken,
-      userEmail, userEmailVerified,
-      userFirstName, userLastName,
-      userAccountCreationDate,
-      UTC_TIMESTAMP(3),
-      UTC_TIMESTAMP(3)
-      FROM users u
-      WHERE userId = ?`,
-    [userId],
-  );
-
-  await databaseQuery(
-    databaseConnection,
     'DELETE uc FROM userConfiguration uc WHERE uc.userId = ?',
     [userId],
   );
