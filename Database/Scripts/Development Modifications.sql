@@ -903,3 +903,66 @@ ALTER TABLE `users`
  
 DROP TRIGGER BEFORE_INSERT_users_CHECK_userEmail;
 DROP TRIGGER BEFORE_UPDATE_users_CHECK_userEmail;
+
+
+
+-- appStoreServerNotifications
+-- appStoreServerNotifications
+-- appStoreServerNotifications
+
+ALTER TABLE `appStoreServerNotifications`
+  DROP CONSTRAINT `CHECK_renewalInfoAutoRenewStatus`,
+  DROP CONSTRAINT `CHECK_renewalInfoExpirationIntent`,
+  DROP CONSTRAINT `CHECK_renewalInfoOfferType`,
+  DROP CONSTRAINT `CHECK_renewalInfoPriceIncreaseStatus`,
+  DROP CONSTRAINT `CHECK_transactionInfoOfferType`,
+  DROP CONSTRAINT `CHECK_transactionInfoQuantity`,
+  DROP CONSTRAINT `CHECK_transactionInfoRevocationReason`;
+
+ALTER TABLE `appStoreServerNotifications`
+  ADD CONSTRAINT `asns_CHECK_renewalInfoAutoRenewStatus`
+    CHECK (`renewalInfoAutoRenewStatus` IS NULL OR (`renewalInfoAutoRenewStatus` >= 0 AND `renewalInfoAutoRenewStatus` <= 1)),
+  ADD CONSTRAINT `asns_CHECK_renewalInfoExpirationIntent`
+    CHECK (`renewalInfoExpirationIntent` IS NULL OR (`renewalInfoExpirationIntent` >= 1 AND `renewalInfoExpirationIntent` <= 4)),
+  ADD CONSTRAINT `asns_CHECK_renewalInfoOfferType`
+    CHECK (`renewalInfoOfferType` IS NULL OR (`renewalInfoOfferType` >= 1 AND `renewalInfoOfferType` <= 3)),
+  ADD CONSTRAINT `asns_CHECK_renewalInfoPriceIncreaseStatus`
+    CHECK (`renewalInfoPriceIncreaseStatus` IS NULL OR (`renewalInfoPriceIncreaseStatus` >= 0 AND `renewalInfoPriceIncreaseStatus` <= 1)),
+  ADD CONSTRAINT `asns_CHECK_transactionInfoOfferType`
+    CHECK (`transactionInfoOfferType` IS NULL OR (`transactionInfoOfferType` >= 1 AND `transactionInfoOfferType` <= 3)),
+  ADD CONSTRAINT `asns_CHECK_transactionInfoQuantity`
+    CHECK (`transactionInfoQuantity` IS NULL OR `transactionInfoQuantity` >= 1),
+  ADD CONSTRAINT `asns_CHECK_transactionInfoRevocationReason`
+    CHECK (`transactionInfoRevocationReason` IS NULL OR `transactionInfoRevocationReason` IN (0,1,2));
+   
+   
+   
+-- dogLogAttributeValue
+-- dogLogAttributeValue
+-- dogLogAttributeValue
+
+ALTER TABLE `dogLogAttributeValue`
+  DROP FOREIGN KEY `dlav_FK_logs`,
+  DROP FOREIGN KEY `dlav_FK_attrType`,
+  DROP FOREIGN KEY `dlav_FK_option_type`;
+
+ALTER TABLE `dogLogAttributeValue`
+  DROP INDEX `dlav_FK_logs`,
+  DROP INDEX `dlav_FK_attrType`,
+  DROP INDEX `dlav_FK_attrOption`;
+
+ALTER TABLE `dogLogAttributeValue`
+  ADD INDEX `dlav_IX_logUUID` (`logUUID`),
+  ADD INDEX `dlav_IX_logAttributeTypeId` (`logAttributeTypeId`),
+  ADD INDEX `dlav_IX_logAttributeOptionId_logAttributeTypeId` (`logAttributeOptionId`,`logAttributeTypeId`),
+
+  ADD CONSTRAINT `dlav_FK_logUUID_dogLogs`
+    FOREIGN KEY (`logUUID`) REFERENCES `dogLogs` (`logUUID`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `dlav_FK_logAttributeTypeId_logAttributeType`
+    FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`)
+    ON UPDATE CASCADE,
+  ADD CONSTRAINT `dlav_FK_logAttrOptionId_logAttrTypeId_logAttrOption`
+    FOREIGN KEY (`logAttributeOptionId`, `logAttributeTypeId`)
+      REFERENCES `logAttributeOption` (`logAttributeOptionId`, `logAttributeTypeId`)
+    ON UPDATE CASCADE;
