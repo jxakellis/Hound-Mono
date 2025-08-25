@@ -578,17 +578,32 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     self.noResponseForSync()
                     return
                 }
-
+                
                 if responseStatus == .successResponse,
                    let createdDog = createdDog,
                    let globalDogManager = LocalConfiguration.globalDogManager {
+                    // Ensure that dogs synced after offline changes retain any local reminders,
+                    // logs, and triggers that still need to be synchronized. The sync helpers merge
+                    // these sub-objects back into the dog returned from the server before the
+                    // global dog manager is updated.
+                    if let existingDog = globalDogManager.findDog(dogUUID: createdDog.dogUUID) {
+                        if createdDog.dogReminders !== existingDog.dogReminders {
+                            createdDog.dogReminders.addReminders(reminders: existingDog.dogReminders.dogReminders)
+                        }
+                        if createdDog.dogLogs !== existingDog.dogLogs {
+                            createdDog.dogLogs.addLogs(logs: existingDog.dogLogs.dogLogs, invokeDogTriggers: false)
+                        }
+                        if createdDog.dogTriggers !== existingDog.dogTriggers {
+                            createdDog.dogTriggers.addTriggers(dogTriggers: existingDog.dogTriggers.dogTriggers)
+                        }
+                    }
                     globalDogManager.addDog(dog: createdDog)
                     self.delegate?.didUpdateDogManager(
                         sender: Sender(source: self, lastLocation: self),
                         dogManager: globalDogManager
                     )
                 }
-
+                
                 self.helperSyncDogs(syncNeededDogs: syncNeededDogs)
             }
             return
@@ -606,6 +621,21 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             if responseStatus == .successResponse,
                let updatedDog = updatedDog,
                let globalDogManager = LocalConfiguration.globalDogManager {
+                // Ensure that dogs synced after offline changes retain any local reminders,
+                // logs, and triggers that still need to be synchronized. The sync helpers merge
+                // these sub-objects back into the dog returned from the server before the
+                // global dog manager is updated.
+                if let existingDog = globalDogManager.findDog(dogUUID: updatedDog.dogUUID) {
+                    if updatedDog.dogReminders !== existingDog.dogReminders {
+                        updatedDog.dogReminders.addReminders(reminders: existingDog.dogReminders.dogReminders)
+                    }
+                    if updatedDog.dogLogs !== existingDog.dogLogs {
+                        updatedDog.dogLogs.addLogs(logs: existingDog.dogLogs.dogLogs, invokeDogTriggers: false)
+                    }
+                    if updatedDog.dogTriggers !== existingDog.dogTriggers {
+                        updatedDog.dogTriggers.addTriggers(dogTriggers: existingDog.dogTriggers.dogTriggers)
+                    }
+                }
                 globalDogManager.addDog(dog: updatedDog)
                 self.delegate?.didUpdateDogManager(
                     sender: Sender(source: self, lastLocation: self),
@@ -648,7 +678,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                         dogManager: globalDogManager
                     )
                 }
-
+                
                 let createdReminderUUIDs = remindersToCreate.compactMap { $0.reminderUUID }
                 self.helperSyncReminders(syncNeededReminders: syncNeededReminders.filter { !createdReminderUUIDs.contains($0.1.reminderUUID) })
             }
@@ -656,7 +686,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         }
         
         let remindersToUpdate = currentReminders.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.reminderId != nil }
-
+        
         guard remindersToUpdate.isEmpty else {
             RemindersRequest.update(
                 errorAlert: .automaticallyAlertForNone,
@@ -668,7 +698,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     self.noResponseForSync()
                     return
                 }
-
+                
                 if responseStatus == .successResponse,
                    let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
@@ -678,12 +708,12 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                         dogManager: globalDogManager
                     )
                 }
-
+                
                 self.helperSyncReminders(syncNeededReminders: [])
             }
             return
         }
-
+        
         self.helperSyncReminders(syncNeededReminders: [])
     }
     
@@ -719,7 +749,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                         dogManager: globalDogManager
                     )
                 }
-
+                
                 let createdLogUUIDs = logsToCreate.compactMap { $0.logUUID }
                 self.helperSyncLogs(syncNeededLogs: syncNeededLogs.filter { !createdLogUUIDs.contains($0.1.logUUID) })
             }
@@ -748,7 +778,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                         dogManager: globalDogManager
                     )
                 }
-
+                
                 self.helperSyncLogs(syncNeededLogs: [])
             }
             return
@@ -789,7 +819,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                         dogManager: globalDogManager
                     )
                 }
-
+                
                 let createdTriggerUUIDs = triggersToCreate.compactMap { $0.triggerUUID }
                 self.helperSyncTriggers(syncNeededTriggers: syncNeededTriggers.filter { !createdTriggerUUIDs.contains($0.1.triggerUUID) })
             }
@@ -818,7 +848,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                         dogManager: globalDogManager
                     )
                 }
-
+                
                 self.helperSyncTriggers(syncNeededTriggers: [])
             }
             return
