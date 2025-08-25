@@ -142,6 +142,10 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
                     return
                 }
 
+                // Update local state with server's reminder before presenting UI
+                self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminder(reminder: fetchedReminder)
+                self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
+
                 let vc = DogsAddReminderVC()
                 vc.setup(delegate: self, reminderToUpdateDogUUID: dogUUID, reminderToUpdate: fetchedReminder)
                 self.dogsAddReminderViewController = vc
@@ -179,6 +183,10 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     return
                 }
+
+                // Update local state with server's trigger before presenting UI
+                self.dogManager.findDog(dogUUID: dog.dogUUID)?.dogTriggers.addTrigger(trigger: fetchedTrigger)
+                self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
 
                 let vc = DogsAddTriggerVC()
                 vc.setupWithServerPersistence(delegate: self, dog: dog, triggerToUpdate: fetchedTrigger)

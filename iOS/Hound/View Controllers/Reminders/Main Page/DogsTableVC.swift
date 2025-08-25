@@ -445,9 +445,14 @@ final class DogsTableVC: HoundTableViewController {
             reminderToUpdate.enableIsSkipping(skippedDate: Date())
 
             RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
-                guard responseStatus != .failureResponse else {
+                guard responseStatus != .failureResponse,
+                      let updatedReminder = updatedReminders.first else {
                     return
                 }
+
+                self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminder(reminder: updatedReminder)
+                self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
+                self.tableView.reloadData()
 
                 handleLogCreation()
             }
