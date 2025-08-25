@@ -11,8 +11,24 @@ TRANSACTION LINKING LOGIC REWORK
 API CALLS RETURN UPDATED/CREATED OBJECT
 API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 
+# TEST
+- transactions & linking
+    - buy trans
+    - delete family and make new one (does it relink?)
+    - delete family and join one (nothing should link)
+- offline mode
+    - create a dog and make sure it and everything under it creates
+    - update dog then CRUD some of its logs/reminders/triggers. make sure it all updates
+- CRUD for dogs/logs/reminders/triggers
+    - make sure that ui and everything updates as expected and we dont get mismatch errors
+    
 # WIP
-
+- 24 HOUR TIME/CLOCK SETTING
+    - ability to toggle 24-hour display in settings
+    - apply consistently across reminders, logs, and analytics
+- CUSTOM ALARM UI
+    - Replace default alerts with a branded, Hound-styled view
+    - Also, if there are a lot of pending reminders, offer a view that allows for bulk actions (e.g. See all, snooze all, dismiss all)
 
 ---
 
@@ -81,9 +97,6 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
   - Include geofence management and battery‑friendly location updates.
 
 # UI & STYLING
-- CUSTOM ALARM UI
-    - Replace default alerts with a branded, Hound-styled view
-    - Also, if there are a lot of pending reminders, offer a view that allows for bulk actions (e.g. See all, snooze all, dismiss all)
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll.
 - LOGS QUICK SEARCH
@@ -94,9 +107,6 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
     - Picture or two
 - SYNCRONIZE CONTINUE WITH GOOGLE AND APPLE STYLING
     - these two buttons have similar styling, but it isnt the same. remake the style in hound with houndbuttons so they look identical 
-- 24 HOUR TIME/CLOCK SETTING
-    - ability to toggle 24-hour display in settings
-    - apply consistently across reminders, logs, and analytics
     
 # SYNC & DATA HANDLING
 - WEBSOCKETS
@@ -114,10 +124,6 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
     - Sync icons and photos across devices
     - family member icons, dog icons, log photos
     - Show dog photo + name and family-member icon + name in each log cell; tap to view full-size images.
-- SWIFT METRICS
-    - Integrate SwiftMetrics to track app usage and performance
-    - Monitor daily/weekly active users, feature usage, and crash data
-    - Helpful for understanding user engagement and app health
 
 # Integrations & External Services
 - EMAIL SERVICE
