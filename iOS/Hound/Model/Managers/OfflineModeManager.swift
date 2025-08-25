@@ -578,7 +578,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     self.noResponseForSync()
                     return
                 }
-                // TODO API we need to actually use the created/updated object and replace the original reference with that
+                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
                 
                 self.helperSyncDogs(syncNeededDogs: syncNeededDogs)
             }
@@ -594,7 +594,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 self.noResponseForSync()
                 return
             }
-            // TODO API we need to actually use the created/updated object and replace the original reference with that
+            // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
             
             self.helperSyncDogs(syncNeededDogs: syncNeededDogs)
         }
@@ -624,7 +624,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     return
                 }
                 
-                // TODO API we need to actually use the created/updated object and replace the original reference with that
+                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
                 
                 let createdReminderUUIDs = remindersToCreate.compactMap { $0.reminderUUID }
                 self.helperSyncReminders(syncNeededReminders: syncNeededReminders.filter { !createdReminderUUIDs.contains($0.1.reminderUUID) })
@@ -646,7 +646,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     return
                 }
                 
-                // TODO API we need to actually use the created/updated object and replace the original reference with that
+                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
                 
                 self.helperSyncReminders(syncNeededReminders: [])
             }
@@ -680,7 +680,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     return
                 }
                 
-                // TODO API we need to actually use the created/updated object and replace the original reference with that
+                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
                 
                 let createdLogUUIDs = logsToCreate.compactMap { $0.logUUID }
                 self.helperSyncLogs(syncNeededLogs: syncNeededLogs.filter { !createdLogUUIDs.contains($0.1.logUUID) })
@@ -702,7 +702,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     return
                 }
                 
-                // TODO API we need to actually use the created/updated object and replace the original reference with that
+                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
+                
                 
                 self.helperSyncLogs(syncNeededLogs: [])
             }
@@ -736,7 +737,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     return
                 }
                 
-                // TODO API we need to actually use the created/updated object and replace the original reference with that
+                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
                 
                 let createdTriggerUUIDs = triggersToCreate.compactMap { $0.triggerUUID }
                 self.helperSyncTriggers(syncNeededTriggers: syncNeededTriggers.filter { !createdTriggerUUIDs.contains($0.1.triggerUUID) })
@@ -758,7 +759,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     return
                 }
                 
-                // TODO API we need to actually use the created/updated object and replace the original reference with that
+                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
                 
                 self.helperSyncTriggers(syncNeededTriggers: [])
             }
