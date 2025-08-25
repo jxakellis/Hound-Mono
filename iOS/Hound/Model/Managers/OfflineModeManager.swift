@@ -12,6 +12,8 @@ protocol OfflineModeManagerDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
+// TODO TEST does this work properly still with the new created/updated/etc objects? Further, what if we create/update a dog in offline mode and there are sub reminders/logs/triggers that need created/updated/deleted. Does that sync still work properly? Does the server override those sub remindesr/logs/triggers inside the dog (it shouldnt) or do we fetch the new dog, then add in those logs/reminders/etc...
+
 final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
     
@@ -578,8 +580,17 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     self.noResponseForSync()
                     return
                 }
-                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
-                
+
+                if responseStatus == .successResponse,
+                   let createdDog = createdDog,
+                   let globalDogManager = LocalConfiguration.globalDogManager {
+                    globalDogManager.addDog(dog: createdDog)
+                    self.delegate?.didUpdateDogManager(
+                        sender: Sender(source: self, lastLocation: self),
+                        dogManager: globalDogManager
+                    )
+                }
+
                 self.helperSyncDogs(syncNeededDogs: syncNeededDogs)
             }
             return
@@ -594,8 +605,15 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 self.noResponseForSync()
                 return
             }
-            // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
-            
+            if responseStatus == .successResponse,
+               let updatedDog = updatedDog,
+               let globalDogManager = LocalConfiguration.globalDogManager {
+                globalDogManager.addDog(dog: updatedDog)
+                self.delegate?.didUpdateDogManager(
+                    sender: Sender(source: self, lastLocation: self),
+                    dogManager: globalDogManager
+                )
+            }
             self.helperSyncDogs(syncNeededDogs: syncNeededDogs)
         }
     }
@@ -623,9 +641,16 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     self.noResponseForSync()
                     return
                 }
-                
-                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
-                
+                if responseStatus == .successResponse,
+                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let dog = globalDogManager.findDog(dogUUID: dogUUID) {
+                    dog.dogReminders.addReminders(reminders: createdReminders)
+                    self.delegate?.didUpdateDogManager(
+                        sender: Sender(source: self, lastLocation: self),
+                        dogManager: globalDogManager
+                    )
+                }
+
                 let createdReminderUUIDs = remindersToCreate.compactMap { $0.reminderUUID }
                 self.helperSyncReminders(syncNeededReminders: syncNeededReminders.filter { !createdReminderUUIDs.contains($0.1.reminderUUID) })
             }
@@ -633,7 +658,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         }
         
         let remindersToUpdate = currentReminders.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.reminderId != nil }
-        
+
         guard remindersToUpdate.isEmpty else {
             RemindersRequest.update(
                 errorAlert: .automaticallyAlertForNone,
@@ -645,14 +670,22 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     self.noResponseForSync()
                     return
                 }
-                
-                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
-                
+
+                if responseStatus == .successResponse,
+                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let dog = globalDogManager.findDog(dogUUID: dogUUID) {
+                    dog.dogReminders.addReminders(reminders: updatedReminders)
+                    self.delegate?.didUpdateDogManager(
+                        sender: Sender(source: self, lastLocation: self),
+                        dogManager: globalDogManager
+                    )
+                }
+
                 self.helperSyncReminders(syncNeededReminders: [])
             }
             return
         }
-        
+
         self.helperSyncReminders(syncNeededReminders: [])
     }
     
@@ -679,9 +712,16 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     self.noResponseForSync()
                     return
                 }
-                
-                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
-                
+                if responseStatus == .successResponse,
+                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let dog = globalDogManager.findDog(dogUUID: dogUUID) {
+                    dog.dogLogs.addLogs(logs: createdLogs, invokeDogTriggers: false)
+                    self.delegate?.didUpdateDogManager(
+                        sender: Sender(source: self, lastLocation: self),
+                        dogManager: globalDogManager
+                    )
+                }
+
                 let createdLogUUIDs = logsToCreate.compactMap { $0.logUUID }
                 self.helperSyncLogs(syncNeededLogs: syncNeededLogs.filter { !createdLogUUIDs.contains($0.1.logUUID) })
             }
@@ -701,10 +741,16 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     self.noResponseForSync()
                     return
                 }
-                
-                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
-                
-                
+                if responseStatus == .successResponse,
+                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let dog = globalDogManager.findDog(dogUUID: dogUUID) {
+                    dog.dogLogs.addLogs(logs: updatedLogs, invokeDogTriggers: false)
+                    self.delegate?.didUpdateDogManager(
+                        sender: Sender(source: self, lastLocation: self),
+                        dogManager: globalDogManager
+                    )
+                }
+
                 self.helperSyncLogs(syncNeededLogs: [])
             }
             return
@@ -736,9 +782,16 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     self.noResponseForSync()
                     return
                 }
-                
-                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
-                
+                if responseStatus == .successResponse,
+                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let dog = globalDogManager.findDog(dogUUID: dogUUID) {
+                    dog.dogTriggers.addTriggers(dogTriggers: createdTriggers)
+                    self.delegate?.didUpdateDogManager(
+                        sender: Sender(source: self, lastLocation: self),
+                        dogManager: globalDogManager
+                    )
+                }
+
                 let createdTriggerUUIDs = triggersToCreate.compactMap { $0.triggerUUID }
                 self.helperSyncTriggers(syncNeededTriggers: syncNeededTriggers.filter { !createdTriggerUUIDs.contains($0.1.triggerUUID) })
             }
@@ -753,14 +806,21 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 sourceFunction: .offlineModeManager,
                 dogUUID: dogUUID,
                 dogTriggers: triggersToUpdate
-            ) { updatedReminders, responseStatus, _ in
+            ) { updatedTriggers, responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
-                
-                // TODO API we need to actually use the created/updated object and replace the original reference with that. this ensures locally we are using the correct object from the server
-                
+                if responseStatus == .successResponse,
+                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let dog = globalDogManager.findDog(dogUUID: dogUUID) {
+                    dog.dogTriggers.addTriggers(dogTriggers: updatedTriggers)
+                    self.delegate?.didUpdateDogManager(
+                        sender: Sender(source: self, lastLocation: self),
+                        dogManager: globalDogManager
+                    )
+                }
+
                 self.helperSyncTriggers(syncNeededTriggers: [])
             }
             return
