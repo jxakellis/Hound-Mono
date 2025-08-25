@@ -186,8 +186,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         }
 
         let userInfo = response.notification.request.content.userInfo
-
-        // TODO TEST that this works (does server send the right info?) and stuff works
+        
+        // TODO TEST that this works. Also, ideally, we should get the reminder from the hound server first. do this if it is possible from the background. this is because the reminder could have been updated by something externally, so its important that we have the updated information. Further, makew sure the server is sending the correct information so that this actually works. evaluate the api and see if its sendinthe right stuff
         guard let dogUUIDString = userInfo[Constant.Key.dogUUID.rawValue] as? String,
               let reminderUUIDString = userInfo[Constant.Key.reminderUUID.rawValue] as? String,
               let dogUUID = UUID(uuidString: dogUUIDString),
