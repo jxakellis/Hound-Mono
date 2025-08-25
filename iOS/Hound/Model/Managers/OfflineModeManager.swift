@@ -12,8 +12,6 @@ protocol OfflineModeManagerDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
-// TODO TEST does this work properly still with the new created/updated/etc objects? Further, what if we create/update a dog in offline mode and there are sub reminders/logs/triggers that need created/updated/deleted. Does that sync still work properly? Does the server override those sub remindesr/logs/triggers inside the dog (it shouldnt) or do we fetch the new dog, then add in those logs/reminders/etc...
-
 final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
     
