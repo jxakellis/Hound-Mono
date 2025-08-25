@@ -38,7 +38,7 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         guard let other = object as? DogManager else {
             return false
         }
-        if dogs.isEqualIgnoringOrder(to: other.dogs) { return false }
+        if !dogs.isEqualIgnoringOrder(to: other.dogs) { return false }
         return true
     }
 

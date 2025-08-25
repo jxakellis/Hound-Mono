@@ -40,7 +40,7 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
         guard let other = object as? DogLogManager else {
             return false
         }
-        if dogLogs != other.dogLogs { return false }
+        if !dogLogs.isEqualIgnoringOrder(to: other.dogLogs) { return false }
         return true
     }
 

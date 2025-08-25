@@ -132,7 +132,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         if logNumberOfLogUnits != other.logNumberOfLogUnits { return false }
         if logCreatedByReminderUUID != other.logCreatedByReminderUUID { return false }
         if likedByUserIds != other.likedByUserIds { return false }
-        if attributeValues.isEqualIgnoringOrder(to: other.attributeValues) { return false }
+        if !attributeValues.isEqualIgnoringOrder(to: other.attributeValues) { return false }
         if offlineModeComponents != other.offlineModeComponents { return false }
         return true
     }

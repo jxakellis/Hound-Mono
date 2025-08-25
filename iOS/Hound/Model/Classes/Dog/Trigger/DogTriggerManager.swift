@@ -42,7 +42,7 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
         guard let other = object as? DogTriggerManager else {
             return false
         }
-        if dogTriggers.isEqualIgnoringOrder(to: other.dogTriggers) { return false }
+        if !dogTriggers.isEqualIgnoringOrder(to: other.dogTriggers) { return false }
         return true
     }
 
