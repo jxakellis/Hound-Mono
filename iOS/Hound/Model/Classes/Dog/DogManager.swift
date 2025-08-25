@@ -35,11 +35,10 @@ final class DogManager: NSObject, NSCoding, NSCopying {
     }
 
     override func isEqual(_ object: Any?) -> Bool {
-        // TODO ALL OF HOUND isEqual should be more consistent. this applies to every class that overrides isEqual. two instances of a class could have the same values for a nested array but they could be in different orders (e.g. one is retrieved from the server so the order might be different). the underlying values are the same but the arrays wouldnt be equal. therefore, all arrays need to be sorted. ideally, this is already done upon init, modification, or any other changes to the value (if we call it in every isEqual then thats not very performant). Further, this means that every class that implements isEqual, needs to overrides the deafult sorting function to perform this.
         guard let other = object as? DogManager else {
             return false
         }
-        if dogs != other.dogs { return false }
+        if dogs.isEqualIgnoringOrder(to: other.dogs) { return false }
         return true
     }
 

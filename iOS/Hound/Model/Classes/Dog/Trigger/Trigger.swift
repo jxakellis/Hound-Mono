@@ -42,11 +42,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         copy.triggerCreatedBy = triggerCreatedBy
         copy.triggerLastModified = triggerLastModified
         copy.triggerLastModifiedBy = triggerLastModifiedBy
-        for logActionReaction in triggerLogReactions {
-            if let logActionReactionCopy = logActionReaction.copy() as? TriggerLogReaction {
-                copy.triggerLogReactions.append(logActionReactionCopy)
-            }
-        }
+        copy.triggerLogReactions = triggerLogReactions.compactMap { $0.copy() as? TriggerLogReaction }
         copy.triggerReminderResult = triggerReminderResult.copy() as? TriggerReminderResult ?? TriggerReminderResult()
         copy.triggerType = triggerType
 
@@ -140,14 +136,14 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         if triggerCreatedBy != other.triggerCreatedBy { return false }
         if triggerLastModified != other.triggerLastModified { return false }
         if triggerLastModifiedBy != other.triggerLastModifiedBy { return false }
-        if triggerLogReactions != other.triggerLogReactions { return false }
+        if triggerLogReactions.isEqualIgnoringOrder(to: other.triggerLogReactions) { return false }
         if triggerReminderResult != other.triggerReminderResult { return false }
         if triggerType != other.triggerType { return false }
         if timeDelayComponents != other.timeDelayComponents { return false }
         if fixedTimeComponents != other.fixedTimeComponents { return false }
         if triggerManualCondition != other.triggerManualCondition { return false }
         if triggerAlarmCreatedCondition != other.triggerAlarmCreatedCondition { return false }
-        if triggerActivations != other.triggerActivations { return false }
+        if triggerActivations.isEqualIgnoringOrder(to: other.triggerActivations) { return false }
         return true
     }
 
@@ -235,17 +231,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
 
     private(set) var triggerLogReactions: [TriggerLogReaction] = [] {
         didSet {
-            triggerLogReactions.sort { lhs, rhs in
-                let lhsType = LogActionType.find(logActionTypeId: lhs.logActionTypeId)
-                let rhsType = LogActionType.find(logActionTypeId: rhs.logActionTypeId)
-                let lhsOrder = lhsType.sortOrder
-                let rhsOrder = rhsType.sortOrder
-
-                if lhsOrder != rhsOrder { return lhsOrder < rhsOrder }
-                if lhs.logActionTypeId != rhs.logActionTypeId { return lhs.logActionTypeId < rhs.logActionTypeId }
-
-                return lhs.logCustomActionName.localizedCaseInsensitiveCompare(rhs.logCustomActionName) == .orderedAscending
-            }
+            triggerLogReactions.sort()
         }
     }
 
@@ -272,7 +258,11 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
     var triggerAlarmCreatedCondition: Bool = Constant.Class.Trigger.defaultTriggerAlarmCreatedCondition
 
     /// Tracks dates when this trigger was last activated
-    private(set) var triggerActivations: [TriggerActivation] = []
+    private(set) var triggerActivations: [TriggerActivation] = [] {
+        didSet {
+            triggerActivations.sort()
+        }
+    }
 
     /// Components that are used to track an object to determine whether it was synced with the Hound server and whether it needs to be when the device comes back online
     private(set) var offlineModeComponents: OfflineModeComponents = .init()
@@ -416,6 +406,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
     /// Append an activation date when this trigger is activated
     func recordActivation(on date: Date = Date()) {
         triggerActivations.append(TriggerActivation(activationDate: date))
+        triggerActivations.sort()
     }
 
     func readableTime() -> String {

@@ -8,7 +8,7 @@
 
 import Foundation
 
-final class TriggerLogReaction: NSObject, NSCoding, NSCopying {
+final class TriggerLogReaction: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -34,7 +34,30 @@ final class TriggerLogReaction: NSObject, NSCoding, NSCopying {
         aCoder.encodeRigid(logActionTypeId, forKey: Constant.Key.logActionTypeId.rawValue)
         aCoder.encodeRigid(logCustomActionName, forKey: Constant.Key.logCustomActionName.rawValue)
     }
+    
+    override func isEqual(_ object: Any?) -> Bool {
+        guard let other = object as? TriggerLogReaction else {
+            return false
+        }
+        if logActionTypeId != other.logActionTypeId { return false }
+        if logCustomActionName != other.logCustomActionName { return false }
+        return true
+    }
+    
+    // MARK: - Comparable
+    
+    static func < (lhs: TriggerLogReaction, rhs: TriggerLogReaction) -> Bool {
+        let lhsType = LogActionType.find(logActionTypeId: lhs.logActionTypeId)
+        let rhsType = LogActionType.find(logActionTypeId: rhs.logActionTypeId)
+        let lhsOrder = lhsType.sortOrder
+        let rhsOrder = rhsType.sortOrder
 
+        if lhsOrder != rhsOrder { return lhsOrder < rhsOrder }
+        if lhs.logActionTypeId != rhs.logActionTypeId { return lhs.logActionTypeId < rhs.logActionTypeId }
+
+        return lhs.logCustomActionName.localizedCaseInsensitiveCompare(rhs.logCustomActionName) == .orderedAscending
+    }
+    
     // MARK: - Properties
 
     private(set) var logActionTypeId: Int = Constant.Class.Log.defaultLogActionTypeId
@@ -53,15 +76,6 @@ final class TriggerLogReaction: NSObject, NSCoding, NSCopying {
         let logCustomActionName = fromBody[Constant.Key.logCustomActionName.rawValue] as? String ?? toOverride?.logCustomActionName
 
         self.init(logActionTypeId: logActionTypeId, logCustomActionName: logCustomActionName)
-    }
-
-    override func isEqual(_ object: Any?) -> Bool {
-        guard let other = object as? TriggerLogReaction else {
-            return false
-        }
-        if logActionTypeId != other.logActionTypeId { return false }
-        if logCustomActionName != other.logCustomActionName { return false }
-        return true
     }
 
     // MARK: - Functions

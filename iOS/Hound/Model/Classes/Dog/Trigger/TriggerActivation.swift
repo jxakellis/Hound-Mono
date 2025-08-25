@@ -8,7 +8,7 @@
 
 import Foundation
 
-final class TriggerActivation: NSObject, NSCoding, NSCopying {
+final class TriggerActivation: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -35,6 +35,12 @@ final class TriggerActivation: NSObject, NSCoding, NSCopying {
             return false
         }
         return other.activationDate == activationDate
+    }
+    
+    // MARK: - Comparable
+    
+    static func < (lhs: TriggerActivation, rhs: TriggerActivation) -> Bool {
+        return lhs.activationDate < rhs.activationDate
     }
 
     // MARK: - Properties

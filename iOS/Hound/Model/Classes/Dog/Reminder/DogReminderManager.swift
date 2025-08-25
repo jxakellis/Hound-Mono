@@ -37,7 +37,7 @@ final class DogReminderManager: NSObject, NSCoding, NSCopying {
         guard let other = object as? DogReminderManager else {
             return false
         }
-        if dogReminders != other.dogReminders { return false }
+        if dogReminders.isEqualIgnoringOrder(to: other.dogReminders) { return false }
         return true
     }
 

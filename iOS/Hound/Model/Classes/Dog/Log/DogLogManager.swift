@@ -138,6 +138,7 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
 
         dogLogs.append(log)
         invalidateSortedCaches()
+        dogLogs.sort(by: { $0 <= $1 })
 
         var generatedReminders: [Reminder] = []
         var activatedTriggers: [Trigger] = []
@@ -166,6 +167,7 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
 
         dogLogs.append(contentsOf: logs)
         invalidateSortedCaches()
+        dogLogs.sort(by: { $0 <= $1 })
 
         var generatedReminders: [Reminder] = []
         var activatedTriggers: [Trigger] = []

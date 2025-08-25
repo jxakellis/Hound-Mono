@@ -8,7 +8,7 @@
 
 import UIKit
 
-final class Log: NSObject, NSCoding, NSCopying {
+final class Log: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -132,9 +132,20 @@ final class Log: NSObject, NSCoding, NSCopying {
         if logNumberOfLogUnits != other.logNumberOfLogUnits { return false }
         if logCreatedByReminderUUID != other.logCreatedByReminderUUID { return false }
         if likedByUserIds != other.likedByUserIds { return false }
-        if attributeValues != other.attributeValues { return false }
+        if attributeValues.isEqualIgnoringOrder(to: other.attributeValues) { return false }
         if offlineModeComponents != other.offlineModeComponents { return false }
         return true
+    }
+    
+    // MARK: - Comparable
+    
+    static func < (lhs: Log, rhs: Log) -> Bool {
+        // this sort is purposefully "wrong"
+        // there are many ways logs can be sorted, so we do a simple sort that is consistent here
+        if let lhsId = lhs.logId, let rhsId = rhs.logId, lhsId != rhsId {
+            return lhsId < rhsId
+        }
+        return lhs.logUUID.uuidString < rhs.logUUID.uuidString
     }
 
     // MARK: - Properties
@@ -294,6 +305,7 @@ final class Log: NSObject, NSCoding, NSCopying {
         self.attributeValues = attributeValues.filter { attributeValue in
             self.logActionType.associatedLogAttributeTypes.contains(where: { $0.logAttributeTypeId == attributeValue.logAttributeTypeId })
         }
+        self.attributeValues.sort(by: { $0 <= $1 })
     }
 
     /// Components that are used to track an object to determine whether it was synced with the Hound server and whether it needs to be when the device comes back online
@@ -336,6 +348,7 @@ final class Log: NSObject, NSCoding, NSCopying {
         self.logCreatedByReminderUUID = logCreatedByReminderUUID ?? logCreatedByReminderUUID
         self.likedByUserIds = likedByUserIds ?? self.likedByUserIds
         self.attributeValues = attributeValues ?? []
+        self.attributeValues.sort(by: { $0 <= $1 })
         self.offlineModeComponents = offlineModeComponents ?? self.offlineModeComponents
     }
 

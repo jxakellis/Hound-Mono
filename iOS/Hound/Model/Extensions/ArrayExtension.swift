@@ -26,3 +26,12 @@ extension Array where Element: CustomStringConvertible {
         }
     }
 }
+
+extension Array where Element: Comparable {
+    /// Returns true if both arrays contain the same elements irrespective of order.
+    /// Elements must conform to Comparable to provide a deterministic sort for comparison.
+    func isEqualIgnoringOrder(to other: [Element]) -> Bool {
+        guard count == other.count else { return false }
+        return self.sorted() == other.sorted()
+    }
+}

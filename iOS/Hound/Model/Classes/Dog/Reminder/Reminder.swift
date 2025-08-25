@@ -187,7 +187,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         else if reminderIsEnabled != other.reminderIsEnabled {
             return false
         }
-        else if Set(reminderRecipientUserIds) != Set(other.reminderRecipientUserIds) {
+        else if reminderRecipientUserIds.isEqualIgnoringOrder(to: other.reminderRecipientUserIds) {
             return false
         }
         else if reminderIsTriggerResult != other.reminderIsTriggerResult {
