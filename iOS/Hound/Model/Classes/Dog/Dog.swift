@@ -10,7 +10,7 @@ import UIKit
 
 final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - NSCopying
-
+    
     func copy(with _: NSZone? = nil) -> Any {
         let copy = Dog()
         // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
@@ -27,12 +27,12 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         copy.dogLogs.parentDog = copy
         copy.dogTriggers = dogTriggers.copy() as? DogTriggerManager ?? DogTriggerManager()
         copy.offlineModeComponents = offlineModeComponents.copy() as? OfflineModeComponents ?? OfflineModeComponents()
-
+        
         return copy
     }
-
+    
     // MARK: - NSCoding
-
+    
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogId: Int? = aDecoder.decodeOptionalInteger(forKey: Constant.Key.dogId.rawValue)
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
@@ -59,10 +59,10 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             offlineModeComponents: decodedOfflineModeComponents
         )
     }
-
+    
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-
+        
         if let dogId = dogId {
             aCoder.encodeRigid(dogId, forKey: Constant.Key.dogId.rawValue)
         }
@@ -81,7 +81,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         aCoder.encodeRigid(dogTriggers, forKey: Constant.Key.dogTriggers.rawValue)
         aCoder.encodeRigid(offlineModeComponents, forKey: Constant.Key.offlineModeComponents.rawValue)
     }
-
+    
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? Dog else {
             return false
@@ -99,9 +99,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         if offlineModeComponents != other.offlineModeComponents { return false }
         return true
     }
-
+    
     // MARK: - Comparable
-
+    
     static func < (lhs: Dog, rhs: Dog) -> Bool {
         guard let lhsDogId = lhs.dogId else {
             guard rhs.dogId != nil else {
@@ -113,51 +113,51 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
                 if compare == .orderedDescending {
                     return false
                 }
-
+                
                 return lhs.dogUUID.uuidString < rhs.dogUUID.uuidString
             }
-
+            
             // lhs doesn't have a dogId but rhs does. rhs should come first
             return false
         }
-
+        
         guard let rhsDogId = rhs.dogId else {
             // lhs has a dogId but rhs doesn't. lhs should come first
             return true
         }
-
+        
         return lhsDogId <= rhsDogId
     }
-
+    
     // MARK: - Properties
-
+    
     var dogId: Int?
-
+    
     var dogUUID: UUID = .init()
-
+    
     private(set) var dogCreated: Date = .init()
     private(set) var dogCreatedBy: String = Constant.Class.Log.defaultUserId
     private(set) var dogLastModified: Date?
     private(set) var dogLastModifiedBy: String?
-
+    
     var dogIcon: UIImage?
-
+    
     private(set) var dogName: String = Constant.Class.Dog.defaultDogName
-
+    
     /// DogReminderManager that handles all specified reminders for a dog, e.g. being taken to the outside every time interval or being fed.
     private(set) var dogReminders: DogReminderManager = .init()
-
+    
     /// DogLogManager that handles all the logs for a dog. delegate is set to nil, as it is set in the init method
     private(set) var dogLogs: DogLogManager = .init(parentDog: nil)
-
+    
     /// DogTriggerManager that handles all the dogTriggers for a dog
     private(set) var dogTriggers: DogTriggerManager = .init()
-
+    
     /// Components that are used to track an object to determine whether it was synced with the Hound server and whether it needs to be when the device comes back online
     private(set) var offlineModeComponents: OfflineModeComponents = .init()
-
+    
     // MARK: - Main
-
+    
     init(
         dogId: Int? = nil,
         dogUUID: UUID? = nil,
@@ -186,7 +186,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         self.dogTriggers = dogTriggers ?? self.dogTriggers
         self.offlineModeComponents = offlineModeComponents ?? self.offlineModeComponents
     }
-
+    
     /// Provide a dictionary literal of dog properties to instantiate dog. Optionally, provide a dog to override with new properties from fromBody.
     convenience init?(fromBody: JSONResponseBody, toOverride: Dog?) {
         // Don't pull dogId or dogIsDeleted from toOverride. A valid fromBody needs to provide this itself
@@ -194,17 +194,17 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let dogUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.dogUUID.rawValue] as? String)
         let dogCreated: Date? = (fromBody[Constant.Key.dogCreated.rawValue] as? String)?.formatISO8601IntoDate()
         let dogIsDeleted: Bool? = fromBody[Constant.Key.dogIsDeleted.rawValue] as? Bool
-
+        
         guard let dogId = dogId, let dogUUID = dogUUID, let dogCreated = dogCreated, let dogIsDeleted = dogIsDeleted else {
             return nil
         }
-
+        
         guard dogIsDeleted == false else {
             return nil
         }
-
+        
         let dogLastModified: Date? = (fromBody[Constant.Key.dogLastModified.rawValue] as? String)?.formatISO8601IntoDate()
-
+        
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer update takes precedence over our update
         if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= dogLastModified ?? dogCreated {
             self.init(
@@ -222,38 +222,38 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             )
             return
         }
-
+        
         // if the dog is the same, then we pull values from toOverride
         // if the dog is updated, then we pull values from fromBody
         let dogCreatedBy: String? = fromBody[Constant.Key.dogCreatedBy.rawValue] as? String ?? toOverride?.dogCreatedBy
         let dogLastModifiedBy: String? = fromBody[Constant.Key.dogLastModifiedBy.rawValue] as? String ?? toOverride?.dogLastModifiedBy
         let dogName: String? = fromBody[Constant.Key.dogName.rawValue] as? String ?? toOverride?.dogName
-
+        
         let dogReminders: DogReminderManager? = {
             guard let reminderBodies = fromBody[Constant.Key.dogReminders.rawValue] as? [JSONResponseBody] else {
-                return toOverride?.dogReminders
+                return nil
             }
-
+            
             return DogReminderManager(fromBody: reminderBodies, toOverride: toOverride?.dogReminders)
-        }()
-
+        }() ?? toOverride?.dogReminders
+        
         let dogLogs: DogLogManager? = {
             guard let logBodies = fromBody[Constant.Key.dogLogs.rawValue] as? [JSONResponseBody] else {
-                return toOverride?.dogLogs
+                return nil
             }
-
+            
             // delegate is set to nil, as it is set in the init method
             return DogLogManager(fromBody: logBodies, toOverride: toOverride?.dogLogs, parentDog: nil)
-        }()
-
+        }() ?? toOverride?.dogLogs
+        
         let dogTriggers: DogTriggerManager? = {
             guard let triggerBodies = fromBody[Constant.Key.dogTriggers.rawValue] as? [JSONResponseBody] else {
-                return toOverride?.dogTriggers
+                return nil
             }
-
+            
             return DogTriggerManager(fromBody: triggerBodies, toOverride: toOverride?.dogTriggers)
-        }()
-
+        }() ?? toOverride?.dogTriggers
+        
         self.init(
             dogId: dogId,
             dogUUID: dogUUID,
@@ -269,45 +269,60 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             offlineModeComponents: nil
         )
     }
-
+    
     // MARK: - Function
-
+    
+    /// Overrides server generated metadata on this dog.
+    func overrideServerMeta(
+        dogId: Int?,
+        dogCreated: Date,
+        dogCreatedBy: String,
+        dogLastModified: Date?,
+        dogLastModifiedBy: String?
+    ) {
+        self.dogId = dogId
+        self.dogCreated = dogCreated
+        self.dogCreatedBy = dogCreatedBy
+        self.dogLastModified = dogLastModified
+        self.dogLastModifiedBy = dogLastModifiedBy
+    }
+    
     @discardableResult
     func changeDogName(dogName: String?) -> Bool {
         guard let dogName = dogName, dogName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false else {
             return false
         }
-
+        
         self.dogName = String(dogName.prefix(Constant.Class.Dog.dogNameCharacterLimit))
         return true
     }
-
+    
     /// For a given logActionType and logCustomActionName, finds all enabled reminders that match these two properties. We attempt to translate LogActionType into ReminderActionType, but that can possibly fail, as the mapping isn't 1:1 (some LogActionTypes have no corresponding ReminderActionType), therefore in that case we return nothing
     func matchingReminders(logActionType: LogActionType, logCustomActionName: String?) -> [Reminder] {
         // Must have a reminder action and our conversion failed as no corresponding reminderActionType exists for the logActionType
         guard let associatedReminderActionType = logActionType.associatedReminderActionType else {
             return []
         }
-
+        
         let matchingReminders = dogReminders.dogReminders.filter { dogReminder in
             guard dogReminder.reminderIsEnabled == true else {
                 // Reminder needs to be enabled to be considered
                 return false
             }
-
+            
             guard dogReminder.reminderActionTypeId == associatedReminderActionType.reminderActionTypeId else {
                 // Both reminderActionTypes need to match
                 return false
             }
-
+            
             // If the reminderActionType can have customActionName, then the customActionName need to also match.
             return associatedReminderActionType.allowsCustom == false
-                || (dogReminder.reminderCustomActionName == logCustomActionName)
+            || (dogReminder.reminderCustomActionName == logCustomActionName)
         }
-
+        
         return matchingReminders
     }
-
+    
     /// Returns an array literal of the dog's properties (does not include nested properties, e.g. logs or reminders). This is suitable to be used as the JSON body for a HTTP request
     func createBody() -> JSONRequestBody {
         var body: JSONRequestBody = [:]
