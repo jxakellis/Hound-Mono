@@ -15,9 +15,9 @@ const dogsRouter = express.Router({ mergeParams: true });
 
 dogsRouter.use(['/'], validateSubscription, validateAndAttachDog);
 
-dogsRouter.use(['/logs'], logsRouter);
-dogsRouter.use(['/reminders'], remindersRouter);
-dogsRouter.use(['/dogTriggers'], triggersRouter);
+dogsRouter.use(['/dogLogs', '/logs'], logsRouter);
+dogsRouter.use(['/dogReminders', '/reminders'], remindersRouter);
+dogsRouter.use(['/dogTriggers', '/triggers'], triggersRouter);
 
 dogsRouter.get(['/'], getDogs);
 dogsRouter.patch(['/'], getDogs);

@@ -147,7 +147,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
       if (result === undefined || result === null) {
         throw new HoundError('result missing', createLog, ERROR_CODES.VALUE.MISSING);
       }
-      return res.locals.hound.sendSuccessResponse(({ legacy: { result: result.logId }, data: { row: result } }));
+      return res.locals.hound.sendSuccessResponse({ legacy: { result: result.logId }, data: { row: result } });
     }
 
     await createMultipleLogs(databaseConnection, toCreateLogs);
@@ -162,7 +162,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
       log.logCustomActionName,
     )));
 
-    return res.locals.hound.sendSuccessResponse(({ legacy: { result: results }, data: { rows: results } }));
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: results }, data: { rows: results } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

@@ -9,7 +9,7 @@
 import Foundation
 
 enum TriggersRequest {
-    static var baseURL: URL { DogsRequest.baseURL.appendingPathComponent("/dogTriggers") }
+    static var baseURL: URL { DogsRequest.baseURL.appendingPathComponent("/triggers") }
 
     private static func createBody(
         dogUUID: UUID,

@@ -187,39 +187,48 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
         let userInfo = response.notification.request.content.userInfo
         
-        // TODO TEST that this works. Also, ideally, we should get the reminder from the hound server first. do this if it is possible from the background. this is because the reminder could have been updated by something externally, so its important that we have the updated information. Further, makew sure the server is sending the correct information so that this actually works. evaluate the api and see if its sendinthe right stuff
         guard let dogUUIDString = userInfo[Constant.Key.dogUUID.rawValue] as? String,
               let reminderUUIDString = userInfo[Constant.Key.reminderUUID.rawValue] as? String,
               let dogUUID = UUID(uuidString: dogUUIDString),
               let reminderUUID = UUID(uuidString: reminderUUIDString),
               let dog = LocalConfiguration.globalDogManager?.findDog(dogUUID: dogUUID),
-              let reminder = dog.dogReminders.findReminder(reminderUUID: reminderUUID) else {
+              let reminder = dog.dogReminders.findReminder(reminderUUID: reminderUUID)  else {
+                  HoundLogger.general.error("AppDelegate.userNotificationCenter: Unable to process notification action due to missing or invalid dogUUID \(userInfo[Constant.Key.dogUUID.rawValue] ?? "") or reminderUUID \(userInfo[Constant.Key.reminderUUID.rawValue] ?? "")")
             completionHandler()
             return
         }
-
-        switch action {
-        case .logNow:
-            ReminderAlarmManager.userSelectedPrepareToLogAlarm(dogUUID: dogUUID, reminder: reminder)
-            ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
-
-            if let dogManager = LocalConfiguration.globalDogManager,
-               let mainTBC = MainTabBarController.mainTabBarController,
-               let logActionType = reminder.reminderActionType.associatedLogActionTypes.first {
-                let vc = LogsAddLogVC()
-                vc.setup(delegate: mainTBC, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
-                vc.prefill(reminderUUID: reminder.reminderUUID, dogUUID: dogUUID, logActionType: logActionType, logStartDate: Date())
-                PresentationManager.enqueueViewController(vc, forceToFront: true)
+        
+        // Reminder data may have changed since the notification was scheduled, so
+        // retrieve the latest reminder from the server before handling the action.
+        RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminder) { fetchedReminder, responseStatus, _ in
+            guard responseStatus != .failureResponse, let fetchedReminder = fetchedReminder else {
+                completionHandler()
+                return
             }
-        case .snooze:
-            ReminderAlarmManager.userSelectedSnoozeAlarm(dogUUID: dogUUID, reminder: reminder)
-            ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
-        case .dismiss:
-            ReminderAlarmManager.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: reminder)
-            ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
-        }
 
-        completionHandler()
+            switch action {
+            case .logNow:
+                ReminderAlarmManager.userSelectedPrepareToLogAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
+                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+
+                if let dogManager = LocalConfiguration.globalDogManager,
+                   let mainTBC = MainTabBarController.mainTabBarController,
+                   let logActionType = fetchedReminder.reminderActionType.associatedLogActionTypes.first {
+                    let vc = LogsAddLogVC()
+                    vc.setup(delegate: mainTBC, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
+                    vc.prefill(reminderUUID: fetchedReminder.reminderUUID, dogUUID: dogUUID, logActionType: logActionType, logStartDate: Date())
+                    PresentationManager.enqueueViewController(vc, forceToFront: true)
+                }
+            case .snooze:
+                ReminderAlarmManager.userSelectedSnoozeAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
+                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+            case .dismiss:
+                ReminderAlarmManager.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
+                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+            }
+
+            completionHandler()
+        }
     }
 
     private func configureNotificationActions() {

@@ -9,7 +9,7 @@
 import Foundation
 
 enum RemindersRequest {
-    static var baseURL: URL { DogsRequest.baseURL.appendingPathComponent("/dogReminders") }
+    static var baseURL: URL { DogsRequest.baseURL.appendingPathComponent("/reminders") }
 
     private static func createBody(dogUUID: UUID, dogReminders: [Reminder]) -> JSONRequestBody {
         let bodies = dogReminders.map { $0.createBody(dogUUID: dogUUID) }

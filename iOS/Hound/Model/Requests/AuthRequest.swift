@@ -21,7 +21,7 @@ enum AuthRequest {
         return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL.appendingPathComponent("google"),
+            url: baseURL.appendingPathComponent("/google"),
             body: body,
             requiresAuth: false
         ) { (result: ResponseResult<JSONResponseData>) in
@@ -81,7 +81,7 @@ enum AuthRequest {
         return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL.appendingPathComponent("refresh"),
+            url: baseURL.appendingPathComponent("/refresh"),
             body: body,
             requiresAuth: false
         ) { (result: ResponseResult<JSONResponseData>) in
@@ -112,7 +112,7 @@ enum AuthRequest {
         return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL.appendingPathComponent("logout"),
+            url: baseURL.appendingPathComponent("/logout"),
             body: body
         ) { (result: ResponseResult<JSONResponseData>) in
             completionHandler(result.status, result.houndError)
@@ -127,7 +127,7 @@ enum AuthRequest {
         return RequestUtils.genericGetRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL.appendingPathComponent("userId"),
+            url: baseURL.appendingPathComponent("/userId"),
             body: [:]
         ) { (result: ResponseResult<JSONResponseData>) in
             var userId: String?
