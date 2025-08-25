@@ -7,9 +7,9 @@ import { formatKnownString } from '../../../format/formatObject.js';
 import { apn, productionAPNProvider, developmentAPNProvider } from './apnProvider.js';
 import { NOTIFICATION, DURATION } from '../../../config/constants.js';
 import { ENV } from '../../../config/env.js';
-import { type UserConfigurationWithPartialPrivateUsers } from '../../../types/rows/CompositeRow.js';
 import { HoundError } from '../../../config/errors.js';
 import { type StringKeyDict } from '../../../types/StringKeyDict.js';
+import type { UserConfigurationRow } from '../../../../main/types/rows/UserConfigurationRow.js';
 
 function sendDevelopmentAPN(notification: apn.Notification, notificationToken: string): void {
   apnLogger.debug('sendDevelopmentAPN');
@@ -76,7 +76,7 @@ function sendProductionAPN(notification: apn.Notification, notificationToken: st
 */
 // (token, category, sound, alertTitle, alertBody)
 function sendAPN(
-  userConfig: UserConfigurationWithPartialPrivateUsers,
+  userConfig: UserConfigurationRow,
   category: string,
   forAlertTitle: string,
   forAlertBody: string,

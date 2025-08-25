@@ -4,7 +4,7 @@ import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
 import { getFamilyForUserId } from '../../get/family/getFamily.js';
-import { getPrivateCombinedUsersInformation } from '../../get/users/getUser.js';
+import { getPrivateUsersWithConfigRow } from '../../get/users/getUser.js';
 import { getTransactionIdsWithoutLinksForAppAccountToken } from '../../get/transactions/getTransactions.js';
 import { createTransactionLinkIfNotExists } from '../transactions/createTransactionLink.js';
 
@@ -533,7 +533,7 @@ async function createFamilyForUserId(databaseConnection: Queryable, userId: stri
 
   await Promise.all(promises);
 
-  const user = await getPrivateCombinedUsersInformation(databaseConnection, userId);
+  const user = await getPrivateUsersWithConfigRow(databaseConnection, userId);
   const appAccountToken = user?.userAppAccountToken;
 
   if (appAccountToken !== undefined && appAccountToken !== null) {

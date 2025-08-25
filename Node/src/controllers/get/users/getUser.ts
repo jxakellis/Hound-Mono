@@ -1,10 +1,11 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
-import { type PrivateCombinedUsersInformation } from '../../../main/types/rows/CompositeRow.js';
+import { type PrivateUsersWithConfigRow } from '../../../main/types/rows/CompositeRow.js';
 import { userConfigurationColumns } from '../../../main/types/rows/UserConfigurationRow.js';
 import { type PublicUsersRow, privateUsersColumns, publicUsersColumns } from '../../../main/types/rows/UsersRow.js';
 
-async function getPrivateCombinedUsersInformation(databaseConnection: Queryable, userId: string): Promise<PrivateCombinedUsersInformation | undefined> {
-  const result = await databaseQuery<PrivateCombinedUsersInformation[]>(
+async function getPrivateUsersWithConfigRow(databaseConnection: Queryable, userId: string): Promise<PrivateUsersWithConfigRow | undefined> {
+  // TODO FUTURE < 4.2.0 remove fm.familyId
+  const result = await databaseQuery<PrivateUsersWithConfigRow[]>(
     databaseConnection,
     `SELECT ${privateUsersColumns}, fm.familyId, ${userConfigurationColumns}
     FROM users u
@@ -71,5 +72,5 @@ async function getPublicUserForAppAccountToken(databaseConnection: Queryable, ap
 }
 
 export {
-  getPrivateCombinedUsersInformation, getPublicUserForUserId, getPublicUserForUserIdentifier, getPublicUserForSub, getPublicUserForAppAccountToken,
+  getPrivateUsersWithConfigRow, getPublicUserForUserId, getPublicUserForUserIdentifier, getPublicUserForSub, getPublicUserForAppAccountToken,
 };

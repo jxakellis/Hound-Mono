@@ -254,16 +254,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 return
             }
 
-            if UserInformation.familyId != nil {
-                // Continue fetching the users family information
-                self.getFamilyInformation()
-            }
-            else {
-                // User needs to join a family because they have no familyId
-                let vc = ServerFamilyIntroductionVC()
-                vc.setup(delegate: self)
-                PresentationManager.enqueueViewController(vc)
-            }
+            // Continue fetching the user's family information. If the user is not in a family,
+            // getFamilyInformation will handle presenting the join flow.
+            self.getFamilyInformation()
         }
 
         if getUserProgress != nil {
@@ -280,9 +273,21 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
 
     private func getFamilyInformation() {
-        getFamilyProgress = FamilyRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
-            guard responseStatus != .failureResponse else {
-                self.failureResponseForRequest()
+        getFamilyProgress = FamilyRequest.get(errorAlert: .automaticallyAlertForNone) { responseStatus, houndError in
+            if responseStatus == .failureResponse {
+                if houndError?.name == Constant.Error.PermissionResponseError.noFamily(requestId: -1).name {
+                    let vc = ServerFamilyIntroductionVC()
+                    vc.setup(delegate: self)
+                    PresentationManager.enqueueViewController(vc)
+                }
+                else {
+                    houndError?.alert()
+                    self.failureResponseForRequest()
+                }
+                return
+            }
+            else if responseStatus == .noResponse {
+                self.noResponseForRequest()
                 return
             }
 

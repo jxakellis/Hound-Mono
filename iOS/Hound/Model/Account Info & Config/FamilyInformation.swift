@@ -13,6 +13,7 @@ final class FamilyInformation: UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
 
     static func persist() {
+        UserDefaults.standard.set(familyId, forKey: Constant.Key.familyId.rawValue)
         UserDefaults.standard.set(familyHeadUserId, forKey: Constant.Key.familyHeadUserId.rawValue)
         UserDefaults.standard.set(familyCode, forKey: Constant.Key.familyCode.rawValue)
 
@@ -28,6 +29,7 @@ final class FamilyInformation: UserDefaultPersistable {
     }
 
     static func retrieve() {
+        FamilyInformation.familyId = UserDefaults.standard.value(forKey: Constant.Key.familyId.rawValue) as? String
         FamilyInformation.familyHeadUserId = UserDefaults.standard.value(forKey: Constant.Key.familyHeadUserId.rawValue) as? String
         FamilyInformation.familyCode = UserDefaults.standard.value(forKey: Constant.Key.familyCode.rawValue) as? String
 
@@ -77,12 +79,14 @@ final class FamilyInformation: UserDefaultPersistable {
     }
 
     static func reset() {
+        familyId = nil
         familyHeadUserId = nil
         familyCode = nil
         previousFamilyMembers.removeAll()
         familyMembers.removeAll()
         familySubscriptions.removeAll()
 
+        UserDefaults.standard.removeObject(forKey: Constant.Key.familyId.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.familyHeadUserId.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.familyCode.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.previousFamilyMembers.rawValue)
@@ -92,6 +96,7 @@ final class FamilyInformation: UserDefaultPersistable {
 
     // MARK: - Properties
 
+    private(set) static var familyId: String?
     private(set) static var familyHeadUserId: String?
 
     /// The code used by new users to join the family
@@ -110,6 +115,9 @@ final class FamilyInformation: UserDefaultPersistable {
     /// Sets the FamilyInformation values equal to all the values found in the fromBody. The key for the each fromBody value must match the name of the FamilyInformation property exactly in order to be used. The value must also be able to be converted into the proper data type.
     static func setup(fromBody: JSONResponseBody) {
         let oldUserIds = Set(familyMembers.map { $0.userId })
+        if let familyId = fromBody[Constant.Key.familyId.rawValue] as? String {
+            self.familyId = familyId
+        }
         if let familyHeadUserId = fromBody[Constant.Key.familyHeadUserId.rawValue] as? String {
             self.familyHeadUserId = familyHeadUserId
         }

@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { getPrivateCombinedUsersInformation } from '../../../get/users/getUser.js';
+import { getPrivateUsersWithConfigRow } from '../../../get/users/getUser.js';
 import { createUserForUserIdentifierOrSub } from '../../../create/users/createUser.js';
 import { updateUserForUserId } from '../../../update/users/updateUser.js';
 import { deleteUserForUserId } from '../../../delete/users/deleteUser.js';
@@ -22,7 +22,7 @@ async function getUser(req: express.Request, res: express.Response): Promise<voi
       throw new HoundError('authUserId missing', getUser, ERROR_CODES.VALUE.MISSING);
     }
 
-    const result = await getPrivateCombinedUsersInformation(databaseConnection, authUserId);
+    const result = await getPrivateUsersWithConfigRow(databaseConnection, authUserId);
 
     if (result === undefined || result === null) {
       throw new HoundError('User not found or permission denied', getUser, ERROR_CODES.PERMISSION.NO.USER);

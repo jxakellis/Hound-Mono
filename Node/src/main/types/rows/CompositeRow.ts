@@ -4,9 +4,7 @@ import { type TransactionsRow } from './TransactionsRow.js';
 import { type UserConfigurationRow } from './UserConfigurationRow.js';
 import { type PrivateUsersRow, type PublicUsersRow } from './UsersRow.js';
 
-type UserConfigurationWithPartialPrivateUsers = UserConfigurationRow & Partial<PrivateUsersRow>
-
-type PrivateCombinedUsersInformation = PrivateUsersRow & UserConfigurationRow & { familyId: string }
+type PrivateUsersWithConfigRow = PrivateUsersRow & UserConfigurationRow
 
 type FamilyInformation = FamiliesRow & {
     familyMembers: PublicUsersRow[]
@@ -15,7 +13,6 @@ type FamilyInformation = FamiliesRow & {
 }
 
 export {
-  type UserConfigurationWithPartialPrivateUsers,
-  type PrivateCombinedUsersInformation,
+  type PrivateUsersWithConfigRow,
   type FamilyInformation,
 };

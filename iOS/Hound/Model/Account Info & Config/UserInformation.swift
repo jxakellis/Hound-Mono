@@ -17,7 +17,6 @@ final class UserInformation: UserDefaultPersistable {
         let keychain = KeychainSwift()
 
         UserDefaults.standard.set(UserInformation.userId, forKey: Constant.Key.userId.rawValue)
-        UserDefaults.standard.set(UserInformation.familyId, forKey: Constant.Key.familyId.rawValue)
         UserDefaults.standard.set(UserInformation.userAppAccountToken, forKey: Constant.Key.userAppAccountToken.rawValue)
 
         if let email = UserInformation.userEmail {
@@ -35,7 +34,6 @@ final class UserInformation: UserDefaultPersistable {
         let keychain = KeychainSwift()
 
         UserInformation.userId = UserDefaults.standard.value(forKey: Constant.Key.userId.rawValue) as? String
-        UserInformation.familyId = UserDefaults.standard.value(forKey: Constant.Key.familyId.rawValue) as? String
         UserInformation.userAppAccountToken = UserDefaults.standard.value(forKey: Constant.Key.userAppAccountToken.rawValue) as? String
 
         UserInformation.userEmail = keychain.get(Constant.Key.userEmail.rawValue)
@@ -47,7 +45,6 @@ final class UserInformation: UserDefaultPersistable {
 
     static func reset() {
         UserInformation.userId = nil
-        UserInformation.familyId = nil
         UserInformation.userAppAccountToken = nil
 
         // Don't remove name/email. this is important as sign in with apple only provides this once.
@@ -56,16 +53,12 @@ final class UserInformation: UserDefaultPersistable {
 //        UserInformation.userLastName
 
         UserDefaults.standard.removeObject(forKey: Constant.Key.userId.rawValue)
-        UserDefaults.standard.removeObject(forKey: Constant.Key.familyId.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.userAppAccountToken.rawValue)
     }
 
     // MARK: - Properties
 
     static var userId: String?
-
-    // TODO: FUTURE this should live in family information, not user information
-    static var familyId: String?
 
     static var userAppAccountToken: String?
 
@@ -81,9 +74,6 @@ final class UserInformation: UserDefaultPersistable {
     static func setup(fromBody body: JSONResponseBody) {
         if let userId = body[Constant.Key.userId.rawValue] as? String {
             self.userId = userId
-        }
-        if let familyId = body[Constant.Key.familyId.rawValue] as? String {
-            self.familyId = familyId
         }
         if let userAppAccountToken = body[Constant.Key.userAppAccountToken.rawValue] as? String {
             self.userAppAccountToken = userAppAccountToken

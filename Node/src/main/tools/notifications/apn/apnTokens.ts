@@ -1,6 +1,5 @@
 import { DatabasePools, getPoolConnection } from '../../../database/databaseConnections.js';
 import { databaseQuery } from '../../../database/databaseQuery.js';
-import { type UserConfigurationWithPartialPrivateUsers } from '../../../types/rows/CompositeRow.js';
 import { userConfigurationColumns, type UserConfigurationRow } from '../../../types/rows/UserConfigurationRow.js';
 
 /**
@@ -35,14 +34,14 @@ async function getUserToken(userId: string): Promise<UserConfigurationRow | unde
  *  Returns the userNotificationToken of users that are in the family, have a defined userNotificationToken, and are notificationEnabled
  * If an error is encountered, creates and throws custom error
  */
-async function getAllFamilyMemberTokens(familyId: string): Promise<UserConfigurationWithPartialPrivateUsers[]> {
+async function getAllFamilyMemberTokens(familyId: string): Promise<UserConfigurationRow[]> {
   // This pool connection is obtained manually here. Therefore we must also release it manually.
   // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
   const generalPoolConnection = await getPoolConnection(DatabasePools.general);
 
   try {
     // retrieve userNotificationToken that fit the criteria
-    const result = await databaseQuery<UserConfigurationWithPartialPrivateUsers[]>(
+    const result = await databaseQuery<UserConfigurationRow[]>(
       generalPoolConnection,
       `SELECT ${userConfigurationColumns}
     FROM userConfiguration uc
@@ -63,14 +62,14 @@ async function getAllFamilyMemberTokens(familyId: string): Promise<UserConfigura
  *  Returns the userNotificationToken of users that aren't the userId, are in the family, have a defined userNotificationToken, and are notificationEnabled
  * If an error is encountered, creates and throws custom error
  */
-async function getOtherFamilyMemberTokens(userId: string, familyId: string): Promise<UserConfigurationWithPartialPrivateUsers[]> {
+async function getOtherFamilyMemberTokens(userId: string, familyId: string): Promise<UserConfigurationRow[]> {
   // This pool connection is obtained manually here. Therefore we must also release it manually.
   // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
   const generalPoolConnection = await getPoolConnection(DatabasePools.general);
 
   try {
     // retrieve userNotificationToken that fit the criteria
-    const result = await databaseQuery<UserConfigurationWithPartialPrivateUsers[]>(
+    const result = await databaseQuery<UserConfigurationRow[]>(
       generalPoolConnection,
       `SELECT ${userConfigurationColumns}
     FROM userConfiguration uc
@@ -86,11 +85,11 @@ async function getOtherFamilyMemberTokens(userId: string, familyId: string): Pro
   }
 }
 
-async function getFamilyMemberTokensForUserIds(familyId: string, userIds: string[]): Promise<UserConfigurationWithPartialPrivateUsers[]> {
+async function getFamilyMemberTokensForUserIds(familyId: string, userIds: string[]): Promise<UserConfigurationRow[]> {
   if (userIds.length === 0) return [];
   const generalPoolConnection = await getPoolConnection(DatabasePools.general);
   try {
-    const result = await databaseQuery<UserConfigurationWithPartialPrivateUsers[]>(
+    const result = await databaseQuery<UserConfigurationRow[]>(
       generalPoolConnection,
       `SELECT ${userConfigurationColumns}
     FROM userConfiguration uc

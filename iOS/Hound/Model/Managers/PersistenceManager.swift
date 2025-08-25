@@ -122,9 +122,6 @@ enum PersistenceManager {
 
     /// Removes values stored in the keychain and UserDefaults for localHasCompletedHoundIntroductionViewController, localHasCompletedRemindersIntroductionViewController, localHasCompletedFamilyUpgradeIntroductionViewController, previousDogManagerSynchronization, and dogManager.
     static func clearStorageToRejoinFamily() {
-        UserInformation.familyId = nil
-        UserDefaults.standard.removeObject(forKey: Constant.Key.familyId.rawValue)
-
         FamilyInformation.reset()
         LocalConfiguration.reset()
         LocalConfiguration.resetDogManager()
