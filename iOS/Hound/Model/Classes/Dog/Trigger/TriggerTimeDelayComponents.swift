@@ -61,8 +61,8 @@ final class TriggerTimeDelayComponents: NSObject, NSCoding, NSCopying {
     }
 
     /// Provide a dictionary literal of reminder trigger properties to instantiate reminder trigger. Optionally, provide a reminder trigger to override with new properties from fromBody.
-    convenience init?(fromBody: JSONResponseBody, componentToOverride: TriggerTimeDelayComponents?) {
-        let triggerTimeDelay = fromBody[Constant.Key.triggerTimeDelay.rawValue] as? Double ?? componentToOverride?.triggerTimeDelay
+    convenience init?(fromBody: JSONResponseBody, toOverride: TriggerTimeDelayComponents?) {
+        let triggerTimeDelay = fromBody[Constant.Key.triggerTimeDelay.rawValue] as? Double ?? toOverride?.triggerTimeDelay
 
         self.init(triggerTimeDelay: triggerTimeDelay)
     }

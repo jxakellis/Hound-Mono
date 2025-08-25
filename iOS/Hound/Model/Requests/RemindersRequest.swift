@@ -12,11 +12,25 @@ enum RemindersRequest {
     static var baseURL: URL { DogsRequest.baseURL.appendingPathComponent("/dogReminders") }
 
     private static func createBody(dogUUID: UUID, dogReminders: [Reminder]) -> JSONRequestBody {
-        let reminderBodies = dogReminders.map { $0.createBody(dogUUID: dogUUID) }
+        let bodies = dogReminders.map { $0.createBody(dogUUID: dogUUID) }
 
         let body: JSONRequestBody = [Constant.Key.dogReminders.rawValue: .array(
-            reminderBodies.map { .object($0.compactMapValues { $0 }) }
+            bodies.map { .object($0.compactMapValues { $0 }) }
         )]
+        return body
+    }
+    
+    private static func createBody(dogUUID: UUID, reminderUUIDs: [UUID]) -> JSONRequestBody {
+        var bodies: [JSONRequestBody] = []
+
+        for reminderUUID in reminderUUIDs {
+            var reminderBody: JSONRequestBody = [:]
+            reminderBody[Constant.Key.dogUUID.rawValue] = .string(dogUUID.uuidString)
+            reminderBody[Constant.Key.reminderUUID.rawValue] = .string(reminderUUID.uuidString)
+            bodies.append(reminderBody)
+        }
+
+        let body: JSONRequestBody = [Constant.Key.dogReminders.rawValue: .array(bodies.map { .object($0.compactMapValues { $0 }) })]
         return body
     }
 
@@ -27,13 +41,11 @@ enum RemindersRequest {
         reminder: Reminder,
         completionHandler: @escaping (Reminder?, ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        let body: JSONRequestBody = reminder.createBody(dogUUID: dogUUID)
-
         return RequestUtils.genericGetRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body
+            body: reminder.createBody(dogUUID: dogUUID)
         ) { (result: ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
@@ -44,23 +56,24 @@ enum RemindersRequest {
                 return
             }
 
-            var remindersBody: [JSONResponseBody]?
+            var bodies: [JSONResponseBody]?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
                     let json = data.toJSONResponseBody
-                    if let arr = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] { remindersBody = arr }
- else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { remindersBody = [single] }
+                    if let arr = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] { bodies = arr }
+ else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { bodies = [single] }
                 }
                 else {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in RemindersRequest.get")
                 }
             }
 
-            if let reminderBody = remindersBody?.first {
-                completionHandler(Reminder(fromBody: reminderBody, reminderToOverride: reminder.copy() as? Reminder), result.status, result.houndError)
+            if let body = bodies?.first {
+                completionHandler(Reminder(fromBody: body, toOverride: reminder.copy() as? Reminder), result.status, result.houndError)
                 return
             }
 
+            // we have a success or no response, so possibly in offline mode. return original object so caller can still proceed. offline manager will solve things later
             completionHandler(reminder, result.status, result.houndError)
         }
     }
@@ -69,53 +82,53 @@ enum RemindersRequest {
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
-        dogReminders: [Reminder],
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        dogReminders remindersToCreate: [Reminder],
+        completionHandler: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        guard dogReminders.count >= 1 else {
-            completionHandler(.successResponse, nil)
+        guard remindersToCreate.count >= 1 else {
+            completionHandler([], .successResponse, nil)
             return nil
         }
-
-        let body = createBody(dogUUID: dogUUID, dogReminders: dogReminders)
 
         return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body
+            body: createBody(dogUUID: dogUUID, dogReminders: remindersToCreate)
         ) { (result: ResponseResult<JSONResponseData>) in
-            for reminder in dogReminders {
-                reminder.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
+            for reminderToCreate in remindersToCreate {
+                reminderToCreate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
             guard result.status != .failureResponse else {
-                completionHandler(result.status, result.houndError)
+                completionHandler([], result.status, result.houndError)
                 return
             }
 
-            var remindersBody: [JSONResponseBody]?
+            var bodies: [JSONResponseBody]?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
                     let json = data.toJSONResponseBody
-                    if let arr = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] { remindersBody = arr }
- else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { remindersBody = [single] }
+                    if let arr = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] { bodies = arr }
+ else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { bodies = [single] }
                 }
                 else {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in RemindersRequest.create")
                 }
             }
 
-            if let remindersBody = remindersBody {
-                for reminderBody in remindersBody {
-                    guard let reminderId = reminderBody[Constant.Key.reminderId.rawValue] as? Int,
-                          let reminderUUID = UUID.fromString(UUIDString: reminderBody[Constant.Key.reminderUUID.rawValue] as? String) else { continue }
-                    let reminder = dogReminders.first { $0.reminderUUID == reminderUUID }
-                    reminder?.reminderId = reminderId
-                }
+            if let bodies = bodies {
+                // TODO API assign id generated by server, then check if original object equals the object created by the server (note some values like createdDate/modifiedDate will be set custom by the server, so we need to override those locally as well)
+                let createdReminders = bodies.compactMap { body in return Reminder(fromBody: body, toOverride: nil)}
+                completionHandler(
+                    createdReminders,
+                    result.status,
+                    result.houndError
+                )
+                return
             }
 
-            completionHandler(result.status, result.houndError)
+            completionHandler([], result.status, result.houndError)
         }
     }
 
@@ -123,32 +136,48 @@ enum RemindersRequest {
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
-        dogReminders: [Reminder],
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        dogReminders remindersToUpdate: [Reminder],
+        completionHandler: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        guard dogReminders.count >= 1 else {
-            completionHandler(.successResponse, nil)
+        guard remindersToUpdate.count >= 1 else {
+            completionHandler([], .successResponse, nil)
             return nil
         }
-
-        let body = createBody(dogUUID: dogUUID, dogReminders: dogReminders)
 
         return RequestUtils.genericPutRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body
+            body: createBody(dogUUID: dogUUID, dogReminders: remindersToUpdate)
         ) { (result: ResponseResult<JSONResponseData>) in
-            for reminder in dogReminders {
-                reminder.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
+            for reminderToUpdate in remindersToUpdate {
+                reminderToUpdate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
-            guard result.status != .failureResponse else {
-                completionHandler(result.status, result.houndError)
+            var bodies: [JSONResponseBody]?
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let json = data.toJSONResponseBody
+                    if let arr = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] { bodies = arr }
+ else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { bodies = [single] }
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in RemindersRequest.update")
+                }
+            }
+
+            if let bodies = bodies {
+                // TODO API check if original object equals the object created by the server (note some values like createdDate/modifiedDate will be set custom by the server, so we need to override those locally as well)
+                let updatedReminders = bodies.compactMap { body in return Reminder(fromBody: body, toOverride: nil)}
+                completionHandler(
+                    updatedReminders,
+                    result.status,
+                    result.houndError
+                )
                 return
             }
 
-            completionHandler(result.status, result.houndError)
+            completionHandler([], result.status, result.houndError)
         }
     }
 
@@ -164,24 +193,11 @@ enum RemindersRequest {
             return nil
         }
 
-        let body: JSONRequestBody = {
-            var reminderBodies: [JSONRequestBody] = []
-
-            for reminderUUID in reminderUUIDs {
-                var reminderBody: JSONRequestBody = [:]
-                reminderBody[Constant.Key.dogUUID.rawValue] = .string(dogUUID.uuidString)
-                reminderBody[Constant.Key.reminderUUID.rawValue] = .string(reminderUUID.uuidString)
-                reminderBodies.append(reminderBody)
-            }
-
-            return [Constant.Key.dogReminders.rawValue: .array(reminderBodies.map { .object($0.compactMapValues { $0 }) })]
-        }()
-
         return RequestUtils.genericDeleteRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body
+            body: createBody(dogUUID: dogUUID, reminderUUIDs: reminderUUIDs)
         ) { (result: ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 for reminderUUID in reminderUUIDs {

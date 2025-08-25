@@ -11,10 +11,6 @@ import { updateMultipleLogAttributeValues } from './updateLogAttributeValue.js';
 import { deleteMultipleLogAttributeValues } from '../../../controllers/delete/logs/deleteLogAttributeValue.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
-/**
- *  Queries the database to update a log. If the query is successful, then returns
- *  If a problem is encountered, creates and throws custom error
- */
 async function updateLogForLog(databaseConnection: Queryable, log: NotYetUpdatedDogLogsRow): Promise<void> {
   const userId = log.logLastModifiedBy;
   const existingLog = await getLogForLogUUID(databaseConnection, log.logUUID, false);
@@ -112,10 +108,6 @@ async function updateLogForLog(databaseConnection: Queryable, log: NotYetUpdated
   await Promise.all(secondBatchPromises);
 }
 
-/**
- * Queries the database to update multiple logs. If the query is successful, then return the provided logs
- * If a problem is encountered, creates and throws custom error
- */
 async function updateLogsForLogs(databaseConnection: Queryable, logs: NotYetUpdatedDogLogsRow[]): Promise<void> {
   const promises: Promise<void>[] = [];
   logs.forEach((log) => {

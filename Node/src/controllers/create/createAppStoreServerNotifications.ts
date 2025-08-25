@@ -17,17 +17,7 @@ import { upsertTransactionIfValid } from './transactions/createTransactions.js';
 import { type Queryable, databaseQuery } from '../../main/database/databaseQuery.js';
 import { type AppStoreServerNotificationsRow, appStoreServerNotificationsColumns } from '../../main/types/rows/AppStoreServerNotificationsRow.js';
 import { LENGTH } from '../../main/config/constants.js';
-/**
-* Extracts data from parameters provided and attempts to insert a corresponding notification into the appStoreServerNotification table.
-* If a duplicate key is found for notificationUUID, a no-op operation is performed.
-* @param {*} databaseConnection
-* @param {*} notification
-* @param {*} data
-* @param {*} renewalInfo
-* @param {*} transactionInfo
-* @returns true if an App Store Server Notification was inserted, false if it already existed and wasn't inserted
-* @throws If data is missing or databaseQuery fails
-*/
+
 async function insertAppStoreServerNotification(
   databaseConnection: Queryable,
   notification: DecodedNotificationPayload,
@@ -204,8 +194,6 @@ async function insertAppStoreServerNotification(
 * 3. Checks to see if the ASSN is a transaction we can process (e.g. SUBSCRIBED and not CONSUMPTION_REQUEST)
 * 4. Attempts to link the notification to a user account (if can't link then prematurely returns)
 * 5. Inserts or updates transaction records to reflect the information (e.g. insert transaction, change autoRenewStatus flag...)
-* @param {*} databaseConnection
-* @param {*} signedPayload
 */
 async function createASSNForSignedPayload(databaseConnection: Queryable, signedPayload: string): Promise<void> {
   const {
@@ -232,7 +220,6 @@ async function createASSNForSignedPayload(databaseConnection: Queryable, signedP
     return;
   }
 
-  // New notificationTypes could be added
   switch (notificationType) {
     case NotificationType.DidRenew:
     case NotificationType.OfferRedeemed:

@@ -57,7 +57,7 @@ enum GenerationManager {
 
             let logNumberOfUnits = Double.random(in: 0.0 ... 1000.0)
 
-            let log = Log(
+            let logToCreate = Log(
                 logId: nil,
                 logActionTypeId: logActionType.logActionTypeId,
                 logCustomActionName: logCustomActionName,
@@ -80,14 +80,14 @@ enum GenerationManager {
                     return
                 }
 
-                LogsRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dog.dogUUID, dogLogs: [log]) { responseStatus, _ in
-                    guard responseStatus != .failureResponse else {
+                LogsRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dog.dogUUID, dogLogs: [logToCreate]) { createdLogs, responseStatus, _ in
+                    guard responseStatus != .failureResponse, let createdLog = createdLogs.first else {
                         completionTracker.failedTask()
                         return
                     }
 
                     completionTracker.completedTask()
-                    dog.dogLogs.addLog(log: log, invokeDogTriggers: false)
+                    dog.dogLogs.addLog(log: createdLog, invokeDogTriggers: false)
                 }
             }
         }

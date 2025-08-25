@@ -3,10 +3,6 @@ import { type PrivateCombinedUsersInformation } from '../../../main/types/rows/C
 import { userConfigurationColumns } from '../../../main/types/rows/UserConfigurationRow.js';
 import { type PublicUsersRow, privateUsersColumns, publicUsersColumns } from '../../../main/types/rows/UsersRow.js';
 
-/**
-* If the query is successful, returns the user for the userIdentifier.
- *  If a problem is encountered, creates and throws custom error
- */
 async function getPrivateCombinedUsersInformation(databaseConnection: Queryable, userId: string): Promise<PrivateCombinedUsersInformation | undefined> {
   const result = await databaseQuery<PrivateCombinedUsersInformation[]>(
     databaseConnection,

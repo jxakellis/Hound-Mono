@@ -3,10 +3,6 @@ import { type Queryable } from '../../../main/database/databaseQuery.js';
 import { getTriggerActivationsForTriggerUUID } from '../../get/triggers/getTriggerActivation.js';
 import { createSingleTriggerActivation } from '../../create/triggers/createTriggerActivation.js';
 
-/**
-*  Queries the database to update a single trigger and its reactions.
-*  Computes diffs rather than deleting all rows.
-*/
 async function updateTriggerActivationForTrigger(
   databaseConnection: Queryable,
   trigger: NotYetUpdatedDogTriggersRow,
@@ -35,9 +31,6 @@ async function updateTriggerActivationForTrigger(
   await Promise.all(promises);
 }
 
-/**
-*  Queries the database to update multiple triggers and their reactions.
-*/
 async function updateTriggerActivationForTriggers(
   databaseConnection: Queryable,
   triggers: NotYetUpdatedDogTriggersRow[],

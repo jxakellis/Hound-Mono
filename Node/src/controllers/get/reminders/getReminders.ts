@@ -1,43 +1,46 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { type DogRemindersRow, dogRemindersColumns } from '../../../main/types/rows/DogRemindersRow.js';
-import { getReminderNotificationUsersForReminderUUID, getReminderNotificationUsersForReminderUUIDs } from './getReminderRecipient.js';
+import { getReminderNotificationUsersForReminderUUIDs } from './getReminderRecipient.js';
 
-/**
- * If you are querying a single elements from the database, previousDogManagerSynchronization is not taken.
- * We always want to fetch the specified element.
- */
-async function getReminderForReminderUUID(
+async function getRemindersForUUIDs(
   databaseConnection: Queryable,
-  reminderUUID: string,
+  reminderUUIDs: string[],
   includeDeletedReminders: boolean,
-): Promise<DogRemindersRow | undefined> {
+): Promise<DogRemindersRow[]> {
+  if (reminderUUIDs.length === 0) {
+    return [];
+  }
+
   let reminders = await databaseQuery<DogRemindersRow[]>(
     databaseConnection,
     `SELECT ${dogRemindersColumns}
       FROM dogReminders dr
-      WHERE reminderUUID = ?
-      LIMIT 1`,
-    [reminderUUID],
+      WHERE reminderUUID IN (?)`,
+    [reminderUUIDs],
   );
 
   if (includeDeletedReminders === false) {
     reminders = reminders.filter((possiblyDeletedReminders) => possiblyDeletedReminders.reminderIsDeleted === 0);
   }
 
-  const reminder = reminders.safeIndex(0);
-  if (reminder === undefined) {
-    return undefined;
-  }
-  const notificationUsers = await getReminderNotificationUsersForReminderUUID(databaseConnection, reminder.reminderUUID);
-  reminder.reminderRecipientUserIds = notificationUsers.map((n) => n.userId);
+  const notificationRows = await getReminderNotificationUsersForReminderUUIDs(databaseConnection, reminderUUIDs);
+  reminders.forEach((reminder, index) => {
+    reminders[index].reminderRecipientUserIds = notificationRows
+      .filter((n) => n.reminderUUID === reminder.reminderUUID)
+      .map((n) => n.userId);
+  });
 
-  return reminder;
+  return reminders;
 }
 
-/**
- * If you are querying a multiple elements from the database, previousDogManagerSynchronization is optionally taken.
- * We don't always want to fetch all the elements as it could be a lot of unnecessary data.
- */
+async function getReminderForReminderUUID(
+  databaseConnection: Queryable,
+  reminderUUID: string,
+  includeDeletedReminders: boolean,
+): Promise<DogRemindersRow | undefined> {
+  return (await getRemindersForUUIDs(databaseConnection, [reminderUUID], includeDeletedReminders)).safeIndex(0);
+}
+
 async function getAllRemindersForDogUUID(databaseConnection: Queryable, dogUUID: string, includeDeletedReminders: boolean, previousDogManagerSynchronization?: Date): Promise<DogRemindersRow[]> {
   let reminders = previousDogManagerSynchronization !== undefined
     ? await databaseQuery<DogRemindersRow[]>(
@@ -72,4 +75,4 @@ async function getAllRemindersForDogUUID(databaseConnection: Queryable, dogUUID:
   return reminders;
 }
 
-export { getReminderForReminderUUID, getAllRemindersForDogUUID };
+export { getReminderForReminderUUID, getRemindersForUUIDs, getAllRemindersForDogUUID };

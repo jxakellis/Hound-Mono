@@ -3,10 +3,6 @@ import { formatUnknownString } from '../../../main/format/formatObject.js';
 import { type NotYetCreatedDogLogAttributeValueRow } from '../../../main/types/rows/DogLogAttributeValueRow.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
-/**
- * Inserts a single attribute value row and returns the new attributeValueId.
- * Uses the triggers/FKs to validate type, option membership, and multiplicity.
- */
 async function createSingleLogAttributeValue(
   databaseConnection: Queryable,
   value: NotYetCreatedDogLogAttributeValueRow,
@@ -29,10 +25,6 @@ async function createSingleLogAttributeValue(
   );
 }
 
-/**
- * Inserts multiple attribute values sequentially to avoid racing multiplicity checks.
- * Returns the list of new attributeValueIds in the same order.
- */
 async function createMultipleLogAttributeValues(
   databaseConnection: Queryable,
   values: NotYetCreatedDogLogAttributeValueRow[],

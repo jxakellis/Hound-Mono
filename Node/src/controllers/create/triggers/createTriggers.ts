@@ -8,22 +8,17 @@ import { createTriggerReminderResult } from './createTriggerReminderResult.js';
 import { createSingleTriggerLogReaction } from './createTriggerLogReaction.js';
 import { createSingleTriggerActivation } from './createTriggerActivation.js';
 
-/**
-*  Queries the database to create a single trigger. If the query is successful, then returns the trigger with created triggerId added to it.
-*  If a problem is encountered, creates and throws custom error
-*/
 async function createTriggerForTrigger(
   databaseConnection: Queryable,
   trigger: NotYetCreatedDogTriggersRow,
-): Promise<number> {
+): Promise<void> {
   const notDeletedTriggers = await getAllTriggersForDogUUID(databaseConnection, trigger.dogUUID, false, undefined);
 
-  // make sure that the user isn't creating too many triggers
   if (notDeletedTriggers.length >= LIMIT.NUMBER_OF_TRIGGERS_PER_DOG) {
     throw new HoundError(`Dog trigger limit of ${LIMIT.NUMBER_OF_TRIGGERS_PER_DOG} exceeded`, createTriggerForTrigger, ERROR_CODES.FAMILY.LIMIT.TRIGGER_TOO_LOW);
   }
 
-  const result = await databaseQuery<ResultSetHeader>(
+  await databaseQuery<ResultSetHeader>(
     databaseConnection,
     `INSERT INTO dogTriggers(
           dogUUID,
@@ -83,30 +78,21 @@ async function createTriggerForTrigger(
   });
 
   await Promise.all(promises);
-
-  return result.insertId;
 }
 
-/**
-          * Queries the database to create a multiple triggers. If the query is successful, then returns the triggers with their created triggerIds added to them.
-          *  If a problem is encountered, creates and throws custom error
-          */
 async function createTriggersForTriggers(
   databaseConnection: Queryable,
   triggers: NotYetCreatedDogTriggersRow[],
-): Promise<number[]> {
-  const promises: Promise<number>[] = [];
+): Promise<void> {
+  const promises: Promise<void>[] = [];
   triggers.forEach((trigger) => {
-    // retrieve the original provided body AND the created id
     promises.push(createTriggerForTrigger(
       databaseConnection,
       trigger,
     ));
   });
 
-  const triggerIds = await Promise.all(promises);
-
-  return triggerIds;
+  await Promise.all(promises);
 }
 
 export { createTriggersForTriggers };

@@ -118,7 +118,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
     // MARK: - Functions
 
     @objc private func didTouchUpInsideSaveTrigger(_: Any) {
-        guard let trigger = managerView.constructTrigger(showErrorIfFailed: true) else { return }
+        guard let triggerToCreateOrUpdate = managerView.constructTrigger(showErrorIfFailed: true) else { return }
 
         if shouldPersistChangesToServer, dog == nil {
             HoundLogger.general.error("DogsAddTriggerVC.didTouchUpInsideSaveTrigger: Dog must be set when persisting changes to server.")
@@ -126,10 +126,10 @@ final class DogsAddTriggerVC: HoundScrollViewController {
 
         guard shouldPersistChangesToServer, let dog = dog else {
             if triggerToUpdate == nil {
-                delegate?.didAddTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: nil, trigger: trigger)
+                delegate?.didAddTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: nil, trigger: triggerToCreateOrUpdate)
             }
             else {
-                delegate?.didUpdateTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: nil, trigger: trigger)
+                delegate?.didUpdateTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: nil, trigger: triggerToCreateOrUpdate)
             }
             HapticsManager.notification(.success)
             dismiss(animated: true)
@@ -140,19 +140,19 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         view.isUserInteractionEnabled = false
         saveButton.isLoading = true
 
-        let completion: (ResponseStatusType, HoundError?) -> Void = { [weak self] status, _ in
-            guard let self = self else { return }
-
+        let completion: ([Trigger], ResponseStatusType, HoundError?) -> Void = { [weak self] createdOrUpdatedTriggers, status, _ in
+            guard let self = self, let createdOrUpdatedTrigger = createdOrUpdatedTriggers.first else { return }
+            
             self.view.isUserInteractionEnabled = true
             self.saveButton.isLoading = false
 
             guard status != .failureResponse else { return }
 
             if self.triggerToUpdate != nil {
-                self.delegate?.didUpdateTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: dog.dogUUID, trigger: trigger)
+                self.delegate?.didUpdateTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: dog.dogUUID, trigger: createdOrUpdatedTrigger)
             }
             else {
-                self.delegate?.didAddTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: dog.dogUUID, trigger: trigger)
+                self.delegate?.didAddTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: dog.dogUUID, trigger: createdOrUpdatedTrigger)
             }
 
             HapticsManager.notification(.success)
@@ -160,38 +160,38 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         }
 
         if triggerToUpdate != nil {
-            TriggersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogTriggers: [trigger], completionHandler: completion)
+            TriggersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogTriggers: [triggerToCreateOrUpdate], completionHandler: completion)
         }
         else {
-            TriggersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogTriggers: [trigger], completionHandler: completion)
+            TriggersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogTriggers: [triggerToCreateOrUpdate], completionHandler: completion)
         }
     }
 
     @objc private func didTouchUpInsideDuplicateTrigger(_: Any) {
-        guard let duplicateTrigger = managerView.constructTrigger(showErrorIfFailed: true)?.copy() as? Trigger else { return }
+        guard let duplicateTriggerToCreate = managerView.constructTrigger(showErrorIfFailed: true)?.copy() as? Trigger else { return }
 
         if shouldPersistChangesToServer, dog == nil {
             HoundLogger.general.error("DogsAddTriggerVC.didTouchUpInsideDuplicateTrigger: Dog must be set when persisting changes to server.")
         }
 
         guard shouldPersistChangesToServer, let dog = dog else {
-            delegate?.didAddTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: nil, trigger: duplicateTrigger)
+            delegate?.didAddTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: nil, trigger: duplicateTriggerToCreate)
             HapticsManager.notification(.success)
             dismiss(animated: true)
             return
         }
 
-        // Otherwise, call API to create/update on server
         view.isUserInteractionEnabled = false
         saveButton.isLoading = true
 
-        TriggersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogTriggers: [duplicateTrigger]) { [weak self] status, _ in
+        TriggersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogTriggers: [duplicateTriggerToCreate]) { [weak self] createdTriggers, status, _ in
             guard let self = self else { return }
             self.view.isUserInteractionEnabled = true
             self.saveButton.isLoading = false
 
-            guard status != .failureResponse else { return }
-            self.delegate?.didAddTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: dog.dogUUID, trigger: duplicateTrigger)
+            guard status != .failureResponse, let createdTrigger = createdTriggers.first else { return }
+           
+            self.delegate?.didAddTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: dog.dogUUID, trigger: createdTrigger)
             HapticsManager.notification(.success)
             self.dismiss(animated: true)
         }

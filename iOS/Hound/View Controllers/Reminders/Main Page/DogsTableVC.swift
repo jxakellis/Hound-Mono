@@ -130,12 +130,12 @@ final class DogsTableVC: HoundTableViewController {
     /// Makes a query to the server to retrieve new information then refreshed the tableView
     @objc private func refreshTableData() {
         PresentationManager.beginFetchingInformationIndicator()
-        DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogManager: dogManager) { newDogManager, responseStatus, _ in
+        DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogManager: dogManager) { fetchedDogManager, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 // end refresh first otherwise there will be a weird visual issue
                 self.tableView.refreshControl?.endRefreshing()
 
-                guard responseStatus != .failureResponse, let newDogManager = newDogManager else {
+                guard responseStatus != .failureResponse, let fetchedDogManager = fetchedDogManager else {
                     return
                 }
 
@@ -149,7 +149,7 @@ final class DogsTableVC: HoundTableViewController {
                     }
                 }
 
-                self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: newDogManager)
+                self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: fetchedDogManager)
                 self.tableView.reloadData()
             }
         }
@@ -359,21 +359,65 @@ final class DogsTableVC: HoundTableViewController {
     }
 
     /// The user went to log/skip a reminder on the reminders page. Must updating skipping data and add a log.
-    private func userPreemptivelyLoggedReminder(dogUUID: UUID, reminder: Reminder, logActionType: LogActionType) {
-        let log = Log(logActionTypeId: logActionType.logActionTypeId, logCustomActionName: reminder.reminderCustomActionName, logStartDate: Date(), logCreatedByReminderUUID: nil)
+    private func userPreemptivelyLoggedReminder(dogUUID: UUID, reminder reminderToUpdate: Reminder, logActionType: LogActionType) {
+        let logToCreate = Log(logActionTypeId: logActionType.logActionTypeId, logCustomActionName: reminderToUpdate.reminderCustomActionName, logStartDate: Date(), logCreatedByReminderUUID: nil)
+        
+        func handleLogCreation() {
+            LogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogLogs: [logToCreate]) { createdLogs, responseStatus, _ in
+                guard responseStatus != .failureResponse, let createdLog = createdLogs.first else {
+                    return
+                }
+                
+                handleTriggerCreation(createdLog: createdLog)
+            }
+        }
+        
+        func handleTriggerCreation(createdLog: Log) {
+            let result = self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.addLog(log: createdLog, invokeDogTriggers: true)
+            self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
+            self.tableView.reloadData()
+
+            guard let result = result else {
+                self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
+                self.tableView.reloadData()
+                return
+            }
+
+            let remindersToCreate = result.0
+            let activatedTriggersToUpdate = result.1
+
+            if !remindersToCreate.isEmpty {
+                // silently try to create trigger reminders
+                RemindersRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogReminders: remindersToCreate) { createdReminders, responseStatus, _ in
+                    guard responseStatus != .failureResponse else {
+                        return
+                    }
+                    self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminders(reminders: createdReminders)
+                    self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
+                    self.tableView.reloadData()
+                }
+            }
+            if !activatedTriggersToUpdate.isEmpty {
+                TriggersRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogTriggers: activatedTriggersToUpdate) { updatedTriggers, responseStatus, _ in
+                    guard responseStatus != .failureResponse else {
+                        return
+                    }
+                    self.dogManager.findDog(dogUUID: dogUUID)?.dogTriggers.addTriggers(dogTriggers: updatedTriggers)
+                    self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
+                    self.tableView.reloadData()
+                }
+            }
+        }
 
         // special case. Once a oneTime reminder executes/ is skipped, it must be delete. Therefore there are special server queries.
-        if reminder.reminderType == .oneTime {
-            // make request to add log, then (if successful) make request to delete reminder
-
-            // delete the reminder on the server
-            RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminder.reminderUUID]) { responseStatus, _ in
+        if reminderToUpdate.reminderType == .oneTime {
+            RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminderToUpdate.reminderUUID]) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
                     return
                 }
 
                 if let dogSection = self.dogManager.dogs.firstIndex(where: { $0.dogUUID == dogUUID }),
-                   let reminderIndex = self.dogManager.dogs[dogSection].dogReminders.dogReminders.firstIndex(where: { $0.reminderUUID == reminder.reminderUUID }) {
+                   let reminderIndex = self.dogManager.dogs[dogSection].dogReminders.dogReminders.firstIndex(where: { $0.reminderUUID == reminderToUpdate.reminderUUID }) {
                     let indexPath = IndexPath(row: reminderIndex + 1, section: dogSection)
 
                     let numReminders = self.dogManager.dogs[indexPath.section].dogReminders.dogReminders.count
@@ -384,117 +428,44 @@ final class DogsTableVC: HoundTableViewController {
                             aboveReminderCell?.containerView.roundCorners(setCorners: .bottom)
                         }
                     }
-                    self.dogManager.dogs[dogSection].dogReminders.removeReminder(reminderUUID: reminder.reminderUUID)
+                    self.dogManager.dogs[dogSection].dogReminders.removeReminder(reminderUUID: reminderToUpdate.reminderUUID)
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.tableView.deleteRows(at: [indexPath], with: .automatic)
                 }
                 else {
-                    self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.removeReminder(reminderUUID: reminder.reminderUUID)
+                    self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.removeReminder(reminderUUID: reminderToUpdate.reminderUUID)
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.tableView.reloadData()
                 }
 
-                LogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogLogs: [log]) { responseStatusLogCreate, _ in
-                    guard responseStatusLogCreate != .failureResponse else {
-                        return
-                    }
-
-                    let result = self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.addLog(log: log, invokeDogTriggers: true)
-
-                    guard let result = result else {
-                        self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                        self.tableView.reloadData()
-                        return
-                    }
-
-                    let createdReminders = result.0
-                    let activatedTriggers = result.1
-                    self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminders(reminders: createdReminders)
-                    self.dogManager.findDog(dogUUID: dogUUID)?.dogTriggers.addTriggers(dogTriggers: activatedTriggers)
-                    self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                    self.tableView.reloadData()
-
-                    if !createdReminders.isEmpty {
-                        // silently try to create trigger reminders
-                        RemindersRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogReminders: createdReminders) { responseStatus, _ in
-                            guard responseStatus != .failureResponse else {
-                                return
-                            }
-                            self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminders(reminders: createdReminders)
-                            self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                        }
-                    }
-                    if !activatedTriggers.isEmpty {
-                        TriggersRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogTriggers: activatedTriggers) { responseStatus, _ in
-                            guard responseStatus != .failureResponse else {
-                                return
-                            }
-                            self.dogManager.findDog(dogUUID: dogUUID)?.dogTriggers.addTriggers(dogTriggers: activatedTriggers)
-                            self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                        }
-                    }
-                }
+                handleLogCreation()
             }
         }
-        // Nest all the other cases inside this else statement as otherwise .oneTime alarms would make request with the above code then again down here.
         else {
-            reminder.enableIsSkipping(skippedDate: Date())
+            reminderToUpdate.enableIsSkipping(skippedDate: Date())
 
-            // make request to the server, if successful then we persist the data. If there is an error, then we discard to data to keep client and server in sync (as server wasn't able to update)
-            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminder]) { responseStatusReminderUpdate, _ in
-                guard responseStatusReminderUpdate != .failureResponse else {
+            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
+                guard responseStatus != .failureResponse else {
                     return
                 }
 
-                let result = self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.addLog(log: log, invokeDogTriggers: true)
-                self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                self.tableView.reloadData()
-
-                guard let result = result else {
-                    return
-                }
-
-                let createdReminders = result.0
-                let activatedTriggers = result.1
-
-                if !createdReminders.isEmpty {
-                    // silently try to create trigger reminders
-                    RemindersRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogReminders: createdReminders) { responseStatus, _ in
-                        guard responseStatus != .failureResponse else {
-                            return
-                        }
-                        self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminders(reminders: createdReminders)
-                        self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                        self.tableView.reloadData()
-                    }
-                }
-                if !activatedTriggers.isEmpty {
-                    TriggersRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogTriggers: activatedTriggers) { responseStatus, _ in
-                        guard responseStatus != .failureResponse else {
-                            return
-                        }
-                        self.dogManager.findDog(dogUUID: dogUUID)?.dogTriggers.addTriggers(dogTriggers: activatedTriggers)
-                        self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                        self.tableView.reloadData()
-                    }
-                }
+                handleLogCreation()
             }
         }
     }
 
     /// The user went to log/skip a reminder on the reminders page. Must updating skipping data and add a log.
-    private func userSkippedReminderOnce(dogUUID: UUID, reminder: Reminder) {
-        guard reminder.reminderType != .oneTime else { return }
+    private func userSkippedReminderOnce(dogUUID: UUID, reminder reminderToUpdate: Reminder) {
+        guard reminderToUpdate.reminderType != .oneTime else { return }
 
-        reminder.enableIsSkipping(skippedDate: Date())
+        reminderToUpdate.enableIsSkipping(skippedDate: Date())
 
-        // make request to the server, if successful then we persist the data. If there is an error, then we discard to data to keep client and server in sync (as server wasn't able to update)
-        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminder]) { responseStatusReminderUpdate, _ in
-            guard responseStatusReminderUpdate != .failureResponse else {
+        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
+            guard responseStatus != .failureResponse, let updatedReminder = updatedReminders.first else {
                 return
             }
 
-            self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminder(reminder: reminder)
+            self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminder(reminder: updatedReminder)
             self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
             self.tableView.reloadData()
         }
@@ -527,24 +498,23 @@ final class DogsTableVC: HoundTableViewController {
     }
 
     /// The user went to unlog/unskip a reminder on the reminders page. Must update skipping information. Note: only weekly/monthly reminders can be skipped therefore only they can be unskipped.
-    private func userSelectedUnskipReminder(dog: Dog, reminder: Reminder) {
+    private func userSelectedUnskipReminder(dog: Dog, reminder reminderToUpdate: Reminder) {
         // we can only unskip a weekly/monthly reminder that is currently isSkipping == true
-        guard (reminder.reminderType == .weekly && reminder.weeklyComponents.isSkipping == true) || (reminder.reminderType == .monthly && reminder.monthlyComponents.isSkipping == true) else { return }
+        guard (reminderToUpdate.reminderType == .weekly && reminderToUpdate.weeklyComponents.isSkipping == true) || (reminderToUpdate.reminderType == .monthly && reminderToUpdate.monthlyComponents.isSkipping == true) else { return }
 
-        reminder.disableIsSkipping()
+        reminderToUpdate.disableIsSkipping()
 
-        // make request to the server, if successful then we persist the data. If there is an error, then we discard to data to keep client and server in sync (as server wasn't able to update)
-        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogReminders: [reminder]) { responseStatusReminderUpdate, _ in
-            guard responseStatusReminderUpdate != .failureResponse else {
+        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogReminders: [reminderToUpdate]) { updatedReminders, responseStatusReminderUpdate, _ in
+            guard responseStatusReminderUpdate != .failureResponse, let updatedReminder = updatedReminders.first else {
                 return
             }
 
-            self.dogManager.findDog(dogUUID: dog.dogUUID)?.dogReminders.addReminder(reminder: reminder)
+            self.dogManager.findDog(dogUUID: dog.dogUUID)?.dogReminders.addReminder(reminder: updatedReminder)
             self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
             self.tableView.reloadData()
 
             // find log that is incredibly close the time where the reminder was skipped, once found, then we delete it.
-            guard let logToRemove = self.findLogFromSkippedReminder(dog: dog, reminder: reminder) else {
+            guard let logToRemove = self.findLogFromSkippedReminder(dog: dog, reminder: updatedReminder) else {
                 return
             }
 

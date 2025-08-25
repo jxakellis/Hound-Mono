@@ -202,17 +202,17 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         self.skippedDate = skippedDate ?? self.skippedDate
     }
 
-    convenience init(fromBody: JSONResponseBody, componentToOverride: WeeklyComponents?) {
-        let weeklyZonedSunday: Bool? = fromBody[Constant.Key.weeklyZonedSunday.rawValue] as? Bool ?? componentToOverride?.zonedSunday
-        let weeklyZonedMonday: Bool? = fromBody[Constant.Key.weeklyZonedMonday.rawValue] as? Bool ?? componentToOverride?.zonedMonday
-        let weeklyZonedTuesday: Bool? = fromBody[Constant.Key.weeklyZonedTuesday.rawValue] as? Bool ?? componentToOverride?.zonedTuesday
-        let weeklyZonedWednesday: Bool? = fromBody[Constant.Key.weeklyZonedWednesday.rawValue] as? Bool ?? componentToOverride?.zonedWednesday
-        let weeklyZonedThursday: Bool? = fromBody[Constant.Key.weeklyZonedThursday.rawValue] as? Bool ?? componentToOverride?.zonedThursday
-        let weeklyZonedFriday: Bool? = fromBody[Constant.Key.weeklyZonedFriday.rawValue] as? Bool ?? componentToOverride?.zonedFriday
-        let weeklyZonedSaturday: Bool? = fromBody[Constant.Key.weeklyZonedSaturday.rawValue] as? Bool ?? componentToOverride?.zonedSaturday
-        let weeklyZonedHour: Int? = fromBody[Constant.Key.weeklyZonedHour.rawValue] as? Int ?? componentToOverride?.zonedHour
-        let weeklyZonedMinute: Int? = fromBody[Constant.Key.weeklyZonedMinute.rawValue] as? Int ?? componentToOverride?.zonedMinute
-        let weeklySkippedDate: Date? = (fromBody[Constant.Key.weeklySkippedDate.rawValue] as? String)?.formatISO8601IntoDate() ?? componentToOverride?.skippedDate
+    convenience init(fromBody: JSONResponseBody, toOverride: WeeklyComponents?) {
+        let weeklyZonedSunday: Bool? = fromBody[Constant.Key.weeklyZonedSunday.rawValue] as? Bool ?? toOverride?.zonedSunday
+        let weeklyZonedMonday: Bool? = fromBody[Constant.Key.weeklyZonedMonday.rawValue] as? Bool ?? toOverride?.zonedMonday
+        let weeklyZonedTuesday: Bool? = fromBody[Constant.Key.weeklyZonedTuesday.rawValue] as? Bool ?? toOverride?.zonedTuesday
+        let weeklyZonedWednesday: Bool? = fromBody[Constant.Key.weeklyZonedWednesday.rawValue] as? Bool ?? toOverride?.zonedWednesday
+        let weeklyZonedThursday: Bool? = fromBody[Constant.Key.weeklyZonedThursday.rawValue] as? Bool ?? toOverride?.zonedThursday
+        let weeklyZonedFriday: Bool? = fromBody[Constant.Key.weeklyZonedFriday.rawValue] as? Bool ?? toOverride?.zonedFriday
+        let weeklyZonedSaturday: Bool? = fromBody[Constant.Key.weeklyZonedSaturday.rawValue] as? Bool ?? toOverride?.zonedSaturday
+        let weeklyZonedHour: Int? = fromBody[Constant.Key.weeklyZonedHour.rawValue] as? Int ?? toOverride?.zonedHour
+        let weeklyZonedMinute: Int? = fromBody[Constant.Key.weeklyZonedMinute.rawValue] as? Int ?? toOverride?.zonedMinute
+        let weeklySkippedDate: Date? = (fromBody[Constant.Key.weeklySkippedDate.rawValue] as? String)?.formatISO8601IntoDate() ?? toOverride?.skippedDate
 
         self.init(
             zonedSunday: weeklyZonedSunday,

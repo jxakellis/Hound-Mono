@@ -1,4 +1,4 @@
-import { type DogRemindersRow, type NotYetCreatedDogRemindersRow } from '../../../main/types/rows/DogRemindersRow.js';
+import { type NotYetCreatedDogRemindersRow } from '../../../main/types/rows/DogRemindersRow.js';
 
 import { type Queryable, type ResultSetHeader, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { LIMIT, LENGTH } from '../../../main/config/constants.js';
@@ -7,22 +7,17 @@ import { getAllRemindersForDogUUID } from '../../get/reminders/getReminders.js';
 import { createMultipleReminderRecipients } from './createReminderRecipient.js';
 import { formatKnownString } from '../../../main/format/formatObject.js';
 
-/**
-*  Queries the database to create a single reminder. If the query is successful, then returns the reminder with created reminderId added to it.
-*  If a problem is encountered, creates and throws custom error
-*/
 async function createSingleReminder(
   databaseConnection: Queryable,
   reminder: NotYetCreatedDogRemindersRow,
-): Promise<number> {
+): Promise<void> {
   const notDeletedReminders = await getAllRemindersForDogUUID(databaseConnection, reminder.dogUUID, false, undefined);
 
-  // make sure that the user isn't creating too many reminders
   if (notDeletedReminders.length >= LIMIT.NUMBER_OF_REMINDERS_PER_DOG) {
     throw new HoundError(`Dog reminder limit of ${LIMIT.NUMBER_OF_REMINDERS_PER_DOG} exceeded`, createSingleReminder, ERROR_CODES.FAMILY.LIMIT.REMINDER_TOO_LOW);
   }
 
-  const result = await databaseQuery<ResultSetHeader>(
+  await databaseQuery<ResultSetHeader>(
     databaseConnection,
     `INSERT INTO dogReminders(
           dogUUID,
@@ -83,41 +78,21 @@ async function createSingleReminder(
     databaseConnection,
     reminder.reminderRecipientUserIds.map((userId) => ({ reminderUUID: reminder.reminderUUID, userId })),
   );
-
-  return result.insertId;
 }
 
-/**
-          * Queries the database to create a multiple reminders. If the query is successful, then returns the reminders with their created reminderIds added to them.
-          *  If a problem is encountered, creates and throws custom error
-          */
 async function createMultipleReminders(
   databaseConnection: Queryable,
   reminders: NotYetCreatedDogRemindersRow[],
-): Promise<DogRemindersRow[]> {
-  const promises: Promise<number>[] = [];
+): Promise<void> {
+  const promises: Promise<void>[] = [];
   reminders.forEach((reminder) => {
-    // retrieve the original provided body AND the created id
     promises.push(createSingleReminder(
       databaseConnection,
       reminder,
     ));
   });
 
-  const reminderIds = await Promise.all(promises);
-
-  const someReminder = reminders.safeIndex(0);
-
-  if (someReminder === undefined || someReminder === null) {
-    // Only way this happens is if reminders is an empty array
-    return [];
-  }
-
-  const notDeletedReminders = await getAllRemindersForDogUUID(databaseConnection, someReminder.dogUUID, false);
-  // Once we have created all of the reminders, we need to return them to the user. Its hard to link the omit and non-omit types, so just use the dogUUID to query the reminders, and only include the ones we just created
-  const notDeletedReturnReminders = notDeletedReminders.filter((reminderFromDatabase) => reminderIds.includes(reminderFromDatabase.reminderId));
-
-  return notDeletedReturnReminders;
+  await Promise.all(promises);
 }
 
 export { createMultipleReminders };

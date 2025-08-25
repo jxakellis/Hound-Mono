@@ -1,19 +1,6 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { dogTriggerActivationColumns, type DogTriggerActivationRow } from '../../../main/types/rows/DogTriggerActivationRow.js';
 
-async function getTriggerActivationsForTriggerUUID(
-  databaseConnection: Queryable,
-  triggerUUID: string,
-): Promise<DogTriggerActivationRow[]> {
-  return databaseQuery<DogTriggerActivationRow[]>(
-    databaseConnection,
-    `SELECT ${dogTriggerActivationColumns}
-           FROM dogTriggerActivation dta
-          WHERE dta.triggerUUID = ?`,
-    [triggerUUID],
-  );
-}
-
 async function getTriggerActivationsForTriggerUUIDs(
   databaseConnection: Queryable,
   triggerUUIDs: string[],
@@ -27,6 +14,13 @@ DogTriggerActivationRow)[]>(
             WHERE dta.triggerUUID IN (?)`,
     [triggerUUIDs],
     );
+}
+
+async function getTriggerActivationsForTriggerUUID(
+  databaseConnection: Queryable,
+  triggerUUID: string,
+): Promise<DogTriggerActivationRow[]> {
+  return getTriggerActivationsForTriggerUUIDs(databaseConnection, [triggerUUID]);
 }
 
 export { getTriggerActivationsForTriggerUUID, getTriggerActivationsForTriggerUUIDs };

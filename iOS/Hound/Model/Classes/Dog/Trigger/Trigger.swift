@@ -315,8 +315,8 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
     }
 
     /// Provide a dictionary literal of reminder trigger properties to instantiate reminder trigger. Optionally, provide a reminder trigger to override with new properties from fromBody.
-    convenience init?(fromBody: JSONResponseBody, triggerToOverride: Trigger?) {
-        // Don't pull triggerId or triggerIsDeleted from triggerToOverride. A valid fromBody needs to provide this itself
+    convenience init?(fromBody: JSONResponseBody, toOverride: Trigger?) {
+        // Don't pull triggerId or triggerIsDeleted from toOverride. A valid fromBody needs to provide this itself
         let triggerId = fromBody[Constant.Key.triggerId.rawValue] as? Int
         let triggerUUID = UUID.fromString(UUIDString: fromBody[Constant.Key.triggerUUID.rawValue] as? String)
         let triggerCreated = (fromBody[Constant.Key.triggerCreated.rawValue] as? String)?.formatISO8601IntoDate()
@@ -333,64 +333,64 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         let triggerLastModified = (fromBody[Constant.Key.triggerLastModified.rawValue] as? String)?.formatISO8601IntoDate()
 
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer server update takes precedence over our offline update
-        if let triggerToOverride = triggerToOverride, let initialAttemptedSyncDate = triggerToOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= triggerLastModified ?? triggerCreated {
+        if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= triggerLastModified ?? triggerCreated {
             self.init(
-                triggerId: triggerToOverride.triggerId,
-                triggerUUID: triggerToOverride.triggerUUID,
-                triggerCreated: triggerToOverride.triggerCreated,
-                triggerCreatedBy: triggerToOverride.triggerCreatedBy,
-                triggerLastModified: triggerToOverride.triggerLastModified,
-                triggerLastModifiedBy: triggerToOverride.triggerLastModifiedBy,
-                triggerLogReactions: triggerToOverride.triggerLogReactions,
-                triggerReminderResult: triggerToOverride.triggerReminderResult,
-                triggerType: triggerToOverride.triggerType,
-                triggerTimeDelayComponents: triggerToOverride.timeDelayComponents,
-                triggerFixedTimeComponents: triggerToOverride.fixedTimeComponents,
-                triggerManualCondition: triggerToOverride.triggerManualCondition,
-                triggerAlarmCreatedCondition: triggerToOverride.triggerAlarmCreatedCondition,
-                triggerActivations: triggerToOverride.triggerActivations,
-                offlineModeComponents: triggerToOverride.offlineModeComponents
+                triggerId: toOverride.triggerId,
+                triggerUUID: toOverride.triggerUUID,
+                triggerCreated: toOverride.triggerCreated,
+                triggerCreatedBy: toOverride.triggerCreatedBy,
+                triggerLastModified: toOverride.triggerLastModified,
+                triggerLastModifiedBy: toOverride.triggerLastModifiedBy,
+                triggerLogReactions: toOverride.triggerLogReactions,
+                triggerReminderResult: toOverride.triggerReminderResult,
+                triggerType: toOverride.triggerType,
+                triggerTimeDelayComponents: toOverride.timeDelayComponents,
+                triggerFixedTimeComponents: toOverride.fixedTimeComponents,
+                triggerManualCondition: toOverride.triggerManualCondition,
+                triggerAlarmCreatedCondition: toOverride.triggerAlarmCreatedCondition,
+                triggerActivations: toOverride.triggerActivations,
+                offlineModeComponents: toOverride.offlineModeComponents
             )
             return
         }
 
-        // if the reminder trigger is the same, then we pull values from triggerToOverride
+        // if the reminder trigger is the same, then we pull values from toOverride
         // if the reminder trigger is updated, then we pull values from fromBody
-        let triggerCreatedBy = fromBody[Constant.Key.triggerCreatedBy.rawValue] as? String ?? triggerToOverride?.triggerCreatedBy
-        let triggerLastModifiedBy = fromBody[Constant.Key.triggerLastModifiedBy.rawValue] as? String ?? triggerToOverride?.triggerLastModifiedBy
+        let triggerCreatedBy = fromBody[Constant.Key.triggerCreatedBy.rawValue] as? String ?? toOverride?.triggerCreatedBy
+        let triggerLastModifiedBy = fromBody[Constant.Key.triggerLastModifiedBy.rawValue] as? String ?? toOverride?.triggerLastModifiedBy
 
         let reactionsBody = fromBody[Constant.Key.triggerLogReactions.rawValue] as? [JSONResponseBody]
         let triggerLogReactions = reactionsBody?.compactMap { body -> TriggerLogReaction? in
             guard let id = body[Constant.Key.logActionTypeId.rawValue] as? Int else { return nil }
             let name = body[Constant.Key.logCustomActionName.rawValue] as? String
             return TriggerLogReaction(logActionTypeId: id, logCustomActionName: name)
-        } ?? triggerToOverride?.triggerLogReactions
+        } ?? toOverride?.triggerLogReactions
 
         let triggerReminderResult: TriggerReminderResult? = {
             guard let body = fromBody[Constant.Key.triggerReminderResult.rawValue] as? JSONResponseBody else {
                 return nil
             }
 
-            return TriggerReminderResult(fromBody: body, toOverride: triggerToOverride?.triggerReminderResult)
-        }() ?? triggerToOverride?.triggerReminderResult.copy() as? TriggerReminderResult
+            return TriggerReminderResult(fromBody: body, toOverride: toOverride?.triggerReminderResult)
+        }() ?? toOverride?.triggerReminderResult.copy() as? TriggerReminderResult
 
         let triggerType: TriggerType? = {
             guard let triggerTypeString = fromBody[Constant.Key.triggerType.rawValue] as? String else {
                 return nil
             }
             return TriggerType(rawValue: triggerTypeString)
-        }() ?? triggerToOverride?.triggerType
+        }() ?? toOverride?.triggerType
 
-        let triggerTimeDelayComponents = TriggerTimeDelayComponents(fromBody: fromBody, componentToOverride: triggerToOverride?.timeDelayComponents)
-        let triggerFixedTimeComponents = TriggerFixedTimeComponents(fromBody: fromBody, componentToOverride: triggerToOverride?.fixedTimeComponents)
+        let triggerTimeDelayComponents = TriggerTimeDelayComponents(fromBody: fromBody, toOverride: toOverride?.timeDelayComponents)
+        let triggerFixedTimeComponents = TriggerFixedTimeComponents(fromBody: fromBody, toOverride: toOverride?.fixedTimeComponents)
 
-        let triggerManualCondition = fromBody[Constant.Key.triggerManualCondition.rawValue] as? Bool ?? triggerToOverride?.triggerManualCondition
-        let triggerAlarmCreatedCondition = fromBody[Constant.Key.triggerAlarmCreatedCondition.rawValue] as? Bool ?? triggerToOverride?.triggerAlarmCreatedCondition
+        let triggerManualCondition = fromBody[Constant.Key.triggerManualCondition.rawValue] as? Bool ?? toOverride?.triggerManualCondition
+        let triggerAlarmCreatedCondition = fromBody[Constant.Key.triggerAlarmCreatedCondition.rawValue] as? Bool ?? toOverride?.triggerAlarmCreatedCondition
         let activationsBody = fromBody[Constant.Key.triggerActivations.rawValue] as? [JSONResponseBody]
         let triggerActivations = activationsBody?.compactMap { body -> TriggerActivation? in
             guard let date = (body[Constant.Key.activationDate.rawValue] as? String)?.formatISO8601IntoDate() else { return nil }
             return TriggerActivation(activationDate: date)
-        } ?? triggerToOverride?.triggerActivations
+        } ?? toOverride?.triggerActivations
 
         self.init(
             triggerId: triggerId,

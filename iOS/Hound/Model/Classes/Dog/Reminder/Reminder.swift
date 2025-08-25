@@ -455,8 +455,8 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
     }
 
     /// Provide a dictionary literal of reminder properties to instantiate reminder. Optionally, provide a reminder to override with new properties from fromBody.
-    convenience init?(fromBody: JSONResponseBody, reminderToOverride: Reminder?) {
-        // Don't pull reminderId or reminderIsDeleted from reminderToOverride. A valid fromBody needs to provide this itself
+    convenience init?(fromBody: JSONResponseBody, toOverride: Reminder?) {
+        // Don't pull reminderId or reminderIsDeleted from toOverride. A valid fromBody needs to provide this itself
         let reminderId: Int? = fromBody[Constant.Key.reminderId.rawValue] as? Int
         let reminderUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.reminderUUID.rawValue] as? String)
         let reminderCreated: Date? = (fromBody[Constant.Key.reminderCreated.rawValue] as? String)?.formatISO8601IntoDate()
@@ -473,56 +473,56 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         let reminderLastModified: Date? = (fromBody[Constant.Key.reminderLastModified.rawValue] as? String)?.formatISO8601IntoDate()
 
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer update takes precedence over our update
-        if let reminderToOverride = reminderToOverride, let initialAttemptedSyncDate = reminderToOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= reminderLastModified ?? reminderCreated {
+        if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= reminderLastModified ?? reminderCreated {
             self.init(
-                reminderId: reminderToOverride.reminderId,
-                reminderUUID: reminderToOverride.reminderUUID,
-                reminderCreated: reminderToOverride.reminderCreated,
-                reminderCreatedBy: reminderToOverride.reminderCreatedBy,
-                reminderLastModified: reminderToOverride.reminderLastModified,
-                reminderLastModifiedBy: reminderToOverride.reminderLastModifiedBy,
-                reminderActionTypeId: reminderToOverride.reminderActionTypeId,
-                reminderCustomActionName: reminderToOverride.reminderCustomActionName,
-                reminderType: reminderToOverride.reminderType,
-                reminderExecutionBasis: reminderToOverride.reminderExecutionBasis,
-                reminderIsTriggerResult: reminderToOverride.reminderIsTriggerResult,
-                reminderIsEnabled: reminderToOverride.reminderIsEnabled,
-                reminderRecipientUserIds: reminderToOverride.reminderRecipientUserIds,
-                reminderTimeZone: reminderToOverride.reminderTimeZone,
-                countdownComponents: reminderToOverride.countdownComponents,
-                weeklyComponents: reminderToOverride.weeklyComponents,
-                monthlyComponents: reminderToOverride.monthlyComponents,
-                oneTimeComponents: reminderToOverride.oneTimeComponents,
-                snoozeComponents: reminderToOverride.snoozeComponents,
-                offlineModeComponents: reminderToOverride.offlineModeComponents
+                reminderId: toOverride.reminderId,
+                reminderUUID: toOverride.reminderUUID,
+                reminderCreated: toOverride.reminderCreated,
+                reminderCreatedBy: toOverride.reminderCreatedBy,
+                reminderLastModified: toOverride.reminderLastModified,
+                reminderLastModifiedBy: toOverride.reminderLastModifiedBy,
+                reminderActionTypeId: toOverride.reminderActionTypeId,
+                reminderCustomActionName: toOverride.reminderCustomActionName,
+                reminderType: toOverride.reminderType,
+                reminderExecutionBasis: toOverride.reminderExecutionBasis,
+                reminderIsTriggerResult: toOverride.reminderIsTriggerResult,
+                reminderIsEnabled: toOverride.reminderIsEnabled,
+                reminderRecipientUserIds: toOverride.reminderRecipientUserIds,
+                reminderTimeZone: toOverride.reminderTimeZone,
+                countdownComponents: toOverride.countdownComponents,
+                weeklyComponents: toOverride.weeklyComponents,
+                monthlyComponents: toOverride.monthlyComponents,
+                oneTimeComponents: toOverride.oneTimeComponents,
+                snoozeComponents: toOverride.snoozeComponents,
+                offlineModeComponents: toOverride.offlineModeComponents
             )
             return
         }
 
-        // if the reminder is the same, then we pull values from reminderToOverride
+        // if the reminder is the same, then we pull values from toOverride
         // if the reminder is updated, then we pull values from fromBody
         // reminder
-        let reminderCreatedBy: String? = fromBody[Constant.Key.reminderCreatedBy.rawValue] as? String ?? reminderToOverride?.reminderCreatedBy
-        let reminderLastModifiedBy: String? = fromBody[Constant.Key.reminderLastModifiedBy.rawValue] as? String ?? reminderToOverride?.reminderLastModifiedBy
+        let reminderCreatedBy: String? = fromBody[Constant.Key.reminderCreatedBy.rawValue] as? String ?? toOverride?.reminderCreatedBy
+        let reminderLastModifiedBy: String? = fromBody[Constant.Key.reminderLastModifiedBy.rawValue] as? String ?? toOverride?.reminderLastModifiedBy
 
-        let reminderActionTypeId: Int? = fromBody[Constant.Key.reminderActionTypeId.rawValue] as? Int ?? reminderToOverride?.reminderActionTypeId
+        let reminderActionTypeId: Int? = fromBody[Constant.Key.reminderActionTypeId.rawValue] as? Int ?? toOverride?.reminderActionTypeId
         let reminderCustomActionName: String? = fromBody[Constant.Key.reminderCustomActionName.rawValue] as? String
         let reminderType: ReminderType? = {
             guard let reminderTypeString = fromBody[Constant.Key.reminderType.rawValue] as? String else {
                 return nil
             }
             return ReminderType(rawValue: reminderTypeString)
-        }() ?? reminderToOverride?.reminderType
+        }() ?? toOverride?.reminderType
         let reminderExecutionBasis: Date? = {
             guard let reminderExecutionBasisString = fromBody[Constant.Key.reminderExecutionBasis.rawValue] as? String else {
                 return nil
             }
             return reminderExecutionBasisString.formatISO8601IntoDate()
-        }() ?? reminderToOverride?.reminderExecutionBasis
-        let reminderIsTriggerResult: Bool? = fromBody[Constant.Key.reminderIsTriggerResult.rawValue] as? Bool ?? reminderToOverride?.reminderIsTriggerResult
-        let reminderIsEnabled: Bool? = fromBody[Constant.Key.reminderIsEnabled.rawValue] as? Bool ?? reminderToOverride?.reminderIsEnabled
-        let reminderRecipientUserIds: [String]? = fromBody[Constant.Key.reminderRecipientUserIds.rawValue] as? [String] ?? reminderToOverride?.reminderRecipientUserIds
-        let reminderTimeZone: TimeZone? = TimeZone.from(fromBody[Constant.Key.reminderTimeZone.rawValue] as? String) ?? reminderToOverride?.reminderTimeZone
+        }() ?? toOverride?.reminderExecutionBasis
+        let reminderIsTriggerResult: Bool? = fromBody[Constant.Key.reminderIsTriggerResult.rawValue] as? Bool ?? toOverride?.reminderIsTriggerResult
+        let reminderIsEnabled: Bool? = fromBody[Constant.Key.reminderIsEnabled.rawValue] as? Bool ?? toOverride?.reminderIsEnabled
+        let reminderRecipientUserIds: [String]? = fromBody[Constant.Key.reminderRecipientUserIds.rawValue] as? [String] ?? toOverride?.reminderRecipientUserIds
+        let reminderTimeZone: TimeZone? = TimeZone.from(fromBody[Constant.Key.reminderTimeZone.rawValue] as? String) ?? toOverride?.reminderTimeZone
 
         // reminderCustomActionName can be nil
         guard let reminderActionTypeId = reminderActionTypeId,
@@ -537,11 +537,11 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
             return nil
         }
 
-        let countdownComponents = CountdownComponents(fromBody: fromBody, componentToOverride: reminderToOverride?.countdownComponents)
-        let weekdayComponents = WeeklyComponents(fromBody: fromBody, componentToOverride: reminderToOverride?.weeklyComponents)
-        let monthlyComponents = MonthlyComponents(fromBody: fromBody, componentToOverride: reminderToOverride?.monthlyComponents)
-        let oneTimeComponents = OneTimeComponents(fromBody: fromBody, componentToOverride: reminderToOverride?.oneTimeComponents)
-        let snoozeComponents = SnoozeComponents(fromBody: fromBody, componentToOverride: reminderToOverride?.snoozeComponents)
+        let countdownComponents = CountdownComponents(fromBody: fromBody, toOverride: toOverride?.countdownComponents)
+        let weekdayComponents = WeeklyComponents(fromBody: fromBody, toOverride: toOverride?.weeklyComponents)
+        let monthlyComponents = MonthlyComponents(fromBody: fromBody, toOverride: toOverride?.monthlyComponents)
+        let oneTimeComponents = OneTimeComponents(fromBody: fromBody, toOverride: toOverride?.oneTimeComponents)
+        let snoozeComponents = SnoozeComponents(fromBody: fromBody, toOverride: toOverride?.snoozeComponents)
 
         self.init(
             reminderId: reminderId,

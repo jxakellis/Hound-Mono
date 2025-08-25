@@ -129,8 +129,7 @@ enum RequestUtils {
         URL(string: Constant.Development.url)! // swiftlint:disable:this force_unwrapping
     }
     
-    // TODO on all backend api calls for dog/reminders/log/triggers, we are returning the object (or uuid is deleted). update frontend to receive and use it
-    // TODO implement a "mismatch" detector for create / update paths. basically the idea is simple, we have a data we want to create / update. from the server, we will then get the items created/updated. we update our local store with the new id/createdDate/modifiedDate/etc.... (since the server writes to those values) Then, we compare to see if the local item equals the server item. if they don't, then there is some data mismatch going on.
+    // TODO ALL OF HOUND implement a "mismatch" detector for create / update paths. basically the idea is simple, we have a data we want to create / update. from the server, we will then get the items created/updated. we update our local store with the new id/createdDate/modifiedDate/etc.... (since the server writes to those values) Then, we compare to see if the local item equals the server item. if they don't, then there is some data mismatch going on.
 
     private static let session = URLSession(configuration: {
         let sessionConfig = URLSessionConfiguration.default

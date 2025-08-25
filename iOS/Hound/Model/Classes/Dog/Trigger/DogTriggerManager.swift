@@ -62,14 +62,14 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
     }
 
     convenience init(
-        fromTriggerBodies: [JSONResponseBody],
-        dogTriggerManagerToOverride: DogTriggerManager?
+        fromBody: [JSONResponseBody],
+        toOverride: DogTriggerManager?
     ) {
         self.init(dogTriggers:
-            dogTriggerManagerToOverride?.dogTriggers ?? []
+            toOverride?.dogTriggers ?? []
         )
 
-        for fromBody in fromTriggerBodies {
+        for fromBody in fromBody {
             let triggerId = fromBody[KeyConstant.triggerId.rawValue] as? Int
             let triggerUUID = UUID.fromString(
                 UUIDString: fromBody[KeyConstant.triggerUUID.rawValue] as? String
@@ -90,7 +90,7 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
 
             if let trigger = Trigger(
                 fromBody: fromBody,
-                triggerToOverride: findTrigger(triggerUUID: triggerUUID)
+                toOverride: findTrigger(triggerUUID: triggerUUID)
             ) {
                 addTrigger(trigger: trigger)
             }

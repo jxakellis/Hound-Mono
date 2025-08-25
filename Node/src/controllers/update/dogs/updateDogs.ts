@@ -3,10 +3,6 @@ import { type Queryable, databaseQuery } from '../../../main/database/databaseQu
 import { formatKnownString } from '../../../main/format/formatObject.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
-/**
- *  Queries the database to update a dog. If the query is successful, then returns
- *  If a problem is encountered, creates and throws custom error
- */
 async function updateDogForDog(databaseConnection: Queryable, dog: NotYetUpdatedDogsRow): Promise<void> {
   await databaseQuery(
     databaseConnection,

@@ -1,7 +1,6 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { type DogLogAttributeValueRow } from '../../../main/types/rows/DogLogAttributeValueRow.js';
 
-/** Update a single attribute value by id. Sets the appropriate column per valueType and NULLs the rest. */
 async function updateSingleLogAttributeValue(
   databaseConnection: Queryable,
   logAttributeValue: DogLogAttributeValueRow,

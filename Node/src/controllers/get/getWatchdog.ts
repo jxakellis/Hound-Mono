@@ -10,12 +10,6 @@ async function getDatabaseStatusForWatchdog(databaseConnection: Queryable): Prom
     databaseQuery(
       databaseConnection,
       `SELECT 1
-      FROM users u
-      LIMIT 1`,
-    ),
-    databaseQuery(
-      databaseConnection,
-      `SELECT 1
       FROM dogs d
       LIMIT 1`,
     ),

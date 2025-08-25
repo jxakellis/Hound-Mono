@@ -128,17 +128,17 @@ final class TriggerFixedTimeComponents: NSObject, NSCoding, NSCopying {
         self.triggerFixedTimeMinute = triggerFixedTimeMinute ?? self.triggerFixedTimeMinute
     }
 
-    convenience init?(fromBody: JSONResponseBody, componentToOverride: TriggerFixedTimeComponents?) {
+    convenience init?(fromBody: JSONResponseBody, toOverride: TriggerFixedTimeComponents?) {
         let triggerFixedTimeType: TriggerFixedTimeType? = {
             guard let triggerFixedTimeTypeString = fromBody[Constant.Key.triggerFixedTimeType.rawValue] as? String else {
                 return nil
             }
             return TriggerFixedTimeType(rawValue: triggerFixedTimeTypeString)
-        }() ?? componentToOverride?.triggerFixedTimeType
+        }() ?? toOverride?.triggerFixedTimeType
 
-        let triggerFixedTimeTypeAmount = fromBody[Constant.Key.triggerFixedTimeTypeAmount.rawValue] as? Int ?? componentToOverride?.triggerFixedTimeTypeAmount
-        let triggerFixedTimeHour = fromBody[Constant.Key.triggerFixedTimeHour.rawValue] as? Int ?? componentToOverride?.triggerFixedTimeHour
-        let triggerFixedTimeMinute = fromBody[Constant.Key.triggerFixedTimeMinute.rawValue] as? Int ?? componentToOverride?.triggerFixedTimeMinute
+        let triggerFixedTimeTypeAmount = fromBody[Constant.Key.triggerFixedTimeTypeAmount.rawValue] as? Int ?? toOverride?.triggerFixedTimeTypeAmount
+        let triggerFixedTimeHour = fromBody[Constant.Key.triggerFixedTimeHour.rawValue] as? Int ?? toOverride?.triggerFixedTimeHour
+        let triggerFixedTimeMinute = fromBody[Constant.Key.triggerFixedTimeMinute.rawValue] as? Int ?? toOverride?.triggerFixedTimeMinute
 
         self.init(
             triggerFixedTimeType: triggerFixedTimeType,

@@ -345,7 +345,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             errorAlert: .automaticallyAlertForNone,
             sourceFunction: .offlineModeManager,
             dogManager: globalDogManager
-        ) { dogManager, responseStatus, _ in
+        ) { fetchedDogManager, responseStatus, _ in
             guard responseStatus != .noResponse else {
                 self.noResponseForSync()
                 return
@@ -353,11 +353,10 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             // If we got a response for this request, set this flag to false as we no longer need to perform the request. If the request failed, then we ignore it as it will most likely fail again.
             self.shouldGetDogManager = false
             
-            if let dogManager = dogManager {
-                self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
+            if let fetchedDogManager = fetchedDogManager {
+                self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: fetchedDogManager)
             }
             
-            // Continue to sync more upon successful completion
             self.syncNextObject()
         }
     }
@@ -554,274 +553,219 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
     
     /// Helper function for sync. Attempts to sync all of the unsynced dogs. Recursively invokes itself until all syncNeededDogs have been synced. Invokes sync or noResponseForSync depending upon its result when it completes.
     private func helperSyncDogs(syncNeededDogs: [Dog]) {
-        // Create a copy so that we can remove elements
         var syncNeededDogs = syncNeededDogs
         
-        // Get the first dog, which has the more priority, and attempt to sync it
         guard let syncNeededDog = syncNeededDogs.first else {
-            // There are no more dogs that need synced
             syncNextObject()
             return
         }
         
-        // syncNeededDog exists so its safe to remove the first element from syncNeededDogs
+        // Remove first dog so next invocation has one less dog to sync
         syncNeededDogs.removeFirst()
         
         guard syncNeededDog.offlineModeComponents.needsSyncedWithHoundServer == true else {
-            // Reinvoke helperSyncDogs, except with syncNeededDogs which has this current syncNeededDog removed
             helperSyncDogs(syncNeededDogs: syncNeededDogs)
             return
         }
         
         guard syncNeededDog.dogId != nil else {
-            // offlineModeDog doesn't have a dogId, so it hasn't been created on the server
             DogsRequest.create(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
                 dog: syncNeededDog
-            ) { responseStatus, _ in
+            ) { createdDog, responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
+                // TODO API we need to actually use the created/updated object and replace the original reference with that
                 
-                // No need to call the delegate. Object's id is automatically assigned to the value from the server, initialAttemptedSyncDate is automatically set to nil, and we locally have all the information about this object
-                
-                // Reinvoke helperSyncDogs, except with syncNeededDogs which has this current syncNeededDog removed
                 self.helperSyncDogs(syncNeededDogs: syncNeededDogs)
             }
             return
         }
         
-        // offlineModeDog has a dogId, so its already been created on the server
         DogsRequest.update(
             errorAlert: .automaticallyAlertForNone,
             sourceFunction: .offlineModeManager,
             dog: syncNeededDog
-        ) { responseStatus, _ in
+        ) { updatedDog, responseStatus, _ in
             guard responseStatus != .noResponse else {
                 self.noResponseForSync()
                 return
             }
+            // TODO API we need to actually use the created/updated object and replace the original reference with that
             
-            // No need to call the delegate. initialAttemptedSyncDate is automatically set to nil and we locally have all the information about this object
-            
-            // Reinvoke helperSyncDogs, except with syncNeededDogs which has this current syncNeededDog removed
             self.helperSyncDogs(syncNeededDogs: syncNeededDogs)
         }
     }
     
     /// Helper function for sync. Attempts to sync all of the unsynced reminders. Groups reminders by dog and performs bulk create/update requests.
     private func helperSyncReminders(syncNeededReminders: [(UUID, Reminder)]) {
-        var syncNeededReminders = syncNeededReminders
-        
         guard let first = syncNeededReminders.first else {
-            // There are no more reminders that need synced
             syncNextObject()
             return
         }
         
         let dogUUID = first.0
         let currentReminders = syncNeededReminders.filter { $0.0 == dogUUID }.map { $0.1 }
-        syncNeededReminders.removeAll { $0.0 == dogUUID }
         
-        let remindersToCreate = currentReminders.filter { $0.reminderId == nil }
-        let remindersToUpdate = currentReminders.filter { $0.reminderId != nil }
+        let remindersToCreate = currentReminders.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.reminderId == nil }
         
-        func continueSync() {
-            self.helperSyncReminders(syncNeededReminders: syncNeededReminders)
-        }
-        
-        if remindersToCreate.isEmpty == false {
+        guard remindersToCreate.isEmpty else {
             RemindersRequest.create(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
                 dogUUID: dogUUID,
                 dogReminders: remindersToCreate
-            ) { responseStatus, _ in
+            ) { createdReminders, responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
                 
-                if remindersToUpdate.isEmpty == false {
-                    RemindersRequest.update(
-                        errorAlert: .automaticallyAlertForNone,
-                        sourceFunction: .offlineModeManager,
-                        dogUUID: dogUUID,
-                        dogReminders: remindersToUpdate
-                    ) { responseStatus, _ in
-                        guard responseStatus != .noResponse else {
-                            self.noResponseForSync()
-                            return
-                        }
-                        continueSync()
-                    }
-                }
-                else {
-                    continueSync()
-                }
+                // TODO API we need to actually use the created/updated object and replace the original reference with that
+                
+                let createdReminderUUIDs = remindersToCreate.compactMap { $0.reminderUUID }
+                self.helperSyncReminders(syncNeededReminders: syncNeededReminders.filter { !createdReminderUUIDs.contains($0.1.reminderUUID) })
             }
+            return
         }
-        else if remindersToUpdate.isEmpty == false {
+        
+        let remindersToUpdate = currentReminders.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.reminderId != nil }
+        
+        guard remindersToUpdate.isEmpty else {
             RemindersRequest.update(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
                 dogUUID: dogUUID,
                 dogReminders: remindersToUpdate
-            ) { responseStatus, _ in
+            ) { updatedReminders, responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
-                continueSync()
+                
+                // TODO API we need to actually use the created/updated object and replace the original reference with that
+                
+                self.helperSyncReminders(syncNeededReminders: [])
             }
+            return
         }
-        else {
-            continueSync()
-        }
+        
+        self.helperSyncReminders(syncNeededReminders: [])
     }
     
     /// Helper function for sync. Attempts to sync all of the unsynced logs. Groups logs by dog and performs bulk create/update requests.
     private func helperSyncLogs(syncNeededLogs: [(UUID, Log)]) {
-        var syncNeededLogs = syncNeededLogs
-        
         guard let first = syncNeededLogs.first else {
-            // There are no more logs that need synced
             syncNextObject()
             return
         }
         
         let dogUUID = first.0
         let currentLogs = syncNeededLogs.filter { $0.0 == dogUUID }.map { $0.1 }
-        syncNeededLogs.removeAll { $0.0 == dogUUID }
         
-        let logsToCreate = currentLogs.filter { $0.logId == nil }
-        let logsToUpdate = currentLogs.filter { $0.logId != nil }
+        let logsToCreate = currentLogs.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.logId == nil }
         
-        func continueSync() {
-            self.helperSyncLogs(syncNeededLogs: syncNeededLogs)
-        }
-        
-        if logsToCreate.isEmpty == false {
+        guard logsToCreate.isEmpty else {
             LogsRequest.create(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
                 dogUUID: dogUUID,
                 dogLogs: logsToCreate
-            ) { responseStatus, _ in
+            ) { createdLogs, responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
                 
-                if logsToUpdate.isEmpty == false {
-                    LogsRequest.update(
-                        errorAlert: .automaticallyAlertForNone,
-                        sourceFunction: .offlineModeManager,
-                        dogUUID: dogUUID,
-                        dogLogs: logsToUpdate
-                    ) { responseStatus, _ in
-                        guard responseStatus != .noResponse else {
-                            self.noResponseForSync()
-                            return
-                        }
-                        continueSync()
-                    }
-                }
-                else {
-                    continueSync()
-                }
+                // TODO API we need to actually use the created/updated object and replace the original reference with that
+                
+                let createdLogUUIDs = logsToCreate.compactMap { $0.logUUID }
+                self.helperSyncLogs(syncNeededLogs: syncNeededLogs.filter { !createdLogUUIDs.contains($0.1.logUUID) })
             }
+            return
         }
-        else if logsToUpdate.isEmpty == false {
+        
+        let logsToUpdate = currentLogs.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.logId != nil }
+        
+        guard logsToUpdate.isEmpty else {
             LogsRequest.update(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
                 dogUUID: dogUUID,
                 dogLogs: logsToUpdate
-            ) { responseStatus, _ in
+            ) { updatedLogs, responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
-                continueSync()
+                
+                // TODO API we need to actually use the created/updated object and replace the original reference with that
+                
+                self.helperSyncLogs(syncNeededLogs: [])
             }
+            return
         }
-        else {
-            continueSync()
-        }
+        
+        self.helperSyncLogs(syncNeededLogs: [])
     }
     
     /// Helper function for sync. Attempts to sync all of the unsynced triggers. Groups triggers by dog and performs bulk create/update requests.
     private func helperSyncTriggers(syncNeededTriggers: [(UUID, Trigger)]) {
-        var syncNeededTriggers = syncNeededTriggers
-        
         guard let first = syncNeededTriggers.first else {
-            // There are no more triggers that need synced
             syncNextObject()
             return
         }
         
         let dogUUID = first.0
         let currentTriggers = syncNeededTriggers.filter { $0.0 == dogUUID }.map { $0.1 }
-        syncNeededTriggers.removeAll { $0.0 == dogUUID }
         
         let triggersToCreate = currentTriggers.filter { $0.triggerId == nil }
-        let triggersToUpdate = currentTriggers.filter { $0.triggerId != nil }
         
-        func continueSync() {
-            self.helperSyncTriggers(syncNeededTriggers: syncNeededTriggers)
-        }
-        
-        if triggersToCreate.isEmpty == false {
+        guard triggersToCreate.isEmpty else {
             TriggersRequest.create(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
                 dogUUID: dogUUID,
                 dogTriggers: triggersToCreate
-            ) { responseStatus, _ in
+            ) { createdTriggers, responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
                 
-                if triggersToUpdate.isEmpty == false {
-                    TriggersRequest.update(
-                        errorAlert: .automaticallyAlertForNone,
-                        sourceFunction: .offlineModeManager,
-                        dogUUID: dogUUID,
-                        dogTriggers: triggersToUpdate
-                    ) { responseStatus, _ in
-                        guard responseStatus != .noResponse else {
-                            self.noResponseForSync()
-                            return
-                        }
-                        continueSync()
-                    }
-                }
-                else {
-                    continueSync()
-                }
+                // TODO API we need to actually use the created/updated object and replace the original reference with that
+                
+                let createdTriggerUUIDs = triggersToCreate.compactMap { $0.triggerUUID }
+                self.helperSyncTriggers(syncNeededTriggers: syncNeededTriggers.filter { !createdTriggerUUIDs.contains($0.1.triggerUUID) })
             }
+            return
         }
-        else if triggersToUpdate.isEmpty == false {
+        
+        let triggersToUpdate = currentTriggers.filter { $0.triggerId != nil }
+        
+        guard triggersToUpdate.isEmpty else {
             TriggersRequest.update(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
                 dogUUID: dogUUID,
                 dogTriggers: triggersToUpdate
-            ) { responseStatus, _ in
+            ) { updatedReminders, responseStatus, _ in
                 guard responseStatus != .noResponse else {
                     self.noResponseForSync()
                     return
                 }
-                continueSync()
+                
+                // TODO API we need to actually use the created/updated object and replace the original reference with that
+                
+                self.helperSyncTriggers(syncNeededTriggers: [])
             }
+            return
         }
-        else {
-            continueSync()
-        }
+        
+        self.helperSyncTriggers(syncNeededTriggers: [])
     }
     
     /// Helper function for sync. Attempts to sync, in order of priority, unsynced dogs, reminders, triggers, and logs. Invokes sync or noResponseForSync depending upon its result when it completes.
@@ -836,11 +780,9 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             dog.offlineModeComponents.needsSyncedWithHoundServer
         }
             .sorted { dog1, dog2 in
-                // If a dog is in this array, needsSyncedWithHoundServer is true, which means that initialAttemptedSyncDate should not be nil.
                 (dog1.offlineModeComponents.initialAttemptedSyncDate ?? dog1.offlineModeComponents.initialCreationDate) <= (dog2.offlineModeComponents.initialAttemptedSyncDate ?? dog2.offlineModeComponents.initialCreationDate)
             }
         
-        // If we have dogs to sync, sync them before the reminders, triggers, and logs
         guard syncNeededDogs.isEmpty == true else {
             helperSyncDogs(syncNeededDogs: syncNeededDogs)
             return
@@ -850,16 +792,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         let syncNeededReminders = globalDogManager.dogs.flatMap { dog -> [(UUID, Reminder)] in
             return dog.dogReminders.dogReminders
                 .filter { $0.offlineModeComponents.needsSyncedWithHoundServer }
-                .map { (dog.dogUUID, $0) } // Create a tuple of dogUUID and reminder
+                .map { (dog.dogUUID, $0) }
         }
             .sorted { tuple1, tuple2 in
                 let reminder1 = tuple1.1
                 let reminder2 = tuple2.1
-                // If a reminder is in this array, needsSyncedWithHoundServer is true, which means that initialAttemptedSyncDate should not be nil.
                 return (reminder1.offlineModeComponents.initialAttemptedSyncDate ?? reminder1.offlineModeComponents.initialCreationDate) <= (reminder2.offlineModeComponents.initialAttemptedSyncDate ?? reminder2.offlineModeComponents.initialCreationDate)
             }
         
-        // If we have reminders to sync, sync them before triggers and logs
         guard syncNeededReminders.isEmpty == true else {
             helperSyncReminders(syncNeededReminders: syncNeededReminders)
             return
@@ -869,16 +809,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         let syncNeededTriggers = globalDogManager.dogs.flatMap { dog -> [(UUID, Trigger)] in
             return dog.dogTriggers.dogTriggers
                 .filter { $0.offlineModeComponents.needsSyncedWithHoundServer }
-                .map { (dog.dogUUID, $0) } // Create a tuple of dogUUID and trigger
+                .map { (dog.dogUUID, $0) }
         }
             .sorted { tuple1, tuple2 in
                 let trigger1 = tuple1.1
                 let trigger2 = tuple2.1
-                // If a trigger is in this array, needsSyncedWithHoundServer is true, which means that initialAttemptedSyncDate should not be nil.
                 return (trigger1.offlineModeComponents.initialAttemptedSyncDate ?? trigger1.offlineModeComponents.initialCreationDate) <= (trigger2.offlineModeComponents.initialAttemptedSyncDate ?? trigger2.offlineModeComponents.initialCreationDate)
             }
         
-        // If we have triggers to sync, sync them before the logs
         guard syncNeededTriggers.isEmpty == true else {
             helperSyncTriggers(syncNeededTriggers: syncNeededTriggers)
             return
@@ -893,7 +831,6 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             .sorted { tuple1, tuple2 in
                 let log1 = tuple1.1
                 let log2 = tuple2.1
-                // If a log is in this array, needsSyncedWithHoundServer is true, which means that initialAttemptedSyncDate should not be nil.
                 return (log1.offlineModeComponents.initialAttemptedSyncDate ?? log1.offlineModeComponents.initialCreationDate) <= (log2.offlineModeComponents.initialAttemptedSyncDate ?? log2.offlineModeComponents.initialCreationDate)
             }
         
@@ -929,12 +866,6 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             helperSyncGetDogManager()
             return
         }
-        
-        // Start sync-ing updates according to priority:
-        //      1. deleted dogs
-        //      2. deleted reminders/logs/triggers
-        //      3. dogs
-        //      4. reminders/triggers/logs
         
         guard offlineModeDeletedObjects.isEmpty == true else {
             helperSyncDeletedObject()

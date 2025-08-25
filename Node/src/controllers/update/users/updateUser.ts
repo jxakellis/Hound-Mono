@@ -15,10 +15,7 @@ async function updateUserNotificationToken(
     [userNotificationToken, userId],
   );
 }
-/**
- *  Queries the database to update a user. If the query is successful, then returns
- *  If a problem is encountered, creates and throws custom error
- */
+
 async function updateUserForUserId(
   databaseConnection: Queryable,
   userId: string,

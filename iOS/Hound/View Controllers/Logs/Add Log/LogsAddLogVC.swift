@@ -111,7 +111,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 dogUUID: dogUUIDToUpdate,
                 logUUIDs: [logToUpdate.logUUID]
             ) { responseStatus, _ in
-                guard responseStatus == .failureResponse else {
+                guard responseStatus != .failureResponse else {
                     return
                 }
 
@@ -226,7 +226,6 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
     private func willAddLog(dogUUIDs: [UUID], log: Log) {
         saveLogButton.isLoading = true
 
-        // Only retrieve matchingReminders if switch is on.
         let matchingReminders: [(UUID, Reminder)] = dogManager.matchingReminders(
             dogUUIDs: dogUUIDs,
             logActionType: LogActionType.find(logActionTypeId: log.logActionTypeId),
@@ -244,7 +243,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             )
         } completedAllTasksCompletionHandler: {
             // create all the triggers silently in the background
-            for (dogUUID, reminders) in triggerRemindersByDogUUID {
+            for (dogUUID, remindersToCreate) in triggerRemindersByDogUUID {
                 guard let dog = self.dogManager.findDog(dogUUID: dogUUID) else {
                     return
                 }
@@ -253,12 +252,12 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 RemindersRequest.create(
                     errorAlert: .automaticallyAlertForNone,
                     dogUUID: dogUUID,
-                    dogReminders: reminders
-                ) { responseStatus, _ in
+                    dogReminders: remindersToCreate
+                ) { createdReminders, responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         return
                     }
-                    dog.dogReminders.addReminders(reminders: reminders)
+                    dog.dogReminders.addReminders(reminders: createdReminders)
                     self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                 }
             }
@@ -273,46 +272,47 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             self.saveLogButton.isLoading = false
         }
 
-        for (dogUUID, matchingReminder) in matchingReminders {
-            matchingReminder.enableIsSkipping(skippedDate: log.logStartDate)
+        for (dogUUID, matchingReminderToUpdate) in matchingReminders {
+            matchingReminderToUpdate.enableIsSkipping(skippedDate: log.logStartDate)
 
             RemindersRequest.update(
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dogUUID,
-                dogReminders: [matchingReminder]
-            ) { responseStatus, _ in
-                guard responseStatus != .failureResponse else {
+                dogReminders: [matchingReminderToUpdate]
+            ) { updatedReminders, responseStatus, _ in
+                guard responseStatus != .failureResponse, let updatedReminder = updatedReminders.first else {
                     completionTracker.failedTask()
                     return
                 }
+                self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminder(reminder: updatedReminder)
                 completionTracker.completedTask()
             }
         }
 
         for dogUUID in dogUUIDs {
             // Each dog needs its own newLog object with its own unique UUID
-            let logToAdd = log.copy() as? Log ?? Log()
-            logToAdd.setUUID(UUID())
+            let logToCreate = log.copy() as? Log ?? Log()
+            logToCreate.setUUID(UUID())
 
             LogsRequest.create(
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dogUUID,
-                dogLogs: [logToAdd]
-            ) { responseStatus, _ in
-                guard responseStatus != .failureResponse else {
+                dogLogs: [logToCreate]
+            ) { createdLogs, responseStatus, _ in
+                guard responseStatus != .failureResponse, let createdLog = createdLogs.first else {
                     completionTracker.failedTask()
                     return
                 }
 
                 // Request was successful, so add the new custom action name locally
                 LocalConfiguration.addLogCustomAction(
-                    logActionType: logToAdd.logActionType,
-                    logCustomActionName: logToAdd.logCustomActionName
+                    logActionType: createdLog.logActionType,
+                    logCustomActionName: createdLog.logCustomActionName
                 )
 
-                if let result = self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.addLog(log: logToAdd, invokeDogTriggers: true) {
+                if let result = self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.addLog(log: createdLog, invokeDogTriggers: true) {
                     let reminders = result.0
-                    let activatedTriggers = result.1
+                    let activatedTriggersToUpdate = result.1
                     if !reminders.isEmpty {
                         if triggerRemindersByDogUUID[dogUUID] != nil {
                             triggerRemindersByDogUUID[dogUUID]! += reminders // swiftlint:disable:this force_unwrapping
@@ -321,12 +321,12 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                             triggerRemindersByDogUUID[dogUUID] = reminders
                         }
                     }
-                    if !activatedTriggers.isEmpty {
-                        TriggersRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogTriggers: activatedTriggers) { responseStatus, _ in
+                    if !activatedTriggersToUpdate.isEmpty {
+                        TriggersRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogTriggers: activatedTriggersToUpdate) { updatedTriggers, responseStatus, _ in
                             guard responseStatus != .failureResponse else {
                                 return
                             }
-                            self.dogManager.findDog(dogUUID: dogUUID)?.dogTriggers.addTriggers(dogTriggers: activatedTriggers)
+                            self.dogManager.findDog(dogUUID: dogUUID)?.dogTriggers.addTriggers(dogTriggers: updatedTriggers)
                             self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                         }
                     }
@@ -337,28 +337,27 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         }
     }
 
-    private func willUpdateLog(dogUUID: UUID, log: Log) {
+    private func willUpdateLog(dogUUID: UUID, log logToUpdate: Log) {
         saveLogButton.isLoading = true
 
         LogsRequest.update(
             errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: dogUUID,
-            dogLogs: [log]
-        ) { responseStatus, _ in
+            dogLogs: [logToUpdate]
+        ) { updatedLogs, responseStatus, _ in
             self.saveLogButton.isLoading = false
-            guard responseStatus != .failureResponse else {
+            guard responseStatus != .failureResponse, let updatedLog = updatedLogs.first else {
                 return
             }
 
             // Request was successful, so store the custom action name locally
             LocalConfiguration.addLogCustomAction(
-                logActionType: log.logActionType,
-                logCustomActionName: log.logCustomActionName
+                logActionType: updatedLog.logActionType,
+                logCustomActionName: updatedLog.logCustomActionName
             )
 
-            // we are updating an existing log, so never invoke triggers, thats for new logs
             self.dogManager.findDog(dogUUID: dogUUID)?
-                .dogLogs.addLog(log: log, invokeDogTriggers: false)
+                .dogLogs.addLog(log: updatedLog, invokeDogTriggers: false)
             self.delegate?.didUpdateDogManager(
                 sender: Sender(source: self, lastLocation: self),
                 dogManager: self.dogManager

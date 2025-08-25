@@ -59,8 +59,8 @@ final class CountdownComponents: NSObject, NSCoding, NSCopying {
         self.executionInterval = executionInterval ?? self.executionInterval
     }
 
-    convenience init(fromBody: JSONResponseBody, componentToOverride: CountdownComponents?) {
-        let countdownExecutionInterval: Double? = fromBody[Constant.Key.countdownExecutionInterval.rawValue] as? Double ?? componentToOverride?.executionInterval
+    convenience init(fromBody: JSONResponseBody, toOverride: CountdownComponents?) {
+        let countdownExecutionInterval: Double? = fromBody[Constant.Key.countdownExecutionInterval.rawValue] as? Double ?? toOverride?.executionInterval
 
         self.init(executionInterval: countdownExecutionInterval)
     }

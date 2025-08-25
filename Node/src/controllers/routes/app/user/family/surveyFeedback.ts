@@ -6,7 +6,8 @@ import { createSurveyFeedbackForSurveyFeedback } from '../../../../create/create
 import { SurveyFeedbackType } from '../../../../../main/types/rows/SurveyFeedbackRow.js';
 
 async function createSurveyFeedback(req: express.Request, res: express.Response): Promise<void> {
-  try {const { databaseConnection } = res.locals.hound;
+  try {
+    const { databaseConnection } = res.locals.hound;
     const { authUserId, authFamilyId } = res.locals.hound.authenticated;
     const { unauthSurveyFeedbackDict } = res.locals.hound.unauthenticated;
 

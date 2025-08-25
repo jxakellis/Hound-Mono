@@ -35,7 +35,7 @@ final class DogManager: NSObject, NSCoding, NSCopying {
     }
 
     override func isEqual(_ object: Any?) -> Bool {
-        // TODO isEqual should be more consistent. this applies to every class that overrides isEqual. two instances of a class could have the same values for a nested array but they could be in different orders (e.g. one is retrieved from the server so the order might be different). the underlying values are the same but the arrays wouldnt be equal. therefore, all arrays need to be sorted. ideally, this is already done upon init, modification, or any other changes to the value (if we call it in every isEqual then thats not very performant). Further, this means that every class that implements isEqual, needs to overrides the deafult sorting function to perform this.
+        // TODO ALL OF HOUND isEqual should be more consistent. this applies to every class that overrides isEqual. two instances of a class could have the same values for a nested array but they could be in different orders (e.g. one is retrieved from the server so the order might be different). the underlying values are the same but the arrays wouldnt be equal. therefore, all arrays need to be sorted. ideally, this is already done upon init, modification, or any other changes to the value (if we call it in every isEqual then thats not very performant). Further, this means that every class that implements isEqual, needs to overrides the deafult sorting function to perform this.
         guard let other = object as? DogManager else {
             return false
         }
@@ -55,11 +55,11 @@ final class DogManager: NSObject, NSCoding, NSCopying {
 
     /// initializes, sets dogs to []
     /// Provide an array of dictionary literal of dog properties to instantiate dogs. Provide a dogManager to have the dogs add themselves into, update themselves in, or delete themselves from.
-    convenience init?(fromDogBodies: [JSONResponseBody], dogManagerToOverride: DogManager?) {
+    convenience init?(fromBody: [JSONResponseBody], toOverride: DogManager?) {
         self.init()
-        addDogs(dogs: dogManagerToOverride?.dogs ?? [])
+        addDogs(dogs: toOverride?.dogs ?? [])
 
-        for fromBody in fromDogBodies {
+        for fromBody in fromBody {
             // Don't pull these properties from overrideDog. A valid fromBody needs to provide this itself
             let dogId: Int? = fromBody[Constant.Key.dogId.rawValue] as? Int
             let dogUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.dogUUID.rawValue] as? String)
@@ -76,7 +76,7 @@ final class DogManager: NSObject, NSCoding, NSCopying {
                 continue
             }
 
-            if let dog = Dog(fromBody: fromBody, dogToOverride: findDog(dogUUID: dogUUID)) {
+            if let dog = Dog(fromBody: fromBody, toOverride: findDog(dogUUID: dogUUID)) {
                 addDog(dog: dog)
             }
         }

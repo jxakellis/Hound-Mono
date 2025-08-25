@@ -430,7 +430,6 @@ function includesSwearWord(string: string): boolean {
 // O and 0 + L and I are all removed because they look similar
 const validCharacters = 'ABCDEFGHJKMNPQRSTUVWXYZ123456789';
 
-// Makes a code for a family to use that consists of A-Z and 0-9
 function generateCode(): string {
   let familyCode = '';
 
@@ -443,7 +442,6 @@ function generateCode(): string {
       familyCode += validCharacters.charAt(getRandomInt(validCharacters.length));
     }
 
-    // If we have a completed familyCode, check if for swear words
     if (familyCode.length === LENGTH.FAMILY.CODE && includesSwearWord(familyCode) === true) {
       familyCode = '';
     }
@@ -478,10 +476,6 @@ async function generateUniqueFamilyCode(databaseConnection: Queryable): Promise<
   return uniqueFamilyCode;
 }
 
-/**
-  *  Queries the database to create a family. If the query is successful, then returns the familyId.
-  *  If a problem is encountered, creates and throws custom error
-  */
 async function createFamilyForUserId(databaseConnection: Queryable, userId: string): Promise<string> {
   const familyId = hash(userId);
   const family = await getFamilyForUserId(databaseConnection, userId);

@@ -4,7 +4,7 @@ import { markAllLogsDeletedForDogUUID } from '../logs/deleteLogs.js';
 import { markAllRemindersDeletedForDogUUID } from '../reminders/deleteReminders.js';
 import { markAllTriggersDeletedForDogUUID } from '../triggers/deleteTriggers.js';
 
-async function markDogsDeletedForFamilyId(
+async function markDogsDeletedForDogUUID(
   databaseConnection: Queryable,
   familyId: string,
   dogUUID: string,
@@ -22,4 +22,4 @@ async function markDogsDeletedForFamilyId(
   );
 }
 
-export { markDogsDeletedForFamilyId };
+export { markDogsDeletedForDogUUID };

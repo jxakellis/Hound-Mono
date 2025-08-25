@@ -32,60 +32,60 @@ final class ReminderAlarmManager {
     private static var alarmQueue: [AlarmQueueItem] = []
 
     /// Creates HoundAlarmAlertController to show the user about their alarm going off. We query the server with the information provided first to make sure it is up to date.
-    static func willCreateAndShowReminderAlarm(dogName: String, dogUUID: UUID, reminder: Reminder) {
+    static func willCreateAndShowReminderAlarm(dogName: String, dogUUID: UUID, reminder reminderToGet: Reminder) {
         // If the app is in the background, add the willCreateAndShowReminderAlarm to the queue. Once the app is brought to the foreground, executes synchronizeReminderAlarmQueueIfNeeded to attempt to reshow all of these alarms. This ensures that when the alarms are presented, the app is open. Otherwise, we could refresh the information for an alarm and present it, only for it to sit in the background for an hour while the app is closed, making the alarm outdated.
         guard UIApplication.shared.applicationState != .background else {
             // make sure we don't have multiple of the same alarm in the alarm queue
             alarmQueue.removeAll { item in
-                item.dogUUID == dogUUID && item.reminder.reminderUUID == reminder.reminderUUID
+                item.dogUUID == dogUUID && item.reminder.reminderUUID == reminderToGet.reminderUUID
             }
-            alarmQueue.append(AlarmQueueItem(dogName: dogName, dogUUID: dogUUID, reminder: reminder))
+            alarmQueue.append(AlarmQueueItem(dogName: dogName, dogUUID: dogUUID, reminder: reminderToGet))
             return
         }
 
         // before presenting alarm, make sure we are up to date locally
-        RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminder) { responseReminder, responseStatus, _ in
+        RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminderToGet) { fetchedReminder, responseStatus, _ in
             guard responseStatus != .failureResponse else {
-                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminder.reminderUUID, type: .alarmTimer)
+                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderToGet.reminderUUID, type: .alarmTimer)
                 return
             }
 
-            guard let responseReminder = responseReminder else {
-                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminder.reminderUUID, type: .alarmTimer)
-                delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminderUUID: reminder.reminderUUID)
+            guard let fetchedReminder = fetchedReminder else {
+                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderToGet.reminderUUID, type: .alarmTimer)
+                delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminderUUID: reminderToGet.reminderUUID)
                 return
             }
 
-            guard let reminderExecutionDate = responseReminder.reminderExecutionDate, Date().distance(to: reminderExecutionDate) < 0 else {
+            guard let reminderExecutionDate = fetchedReminder.reminderExecutionDate, Date().distance(to: reminderExecutionDate) < 0 else {
                 // We were able to retrieve the reminder and something was wrong with it. Something was disabled, the reminder was pushed back to the future, or it simply just has invalid timing components.
 
                 // MARK: IMPORTANT - Do not try to refresh DogManager as that can (and does) cause an infinite loop. The reminder can exist but for some reason have invalid data leading to a nil executionDate. If we refresh the DogManager, we could retrieve the same invalid reminder data which leads back to this statement (and thus starts the infinite loop)
 
-                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminder.reminderUUID, type: .alarmTimer)
-                self.delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: responseReminder)
+                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: fetchedReminder.reminderUUID, type: .alarmTimer)
+                self.delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: fetchedReminder)
                 return
             }
 
             // the reminder exists, its executionDate exists, and its executionDate is in the past (meaning it should be valid).
 
             // the dogUUID and reminderUUID exist if we got a reminder back
-            let title = "\(responseReminder.reminderActionType.convertToReadableName(customActionName: responseReminder.reminderCustomActionName)) - \(dogName)"
+            let title = "\(fetchedReminder.reminderActionType.convertToReadableName(customActionName: fetchedReminder.reminderCustomActionName)) - \(dogName)"
 
             let alarmAlertController = HoundAlarmAlertController(
                 title: title,
                 message: nil,
                 preferredStyle: .alert
             )
-            alarmAlertController.setup(dogUUID: dogUUID, reminder: responseReminder)
+            alarmAlertController.setup(dogUUID: dogUUID, reminder: fetchedReminder)
 
             var alertActionsForLog: [UIAlertAction] = []
 
             // Cant convert a reminderActionType of potty directly to logActionType, as it has serveral possible outcomes. Otherwise, logActionType and reminderActionType 1:1
-            let logActionTypes: [LogActionType] = responseReminder.reminderActionType.associatedLogActionTypes
+            let logActionTypes: [LogActionType] = fetchedReminder.reminderActionType.associatedLogActionTypes
 
             for logActionType in logActionTypes {
                 let logAlertAction = UIAlertAction(
-                    title: "Log \(logActionType.convertToReadableName(customActionName: responseReminder.reminderCustomActionName))",
+                    title: "Log \(logActionType.convertToReadableName(customActionName: fetchedReminder.reminderCustomActionName))",
                     style: .default,
                     handler: { _ in
                         // alarmAlertController could have been absorbed into another alarmAlertController
@@ -161,7 +161,7 @@ final class ReminderAlarmManager {
             alarmAlertController.addAction(snoozeAlertAction)
             alarmAlertController.addAction(dismissAlertAction)
 
-            delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: responseReminder)
+            delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: fetchedReminder)
 
             PresentationManager.enqueueAlert(alarmAlertController)
         }
@@ -187,69 +187,69 @@ final class ReminderAlarmManager {
     }
 
     /// User responded to the reminder's alarm that popped up on their screen. They selected to 'Snooze' the reminder. Therefore we modify the timing data so the reminder turns into .snooze mode, alerting them again soon. We don't add a log
-    static func userSelectedSnoozeAlarm(dogUUID: UUID, reminder: Reminder) {
-        reminder.resetForNextAlarm()
-        reminder.snoozeComponents.changeExecutionInterval(UserConfiguration.snoozeLength)
+    static func userSelectedSnoozeAlarm(dogUUID: UUID, reminder reminderToUpdate: Reminder) {
+        reminderToUpdate.resetForNextAlarm()
+        reminderToUpdate.snoozeComponents.changeExecutionInterval(UserConfiguration.snoozeLength)
 
         // make request to the server, if successful then we persist the data. If there is an error, then we discard to data to keep client and server in sync (as server wasn't able to update)
-        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminder]) { responseStatus, _ in
-            guard responseStatus != .failureResponse else {
+        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
+            guard responseStatus != .failureResponse, let updatedReminder = updatedReminders.first else {
                 return
             }
 
-            delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: reminder)
+            delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: updatedReminder)
         }
     }
 
     /// User responded to the reminder's alarm that popped up on their screen. They selected to 'Dismiss' the reminder. Therefore we reset the timing data and don't add a log.
-    static func userSelectedDismissAlarm(dogUUID: UUID, reminder: Reminder) {
+    static func userSelectedDismissAlarm(dogUUID: UUID, reminder reminderToUpdate: Reminder) {
         // special case. Once a oneTime reminder executes, it must be delete. Therefore there are special server queries.
-        if reminder.reminderType == .oneTime {
+        if reminderToUpdate.reminderType == .oneTime {
             // just make request to delete reminder for oneTime remidner
-            RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminder.reminderUUID]) { responseStatus, _ in
+            RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminderToUpdate.reminderUUID]) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
                     return
                 }
 
-                delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminderUUID: reminder.reminderUUID)
+                delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminderUUID: reminderToUpdate.reminderUUID)
             }
         }
         // Nest all the other cases inside this else statement as otherwise .oneTime alarms would make request with the above code then again down here.
         else {
             // the reminder just executed an alarm/alert, so we want to reset its stuff
-            reminder.resetForNextAlarm()
+            reminderToUpdate.resetForNextAlarm()
 
             // make request to the server, if successful then we persist the data. If there is an error, then we discard to data to keep client and server in sync (as server wasn't able to update)
-            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminder]) { responseStatus, _ in
-                guard responseStatus != .failureResponse else {
+            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
+                guard responseStatus != .failureResponse, let updatedReminder = updatedReminders.first else {
                     return
                 }
 
-                delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: reminder)
+                delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: updatedReminder)
             }
         }
     }
 
     /// User chose to log the reminder, so prepare the reminder for logging by updating its timing data
     /// but do not actually create a log yet.
-    static func userSelectedPrepareToLogAlarm(dogUUID: UUID, reminder: Reminder) {
-        if reminder.reminderType == .oneTime {
-            RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminder.reminderUUID]) { responseStatus, _ in
+    static func userSelectedPrepareToLogAlarm(dogUUID: UUID, reminder reminderToUpdate: Reminder) {
+        if reminderToUpdate.reminderType == .oneTime {
+            RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminderToUpdate.reminderUUID]) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
                     return
                 }
 
-                delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminderUUID: reminder.reminderUUID)
+                delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminderUUID: reminderToUpdate.reminderUUID)
             }
         }
         else {
-            reminder.resetForNextAlarm()
-            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminder]) { responseStatus, _ in
-                guard responseStatus != .failureResponse else {
+            reminderToUpdate.resetForNextAlarm()
+            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
+                guard responseStatus != .failureResponse, let updatedReminder = updatedReminders.first else {
                     return
                 }
 
-                delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: reminder)
+                delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: updatedReminder)
             }
         }
     }

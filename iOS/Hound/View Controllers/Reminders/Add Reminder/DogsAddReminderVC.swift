@@ -124,12 +124,12 @@ final class DogsAddReminderVC: HoundScrollViewController {
     // MARK: - Functions
 
     @objc private func didTouchUpInsideSaveReminder(_: Any) {
-        guard let reminder = dogsAddReminderManagerView.constructReminder(showErrorIfFailed: true) else { return }
+        guard let reminderToCreateOrUpdate = dogsAddReminderManagerView.constructReminder(showErrorIfFailed: true) else { return }
 
         // Persist custom action name locally
         LocalConfiguration.addReminderCustomAction(
-            reminderActionType: reminder.reminderActionType,
-            reminderCustomActionName: reminder.reminderCustomActionName
+            reminderActionType: reminderToCreateOrUpdate.reminderActionType,
+            reminderCustomActionName: reminderToCreateOrUpdate.reminderCustomActionName
         )
 
         // If there's no dogUUID, notify delegate locally and dismiss
@@ -138,14 +138,14 @@ final class DogsAddReminderVC: HoundScrollViewController {
                 delegate?.didAddReminder(
                     sender: Sender(source: self, lastLocation: self),
                     dogUUID: nil,
-                    reminder: reminder
+                    reminder: reminderToCreateOrUpdate
                 )
             }
             else {
                 delegate?.didUpdateReminder(
                     sender: Sender(source: self, lastLocation: self),
                     dogUUID: nil,
-                    reminder: reminder
+                    reminder: reminderToCreateOrUpdate
                 )
             }
             HapticsManager.notification(.success)
@@ -157,24 +157,24 @@ final class DogsAddReminderVC: HoundScrollViewController {
         view.isUserInteractionEnabled = false
         saveReminderButton.isLoading = true
 
-        let completionHandler: (ResponseStatusType, HoundError?) -> Void = { [weak self] responseStatus, _ in
+        let completionHandler: ([Reminder], ResponseStatusType, HoundError?) -> Void = { [weak self] createdOrUpdatedReminders, responseStatus, _ in
             guard let self = self else { return }
             view.isUserInteractionEnabled = true
             self.saveReminderButton.isLoading = false
-            guard responseStatus != .failureResponse else { return }
+            guard responseStatus != .failureResponse, let createdOrUpdatedReminder = createdOrUpdatedReminders.first else { return }
 
             if self.reminderToUpdate != nil {
                 self.delegate?.didUpdateReminder(
                     sender: Sender(source: self, lastLocation: self),
                     dogUUID: reminderToUpdateDogUUID,
-                    reminder: reminder
+                    reminder: createdOrUpdatedReminder
                 )
             }
             else {
                 self.delegate?.didAddReminder(
                     sender: Sender(source: self, lastLocation: self),
                     dogUUID: reminderToUpdateDogUUID,
-                    reminder: reminder
+                    reminder: createdOrUpdatedReminder
                 )
             }
             HapticsManager.notification(.success)
@@ -185,7 +185,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
             RemindersRequest.update(
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: reminderToUpdateDogUUID,
-                dogReminders: [reminder],
+                dogReminders: [reminderToCreateOrUpdate],
                 completionHandler: completionHandler
             )
         }
@@ -193,21 +193,21 @@ final class DogsAddReminderVC: HoundScrollViewController {
             RemindersRequest.create(
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: reminderToUpdateDogUUID,
-                dogReminders: [reminder],
+                dogReminders: [reminderToCreateOrUpdate],
                 completionHandler: completionHandler
             )
         }
     }
 
     @objc private func didTouchUpInsideDuplicateReminder(_: Any) {
-        guard let duplicateReminder = dogsAddReminderManagerView.constructReminder(showErrorIfFailed: true)?.duplicate() else { return }
+        guard let duplicateReminderToCreate = dogsAddReminderManagerView.constructReminder(showErrorIfFailed: true)?.duplicate() else { return }
 
         // If no dogUUID, notify delegate locally
         guard let reminderToUpdateDogUUID = reminderToUpdateDogUUID else {
             delegate?.didAddReminder(
                 sender: Sender(source: self, lastLocation: self),
                 dogUUID: nil,
-                reminder: duplicateReminder
+                reminder: duplicateReminderToCreate
             )
             HapticsManager.notification(.success)
             dismiss(animated: true)
@@ -221,17 +221,17 @@ final class DogsAddReminderVC: HoundScrollViewController {
         RemindersRequest.create(
             errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: reminderToUpdateDogUUID,
-            dogReminders: [duplicateReminder]
-        ) { [weak self] responseStatus, _ in
+            dogReminders: [duplicateReminderToCreate]
+        ) { [weak self] createdReminders, responseStatus, _ in
             guard let self = self else { return }
             view.isUserInteractionEnabled = true
             self.saveReminderButton.isLoading = false
-            guard responseStatus != .failureResponse else { return }
+            guard responseStatus != .failureResponse, let createdReminder = createdReminders.first else { return }
 
             self.delegate?.didAddReminder(
                 sender: Sender(source: self, lastLocation: self),
                 dogUUID: reminderToUpdateDogUUID,
-                reminder: duplicateReminder
+                reminder: createdReminder
             )
             HapticsManager.notification(.success)
             self.dismiss(animated: true)

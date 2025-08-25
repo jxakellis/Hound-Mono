@@ -95,13 +95,13 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
 
         PresentationManager.beginFetchingInformationIndicator()
 
-        DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dog: dog) { newDog, responseStatus, _ in
+        DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dog: dog) { fetchedDog, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 guard responseStatus != .failureResponse else {
                     return
                 }
 
-                guard let newDog = newDog else {
+                guard let fetchedDog = fetchedDog else {
                     // If the response was successful but no dog was returned, that means the dog was deleted. Therefore, update the dogManager to indicate as such.
                     self.dogManager.removeDog(dogUUID: dogUUID)
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
@@ -109,7 +109,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
                 }
 
                 let vc = DogsAddDogVC()
-                vc.setup(delegate: self, dogManager: self.dogManager, dogToUpdate: newDog)
+                vc.setup(delegate: self, dogManager: self.dogManager, dogToUpdate: fetchedDog)
                 self.dogsAddDogViewController = vc
                 PresentationManager.enqueueViewController(vc)
             }
@@ -117,10 +117,8 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     }
 
     /// If a reminder in DogsTableVC or Add Reminder were tapped, invokes this function. Opens up the same page but changes between creating new and editing existing mode.
-    func shouldOpenReminderMenu(dogUUID: UUID, reminder: Reminder?) {
-        guard let reminder = reminder else {
-            // creating new
-            // no need to query as nothing in server since creating
+    func shouldOpenReminderMenu(dogUUID: UUID, reminder reminderToGet: Reminder?) {
+        guard let reminderToGet = reminderToGet else {
             let vc = DogsAddReminderVC()
             vc.setup(delegate: self, reminderToUpdateDogUUID: dogUUID, reminderToUpdate: nil)
             dogsAddReminderViewController = vc
@@ -128,25 +126,24 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
             return
         }
 
-        // updating
         PresentationManager.beginFetchingInformationIndicator()
-        // query for existing
-        RemindersRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminder: reminder) { responseReminder, responseStatus, _ in
+        
+        RemindersRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminder: reminderToGet) { fetchedReminder, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 guard responseStatus != .failureResponse else {
                     return
                 }
-                guard let responseReminder = responseReminder else {
+                guard let fetchedReminder = fetchedReminder else {
                     // If the response was successful but no reminder was returned, that means the reminder was deleted. Therefore, update the dogManager to indicate as such.
                     let dogReminders = self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders
-                    dogReminders?.removeReminder(reminderUUID: reminder.reminderUUID)
+                    dogReminders?.removeReminder(reminderUUID: reminderToGet.reminderUUID)
 
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     return
                 }
 
                 let vc = DogsAddReminderVC()
-                vc.setup(delegate: self, reminderToUpdateDogUUID: dogUUID, reminderToUpdate: responseReminder)
+                vc.setup(delegate: self, reminderToUpdateDogUUID: dogUUID, reminderToUpdate: fetchedReminder)
                 self.dogsAddReminderViewController = vc
                 PresentationManager.enqueueViewController(vc)
             }
@@ -154,8 +151,8 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     }
 
     /// If a trigger in DogsTableVC or Add Trigger were tapped, invokes this function. Opens up the same page but changes between creating new and editing existing mode.
-    func shouldOpenTriggerMenu(dog: Dog, trigger: Trigger?) {
-        guard let trigger = trigger else {
+    func shouldOpenTriggerMenu(dog: Dog, trigger triggerToGet: Trigger?) {
+        guard let triggerToGet = triggerToGet else {
             // creating new
             // no need to query as nothing in server since creating
             let vc = DogsAddTriggerVC()
@@ -168,22 +165,23 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         // updating
         PresentationManager.beginFetchingInformationIndicator()
         // query for existing
-        TriggersRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, trigger: trigger) { responseTrigger, responseStatus, _ in
+        TriggersRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, trigger: triggerToGet) { fetchedTrigger, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 guard responseStatus != .failureResponse else {
                     return
                 }
-                guard let responseTrigger = responseTrigger else {
-                    // If the response was successful but no trigger was returned, that means the trigger was deleted. Therefore, update the dogManager to indicate as such.
+                
+                guard let fetchedTrigger = fetchedTrigger else {
+                    // If the response was successful but no reminder was returned, that means the trigger was deleted. Therefore, update the dogManager to indicate as such.
                     let dogTriggers = self.dogManager.findDog(dogUUID: dog.dogUUID)?.dogTriggers
-                    dogTriggers?.removeTrigger(triggerUUID: trigger.triggerUUID)
+                    dogTriggers?.removeTrigger(triggerUUID: triggerToGet.triggerUUID)
 
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     return
                 }
 
                 let vc = DogsAddTriggerVC()
-                vc.setupWithServerPersistence(delegate: self, dog: dog, triggerToUpdate: responseTrigger)
+                vc.setupWithServerPersistence(delegate: self, dog: dog, triggerToUpdate: fetchedTrigger)
                 self.dogsAddTriggerViewController = vc
                 PresentationManager.enqueueViewController(vc)
             }

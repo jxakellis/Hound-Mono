@@ -91,20 +91,23 @@ final class HoundIntroductionVC: HoundViewController,
             PresentationManager.enqueueViewController(mainTabBarController)
         }
         else {
-            // No dogs exist yet: create a new Dog object and send request
-            let newDog = Dog()
-            newDog.changeDogName(dogName: dogNameInput ?? Constant.Class.Dog.defaultDogName)
-            newDog.dogIcon = dogIconInput
+            let dogToCreate = Dog()
+            dogToCreate.changeDogName(dogName: dogNameInput ?? Constant.Class.Dog.defaultDogName)
+            dogToCreate.dogIcon = dogIconInput
 
             PresentationManager.beginFetchingInformationIndicator()
-            DogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dog: newDog) { responseStatus, _ in
+            DogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dog: dogToCreate) { createdDog, responseStatus, _ in
                 PresentationManager.endFetchingInformationIndicator {
                     guard responseStatus != .failureResponse else {
                         return
                     }
 
-                    // Add the newly created dog to our local manager
-                    self.dogManager.addDog(dog: newDog)
+                    if let createdDog = createdDog {
+                        self.dogManager.addDog(dog: createdDog)
+                    }
+                    else {
+                        HoundLogger.general.fault("DogsRequest.create: createdDog is nil but responseStatus is \(responseStatus)")
+                    }
 
                     // Manually present MainTabBarController
                     let mainTabBarController = MainTabBarController()

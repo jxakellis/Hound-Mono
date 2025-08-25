@@ -24,11 +24,6 @@ async function getDogForDogUUID(
   previousDogManagerSynchronization?: Date,
 ): Promise<DogsRowWithRemindersLogsTriggers | undefined>;
 
-/**
- * If you are querying a single elements from the database, previousDogManagerSynchronization is not taken.
- * We always want to fetch the specified element.
- * However, previousDogManagerSynchronization is taken here as we are querying multiple sub elements for the dog (logs and reminders)
- */
 async function getDogForDogUUID(
   databaseConnection: Queryable,
   dogUUID: string,
@@ -41,7 +36,6 @@ async function getDogForDogUUID(
     `SELECT ${dogsColumns}
       FROM dogs d
       WHERE dogUUID = ?
-      GROUP BY dogUUID
       LIMIT 1`,
     [dogUUID],
   );
@@ -91,10 +85,6 @@ async function getAllDogsForFamilyId(
   previousDogManagerSynchronization?: Date,
 ): Promise<DogsRowWithRemindersLogsTriggers[]>;
 
-/**
- * If you are querying a multiple elements from the database, previousDogManagerSynchronization is optionally taken.
- * We don't always want to fetch all the elements as it could be a lot of unnecessary data.
- */
 async function getAllDogsForFamilyId(
   databaseConnection: Queryable,
   familyId: string,
@@ -102,7 +92,6 @@ async function getAllDogsForFamilyId(
   includeRemindersLogsTriggers: boolean,
   previousDogManagerSynchronization?: Date,
 ): Promise<DogsRow[] | DogsRowWithRemindersLogsTriggers[]> {
-  // if the user provides a last sync, then we look for dogs that were modified after this last sync. Therefore, only providing dogs that were modified and the local client is outdated on
   let dogs = previousDogManagerSynchronization !== undefined
     ? await databaseQuery<DogsRow[]>(
       databaseConnection,
@@ -121,14 +110,11 @@ async function getAllDogsForFamilyId(
       GROUP BY d.dogUUID`,
       [familyId, previousDogManagerSynchronization, previousDogManagerSynchronization, previousDogManagerSynchronization, previousDogManagerSynchronization],
     )
-    // User is requesting a complete copy of dogs, therefore we can assume they have a blank copy
-    // If they have a blank copy, no need to include deleted dogs that indicate whether to delete their local dog store
     : await databaseQuery<DogsRow[]>(
       databaseConnection,
       `SELECT ${dogsColumns}
       FROM dogs d
-      WHERE familyId = ?
-      GROUP BY dogUUID`,
+      WHERE familyId = ?`,
       [familyId],
     );
 

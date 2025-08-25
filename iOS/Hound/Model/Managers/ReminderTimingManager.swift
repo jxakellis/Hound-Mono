@@ -172,26 +172,26 @@ final class ReminderTimingManager {
             reminderTimer.timer == sender
         }) else { return }
 
-        RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: reminderTimer.dogUUID, reminder: reminderTimer.reminder) { reminder, responseStatusReminderGet, _ in
+        RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: reminderTimer.dogUUID, reminder: reminderTimer.reminder) { fetchedReminder, responseStatusReminderGet, _ in
             guard responseStatusReminderGet != .failureResponse else {
                 return
             }
 
-            guard let reminder = reminder else {
+            guard let fetchedReminder = fetchedReminder else {
                 // If the response was successful but no reminder was returned, that means the reminder was deleted. Therefore, update the dogManager to indicate as such.
                 self.delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: reminderTimer.dogUUID, reminderUUID: reminderTimer.reminder.reminderUUID)
                 return
             }
 
-            reminder.resetForNextAlarm()
-            didCompleteForReminderTimer(reminderUUID: reminder.reminderUUID, type: .disableIsSkippingTimer)
+            fetchedReminder.resetForNextAlarm()
+            didCompleteForReminderTimer(reminderUUID: fetchedReminder.reminderUUID, type: .disableIsSkippingTimer)
 
-            RemindersRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: reminderTimer.dogUUID, dogReminders: [reminder]) { responseStatusReminderUpdate, _ in
-                guard responseStatusReminderUpdate != .failureResponse else {
+            RemindersRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: reminderTimer.dogUUID, dogReminders: [fetchedReminder]) { updatedReminders, responseStatusReminderUpdate, _ in
+                guard responseStatusReminderUpdate != .failureResponse, let updatedReminder = updatedReminders.first else {
                     return
                 }
 
-                delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: reminderTimer.dogUUID, reminder: reminder)
+                delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: reminderTimer.dogUUID, reminder: updatedReminder)
             }
         }
     }

@@ -22,6 +22,20 @@ enum TriggersRequest {
         )]
         return body
     }
+    
+    private static func createBody(dogUUID: UUID, triggerUUIDs: [UUID]) -> JSONRequestBody {
+        var bodies: [JSONRequestBody] = []
+
+        for triggerUUID in triggerUUIDs {
+            var triggerBody: JSONRequestBody = [:]
+            triggerBody[Constant.Key.dogUUID.rawValue] = .string(dogUUID.uuidString)
+            triggerBody[Constant.Key.triggerUUID.rawValue] = .string(triggerUUID.uuidString)
+            bodies.append(triggerBody)
+        }
+
+        let body: JSONRequestBody = [Constant.Key.dogTriggers.rawValue: .array(bodies.map { .object($0.compactMapValues { $0 }) })]
+        return body
+    }
 
     @discardableResult static func get(
         errorAlert: ResponseAutomaticErrorAlertType,
@@ -34,13 +48,11 @@ enum TriggersRequest {
             HoundError?
         ) -> Void
     ) -> Progress? {
-        let body: JSONRequestBody = trigger.createBody(dogUUID: dogUUID)
-
         return RequestUtils.genericGetRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body
+            body: trigger.createBody(dogUUID: dogUUID)
         ) { (result: ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
@@ -69,13 +81,14 @@ enum TriggersRequest {
 
             if let triggerBody = triggersBody?.first {
                 completionHandler(
-                    Trigger(fromBody: triggerBody, triggerToOverride: trigger.copy() as? Trigger),
+                    Trigger(fromBody: triggerBody, toOverride: trigger.copy() as? Trigger),
                     result.status,
                     result.houndError
                 )
                 return
             }
 
+            // we have a success or no response, so possibly in offline mode. return original object so caller can still proceed. offline manager will solve things later
             completionHandler(trigger, result.status, result.houndError)
         }
     }
@@ -84,43 +97,42 @@ enum TriggersRequest {
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
-        dogTriggers: [Trigger],
+        dogTriggers triggersToCreate: [Trigger],
         completionHandler: @escaping (
+            [Trigger],
             ResponseStatusType,
             HoundError?
         ) -> Void
     ) -> Progress? {
-        guard dogTriggers.count >= 1 else {
-            completionHandler(.successResponse, nil)
+        guard triggersToCreate.count >= 1 else {
+            completionHandler([], .successResponse, nil)
             return nil
         }
-
-        let body = createBody(dogUUID: dogUUID, dogTriggers: dogTriggers)
 
         return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body
+            body: createBody(dogUUID: dogUUID, dogTriggers: triggersToCreate)
         ) { (result: ResponseResult<JSONResponseData>) in
-            for trigger in dogTriggers {
-                trigger.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
+            for triggerToCreate in triggersToCreate {
+                triggerToCreate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
             guard result.status != .failureResponse else {
-                completionHandler(result.status, result.houndError)
+                completionHandler([], result.status, result.houndError)
                 return
             }
 
-            var triggersBody: [JSONResponseBody]?
+            var bodies: [JSONResponseBody]?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
                     let json = data.toJSONResponseBody
                     if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
-                        triggersBody = array
+                        bodies = array
                     }
                     else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
-                        triggersBody = [single]
+                        bodies = [single]
                     }
                 }
                 else {
@@ -128,16 +140,18 @@ enum TriggersRequest {
                 }
             }
 
-            if let bodies = triggersBody {
-                for body in bodies {
-                    guard let id = body[Constant.Key.triggerId.rawValue] as? Int,
-                          let uuidString = body[Constant.Key.triggerUUID.rawValue] as? String,
-                          let uuid = UUID.fromString(UUIDString: uuidString) else { continue }
-                    dogTriggers.first(where: { $0.triggerUUID == uuid })?.triggerId = id
-                }
+            if let bodies = bodies {
+                // TODO API assign id generated by server, then check if original object equals the object created by the server (note some values like createdDate/modifiedDate will be set custom by the server, so we need to override those locally as well)
+                let createdTriggers = bodies.compactMap { body in return Trigger(fromBody: body, toOverride: nil)}
+                completionHandler(
+                    createdTriggers,
+                    result.status,
+                    result.houndError
+                )
+                return
             }
 
-            completionHandler(result.status, result.houndError)
+            completionHandler([], result.status, result.houndError)
         }
     }
 
@@ -145,35 +159,61 @@ enum TriggersRequest {
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
-        dogTriggers: [Trigger],
+        dogTriggers triggersToUpdate: [Trigger],
         completionHandler: @escaping (
+            [Trigger],
             ResponseStatusType,
             HoundError?
         ) -> Void
     ) -> Progress? {
-        guard dogTriggers.count >= 1 else {
-            completionHandler(.successResponse, nil)
+        guard triggersToUpdate.count >= 1 else {
+            completionHandler([], .successResponse, nil)
             return nil
         }
-
-        let body = createBody(dogUUID: dogUUID, dogTriggers: dogTriggers)
 
         return RequestUtils.genericPutRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body
+            body: createBody(dogUUID: dogUUID, dogTriggers: triggersToUpdate)
         ) { (result: ResponseResult<JSONResponseData>) in
-            for trigger in dogTriggers {
-                trigger.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
+            for triggerToUpdate in triggersToUpdate {
+                triggerToUpdate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
             guard result.status != .failureResponse else {
-                completionHandler(result.status, result.houndError)
+                completionHandler([], result.status, result.houndError)
+                return
+            }
+            
+            var bodies: [JSONResponseBody]?
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let json = data.toJSONResponseBody
+                    if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                        bodies = array
+                    }
+                    else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
+                        bodies = [single]
+                    }
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in TriggersRequest.create")
+                }
+            }
+
+            if let bodies = bodies {
+                // TODO API check if original object equals the object created by the server (note some values like createdDate/modifiedDate will be set custom by the server, so we need to override those locally as well)
+                let updatedTriggers = bodies.compactMap { body in return Trigger(fromBody: body, toOverride: nil)}
+                completionHandler(
+                    updatedTriggers,
+                    result.status,
+                    result.houndError
+                )
                 return
             }
 
-            completionHandler(result.status, result.houndError)
+            completionHandler([], result.status, result.houndError)
         }
     }
 
@@ -192,24 +232,11 @@ enum TriggersRequest {
             return nil
         }
 
-        let body: JSONRequestBody = {
-            var triggerBodies: [JSONRequestBody] = []
-            for UUID in triggerUUIDs {
-                var entry: JSONRequestBody = [:]
-                entry[Constant.Key.dogUUID.rawValue] = .string(dogUUID.uuidString)
-                entry[Constant.Key.triggerUUID.rawValue] = .string(UUID.uuidString)
-                triggerBodies.append(entry)
-            }
-            return [Constant.Key.dogTriggers.rawValue: .array(
-                triggerBodies.map { .object($0.compactMapValues { $0 }) }
-            )]
-        }()
-
         return RequestUtils.genericDeleteRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body
+            body: createBody(dogUUID: dogUUID, triggerUUIDs: triggerUUIDs)
         ) { (result: ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 for uuid in triggerUUIDs {

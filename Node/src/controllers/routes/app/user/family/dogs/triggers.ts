@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { getTriggerForTriggerUUID, getAllTriggersForDogUUID } from '../../../../../get/triggers/getTriggers.js';
+import { getTriggerForTriggerUUID, getAllTriggersForDogUUID, getTriggersForUUIDs } from '../../../../../get/triggers/getTriggers.js';
 
 import { createTriggersForTriggers } from '../../../../../create/triggers/createTriggers.js';
 
@@ -74,7 +74,7 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
       throw new HoundError('unauthTriggersDict missing', createTrigger, ERROR_CODES.VALUE.MISSING);
     }
 
-    const triggers: NotYetCreatedDogTriggersRow[] = [];
+    const toCreateTriggers: NotYetCreatedDogTriggersRow[] = [];
     unauthTriggersDict.forEach((unauthNewTriggerDict) => {
       const triggerUUID = formatUnknownString(unauthNewTriggerDict['triggerUUID'], LENGTH.TRIGGER.UUID);
       if (triggerUUID === undefined || triggerUUID === null) {
@@ -162,7 +162,7 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
         throw new HoundError('triggerAlarmCreatedCondition missing', createTrigger, ERROR_CODES.VALUE.MISSING);
       }
 
-      triggers.push({
+      toCreateTriggers.push({
         dogUUID: authDog.authDog.dogUUID,
         triggerUUID,
         triggerLogReactions,
@@ -180,9 +180,11 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
       });
     });
 
-    const results = await createTriggersForTriggers(databaseConnection, triggers);
+    await createTriggersForTriggers(databaseConnection, toCreateTriggers);
 
-    return res.locals.hound.sendSuccessResponse(({ legacy: { result: results }, data: { rows: triggers } }));
+    const results = await getTriggersForUUIDs(databaseConnection, toCreateTriggers.map((trigger) => trigger.triggerUUID), false);
+
+    return res.locals.hound.sendSuccessResponse(({ legacy: { result: results }, data: { rows: results } }));
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -203,7 +205,7 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
       throw new HoundError('authTriggers missing', updateTrigger, ERROR_CODES.VALUE.MISSING);
     }
 
-    const triggers: NotYetUpdatedDogTriggersRow[] = [];
+    const toUpdateTriggers: NotYetUpdatedDogTriggersRow[] = [];
     authTriggers.forEach((authTrigger) => {
       // validate trigger id against authTriggers
       const { triggerId } = authTrigger.authTrigger;
@@ -296,7 +298,7 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
         throw new HoundError('triggerAlarmCreatedCondition missing', updateTrigger, ERROR_CODES.VALUE.MISSING);
       }
 
-      triggers.push({
+      toUpdateTriggers.push({
         triggerId,
         triggerUUID,
         dogUUID,
@@ -315,10 +317,11 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
       });
     });
 
-    await updateTriggersForTriggers(databaseConnection, triggers);
+    await updateTriggersForTriggers(databaseConnection, toUpdateTriggers);
 
-    // TODO API return update triggers
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    const results = await getTriggersForUUIDs(databaseConnection, toUpdateTriggers.map((t) => t.triggerUUID), false);
+
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { rows: results } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -348,7 +351,6 @@ async function deleteTrigger(req: express.Request, res: express.Response): Promi
       authUserId,
     );
 
-    // TODO API return deleted trigger uuids
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {

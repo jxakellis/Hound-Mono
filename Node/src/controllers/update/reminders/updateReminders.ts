@@ -5,16 +5,10 @@ import { formatKnownString } from '../../../main/format/formatObject.js';
 import { updateReminderRecipientForReminder } from './updateReminderRecipient.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
-/**
- *  Queries the database to create a update reminder. If the query is successful, then returns the provided reminder
- *  If a problem is encountered, creates and throws custom error
- */
 async function updateReminderForReminder(
   databaseConnection: Queryable,
   reminder: NotYetUpdatedDogRemindersRow,
 ): Promise<void> {
-  // allow the editing of a reminderIsTriggerResult because of like snoozing and stuff
-
   const promises: Promise<unknown>[] = [];
 
   promises.push(databaseQuery(
@@ -56,10 +50,6 @@ async function updateReminderForReminder(
   await Promise.all(promises);
 }
 
-/**
- *  Queries the database to update multiple reminders. If the query is successful, then return the provided reminders
- *  If a problem is encountered, creates and throws custom error
- */
 async function updateRemindersForReminders(databaseConnection: Queryable, reminders: NotYetUpdatedDogRemindersRow[]): Promise<void> {
   const promises: Promise<void>[] = [];
   reminders.forEach((reminder) => promises.push(updateReminderForReminder(

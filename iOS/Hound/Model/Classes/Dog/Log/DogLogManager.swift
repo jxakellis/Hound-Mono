@@ -64,11 +64,11 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
     }
 
     /// Provide an array of dictionary literal of log properties to instantiate dogLogs. Provide a logManager to have the dogLogs add themselves into, update themselves in, or delete themselves from.
-    convenience init(fromLogBodies: [JSONResponseBody], dogLogManagerToOverride: DogLogManager?, parentDog: Dog?) {
-        self.init(logs: dogLogManagerToOverride?.dogLogs ?? [], parentDog: parentDog)
+    convenience init(fromBody: [JSONResponseBody], toOverride: DogLogManager?, parentDog: Dog?) {
+        self.init(logs: toOverride?.dogLogs ?? [], parentDog: parentDog)
 
-        for fromBody in fromLogBodies {
-            // Don't pull logId or logIsDeleted from logToOverride. A valid fromBody needs to provide this itself
+        for fromBody in fromBody {
+            // Don't pull logId or logIsDeleted from toOverride. A valid fromBody needs to provide this itself
             let logId: Int? = fromBody[Constant.Key.logId.rawValue] as? Int
             let logUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logUUID.rawValue] as? String)
             let logIsDeleted: Bool? = fromBody[Constant.Key.logIsDeleted.rawValue] as? Bool
@@ -83,7 +83,7 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
                 continue
             }
 
-            if let log = Log(fromBody: fromBody, logToOverride: findLog(logUUID: logUUID)) {
+            if let log = Log(fromBody: fromBody, toOverride: findLog(logUUID: logUUID)) {
                 _ = addLog(log: log, invokeDogTriggers: false)
             }
         }

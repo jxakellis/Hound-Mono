@@ -6,7 +6,7 @@ import { createDogForFamilyId } from '../../../../../create/dogs/createDogs.js';
 
 import { updateDogForDog } from '../../../../../update/dogs/updateDogs.js';
 
-import { markDogsDeletedForFamilyId } from '../../../../../delete/dogs/deleteDogs.js';
+import { markDogsDeletedForDogUUID } from '../../../../../delete/dogs/deleteDogs.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
 import { LENGTH } from '../../../../../../main/config/constants.js';
 import { formatDate, formatUnknownString } from '../../../../../../main/format/formatObject.js';
@@ -91,15 +91,16 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('dogName missing', createDog, ERROR_CODES.VALUE.MISSING);
     }
 
-    const dogId = await createDogForFamilyId(databaseConnection, {
+    await createDogForFamilyId(databaseConnection, {
       familyId: authFamilyId,
       dogUUID,
       dogName,
       dogCreatedBy: authUserId,
     });
 
-    // TODO API return dog created
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: dogId }, data: { id: dogId } });
+    const result = await getDogForDogUUID(databaseConnection, dogUUID, false, false);
+
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: result?.dogId }, data: { row: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -135,8 +136,9 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
       dogLastModifiedBy: authUserId,
     });
 
-    // TODO API return dog updated
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    const result = await getDogForDogUUID(databaseConnection, authDog.authDog.dogUUID, false, false);
+
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { row: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -161,9 +163,8 @@ async function deleteDog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('authDog missing', deleteDog, ERROR_CODES.VALUE.MISSING);
     }
 
-    await markDogsDeletedForFamilyId(databaseConnection, authFamilyId, authDog.authDog.dogUUID, authUserId);
+    await markDogsDeletedForDogUUID(databaseConnection, authFamilyId, authDog.authDog.dogUUID, authUserId);
 
-    // TODO API return dog deleted uuid
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {

@@ -12,7 +12,8 @@ import { getAllLogAttributeOptions } from '../../../controllers/get/types/getLog
 import { getAllMappingLogActionTypeLogAttributeType } from '../../../controllers/get/types/getMappingLogActionTypeLogAttributeType.js';
 
 async function getGlobalTypes(req: express.Request, res: express.Response): Promise<void> {
-  try {const { databaseConnection } = res.locals.hound;
+  try {
+    const { databaseConnection } = res.locals.hound;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', getGlobalTypes, ERROR_CODES.VALUE.MISSING);
     }

@@ -268,14 +268,14 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
 
     // When the add button is tapped, runs a series of checks. Makes sure the name and description of the dog is valid, and if so then passes information up chain of view controllers to DogsVC.
     @objc private func didTouchUpInsideSaveDog(_: Any) {
-        let dog = dogToUpdate ?? Dog()
-        guard dog.changeDogName(dogName: dogNameTextField.text) else {
+        let dogToCreateOrUpdate = dogToUpdate ?? Dog()
+        guard dogToCreateOrUpdate.changeDogName(dogName: dogNameTextField.text) else {
             HapticsManager.notification(.error)
             dogNameTextField.errorMessage = Constant.Error.DogError.dogNameMissing
             return
         }
 
-        dog.dogIcon = dogIconButton.imageView?.image
+        dogToCreateOrUpdate.dogIcon = dogIconButton.imageView?.image
 
         saveDogButton.isLoading = true
 
@@ -285,14 +285,14 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         let currentReminders = remindersView.dogReminders.dogReminders
         let currentTriggers = triggersView.dogTriggers.dogTriggers
 
-        let createdReminders = currentReminders.filter { $0.reminderId == nil }
-        let createdTriggers = currentTriggers.filter { $0.triggerId == nil }
+        let remindersToCreate = currentReminders.filter { $0.reminderId == nil }
+        let triggersToCreate = currentTriggers.filter { $0.triggerId == nil }
 
-        for reminder in createdReminders {
+        for reminder in remindersToCreate {
             reminder.resetForNextAlarm()
         }
 
-        let updatedReminders = currentReminders.filter { currentReminder in
+        let remindersToUpdate = currentReminders.filter { currentReminder in
             // The reminder needs to have already been created on the Hound server
             guard currentReminder.reminderId != nil else {
                 return false
@@ -306,7 +306,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
             // If current reminder is different that its corresponding initial reminder, then its been updated
             return currentReminder != initialReminder
         }
-        let updatedTriggers = currentTriggers.filter { currentTrigger in
+        let triggersToUpdate = currentTriggers.filter { currentTrigger in
             guard currentTrigger.triggerId != nil else {
                 return false
             }
@@ -315,23 +315,20 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
             }
             return currentTrigger != initialTrigger
         }
-
-        for updatedReminder in updatedReminders {
+        for reminderToUpdate in remindersToUpdate {
             // updated reminder could have had its timing updating, so resetForNextAlarm to clear skippedDate, snoozing, etc.
-            updatedReminder.resetForNextAlarm()
+            reminderToUpdate.resetForNextAlarm()
         }
 
-        // looks for reminders that were present in initialReminders but not in currentReminders
-        let deletedReminders = initialReminders.filter { initialReminder in
+        let remindersToDelete = initialReminders.filter { initialReminder in
             // The reminder needs to have already been created on the Hound server
             guard initialReminder.reminderId != nil else {
                 return false
             }
 
-            // Only include reminders that no longer exist in currentReminders
             return currentReminders.contains(where: { $0.reminderUUID == initialReminder.reminderUUID }) == false
         }
-        let deletedTriggers = initialTriggers.filter { initialTrigger in
+        let triggersToDelete = initialTriggers.filter { initialTrigger in
             guard initialTrigger.triggerId != nil else {
                 return false
             }
@@ -339,20 +336,19 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         }
 
         guard dogToUpdate != nil else {
-            // not updating, therefore the dog is being created new and the reminders are too
-            DogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dog: dog) { responseStatusDogCreate, _ in
-                guard responseStatusDogCreate != .failureResponse else {
+            DogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dog: dogToCreateOrUpdate) { createdDog, responseStatusDogCreate, _ in
+                guard responseStatusDogCreate != .failureResponse, let createdDog = createdDog else {
                     self.saveDogButton.isLoading = false
                     return
                 }
-
-                self.dogManager?.addDog(dog: dog)
+                
+                self.dogManager?.addDog(dog: createdDog)
 
                 var numTasks = 0
-                if createdReminders.count >= 1 {
+                if remindersToCreate.count >= 1 {
                     numTasks += 1
                 }
-                if createdTriggers.count >= 1 {
+                if triggersToCreate.count >= 1 {
                     numTasks += 1
                 }
 
@@ -377,23 +373,26 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
                     self.dismiss(animated: true)
                 } failedTaskCompletionHandler: {
                     self.saveDogButton.isLoading = false
+                    if let dogManager = self.dogManager {
+                        self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
+                    }
                 }
 
-                if createdReminders.count >= 1 {
-                    RemindersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogReminders: createdReminders) { responseStatusReminderCreate, _ in
+                if remindersToCreate.count >= 1 {
+                    RemindersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: createdDog.dogUUID, dogReminders: remindersToCreate) { createdReminders, responseStatusReminderCreate, _ in
                         guard responseStatusReminderCreate != .failureResponse else {
                             return
                         }
-                        dog.dogReminders.addReminders(reminders: createdReminders)
+                        createdDog.dogReminders.addReminders(reminders: createdReminders)
                         completionTracker.completedTask()
                     }
                 }
-                if createdTriggers.count >= 1 {
-                    TriggersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogTriggers: createdTriggers) { responseStatusTriggerCreate, _ in
+                if triggersToCreate.count >= 1 {
+                    TriggersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: createdDog.dogUUID, dogTriggers: triggersToCreate) { createdTriggers, responseStatusTriggerCreate, _ in
                         guard responseStatusTriggerCreate != .failureResponse else {
                             return
                         }
-                        dog.dogTriggers.addTriggers(dogTriggers: createdTriggers)
+                        createdDog.dogTriggers.addTriggers(dogTriggers: createdTriggers)
                         completionTracker.completedTask()
                     }
                 }
@@ -401,104 +400,102 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
             return
         }
 
-        // dog + created reminders + updated reminders + deleted reminders
         let numberOfTasks = {
-            // first task is dog update
             var numberOfTasks = 1
-            if createdReminders.count >= 1 {
+            if remindersToCreate.count >= 1 {
                 numberOfTasks += 1
             }
-            if updatedReminders.count >= 1 {
+            if remindersToUpdate.count >= 1 {
                 numberOfTasks += 1
             }
-            if deletedReminders.count >= 1 {
+            if remindersToDelete.count >= 1 {
                 numberOfTasks += 1
             }
-            if createdTriggers.count >= 1 {
+            if triggersToCreate.count >= 1 {
                 numberOfTasks += 1
             }
-            if updatedTriggers.count >= 1 {
+            if triggersToUpdate.count >= 1 {
                 numberOfTasks += 1
             }
-            if deletedTriggers.count >= 1 {
+            if triggersToDelete.count >= 1 {
                 numberOfTasks += 1
             }
             return numberOfTasks
         }()
 
         let completionTracker = CompletionTracker(numberOfTasks: numberOfTasks) {
-            // everytime a task completes, update the dog manager so everything else updates
+            // do nothing when an individual task completes
+        } completedAllTasksCompletionHandler: {
+            self.saveDogButton.isLoading = false
             if let dogManager = self.dogManager {
                 self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
             }
-        } completedAllTasksCompletionHandler: {
-            // when everything completes, close the page
-            self.saveDogButton.isLoading = false
             HapticsManager.notification(.success)
             self.dismiss(animated: true)
         } failedTaskCompletionHandler: {
-            // if a problem is encountered, then just stop the indicator
             self.saveDogButton.isLoading = false
+            if let dogManager = self.dogManager {
+                self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
+            }
         }
 
-        // first query to update the dog itself (independent of any reminders)
-        DogsRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dog: dog) { responseStatusDogUpdate, _ in
-            guard responseStatusDogUpdate != .failureResponse else {
+        DogsRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dog: dogToCreateOrUpdate) { updatedDog, responseStatusDogUpdate, _ in
+            guard responseStatusDogUpdate != .failureResponse, let updatedDog = updatedDog else {
                 completionTracker.failedTask()
                 return
             }
 
-            // Updated dog
-            self.dogManager?.addDog(dog: dog)
+            self.dogManager?.addDog(dog: updatedDog)
+            
             completionTracker.completedTask()
 
-            if createdReminders.count >= 1 {
-                RemindersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogReminders: createdReminders) { responseStatusReminderCreate, _ in
+            if remindersToCreate.count >= 1 {
+                RemindersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: updatedDog.dogUUID, dogReminders: remindersToCreate) { createdReminders, responseStatusReminderCreate, _ in
                     guard responseStatusReminderCreate != .failureResponse else {
                         completionTracker.failedTask()
                         return
                     }
-                    dog.dogReminders.addReminders(reminders: createdReminders)
+                    updatedDog.dogReminders.addReminders(reminders: createdReminders)
                     completionTracker.completedTask()
                 }
             }
-            if createdTriggers.count >= 1 {
-                TriggersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogTriggers: createdTriggers) { responseStatusTriggerCreate, _ in
+            if triggersToCreate.count >= 1 {
+                TriggersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: updatedDog.dogUUID, dogTriggers: triggersToCreate) { createdTriggers, responseStatusTriggerCreate, _ in
                     guard responseStatusTriggerCreate != .failureResponse else {
                         completionTracker.failedTask()
                         return
                     }
-                    dog.dogTriggers.addTriggers(dogTriggers: createdTriggers)
+                    updatedDog.dogTriggers.addTriggers(dogTriggers: createdTriggers)
                     completionTracker.completedTask()
                 }
             }
 
-            if updatedReminders.count >= 1 {
-                RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogReminders: updatedReminders) { responseStatusReminderUpdate, _ in
+            if remindersToUpdate.count >= 1 {
+                RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: updatedDog.dogUUID, dogReminders: remindersToUpdate) { updatedReminders, responseStatusReminderUpdate, _ in
                     guard responseStatusReminderUpdate != .failureResponse else {
                         completionTracker.failedTask()
                         return
                     }
-                    dog.dogReminders.addReminders(reminders: updatedReminders)
+                    updatedDog.dogReminders.addReminders(reminders: updatedReminders)
                     completionTracker.completedTask()
                 }
             }
-            if updatedTriggers.count >= 1 {
-                TriggersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogTriggers: updatedTriggers) { responseStatusTriggerUpdate, _ in
+            if triggersToUpdate.count >= 1 {
+                TriggersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: updatedDog.dogUUID, dogTriggers: triggersToUpdate) { updatedTriggers, responseStatusTriggerUpdate, _ in
                     guard responseStatusTriggerUpdate != .failureResponse else {
                         completionTracker.failedTask()
                         return
                     }
-                    dog.dogTriggers.addTriggers(dogTriggers: updatedTriggers)
+                    updatedDog.dogTriggers.addTriggers(dogTriggers: updatedTriggers)
                     completionTracker.completedTask()
                 }
             }
 
-            if deletedReminders.count >= 1 {
+            if remindersToDelete.count >= 1 {
                 RemindersRequest.delete(
                     errorAlert: .automaticallyAlertOnlyForFailure,
-                    dogUUID: dog.dogUUID,
-                    reminderUUIDs: deletedReminders.map { reminder in
+                    dogUUID: updatedDog.dogUUID,
+                    reminderUUIDs: remindersToDelete.map { reminder in
                         reminder.reminderUUID
                     }
                 ) { responseStatusReminderDelete, _ in
@@ -506,17 +503,17 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
                         completionTracker.failedTask()
                         return
                     }
-                    for deletedReminder in deletedReminders {
-                        dog.dogReminders.removeReminder(reminderUUID: deletedReminder.reminderUUID)
+                    for reminderToDelete in remindersToDelete {
+                        updatedDog.dogReminders.removeReminder(reminderUUID: reminderToDelete.reminderUUID)
                     }
                     completionTracker.completedTask()
                 }
             }
-            if deletedTriggers.count >= 1 {
+            if triggersToDelete.count >= 1 {
                 TriggersRequest.delete(
                     errorAlert: .automaticallyAlertOnlyForFailure,
-                    dogUUID: dog.dogUUID,
-                    triggerUUIDs: deletedTriggers.map { trigger in
+                    dogUUID: updatedDog.dogUUID,
+                    triggerUUIDs: triggersToDelete.map { trigger in
                         trigger.triggerUUID
                     }
                 ) { responseStatusTriggerDelete, _ in
@@ -524,8 +521,8 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
                         completionTracker.failedTask()
                         return
                     }
-                    for deletedTrigger in deletedTriggers {
-                        dog.dogTriggers.removeTrigger(triggerUUID: deletedTrigger.triggerUUID)
+                    for triggerToDelete in triggersToDelete {
+                        updatedDog.dogTriggers.removeTrigger(triggerUUID: triggerToDelete.triggerUUID)
                     }
                     completionTracker.completedTask()
                 }

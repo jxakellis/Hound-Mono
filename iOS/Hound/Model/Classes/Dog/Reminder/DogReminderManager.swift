@@ -58,11 +58,11 @@ final class DogReminderManager: NSObject, NSCoding, NSCopying {
     }
 
     /// Provide an array of dictionary literal of reminder properties to instantiate dogReminders. Provide a reminderManager to have the dogReminders add themselves into, update themselves in, or delete themselves from.
-    convenience init(fromReminderBodies: [JSONResponseBody], dogReminderManagerToOverride: DogReminderManager?) {
-        self.init(reminders: dogReminderManagerToOverride?.dogReminders ?? [])
+    convenience init(fromBody: [JSONResponseBody], toOverride: DogReminderManager?) {
+        self.init(reminders: toOverride?.dogReminders ?? [])
 
-        for fromBody in fromReminderBodies {
-            // Don't pull properties from reminderToOverride. A valid fromBody needs to provide this itself
+        for fromBody in fromBody {
+            // Don't pull properties from toOverride. A valid fromBody needs to provide this itself
             let reminderId = fromBody[Constant.Key.reminderId.rawValue] as? Int
             let reminderUUID = UUID.fromString(UUIDString: fromBody[Constant.Key.reminderUUID.rawValue] as? String)
             let reminderIsDeleted = fromBody[Constant.Key.reminderIsDeleted.rawValue] as? Bool
@@ -77,7 +77,7 @@ final class DogReminderManager: NSObject, NSCoding, NSCopying {
                 continue
             }
 
-            if let reminder = Reminder(fromBody: fromBody, reminderToOverride: findReminder(reminderUUID: reminderUUID)) {
+            if let reminder = Reminder(fromBody: fromBody, toOverride: findReminder(reminderUUID: reminderUUID)) {
                 addReminder(reminder: reminder)
             }
         }

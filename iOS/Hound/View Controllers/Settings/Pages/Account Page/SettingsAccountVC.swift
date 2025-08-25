@@ -175,10 +175,10 @@ final class SettingsAccountVC: HoundScrollViewController {
         LocalConfiguration.previousDogManagerSynchronization = nil
         redownloadDataButton.isLoading = true
 
-        DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogManager: DogManager()) { dogManager, responseStatus, _ in
+        DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogManager: DogManager()) { fetchedDogManager, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 self.redownloadDataButton.isLoading = false
-                guard responseStatus != .failureResponse, let dogManager = dogManager else {
+                guard responseStatus != .failureResponse, let fetchedDogManager = fetchedDogManager else {
                     // Revert previousDogManagerSynchronization previous value. This is necessary as we circumvented the DogsRequest automatic handling of it to allow us to retrieve all entries.
                     LocalConfiguration.previousDogManagerSynchronization = currentUserConfigurationPreviousDogManagerSynchronization
                     return
@@ -195,7 +195,7 @@ final class SettingsAccountVC: HoundScrollViewController {
                 }
 
                 // successful query to fully redownload the dogManager, no need to mess with previousDogManagerSynchronization as that is automatically handled
-                self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
+                self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: fetchedDogManager)
             }
         }
     }

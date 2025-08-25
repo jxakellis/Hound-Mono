@@ -2,21 +2,6 @@ import { databaseQuery } from '../../../main/database/databaseQuery.js';
 import type { Queryable } from '../../../main/types/Queryable.js';
 import { transactionLinksColumns, type TransactionLinksRow } from '../../../main/types/rows/TransactionLinkRow.js';
 
-async function getTransactionLinkForTransactionId(
-  databaseConnection: Queryable,
-  transactionId: number,
-): Promise<TransactionLinksRow | undefined> {
-  const result = await databaseQuery<TransactionLinksRow[]>(
-    databaseConnection,
-    `SELECT ${transactionLinksColumns}
-           FROM transactionLinks tl
-          WHERE tl.transactionId = ?
-          LIMIT 1`,
-    [transactionId],
-  );
-  return result.safeIndex(0);
-}
-
 async function getTransactionLinksForTransactionIds(
   databaseConnection: Queryable,
   transactionIds: number[],
@@ -32,6 +17,13 @@ async function getTransactionLinksForTransactionIds(
     [transactionIds],
   );
   return results;
+}
+
+async function getTransactionLinkForTransactionId(
+  databaseConnection: Queryable,
+  transactionId: number,
+): Promise<TransactionLinksRow | undefined> {
+  return (await getTransactionLinksForTransactionIds(databaseConnection, [transactionId])).safeIndex(0);
 }
 
 async function getTransactionLinksForUserId(

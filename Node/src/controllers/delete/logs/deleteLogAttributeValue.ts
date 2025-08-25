@@ -1,16 +1,5 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 
-async function deleteSingleLogAttributeValue(
-  databaseConnection: Queryable,
-  attributeValueId: number,
-): Promise<void> {
-  await databaseQuery(
-    databaseConnection,
-    'DELETE FROM dogLogAttributeValue WHERE attributeValueId = ?',
-    [attributeValueId],
-  );
-}
-
 async function deleteMultipleLogAttributeValues(
   databaseConnection: Queryable,
   attributeValueIds: number[],
@@ -21,6 +10,13 @@ async function deleteMultipleLogAttributeValues(
     'DELETE FROM dogLogAttributeValue WHERE attributeValueId IN (?)',
     [attributeValueIds],
   );
+}
+
+async function deleteSingleLogAttributeValue(
+  databaseConnection: Queryable,
+  attributeValueId: number,
+): Promise<void> {
+  await deleteMultipleLogAttributeValues(databaseConnection, [attributeValueId]);
 }
 
 export {

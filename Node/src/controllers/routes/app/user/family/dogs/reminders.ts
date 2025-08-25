@@ -1,7 +1,7 @@
 import express from 'express';
 import { createAlarmNotificationForFamily } from '../../../../../../main/tools/notifications/alarm/createAlarmNotification.js';
 
-import { getReminderForReminderUUID, getAllRemindersForDogUUID } from '../../../../../get/reminders/getReminders.js';
+import { getReminderForReminderUUID, getAllRemindersForDogUUID, getRemindersForUUIDs } from '../../../../../get/reminders/getReminders.js';
 
 import { createMultipleReminders } from '../../../../../create/reminders/createReminders.js';
 
@@ -75,7 +75,7 @@ async function createReminder(req: express.Request, res: express.Response): Prom
       throw new HoundError('unauthRemindersDict missing', createReminder, ERROR_CODES.VALUE.MISSING);
     }
 
-    const reminders: NotYetCreatedDogRemindersRow[] = [];
+    const toCreateReminders: NotYetCreatedDogRemindersRow[] = [];
     const familyMembers = await getFamilyMembersForFamilyId(databaseConnection, authFamilyId);
     const defaultUserIds = familyMembers.map((fm) => fm.userId);
 
@@ -192,7 +192,7 @@ async function createReminder(req: express.Request, res: express.Response): Prom
         throw new HoundError('reminderTimeZone missing', createReminder, ERROR_CODES.VALUE.MISSING);
       }
 
-      reminders.push({
+      toCreateReminders.push({
         dogUUID: authDog.authDog.dogUUID,
         reminderUUID,
         reminderActionTypeId,
@@ -225,9 +225,10 @@ async function createReminder(req: express.Request, res: express.Response): Prom
       });
     });
 
-    const results = await createMultipleReminders(databaseConnection, reminders);
+    await createMultipleReminders(databaseConnection, toCreateReminders);
 
-    // create was successful, so we can create all the alarm notifications
+    const results = await getRemindersForUUIDs(databaseConnection, toCreateReminders.map((reminder) => reminder.reminderUUID), false);
+
     results.forEach((result) => {
       createAlarmNotificationForFamily(
         authFamilyId,
@@ -257,7 +258,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
       throw new HoundError('authReminders missing', updateReminder, ERROR_CODES.VALUE.MISSING);
     }
 
-    const reminders: NotYetUpdatedDogRemindersRow[] = [];
+    const toUpdateReminders: NotYetUpdatedDogRemindersRow[] = [];
 
     authReminders.forEach((authReminder) => {
       // validate reminder id against authReminders
@@ -371,7 +372,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
         throw new HoundError('reminderTimeZone missing', updateReminder, ERROR_CODES.VALUE.MISSING);
       }
 
-      reminders.push({
+      toUpdateReminders.push({
         reminderId,
         reminderUUID,
         dogUUID,
@@ -405,10 +406,11 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
       });
     });
 
-    await updateRemindersForReminders(databaseConnection, reminders);
+    await updateRemindersForReminders(databaseConnection, toUpdateReminders);
 
-    // update was successful, so we can create all new alarm notifications
-    reminders.forEach((reminder) => {
+    const results = await getRemindersForUUIDs(databaseConnection, toUpdateReminders.map((r) => r.reminderUUID), false);
+
+    results.forEach((reminder) => {
       createAlarmNotificationForFamily(
         authFamilyId,
         reminder.reminderUUID,
@@ -416,8 +418,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
       );
     });
 
-    // TODO API return updated reminders
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { rows: results } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -448,7 +449,6 @@ async function deleteReminder(req: express.Request, res: express.Response): Prom
       authUserId,
     );
 
-    // TODO API return deleted reminder uuids
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {

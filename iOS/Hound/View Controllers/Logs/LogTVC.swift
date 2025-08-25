@@ -133,28 +133,26 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
 
         let likeAction = UIAction { [weak self] _ in
             guard let self = self else { return }
-            guard let dogUUID = self.dogUUID, let log = self.log else { return }
+            guard let dogUUID = self.dogUUID, let logToUpdate = self.log else { return }
             guard let userId = UserInformation.userId else { return }
 
             HapticsManager.selectionChanged()
 
-            let currentlyLiked = log.likedByUserIds.contains(userId)
-            log.setLogLike(!currentlyLiked)
-            delegate?.didUpdateLogLikes(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, log: log)
+            let currentlyLiked = logToUpdate.likedByUserIds.contains(userId)
+            logToUpdate.setLogLike(!currentlyLiked)
+            delegate?.didUpdateLogLikes(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, log: logToUpdate)
             updateLikeButtonBadge(animated: true)
 
             button.isEnabled = false
-            LogsRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogLogs: [log]) { responseStatus, _ in
+            LogsRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogLogs: [logToUpdate]) { updatedLogs, responseStatus, _ in
                 button.isEnabled = true
-                // if success response or no response, then its fine and acceptable (offline mode can handle it)
-                guard responseStatus == .failureResponse else {
+                guard responseStatus != .failureResponse, let updatedLog = updatedLogs.first else {
+                    // undo the like b/c it failed
+                    logToUpdate.setLogLike(currentlyLiked)
+                    self.delegate?.didUpdateLogLikes(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, log: logToUpdate)
+                    self.updateLikeButtonBadge(animated: true)
                     return
                 }
-
-                // undo the like b/c it failed
-                log.setLogLike(currentlyLiked)
-                self.delegate?.didUpdateLogLikes(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, log: log)
-                self.updateLikeButtonBadge(animated: true)
             }
         }
 

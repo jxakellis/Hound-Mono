@@ -340,8 +340,8 @@ final class Log: NSObject, NSCoding, NSCopying {
     }
 
     /// Provide a dictionary literal of log properties to instantiate log. Optionally, provide a log to override with new properties from fromBody.
-    convenience init?(fromBody: JSONResponseBody, logToOverride: Log?) {
-        // Don't pull logId or logIsDeleted from logToOverride. A valid fromBody needs to provide this itself
+    convenience init?(fromBody: JSONResponseBody, toOverride: Log?) {
+        // Don't pull logId or logIsDeleted from toOverride. A valid fromBody needs to provide this itself
         let logId: Int? = fromBody[Constant.Key.logId.rawValue] as? Int
         let logUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logUUID.rawValue] as? String)
         let logCreated: Date? = (fromBody[Constant.Key.logCreated.rawValue] as? String)?.formatISO8601IntoDate()
@@ -358,71 +358,71 @@ final class Log: NSObject, NSCoding, NSCopying {
         let logLastModified: Date? = (fromBody[Constant.Key.logLastModified.rawValue] as? String)?.formatISO8601IntoDate()
 
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer server update takes precedence over our offline update
-        if let logToOverride = logToOverride, let initialAttemptedSyncDate = logToOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= logLastModified ?? logCreated {
+        if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= logLastModified ?? logCreated {
             self.init(
-                logId: logToOverride.logId,
-                logUUID: logToOverride.logUUID,
-                logCreated: logToOverride.logCreated,
-                logCreatedBy: logToOverride.logCreatedBy,
-                logLastModified: logToOverride.logLastModified,
-                logLastModifiedBy: logToOverride.logLastModifiedBy,
-                logActionTypeId: logToOverride.logActionTypeId,
-                logCustomActionName: logToOverride.logCustomActionName,
-                logStartDate: logToOverride.logStartDate,
-                logEndDate: logToOverride.logEndDate,
-                logNote: logToOverride.logNote,
-                logUnitTypeId: logToOverride.logUnitTypeId,
-                logNumberOfUnits: logToOverride.logNumberOfLogUnits,
-                logCreatedByReminderUUID: logToOverride.logCreatedByReminderUUID,
-                likedByUserIds: logToOverride.likedByUserIds,
-                attributeValues: logToOverride.attributeValues,
-                offlineModeComponents: logToOverride.offlineModeComponents
+                logId: toOverride.logId,
+                logUUID: toOverride.logUUID,
+                logCreated: toOverride.logCreated,
+                logCreatedBy: toOverride.logCreatedBy,
+                logLastModified: toOverride.logLastModified,
+                logLastModifiedBy: toOverride.logLastModifiedBy,
+                logActionTypeId: toOverride.logActionTypeId,
+                logCustomActionName: toOverride.logCustomActionName,
+                logStartDate: toOverride.logStartDate,
+                logEndDate: toOverride.logEndDate,
+                logNote: toOverride.logNote,
+                logUnitTypeId: toOverride.logUnitTypeId,
+                logNumberOfUnits: toOverride.logNumberOfLogUnits,
+                logCreatedByReminderUUID: toOverride.logCreatedByReminderUUID,
+                likedByUserIds: toOverride.likedByUserIds,
+                attributeValues: toOverride.attributeValues,
+                offlineModeComponents: toOverride.offlineModeComponents
             )
             return
         }
 
-        // if the log is the same, then we pull values from logToOverride
+        // if the log is the same, then we pull values from toOverride
         // if the log is updated, then we pull values from fromBody
-        let logCreatedBy = fromBody[Constant.Key.logCreatedBy.rawValue] as? String ?? logToOverride?.logCreatedBy
-        let logLastModifiedBy: String? = fromBody[Constant.Key.logLastModifiedBy.rawValue] as? String ?? logToOverride?.logLastModifiedBy
+        let logCreatedBy = fromBody[Constant.Key.logCreatedBy.rawValue] as? String ?? toOverride?.logCreatedBy
+        let logLastModifiedBy: String? = fromBody[Constant.Key.logLastModifiedBy.rawValue] as? String ?? toOverride?.logLastModifiedBy
 
-        let logActionTypeId: Int? = fromBody[Constant.Key.logActionTypeId.rawValue] as? Int ?? logToOverride?.logActionTypeId
+        let logActionTypeId: Int? = fromBody[Constant.Key.logActionTypeId.rawValue] as? Int ?? toOverride?.logActionTypeId
 
-        let logCustomActionName: String? = fromBody[Constant.Key.logCustomActionName.rawValue] as? String ?? logToOverride?.logCustomActionName
+        let logCustomActionName: String? = fromBody[Constant.Key.logCustomActionName.rawValue] as? String ?? toOverride?.logCustomActionName
 
         let logStartDate: Date? = {
             if let logStartDateString = fromBody[Constant.Key.logStartDate.rawValue] as? String {
                 return logStartDateString.formatISO8601IntoDate()
             }
             return nil
-        }() ?? logToOverride?.logStartDate
+        }() ?? toOverride?.logStartDate
 
         let logEndDate: Date? = {
             if let logEndDateString = fromBody[Constant.Key.logEndDate.rawValue] as? String {
                 return logEndDateString.formatISO8601IntoDate()
             }
             return nil
-        }() ?? logToOverride?.logEndDate
+        }() ?? toOverride?.logEndDate
 
-        let logNote: String? = fromBody[Constant.Key.logNote.rawValue] as? String ?? logToOverride?.logNote
+        let logNote: String? = fromBody[Constant.Key.logNote.rawValue] as? String ?? toOverride?.logNote
 
-        let logUnitTypeId: Int? = fromBody[Constant.Key.logUnitTypeId.rawValue] as? Int ?? logToOverride?.logUnitTypeId
+        let logUnitTypeId: Int? = fromBody[Constant.Key.logUnitTypeId.rawValue] as? Int ?? toOverride?.logUnitTypeId
 
-        let logNumberOfLogUnits: Double? = fromBody[Constant.Key.logNumberOfLogUnits.rawValue] as? Double ?? logToOverride?.logNumberOfLogUnits
-        let logCreatedByReminderUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logCreatedByReminderUUID.rawValue] as? String) ?? logToOverride?.logCreatedByReminderUUID
+        let logNumberOfLogUnits: Double? = fromBody[Constant.Key.logNumberOfLogUnits.rawValue] as? Double ?? toOverride?.logNumberOfLogUnits
+        let logCreatedByReminderUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logCreatedByReminderUUID.rawValue] as? String) ?? toOverride?.logCreatedByReminderUUID
 
         let likedByUserIds: Set<String>? = {
             if let arr = fromBody[Constant.Key.logLikedByUserIds.rawValue] as? [String] {
                 return Set(arr)
             }
-            return logToOverride?.likedByUserIds
+            return toOverride?.likedByUserIds
         }()
 
         let attributeValues: [LogAttributeValue]? = {
             if let arr = fromBody[Constant.Key.logAttributeValues.rawValue] as? [JSONResponseBody] {
                 return arr.compactMap { LogAttributeValue(fromBody: $0) }
             }
-            return logToOverride?.attributeValues
+            return toOverride?.attributeValues
         }()
 
         self.init(

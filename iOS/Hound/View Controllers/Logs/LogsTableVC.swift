@@ -164,12 +164,12 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         DogsRequest.get(
             errorAlert: .automaticallyAlertOnlyForFailure,
             dogManager: dogManager
-        ) { newDogManager, responseStatus, _ in
+        ) { fetchedDogManager, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 // End refresh animation first to avoid visual glitch
                 self.tableView.refreshControl?.endRefreshing()
 
-                guard responseStatus != .failureResponse, let newDogManager = newDogManager else {
+                guard responseStatus != .failureResponse, let fetchedDogManager = fetchedDogManager else {
                     return
                 }
 
@@ -193,7 +193,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
 
                 self.setDogManager(
                     sender: Sender(source: self, lastLocation: self),
-                    dogManager: newDogManager
+                    dogManager: fetchedDogManager
                 )
             }
         }
@@ -376,14 +376,14 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     }
 
     override func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
-        let (dogUUID, log) = allLogsGroupedByDate[indexPath.section][indexPath.row]
+        let (dogUUID, logToGet) = allLogsGroupedByDate[indexPath.section][indexPath.row]
 
         PresentationManager.beginFetchingInformationIndicator()
         LogsRequest.get(
             errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: dogUUID,
-            log: log
-        ) { responseLog, responseStatus, _ in
+            log: logToGet
+        ) { fetchedLog, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 self.tableView.deselectRow(at: indexPath, animated: true)
 
@@ -391,9 +391,8 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                     return
                 }
 
-                guard let responseLog = responseLog else {
-                    // Log was deleted on server; update local manager
-                    self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.removeLog(logUUID: log.logUUID)
+                guard let fetchedLog = fetchedLog else {
+                    self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.removeLog(logUUID: logToGet.logUUID)
                     self.setDogManager(
                         sender: Sender(source: self, lastLocation: self),
                         dogManager: self.dogManager
@@ -401,7 +400,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                     return
                 }
 
-                self.delegate?.didSelectLog(dogUUID: dogUUID, log: responseLog)
+                self.delegate?.didSelectLog(dogUUID: dogUUID, log: fetchedLog)
             }
         }
     }

@@ -188,8 +188,8 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     }
 
     /// Provide a dictionary literal of dog properties to instantiate dog. Optionally, provide a dog to override with new properties from fromBody.
-    convenience init?(fromBody: JSONResponseBody, dogToOverride: Dog?) {
-        // Don't pull dogId or dogIsDeleted from dogToOverride. A valid fromBody needs to provide this itself
+    convenience init?(fromBody: JSONResponseBody, toOverride: Dog?) {
+        // Don't pull dogId or dogIsDeleted from toOverride. A valid fromBody needs to provide this itself
         let dogId: Int? = fromBody[Constant.Key.dogId.rawValue] as? Int
         let dogUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.dogUUID.rawValue] as? String)
         let dogCreated: Date? = (fromBody[Constant.Key.dogCreated.rawValue] as? String)?.formatISO8601IntoDate()
@@ -206,52 +206,52 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let dogLastModified: Date? = (fromBody[Constant.Key.dogLastModified.rawValue] as? String)?.formatISO8601IntoDate()
 
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer update takes precedence over our update
-        if let dogToOverride = dogToOverride, let initialAttemptedSyncDate = dogToOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= dogLastModified ?? dogCreated {
+        if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= dogLastModified ?? dogCreated {
             self.init(
-                dogId: dogToOverride.dogId,
-                dogUUID: dogToOverride.dogUUID,
-                dogName: dogToOverride.dogName,
-                dogCreated: dogToOverride.dogCreated,
-                dogCreatedBy: dogToOverride.dogCreatedBy,
-                dogLastModified: dogToOverride.dogLastModified,
-                dogLastModifiedBy: dogToOverride.dogLastModifiedBy,
-                dogReminders: dogToOverride.dogReminders,
-                dogLogs: dogToOverride.dogLogs,
-                dogTriggers: dogToOverride.dogTriggers,
-                offlineModeComponents: dogToOverride.offlineModeComponents
+                dogId: toOverride.dogId,
+                dogUUID: toOverride.dogUUID,
+                dogName: toOverride.dogName,
+                dogCreated: toOverride.dogCreated,
+                dogCreatedBy: toOverride.dogCreatedBy,
+                dogLastModified: toOverride.dogLastModified,
+                dogLastModifiedBy: toOverride.dogLastModifiedBy,
+                dogReminders: toOverride.dogReminders,
+                dogLogs: toOverride.dogLogs,
+                dogTriggers: toOverride.dogTriggers,
+                offlineModeComponents: toOverride.offlineModeComponents
             )
             return
         }
 
-        // if the dog is the same, then we pull values from dogToOverride
+        // if the dog is the same, then we pull values from toOverride
         // if the dog is updated, then we pull values from fromBody
-        let dogCreatedBy: String? = fromBody[Constant.Key.dogCreatedBy.rawValue] as? String ?? dogToOverride?.dogCreatedBy
-        let dogLastModifiedBy: String? = fromBody[Constant.Key.dogLastModifiedBy.rawValue] as? String ?? dogToOverride?.dogLastModifiedBy
-        let dogName: String? = fromBody[Constant.Key.dogName.rawValue] as? String ?? dogToOverride?.dogName
+        let dogCreatedBy: String? = fromBody[Constant.Key.dogCreatedBy.rawValue] as? String ?? toOverride?.dogCreatedBy
+        let dogLastModifiedBy: String? = fromBody[Constant.Key.dogLastModifiedBy.rawValue] as? String ?? toOverride?.dogLastModifiedBy
+        let dogName: String? = fromBody[Constant.Key.dogName.rawValue] as? String ?? toOverride?.dogName
 
         let dogReminders: DogReminderManager? = {
             guard let reminderBodies = fromBody[Constant.Key.dogReminders.rawValue] as? [JSONResponseBody] else {
-                return nil
+                return toOverride?.dogReminders
             }
 
-            return DogReminderManager(fromReminderBodies: reminderBodies, dogReminderManagerToOverride: dogToOverride?.dogReminders)
+            return DogReminderManager(fromBody: reminderBodies, toOverride: toOverride?.dogReminders)
         }()
 
         let dogLogs: DogLogManager? = {
             guard let logBodies = fromBody[Constant.Key.dogLogs.rawValue] as? [JSONResponseBody] else {
-                return nil
+                return toOverride?.dogLogs
             }
 
             // delegate is set to nil, as it is set in the init method
-            return DogLogManager(fromLogBodies: logBodies, dogLogManagerToOverride: dogToOverride?.dogLogs, parentDog: nil)
+            return DogLogManager(fromBody: logBodies, toOverride: toOverride?.dogLogs, parentDog: nil)
         }()
 
         let dogTriggers: DogTriggerManager? = {
             guard let triggerBodies = fromBody[Constant.Key.dogTriggers.rawValue] as? [JSONResponseBody] else {
-                return nil
+                return toOverride?.dogTriggers
             }
 
-            return DogTriggerManager(fromTriggerBodies: triggerBodies, dogTriggerManagerToOverride: dogToOverride?.dogTriggers)
+            return DogTriggerManager(fromBody: triggerBodies, toOverride: toOverride?.dogTriggers)
         }()
 
         self.init(

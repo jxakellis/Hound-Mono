@@ -4,10 +4,6 @@ import { updateTriggerLogReactionForTrigger } from './updateTriggerLogReaction.j
 import { updateTriggerReminderResultForTrigger } from './updateTriggerReminderResult.js';
 import { updateTriggerActivationForTrigger } from './updateTriggerActivation.js';
 
-/**
- *  Queries the database to update a single trigger and its reactions.
- *  Computes diffs rather than deleting all rows.
- */
 async function updateTriggerForTrigger(
   databaseConnection: Queryable,
   trigger: NotYetUpdatedDogTriggersRow,
@@ -50,9 +46,6 @@ async function updateTriggerForTrigger(
   await Promise.all(promises);
 }
 
-/**
-   *  Queries the database to update multiple triggers and their reactions.
-   */
 async function updateTriggersForTriggers(
   databaseConnection: Queryable,
   triggers: NotYetUpdatedDogTriggersRow[],

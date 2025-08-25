@@ -1,7 +1,7 @@
 import express from 'express';
 import { createLogNotification } from '../../../../../../main/tools/notifications/alert/createLogNotification.js';
 
-import { getLogForLogUUID, getAllLogsForDogUUID } from '../../../../../get/logs/getLogs.js';
+import { getLogForLogUUID, getAllLogsForDogUUID, getLogsForUUIDs } from '../../../../../get/logs/getLogs.js';
 
 import { createSingleLog, createMultipleLogs } from '../../../../../create/logs/createLogs.js';
 
@@ -74,7 +74,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('unauthLogsDict missing', createLog, ERROR_CODES.VALUE.MISSING);
     }
 
-    const logs: NotYetCreatedDogLogsRow[] = [];
+    const toCreateLogs: NotYetCreatedDogLogsRow[] = [];
 
     unauthLogsDict.forEach((unauthNewLogDict) => {
       const logUUID = formatUnknownString(unauthNewLogDict['logUUID'], LENGTH.LOG.UUID);
@@ -114,7 +114,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
         throw new HoundError('logNote missing', createLog, ERROR_CODES.VALUE.MISSING);
       }
 
-      logs.push({
+      toCreateLogs.push({
         dogUUID: authDog.authDog.dogUUID,
         logUUID,
         logStartDate,
@@ -131,9 +131,9 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
       });
     });
 
-    const singleLog = logs.safeIndex(0);
-    if (logs.length === 1 && singleLog !== undefined) {
-      const logId = await createSingleLog(databaseConnection, singleLog);
+    const singleLog = toCreateLogs.safeIndex(0);
+    if (toCreateLogs.length === 1 && singleLog !== undefined) {
+      await createSingleLog(databaseConnection, singleLog);
       await createLogNotification(
         databaseConnection,
         authUserId,
@@ -142,12 +142,18 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
         singleLog.logActionTypeId,
         singleLog.logCustomActionName,
       );
-      // TODO API return log created
-      return res.locals.hound.sendSuccessResponse(({ legacy: { result: logId }, data: { id: logId } }));
+      const result = await getLogForLogUUID(databaseConnection, singleLog.logUUID, false);
+
+      if (result === undefined || result === null) {
+        throw new HoundError('result missing', createLog, ERROR_CODES.VALUE.MISSING);
+      }
+      return res.locals.hound.sendSuccessResponse(({ legacy: { result: result.logId }, data: { row: result } }));
     }
 
-    const results = await createMultipleLogs(databaseConnection, logs);
-    await Promise.all(logs.map((log) => createLogNotification(
+    await createMultipleLogs(databaseConnection, toCreateLogs);
+
+    const results = await getLogsForUUIDs(databaseConnection, toCreateLogs.map((r) => r.logUUID), false);
+    await Promise.all(results.map((log) => createLogNotification(
       databaseConnection,
       authUserId,
       authFamilyId,
@@ -177,7 +183,7 @@ async function updateLog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('authLog missing', updateLog, ERROR_CODES.VALUE.MISSING);
     }
 
-    const logs: NotYetUpdatedDogLogsRow[] = [];
+    const toUpdateLogs: NotYetUpdatedDogLogsRow[] = [];
     const notificationPromises: Promise<void>[] = [];
 
     authLogs.forEach((authLog) => {
@@ -213,7 +219,7 @@ async function updateLog(req: express.Request, res: express.Response): Promise<v
         throw new HoundError('logNote missing', updateLog, ERROR_CODES.VALUE.MISSING);
       }
 
-      logs.push({
+      toUpdateLogs.push({
         dogUUID: authLog.authLog.dogUUID,
         logId: authLog.authLog.logId,
         logUUID: authLog.authLog.logUUID,
@@ -246,12 +252,13 @@ async function updateLog(req: express.Request, res: express.Response): Promise<v
       }
     });
 
-    await updateLogsForLogs(databaseConnection, logs);
+    await updateLogsForLogs(databaseConnection, toUpdateLogs);
 
     await Promise.all(notificationPromises);
 
-    // TODO API return log(s) updated
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    const results = await getLogsForUUIDs(databaseConnection, toUpdateLogs.map((log) => log.logUUID), false);
+
+    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { rows: results } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -273,8 +280,6 @@ async function deleteLog(req: express.Request, res: express.Response): Promise<v
     }
 
     if (authLogs.length === 1) {
-      // TODO API this pattern isn't great. we should really have two diff paths for log vs. logs and handle accordingly
-      // TODO API return uuid of deleted log
       await markLogDeletedForUUID(databaseConnection, authLogs[0].authLog.logUUID, authUserId);
       return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
     }
@@ -282,7 +287,6 @@ async function deleteLog(req: express.Request, res: express.Response): Promise<v
     const logUUIDs = authLogs.map((authLog) => authLog.authLog.logUUID);
     await markLogsDeletedForUUIDs(databaseConnection, logUUIDs, authUserId);
 
-    // TODO API return uuid of deleted logs
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }
   catch (error) {

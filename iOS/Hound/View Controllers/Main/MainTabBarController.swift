@@ -115,12 +115,12 @@ final class MainTabBarController: HoundTabBarController,
             DogsRequest.get(
                 errorAlert: .automaticallyAlertForNone,
                 dogManager: mainTBC.dogManager
-            ) { newDM, _, _ in
+            ) { fetchedDogManager, _, _ in
                 MainTabBarController.shouldSilentlyRefreshDogManager = false
-                guard let newDM = newDM else { return }
+                guard let fetchedDogManager = fetchedDogManager else { return }
                 mainTBC.setDogManager(
                     sender: Sender(source: self, lastLocation: self),
-                    dogManager: newDM
+                    dogManager: fetchedDogManager
                 )
             }
         }
@@ -186,12 +186,12 @@ final class MainTabBarController: HoundTabBarController,
             DogsRequest.get(
                 errorAlert: .automaticallyAlertForNone,
                 dogManager: dogManager
-            ) { newDM, _, _ in
+            ) { fetchedDogManager, _, _ in
                 MainTabBarController.shouldSilentlyRefreshDogManager = false
-                guard let newDM = newDM else { return }
+                guard let fetchedDogManager = fetchedDogManager else { return }
                 self.setDogManager(
                     sender: Sender(source: self, lastLocation: self),
-                    dogManager: newDM
+                    dogManager: fetchedDogManager
                 )
             }
         }

@@ -68,8 +68,8 @@ final class SnoozeComponents: NSObject, NSCoding, NSCopying {
         self.executionInterval = executionInterval ?? self.executionInterval
     }
 
-    convenience init(fromBody: JSONResponseBody, componentToOverride: SnoozeComponents?) {
-        let snoozeExecutionInterval: Double? = fromBody[Constant.Key.snoozeExecutionInterval.rawValue] as? Double ?? componentToOverride?.executionInterval
+    convenience init(fromBody: JSONResponseBody, toOverride: SnoozeComponents?) {
+        let snoozeExecutionInterval: Double? = fromBody[Constant.Key.snoozeExecutionInterval.rawValue] as? Double ?? toOverride?.executionInterval
 
         self.init(executionInterval: snoozeExecutionInterval)
     }

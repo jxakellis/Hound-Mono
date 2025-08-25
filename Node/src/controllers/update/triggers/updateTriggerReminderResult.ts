@@ -3,10 +3,6 @@ import { type NotYetUpdatedDogTriggersRow } from '../../../main/types/rows/DogTr
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { getTriggerReminderResultForTriggerUUID } from '../../get/triggers/getTriggerReminderResult.js';
 
-/**
-*  Queries the database to update a single trigger and its reminder result.
-*  Computes diffs rather than deleting all rows.
-*/
 async function updateTriggerReminderResultForTrigger(
   databaseConnection: Queryable,
   trigger: NotYetUpdatedDogTriggersRow,
@@ -42,9 +38,6 @@ async function updateTriggerReminderResultForTrigger(
   }
 }
 
-/**
-*  Queries the database to update multiple triggers and their reactions.
-*/
 async function updateTriggerReminderResultForTriggers(
   databaseConnection: Queryable,
   triggers: NotYetUpdatedDogTriggersRow[],

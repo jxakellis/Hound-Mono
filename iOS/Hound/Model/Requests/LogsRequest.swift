@@ -13,11 +13,25 @@ enum LogsRequest {
     static var baseURLForLike: URL { baseURL.appendingPathComponent("/like") }
 
     private static func createBody(dogUUID: UUID, dogLogs: [Log]) -> JSONRequestBody {
-        let logBodies = dogLogs.map { $0.createBody(dogUUID: dogUUID) }
+        let bodies = dogLogs.map { $0.createBody(dogUUID: dogUUID) }
 
         let body: JSONRequestBody = [Constant.Key.dogLogs.rawValue: .array(
-            logBodies.map { .object($0.compactMapValues { $0 }) }
+            bodies.map { .object($0.compactMapValues { $0 }) }
         )]
+        return body
+    }
+    
+    private static func createBody(dogUUID: UUID, logUUIDs: [UUID]) -> JSONRequestBody {
+        var bodies: [JSONRequestBody] = []
+
+        for logUUID in logUUIDs {
+            var logBody: JSONRequestBody = [:]
+            logBody[Constant.Key.dogUUID.rawValue] = .string(dogUUID.uuidString)
+            logBody[Constant.Key.logUUID.rawValue] = .string(logUUID.uuidString)
+            bodies.append(logBody)
+        }
+
+        let body: JSONRequestBody = [Constant.Key.dogLogs.rawValue: .array(bodies.map { .object($0.compactMapValues { $0 }) })]
         return body
     }
 
@@ -28,13 +42,11 @@ enum LogsRequest {
         log: Log,
         completionHandler: @escaping (Log?, ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        let body: JSONRequestBody = log.createBody(dogUUID: dogUUID)
-
         return RequestUtils.genericGetRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body
+            body: log.createBody(dogUUID: dogUUID)
         ) { (result: ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
@@ -45,15 +57,15 @@ enum LogsRequest {
                 return
             }
 
-            var logsBody: [JSONResponseBody]?
+            var bodies: [JSONResponseBody]?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
                     let json = data.toJSONResponseBody
                     if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
-                        logsBody = array
+                        bodies = array
                     }
                     else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
-                        logsBody = [single]
+                        bodies = [single]
                     }
                 }
                 else {
@@ -61,11 +73,12 @@ enum LogsRequest {
                 }
             }
 
-            if let logBody = logsBody?.first {
-                completionHandler(Log(fromBody: logBody, logToOverride: log.copy() as? Log), result.status, result.houndError)
+            if let body = bodies?.first {
+                completionHandler(Log(fromBody: body, toOverride: log.copy() as? Log), result.status, result.houndError)
                 return
             }
 
+            // we have a success or no response, so possibly in offline mode. return original object so caller can still proceed. offline manager will solve things later
             completionHandler(log, result.status, result.houndError)
         }
     }
@@ -74,57 +87,53 @@ enum LogsRequest {
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
-        dogLogs: [Log],
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        dogLogs logsToCreate: [Log],
+        completionHandler: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        guard !dogLogs.isEmpty else {
-            completionHandler(.successResponse, nil)
+        guard !logsToCreate.isEmpty else {
+            completionHandler([], .successResponse, nil)
             return nil
         }
-
-        let body = createBody(dogUUID: dogUUID, dogLogs: dogLogs)
 
         return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body
+            body: createBody(dogUUID: dogUUID, dogLogs: logsToCreate)
         ) { (result: ResponseResult<JSONResponseData>) in
-            for log in dogLogs {
-                log.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
+            for logToCreate in logsToCreate {
+                logToCreate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
             guard result.status != .failureResponse else {
-                completionHandler(result.status, result.houndError)
+                completionHandler([], result.status, result.houndError)
                 return
             }
 
-            var dogsBody: [JSONResponseBody]?
+            var bodies: [JSONResponseBody]?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
                     let json = data.toJSONResponseBody
-                    if let array = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
-                        dogsBody = array
-                    }
-                    else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody {
-                        dogsBody = [single]
-                    }
+                    if let arr = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] { bodies = arr }
+ else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { bodies = [single] }
                 }
                 else {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in LogsRequest.create")
                 }
             }
 
-            if let bodies = dogsBody {
-                for body in bodies {
-                    guard let id = body[Constant.Key.logId.rawValue] as? Int,
-                          let uuidString = body[Constant.Key.logUUID.rawValue] as? String,
-                          let uuid = UUID.fromString(UUIDString: uuidString) else { continue }
-                    dogLogs.first(where: { $0.logUUID == uuid })?.logId = id
-                }
+            if let bodies = bodies {
+                // TODO API assign id generated by server, then check if original object equals the object created by the server (note some values like createdDate/modifiedDate will be set custom by the server, so we need to override those locally as well)
+                let createdLogs = bodies.compactMap { body in return Log(fromBody: body, toOverride: nil)}
+                completionHandler(
+                    createdLogs,
+                    result.status,
+                    result.houndError
+                )
+                return
             }
 
-            completionHandler(result.status, result.houndError)
+            completionHandler([], result.status, result.houndError)
         }
     }
 
@@ -132,32 +141,53 @@ enum LogsRequest {
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
-        dogLogs: [Log],
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        dogLogs logsToUpdate: [Log],
+        completionHandler: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        guard dogLogs.count >= 1 else {
-            completionHandler(.successResponse, nil)
+        guard logsToUpdate.count >= 1 else {
+            completionHandler([], .successResponse, nil)
             return nil
         }
-
-        let body = createBody(dogUUID: dogUUID, dogLogs: dogLogs)
 
         return RequestUtils.genericPutRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body
+            body: createBody(dogUUID: dogUUID, dogLogs: logsToUpdate)
         ) { (result: ResponseResult<JSONResponseData>) in
-            for log in dogLogs {
-                log.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
+            for logToUpdate in logsToUpdate {
+                logToUpdate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
             guard result.status != .failureResponse else {
-                completionHandler(result.status, result.houndError)
+                completionHandler([], result.status, result.houndError)
+                return
+            }
+            
+            var bodies: [JSONResponseBody]?
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let json = data.toJSONResponseBody
+                    if let arr = json[Constant.Key.rows.rawValue] as? [JSONResponseBody] { bodies = arr }
+ else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { bodies = [single] }
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in LogsRequest.update")
+                }
+            }
+
+            if let bodies = bodies {
+                // TODO API check if original object equals the object created by the server (note some values like createdDate/modifiedDate will be set custom by the server, so we need to override those locally as well)
+                let updatedLogs = bodies.compactMap { body in return Log(fromBody: body, toOverride: nil)}
+                completionHandler(
+                    updatedLogs,
+                    result.status,
+                    result.houndError
+                )
                 return
             }
 
-            completionHandler(result.status, result.houndError)
+            completionHandler([], result.status, result.houndError)
         }
     }
 
@@ -173,24 +203,11 @@ enum LogsRequest {
             return nil
         }
 
-        let body: JSONRequestBody = {
-            var logBodies: [JSONRequestBody] = []
-            for UUID in logUUIDs {
-                var entry: JSONRequestBody = [:]
-                entry[Constant.Key.dogUUID.rawValue] = .string(dogUUID.uuidString)
-                entry[Constant.Key.logUUID.rawValue] = .string(UUID.uuidString)
-                logBodies.append(entry)
-            }
-            return [Constant.Key.dogLogs.rawValue: .array(
-                logBodies.map { .object($0.compactMapValues { $0 }) }
-            )]
-        }()
-
         return RequestUtils.genericDeleteRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: body
+            body: createBody(dogUUID: dogUUID, logUUIDs: logUUIDs)
         ) { (result: ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 for uuid in logUUIDs {

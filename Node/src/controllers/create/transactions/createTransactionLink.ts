@@ -13,12 +13,12 @@ async function createTransactionLinkIfNotExists(databaseConnection: Queryable, t
 
   if (existingLink !== undefined) {
     if (existingLink.userId !== userId) {
+      // TODO TRANSACTIONS have this error caught by the frontend and recognized for a custom message
       throw new HoundError('Transaction belongs to a different user', createTransactionLinkIfNotExists, ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT);
     }
     if (existingLink.familyId !== familyId) {
       throw new HoundError('Transaction belongs to a different family', createTransactionLinkIfNotExists, ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT);
     }
-    // link already exists and its valid
     return;
   }
 

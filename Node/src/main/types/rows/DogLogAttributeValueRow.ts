@@ -137,7 +137,6 @@ function normalizeExisting(v: DogLogAttributeValueRow): DogLogAttributeValueRow 
   return base;
 }
 
-/** Compare payload (ignores ids). Requires same valueType to return true. */
 function payloadEquals(
   a: NotYetCreatedDogLogAttributeValueRow,
   b: DogLogAttributeValueRow,

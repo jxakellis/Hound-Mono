@@ -10,10 +10,6 @@ import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import type { PublicUsersRow } from '../../../main/types/rows/UsersRow.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
-/**
-*  Queries the database to create a user. If the query is successful, then returns the userId.
-*  If a problem is encountered, creates and throws custom error
-*/
 async function createUserForUserIdentifierOrSub(
   databaseConnection: Queryable,
   userConfiguration: UserConfigurationRow,

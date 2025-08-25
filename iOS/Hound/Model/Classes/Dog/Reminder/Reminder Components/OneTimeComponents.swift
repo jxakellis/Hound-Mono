@@ -75,8 +75,8 @@ final class OneTimeComponents: NSObject, NSCoding, NSCopying {
         self.oneTimeDate = oneTimeDate ?? Date()
     }
 
-    convenience init(fromBody: JSONResponseBody, componentToOverride: OneTimeComponents?) {
-        let oneTimeDate: Date? = (fromBody[Constant.Key.oneTimeDate.rawValue] as? String)?.formatISO8601IntoDate() ?? componentToOverride?.oneTimeDate
+    convenience init(fromBody: JSONResponseBody, toOverride: OneTimeComponents?) {
+        let oneTimeDate: Date? = (fromBody[Constant.Key.oneTimeDate.rawValue] as? String)?.formatISO8601IntoDate() ?? toOverride?.oneTimeDate
 
         self.init(oneTimeDate: oneTimeDate)
     }

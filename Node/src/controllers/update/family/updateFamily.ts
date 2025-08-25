@@ -1,11 +1,10 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { createFamilyMemberJoinNotification } from '../../../main/tools/notifications/alert/createFamilyNotification.js';
-import { type FamiliesRow, familiesColumns } from '../../../main/types/rows/FamiliesRow.js';
 
 import { getFamilyMembersForFamilyId, getFamilyForUserId, getFamilyForFamilyCode } from '../../get/family/getFamily.js';
 import { addUserToAllReminderNotifications } from '../reminders/updateReminderRecipientFamily.js';
-import { getActiveTransactionForFamilyId } from 'src/controllers/get/transactions/getTransactions.js';
+import { getActiveTransactionForFamilyId } from '../../../controllers/get/transactions/getTransactions.js';
 
 async function addFamilyMember(databaseConnection: Queryable, userId: string, forFamilyCode: string): Promise<void> {
   const familyCode = forFamilyCode.toUpperCase();
@@ -52,7 +51,7 @@ async function addFamilyMember(databaseConnection: Queryable, userId: string, fo
   if (offerIdentifier !== undefined && offerIdentifier !== null) {
     await databaseQuery(
       databaseConnection,
-      `UPDATE transactions SET didUtilizeOfferIdentifier = 1 WHERE transactionId = ?`,
+      'UPDATE transactions SET didUtilizeOfferIdentifier = 1 WHERE transactionId = ?',
       [transactionId],
     );
   }

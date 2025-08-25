@@ -305,13 +305,13 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     private func getDogs() {
         let dogManager = LocalConfiguration.globalDogManager ?? DogManager()
         // we want to use our own custom error message
-        getDogsProgress = DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogManager: dogManager) { newDogManager, responseStatus, _ in
+        getDogsProgress = DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogManager: dogManager) { fetchedDogManager, responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
                 return
             }
 
-            LocalConfiguration.globalDogManager = newDogManager
+            LocalConfiguration.globalDogManager = fetchedDogManager
 
             // hasn't shown configuration to create/update dog
             if LocalConfiguration.localHasCompletedHoundIntroductionViewController == false {
