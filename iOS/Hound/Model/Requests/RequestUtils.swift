@@ -301,7 +301,6 @@ enum RequestUtils {
             if !isRetry {
                 let serverError = codeStr.flatMap { Constant.Error.serverError(errorCode: $0, requestId: requestId) }
                 switch AuthManager.authErrorType(for: serverError) {
-                // TODO: AUTH what is the difference between invalid session, token expired, and invalid sign in method. could invalid session and invalid sign in method be combined into 1, or do they have their own distinct purposes. review and remove if redundant
                 case .tokenExpired, .invalidSession:
                     AuthManager.reauthenticate { success in
                         if success {

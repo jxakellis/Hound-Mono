@@ -130,11 +130,15 @@ enum RemindersRequest {
                             reminderLastModifiedBy: createdReminder.reminderLastModifiedBy
                         )
                         if original != createdReminder {
-                            HoundLogger.apiResponse.warning("Created reminder does not match original in RemindersRequest.create")
+                            HoundLogger.apiResponse.warning(
+                                "Created reminder does not match original in RemindersRequest.create\nOriginal:\n\(HoundLogger.describe(original))\nCreated:\n\(HoundLogger.describe(createdReminder))"
+                            )
                         }
                     }
                     else {
-                        HoundLogger.apiResponse.warning("Failed to find matching reminder for created reminder in RemindersRequest.create")
+                        HoundLogger.apiResponse.warning(
+                            "Failed to find matching reminder for created reminder in RemindersRequest.create\nCreated:\n\(HoundLogger.describe(createdReminder))"
+                        )
                     }
                     createdReminders.append(createdReminder)
                 }
@@ -197,11 +201,15 @@ enum RemindersRequest {
                             reminderLastModifiedBy: updatedReminder.reminderLastModifiedBy
                         )
                         if original != updatedReminder {
-                            HoundLogger.apiResponse.warning("Updated reminder does not match original in RemindersRequest.update")
+                            HoundLogger.apiResponse.warning(
+                                "Updated reminder does not match original in RemindersRequest.update\nOriginal:\n\(HoundLogger.describe(original))\nUpdated:\n\(HoundLogger.describe(updatedReminder))"
+                            )
                         }
                     }
                     else {
-                        HoundLogger.apiResponse.warning("Failed to find matching reminder for updated reminder in RemindersRequest.update")
+                        HoundLogger.apiResponse.warning(
+                            "Failed to find matching reminder for updated reminder in RemindersRequest.update\nUpdated:\n\(HoundLogger.describe(updatedReminder))"
+                        )
                     }
                     updatedReminders.append(updatedReminder)
                 }

@@ -135,11 +135,15 @@ enum LogsRequest {
                             logLastModifiedBy: createdLog.logLastModifiedBy
                         )
                         if original != createdLog {
-                            HoundLogger.apiResponse.warning("Created log does not match original in LogsRequest.create")
+                            HoundLogger.apiResponse.warning(
+                                "Created log does not match original in LogsRequest.create\nOriginal:\n\(HoundLogger.describe(original))\nCreated:\n\(HoundLogger.describe(createdLog))"
+                            )
                         }
                     }
                     else {
-                        HoundLogger.apiResponse.warning("Failed to find matching log for created log in LogsRequest.create")
+                        HoundLogger.apiResponse.warning(
+                            "Failed to find matching log for created log in LogsRequest.create\nCreated:\n\(HoundLogger.describe(createdLog))"
+                        )
                     }
                     createdLogs.append(createdLog)
                 }
@@ -207,11 +211,15 @@ enum LogsRequest {
                             logLastModifiedBy: updatedLog.logLastModifiedBy
                         )
                         if original != updatedLog {
-                            HoundLogger.apiResponse.warning("Updated log does not match original in LogsRequest.update")
+                            HoundLogger.apiResponse.warning(
+                                "Updated log does not match original in LogsRequest.update\nOriginal:\n\(HoundLogger.describe(original))\nUpdated:\n\(HoundLogger.describe(updatedLog))"
+                            )
                         }
                     }
                     else {
-                        HoundLogger.apiResponse.warning("Failed to find matching log for updated log in LogsRequest.update")
+                        HoundLogger.apiResponse.warning(
+                            "Failed to find matching log for updated log in LogsRequest.update\nUpdated:\n\(HoundLogger.describe(updatedLog))"
+                        )
                     }
                     updatedLogs.append(updatedLog)
                 }

@@ -153,11 +153,15 @@ enum TriggersRequest {
                             triggerLastModifiedBy: createdTrigger.triggerLastModifiedBy
                         )
                         if original != createdTrigger {
-                            HoundLogger.apiResponse.warning("Created trigger does not match original in TriggersRequest.create")
+                            HoundLogger.apiResponse.warning(
+                                "Created trigger does not match original in TriggersRequest.create\nOriginal:\n\(HoundLogger.describe(original))\nCreated:\n\(HoundLogger.describe(createdTrigger))"
+                            )
                         }
                     }
                     else {
-                        HoundLogger.apiResponse.warning("Failed to find matching trigger for created trigger in TriggersRequest.create")
+                        HoundLogger.apiResponse.warning(
+                            "Failed to find matching trigger for created trigger in TriggersRequest.create\nCreated:\n\(HoundLogger.describe(createdTrigger))"
+                        )
                     }
                     createdTriggers.append(createdTrigger)
                 }
@@ -233,11 +237,15 @@ enum TriggersRequest {
                             triggerLastModifiedBy: updatedTrigger.triggerLastModifiedBy
                         )
                         if original != updatedTrigger {
-                            HoundLogger.apiResponse.warning("Updated trigger does not match original in TriggersRequest.update")
+                            HoundLogger.apiResponse.warning(
+                                "Updated trigger does not match original in TriggersRequest.update\nOriginal:\n\(HoundLogger.describe(original))\nUpdated:\n\(HoundLogger.describe(updatedTrigger))"
+                            )
                         }
                     }
                     else {
-                        HoundLogger.apiResponse.warning("Failed to find matching trigger for updated trigger in TriggersRequest.update")
+                        HoundLogger.apiResponse.warning(
+                            "Failed to find matching trigger for updated trigger in TriggersRequest.update\nUpdated:\n\(HoundLogger.describe(updatedTrigger))"
+                        )
                     }
                     updatedTriggers.append(updatedTrigger)
                 }

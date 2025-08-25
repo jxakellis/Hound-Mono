@@ -14,23 +14,32 @@ struct HoundLogger {
     static var lifecycle = HoundLogger(subsystem: "com.example.Pupotty", category: "Life Cycle")
     static var apiRequest = HoundLogger(subsystem: "com.example.Pupotty", category: "API Request")
     static var apiResponse = HoundLogger(subsystem: "com.example.Pupotty", category: "API Response")
-
+    
+    /// Generates a detailed string describing the provided value using Swift's `dump`.
+    /// - Parameter value: The value to describe.
+    /// - Returns: A string containing the type and all of its properties.
+    static func describe(_ value: Any) -> String {
+        var description = ""
+        dump(value, to: &description)
+        return description
+    }
+    
     private let logger: Logger
     private let category: String
     private let forwardToLogger: Bool = false
-
+    
     init(subsystem: String, category: String) {
         logger = Logger(subsystem: subsystem, category: category)
         self.category = category
     }
-
+    
     private static let timeFormat: HoundDateFormat = .template("HH:mm:ss")
-
+    
     private func formattedMessage(_ message: String) -> String {
         let time = Date().houndFormatted(Self.timeFormat, displayTimeZone: TimeZone.current)
         return "\(time) [\(category)] \(message)"
     }
-
+    
     func notice(_ message: String) {
         let formatted = formattedMessage(message)
         print(formatted)
@@ -38,7 +47,7 @@ struct HoundLogger {
             logger.notice("\(message)")
         }
     }
-
+    
     func debug(_ message: String) {
         let formatted = formattedMessage(message)
         print(formatted)
@@ -46,7 +55,7 @@ struct HoundLogger {
             logger.debug("\(message)")
         }
     }
-
+    
     func error(_ message: String) {
         let formatted = formattedMessage(message)
         print(formatted)
@@ -54,7 +63,7 @@ struct HoundLogger {
             logger.error("\(message)")
         }
     }
-
+    
     func fault(_ message: String) {
         let formatted = formattedMessage(message)
         print(formatted)
@@ -62,7 +71,7 @@ struct HoundLogger {
             logger.fault("\(message)")
         }
     }
-
+    
     func warning(_ message: String) {
         let formatted = formattedMessage(message)
         print(formatted)

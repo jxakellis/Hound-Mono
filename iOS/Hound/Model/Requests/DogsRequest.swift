@@ -178,7 +178,9 @@ enum DogsRequest {
                 )
                 createdDog.dogIcon = dogToCreate.dogIcon
                 if dogToCreate != createdDog {
-                    HoundLogger.apiResponse.warning("Created dog does not match original in DogsRequest.create")
+                    HoundLogger.apiResponse.warning(
+                        "Created dog does not match original in DogsRequest.create\nOriginal:\n\(HoundLogger.describe(dogToCreate))\nCreated:\n\(HoundLogger.describe(createdDog))"
+                    )
                 }
                 completionHandler(
                     createdDog,
@@ -243,7 +245,9 @@ enum DogsRequest {
                 )
                 updatedDog.dogIcon = dogToUpdate.dogIcon
                 if dogToUpdate != updatedDog {
-                    HoundLogger.apiResponse.warning("Updated dog does not match original in DogsRequest.update")
+                    HoundLogger.apiResponse.warning(
+                        "Updated dog does not match original in DogsRequest.update\nOriginal:\n\(HoundLogger.describe(dogToUpdate))\nUpdated:\n\(HoundLogger.describe(updatedDog))"
+                    )
                 }
                 completionHandler(
                     updatedDog,
