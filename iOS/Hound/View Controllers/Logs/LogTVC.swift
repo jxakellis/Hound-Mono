@@ -153,6 +153,11 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
                     self.updateLikeButtonBadge(animated: true)
                     return
                 }
+
+                // use server-returned log to ensure local state matches persisted value
+                self.log = updatedLog
+                self.delegate?.didUpdateLogLikes(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, log: updatedLog)
+                self.updateLikeButtonBadge(animated: false)
             }
         }
 

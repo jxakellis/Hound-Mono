@@ -20,7 +20,9 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     // MARK: - LogTVCDelegate
 
     func didUpdateLogLikes(sender: Sender, dogUUID: UUID, log: Log) {
-        dogManager.findDog(dogUUID: dogUUID)?.dogLogs.findLog(logUUID: log.logUUID)?.setLogLikes(log.likedByUserIds)
+        if let dog = dogManager.findDog(dogUUID: dogUUID) {
+            dog.dogLogs.addLogs(logs: [log], invokeDogTriggers: false)
+        }
         setDogManager(sender: sender, dogManager: dogManager)
     }
 

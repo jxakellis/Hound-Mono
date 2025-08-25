@@ -220,7 +220,7 @@ enum TriggersRequest {
                     }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in TriggersRequest.create")
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in TriggersRequest.update")
                 }
             }
 

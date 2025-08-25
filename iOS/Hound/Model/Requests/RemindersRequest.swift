@@ -176,6 +176,11 @@ enum RemindersRequest {
                 reminderToUpdate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
+            guard result.status != .failureResponse else {
+                completionHandler([], result.status, result.houndError)
+                return
+            }
+
             var bodies: [JSONResponseBody]?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
