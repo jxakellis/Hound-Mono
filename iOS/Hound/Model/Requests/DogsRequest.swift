@@ -164,7 +164,7 @@ enum DogsRequest {
 
             if let body = bodies?.first {
                 // normally exclude toOverride as we receieve the whole thing back from the server, however this would delete our logs/reminders/etc
-                guard let createdDog = Dog(fromBody: body, toOverride: dogToCreate.copy() as? Dog) else {
+                guard let createdDog = Dog(fromBody: body, toOverride: dogToCreate) else {
                     HoundLogger.apiResponse.warning("Failed to create dog from body in DogsRequest.create")
                     completionHandler(nil, result.status, result.houndError)
                     return
@@ -231,7 +231,7 @@ enum DogsRequest {
             
             if let body = bodies?.first {
                 // normally exclude toOverride as we receieve the whole thing back from the server, however this would delete our logs/reminders/etc
-                guard let updatedDog = Dog(fromBody: body, toOverride: dogToUpdate.copy() as? Dog) else {
+                guard let updatedDog = Dog(fromBody: body, toOverride: dogToUpdate) else {
                     HoundLogger.apiResponse.warning("Failed to create dog from body in DogsRequest.update")
                     completionHandler(nil, result.status, result.houndError)
                     return
