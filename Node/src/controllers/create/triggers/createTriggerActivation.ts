@@ -18,7 +18,7 @@ async function createMultipleTriggerActivations(
   await databaseQuery<ResultSetHeader>(
     databaseConnection,
     'INSERT INTO dogTriggerActivation(triggerUUID, activationDate) VALUES ?',
-    params2D,
+    [params2D],
   );
 }
 

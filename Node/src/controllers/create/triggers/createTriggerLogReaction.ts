@@ -16,7 +16,7 @@ async function createMultipleTriggerLogReactions(
   await databaseQuery<void>(
     databaseConnection,
     'INSERT INTO dogTriggerLogReaction(triggerUUID, logActionTypeId, logCustomActionName) VALUES ?',
-    params2D,
+    [params2D],
   );
 }
 

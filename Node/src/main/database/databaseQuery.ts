@@ -20,7 +20,11 @@ type SQLQueryLogEntry = {
 const databaseQuery = <T>(
   databaseConnection: Queryable,
   forSQLString: string,
-  forSQLVars: (SQLPrimitiveType | SQLPrimitiveType[])[] = [],
+  // couple of accepted formats
+  // WHERE x = ? OR y = ? OR z = ?  -> [ 1, 'abc' ]
+  // WHERE x IN ? OR y = ?          -> [ [1, 2, 3], 'abc' ]
+  // INSERT (x, y) VALUES ?         -> [ [[1, 2], [3, 4]] ]
+  forSQLVars: (SQLPrimitiveType | SQLPrimitiveType[] | SQLPrimitiveType[][])[] = [],
 ): Promise<T> => {
   // Remove all newlines remove all carriage returns
   // Then makes all >1 length spaces into 1 length spaces

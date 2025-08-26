@@ -16,7 +16,7 @@ async function createMultipleTriggerReminderResults(
   await databaseQuery<void>(
     databaseConnection,
     'INSERT INTO dogTriggerReminderResult(triggerUUID, reminderActionTypeId, reminderCustomActionName) VALUES ?',
-    params2D,
+    [params2D],
   );
 }
 

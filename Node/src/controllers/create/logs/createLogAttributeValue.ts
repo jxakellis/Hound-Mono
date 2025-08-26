@@ -25,7 +25,7 @@ async function createMultipleLogAttributeValues(
     `INSERT INTO dogLogAttributeValue
      (logUUID, logAttributeTypeId, valueType, logAttributeOptionId, valueText, valueNumber, valueBoolean, valueDateTime)
      VALUES ?`,
-    params2D,
+    [params2D],
   );
 }
 

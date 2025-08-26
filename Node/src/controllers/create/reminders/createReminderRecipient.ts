@@ -11,7 +11,7 @@ async function createMultipleReminderRecipients(
   await databaseQuery<void>(
     databaseConnection,
     'INSERT INTO dogReminderRecipient(reminderUUID, userId) VALUES ?',
-    params2D,
+    [params2D],
   );
 }
 
