@@ -3,6 +3,7 @@ import {
 } from '../../../main/format/formatObject.js';
 import type { LogAttributeValueType } from './LogAttributeTypeRow.js';
 import { ERROR_CODES, HoundError } from '../../config/errors.js';
+import { SERVER } from '../../../main/config/constants.js';
 
 const dogLogAttributeValueColumns = `
   dlav.attributeValueId,
@@ -137,16 +138,9 @@ function normalizeExisting(v: DogLogAttributeValueRow): DogLogAttributeValueRow 
   return base;
 }
 
-const ONE_SECOND_MS = 1000;
-
-function msToSecond(ms?: number): number | undefined {
-  if (ms === undefined) return undefined;
-  return Math.floor(ms / ONE_SECOND_MS);
-}
-
 function payloadEquals(
   a: NotYetCreatedDogLogAttributeValueRow,
-  b: DogLogAttributeValueRow,
+  b: NotYetCreatedDogLogAttributeValueRow,
 ): boolean {
   if (a.valueType !== b.valueType) return false;
   switch (a.valueType) {
@@ -158,8 +152,7 @@ function payloadEquals(
       const aMs = a.valueDateTime?.getTime();
       const bMs = b.valueDateTime?.getTime();
       if (aMs === undefined || bMs === undefined) return aMs === bMs;
-      // Treat dates within 1s as equal to account for DB precision differences
-      return Math.abs(aMs - bMs) <= ONE_SECOND_MS;
+      return Math.abs(aMs - bMs) <= SERVER.DATE_EQUALITY_TOLERANCE_MS;
     }
     default: return false;
   }
@@ -229,9 +222,15 @@ function findDogLogAttributeDiff(
         remainingNews.splice(idx, 1);
       }
     });
+
+    // Deduplicate remaining new values so near-duplicate datetimes don't double-insert
+    const dedupedRemaining: NotYetCreatedDogLogAttributeValueRow[] = [];
     remainingNews.forEach((n) => {
-      toCreate.push(n);
+      if (!dedupedRemaining.some((d) => payloadEquals(d, n))) {
+        dedupedRemaining.push(n);
+      }
     });
+    toCreate.push(...dedupedRemaining);
   });
 
   return { toCreate, toUpdate, toDeleteIds };

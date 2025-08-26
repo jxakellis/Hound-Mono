@@ -2,11 +2,10 @@ import { type NotYetUpdatedDogTriggersRow } from '../../../main/types/rows/DogTr
 import { type Queryable } from '../../../main/database/databaseQuery.js';
 import { getTriggerActivationsForTriggerUUID } from '../../get/triggers/getTriggerActivation.js';
 import { createSingleTriggerActivation } from '../../create/triggers/createTriggerActivation.js';
-
-const ONE_SECOND_MS = 1000;
+import { SERVER } from '../../../main/config/constants.js';
 
 /** Returns true if `ms` is within `thresholdMs` of any value in `sortedMsList` (list needn't be sorted). */
-function isWithinThreshold(ms: number, msList: number[], thresholdMs = ONE_SECOND_MS): boolean {
+function isWithinThreshold(ms: number, msList: number[], thresholdMs = SERVER.DATE_EQUALITY_TOLERANCE_MS): boolean {
   for (let i = 0; i < msList.length; i += 1) {
     if (Math.abs(ms - msList[i]) <= thresholdMs) return true;
   }
@@ -27,7 +26,7 @@ async function updateSingleTriggerActivation(
     const ms = na.activationDate.getTime();
 
     // Only add if >1.0s away from any existing/accepted activation
-    const collides = isWithinThreshold(ms, acceptedActivationTimesMs, ONE_SECOND_MS);
+    const collides = isWithinThreshold(ms, acceptedActivationTimesMs, SERVER.DATE_EQUALITY_TOLERANCE_MS);
     if (!collides) {
       toAdd.push({ activationDate: na.activationDate });
       // Add to the accepted set so intra-batch near-duplicates don't double-insert

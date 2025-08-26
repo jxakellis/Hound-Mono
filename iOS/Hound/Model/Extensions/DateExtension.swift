@@ -27,6 +27,10 @@ enum HoundDateFormat {
     }
 }
 
+// KEEP THIS THE SAME AS THE FRONTEND
+  // Accept small discrepancies when comparing dates to avoid false mismatches when the server / database truncates sub-second values.
+private let DATE_EQUALITY_TOLERANCE: TimeInterval = 0.5
+
 extension Date {
     func ISO8601FormatWithFractionalSeconds() -> String {
         ISO8601Format(Date.ISO8601FormatStyle(dateSeparator: .dash, dateTimeSeparator: .standard, timeSeparator: .colon, includingFractionalSeconds: true))
@@ -43,13 +47,13 @@ extension Date {
     }
 
     /// Returns true if two dates are within a tolerance of each other.
-    func isTolerantEqual(to other: Date, tolerance: TimeInterval = 0.015) -> Bool {
+    func isTolerantEqual(to other: Date, tolerance: TimeInterval = DATE_EQUALITY_TOLERANCE) -> Bool {
         return abs(timeIntervalSince(other)) <= tolerance
     }
-    
+
     /// Compares two optional dates and returns true if they are both nil or
     /// if their non-nil values are within the supplied tolerance.
-    static func areTolerantlyEqual(_ lhs: Date?, _ rhs: Date?, tolerance: TimeInterval = 0.015) -> Bool {
+    static func areTolerantlyEqual(_ lhs: Date?, _ rhs: Date?, tolerance: TimeInterval = DATE_EQUALITY_TOLERANCE) -> Bool {
         switch (lhs, rhs) {
         case (nil, nil):
             return true

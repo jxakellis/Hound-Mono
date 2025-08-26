@@ -5,6 +5,9 @@ const SERVER = {
   // A version would be depreciated if an endpoint path is changed or endpoint data return format is changed
   COMPATIBLE_IOS_APP_VERSIONS: ['4.1.0', '4.2.0'],
   LATEST_IOS_APP_VERSION: '4.2.0',
+  // KEEP THIS THE SAME AS THE FRONTEND
+  // Accept small discrepancies when comparing dates to avoid false mismatches when the server / database truncates sub-second values.
+  DATE_EQUALITY_TOLERANCE_MS: 500,
 };
 
 const HTTP_STATUS = {
