@@ -68,9 +68,9 @@ final class MappingLogActionTypeReminderActionType: NSObject, Comparable, NSCodi
 
     convenience init?(fromBody: JSONResponseBody) {
         guard
-            let mappingIdVal = fromBody[Constant.Key.mappingId.rawValue] as? Int,
-            let logActionTypeIdVal = fromBody[Constant.Key.logActionTypeId.rawValue] as? Int,
-            let reminderActionTypeIdVal = fromBody[Constant.Key.reminderActionTypeId.rawValue] as? Int
+            let mappingIdVal = fromBody[Constant.Key.mappingId.rawValue].decodeAsInt(),
+            let logActionTypeIdVal = fromBody[Constant.Key.logActionTypeId.rawValue].decodeAsInt(),
+            let reminderActionTypeIdVal = fromBody[Constant.Key.reminderActionTypeId.rawValue].decodeAsInt()
         else {
             return nil
         }

@@ -80,10 +80,10 @@ final class MonthlyComponents: NSObject, NSCoding, NSCopying {
     }
 
     convenience init(fromBody: JSONResponseBody, toOverride: MonthlyComponents?) {
-        let monthlyZonedDay = fromBody[Constant.Key.monthlyZonedDay.rawValue] as? Int ?? toOverride?.zonedDay
-        let monthlyZonedHour = fromBody[Constant.Key.monthlyZonedHour.rawValue] as? Int ?? toOverride?.zonedHour
-        let monthlyZonedMinute = fromBody[Constant.Key.monthlyZonedMinute.rawValue] as? Int ?? toOverride?.zonedMinute
-        let monthlySkippedDate = (fromBody[Constant.Key.monthlySkippedDate.rawValue] as? String)?.formatISO8601IntoDate() ?? toOverride?.skippedDate
+        let monthlyZonedDay = fromBody[Constant.Key.monthlyZonedDay.rawValue].decodeAsInt() ?? toOverride?.zonedDay
+        let monthlyZonedHour = fromBody[Constant.Key.monthlyZonedHour.rawValue].decodeAsInt() ?? toOverride?.zonedHour
+        let monthlyZonedMinute = fromBody[Constant.Key.monthlyZonedMinute.rawValue].decodeAsInt() ?? toOverride?.zonedMinute
+        let monthlySkippedDate = (fromBody[Constant.Key.monthlySkippedDate.rawValue].decodeAsString())?.formatISO8601IntoDate() ?? toOverride?.skippedDate
 
         self.init(zonedDay: monthlyZonedDay, zonedHour: monthlyZonedHour, zonedMinute: monthlyZonedMinute, skippedDate: monthlySkippedDate)
     }

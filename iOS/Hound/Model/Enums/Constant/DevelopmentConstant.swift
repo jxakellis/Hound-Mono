@@ -81,7 +81,7 @@ public enum DevelopmentConstant {
     static let minuteInterval = isProductionDatabase ? 5 : 1
 
     static let googleClientID: String = {
-        guard let v = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String, !v.isEmpty else {
+        guard let v = Bundle.main.object(forInfoDictionaryKey: "GIDClientID").decodeAsString(), !v.isEmpty else {
             fatalError("Missing GIDClientID in Info.plist")
         }
         return v

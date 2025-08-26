@@ -338,7 +338,7 @@ enum AuthManager: UserDefaultPersistable {
         base64 = base64.padding(toLength: paddedLength, withPad: "=", startingAt: 0)
         guard let data = Data(base64Encoded: base64),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let exp = json["exp"] as? Int else { return nil }
+              let exp = json["exp"].decodeAsInt() else { return nil }
         return exp
     }
 

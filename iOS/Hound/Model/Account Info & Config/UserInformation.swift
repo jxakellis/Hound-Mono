@@ -33,8 +33,8 @@ final class UserInformation: UserDefaultPersistable {
     static func retrieve() {
         let keychain = KeychainSwift()
 
-        UserInformation.userId = UserDefaults.standard.value(forKey: Constant.Key.userId.rawValue) as? String
-        UserInformation.userAppAccountToken = UserDefaults.standard.value(forKey: Constant.Key.userAppAccountToken.rawValue) as? String
+        UserInformation.userId = UserDefaults.standard.value(forKey: Constant.Key.userId.rawValue).decodeAsString()
+        UserInformation.userAppAccountToken = UserDefaults.standard.value(forKey: Constant.Key.userAppAccountToken.rawValue).decodeAsString()
 
         UserInformation.userEmail = keychain.get(Constant.Key.userEmail.rawValue)
         UserInformation.userFirstName =
@@ -72,19 +72,19 @@ final class UserInformation: UserDefaultPersistable {
 
     /// Sets the UserInformation values equal to all the values found in the body. The key for the each body value must match the name of the UserConfiguration property exactly in order to be used. The value must also be able to be converted into the proper data type.
     static func setup(fromBody body: JSONResponseBody) {
-        if let userId = body[Constant.Key.userId.rawValue] as? String {
+        if let userId = body[Constant.Key.userId.rawValue].decodeAsString() {
             self.userId = userId
         }
-        if let userAppAccountToken = body[Constant.Key.userAppAccountToken.rawValue] as? String {
+        if let userAppAccountToken = body[Constant.Key.userAppAccountToken.rawValue].decodeAsString() {
             self.userAppAccountToken = userAppAccountToken
         }
-        if let userEmail = body[Constant.Key.userEmail.rawValue] as? String {
+        if let userEmail = body[Constant.Key.userEmail.rawValue].decodeAsString() {
             self.userEmail = userEmail
         }
-        if let userFirstName = body[Constant.Key.userFirstName.rawValue] as? String {
+        if let userFirstName = body[Constant.Key.userFirstName.rawValue].decodeAsString() {
             self.userFirstName = userFirstName
         }
-        if let userLastName = body[Constant.Key.userLastName.rawValue] as? String {
+        if let userLastName = body[Constant.Key.userLastName.rawValue].decodeAsString() {
             self.userLastName = userLastName
         }
     }

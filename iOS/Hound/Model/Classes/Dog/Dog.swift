@@ -190,9 +190,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     /// Provide a dictionary literal of dog properties to instantiate dog. Optionally, provide a dog to override with new properties from fromBody.
     convenience init?(fromBody: JSONResponseBody, toOverride: Dog?) {
         // Don't pull dogId or dogIsDeleted from toOverride. A valid fromBody needs to provide this itself
-        let dogId: Int? = fromBody[Constant.Key.dogId.rawValue] as? Int
-        let dogUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.dogUUID.rawValue] as? String)
-        let dogCreated: Date? = (fromBody[Constant.Key.dogCreated.rawValue] as? String)?.formatISO8601IntoDate()
+        let dogId: Int? = fromBody[Constant.Key.dogId.rawValue].decodeAsInt()
+        let dogUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.dogUUID.rawValue].decodeAsString())
+        let dogCreated: Date? = (fromBody[Constant.Key.dogCreated.rawValue].decodeAsString())?.formatISO8601IntoDate()
         let dogIsDeleted: Bool? = fromBody[Constant.Key.dogIsDeleted.rawValue]?.decodeAsBool()
         
         guard let dogId = dogId, let dogUUID = dogUUID, let dogCreated = dogCreated, let dogIsDeleted = dogIsDeleted else {
@@ -203,7 +203,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             return nil
         }
         
-        let dogLastModified: Date? = (fromBody[Constant.Key.dogLastModified.rawValue] as? String)?.formatISO8601IntoDate()
+        let dogLastModified: Date? = (fromBody[Constant.Key.dogLastModified.rawValue].decodeAsString())?.formatISO8601IntoDate()
         
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer update takes precedence over our update
         if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= dogLastModified ?? dogCreated {
@@ -225,9 +225,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         
         // if the dog is the same, then we pull values from toOverride
         // if the dog is updated, then we pull values from fromBody
-        let dogCreatedBy: String? = fromBody[Constant.Key.dogCreatedBy.rawValue] as? String ?? toOverride?.dogCreatedBy
-        let dogLastModifiedBy: String? = fromBody[Constant.Key.dogLastModifiedBy.rawValue] as? String ?? toOverride?.dogLastModifiedBy
-        let dogName: String? = fromBody[Constant.Key.dogName.rawValue] as? String ?? toOverride?.dogName
+        let dogCreatedBy: String? = fromBody[Constant.Key.dogCreatedBy.rawValue].decodeAsString() ?? toOverride?.dogCreatedBy
+        let dogLastModifiedBy: String? = fromBody[Constant.Key.dogLastModifiedBy.rawValue].decodeAsString() ?? toOverride?.dogLastModifiedBy
+        let dogName: String? = fromBody[Constant.Key.dogName.rawValue].decodeAsString() ?? toOverride?.dogName
         
         let dogReminders: DogReminderManager? = {
             guard let reminderBodies = fromBody[Constant.Key.dogReminders.rawValue] as? [JSONResponseBody] else {
@@ -273,7 +273,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - Function
     
     /// Overrides server generated metadata on this dog.
-    func overrideServerMeta(
+    func overrideWithServerMeta(
         dogId: Int?,
         dogCreated: Date,
         dogCreatedBy: String,

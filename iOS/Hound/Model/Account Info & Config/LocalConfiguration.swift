@@ -75,7 +75,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         }
 
         LocalConfiguration.localIsNotificationAuthorized =
-            UserDefaults.standard.value(forKey: Constant.Key.localIsNotificationAuthorized.rawValue) as? Bool
+        UserDefaults.standard.value(forKey: Constant.Key.localIsNotificationAuthorized.rawValue).decodeAsBool()
                 ?? LocalConfiguration.localIsNotificationAuthorized
 
         LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested =
@@ -94,22 +94,22 @@ final class LocalConfiguration: UserDefaultPersistable {
         }
 
         LocalConfiguration.localHasCompletedHoundIntroductionViewController =
-            UserDefaults.standard.value(forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue) as? Bool
+            UserDefaults.standard.value(forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue).decodeAsBool()
                 ?? LocalConfiguration.localHasCompletedHoundIntroductionViewController
 
         LocalConfiguration.localHasCompletedRemindersIntroductionViewController =
-            UserDefaults.standard.value(forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue) as? Bool
+            UserDefaults.standard.value(forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue).decodeAsBool()
                 ?? LocalConfiguration.localHasCompletedRemindersIntroductionViewController
 
         // Before 4.0.0 "localHasCompletedFamilyUpgradeIntroductionViewController" was "localHasCompletedSettingsFamilyIntroductionViewController"
-        if let legacyValue = UserDefaults.standard.value(forKey: "localHasCompletedSettingsFamilyIntroductionViewController") as? Bool {
+        if let legacyValue = UserDefaults.standard.value(forKey: "localHasCompletedSettingsFamilyIntroductionViewController").decodeAsBool() {
             UserDefaults.standard.set(legacyValue, forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
             UserDefaults.standard.removeObject(forKey: "localHasCompletedSettingsFamilyIntroductionViewController")
         }
         LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController =
-            UserDefaults.standard.value(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue) as? Bool ?? LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController
+            UserDefaults.standard.value(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue).decodeAsBool() ?? LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController
         LocalConfiguration.latestAppVersion =
-            UserDefaults.standard.value(forKey: Constant.Key.latestAppVersion.rawValue) as? String ?? LocalConfiguration.latestAppVersion
+            UserDefaults.standard.value(forKey: Constant.Key.latestAppVersion.rawValue).decodeAsString() ?? LocalConfiguration.latestAppVersion
     }
 
     static func reset() {

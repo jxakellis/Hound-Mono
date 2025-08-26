@@ -72,8 +72,8 @@ final class TriggerLogReaction: NSObject, NSCoding, NSCopying, Comparable {
     }
 
     convenience init(fromBody: JSONResponseBody, toOverride: TriggerLogReaction?) {
-        let logActionTypeId = fromBody[Constant.Key.logActionTypeId.rawValue] as? Int ?? toOverride?.logActionTypeId
-        let logCustomActionName = fromBody[Constant.Key.logCustomActionName.rawValue] as? String ?? toOverride?.logCustomActionName
+        let logActionTypeId = fromBody[Constant.Key.logActionTypeId.rawValue].decodeAsInt() ?? toOverride?.logActionTypeId
+        let logCustomActionName = fromBody[Constant.Key.logCustomActionName.rawValue].decodeAsString() ?? toOverride?.logCustomActionName
 
         self.init(logActionTypeId: logActionTypeId, logCustomActionName: logCustomActionName)
     }

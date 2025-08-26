@@ -81,11 +81,11 @@ final class LogAttributeOption: NSObject, Comparable, NSCoding {
 
     convenience init?(fromBody: JSONResponseBody) {
         guard
-            let idVal = fromBody[Constant.Key.logAttributeOptionId.rawValue] as? Int,
-            let typeIdVal = fromBody[Constant.Key.logAttributeTypeId.rawValue] as? Int,
-            let internalVal = fromBody[Constant.Key.internalValue.rawValue] as? String,
-            let readableVal = fromBody[Constant.Key.readableValue.rawValue] as? String,
-            let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue] as? Int
+            let idVal = fromBody[Constant.Key.logAttributeOptionId.rawValue].decodeAsInt(),
+            let typeIdVal = fromBody[Constant.Key.logAttributeTypeId.rawValue].decodeAsInt(),
+            let internalVal = fromBody[Constant.Key.internalValue.rawValue].decodeAsString(),
+            let readableVal = fromBody[Constant.Key.readableValue.rawValue].decodeAsString(),
+            let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue].decodeAsInt()
         else {
             return nil
         }

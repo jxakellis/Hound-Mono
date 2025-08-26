@@ -55,7 +55,7 @@ final class TriggerActivation: NSObject, NSCoding, NSCopying, Comparable {
     }
 
     convenience init(fromBody: JSONResponseBody, toOverride: TriggerActivation?) {
-        let activationDate = (fromBody[Constant.Key.activationDate.rawValue] as? String)?.formatISO8601IntoDate() ?? toOverride?.activationDate
+        let activationDate = (fromBody[Constant.Key.activationDate.rawValue].decodeAsString())?.formatISO8601IntoDate() ?? toOverride?.activationDate
 
         self.init(activationDate: activationDate)
     }

@@ -167,7 +167,7 @@ enum AppVersion: Comparable {
     // MARK: - Helpers
 
     static var current: AppVersion {
-        guard let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String else {
+        guard let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString").decodeAsString() else {
             return AppVersion.allCases.max() ?? AppVersion.oldestCompatible
         }
         return AppVersion(from: version)

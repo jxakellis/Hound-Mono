@@ -108,7 +108,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             return
         }
 
-        guard let category = aps["category"] as? String else {
+        guard let category = aps["category"].decodeAsString() else {
             completionHandler(.noData)
             return
         }
@@ -138,8 +138,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
                     bannerTitle = alertString
                 }
                 else if let alertDict = alert as? [String: Any] {
-                    bannerTitle = alertDict["title"] as? String
-                    bannerSubtitle = alertDict["body"] as? String
+                    bannerTitle = alertDict["title"].decodeAsString()
+                    bannerSubtitle = alertDict["body"].decodeAsString()
                 }
                 if let bannerTitle = bannerTitle, bannerTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
                     PresentationManager.enqueueBanner(
@@ -155,7 +155,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         // if the notification is a reminder, then check to see if loud notification can be played
         else if category.contains("NOTIFICATION_CATEGORY_REMINDER") {
             // check to see if we have a reminderLastModified available to us
-            if let reminderLastModifiedString = userInfo["reminderLastModified"] as? String, let reminderLastModified = reminderLastModifiedString.formatISO8601IntoDate() {
+            if let reminderLastModifiedString = userInfo["reminderLastModified"].decodeAsString(), let reminderLastModified = reminderLastModifiedString.formatISO8601IntoDate() {
                 if let previousDogManagerSynchronization = LocalConfiguration.previousDogManagerSynchronization, previousDogManagerSynchronization.distance(to: reminderLastModified) > 0 {
                     // If the reminder was modified after the last time we synced our whole dogManager, then that means our local reminder is out of date.
                     // This makes our local reminder untrustworthy. The server reminder could have been deleted (and we don't know), the server reminder could have been created (and we don't have it locally), or the server reminder could have had its timing changes (and our locally timing will be inaccurate).
@@ -187,8 +187,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
         let userInfo = response.notification.request.content.userInfo
         
-        guard let dogUUIDString = userInfo[Constant.Key.dogUUID.rawValue] as? String,
-              let reminderUUIDString = userInfo[Constant.Key.reminderUUID.rawValue] as? String,
+        guard let dogUUIDString = userInfo[Constant.Key.dogUUID.rawValue].decodeAsString(),
+              let reminderUUIDString = userInfo[Constant.Key.reminderUUID.rawValue].decodeAsString(),
               let dogUUID = UUID(uuidString: dogUUIDString),
               let reminderUUID = UUID(uuidString: reminderUUIDString),
               let dog = LocalConfiguration.globalDogManager?.findDog(dogUUID: dogUUID),

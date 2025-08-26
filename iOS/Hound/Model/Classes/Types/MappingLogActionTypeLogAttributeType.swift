@@ -66,9 +66,9 @@ final class MappingLogActionTypeLogAttributeType: NSObject, Comparable, NSCoding
 
     convenience init?(fromBody: JSONResponseBody) {
         guard
-            let mappingIdVal = fromBody[Constant.Key.mappingId.rawValue] as? Int,
-            let logActionTypeIdVal = fromBody[Constant.Key.logActionTypeId.rawValue] as? Int,
-            let logAttributeTypeIdVal = fromBody[Constant.Key.logAttributeTypeId.rawValue] as? Int
+            let mappingIdVal = fromBody[Constant.Key.mappingId.rawValue].decodeAsInt(),
+            let logActionTypeIdVal = fromBody[Constant.Key.logActionTypeId.rawValue].decodeAsInt(),
+            let logAttributeTypeIdVal = fromBody[Constant.Key.logAttributeTypeId.rawValue].decodeAsInt()
         else {
             return nil
         }

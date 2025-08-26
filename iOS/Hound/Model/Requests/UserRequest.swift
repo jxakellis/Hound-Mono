@@ -61,7 +61,7 @@ enum UserRequest {
             requiresAuth: false
         ) { (result: ResponseResult<JSONResponseData>) in
             if result.status == .successResponse {
-                if case let .success(_, data)? = result.envelope, let id = data.toJSONResponseBody[Constant.Key.id.rawValue] as? String {
+                if case let .success(_, data)? = result.envelope, let id = data.toJSONResponseBody[Constant.Key.id.rawValue].decodeAsString() {
                     UserInformation.userId = id
                 }
                 else {

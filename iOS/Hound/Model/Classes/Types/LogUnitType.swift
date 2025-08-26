@@ -108,15 +108,15 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
 
     convenience init?(fromBody: JSONResponseBody) {
         guard
-            let idVal = fromBody[Constant.Key.logUnitTypeId.rawValue] as? Int,
-            let symbolVal = fromBody[Constant.Key.unitSymbol.rawValue] as? String,
-            let readableVal = fromBody[Constant.Key.readableValue.rawValue] as? String,
+            let idVal = fromBody[Constant.Key.logUnitTypeId.rawValue].decodeAsInt(),
+            let symbolVal = fromBody[Constant.Key.unitSymbol.rawValue].decodeAsString(),
+            let readableVal = fromBody[Constant.Key.readableValue.rawValue].decodeAsString(),
             let isImperialVal = fromBody[Constant.Key.isImperial.rawValue]?.decodeAsBool(),
             let isMetricVal = fromBody[Constant.Key.isMetric.rawValue]?.decodeAsBool(),
             let isMassVal = fromBody[Constant.Key.isUnitMass.rawValue]?.decodeAsBool(),
             let isVolumeVal = fromBody[Constant.Key.isUnitVolume.rawValue]?.decodeAsBool(),
             let isLengthVal = fromBody[Constant.Key.isUnitLength.rawValue]?.decodeAsBool(),
-            let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue] as? Int
+            let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue].decodeAsInt()
         else {
             return nil
         }

@@ -62,8 +62,8 @@ final class TriggerReminderResult: NSObject, NSCoding, NSCopying {
     }
 
     convenience init(fromBody: JSONResponseBody, toOverride: TriggerReminderResult?) {
-        let reminderActionTypeId = fromBody[Constant.Key.reminderActionTypeId.rawValue] as? Int ?? toOverride?.reminderActionTypeId
-        let reminderCustomActionName = fromBody[Constant.Key.reminderCustomActionName.rawValue] as? String ?? toOverride?.reminderCustomActionName
+        let reminderActionTypeId = fromBody[Constant.Key.reminderActionTypeId.rawValue].decodeAsInt() ?? toOverride?.reminderActionTypeId
+        let reminderCustomActionName = fromBody[Constant.Key.reminderCustomActionName.rawValue].decodeAsString() ?? toOverride?.reminderCustomActionName
 
         self.init(reminderActionTypeId: reminderActionTypeId, reminderCustomActionName: reminderCustomActionName)
     }

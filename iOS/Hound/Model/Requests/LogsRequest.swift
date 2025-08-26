@@ -127,12 +127,13 @@ enum LogsRequest {
                 for body in bodies {
                     guard let createdLog = Log(fromBody: body, toOverride: nil) else { continue }
                     if let original = logsToCreate.first(where: { $0.logUUID == createdLog.logUUID }) {
-                        original.overrideServerMeta(
+                        original.overrideWithServerMeta(
                             logId: createdLog.logId,
                             logCreated: createdLog.logCreated,
                             logCreatedBy: createdLog.logCreatedBy,
                             logLastModified: createdLog.logLastModified,
                             logLastModifiedBy: createdLog.logLastModifiedBy,
+                            attributeValues: createdLog.attributeValues,
                             offlineModeComponents: createdLog.offlineModeComponents
                         )
                         if original != createdLog {
@@ -204,12 +205,13 @@ enum LogsRequest {
                 for body in bodies {
                     guard let updatedLog = Log(fromBody: body, toOverride: nil) else { continue }
                     if let original = logsToUpdate.first(where: { $0.logUUID == updatedLog.logUUID }) {
-                        original.overrideServerMeta(
+                        original.overrideWithServerMeta(
                             logId: updatedLog.logId,
                             logCreated: updatedLog.logCreated,
                             logCreatedBy: updatedLog.logCreatedBy,
                             logLastModified: updatedLog.logLastModified,
                             logLastModifiedBy: updatedLog.logLastModifiedBy,
+                            attributeValues: updatedLog.attributeValues,
                             offlineModeComponents: updatedLog.offlineModeComponents
                         )
                         if original != updatedLog {

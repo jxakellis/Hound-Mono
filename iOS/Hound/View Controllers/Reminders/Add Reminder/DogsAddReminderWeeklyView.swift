@@ -187,7 +187,7 @@ final class DogsAddReminderWeeklyView: HoundView {
     }
 
     func updateDisplayedTimeZone(_ newTimeZone: TimeZone) {
-        guard newTimeZone != currentTimeZone else { return }
+        guard newTimeZone.identifier != currentTimeZone.identifier else { return }
 
         let calendar = Calendar.fromZone(currentTimeZone)
         let oldComps = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: timeOfDayDatePicker.date)

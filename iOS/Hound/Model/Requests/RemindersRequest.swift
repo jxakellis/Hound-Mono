@@ -122,7 +122,7 @@ enum RemindersRequest {
                 for body in bodies {
                     guard let createdReminder = Reminder(fromBody: body, toOverride: nil) else { continue }
                     if let original = remindersToCreate.first(where: { $0.reminderUUID == createdReminder.reminderUUID }) {
-                        original.overrideServerMeta(
+                        original.overrideWithServerMeta(
                             reminderId: createdReminder.reminderId,
                             reminderCreated: createdReminder.reminderCreated,
                             reminderCreatedBy: createdReminder.reminderCreatedBy,
@@ -199,7 +199,7 @@ enum RemindersRequest {
                 for body in bodies {
                     guard let updatedReminder = Reminder(fromBody: body, toOverride: nil) else { continue }
                     if let original = remindersToUpdate.first(where: { $0.reminderUUID == updatedReminder.reminderUUID }) {
-                        original.overrideServerMeta(
+                        original.overrideWithServerMeta(
                             reminderId: updatedReminder.reminderId,
                             reminderCreated: updatedReminder.reminderCreated,
                             reminderCreatedBy: updatedReminder.reminderCreatedBy,

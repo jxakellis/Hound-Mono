@@ -193,7 +193,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         else if reminderIsTriggerResult != other.reminderIsTriggerResult {
             return false
         }
-        else if reminderTimeZone != other.reminderTimeZone {
+        else if reminderTimeZone.identifier != other.reminderTimeZone.identifier {
             return false
         }
         
@@ -457,9 +457,9 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
     /// Provide a dictionary literal of reminder properties to instantiate reminder. Optionally, provide a reminder to override with new properties from fromBody.
     convenience init?(fromBody: JSONResponseBody, toOverride: Reminder?) {
         // Don't pull reminderId or reminderIsDeleted from toOverride. A valid fromBody needs to provide this itself
-        let reminderId: Int? = fromBody[Constant.Key.reminderId.rawValue] as? Int
-        let reminderUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.reminderUUID.rawValue] as? String)
-        let reminderCreated: Date? = (fromBody[Constant.Key.reminderCreated.rawValue] as? String)?.formatISO8601IntoDate()
+        let reminderId: Int? = fromBody[Constant.Key.reminderId.rawValue].decodeAsInt()
+        let reminderUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.reminderUUID.rawValue].decodeAsString())
+        let reminderCreated: Date? = (fromBody[Constant.Key.reminderCreated.rawValue].decodeAsString())?.formatISO8601IntoDate()
         let reminderIsDeleted: Bool? = fromBody[Constant.Key.reminderIsDeleted.rawValue]?.decodeAsBool()
         
         guard let reminderId = reminderId, let reminderUUID = reminderUUID, let reminderCreated = reminderCreated, let reminderIsDeleted = reminderIsDeleted else {
@@ -470,7 +470,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
             return nil
         }
         
-        let reminderLastModified: Date? = (fromBody[Constant.Key.reminderLastModified.rawValue] as? String)?.formatISO8601IntoDate()
+        let reminderLastModified: Date? = (fromBody[Constant.Key.reminderLastModified.rawValue].decodeAsString())?.formatISO8601IntoDate()
         
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer update takes precedence over our update
         if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= reminderLastModified ?? reminderCreated {
@@ -502,19 +502,19 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         // if the reminder is the same, then we pull values from toOverride
         // if the reminder is updated, then we pull values from fromBody
         // reminder
-        let reminderCreatedBy: String? = fromBody[Constant.Key.reminderCreatedBy.rawValue] as? String ?? toOverride?.reminderCreatedBy
-        let reminderLastModifiedBy: String? = fromBody[Constant.Key.reminderLastModifiedBy.rawValue] as? String ?? toOverride?.reminderLastModifiedBy
+        let reminderCreatedBy: String? = fromBody[Constant.Key.reminderCreatedBy.rawValue].decodeAsString() ?? toOverride?.reminderCreatedBy
+        let reminderLastModifiedBy: String? = fromBody[Constant.Key.reminderLastModifiedBy.rawValue].decodeAsString() ?? toOverride?.reminderLastModifiedBy
         
-        let reminderActionTypeId: Int? = fromBody[Constant.Key.reminderActionTypeId.rawValue] as? Int ?? toOverride?.reminderActionTypeId
-        let reminderCustomActionName: String? = fromBody[Constant.Key.reminderCustomActionName.rawValue] as? String
+        let reminderActionTypeId: Int? = fromBody[Constant.Key.reminderActionTypeId.rawValue].decodeAsInt() ?? toOverride?.reminderActionTypeId
+        let reminderCustomActionName: String? = fromBody[Constant.Key.reminderCustomActionName.rawValue].decodeAsString()
         let reminderType: ReminderType? = {
-            guard let reminderTypeString = fromBody[Constant.Key.reminderType.rawValue] as? String else {
+            guard let reminderTypeString = fromBody[Constant.Key.reminderType.rawValue].decodeAsString() else {
                 return nil
             }
             return ReminderType(rawValue: reminderTypeString)
         }() ?? toOverride?.reminderType
         let reminderExecutionBasis: Date? = {
-            guard let reminderExecutionBasisString = fromBody[Constant.Key.reminderExecutionBasis.rawValue] as? String else {
+            guard let reminderExecutionBasisString = fromBody[Constant.Key.reminderExecutionBasis.rawValue].decodeAsString() else {
                 return nil
             }
             return reminderExecutionBasisString.formatISO8601IntoDate()
@@ -522,7 +522,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         let reminderIsTriggerResult: Bool? = fromBody[Constant.Key.reminderIsTriggerResult.rawValue]?.decodeAsBool() ?? toOverride?.reminderIsTriggerResult
         let reminderIsEnabled: Bool? = fromBody[Constant.Key.reminderIsEnabled.rawValue]?.decodeAsBool() ?? toOverride?.reminderIsEnabled
         let reminderRecipientUserIds: [String]? = fromBody[Constant.Key.reminderRecipientUserIds.rawValue] as? [String] ?? toOverride?.reminderRecipientUserIds
-        let reminderTimeZone: TimeZone? = TimeZone.from(fromBody[Constant.Key.reminderTimeZone.rawValue] as? String) ?? toOverride?.reminderTimeZone
+        let reminderTimeZone: TimeZone? = TimeZone.from(fromBody[Constant.Key.reminderTimeZone.rawValue].decodeAsString()) ?? toOverride?.reminderTimeZone
         
         // reminderCustomActionName can be nil
         guard let reminderActionTypeId = reminderActionTypeId,
@@ -571,7 +571,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - Functions
     
     /// Overrides server generated metadata on this reminder.
-    func overrideServerMeta(
+    func overrideWithServerMeta(
         reminderId: Int?,
         reminderCreated: Date,
         reminderCreatedBy: String,

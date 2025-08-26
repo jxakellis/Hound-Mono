@@ -145,7 +145,7 @@ enum TriggersRequest {
                 for body in bodies {
                     guard let createdTrigger = Trigger(fromBody: body, toOverride: nil) else { continue }
                     if let original = triggersToCreate.first(where: { $0.triggerUUID == createdTrigger.triggerUUID }) {
-                        original.overrideServerMeta(
+                        original.overrideWithServerMeta(
                             triggerId: createdTrigger.triggerId,
                             triggerCreated: createdTrigger.triggerCreated,
                             triggerCreatedBy: createdTrigger.triggerCreatedBy,
@@ -230,7 +230,7 @@ enum TriggersRequest {
                 for body in bodies {
                     guard let updatedTrigger = Trigger(fromBody: body, toOverride: nil) else { continue }
                     if let original = triggersToUpdate.first(where: { $0.triggerUUID == updatedTrigger.triggerUUID }) {
-                        original.overrideServerMeta(
+                        original.overrideWithServerMeta(
                             triggerId: updatedTrigger.triggerId,
                             triggerCreated: updatedTrigger.triggerCreated,
                             triggerCreatedBy: updatedTrigger.triggerCreatedBy,

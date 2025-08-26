@@ -146,11 +146,11 @@ final class LogActionType: NSObject, Comparable, NSCoding {
 
     convenience init?(fromBody: JSONResponseBody) {
         guard
-            let idVal = fromBody[Constant.Key.logActionTypeId.rawValue] as? Int,
-            let internalVal = fromBody[Constant.Key.internalValue.rawValue] as? String,
-            let readableVal = fromBody[Constant.Key.readableValue.rawValue] as? String,
-            let emojiVal = fromBody[Constant.Key.emoji.rawValue] as? String,
-            let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue] as? Int,
+            let idVal = fromBody[Constant.Key.logActionTypeId.rawValue].decodeAsInt(),
+            let internalVal = fromBody[Constant.Key.internalValue.rawValue].decodeAsString(),
+            let readableVal = fromBody[Constant.Key.readableValue.rawValue].decodeAsString(),
+            let emojiVal = fromBody[Constant.Key.emoji.rawValue].decodeAsString(),
+            let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue].decodeAsInt(),
             let allowsCustomVal = fromBody[Constant.Key.allowsCustom.rawValue]?.decodeAsBool()
         else {
             return nil

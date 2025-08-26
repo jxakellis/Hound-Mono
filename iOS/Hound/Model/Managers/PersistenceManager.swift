@@ -19,7 +19,7 @@ enum PersistenceManager {
 
         // MARK: Save App State Values
 
-        if let stored = UserDefaults.standard.object(forKey: Constant.Key.localAppVersion.rawValue) as? String {
+        if let stored = UserDefaults.standard.object(forKey: Constant.Key.localAppVersion.rawValue).decodeAsString() {
             AppVersion.previousAppVersion = AppVersion(from: stored)
         }
         else {

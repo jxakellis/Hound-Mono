@@ -137,14 +137,14 @@ final class Subscription: NSObject, NSCoding {
 
     /// Assume array of family properties
     convenience init(fromBody body: JSONResponseBody) {
-        let transactionId: Int? = body[Constant.Key.transactionId.rawValue] as? Int
-        let productId: String? = body[Constant.Key.productId.rawValue] as? String
-        let purchaseDate: Date? = (body[Constant.Key.purchaseDate.rawValue] as? String)?.formatISO8601IntoDate()
-        let expiresDate: Date? = (body[Constant.Key.expiresDate.rawValue] as? String)?.formatISO8601IntoDate()
-        let numberOfFamilyMembers = body[Constant.Key.numberOfFamilyMembers.rawValue] as? Int
+        let transactionId: Int? = body[Constant.Key.transactionId.rawValue].decodeAsInt()
+        let productId: String? = body[Constant.Key.productId.rawValue].decodeAsString()
+        let purchaseDate: Date? = (body[Constant.Key.purchaseDate.rawValue].decodeAsString())?.formatISO8601IntoDate()
+        let expiresDate: Date? = (body[Constant.Key.expiresDate.rawValue].decodeAsString())?.formatISO8601IntoDate()
+        let numberOfFamilyMembers = body[Constant.Key.numberOfFamilyMembers.rawValue].decodeAsInt()
         let isActive = body[Constant.Key.isActive.rawValue]?.decodeAsBool()
         let autoRenewStatus = body[Constant.Key.autoRenewStatus.rawValue]?.decodeAsBool()
-        let autoRenewProductId = body[Constant.Key.autoRenewProductId.rawValue] as? String
+        let autoRenewProductId = body[Constant.Key.autoRenewProductId.rawValue].decodeAsString()
 
         self.init(
             internalTransactionId: transactionId,

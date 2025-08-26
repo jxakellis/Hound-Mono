@@ -105,9 +105,9 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
 
     /// Assume array of family properties
     convenience init(fromBody body: JSONResponseBody) {
-        let userId = body[Constant.Key.userId.rawValue] as? String
-        let firstName = body[Constant.Key.userFirstName.rawValue] as? String
-        let lastName = body[Constant.Key.userLastName.rawValue] as? String
+        let userId = body[Constant.Key.userId.rawValue].decodeAsString()
+        let firstName = body[Constant.Key.userFirstName.rawValue].decodeAsString()
+        let lastName = body[Constant.Key.userLastName.rawValue].decodeAsString()
         self.init(
             internalUserId: userId,
             internalFirstName: firstName,

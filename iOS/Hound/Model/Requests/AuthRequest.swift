@@ -30,8 +30,8 @@ enum AuthRequest {
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
                     let body = data.toJSONResponseBody
-                    access = body[Constant.Key.accessToken.rawValue] as? String
-                    refresh = body[Constant.Key.refreshToken.rawValue] as? String
+                    access = body[Constant.Key.accessToken.rawValue].decodeAsString()
+                    refresh = body[Constant.Key.refreshToken.rawValue].decodeAsString()
                 }
                 else {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.postGoogle")
@@ -60,8 +60,8 @@ enum AuthRequest {
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
                     let body = data.toJSONResponseBody
-                    access = body[Constant.Key.accessToken.rawValue] as? String
-                    refresh = body[Constant.Key.refreshToken.rawValue] as? String
+                    access = body[Constant.Key.accessToken.rawValue].decodeAsString()
+                    refresh = body[Constant.Key.refreshToken.rawValue].decodeAsString()
                 }
                 else {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.postApple")
@@ -90,8 +90,8 @@ enum AuthRequest {
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
                     let body = data.toJSONResponseBody
-                    access = body[Constant.Key.accessToken.rawValue] as? String
-                    refresh = body[Constant.Key.refreshToken.rawValue] as? String
+                    access = body[Constant.Key.accessToken.rawValue].decodeAsString()
+                    refresh = body[Constant.Key.refreshToken.rawValue].decodeAsString()
                 }
                 else {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.postRefresh")
@@ -133,7 +133,7 @@ enum AuthRequest {
             var userId: String?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
-                    userId = data.toJSONResponseBody[Constant.Key.id.rawValue] as? String
+                    userId = data.toJSONResponseBody[Constant.Key.id.rawValue].decodeAsString()
                 }
                 else {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.getUserId")

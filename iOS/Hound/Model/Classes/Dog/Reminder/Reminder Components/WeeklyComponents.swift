@@ -210,9 +210,9 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         let weeklyZonedThursday: Bool? = fromBody[Constant.Key.weeklyZonedThursday.rawValue]?.decodeAsBool() ?? toOverride?.zonedThursday
         let weeklyZonedFriday: Bool? = fromBody[Constant.Key.weeklyZonedFriday.rawValue]?.decodeAsBool() ?? toOverride?.zonedFriday
         let weeklyZonedSaturday: Bool? = fromBody[Constant.Key.weeklyZonedSaturday.rawValue]?.decodeAsBool() ?? toOverride?.zonedSaturday
-        let weeklyZonedHour: Int? = fromBody[Constant.Key.weeklyZonedHour.rawValue] as? Int ?? toOverride?.zonedHour
-        let weeklyZonedMinute: Int? = fromBody[Constant.Key.weeklyZonedMinute.rawValue] as? Int ?? toOverride?.zonedMinute
-        let weeklySkippedDate: Date? = (fromBody[Constant.Key.weeklySkippedDate.rawValue] as? String)?.formatISO8601IntoDate() ?? toOverride?.skippedDate
+        let weeklyZonedHour: Int? = fromBody[Constant.Key.weeklyZonedHour.rawValue].decodeAsInt() ?? toOverride?.zonedHour
+        let weeklyZonedMinute: Int? = fromBody[Constant.Key.weeklyZonedMinute.rawValue].decodeAsInt() ?? toOverride?.zonedMinute
+        let weeklySkippedDate: Date? = (fromBody[Constant.Key.weeklySkippedDate.rawValue].decodeAsString())?.formatISO8601IntoDate() ?? toOverride?.skippedDate
 
         self.init(
             zonedSunday: weeklyZonedSunday,

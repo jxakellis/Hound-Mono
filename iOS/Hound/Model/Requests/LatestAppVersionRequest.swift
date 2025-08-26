@@ -30,7 +30,7 @@ enum LatestAppVersionRequest {
 
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope,
-                   let version = data.toJSONResponseBody[Constant.Key.latestAppVersion.rawValue] as? String {
+                   let version = data.toJSONResponseBody[Constant.Key.latestAppVersion.rawValue].decodeAsString() {
                     LocalConfiguration.latestAppVersion = version
                     UserDefaults.standard.set(version, forKey: Constant.Key.latestAppVersion.rawValue)
                 }

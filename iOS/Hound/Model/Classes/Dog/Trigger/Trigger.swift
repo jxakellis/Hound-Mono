@@ -307,9 +307,9 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
     /// Provide a dictionary literal of reminder trigger properties to instantiate reminder trigger. Optionally, provide a reminder trigger to override with new properties from fromBody.
     convenience init?(fromBody: JSONResponseBody, toOverride: Trigger?) {
         // Don't pull triggerId or triggerIsDeleted from toOverride. A valid fromBody needs to provide this itself
-        let triggerId = fromBody[Constant.Key.triggerId.rawValue] as? Int
-        let triggerUUID = UUID.fromString(UUIDString: fromBody[Constant.Key.triggerUUID.rawValue] as? String)
-        let triggerCreated = (fromBody[Constant.Key.triggerCreated.rawValue] as? String)?.formatISO8601IntoDate()
+        let triggerId = fromBody[Constant.Key.triggerId.rawValue].decodeAsInt()
+        let triggerUUID = UUID.fromString(UUIDString: fromBody[Constant.Key.triggerUUID.rawValue].decodeAsString())
+        let triggerCreated = (fromBody[Constant.Key.triggerCreated.rawValue].decodeAsString())?.formatISO8601IntoDate()
         let triggerIsDeleted = fromBody[Constant.Key.triggerIsDeleted.rawValue]?.decodeAsBool()
         
         guard let triggerId = triggerId, let triggerUUID = triggerUUID, let triggerCreated = triggerCreated, let triggerIsDeleted = triggerIsDeleted else {
@@ -320,7 +320,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
             return nil
         }
         
-        let triggerLastModified = (fromBody[Constant.Key.triggerLastModified.rawValue] as? String)?.formatISO8601IntoDate()
+        let triggerLastModified = (fromBody[Constant.Key.triggerLastModified.rawValue].decodeAsString())?.formatISO8601IntoDate()
         
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer server update takes precedence over our offline update
         if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= triggerLastModified ?? triggerCreated {
@@ -346,13 +346,13 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         
         // if the reminder trigger is the same, then we pull values from toOverride
         // if the reminder trigger is updated, then we pull values from fromBody
-        let triggerCreatedBy = fromBody[Constant.Key.triggerCreatedBy.rawValue] as? String ?? toOverride?.triggerCreatedBy
-        let triggerLastModifiedBy = fromBody[Constant.Key.triggerLastModifiedBy.rawValue] as? String ?? toOverride?.triggerLastModifiedBy
+        let triggerCreatedBy = fromBody[Constant.Key.triggerCreatedBy.rawValue].decodeAsString() ?? toOverride?.triggerCreatedBy
+        let triggerLastModifiedBy = fromBody[Constant.Key.triggerLastModifiedBy.rawValue].decodeAsString() ?? toOverride?.triggerLastModifiedBy
         
         let reactionsBody = fromBody[Constant.Key.triggerLogReactions.rawValue] as? [JSONResponseBody]
         let triggerLogReactions = reactionsBody?.compactMap { body -> TriggerLogReaction? in
-            guard let id = body[Constant.Key.logActionTypeId.rawValue] as? Int else { return nil }
-            let name = body[Constant.Key.logCustomActionName.rawValue] as? String
+            guard let id = body[Constant.Key.logActionTypeId.rawValue].decodeAsInt() else { return nil }
+            let name = body[Constant.Key.logCustomActionName.rawValue].decodeAsString()
             return TriggerLogReaction(logActionTypeId: id, logCustomActionName: name)
         } ?? toOverride?.triggerLogReactions
         
@@ -365,7 +365,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         }() ?? toOverride?.triggerReminderResult
         
         let triggerType: TriggerType? = {
-            guard let triggerTypeString = fromBody[Constant.Key.triggerType.rawValue] as? String else {
+            guard let triggerTypeString = fromBody[Constant.Key.triggerType.rawValue].decodeAsString() else {
                 return nil
             }
             return TriggerType(rawValue: triggerTypeString)
@@ -378,7 +378,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         let triggerAlarmCreatedCondition = fromBody[Constant.Key.triggerAlarmCreatedCondition.rawValue]?.decodeAsBool() ?? toOverride?.triggerAlarmCreatedCondition
         let activationsBody = fromBody[Constant.Key.triggerActivations.rawValue] as? [JSONResponseBody]
         let triggerActivations = activationsBody?.compactMap { body -> TriggerActivation? in
-            guard let date = (body[Constant.Key.activationDate.rawValue] as? String)?.formatISO8601IntoDate() else { return nil }
+            guard let date = (body[Constant.Key.activationDate.rawValue].decodeAsString())?.formatISO8601IntoDate() else { return nil }
             return TriggerActivation(activationDate: date)
         } ?? toOverride?.triggerActivations
         
@@ -404,7 +404,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - Functions
     
     /// Overrides server generated metadata on this trigger.
-    func overrideServerMeta(
+    func overrideWithServerMeta(
         triggerId: Int?,
         triggerCreated: Date,
         triggerCreatedBy: String,

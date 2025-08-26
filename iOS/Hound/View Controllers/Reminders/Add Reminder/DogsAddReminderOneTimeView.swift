@@ -79,7 +79,7 @@ final class DogsAddReminderOneTimeView: HoundView {
     // MARK: - Time Zone
 
     func updateDisplayedTimeZone(_ newTimeZone: TimeZone) {
-        guard newTimeZone != currentTimeZone else { return }
+        guard newTimeZone.identifier != currentTimeZone.identifier else { return }
 
         currentTimeZone = newTimeZone
         oneTimeDatePicker.timeZone = newTimeZone

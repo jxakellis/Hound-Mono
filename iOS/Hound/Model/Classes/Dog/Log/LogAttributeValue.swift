@@ -86,6 +86,15 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         if !Date.areTolerantlyEqual(valueDateTime, other.valueDateTime) { return false }
         return true
     }
+    
+    func equalsIgnoringId(_ other: LogAttributeValue) -> Bool {
+        let copy = self.copy() as? LogAttributeValue
+        guard let copy = copy else {
+            return false
+        }
+        copy.attributeValueId = other.attributeValueId
+        return copy == other
+    }
 
     // MARK: - Comparable
 
@@ -137,17 +146,17 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
     /// Build from server body
     convenience init?(fromBody: JSONResponseBody) {
         guard
-            let typeId = fromBody[Constant.Key.logAttributeTypeId.rawValue] as? Int,
-            let valueTypeRaw = fromBody[Constant.Key.valueType.rawValue] as? String,
+            let typeId = fromBody[Constant.Key.logAttributeTypeId.rawValue].decodeAsInt(),
+            let valueTypeRaw = fromBody[Constant.Key.valueType.rawValue].decodeAsString(),
             let valueType = LogAttributeValueType(rawValue: valueTypeRaw)
         else { return nil }
 
-        let attributeValueId = fromBody[Constant.Key.attributeValueId.rawValue] as? Int
-        let logAttributeOptionId = fromBody[Constant.Key.logAttributeOptionId.rawValue] as? Int
-        let valueText = fromBody[Constant.Key.valueText.rawValue] as? String
-        let valueNumber = fromBody[Constant.Key.valueNumber.rawValue] as? Double
+        let attributeValueId = fromBody[Constant.Key.attributeValueId.rawValue].decodeAsInt()
+        let logAttributeOptionId = fromBody[Constant.Key.logAttributeOptionId.rawValue].decodeAsInt()
+        let valueText = fromBody[Constant.Key.valueText.rawValue].decodeAsString()
+        let valueNumber = fromBody[Constant.Key.valueNumber.rawValue]?.decodeAsDouble()
         let valueBoolean = fromBody[Constant.Key.valueBoolean.rawValue]?.decodeAsBool()
-        let valueDateTime = (fromBody[Constant.Key.valueDateTime.rawValue] as? String).flatMap { $0.formatISO8601IntoDate() }
+        let valueDateTime = (fromBody[Constant.Key.valueDateTime.rawValue].decodeAsString()).flatMap { $0.formatISO8601IntoDate() }
 
         self.init(
             attributeValueId: attributeValueId,
@@ -159,6 +168,12 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
             valueBoolean: valueBoolean,
             valueDateTime: valueDateTime
         )
+    }
+    
+    // MARK: - Function
+    
+    func overrideWithServerMeta(attributeValueId: Int?) {
+        self.attributeValueId = attributeValueId
     }
 
     // MARK: - Request

@@ -355,9 +355,9 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     /// Provide a dictionary literal of log properties to instantiate log. Optionally, provide a log to override with new properties from fromBody.
     convenience init?(fromBody: JSONResponseBody, toOverride: Log?) {
         // Don't pull logId or logIsDeleted from toOverride. A valid fromBody needs to provide this itself
-        let logId: Int? = fromBody[Constant.Key.logId.rawValue] as? Int
-        let logUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logUUID.rawValue] as? String)
-        let logCreated: Date? = (fromBody[Constant.Key.logCreated.rawValue] as? String)?.formatISO8601IntoDate()
+        let logId: Int? = fromBody[Constant.Key.logId.rawValue].decodeAsInt()
+        let logUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logUUID.rawValue].decodeAsString())
+        let logCreated: Date? = (fromBody[Constant.Key.logCreated.rawValue].decodeAsString())?.formatISO8601IntoDate()
         let logIsDeleted: Bool? = fromBody[Constant.Key.logIsDeleted.rawValue]?.decodeAsBool()
         
         guard let logId = logId, let logUUID = logUUID, let logCreated = logCreated, let logIsDeleted = logIsDeleted else {
@@ -368,7 +368,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             return nil
         }
         
-        let logLastModified: Date? = (fromBody[Constant.Key.logLastModified.rawValue] as? String)?.formatISO8601IntoDate()
+        let logLastModified: Date? = (fromBody[Constant.Key.logLastModified.rawValue].decodeAsString())?.formatISO8601IntoDate()
         
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer server update takes precedence over our offline update
         if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= logLastModified ?? logCreated {
@@ -396,33 +396,33 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         
         // if the log is the same, then we pull values from toOverride
         // if the log is updated, then we pull values from fromBody
-        let logCreatedBy = fromBody[Constant.Key.logCreatedBy.rawValue] as? String ?? toOverride?.logCreatedBy
-        let logLastModifiedBy: String? = fromBody[Constant.Key.logLastModifiedBy.rawValue] as? String ?? toOverride?.logLastModifiedBy
+        let logCreatedBy = fromBody[Constant.Key.logCreatedBy.rawValue].decodeAsString() ?? toOverride?.logCreatedBy
+        let logLastModifiedBy: String? = fromBody[Constant.Key.logLastModifiedBy.rawValue].decodeAsString() ?? toOverride?.logLastModifiedBy
         
-        let logActionTypeId: Int? = fromBody[Constant.Key.logActionTypeId.rawValue] as? Int ?? toOverride?.logActionTypeId
+        let logActionTypeId: Int? = fromBody[Constant.Key.logActionTypeId.rawValue].decodeAsInt() ?? toOverride?.logActionTypeId
         
-        let logCustomActionName: String? = fromBody[Constant.Key.logCustomActionName.rawValue] as? String ?? toOverride?.logCustomActionName
+        let logCustomActionName: String? = fromBody[Constant.Key.logCustomActionName.rawValue].decodeAsString() ?? toOverride?.logCustomActionName
         
         let logStartDate: Date? = {
-            if let logStartDateString = fromBody[Constant.Key.logStartDate.rawValue] as? String {
+            if let logStartDateString = fromBody[Constant.Key.logStartDate.rawValue].decodeAsString() {
                 return logStartDateString.formatISO8601IntoDate()
             }
             return nil
         }() ?? toOverride?.logStartDate
         
         let logEndDate: Date? = {
-            if let logEndDateString = fromBody[Constant.Key.logEndDate.rawValue] as? String {
+            if let logEndDateString = fromBody[Constant.Key.logEndDate.rawValue].decodeAsString() {
                 return logEndDateString.formatISO8601IntoDate()
             }
             return nil
         }() ?? toOverride?.logEndDate
         
-        let logNote: String? = fromBody[Constant.Key.logNote.rawValue] as? String ?? toOverride?.logNote
+        let logNote: String? = fromBody[Constant.Key.logNote.rawValue].decodeAsString() ?? toOverride?.logNote
         
-        let logUnitTypeId: Int? = fromBody[Constant.Key.logUnitTypeId.rawValue] as? Int ?? toOverride?.logUnitTypeId
+        let logUnitTypeId: Int? = fromBody[Constant.Key.logUnitTypeId.rawValue].decodeAsInt() ?? toOverride?.logUnitTypeId
         
-        let logNumberOfLogUnits: Double? = fromBody[Constant.Key.logNumberOfLogUnits.rawValue] as? Double ?? toOverride?.logNumberOfLogUnits
-        let logCreatedByReminderUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logCreatedByReminderUUID.rawValue] as? String) ?? toOverride?.logCreatedByReminderUUID
+        let logNumberOfLogUnits: Double? = fromBody[Constant.Key.logNumberOfLogUnits.rawValue]?.decodeAsDouble() ?? toOverride?.logNumberOfLogUnits
+        let logCreatedByReminderUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logCreatedByReminderUUID.rawValue].decodeAsString()) ?? toOverride?.logCreatedByReminderUUID
         
         let likedByUserIds: Set<String>? = {
             if let arr = fromBody[Constant.Key.logLikedByUserIds.rawValue] as? [String] {
@@ -462,13 +462,13 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     
     // MARK: - Functions
     
-    /// Overrides server generated metadata on this log.
-    func overrideServerMeta(
+    func overrideWithServerMeta(
         logId: Int?,
         logCreated: Date,
         logCreatedBy: String,
         logLastModified: Date?,
         logLastModifiedBy: String?,
+        attributeValues serverAttributeValues: [LogAttributeValue],
         offlineModeComponents: OfflineModeComponents
     ) {
         self.logId = logId
@@ -477,6 +477,34 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         self.logLastModified = logLastModified
         self.logLastModifiedBy = logLastModifiedBy
         self.offlineModeComponents = offlineModeComponents
+        
+        // Link server-assigned attributeValueIds to our local attributes by exact value match (ignoring id).
+        // We do NOT replace our array; we only stamp the ids where we find a precise match.
+        guard serverAttributeValues.isEmpty == false else { return }
+        
+        var unmatched: [LogAttributeValue] = []
+        
+        for serverAV in serverAttributeValues {
+            // Only meaningful if the server provided an id.
+            guard let newId = serverAV.attributeValueId else { continue }
+            
+            if let local = self.attributeValues.first(where: { $0.equalsIgnoringId(serverAV) }) {
+                // Stamp the id onto the matching local value.
+                local.overrideWithServerMeta(attributeValueId: newId)
+            }
+            else {
+                unmatched.append(serverAV)
+            }
+        }
+        
+        if unmatched.isEmpty == false {
+            HoundLogger.apiResponse.warning(
+                "overrideWithServerMeta: \(unmatched.count) server attributeValues had no exact local match to stamp ids onto.\nServer-only (sample):\n\(HoundLogger.describe(Array(unmatched.prefix(3))))"
+            )
+        }
+        
+        // Keep local ordering rules intact after any id changes.
+        self.attributeValues.sort(by: { $0 <= $1 })
     }
     
     /// Returns true if any major property of the log matches the provided search text

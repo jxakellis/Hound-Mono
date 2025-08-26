@@ -169,7 +169,7 @@ enum DogsRequest {
                     completionHandler(nil, result.status, result.houndError)
                     return
                 }
-                dogToCreate.overrideServerMeta(
+                dogToCreate.overrideWithServerMeta(
                     dogId: createdDog.dogId,
                     dogCreated: createdDog.dogCreated,
                     dogCreatedBy: createdDog.dogCreatedBy,
@@ -237,7 +237,7 @@ enum DogsRequest {
                     completionHandler(nil, result.status, result.houndError)
                     return
                 }
-                dogToUpdate.overrideServerMeta(
+                dogToUpdate.overrideWithServerMeta(
                     dogId: updatedDog.dogId,
                     dogCreated: updatedDog.dogCreated,
                     dogCreatedBy: updatedDog.dogCreatedBy,
