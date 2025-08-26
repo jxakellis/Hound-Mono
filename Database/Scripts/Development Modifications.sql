@@ -78,7 +78,7 @@ ALTER TABLE previousUsers
   
  
  -- schema things
- ALTER TABLE transactions MODIFY autoRenewProductId VARCHAR(100) NOT NULL;
+ALTER TABLE transactions MODIFY autoRenewProductId VARCHAR(100) NOT NULL;
 ALTER TABLE appStoreServerNotifications MODIFY transactionInfoBundleId VARCHAR(100) DEFAULT NULL;
 
 -- remove family is locked
@@ -89,6 +89,18 @@ ALTER TABLE previousFamilies DROP COLUMN familyIsLocked;
 
 
 -- transaction linking
+
+ALTER TABLE transactions ADD COLUMN appAccountToken char(36) DEFAULT NULL;
+
+UPDATE transactions t
+JOIN appStoreServerNotifications assn ON assn.transactionInfoTransactionId = t.transactionId
+SET t.appAccountToken = assn.transactionInfoAppAccountToken
+WHERE assn.transactionInfoAppAccountToken IS NOT NULL AND t.appAccountToken IS NULL;
+
+UPDATE transactions t
+JOIN users u ON u.userId = t.userId
+SET t.appAccountToken = u.userAppAccountToken
+WHERE u.userAppAccountToken IS NOT NULL AND t.appAccountToken IS NULL;
 
 -- Migration for transaction linking refactor
 -- Remove userId from transactions table
@@ -151,6 +163,22 @@ BEGIN
 END//
 
 DELIMITER ;
+
+
+ -- transaciton linsk migration
+  -- transaciton linsk migration
+  -- transaciton linsk migration
+ 
+INSERT INTO transactionLinks (transactionId, userId, familyId)
+SELECT
+  t.transactionId,
+  u.userId,
+  f.familyId
+FROM transactions AS t
+JOIN users        AS u ON u.userAppAccountToken = t.appAccountToken
+JOIN families     AS f ON f.familyHeadUserId    = u.userId
+LEFT JOIN transactionLinks AS tl ON tl.transactionId = t.transactionId
+WHERE tl.transactionId IS NULL;
 
 
 -- schema fixes
@@ -1088,3 +1116,5 @@ ALTER TABLE `dogReminders`
 ALTER TABLE `dogTriggers`
   ADD INDEX `dt_IX_triggerCreated` (`triggerCreated`),
   ADD INDEX `dt_IX_triggerLastModified` (`triggerLastModified`);
+  
+ 

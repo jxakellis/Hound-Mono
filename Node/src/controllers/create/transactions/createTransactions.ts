@@ -101,6 +101,7 @@ async function upsertTransactionIfValid(
     databaseConnection,
     `INSERT INTO transactions
       (
+        appAccountToken,
         numberOfFamilyMembers,
         autoRenewProductId, autoRenewStatus,
         environment, expiresDate, inAppOwnershipType,
@@ -110,6 +111,7 @@ async function upsertTransactionIfValid(
         )
         VALUES
         (
+          ?,
           ?,
           ?, ?,
           ?, ?, ?,
@@ -122,6 +124,7 @@ async function upsertTransactionIfValid(
           autoRenewStatus = CASE WHEN ? IS NOT NULL THEN ? ELSE autoRenewStatus END,
           revocationReason = ?`,
     [
+      appAccountToken,
       correspondingProduct.numberOfFamilyMembers,
       // We undefined-coalesce the values here in the case they don't exist
       renewalInfo?.autoRenewProductId ?? transactionInfo.productId, renewalInfo?.autoRenewStatus ?? 1,
