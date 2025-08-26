@@ -122,7 +122,7 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         if zonedHour != other.zonedHour { return false }
         if zonedMinute != other.zonedMinute { return false }
         if isSkipping != other.isSkipping { return false }
-        if !Date.areApproximatelyEqual(skippedDate, other.skippedDate) { return false }
+        if !Date.areTolerantlyEqual(skippedDate, other.skippedDate) { return false }
         return true
     }
 

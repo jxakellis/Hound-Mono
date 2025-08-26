@@ -83,7 +83,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         if valueText != other.valueText { return false }
         if valueNumber != other.valueNumber { return false }
         if valueBoolean != other.valueBoolean { return false }
-        if !Date.areApproximatelyEqual(valueDateTime, other.valueDateTime) { return false }
+        if !Date.areTolerantlyEqual(valueDateTime, other.valueDateTime) { return false }
         return true
     }
 
