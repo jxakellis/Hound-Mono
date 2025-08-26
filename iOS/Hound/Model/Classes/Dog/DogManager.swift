@@ -62,7 +62,7 @@ final class DogManager: NSObject, NSCoding, NSCopying {
             // Don't pull these properties from overrideDog. A valid fromBody needs to provide this itself
             let dogId: Int? = fromBody[Constant.Key.dogId.rawValue] as? Int
             let dogUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.dogUUID.rawValue] as? String)
-            let dogIsDeleted: Bool? = decodeBool(fromBody[Constant.Key.dogIsDeleted.rawValue])
+            let dogIsDeleted: Bool? = fromBody[Constant.Key.dogIsDeleted.rawValue]?.decodeAsBool()
 
             guard dogId != nil, let dogUUID = dogUUID, let dogIsDeleted = dogIsDeleted else {
                 // couldn't construct essential components to intrepret dog

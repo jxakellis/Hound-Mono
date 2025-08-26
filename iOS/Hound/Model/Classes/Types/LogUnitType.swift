@@ -111,11 +111,11 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
             let idVal = fromBody[Constant.Key.logUnitTypeId.rawValue] as? Int,
             let symbolVal = fromBody[Constant.Key.unitSymbol.rawValue] as? String,
             let readableVal = fromBody[Constant.Key.readableValue.rawValue] as? String,
-            let isImperialVal = decodeBool(fromBody[Constant.Key.isImperial.rawValue]),
-            let isMetricVal = decodeBool(fromBody[Constant.Key.isMetric.rawValue]),
-            let isMassVal = decodeBool(fromBody[Constant.Key.isUnitMass.rawValue]),
-            let isVolumeVal = decodeBool(fromBody[Constant.Key.isUnitVolume.rawValue]),
-            let isLengthVal = decodeBool(fromBody[Constant.Key.isUnitLength.rawValue]),
+            let isImperialVal = fromBody[Constant.Key.isImperial.rawValue]?.decodeAsBool(),
+            let isMetricVal = fromBody[Constant.Key.isMetric.rawValue]?.decodeAsBool(),
+            let isMassVal = fromBody[Constant.Key.isUnitMass.rawValue]?.decodeAsBool(),
+            let isVolumeVal = fromBody[Constant.Key.isUnitVolume.rawValue]?.decodeAsBool(),
+            let isLengthVal = fromBody[Constant.Key.isUnitLength.rawValue]?.decodeAsBool(),
             let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue] as? Int
         else {
             return nil

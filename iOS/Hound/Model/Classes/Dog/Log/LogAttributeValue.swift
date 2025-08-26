@@ -83,7 +83,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         if valueText != other.valueText { return false }
         if valueNumber != other.valueNumber { return false }
         if valueBoolean != other.valueBoolean { return false }
-        if valueDateTime != other.valueDateTime { return false }
+        if !Date.areApproximatelyEqual(valueDateTime, other.valueDateTime) { return false }
         return true
     }
 
@@ -146,7 +146,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         let logAttributeOptionId = fromBody[Constant.Key.logAttributeOptionId.rawValue] as? Int
         let valueText = fromBody[Constant.Key.valueText.rawValue] as? String
         let valueNumber = fromBody[Constant.Key.valueNumber.rawValue] as? Double
-        let valueBoolean = decodeBool(fromBody[Constant.Key.valueBoolean.rawValue])
+        let valueBoolean = fromBody[Constant.Key.valueBoolean.rawValue]?.decodeAsBool()
         let valueDateTime = (fromBody[Constant.Key.valueDateTime.rawValue] as? String).flatMap { $0.formatISO8601IntoDate() }
 
         self.init(

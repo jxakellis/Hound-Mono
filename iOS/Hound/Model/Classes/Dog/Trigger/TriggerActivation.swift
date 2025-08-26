@@ -34,7 +34,7 @@ final class TriggerActivation: NSObject, NSCoding, NSCopying, Comparable {
         guard let other = object as? TriggerActivation else {
             return false
         }
-        return other.activationDate == activationDate
+        return other.activationDate.isApproximatelyEqual(to: activationDate)
     }
     
     // MARK: - Comparable

@@ -122,7 +122,7 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         if zonedHour != other.zonedHour { return false }
         if zonedMinute != other.zonedMinute { return false }
         if isSkipping != other.isSkipping { return false }
-        if skippedDate != other.skippedDate { return false }
+        if !Date.areApproximatelyEqual(skippedDate, other.skippedDate) { return false }
         return true
     }
 
@@ -203,13 +203,13 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
     }
 
     convenience init(fromBody: JSONResponseBody, toOverride: WeeklyComponents?) {
-        let weeklyZonedSunday: Bool? = decodeBool(fromBody[Constant.Key.weeklyZonedSunday.rawValue]) ?? toOverride?.zonedSunday
-        let weeklyZonedMonday: Bool? = decodeBool(fromBody[Constant.Key.weeklyZonedMonday.rawValue]) ?? toOverride?.zonedMonday
-        let weeklyZonedTuesday: Bool? = decodeBool(fromBody[Constant.Key.weeklyZonedTuesday.rawValue]) ?? toOverride?.zonedTuesday
-        let weeklyZonedWednesday: Bool? = decodeBool(fromBody[Constant.Key.weeklyZonedWednesday.rawValue]) ?? toOverride?.zonedWednesday
-        let weeklyZonedThursday: Bool? = decodeBool(fromBody[Constant.Key.weeklyZonedThursday.rawValue]) ?? toOverride?.zonedThursday
-        let weeklyZonedFriday: Bool? = decodeBool(fromBody[Constant.Key.weeklyZonedFriday.rawValue]) ?? toOverride?.zonedFriday
-        let weeklyZonedSaturday: Bool? = decodeBool(fromBody[Constant.Key.weeklyZonedSaturday.rawValue]) ?? toOverride?.zonedSaturday
+        let weeklyZonedSunday: Bool? = fromBody[Constant.Key.weeklyZonedSunday.rawValue]?.decodeAsBool() ?? toOverride?.zonedSunday
+        let weeklyZonedMonday: Bool? = fromBody[Constant.Key.weeklyZonedMonday.rawValue]?.decodeAsBool() ?? toOverride?.zonedMonday
+        let weeklyZonedTuesday: Bool? = fromBody[Constant.Key.weeklyZonedTuesday.rawValue]?.decodeAsBool() ?? toOverride?.zonedTuesday
+        let weeklyZonedWednesday: Bool? = fromBody[Constant.Key.weeklyZonedWednesday.rawValue]?.decodeAsBool() ?? toOverride?.zonedWednesday
+        let weeklyZonedThursday: Bool? = fromBody[Constant.Key.weeklyZonedThursday.rawValue]?.decodeAsBool() ?? toOverride?.zonedThursday
+        let weeklyZonedFriday: Bool? = fromBody[Constant.Key.weeklyZonedFriday.rawValue]?.decodeAsBool() ?? toOverride?.zonedFriday
+        let weeklyZonedSaturday: Bool? = fromBody[Constant.Key.weeklyZonedSaturday.rawValue]?.decodeAsBool() ?? toOverride?.zonedSaturday
         let weeklyZonedHour: Int? = fromBody[Constant.Key.weeklyZonedHour.rawValue] as? Int ?? toOverride?.zonedHour
         let weeklyZonedMinute: Int? = fromBody[Constant.Key.weeklyZonedMinute.rawValue] as? Int ?? toOverride?.zonedMinute
         let weeklySkippedDate: Date? = (fromBody[Constant.Key.weeklySkippedDate.rawValue] as? String)?.formatISO8601IntoDate() ?? toOverride?.skippedDate

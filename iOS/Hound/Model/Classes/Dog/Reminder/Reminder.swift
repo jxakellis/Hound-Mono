@@ -160,13 +160,13 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         else if reminderUUID != other.reminderUUID {
             return false
         }
-        else if reminderCreated != other.reminderCreated {
+        else if !reminderCreated.isApproximatelyEqual(to: other.reminderCreated) {
             return false
         }
         else if reminderCreatedBy != other.reminderCreatedBy {
             return false
         }
-        else if reminderLastModified != other.reminderLastModified {
+        else if !Date.areApproximatelyEqual(reminderLastModified, other.reminderLastModified) {
             return false
         }
         else if reminderLastModifiedBy != other.reminderLastModifiedBy {
@@ -460,7 +460,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         let reminderId: Int? = fromBody[Constant.Key.reminderId.rawValue] as? Int
         let reminderUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.reminderUUID.rawValue] as? String)
         let reminderCreated: Date? = (fromBody[Constant.Key.reminderCreated.rawValue] as? String)?.formatISO8601IntoDate()
-        let reminderIsDeleted: Bool? = decodeBool(fromBody[Constant.Key.reminderIsDeleted.rawValue])
+        let reminderIsDeleted: Bool? = fromBody[Constant.Key.reminderIsDeleted.rawValue]?.decodeAsBool()
         
         guard let reminderId = reminderId, let reminderUUID = reminderUUID, let reminderCreated = reminderCreated, let reminderIsDeleted = reminderIsDeleted else {
             return nil
@@ -519,8 +519,8 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
             }
             return reminderExecutionBasisString.formatISO8601IntoDate()
         }() ?? toOverride?.reminderExecutionBasis
-        let reminderIsTriggerResult: Bool? = decodeBool(fromBody[Constant.Key.reminderIsTriggerResult.rawValue]) ?? toOverride?.reminderIsTriggerResult
-        let reminderIsEnabled: Bool? = decodeBool(fromBody[Constant.Key.reminderIsEnabled.rawValue]) ?? toOverride?.reminderIsEnabled
+        let reminderIsTriggerResult: Bool? = fromBody[Constant.Key.reminderIsTriggerResult.rawValue]?.decodeAsBool() ?? toOverride?.reminderIsTriggerResult
+        let reminderIsEnabled: Bool? = fromBody[Constant.Key.reminderIsEnabled.rawValue]?.decodeAsBool() ?? toOverride?.reminderIsEnabled
         let reminderRecipientUserIds: [String]? = fromBody[Constant.Key.reminderRecipientUserIds.rawValue] as? [String] ?? toOverride?.reminderRecipientUserIds
         let reminderTimeZone: TimeZone? = TimeZone.from(fromBody[Constant.Key.reminderTimeZone.rawValue] as? String) ?? toOverride?.reminderTimeZone
         

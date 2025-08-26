@@ -105,7 +105,7 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
     const databaseConnection = await getPoolConnection(forDatabasePool);
 
     const { threadId } = databaseConnection;
-    serverLogger.info(`Testing databaseConnection with threadId ${threadId}`);
+    serverLogger.info(`\tTesting databaseConnection with threadId ${threadId}`);
 
     try {
       await databaseQuery(
@@ -119,12 +119,12 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
       databaseConnection.release();
     }
 
-    serverLogger.info(`Successfully tested databaseConnection with threadId ${threadId}`);
+    serverLogger.info(`\tSuccessfully tested databaseConnection with threadId ${threadId}`);
   }
   catch (databaseConnectionError) {
     // Something failed, assume the pool is bad if it can't perform this simple task
     serverLogger.error(
-      new HoundError(`Unable to getPoolConnection from ${forDatabasePool} and run an arbitrary databaseQuery`, verifyDatabasePool, undefined, databaseConnectionError).toJSON(),
+      new HoundError(`\tUnable to getPoolConnection from ${forDatabasePool} and run an arbitrary databaseQuery`, verifyDatabasePool, undefined, databaseConnectionError).toJSON(),
     );
 
     // Recreate this bad pool
@@ -134,12 +134,12 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
         case DatabasePools.general:
           databasePoolForGeneral.end();
           databasePoolForGeneral = await createDatabasePool();
-          serverLogger.info(`Successfully re-created databasePoolForGeneral: ${databasePoolForGeneral}`);
+          serverLogger.info(`\tSuccessfully re-created databasePoolForGeneral: ${databasePoolForGeneral}`);
           break;
         case DatabasePools.request:
           databasePoolForRequests.end();
           databasePoolForRequests = await createDatabasePool();
-          serverLogger.info(`Successfully re-created databasePoolForRequests: ${databasePoolForRequests}`);
+          serverLogger.info(`\tSuccessfully re-created databasePoolForRequests: ${databasePoolForRequests}`);
           break;
         default:
           // Nowhere to assign the new database pool, so end it
@@ -147,13 +147,13 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
       }
     }
     catch (recreatePoolError) {
-      serverLogger.error(new HoundError(`Unable to re-create the pool for ${forDatabasePool}`, verifyDatabasePool, undefined, recreatePoolError).toJSON());
+      serverLogger.error(new HoundError(`\tUnable to re-create the pool for ${forDatabasePool}`, verifyDatabasePool, undefined, recreatePoolError).toJSON());
     }
 
     return;
   }
 
-  serverLogger.info(`Verified database pool ${forDatabasePool} for ${database}`);
+  serverLogger.info(`\tVerified database pool ${forDatabasePool} for ${database}`);
 }
 
 /**

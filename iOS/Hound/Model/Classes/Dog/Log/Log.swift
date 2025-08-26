@@ -119,14 +119,14 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         }
         if logId != other.logId { return false }
         if logUUID != other.logUUID { return false }
-        if logCreated != other.logCreated { return false }
+        if !logCreated.isApproximatelyEqual(to: other.logCreated) { return false }
         if logCreatedBy != other.logCreatedBy { return false }
-        if logLastModified != other.logLastModified { return false }
+        if !Date.areApproximatelyEqual(logLastModified, other.logLastModified) { return false }
         if logLastModifiedBy != other.logLastModifiedBy { return false }
         if logActionTypeId != other.logActionTypeId { return false }
         if logCustomActionName != other.logCustomActionName { return false }
-        if logStartDate != other.logStartDate { return false }
-        if logEndDate != other.logEndDate { return false }
+        if !logStartDate.isApproximatelyEqual(to: other.logStartDate) { return false }
+        if !Date.areApproximatelyEqual(logEndDate, other.logEndDate) { return false }
         if logNote != other.logNote { return false }
         if logUnitTypeId != other.logUnitTypeId { return false }
         if logNumberOfLogUnits != other.logNumberOfLogUnits { return false }
@@ -358,7 +358,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         let logId: Int? = fromBody[Constant.Key.logId.rawValue] as? Int
         let logUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logUUID.rawValue] as? String)
         let logCreated: Date? = (fromBody[Constant.Key.logCreated.rawValue] as? String)?.formatISO8601IntoDate()
-        let logIsDeleted: Bool? = decodeBool(fromBody[Constant.Key.logIsDeleted.rawValue])
+        let logIsDeleted: Bool? = fromBody[Constant.Key.logIsDeleted.rawValue]?.decodeAsBool()
         
         guard let logId = logId, let logUUID = logUUID, let logCreated = logCreated, let logIsDeleted = logIsDeleted else {
             return nil

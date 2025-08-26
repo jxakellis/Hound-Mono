@@ -48,7 +48,7 @@ final class MonthlyComponents: NSObject, NSCoding, NSCopying {
         return zonedDay == other.zonedDay &&
             zonedHour == other.zonedHour &&
             zonedMinute == other.zonedMinute &&
-            skippedDate == other.skippedDate
+            Date.areApproximatelyEqual(skippedDate, other.skippedDate)
     }
 
     // MARK: - Properties

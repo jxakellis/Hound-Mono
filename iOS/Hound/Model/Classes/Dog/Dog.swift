@@ -88,9 +88,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         }
         if dogId != other.dogId { return false }
         if dogUUID != other.dogUUID { return false }
-        if dogCreated != other.dogCreated { return false }
+        if !dogCreated.isApproximatelyEqual(to: other.dogCreated) { return false }
         if dogCreatedBy != other.dogCreatedBy { return false }
-        if dogLastModified != other.dogLastModified { return false }
+        if !Date.areApproximatelyEqual(dogLastModified, other.dogLastModified) { return false }
         if dogLastModifiedBy != other.dogLastModifiedBy { return false }
         if dogName != other.dogName { return false }
         if dogReminders != other.dogReminders { return false }
@@ -193,7 +193,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let dogId: Int? = fromBody[Constant.Key.dogId.rawValue] as? Int
         let dogUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.dogUUID.rawValue] as? String)
         let dogCreated: Date? = (fromBody[Constant.Key.dogCreated.rawValue] as? String)?.formatISO8601IntoDate()
-        let dogIsDeleted: Bool? = decodeBool(fromBody[Constant.Key.dogIsDeleted.rawValue])
+        let dogIsDeleted: Bool? = fromBody[Constant.Key.dogIsDeleted.rawValue]?.decodeAsBool()
         
         guard let dogId = dogId, let dogUUID = dogUUID, let dogCreated = dogCreated, let dogIsDeleted = dogIsDeleted else {
             return nil

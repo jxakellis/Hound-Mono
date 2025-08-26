@@ -132,9 +132,9 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         }
         if triggerId != other.triggerId { return false }
         if triggerUUID != other.triggerUUID { return false }
-        if triggerCreated != other.triggerCreated { return false }
+        if !triggerCreated.isApproximatelyEqual(to: other.triggerCreated) { return false }
         if triggerCreatedBy != other.triggerCreatedBy { return false }
-        if triggerLastModified != other.triggerLastModified { return false }
+        if !Date.areApproximatelyEqual(triggerLastModified, other.triggerLastModified) { return false }
         if triggerLastModifiedBy != other.triggerLastModifiedBy { return false }
         if !triggerLogReactions.isEqualIgnoringOrder(to: other.triggerLogReactions) { return false }
         if triggerReminderResult != other.triggerReminderResult { return false }
@@ -310,7 +310,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         let triggerId = fromBody[Constant.Key.triggerId.rawValue] as? Int
         let triggerUUID = UUID.fromString(UUIDString: fromBody[Constant.Key.triggerUUID.rawValue] as? String)
         let triggerCreated = (fromBody[Constant.Key.triggerCreated.rawValue] as? String)?.formatISO8601IntoDate()
-        let triggerIsDeleted = decodeBool(fromBody[Constant.Key.triggerIsDeleted.rawValue])
+        let triggerIsDeleted = fromBody[Constant.Key.triggerIsDeleted.rawValue]?.decodeAsBool()
         
         guard let triggerId = triggerId, let triggerUUID = triggerUUID, let triggerCreated = triggerCreated, let triggerIsDeleted = triggerIsDeleted else {
             return nil
@@ -374,8 +374,8 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         let triggerTimeDelayComponents = TriggerTimeDelayComponents(fromBody: fromBody, toOverride: toOverride?.timeDelayComponents)
         let triggerFixedTimeComponents = TriggerFixedTimeComponents(fromBody: fromBody, toOverride: toOverride?.fixedTimeComponents)
         
-        let triggerManualCondition = decodeBool(fromBody[Constant.Key.triggerManualCondition.rawValue]) ?? toOverride?.triggerManualCondition
-        let triggerAlarmCreatedCondition = decodeBool(fromBody[Constant.Key.triggerAlarmCreatedCondition.rawValue]) ?? toOverride?.triggerAlarmCreatedCondition
+        let triggerManualCondition = fromBody[Constant.Key.triggerManualCondition.rawValue]?.decodeAsBool() ?? toOverride?.triggerManualCondition
+        let triggerAlarmCreatedCondition = fromBody[Constant.Key.triggerAlarmCreatedCondition.rawValue]?.decodeAsBool() ?? toOverride?.triggerAlarmCreatedCondition
         let activationsBody = fromBody[Constant.Key.triggerActivations.rawValue] as? [JSONResponseBody]
         let triggerActivations = activationsBody?.compactMap { body -> TriggerActivation? in
             guard let date = (body[Constant.Key.activationDate.rawValue] as? String)?.formatISO8601IntoDate() else { return nil }
