@@ -1,6 +1,8 @@
 import { type NotYetCreatedDogRemindersRow } from '../../../main/types/rows/DogRemindersRow.js';
 
-import { type Queryable, type ResultSetHeader, type SQLVariableType, databaseQuery } from '../../../main/database/databaseQuery.js';
+import {
+  type Queryable, type ResultSetHeader, type SQLPrimitiveType, databaseQuery,
+} from '../../../main/database/databaseQuery.js';
 import { LIMIT, LENGTH } from '../../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { getNumberOfRemindersForDogUUIDs } from '../../get/reminders/getReminders.js';
@@ -53,7 +55,7 @@ async function createMultipleReminders(
             )`;
   const sql = Array(reminders.length).fill(tuple).join(',');
 
-  const paramsFlat: SQLVariableType[] = reminders.flatMap((reminder) => [
+  const paramsFlat: SQLPrimitiveType[] = reminders.flatMap((reminder) => [
     formatKnownString(reminder.dogUUID, LENGTH.DOG.UUID),
     formatKnownString(reminder.reminderUUID, LENGTH.REMINDER.UUID),
     reminder.reminderActionTypeId, formatKnownString(reminder.reminderCustomActionName, LENGTH.REMINDER.CUSTOM_ACTION_NAME),

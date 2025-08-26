@@ -1,4 +1,4 @@
-import { type Queryable, type SQLVariableType, databaseQuery } from '../../../main/database/databaseQuery.js';
+import { type Queryable, type SQLPrimitiveType, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { formatUnknownString } from '../../../main/format/formatObject.js';
 import { type NotYetCreatedDogLogAttributeValueRow } from '../../../main/types/rows/DogLogAttributeValueRow.js';
 import { LENGTH } from '../../../main/config/constants.js';
@@ -9,7 +9,7 @@ async function createMultipleLogAttributeValues(
 ): Promise<void> {
   if (values.length === 0) return;
   // TODO TEST MULTIPLE
-  const params2D: SQLVariableType[][] = values.map((value) => [
+  const params2D: SQLPrimitiveType[][] = values.map((value) => [
     value.logUUID,
     value.logAttributeTypeId,
     value.valueType,

@@ -6,8 +6,7 @@ import { ENV } from '../config/env.js';
 
 // Define the 'impossible' type to force callers to specify a type parameter for the function.
 // type MustSpecifyType<T> = T & { __mustSpecifyType__: void };
-type SQLPrimitive = (string | number | boolean | Date | null | undefined);
-export type SQLVariableType = SQLPrimitive | SQLPrimitive[]
+export type SQLPrimitiveType = (string | number | boolean | Date | null | undefined);
 
 type SQLQueryLogEntry = {
   sql: string;
@@ -21,7 +20,7 @@ type SQLQueryLogEntry = {
 const databaseQuery = <T>(
   databaseConnection: Queryable,
   forSQLString: string,
-  forSQLVars: SQLVariableType[] | SQLVariableType[][] = [],
+  forSQLVars: (SQLPrimitiveType[] | SQLPrimitiveType[][]) = [],
 ): Promise<T> => {
   // Remove all newlines remove all carriage returns
   // Then makes all >1 length spaces into 1 length spaces

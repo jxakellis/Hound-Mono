@@ -4,7 +4,7 @@ import type { NotYetCreatedDogTriggerActivationRow } from '../../../main/types/r
 import { type NotYetCreatedDogTriggersRow } from '../../../main/types/rows/DogTriggersRow.js';
 
 import {
-  type Queryable, type ResultSetHeader, type SQLVariableType, databaseQuery,
+  type Queryable, type ResultSetHeader, type SQLPrimitiveType, databaseQuery,
 } from '../../../main/database/databaseQuery.js';
 import { LIMIT } from '../../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
@@ -50,7 +50,7 @@ async function createMultipleTriggers(
             )`;
   const sql = Array(triggers.length).fill(tuple).join(',');
 
-  const paramsFlat: SQLVariableType[] = triggers.flatMap((trigger) => [
+  const paramsFlat: SQLPrimitiveType[] = triggers.flatMap((trigger) => [
     trigger.dogUUID,
     trigger.triggerUUID,
     trigger.triggerType,

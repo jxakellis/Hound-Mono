@@ -1,4 +1,4 @@
-import { type Queryable, type ResultSetHeader, type SQLVariableType, databaseQuery } from '../../../main/database/databaseQuery.js';
+import { type Queryable, type ResultSetHeader, type SQLPrimitiveType, databaseQuery } from '../../../main/database/databaseQuery.js';
 import type { NotYetCreatedDogTriggerActivationRow } from '../../../main/types/rows/DogTriggerActivationRow.js';
 
 async function createMultipleTriggerActivations(
@@ -8,7 +8,7 @@ async function createMultipleTriggerActivations(
   if (activations.length === 0) return;
 
   // TODO TEST MULTIPLE
-  const params2D: SQLVariableType[][] = activations.map((activation) => [
+  const params2D: SQLPrimitiveType[][] = activations.map((activation) => [
     activation.triggerUUID,
     activation.activationDate,
   ]);
