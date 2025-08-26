@@ -1,4 +1,6 @@
-import { type Queryable, type ResultSetHeader, type SQLPrimitiveType, databaseQuery } from '../../../main/database/databaseQuery.js';
+import {
+  type Queryable, type ResultSetHeader, type SQLPrimitiveType, databaseQuery,
+} from '../../../main/database/databaseQuery.js';
 import type { NotYetCreatedDogTriggerActivationRow } from '../../../main/types/rows/DogTriggerActivationRow.js';
 
 async function createMultipleTriggerActivations(
