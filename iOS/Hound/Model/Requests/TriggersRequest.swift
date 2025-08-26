@@ -150,7 +150,8 @@ enum TriggersRequest {
                             triggerCreated: createdTrigger.triggerCreated,
                             triggerCreatedBy: createdTrigger.triggerCreatedBy,
                             triggerLastModified: createdTrigger.triggerLastModified,
-                            triggerLastModifiedBy: createdTrigger.triggerLastModifiedBy
+                            triggerLastModifiedBy: createdTrigger.triggerLastModifiedBy,
+                            offlineModeComponents: createdTrigger.offlineModeComponents
                         )
                         if original != createdTrigger {
                             HoundLogger.apiResponse.warning(
@@ -234,7 +235,8 @@ enum TriggersRequest {
                             triggerCreated: updatedTrigger.triggerCreated,
                             triggerCreatedBy: updatedTrigger.triggerCreatedBy,
                             triggerLastModified: updatedTrigger.triggerLastModified,
-                            triggerLastModifiedBy: updatedTrigger.triggerLastModifiedBy
+                            triggerLastModifiedBy: updatedTrigger.triggerLastModifiedBy,
+                            offlineModeComponents: updatedTrigger.offlineModeComponents
                         )
                         if original != updatedTrigger {
                             HoundLogger.apiResponse.warning(

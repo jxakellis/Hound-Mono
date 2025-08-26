@@ -12,6 +12,7 @@ triggersRouter.use(['/'], validateAndAttachTrigger);
 triggersRouter.get(['/'], getTriggers);
 triggersRouter.patch(['/'], getTriggers);
 
+// we dont skip validation here, it can handle not yet created triggers and MUST check perms for them
 triggersRouter.post(['/'], createTrigger);
 
 triggersRouter.put(['/'], updateTrigger);

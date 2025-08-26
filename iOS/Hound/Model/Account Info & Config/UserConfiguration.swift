@@ -105,10 +105,10 @@ final class UserConfiguration: UserDefaultPersistable {
         if let measurementSystemInt = body[Constant.Key.userConfigurationMeasurementSystem.rawValue] as? Int, let measurementSystem = MeasurementSystem(rawValue: measurementSystemInt) {
             self.measurementSystem = measurementSystem
         }
-        if let isHapticsEnabled = body[Constant.Key.userConfigurationIsHapticsEnabled.rawValue] as? Bool {
+        if let isHapticsEnabled = decodeBool(body[Constant.Key.userConfigurationIsHapticsEnabled.rawValue]) {
             self.isHapticsEnabled = isHapticsEnabled
         }
-        if let usesDeviceTimeZone = body[Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue] as? Bool {
+        if let usesDeviceTimeZone = decodeBool(body[Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue]) {
             self.usesDeviceTimeZone = usesDeviceTimeZone
         }
         if let userTimeZone = body[Constant.Key.userConfigurationUserTimeZone.rawValue] as? String {
@@ -118,17 +118,16 @@ final class UserConfiguration: UserDefaultPersistable {
         if let snoozeLength = body[Constant.Key.userConfigurationSnoozeLength.rawValue] as? Double {
             self.snoozeLength = snoozeLength
         }
-
-        if let isNotificationEnabled = body[Constant.Key.userConfigurationIsNotificationEnabled.rawValue] as? Bool {
+        if let isNotificationEnabled = decodeBool(body[Constant.Key.userConfigurationIsNotificationEnabled.rawValue]) {
             self.isNotificationEnabled = isNotificationEnabled
         }
-        if let isLoudNotificationEnabled = body[Constant.Key.userConfigurationIsLoudNotificationEnabled.rawValue] as? Bool {
+        if let isLoudNotificationEnabled = decodeBool(body[Constant.Key.userConfigurationIsLoudNotificationEnabled.rawValue]) {
             self.isLoudNotificationEnabled = isLoudNotificationEnabled
         }
-        if let isLogNotificationEnabled = body[Constant.Key.userConfigurationIsLogNotificationEnabled.rawValue] as? Bool {
+        if let isLogNotificationEnabled = decodeBool(body[Constant.Key.userConfigurationIsLogNotificationEnabled.rawValue]) {
             self.isLogNotificationEnabled = isLogNotificationEnabled
         }
-        if let isReminderNotificationEnabled = body[Constant.Key.userConfigurationIsReminderNotificationEnabled.rawValue] as? Bool {
+        if let isReminderNotificationEnabled = decodeBool(body[Constant.Key.userConfigurationIsReminderNotificationEnabled.rawValue]) {
             self.isReminderNotificationEnabled = isReminderNotificationEnabled
         }
         if let notificationSoundString = body[Constant.Key.userConfigurationNotificationSound.rawValue] as? String, let notificationSound = NotificationSound(rawValue: notificationSoundString) {
@@ -138,7 +137,7 @@ final class UserConfiguration: UserDefaultPersistable {
             self.userNotificationToken = userNotificationToken
         }
 
-        if let isSilentModeEnabled = body[Constant.Key.userConfigurationIsSilentModeEnabled.rawValue] as? Bool {
+        if let isSilentModeEnabled = decodeBool(body[Constant.Key.userConfigurationIsSilentModeEnabled.rawValue]) {
             self.isSilentModeEnabled = isSilentModeEnabled
         }
         if let silentModeStartHour = body[Constant.Key.userConfigurationSilentModeStartHour.rawValue] as? Int {

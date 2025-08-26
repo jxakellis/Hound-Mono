@@ -12,6 +12,7 @@ remindersRouter.use(['/'], validateAndAttachReminder);
 remindersRouter.get(['/'], getReminders);
 remindersRouter.patch(['/'], getReminders);
 
+// we dont skip validation here, it can handle not yet created reminders and MUST check perms for them
 remindersRouter.post(['/'], createReminder);
 
 remindersRouter.put(['/'], updateReminder);

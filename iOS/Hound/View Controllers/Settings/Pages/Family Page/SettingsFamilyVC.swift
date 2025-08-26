@@ -115,10 +115,6 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
     }()
 
     @objc private func didTouchUpInsideLeaveFamily(_: Any) {
-        // We don't want to check the status of a family's subscription locally.
-        // In order for a user to cancel a subscription, they must use Apple's subscription interface
-        // This inherently doesn't update Hound, only the server.
-        // Therefore the Hound app will always be outdated on this information.
         guard let leaveFamilyAlertController = leaveFamilyAlertController else { return }
 
         PresentationManager.enqueueAlert(leaveFamilyAlertController)

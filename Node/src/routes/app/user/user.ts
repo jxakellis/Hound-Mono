@@ -14,6 +14,7 @@ import { familyRouter } from './family/family.js';
 
 const userRouter = express.Router({ mergeParams: true });
 
+// no userId exists so we skip that validation part
 userRouter.post(['/'], createUser);
 
 userRouter.use(['/'], validateAndAttachUserId);

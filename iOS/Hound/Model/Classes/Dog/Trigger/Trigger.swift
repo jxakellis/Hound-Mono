@@ -310,7 +310,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         let triggerId = fromBody[Constant.Key.triggerId.rawValue] as? Int
         let triggerUUID = UUID.fromString(UUIDString: fromBody[Constant.Key.triggerUUID.rawValue] as? String)
         let triggerCreated = (fromBody[Constant.Key.triggerCreated.rawValue] as? String)?.formatISO8601IntoDate()
-        let triggerIsDeleted = fromBody[Constant.Key.triggerIsDeleted.rawValue] as? Bool
+        let triggerIsDeleted = decodeBool(fromBody[Constant.Key.triggerIsDeleted.rawValue])
         
         guard let triggerId = triggerId, let triggerUUID = triggerUUID, let triggerCreated = triggerCreated, let triggerIsDeleted = triggerIsDeleted else {
             return nil
@@ -374,8 +374,8 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         let triggerTimeDelayComponents = TriggerTimeDelayComponents(fromBody: fromBody, toOverride: toOverride?.timeDelayComponents)
         let triggerFixedTimeComponents = TriggerFixedTimeComponents(fromBody: fromBody, toOverride: toOverride?.fixedTimeComponents)
         
-        let triggerManualCondition = fromBody[Constant.Key.triggerManualCondition.rawValue] as? Bool ?? toOverride?.triggerManualCondition
-        let triggerAlarmCreatedCondition = fromBody[Constant.Key.triggerAlarmCreatedCondition.rawValue] as? Bool ?? toOverride?.triggerAlarmCreatedCondition
+        let triggerManualCondition = decodeBool(fromBody[Constant.Key.triggerManualCondition.rawValue]) ?? toOverride?.triggerManualCondition
+        let triggerAlarmCreatedCondition = decodeBool(fromBody[Constant.Key.triggerAlarmCreatedCondition.rawValue]) ?? toOverride?.triggerAlarmCreatedCondition
         let activationsBody = fromBody[Constant.Key.triggerActivations.rawValue] as? [JSONResponseBody]
         let triggerActivations = activationsBody?.compactMap { body -> TriggerActivation? in
             guard let date = (body[Constant.Key.activationDate.rawValue] as? String)?.formatISO8601IntoDate() else { return nil }
@@ -409,13 +409,15 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         triggerCreated: Date,
         triggerCreatedBy: String,
         triggerLastModified: Date?,
-        triggerLastModifiedBy: String?
+        triggerLastModifiedBy: String?,
+        offlineModeComponents: OfflineModeComponents
     ) {
         self.triggerId = triggerId
         self.triggerCreated = triggerCreated
         self.triggerCreatedBy = triggerCreatedBy
         self.triggerLastModified = triggerLastModified
         self.triggerLastModifiedBy = triggerLastModifiedBy
+        self.offlineModeComponents = offlineModeComponents
     }
     
     /// Append an activation date when this trigger is activated

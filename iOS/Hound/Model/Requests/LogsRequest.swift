@@ -132,7 +132,8 @@ enum LogsRequest {
                             logCreated: createdLog.logCreated,
                             logCreatedBy: createdLog.logCreatedBy,
                             logLastModified: createdLog.logLastModified,
-                            logLastModifiedBy: createdLog.logLastModifiedBy
+                            logLastModifiedBy: createdLog.logLastModifiedBy,
+                            offlineModeComponents: createdLog.offlineModeComponents
                         )
                         if original != createdLog {
                             HoundLogger.apiResponse.warning(
@@ -208,7 +209,8 @@ enum LogsRequest {
                             logCreated: updatedLog.logCreated,
                             logCreatedBy: updatedLog.logCreatedBy,
                             logLastModified: updatedLog.logLastModified,
-                            logLastModifiedBy: updatedLog.logLastModifiedBy
+                            logLastModifiedBy: updatedLog.logLastModifiedBy,
+                            offlineModeComponents: updatedLog.offlineModeComponents
                         )
                         if original != updatedLog {
                             HoundLogger.apiResponse.warning(

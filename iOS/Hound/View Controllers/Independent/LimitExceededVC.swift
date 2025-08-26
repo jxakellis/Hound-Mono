@@ -6,13 +6,15 @@
 //  Copyright © 2024 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 class LimitExceededViewController: BluePawVC {
+    
     // MARK: - Elements
 
-    private let upgradeSubscriptionOrBackButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 310, compressionResistancePriority: 310)
+    private lazy var upgradeSubscriptionButton: HoundButton = {
+        let button = HoundButton()
 
         button.setTitle("Upgrade Subscription", for: .normal)
         button.setTitleColor(.label, for: .normal)
@@ -21,28 +23,80 @@ class LimitExceededViewController: BluePawVC {
         button.backgroundColor = UIColor.systemBackground
 
         button.applyStyle(.labelBorder)
+        
+        button.addTarget(self, action: #selector(didTapPurchaseSubscription), for: .touchUpInside)
 
         return button
     }()
+    
+    private lazy var leaveFamilyButton: HoundButton = {
+        let button = HoundButton()
 
-    @objc private func didTapPurchaseSubscriptionOrBack(_: Any) {
-        // Functionality of this button varies depending on if you are a family member or not
-        if UserInformation.isUserFamilyHead {
-            SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
-                guard let vc = vc else {
-                    // Error message automatically handled
-                    return
-                }
+        button.setTitle("Leave Family", for: .normal)
+        button.setTitleColor(.label, for: .normal)
+        button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-                PresentationManager.enqueueViewController(vc)
+        button.backgroundColor = UIColor.systemBackground
+
+        button.applyStyle(.labelBorder)
+        
+        button.addTarget(self, action: #selector(didTapLeaveFamily), for: .touchUpInside)
+
+        return button
+    }()
+    
+    private lazy var wideBackButton: HoundButton = {
+        let button = HoundButton()
+
+        button.setTitle("Back", for: .normal)
+        button.setTitleColor(.label, for: .normal)
+        button.titleLabel?.font = Constant.Visual.Font.wideButton
+
+        button.backgroundColor = UIColor.systemBackground
+        button.applyStyle(.labelBorder)
+        
+        button.addTarget(self, action: #selector(didTapBack), for: .touchUpInside)
+
+        return button
+    }()
+    
+    private lazy var buttonStack: HoundStackView = {
+        let stack = HoundStackView()
+        
+        stack.addArrangedSubview(upgradeSubscriptionButton)
+        stack.addArrangedSubview(leaveFamilyButton)
+        stack.addArrangedSubview(wideBackButton)
+        
+        stack.axis = .vertical
+        stack.alignment = .fill
+        stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
+        
+        return stack
+    }()
+
+    @objc private func didTapPurchaseSubscription(_: Any) {
+        SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
+            guard let vc = vc else {
+                // Error message automatically handled
+                return
             }
+
+            PresentationManager.enqueueViewController(vc)
         }
-        else {
-            dismiss(animated: true)
-        }
+    }
+    
+    @objc private func didTapBack(_: Any) {
+        dismiss(animated: true)
+    }
+    
+    @objc private func didTapLeaveFamily(_: Any) {
+        guard let leaveFamilyAlertController = leaveFamilyAlertController else { return }
+        PresentationManager.enqueueAlert(leaveFamilyAlertController)
     }
 
     // MARK: - Properties
+    
+    private var leaveFamilyAlertController: UIAlertController?
 
     /// By how many family members the family is exceeding its family member limit
     private var numberOfExceededFamilyMembers: Int {
@@ -58,20 +112,46 @@ class LimitExceededViewController: BluePawVC {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
 
-        headerLabel.text = "Family Member Limit Exceeded"
+        headerLabel.text = "Limit Exceeded"
 
         if UserInformation.isUserFamilyHead {
-            // We make the primary button allow the family head to purchase a subscription and enable a secondary button to allow them to dismiss
-            upgradeSubscriptionOrBackButton.setTitle("Upgrade Subscription", for: .normal)
             backButton.isHidden = false
+            
+            upgradeSubscriptionButton.isHidden = false
+            
+            leaveFamilyButton.isHidden = true
+            wideBackButton.isHidden = true
         }
         else {
-            // We make the primary button the dismiss button for non family members
-            upgradeSubscriptionOrBackButton.setTitle("Back", for: .normal)
             backButton.isHidden = true
+            
+            upgradeSubscriptionButton.isHidden = true
+            
+            leaveFamilyButton.isHidden = false
+            wideBackButton.isHidden = false
         }
 
         descriptionLabel.text = Constant.Error.FamilyResponseError.limitFamilyMemberExceeded(requestId: -1).description
+        
+        let leaveFamilyAlertController = UIAlertController(title: "Leave Family", message: nil, preferredStyle: .alert)
+        leaveFamilyAlertController.title = "Are you sure you want to leave your family?"
+        let leaveAlertAction = UIAlertAction(title: "Leave Family", style: .destructive) { _ in
+            PresentationManager.beginFetchingInformationIndicator()
+            FamilyRequest.delete(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
+                PresentationManager.endFetchingInformationIndicator {
+                    guard responseStatus == .successResponse else {
+                        return
+                    }
+
+                    self.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+                }
+            }
+        }
+        leaveFamilyAlertController.addAction(leaveAlertAction)
+
+        let cancelAlertAction = UIAlertAction(title: "Cancel", style: .cancel)
+        leaveFamilyAlertController.addAction(cancelAlertAction)
+        self.leaveFamilyAlertController = leaveFamilyAlertController
     }
 
     override func viewIsAppearing(_ animated: Bool) {
@@ -94,21 +174,32 @@ class LimitExceededViewController: BluePawVC {
 
     override func addSubViews() {
         super.addSubViews()
-        contentView.addSubview(upgradeSubscriptionOrBackButton)
-
-        upgradeSubscriptionOrBackButton.addTarget(self, action: #selector(didTapPurchaseSubscriptionOrBack), for: .touchUpInside)
+        contentView.addSubview(buttonStack)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
 
-        // upgradeSubscriptionOrBackButton
-        NSLayoutConstraint.activate([
-            upgradeSubscriptionOrBackButton.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 35),
-            upgradeSubscriptionOrBackButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            upgradeSubscriptionOrBackButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            upgradeSubscriptionOrBackButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            upgradeSubscriptionOrBackButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
-        ])
+        buttonStack.snp.makeConstraints { make in
+            make.top.equalTo(contentView.snp.top).offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.leading.equalTo(contentView.snp.leading)
+            make.trailing.equalTo(contentView.snp.trailing)
+            make.bottom.lessThanOrEqualTo(contentView.snp.bottom)
+        }
+        
+        upgradeSubscriptionButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
+        }
+        
+        leaveFamilyButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
+        }
+        
+        wideBackButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
+        }
     }
 }

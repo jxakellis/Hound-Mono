@@ -358,7 +358,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         let logId: Int? = fromBody[Constant.Key.logId.rawValue] as? Int
         let logUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logUUID.rawValue] as? String)
         let logCreated: Date? = (fromBody[Constant.Key.logCreated.rawValue] as? String)?.formatISO8601IntoDate()
-        let logIsDeleted: Bool? = fromBody[Constant.Key.logIsDeleted.rawValue] as? Bool
+        let logIsDeleted: Bool? = decodeBool(fromBody[Constant.Key.logIsDeleted.rawValue])
         
         guard let logId = logId, let logUUID = logUUID, let logCreated = logCreated, let logIsDeleted = logIsDeleted else {
             return nil
@@ -468,13 +468,15 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         logCreated: Date,
         logCreatedBy: String,
         logLastModified: Date?,
-        logLastModifiedBy: String?
+        logLastModifiedBy: String?,
+        offlineModeComponents: OfflineModeComponents
     ) {
         self.logId = logId
         self.logCreated = logCreated
         self.logCreatedBy = logCreatedBy
         self.logLastModified = logLastModified
         self.logLastModifiedBy = logLastModifiedBy
+        self.offlineModeComponents = offlineModeComponents
     }
     
     /// Returns true if any major property of the log matches the provided search text

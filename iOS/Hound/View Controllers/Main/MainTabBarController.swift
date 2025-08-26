@@ -208,22 +208,8 @@ final class MainTabBarController: HoundTabBarController,
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
 
-        if UserInformation.isUserFamilyHead {
-            InAppPurchaseManager.showPriceConsentIfNeeded()
-        }
-
-        ShowBonusInformationManager.showOutdatedAppVersionBannerIfNeeded()
-        ShowBonusInformationManager.showReleaseNotesBannerIfNeeded()
-
         // Synchronize notifications, time zone, and timers on each appearance
         NotificationPermissionsManager.synchronizeNotificationAuthorization()
-
-        if let token = UserConfiguration.userNotificationToken {
-            let body: JSONRequestBody = [Constant.Key.userNotificationToken.rawValue: .string(token)]
-            UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body) { _, _ in }
-        }
-
-        TimeZoneMonitor.shared.updateDeviceTimeZoneOnServer()
         ReminderTimingManager.initializeReminderTimers(dogManager: dogManager)
 
         guard didSetupCustomSubviews == false else { return }
@@ -233,6 +219,20 @@ final class MainTabBarController: HoundTabBarController,
         DispatchQueue.main.asyncAfter(deadline: .now()) {
             self.addTabBarUpperLine(index: self.selectedIndex)
         }
+        
+        if UserInformation.isUserFamilyHead {
+            InAppPurchaseManager.showPriceConsentIfNeeded()
+        }
+        
+        ShowBonusInformationManager.showOutdatedAppVersionBannerIfNeeded()
+        ShowBonusInformationManager.showReleaseNotesBannerIfNeeded()
+        
+        if let token = UserConfiguration.userNotificationToken {
+            let body: JSONRequestBody = [Constant.Key.userNotificationToken.rawValue: .string(token)]
+            UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body) { _, _ in }
+        }
+        TimeZoneMonitor.shared.updateDeviceTimeZoneOnServer()
+        
     }
 
     // MARK: - Functions

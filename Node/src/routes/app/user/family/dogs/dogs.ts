@@ -22,6 +22,7 @@ dogsRouter.use(['/dogTriggers', '/triggers'], triggersRouter);
 dogsRouter.get(['/'], getDogs);
 dogsRouter.patch(['/'], getDogs);
 
+// we dont skip validation here, it can handle not yet created dogs and MUST check perms for them
 dogsRouter.post(['/'], createDog);
 
 dogsRouter.put(['/'], updateDog);

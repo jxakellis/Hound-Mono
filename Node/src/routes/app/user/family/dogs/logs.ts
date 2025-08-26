@@ -12,6 +12,7 @@ logsRouter.use(['/'], validateAndAttachLog);
 logsRouter.get(['/'], getLogs);
 logsRouter.patch(['/'], getLogs);
 
+// we dont skip validation here, it can handle not yet created logs and MUST check perms for them
 logsRouter.post(['/'], createLog);
 
 logsRouter.put(['/'], updateLog);

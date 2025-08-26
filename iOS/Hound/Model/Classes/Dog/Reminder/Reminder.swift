@@ -460,7 +460,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         let reminderId: Int? = fromBody[Constant.Key.reminderId.rawValue] as? Int
         let reminderUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.reminderUUID.rawValue] as? String)
         let reminderCreated: Date? = (fromBody[Constant.Key.reminderCreated.rawValue] as? String)?.formatISO8601IntoDate()
-        let reminderIsDeleted: Bool? = fromBody[Constant.Key.reminderIsDeleted.rawValue] as? Bool
+        let reminderIsDeleted: Bool? = decodeBool(fromBody[Constant.Key.reminderIsDeleted.rawValue])
         
         guard let reminderId = reminderId, let reminderUUID = reminderUUID, let reminderCreated = reminderCreated, let reminderIsDeleted = reminderIsDeleted else {
             return nil
@@ -519,8 +519,8 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
             }
             return reminderExecutionBasisString.formatISO8601IntoDate()
         }() ?? toOverride?.reminderExecutionBasis
-        let reminderIsTriggerResult: Bool? = fromBody[Constant.Key.reminderIsTriggerResult.rawValue] as? Bool ?? toOverride?.reminderIsTriggerResult
-        let reminderIsEnabled: Bool? = fromBody[Constant.Key.reminderIsEnabled.rawValue] as? Bool ?? toOverride?.reminderIsEnabled
+        let reminderIsTriggerResult: Bool? = decodeBool(fromBody[Constant.Key.reminderIsTriggerResult.rawValue]) ?? toOverride?.reminderIsTriggerResult
+        let reminderIsEnabled: Bool? = decodeBool(fromBody[Constant.Key.reminderIsEnabled.rawValue]) ?? toOverride?.reminderIsEnabled
         let reminderRecipientUserIds: [String]? = fromBody[Constant.Key.reminderRecipientUserIds.rawValue] as? [String] ?? toOverride?.reminderRecipientUserIds
         let reminderTimeZone: TimeZone? = TimeZone.from(fromBody[Constant.Key.reminderTimeZone.rawValue] as? String) ?? toOverride?.reminderTimeZone
         
@@ -576,13 +576,15 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         reminderCreated: Date,
         reminderCreatedBy: String,
         reminderLastModified: Date?,
-        reminderLastModifiedBy: String?
+        reminderLastModifiedBy: String?,
+        offlineModeComponents: OfflineModeComponents
     ) {
         self.reminderId = reminderId
         self.reminderCreated = reminderCreated
         self.reminderCreatedBy = reminderCreatedBy
         self.reminderLastModified = reminderLastModified
         self.reminderLastModifiedBy = reminderLastModifiedBy
+        self.offlineModeComponents = offlineModeComponents
     }
     
     func readableRecurrance(displayTimeZone: TimeZone = UserConfiguration.timeZone) -> String {

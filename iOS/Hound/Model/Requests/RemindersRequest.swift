@@ -127,7 +127,8 @@ enum RemindersRequest {
                             reminderCreated: createdReminder.reminderCreated,
                             reminderCreatedBy: createdReminder.reminderCreatedBy,
                             reminderLastModified: createdReminder.reminderLastModified,
-                            reminderLastModifiedBy: createdReminder.reminderLastModifiedBy
+                            reminderLastModifiedBy: createdReminder.reminderLastModifiedBy,
+                            offlineModeComponents: createdReminder.offlineModeComponents
                         )
                         if original != createdReminder {
                             HoundLogger.apiResponse.warning(
@@ -203,7 +204,8 @@ enum RemindersRequest {
                             reminderCreated: updatedReminder.reminderCreated,
                             reminderCreatedBy: updatedReminder.reminderCreatedBy,
                             reminderLastModified: updatedReminder.reminderLastModified,
-                            reminderLastModifiedBy: updatedReminder.reminderLastModifiedBy
+                            reminderLastModifiedBy: updatedReminder.reminderLastModifiedBy,
+                            offlineModeComponents: updatedReminder.offlineModeComponents
                         )
                         if original != updatedReminder {
                             HoundLogger.apiResponse.warning(

@@ -146,7 +146,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         let logAttributeOptionId = fromBody[Constant.Key.logAttributeOptionId.rawValue] as? Int
         let valueText = fromBody[Constant.Key.valueText.rawValue] as? String
         let valueNumber = fromBody[Constant.Key.valueNumber.rawValue] as? Double
-        let valueBoolean = fromBody[Constant.Key.valueBoolean.rawValue] as? Bool
+        let valueBoolean = decodeBool(fromBody[Constant.Key.valueBoolean.rawValue])
         let valueDateTime = (fromBody[Constant.Key.valueDateTime.rawValue] as? String).flatMap { $0.formatISO8601IntoDate() }
 
         self.init(

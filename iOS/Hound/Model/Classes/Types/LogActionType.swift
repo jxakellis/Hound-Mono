@@ -151,7 +151,7 @@ final class LogActionType: NSObject, Comparable, NSCoding {
             let readableVal = fromBody[Constant.Key.readableValue.rawValue] as? String,
             let emojiVal = fromBody[Constant.Key.emoji.rawValue] as? String,
             let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue] as? Int,
-            let allowsCustomVal = fromBody[Constant.Key.allowsCustom.rawValue] as? Bool
+            let allowsCustomVal = decodeBool(fromBody[Constant.Key.allowsCustom.rawValue])
         else {
             return nil
         }

@@ -142,8 +142,8 @@ final class Subscription: NSObject, NSCoding {
         let purchaseDate: Date? = (body[Constant.Key.purchaseDate.rawValue] as? String)?.formatISO8601IntoDate()
         let expiresDate: Date? = (body[Constant.Key.expiresDate.rawValue] as? String)?.formatISO8601IntoDate()
         let numberOfFamilyMembers = body[Constant.Key.numberOfFamilyMembers.rawValue] as? Int
-        let isActive = body[Constant.Key.isActive.rawValue] as? Bool
-        let autoRenewStatus = body[Constant.Key.autoRenewStatus.rawValue] as? Bool
+        let isActive = decodeBool(body[Constant.Key.isActive.rawValue])
+        let autoRenewStatus = decodeBool(body[Constant.Key.autoRenewStatus.rawValue])
         let autoRenewProductId = body[Constant.Key.autoRenewProductId.rawValue] as? String
 
         self.init(

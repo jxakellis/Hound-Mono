@@ -71,7 +71,7 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
             // Don't pull logId or logIsDeleted from toOverride. A valid fromBody needs to provide this itself
             let logId: Int? = fromBody[Constant.Key.logId.rawValue] as? Int
             let logUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logUUID.rawValue] as? String)
-            let logIsDeleted: Bool? = fromBody[Constant.Key.logIsDeleted.rawValue] as? Bool
+            let logIsDeleted: Bool? = decodeBool(fromBody[Constant.Key.logIsDeleted.rawValue])
 
             guard logId != nil, let logUUID = logUUID, let logIsDeleted = logIsDeleted else {
                 // couldn't construct essential components to intrepret log

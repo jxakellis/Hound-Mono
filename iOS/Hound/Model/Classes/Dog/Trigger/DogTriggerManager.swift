@@ -74,7 +74,7 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
             let triggerUUID = UUID.fromString(
                 UUIDString: fromBody[KeyConstant.triggerUUID.rawValue] as? String
             )
-            let triggerIsDeleted = fromBody[KeyConstant.triggerIsDeleted.rawValue] as? Bool
+            let triggerIsDeleted = decodeBool(fromBody[KeyConstant.triggerIsDeleted.rawValue])
 
             guard triggerId != nil,
                   let triggerUUID = triggerUUID,

@@ -53,10 +53,19 @@ async function shutdown(): Promise<void> {
         * The previous Node Application did not shut down properly
         * process.on('exit', ...) isn't called when the process crashes or is killed.
         */
-        exec(`npx kill-port ${ENV.SERVER_PORT}`, () => {
-          serverLogger.info(`All processes on port ${ENV.SERVER_PORT} absolutely killed and obliterated GTFO`);
-          process.exit(1);
-        });
+        exec(
+          `npx kill-port ${ENV.SERVER_PORT}`,
+          { timeout: 5000 }, // ms
+          (error) => {
+            if (error !== null) {
+              serverLogger.error(`kill-port failed or timed out: ${error.message}`);
+            }
+            else {
+              serverLogger.info(`All processes on port ${ENV.SERVER_PORT} absolutely killed and obliterated GTFO`);
+            }
+            process.exit(1);
+          },
+        );
       }
     }
 

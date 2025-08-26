@@ -193,7 +193,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let dogId: Int? = fromBody[Constant.Key.dogId.rawValue] as? Int
         let dogUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.dogUUID.rawValue] as? String)
         let dogCreated: Date? = (fromBody[Constant.Key.dogCreated.rawValue] as? String)?.formatISO8601IntoDate()
-        let dogIsDeleted: Bool? = fromBody[Constant.Key.dogIsDeleted.rawValue] as? Bool
+        let dogIsDeleted: Bool? = decodeBool(fromBody[Constant.Key.dogIsDeleted.rawValue])
         
         guard let dogId = dogId, let dogUUID = dogUUID, let dogCreated = dogCreated, let dogIsDeleted = dogIsDeleted else {
             return nil
@@ -278,13 +278,15 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         dogCreated: Date,
         dogCreatedBy: String,
         dogLastModified: Date?,
-        dogLastModifiedBy: String?
+        dogLastModifiedBy: String?,
+        offlineModeComponents: OfflineModeComponents
     ) {
         self.dogId = dogId
         self.dogCreated = dogCreated
         self.dogCreatedBy = dogCreatedBy
         self.dogLastModified = dogLastModified
         self.dogLastModifiedBy = dogLastModifiedBy
+        self.offlineModeComponents = offlineModeComponents
     }
     
     @discardableResult

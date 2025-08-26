@@ -13,6 +13,9 @@ import { surveyFeedbackRouter } from './surveyFeedback.js';
 
 const familyRouter = express.Router({ mergeParams: true });
 
+// no familyId exists so we skip that validation part
+familyRouter.post(['/'], createFamily);
+
 familyRouter.use(['/'], validateAndAttachFamilyId, attachActiveSubscription);
 
 familyRouter.use(['/dogs'], dogsRouter);
@@ -22,8 +25,6 @@ familyRouter.use(['/surveyFeedback'], surveyFeedbackRouter);
 
 familyRouter.get(['/'], getFamily);
 familyRouter.patch(['/'], getFamily);
-
-familyRouter.post(['/'], createFamily);
 
 familyRouter.put(['/'], updateFamily);
 
