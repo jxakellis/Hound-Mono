@@ -1,9 +1,11 @@
-import type { NotYetCreatedDogTriggerLogReactionRow } from 'src/main/types/rows/DogTriggerLogReactionRow.js';
-import type { NotYetCreatedDogTriggerReminderResultRow } from 'src/main/types/rows/DogTriggerReminderResultRow.js';
-import type { NotYetCreatedDogTriggerActivationRow } from 'src/main/types/rows/DogTriggerActivationRow.js';
+import type { NotYetCreatedDogTriggerLogReactionRow } from '../../../main/types/rows/DogTriggerLogReactionRow.js';
+import type { NotYetCreatedDogTriggerReminderResultRow } from '../../../main/types/rows/DogTriggerReminderResultRow.js';
+import type { NotYetCreatedDogTriggerActivationRow } from '../../../main/types/rows/DogTriggerActivationRow.js';
 import { type NotYetCreatedDogTriggersRow } from '../../../main/types/rows/DogTriggersRow.js';
 
-import { type Queryable, type ResultSetHeader, databaseQuery } from '../../../main/database/databaseQuery.js';
+import {
+  type Queryable, type ResultSetHeader, type SQLVariableType, databaseQuery,
+} from '../../../main/database/databaseQuery.js';
 import { LIMIT } from '../../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { getNumberOfTriggersForDogUUIDs } from '../../../controllers/get/triggers/getTriggers.js';
@@ -48,7 +50,7 @@ async function createMultipleTriggers(
             )`;
   const sql = Array(triggers.length).fill(tuple).join(',');
 
-  const params = triggers.flatMap((trigger) => [
+  const paramsFlat: SQLVariableType[] = triggers.flatMap((trigger) => [
     trigger.dogUUID,
     trigger.triggerUUID,
     trigger.triggerType,
@@ -71,7 +73,7 @@ async function createMultipleTriggers(
           triggerIsDeleted
           )
           VALUES ${sql}`,
-    [params],
+    paramsFlat,
   );
 
   const promises: Promise<unknown>[] = [];

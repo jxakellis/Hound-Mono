@@ -1,6 +1,6 @@
 import { type NotYetCreatedDogRemindersRow } from '../../../main/types/rows/DogRemindersRow.js';
 
-import { type Queryable, type ResultSetHeader, databaseQuery } from '../../../main/database/databaseQuery.js';
+import { type Queryable, type ResultSetHeader, type SQLVariableType, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { LIMIT, LENGTH } from '../../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { getNumberOfRemindersForDogUUIDs } from '../../get/reminders/getReminders.js';
@@ -53,7 +53,7 @@ async function createMultipleReminders(
             )`;
   const sql = Array(reminders.length).fill(tuple).join(',');
 
-  const formatted = reminders.flatMap((reminder) => [
+  const paramsFlat: SQLVariableType[] = reminders.flatMap((reminder) => [
     formatKnownString(reminder.dogUUID, LENGTH.DOG.UUID),
     formatKnownString(reminder.reminderUUID, LENGTH.REMINDER.UUID),
     reminder.reminderActionTypeId, formatKnownString(reminder.reminderCustomActionName, LENGTH.REMINDER.CUSTOM_ACTION_NAME),
@@ -94,7 +94,7 @@ async function createMultipleReminders(
           reminderTimeZone
           )
           VALUES ${sql}`,
-    [formatted],
+    paramsFlat,
   );
 
   const allRecipients = reminders.flatMap((reminder) => reminder.reminderRecipientUserIds.map((userId) => ({

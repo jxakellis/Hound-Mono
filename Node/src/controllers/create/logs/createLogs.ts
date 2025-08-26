@@ -1,4 +1,4 @@
-import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
+import { type Queryable, type SQLVariableType, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { LIMIT, LENGTH } from '../../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { type NotYetCreatedDogLogsRow } from '../../../main/types/rows/DogLogsRow.js';
@@ -45,7 +45,7 @@ async function createMultipleLogs(
   )`;
   const sql = Array(logs.length).fill(tuple).join(',');
 
-  const formatted = logs.flatMap((l) => [
+  const paramsFlat: SQLVariableType = logs.flatMap((l) => [
     formatKnownString(l.logUUID, LENGTH.LOG.UUID),
     l.dogUUID,
     l.logStartDate, l.logEndDate,
@@ -71,7 +71,7 @@ async function createMultipleLogs(
         logIsDeleted
       )
       VALUES ${sql}`,
-    formatted,
+    paramsFlat,
   );
 
   const allAttributeValues = logs.flatMap((l) => l.logAttributeValues ?? []);

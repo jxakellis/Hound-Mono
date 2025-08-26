@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { addFamilyMember } from 'src/controllers/update/family/updateFamily.js';
+import { addFamilyMember } from '../../../../../controllers/update/family/updateFamily.js';
 import { getAllFamilyInformationForFamilyId } from '../../../../get/family/getFamily.js';
 
 import { createFamilyForUserId } from '../../../../create/family/createFamily.js';

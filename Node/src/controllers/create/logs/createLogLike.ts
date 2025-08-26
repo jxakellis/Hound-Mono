@@ -1,5 +1,5 @@
 import type { NotYetCreatedDogLogLikeRow } from '../../../main/types/rows/DogLogLikeRow.js';
-import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
+import { type Queryable, type SQLVariableType, databaseQuery } from '../../../main/database/databaseQuery.js';
 
 async function createMultipleLogLikes(
   databaseConnection: Queryable,
@@ -10,12 +10,12 @@ async function createMultipleLogLikes(
   const tuple = '(?, ?, UTC_TIMESTAMP(3))';
   const sql = Array(likes.length).fill(tuple).join(',');
 
-  const params = likes.flatMap((l) => [l.logUUID, l.userId]);
+  const paramsFlat: SQLVariableType = likes.flatMap((l) => [l.logUUID, l.userId]);
 
   await databaseQuery<void>(
     databaseConnection,
     `INSERT INTO dogLogLike (logUUID, userId, likeCreated) VALUES ${sql}`,
-    params,
+    paramsFlat,
   );
 }
 

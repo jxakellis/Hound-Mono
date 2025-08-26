@@ -38,7 +38,7 @@ const databaseQuery = <T>(
   return new Promise<T>((resolve, reject) => {
     const startTime = Date.now();
     databaseConnection.query(
-      { sql: SQLString, values: SQLVars, timeout: ENV.DB_STATEMENT_TIMEOUT_MS },
+      { sql: SQLString, values: SQLVars, timeout: ENV.DB_STATEMENT_TIMEOUT_SEC * 1000 },
       (error, result) => {
         const durationMs = Date.now() - startTime;
         const connectionWithLog: Queryable & { houndQueryLog?: SQLQueryLogEntry[] } = databaseConnection;

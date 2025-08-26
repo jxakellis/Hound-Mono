@@ -1,4 +1,4 @@
-import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
+import { type Queryable, type SQLVariableType, databaseQuery } from '../../../main/database/databaseQuery.js';
 import type { NotYetCreatedDogTriggerLogReactionRow } from '../../../main/types/rows/DogTriggerLogReactionRow.js';
 
 async function createMultipleTriggerLogReactions(
@@ -7,7 +7,7 @@ async function createMultipleTriggerLogReactions(
 ): Promise<void> {
   if (reactions.length === 0) return;
   // TODO TEST MULTIPLE
-  const formatted = reactions.map((reaction) => [
+  const params2D: SQLVariableType[][] = reactions.map((reaction) => [
     reaction.triggerUUID,
     reaction.logActionTypeId,
     reaction.logCustomActionName,
@@ -16,7 +16,7 @@ async function createMultipleTriggerLogReactions(
   await databaseQuery<void>(
     databaseConnection,
     'INSERT INTO dogTriggerLogReaction(triggerUUID, logActionTypeId, logCustomActionName) VALUES ?',
-    [formatted],
+    params2D,
   );
 }
 

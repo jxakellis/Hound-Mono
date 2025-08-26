@@ -17,10 +17,10 @@ async function configureServer(server: HTTPServer | HTTPSServer): Promise<NodeJS
 
       // Invoke this interval every DATABASE_MAINTENANCE_INTERVAL, tests database connections and delete certain things
       const databaseMaintenanceIntervalObject = setInterval(async () => {
-        serverLogger.info(`Performing ${ENV.DB_MAINTENANCE_INTERVAL / 1000} second maintenance`);
+        serverLogger.info(`Performing ${ENV.DB_MAINTENANCE_INTERVAL_MS / 1000} second maintenance`);
 
         await verifyDatabasePools();
-      }, ENV.DB_MAINTENANCE_INTERVAL);
+      }, ENV.DB_MAINTENANCE_INTERVAL_MS);
 
       resolve(databaseMaintenanceIntervalObject);
     });

@@ -12,8 +12,6 @@ const host = ENV.NODE_ENV === 'Production' ? ENV.DB_PROD_HOST : ENV.DB_DEV_HOST;
 const password = ENV.NODE_ENV === 'Production' ? ENV.DB_PROD_PASSWORD : ENV.DB_DEV_PASSWORD;
 const database = ENV.NODE_ENV === 'Production' ? ENV.DB_PROD_DATABASE : ENV.DB_DEV_DATABASE;
 
-// TODO FUTURE NICE-TO-HAVE switch to namedPlaceholders. set the config option to true then modify databaseQuery to support it.
-
 // CREATE DATABASE CONNECTIONS
 async function createDatabasePool(): Promise<mysql2.Pool> {
   let databasePool: (mysql2.Pool | undefined);
@@ -45,8 +43,8 @@ async function createDatabasePool(): Promise<mysql2.Pool> {
     });
     // Ensure each connection in the pool has appropriate session settings
     databasePool.on('connection', (connection) => {
-      connection.query('SET session wait_timeout = ?', [ENV.DB_CONNECTION_WAIT_TIMEOUT]);
-      connection.query('SET session max_execution_time = ?', [ENV.DB_STATEMENT_TIMEOUT_MS]);
+      connection.query('SET SESSION wait_timeout = ?', [ENV.DB_CONNECTION_WAIT_TIMEOUT_SEC]);
+      connection.query('SET SESSION max_statement_time = ?', [ENV.DB_STATEMENT_TIMEOUT_SEC]);
     });
 
     // Make sure the databasePool can reach an arbitrary database table

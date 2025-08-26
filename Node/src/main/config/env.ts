@@ -64,21 +64,21 @@ const INITIAL_ENV = cleanEnv(process.env, {
   DB_DEV_USER: str(),
   DB_DEV_PASSWORD: str(),
   DB_DEV_DATABASE: str(),
-  // How often the database connections are tested as being connected (in milliseconds)
-  DB_MAINTENANCE_INTERVAL: num(),
+  // How often the database connections are tested as being connected
+  DB_MAINTENANCE_INTERVAL_MS: num(),
   // Maximum number of connections to create in a pool
   DB_POOL_CONN_LIMIT: num(),
   // Maximum number of connection requests to queue before returning an error (0 for no limit)
   DB_POOL_QUEUE_LIMIT: num(),
-  // How long the database connection can stay idle before being killed (in seconds)
-  DB_CONNECTION_WAIT_TIMEOUT: num(),
+  // How long the database connection can stay idle before being killed
+  DB_CONNECTION_WAIT_TIMEOUT_SEC: num(),
   // Time in milliseconds before a connection attempt is abandoned.
   DB_CONNECT_TIMEOUT_MS: num(),
-  // Maximum time to allow a single statement to run (in milliseconds)
-  DB_STATEMENT_TIMEOUT_MS: num(),
-  // How long to cache the results of database types (in milliseconds)
+  // Maximum time to allow a single statement to run
+  DB_STATEMENT_TIMEOUT_SEC: num(),
+  // How long to cache the results of database types
   DB_CACHE_TYPE_TTL_MS: num(),
-  // How long to cache the results of apple keys api call (in ms)
+  // How long to cache the results of apple keys api call
   DB_CACHE_APPLE_KEYS_TTL_MS: num(),
 
   // App

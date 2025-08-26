@@ -1,4 +1,4 @@
-import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
+import { type Queryable, type SQLVariableType, databaseQuery } from '../../../main/database/databaseQuery.js';
 import type { NotYetCreatedDogTriggerReminderResultRow } from '../../../main/types/rows/DogTriggerReminderResultRow.js';
 
 async function createMultipleTriggerReminderResults(
@@ -7,7 +7,7 @@ async function createMultipleTriggerReminderResults(
 ): Promise<void> {
   if (reactions.length === 0) return;
   // TODO TEST MULTIPLE
-  const formatted = reactions.map((reaction) => [
+  const params2D: SQLVariableType[][] = reactions.map((reaction) => [
     reaction.triggerUUID,
     reaction.reminderActionTypeId,
     reaction.reminderCustomActionName,
@@ -16,7 +16,7 @@ async function createMultipleTriggerReminderResults(
   await databaseQuery<void>(
     databaseConnection,
     'INSERT INTO dogTriggerReminderResult(triggerUUID, reminderActionTypeId, reminderCustomActionName) VALUES ?',
-    [formatted],
+    params2D,
   );
 }
 
