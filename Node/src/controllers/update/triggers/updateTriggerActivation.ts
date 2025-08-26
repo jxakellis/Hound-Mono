@@ -3,7 +3,7 @@ import { type Queryable } from '../../../main/database/databaseQuery.js';
 import { getTriggerActivationsForTriggerUUID } from '../../get/triggers/getTriggerActivation.js';
 import { createSingleTriggerActivation } from '../../create/triggers/createTriggerActivation.js';
 
-async function updateTriggerActivationForTrigger(
+async function updateSingleTriggerActivation(
   databaseConnection: Queryable,
   trigger: NotYetUpdatedDogTriggersRow,
 ): Promise<void> {
@@ -31,12 +31,12 @@ async function updateTriggerActivationForTrigger(
   await Promise.all(promises);
 }
 
-async function updateTriggerActivationForTriggers(
+async function updateMultipleTriggerActivations(
   databaseConnection: Queryable,
   triggers: NotYetUpdatedDogTriggersRow[],
 ): Promise<void> {
-  const promises: Promise<void>[] = triggers.map((t) => updateTriggerActivationForTrigger(databaseConnection, t));
+  const promises: Promise<void>[] = triggers.map((t) => updateSingleTriggerActivation(databaseConnection, t));
   await Promise.all(promises);
 }
 
-export { updateTriggerActivationForTrigger, updateTriggerActivationForTriggers };
+export { updateSingleTriggerActivation, updateMultipleTriggerActivations };

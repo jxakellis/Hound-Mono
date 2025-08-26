@@ -1,9 +1,9 @@
-import { createSingleTriggerReminderResult } from '../../create/triggers/createSingleTriggerReminderResult.js';
+import { createSingleTriggerReminderResult } from '../../create/triggers/createTriggerReminderResult.js';
 import { type NotYetUpdatedDogTriggersRow } from '../../../main/types/rows/DogTriggersRow.js';
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { getTriggerReminderResultForTriggerUUID } from '../../get/triggers/getTriggerReminderResult.js';
 
-async function updateTriggerReminderResultForTrigger(
+async function updateSingleTriggerReminderResult(
   databaseConnection: Queryable,
   trigger: NotYetUpdatedDogTriggersRow,
 ): Promise<void> {
@@ -38,12 +38,12 @@ async function updateTriggerReminderResultForTrigger(
   }
 }
 
-async function updateTriggerReminderResultForTriggers(
+async function updateMultipleTriggerReminderResults(
   databaseConnection: Queryable,
   triggers: NotYetUpdatedDogTriggersRow[],
 ): Promise<void> {
-  const promises: Promise<void>[] = triggers.map((t) => updateTriggerReminderResultForTrigger(databaseConnection, t));
+  const promises: Promise<void>[] = triggers.map((t) => updateSingleTriggerReminderResult(databaseConnection, t));
   await Promise.all(promises);
 }
 
-export { updateTriggerReminderResultForTrigger, updateTriggerReminderResultForTriggers };
+export { updateSingleTriggerReminderResult, updateMultipleTriggerReminderResults };

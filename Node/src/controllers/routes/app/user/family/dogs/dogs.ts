@@ -4,7 +4,7 @@ import { getDogForDogUUID, getAllDogsForFamilyId } from '../../../../../get/dogs
 
 import { createDogForFamilyId } from '../../../../../create/dogs/createDogs.js';
 
-import { updateDogForDog } from '../../../../../update/dogs/updateDogs.js';
+import { updateSingleDog } from '../../../../../update/dogs/updateDogs.js';
 
 import { markDogsDeletedForDogUUID } from '../../../../../delete/dogs/deleteDogs.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
@@ -128,7 +128,7 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('dogName missing', updateDog, ERROR_CODES.VALUE.MISSING);
     }
 
-    await updateDogForDog(databaseConnection, {
+    await updateSingleDog(databaseConnection, {
       familyId: authFamilyId,
       dogId: authDog.authDog.dogId,
       dogUUID: authDog.authDog.dogUUID,

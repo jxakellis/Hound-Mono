@@ -3,7 +3,7 @@ import { getReminderNotificationUsersForReminderUUID } from '../../get/reminders
 import { type NotYetUpdatedDogRemindersRow } from '../../../main/types/rows/DogRemindersRow.js';
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 
-async function updateReminderRecipientForReminder(
+async function updateSingleReminderRecipient(
   databaseConnection: Queryable,
   reminder: NotYetUpdatedDogRemindersRow,
 ): Promise<void> {
@@ -33,12 +33,12 @@ async function updateReminderRecipientForReminder(
   await Promise.all(promises);
 }
 
-async function updateReminderRecipientForReminders(
+async function updateMultipleReminderRecipients(
   databaseConnection: Queryable,
   reminders: NotYetUpdatedDogRemindersRow[],
 ): Promise<void> {
-  const promises = reminders.map((r) => updateReminderRecipientForReminder(databaseConnection, r));
+  const promises = reminders.map((r) => updateSingleReminderRecipient(databaseConnection, r));
   await Promise.all(promises);
 }
 
-export { updateReminderRecipientForReminder, updateReminderRecipientForReminders };
+export { updateSingleReminderRecipient, updateMultipleReminderRecipients };

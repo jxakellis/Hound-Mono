@@ -5,7 +5,7 @@ import { getReminderForReminderUUID, getAllRemindersForDogUUID, getRemindersForU
 
 import { createMultipleReminders } from '../../../../../create/reminders/createReminders.js';
 
-import { updateRemindersForReminders } from '../../../../../update/reminders/updateReminders.js';
+import { updateMultipleReminders } from '../../../../../update/reminders/updateReminders.js';
 
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
 import { LENGTH } from '../../../../../../main/config/constants.js';
@@ -406,7 +406,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
       });
     });
 
-    await updateRemindersForReminders(databaseConnection, toUpdateReminders);
+    await updateMultipleReminders(databaseConnection, toUpdateReminders);
 
     const results = await getRemindersForUUIDs(databaseConnection, toUpdateReminders.map((r) => r.reminderUUID), false);
 

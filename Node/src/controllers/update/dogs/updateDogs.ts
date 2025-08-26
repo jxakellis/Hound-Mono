@@ -3,7 +3,7 @@ import { type Queryable, databaseQuery } from '../../../main/database/databaseQu
 import { formatKnownString } from '../../../main/format/formatObject.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
-async function updateDogForDog(databaseConnection: Queryable, dog: NotYetUpdatedDogsRow): Promise<void> {
+async function updateSingleDog(databaseConnection: Queryable, dog: NotYetUpdatedDogsRow): Promise<void> {
   await databaseQuery(
     databaseConnection,
     `UPDATE dogs
@@ -17,4 +17,4 @@ async function updateDogForDog(databaseConnection: Queryable, dog: NotYetUpdated
   );
 }
 
-export { updateDogForDog };
+export { updateSingleDog };

@@ -2,10 +2,10 @@ import { type NotYetUpdatedDogRemindersRow } from '../../../main/types/rows/DogR
 
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { formatKnownString } from '../../../main/format/formatObject.js';
-import { updateReminderRecipientForReminder } from './updateReminderRecipient.js';
+import { updateSingleReminderRecipient } from './updateReminderRecipient.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
-async function updateReminderForReminder(
+async function updateSingleReminder(
   databaseConnection: Queryable,
   reminder: NotYetUpdatedDogRemindersRow,
 ): Promise<void> {
@@ -46,13 +46,13 @@ async function updateReminderForReminder(
     ],
   ));
 
-  promises.push(updateReminderRecipientForReminder(databaseConnection, reminder));
+  promises.push(updateSingleReminderRecipient(databaseConnection, reminder));
   await Promise.all(promises);
 }
 
-async function updateRemindersForReminders(databaseConnection: Queryable, reminders: NotYetUpdatedDogRemindersRow[]): Promise<void> {
+async function updateMultipleReminders(databaseConnection: Queryable, reminders: NotYetUpdatedDogRemindersRow[]): Promise<void> {
   const promises: Promise<void>[] = [];
-  reminders.forEach((reminder) => promises.push(updateReminderForReminder(
+  reminders.forEach((reminder) => promises.push(updateSingleReminder(
     databaseConnection,
     reminder,
   )));
@@ -60,4 +60,4 @@ async function updateRemindersForReminders(databaseConnection: Queryable, remind
   await Promise.all(promises);
 }
 
-export { updateRemindersForReminders };
+export { updateMultipleReminders };

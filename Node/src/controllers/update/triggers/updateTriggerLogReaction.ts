@@ -3,7 +3,7 @@ import { type NotYetUpdatedDogTriggersRow } from '../../../main/types/rows/DogTr
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { getTriggerLogReactionsForTriggerUUID } from '../../get/triggers/getTriggerLogReaction.js';
 
-async function updateTriggerLogReactionForTrigger(
+async function updateSingleTriggerLogReaction(
   databaseConnection: Queryable,
   trigger: NotYetUpdatedDogTriggersRow,
 ): Promise<void> {
@@ -44,12 +44,12 @@ async function updateTriggerLogReactionForTrigger(
   await Promise.all(promises);
 }
 
-async function updateTriggerLogReactionForTriggers(
+async function updateMultipleTriggerLogReactions(
   databaseConnection: Queryable,
   triggers: NotYetUpdatedDogTriggersRow[],
 ): Promise<void> {
-  const promises: Promise<void>[] = triggers.map((t) => updateTriggerLogReactionForTrigger(databaseConnection, t));
+  const promises: Promise<void>[] = triggers.map((t) => updateSingleTriggerLogReaction(databaseConnection, t));
   await Promise.all(promises);
 }
 
-export { updateTriggerLogReactionForTrigger, updateTriggerLogReactionForTriggers };
+export { updateSingleTriggerLogReaction, updateMultipleTriggerLogReactions };

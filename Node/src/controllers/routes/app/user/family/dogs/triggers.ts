@@ -4,7 +4,7 @@ import { getTriggerForTriggerUUID, getAllTriggersForDogUUID, getTriggersForUUIDs
 
 import { createMultipleTriggers } from '../../../../../create/triggers/createTriggers.js';
 
-import { updateTriggersForTriggers } from '../../../../../update/triggers/updateTriggers.js';
+import { updateMultipleTriggers } from '../../../../../update/triggers/updateTriggers.js';
 
 import { markTriggersDeletedForUUIDs } from '../../../../../delete/triggers/deleteTriggers.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
@@ -317,7 +317,7 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
       });
     });
 
-    await updateTriggersForTriggers(databaseConnection, toUpdateTriggers);
+    await updateMultipleTriggers(databaseConnection, toUpdateTriggers);
 
     const results = await getTriggersForUUIDs(databaseConnection, toUpdateTriggers.map((t) => t.triggerUUID), false);
 

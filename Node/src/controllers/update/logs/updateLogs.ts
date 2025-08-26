@@ -11,15 +11,15 @@ import { updateMultipleLogAttributeValues } from './updateLogAttributeValue.js';
 import { deleteMultipleLogAttributeValues } from '../../../controllers/delete/logs/deleteLogAttributeValue.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
-async function updateLogForLog(databaseConnection: Queryable, log: NotYetUpdatedDogLogsRow): Promise<void> {
+async function updateSingleLog(databaseConnection: Queryable, log: NotYetUpdatedDogLogsRow): Promise<void> {
   const userId = log.logLastModifiedBy;
   const existingLog = await getLogForLogUUID(databaseConnection, log.logUUID, false);
 
   if (existingLog === undefined) {
-    throw new HoundError('Log not found or permission denied', updateLogForLog, ERROR_CODES.VALUE.MISSING);
+    throw new HoundError('Log not found or permission denied', updateSingleLog, ERROR_CODES.VALUE.MISSING);
   }
   if (userId === undefined) {
-    throw new HoundError('User not found or permission denied', updateLogForLog, ERROR_CODES.VALUE.MISSING);
+    throw new HoundError('User not found or permission denied', updateSingleLog, ERROR_CODES.VALUE.MISSING);
   }
 
   const oldLikeUserIds = existingLog.logLikedByUserIds;
@@ -34,7 +34,7 @@ async function updateLogForLog(databaseConnection: Queryable, log: NotYetUpdated
   ) {
     throw new HoundError(
       'Attempted to modify log likes for users other than yourself',
-      updateLogForLog,
+      updateSingleLog,
       ERROR_CODES.PERMISSION.NO.LOG,
     );
   }
@@ -108,13 +108,13 @@ async function updateLogForLog(databaseConnection: Queryable, log: NotYetUpdated
   await Promise.all(secondBatchPromises);
 }
 
-async function updateLogsForLogs(databaseConnection: Queryable, logs: NotYetUpdatedDogLogsRow[]): Promise<void> {
+async function updateMultipleLogs(databaseConnection: Queryable, logs: NotYetUpdatedDogLogsRow[]): Promise<void> {
   const promises: Promise<void>[] = [];
   logs.forEach((log) => {
-    promises.push(updateLogForLog(databaseConnection, log));
+    promises.push(updateSingleLog(databaseConnection, log));
   });
 
   await Promise.all(promises);
 }
 
-export { updateLogForLog, updateLogsForLogs };
+export { updateSingleLog, updateMultipleLogs };

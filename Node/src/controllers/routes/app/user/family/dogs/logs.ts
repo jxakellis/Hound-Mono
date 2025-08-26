@@ -14,7 +14,7 @@ import {
 } from '../../../../../../main/format/formatObject.js';
 import { createLogLikeNotification } from '../../../../../../main/tools/notifications/alert/createLogLikeNotification.js';
 import { initNotYetCreatedDogLogAttributeValue } from '../../../../../../main/types/rows/DogLogAttributeValueRow.js';
-import { updateLogsForLogs } from '../../../../../../controllers/update/logs/updateLogs.js';
+import { updateMultipleLogs } from '../../../../../../controllers/update/logs/updateLogs.js';
 import { type NotYetCreatedDogLogsRow, type NotYetUpdatedDogLogsRow } from '../../../../../../main/types/rows/DogLogsRow.js';
 
 async function getLogs(req: express.Request, res: express.Response): Promise<void> {
@@ -252,7 +252,7 @@ async function updateLog(req: express.Request, res: express.Response): Promise<v
       }
     });
 
-    await updateLogsForLogs(databaseConnection, toUpdateLogs);
+    await updateMultipleLogs(databaseConnection, toUpdateLogs);
 
     await Promise.all(notificationPromises);
 

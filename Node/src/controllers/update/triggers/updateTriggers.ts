@@ -1,10 +1,10 @@
 import { type NotYetUpdatedDogTriggersRow } from '../../../main/types/rows/DogTriggersRow.js';
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
-import { updateTriggerLogReactionForTrigger } from './updateTriggerLogReaction.js';
-import { updateTriggerReminderResultForTrigger } from './updateTriggerReminderResult.js';
-import { updateTriggerActivationForTrigger } from './updateTriggerActivation.js';
+import { updateSingleTriggerLogReaction } from './updateTriggerLogReaction.js';
+import { updateSingleTriggerReminderResult } from './updateTriggerReminderResult.js';
+import { updateSingleTriggerActivation } from './updateTriggerActivation.js';
 
-async function updateTriggerForTrigger(
+async function updateSingleTrigger(
   databaseConnection: Queryable,
   trigger: NotYetUpdatedDogTriggersRow,
 ): Promise<void> {
@@ -38,20 +38,20 @@ async function updateTriggerForTrigger(
         trigger.triggerUUID,
       ],
     ),
-    updateTriggerLogReactionForTrigger(databaseConnection, trigger),
-    updateTriggerReminderResultForTrigger(databaseConnection, trigger),
-    updateTriggerActivationForTrigger(databaseConnection, trigger),
+    updateSingleTriggerLogReaction(databaseConnection, trigger),
+    updateSingleTriggerReminderResult(databaseConnection, trigger),
+    updateSingleTriggerActivation(databaseConnection, trigger),
   );
 
   await Promise.all(promises);
 }
 
-async function updateTriggersForTriggers(
+async function updateMultipleTriggers(
   databaseConnection: Queryable,
   triggers: NotYetUpdatedDogTriggersRow[],
 ): Promise<void> {
-  const promises: Promise<void>[] = triggers.map((t) => updateTriggerForTrigger(databaseConnection, t));
+  const promises: Promise<void>[] = triggers.map((t) => updateSingleTrigger(databaseConnection, t));
   await Promise.all(promises);
 }
 
-export { updateTriggerForTrigger, updateTriggersForTriggers };
+export { updateSingleTrigger, updateMultipleTriggers };
