@@ -53,6 +53,7 @@ async function getDogForDogUUID(
 
   if (includeRemindersLogsTriggers === true) {
     const [reminders, logs, triggers] = await Promise.all([
+      // TODO EFF create version that supports taking multiple dogUUIDs as params
       getAllRemindersForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization),
       getAllLogsForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization),
       getAllTriggersForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization),
