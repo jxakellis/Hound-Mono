@@ -144,11 +144,6 @@ function msToSecond(ms?: number): number | undefined {
   return Math.floor(ms / ONE_SECOND_MS);
 }
 
-function isWithinThreshold(a?: Date, b?: Date, thresholdMs = ONE_SECOND_MS): boolean {
-  if (a === undefined || b === undefined) return a === b;
-  return Math.abs(a.getTime() - b.getTime()) <= thresholdMs;
-}
-
 function payloadEquals(
   a: NotYetCreatedDogLogAttributeValueRow,
   b: DogLogAttributeValueRow,
@@ -159,33 +154,15 @@ function payloadEquals(
     case 'text': return (a.valueText ?? undefined) === (b.valueText ?? undefined);
     case 'number': return (a.valueNumber ?? undefined) === (b.valueNumber ?? undefined);
     case 'boolean': return (a.valueBoolean ?? undefined) === (b.valueBoolean ?? undefined);
-    case 'datetime': return isWithinThreshold(a.valueDateTime, b.valueDateTime, ONE_SECOND_MS);
+    case 'datetime': {
+      const aMs = a.valueDateTime?.getTime();
+      const bMs = b.valueDateTime?.getTime();
+      if (aMs === undefined || bMs === undefined) return aMs === bMs;
+      // Treat dates within 1s as equal to account for DB precision differences
+      return Math.abs(aMs - bMs) <= ONE_SECOND_MS;
+    }
     default: return false;
   }
-}
-
-function sigIncoming(v: NotYetCreatedDogLogAttributeValueRow): string {
-  return [
-    v.valueType,
-    v.logAttributeTypeId,
-    v.logAttributeOptionId ?? '',
-    v.valueText ?? '',
-    v.valueNumber ?? '',
-    v.valueBoolean ?? '',
-    msToSecond(v.valueDateTime?.getTime()) ?? '',
-  ].join('|');
-}
-
-function sigExisting(v: DogLogAttributeValueRow): string {
-  return [
-    v.valueType,
-    v.logAttributeTypeId,
-    v.logAttributeOptionId ?? '',
-    v.valueText ?? '',
-    v.valueNumber ?? '',
-    v.valueBoolean ?? '',
-    msToSecond(v.valueDateTime?.getTime()) ?? '',
-  ].join('|');
 }
 
 type LogAttributeValueDiff = {
@@ -195,10 +172,10 @@ type LogAttributeValueDiff = {
 };
 
 /**
- * Compute create / update / delete sets.
- * - For 1→1 per attributeType: we emit an UPDATE if changed.
- * - For multi→multi: we emit CREATES and DELETES by set-diff (no ambiguous updates).
- */
+* Compute create / update / delete sets.
+* - For 1→1 per attributeType: we emit an UPDATE if changed.
+* - For multi→multi: we emit CREATES and DELETES by set-diff (no ambiguous updates).
+*/
 function findDogLogAttributeDiff(
   oldValues: DogLogAttributeValueRow[],
   newValuesRaw: NotYetCreatedDogLogAttributeValueRow[],
@@ -241,21 +218,19 @@ function findDogLogAttributeDiff(
       return;
     }
 
-    // set-diff for multi
-    const oldMap = new Map<string, DogLogAttributeValueRow>();
-    const newMap = new Map<string, NotYetCreatedDogLogAttributeValueRow>();
+    // set-diff for multi with tolerant datetime comparison
+    const remainingNews = [...news];
     olds.forEach((o) => {
-      oldMap.set(sigExisting(o), o);
+      const idx = remainingNews.findIndex((n) => payloadEquals(n, o));
+      if (idx === -1) {
+        toDeleteIds.push(o.attributeValueId);
+      }
+      else {
+        remainingNews.splice(idx, 1);
+      }
     });
-    news.forEach((n) => {
-      newMap.set(sigIncoming(n), n);
-    });
-
-    oldMap.forEach((o, sig) => {
-      if (!newMap.has(sig)) toDeleteIds.push(o.attributeValueId);
-    });
-    newMap.forEach((n, sig) => {
-      if (!oldMap.has(sig)) toCreate.push(n);
+    remainingNews.forEach((n) => {
+      toCreate.push(n);
     });
   });
 
