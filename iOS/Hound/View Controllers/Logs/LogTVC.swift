@@ -14,8 +14,7 @@ protocol LogTVCDelegate: AnyObject {
     func shouldShowLogLikes(log: Log)
 }
 
-// The like button requires reserved space so the collection view can extend to the edge
-// without overlapping it. An invisible collection view item is used to reserve that space.
+// TODO UI add double tap to like for the entire log cell
 
 private final class LogLikeSpacerCVC: UICollectionViewCell {
     private var widthConstraint: Constraint?
