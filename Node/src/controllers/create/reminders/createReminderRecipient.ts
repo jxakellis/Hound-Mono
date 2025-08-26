@@ -3,11 +3,10 @@ import { type NotYetCreatedDogReminderRecipientRow } from '../../../main/types/r
 
 async function createMultipleReminderRecipients(
   databaseConnection: Queryable,
-  notifications: NotYetCreatedDogReminderRecipientRow[],
+  recipients: NotYetCreatedDogReminderRecipientRow[],
 ): Promise<void> {
-  // TODO TEST MULTIPLE
-  if (notifications.length === 0) return;
-  const params2D: SQLPrimitiveType[][] = notifications.map((n) => [n.reminderUUID, n.userId]);
+  if (recipients.length === 0) return;
+  const params2D: SQLPrimitiveType[][] = recipients.map((n) => [n.reminderUUID, n.userId]);
   await databaseQuery<void>(
     databaseConnection,
     'INSERT INTO dogReminderRecipient(reminderUUID, userId) VALUES ?',
@@ -17,9 +16,9 @@ async function createMultipleReminderRecipients(
 
 async function createSingleReminderRecipient(
   databaseConnection: Queryable,
-  notification: NotYetCreatedDogReminderRecipientRow,
+  recipient: NotYetCreatedDogReminderRecipientRow,
 ): Promise<void> {
-  await createMultipleReminderRecipients(databaseConnection, [notification]);
+  await createMultipleReminderRecipients(databaseConnection, [recipient]);
 }
 
 export { createSingleReminderRecipient, createMultipleReminderRecipients };

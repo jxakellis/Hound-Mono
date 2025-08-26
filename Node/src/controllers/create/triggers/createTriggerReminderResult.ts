@@ -3,14 +3,13 @@ import type { NotYetCreatedDogTriggerReminderResultRow } from '../../../main/typ
 
 async function createMultipleTriggerReminderResults(
   databaseConnection: Queryable,
-  reactions: NotYetCreatedDogTriggerReminderResultRow[],
+  reminderResults: NotYetCreatedDogTriggerReminderResultRow[],
 ): Promise<void> {
-  if (reactions.length === 0) return;
-  // TODO TEST MULTIPLE
-  const params2D: SQLPrimitiveType[][] = reactions.map((reaction) => [
-    reaction.triggerUUID,
-    reaction.reminderActionTypeId,
-    reaction.reminderCustomActionName,
+  if (reminderResults.length === 0) return;
+  const params2D: SQLPrimitiveType[][] = reminderResults.map((result) => [
+    result.triggerUUID,
+    result.reminderActionTypeId,
+    result.reminderCustomActionName,
   ]);
 
   await databaseQuery<void>(
@@ -22,9 +21,9 @@ async function createMultipleTriggerReminderResults(
 
 async function createSingleTriggerReminderResult(
   databaseConnection: Queryable,
-  reaction: NotYetCreatedDogTriggerReminderResultRow,
+  reminderResult: NotYetCreatedDogTriggerReminderResultRow,
 ): Promise<void> {
-  await createMultipleTriggerReminderResults(databaseConnection, [reaction]);
+  await createMultipleTriggerReminderResults(databaseConnection, [reminderResult]);
 }
 
 export { createSingleTriggerReminderResult, createMultipleTriggerReminderResults };

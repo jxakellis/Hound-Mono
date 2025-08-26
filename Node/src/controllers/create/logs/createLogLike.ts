@@ -5,7 +5,6 @@ async function createMultipleLogLikes(
   databaseConnection: Queryable,
   likes: NotYetCreatedDogLogLikeRow[],
 ): Promise<void> {
-  // TODO TEST MULTIPLE
   if (likes.length === 0) return;
   const tuple = '(?, ?, UTC_TIMESTAMP(3))';
   const sql = Array(likes.length).fill(tuple).join(',');

@@ -4,7 +4,7 @@ import type { NotYetCreatedDogTriggerActivationRow } from '../../../main/types/r
 import { type NotYetCreatedDogTriggersRow } from '../../../main/types/rows/DogTriggersRow.js';
 
 import {
-  type Queryable, type ResultSetHeader, type SQLPrimitiveType, databaseQuery,
+  type Queryable, type SQLPrimitiveType, databaseQuery,
 } from '../../../main/database/databaseQuery.js';
 import { LIMIT } from '../../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
@@ -17,7 +17,6 @@ async function createMultipleTriggers(
   databaseConnection: Queryable,
   triggers: NotYetCreatedDogTriggersRow[],
 ): Promise<void> {
-  // TODO TEST MULTIPLE
   if (triggers.length === 0) return;
 
   const dogsInBatch = Array.from(new Set(triggers.map((t) => t.dogUUID)));
@@ -60,7 +59,7 @@ async function createMultipleTriggers(
     trigger.triggerCreatedBy,
   ]);
 
-  await databaseQuery<ResultSetHeader>(
+  await databaseQuery<void>(
     databaseConnection,
     `INSERT INTO dogTriggers(
           dogUUID,

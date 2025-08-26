@@ -1,5 +1,5 @@
 import {
-  type Queryable, type ResultSetHeader, type SQLPrimitiveType, databaseQuery,
+  type Queryable, type SQLPrimitiveType, databaseQuery,
 } from '../../../main/database/databaseQuery.js';
 import type { NotYetCreatedDogTriggerActivationRow } from '../../../main/types/rows/DogTriggerActivationRow.js';
 
@@ -8,14 +8,12 @@ async function createMultipleTriggerActivations(
   activations: NotYetCreatedDogTriggerActivationRow[],
 ): Promise<void> {
   if (activations.length === 0) return;
-
-  // TODO TEST MULTIPLE
   const params2D: SQLPrimitiveType[][] = activations.map((activation) => [
     activation.triggerUUID,
     activation.activationDate,
   ]);
 
-  await databaseQuery<ResultSetHeader>(
+  await databaseQuery<void>(
     databaseConnection,
     'INSERT INTO dogTriggerActivation(triggerUUID, activationDate) VALUES ?',
     [params2D],

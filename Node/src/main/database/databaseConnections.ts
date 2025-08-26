@@ -153,7 +153,7 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
     return;
   }
 
-  serverLogger.info(`Verified database pool ${forDatabasePool}`);
+  serverLogger.info(`Verified database pool ${forDatabasePool} for ${database}`);
 }
 
 /**

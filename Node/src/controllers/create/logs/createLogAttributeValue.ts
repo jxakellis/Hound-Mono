@@ -8,7 +8,6 @@ async function createMultipleLogAttributeValues(
   values: NotYetCreatedDogLogAttributeValueRow[],
 ): Promise<void> {
   if (values.length === 0) return;
-  // TODO TEST MULTIPLE
   const params2D: SQLPrimitiveType[][] = values.map((value) => [
     value.logUUID,
     value.logAttributeTypeId,

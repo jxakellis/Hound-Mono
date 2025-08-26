@@ -10,7 +10,6 @@ async function createMultipleLogs(
   databaseConnection: Queryable,
   logs: NotYetCreatedDogLogsRow[],
 ): Promise<void> {
-  // TODO TEST MULTIPLE
   if (logs.length === 0) return;
 
   const dogsInBatch = Array.from(new Set(logs.map((log) => log.dogUUID)));

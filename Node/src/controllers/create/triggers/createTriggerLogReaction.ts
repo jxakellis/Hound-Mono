@@ -3,11 +3,10 @@ import type { NotYetCreatedDogTriggerLogReactionRow } from '../../../main/types/
 
 async function createMultipleTriggerLogReactions(
   databaseConnection: Queryable,
-  reactions: NotYetCreatedDogTriggerLogReactionRow[],
+  logReactions: NotYetCreatedDogTriggerLogReactionRow[],
 ): Promise<void> {
-  if (reactions.length === 0) return;
-  // TODO TEST MULTIPLE
-  const params2D: SQLPrimitiveType[][] = reactions.map((reaction) => [
+  if (logReactions.length === 0) return;
+  const params2D: SQLPrimitiveType[][] = logReactions.map((reaction) => [
     reaction.triggerUUID,
     reaction.logActionTypeId,
     reaction.logCustomActionName,
@@ -22,9 +21,9 @@ async function createMultipleTriggerLogReactions(
 
 async function createSingleTriggerLogReaction(
   databaseConnection: Queryable,
-  reaction: NotYetCreatedDogTriggerLogReactionRow,
+  logReaction: NotYetCreatedDogTriggerLogReactionRow,
 ): Promise<void> {
-  await createMultipleTriggerLogReactions(databaseConnection, [reaction]);
+  await createMultipleTriggerLogReactions(databaseConnection, [logReaction]);
 }
 
 export { createSingleTriggerLogReaction, createMultipleTriggerLogReactions };
