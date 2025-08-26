@@ -137,6 +137,18 @@ function normalizeExisting(v: DogLogAttributeValueRow): DogLogAttributeValueRow 
   return base;
 }
 
+const ONE_SECOND_MS = 1000;
+
+function msToSecond(ms?: number): number | undefined {
+  if (ms === undefined) return undefined;
+  return Math.floor(ms / ONE_SECOND_MS);
+}
+
+function isWithinThreshold(a?: Date, b?: Date, thresholdMs = ONE_SECOND_MS): boolean {
+  if (a === undefined || b === undefined) return a === b;
+  return Math.abs(a.getTime() - b.getTime()) <= thresholdMs;
+}
+
 function payloadEquals(
   a: NotYetCreatedDogLogAttributeValueRow,
   b: DogLogAttributeValueRow,
@@ -147,7 +159,7 @@ function payloadEquals(
     case 'text': return (a.valueText ?? undefined) === (b.valueText ?? undefined);
     case 'number': return (a.valueNumber ?? undefined) === (b.valueNumber ?? undefined);
     case 'boolean': return (a.valueBoolean ?? undefined) === (b.valueBoolean ?? undefined);
-    case 'datetime': return a.valueDateTime?.getTime() === b.valueDateTime?.getTime();
+    case 'datetime': return isWithinThreshold(a.valueDateTime, b.valueDateTime, ONE_SECOND_MS);
     default: return false;
   }
 }
@@ -160,7 +172,7 @@ function sigIncoming(v: NotYetCreatedDogLogAttributeValueRow): string {
     v.valueText ?? '',
     v.valueNumber ?? '',
     v.valueBoolean ?? '',
-    v.valueDateTime?.getTime() ?? '',
+    msToSecond(v.valueDateTime?.getTime()) ?? '',
   ].join('|');
 }
 
@@ -172,7 +184,7 @@ function sigExisting(v: DogLogAttributeValueRow): string {
     v.valueText ?? '',
     v.valueNumber ?? '',
     v.valueBoolean ?? '',
-    v.valueDateTime?.getTime() ?? '',
+    msToSecond(v.valueDateTime?.getTime()) ?? '',
   ].join('|');
 }
 
