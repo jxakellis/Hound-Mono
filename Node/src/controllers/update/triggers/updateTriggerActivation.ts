@@ -11,8 +11,13 @@ async function updateSingleTriggerActivation(
   const existingActivations = await getTriggerActivationsForTriggerUUID(databaseConnection, trigger.triggerUUID);
   const newActivations = trigger.triggerActivations;
 
-  function activationKey(activation: { activationDate: Date }): string {
-    return activation.activationDate.toISOString();
+  function activationKey(activation: { activationDate: Date }): number {
+    // The database stores activation times with second precision. Comparing the
+    // full ISO string (which includes milliseconds) causes nearly identical
+    // timestamps to be treated as unique, resulting in duplicate activations.
+    // Convert the date to epoch seconds so that values that occur within the
+    // same second are considered equal.
+    return Math.floor(activation.activationDate.getTime() / 1000);
   }
 
   const existingKeys = existingActivations.map(activationKey);
