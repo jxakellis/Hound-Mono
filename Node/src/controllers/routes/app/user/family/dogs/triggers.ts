@@ -2,7 +2,7 @@ import express from 'express';
 
 import { getTriggerForTriggerUUID, getAllTriggersForDogUUID, getTriggersForUUIDs } from '../../../../../get/triggers/getTriggers.js';
 
-import { createTriggersForTriggers } from '../../../../../create/triggers/createTriggers.js';
+import { createMultipleTriggers } from '../../../../../create/triggers/createTriggers.js';
 
 import { updateTriggersForTriggers } from '../../../../../update/triggers/updateTriggers.js';
 
@@ -180,7 +180,7 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
       });
     });
 
-    await createTriggersForTriggers(databaseConnection, toCreateTriggers);
+    await createMultipleTriggers(databaseConnection, toCreateTriggers);
 
     const results = await getTriggersForUUIDs(databaseConnection, toCreateTriggers.map((trigger) => trigger.triggerUUID), false);
 

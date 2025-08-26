@@ -1,23 +1,29 @@
 import type { NotYetCreatedDogLogLikeRow } from '../../../main/types/rows/DogLogLikeRow.js';
-import { type Queryable, type ResultSetHeader, databaseQuery } from '../../../main/database/databaseQuery.js';
-
-async function createSingleLogLike(
-  databaseConnection: Queryable,
-  like: NotYetCreatedDogLogLikeRow,
-): Promise<void> {
-  await databaseQuery<ResultSetHeader>(
-    databaseConnection,
-    'INSERT INTO dogLogLike(logUUID, userId, likeCreated) VALUES (?, ?, UTC_TIMESTAMP(3))',
-    [like.logUUID, like.userId],
-  );
-}
+import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 
 async function createMultipleLogLikes(
   databaseConnection: Queryable,
   likes: NotYetCreatedDogLogLikeRow[],
 ): Promise<void> {
-  const promises = likes.map((l) => createSingleLogLike(databaseConnection, l));
-  await Promise.all(promises);
+  // TODO TEST MULTIPLE
+  if (likes.length === 0) return;
+  const tuple = '(?, ?, UTC_TIMESTAMP(3))';
+  const sql = Array(likes.length).fill(tuple).join(',');
+
+  const params = likes.flatMap((l) => [l.logUUID, l.userId]);
+
+  await databaseQuery<void>(
+    databaseConnection,
+    `INSERT INTO dogLogLike (logUUID, userId, likeCreated) VALUES ${sql}`,
+    params,
+  );
+}
+
+async function createSingleLogLike(
+  databaseConnection: Queryable,
+  like: NotYetCreatedDogLogLikeRow,
+): Promise<void> {
+  await createMultipleLogLikes(databaseConnection, [like]);
 }
 
 export { createSingleLogLike, createMultipleLogLikes };

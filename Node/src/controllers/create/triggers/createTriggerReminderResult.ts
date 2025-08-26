@@ -1,33 +1,30 @@
-import { type Queryable, type ResultSetHeader, databaseQuery } from '../../../main/database/databaseQuery.js';
+import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import type { NotYetCreatedDogTriggerReminderResultRow } from '../../../main/types/rows/DogTriggerReminderResultRow.js';
 
-async function createTriggerReminderResult(
-  databaseConnection: Queryable,
-  reaction: NotYetCreatedDogTriggerReminderResultRow,
-): Promise<void> {
-  await databaseQuery<ResultSetHeader>(
-    databaseConnection,
-    'INSERT INTO dogTriggerReminderResult(triggerUUID, reminderActionTypeId, reminderCustomActionName) VALUES (?, ?, ?)',
-    [
-      reaction.triggerUUID,
-      reaction.reminderActionTypeId,
-      reaction.reminderCustomActionName,
-    ],
-  );
-}
-
-async function createTriggerReminderResults(
+async function createMultipleTriggerReminderResults(
   databaseConnection: Queryable,
   reactions: NotYetCreatedDogTriggerReminderResultRow[],
 ): Promise<void> {
-  const promises: Promise<void>[] = [];
-  reactions.forEach((reaction) => {
-    promises.push(createTriggerReminderResult(
-      databaseConnection,
-      reaction,
-    ));
-  });
-  await Promise.all(promises);
+  if (reactions.length === 0) return;
+  // TODO TEST MULTIPLE
+  const formatted = reactions.map((reaction) => [
+    reaction.triggerUUID,
+    reaction.reminderActionTypeId,
+    reaction.reminderCustomActionName,
+  ]);
+
+  await databaseQuery<void>(
+    databaseConnection,
+    'INSERT INTO dogTriggerReminderResult(triggerUUID, reminderActionTypeId, reminderCustomActionName) VALUES ?',
+    [formatted],
+  );
 }
 
-export { createTriggerReminderResult, createTriggerReminderResults };
+async function createSingleTriggerReminderResult(
+  databaseConnection: Queryable,
+  reaction: NotYetCreatedDogTriggerReminderResultRow,
+): Promise<void> {
+  await createMultipleTriggerReminderResults(databaseConnection, [reaction]);
+}
+
+export { createSingleTriggerReminderResult, createMultipleTriggerReminderResults };

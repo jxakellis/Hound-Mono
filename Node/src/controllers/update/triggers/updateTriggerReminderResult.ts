@@ -1,4 +1,4 @@
-import { createTriggerReminderResult } from '../../create/triggers/createTriggerReminderResult.js';
+import { createSingleTriggerReminderResult } from '../../create/triggers/createSingleTriggerReminderResult.js';
 import { type NotYetUpdatedDogTriggersRow } from '../../../main/types/rows/DogTriggersRow.js';
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { getTriggerReminderResultForTriggerUUID } from '../../get/triggers/getTriggerReminderResult.js';
@@ -16,7 +16,7 @@ async function updateTriggerReminderResultForTrigger(
   }
 
   if (existingReminderResult === undefined) {
-    await createTriggerReminderResult(databaseConnection, {
+    await createSingleTriggerReminderResult(databaseConnection, {
       triggerUUID: trigger.triggerUUID,
       reminderActionTypeId: newReminderResult.reminderActionTypeId,
       reminderCustomActionName: newReminderResult.reminderCustomActionName,
@@ -30,7 +30,7 @@ async function updateTriggerReminderResultForTrigger(
       'DELETE dogTriggerReminderResult WHERE triggerUUID = ? AND reminderActionTypeId = ? AND reminderCustomActionName = ?',
       [trigger.triggerUUID, existingReminderResult.reminderActionTypeId, existingReminderResult.reminderCustomActionName],
     );
-    await createTriggerReminderResult(databaseConnection, {
+    await createSingleTriggerReminderResult(databaseConnection, {
       triggerUUID: trigger.triggerUUID,
       reminderActionTypeId: newReminderResult.reminderActionTypeId,
       reminderCustomActionName: newReminderResult.reminderCustomActionName,

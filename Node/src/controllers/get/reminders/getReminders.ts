@@ -75,4 +75,18 @@ async function getAllRemindersForDogUUID(databaseConnection: Queryable, dogUUID:
   return reminders;
 }
 
-export { getReminderForReminderUUID, getRemindersForUUIDs, getAllRemindersForDogUUID };
+async function getNumberOfRemindersForDogUUIDs(databaseConnection: Queryable, dogUUIDs: string[]): Promise<{ dogUUID: string; count: number }[]> {
+  const result = await databaseQuery<{ dogUUID: string; count: number }[]>(
+    databaseConnection,
+    `SELECT dogUUID, COUNT(*) AS count
+      FROM dogReminders
+      WHERE dogUUID IN (?) AND reminderIsDeleted = 0
+      GROUP BY dogUUID`,
+    [dogUUIDs],
+  );
+  return result;
+}
+
+export {
+  getReminderForReminderUUID, getRemindersForUUIDs, getAllRemindersForDogUUID, getNumberOfRemindersForDogUUIDs,
+};

@@ -1,66 +1,87 @@
-import { type Queryable, type ResultSetHeader, databaseQuery } from '../../../main/database/databaseQuery.js';
+import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { LIMIT, LENGTH } from '../../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { type NotYetCreatedDogLogsRow } from '../../../main/types/rows/DogLogsRow.js';
-import { getAllLogsForDogUUID } from '../../get/logs/getLogs.js';
+import { getNumberOfLogsForDogUUIDs } from '../../get/logs/getLogs.js';
 import { formatKnownString, formatUnknownString } from '../../../main/format/formatObject.js';
 import { createMultipleLogAttributeValues } from './createLogAttributeValue.js';
-
-async function createSingleLog(databaseConnection: Queryable, log: NotYetCreatedDogLogsRow): Promise<void> {
-  const notDeletedLogs = await getAllLogsForDogUUID(databaseConnection, log.dogUUID, false, undefined);
-
-  // make sure that the user isn't creating too many logs
-  if (notDeletedLogs.length >= LIMIT.NUMBER_OF_LOGS_PER_DOG) {
-    throw new HoundError(`Dog log limit of ${LIMIT.NUMBER_OF_LOGS_PER_DOG} exceeded`, createSingleLog, ERROR_CODES.FAMILY.LIMIT.LOG_TOO_LOW);
-  }
-
-  await databaseQuery<ResultSetHeader>(
-    databaseConnection,
-    `INSERT INTO dogLogs
-      (
-        logUUID,
-        dogUUID,
-        logStartDate, logEndDate, logNote, logActionTypeId, logCustomActionName,
-        logUnitTypeId, logNumberOfLogUnits,
-        logCreatedByReminderUUID,
-        logCreated, logCreatedBy,
-        logIsDeleted
-        )
-        VALUES (
-          ?,
-          ?,
-          ?, ?, ?, ?, ?,
-          ?, ?,
-          ?,
-          UTC_TIMESTAMP(3), ?,
-          0,
-          )`,
-    [
-      formatKnownString(log.logUUID, LENGTH.LOG.UUID),
-      log.dogUUID,
-      log.logStartDate, log.logEndDate, formatKnownString(log.logNote, LENGTH.LOG.NOTE), log.logActionTypeId, formatKnownString(log.logCustomActionName, LENGTH.LOG.CUSTOM_ACTION_NAME),
-      log.logUnitTypeId, log.logNumberOfLogUnits,
-      formatUnknownString(log.logCreatedByReminderUUID, LENGTH.LOG.UUID),
-      log.logCreatedBy,
-      // none, default values
-    ],
-  );
-
-  const attributeValues = (log.logAttributeValues ?? []);
-  if (attributeValues.length > 0) {
-    await createMultipleLogAttributeValues(databaseConnection, attributeValues);
-  }
-}
 
 async function createMultipleLogs(
   databaseConnection: Queryable,
   logs: NotYetCreatedDogLogsRow[],
 ): Promise<void> {
-  const promises: Promise<void>[] = [];
-  logs.forEach((log) => {
-    promises.push(createSingleLog(databaseConnection, log));
+  // TODO TEST MULTIPLE
+  if (logs.length === 0) return;
+
+  const dogsInBatch = Array.from(new Set(logs.map((log) => log.dogUUID)));
+  const existingCounts = await getNumberOfLogsForDogUUIDs(databaseConnection, dogsInBatch);
+  const existingByDog = new Map(existingCounts.map(({ dogUUID, count }) => [dogUUID, count]));
+
+  const incomingByDog = new Map<string, number>();
+  dogsInBatch.forEach((dogUUID) => incomingByDog.set(dogUUID, logs.filter((l) => l.dogUUID === dogUUID).length));
+
+  dogsInBatch.forEach((dogUUID) => {
+    const existing = existingByDog.get(dogUUID) ?? 0;
+    const incoming = incomingByDog.get(dogUUID) ?? 0;
+    if (existing + incoming > LIMIT.NUMBER_OF_LOGS_PER_DOG) {
+      throw new HoundError(
+        `Dog log limit of ${LIMIT.NUMBER_OF_LOGS_PER_DOG} exceeded`,
+        createMultipleLogs,
+        ERROR_CODES.FAMILY.LIMIT.LOG_TOO_LOW,
+      );
+    }
   });
-  await Promise.all(promises);
+
+  const tuple = `(
+  ?,
+  ?,
+  ?, ?,
+  ?,
+  ?, ?,
+  ?, ?,
+  ?,
+  UTC_TIMESTAMP(3), ?,
+  0
+  )`;
+  const sql = Array(logs.length).fill(tuple).join(',');
+
+  const formatted = logs.flatMap((l) => [
+    formatKnownString(l.logUUID, LENGTH.LOG.UUID),
+    l.dogUUID,
+    l.logStartDate, l.logEndDate,
+    formatKnownString(l.logNote, LENGTH.LOG.NOTE),
+    l.logActionTypeId, formatKnownString(l.logCustomActionName, LENGTH.LOG.CUSTOM_ACTION_NAME),
+    l.logUnitTypeId, l.logNumberOfLogUnits,
+    formatUnknownString(l.logCreatedByReminderUUID, LENGTH.LOG.UUID),
+    l.logCreatedBy,
+  ]);
+
+  await databaseQuery<void>(
+    databaseConnection,
+    `INSERT INTO dogLogs
+      (
+        logUUID,
+        dogUUID,
+        logStartDate, logEndDate,
+        logNote,
+        logActionTypeId, logCustomActionName,
+        logUnitTypeId, logNumberOfLogUnits,
+        logCreatedByReminderUUID,
+        logCreated, logCreatedBy,
+        logIsDeleted
+      )
+      VALUES ${sql}`,
+    formatted,
+  );
+
+  const allAttributeValues = logs.flatMap((l) => l.logAttributeValues ?? []);
+  if (allAttributeValues.length > 0) {
+    await createMultipleLogAttributeValues(databaseConnection, allAttributeValues);
+  }
+}
+
+async function createSingleLog(databaseConnection: Queryable, log: NotYetCreatedDogLogsRow): Promise<void> {
+  await createMultipleLogs(databaseConnection, [log]);
 }
 
 export { createSingleLog, createMultipleLogs };

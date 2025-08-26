@@ -78,4 +78,18 @@ async function getAllLogsForDogUUID(databaseConnection: Queryable, dogUUID: stri
   return logs;
 }
 
-export { getLogForLogUUID, getLogsForUUIDs, getAllLogsForDogUUID };
+async function getNumberOfLogsForDogUUIDs(databaseConnection: Queryable, dogUUIDs: string[]): Promise<{ dogUUID: string; count: number }[]> {
+  const result = await databaseQuery<{ dogUUID: string; count: number }[]>(
+    databaseConnection,
+    `SELECT dogUUID, COUNT(*) AS count
+      FROM dogLogs
+      WHERE dogUUID IN (?) AND logIsDeleted = 0
+      GROUP BY dogUUID`,
+    [dogUUIDs],
+  );
+  return result;
+}
+
+export {
+  getLogForLogUUID, getLogsForUUIDs, getAllLogsForDogUUID, getNumberOfLogsForDogUUIDs,
+};

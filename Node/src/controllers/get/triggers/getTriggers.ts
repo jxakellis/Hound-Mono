@@ -96,4 +96,18 @@ async function getAllTriggersForDogUUID(
   return triggers;
 }
 
-export { getTriggerForTriggerUUID, getTriggersForUUIDs, getAllTriggersForDogUUID };
+async function getNumberOfTriggersForDogUUIDs(databaseConnection: Queryable, dogUUIDs: string[]): Promise<{ dogUUID: string; count: number }[]> {
+  const result = await databaseQuery<{ dogUUID: string; count: number }[]>(
+    databaseConnection,
+    `SELECT dogUUID, COUNT(*) AS count
+      FROM dogTriggers
+      WHERE dogUUID IN (?) AND triggerIsDeleted = 0
+      GROUP BY dogUUID`,
+    [dogUUIDs],
+  );
+  return result;
+}
+
+export {
+  getTriggerForTriggerUUID, getTriggersForUUIDs, getAllTriggersForDogUUID, getNumberOfTriggersForDogUUIDs,
+};
