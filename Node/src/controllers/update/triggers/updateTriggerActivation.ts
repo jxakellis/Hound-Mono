@@ -3,45 +3,53 @@ import { type Queryable } from '../../../main/database/databaseQuery.js';
 import { getTriggerActivationsForTriggerUUID } from '../../get/triggers/getTriggerActivation.js';
 import { createSingleTriggerActivation } from '../../create/triggers/createTriggerActivation.js';
 
+const ONE_SECOND_MS = 1000;
+
+/** Returns true if `ms` is within `thresholdMs` of any value in `sortedMsList` (list needn't be sorted). */
+function isWithinThreshold(ms: number, msList: number[], thresholdMs = ONE_SECOND_MS): boolean {
+  for (let i = 0; i < msList.length; i += 1) {
+    if (Math.abs(ms - msList[i]) <= thresholdMs) return true;
+  }
+  return false;
+}
+
 async function updateSingleTriggerActivation(
   databaseConnection: Queryable,
   trigger: NotYetUpdatedDogTriggersRow,
 ): Promise<void> {
-  // DONT allow deletion of activations, only the addition of them
   const existingActivations = await getTriggerActivationsForTriggerUUID(databaseConnection, trigger.triggerUUID);
   const newActivations = trigger.triggerActivations;
 
-  function activationKey(activation: { activationDate: Date }): number {
-    // The database stores activation times with second precision. Comparing the
-    // full ISO string (which includes milliseconds) causes nearly identical
-    // timestamps to be treated as unique, resulting in duplicate activations.
-    // Convert the date to epoch seconds so that values that occur within the
-    // same second are considered equal.
-    return Math.floor(activation.activationDate.getTime() / 1000);
-  }
+  const acceptedActivationTimesMs: number[] = existingActivations.map((a) => a.activationDate.getTime());
 
-  const existingKeys = existingActivations.map(activationKey);
+  const toAdd: { activationDate: Date }[] = [];
+  newActivations.forEach((na) => {
+    const ms = na.activationDate.getTime();
 
-  const toAddActivations = newActivations.filter((newActivation) => !existingKeys.includes(activationKey(newActivation)));
-
-  const promises: Promise<unknown>[] = [];
-
-  toAddActivations.forEach((toAddActivation) => {
-    promises.push(createSingleTriggerActivation(databaseConnection, {
-      triggerUUID: trigger.triggerUUID,
-      activationDate: toAddActivation.activationDate,
-    }));
+    // Only add if >1.0s away from any existing/accepted activation
+    const collides = isWithinThreshold(ms, acceptedActivationTimesMs, ONE_SECOND_MS);
+    if (!collides) {
+      toAdd.push({ activationDate: na.activationDate });
+      // Add to the accepted set so intra-batch near-duplicates don't double-insert
+      acceptedActivationTimesMs.push(ms);
+    }
   });
 
-  await Promise.all(promises);
+  if (toAdd.length === 0) return;
+
+  await Promise.all(
+    toAdd.map(({ activationDate }) => createSingleTriggerActivation(databaseConnection, {
+      triggerUUID: trigger.triggerUUID,
+      activationDate,
+    })),
+  );
 }
 
 async function updateMultipleTriggerActivations(
   databaseConnection: Queryable,
   triggers: NotYetUpdatedDogTriggersRow[],
 ): Promise<void> {
-  const promises: Promise<void>[] = triggers.map((t) => updateSingleTriggerActivation(databaseConnection, t));
-  await Promise.all(promises);
+  await Promise.all(triggers.map((t) => updateSingleTriggerActivation(databaseConnection, t)));
 }
 
 export { updateSingleTriggerActivation, updateMultipleTriggerActivations };
