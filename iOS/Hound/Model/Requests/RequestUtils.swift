@@ -220,47 +220,49 @@ enum RequestUtils {
             return nil
         }
 
-        let startTask: (URLRequest) -> Progress = { req in
-            HoundLogger.apiRequest.notice("\(req.httpMethod ?? Constant.Visual.Text.unknownText) Request for \(req.url?.description ?? Constant.Visual.Text.unknownText)")
-            let task = session.dataTask(with: req) { data, resp, err in
-                handleNetworkResponse(
-                    originalRequest: originalRequest,
-                    request: req,
-                    data: data,
-                    resp: resp as? HTTPURLResponse,
-                    error: err,
-                    errorAlert: errorAlert,
-                    sourceFunction: sourceFunction,
-                    isRetry: isRetry,
-                    completion: completion
-                )
-            }
-            DispatchQueue.global(qos: .userInitiated).async {
-                DataTaskManager.enqueueTask(dataTask: task)
-            }
-            return task.progress
-        }
-
-        guard !requiresAuth else {
-            let progress = Progress(totalUnitCount: 1)
-            AuthManager.applyAuthentication(to: originalRequest) { authedRequest, authError in
-                guard var req = authedRequest else {
-                    DispatchQueue.main.async {
-                        let houndError = authError ?? Constant.Error.PermissionResponseError.invalidSession(requestId: -1)
-                        completion(ResponseResult(status: .failureResponse, envelope: nil, houndError: houndError))
-                    }
-                    return
+        let progress = Progress(totalUnitCount: 1)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let startTask: (URLRequest) -> Progress = { req in
+                HoundLogger.apiRequest.notice("\(req.httpMethod ?? Constant.Visual.Text.unknownText) Request for \(req.url?.description ?? Constant.Visual.Text.unknownText)")
+                let task = session.dataTask(with: req) { data, resp, err in
+                    handleNetworkResponse(
+                        originalRequest: originalRequest,
+                        request: req,
+                        data: data,
+                        resp: resp as? HTTPURLResponse,
+                        error: err,
+                        errorAlert: errorAlert,
+                        sourceFunction: sourceFunction,
+                        isRetry: isRetry,
+                        completion: completion
+                    )
                 }
+                DataTaskManager.enqueueTask(dataTask: task)
+                return task.progress
+            }
+
+            if requiresAuth {
+                AuthManager.applyAuthentication(to: originalRequest) { authedRequest, authError in
+                    guard var req = authedRequest else {
+                        DispatchQueue.main.async {
+                            let houndError = authError ?? Constant.Error.PermissionResponseError.invalidSession(requestId: -1)
+                            completion(ResponseResult(status: .failureResponse, envelope: nil, houndError: houndError))
+                        }
+                        return
+                    }
+                    req.setValue(AppVersion.current.rawValue, forHTTPHeaderField: "houndheader-appversion")
+                    let taskProgress = startTask(req)
+                    progress.addChild(taskProgress, withPendingUnitCount: 1)
+                }
+            }
+            else {
+                var req = originalRequest
                 req.setValue(AppVersion.current.rawValue, forHTTPHeaderField: "houndheader-appversion")
                 let taskProgress = startTask(req)
                 progress.addChild(taskProgress, withPendingUnitCount: 1)
             }
-            return progress
         }
-
-        var req = originalRequest
-        req.setValue(AppVersion.current.rawValue, forHTTPHeaderField: "houndheader-appversion")
-        return startTask(req)
+        return progress
     }
 
     private static func handleNetworkResponse<T: Decodable>(

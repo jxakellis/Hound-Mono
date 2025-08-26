@@ -10,7 +10,7 @@ import SnapKit
 import UIKit
 
 // TODO BUG if there is no server connection, then this whole sign in flow fails to even do anything. we need to allow the user through even if no server connection (assuming they have globalTypes)
-// TODO if we failed due to the server being down / no response, we need to show a different error. it should be more like retry connection. a failure response should drive us to the login page
+// TODO UI if we failed due to the server being down / no response, we need to show a different error. it should be more like retry connection. a failure response should drive us to the login page
 
 final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegate {
     // MARK: - ServerFamilyIntroductionVCDelegate

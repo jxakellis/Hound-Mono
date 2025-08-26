@@ -674,13 +674,17 @@ final class LogsAddLogManagerView: HoundView,
             logNumberOfLogUnits: LogUnitType.convertStringToDouble(logNumberOfLogUnits: logNumberOfLogUnitsTextField.text)
         )
 
-        let selectedAttributeValues: [LogAttributeValue] = selectedOptionIdByAttributeTypeId.sorted(by: { $0.key < $1.key }).compactMap { typeId, optionId in
-            LogAttributeValue(
-                logAttributeTypeId: typeId,
-                valueType: .option,
-                logAttributeOptionId: optionId
-            )
-        }
+        let selectedAttributeValues: [LogAttributeValue] = selectedOptionIdByAttributeTypeId
+            .sorted(by: { $0.key < $1.key })
+            .map { typeId, optionId in
+                let existingValue = log.attributeValues.first { $0.logAttributeTypeId == typeId && $0.valueType == .option && $0.logAttributeOptionId == optionId }
+                return LogAttributeValue(
+                    attributeValueId: existingValue?.attributeValueId,
+                    logAttributeTypeId: typeId,
+                    valueType: .option,
+                    logAttributeOptionId: optionId
+                )
+            }
         log.setAttributeValues(selectedAttributeValues)
         log.setLogNote(logNoteTextView.text)
 
