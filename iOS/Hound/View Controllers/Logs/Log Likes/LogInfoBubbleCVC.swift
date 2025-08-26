@@ -40,6 +40,7 @@ final class LogInfoBubbleCVC: UICollectionViewCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        isUserInteractionEnabled = false
         contentView.addSubview(label)
         label.snp.makeConstraints { make in
             make.edges.equalToSuperview()

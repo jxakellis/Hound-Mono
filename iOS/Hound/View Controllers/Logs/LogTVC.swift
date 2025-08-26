@@ -14,8 +14,6 @@ protocol LogTVCDelegate: AnyObject {
     func shouldShowLogLikes(log: Log)
 }
 
-// TODO BUG if you click on the collection view cells then the cell isn't tapped and the edit log page isnt opened
-
 // The like button requires reserved space so the collection view can extend to the edge
 // without overlapping it. An invisible collection view item is used to reserve that space.
 
@@ -240,6 +238,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         collectionView.register(LogInfoBubbleCVC.self, forCellWithReuseIdentifier: LogInfoBubbleCVC.reuseIdentifier)
         collectionView.register(LogLikeSpacerCVC.self, forCellWithReuseIdentifier: LogLikeSpacerCVC.reuseIdentifier)
         collectionView.isScrollEnabled = false
+        collectionView.isUserInteractionEnabled = false
         collectionView.dataSource = self
         collectionView.delegate = self
 

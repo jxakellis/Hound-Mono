@@ -420,8 +420,14 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         self.offlineModeComponents = offlineModeComponents
     }
     
-    /// Append an activation date when this trigger is activated
+    /// Append an activation date when this trigger is activated.
+    ///
+    /// If an existing activation is within the server's tolerance, skip inserting
+    /// to avoid near-duplicates caused by sub-second precision differences.
     func recordActivation(on date: Date = Date()) {
+        if triggerActivations.contains(where: { $0.activationDate.isTolerantEqual(to: date) }) {
+            return
+        }
         triggerActivations.append(TriggerActivation(activationDate: date))
         triggerActivations.sort()
     }

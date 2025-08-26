@@ -27,9 +27,9 @@ enum HoundDateFormat {
     }
 }
 
-// KEEP THIS THE SAME AS THE FRONTEND
-  // Accept small discrepancies when comparing dates to avoid false mismatches when the server / database truncates sub-second values.
-private let DATE_EQUALITY_TOLERANCE: TimeInterval = 0.5
+// KEEP THIS THE SAME AS THE BACKEND
+// Accept small discrepancies when comparing dates to avoid false mismatches when the server / database truncates sub-second values.
+private let DATE_EQUALITY_TOLERANCE: TimeInterval = 1.0
 
 extension Date {
     func ISO8601FormatWithFractionalSeconds() -> String {

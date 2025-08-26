@@ -25,7 +25,7 @@ async function updateSingleTriggerActivation(
   newActivations.forEach((na) => {
     const ms = na.activationDate.getTime();
 
-    // Only add if >1.0s away from any existing/accepted activation
+    // Only add if sufficiently far from any existing/accepted activation
     const collides = isWithinThreshold(ms, acceptedActivationTimesMs, SERVER.DATE_EQUALITY_TOLERANCE_MS);
     if (!collides) {
       toAdd.push({ activationDate: na.activationDate });

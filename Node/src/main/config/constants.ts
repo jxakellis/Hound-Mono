@@ -7,7 +7,7 @@ const SERVER = {
   LATEST_IOS_APP_VERSION: '4.2.0',
   // KEEP THIS THE SAME AS THE FRONTEND
   // Accept small discrepancies when comparing dates to avoid false mismatches when the server / database truncates sub-second values.
-  DATE_EQUALITY_TOLERANCE_MS: 500,
+  DATE_EQUALITY_TOLERANCE_MS: 1000,
 };
 
 const HTTP_STATUS = {
