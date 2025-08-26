@@ -181,7 +181,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         else if reminderType != other.reminderType {
             return false
         }
-        else if reminderExecutionBasis != other.reminderExecutionBasis {
+        else if !Date.areApproximatelyEqual(reminderExecutionBasis, other.reminderExecutionBasis) {
             return false
         }
         else if reminderIsEnabled != other.reminderIsEnabled {
