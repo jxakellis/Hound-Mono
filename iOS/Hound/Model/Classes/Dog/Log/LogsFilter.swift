@@ -38,8 +38,8 @@ class LogsFilter: NSObject, NSCopying {
             filteredLogActionActionTypeIds == other.filteredLogActionActionTypeIds &&
             filteredFamilyMemberUserIds == other.filteredFamilyMemberUserIds &&
             timeRangeField == other.timeRangeField &&
-            timeRangeFromDate.isApproximatelyEqual(to: other.timeRangeFromDate) &&
-            timeRangeToDate.isApproximatelyEqual(to: other.timeRangeToDate) &&
+            Date.areTolerantlyEqual(timeRangeFromDate, other.timeRangeFromDate) &&
+            Date.areTolerantlyEqual(timeRangeToDate, other.timeRangeToDate) &&
             onlyShowMyLikes == other.onlyShowMyLikes
     }
 

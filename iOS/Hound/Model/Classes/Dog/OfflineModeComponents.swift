@@ -44,8 +44,8 @@ final class OfflineModeComponents: NSObject, NSCoding, NSCopying {
             return false
         }
 
-        if !Date.areApproximatelyEqual(initialAttemptedSyncDate, other.initialAttemptedSyncDate) { return false }
-        if !initialCreationDate.isApproximatelyEqual(to: other.initialCreationDate) { return false }
+        if !Date.areTolerantlyEqual(initialAttemptedSyncDate, other.initialAttemptedSyncDate) { return false }
+        if !Date.areTolerantlyEqual(initialCreationDate, other.initialCreationDate) { return false }
         return true
     }
 

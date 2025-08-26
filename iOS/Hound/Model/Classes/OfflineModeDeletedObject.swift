@@ -90,7 +90,7 @@ final class OfflineModeDeletedDog: OfflineModeDeletedObject {
         }
 
         if dogUUID != other.dogUUID { return false }
-        if !deletedDate.isApproximatelyEqual(to: other.deletedDate) { return false }
+        if !Date.areTolerantlyEqual(deletedDate, other.deletedDate) { return false }
 
         return true
     }
@@ -138,7 +138,7 @@ final class OfflineModeDeletedReminder: OfflineModeDeletedObject {
 
         if dogUUID != other.dogUUID { return false }
         if reminderUUID != other.reminderUUID { return false }
-        if !deletedDate.isApproximatelyEqual(to: other.deletedDate) { return false }
+        if !Date.areTolerantlyEqual(deletedDate, other.deletedDate) { return false }
 
         return true
     }
@@ -186,7 +186,7 @@ final class OfflineModeDeletedLog: OfflineModeDeletedObject {
 
         if dogUUID != other.dogUUID { return false }
         if logUUID != other.logUUID { return false }
-        if !deletedDate.isApproximatelyEqual(to: other.deletedDate) { return false }
+        if !Date.areTolerantlyEqual(deletedDate, other.deletedDate) { return false }
 
         return true
     }
@@ -234,7 +234,7 @@ final class OfflineModeDeletedTrigger: OfflineModeDeletedObject {
 
         if dogUUID != other.dogUUID { return false }
         if triggerUUID != other.triggerUUID { return false }
-        if !deletedDate.isApproximatelyEqual(to: other.deletedDate) { return false }
+        if !Date.areTolerantlyEqual(deletedDate, other.deletedDate) { return false }
 
         return true
     }

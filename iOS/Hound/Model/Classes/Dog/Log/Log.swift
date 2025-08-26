@@ -119,14 +119,14 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         }
         if logId != other.logId { return false }
         if logUUID != other.logUUID { return false }
-        if !logCreated.isApproximatelyEqual(to: other.logCreated) { return false }
+        if !Date.areTolerantlyEqual(logCreated, other.logCreated) { return false }
         if logCreatedBy != other.logCreatedBy { return false }
-        if !Date.areApproximatelyEqual(logLastModified, other.logLastModified) { return false }
+        if !Date.areTolerantlyEqual(logLastModified, other.logLastModified) { return false }
         if logLastModifiedBy != other.logLastModifiedBy { return false }
         if logActionTypeId != other.logActionTypeId { return false }
         if logCustomActionName != other.logCustomActionName { return false }
-        if !logStartDate.isApproximatelyEqual(to: other.logStartDate) { return false }
-        if !Date.areApproximatelyEqual(logEndDate, other.logEndDate) { return false }
+        if !Date.areTolerantlyEqual(logStartDate, other.logStartDate) { return false }
+        if !Date.areTolerantlyEqual(logEndDate, other.logEndDate) { return false }
         if logNote != other.logNote { return false }
         if logUnitTypeId != other.logUnitTypeId { return false }
         if logNumberOfLogUnits != other.logNumberOfLogUnits { return false }

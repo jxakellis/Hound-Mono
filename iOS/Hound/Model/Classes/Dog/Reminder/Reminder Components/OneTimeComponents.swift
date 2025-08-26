@@ -35,7 +35,7 @@ final class OneTimeComponents: NSObject, NSCoding, NSCopying {
         guard let other = object as? OneTimeComponents else {
             return false
         }
-        return oneTimeDate.isApproximatelyEqual(to: other.oneTimeDate)
+        return Date.areTolerantlyEqual(oneTimeDate, other.oneTimeDate)
     }
 
     // MARK: - Properties

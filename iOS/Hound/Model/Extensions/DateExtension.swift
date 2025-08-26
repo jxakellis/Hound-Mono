@@ -43,18 +43,18 @@ extension Date {
     }
 
     /// Returns true if two dates are within a tolerance of each other.
-    func isApproximatelyEqual(to other: Date, tolerance: TimeInterval = 0.02) -> Bool {
+    func isTolerantEqual(to other: Date, tolerance: TimeInterval = 0.015) -> Bool {
         return abs(timeIntervalSince(other)) <= tolerance
     }
     
     /// Compares two optional dates and returns true if they are both nil or
     /// if their non-nil values are within the supplied tolerance.
-    static func areApproximatelyEqual(_ lhs: Date?, _ rhs: Date?, tolerance: TimeInterval = 0.02) -> Bool {
+    static func areTolerantlyEqual(_ lhs: Date?, _ rhs: Date?, tolerance: TimeInterval = 0.015) -> Bool {
         switch (lhs, rhs) {
         case (nil, nil):
             return true
         case let (lhs?, rhs?):
-            return lhs.isApproximatelyEqual(to: rhs, tolerance: tolerance)
+            return lhs.isTolerantEqual(to: rhs, tolerance: tolerance)
         default:
             return false
         }

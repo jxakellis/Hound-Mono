@@ -160,13 +160,13 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         else if reminderUUID != other.reminderUUID {
             return false
         }
-        else if !reminderCreated.isApproximatelyEqual(to: other.reminderCreated) {
+        else if !Date.areTolerantlyEqual(reminderCreated, other.reminderCreated) {
             return false
         }
         else if reminderCreatedBy != other.reminderCreatedBy {
             return false
         }
-        else if !Date.areApproximatelyEqual(reminderLastModified, other.reminderLastModified) {
+        else if !Date.areTolerantlyEqual(reminderLastModified, other.reminderLastModified) {
             return false
         }
         else if reminderLastModifiedBy != other.reminderLastModifiedBy {
@@ -181,7 +181,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         else if reminderType != other.reminderType {
             return false
         }
-        else if !Date.areApproximatelyEqual(reminderExecutionBasis, other.reminderExecutionBasis) {
+        else if !Date.areTolerantlyEqual(reminderExecutionBasis, other.reminderExecutionBasis) {
             return false
         }
         else if reminderIsEnabled != other.reminderIsEnabled {

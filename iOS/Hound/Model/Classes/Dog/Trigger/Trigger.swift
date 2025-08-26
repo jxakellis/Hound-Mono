@@ -132,9 +132,9 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         }
         if triggerId != other.triggerId { return false }
         if triggerUUID != other.triggerUUID { return false }
-        if !triggerCreated.isApproximatelyEqual(to: other.triggerCreated) { return false }
+        if !Date.areTolerantlyEqual(triggerCreated, other.triggerCreated) { return false }
         if triggerCreatedBy != other.triggerCreatedBy { return false }
-        if !Date.areApproximatelyEqual(triggerLastModified, other.triggerLastModified) { return false }
+        if !Date.areTolerantlyEqual(triggerLastModified, other.triggerLastModified) { return false }
         if triggerLastModifiedBy != other.triggerLastModifiedBy { return false }
         if !triggerLogReactions.isEqualIgnoringOrder(to: other.triggerLogReactions) { return false }
         if triggerReminderResult != other.triggerReminderResult { return false }

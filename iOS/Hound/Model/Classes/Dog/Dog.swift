@@ -88,9 +88,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         }
         if dogId != other.dogId { return false }
         if dogUUID != other.dogUUID { return false }
-        if !dogCreated.isApproximatelyEqual(to: other.dogCreated) { return false }
+        if !Date.areTolerantlyEqual(dogCreated, other.dogCreated) { return false }
         if dogCreatedBy != other.dogCreatedBy { return false }
-        if !Date.areApproximatelyEqual(dogLastModified, other.dogLastModified) { return false }
+        if !Date.areTolerantlyEqual(dogLastModified, other.dogLastModified) { return false }
         if dogLastModifiedBy != other.dogLastModifiedBy { return false }
         if dogName != other.dogName { return false }
         if dogReminders != other.dogReminders { return false }
