@@ -235,7 +235,9 @@ enum RequestUtils {
                     completion: completion
                 )
             }
-            DataTaskManager.enqueueTask(dataTask: task)
+            DispatchQueue.global(qos: .userInitiated).async {
+                DataTaskManager.enqueueTask(dataTask: task)
+            }
             return task.progress
         }
 

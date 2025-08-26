@@ -12,6 +12,8 @@ protocol LogsAddLogDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
+// TODO BUG when going to edit a log, even if no changes have been made, it still prompts the user about unsaved changes when trying to go back
+
 final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelegate {
     // MARK: - UIGestureRecognizerDelegate
 

@@ -174,7 +174,8 @@ enum TriggersRequest {
                 return
             }
 
-            completionHandler([], result.status, result.houndError)
+            // pass back for offline mode
+            completionHandler(triggersToCreate, result.status, result.houndError)
         }
     }
 
@@ -259,7 +260,8 @@ enum TriggersRequest {
                 return
             }
 
-            completionHandler([], result.status, result.houndError)
+            // pass back for offline mode
+            completionHandler(triggersToUpdate, result.status, result.houndError)
         }
     }
 

@@ -151,7 +151,8 @@ enum RemindersRequest {
                 return
             }
 
-            completionHandler([], result.status, result.houndError)
+            // pass back for offline mode
+            completionHandler(remindersToCreate, result.status, result.houndError)
         }
     }
 
@@ -228,7 +229,8 @@ enum RemindersRequest {
                 return
             }
 
-            completionHandler([], result.status, result.houndError)
+            // pass back for offline mode
+            completionHandler(remindersToUpdate, result.status, result.houndError)
         }
     }
 

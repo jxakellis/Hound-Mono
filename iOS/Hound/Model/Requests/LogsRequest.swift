@@ -157,7 +157,8 @@ enum LogsRequest {
                 return
             }
 
-            completionHandler([], result.status, result.houndError)
+            // pass back for offline mode
+            completionHandler(logsToCreate, result.status, result.houndError)
         }
     }
 
@@ -235,7 +236,8 @@ enum LogsRequest {
                 return
             }
 
-            completionHandler([], result.status, result.houndError)
+            // pass back for offline mode
+            completionHandler(logsToUpdate, result.status, result.houndError)
         }
     }
 

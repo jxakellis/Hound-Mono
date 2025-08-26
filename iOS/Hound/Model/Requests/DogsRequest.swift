@@ -69,7 +69,7 @@ enum DogsRequest {
                 }
             }
 
-            // we have a success or no response, so possibly in offline mode. return original object so caller can still proceed. offline manager will solve things later
+            // pass back for offline mode
             completionHandler(dog, result.status, result.houndError)
         }
     }
@@ -122,7 +122,7 @@ enum DogsRequest {
                 }
             }
 
-            // we have a success or no response, so possibly in offline mode. return original object so caller can still proceed. offline manager will solve things later
+            // pass back for offline mode
             completionHandler(dogManager, result.status, result.houndError)
         }
     }
@@ -191,7 +191,8 @@ enum DogsRequest {
                 return
             }
 
-            completionHandler(nil, result.status, result.houndError)
+            // pass back for offline mode
+            completionHandler(dogToCreate, result.status, result.houndError)
         }
     }
 
@@ -259,7 +260,8 @@ enum DogsRequest {
                 return
             }
 
-            completionHandler(nil, result.status, result.houndError)
+            // pass back for offline mode
+            completionHandler(dogToUpdate, result.status, result.houndError)
         }
     }
 
