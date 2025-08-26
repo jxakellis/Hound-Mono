@@ -14,16 +14,64 @@ protocol LogTVCDelegate: AnyObject {
     func shouldShowLogLikes(log: Log)
 }
 
-// TODO UI try to make the collection view extend to the edge of the log. one way to do this and not make it overlap with the heart, is to add the heart as some item in the collection view. make it invisible but there (so it cant be hidden b/c collection view wouldnt show it, just like alpha of zero and user interaction disabled), so space is reserved for it.
+// TODO BUG if you click on the collection view cells then the cell isn't tapped and the edit log page isnt opened
+
+// The like button requires reserved space so the collection view can extend to the edge
+// without overlapping it. An invisible collection view item is used to reserve that space.
+
+private final class LogLikeSpacerCVC: UICollectionViewCell {
+    private var widthConstraint: Constraint?
+    private var heightConstraint: Constraint?
+    static let reuseIdentifier = "LogLikeSpacerCVC"
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        contentView.alpha = 0
+
+        let spacerView = UIView()
+        spacerView.isUserInteractionEnabled = false
+        spacerView.alpha = 0
+        contentView.addSubview(spacerView)
+        spacerView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+            widthConstraint = make.width.equalTo(0).constraint
+            heightConstraint = make.height.equalTo(0).constraint
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        fatalError("NIB/Storyboard is not supported")
+    }
+
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        fatalError("XIB is not supported")
+    }
+
+    func setSize(width: CGFloat, height: CGFloat) {
+        widthConstraint?.update(offset: width)
+        heightConstraint?.update(offset: height)
+    }
+}
 
 final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     // MARK: - UICollectionViewDataSource
 
     func collectionView(_: UICollectionView, numberOfItemsInSection _: Int) -> Int {
-        return infoItems.count
+        return infoItems.count + (shouldReserveLikeButtonSpace ? 1 : 0)
     }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        if shouldReserveLikeButtonSpace && indexPath.item == infoItems.count {
+            guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: LogLikeSpacerCVC.reuseIdentifier, for: indexPath) as? LogLikeSpacerCVC else {
+                return UICollectionViewCell()
+            }
+            cell.setSize(width: likeButtonDimension + Constant.Constraint.Spacing.contentIntraHori, height: likeButtonDimension)
+            return cell
+        }
+
         guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: LogInfoBubbleCVC.reuseIdentifier, for: indexPath) as? LogInfoBubbleCVC else {
             return UICollectionViewCell()
         }
@@ -140,6 +188,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
 
             HapticsManager.selectionChanged()
 
+            // TODO BUG how come the animation for this is really laggy. it doesnt complete the animation until the server returns which is weird. look at it and fix it
             let currentlyLiked = logToUpdate.likedByUserIds.contains(userId)
             logToUpdate.setLogLike(!currentlyLiked)
             delegate?.didUpdateLogLikes(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, log: logToUpdate)
@@ -189,6 +238,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         let collectionView = HoundIntrinsicCollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.backgroundColor = .clear
         collectionView.register(LogInfoBubbleCVC.self, forCellWithReuseIdentifier: LogInfoBubbleCVC.reuseIdentifier)
+        collectionView.register(LogLikeSpacerCVC.self, forCellWithReuseIdentifier: LogLikeSpacerCVC.reuseIdentifier)
         collectionView.isScrollEnabled = false
         collectionView.dataSource = self
         collectionView.delegate = self
@@ -208,6 +258,8 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
     static let reuseIdentifier = "LogTVC"
 
     private var infoItems: [String] = []
+    private var shouldReserveLikeButtonSpace = false
+    private var likeButtonDimension: CGFloat = 0.0
 
     private weak var delegate: LogTVCDelegate?
     private var dogUUID: UUID?
@@ -259,6 +311,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         updateLikeButtonBadge(animated: false)
 
         let previousInfoItems = infoItems
+        let previousShouldReserveSpace = shouldReserveLikeButtonSpace
         infoItems = []
         if sort.dateType == .createdDate || filter.timeRangeField == .createdDate {
             let dateString = convertDateToRelative(log.logCreated)
@@ -277,7 +330,12 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             infoItems.append(trimmedNote)
         }
 
-        let infoItemsChanged = previousInfoItems != infoItems
+        contentView.layoutIfNeeded()
+        likeButtonDimension = min(contentView.bounds.width * Constant.Constraint.Button.tinyHeightMultiplier, Constant.Constraint.Button.tinyMaxHeight)
+        let shouldBeInStack = infoItems.isEmpty && logDurationLabel.text == nil
+        shouldReserveLikeButtonSpace = !shouldBeInStack && !infoItems.isEmpty
+
+        let infoItemsChanged = previousInfoItems != infoItems || previousShouldReserveSpace != shouldReserveLikeButtonSpace
         if infoItemsChanged {
             infoBubbleCollectionView.reloadData()
             remakeInfoBubbleConstraints()
@@ -341,7 +399,6 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             }
             else {
                 make.top.greaterThanOrEqualTo(topStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTightIntraVert)
-                make.leading.equalTo(infoBubbleCollectionView.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
             }
             make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.contentIntraVert)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
@@ -369,6 +426,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         infoBubbleCollectionView.snp.makeConstraints { make in
             make.top.equalTo(topStack.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
             make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.contentIntraVert)
+            make.trailing.equalTo(containerView).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
     }
 
