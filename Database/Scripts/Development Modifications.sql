@@ -1066,3 +1066,25 @@ ALTER TABLE `transactionLinks`
   ADD CONSTRAINT `tl_FK_userId_families`
     FOREIGN KEY (`userId`) REFERENCES `families` (`familyHeadUserId`)
     ON DELETE CASCADE ON UPDATE CASCADE;
+    
+   
+   
+    -- new indexes
+    -- new indexes
+ -- new indexes
+   
+ ALTER TABLE `dogs`
+  ADD INDEX `d_IX_dogCreated` (`dogCreated`),
+  ADD INDEX `d_IX_dogLastModified` (`dogLastModified`);
+
+ALTER TABLE `dogLogs`
+  ADD INDEX `dl_IX_logCreated` (`logCreated`),
+  ADD INDEX `dl_IX_logLastModified` (`logLastModified`);
+
+ALTER TABLE `dogReminders`
+  ADD INDEX `dr_IX_reminderCreated` (`reminderCreated`),
+  ADD INDEX `dr_IX_reminderLastModified` (`reminderLastModified`);
+
+ALTER TABLE `dogTriggers`
+  ADD INDEX `dt_IX_triggerCreated` (`triggerCreated`),
+  ADD INDEX `dt_IX_triggerLastModified` (`triggerLastModified`);

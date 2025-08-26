@@ -320,6 +320,8 @@ CREATE TABLE `dogLogs` (
   KEY `dl_IX_logActionTypeId` (`logActionTypeId`),
   KEY `dl_IX_logUnitTypeId` (`logUnitTypeId`),
   KEY `dl_IX_logCreatedByReminderUUID` (`logCreatedByReminderUUID`),
+  KEY `dl_IX_logCreated` (`logCreated`),
+  KEY `dl_IX_logLastModified` (`logLastModified`),
   CONSTRAINT `dl_FK_dogUUID_dogs` FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `dl_FK_logActionTypeId_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dl_FK_logUnitTypeId_logUnitType` FOREIGN KEY (`logUnitTypeId`) REFERENCES `logUnitType` (`logUnitTypeId`) ON UPDATE CASCADE,
@@ -415,6 +417,8 @@ CREATE TABLE `dogReminders` (
   UNIQUE KEY `dr_UN_reminderUUID` (`reminderUUID`),
   KEY `dr_IX_dogUUID` (`dogUUID`),
   KEY `dr_IX_reminderActionTypeId` (`reminderActionTypeId`),
+  KEY `dr_IX_reminderCreated` (`reminderCreated`),
+  KEY `dr_IX_reminderLastModified` (`reminderLastModified`),
   CONSTRAINT `dr_FK_dogUUID_dogs` FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `dr_FK_reminderActionTypeId_reminderActionType` FOREIGN KEY (`reminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dr_CHECK_weeklyZoned` CHECK (`weeklyZonedHour` >= 0 and `weeklyZonedHour` <= 23 and `weeklyZonedMinute` >= 0 and `weeklyZonedMinute` <= 59 and (`weeklyZonedSunday` = 1 or `weeklyZonedMonday` = 1 or `weeklyZonedTuesday` = 1 or `weeklyZonedWednesday` = 1 or `weeklyZonedThursday` = 1 or `weeklyZonedFriday` = 1 or `weeklyZonedSaturday` = 1)),
@@ -532,6 +536,8 @@ CREATE TABLE `dogTriggers` (
   KEY `dt_IX_triggerCreatedBy` (`triggerCreatedBy`),
   KEY `dt_IX_triggerLastModifiedBy` (`triggerLastModifiedBy`),
   KEY `dt_IX_dogUUID` (`dogUUID`),
+  KEY `dt_IX_triggerCreated` (`triggerCreated`),
+  KEY `dt_IX_triggerLastModified` (`triggerLastModified`),
   CONSTRAINT `dt_FK_dogUUID_dogs` FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `dt_CHECK_triggerTimeDelay` CHECK (`triggerTimeDelay` > 0),
   CONSTRAINT `dt_CHECK_triggerFixedTime` CHECK (`triggerFixedTimeHour` >= 0 and `triggerFixedTimeHour` <= 23 and `triggerFixedTimeMinute` >= 0 and `triggerFixedTimeMinute` <= 59 and `triggerFixedTimeTypeAmount` >= 0)
@@ -580,6 +586,8 @@ CREATE TABLE `dogs` (
   PRIMARY KEY (`dogId`),
   UNIQUE KEY `dogs_UN_dogUUID` (`dogUUID`),
   KEY `d_IX_familyId` (`familyId`),
+  KEY `d_IX_dogCreated` (`dogCreated`),
+  KEY `d_IX_dogLastModified` (`dogLastModified`),
   CONSTRAINT `d_FK_familyId_families` FOREIGN KEY (`familyId`) REFERENCES `families` (`familyId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=60 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -835,7 +843,7 @@ CREATE TABLE `previousRequests` (
   KEY `pr_IX_requestFamilyId` (`requestFamilyId`),
   KEY `pr_IX_requestMethod` (`requestMethod`),
   KEY `pr_IX_responseStatus` (`responseStatus`)
-) ENGINE=InnoDB AUTO_INCREMENT=1316343 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1316352 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1146,4 +1154,4 @@ CREATE TABLE `users` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-08-24 13:44:34
+-- Dump completed on 2025-08-25 18:42:45

@@ -39,22 +39,30 @@ async function getLogForLogUUID(
   return (await getLogsForUUIDs(databaseConnection, [logUUID], includeDeletedLogs)).safeIndex(0);
 }
 
-async function getAllLogsForDogUUID(databaseConnection: Queryable, dogUUID: string, includeDeletedLogs: boolean, previousDogManagerSynchronization?: Date): Promise<DogLogsRow[]> {
-  // TODO EFF create version that supports taking multiple dogUUIDs as params
+async function getLogsForDogUUIDs(
+  databaseConnection: Queryable,
+  dogUUIDs: string[],
+  includeDeletedLogs: boolean,
+  previousDogManagerSynchronization?: Date,
+): Promise<{ dogUUID: string; rows: DogLogsRow[] }[]> {
+  if (dogUUIDs.length === 0) {
+    return [];
+  }
+
   let logs = previousDogManagerSynchronization !== undefined
     ? await databaseQuery<DogLogsRow[]>(
       databaseConnection,
       `SELECT ${dogLogsColumns}
       FROM dogLogs dl
-      WHERE dogUUID = ? AND TIMESTAMPDIFF(MICROSECOND, COALESCE(logLastModified, logCreated), ?) <= 0`,
-      [dogUUID, previousDogManagerSynchronization],
+      WHERE dogUUID IN (?) AND TIMESTAMPDIFF(MICROSECOND, COALESCE(logLastModified, logCreated), ?) <= 0`,
+      [dogUUIDs, previousDogManagerSynchronization],
     )
     : await databaseQuery<DogLogsRow[]>(
       databaseConnection,
       `SELECT ${dogLogsColumns}
       FROM dogLogs dl
-      WHERE dogUUID = ?`,
-      [dogUUID],
+      WHERE dogUUID IN (?)`,
+      [dogUUIDs],
     );
 
   if (includeDeletedLogs === false) {
@@ -76,7 +84,30 @@ async function getAllLogsForDogUUID(databaseConnection: Queryable, dogUUID: stri
     });
   }
 
-  return logs;
+  const grouped: Record<string, DogLogsRow[]> = {};
+  dogUUIDs.forEach((dogUUID) => {
+    grouped[dogUUID] = [];
+  });
+  logs.forEach((log) => {
+    grouped[log.dogUUID].push(log);
+  });
+
+  return Object.entries(grouped).map(([dogUUID, rows]) => ({ dogUUID, rows }));
+}
+
+async function getAllLogsForDogUUID(
+  databaseConnection: Queryable,
+  dogUUID: string,
+  includeDeletedLogs: boolean,
+  previousDogManagerSynchronization?: Date,
+): Promise<DogLogsRow[]> {
+  const result = await getLogsForDogUUIDs(
+    databaseConnection,
+    [dogUUID],
+    includeDeletedLogs,
+    previousDogManagerSynchronization,
+  );
+  return result.safeIndex(0)?.rows ?? [];
 }
 
 async function getNumberOfLogsForDogUUIDs(databaseConnection: Queryable, dogUUIDs: string[]): Promise<{ dogUUID: string; count: number }[]> {
@@ -92,5 +123,9 @@ async function getNumberOfLogsForDogUUIDs(databaseConnection: Queryable, dogUUID
 }
 
 export {
-  getLogForLogUUID, getLogsForUUIDs, getAllLogsForDogUUID, getNumberOfLogsForDogUUIDs,
+  getLogForLogUUID,
+  getLogsForUUIDs,
+  getAllLogsForDogUUID,
+  getLogsForDogUUIDs,
+  getNumberOfLogsForDogUUIDs,
 };

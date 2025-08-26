@@ -41,22 +41,30 @@ async function getReminderForReminderUUID(
   return (await getRemindersForUUIDs(databaseConnection, [reminderUUID], includeDeletedReminders)).safeIndex(0);
 }
 
-async function getAllRemindersForDogUUID(databaseConnection: Queryable, dogUUID: string, includeDeletedReminders: boolean, previousDogManagerSynchronization?: Date): Promise<DogRemindersRow[]> {
-  // TODO EFF create version that supports taking multiple dogUUIDs as params
+async function getRemindersForDogUUIDs(
+  databaseConnection: Queryable,
+  dogUUIDs: string[],
+  includeDeletedReminders: boolean,
+  previousDogManagerSynchronization?: Date,
+): Promise<{ dogUUID: string; rows: DogRemindersRow[] }[]> {
+  if (dogUUIDs.length === 0) {
+    return [];
+  }
+
   let reminders = previousDogManagerSynchronization !== undefined
     ? await databaseQuery<DogRemindersRow[]>(
       databaseConnection,
       `SELECT ${dogRemindersColumns}
       FROM dogReminders dr
-      WHERE dogUUID = ? AND TIMESTAMPDIFF(MICROSECOND, COALESCE(reminderLastModified, reminderCreated), ?) <= 0`,
-      [dogUUID, previousDogManagerSynchronization],
+      WHERE dogUUID IN (?) AND TIMESTAMPDIFF(MICROSECOND, COALESCE(reminderLastModified, reminderCreated), ?) <= 0`,
+      [dogUUIDs, previousDogManagerSynchronization],
     )
     : await databaseQuery<DogRemindersRow[]>(
       databaseConnection,
       `SELECT ${dogRemindersColumns}
       FROM dogReminders dr
-      WHERE dogUUID = ?`,
-      [dogUUID],
+      WHERE dogUUID IN (?)`,
+      [dogUUIDs],
     );
 
   if (includeDeletedReminders === false) {
@@ -73,7 +81,30 @@ async function getAllRemindersForDogUUID(databaseConnection: Queryable, dogUUID:
     });
   }
 
-  return reminders;
+  const grouped: Record<string, DogRemindersRow[]> = {};
+  dogUUIDs.forEach((dogUUID) => {
+    grouped[dogUUID] = [];
+  });
+  reminders.forEach((reminder) => {
+    grouped[reminder.dogUUID].push(reminder);
+  });
+
+  return Object.entries(grouped).map(([dogUUID, rows]) => ({ dogUUID, rows }));
+}
+
+async function getAllRemindersForDogUUID(
+  databaseConnection: Queryable,
+  dogUUID: string,
+  includeDeletedReminders: boolean,
+  previousDogManagerSynchronization?: Date,
+): Promise<DogRemindersRow[]> {
+  const result = await getRemindersForDogUUIDs(
+    databaseConnection,
+    [dogUUID],
+    includeDeletedReminders,
+    previousDogManagerSynchronization,
+  );
+  return result.safeIndex(0)?.rows ?? [];
 }
 
 async function getNumberOfRemindersForDogUUIDs(databaseConnection: Queryable, dogUUIDs: string[]): Promise<{ dogUUID: string; count: number }[]> {
@@ -89,5 +120,9 @@ async function getNumberOfRemindersForDogUUIDs(databaseConnection: Queryable, do
 }
 
 export {
-  getReminderForReminderUUID, getRemindersForUUIDs, getAllRemindersForDogUUID, getNumberOfRemindersForDogUUIDs,
+  getReminderForReminderUUID,
+  getRemindersForUUIDs,
+  getAllRemindersForDogUUID,
+  getRemindersForDogUUIDs,
+  getNumberOfRemindersForDogUUIDs,
 };

@@ -46,28 +46,31 @@ async function getTriggerForTriggerUUID(
   return (await getTriggersForUUIDs(databaseConnection, [triggerUUID], includeDeletedTriggers)).safeIndex(0);
 }
 
-async function getAllTriggersForDogUUID(
+async function getTriggersForDogUUIDs(
   databaseConnection: Queryable,
-  dogUUID: string,
+  dogUUIDs: string[],
   includeDeletedTriggers: boolean,
   previousTriggerManagerSynchronization?: Date,
-): Promise<DogTriggersRow[]> {
-  // TODO EFF create version that supports taking multiple dogUUIDs as params
+): Promise<{ dogUUID: string; rows: DogTriggersRow[] }[]> {
+  if (dogUUIDs.length === 0) {
+    return [];
+  }
+
   let triggers = previousTriggerManagerSynchronization !== undefined
     ? await databaseQuery<DogTriggersRow[]>(
       databaseConnection,
       `SELECT ${dogTriggersColumns}
              FROM dogTriggers dt
-            WHERE dt.dogUUID = ?
+            WHERE dt.dogUUID IN (?)
               AND TIMESTAMPDIFF(MICROSECOND, COALESCE(triggerLastModified, triggerCreated), ?) <= 0`,
-      [dogUUID, previousTriggerManagerSynchronization],
+      [dogUUIDs, previousTriggerManagerSynchronization],
     )
     : await databaseQuery<DogTriggersRow[]>(
       databaseConnection,
       `SELECT ${dogTriggersColumns}
              FROM dogTriggers dt
-            WHERE dt.dogUUID = ?`,
-      [dogUUID],
+            WHERE dt.dogUUID IN (?)`,
+      [dogUUIDs],
     );
 
   if (includeDeletedTriggers === false) {
@@ -76,15 +79,13 @@ async function getAllTriggersForDogUUID(
 
   const triggerUUIDs = triggers.map((t) => t.triggerUUID);
 
-  if (triggerUUIDs.length === 0) {
-    return triggers;
-  }
-
-  const [allLogReactions, allReminderResults, allActivations] = await Promise.all([
-    getTriggerLogReactionsForTriggerUUIDs(databaseConnection, triggerUUIDs),
-    getTriggerReminderResultForTriggerUUIDs(databaseConnection, triggerUUIDs),
-    getTriggerActivationsForTriggerUUIDs(databaseConnection, triggerUUIDs),
-  ]);
+  const [allLogReactions, allReminderResults, allActivations] = triggerUUIDs.length === 0
+    ? [[], [], []]
+    : await Promise.all([
+      getTriggerLogReactionsForTriggerUUIDs(databaseConnection, triggerUUIDs),
+      getTriggerReminderResultForTriggerUUIDs(databaseConnection, triggerUUIDs),
+      getTriggerActivationsForTriggerUUIDs(databaseConnection, triggerUUIDs),
+    ]);
 
   triggers.forEach((trigger) => {
     const updatedTrigger = { ...trigger };
@@ -94,7 +95,30 @@ async function getAllTriggersForDogUUID(
     Object.assign(trigger, updatedTrigger);
   });
 
-  return triggers;
+  const grouped: Record<string, DogTriggersRow[]> = {};
+  dogUUIDs.forEach((dogUUID) => {
+    grouped[dogUUID] = [];
+  });
+  triggers.forEach((trigger) => {
+    grouped[trigger.dogUUID].push(trigger);
+  });
+
+  return Object.entries(grouped).map(([dogUUID, rows]) => ({ dogUUID, rows }));
+}
+
+async function getAllTriggersForDogUUID(
+  databaseConnection: Queryable,
+  dogUUID: string,
+  includeDeletedTriggers: boolean,
+  previousTriggerManagerSynchronization?: Date,
+): Promise<DogTriggersRow[]> {
+  const result = await getTriggersForDogUUIDs(
+    databaseConnection,
+    [dogUUID],
+    includeDeletedTriggers,
+    previousTriggerManagerSynchronization,
+  );
+  return result.safeIndex(0)?.rows ?? [];
 }
 
 async function getNumberOfTriggersForDogUUIDs(databaseConnection: Queryable, dogUUIDs: string[]): Promise<{ dogUUID: string; count: number }[]> {
@@ -110,5 +134,9 @@ async function getNumberOfTriggersForDogUUIDs(databaseConnection: Queryable, dog
 }
 
 export {
-  getTriggerForTriggerUUID, getTriggersForUUIDs, getAllTriggersForDogUUID, getNumberOfTriggersForDogUUIDs,
+  getTriggerForTriggerUUID,
+  getTriggersForUUIDs,
+  getAllTriggersForDogUUID,
+  getTriggersForDogUUIDs,
+  getNumberOfTriggersForDogUUIDs,
 };

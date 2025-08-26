@@ -1,12 +1,9 @@
-import { type DogTriggersRow } from '../../../main/types/rows/DogTriggersRow.js';
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
-import { type DogLogsRow } from '../../../main/types/rows/DogLogsRow.js';
-import { type DogRemindersRow } from '../../../main/types/rows/DogRemindersRow.js';
 import { type DogsRow, type DogsRowWithRemindersLogsTriggers, dogsColumns } from '../../../main/types/rows/DogsRow.js';
 
-import { getAllLogsForDogUUID } from '../logs/getLogs.js';
-import { getAllRemindersForDogUUID } from '../reminders/getReminders.js';
-import { getAllTriggersForDogUUID } from '../triggers/getTriggers.js';
+import { getLogsForDogUUIDs } from '../logs/getLogs.js';
+import { getRemindersForDogUUIDs } from '../reminders/getReminders.js';
+import { getTriggersForDogUUIDs } from '../triggers/getTriggers.js';
 
 // Overload the function signatures to return different types depending upon includeRemindersLogsTriggers
 async function getDogForDogUUID(
@@ -52,12 +49,14 @@ async function getDogForDogUUID(
   }
 
   if (includeRemindersLogsTriggers === true) {
-    const [reminders, logs, triggers] = await Promise.all([
-      // TODO EFF create version that supports taking multiple dogUUIDs as params
-      getAllRemindersForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization),
-      getAllLogsForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization),
-      getAllTriggersForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization),
+    const [reminderResults, logResults, triggerResults] = await Promise.all([
+      getRemindersForDogUUIDs(databaseConnection, [dog.dogUUID], includeDeletedDogs, previousDogManagerSynchronization),
+      getLogsForDogUUIDs(databaseConnection, [dog.dogUUID], includeDeletedDogs, previousDogManagerSynchronization),
+      getTriggersForDogUUIDs(databaseConnection, [dog.dogUUID], includeDeletedDogs, previousDogManagerSynchronization),
     ]);
+    const reminders = reminderResults.safeIndex(0)?.rows ?? [];
+    const logs = logResults.safeIndex(0)?.rows ?? [];
+    const triggers = triggerResults.safeIndex(0)?.rows ?? [];
 
     return {
       ...dog,
@@ -93,6 +92,7 @@ async function getAllDogsForFamilyId(
   includeRemindersLogsTriggers: boolean,
   previousDogManagerSynchronization?: Date,
 ): Promise<DogsRow[] | DogsRowWithRemindersLogsTriggers[]> {
+  // TODO EFF whenever a reminder/log/trigger is created/modified, then bubble that up to the dog as well so we can get rid of this stupid big query
   let dogs = previousDogManagerSynchronization !== undefined
     ? await databaseQuery<DogsRow[]>(
       databaseConnection,
@@ -124,21 +124,22 @@ async function getAllDogsForFamilyId(
   }
 
   if (includeRemindersLogsTriggers === true) {
-    const reminderPromises: Promise<DogRemindersRow[]>[] = dogs.map((dog) => getAllRemindersForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization));
-    const logPromises: Promise<DogLogsRow[]>[] = dogs.map((dog) => getAllLogsForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization));
-    const triggerPromises: Promise<DogTriggersRow[]>[] = dogs.map((dog) => getAllTriggersForDogUUID(databaseConnection, dog.dogUUID, includeDeletedDogs, previousDogManagerSynchronization));
-
+    const dogUUIDs = dogs.map((dog) => dog.dogUUID);
     const [remindersForDogs, logsForDogs, triggersForDogs] = await Promise.all([
-      Promise.all(reminderPromises),
-      Promise.all(logPromises),
-      Promise.all(triggerPromises),
+      getRemindersForDogUUIDs(databaseConnection, dogUUIDs, includeDeletedDogs, previousDogManagerSynchronization),
+      getLogsForDogUUIDs(databaseConnection, dogUUIDs, includeDeletedDogs, previousDogManagerSynchronization),
+      getTriggersForDogUUIDs(databaseConnection, dogUUIDs, includeDeletedDogs, previousDogManagerSynchronization),
     ]);
 
-    dogs = dogs.map((dog, index) => ({
+    const remindersMap = new Map(remindersForDogs.map((r) => [r.dogUUID, r.rows]));
+    const logsMap = new Map(logsForDogs.map((l) => [l.dogUUID, l.rows]));
+    const triggersMap = new Map(triggersForDogs.map((t) => [t.dogUUID, t.rows]));
+
+    dogs = dogs.map((dog) => ({
       ...dog,
-      dogReminders: remindersForDogs[index],
-      dogLogs: logsForDogs[index],
-      dogTriggers: triggersForDogs[index],
+      dogReminders: remindersMap.get(dog.dogUUID) ?? [],
+      dogLogs: logsMap.get(dog.dogUUID) ?? [],
+      dogTriggers: triggersMap.get(dog.dogUUID) ?? [],
     }));
   }
 
