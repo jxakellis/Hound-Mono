@@ -40,6 +40,7 @@ async function getLogForLogUUID(
 }
 
 async function getAllLogsForDogUUID(databaseConnection: Queryable, dogUUID: string, includeDeletedLogs: boolean, previousDogManagerSynchronization?: Date): Promise<DogLogsRow[]> {
+  // TODO EFF create version that supports taking multiple dogUUIDs as params
   let logs = previousDogManagerSynchronization !== undefined
     ? await databaseQuery<DogLogsRow[]>(
       databaseConnection,

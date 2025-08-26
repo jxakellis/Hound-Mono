@@ -52,6 +52,7 @@ async function getAllTriggersForDogUUID(
   includeDeletedTriggers: boolean,
   previousTriggerManagerSynchronization?: Date,
 ): Promise<DogTriggersRow[]> {
+  // TODO EFF create version that supports taking multiple dogUUIDs as params
   let triggers = previousTriggerManagerSynchronization !== undefined
     ? await databaseQuery<DogTriggersRow[]>(
       databaseConnection,

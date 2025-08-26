@@ -42,6 +42,7 @@ async function getReminderForReminderUUID(
 }
 
 async function getAllRemindersForDogUUID(databaseConnection: Queryable, dogUUID: string, includeDeletedReminders: boolean, previousDogManagerSynchronization?: Date): Promise<DogRemindersRow[]> {
+  // TODO EFF create version that supports taking multiple dogUUIDs as params
   let reminders = previousDogManagerSynchronization !== undefined
     ? await databaseQuery<DogRemindersRow[]>(
       databaseConnection,
