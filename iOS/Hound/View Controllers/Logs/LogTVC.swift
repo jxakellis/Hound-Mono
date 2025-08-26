@@ -14,6 +14,8 @@ protocol LogTVCDelegate: AnyObject {
     func shouldShowLogLikes(log: Log)
 }
 
+// TODO UI try to make the collection view extend to the edge of the log. one way to do this and not make it overlap with the heart, is to add the heart as some item in the collection view. make it invisible but there (so it cant be hidden b/c collection view wouldnt show it, just like alpha of zero and user interaction disabled), so space is reserved for it.
+
 final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     // MARK: - UICollectionViewDataSource
 
