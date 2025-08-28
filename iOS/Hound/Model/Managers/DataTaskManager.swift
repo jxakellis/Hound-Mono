@@ -70,17 +70,22 @@ enum DataTaskManager {
 
     /// If a dataTask hasn't been queued yet
     static func enqueueTask(dataTask: URLSessionDataTask) {
-        // Guard against enqueuing the same dataTask twice
-        guard taskQueue.contains(where: { dt in
-            dt.taskIdentifier == dataTask.taskIdentifier
-        }) == false else { return }
+        // `taskQueue` is mutated in `startTask` which is always executed on the
+        // main thread via `DataTaskQueueForAppActive`. Ensure all mutations here
+        // also occur on the main thread to avoid concurrent access crashes.
+        DispatchQueue.main.async {
+            // Guard against enqueuing the same dataTask twice
+            guard taskQueue.contains(where: { dt in
+                dt.taskIdentifier == dataTask.taskIdentifier
+            }) == false else { return }
 
-        // When dataTasks are created, they start in the suspended state. Don't try to initiate from other states
-        guard dataTask.state == .suspended else { return }
+            // When dataTasks are created, they start in the suspended state. Don't try to initiate from other states
+            guard dataTask.state == .suspended else { return }
 
-        taskQueue.append(dataTask)
+            taskQueue.append(dataTask)
 
-        startTask()
+            startTask()
+        }
     }
 
     /// Attempts to send the dataTask at index 0 of the taskQueue. If the app has sent too many requests in a given time frame, then delays the next requests until
