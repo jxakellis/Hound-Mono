@@ -9,6 +9,7 @@
 import Foundation
 import KeychainSwift
 import StoreKit
+import Security
 
 // This main class provides a streamlined way to perform the main two queries
 enum InAppPurchaseManager {
@@ -364,9 +365,13 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                     // Write to the keychain if user has made a purchase
                     let keychain = KeychainSwift()
                     if SubscriptionGroup20965379Product(rawValue: transaction.payment.productIdentifier) != nil {
-                        keychain.set(true, forKey: Constant.Key.userPurchasedProductFromSubscriptionGroup20965379.rawValue)
+                        if keychain.set(true, forKey: Constant.Key.userPurchasedProductFromSubscriptionGroup20965379.rawValue) == false {
+                            HoundLogger.general.error("InAppPurchaseManager.paymentQueue: Failed to set userPurchasedProductFromSubscriptionGroup20965379 in keychain: \(keychain.lastResultCode)")
+                        }
                     }
-                    keychain.set(true, forKey: Constant.Key.userPurchasedProduct.rawValue)
+                    if keychain.set(true, forKey: Constant.Key.userPurchasedProduct.rawValue) == false {
+                        HoundLogger.general.error("InAppPurchaseManager.paymentQueue: Failed to set userPurchasedProduct in keychain: \(keychain.lastResultCode)")
+                    }
 
                     TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { responseStatus, error in
                         guard responseStatus == .successResponse else {
@@ -469,12 +474,22 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
         }
 
         let keychain = KeychainSwift()
-        let userPurchasedProduct = keychain.getBool(Constant.Key.userPurchasedProduct.rawValue) ?? false
+        if let userPurchasedProduct = keychain.getBool(Constant.Key.userPurchasedProduct.rawValue) {
+            guard userPurchasedProduct == true else {
+                // If the user hasn't purchased a product, as indicated by our keychain which stores the value regardless if the user's device got blown up by a nuke, then don't invoke restoreCompletedTransactions().
+                // This is because if "All transactions are unfinished OR The user did not purchase anything that is restorable OR You tried to restore items that are not restorable, such as a non-renewing subscription or a consumable product", this function will simply never return anything, causing the user
 
-        guard userPurchasedProduct == true else {
-            // If the user hasn't purchased a product, as indicated by our keychain which stores the value regardless if the user's device got blown up by a nuke, then don't invoke restoreCompletedTransactions().
-            // This is because if "All transactions are unfinished OR The user did not purchase anything that is restorable OR You tried to restore items that are not restorable, such as a non-renewing subscription or a consumable product", this function will simply never return anything, causing the user
-
+                completionHandler(true)
+                return
+            }
+        }
+        else if keychain.lastResultCode == errSecItemNotFound {
+            HoundLogger.general.error("InAppPurchaseManager.restorePurchases: No userPurchasedProduct found in keychain")
+            completionHandler(true)
+            return
+        }
+        else {
+            HoundLogger.general.error("InAppPurchaseManager.restorePurchases: Failed to get userPurchasedProduct from keychain: \(keychain.lastResultCode)")
             completionHandler(true)
             return
         }
