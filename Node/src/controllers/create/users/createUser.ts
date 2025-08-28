@@ -38,7 +38,7 @@ async function createUserForUserIdentifierOrSub(
     return existingUser.userId;
   }
 
-  // TODO API pass back custom error if userEmail is already taken. this should be receieved on the frontend and be parsed so a custom error is shown for the banner that says the email is alreayd in use
+  // TODO API pass back custom error if userEmail is already taken. this should be receieved on the frontend and be parsed so a custom error is shown for the banner that says the email is alreayd in use.
   // TODO API check that userIdentifier and sub (from apple) are the same. if theyre different then accounts wont link
   // TODO API need backwards compatibility from old hashed userIdentifier to new sub
 
