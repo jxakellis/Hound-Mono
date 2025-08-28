@@ -14,7 +14,7 @@ protocol LogTVCDelegate: AnyObject {
     func shouldShowLogLikes(log: Log)
 }
 
-// TODO UI add double tap to like for the entire log cell
+// TODO UI add double tap to like for the entire log cell. this should invoke te same code and work the same as if the user just tapped the like button
 
 private final class LogLikeSpacerCVC: UICollectionViewCell {
     private var widthConstraint: Constraint?
