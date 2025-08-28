@@ -27,7 +27,7 @@ final class MonthlyComponents: NSObject, NSSecureCoding, NSCopying {
         let zonedDay = aDecoder.decodeOptionalInteger(forKey: Constant.Key.monthlyZonedDay.rawValue)
         let zonedHour = aDecoder.decodeOptionalInteger(forKey: Constant.Key.monthlyZonedHour.rawValue)
         let zonedMinute = aDecoder.decodeOptionalInteger(forKey: Constant.Key.monthlyZonedMinute.rawValue)
-        let skippedDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.monthlySkippedDate.rawValue)
+        let skippedDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.monthlySkippedDate.rawValue)
 
         self.init(zonedDay: zonedDay, zonedHour: zonedHour, zonedMinute: zonedMinute, skippedDate: skippedDate)
     }

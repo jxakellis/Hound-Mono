@@ -23,7 +23,7 @@ final class TriggerActivation: NSObject, NSSecureCoding, NSCopying, Comparable {
     static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
-        let activationDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.activationDate.rawValue)
+        let activationDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.activationDate.rawValue)
         self.init(activationDate: activationDate)
     }
 

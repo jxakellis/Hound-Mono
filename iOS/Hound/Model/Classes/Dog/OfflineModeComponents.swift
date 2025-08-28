@@ -22,8 +22,8 @@ final class OfflineModeComponents: NSObject, NSSecureCoding, NSCopying {
     static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
-        let decodedInitialAttemptedSyncDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeComponentsInitialAttemptedSyncDate.rawValue)
-        let decodedInitialCreationDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeComponentsInitialCreationDate.rawValue)
+        let decodedInitialAttemptedSyncDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.offlineModeComponentsInitialAttemptedSyncDate.rawValue)
+        let decodedInitialCreationDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.offlineModeComponentsInitialCreationDate.rawValue)
 
         self.init(
             initialAttemptedSyncDate: decodedInitialAttemptedSyncDate,

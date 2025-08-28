@@ -25,7 +25,7 @@ final class DogTriggerManager: NSObject, NSSecureCoding, NSCopying {
     static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
-        guard let dogTriggers: [Trigger] = aDecoder.decodeOptionalObject(forKey: KeyConstant.dogTriggers.rawValue) else {
+        guard let dogTriggers = aDecoder.decodeOptionalArray(of: Trigger.self, forKey: KeyConstant.dogTriggers.rawValue) else {
             return nil
         }
 

@@ -13,7 +13,7 @@ class OfflineModeDeletedObject: NSObject, NSSecureCoding {
     static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
-        let decodedDeletedDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
+        let decodedDeletedDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
         self.init(
             deletedDate: decodedDeletedDate ?? Date()
         )
@@ -69,7 +69,7 @@ final class OfflineModeDeletedDog: OfflineModeDeletedObject {
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
-        let decodedDeletedDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
+        let decodedDeletedDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
         self.init(
             dogUUID: decodedDogUUID ?? Constant.Visual.Text.unknownUUID,
             deletedDate: decodedDeletedDate ?? Date()
@@ -114,7 +114,7 @@ final class OfflineModeDeletedReminder: OfflineModeDeletedObject {
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
         let decodedReminderUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.reminderUUID.rawValue))
-        let decodedDeletedDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
+        let decodedDeletedDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
         self.init(
             dogUUID: decodedDogUUID ?? Constant.Visual.Text.unknownUUID,
             reminderUUID: decodedReminderUUID ?? Constant.Visual.Text.unknownUUID,
@@ -164,7 +164,7 @@ final class OfflineModeDeletedLog: OfflineModeDeletedObject {
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
         let decodedLogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.logUUID.rawValue))
-        let decodedDeletedDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
+        let decodedDeletedDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
         self.init(
             dogUUID: decodedDogUUID ?? Constant.Visual.Text.unknownUUID,
             logUUID: decodedLogUUID ?? Constant.Visual.Text.unknownUUID,
@@ -212,7 +212,7 @@ final class OfflineModeDeletedTrigger: OfflineModeDeletedObject {
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
         let decodedTriggerUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.triggerUUID.rawValue))
-        let decodedDeletedDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
+        let decodedDeletedDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
         self.init(
             dogUUID: decodedDogUUID ?? Constant.Visual.Text.unknownUUID,
             triggerUUID: decodedTriggerUUID ?? Constant.Visual.Text.unknownUUID,

@@ -76,7 +76,7 @@ final class WeeklyComponents: NSObject, NSSecureCoding, NSCopying {
         let zonedSaturday = aDecoder.decodeOptionalBool(forKey: Constant.Key.weeklyZonedSaturday.rawValue)
         let zonedHour = aDecoder.decodeOptionalInteger(forKey: Constant.Key.weeklyZonedHour.rawValue)
         let zonedMinute = aDecoder.decodeOptionalInteger(forKey: Constant.Key.weeklyZonedMinute.rawValue)
-        let skippedDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.weeklySkippedDate.rawValue)
+        let skippedDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.weeklySkippedDate.rawValue)
 
         self.init(
             zonedSunday: zonedSunday,

@@ -67,17 +67,17 @@ final class Trigger: NSObject, NSSecureCoding, NSCopying, Comparable {
         let triggerCreatedBy: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.triggerCreatedBy.rawValue)
         let triggerLastModified: Date? = (aDecoder.decodeOptionalString(forKey: Constant.Key.triggerLastModified.rawValue)?.formatISO8601IntoDate())
         let triggerLastModifiedBy: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.triggerLastModifiedBy.rawValue)
-        let triggerLogReactions: [TriggerLogReaction]? = aDecoder.decodeOptionalObject(forKey: Constant.Key.triggerLogReactions.rawValue)
-        let triggerReminderResult: TriggerReminderResult? = aDecoder.decodeOptionalObject(forKey: Constant.Key.triggerReminderResult.rawValue)
+        let triggerLogReactions = aDecoder.decodeOptionalArray(of: TriggerLogReaction.self, forKey: Constant.Key.triggerLogReactions.rawValue)
+        let triggerReminderResult = aDecoder.decodeOptionalObject(of: TriggerReminderResult.self, forKey: Constant.Key.triggerReminderResult.rawValue)
         let triggerType = TriggerType(rawValue: aDecoder.decodeOptionalString(forKey: Constant.Key.triggerType.rawValue) ?? Constant.Class.Trigger.defaultTriggerType.rawValue)
         
-        let triggerTimeDelayComponents: TriggerTimeDelayComponents? = aDecoder.decodeOptionalObject(forKey: Constant.Key.triggerTimeDelayComponents.rawValue)
-        let triggerFixedTimeComponents: TriggerFixedTimeComponents? = aDecoder.decodeOptionalObject(forKey: Constant.Key.triggerFixedTimeComponents.rawValue)
+        let triggerTimeDelayComponents = aDecoder.decodeOptionalObject(of: TriggerTimeDelayComponents.self, forKey: Constant.Key.triggerTimeDelayComponents.rawValue)
+        let triggerFixedTimeComponents = aDecoder.decodeOptionalObject(of: TriggerFixedTimeComponents.self, forKey: Constant.Key.triggerFixedTimeComponents.rawValue)
         
         let triggerManualCondition = aDecoder.decodeOptionalBool(forKey: Constant.Key.triggerManualCondition.rawValue) ?? Constant.Class.Trigger.defaultTriggerManualCondition
         let triggerAlarmCreatedCondition = aDecoder.decodeOptionalBool(forKey: Constant.Key.triggerAlarmCreatedCondition.rawValue) ?? Constant.Class.Trigger.defaultTriggerAlarmCreatedCondition
-        let triggerActivations: [TriggerActivation]? = aDecoder.decodeOptionalObject(forKey: Constant.Key.triggerActivations.rawValue)
-        let offlineModeComponents: OfflineModeComponents? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeComponents.rawValue)
+        let triggerActivations = aDecoder.decodeOptionalArray(of: TriggerActivation.self, forKey: Constant.Key.triggerActivations.rawValue)
+        let offlineModeComponents = aDecoder.decodeOptionalObject(of: OfflineModeComponents.self, forKey: Constant.Key.offlineModeComponents.rawValue)
         
         self.init(
             triggerId: triggerId,

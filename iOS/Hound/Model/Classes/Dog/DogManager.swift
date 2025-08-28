@@ -25,7 +25,7 @@ final class DogManager: NSObject, NSSecureCoding, NSCopying {
     static var supportsSecureCoding: Bool { true }
 
     required init?(coder aDecoder: NSCoder) {
-        let decodedDogs: [Dog]? = aDecoder.decodeOptionalObject(forKey: Constant.Key.dogs.rawValue)
+        let decodedDogs = aDecoder.decodeOptionalArray(of: Dog.self, forKey: Constant.Key.dogs.rawValue)
         dogs = decodedDogs ?? dogs
     }
 

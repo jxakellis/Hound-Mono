@@ -14,14 +14,14 @@ final class GlobalTypes: NSObject, NSSecureCoding, UserDefaultPersistable {
 
     required convenience init?(coder aDecoder: NSCoder) {
         guard
-            let logActionTypes: [LogActionType] = aDecoder.decodeOptionalObject(forKey: Constant.Key.logActionType.rawValue),
-            let reminderActionTypes: [ReminderActionType] = aDecoder.decodeOptionalObject(forKey: Constant.Key.reminderActionType.rawValue),
-            let mappingLogActionTypeReminderActionType: [MappingLogActionTypeReminderActionType] = aDecoder.decodeOptionalObject(forKey: Constant.Key.mappingLogActionTypeReminderActionType.rawValue),
-            let logUnitTypes: [LogUnitType] = aDecoder.decodeOptionalObject(forKey: Constant.Key.logUnitType.rawValue),
-            let mappingLogActionTypeLogUnitType: [MappingLogActionTypeLogUnitType] = aDecoder.decodeOptionalObject(forKey: Constant.Key.mappingLogActionTypeLogUnitType.rawValue),
-            let logAttributeTypes: [LogAttributeType] = aDecoder.decodeOptionalObject(forKey: Constant.Key.logAttributeType.rawValue),
-            let logAttributeOptions: [LogAttributeOption] = aDecoder.decodeOptionalObject(forKey: Constant.Key.logAttributeOption.rawValue),
-            let mappingLogActionTypeLogAttributeType: [MappingLogActionTypeLogAttributeType] = aDecoder.decodeOptionalObject(forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue)
+            let logActionTypes = aDecoder.decodeOptionalArray(of: LogActionType.self, forKey: Constant.Key.logActionType.rawValue),
+            let reminderActionTypes = aDecoder.decodeOptionalArray(of: ReminderActionType.self, forKey: Constant.Key.reminderActionType.rawValue),
+            let mappingLogActionTypeReminderActionType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeReminderActionType.self, forKey: Constant.Key.mappingLogActionTypeReminderActionType.rawValue),
+            let logUnitTypes = aDecoder.decodeOptionalArray(of: LogUnitType.self, forKey: Constant.Key.logUnitType.rawValue),
+            let mappingLogActionTypeLogUnitType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogUnitType.self, forKey: Constant.Key.mappingLogActionTypeLogUnitType.rawValue),
+            let logAttributeTypes = aDecoder.decodeOptionalArray(of: LogAttributeType.self, forKey: Constant.Key.logAttributeType.rawValue),
+            let logAttributeOptions = aDecoder.decodeOptionalArray(of: LogAttributeOption.self, forKey: Constant.Key.logAttributeOption.rawValue),
+            let mappingLogActionTypeLogAttributeType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogAttributeType.self, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue)
         else {
             return nil
         }
@@ -60,7 +60,7 @@ final class GlobalTypes: NSObject, NSSecureCoding, UserDefaultPersistable {
         }
 
         do {
-            let dataGlobalTypes = try NSKeyedArchiver.archivedData(withRootObject: globalTypes, requiringSecureCoding: false)
+            let dataGlobalTypes = try NSKeyedArchiver.archivedData(withRootObject: globalTypes, requiringSecureCoding: true)
             UserDefaults.standard.set(dataGlobalTypes, forKey: Constant.Key.globalTypes.rawValue)
         }
         catch {
@@ -75,19 +75,15 @@ final class GlobalTypes: NSObject, NSSecureCoding, UserDefaultPersistable {
             GlobalTypes.reset()
             return
         }
-        do {
-            let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataGlobalTypes)
-            unarchiver.requiresSecureCoding = false
-            if let globalTypes = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? GlobalTypes {
-                GlobalTypes.shared = globalTypes
-            }
-            else {
-                HoundLogger.general.error("GlobalTypes.retrieve: Failed to decode globalTypes with unarchiver")
-                GlobalTypes.reset()
-            }
+
+        if let globalTypes = try? NSKeyedUnarchiver.unarchivedObject(ofClass: GlobalTypes.self, from: dataGlobalTypes) {
+            GlobalTypes.shared = globalTypes
         }
-        catch {
-            HoundLogger.general.error("GlobalTypes.retrieve: Failed to unarchive globalTypes: \(error)")
+        else if let globalTypes = try? NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(dataGlobalTypes) as? GlobalTypes {
+            GlobalTypes.shared = globalTypes
+        }
+        else {
+            HoundLogger.general.error("GlobalTypes.retrieve: Failed to unarchive globalTypes")
             GlobalTypes.reset()
         }
     }

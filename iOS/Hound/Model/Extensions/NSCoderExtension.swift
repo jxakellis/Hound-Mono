@@ -21,7 +21,7 @@ public enum RigidValue {
     case object(NSSecureCoding & AnyObject) // any NSSecureCoding object (incl. custom classes)
     case array([RigidValue]) // homogeneous or mixed
     case dict([String: RigidValue]) // string-keyed dictionaries
-
+    
     fileprivate func toFoundation() -> Any {
         switch self {
         case let .int(v): return NSNumber(value: v)
@@ -73,19 +73,19 @@ public extension NSCoder {
     func encodeRigid<T: RigidValueConvertible>(_ value: T, forKey key: String) {
         encode(value.rigidValue.toFoundation(), forKey: key)
     }
-
+    
     func encodeRigid<T: NSSecureCoding & AnyObject>(_ object: T, forKey key: String) {
         encode(object, forKey: key)
     }
-
+    
     func encodeRigid<T: NSSecureCoding & AnyObject>(_ array: [T], forKey key: String) {
         encode(array as NSArray, forKey: key)
     }
-
+    
     func encodeRigid<T: NSSecureCoding & AnyObject & Hashable>(_ set: Set<T>, forKey key: String) {
         encode(Array(set) as NSArray, forKey: key)
     }
-
+    
     func encodeRigid<V: NSSecureCoding & AnyObject>(_ dict: [String: V], forKey key: String) {
         encode(dict as NSDictionary, forKey: key)
     }
@@ -95,24 +95,39 @@ extension NSCoder {
     func decodeOptionalInteger(forKey key: String) -> Int? {
         return containsValue(forKey: key) ? decodeInteger(forKey: key) : nil
     }
-
+    
     func decodeOptionalBool(forKey key: String) -> Bool? {
         return containsValue(forKey: key) ? decodeBool(forKey: key) : nil
     }
-
+    
     func decodeOptionalDouble(forKey key: String) -> Double? {
         return containsValue(forKey: key) ? decodeDouble(forKey: key) : nil
     }
-
+    
     func decodeOptionalFloat(forKey key: String) -> Float? {
         return containsValue(forKey: key) ? decodeFloat(forKey: key) : nil
     }
-
+    
     func decodeOptionalString(forKey key: String) -> String? {
-        return decodeOptionalObject(forKey: key)
+        return decodeOptionalObject(of: NSString.self, forKey: key) as String?
     }
-
-    func decodeOptionalObject<T>(forKey key: String) -> T? {
-        return containsValue(forKey: key) ? decodeObject(forKey: key) as? T : nil
+    
+    func decodeOptionalObject<T: NSSecureCoding & NSObject>(of type: T.Type, forKey key: String) -> T? {
+        return containsValue(forKey: key) ? decodeObject(of: type, forKey: key) : nil
+    }
+    
+    func decodeOptionalArray<T: NSSecureCoding>(of type: T.Type, forKey key: String) -> [T]? {
+        return containsValue(forKey: key) ? decodeObject(of: [NSArray.self, type], forKey: key) as? [T] : nil
+    }
+    
+    func decodeOptionalSet<T: NSSecureCoding & Hashable>(of type: T.Type, forKey key: String) -> Set<T>? {
+        if let array: [T] = decodeOptionalArray(of: type, forKey: key) {
+            return Set(array)
+        }
+        return nil
+    }
+    
+    func decodeOptionalDictionary<V: NSSecureCoding>(of valueType: V.Type, forKey key: String) -> [String: V]? {
+        return containsValue(forKey: key) ? decodeObject(of: [NSDictionary.self, NSString.self, valueType], forKey: key) as? [String: V] : nil
     }
 }

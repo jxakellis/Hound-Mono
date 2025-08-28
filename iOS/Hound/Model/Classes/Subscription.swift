@@ -27,8 +27,8 @@ final class Subscription: NSObject, NSSecureCoding {
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedTransactionId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.transactionId.rawValue)
         let decodedProductId = aDecoder.decodeOptionalString(forKey: Constant.Key.productId.rawValue)
-        let decodedPurchaseDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.purchaseDate.rawValue)
-        let decodedExpiresDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.expiresDate.rawValue)
+        let decodedPurchaseDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.purchaseDate.rawValue)
+        let decodedExpiresDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.expiresDate.rawValue)
         let decodedNumberOfFamilyMembers = aDecoder.decodeOptionalInteger(forKey: Constant.Key.numberOfFamilyMembers.rawValue)
         let decodedIsActive = aDecoder.decodeOptionalBool(forKey: Constant.Key.isActive.rawValue)
         let decodedAutoRenewStatus = aDecoder.decodeOptionalBool(forKey: Constant.Key.autoRenewStatus.rawValue)

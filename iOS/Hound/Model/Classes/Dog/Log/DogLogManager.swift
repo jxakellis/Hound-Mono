@@ -27,7 +27,7 @@ final class DogLogManager: NSObject, NSSecureCoding, NSCopying {
     static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
-        let decodedDogLogs: [Log]? = aDecoder.decodeOptionalObject(forKey: Constant.Key.dogLogs.rawValue)
+        let decodedDogLogs = aDecoder.decodeOptionalArray(of: Log.self, forKey: Constant.Key.dogLogs.rawValue)
         self.init(logs: decodedDogLogs ?? [], parentDog: nil)
     }
 

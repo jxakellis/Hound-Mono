@@ -47,15 +47,15 @@ final class Log: NSObject, NSSecureCoding, NSCopying, Comparable {
         let decodedLogLastModifiedBy: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.logLastModifiedBy.rawValue)
         let decodedLogActionTypeId: Int? = aDecoder.decodeOptionalInteger(forKey: Constant.Key.logActionTypeId.rawValue)
         let decodedLogCustomActionName: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.logCustomActionName.rawValue)
-        let decodedLogStartDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.logStartDate.rawValue)
-        let decodedLogEndDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.logEndDate.rawValue)
+        let decodedLogStartDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.logStartDate.rawValue)
+        let decodedLogEndDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.logEndDate.rawValue)
         let decodedLogNote: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.logNote.rawValue)
         let decodedLogUnitTypeId: Int? = aDecoder.decodeOptionalInteger(forKey: Constant.Key.logUnitTypeId.rawValue)
         let decodedLogNumberOfLogUnits: Double? = aDecoder.decodeOptionalDouble(forKey: Constant.Key.logNumberOfLogUnits.rawValue)
-        let decodedLogCreatedByReminderUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalObject(forKey: Constant.Key.logCreatedByReminderUUID.rawValue))
-        let decodedLikedByUserIds: [String]? = aDecoder.decodeOptionalObject(forKey: Constant.Key.logLikedByUserIds.rawValue)
-        let decodedAttributeValues: [LogAttributeValue]? = aDecoder.decodeOptionalObject(forKey: Constant.Key.logAttributeValues.rawValue)
-        let decodedOfflineModeComponents: OfflineModeComponents? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeComponents.rawValue)
+        let decodedLogCreatedByReminderUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.logCreatedByReminderUUID.rawValue))
+        let decodedLikedByUserIds = aDecoder.decodeOptionalArray(of: NSString.self, forKey: Constant.Key.logLikedByUserIds.rawValue) as? [String]
+        let decodedAttributeValues = aDecoder.decodeOptionalArray(of: LogAttributeValue.self, forKey: Constant.Key.logAttributeValues.rawValue)
+        let decodedOfflineModeComponents = aDecoder.decodeOptionalObject(of: OfflineModeComponents.self, forKey: Constant.Key.offlineModeComponents.rawValue)
         
         self.init(
             logId: decodedLogId,

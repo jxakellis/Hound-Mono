@@ -82,18 +82,18 @@ final class Reminder: NSObject, NSSecureCoding, NSCopying, Comparable {
         let decodedReminderActionTypeId: Int? = aDecoder.decodeOptionalInteger(forKey: Constant.Key.reminderActionTypeId.rawValue)
         let decodedReminderCustomActionName: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.reminderCustomActionName.rawValue)
         let decodedReminderType: ReminderType? = ReminderType(rawValue: aDecoder.decodeOptionalString(forKey: Constant.Key.reminderType.rawValue) ?? Constant.Class.Reminder.defaultReminderType.rawValue)
-        let decodedReminderExecutionBasis: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.reminderExecutionBasis.rawValue)
+        let decodedReminderExecutionBasis = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.reminderExecutionBasis.rawValue)
         let decodedReminderIsTriggerResult: Bool? = aDecoder.decodeOptionalBool(forKey: Constant.Key.reminderIsTriggerResult.rawValue)
         let decodedReminderIsEnabled: Bool? = aDecoder.decodeOptionalBool(forKey: Constant.Key.reminderIsEnabled.rawValue)
-        let decodedReminderRecipientUserIds: [String]? = aDecoder.decodeOptionalObject(forKey: Constant.Key.reminderRecipientUserIds.rawValue)
+        let decodedReminderRecipientUserIds = aDecoder.decodeOptionalArray(of: NSString.self, forKey: Constant.Key.reminderRecipientUserIds.rawValue) as? [String]
         let decodedReminderTimeZone: TimeZone? = TimeZone.from(aDecoder.decodeOptionalString(forKey: Constant.Key.reminderTimeZone.rawValue))
         
-        let decodedCountdownComponents: CountdownComponents? = aDecoder.decodeOptionalObject(forKey: Constant.Key.countdownComponents.rawValue)
-        let decodedWeeklyComponents: WeeklyComponents? = aDecoder.decodeOptionalObject(forKey: Constant.Key.weeklyComponents.rawValue)
-        let decodedMonthlyComponents: MonthlyComponents? = aDecoder.decodeOptionalObject(forKey: Constant.Key.monthlyComponents.rawValue)
-        let decodedOneTimeComponents: OneTimeComponents? = aDecoder.decodeOptionalObject(forKey: Constant.Key.oneTimeComponents.rawValue)
-        let decodedSnoozeComponents: SnoozeComponents? = aDecoder.decodeOptionalObject(forKey: Constant.Key.snoozeComponents.rawValue)
-        let decodedOfflineModeComponents: OfflineModeComponents? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeComponents.rawValue)
+        let decodedCountdownComponents = aDecoder.decodeOptionalObject(of: CountdownComponents.self, forKey: Constant.Key.countdownComponents.rawValue)
+        let decodedWeeklyComponents = aDecoder.decodeOptionalObject(of: WeeklyComponents.self, forKey: Constant.Key.weeklyComponents.rawValue)
+        let decodedMonthlyComponents = aDecoder.decodeOptionalObject(of: MonthlyComponents.self, forKey: Constant.Key.monthlyComponents.rawValue)
+        let decodedOneTimeComponents = aDecoder.decodeOptionalObject(of: OneTimeComponents.self, forKey: Constant.Key.oneTimeComponents.rawValue)
+        let decodedSnoozeComponents = aDecoder.decodeOptionalObject(of: SnoozeComponents.self, forKey: Constant.Key.snoozeComponents.rawValue)
+        let decodedOfflineModeComponents = aDecoder.decodeOptionalObject(of: OfflineModeComponents.self, forKey: Constant.Key.offlineModeComponents.rawValue)
         
         self.init(
             reminderId: decodedReminderId,

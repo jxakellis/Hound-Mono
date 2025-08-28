@@ -76,20 +76,15 @@ final class LocalConfiguration: UserDefaultPersistable {
             HoundLogger.general.error("LocalConfiguration.retrieve: No data found for previousDogManagerSynchronization in UserDefaults")
         }
 
-        if let dataDogManager: Data = UserDefaults.standard.data(forKey: Constant.Key.dogManager.rawValue) {
-            do {
-                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataDogManager)
-                unarchiver.requiresSecureCoding = true
-                if let dogManager = unarchiver.decodeObject(of: DogManager.self, forKey: NSKeyedArchiveRootObjectKey) {
-                    LocalConfiguration.globalDogManager = dogManager
-                }
-                else {
-                    HoundLogger.general.error("LocalConfiguration.retrieve: Failed to decode dogManager with unarchiver")
-                    LocalConfiguration.resetDogManager()
-                }
+        if let dataDogManager = UserDefaults.standard.data(forKey: Constant.Key.dogManager.rawValue) {
+            if let dogManager = try? NSKeyedUnarchiver.unarchivedObject(ofClass: DogManager.self, from: dataDogManager) {
+                LocalConfiguration.globalDogManager = dogManager
             }
-            catch {
-                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive dogManager: \(error)")
+            else if let dogManager = try? NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(dataDogManager) as? DogManager {
+                LocalConfiguration.globalDogManager = dogManager
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive dogManager")
                 LocalConfiguration.resetDogManager()
             }
         }
@@ -98,38 +93,30 @@ final class LocalConfiguration: UserDefaultPersistable {
             LocalConfiguration.resetDogManager()
         }
         
-        if let dataLocalPreviousLogCustomActionNames: Data = UserDefaults.standard.data(forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue) {
-            do {
-                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataLocalPreviousLogCustomActionNames)
-                unarchiver.requiresSecureCoding = true
-                if let decoded = unarchiver.decodeObject(of: [NSArray.self, PreviousLogCustomActionName.self], forKey: NSKeyedArchiveRootObjectKey) as? [PreviousLogCustomActionName] {
-                    LocalConfiguration.localPreviousLogCustomActionNames = decoded
-                }
-                else {
-                    HoundLogger.general.error("LocalConfiguration.retrieve: Failed to decode localPreviousLogCustomActionNames with unarchiver")
-                }
+        if let dataLocalPreviousLogCustomActionNames = UserDefaults.standard.data(forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue) {
+            if let decoded = try? NSKeyedUnarchiver.unarchivedObject(ofClasses: [NSArray.self, PreviousLogCustomActionName.self], from: dataLocalPreviousLogCustomActionNames) as? [PreviousLogCustomActionName] {
+                LocalConfiguration.localPreviousLogCustomActionNames = decoded
             }
-            catch {
-                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousLogCustomActionNames: \(error)")
+            else if let decoded = try? NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(dataLocalPreviousLogCustomActionNames) as? [PreviousLogCustomActionName] {
+                LocalConfiguration.localPreviousLogCustomActionNames = decoded
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousLogCustomActionNames")
             }
         }
         else {
             HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localPreviousLogCustomActionNames in UserDefaults")
         }
 
-        if let dataLocalPreviousReminderCustomActionNames: Data = UserDefaults.standard.data(forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue) {
-            do {
-                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataLocalPreviousReminderCustomActionNames)
-                unarchiver.requiresSecureCoding = true
-                if let decoded = unarchiver.decodeObject(of: [NSArray.self, PreviousReminderCustomActionName.self], forKey: NSKeyedArchiveRootObjectKey) as? [PreviousReminderCustomActionName] {
-                    LocalConfiguration.localPreviousReminderCustomActionNames = decoded
-                }
-                else {
-                    HoundLogger.general.error("LocalConfiguration.retrieve: Failed to decode localPreviousReminderCustomActionNames with unarchiver")
-                }
+        if let dataLocalPreviousReminderCustomActionNames = UserDefaults.standard.data(forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue) {
+            if let decoded = try? NSKeyedUnarchiver.unarchivedObject(ofClasses: [NSArray.self, PreviousReminderCustomActionName.self], from: dataLocalPreviousReminderCustomActionNames) as? [PreviousReminderCustomActionName] {
+                LocalConfiguration.localPreviousReminderCustomActionNames = decoded
             }
-            catch {
-                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousReminderCustomActionNames: \(error)")
+            else if let decoded = try? NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(dataLocalPreviousReminderCustomActionNames) as? [PreviousReminderCustomActionName] {
+                LocalConfiguration.localPreviousReminderCustomActionNames = decoded
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousReminderCustomActionNames")
             }
         }
         else {

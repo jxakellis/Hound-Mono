@@ -25,7 +25,7 @@ final class DogReminderManager: NSObject, NSSecureCoding, NSCopying {
     static var supportsSecureCoding: Bool { true }
 
     required init?(coder aDecoder: NSCoder) {
-        dogReminders = aDecoder.decodeOptionalObject(forKey: Constant.Key.dogReminders.rawValue) ?? dogReminders
+        dogReminders = aDecoder.decodeOptionalArray(of: Reminder.self, forKey: Constant.Key.dogReminders.rawValue) ?? dogReminders
     }
 
     func encode(with aCoder: NSCoder) {

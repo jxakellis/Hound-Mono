@@ -17,7 +17,7 @@ final class OfflineModeManager: NSObject, NSSecureCoding, UserDefaultPersistable
     
     static func persist() {
         do {
-            let dataShared = try NSKeyedArchiver.archivedData(withRootObject: shared, requiringSecureCoding: false)
+            let dataShared = try NSKeyedArchiver.archivedData(withRootObject: shared, requiringSecureCoding: true)
             UserDefaults.standard.set(dataShared, forKey: Constant.Key.offlineModeManagerShared.rawValue)
         }
         catch {
@@ -30,18 +30,15 @@ final class OfflineModeManager: NSObject, NSSecureCoding, UserDefaultPersistable
             HoundLogger.general.error("OfflineModeManager.retrieve: No data found for shared in UserDefaults")
             return
         }
-        do {
-            let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataShared)
-            unarchiver.requiresSecureCoding = false
-            if let shared = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? OfflineModeManager {
-                OfflineModeManager.shared = shared
-            }
-            else {
-                HoundLogger.general.error("OfflineModeManager.retrieve: Failed to decode shared with unarchiver")
-            }
+
+        if let shared = try? NSKeyedUnarchiver.unarchivedObject(ofClass: OfflineModeManager.self, from: dataShared) {
+            OfflineModeManager.shared = shared
         }
-        catch {
-            HoundLogger.general.error("OfflineModeManager.retrieve: Failed to unarchive shared: \(error)")
+        else if let shared = try? NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(dataShared) as? OfflineModeManager {
+            OfflineModeManager.shared = shared
+        }
+        else {
+            HoundLogger.general.error("OfflineModeManager.retrieve: Failed to unarchive shared")
         }
     }
     
@@ -58,7 +55,7 @@ final class OfflineModeManager: NSObject, NSSecureCoding, UserDefaultPersistable
         shouldGetUser = aDecoder.decodeOptionalBool(forKey: Constant.Key.offlineModeManagerShouldGetUser.rawValue) ?? shouldGetUser
         shouldGetFamily = aDecoder.decodeOptionalBool(forKey: Constant.Key.offlineModeManagerShouldGetFamily.rawValue) ?? shouldGetFamily
         shouldGetDogManager = aDecoder.decodeOptionalBool(forKey: Constant.Key.offlineModeManagerShouldGetDogManager.rawValue) ?? shouldGetDogManager
-        offlineModeDeletedObjects = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeManagerOfflineModeDeletedObjects.rawValue) ?? offlineModeDeletedObjects
+        offlineModeDeletedObjects = aDecoder.decodeOptionalArray(of: OfflineModeDeletedObject.self, forKey: Constant.Key.offlineModeManagerOfflineModeDeletedObjects.rawValue) ?? offlineModeDeletedObjects
         // isWaitingForInternetConnection is false when the object is created; changed when startMonitoring is invoked
         // isSyncInProgress is false when the object is created; changed when startMonitoring is invoked
         // hasDisplayedOfflineModeBanner is false when the object is created; changed when we enter offline mode

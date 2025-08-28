@@ -21,7 +21,7 @@ final class OneTimeComponents: NSObject, NSSecureCoding, NSCopying {
     static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
-        let oneTimeDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.oneTimeDate.rawValue)
+        let oneTimeDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.oneTimeDate.rawValue)
 
         self.init(oneTimeDate: oneTimeDate)
     }
