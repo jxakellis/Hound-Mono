@@ -92,11 +92,11 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
                         self.delegate?.didToggleIsNotificationEnabled()
                     }
                 case .provisional:
-                    HoundLogger.general.fault("UNUserNotificationCenter.current().getNotificationSettings: .provisional")
+                    HoundLogger.general.warning("UNUserNotificationCenter.current().getNotificationSettings: .provisional")
                 case .ephemeral:
-                    HoundLogger.general.fault("UNUserNotificationCenter.current().getNotificationSettings: .ephemeral")
+                    HoundLogger.general.warning("UNUserNotificationCenter.current().getNotificationSettings: .ephemeral")
                 @unknown default:
-                    HoundLogger.general.fault("UNUserNotificationCenter.current().getNotificationSettings: @unknown notification authorization status")
+                    HoundLogger.general.warning("UNUserNotificationCenter.current().getNotificationSettings: @unknown notification authorization status")
                 }
             }
         }

@@ -105,9 +105,6 @@ final class HoundIntroductionVC: HoundViewController,
                     if let createdDog = createdDog {
                         self.dogManager.addDog(dog: createdDog)
                     }
-                    else {
-                        HoundLogger.general.fault("DogsRequest.create: createdDog is nil but responseStatus is \(responseStatus)")
-                    }
 
                     // Manually present MainTabBarController
                     let mainTabBarController = MainTabBarController()
