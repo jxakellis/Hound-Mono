@@ -5,9 +5,11 @@ import { type NotYetCreatedDogLogsRow } from '../../../main/types/rows/DogLogsRo
 import { getNumberOfLogsForDogUUIDs } from '../../get/logs/getLogs.js';
 import { formatKnownString, formatUnknownString } from '../../../main/format/formatObject.js';
 import { createMultipleLogAttributeValues } from './createLogAttributeValue.js';
+import { updateDogsLastModified } from '../../../controllers/update/dogs/updateDogs.js';
 
 async function createMultipleLogs(
   databaseConnection: Queryable,
+  userId: string,
   logs: NotYetCreatedDogLogsRow[],
 ): Promise<void> {
   if (logs.length === 0) return;
@@ -77,10 +79,12 @@ async function createMultipleLogs(
   if (allAttributeValues.length > 0) {
     await createMultipleLogAttributeValues(databaseConnection, allAttributeValues);
   }
+
+  await updateDogsLastModified(databaseConnection, userId, logs.map((l) => l.dogUUID));
 }
 
-async function createSingleLog(databaseConnection: Queryable, log: NotYetCreatedDogLogsRow): Promise<void> {
-  await createMultipleLogs(databaseConnection, [log]);
+async function createSingleLog(databaseConnection: Queryable, userId: string, log: NotYetCreatedDogLogsRow): Promise<void> {
+  await createMultipleLogs(databaseConnection, userId, [log]);
 }
 
 export { createSingleLog, createMultipleLogs };

@@ -1,6 +1,8 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 
 async function markLogsDeletedForUUIDs(databaseConnection: Queryable, logUUIDs: string[], userId: string): Promise<void> {
+  if (logUUIDs.length === 0) return;
+
   await databaseQuery(
     databaseConnection,
     `UPDATE dogLogs

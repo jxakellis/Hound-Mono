@@ -3,6 +3,34 @@ import { type Queryable, databaseQuery } from '../../../main/database/databaseQu
 import { formatKnownString } from '../../../main/format/formatObject.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
+async function updateDogsLastModified(
+  databaseConnection: Queryable,
+  userId: string,
+  dogUUIDs: string[],
+): Promise<void> {
+  const uniqueUUIDs = new Set<string>();
+  dogUUIDs.forEach((dogUUID) => {
+    if (dogUUID !== undefined && userId !== undefined && !uniqueUUIDs.has(dogUUID)) {
+      uniqueUUIDs.add(dogUUID);
+    }
+  });
+
+  const promises: Promise<unknown>[] = [];
+  uniqueUUIDs.forEach((dogUUID) => {
+    promises.push(
+      databaseQuery(
+        databaseConnection,
+        `UPDATE dogs
+        SET dogLastModified = UTC_TIMESTAMP(3), dogLastModifiedBy = ?
+        WHERE dogUUID = ?`,
+        [userId, dogUUID],
+      ),
+    );
+  });
+
+  await Promise.all(promises);
+}
+
 async function updateSingleDog(databaseConnection: Queryable, dog: NotYetUpdatedDogsRow): Promise<void> {
   await databaseQuery(
     databaseConnection,
@@ -17,4 +45,4 @@ async function updateSingleDog(databaseConnection: Queryable, dog: NotYetUpdated
   );
 }
 
-export { updateSingleDog };
+export { updateSingleDog, updateDogsLastModified };

@@ -8,9 +8,11 @@ import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { getNumberOfRemindersForDogUUIDs } from '../../get/reminders/getReminders.js';
 import { createMultipleReminderRecipients } from './createReminderRecipient.js';
 import { formatKnownString } from '../../../main/format/formatObject.js';
+import { updateDogsLastModified } from '../../../controllers/update/dogs/updateDogs.js';
 
 async function createMultipleReminders(
   databaseConnection: Queryable,
+  userId: string,
   reminders: NotYetCreatedDogRemindersRow[],
 ): Promise<void> {
   if (reminders.length === 0) return;
@@ -99,20 +101,23 @@ async function createMultipleReminders(
     paramsFlat,
   );
 
-  const allRecipients = reminders.flatMap((reminder) => reminder.reminderRecipientUserIds.map((userId) => ({
+  const allRecipients = reminders.flatMap((reminder) => reminder.reminderRecipientUserIds.map((recipientUserId) => ({
     reminderUUID: reminder.reminderUUID,
-    userId,
+    userId: recipientUserId,
   })));
   if (allRecipients.length > 0) {
     await createMultipleReminderRecipients(databaseConnection, allRecipients);
   }
+
+  await updateDogsLastModified(databaseConnection, userId, reminders.map((r) => r.dogUUID));
 }
 
 async function createSingleReminder(
   databaseConnection: Queryable,
+  userId: string,
   reminder: NotYetCreatedDogRemindersRow,
 ): Promise<void> {
-  await createMultipleReminders(databaseConnection, [reminder]);
+  await createMultipleReminders(databaseConnection, userId, [reminder]);
 }
 
 export { createSingleReminder, createMultipleReminders };

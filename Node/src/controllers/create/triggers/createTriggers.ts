@@ -12,9 +12,11 @@ import { getNumberOfTriggersForDogUUIDs } from '../../../controllers/get/trigger
 import { createMultipleTriggerReminderResults } from './createTriggerReminderResult.js';
 import { createMultipleTriggerLogReactions } from './createTriggerLogReaction.js';
 import { createMultipleTriggerActivations } from './createTriggerActivation.js';
+import { updateDogsLastModified } from '../../../controllers/update/dogs/updateDogs.js';
 
 async function createMultipleTriggers(
   databaseConnection: Queryable,
+  userId: string,
   triggers: NotYetCreatedDogTriggersRow[],
 ): Promise<void> {
   if (triggers.length === 0) return;
@@ -101,13 +103,16 @@ async function createMultipleTriggers(
   promises.push(createMultipleTriggerActivations(databaseConnection, triggerActivations));
 
   await Promise.all(promises);
+
+  await updateDogsLastModified(databaseConnection, userId, triggers.map((t) => t.dogUUID));
 }
 
 async function createSingleTrigger(
   databaseConnection: Queryable,
+  userId: string,
   trigger: NotYetCreatedDogTriggersRow,
 ): Promise<void> {
-  await createMultipleTriggers(databaseConnection, [trigger]);
+  await createMultipleTriggers(databaseConnection, userId, [trigger]);
 }
 
 export { createSingleTrigger, createMultipleTriggers };

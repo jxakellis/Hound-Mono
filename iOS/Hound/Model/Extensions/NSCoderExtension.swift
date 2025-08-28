@@ -110,31 +110,62 @@ extension NSCoder {
     
     func decodeOptionalString(forKey key: String) -> String? {
         guard containsValue(forKey: key) else { return nil }
-        return decodeObject(of: [NSString.self], forKey: key) as? String
+        // Secure path first
+        if let s = decodeObject(of: [NSString.self], forKey: key) as? String { return s }
+        // Legacy/non-secure fallback
+        if let s = decodeObject(forKey: key) as? String { return s }
+        if let ns = decodeObject(forKey: key) as? NSString { return ns as String }
+        return nil
     }
     
     func decodeOptionalData(forKey key: String) -> Data? {
         guard containsValue(forKey: key) else { return nil }
-        return decodeObject(of: NSData.self, forKey: key) as Data?
+        // Secure path
+        if let d = decodeObject(of: NSData.self, forKey: key) as Data? { return d }
+        // Legacy/non-secure fallback
+        if let d = decodeObject(forKey: key) as? Data { return d }
+        if let nd = decodeObject(forKey: key) as? NSData { return nd as Data }
+        return nil
     }
     
-    /// Decodes an optional object that conforms to `NSCoding`.
     func decodeOptionalObject<T: NSCoding & NSObject>(of type: T.Type, forKey key: String) -> T? {
         guard containsValue(forKey: key) else { return nil }
-        return decodeObject(of: type, forKey: key)
+        // Secure path
+        if let obj = decodeObject(of: type, forKey: key) { return obj }
+        // Legacy/non-secure fallback
+        return decodeObject(forKey: key) as? T
     }
     
-    /// Overload for decoding optional `Date` values.
-    ///
-    /// `Date` is a struct and does not conform to `NSCoding`, but `NSDate` does.
-    /// We decode as `NSDate` and bridge back to `Date`.
     func decodeOptionalObject(of type: Date.Type, forKey key: String) -> Date? {
-        containsValue(forKey: key) ? (decodeObject(of: NSDate.self, forKey: key) as Date?) : nil
+        guard containsValue(forKey: key) else { return nil }
+        // Secure path
+        if let d = decodeObject(of: NSDate.self, forKey: key) as Date? { return d }
+        // Legacy/non-secure fallbacks
+        if let d = decodeObject(forKey: key) as? Date { return d }
+        if let nd = decodeObject(forKey: key) as? NSDate { return nd as Date }
+        return nil
     }
     
     func decodeOptionalArray<T: NSCoding & NSObject>(of type: T.Type, forKey key: String) -> [T]? {
         guard containsValue(forKey: key) else { return nil }
-        return decodeObject(of: [NSArray.self, type], forKey: key) as? [T]
+
+        // 1) Secure first (NSArray + element type)
+        if let secure = decodeObject(of: [NSArray.self, type], forKey: key) as? [T] {
+            return secure
+        }
+
+        // 2) Legacy/non-secure fallback: whole array
+        if let legacy = decodeObject(forKey: key) as? [T] {
+            return legacy
+        }
+
+        // 3) Bridging fallback: element-by-element cast
+        if let anyArray = decodeObject(forKey: key) as? [Any] {
+            let casted = anyArray.compactMap { $0 as? T }
+            return casted.isEmpty ? nil : casted
+        }
+
+        return nil
     }
     
     func decodeOptionalSet<T: NSCoding & NSObject & Hashable>(of type: T.Type, forKey key: String) -> Set<T>? {
@@ -144,7 +175,27 @@ extension NSCoder {
     
     func decodeOptionalDictionary<V: NSCoding & NSObject>(of valueType: V.Type, forKey key: String) -> [String: V]? {
         guard containsValue(forKey: key) else { return nil }
-        return decodeObject(of: [NSDictionary.self, NSString.self, valueType], forKey: key) as? [String: V]
+
+        // 1) Secure path (NSDictionary + NSString keys + valueType)
+        if let secure = decodeObject(of: [NSDictionary.self, NSString.self, valueType], forKey: key) as? [String: V] {
+            return secure
+        }
+
+        // 2) Legacy/non-secure fallback: direct cast
+        if let legacy = decodeObject(forKey: key) as? [String: V] {
+            return legacy
+        }
+
+        // 3) Bridging fallback: rebuild from [String: Any]
+        if let anyDict = decodeObject(forKey: key) as? [String: Any] {
+            var out: [String: V] = [:]
+            for (k, v) in anyDict {
+                if let vv = v as? V { out[k] = vv }
+            }
+            return out.isEmpty ? nil : out
+        }
+
+        return nil
     }
     
 }
