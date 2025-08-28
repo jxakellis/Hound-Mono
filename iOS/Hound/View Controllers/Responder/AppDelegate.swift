@@ -22,7 +22,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
     func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
-        HoundLogger.lifecycle.notice("Application Did Finish Launching with Options")
+        HoundLogger.lifecycle.debug("Application Did Finish Launching with Options")
 
         // MUST come first, as other things might rely on user defaults
         PersistenceManager.loadUserDefaults()
@@ -49,23 +49,23 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     }
 
     func application(_: UIApplication, didDiscardSceneSessions _: Set<UISceneSession>) {
-        HoundLogger.lifecycle.notice("Application Did Discard Scene Sessions")
+        HoundLogger.lifecycle.debug("Application Did Discard Scene Sessions")
         // DO NOT CALL IMPORTANT LIFECYCLE OPERATIONS FROM HERE, IF ASSOCIATED SCENE OPERATION EXISTS (e.g. sceneDidEnterBackground), USE THAT INSTEAD. These function are inconsistent as should be only used as backups, as scene drive lifecycle takes precedence
         PersistenceManager.didEnterBackground(isTerminating: true)
     }
 
     func applicationWillEnterForeground(_: UIApplication) {
-        HoundLogger.lifecycle.notice("Application Will Enter Foreground")
+        HoundLogger.lifecycle.debug("Application Will Enter Foreground")
         // DO NOT CALL IMPORTANT LIFECYCLE OPERATIONS FROM HERE, IF ASSOCIATED SCENE OPERATION EXISTS (e.g. sceneDidEnterBackground), USE THAT INSTEAD. These function are inconsistent as should be only used as backups, as scene drive lifecycle takes precedence
     }
 
     func applicationDidEnterBackground(_: UIApplication) {
-        HoundLogger.lifecycle.notice("Application Did Enter Background")
+        HoundLogger.lifecycle.debug("Application Did Enter Background")
         // DO NOT CALL IMPORTANT LIFECYCLE OPERATIONS FROM HERE, IF ASSOCIATED SCENE OPERATION EXISTS (e.g. sceneDidEnterBackground), USE THAT INSTEAD. These function are inconsistent as should be only used as backups, as scene drive lifecycle takes precedence
     }
 
     func applicationWillTerminate(_: UIApplication) {
-        HoundLogger.lifecycle.notice("Application Will Terminate")
+        HoundLogger.lifecycle.debug("Application Will Terminate")
         // DO NOT CALL IMPORTANT LIFECYCLE OPERATIONS FROM HERE, IF ASSOCIATED SCENE OPERATION EXISTS (e.g. sceneDidEnterBackground), USE THAT INSTEAD. These function are inconsistent as should be only used as backups, as scene drive lifecycle takes precedence
         PersistenceManager.didEnterBackground(isTerminating: true)
     }
@@ -74,7 +74,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         let tokenParts = deviceToken.map { data in String(format: "%02.2hhx", data) }
         let token = tokenParts.joined()
 
-        HoundLogger.general.notice("AppDelegate.didRegisterForRemoteNotificationsWithDeviceToken: Registered for remote notifications for token: \(token)")
+        HoundLogger.general.debug("AppDelegate.didRegisterForRemoteNotificationsWithDeviceToken: Registered for remote notifications for token: \(token)")
 
         // If the new deviceToken is different from the saved deviceToken (i.e. there is a new token or there was no token saved), then store it and attempt to update the server
         guard token != UserConfiguration.userNotificationToken else { return }

@@ -15,7 +15,7 @@ enum PersistenceManager {
     static func loadUserDefaults() {
         // MARK: Log Launch
 
-        HoundLogger.general.notice("\n-----Device Info-----\n Model: \(UIDevice.current.model) \n Name: \(UIDevice.current.name) \n System Name: \(UIDevice.current.systemName) \n System Version: \(UIDevice.current.systemVersion)")
+        HoundLogger.general.debug("\n-----Device Info-----\n Model: \(UIDevice.current.model) \n Name: \(UIDevice.current.name) \n System Name: \(UIDevice.current.systemName) \n System Version: \(UIDevice.current.systemVersion)")
 
         // MARK: Save App State Values
 
@@ -25,9 +25,12 @@ enum PersistenceManager {
         else {
             AppVersion.previousAppVersion = nil
         }
+        
+        HoundLogger.general.debug("App Version: \(AppVersion.current.rawValue), Previous App Version: \(AppVersion.previousAppVersion?.rawValue ?? "nil")")
 
         // If the previousAppVersion is less than the oldestCompatibleAppVersion, the user's data is no longer compatible and therefore should be redownloaded.
         if !AppVersion.isCompatible(previous: AppVersion.previousAppVersion) {
+            HoundLogger.general.debug("App version \(AppVersion.previousAppVersion?.rawValue ?? "nil") is no longer compatible with this version of Hound (\(AppVersion.current.rawValue)). Clearing storage to re-download data.")
             if (AppVersion.previousAppVersion ?? .v4_1_0) < AppVersion.v4_2_0 {
                 // account based changes in 4.2.0
                 clearStorageToReloginToAccount()

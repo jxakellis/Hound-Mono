@@ -15,43 +15,43 @@ import UIKit
 
 enum PresentationManager {
     // MARK: - Properties
-
+    
     /// A stack of UIViewControllers that represent the globalPresenter. If a UIViewController becomes eligible to present something, it pushes itself onto the stack. If it becomes ineligible, it removes itself from the stack.
     private(set) static var globalPresenterStack: [UIViewController] = []
     static var lastFromGlobalPresenterStack: UIViewController? {
         return globalPresenterStack.last
     }
-
+    
     /// The UIViewController that is presented by PresentationManager
     private(set) static var currentPresentedViewController: UIViewController? {
         didSet {
-            HoundLogger.general.notice("currentPresentedViewController: \(currentPresentedViewController?.description ?? "none") and its presented on \(lastFromGlobalPresenterStack?.description ?? "none")")
-            HoundLogger.general.notice("globalPresenterStack: \(globalPresenterStack)")
+            HoundLogger.general.debug("currentPresentedViewController: \(currentPresentedViewController?.description ?? "none") and its presented on \(lastFromGlobalPresenterStack?.description ?? "none")")
+            HoundLogger.general.debug("globalPresenterStack: \(globalPresenterStack)")
         }
     }
-
+    
     /// UIAlertController that indicates to the user that the app is currently retrieving information.
     private static let fetchingInformationAlertController: UIAlertController = {
         let fetchingInformationAlertController = UIAlertController(title: "Fetching Information...", message: nil, preferredStyle: .alert)
         fetchingInformationAlertController.view.translatesAutoresizingMaskIntoConstraints = false
-
+        
         let fetchingActivityIndicator = UIActivityIndicatorView(style: .medium)
         fetchingActivityIndicator.translatesAutoresizingMaskIntoConstraints = false
         fetchingActivityIndicator.startAnimating()
-
+        
         fetchingInformationAlertController.view.addSubview(fetchingActivityIndicator)
-
+        
         NSLayoutConstraint.activate([
             fetchingInformationAlertController.view.heightAnchor.constraint(equalToConstant: 90),
             fetchingActivityIndicator.bottomAnchor.constraint(equalTo: fetchingInformationAlertController.view.bottomAnchor, constant: -20),
             fetchingActivityIndicator.centerXAnchor.constraint(equalTo: fetchingInformationAlertController.view.centerXAnchor)
         ])
-
+        
         return fetchingInformationAlertController
     }()
-
+    
     // MARK: Public Global Presenter Management
-
+    
     /// The presenter used for an alert. Sometimes we need to present an alert but the alert to be shown is called from a non UIAlertController class as that is not in the view heirarchy and physically cannot present a view, so this is used instead.
     static func addGlobalPresenterToStack(_ viewController: UIViewController) {
         globalPresenterStack.removeAll { vc in
@@ -61,30 +61,30 @@ enum PresentationManager {
             let isStale = vc.viewIfLoaded?.window == nil
             return isDuplicate || isStale
         }
-
+        
         globalPresenterStack.append(viewController)
-
+        
         if let currentPresentedViewController = currentPresentedViewController, globalPresenterStack.contains(currentPresentedViewController) {
             // This fixes a logical anomoily. If a view controller is presented using PresentationManager, it will become the currentPresentedViewController. This is how we normally treated presented views. However, if this currentPresentedViewController is in the globalPresenterStack, it means it is able to present views itself and is eligible. Therefore, we should unlock the presentation stack by removing it as a currentPresentedViewController and continuing to the next item in the stack.
             self.currentPresentedViewController = nil
             presentNextViewController()
         }
     }
-
+    
     static func removeGlobalPresenterFromStack(_ viewController: UIViewController) {
         globalPresenterStack.removeAll { vc in
             // Remove all matching instances of our global presenter
             vc === viewController
         }
     }
-
+    
     // MARK: - Static Public Enqueue
-
+    
     /// Invokes enqueueAlert(fetchingInformationAlertController). This indicates to the user that the app is currently retrieving information. fetchingInformationAlertController stays until endFetchingInformationIndicator is called
     static func beginFetchingInformationIndicator() {
         enqueueAlert(fetchingInformationAlertController)
     }
-
+    
     /// Dismisses fetchingInformationAlertController.
     static func endFetchingInformationIndicator(completionHandler: (() -> Void)?) {
         guard fetchingInformationAlertController.isBeingDismissed == false else {
@@ -94,7 +94,7 @@ enum PresentationManager {
             }
             return
         }
-
+        
         guard fetchingInformationAlertController.isBeingPresented == false else {
             // We can't dismiss a fetchingInformationAlertController that is already being presented currently. Retry soon, so that we can dismiss the view onces its presented
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
@@ -102,7 +102,7 @@ enum PresentationManager {
             }
             return
         }
-
+        
         guard fetchingInformationAlertController.presentingViewController != nil else {
             // fetchingInformationAlertController isn't being dismissed and it has no presentingViewController, so it is not presented at all.
             viewControllerPresentationQueue.removeAll { vc in
@@ -112,27 +112,27 @@ enum PresentationManager {
             completionHandler?()
             return
         }
-
+        
         fetchingInformationAlertController.dismiss(animated: true) {
             completionHandler?()
         }
     }
-
+    
     static func isViewControllerEnqueued<T: UIViewController>(_: T.Type) -> Bool {
         if currentPresentedViewController is T {
             return true
         }
         return viewControllerPresentationQueue.contains { $0 is T }
     }
-
+    
     static func enqueueViewController(_ viewController: UIViewController, forceToFront: Bool = false) {
         enqueue(viewController, forceToFront: forceToFront)
     }
-
+    
     static func enqueueBanner(title: String, subtitle: String?, style: BannerStyle, onTap: (() -> Void)? = nil) {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedSubtitle = subtitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-
+        
         let duplicateExists = NotificationBannerQueue.default.banners.contains { (banner: BaseNotificationBanner) in
             let bannerTitle = banner.titleLabel?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             if let floatingBanner = banner as? FloatingNotificationBanner {
@@ -142,7 +142,7 @@ enum PresentationManager {
             return bannerTitle == trimmedTitle
         }
         guard duplicateExists == false else { return }
-
+        
         // Reduce the availble styles into a smaller 3 tier group
         // Success
         // Info
@@ -161,7 +161,7 @@ enum PresentationManager {
                 return .success
             }
         }()
-
+        
         // Create a left view image that corresponds to the style selected
         let leftViewImage: HoundImageView? = {
             var image: UIImage?
@@ -177,16 +177,16 @@ enum PresentationManager {
             default:
                 image = UIImage(systemName: "exclamationmark.triangle")
             }
-
+            
             return image == nil ? nil : HoundImageView(image: image)
         }()
-
+        
         leftViewImage?.tintColor = UIColor.white
-
+        
         let banner = FloatingNotificationBanner(title: title, subtitle: subtitle, leftView: leftViewImage, style: style)
         banner.contentMode = .scaleAspectFit
         banner.onTap = onTap
-
+        
         // Select a banner duration that corresponds to the style. A more important style requires a longer duration
         banner.duration = {
             // This is the duration for a title-only banner
@@ -204,7 +204,7 @@ enum PresentationManager {
             default:
                 bannerDuration = successDuration
             }
-
+            
             // If a non-nil and non-blank subtitle was provided, give the user extra reading time
             if let subtitle = subtitle, subtitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
                 // The average person reads at 300 WPM, that is 5 words per second
@@ -214,12 +214,12 @@ enum PresentationManager {
                     character.isWhitespace == false
                 }
                 let extraSubtitleReadingTime = Double(subtitleCharacters.count) * 0.032
-
+                
                 bannerDuration += extraSubtitleReadingTime
             }
             return bannerDuration
         }()
-
+        
         // Select a banner color that corresponds to the style
         banner.backgroundColor = {
             switch style {
@@ -235,20 +235,20 @@ enum PresentationManager {
                 return UIColor.systemGreen
             }
         }()
-
+        
         guard let globalPresenter = PresentationManager.globalPresenterStack.last else {
             HoundLogger.general.error("PresentationManager.enqueueBanner: Unable to present banner, globalPresenterStack is empty")
             return
         }
-
+        
         let topEdgeInset: CGFloat = {
             let safeAreaTop = UIApplication.keyWindow?.safeAreaInsets.top ?? 0.0
-
+            
             // Dynamic Island if top inset is around 54pt (iPhone 14 Pro/15 Pro, etc.)
             let hasDynamicIsland = safeAreaTop > 50.0
             // Notch if top inset is 44pt or more (iPhone X and up)
             let hasNotch = safeAreaTop >= 44.0
-
+            
             let isPortrait: Bool = {
                 if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
                     return windowScene.interfaceOrientation.isPortrait
@@ -256,7 +256,7 @@ enum PresentationManager {
                 return true
             }()
             let navBarHidden = globalPresenter.navigationController?.isNavigationBarHidden ?? true
-
+            
             if hasDynamicIsland, isPortrait, navBarHidden {
                 return 44.0
             }
@@ -271,24 +271,24 @@ enum PresentationManager {
                 return 20.0 // Default fallback
             }
         }()
-
+        
         banner.haptic = !UserConfiguration.isHapticsEnabled
-            ? .none
-            : {
-                switch style {
-                case .success:
-                    return .light
-                case .info:
-                    return .medium
-                case .warning:
-                    return .medium
-                case .danger:
-                    return .heavy
-                default:
-                    return .light
-                }
-            }()
-
+        ? .none
+        : {
+            switch style {
+            case .success:
+                return .light
+            case .info:
+                return .medium
+            case .warning:
+                return .medium
+            case .danger:
+                return .heavy
+            default:
+                return .light
+            }
+        }()
+        
         banner.show(
             // using default queuePosition: ,
             // using default bannerPosition: ,
@@ -306,43 +306,33 @@ enum PresentationManager {
             shadowEdgeInsets: .zero
         )
     }
-
+    
     static func enqueueAlert(_ alertController: UIAlertController, forceToFront: Bool = false) {
         // We are unable to change .preferredStyle and if its not .alert (and we queue the alert) then we could crash
         guard alertController.preferredStyle == .alert else { return }
-
+        
         enqueue(alertController, forceToFront: forceToFront)
     }
-
+    
     static func enqueueActionSheet(_ alertController: UIAlertController, sourceView: UIView) {
         // We are unable to change .preferredStyle and if its not .actionSheet (and we queue the alert) then we could crash
         guard alertController.preferredStyle == .actionSheet else { return }
-
+        
         // This is needed for iPad, otherwise it will crash
         if UIDevice.current.userInterfaceIdiom == .pad {
             alertController.popoverPresentationController?.sourceView = sourceView
             alertController.popoverPresentationController?.sourceRect = sourceView.bounds
             alertController.popoverPresentationController?.permittedArrowDirections = [.up, .down]
         }
-
+        
         enqueue(alertController, forceToFront: false)
     }
-
+    
     // MARK: - Private Internal Queue
-
+    
     private static var viewControllerPresentationQueue: [UIViewController] = []
-
+    
     private static func enqueue(_ viewController: UIViewController, forceToFront: Bool) {
-        // All presentation work must occur on the main thread. If this method is
-               // invoked from a background thread (which can happen from network
-               // callbacks), dispatch it back to the main queue before proceeding.
-               guard Thread.isMainThread else {
-                   DispatchQueue.main.async {
-                       enqueue(viewController, forceToFront: forceToFront)
-                   }
-                   return
-               }
-
         // Make sure that the alertController that is being queued isn't already presented or in the queue
         guard currentPresentedViewController !== viewController, !viewControllerPresentationQueue.contains(where: { vc in
             vc === viewController
@@ -350,7 +340,7 @@ enum PresentationManager {
             // Don't call presentNextViewController() as queue didn't change
             return
         }
-
+        
         guard let alarmAlertController = viewController as? HoundAlarmAlertController else {
             // Not dealing with an alarmAlertController, can append alertController to queue
             if forceToFront {
@@ -362,37 +352,37 @@ enum PresentationManager {
             presentNextViewController()
             return
         }
-
+        
         // User attempted to pass an HoundAlarmAlertController that hasn't been setup and is therefore invalid
         guard alarmAlertController.dogUUID != nil, alarmAlertController.reminders != nil else {
             // Don't call presentNextViewController() as queue didn't change
             return
         }
-
+        
         // If we are dealing with an HoundAlarmAlertController, then attempt to absorb it into the currentPresentedViewController.
         if let presentedAlarmAlertController = (currentPresentedViewController as? HoundAlarmAlertController), presentedAlarmAlertController.absorb(alarmAlertController) {
             // currentPresentedViewController is an HoundAlarmAlertController and we were able to absorb alarmAlertController into it. Therefore, discard alarmAlertController.
             // Don't call presentNextViewController() as queue didn't change
             return
         }
-
+        
         // alarmAlertController couldn't be absorbed into currentPresentedViewController, therefore try absorbing it into other items in queue.
         for viewControllerInQueue in viewControllerPresentationQueue {
             guard let alarmAlertControllerInQueue = viewControllerInQueue as? HoundAlarmAlertController else {
                 // viewControllerInQueue isn't an HoundAlarmAlertController and cannot absorb anything. or it is but wasn't able to be combined with alarmAlertController
                 continue
             }
-
+            
             guard alarmAlertControllerInQueue.absorb(alarmAlertController) else {
                 // alarmAlertControllerInQueue wasn't able to absorb alarmAlertController
                 continue
             }
-
+            
             // alarmAlertControllerInQueue was able to successfully absorb alarmAlertController. Discard alarmAlertController
             // Don't call presentNextViewController() as queue didn't change
             return
         }
-
+        
         // Couldn't absorb alarmAlertController with any pre-existing ViewController, therefore append it to queue
         if forceToFront {
             viewControllerPresentationQueue.insert(viewController, at: 0)
@@ -402,11 +392,11 @@ enum PresentationManager {
         }
         presentNextViewController()
     }
-
+    
     private static func presentNextViewController() {
         // Check that PresentationManager itself is eligible to present another alert. This means the queue has another controller to present and there isn't a ViewController currently presented
         guard let nextPresentedViewController = viewControllerPresentationQueue.first, currentPresentedViewController == nil else { return }
-
+        
         // Check that the globalPresenter can present sometime currently. If not, enter a loop until it can. These temporary conditions normally resolve themselves.
         guard let globalPresenter = PresentationManager.globalPresenterStack.last,
               globalPresenter.isBeingPresented == false,
@@ -426,29 +416,20 @@ enum PresentationManager {
             return
         }
         
-        globalPresenter.present(nextPresentedViewController, animated: true) {
-            guard nextPresentedViewController.presentingViewController != nil else {
-                DispatchQueue.main.async {
-                    self.presentNextViewController()
-                }
-                return
-            }
-            
-            viewControllerPresentationQueue.removeFirst()
-            currentPresentedViewController = nextPresentedViewController
-            
-            observeCurrentPresentedViewControllerIsBeingDismissed(
-                previousIsBeingDismissed: nextPresentedViewController.isBeingDismissed
-            )
-        }
+        viewControllerPresentationQueue.removeFirst()
+        currentPresentedViewController = nextPresentedViewController
+        
+        globalPresenter.present(nextPresentedViewController, animated: true)
+        
+        observeCurrentPresentedViewControllerIsBeingDismissed(previousIsBeingDismissed: nextPresentedViewController.isBeingDismissed)
     }
-
+    
     /// currentPresentedViewController.isBeingDismissed is not KVO compliant. Therefore, we must perform a loop that continuously checks the property. Once the previousIsBeingDismissed is true and the current is false, we know the view has completed
     private static func observeCurrentPresentedViewControllerIsBeingDismissed(previousIsBeingDismissed: Bool) {
         guard let currentPresentedViewController = currentPresentedViewController else { return }
-
+        
         let currentIsBeingDismissed = currentPresentedViewController.isBeingDismissed
-
+        
         guard currentPresentedViewController.isBeingPresented == false else {
             // If currentPresentedViewController is still in the process of being presented, we cannot analyze it to see if its being dismissed,
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
@@ -456,7 +437,7 @@ enum PresentationManager {
             }
             return
         }
-
+        
         guard previousIsBeingDismissed == true, currentIsBeingDismissed == false else {
             // The currentPresentedViewController has not been dismissed. Keep rechecking until it has been.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
@@ -464,15 +445,15 @@ enum PresentationManager {
             }
             return
         }
-
+        
         // If currentPresentedViewController was being dismissed and now its not (indicating it was dismissed), then it is no longer the currentPresentedViewController
         // If currentPresentedViewController has no presentingViewController (indicating it was never presented), then it is no longer the currentPresentedViewController
-
+        
         // If there are any copies of the dismissed VC in the queue, remove them
         viewControllerPresentationQueue.removeAll { vc in
             self.currentPresentedViewController === vc
         }
-
+        
         self.currentPresentedViewController = nil
         presentNextViewController()
     }

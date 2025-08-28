@@ -223,7 +223,7 @@ enum RequestUtils {
         let progress = Progress(totalUnitCount: 1)
         DispatchQueue.global(qos: .userInitiated).async {
             let startTask: (URLRequest) -> Progress = { req in
-                HoundLogger.apiRequest.notice("\(req.httpMethod ?? Constant.Visual.Text.unknownText) Request for \(req.url?.description ?? Constant.Visual.Text.unknownText)")
+                HoundLogger.apiRequest.debug("\(req.httpMethod ?? Constant.Visual.Text.unknownText) Request for \(req.url?.description ?? Constant.Visual.Text.unknownText)")
                 let task = session.dataTask(with: req) { data, resp, err in
                     handleNetworkResponse(
                         originalRequest: originalRequest,
@@ -376,7 +376,7 @@ enum RequestUtils {
         // 2xx → decode success envelope (or fail gracefully)
         do {
             let envelope = try HoundJSON.decoder.decode(ResponseBodyEnvelope<T>.self, from: data)
-            HoundLogger.apiResponse.notice("Success \(request.httpMethod ?? Constant.Visual.Text.unknownText) Response for \(request.url?.description ?? Constant.Visual.Text.unknownText)")
+            HoundLogger.apiResponse.debug("Success \(request.httpMethod ?? Constant.Visual.Text.unknownText) Response for \(request.url?.description ?? Constant.Visual.Text.unknownText)")
             DispatchQueue.main.async {
                 completion(ResponseResult(status: .successResponse, envelope: envelope, houndError: nil))
             }

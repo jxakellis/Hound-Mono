@@ -34,6 +34,10 @@ enum ShowBonusInformationManager {
                 return
             }
         }
+        else {
+            // dont show for fresh installs
+            return
+        }
 
         // make sure we haven't shown the release notes for this version before
         guard LocalConfiguration.localAppVersionsWithReleaseNotesShown.contains(AppVersion.current) == false else { return }

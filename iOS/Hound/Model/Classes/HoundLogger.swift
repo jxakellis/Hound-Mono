@@ -39,14 +39,14 @@ struct HoundLogger {
         let time = Date().houndFormatted(Self.timeFormat, displayTimeZone: TimeZone.current)
         return "\(time) [\(category)] \(message)"
     }
-    
-    func notice(_ message: String) {
-        let formatted = formattedMessage(message)
-        print(formatted)
-        if forwardToLogger {
-            logger.notice("\(message)")
-        }
-    }
+
+//    func notice(_ message: String) {
+//        let formatted = formattedMessage(message)
+//        print(formatted)
+//        if forwardToLogger {
+//            logger.notice("\(message)")
+//        }
+//    }
     
     func debug(_ message: String) {
         let formatted = formattedMessage(message)
@@ -61,14 +61,6 @@ struct HoundLogger {
         print(formatted)
         if forwardToLogger {
             logger.error("\(message)")
-        }
-    }
-    
-    func fault(_ message: String) {
-        let formatted = formattedMessage(message)
-        print(formatted)
-        if forwardToLogger {
-            logger.fault("\(message)")
         }
     }
     

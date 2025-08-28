@@ -163,8 +163,6 @@ final class MainTabBarController: HoundTabBarController,
         tabBar.isTranslucent = true
         navigationController?.navigationBar.isTranslucent = true
 
-        HoundLogger.lifecycle.notice("Version: \(AppVersion.current)")
-
         logsViewController.setup(delegate: self)
         logsViewController.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
 

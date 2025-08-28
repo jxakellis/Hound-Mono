@@ -18,13 +18,15 @@ class HoundError: Error {
 
     /// If a HoundError is generated, a banner is shown for it, and the user taps the banner, this is the action that will be taken (after the banner is tapped).
     private(set) var onTap: () -> Void
+    private(set) var canAlert: Bool
 
     // MARK: - Main
 
-    init(name: String, description: String, onTap: (() -> Void)?) {
+    init(name: String, description: String, onTap: (() -> Void)?, canAlert: Bool = true) {
         self.name = name
         self.description = description
         let userId = UserInformation.userId
+        self.canAlert = canAlert
 
         /// If onTap isn't specified, this is the default action to take.
         let defaultOnTap: (() -> Void) = {
@@ -51,6 +53,11 @@ class HoundError: Error {
     /// Alerts the user to this error. If the error is an appVersionOutdated error, presents a undismissable alert to update the app (bricking Hound until they update). Otherwise, presents a banner about the error
     func alert() {
         HoundLogger.general.error("HoundError.alert(): Alerting user for error: \(description)")
+        
+        guard canAlert else {
+            HoundLogger.general.debug("HoundError.alert(): Not alerting user because canAlert is false")
+            return
+        }
 
         guard name != Constant.Error.GeneralResponseError.appVersionOutdated(requestId: -1).name else {
             guard PresentationManager.isViewControllerEnqueued(AppVersionOutdatedVC.self) == false else { return }
@@ -80,7 +87,7 @@ final class HoundServerError: HoundError {
 
     // MARK: - Main
 
-    init(name: String, description: String, onTap: (() -> Void)?, requestId: Int) {
+    init(name: String, description: String, onTap: (() -> Void)?, canAlert: Bool = true, requestId: Int) {
         self.requestId = requestId
         let userId = UserInformation.userId
 
@@ -101,6 +108,6 @@ final class HoundServerError: HoundError {
             PresentationManager.enqueueAlert(errorInformationAlertController)
         }
 
-        super.init(name: name, description: description, onTap: onTap ?? defaultOnTap)
+        super.init(name: name, description: description, onTap: onTap ?? defaultOnTap, canAlert: canAlert)
     }
 }

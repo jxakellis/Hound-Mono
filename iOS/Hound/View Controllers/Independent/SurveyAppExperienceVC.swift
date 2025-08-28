@@ -171,7 +171,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
 
             // Delay this call slightly so that current ui elements have time to complete
             DispatchQueue.main.async {
-                HoundLogger.general.notice("SurveyAppExperienceVC.didTapSubmit: Asking user to rate Hound")
+                HoundLogger.general.debug("SurveyAppExperienceVC.didTapSubmit: Asking user to rate Hound")
 
                 if #available(iOS 16, *) {
                     AppStore.requestReview(in: window)

@@ -370,6 +370,7 @@ public enum ErrorConstant {
                 name: "PermissionResponseError.tokenExpired",
                 description: "Your authentication token expired. Refreshing…",
                 onTap: nil,
+                canAlert: false,
                 requestId: requestId
             )
         }
