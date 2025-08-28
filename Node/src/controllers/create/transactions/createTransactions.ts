@@ -140,6 +140,20 @@ async function upsertTransactionIfValid(
   );
 
   await createTransactionLinkIfNotExists(databaseConnection, transactionId, userId, family.familyId);
+}
+
+async function upsertTransactionForAppStoreServerNotif(
+  databaseConnection: Queryable,
+  userId: string,
+  renewalInfo: JWSRenewalInfoDecodedPayload | undefined,
+  transactionInfo: JWSTransactionDecodedPayload,
+): Promise<void> {
+  await upsertTransactionIfValid(
+    databaseConnection,
+    userId,
+    renewalInfo,
+    transactionInfo,
+  );
   await clearRenewalStatusFromOldTransactions(databaseConnection, userId);
 }
 
@@ -169,6 +183,7 @@ async function upsertTransactionForAppStoreReceiptURL(databaseConnection: Querya
   ));
 
   await Promise.all(promises);
+  await clearRenewalStatusFromOldTransactions(databaseConnection, userId);
 }
 
-export { upsertTransactionIfValid, upsertTransactionForAppStoreReceiptURL };
+export { upsertTransactionForAppStoreServerNotif, upsertTransactionForAppStoreReceiptURL };

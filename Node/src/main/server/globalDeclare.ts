@@ -19,6 +19,7 @@ declare module 'express-serve-static-core' {
             requestId?: number
             databaseConnection?: PoolConnection
             hasActiveDatabaseTransaction: boolean
+            numberOfQueries?: number
             authenticated: {
                 authUserId?: string
                 authFamilyId?: string

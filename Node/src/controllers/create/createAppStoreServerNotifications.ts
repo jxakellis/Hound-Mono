@@ -12,7 +12,7 @@ import { validateSignedPayload } from '../../main/tools/appStoreConnectAPI/valid
 
 import { getTransactionUserId } from '../get/transactions/getTransactions.js';
 
-import { upsertTransactionIfValid } from './transactions/createTransactions.js';
+import { upsertTransactionForAppStoreServerNotif } from './transactions/createTransactions.js';
 
 import { type Queryable, databaseQuery } from '../../main/database/databaseQuery.js';
 import { type AppStoreServerNotificationsRow, appStoreServerNotificationsColumns } from '../../main/types/rows/AppStoreServerNotificationsRow.js';
@@ -284,7 +284,7 @@ async function createASSNForSignedPayload(databaseConnection: Queryable, signedP
     return;
   }
 
-  await upsertTransactionIfValid(
+  await upsertTransactionForAppStoreServerNotif(
     databaseConnection,
     userId,
     renewalInfo,
