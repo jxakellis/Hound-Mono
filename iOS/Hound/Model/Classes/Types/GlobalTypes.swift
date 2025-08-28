@@ -70,7 +70,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     /// Load all of the LocalConfiguration variables and the globalGlobalTypes from the specified UserDefaults
     static func retrieve() {
         guard let dataGlobalTypes = UserDefaults.standard.data(forKey: Constant.Key.globalTypes.rawValue) else {
-            HoundLogger.general.error("GlobalTypes.load: No data found for globalTypes in UserDefaults")
+            HoundLogger.general.error("GlobalTypes.persist: No data found for globalTypes in UserDefaults")
             GlobalTypes.reset()
             return
         }
@@ -81,12 +81,12 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
                 GlobalTypes.shared = globalTypes
             }
             else {
-                HoundLogger.general.error("GlobalTypes.load: Failed to decode globalTypes with unarchiver")
+                HoundLogger.general.error("GlobalTypes.persist: Failed to decode globalTypes with unarchiver")
                 GlobalTypes.reset()
             }
         }
         catch {
-            HoundLogger.general.error("GlobalTypes.load: Failed to unarchive globalTypes: \(error)")
+            HoundLogger.general.error("GlobalTypes.persist: Failed to unarchive globalTypes: \(error)")
             GlobalTypes.reset()
         }
     }
