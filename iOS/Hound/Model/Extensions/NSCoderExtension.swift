@@ -112,34 +112,39 @@ extension NSCoder {
         guard containsValue(forKey: key) else { return nil }
         return decodeObject(of: [NSString.self], forKey: key) as? String
     }
-
+    
+    func decodeOptionalData(forKey key: String) -> Data? {
+        guard containsValue(forKey: key) else { return nil }
+        return decodeObject(of: NSData.self, forKey: key) as Data?
+    }
+    
     /// Decodes an optional object that conforms to `NSSecureCoding`.
     func decodeOptionalObject<T: NSSecureCoding & NSObject>(of type: T.Type, forKey key: String) -> T? {
         guard containsValue(forKey: key) else { return nil }
         return decodeObject(of: type, forKey: key)
     }
-
+    
     /// Overload for decoding optional `Date` values.
     ///
-    /// `Date` is a struct and does not conform to `NSSecureCoding`, but
-    /// `NSDate` does. We decode as `NSDate` and bridge it back to `Date` so the
-    /// call site can simply specify `Date.self`.
+    /// `Date` is a struct and does not conform to `NSSecureCoding`, but `NSDate` does.
+    /// We decode as `NSDate` and bridge back to `Date`.
     func decodeOptionalObject(of type: Date.Type, forKey key: String) -> Date? {
-        return containsValue(forKey: key) ? decodeObject(of: NSDate.self, forKey: key) as Date? : nil
+        containsValue(forKey: key) ? (decodeObject(of: NSDate.self, forKey: key) as Date?) : nil
     }
     
     func decodeOptionalArray<T: NSSecureCoding & NSObject>(of type: T.Type, forKey key: String) -> [T]? {
-        return containsValue(forKey: key) ? decodeObject(of: [NSArray.self, type], forKey: key) as? [T] : nil
+        guard containsValue(forKey: key) else { return nil }
+        return decodeObject(of: [NSArray.self, type], forKey: key) as? [T]
     }
-
+    
     func decodeOptionalSet<T: NSSecureCoding & NSObject & Hashable>(of type: T.Type, forKey key: String) -> Set<T>? {
-        if let array: [T] = decodeOptionalArray(of: type, forKey: key) {
-            return Set(array)
-        }
-        return nil
+        guard let array: [T] = decodeOptionalArray(of: type, forKey: key) else { return nil }
+        return Set(array)
     }
-
+    
     func decodeOptionalDictionary<V: NSSecureCoding & NSObject>(of valueType: V.Type, forKey key: String) -> [String: V]? {
-        return containsValue(forKey: key) ? decodeObject(of: [NSDictionary.self, NSString.self, valueType], forKey: key) as? [String: V] : nil
+        guard containsValue(forKey: key) else { return nil }
+        return decodeObject(of: [NSDictionary.self, NSString.self, valueType], forKey: key) as? [String: V]
     }
+    
 }
