@@ -6,7 +6,8 @@ async function getTransactionLinksForTransactionIds(
   databaseConnection: Queryable,
   transactionIds: number[],
 ): Promise<TransactionLinksRow[]> {
-  if (transactionIds.length === 0) {
+  const uniqueTransactionIds = Array.from(new Set(transactionIds));
+  if (uniqueTransactionIds.length === 0) {
     return [];
   }
   const results = await databaseQuery<TransactionLinksRow[]>(
@@ -14,7 +15,7 @@ async function getTransactionLinksForTransactionIds(
     `SELECT ${transactionLinksColumns}
            FROM transactionLinks tl
           WHERE tl.transactionId IN (?)`,
-    [transactionIds],
+    [uniqueTransactionIds],
   );
   return results;
 }

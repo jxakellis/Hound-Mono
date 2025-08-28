@@ -8,8 +8,16 @@ import {
   getTransactionLinksForUserId,
 } from '../../get/transactions/getTransactionLinks.js';
 
-async function createTransactionLinksIfNotExists(databaseConnection: Queryable, transactionIds: number[], userId: string, familyId: string): Promise<void> {
-  const existingLinks = await getTransactionLinksForTransactionIds(databaseConnection, transactionIds);
+async function createTransactionLinksIfNotExists(
+  databaseConnection: Queryable,
+  transactionIds: number[],
+  userId: string,
+  familyId: string,
+): Promise<void> {
+  if (transactionIds.length === 0) return;
+  const uniqueTransactionIds = Array.from(new Set(transactionIds));
+
+  const existingLinks = await getTransactionLinksForTransactionIds(databaseConnection, uniqueTransactionIds);
 
   const family = await getFamilyForUserId(databaseConnection, userId);
   if (family === undefined || family === null || family.familyHeadUserId !== userId || family.familyId !== familyId) {
@@ -56,13 +64,9 @@ async function createTransactionLinksIfNotExists(databaseConnection: Queryable, 
 
   const existingTransactionIds = new Set<number>(existingLinks.map((el) => el.transactionId));
 
-  const params2D: SQLPrimitiveType[][] = transactionIds
+  const params2D: SQLPrimitiveType[][] = uniqueTransactionIds
     .filter((tId) => !existingTransactionIds.has(tId))
-    .map((transactionId) => [
-      transactionId,
-      userId,
-      familyId,
-    ]);
+    .map((transactionId) => [transactionId, userId, familyId]);
 
   if (params2D.length === 0) return;
 
