@@ -15,7 +15,7 @@ import UIKit
 
 private func onMain(_ work: @escaping () -> Void) {
     if Thread.isMainThread { work() }
- else { DispatchQueue.main.async(execute: work) }
+    else { DispatchQueue.main.async(execute: work) }
 }
 
 private struct WeakBox<T: AnyObject> {
@@ -84,7 +84,6 @@ private final class GlobalPresenterStack {
     }
 }
 
-// Builds and shows banners with safe-area aware insets.
 private enum BannerFactory {
     static func showBanner(
         title: String,
@@ -319,39 +318,54 @@ public final class PresentationManager {
     ) {
         onMain {
             _ = self.presenterStack.clean()
-
+            
             // Fast-path: if Destination is already the one being shown or queued, we're done.
             if self.currentPresentedViewController is Destination { completion?(); return }
             if self.isViewControllerEnqueued(Destination.self) { completion?(); return }
-
-            // Determine a sensible starting point (top-most currently shown VC or last presenter).
-            // We'll scan *upward* via presentingViewController to find the nearest hit: Check or Destination.
-            let start: UIViewController? = self.currentPresentedViewController ?? self.presenterStack.last
-            guard let startVC = start else {
+            
+            // Pick a stable anchor to start the upward walk:
+            // - If an alert is on top, use its presenter (alerts can report nil presenters during transitions).
+            // - If current is being dismissed, fall back to the last known presenter.
+            let anchor: UIViewController? = {
+                if let current = self.currentPresentedViewController {
+                    if let alert = current as? UIAlertController {
+                        return alert.presentingViewController ?? self.presenterStack.last
+                    }
+                    if current.isBeingDismissed { return self.presenterStack.last }
+                    return current
+                }
+                return self.presenterStack.last
+            }()
+            
+            guard let startVC = anchor else {
                 // No visible stack—just ensure Destination exists.
                 self.enqueue(Destination.init(), forceToFront: true)
                 completion?()
                 return
             }
-
+            
             // Walk the modal chain upward to find the first match (closest to the top).
             var walker: UIViewController? = startVC
             var firstDestination: UIViewController?
             var firstCheck: UIViewController?
-
+            
             while let cur = walker {
                 // barrier encountered first → stop scanning
+                // TODO BUG WITH WALKER LOGIC
+                // if current presented vc is a alter controller (e.g. the fetching alert controller), then presentingViewController is nil. thus we never walk through the hierarchy
+                // currentPresentedViewController: <UIAlertController: 0x103018200> on <Hound.SettingsFamilyVC: 0x1048ec600>
+                // 15:57:21 [General] globalPresenterStack(live): [<Hound.ServerSyncVC: 0x103021e00>, <Hound.HoundIntroductionVC: 0x10312fc00>, <Hound.SettingsPagesTableVC: 0x103169a00>, <Hound.MainTabBarController: 0x103159000>, <Hound.SettingsFamilyVC: 0x1048ec600>]
                 if firstCheck == nil, cur is Check { firstCheck = cur; break }
                 if firstDestination == nil, cur is Destination { firstDestination = cur; break }
                 walker = cur.presentingViewController
             }
-
+            
             // If the barrier (Check) is found first → do nothing (do not dismiss it).
             if firstCheck != nil {
                 completion?()
                 return
             }
-
+            
             // If Destination found first → dismiss from that ancestor to reveal it.
             if let destAncestor = firstDestination {
                 // If a transition is in-flight, chain after it to avoid racing UIKit.
@@ -365,7 +379,7 @@ public final class PresentationManager {
                 }
                 return
             }
-
+            
             // Neither found (no barrier and no existing Destination) → create one.
             self.enqueue(Destination.init(), forceToFront: true)
             completion?()
@@ -552,7 +566,7 @@ public final class PresentationManager {
         }
         
         if forceToFront { queue.insert(vc, at: 0) }
- else { queue.append(vc) }
+        else { queue.append(vc) }
         presentNext()
     }
     

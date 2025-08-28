@@ -71,7 +71,11 @@ class HoundTabBarController: UITabBarController, HoundUIProtocol, HoundUIKitProt
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        if eligibleForGlobalPresenter {
+        // Only remove from the global presenter stack when this view controller
+        // is actually being dismissed or moved away. Presenting another view
+        // controller triggers `viewDidDisappear` on the presenter even though
+        // it remains part of the hierarchy
+        if eligibleForGlobalPresenter, isBeingDismissed || isMovingFromParent {
             PresentationManager.removeGlobalPresenterFromStack(self)
         }
     }
