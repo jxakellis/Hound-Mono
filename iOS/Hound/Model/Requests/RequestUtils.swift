@@ -321,7 +321,7 @@ enum RequestUtils {
                         }
                         else {
                             PersistenceManager.clearStorageToReloginToAccount()
-                            PresentationManager.lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+                            ServerLoginIntroductionVC.forceLoginFlow()
 
                             let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
                             logFailure(request: request, envelope: envelope)
@@ -337,7 +337,7 @@ enum RequestUtils {
                     return
                 case .invalidSignInMethod:
                     PersistenceManager.clearStorageToReloginToAccount()
-                    PresentationManager.lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+                    ServerLoginIntroductionVC.forceLoginFlow()
 
                     let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
                     logFailure(request: request, envelope: envelope)
@@ -436,11 +436,11 @@ enum RequestUtils {
     private static func autoHandleSideEffects(for houndError: HoundError) {
         if houndError.name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
             PersistenceManager.clearStorageToReloginToAccount()
-            PresentationManager.lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+            ServerLoginIntroductionVC.forceLoginFlow()
         }
         else if houndError.name == Constant.Error.PermissionResponseError.noFamily(requestId: -1).name {
             PersistenceManager.clearStorageToRejoinFamily()
-            PresentationManager.lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+            ServerLoginIntroductionVC.forceLoginFlow()
         }
         else if houndError.name == Constant.Error.FamilyResponseError.deletedDog(requestId: -1).name ||
             houndError.name == Constant.Error.FamilyResponseError.deletedLog(requestId: -1).name ||

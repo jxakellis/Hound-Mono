@@ -333,6 +333,16 @@ enum PresentationManager {
     private static var viewControllerPresentationQueue: [UIViewController] = []
 
     private static func enqueue(_ viewController: UIViewController, forceToFront: Bool) {
+        // All presentation work must occur on the main thread. If this method is
+               // invoked from a background thread (which can happen from network
+               // callbacks), dispatch it back to the main queue before proceeding.
+               guard Thread.isMainThread else {
+                   DispatchQueue.main.async {
+                       enqueue(viewController, forceToFront: forceToFront)
+                   }
+                   return
+               }
+
         // Make sure that the alertController that is being queued isn't already presented or in the queue
         guard currentPresentedViewController !== viewController, !viewControllerPresentationQueue.contains(where: { vc in
             vc === viewController
@@ -415,13 +425,22 @@ enum PresentationManager {
             }
             return
         }
-
-        viewControllerPresentationQueue.removeFirst()
-        currentPresentedViewController = nextPresentedViewController
-
-        globalPresenter.present(nextPresentedViewController, animated: true)
-
-        observeCurrentPresentedViewControllerIsBeingDismissed(previousIsBeingDismissed: nextPresentedViewController.isBeingDismissed)
+        
+        globalPresenter.present(nextPresentedViewController, animated: true) {
+            guard nextPresentedViewController.presentingViewController != nil else {
+                DispatchQueue.main.async {
+                    self.presentNextViewController()
+                }
+                return
+            }
+            
+            viewControllerPresentationQueue.removeFirst()
+            currentPresentedViewController = nextPresentedViewController
+            
+            observeCurrentPresentedViewControllerIsBeingDismissed(
+                previousIsBeingDismissed: nextPresentedViewController.isBeingDismissed
+            )
+        }
     }
 
     /// currentPresentedViewController.isBeingDismissed is not KVO compliant. Therefore, we must perform a loop that continuously checks the property. Once the previousIsBeingDismissed is true and the current is false, we know the view has completed

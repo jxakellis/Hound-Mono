@@ -50,11 +50,6 @@ async function validateAndAttachUserId(req: express.Request, res: express.Respon
         throw new HoundError('session invalid', validateAndAttachUserId, ERROR_CODES.PERMISSION.INVALID.SESSION, error);
       }
 
-      // TODO TEMP
-      if ([1].includes(1)) {
-        throw new HoundError('token expired', validateAndAttachUserId, ERROR_CODES.PERMISSION.TOKEN.EXPIRED, null);
-      }
-
       const dict = formatDict(decoded);
       const userId = formatUnknownString(dict?.['userId']);
       if (userId === undefined) {
