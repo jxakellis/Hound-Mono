@@ -14,8 +14,6 @@ protocol LogTVCDelegate: AnyObject {
     func shouldShowLogLikes(log: Log)
 }
 
-// TODO UI add double tap to like for the entire log cell. this should invoke te same code and work the same as if the user just tapped the like button
-
 private final class LogLikeSpacerCVC: UICollectionViewCell {
     private var widthConstraint: Constraint?
     private var heightConstraint: Constraint?
@@ -230,7 +228,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         button.addGestureRecognizer(longPressGesture)
         return button
     }()
-    
+
     private lazy var infoBubbleCollectionView: UICollectionView = {
         let layout = HoundLeftAlignedCollectionViewFlowLayout()
         layout.minimumInteritemSpacing = Constant.Constraint.Spacing.contentIntraHori
@@ -246,8 +244,16 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         collectionView.isUserInteractionEnabled = false
         collectionView.dataSource = self
         collectionView.delegate = self
-        
+
         return collectionView
+    }()
+
+    private lazy var doubleTapToLikeGesture: UITapGestureRecognizer = {
+        let gesture = UITapGestureRecognizer(target: self, action: #selector(handleDoubleTapToLike(_:)))
+        gesture.numberOfTapsRequired = 2
+        gesture.cancelsTouchesInView = true
+        gesture.delaysTouchesBegan = true
+        return gesture
     }()
     
     @objc private func handleLikeButtonLongPress(_ gesture: UILongPressGestureRecognizer) {
@@ -255,6 +261,11 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         guard let log = log else { return }
         HapticsManager.selectionChanged()
         delegate?.shouldShowLogLikes(log: log)
+    }
+
+    @objc private func handleDoubleTapToLike(_ gesture: UITapGestureRecognizer) {
+        guard gesture.state == .ended else { return }
+        likeButton.sendActions(for: .touchUpInside)
     }
     
     // MARK: - Properties
@@ -393,6 +404,16 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         containerView.addSubview(topStack)
         containerView.addSubview(infoBubbleCollectionView)
         containerView.addSubview(likeButton)
+        containerView.addGestureRecognizer(doubleTapToLikeGesture)
+    }
+
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        guard let tableView = closestTableView else { return }
+        tableView.gestureRecognizers?
+            .compactMap { $0 as? UITapGestureRecognizer }
+            .filter { $0.numberOfTapsRequired == 1 }
+            .forEach { $0.require(toFail: doubleTapToLikeGesture) }
     }
     
     private func remakeLikeButtonConstraints() {

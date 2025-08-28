@@ -11,8 +11,6 @@ import UIKit
 
 final class DogsReminderTVC: HoundTableViewCell {
     // TODO: VISUAL add back animations for when TVCs are selected. reminder, log, etc... its tricky because it shouldnt select the whole cell (we are offset by abshori on each side) but we cant also make the table view inset b/c then when you swipe to delete, then it will look weird and not start from the edge of the screen. is there a way to isnet cells so the swipe to delete/interact starts at the edge of ths screen but the actual content inside is inset (and the deafult selection animation looks fine?).
-    
-    // TODO VISUAL add an indicator if the reminder is currently skipping. it should be the two litle triangles that indicate skipping / fast forward. 
 
     // MARK: - Elements
 
@@ -97,10 +95,10 @@ final class DogsReminderTVC: HoundTableViewCell {
         return imageView
     }()
 
-    private let timeZoneIndicatorImageView: HoundImageView = {
+    private let skippingIndicatorImageView: HoundImageView = {
         let imageView = HoundImageView()
 
-        imageView.image = UIImage(systemName: "globe")
+        imageView.image = UIImage(systemName: "forward")
         imageView.tintColor = UIColor.systemGray4
 
         return imageView
@@ -150,7 +148,10 @@ final class DogsReminderTVC: HoundTableViewCell {
             )
 
         notificationBellImageView.isHidden = !shouldShowBell
-        timeZoneIndicatorImageView.isHidden = !reminder.reminderIsEnabled || !reminder.usesTimeZone || UserConfiguration.timeZone.identifier == reminder.reminderTimeZone.identifier
+        let isSkipping =
+            (reminder.reminderType == .weekly && reminder.weeklyComponents.isSkipping) ||
+            (reminder.reminderType == .monthly && reminder.monthlyComponents.isSkipping)
+        skippingIndicatorImageView.isHidden = !reminder.reminderIsEnabled || !isSkipping
 
         reloadNextAlarmLabel()
     }
@@ -174,7 +175,7 @@ final class DogsReminderTVC: HoundTableViewCell {
 
         nextAlarmLabel.attributedText = {
             let message = NSMutableAttributedString(
-                string: reminder.snoozeComponents.isSnoozing ? "Snoozing: " : "Remind In: ",
+                string: reminder.snoozeComponents.isSnoozing ? "Snoozing: " : "Remind: ",
                 attributes: [.font: Constant.Visual.Font.emphasizedSecondaryRegularLabel]
             )
 
@@ -194,7 +195,7 @@ final class DogsReminderTVC: HoundTableViewCell {
         containerView.addSubview(labelStack)
         containerView.addSubview(chevronImageView)
         containerView.addSubview(notificationBellImageView)
-        containerView.addSubview(timeZoneIndicatorImageView)
+        containerView.addSubview(skippingIndicatorImageView)
     }
 
     override func setupConstraints() {
@@ -243,11 +244,11 @@ final class DogsReminderTVC: HoundTableViewCell {
             make.width.equalTo(notificationBellImageView.snp.height)
         }
 
-        timeZoneIndicatorImageView.snp.makeConstraints { make in
+        skippingIndicatorImageView.snp.makeConstraints { make in
             make.centerX.equalTo(chevronImageView.snp.centerX)
             make.centerY.equalTo(nextAlarmLabel.snp.centerY)
             make.height.equalTo(chevronImageView.snp.height)
-            make.width.equalTo(timeZoneIndicatorImageView.snp.height)
+            make.width.equalTo(skippingIndicatorImageView.snp.height)
         }
     }
 }

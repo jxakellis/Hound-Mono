@@ -86,21 +86,21 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
         return imageView
     }()
 
-    private let differentTimeZoneIndicator: HoundImageView = {
-        let imageView = HoundImageView()
-
-        imageView.image = UIImage(systemName: "globe")
-        imageView.tintColor = UIColor.systemGray4
-
-        return imageView
-    }()
+//    private let differentTimeZoneIndicator: HoundImageView = {
+//        let imageView = HoundImageView()
+//
+//        imageView.image = UIImage(systemName: "globe")
+//        imageView.tintColor = UIColor.systemGray4
+//
+//        return imageView
+//    }()
 
     private lazy var chevronSwitchStack: HoundStackView = {
         let stack = HoundStackView(huggingPriority: 300, compressionResistancePriority: 300)
 
         let imageStack = HoundStackView()
         imageStack.addArrangedSubview(noNotificationIndicator)
-        imageStack.addArrangedSubview(differentTimeZoneIndicator)
+//        imageStack.addArrangedSubview(differentTimeZoneIndicator)
         imageStack.axis = .vertical
         imageStack.alignment = .trailing
         imageStack.spacing = Constant.Constraint.Spacing.contentIntraVert
@@ -183,12 +183,12 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
             remakeNoNotificationIndicatorConstraints()
         }
 
-        let shouldShowDiffTZ = reminder.reminderIsEnabled && reminder.usesTimeZone && reminder.reminderTimeZone.identifier != UserConfiguration.timeZone.identifier
-        if differentTimeZoneIndicator.isHidden != !shouldShowDiffTZ {
-            hasMadeChange = true
-            differentTimeZoneIndicator.isHidden = !shouldShowDiffTZ
-            remakeDifferentTimeZoneIndicatorConstraints()
-        }
+//        let shouldShowDiffTZ = reminder.reminderIsEnabled && reminder.usesTimeZone && reminder.reminderTimeZone.identifier != UserConfiguration.timeZone.identifier
+//        if differentTimeZoneIndicator.isHidden != !shouldShowDiffTZ {
+//            hasMadeChange = true
+//            differentTimeZoneIndicator.isHidden = !shouldShowDiffTZ
+//            remakeDifferentTimeZoneIndicatorConstraints()
+//        }
 
         if hasMadeChange {
             findParentTableViewAndRelayoutCells()
@@ -223,20 +223,20 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
         }
     }
 
-    private func remakeDifferentTimeZoneIndicatorConstraints() {
-        differentTimeZoneIndicator.snp.remakeConstraints { make in
-            // the entire ui becomes unresponsive if we dont do these 0 constraints
-            if differentTimeZoneIndicator.isHidden {
-                make.height.equalTo(0)
-                make.width.equalTo(0)
-            }
-            else {
-                make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
-                make.width.equalTo(differentTimeZoneIndicator.snp.height)
-            }
-        }
-    }
+//    private func remakeDifferentTimeZoneIndicatorConstraints() {
+//        differentTimeZoneIndicator.snp.remakeConstraints { make in
+//            // the entire ui becomes unresponsive if we dont do these 0 constraints
+//            if differentTimeZoneIndicator.isHidden {
+//                make.height.equalTo(0)
+//                make.width.equalTo(0)
+//            }
+//            else {
+//                make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier).priority(.high)
+//                make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
+//                make.width.equalTo(differentTimeZoneIndicator.snp.height)
+//            }
+//        }
+//    }
 
     override func setupConstraints() {
         super.setupConstraints()
@@ -269,6 +269,6 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
         }
 
         remakeNoNotificationIndicatorConstraints()
-        remakeDifferentTimeZoneIndicatorConstraints()
+//        remakeDifferentTimeZoneIndicatorConstraints()
     }
 }
