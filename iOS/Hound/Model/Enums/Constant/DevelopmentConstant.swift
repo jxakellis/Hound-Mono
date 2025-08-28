@@ -23,7 +23,7 @@ public enum DevelopmentConstant {
             HoundLogger.general.debug("DEBUG configuration for server")
             // Return true to connect to AWS EC2 instance
             // Return false to connect to local
-            return false
+            return true
         #else
             HoundLogger.general.debug("RELEASE configuration for server")
 
