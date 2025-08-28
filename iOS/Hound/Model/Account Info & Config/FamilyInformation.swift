@@ -40,11 +40,11 @@ final class FamilyInformation: UserDefaultPersistable {
                 FamilyInformation.previousFamilyMembers = previousFamilyMembers
             }
             else {
-                HoundLogger.general.error("FamilyInformation.persist: Failed to decode previousFamilyMembers with unarchiver")
+                HoundLogger.general.error("FamilyInformation.retrieve: Failed to decode previousFamilyMembers with unarchiver")
             }
         }
         else {
-            HoundLogger.general.error("FamilyInformation.persist: Failed to construct dataPreviousFamilyMembers or construct unarchiver for dataPreviousFamilyMembers")
+            HoundLogger.general.error("FamilyInformation.retrieve: Failed to construct dataPreviousFamilyMembers or construct unarchiver for dataPreviousFamilyMembers")
         }
         
         if let dataFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.familyMembers.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataFamilyMembers) {
@@ -54,11 +54,11 @@ final class FamilyInformation: UserDefaultPersistable {
                 FamilyInformation.familyMembers = familyMembers
             }
             else {
-                HoundLogger.general.error("FamilyInformation.persist: Failed to decode familyMembers with unarchiver")
+                HoundLogger.general.error("FamilyInformation.retrieve: Failed to decode familyMembers with unarchiver")
             }
         }
         else {
-            HoundLogger.general.error("FamilyInformation.persist: Failed to construct dataFamilyMembers or construct unarchiver for dataFamilyMembers")
+            HoundLogger.general.error("FamilyInformation.retrieve: Failed to construct dataFamilyMembers or construct unarchiver for dataFamilyMembers")
         }
         
         if let dataFamilyActiveSubscription: Data = UserDefaults.standard.data(forKey: Constant.Key.familyActiveSubscription.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataFamilyActiveSubscription) {
@@ -70,11 +70,11 @@ final class FamilyInformation: UserDefaultPersistable {
                 FamilyInformation.addFamilySubscription(subscription: familyActiveSubscription)
             }
             else {
-                HoundLogger.general.error("FamilyInformation.persist: Failed to decode familyActiveSubscription with unarchiver")
+                HoundLogger.general.error("FamilyInformation.retrieve: Failed to decode familyActiveSubscription with unarchiver")
             }
         }
         else {
-            HoundLogger.general.error("FamilyInformation.persist: Failed to construct dataFamilyActiveSubscription or construct unarchiver for dataFamilyActiveSubscription")
+            HoundLogger.general.error("FamilyInformation.retrieve: Failed to construct dataFamilyActiveSubscription or construct unarchiver for dataFamilyActiveSubscription")
         }
     }
     

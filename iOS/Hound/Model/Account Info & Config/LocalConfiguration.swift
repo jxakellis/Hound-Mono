@@ -45,7 +45,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         LocalConfiguration.previousDogManagerSynchronization = UserDefaults.standard.value(forKey: Constant.Key.previousDogManagerSynchronization.rawValue) as? Date ?? LocalConfiguration.previousDogManagerSynchronization
 
         guard let dataDogManager: Data = UserDefaults.standard.data(forKey: Constant.Key.dogManager.rawValue) else {
-            HoundLogger.general.error("LocalConfiguration.persist: No data found for dogManager in UserDefaults")
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for dogManager in UserDefaults")
             LocalConfiguration.resetDogManager()
             return
         }
@@ -56,12 +56,12 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.globalDogManager = dogManager
             }
             else {
-                HoundLogger.general.error("LocalConfiguration.persist: Failed to decode dogManager with unarchiver")
+                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to decode dogManager with unarchiver")
                 LocalConfiguration.resetDogManager()
             }
         }
         catch {
-            HoundLogger.general.error("LocalConfiguration.persist: Failed to unarchive dogManager: \(error)")
+            HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive dogManager: \(error)")
             LocalConfiguration.resetDogManager()
         }
 
