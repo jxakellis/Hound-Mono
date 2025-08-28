@@ -61,6 +61,9 @@ enum DogsRequest {
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope,
                    let newDogBody = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
+                    
+                    // DONT OVERRIDE PREVIOUSDOGMANAGER SYNC BC THIS IS JUST ONE DOG (NOT WHOLE DOG MANAGER)
+                    
                     completionHandler(Dog(fromBody: newDogBody, toOverride: dog.copy() as? Dog), result.status, result.houndError)
                     return
                 }
@@ -92,6 +95,8 @@ enum DogsRequest {
             return nil
         }
 
+        let potentialNewDogManagerSync = Date()
+        
         return RequestUtils.genericGetRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
@@ -110,6 +115,7 @@ enum DogsRequest {
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope,
                    let newDogBodies = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
+                    LocalConfiguration.previousDogManagerSynchronization = potentialNewDogManagerSync
                     completionHandler(
                         DogManager(fromBody: newDogBodies, toOverride: dogManager.copy() as? DogManager),
                         result.status,

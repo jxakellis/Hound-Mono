@@ -11,6 +11,9 @@ import StoreKit
 import UIKit
 
 enum PersistenceManager {
+    
+    /// Sometimes when the app is launchniong, it calls didEnterBackground, which causes us to save our UserDefaults even before we've loaded them
+    private static var hasLoadedUserDefault: Bool = false
     /// Called by App or Scene Delegate when setting up in didFinishLaunchingWithOptions, can be either the first time setup or a recurring setup (i.e. not the app isnt being opened for the first time)
     static func loadUserDefaults() {
         // MARK: Log Launch
@@ -52,10 +55,14 @@ enum PersistenceManager {
         UserConfiguration.retrieve()
         LocalConfiguration.retrieve()
         OfflineModeManager.retrieve()
+        hasLoadedUserDefault = true
     }
 
     /// Called by App or Scene Delegate when entering the background, used to save information, can be called when terminating for a slightly modifed case.
     static func didEnterBackground(isTerminating: Bool) {
+        guard hasLoadedUserDefault else {
+            return
+        }
         // MARK: Loud Notifications and Silent Audio
 
         // Check to see if the user is eligible for loud notifications

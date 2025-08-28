@@ -76,27 +76,28 @@ final class LocalConfiguration: UserDefaultPersistable {
             HoundLogger.general.error("LocalConfiguration.retrieve: No data found for previousDogManagerSynchronization in UserDefaults")
         }
 
-        guard let dataDogManager: Data = UserDefaults.standard.data(forKey: Constant.Key.dogManager.rawValue) else {
-            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for dogManager in UserDefaults")
-            LocalConfiguration.resetDogManager()
-            return
-        }
-        do {
-            let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataDogManager)
-            unarchiver.requiresSecureCoding = false
-            if let dogManager = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? DogManager {
-                LocalConfiguration.globalDogManager = dogManager
+        if let dataDogManager: Data = UserDefaults.standard.data(forKey: Constant.Key.dogManager.rawValue) {
+            do {
+                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataDogManager)
+                unarchiver.requiresSecureCoding = false
+                if let dogManager = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? DogManager {
+                    LocalConfiguration.globalDogManager = dogManager
+                }
+                else {
+                    HoundLogger.general.error("LocalConfiguration.retrieve: Failed to decode dogManager with unarchiver")
+                    LocalConfiguration.resetDogManager()
+                }
             }
-            else {
-                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to decode dogManager with unarchiver")
+            catch {
+                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive dogManager: \(error)")
                 LocalConfiguration.resetDogManager()
             }
         }
-        catch {
-            HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive dogManager: \(error)")
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for dogManager in UserDefaults")
             LocalConfiguration.resetDogManager()
         }
-
+        
         if let dataLocalPreviousLogCustomActionNames: Data = UserDefaults.standard.data(forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue) {
             do {
                 let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataLocalPreviousLogCustomActionNames)
