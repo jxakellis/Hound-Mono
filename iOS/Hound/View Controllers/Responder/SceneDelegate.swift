@@ -56,6 +56,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         HoundLogger.lifecycle.debug("Scene Will Resign Active")
         // Called when the scene will move from an active state to an inactive state.
         // This may occur due to temporary interruptions (ex. an incoming phone call).
+        PersistenceManager.didEnterBackground(isTerminating: false)
     }
 
     func sceneDidEnterBackground(_: UIScene) {
