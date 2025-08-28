@@ -8,7 +8,7 @@
 
 import Foundation
 
-final class TriggerReminderResult: NSObject, NSCoding, NSCopying {
+final class TriggerReminderResult: NSObject, NSSecureCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -20,7 +20,8 @@ final class TriggerReminderResult: NSObject, NSCoding, NSCopying {
         return copy
     }
 
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         guard let decodedReminderActionTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.reminderActionTypeId.rawValue) else {

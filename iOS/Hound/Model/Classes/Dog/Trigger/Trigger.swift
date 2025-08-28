@@ -30,7 +30,7 @@ enum TriggerType: String, CaseIterable {
     }
 }
 
-final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
+final class Trigger: NSObject, NSSecureCoding, NSCopying, Comparable {
     // MARK: - NSCopying
     
     func copy(with _: NSZone? = nil) -> Any {
@@ -57,7 +57,8 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         return copy
     }
     
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
     
     required convenience init?(coder aDecoder: NSCoder) {
         let triggerId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.triggerId.rawValue)

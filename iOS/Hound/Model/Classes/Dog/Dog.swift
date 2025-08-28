@@ -8,7 +8,7 @@
 
 import UIKit
 
-final class Dog: NSObject, NSCoding, NSCopying, Comparable {
+final class Dog: NSObject, NSSecureCoding, NSCopying, Comparable {
     // MARK: - NSCopying
     
     func copy(with _: NSZone? = nil) -> Any {
@@ -31,7 +31,8 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         return copy
     }
     
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
     
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogId: Int? = aDecoder.decodeOptionalInteger(forKey: Constant.Key.dogId.rawValue)

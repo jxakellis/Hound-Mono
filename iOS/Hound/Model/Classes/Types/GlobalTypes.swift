@@ -8,8 +8,9 @@
 
 import UIKit
 
-final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
-    // MARK: - NSCoding
+final class GlobalTypes: NSObject, NSSecureCoding, UserDefaultPersistable {
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         guard

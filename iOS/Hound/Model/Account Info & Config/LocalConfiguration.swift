@@ -24,7 +24,7 @@ final class LocalConfiguration: UserDefaultPersistable {
 
         if let dogManager = LocalConfiguration.globalDogManager {
             do {
-                let dataDogManager = try NSKeyedArchiver.archivedData(withRootObject: dogManager, requiringSecureCoding: false)
+                let dataDogManager = try NSKeyedArchiver.archivedData(withRootObject: dogManager, requiringSecureCoding: true)
                 UserDefaults.standard.set(dataDogManager, forKey: Constant.Key.dogManager.rawValue)
             }
             catch {
@@ -35,14 +35,14 @@ final class LocalConfiguration: UserDefaultPersistable {
             HoundLogger.general.error("LocalConfiguration.persist: globalDogManager is nil, cannot persist to UserDefaults")
         }
         do {
-            let dataLocalPreviousLogCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousLogCustomActionNames, requiringSecureCoding: false)
+            let dataLocalPreviousLogCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousLogCustomActionNames, requiringSecureCoding: true)
             UserDefaults.standard.set(dataLocalPreviousLogCustomActionNames, forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue)
         }
         catch {
             HoundLogger.general.error("LocalConfiguration.persist: Failed to persist localPreviousLogCustomActionNames with NSKeyedArchiver: \(error)")
         }
         do {
-            let dataLocalPreviousReminderCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousReminderCustomActionNames, requiringSecureCoding: false)
+            let dataLocalPreviousReminderCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousReminderCustomActionNames, requiringSecureCoding: true)
             UserDefaults.standard.set(dataLocalPreviousReminderCustomActionNames, forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue)
         }
         catch {
@@ -79,8 +79,8 @@ final class LocalConfiguration: UserDefaultPersistable {
         if let dataDogManager: Data = UserDefaults.standard.data(forKey: Constant.Key.dogManager.rawValue) {
             do {
                 let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataDogManager)
-                unarchiver.requiresSecureCoding = false
-                if let dogManager = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? DogManager {
+                unarchiver.requiresSecureCoding = true
+                if let dogManager = unarchiver.decodeObject(of: DogManager.self, forKey: NSKeyedArchiveRootObjectKey) {
                     LocalConfiguration.globalDogManager = dogManager
                 }
                 else {
@@ -101,8 +101,8 @@ final class LocalConfiguration: UserDefaultPersistable {
         if let dataLocalPreviousLogCustomActionNames: Data = UserDefaults.standard.data(forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue) {
             do {
                 let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataLocalPreviousLogCustomActionNames)
-                unarchiver.requiresSecureCoding = false
-                if let decoded = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [PreviousLogCustomActionName] {
+                unarchiver.requiresSecureCoding = true
+                if let decoded = unarchiver.decodeObject(of: [NSArray.self, PreviousLogCustomActionName.self], forKey: NSKeyedArchiveRootObjectKey) as? [PreviousLogCustomActionName] {
                     LocalConfiguration.localPreviousLogCustomActionNames = decoded
                 }
                 else {
@@ -120,8 +120,8 @@ final class LocalConfiguration: UserDefaultPersistable {
         if let dataLocalPreviousReminderCustomActionNames: Data = UserDefaults.standard.data(forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue) {
             do {
                 let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataLocalPreviousReminderCustomActionNames)
-                unarchiver.requiresSecureCoding = false
-                if let decoded = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [PreviousReminderCustomActionName] {
+                unarchiver.requiresSecureCoding = true
+                if let decoded = unarchiver.decodeObject(of: [NSArray.self, PreviousReminderCustomActionName.self], forKey: NSKeyedArchiveRootObjectKey) as? [PreviousReminderCustomActionName] {
                     LocalConfiguration.localPreviousReminderCustomActionNames = decoded
                 }
                 else {

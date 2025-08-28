@@ -8,7 +8,7 @@
 
 import UIKit
 
-final class ReminderActionType: NSObject, Comparable, NSCoding {
+final class ReminderActionType: NSObject, Comparable, NSSecureCoding {
     // MARK: - Comparable
 
     static func < (lhs: ReminderActionType, rhs: ReminderActionType) -> Bool {
@@ -25,7 +25,8 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
         return other.reminderActionTypeId == reminderActionTypeId
     }
 
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         guard

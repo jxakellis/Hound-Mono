@@ -18,7 +18,7 @@ public enum RigidValue {
     case string(String)
     case data(Data)
     case date(Date)
-    case object(NSCoding & AnyObject) // any NSCoding object (incl. custom classes)
+    case object(NSSecureCoding & AnyObject) // any NSSecureCoding object (incl. custom classes)
     case array([RigidValue]) // homogeneous or mixed
     case dict([String: RigidValue]) // string-keyed dictionaries
 
@@ -74,19 +74,19 @@ public extension NSCoder {
         encode(value.rigidValue.toFoundation(), forKey: key)
     }
 
-    func encodeRigid<T: NSCoding & AnyObject>(_ object: T, forKey key: String) {
+    func encodeRigid<T: NSSecureCoding & AnyObject>(_ object: T, forKey key: String) {
         encode(object, forKey: key)
     }
 
-    func encodeRigid<T: NSCoding & AnyObject>(_ array: [T], forKey key: String) {
+    func encodeRigid<T: NSSecureCoding & AnyObject>(_ array: [T], forKey key: String) {
         encode(array as NSArray, forKey: key)
     }
 
-    func encodeRigid<T: NSCoding & AnyObject & Hashable>(_ set: Set<T>, forKey key: String) {
+    func encodeRigid<T: NSSecureCoding & AnyObject & Hashable>(_ set: Set<T>, forKey key: String) {
         encode(Array(set) as NSArray, forKey: key)
     }
 
-    func encodeRigid<V: NSCoding & AnyObject>(_ dict: [String: V], forKey key: String) {
+    func encodeRigid<V: NSSecureCoding & AnyObject>(_ dict: [String: V], forKey key: String) {
         encode(dict as NSDictionary, forKey: key)
     }
 }

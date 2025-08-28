@@ -8,8 +8,9 @@
 
 import Foundation
 
-final class FamilyMember: NSObject, NSCoding, Comparable {
-    // MARK: - NSCoding
+final class FamilyMember: NSObject, NSSecureCoding, Comparable {
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedUserId = aDecoder.decodeOptionalString(forKey: Constant.Key.userId.rawValue)

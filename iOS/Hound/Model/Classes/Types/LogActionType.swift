@@ -8,7 +8,7 @@
 
 import UIKit
 
-final class LogActionType: NSObject, Comparable, NSCoding {
+final class LogActionType: NSObject, Comparable, NSSecureCoding {
     // MARK: - Comparable
 
     static func < (lhs: LogActionType, rhs: LogActionType) -> Bool {
@@ -25,7 +25,8 @@ final class LogActionType: NSObject, Comparable, NSCoding {
         return other.logActionTypeId == logActionTypeId
     }
 
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         guard

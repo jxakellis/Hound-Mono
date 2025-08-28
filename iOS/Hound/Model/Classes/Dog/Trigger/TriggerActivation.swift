@@ -8,7 +8,7 @@
 
 import Foundation
 
-final class TriggerActivation: NSObject, NSCoding, NSCopying, Comparable {
+final class TriggerActivation: NSObject, NSSecureCoding, NSCopying, Comparable {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -19,7 +19,8 @@ final class TriggerActivation: NSObject, NSCoding, NSCopying, Comparable {
         return copy
     }
 
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let activationDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.activationDate.rawValue)

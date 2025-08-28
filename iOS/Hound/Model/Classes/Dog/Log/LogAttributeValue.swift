@@ -9,7 +9,7 @@
 import UIKit
 
 /// Mirrors dogLogAttributeValue. Holds exactly one value matching its attribute type's valueType.
-final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
+final class LogAttributeValue: NSObject, NSSecureCoding, NSCopying, Comparable {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -26,7 +26,8 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         return copy
     }
 
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let attributeValueId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.attributeValueId.rawValue)

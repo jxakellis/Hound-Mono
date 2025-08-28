@@ -8,7 +8,7 @@
 
 import UIKit
 
-final class DogTriggerManager: NSObject, NSCoding, NSCopying {
+final class DogTriggerManager: NSObject, NSSecureCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -21,7 +21,8 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
         return copy
     }
 
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         guard let dogTriggers: [Trigger] = aDecoder.decodeOptionalObject(forKey: KeyConstant.dogTriggers.rawValue) else {

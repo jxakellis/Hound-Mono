@@ -8,8 +8,9 @@
 
 import Foundation
 
-class PreviousReminderCustomActionName: NSObject, NSCoding {
-    // MARK: - NSCoding
+class PreviousReminderCustomActionName: NSObject, NSSecureCoding {
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         guard

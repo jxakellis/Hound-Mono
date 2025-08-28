@@ -8,7 +8,7 @@
 
 import UIKit
 
-final class DogManager: NSObject, NSCoding, NSCopying {
+final class DogManager: NSObject, NSSecureCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -21,7 +21,8 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         return copy
     }
 
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required init?(coder aDecoder: NSCoder) {
         let decodedDogs: [Dog]? = aDecoder.decodeOptionalObject(forKey: Constant.Key.dogs.rawValue)

@@ -8,8 +8,9 @@
 
 import Foundation
 
-class PreviousLogCustomActionName: NSObject, NSCoding {
-    // MARK: - NSCoding
+class PreviousLogCustomActionName: NSObject, NSSecureCoding {
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         guard

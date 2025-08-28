@@ -8,8 +8,9 @@
 
 import Foundation
 
-class OfflineModeDeletedObject: NSObject, NSCoding {
-    // MARK: - NSCoding
+class OfflineModeDeletedObject: NSObject, NSSecureCoding {
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDeletedDate: Date? = aDecoder.decodeOptionalObject(forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
@@ -64,7 +65,8 @@ class OfflineModeDeletedObject: NSObject, NSCoding {
 }
 
 final class OfflineModeDeletedDog: OfflineModeDeletedObject {
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
@@ -108,7 +110,8 @@ final class OfflineModeDeletedDog: OfflineModeDeletedObject {
 }
 
 final class OfflineModeDeletedReminder: OfflineModeDeletedObject {
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
@@ -158,7 +161,8 @@ final class OfflineModeDeletedReminder: OfflineModeDeletedObject {
 }
 
 final class OfflineModeDeletedLog: OfflineModeDeletedObject {
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
@@ -206,7 +210,8 @@ final class OfflineModeDeletedLog: OfflineModeDeletedObject {
 }
 
 final class OfflineModeDeletedTrigger: OfflineModeDeletedObject {
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))

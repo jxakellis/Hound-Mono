@@ -38,7 +38,7 @@ enum ReminderType: String, CaseIterable {
     }
 }
 
-final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
+final class Reminder: NSObject, NSSecureCoding, NSCopying, Comparable {
     // MARK: - NSCopying
     
     func copy(with _: NSZone? = nil) -> Any {
@@ -69,7 +69,8 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         return copy
     }
     
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
     
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedReminderId: Int? = aDecoder.decodeOptionalInteger(forKey: Constant.Key.reminderId.rawValue)

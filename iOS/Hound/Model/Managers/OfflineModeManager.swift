@@ -12,7 +12,7 @@ protocol OfflineModeManagerDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
-final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
+final class OfflineModeManager: NSObject, NSSecureCoding, UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
     
     static func persist() {
@@ -50,7 +50,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         UserDefaults.standard.removeObject(forKey: Constant.Key.offlineModeManagerShared.rawValue)
     }
     
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
     
     required init?(coder aDecoder: NSCoder) {
         shouldUpdateUser = aDecoder.decodeOptionalBool(forKey: Constant.Key.offlineModeManagerShouldUpdateUser.rawValue) ?? shouldUpdateUser

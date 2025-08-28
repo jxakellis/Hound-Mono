@@ -8,7 +8,7 @@
 
 import UIKit
 
-final class TriggerTimeDelayComponents: NSObject, NSCoding, NSCopying {
+final class TriggerTimeDelayComponents: NSObject, NSSecureCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -20,7 +20,8 @@ final class TriggerTimeDelayComponents: NSObject, NSCoding, NSCopying {
         return copy
     }
 
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let triggerTimeDelay = aDecoder.decodeOptionalDouble(forKey: Constant.Key.triggerTimeDelay.rawValue)

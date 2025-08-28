@@ -8,7 +8,7 @@
 
 import UIKit
 
-final class MappingLogActionTypeLogUnitType: NSObject, Comparable, NSCoding {
+final class MappingLogActionTypeLogUnitType: NSObject, Comparable, NSSecureCoding {
     // MARK: - Comparable
 
     static func < (lhs: MappingLogActionTypeLogUnitType, rhs: MappingLogActionTypeLogUnitType) -> Bool {
@@ -22,7 +22,8 @@ final class MappingLogActionTypeLogUnitType: NSObject, Comparable, NSCoding {
         return other.mappingId == mappingId
     }
 
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         guard

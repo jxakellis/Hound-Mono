@@ -10,7 +10,7 @@ import UIKit
 
 /// Manages a collection of logs for a dog and provides efficient sorted access.
 /// Sorted arrays are cached and only rebuilt when the underlying data changes.
-final class DogLogManager: NSObject, NSCoding, NSCopying {
+final class DogLogManager: NSObject, NSSecureCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -23,7 +23,8 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
         return copy
     }
 
-    // MARK: - NSCoding
+    // MARK: - NSSecureCoding
+    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogLogs: [Log]? = aDecoder.decodeOptionalObject(forKey: Constant.Key.dogLogs.rawValue)
