@@ -44,21 +44,24 @@ final class LocalConfiguration: UserDefaultPersistable {
     static func retrieve() {
         LocalConfiguration.previousDogManagerSynchronization = UserDefaults.standard.value(forKey: Constant.Key.previousDogManagerSynchronization.rawValue) as? Date ?? LocalConfiguration.previousDogManagerSynchronization
 
-        if let dataDogManager: Data = UserDefaults.standard.data(forKey: Constant.Key.dogManager.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataDogManager) {
+        guard let dataDogManager: Data = UserDefaults.standard.data(forKey: Constant.Key.dogManager.rawValue) else {
+            HoundLogger.general.error("LocalConfiguration.persist: No data found for dogManager in UserDefaults")
+            LocalConfiguration.resetDogManager()
+            return
+        }
+        do {
+            let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataDogManager)
             unarchiver.requiresSecureCoding = false
-
             if let dogManager = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? DogManager {
                 LocalConfiguration.globalDogManager = dogManager
             }
             else {
-                // if nil, then decode failed or there was an issue. therefore, set the interval back to past so we can refresh from the server
-                HoundLogger.general.error("Failed to decode dogManager with unarchiver")
+                HoundLogger.general.error("LocalConfiguration.persist: Failed to decode dogManager with unarchiver")
                 LocalConfiguration.resetDogManager()
             }
         }
-        else {
-            // if nil, then decode failed or there was an issue. therefore, set the interval back to past so we can refresh from the server
-            HoundLogger.general.error("Failed to construct dataDogManager or construct unarchiver for dogManager")
+        catch {
+            HoundLogger.general.error("LocalConfiguration.persist: Failed to unarchive dogManager: \(error)")
             LocalConfiguration.resetDogManager()
         }
 
