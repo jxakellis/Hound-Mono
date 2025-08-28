@@ -18,6 +18,7 @@ function releaseDatabaseConnection(res: express.Response): void {
 
   if (connectionWithLog.houndQueryLog !== undefined) {
     const { houndQueryLog } = connectionWithLog;
+    res.locals.hound.numberOfQueries = houndQueryLog.length;
     requestLogger.debug(`Request ${res.locals.hound.requestId ?? 'unknown'} executed ${houndQueryLog.length} queries`);
     houndQueryLog.forEach((entry, index) => {
       requestLogger.debug(`\t${index} | ${entry.durationMs} ms | ${entry.sql.slice(0, 100)}`);
@@ -103,6 +104,7 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
     requestId: undefined,
     databaseConnection: undefined,
     hasActiveDatabaseTransaction: false,
+    numberOfQueries: 0,
     authenticated: {
       authUserId: undefined,
       authFamilyId: undefined,

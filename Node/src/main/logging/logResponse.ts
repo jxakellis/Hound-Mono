@@ -27,11 +27,12 @@ async function logResponse(req: express.Request, res: express.Response, response
     try {
       await databaseQuery(
         generalPoolConnection,
-        'UPDATE previousRequests SET responseStatus = ?, responseDate = UTC_TIMESTAMP(3), responseBody = ? WHERE requestId = ?',
+        'UPDATE previousRequests SET responseStatus = ?, responseDate = UTC_TIMESTAMP(3), responseBody = ?, numberOfQueries = ? WHERE requestId = ?',
         [
           responseStatus,
           // none, default value
           responseBody,
+          res.locals.hound.numberOfQueries ?? 0,
           res.locals.hound.requestId,
         ],
       );
