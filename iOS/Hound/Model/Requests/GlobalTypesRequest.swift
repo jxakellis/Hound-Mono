@@ -38,9 +38,8 @@ enum GlobalTypesRequest {
                 }
             }
 
-            guard GlobalTypes.shared != nil else {
-                completionHandler(.failureResponse, result.houndError)
-                return
+            if GlobalTypes.shared == nil {
+                HoundLogger.apiResponse.error("GlobalTypesRequest.get: GlobalTypes.shared is nil. The app should not load otherwise it will crash.")
             }
 
             completionHandler(result.status, result.houndError)

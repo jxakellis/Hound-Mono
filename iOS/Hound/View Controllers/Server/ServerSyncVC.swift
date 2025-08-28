@@ -230,15 +230,16 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
 
     private func getGlobalTypes() {
-        getGlobalTypesProgress = GlobalTypesRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
+        getGlobalTypesProgress = GlobalTypesRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
                 return
             }
 
             guard GlobalTypes.shared != nil else {
-                // If the user just has no internet, then show a button that lets them try again
+                // Hound NEEDS NEEDS NEEDS GlobalTypes.shared otherwise nothing can load (how do you convert type id to actual displayable info, etc...)
                 if responseStatus == .noResponse {
+                    houndError?.alert()
                     self.noResponseForRequest()
                 }
                 else {
@@ -272,7 +273,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
 
     private func getUser() {
-        getUserProgress = UserRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
+        getUserProgress = UserRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
                 return
@@ -280,13 +281,16 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
 
             if responseStatus == .noResponse, LocalConfiguration.previousDogManagerSynchronization == nil {
                 // This is a special case. If previousDogManagerSynchronization is nil, the user's local data was cleared. This, in conjunction with no response, would mean we would open the app up to a blank screen. This would terrify the user that their data is lost. Therefore, force them to wait for a connection
+                houndError?.alert()
                 self.noResponseForRequest()
                 return
             }
 
+            // TODO we need more rigourous checking of UserInformation. Check that they have all of the required fields (userId, etc....). if any of those fields are missing, then have some caulabated bool that can tell us. we can then check that here to see if we can allow them to load in offline mode or not
             guard UserInformation.userId != nil else {
                 // If the user just has no internet, then show a button that lets them try again
                 if responseStatus == .noResponse {
+                    houndError?.alert()
                     self.noResponseForRequest()
                 }
                 // If the suer has internet and still no userId, they need to login
@@ -316,7 +320,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
 
     private func getFamilyInformation() {
         getFamilyProgress = FamilyRequest.get(errorAlert: .automaticallyAlertForNone) { responseStatus, houndError in
-            if responseStatus == .failureResponse {
+            guard responseStatus != .failureResponse else {
                 if houndError?.name == Constant.Error.PermissionResponseError.noFamily(requestId: -1).name {
                     let vc = ServerFamilyIntroductionVC()
                     vc.setup(delegate: self)
@@ -328,8 +332,16 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 }
                 return
             }
-            else if responseStatus == .noResponse {
-                self.noResponseForRequest()
+            
+            // TODO we need more rigourous checking of FamilyInformation. Check that they have all of the required fields (familyId, subscription, etc....). if any of those fields are missing, then have some caulabated bool that can tell us. we can then check that here to see if we can allow them to load in offline mode or not
+            guard FamilyInformation.familyId != nil else {
+                if responseStatus == .noResponse {
+                    houndError?.alert()
+                    self.noResponseForRequest()
+                }
+                else {
+                    self.failureResponseForRequest()
+                }
                 return
             }
 
@@ -450,7 +462,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         }
 
         buttonStack.snp.makeConstraints { make in
-            make.top.equalTo(getRequestsProgressView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.top.equalTo(getRequestsProgressView.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
 
