@@ -14,8 +14,6 @@ import { endDatabasePools } from '../database/databaseConnections.js';
 import { HoundError } from '../config/errors.js';
 import { ENV } from '../config/env.js';
 
-// TODO FUTURE NICE-TO-HAVE add a maintaince server entry point for the server. This will run when main server is down for changes
-
 let httpsServer: HTTPServer | HTTPSServer | null = null;
 let testDatabaseConnectionInterval: NodeJS.Timeout | null;
 
