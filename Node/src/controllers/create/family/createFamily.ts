@@ -5,8 +5,8 @@ import { LENGTH } from '../../../main/config/constants.js';
 
 import { getFamilyForUserId } from '../../get/family/getFamily.js';
 import { getPrivateUsersWithConfigRow } from '../../get/users/getUser.js';
-import { getTransactionIdsWithoutLinksForAppAccountToken } from '../../get/transactions/getTransactions.js';
-import { createTransactionLinkIfNotExists } from '../transactions/createTransactionLink.js';
+import { getOrphanedTransactionIds } from '../../get/transactions/getTransactions.js';
+import { createTransactionLinksIfNotExists } from '../transactions/createTransactionLink.js';
 
 /* cSpell:disable */
 const swearWords = [
@@ -537,13 +537,9 @@ async function createFamilyForUserId(databaseConnection: Queryable, userId: stri
   const appAccountToken = user?.userAppAccountToken;
 
   if (appAccountToken !== undefined && appAccountToken !== null) {
-    const orphanedTransactionIds = await getTransactionIdsWithoutLinksForAppAccountToken(
-      databaseConnection,
-      appAccountToken,
-    );
+    const orphanedTransactionIds = await getOrphanedTransactionIds(databaseConnection, appAccountToken);
 
-    const linkPromises = orphanedTransactionIds.map((transactionId) => createTransactionLinkIfNotExists(databaseConnection, transactionId, userId, familyId));
-    await Promise.all(linkPromises);
+    await createTransactionLinksIfNotExists(databaseConnection, orphanedTransactionIds, userId, familyId);
   }
 
   return familyId;

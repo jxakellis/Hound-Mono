@@ -1,9 +1,9 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { SUBSCRIPTION } from '../../../main/config/constants.js';
 import { type TransactionsRow, transactionsColumns } from '../../../main/types/rows/TransactionsRow.js';
-import { getTransactionLinkForTransactionId, getTransactionLinksForTransactionIds } from './getTransactionLinks.js';
+import { getTransactionLinksForTransactionIds } from './getTransactionLinks.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
-import { getPublicUserForAppAccountToken } from '../users/getUser.js';
+import { getPrivateUsersForAppAccountTokens } from '../users/getUser.js';
 
 async function getActiveTransactionForFamilyId(databaseConnection: Queryable, familyId: string): Promise<TransactionsRow> {
   const results = await databaseQuery<TransactionsRow[]>(
@@ -48,19 +48,6 @@ async function getActiveTransactionForFamilyId(databaseConnection: Queryable, fa
   return subscription;
 }
 
-async function getValidTransactionsForOriginalTransactionId(databaseConnection: Queryable, originalTransactionId: number): Promise<TransactionsRow[]> {
-  const results = await databaseQuery<TransactionsRow[]>(
-    databaseConnection,
-    `SELECT ${transactionsColumns}
-    FROM transactions t
-    WHERE t.originalTransactionId = ? AND t.revocationReason IS NULL
-    ORDER BY purchaseDate DESC, expiresDate DESC`,
-    [originalTransactionId],
-  );
-
-  return results;
-}
-
 async function getValidTransactionsForFamilyId(databaseConnection: Queryable, familyId: string): Promise<TransactionsRow[]> {
   const results = await databaseQuery<TransactionsRow[]>(
     databaseConnection,
@@ -83,7 +70,7 @@ async function getValidTransactionsForFamilyId(databaseConnection: Queryable, fa
   return results;
 }
 
-async function getTransactionIdsWithoutLinksForAppAccountToken(
+async function getOrphanedTransactionIds(
   databaseConnection: Queryable,
   appAccountToken: string,
 ): Promise<number[]> {
@@ -100,41 +87,156 @@ async function getTransactionIdsWithoutLinksForAppAccountToken(
   return results.map((row) => row.transactionId);
 }
 
-async function getTransactionUserId(databaseConnection: Queryable, transactionId: number, originalTransactionId: number, appAccountToken: string): Promise<string | undefined> {
-  const tlResult = await getTransactionLinkForTransactionId(databaseConnection, transactionId);
-  if (tlResult !== undefined && tlResult !== null) {
-    return tlResult.userId;
+async function getValidTransactionsForOriginalTransactionIdsHelper(
+  databaseConnection: Queryable,
+  originalTransactionIds: number[],
+): Promise<Map<number, Set<number>>> {
+  if (originalTransactionIds.length === 0) return new Map();
+
+  const results = await databaseQuery<{ originalTransactionId: number; transactionId: number }[]>(
+    databaseConnection,
+    `SELECT t.originalTransactionId, t.transactionId
+     FROM transactions t
+     WHERE t.originalTransactionId IN (?)
+       AND t.revocationReason IS NULL
+     ORDER BY purchaseDate DESC, expiresDate DESC`,
+    [originalTransactionIds],
+  );
+
+  const byOrigTransId = new Map<number, Set<number>>();
+  for (let i = 0; i < results.length; i += 1) {
+    const row = results[i];
+    if (!byOrigTransId.has(row.originalTransactionId)) {
+      byOrigTransId.set(row.originalTransactionId, new Set<number>());
+    }
+    byOrigTransId.get(row.originalTransactionId)!.add(row.transactionId);
+  }
+  return byOrigTransId;
+}
+
+type TransactionUserLookup = {
+  transactionId: number;
+  originalTransactionId: number;
+  appAccountToken: string;
+};
+
+type TransactionUserResult = {
+  transactionId: number;
+  userId?: string;
+};
+
+async function getTransactionsOwners(
+  databaseConnection: Queryable,
+  lookups: TransactionUserLookup[],
+): Promise<TransactionUserResult[]> {
+  if (lookups.length === 0) return [];
+
+  // Gather unique ids/tokens once.
+  const uniqueTransactionIds = Array.from(new Set(lookups.map((l) => l.transactionId)));
+  const uniqueOriginalTransactionIds = Array.from(new Set(lookups.map((l) => l.originalTransactionId)));
+  const uniqueAppAccountTokens = Array.from(
+    new Set(lookups.map((l) => l.appAccountToken).filter((t): t is string => t !== undefined && t !== null && t !== '')),
+  );
+
+  // Direct links: transactionId -> userId.
+  const directLinks = await getTransactionLinksForTransactionIds(databaseConnection, uniqueTransactionIds);
+  const directUserIdByTransactionId = new Map<number, string>();
+  for (let i = 0; i < directLinks.length; i += 1) {
+    const tl = directLinks[i];
+    if (!directUserIdByTransactionId.has(tl.transactionId)) {
+      directUserIdByTransactionId.set(tl.transactionId, tl.userId);
+    }
   }
 
-  const otResults = await getValidTransactionsForOriginalTransactionId(databaseConnection, originalTransactionId);
-  const tlResults = await getTransactionLinksForTransactionIds(databaseConnection, otResults.map((t) => t.transactionId));
+  // OriginalTransactionId -> Set<transactionId>.
+  const originalTransactionIdToTransactionIds = await getValidTransactionsForOriginalTransactionIdsHelper(
+    databaseConnection,
+    uniqueOriginalTransactionIds,
+  );
 
-  if (tlResults.length > 0) {
-    const userIds = Array.from(new Set(tlResults.map((tl) => tl.userId)));
+  // transactionId -> originalTransactionId.
+  const transactionIdToOriginalTransactionId = new Map<number, number>();
+  originalTransactionIdToTransactionIds.forEach((txSet, originalTransactionId) => {
+    txSet.forEach((txId) => transactionIdToOriginalTransactionId.set(txId, originalTransactionId));
+  });
 
-    if (userIds.length !== 1) {
-      throw new HoundError(
-        `Impossible condition reached. Found ${userIds.join(', ')} userIds for ${transactionId} transactionId and ${originalTransactionId} originalTransactionId`,
-        getTransactionUserId,
-        ERROR_CODES.VALUE.INVALID,
-      );
+  // Collect all sibling transactionIds we might need links for (only for unresolved inputs).
+  const siblingTransactionIds = new Set<number>();
+  lookups.forEach((lookup) => {
+    const { transactionId, originalTransactionId } = lookup;
+
+    if (directUserIdByTransactionId.has(transactionId)) return;
+
+    const txSet = originalTransactionIdToTransactionIds.get(originalTransactionId);
+    if (txSet !== undefined) txSet.forEach((txId) => siblingTransactionIds.add(txId));
+  });
+
+  // Fetch links for siblings in one call.
+  const siblingLinks = await getTransactionLinksForTransactionIds(databaseConnection, Array.from(siblingTransactionIds));
+  const transactionIdToUserId = new Map<number, string>();
+  siblingLinks.forEach((siblingLink) => {
+    if (transactionIdToUserId.has(siblingLink.transactionId)) return;
+    transactionIdToUserId.set(siblingLink.transactionId, siblingLink.userId);
+  });
+
+  // For each originalTransactionId, collect the set of linked userIds from its sibling transactions.
+  const originalTransactionIdToUserIds = new Map<number, Set<string>>();
+  transactionIdToUserId.forEach((userId, transactionId) => {
+    const originalTransactionId = transactionIdToOriginalTransactionId.get(transactionId);
+    if (originalTransactionId === undefined) return;
+    if (!originalTransactionIdToUserIds.has(originalTransactionId)) originalTransactionIdToUserIds.set(originalTransactionId, new Set<string>());
+    originalTransactionIdToUserIds.get(originalTransactionId)!.add(userId);
+  });
+
+  const appAccountTokenToUser = await getPrivateUsersForAppAccountTokens(databaseConnection, uniqueAppAccountTokens);
+
+  // Build results in input order using precedence: direct > siblings (unique) > token > undefined.
+  const results: TransactionUserResult[] = [];
+  lookups.forEach((lookup) => {
+    const { transactionId, originalTransactionId, appAccountToken } = lookup;
+
+    // transaction's transactionId is linked to a userId
+    const directUserId = directUserIdByTransactionId.get(transactionId);
+    if (directUserId !== undefined) {
+      results.push({ transactionId, userId: directUserId });
+      return;
     }
 
-    return userIds[0];
-  }
+    // transaction's  originalTransactionId is linked to other transactions (siblings of this transaction) with userIds
+    const siblingUserIds = originalTransactionIdToUserIds.get(originalTransactionId);
+    if (siblingUserIds !== undefined) {
+      if (siblingUserIds.size === 1) {
+        results.push({ transactionId, userId: Array.from(siblingUserIds)[0] });
+        return;
+      }
+      if (siblingUserIds.size > 1) {
+        throw new HoundError(
+          `Impossible condition reached. Found multiple userIds [${Array.from(siblingUserIds).join(', ')}] for ${transactionId} transactionId and ${originalTransactionId} originalTransactionId`,
+          getTransactionsOwners,
+          ERROR_CODES.VALUE.INVALID,
+        );
+      }
+    }
 
-  const user = await getPublicUserForAppAccountToken(databaseConnection, appAccountToken);
-  if (user !== undefined && user !== null) {
-    return user.userId;
-  }
+    // transaction's appAccountToken is linked to to a user
+    const appAccountTokenUser = (appAccountToken !== undefined && appAccountToken !== null && appAccountToken !== '')
+      ? appAccountTokenToUser.get(appAccountToken)
+      : undefined;
+    if (appAccountTokenUser !== undefined) {
+      results.push({ transactionId, userId: appAccountTokenUser.userId });
+      return;
+    }
 
-  return undefined;
+    // Nothing found.
+    results.push({ transactionId, userId: undefined });
+  });
+
+  return results;
 }
 
 export {
   getActiveTransactionForFamilyId,
-  getValidTransactionsForOriginalTransactionId,
   getValidTransactionsForFamilyId,
-  getTransactionIdsWithoutLinksForAppAccountToken,
-  getTransactionUserId,
+  getOrphanedTransactionIds,
+  getTransactionsOwners,
 };

@@ -10,7 +10,7 @@ import { requestLogger } from '../../main/logging/loggers.js';
 
 import { validateSignedPayload } from '../../main/tools/appStoreConnectAPI/validateSignedPayload.js';
 
-import { getTransactionUserId } from '../get/transactions/getTransactions.js';
+import { getTransactionsOwners } from '../get/transactions/getTransactions.js';
 
 import { upsertTransactionForAppStoreServerNotif } from './transactions/createTransactions.js';
 
@@ -271,18 +271,21 @@ async function createASSNForSignedPayload(databaseConnection: Queryable, signedP
     throw new HoundError('appAccountToken missing', createASSNForSignedPayload, ERROR_CODES.VALUE.MISSING);
   }
 
-  const userId = await getTransactionUserId(
+  const transactionOwners = await getTransactionsOwners(
     databaseConnection,
-    transactionId,
-    originalTransactionId,
-    appAccountToken,
+    [{
+      transactionId,
+      originalTransactionId,
+      appAccountToken,
+    }],
   );
 
-  if (userId === undefined || userId === null) {
-    // Unable to find the userId associated with the transaction.
-    // This likely means this is the user's first transaction with Hound and it wasn't done through the app (i.e. through Apple's external offer code or IAP page  )
-    return;
-  }
+  // Unable to find the userId associated with the transaction.
+  // This likely means this is the user's first transaction with Hound and it wasn't done through the app (i.e. through Apple's external offer code or IAP page  )
+  if (transactionOwners.length === 0) return;
+  const transactionOwner = transactionOwners.safeIndex(0);
+  const userId = transactionOwner?.userId;
+  if (userId === undefined || userId === null) return;
 
   await upsertTransactionForAppStoreServerNotif(
     databaseConnection,

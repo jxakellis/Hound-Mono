@@ -2,7 +2,9 @@ import { hash } from '../../../main/format/hash.js';
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { type PrivateUsersWithConfigRow } from '../../../main/types/rows/CompositeRow.js';
 import { userConfigurationColumns } from '../../../main/types/rows/UserConfigurationRow.js';
-import { type PublicUsersRow, privateUsersColumns, publicUsersColumns } from '../../../main/types/rows/UsersRow.js';
+import {
+  type PrivateUsersRow, type PublicUsersRow, privateUsersColumns, publicUsersColumns,
+} from '../../../main/types/rows/UsersRow.js';
 import { updateUserAppleSubIfHashed } from '../../../controllers/update/users/updateUser.js';
 
 async function getPrivateUsersWithConfigRow(databaseConnection: Queryable, userId: string): Promise<PrivateUsersWithConfigRow | undefined> {
@@ -79,19 +81,37 @@ async function getPublicUserForGoogleSub(databaseConnection: Queryable, googleSu
   return result.safeIndex(0);
 }
 
-async function getPublicUserForAppAccountToken(databaseConnection: Queryable, appAccountToken?: string): Promise<PublicUsersRow | undefined> {
-  const result = await databaseQuery<PublicUsersRow[]>(
+async function getPrivateUsersForAppAccountTokens(databaseConnection: Queryable, appAccountTokens: string[]): Promise<Map<string, PrivateUsersRow>> {
+  if (appAccountTokens.length === 0) return new Map();
+
+  const rows = await databaseQuery<PrivateUsersRow[]>(
     databaseConnection,
-    `SELECT ${publicUsersColumns}
+    `SELECT ${privateUsersColumns}
     FROM users u
-    WHERE u.userAppAccountToken = ?
-    LIMIT 1`,
-    [appAccountToken],
+    WHERE u.userAppAccountToken IN (?)`,
+    [appAccountTokens],
   );
 
-  return result.safeIndex(0);
+  const map = new Map<string, PrivateUsersRow>();
+  rows.forEach((user) => {
+    if (user.userAppAccountToken !== null && user.userAppAccountToken !== undefined) {
+      map.set(user.userAppAccountToken, user);
+    }
+  });
+  return map;
+}
+
+async function getPrivateUserForAppAccountToken(databaseConnection: Queryable, appAccountToken?: string): Promise<PrivateUsersRow | undefined> {
+  if (appAccountToken === undefined) return undefined;
+
+  return (await getPrivateUsersForAppAccountTokens(databaseConnection, [appAccountToken])).get(appAccountToken);
 }
 
 export {
-  getPrivateUsersWithConfigRow, getPublicUserForUserId, getPublicUserForAppleSub, getPublicUserForGoogleSub, getPublicUserForAppAccountToken,
+  getPrivateUsersWithConfigRow,
+  getPublicUserForUserId,
+  getPublicUserForAppleSub,
+  getPublicUserForGoogleSub,
+  getPrivateUsersForAppAccountTokens,
+  getPrivateUserForAppAccountToken,
 };
