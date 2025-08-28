@@ -189,7 +189,6 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             
             HapticsManager.selectionChanged()
             
-            // TODO BUG how come the animation for this is really laggy. it doesnt complete the animation until the server returns which is weird. is this due to really inefficent code somewhere, heavily slowing down something, or somehow the ui lags or blocked? the animation works fine if in offline mode and nothing to do.
             let currentlyLiked = logToUpdate.likedByUserIds.contains(userId)
             logToUpdate.setLogLike(!currentlyLiked)
             delegate?.didUpdateLogLikes(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, log: logToUpdate)

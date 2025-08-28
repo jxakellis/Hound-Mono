@@ -9,8 +9,7 @@
 import SnapKit
 import UIKit
 
-// TODO BUG if there is no server connection, then this whole sign in flow fails to even do anything. we need to allow the user through even if no server connection (assuming they have globalTypes)
-
+// TODO verify that the sign in flow lets users in (with global types, user, and family) if in offline.
 final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegate {
     // MARK: - ServerFamilyIntroductionVCDelegate
 
