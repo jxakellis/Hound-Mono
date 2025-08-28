@@ -10,7 +10,6 @@ import SnapKit
 import UIKit
 
 // TODO BUG if there is no server connection, then this whole sign in flow fails to even do anything. we need to allow the user through even if no server connection (assuming they have globalTypes)
-// TODO UI we need to change how the server sync ui works. if we get noRsponse, we should show a button that says "retry connection". this should attempt to restart the whole sign in flow. if we get a failure response, we should have two buttons appear. they should be retry login and go to login page. to make the ui for this easier as well, you can put these 3 buttons inside a stack and simple just toggle their individual isHidden. also, make thre UI for serversyncvc use snapkit as well (follow standard hound conventions)
 
 final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegate {
     // MARK: - ServerFamilyIntroductionVCDelegate
@@ -43,7 +42,37 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         return progressView
     }()
 
-    private let troubleshootLoginButton: HoundButton = {
+    private let retryConnectionButton: HoundButton = {
+        let button = HoundButton()
+        button.isHidden = true
+
+        button.setTitle("Retry Connection", for: .normal)
+        button.setTitleColor(.label, for: .normal)
+        button.titleLabel?.font = Constant.Visual.Font.wideButton
+
+        button.backgroundColor = UIColor.systemBackground
+
+        button.applyStyle(.labelBorder)
+
+        return button
+    }()
+
+    private let retryLoginButton: HoundButton = {
+        let button = HoundButton()
+        button.isHidden = true
+
+        button.setTitle("Retry Login", for: .normal)
+        button.setTitleColor(.label, for: .normal)
+        button.titleLabel?.font = Constant.Visual.Font.wideButton
+
+        button.backgroundColor = UIColor.systemBackground
+
+        button.applyStyle(.labelBorder)
+
+        return button
+    }()
+
+    private let goToLoginPageButton: HoundButton = {
         let button = HoundButton()
         button.isHidden = true
 
@@ -58,14 +87,24 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         return button
     }()
 
-    @objc private func didTapTroubleshootLogin(_: Any) {
-        if troubleshootLoginButton.tag == Constant.Visual.ViewTag.serverSyncViewControllerRetryLogin {
-            repeatableSetup()
-        }
-        else if troubleshootLoginButton.tag == Constant.Visual.ViewTag.serverSyncViewControllerGoToLoginPage {
-            let vc = ServerLoginIntroductionVC()
-            PresentationManager.enqueueViewController(vc)
-        }
+    private lazy var buttonStack: HoundStackView = {
+        let stack = HoundStackView(arrangedSubviews: [retryConnectionButton, retryLoginButton, goToLoginPageButton])
+        stack.axis = .vertical
+        stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
+        return stack
+    }()
+
+    @objc private func didTapRetryConnection(_: Any) {
+        repeatableSetup()
+    }
+
+    @objc private func didTapRetryLogin(_: Any) {
+        repeatableSetup()
+    }
+
+    @objc private func didTapGoToLoginPage(_: Any) {
+        let vc = ServerLoginIntroductionVC()
+        PresentationManager.enqueueViewController(vc)
     }
 
     // MARK: - Properties
@@ -131,9 +170,10 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         welcomeBackLabel.isHidden = (UserInformation.userFirstName == nil && UserInformation.userLastName == nil)
         welcomeBackLabel.text = "Welcome Back, \(UserInformation.userFirstName ?? UserInformation.userLastName ?? Constant.Visual.Text.unknownName)"
 
-        // reset troubleshootLoginButton incase it is needed again for another issue
-        troubleshootLoginButton.tag = 0
-        troubleshootLoginButton.isHidden = true
+        // reset buttons incase they are needed again for another issue
+        retryConnectionButton.isHidden = true
+        retryLoginButton.isHidden = true
+        goToLoginPageButton.isHidden = true
 
         getLatestAppVersionProgress = nil
         getLatestAppVersionProgressObserver = nil
@@ -153,17 +193,17 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     /// If we recieved a failure response from a request, redirect the user to the login page in an attempt to recover
     private func failureResponseForRequest() {
         DispatchQueue.main.async {
-            self.troubleshootLoginButton.tag = Constant.Visual.ViewTag.serverSyncViewControllerGoToLoginPage
-            self.troubleshootLoginButton.setTitle("Go to Login Page", for: .normal)
-            self.troubleshootLoginButton.isHidden = false
+            self.retryConnectionButton.isHidden = true
+            self.retryLoginButton.isHidden = false
+            self.goToLoginPageButton.isHidden = false
         }
     }
 
     private func noResponseForRequest() {
         DispatchQueue.main.async {
-            self.troubleshootLoginButton.tag = Constant.Visual.ViewTag.serverSyncViewControllerRetryLogin
-            self.troubleshootLoginButton.setTitle("Retry Login", for: .normal)
-            self.troubleshootLoginButton.isHidden = false
+            self.retryConnectionButton.isHidden = false
+            self.retryLoginButton.isHidden = true
+            self.goToLoginPageButton.isHidden = true
         }
     }
 
@@ -380,8 +420,10 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         view.addSubview(welcomeBackLabel)
         view.addSubview(houndPaw)
         view.addSubview(getRequestsProgressView)
-        view.addSubview(troubleshootLoginButton)
-        troubleshootLoginButton.addTarget(self, action: #selector(didTapTroubleshootLogin), for: .touchUpInside)
+        view.addSubview(buttonStack)
+        retryConnectionButton.addTarget(self, action: #selector(didTapRetryConnection), for: .touchUpInside)
+        retryLoginButton.addTarget(self, action: #selector(didTapRetryLogin), for: .touchUpInside)
+        goToLoginPageButton.addTarget(self, action: #selector(didTapGoToLoginPage), for: .touchUpInside)
     }
 
     override func setupConstraints() {
@@ -389,34 +431,34 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
 
         welcomeBackLabel.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide).offset(Constant.Constraint.Spacing.absoluteVertInset)
-            make.bottom.equalTo(houndPaw.snp.top).inset(Constant.Constraint.Spacing.contentIntraVert)
+            make.bottom.equalTo(houndPaw.snp.top).offset(-Constant.Constraint.Spacing.contentIntraVert)
             make.horizontalEdges.equalTo(view).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
 
-        // pawWithHands
-        NSLayoutConstraint.activate([
-            houndPaw.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
-            houndPaw.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            houndPaw.createHeightMultiplier(Constant.Constraint.Text.pawHeightMultiplier, relativeToWidthOf: view),
-            houndPaw.createMaxHeight(Constant.Constraint.Text.pawMaxHeight),
-            houndPaw.createSquareAspectRatio()
-        ])
+        houndPaw.snp.makeConstraints { make in
+            make.centerX.equalTo(view.safeAreaLayoutGuide.snp.centerX)
+            make.centerY.equalTo(view.snp.centerY)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Text.pawHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Text.pawMaxHeight)
+            make.width.equalTo(houndPaw.snp.height)
+        }
 
-        // getRequestsProgressView
-        NSLayoutConstraint.activate([
-            getRequestsProgressView.topAnchor.constraint(equalTo: houndPaw.bottomAnchor, constant: 35),
-            getRequestsProgressView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            getRequestsProgressView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            getRequestsProgressView.heightAnchor.constraint(equalTo: troubleshootLoginButton.heightAnchor, multiplier: 0.1)
-        ])
+        getRequestsProgressView.snp.makeConstraints { make in
+            make.top.equalTo(houndPaw.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.horizontalEdges.equalTo(view.safeAreaLayoutGuide).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(retryConnectionButton.snp.height).multipliedBy(0.1)
+        }
 
-        // troubleshootLoginButton
-        NSLayoutConstraint.activate([
-            troubleshootLoginButton.topAnchor.constraint(equalTo: getRequestsProgressView.bottomAnchor, constant: 35),
-            troubleshootLoginButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            troubleshootLoginButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            troubleshootLoginButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            troubleshootLoginButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
-        ])
+        buttonStack.snp.makeConstraints { make in
+            make.top.equalTo(getRequestsProgressView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.horizontalEdges.equalTo(view.safeAreaLayoutGuide).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
+
+        [retryConnectionButton, retryLoginButton, goToLoginPageButton].forEach { button in
+            button.snp.makeConstraints { make in
+                make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
+            }
+        }
     }
 }
