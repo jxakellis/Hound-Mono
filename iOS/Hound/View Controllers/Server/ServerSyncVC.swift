@@ -86,9 +86,20 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         
         return button
     }()
-    
+
+    private let fetchingRequestLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
+        label.textColor = .systemBackground
+        label.numberOfLines = 0
+        label.textAlignment = .center
+        
+        label.isHidden = true
+        return label
+    }()
+
     private lazy var buttonStack: HoundStackView = {
-        let stack = HoundStackView(arrangedSubviews: [retryConnectionButton, retryLoginButton, goToLoginPageButton])
+        let stack = HoundStackView(arrangedSubviews: [fetchingRequestLabel, retryConnectionButton, retryLoginButton, goToLoginPageButton])
         stack.axis = .vertical
         stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
         return stack
@@ -105,6 +116,18 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     @objc private func didTapGoToLoginPage(_: Any) {
         let vc = ServerLoginIntroductionVC()
         PresentationManager.enqueueViewController(vc)
+    }
+
+    private var areButtonsHidden: Bool {
+        return retryConnectionButton.isHidden && retryLoginButton.isHidden && goToLoginPageButton.isHidden
+    }
+
+    private func updateFetchingLabel(_ text: String) {
+        DispatchQueue.main.async {
+            guard self.areButtonsHidden else { return }
+            self.fetchingRequestLabel.isHidden = false
+            self.fetchingRequestLabel.text = text
+        }
     }
     
     // MARK: - Properties
@@ -174,6 +197,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         retryConnectionButton.isHidden = true
         retryLoginButton.isHidden = true
         goToLoginPageButton.isHidden = true
+        fetchingRequestLabel.isHidden = true
         
         getLatestAppVersionProgress = nil
         getLatestAppVersionProgressObserver = nil
@@ -196,20 +220,23 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             self.retryConnectionButton.isHidden = true
             self.retryLoginButton.isHidden = false
             self.goToLoginPageButton.isHidden = false
+            self.fetchingRequestLabel.isHidden = true
         }
     }
-    
+
     private func noResponseForRequest() {
         DispatchQueue.main.async {
             self.retryConnectionButton.isHidden = false
             self.retryLoginButton.isHidden = true
             self.goToLoginPageButton.isHidden = true
+            self.fetchingRequestLabel.isHidden = true
         }
     }
     
     // MARK: Get Functions
-    
+
     private func getLatestAppVersion() {
+        updateFetchingLabel("Fetching Latest Version...")
         getLatestAppVersionProgress = LatestAppVersionRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
@@ -228,8 +255,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
         }
     }
-    
+
     private func getGlobalTypes() {
+        updateFetchingLabel("Fetching Types...")
         getGlobalTypesProgress = GlobalTypesRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
@@ -271,8 +299,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
         }
     }
-    
+
     private func getUser() {
+        updateFetchingLabel("Fetching User...")
         getUserProgress = UserRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
@@ -314,8 +343,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
         }
     }
-    
+
     private func getFamilyInformation() {
+        updateFetchingLabel("Fetching Family...")
         getFamilyProgress = FamilyRequest.get(errorAlert: .automaticallyAlertForNone) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
                 if houndError?.name == Constant.Error.PermissionResponseError.noFamily(requestId: -1).name {
@@ -356,8 +386,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
         }
     }
-    
+
     private func getDogs() {
+        updateFetchingLabel("Fetching Dogs, Logs, and Reminders...")
         let dogManager = LocalConfiguration.globalDogManager ?? DogManager()
         // we want to use our own custom error message
         getDogsProgress = DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogManager: dogManager) { fetchedDogManager, responseStatus, _ in
