@@ -220,9 +220,15 @@ final class DogsTableVC: HoundTableViewController {
 
         guard let reminder = cell.reminder else { return }
 
-        var alertControllerTitle = "You Selected: \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName)) for \(dog.dogName)"
+        var alertControllerTitle = "\(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName)) for \(dog.dogName)"
+        if !reminder.reminderIsEnabled {
+            alertControllerTitle += "\n\nReminder is disabled and will not sound"
+        }
+        if reminder.reminderIsEnabled && !reminder.willReceiveAlarmPushNotifications {
+            alertControllerTitle += "\n\nYou will NOT receive push notifications for this reminder"
+        }
         if reminder.reminderIsTriggerResult {
-            alertControllerTitle += "\n\nReminders created by automations cannot be edited"
+            alertControllerTitle += "\n\nReminder was created by an automation and cannot be edited"
         }
         let selectedReminderAlertController = UIAlertController(title: alertControllerTitle, message: nil, preferredStyle: .actionSheet)
 

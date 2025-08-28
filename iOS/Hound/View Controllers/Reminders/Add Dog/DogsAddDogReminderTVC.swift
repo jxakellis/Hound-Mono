@@ -166,15 +166,8 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
 
     private func updateIndicators() {
         guard let reminder = reminder else { return }
-        let userIsRecipient = reminder.reminderRecipientUserIds.contains { $0 == UserInformation.userId ?? Constant.Visual.Text.unknownUserId }
-        let hasRecipients = !reminder.reminderRecipientUserIds.isEmpty
-
-        let shouldShowBell =
-            reminder.reminderIsEnabled && (
-                !userIsRecipient ||
-                    (hasRecipients && !UserConfiguration.isNotificationEnabled) ||
-                    (hasRecipients && !UserConfiguration.isReminderNotificationEnabled)
-            )
+        
+        let shouldShowBell = reminder.reminderIsEnabled && !reminder.willReceiveAlarmPushNotifications
 
         var hasMadeChange = false
         if noNotificationIndicator.isHidden != !shouldShowBell {

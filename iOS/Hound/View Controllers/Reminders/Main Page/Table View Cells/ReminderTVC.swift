@@ -136,16 +136,7 @@ final class DogsReminderTVC: HoundTableViewCell {
         chevronImageView.alpha = (reminder.reminderIsEnabled ? reminderEnabledElementAlpha : reminderDisabledElementAlpha) * 0.75
         notificationBellImageView.alpha = reminder.reminderIsEnabled ? reminderEnabledElementAlpha : reminderDisabledElementAlpha
 
-        let reminderEnabled = reminder.reminderIsEnabled
-        let userIsRecipient = reminder.reminderRecipientUserIds.contains { $0 == UserInformation.userId ?? Constant.Visual.Text.unknownUserId }
-        let hasRecipients = !reminder.reminderRecipientUserIds.isEmpty
-
-        let shouldShowBell =
-            reminderEnabled && (
-                !userIsRecipient ||
-                    (hasRecipients && !UserConfiguration.isNotificationEnabled) ||
-                    (hasRecipients && !UserConfiguration.isReminderNotificationEnabled)
-            )
+        let shouldShowBell = reminder.reminderIsEnabled && !reminder.willReceiveAlarmPushNotifications
 
         notificationBellImageView.isHidden = !shouldShowBell
         let isSkipping =

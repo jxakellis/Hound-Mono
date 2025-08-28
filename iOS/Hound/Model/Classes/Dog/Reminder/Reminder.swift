@@ -677,6 +677,17 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
             monthlyComponents.skippedDate = nil
         }
     }
+    
+    var willReceiveAlarmPushNotifications: Bool {
+        guard reminderIsEnabled else { return false }
+        
+        let userIsRecipient = reminderRecipientUserIds.contains { $0 == UserInformation.userId ?? Constant.Visual.Text.unknownUserId }
+        guard userIsRecipient else { return false }
+        
+        guard UserConfiguration.isNotificationEnabled && UserConfiguration.isReminderNotificationEnabled else { return false }
+        
+        return true
+    }
 }
 
 extension Reminder {
