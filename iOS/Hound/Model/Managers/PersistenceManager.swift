@@ -10,6 +10,7 @@ import KeychainSwift
 import StoreKit
 import UIKit
 
+// TODO PERSISTENCE make sure secure coding is implemented and backwards compatible
 enum PersistenceManager {
     
     /// Sometimes when the app is launchniong, it calls didEnterBackground, which causes us to save our UserDefaults even before we've loaded them

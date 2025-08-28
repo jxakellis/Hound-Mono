@@ -66,7 +66,6 @@ class OfflineModeDeletedObject: NSObject, NSSecureCoding {
 
 final class OfflineModeDeletedDog: OfflineModeDeletedObject {
     // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
@@ -111,7 +110,6 @@ final class OfflineModeDeletedDog: OfflineModeDeletedObject {
 
 final class OfflineModeDeletedReminder: OfflineModeDeletedObject {
     // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
@@ -162,7 +160,6 @@ final class OfflineModeDeletedReminder: OfflineModeDeletedObject {
 
 final class OfflineModeDeletedLog: OfflineModeDeletedObject {
     // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
@@ -211,7 +208,6 @@ final class OfflineModeDeletedLog: OfflineModeDeletedObject {
 
 final class OfflineModeDeletedTrigger: OfflineModeDeletedObject {
     // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
