@@ -11,12 +11,12 @@ import Foundation
 /// Configuration that is local to the app only. If the app is reinstalled then this data should be pulled down from the cloud
 final class FamilyInformation: UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
-
+    
     static func persist() {
         UserDefaults.standard.set(familyId, forKey: Constant.Key.familyId.rawValue)
         UserDefaults.standard.set(familyHeadUserId, forKey: Constant.Key.familyHeadUserId.rawValue)
         UserDefaults.standard.set(familyCode, forKey: Constant.Key.familyCode.rawValue)
-
+        
         if let dataPreviousFamilyMembers = try? NSKeyedArchiver.archivedData(withRootObject: previousFamilyMembers, requiringSecureCoding: false) {
             UserDefaults.standard.set(dataPreviousFamilyMembers, forKey: Constant.Key.previousFamilyMembers.rawValue)
         }
@@ -27,15 +27,15 @@ final class FamilyInformation: UserDefaultPersistable {
             UserDefaults.standard.set(dataActiveFamilySubscription, forKey: Constant.Key.familyActiveSubscription.rawValue)
         }
     }
-
+    
     static func retrieve() {
         FamilyInformation.familyId = UserDefaults.standard.value(forKey: Constant.Key.familyId.rawValue).decodeAsString()
         FamilyInformation.familyHeadUserId = UserDefaults.standard.value(forKey: Constant.Key.familyHeadUserId.rawValue).decodeAsString()
         FamilyInformation.familyCode = UserDefaults.standard.value(forKey: Constant.Key.familyCode.rawValue).decodeAsString()
-
+        
         if let dataPreviousFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.previousFamilyMembers.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataPreviousFamilyMembers) {
             unarchiver.requiresSecureCoding = false
-
+            
             if let previousFamilyMembers = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [FamilyMember] {
                 FamilyInformation.previousFamilyMembers = previousFamilyMembers
             }
@@ -46,10 +46,10 @@ final class FamilyInformation: UserDefaultPersistable {
         else {
             HoundLogger.general.error("FamilyInformation.load: Failed to construct dataPreviousFamilyMembers or construct unarchiver for dataPreviousFamilyMembers")
         }
-
+        
         if let dataFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.familyMembers.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataFamilyMembers) {
             unarchiver.requiresSecureCoding = false
-
+            
             if let familyMembers = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [FamilyMember] {
                 FamilyInformation.familyMembers = familyMembers
             }
@@ -60,10 +60,10 @@ final class FamilyInformation: UserDefaultPersistable {
         else {
             HoundLogger.general.error("FamilyInformation.load: Failed to construct dataFamilyMembers or construct unarchiver for dataFamilyMembers")
         }
-
+        
         if let dataFamilyActiveSubscription: Data = UserDefaults.standard.data(forKey: Constant.Key.familyActiveSubscription.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataFamilyActiveSubscription) {
             unarchiver.requiresSecureCoding = false
-
+            
             if let familyActiveSubscription = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? Subscription {
                 // The familyActiveSubscription should always have isActive true. However, decodeBool might decode it as false if no key exists for that value.
                 familyActiveSubscription.isActive = true
@@ -77,7 +77,7 @@ final class FamilyInformation: UserDefaultPersistable {
             HoundLogger.general.error("FamilyInformation.load: Failed to construct dataFamilyActiveSubscription or construct unarchiver for dataFamilyActiveSubscription")
         }
     }
-
+    
     static func reset() {
         familyId = nil
         familyHeadUserId = nil
@@ -85,7 +85,7 @@ final class FamilyInformation: UserDefaultPersistable {
         previousFamilyMembers.removeAll()
         familyMembers.removeAll()
         familySubscriptions.removeAll()
-
+        
         UserDefaults.standard.removeObject(forKey: Constant.Key.familyId.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.familyHeadUserId.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.familyCode.rawValue)
@@ -93,25 +93,39 @@ final class FamilyInformation: UserDefaultPersistable {
         UserDefaults.standard.removeObject(forKey: Constant.Key.familyMembers.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.familyActiveSubscription.rawValue)
     }
-
+    
     // MARK: - Properties
-
+    
     private(set) static var familyId: String?
     private(set) static var familyHeadUserId: String?
-
-    /// The code used by new users to join the family
     private(set) static var familyCode: String?
-
-    /// Users that used to be in the family
     private(set) static var previousFamilyMembers: [FamilyMember] = []
-
-    /// Users that are currently in the family
     private(set) static var familyMembers: [FamilyMember] = []
-
+    
     private(set) static var familySubscriptions: [Subscription] = []
-
+    
+    static var hasRequiredInformation: Bool {
+        guard let familyId = familyId,
+                let familyHeadUserId = familyHeadUserId,
+              let familyCode = familyCode else {
+            return false
+        }
+        
+        guard !familyId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                !familyHeadUserId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              !familyCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return false
+        }
+              
+        guard !familyMembers.isEmpty else {
+            return false
+        }
+        
+        return true
+    }
+    
     // MARK: - Main
-
+    
     /// Sets the FamilyInformation values equal to all the values found in the fromBody. The key for the each fromBody value must match the name of the FamilyInformation property exactly in order to be used. The value must also be able to be converted into the proper data type.
     static func setup(fromBody: JSONResponseBody) {
         let oldUserIds = Set(familyMembers.map { $0.userId })
@@ -131,63 +145,63 @@ final class FamilyInformation: UserDefaultPersistable {
                 // convert fromBody into family member
                 familyMembers.append(FamilyMember(fromBody: familyMemberBody))
             }
-
+            
             familyMembers.sort(by: { $0 <= $1 })
         }
         if let previousFamilyMembersBody = fromBody[Constant.Key.previousFamilyMembers.rawValue] as? [JSONResponseBody] {
             previousFamilyMembers.removeAll()
-
+            
             // get individual bodies for previous family members
             for previousFamilyMemberBody in previousFamilyMembersBody {
                 // convert fromBody into family member; a previousFamilyMember can't be a family head so pass nil
                 previousFamilyMembers.append(FamilyMember(fromBody: previousFamilyMemberBody))
             }
-
+            
             previousFamilyMembers.sort(by: { $0 <= $1 })
         }
         if let familyActiveSubscriptionBody = fromBody[Constant.Key.familyActiveSubscription.rawValue] as? JSONResponseBody {
             let familyActiveSubscription = Subscription(fromBody: familyActiveSubscriptionBody)
             addFamilySubscription(subscription: familyActiveSubscription)
         }
-
+        
         let newUserIds = Set(familyMembers.map { $0.userId })
         let added = newUserIds.subtracting(oldUserIds)
         let removed = oldUserIds.subtracting(newUserIds)
         updateRemindersForFamilyMemberChanges(addedUserIds: added, removedUserIds: removed)
     }
-
+    
     // MARK: - Computed Properties
-
+    
     static var familyActiveSubscription: Subscription {
         let potentialSubscription = familySubscriptions.first { subscription in
             subscription.isActive
         }
-
+        
         return potentialSubscription ?? Constant.Class.Subscription.defaultSubscription
     }
-
+    
     // MARK: - Functions
-
+    
     static func findFamilyMember(userId: String?) -> FamilyMember? {
         guard let userId = userId else {
             return nil
         }
-
+        
         let matchingFamilyMember: FamilyMember? = FamilyInformation.familyMembers.first { familyMember in
             familyMember.userId == userId
         } ?? FamilyInformation.previousFamilyMembers.first(where: { previousFamilyMember in
             previousFamilyMember.userId == userId
         })
-
+        
         return matchingFamilyMember
     }
-
+    
     static func addFamilySubscription(subscription: Subscription) {
         // Remove any transactions that match the transactionId
         familySubscriptions.removeAll { existingSubscription in
             existingSubscription.transactionId == subscription.transactionId
         }
-
+        
         if subscription.isActive {
             // There can only be one active subscription, so remove tag from others
             for existingSubscription in familySubscriptions {
@@ -201,11 +215,11 @@ final class FamilyInformation: UserDefaultPersistable {
             familySubscriptions.append(subscription)
         }
     }
-
+    
     static func clearAllFamilySubscriptions() {
         familySubscriptions.removeAll()
     }
-
+    
     private static func updateRemindersForFamilyMemberChanges(addedUserIds: Set<String>, removedUserIds: Set<String>) {
         guard let dogManager = LocalConfiguration.globalDogManager else { return }
         for dog in dogManager.dogs {

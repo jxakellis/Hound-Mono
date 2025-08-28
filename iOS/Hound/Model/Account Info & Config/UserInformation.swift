@@ -12,13 +12,13 @@ import KeychainSwift
 /// Information specific to the user.
 final class UserInformation: UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
-
+    
     static func persist() {
         let keychain = KeychainSwift()
-
+        
         UserDefaults.standard.set(UserInformation.userId, forKey: Constant.Key.userId.rawValue)
         UserDefaults.standard.set(UserInformation.userAppAccountToken, forKey: Constant.Key.userAppAccountToken.rawValue)
-
+        
         if let email = UserInformation.userEmail {
             keychain.set(email, forKey: Constant.Key.userEmail.rawValue)
         }
@@ -29,47 +29,54 @@ final class UserInformation: UserDefaultPersistable {
             keychain.set(lastName, forKey: Constant.Key.userLastName.rawValue)
         }
     }
-
+    
     static func retrieve() {
         let keychain = KeychainSwift()
-
+        
         UserInformation.userId = UserDefaults.standard.value(forKey: Constant.Key.userId.rawValue).decodeAsString()
         UserInformation.userAppAccountToken = UserDefaults.standard.value(forKey: Constant.Key.userAppAccountToken.rawValue).decodeAsString()
-
+        
         UserInformation.userEmail = keychain.get(Constant.Key.userEmail.rawValue)
         UserInformation.userFirstName =
-            keychain.get(Constant.Key.userFirstName.rawValue)
+        keychain.get(Constant.Key.userFirstName.rawValue)
         UserInformation.userLastName =
-            keychain.get(Constant.Key.userLastName.rawValue)
+        keychain.get(Constant.Key.userLastName.rawValue)
     }
-
+    
     static func reset() {
         UserInformation.userId = nil
         UserInformation.userAppAccountToken = nil
-
+        
         // Don't remove name/email. this is important as sign in with apple only provides this once.
-//        UserInformation.userEmail
-//        UserInformation.userFirstName
-//        UserInformation.userLastName
-
+        //        UserInformation.userEmail
+        //        UserInformation.userFirstName
+        //        UserInformation.userLastName
+        
         UserDefaults.standard.removeObject(forKey: Constant.Key.userId.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.userAppAccountToken.rawValue)
     }
-
+    
     // MARK: - Properties
-
+    
     static var userId: String?
-
     static var userAppAccountToken: String?
-
     static var userEmail: String?
-
     static var userFirstName: String?
-
     static var userLastName: String?
-
+    
+    static var hasRequiredInformation: Bool {
+        guard let id = userId?.trimmingCharacters(in: .whitespacesAndNewlines),
+              let token = userAppAccountToken?.trimmingCharacters(in: .whitespacesAndNewlines),
+              id.isEmpty == false,
+              token.isEmpty == false
+        else {
+            return false
+        }
+        return true
+    }
+    
     // MARK: - Main
-
+    
     /// Sets the UserInformation values equal to all the values found in the body. The key for the each body value must match the name of the UserConfiguration property exactly in order to be used. The value must also be able to be converted into the proper data type.
     static func setup(fromBody body: JSONResponseBody) {
         if let userId = body[Constant.Key.userId.rawValue].decodeAsString() {
@@ -88,14 +95,14 @@ final class UserInformation: UserDefaultPersistable {
             self.userLastName = userLastName
         }
     }
-
+    
     // MARK: - Computed Properties
-
+    
     /// The users member's full name. Handles cases where the first name and/or last name may be ""
     static var displayFullName: String {
         let trimmedFirstName = userFirstName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let trimmedLastName = userLastName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-
+        
         // check to see if anything is blank
         if trimmedFirstName.isEmpty && trimmedLastName.isEmpty {
             return Constant.Visual.Text.unknownName
@@ -113,13 +120,13 @@ final class UserInformation: UserDefaultPersistable {
             return "\(trimmedFirstName) \(trimmedLastName)"
         }
     }
-
+    
     static var isUserFamilyHead: Bool {
         return FamilyInformation.findFamilyMember(userId: UserInformation.userId)?.isUserFamilyHead ?? false
     }
-
+    
     // MARK: - Function
-
+    
     /// Returns an array literal of the user information's properties. This is suitable to be used as the JSON body for a HTTP request
     static func createBody(addingOntoBody: JSONRequestBody?) -> JSONRequestBody {
         var body: JSONRequestBody = addingOntoBody ?? [:]

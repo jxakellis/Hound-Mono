@@ -30,6 +30,12 @@ enum AuthManager: UserDefaultPersistable {
     private(set) static var refreshToken: String?
     private(set) static var accessTokenExpiration: Date?
     
+    /// Returns true if there is enough information stored to attempt authing with the server (doesn't mean we have a valid token currently)
+    static var hasRequiredInformationToAuth: Bool {
+        guard signInMethod != nil, idToken != nil else { return false }
+        return true
+    }
+    
     // MARK: - Persistence
     
     static func persist() {

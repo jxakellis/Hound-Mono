@@ -12,13 +12,13 @@ import UIKit
 // TODO verify that the sign in flow lets users in (with global types, user, and family) if in offline.
 final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegate {
     // MARK: - ServerFamilyIntroductionVCDelegate
-
+    
     func didCreateOrJoinFamily() {
         LocalConfiguration.globalDogManager = nil
     }
-
+    
     // MARK: - Elements
-
+    
     private let welcomeBackLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryHeaderLabel
@@ -27,128 +27,128 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         label.textAlignment = .center
         return label
     }()
-
+    
     private let houndPaw: HoundPawImageView = {
         let imageView = HoundPawImageView(huggingPriority: 300, compressionResistancePriority: 300)
-
+        
         return imageView
     }()
-
+    
     private let getRequestsProgressView: HoundProgressView = {
         let progressView = HoundProgressView()
         progressView.progressTintColor = UIColor.systemBackground
         progressView.trackTintColor = UIColor.systemGray2
         return progressView
     }()
-
+    
     private let retryConnectionButton: HoundButton = {
         let button = HoundButton()
         button.isHidden = true
-
+        
         button.setTitle("Retry Connection", for: .normal)
         button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-
+        
         button.backgroundColor = UIColor.systemBackground
-
+        
         button.applyStyle(.labelBorder)
-
+        
         return button
     }()
-
+    
     private let retryLoginButton: HoundButton = {
         let button = HoundButton()
         button.isHidden = true
-
+        
         button.setTitle("Retry Login", for: .normal)
         button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-
+        
         button.backgroundColor = UIColor.systemBackground
-
+        
         button.applyStyle(.labelBorder)
-
+        
         return button
     }()
-
+    
     private let goToLoginPageButton: HoundButton = {
         let button = HoundButton()
         button.isHidden = true
-
+        
         button.setTitle("Go to Login Page", for: .normal)
         button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-
+        
         button.backgroundColor = UIColor.systemBackground
-
+        
         button.applyStyle(.labelBorder)
-
+        
         return button
     }()
-
+    
     private lazy var buttonStack: HoundStackView = {
         let stack = HoundStackView(arrangedSubviews: [retryConnectionButton, retryLoginButton, goToLoginPageButton])
         stack.axis = .vertical
         stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
         return stack
     }()
-
+    
     @objc private func didTapRetryConnection(_: Any) {
         repeatableSetup()
     }
-
+    
     @objc private func didTapRetryLogin(_: Any) {
         repeatableSetup()
     }
-
+    
     @objc private func didTapGoToLoginPage(_: Any) {
         let vc = ServerLoginIntroductionVC()
         PresentationManager.enqueueViewController(vc)
     }
-
+    
     // MARK: - Properties
-
+    
     /// What fraction of the loading/progress bar the latest app version request is worth when completed
     private var getLatestAppVersionProgressFractionOfWhole = (0.5 / 4.0)
     @objc private dynamic var getLatestAppVersionProgress: Progress?
     private var getLatestAppVersionProgressObserver: NSKeyValueObservation?
-
+    
     /// What fraction of the loading/progress bar the types request is worth when completed
     private var getGlobalTypesProgressFractionOfWhole = (0.5 / 4.0)
     @objc private dynamic var getGlobalTypesProgress: Progress?
     private var getGlobalTypesProgressObserver: NSKeyValueObservation?
-
+    
     /// What fraction of the loading/progress bar the user request is worth when completed
     private var getUserProgressFractionOfWhole = (0.5 / 4.0)
     @objc private dynamic var getUserProgress: Progress?
     private var getUserProgressObserver: NSKeyValueObservation?
-
+    
     /// What fraction of the loading/progress bar the family request is worth when completed
     private var getFamilyProgressFractionOfWhole = (0.5 / 4.0)
     @objc private dynamic var getFamilyProgress: Progress?
     private var getFamilyProgressObserver: NSKeyValueObservation?
-
+    
     /// What fraction of the loading/progress bar the dogs request is worth when completed
     private var getDogsProgressFractionOfWhole = 0.5
     @objc private dynamic var getDogsProgress: Progress?
     private var getDogsProgressObserver: NSKeyValueObservation?
-
+    
     // MARK: - Main
-
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
     }
-
+    
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-
+        
         repeatableSetup()
     }
-
+    
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-
+        
         // As soon as this view disappears, we want to halt the observers to clean up / deallocate resources.
         getLatestAppVersionProgressObserver?.invalidate()
         getLatestAppVersionProgressObserver = nil
@@ -161,19 +161,19 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         getDogsProgressObserver?.invalidate()
         getDogsProgressObserver = nil
     }
-
+    
     // MARK: - Functions
-
+    
     private func repeatableSetup() {
         // if no stored user info, then they need to sign in so don't show welcome back
         welcomeBackLabel.isHidden = (UserInformation.userFirstName == nil && UserInformation.userLastName == nil)
         welcomeBackLabel.text = "Welcome Back, \(UserInformation.userFirstName ?? UserInformation.userLastName ?? Constant.Visual.Text.unknownName)"
-
+        
         // reset buttons incase they are needed again for another issue
         retryConnectionButton.isHidden = true
         retryLoginButton.isHidden = true
         goToLoginPageButton.isHidden = true
-
+        
         getLatestAppVersionProgress = nil
         getLatestAppVersionProgressObserver = nil
         getGlobalTypesProgress = nil
@@ -184,11 +184,11 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         getFamilyProgressObserver = nil
         getDogsProgress = nil
         getDogsProgressObserver = nil
-
+        
         // Before fetching user or any other information, retrieve the latest app version then types from the server
         getLatestAppVersion()
     }
-
+    
     /// If we recieved a failure response from a request, redirect the user to the login page in an attempt to recover
     private func failureResponseForRequest() {
         DispatchQueue.main.async {
@@ -197,7 +197,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             self.goToLoginPageButton.isHidden = false
         }
     }
-
+    
     private func noResponseForRequest() {
         DispatchQueue.main.async {
             self.retryConnectionButton.isHidden = false
@@ -205,9 +205,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             self.goToLoginPageButton.isHidden = true
         }
     }
-
+    
     // MARK: Get Functions
-
+    
     private func getLatestAppVersion() {
         getLatestAppVersionProgress = LatestAppVersionRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
@@ -216,25 +216,25 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
             self.getGlobalTypes()
         }
-
+        
         if getLatestAppVersionProgress != nil {
             getLatestAppVersionProgressObserver = observe(\.getLatestAppVersionProgress?.fractionCompleted, options: [.new]) { _, change in
                 self.didObserveProgressChange()
-
+                
                 if let optionalNewValue = change.newValue, let newValue = optionalNewValue, newValue == 1.0 {
                     self.getLatestAppVersionProgressObserver?.invalidate()
                 }
             }
         }
     }
-
+    
     private func getGlobalTypes() {
         getGlobalTypesProgress = GlobalTypesRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
                 return
             }
-
+            
             guard GlobalTypes.shared != nil else {
                 // Hound NEEDS NEEDS NEEDS GlobalTypes.shared otherwise nothing can load (how do you convert type id to actual displayable info, etc...)
                 if responseStatus == .noResponse {
@@ -246,8 +246,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 }
                 return
             }
-
-            if AuthManager.signInMethod != nil && AuthManager.idToken != nil {
+            
+            if AuthManager.hasRequiredInformationToAuth {
                 self.getUser()
             }
             else {
@@ -257,12 +257,12 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 PresentationManager.enqueueViewController(vc)
             }
         }
-
+        
         if getGlobalTypesProgress != nil {
             // We can't use if let getGlobalTypesProgress = getGlobalTypesProgress here. We need to observe the actual getUserProgress (not an if let "copy" of it) variable that is defined in this class for the KeyValueObservation to work.
             getGlobalTypesProgressObserver = observe(\.getGlobalTypesProgress?.fractionCompleted, options: [.new]) { _, change in
                 self.didObserveProgressChange()
-
+                
                 // If the get request progress is complete (indicated by the fractionCompleted being 1.0), then we can invalidate the observer as it is no longer needed
                 if let optionalNewValue = change.newValue, let newValue = optionalNewValue, newValue == 1.0 {
                     self.getGlobalTypesProgressObserver?.invalidate()
@@ -270,23 +270,22 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
         }
     }
-
+    
     private func getUser() {
         getUserProgress = UserRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
                 return
             }
-
+            
             if responseStatus == .noResponse, LocalConfiguration.previousDogManagerSynchronization == nil {
                 // This is a special case. If previousDogManagerSynchronization is nil, the user's local data was cleared. This, in conjunction with no response, would mean we would open the app up to a blank screen. This would terrify the user that their data is lost. Therefore, force them to wait for a connection
                 houndError?.alert()
                 self.noResponseForRequest()
                 return
             }
-
-            // TODO we need more rigourous checking of UserInformation. Check that they have all of the required fields (userId, etc....). if any of those fields are missing, then have some caulabated bool that can tell us. we can then check that here to see if we can allow them to load in offline mode or not
-            guard UserInformation.userId != nil else {
+            
+            guard UserInformation.hasRequiredInformation else {
                 // If the user just has no internet, then show a button that lets them try again
                 if responseStatus == .noResponse {
                     houndError?.alert()
@@ -298,17 +297,15 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 }
                 return
             }
-
-            // Continue fetching the user's family information. If the user is not in a family,
-            // getFamilyInformation will handle presenting the join flow.
+            
             self.getFamilyInformation()
         }
-
+        
         if getUserProgress != nil {
             // We can't use if let getUserProgress = getUserProgress here. We need to observe the actual getUserProgress (not an if let "copy" of it) variable that is defined in this class for the KeyValueObservation to work.
             getUserProgressObserver = observe(\.getUserProgress?.fractionCompleted, options: [.new]) { _, change in
                 self.didObserveProgressChange()
-
+                
                 // If the get request progress is complete (indicated by the fractionCompleted being 1.0), then we can invalidate the observer as it is no longer needed
                 if let optionalNewValue = change.newValue, let newValue = optionalNewValue, newValue == 1.0 {
                     self.getUserProgressObserver?.invalidate()
@@ -316,7 +313,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
         }
     }
-
+    
     private func getFamilyInformation() {
         getFamilyProgress = FamilyRequest.get(errorAlert: .automaticallyAlertForNone) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
@@ -332,8 +329,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 return
             }
             
-            // TODO we need more rigourous checking of FamilyInformation. Check that they have all of the required fields (familyId, subscription, etc....). if any of those fields are missing, then have some caulabated bool that can tell us. we can then check that here to see if we can allow them to load in offline mode or not
-            guard FamilyInformation.familyId != nil else {
+            guard FamilyInformation.hasRequiredInformation else {
                 if responseStatus == .noResponse {
                     houndError?.alert()
                     self.noResponseForRequest()
@@ -343,15 +339,15 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 }
                 return
             }
-
+            
             self.getDogs()
         }
-
+        
         if getFamilyProgress != nil {
             // We can't use if let getFamilyProgress = getFamilyProgress here. We need to observe the actual getFamilyProgress (not an if let "copy" of it) variable that is defined in this class for the KeyValueObservation to work.
             getFamilyProgressObserver = observe(\.getFamilyProgress?.fractionCompleted, options: [.new]) { _, change in
                 self.didObserveProgressChange()
-
+                
                 // If the get request progress is complete (indicated by the fractionCompleted being 1.0), then we can invalidate the observer as it is no longer needed
                 if let optionalNewValue = change.newValue, let newValue = optionalNewValue, newValue == 1.0 {
                     self.getFamilyProgressObserver?.invalidate()
@@ -359,7 +355,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
         }
     }
-
+    
     private func getDogs() {
         let dogManager = LocalConfiguration.globalDogManager ?? DogManager()
         // we want to use our own custom error message
@@ -368,9 +364,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 self.failureResponseForRequest()
                 return
             }
-
+            
             LocalConfiguration.globalDogManager = fetchedDogManager
-
+            
             // hasn't shown configuration to create/update dog
             if LocalConfiguration.localHasCompletedHoundIntroductionViewController == false {
                 // Created family, no dogs present
@@ -385,12 +381,12 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 PresentationManager.enqueueViewController(vc)
             }
         }
-
+        
         if getDogsProgress != nil {
             // We can't use if let getDogsProgress = getDogsProgress here. We need to observe the actual getDogsProgress (not an if let "copy" of it) variable that is defined in this class for the KeyValueObservation to work.
             getDogsProgressObserver = observe(\.getDogsProgress?.fractionCompleted, options: [.new]) { _, change in
                 self.didObserveProgressChange()
-
+                
                 // If the get request progress is complete (indicated by the fractionCompleted being 1.0), then we can invalidate the observer as it is no longer needed
                 if let optionalNewValue = change.newValue, let newValue = optionalNewValue, newValue == 1.0 {
                     self.getDogsProgressObserver?.invalidate()
@@ -398,34 +394,34 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
         }
     }
-
+    
     // The .fractionCompleted variable on one of the progress objects was updated. Therefore, we must update our loading bar
     private func didObserveProgressChange() {
         DispatchQueue.main.async {
             let latestVersionProgress = (self.getLatestAppVersionProgress?.fractionCompleted ?? 0.0) * self.getLatestAppVersionProgressFractionOfWhole
-
+            
             let globalTypesProgress = (self.getGlobalTypesProgress?.fractionCompleted ?? 0.0) * self.getGlobalTypesProgressFractionOfWhole
-
+            
             let userProgress = (self.getUserProgress?.fractionCompleted ?? 0.0) * self.getUserProgressFractionOfWhole
-
+            
             let familyProgress =
-                (self.getFamilyProgress?.fractionCompleted ?? 0.0) * self.getFamilyProgressFractionOfWhole
-
+            (self.getFamilyProgress?.fractionCompleted ?? 0.0) * self.getFamilyProgressFractionOfWhole
+            
             let dogsProgress =
-                (self.getDogsProgress?.fractionCompleted ?? 0.0) * self.getDogsProgressFractionOfWhole
-
+            (self.getDogsProgress?.fractionCompleted ?? 0.0) * self.getDogsProgressFractionOfWhole
+            
             self.getRequestsProgressView.setProgress(Float(latestVersionProgress + globalTypesProgress + userProgress + familyProgress + dogsProgress), animated: true)
         }
     }
-
+    
     // MARK: - Setup Elements
-
+    
     override func setupGeneratedViews() {
         view.backgroundColor = UIColor.systemBlue
-
+        
         super.setupGeneratedViews()
     }
-
+    
     override func addSubViews() {
         super.addSubViews()
         view.addSubview(welcomeBackLabel)
@@ -436,16 +432,16 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         retryLoginButton.addTarget(self, action: #selector(didTapRetryLogin), for: .touchUpInside)
         goToLoginPageButton.addTarget(self, action: #selector(didTapGoToLoginPage), for: .touchUpInside)
     }
-
+    
     override func setupConstraints() {
         super.setupConstraints()
-
+        
         welcomeBackLabel.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide).offset(Constant.Constraint.Spacing.absoluteVertInset)
             make.bottom.equalTo(houndPaw.snp.top).offset(-Constant.Constraint.Spacing.contentIntraVert)
             make.horizontalEdges.equalTo(view).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-
+        
         houndPaw.snp.makeConstraints { make in
             make.centerX.equalTo(view.safeAreaLayoutGuide.snp.centerX)
             make.centerY.equalTo(view.snp.centerY)
@@ -453,18 +449,18 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             make.height.lessThanOrEqualTo(Constant.Constraint.Text.pawMaxHeight)
             make.width.equalTo(houndPaw.snp.height)
         }
-
+        
         getRequestsProgressView.snp.makeConstraints { make in
             make.top.equalTo(houndPaw.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide).inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.height.equalTo(retryConnectionButton.snp.height).multipliedBy(0.1)
         }
-
+        
         buttonStack.snp.makeConstraints { make in
             make.top.equalTo(getRequestsProgressView.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-
+        
         [retryConnectionButton, retryLoginButton, goToLoginPageButton].forEach { button in
             button.snp.makeConstraints { make in
                 make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
