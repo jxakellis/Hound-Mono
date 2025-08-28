@@ -145,7 +145,7 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
         return;
       }
 
-      // TODO FUTURE remove legacy stuff
+      // TODO FUTURE <= 4.2.0 remove legacy stuff
       const response: ResponseBodyType = {
         ...body.legacy,
         requestId: res.locals.hound.requestId,
@@ -211,7 +211,7 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
         return;
       }
 
-      // TODO FUTURE remove legacy stuff
+      // TODO FUTURE <= 4.2.0 remove legacy stuff
       const response: ResponseBodyType = {
         ...unsafeForUsersResponseDoNotSendWithoutRemovingPrivateInfo,
         stack: undefined,

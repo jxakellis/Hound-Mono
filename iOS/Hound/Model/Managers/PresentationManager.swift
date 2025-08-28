@@ -334,9 +334,9 @@ enum PresentationManager {
 
     private static func enqueue(_ viewController: UIViewController, forceToFront: Bool) {
         // Make sure that the alertController that is being queued isn't already presented or in the queue
-        guard currentPresentedViewController !== viewController, viewControllerPresentationQueue.contains(where: { vc in
+        guard currentPresentedViewController !== viewController, !viewControllerPresentationQueue.contains(where: { vc in
             vc === viewController
-        }) == false else {
+        }) else {
             // Don't call presentNextViewController() as queue didn't change
             return
         }

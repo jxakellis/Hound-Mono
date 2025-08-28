@@ -47,8 +47,7 @@ enum AuthRequest {
         sourceFunction: RequestSourceFunctionType = .normal,
         completionHandler: @escaping (String?, String?, ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        // TODO API check that userIdentifier and sub (from apple) are the same. if theyre different then accounts wont link
-        // TODO API need backwards compatibility from old hashed userIdentifier to new sub
+        
         let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
         return RequestUtils.genericPostRequest(
             errorAlert: errorAlert,

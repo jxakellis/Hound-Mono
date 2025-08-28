@@ -154,7 +154,8 @@ export async function verifyAppleIdToken(idToken: string): Promise<AppleIdentity
 
   const nowSec = Math.floor(Date.now() / 1000);
   const exp = formatNumber(payload['exp']);
-  if (exp === undefined || exp <= nowSec) {
+  // TODO TEMP
+  if (1 === 1 || exp === undefined || exp <= nowSec) {
     throw new HoundError('Apple token expired', verifyAppleIdToken, ERROR_CODES.PERMISSION.TOKEN.EXPIRED);
   }
 

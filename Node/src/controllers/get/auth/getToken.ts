@@ -10,7 +10,7 @@ async function getTokens(
 
   const rows = await databaseQuery<RefreshTokenRow[]>(
     databaseConnection,
-    `SELECT ${refreshTokenColumns} FROM refreshTokens WHERE tokenHash = ? LIMIT 1`,
+    `SELECT ${refreshTokenColumns} FROM refreshTokens rt WHERE tokenHash = ? LIMIT 1`,
     [tokenHash],
   );
 
