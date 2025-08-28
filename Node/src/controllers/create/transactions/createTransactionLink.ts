@@ -13,11 +13,18 @@ async function createTransactionLinkIfNotExists(databaseConnection: Queryable, t
 
   if (existingLink !== undefined) {
     if (existingLink.userId !== userId) {
-      // TODO API TRANSACTIONS have this error caught by the frontend and recognized for a custom message. it should a simple hound error that triggers a banner (like all other hound errors). for context, this should be cause by a user hitting the restore transactions button. thus, the message should be something to the effect of "unable to restore purchases. Your active subscription(s) are linked to a different account or family". dont say that verbatim but that the general idea
-      throw new HoundError('Transaction belongs to a different user', createTransactionLinkIfNotExists, ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT);
+      throw new HoundError(
+        'Unable to restore purchases; this subscription is linked to another account or family',
+        createTransactionLinkIfNotExists,
+        ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT,
+      );
     }
     if (existingLink.familyId !== familyId) {
-      throw new HoundError('Transaction belongs to a different family', createTransactionLinkIfNotExists, ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT);
+      throw new HoundError(
+        'Unable to restore purchases; this subscription is linked to another account or family',
+        createTransactionLinkIfNotExists,
+        ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT,
+      );
     }
     return;
   }
@@ -34,11 +41,19 @@ async function createTransactionLinkIfNotExists(databaseConnection: Queryable, t
   ]);
 
   if (userLinks.some((tl) => tl.familyId !== familyId)) {
-    throw new HoundError('User already linked to a different family', createTransactionLinkIfNotExists, ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT);
+    throw new HoundError(
+      'Unable to restore purchases; this subscription is linked to another account or family',
+      createTransactionLinkIfNotExists,
+      ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT,
+    );
   }
 
   if (familyLinks.some((tl) => tl.userId !== userId)) {
-    throw new HoundError('Family already linked to a different user', createTransactionLinkIfNotExists, ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT);
+    throw new HoundError(
+      'Unable to restore purchases; this subscription is linked to another account or family',
+      createTransactionLinkIfNotExists,
+      ERROR_CODES.FAMILY.SUBSCRIPTION.DIFFERENT_ACCOUNT,
+    );
   }
 
   await databaseQuery(

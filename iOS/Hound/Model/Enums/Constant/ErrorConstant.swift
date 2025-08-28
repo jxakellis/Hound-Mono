@@ -586,7 +586,7 @@ public enum ErrorConstant {
         static func subscriptionDifferentAccount(requestId: Int) -> HoundServerError {
             HoundServerError(
                 name: "FamilyResponseError.subscriptionDifferentAccount",
-                description: "This Apple ID already has a subscription for another Hound account. Sign in with that account to manage or cancel it.",
+                description: "We couldn't restore your purchases because this Apple ID's subscription is tied to another Hound account or family.",
                 onTap: nil,
                 requestId: requestId
             )
