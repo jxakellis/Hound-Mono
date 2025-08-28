@@ -20,13 +20,19 @@ final class UserInformation: UserDefaultPersistable {
         UserDefaults.standard.set(UserInformation.userAppAccountToken, forKey: Constant.Key.userAppAccountToken.rawValue)
         
         if let email = UserInformation.userEmail {
-            keychain.set(email, forKey: Constant.Key.userEmail.rawValue)
+            if keychain.set(email, forKey: Constant.Key.userEmail.rawValue) == false {
+                HoundLogger.general.error("UserInformation.persist: Failed to set userEmail in keychain")
+            }
         }
         if let firstName = UserInformation.userFirstName {
-            keychain.set(firstName, forKey: Constant.Key.userFirstName.rawValue)
+            if keychain.set(firstName, forKey: Constant.Key.userFirstName.rawValue) == false {
+                HoundLogger.general.error("UserInformation.persist: Failed to set userFirstName in keychain")
+            }
         }
         if let lastName = UserInformation.userLastName {
-            keychain.set(lastName, forKey: Constant.Key.userLastName.rawValue)
+            if keychain.set(lastName, forKey: Constant.Key.userLastName.rawValue) == false {
+                HoundLogger.general.error("UserInformation.persist: Failed to set userLastName in keychain")
+            }
         }
     }
     

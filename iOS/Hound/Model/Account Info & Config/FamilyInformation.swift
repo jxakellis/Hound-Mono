@@ -17,14 +17,26 @@ final class FamilyInformation: UserDefaultPersistable {
         UserDefaults.standard.set(familyHeadUserId, forKey: Constant.Key.familyHeadUserId.rawValue)
         UserDefaults.standard.set(familyCode, forKey: Constant.Key.familyCode.rawValue)
         
-        if let dataPreviousFamilyMembers = try? NSKeyedArchiver.archivedData(withRootObject: previousFamilyMembers, requiringSecureCoding: false) {
+        do {
+            let dataPreviousFamilyMembers = try NSKeyedArchiver.archivedData(withRootObject: previousFamilyMembers, requiringSecureCoding: false)
             UserDefaults.standard.set(dataPreviousFamilyMembers, forKey: Constant.Key.previousFamilyMembers.rawValue)
         }
-        if let dataFamilyMembers = try? NSKeyedArchiver.archivedData(withRootObject: familyMembers, requiringSecureCoding: false) {
+        catch {
+            HoundLogger.general.error("FamilyInformation.persist: Failed to persist previousFamilyMembers with NSKeyedArchiver: \(error)")
+        }
+        do {
+            let dataFamilyMembers = try NSKeyedArchiver.archivedData(withRootObject: familyMembers, requiringSecureCoding: false)
             UserDefaults.standard.set(dataFamilyMembers, forKey: Constant.Key.familyMembers.rawValue)
         }
-        if let dataActiveFamilySubscription = try? NSKeyedArchiver.archivedData(withRootObject: familyActiveSubscription, requiringSecureCoding: false) {
+        catch {
+            HoundLogger.general.error("FamilyInformation.persist: Failed to persist familyMembers with NSKeyedArchiver: \(error)")
+        }
+        do {
+            let dataActiveFamilySubscription = try NSKeyedArchiver.archivedData(withRootObject: familyActiveSubscription, requiringSecureCoding: false)
             UserDefaults.standard.set(dataActiveFamilySubscription, forKey: Constant.Key.familyActiveSubscription.rawValue)
+        }
+        catch {
+            HoundLogger.general.error("FamilyInformation.persist: Failed to persist familyActiveSubscription with NSKeyedArchiver: \(error)")
         }
     }
     
@@ -33,48 +45,63 @@ final class FamilyInformation: UserDefaultPersistable {
         FamilyInformation.familyHeadUserId = UserDefaults.standard.value(forKey: Constant.Key.familyHeadUserId.rawValue).decodeAsString()
         FamilyInformation.familyCode = UserDefaults.standard.value(forKey: Constant.Key.familyCode.rawValue).decodeAsString()
         
-        if let dataPreviousFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.previousFamilyMembers.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataPreviousFamilyMembers) {
-            unarchiver.requiresSecureCoding = false
-            
-            if let previousFamilyMembers = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [FamilyMember] {
-                FamilyInformation.previousFamilyMembers = previousFamilyMembers
+        if let dataPreviousFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.previousFamilyMembers.rawValue) {
+            do {
+                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataPreviousFamilyMembers)
+                unarchiver.requiresSecureCoding = false
+                if let previousFamilyMembers = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [FamilyMember] {
+                    FamilyInformation.previousFamilyMembers = previousFamilyMembers
+                }
+                else {
+                    HoundLogger.general.error("FamilyInformation.retrieve: Failed to decode previousFamilyMembers with unarchiver")
+                }
             }
-            else {
-                HoundLogger.general.error("FamilyInformation.retrieve: Failed to decode previousFamilyMembers with unarchiver")
-            }
-        }
-        else {
-            HoundLogger.general.error("FamilyInformation.retrieve: Failed to construct dataPreviousFamilyMembers or construct unarchiver for dataPreviousFamilyMembers")
-        }
-        
-        if let dataFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.familyMembers.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataFamilyMembers) {
-            unarchiver.requiresSecureCoding = false
-            
-            if let familyMembers = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [FamilyMember] {
-                FamilyInformation.familyMembers = familyMembers
-            }
-            else {
-                HoundLogger.general.error("FamilyInformation.retrieve: Failed to decode familyMembers with unarchiver")
+            catch {
+                HoundLogger.general.error("FamilyInformation.retrieve: Failed to unarchive previousFamilyMembers: \(error)")
             }
         }
         else {
-            HoundLogger.general.error("FamilyInformation.retrieve: Failed to construct dataFamilyMembers or construct unarchiver for dataFamilyMembers")
+            HoundLogger.general.error("FamilyInformation.retrieve: No data found for previousFamilyMembers in UserDefaults")
         }
-        
-        if let dataFamilyActiveSubscription: Data = UserDefaults.standard.data(forKey: Constant.Key.familyActiveSubscription.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataFamilyActiveSubscription) {
-            unarchiver.requiresSecureCoding = false
-            
-            if let familyActiveSubscription = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? Subscription {
-                // The familyActiveSubscription should always have isActive true. However, decodeBool might decode it as false if no key exists for that value.
-                familyActiveSubscription.isActive = true
-                FamilyInformation.addFamilySubscription(subscription: familyActiveSubscription)
+
+        if let dataFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.familyMembers.rawValue) {
+            do {
+                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataFamilyMembers)
+                unarchiver.requiresSecureCoding = false
+                if let familyMembers = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [FamilyMember] {
+                    FamilyInformation.familyMembers = familyMembers
+                }
+                else {
+                    HoundLogger.general.error("FamilyInformation.retrieve: Failed to decode familyMembers with unarchiver")
+                }
             }
-            else {
-                HoundLogger.general.error("FamilyInformation.retrieve: Failed to decode familyActiveSubscription with unarchiver")
+            catch {
+                HoundLogger.general.error("FamilyInformation.retrieve: Failed to unarchive familyMembers: \(error)")
             }
         }
         else {
-            HoundLogger.general.error("FamilyInformation.retrieve: Failed to construct dataFamilyActiveSubscription or construct unarchiver for dataFamilyActiveSubscription")
+            HoundLogger.general.error("FamilyInformation.retrieve: No data found for familyMembers in UserDefaults")
+        }
+
+        if let dataFamilyActiveSubscription: Data = UserDefaults.standard.data(forKey: Constant.Key.familyActiveSubscription.rawValue) {
+            do {
+                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataFamilyActiveSubscription)
+                unarchiver.requiresSecureCoding = false
+                if let familyActiveSubscription = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? Subscription {
+                    // The familyActiveSubscription should always have isActive true. However, decodeBool might decode it as false if no key exists for that value.
+                    familyActiveSubscription.isActive = true
+                    FamilyInformation.addFamilySubscription(subscription: familyActiveSubscription)
+                }
+                else {
+                    HoundLogger.general.error("FamilyInformation.retrieve: Failed to decode familyActiveSubscription with unarchiver")
+                }
+            }
+            catch {
+                HoundLogger.general.error("FamilyInformation.retrieve: Failed to unarchive familyActiveSubscription: \(error)")
+            }
+        }
+        else {
+            HoundLogger.general.error("FamilyInformation.retrieve: No data found for familyActiveSubscription in UserDefaults")
         }
     }
     

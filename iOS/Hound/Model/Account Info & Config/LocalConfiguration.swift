@@ -17,14 +17,28 @@ final class LocalConfiguration: UserDefaultPersistable {
     static func persist() {
         UserDefaults.standard.set(LocalConfiguration.previousDogManagerSynchronization, forKey: Constant.Key.previousDogManagerSynchronization.rawValue)
 
-        if let dogManager = LocalConfiguration.globalDogManager, let dataDogManager = try? NSKeyedArchiver.archivedData(withRootObject: dogManager, requiringSecureCoding: false) {
-            UserDefaults.standard.set(dataDogManager, forKey: Constant.Key.dogManager.rawValue)
+        if let dogManager = LocalConfiguration.globalDogManager {
+            do {
+                let dataDogManager = try NSKeyedArchiver.archivedData(withRootObject: dogManager, requiringSecureCoding: false)
+                UserDefaults.standard.set(dataDogManager, forKey: Constant.Key.dogManager.rawValue)
+            }
+            catch {
+                HoundLogger.general.error("LocalConfiguration.persist: Failed to persist dogManager with NSKeyedArchiver: \(error)")
+            }
         }
-        if let dataLocalPreviousLogCustomActionNames = try? NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousLogCustomActionNames, requiringSecureCoding: false) {
+        do {
+            let dataLocalPreviousLogCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousLogCustomActionNames, requiringSecureCoding: false)
             UserDefaults.standard.set(dataLocalPreviousLogCustomActionNames, forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue)
         }
-        if let dataLocalPreviousReminderCustomActionNames = try? NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousReminderCustomActionNames, requiringSecureCoding: false) {
+        catch {
+            HoundLogger.general.error("LocalConfiguration.persist: Failed to persist localPreviousLogCustomActionNames with NSKeyedArchiver: \(error)")
+        }
+        do {
+            let dataLocalPreviousReminderCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousReminderCustomActionNames, requiringSecureCoding: false)
             UserDefaults.standard.set(dataLocalPreviousReminderCustomActionNames, forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue)
+        }
+        catch {
+            HoundLogger.general.error("LocalConfiguration.persist: Failed to persist localPreviousReminderCustomActionNames with NSKeyedArchiver: \(error)")
         }
         UserDefaults.standard.set(LocalConfiguration.localIsNotificationAuthorized, forKey: Constant.Key.localIsNotificationAuthorized.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested, forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceRequested.rawValue)
@@ -65,16 +79,42 @@ final class LocalConfiguration: UserDefaultPersistable {
             LocalConfiguration.resetDogManager()
         }
 
-        if let dataLocalPreviousLogCustomActionNames: Data = UserDefaults.standard.data(forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataLocalPreviousLogCustomActionNames) {
-            unarchiver.requiresSecureCoding = false
-
-            LocalConfiguration.localPreviousLogCustomActionNames = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [PreviousLogCustomActionName] ?? LocalConfiguration.localPreviousLogCustomActionNames
+        if let dataLocalPreviousLogCustomActionNames: Data = UserDefaults.standard.data(forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue) {
+            do {
+                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataLocalPreviousLogCustomActionNames)
+                unarchiver.requiresSecureCoding = false
+                if let decoded = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [PreviousLogCustomActionName] {
+                    LocalConfiguration.localPreviousLogCustomActionNames = decoded
+                }
+                else {
+                    HoundLogger.general.error("LocalConfiguration.retrieve: Failed to decode localPreviousLogCustomActionNames with unarchiver")
+                }
+            }
+            catch {
+                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousLogCustomActionNames: \(error)")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localPreviousLogCustomActionNames in UserDefaults")
         }
 
-        if let dataLocalPreviousReminderCustomActionNames: Data = UserDefaults.standard.data(forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataLocalPreviousReminderCustomActionNames) {
-            unarchiver.requiresSecureCoding = false
-
-            LocalConfiguration.localPreviousReminderCustomActionNames = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [PreviousReminderCustomActionName] ?? LocalConfiguration.localPreviousReminderCustomActionNames
+        if let dataLocalPreviousReminderCustomActionNames: Data = UserDefaults.standard.data(forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue) {
+            do {
+                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataLocalPreviousReminderCustomActionNames)
+                unarchiver.requiresSecureCoding = false
+                if let decoded = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? [PreviousReminderCustomActionName] {
+                    LocalConfiguration.localPreviousReminderCustomActionNames = decoded
+                }
+                else {
+                    HoundLogger.general.error("LocalConfiguration.retrieve: Failed to decode localPreviousReminderCustomActionNames with unarchiver")
+                }
+            }
+            catch {
+                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousReminderCustomActionNames: \(error)")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localPreviousReminderCustomActionNames in UserDefaults")
         }
 
         LocalConfiguration.localIsNotificationAuthorized =

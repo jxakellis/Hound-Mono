@@ -16,17 +16,32 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
     
     static func persist() {
-        if let dataShared = try? NSKeyedArchiver.archivedData(withRootObject: shared, requiringSecureCoding: false) {
+        do {
+            let dataShared = try NSKeyedArchiver.archivedData(withRootObject: shared, requiringSecureCoding: false)
             UserDefaults.standard.set(dataShared, forKey: Constant.Key.offlineModeManagerShared.rawValue)
         }
+        catch {
+            HoundLogger.general.error("OfflineModeManager.persist: Failed to persist shared with NSKeyedArchiver: \(error)")
+        }
     }
-    
+
     static func retrieve() {
-        if let dataShared: Data = UserDefaults.standard.data(forKey: Constant.Key.offlineModeManagerShared.rawValue), let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: dataShared) {
+        guard let dataShared: Data = UserDefaults.standard.data(forKey: Constant.Key.offlineModeManagerShared.rawValue) else {
+            HoundLogger.general.error("OfflineModeManager.retrieve: No data found for shared in UserDefaults")
+            return
+        }
+        do {
+            let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataShared)
             unarchiver.requiresSecureCoding = false
             if let shared = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? OfflineModeManager {
                 OfflineModeManager.shared = shared
             }
+            else {
+                HoundLogger.general.error("OfflineModeManager.retrieve: Failed to decode shared with unarchiver")
+            }
+        }
+        catch {
+            HoundLogger.general.error("OfflineModeManager.retrieve: Failed to unarchive shared: \(error)")
         }
     }
     

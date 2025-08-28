@@ -41,13 +41,19 @@ enum AuthManager: UserDefaultPersistable {
     static func persist() {
         UserDefaults.standard.set(signInMethod?.rawValue, forKey: Constant.Key.signInMethod.rawValue)
         if let idToken = idToken {
-            keychain.set(idToken, forKey: Constant.Key.idToken.rawValue)
+            if keychain.set(idToken, forKey: Constant.Key.idToken.rawValue) == false {
+                HoundLogger.general.error("AuthManager.persist: Failed to set idToken in keychain")
+            }
         }
         if let accessToken = accessToken {
-            keychain.set(accessToken, forKey: Constant.Key.accessToken.rawValue)
+            if keychain.set(accessToken, forKey: Constant.Key.accessToken.rawValue) == false {
+                HoundLogger.general.error("AuthManager.persist: Failed to set accessToken in keychain")
+            }
         }
         if let refreshToken = refreshToken {
-            keychain.set(refreshToken, forKey: Constant.Key.refreshToken.rawValue)
+            if keychain.set(refreshToken, forKey: Constant.Key.refreshToken.rawValue) == false {
+                HoundLogger.general.error("AuthManager.persist: Failed to set refreshToken in keychain")
+            }
         }
         if let accessTokenExpiration = accessTokenExpiration {
             UserDefaults.standard.set(accessTokenExpiration.timeIntervalSince1970, forKey: Constant.Key.accessTokenExpiration.rawValue)
