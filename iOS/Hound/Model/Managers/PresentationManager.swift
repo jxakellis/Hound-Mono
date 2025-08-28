@@ -351,10 +351,6 @@ public final class PresentationManager {
             
             while let cur = walker {
                 // barrier encountered first → stop scanning
-                // TODO BUG WITH WALKER LOGIC
-                // if current presented vc is a alter controller (e.g. the fetching alert controller), then presentingViewController is nil. thus we never walk through the hierarchy
-                // currentPresentedViewController: <UIAlertController: 0x103018200> on <Hound.SettingsFamilyVC: 0x1048ec600>
-                // 15:57:21 [General] globalPresenterStack(live): [<Hound.ServerSyncVC: 0x103021e00>, <Hound.HoundIntroductionVC: 0x10312fc00>, <Hound.SettingsPagesTableVC: 0x103169a00>, <Hound.MainTabBarController: 0x103159000>, <Hound.SettingsFamilyVC: 0x1048ec600>]
                 if firstCheck == nil, cur is Check { firstCheck = cur; break }
                 if firstDestination == nil, cur is Destination { firstDestination = cur; break }
                 walker = cur.presentingViewController
