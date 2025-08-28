@@ -1,7 +1,7 @@
 import express from 'express';
 
 import { getPrivateUsersWithConfigRow } from '../../../get/users/getUser.js';
-import { createUserForUserIdentifierOrSub } from '../../../create/users/createUser.js';
+import { createUserForAppleSubOrGoogleSub } from '../../../create/users/createUser.js';
 import { updateUserForUserId } from '../../../update/users/updateUser.js';
 import { deleteUserForUserId } from '../../../delete/users/deleteUser.js';
 import { ERROR_CODES, HoundError } from '../../../../main/config/errors.js';
@@ -46,14 +46,14 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       throw new HoundError('Invalid request body', createUser, ERROR_CODES.VALUE.INVALID);
     }
 
-    // Determine user identity either from idToken or legacy userIdentifier header
+    // Determine user identity either from idToken or legacy appleSub header
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const idToken = formatUnknownString(dict['idToken']);
-    let userIdentifier: string | undefined;
+    let appleSub: string | undefined;
     if (idToken === undefined || idToken === null) {
-      userIdentifier = formatUnknownString(req.headers['houndheader-useridentifier']);
+      appleSub = formatUnknownString(req.headers['houndheader-useridentifier']);
     }
-    let sub: string | undefined;
+    let googleSub: string | undefined;
     let userEmail: string | undefined;
     let userEmailVerified = false;
     let userFirstName: string | undefined;
@@ -62,8 +62,8 @@ async function createUser(req: express.Request, res: express.Response): Promise<
     if (idToken !== undefined && idToken !== null) {
       try {
         const identity = await verifyGoogleIdToken(idToken);
-        sub = identity.sub;
-        userIdentifier = undefined;
+        googleSub = identity.sub;
+        appleSub = undefined;
         userEmail = formatUnknownString(identity.email);
         userEmailVerified = identity.emailVerified ?? false;
         userFirstName = formatUnknownString(identity.givenName) ?? formatUnknownString(dict['userFirstName']);
@@ -71,8 +71,8 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       }
       catch {
         const identity = await verifyAppleIdToken(idToken);
-        sub = undefined;
-        userIdentifier = identity.sub;
+        googleSub = undefined;
+        appleSub = identity.sub;
         userEmail = formatUnknownString(identity.email);
         userEmailVerified = identity.emailVerified ?? false;
         // Apple tokens do not include name information
@@ -87,8 +87,8 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       userLastName = formatUnknownString(dict['userLastName']);
     }
 
-    if (sub === undefined && userIdentifier === undefined) {
-      throw new HoundError('userIdentifier or idToken missing', createUser, ERROR_CODES.VALUE.MISSING);
+    if (googleSub === undefined && appleSub === undefined) {
+      throw new HoundError('googleSub or appleSub missing', createUser, ERROR_CODES.VALUE.MISSING);
     }
 
     const userNotificationToken = formatUnknownString(dict['userNotificationToken']);
@@ -160,7 +160,7 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       throw new HoundError('userConfigurationSilentModeEndMinute missing', createUser, ERROR_CODES.VALUE.MISSING);
     }
 
-    const userId = await createUserForUserIdentifierOrSub(
+    const userId = await createUserForAppleSubOrGoogleSub(
       databaseConnection,
       {
         userConfigurationIsNotificationEnabled,
@@ -182,8 +182,8 @@ async function createUser(req: express.Request, res: express.Response): Promise<
         userConfigurationSilentModeEndMinute,
       },
       userEmailVerified,
-      userIdentifier,
-      sub,
+      appleSub,
+      googleSub,
       userEmail,
       userFirstName,
       userLastName,

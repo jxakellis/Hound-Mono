@@ -1,7 +1,9 @@
+import { hash } from '../../../main/format/hash.js';
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { type PrivateUsersWithConfigRow } from '../../../main/types/rows/CompositeRow.js';
 import { userConfigurationColumns } from '../../../main/types/rows/UserConfigurationRow.js';
 import { type PublicUsersRow, privateUsersColumns, publicUsersColumns } from '../../../main/types/rows/UsersRow.js';
+import { updateUserAppleSubIfHashed } from '../../../controllers/update/users/updateUser.js';
 
 async function getPrivateUsersWithConfigRow(databaseConnection: Queryable, userId: string): Promise<PrivateUsersWithConfigRow | undefined> {
   // TODO FUTURE DEPREC <= 4.2.0 remove fm.familyId
@@ -32,27 +34,46 @@ async function getPublicUserForUserId(databaseConnection: Queryable, userId?: st
   return result.safeIndex(0);
 }
 
-async function getPublicUserForUserIdentifier(databaseConnection: Queryable, userIdentifier?: string): Promise<PublicUsersRow | undefined> {
-  const result = await databaseQuery<PublicUsersRow[]>(
+async function getPublicUserForAppleSub(databaseConnection: Queryable, appleSub?: string): Promise<PublicUsersRow | undefined> {
+  let result = await databaseQuery<PublicUsersRow[]>(
     databaseConnection,
     `SELECT ${publicUsersColumns}
     FROM users u
-    WHERE u.userIdentifier = ?
+    WHERE u.appleSub = ?
     LIMIT 1`,
-    [userIdentifier],
+    [appleSub],
   );
+
+  if (result === undefined && appleSub !== undefined) {
+    // in legacy, we used to hash the appleSub b/c we thought it was confidential (it wasn't)
+    // so we have to try to link old accounts that are still like that
+    const legacyAppleSub = hash(appleSub);
+
+    result = await databaseQuery<PublicUsersRow[]>(
+      databaseConnection,
+      `SELECT ${publicUsersColumns}
+      FROM users u
+      WHERE u.appleSub = ?
+      LIMIT 1`,
+      [legacyAppleSub],
+    );
+
+    if (result !== undefined) {
+      updateUserAppleSubIfHashed(databaseConnection, appleSub, legacyAppleSub);
+    }
+  }
 
   return result.safeIndex(0);
 }
 
-async function getPublicUserForSub(databaseConnection: Queryable, sub?: string): Promise<PublicUsersRow | undefined> {
+async function getPublicUserForGoogleSub(databaseConnection: Queryable, googleSub?: string): Promise<PublicUsersRow | undefined> {
   const result = await databaseQuery<PublicUsersRow[]>(
     databaseConnection,
     `SELECT ${publicUsersColumns}
     FROM users u
-    WHERE u.sub = ?
+    WHERE u.googleSub = ?
     LIMIT 1`,
-    [sub],
+    [googleSub],
   );
 
   return result.safeIndex(0);
@@ -72,5 +93,5 @@ async function getPublicUserForAppAccountToken(databaseConnection: Queryable, ap
 }
 
 export {
-  getPrivateUsersWithConfigRow, getPublicUserForUserId, getPublicUserForUserIdentifier, getPublicUserForSub, getPublicUserForAppAccountToken,
+  getPrivateUsersWithConfigRow, getPublicUserForUserId, getPublicUserForAppleSub, getPublicUserForGoogleSub, getPublicUserForAppAccountToken,
 };

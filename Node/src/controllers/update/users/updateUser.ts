@@ -204,27 +204,27 @@ async function updateUserForUserId(
 }
 
 /**
- * When users first made accounts, we hashed their userIdentifier then stored it.
- * However, this is unnecessary and prevents us from knowing their true Apple userIdentifier
- * If we receive a userIdentifier that is unhashed, we update our records.
+ * When users first made accounts, we hashed their appleSub then stored it.
+ * However, this is unnecessary and prevents us from knowing their true Apple appleSub
+ * If we receive a appleSub that is unhashed, we update our records.
  */
-async function updateUserForUserIdentifierHashedUserIdentifier(
+async function updateUserAppleSubIfHashed(
   databaseConnection: Queryable,
-  unhashedUserIdentifier: string,
-  hashedUserIdentifier: string,
+  unhashedAppleSub: string,
+  hashedAppleSub: string,
 ): Promise<void> {
-  // unhashedUserIdentifier: unhashed, 44-length apple identifier or 64-length sha-256 hash of apple identifier
-  if (hash(unhashedUserIdentifier) !== hashedUserIdentifier) {
+  // unhashedAppleSub: unhashed, 44-length apple identifier or 64-length sha-256 hash of apple identifier
+  if (hash(unhashedAppleSub) !== hashedAppleSub) {
     return;
   }
 
   await databaseQuery(
     databaseConnection,
     `UPDATE users
-    SET userIdentifier = ?
-    WHERE userIdentifier = ?`,
-    [unhashedUserIdentifier, hashedUserIdentifier],
+    SET appleSub = ?
+    WHERE appleSub = ?`,
+    [unhashedAppleSub, hashedAppleSub],
   );
 }
 
-export { updateUserNotificationToken, updateUserForUserId, updateUserForUserIdentifierHashedUserIdentifier };
+export { updateUserNotificationToken, updateUserForUserId, updateUserAppleSubIfHashed };

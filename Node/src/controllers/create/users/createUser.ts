@@ -3,35 +3,35 @@ import crypto from 'crypto';
 import { type Queryable, type RowDataPacket, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { hash } from '../../../main/format/hash.js';
 
-import { getPublicUserForSub, getPublicUserForUserIdentifier } from '../../get/users/getUser.js';
+import { getPublicUserForGoogleSub, getPublicUserForAppleSub } from '../../get/users/getUser.js';
 import { type UserConfigurationRow } from '../../../main/types/rows/UserConfigurationRow.js';
 import { formatEmail, formatUnknownString } from '../../../main/format/formatObject.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import type { PublicUsersRow } from '../../../main/types/rows/UsersRow.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
-async function createUserForUserIdentifierOrSub(
+async function createUserForAppleSubOrGoogleSub(
   databaseConnection: Queryable,
   userConfiguration: UserConfigurationRow,
   userEmailVerified: boolean,
-  userIdentifier?: string,
-  sub?: string,
+  appleSub?: string,
+  googleSub?: string,
   userEmail?: string,
   userFirstName?: string,
   userLastName?: string,
   userNotificationToken?: string,
 ): Promise<string> {
-  if (userIdentifier !== undefined && sub !== undefined) {
-    throw new HoundError('Only one of userIdentifier or sub must be provided', createUserForUserIdentifierOrSub, ERROR_CODES.VALUE.MISSING);
+  if (appleSub !== undefined && googleSub !== undefined) {
+    throw new HoundError('Only one of appleSub or googleSub must be provided', createUserForAppleSubOrGoogleSub, ERROR_CODES.VALUE.MISSING);
   }
 
   let existingUser: PublicUsersRow | undefined;
 
-  if (userIdentifier !== undefined) {
-    existingUser = await getPublicUserForUserIdentifier(databaseConnection, userIdentifier) ?? await getPublicUserForUserIdentifier(databaseConnection, hash(userIdentifier));
+  if (appleSub !== undefined) {
+    existingUser = await getPublicUserForAppleSub(databaseConnection, appleSub);
   }
-  else if (sub !== undefined) {
-    existingUser = await getPublicUserForSub(databaseConnection, sub);
+  else if (googleSub !== undefined) {
+    existingUser = await getPublicUserForGoogleSub(databaseConnection, googleSub);
   }
 
   if (existingUser !== undefined && existingUser !== null) {
@@ -45,14 +45,11 @@ async function createUserForUserIdentifierOrSub(
       [formatEmail(userEmail)],
     );
     if (emailRows.length > 0) {
-      throw new HoundError('User email already in use', createUserForUserIdentifierOrSub, ERROR_CODES.USER.EMAIL_IN_USE);
+      throw new HoundError('User email already in use', createUserForAppleSubOrGoogleSub, ERROR_CODES.USER.EMAIL_IN_USE);
     }
   }
 
-  // TODO API check that userIdentifier and sub (from apple) are the same. if theyre different then accounts wont link
-  // TODO API need backwards compatibility from old hashed userIdentifier to new sub
-
-  const userId = hash(userIdentifier ?? sub ?? crypto.randomUUID());
+  const userId = hash(appleSub ?? googleSub ?? crypto.randomUUID());
 
   const promises = [
     databaseQuery(
@@ -60,7 +57,7 @@ async function createUserForUserIdentifierOrSub(
       `INSERT INTO users
           (
             userId,
-            userIdentifier, sub,
+            appleSub, googleSub,
             userAppAccountToken,
             userEmail, userEmailVerified,
             userFirstName, userLastName,
@@ -78,7 +75,7 @@ async function createUserForUserIdentifierOrSub(
               )`,
       [
         userId,
-        formatUnknownString(userIdentifier, LENGTH.USER.IDENTIFIER), sub,
+        formatUnknownString(appleSub, LENGTH.USER.IDENTIFIER), googleSub,
         crypto.randomUUID(),
         formatEmail(userEmail), userEmailVerified,
         formatUnknownString(userFirstName, LENGTH.USER.FIRST_NAME), formatUnknownString(userLastName, LENGTH.USER.LAST_NAME),
@@ -159,4 +156,4 @@ async function createUserForUserIdentifierOrSub(
   return userId;
 }
 
-export { createUserForUserIdentifierOrSub };
+export { createUserForAppleSubOrGoogleSub };
