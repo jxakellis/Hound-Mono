@@ -17,23 +17,45 @@ final class UserInformation: UserDefaultPersistable {
     static func persist() {
         let keychain = KeychainSwift()
         
-        UserDefaults.standard.set(UserInformation.userId, forKey: Constant.Key.userId.rawValue)
-        UserDefaults.standard.set(UserInformation.userAppAccountToken, forKey: Constant.Key.userAppAccountToken.rawValue)
-        
+        if let userId = UserInformation.userId {
+            UserDefaults.standard.set(userId, forKey: Constant.Key.userId.rawValue)
+        }
+        else {
+            HoundLogger.general.error("UserInformation.persist: userId is nil, cannot persist to UserDefaults")
+        }
+
+        if let userAppAccountToken = UserInformation.userAppAccountToken {
+            UserDefaults.standard.set(userAppAccountToken, forKey: Constant.Key.userAppAccountToken.rawValue)
+        }
+        else {
+            HoundLogger.general.error("UserInformation.persist: userAppAccountToken is nil, cannot persist to UserDefaults")
+        }
+
         if let email = UserInformation.userEmail {
             if keychain.set(email, forKey: Constant.Key.userEmail.rawValue) == false {
                 HoundLogger.general.error("UserInformation.persist: Failed to set userEmail in keychain")
             }
         }
+        else {
+            HoundLogger.general.error("UserInformation.persist: userEmail is nil, cannot persist to keychain")
+        }
+
         if let firstName = UserInformation.userFirstName {
             if keychain.set(firstName, forKey: Constant.Key.userFirstName.rawValue) == false {
                 HoundLogger.general.error("UserInformation.persist: Failed to set userFirstName in keychain")
             }
         }
+        else {
+            HoundLogger.general.error("UserInformation.persist: userFirstName is nil, cannot persist to keychain")
+        }
+
         if let lastName = UserInformation.userLastName {
             if keychain.set(lastName, forKey: Constant.Key.userLastName.rawValue) == false {
                 HoundLogger.general.error("UserInformation.persist: Failed to set userLastName in keychain")
             }
+        }
+        else {
+            HoundLogger.general.error("UserInformation.persist: userLastName is nil, cannot persist to keychain")
         }
     }
     

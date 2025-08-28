@@ -40,24 +40,45 @@ enum AuthManager: UserDefaultPersistable {
     // MARK: - Persistence
     
     static func persist() {
-        UserDefaults.standard.set(signInMethod?.rawValue, forKey: Constant.Key.signInMethod.rawValue)
+        if let method = signInMethod?.rawValue {
+            UserDefaults.standard.set(method, forKey: Constant.Key.signInMethod.rawValue)
+        }
+        else {
+            HoundLogger.general.error("AuthManager.persist: signInMethod is nil, cannot persist to UserDefaults")
+        }
+
         if let idToken = idToken {
             if keychain.set(idToken, forKey: Constant.Key.idToken.rawValue) == false {
                 HoundLogger.general.error("AuthManager.persist: Failed to set idToken in keychain")
             }
         }
+        else {
+            HoundLogger.general.error("AuthManager.persist: idToken is nil, cannot persist to keychain")
+        }
+
         if let accessToken = accessToken {
             if keychain.set(accessToken, forKey: Constant.Key.accessToken.rawValue) == false {
                 HoundLogger.general.error("AuthManager.persist: Failed to set accessToken in keychain")
             }
         }
+        else {
+            HoundLogger.general.error("AuthManager.persist: accessToken is nil, cannot persist to keychain")
+        }
+
         if let refreshToken = refreshToken {
             if keychain.set(refreshToken, forKey: Constant.Key.refreshToken.rawValue) == false {
                 HoundLogger.general.error("AuthManager.persist: Failed to set refreshToken in keychain")
             }
         }
+        else {
+            HoundLogger.general.error("AuthManager.persist: refreshToken is nil, cannot persist to keychain")
+        }
+
         if let accessTokenExpiration = accessTokenExpiration {
             UserDefaults.standard.set(accessTokenExpiration.timeIntervalSince1970, forKey: Constant.Key.accessTokenExpiration.rawValue)
+        }
+        else {
+            HoundLogger.general.error("AuthManager.persist: accessTokenExpiration is nil, cannot persist to UserDefaults")
         }
     }
     

@@ -13,9 +13,26 @@ final class FamilyInformation: UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
     
     static func persist() {
-        UserDefaults.standard.set(familyId, forKey: Constant.Key.familyId.rawValue)
-        UserDefaults.standard.set(familyHeadUserId, forKey: Constant.Key.familyHeadUserId.rawValue)
-        UserDefaults.standard.set(familyCode, forKey: Constant.Key.familyCode.rawValue)
+        if let familyId = familyId {
+            UserDefaults.standard.set(familyId, forKey: Constant.Key.familyId.rawValue)
+        }
+        else {
+            HoundLogger.general.error("FamilyInformation.persist: familyId is nil, cannot persist to UserDefaults")
+        }
+
+        if let familyHeadUserId = familyHeadUserId {
+            UserDefaults.standard.set(familyHeadUserId, forKey: Constant.Key.familyHeadUserId.rawValue)
+        }
+        else {
+            HoundLogger.general.error("FamilyInformation.persist: familyHeadUserId is nil, cannot persist to UserDefaults")
+        }
+
+        if let familyCode = familyCode {
+            UserDefaults.standard.set(familyCode, forKey: Constant.Key.familyCode.rawValue)
+        }
+        else {
+            HoundLogger.general.error("FamilyInformation.persist: familyCode is nil, cannot persist to UserDefaults")
+        }
         
         do {
             let dataPreviousFamilyMembers = try NSKeyedArchiver.archivedData(withRootObject: previousFamilyMembers, requiringSecureCoding: false)

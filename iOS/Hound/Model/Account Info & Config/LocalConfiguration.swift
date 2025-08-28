@@ -15,7 +15,12 @@ final class LocalConfiguration: UserDefaultPersistable {
 
     /// Persists all of the LocalConfiguration variables and the globalDogManager to the specified UserDefaults
     static func persist() {
-        UserDefaults.standard.set(LocalConfiguration.previousDogManagerSynchronization, forKey: Constant.Key.previousDogManagerSynchronization.rawValue)
+        if let previousSynchronization = LocalConfiguration.previousDogManagerSynchronization {
+            UserDefaults.standard.set(previousSynchronization, forKey: Constant.Key.previousDogManagerSynchronization.rawValue)
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.persist: previousDogManagerSynchronization is nil, cannot persist to UserDefaults")
+        }
 
         if let dogManager = LocalConfiguration.globalDogManager {
             do {
@@ -25,6 +30,9 @@ final class LocalConfiguration: UserDefaultPersistable {
             catch {
                 HoundLogger.general.error("LocalConfiguration.persist: Failed to persist dogManager with NSKeyedArchiver: \(error)")
             }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.persist: globalDogManager is nil, cannot persist to UserDefaults")
         }
         do {
             let dataLocalPreviousLogCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousLogCustomActionNames, requiringSecureCoding: false)
