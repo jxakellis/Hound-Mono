@@ -58,11 +58,18 @@ enum PersistenceManager {
         hasLoadedUserDefault = true
     }
 
+    private static var mostRecentBackgroundEntry = Date()
     /// Called by App or Scene Delegate when entering the background, used to save information, can be called when terminating for a slightly modifed case.
     static func didEnterBackground(isTerminating: Bool) {
+        guard mostRecentBackgroundEntry.distance(to: Date()) >= 1 else {
+            // don't save more than once per second
+            return
+        }
         guard hasLoadedUserDefault else {
             return
         }
+        
+        mostRecentBackgroundEntry = Date()
         // MARK: Loud Notifications and Silent Audio
 
         // Check to see if the user is eligible for loud notifications
