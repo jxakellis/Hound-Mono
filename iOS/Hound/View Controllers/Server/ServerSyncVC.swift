@@ -84,7 +84,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         
         return button
     }()
-
+    
     private let fetchingRequestLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
@@ -95,7 +95,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         label.isHidden = true
         return label
     }()
-
+    
     private lazy var buttonStack: HoundStackView = {
         let stack = HoundStackView(arrangedSubviews: [fetchingRequestLabel, retryConnectionButton, retryLoginButton, goToLoginPageButton])
         stack.axis = .vertical
@@ -115,11 +115,11 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         let vc = ServerLoginIntroductionVC()
         PresentationManager.enqueueViewController(vc)
     }
-
+    
     private var areButtonsHidden: Bool {
         return retryConnectionButton.isHidden && retryLoginButton.isHidden && goToLoginPageButton.isHidden
     }
-
+    
     private func updateFetchingLabel(_ text: String) {
         DispatchQueue.main.async {
             guard self.areButtonsHidden else { return }
@@ -156,6 +156,16 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     private var getDogsProgressObserver: NSKeyValueObservation?
     
     // MARK: - Main
+    
+    override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
+        super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
+        modalPresentationStyle = .fullScreen
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        fatalError("NIB/Storyboard is not supported")
+    }
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -221,7 +231,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             self.fetchingRequestLabel.isHidden = true
         }
     }
-
+    
     private func noResponseForRequest() {
         DispatchQueue.main.async {
             self.retryConnectionButton.isHidden = false
@@ -232,7 +242,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
     
     // MARK: Get Functions
-
+    
     private func getLatestAppVersion() {
         updateFetchingLabel("Fetching Latest Version...")
         getLatestAppVersionProgress = LatestAppVersionRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
@@ -253,7 +263,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
         }
     }
-
+    
     private func getGlobalTypes() {
         updateFetchingLabel("Fetching Types...")
         getGlobalTypesProgress = GlobalTypesRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
@@ -297,7 +307,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
         }
     }
-
+    
     private func getUser() {
         updateFetchingLabel("Fetching User...")
         getUserProgress = UserRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
@@ -341,7 +351,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
         }
     }
-
+    
     private func getFamilyInformation() {
         updateFetchingLabel("Fetching Family...")
         getFamilyProgress = FamilyRequest.get(errorAlert: .automaticallyAlertForNone) { responseStatus, houndError in
@@ -384,7 +394,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
         }
     }
-
+    
     private func getDogs() {
         updateFetchingLabel("Fetching Dogs, Logs, and Reminders...")
         let dogManager = LocalConfiguration.globalDogManager ?? DogManager()

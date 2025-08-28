@@ -125,6 +125,15 @@ enum PresentationManager {
         return viewControllerPresentationQueue.contains { $0 is T }
     }
     
+    /// Remove view controllers that are no longer able to present from the global presenter stack.
+    private static func cleanGlobalPresenterStack() {
+        let removed: [UIViewController] = globalPresenterStack.filter({ $0.viewIfLoaded?.window == nil })
+        globalPresenterStack.removeAll { $0.viewIfLoaded?.window == nil }
+        if removed.isEmpty == false {
+            HoundLogger.general.debug("PresentationManager.cleanGlobalPresenterStack: Removed stale presenters from globalPresenterStack: \(removed)")
+        }
+    }
+    
     /// Dismiss to `destination` unless `check` is already presented or queued for presentation.
     /// - Parameters:
     ///   - destination: The view controller type to dismiss back to.
@@ -135,6 +144,7 @@ enum PresentationManager {
         check: Check.Type,
         completionHandler: (() -> Void)? = nil
     ) {
+        cleanGlobalPresenterStack()
         guard currentPresentedViewController == nil || currentPresentedViewController is Check == false else {
             completionHandler?()
             return
@@ -144,11 +154,24 @@ enum PresentationManager {
             return
         }
         
+        let ensureDestinationPresented: () -> Void = {
+            let destinationExists = (currentPresentedViewController?.isKind(of: destination) ?? false) ||
+            globalPresenterStack.contains { $0.isKind(of: destination) }
+            if destinationExists == false {
+                let destinationVC = destination.init()
+                enqueueViewController(destinationVC, forceToFront: true)
+            }
+            completionHandler?()
+        }
+        
         if let currentVC = currentPresentedViewController {
-            currentVC.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: completionHandler)
+            currentVC.dismissToViewController(ofClass: Destination.self, completionHandler: ensureDestinationPresented)
+        }
+        else if let presenter = lastFromGlobalPresenterStack {
+            presenter.dismissToViewController(ofClass: destination, completionHandler: ensureDestinationPresented)
         }
         else {
-            lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: completionHandler)
+            ensureDestinationPresented()
         }
         
     }
@@ -365,6 +388,7 @@ enum PresentationManager {
         guard currentPresentedViewController !== viewController, !viewControllerPresentationQueue.contains(where: { vc in
             vc === viewController
         }) else {
+            HoundLogger.general.debug("PresentationManager.enqueue: Attempted to enqueue a viewController that is already presented or in the queue: \(viewController.description)")
             // Don't call presentNextViewController() as queue didn't change
             return
         }
@@ -422,8 +446,17 @@ enum PresentationManager {
     }
     
     private static func presentNextViewController() {
-        // Check that PresentationManager itself is eligible to present another alert. This means the queue has another controller to present and there isn't a ViewController currently presented
-        guard let nextPresentedViewController = viewControllerPresentationQueue.first, currentPresentedViewController == nil else { return }
+        cleanGlobalPresenterStack()
+        
+        guard let nextPresentedViewController = viewControllerPresentationQueue.first else {
+            HoundLogger.general.debug("PresentationManager.presentNextViewController: nothing to present in queue \(viewControllerPresentationQueue)")
+            return
+        }
+        
+        guard currentPresentedViewController == nil else {
+            HoundLogger.general.debug("PresentationManager.presentNextViewController: currentPresentedViewController is already presented \(currentPresentedViewController?.debugDescription ?? "none")")
+            return
+        }
         
         // Check that the globalPresenter can present sometime currently. If not, enter a loop until it can. These temporary conditions normally resolve themselves.
         guard let globalPresenter = PresentationManager.globalPresenterStack.last,
@@ -432,6 +465,7 @@ enum PresentationManager {
               globalPresenter.presentedViewController == nil,
               globalPresenter.viewIfLoaded?.window != nil
         else {
+            cleanGlobalPresenterStack()
             HoundLogger.general.debug("PresentationManager.presentNextViewController: Unable to presentNextViewController, trying again soon")
             HoundLogger.general.debug("\t\tglobalPresenter \(PresentationManager.globalPresenterStack.last.debugDescription)")
             HoundLogger.general.debug("\t\tglobalPresenter.isBeingPresented \(PresentationManager.globalPresenterStack.last?.isBeingPresented == true)")

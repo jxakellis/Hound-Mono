@@ -13,6 +13,11 @@ API CALLS RETURN UPDATED/CREATED OBJECT
 API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 
 # TEST
+- TODO BUG if you delete acct  / leave/delete family, it wont properly dismiss to server sync vc
+- TODO BUG if you create an account, then server sync starts to sync, detets no family and it queues family intro vc, the intro vc never actually gets to appear
+- TODO BUG if you create a new account transacitons dont link (thats expected), however if you create a new family for a same account, only some link
+    - the expiring transaction appears and i can see it, but the renewing one doesnt appear
+
 - transactions & linking
     - buy trans
     - delete family and make new one (does it relink?)
