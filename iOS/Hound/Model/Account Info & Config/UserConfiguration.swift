@@ -19,6 +19,7 @@ final class UserConfiguration: UserDefaultPersistable {
         UserDefaults.standard.set(UserConfiguration.usesDeviceTimeZone, forKey: Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue)
         UserDefaults.standard.set(UserConfiguration.userTimeZone?.identifier, forKey: Constant.Key.userConfigurationUserTimeZone.rawValue)
         UserDefaults.standard.set(UserConfiguration.userNotificationToken, forKey: Constant.Key.userNotificationToken.rawValue)
+        UserDefaults.standard.set(UserConfiguration.snoozeLength, forKey: Constant.Key.userConfigurationSnoozeLength.rawValue)
 
         UserDefaults.standard.set(UserConfiguration.notificationSound.rawValue, forKey: Constant.Key.userConfigurationNotificationSound.rawValue)
 
@@ -37,37 +38,200 @@ final class UserConfiguration: UserDefaultPersistable {
     static func retrieve() {
         // NOTE: User Configuration is stored on the Hound server and retrieved synced. However, if the user is in offline mode, they will need these values. Therefore, use local storage as a second backup for these values
 
-        if let interfaceStyleInt = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationInterfaceStyle.rawValue).decodeAsInt() {
-            UserConfiguration.interfaceStyle = UIUserInterfaceStyle(rawValue: interfaceStyleInt) ?? UserConfiguration.interfaceStyle
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationInterfaceStyle.rawValue) {
+            if let intVal = any as? Int, let style = UIUserInterfaceStyle(rawValue: intVal) {
+                UserConfiguration.interfaceStyle = style
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: Failed to decode interfaceStyle from UserDefaults")
+            }
         }
-        if let measurementSystemInt = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationMeasurementSystem.rawValue).decodeAsInt() {
-            UserConfiguration.measurementSystem = MeasurementSystem(rawValue: measurementSystemInt) ?? UserConfiguration.measurementSystem
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for interfaceStyle in UserDefaults")
         }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationMeasurementSystem.rawValue) {
+            if let intVal = any as? Int, let system = MeasurementSystem(rawValue: intVal) {
+                UserConfiguration.measurementSystem = system
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: Failed to decode measurementSystem from UserDefaults")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for measurementSystem in UserDefaults")
+        }
+
         UserConfiguration.isHapticsEnabled = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationIsHapticsEnabled.rawValue).decodeAsBool() ?? UserConfiguration.isHapticsEnabled
-        UserConfiguration.usesDeviceTimeZone = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue).decodeAsBool() ?? UserConfiguration.usesDeviceTimeZone
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue) {
+            if let boolVal = any as? Bool {
+                UserConfiguration.usesDeviceTimeZone = boolVal
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: usesDeviceTimeZone exists but is not a Bool")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for usesDeviceTimeZone in UserDefaults")
+        }
+
         UserConfiguration.userTimeZone = {
-            if let str = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationUserTimeZone.rawValue).decodeAsString() {
-                return TimeZone(identifier: str)
+            if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationUserTimeZone.rawValue) {
+                if let str = any as? String, let tz = TimeZone(identifier: str) {
+                    return tz
+                }
+                HoundLogger.general.error("UserConfiguration.retrieve: Failed to decode userTimeZone from UserDefaults")
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: No data found for userTimeZone in UserDefaults")
             }
             return nil
         }() ?? UserConfiguration.userTimeZone
-        UserConfiguration.userNotificationToken = UserDefaults.standard.value(forKey: Constant.Key.userNotificationToken.rawValue).decodeAsString()
 
-        UserConfiguration.snoozeLength = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationSnoozeLength.rawValue).decodeAsDouble() ?? UserConfiguration.snoozeLength
-
-        UserConfiguration.isNotificationEnabled = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationIsNotificationEnabled.rawValue).decodeAsBool() ?? UserConfiguration.isNotificationEnabled
-        UserConfiguration.isLoudNotificationEnabled = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationIsLoudNotificationEnabled.rawValue).decodeAsBool() ?? UserConfiguration.isLoudNotificationEnabled
-        UserConfiguration.isLogNotificationEnabled = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationIsLogNotificationEnabled.rawValue).decodeAsBool() ?? UserConfiguration.isLogNotificationEnabled
-        UserConfiguration.isReminderNotificationEnabled = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationIsReminderNotificationEnabled.rawValue).decodeAsBool() ?? UserConfiguration.isReminderNotificationEnabled
-        if let notificationSoundString = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationNotificationSound.rawValue).decodeAsString() {
-            UserConfiguration.notificationSound = NotificationSound(rawValue: notificationSoundString) ?? UserConfiguration.notificationSound
+        if let tokenAny = UserDefaults.standard.object(forKey: Constant.Key.userNotificationToken.rawValue) {
+            if let token = tokenAny as? String {
+                UserConfiguration.userNotificationToken = token
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: Failed to decode userNotificationToken from UserDefaults")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for userNotificationToken in UserDefaults")
         }
 
-        UserConfiguration.isSilentModeEnabled = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationIsSilentModeEnabled.rawValue).decodeAsBool() ?? UserConfiguration.isSilentModeEnabled
-        UserConfiguration.silentModeStartHour = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationSilentModeStartHour.rawValue).decodeAsInt() ?? UserConfiguration.silentModeStartHour
-        UserConfiguration.silentModeEndHour = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationSilentModeEndHour.rawValue).decodeAsInt() ?? UserConfiguration.silentModeEndHour
-        UserConfiguration.silentModeStartMinute = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationSilentModeStartMinute.rawValue).decodeAsInt() ?? UserConfiguration.silentModeStartMinute
-        UserConfiguration.silentModeEndMinute = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationSilentModeEndMinute.rawValue).decodeAsInt() ?? UserConfiguration.silentModeEndMinute
+        if let snoozeAny = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationSnoozeLength.rawValue) {
+            if let dbl = snoozeAny as? Double {
+                UserConfiguration.snoozeLength = dbl
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: snoozeLength exists but is not a Double")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for snoozeLength in UserDefaults")
+        }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationIsNotificationEnabled.rawValue) {
+            if let boolVal = any as? Bool {
+                UserConfiguration.isNotificationEnabled = boolVal
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: isNotificationEnabled exists but is not a Bool")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for isNotificationEnabled in UserDefaults")
+        }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationIsLoudNotificationEnabled.rawValue) {
+            if let boolVal = any as? Bool {
+                UserConfiguration.isLoudNotificationEnabled = boolVal
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: isLoudNotificationEnabled exists but is not a Bool")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for isLoudNotificationEnabled in UserDefaults")
+        }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationIsLogNotificationEnabled.rawValue) {
+            if let boolVal = any as? Bool {
+                UserConfiguration.isLogNotificationEnabled = boolVal
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: isLogNotificationEnabled exists but is not a Bool")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for isLogNotificationEnabled in UserDefaults")
+        }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationIsReminderNotificationEnabled.rawValue) {
+            if let boolVal = any as? Bool {
+                UserConfiguration.isReminderNotificationEnabled = boolVal
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: isReminderNotificationEnabled exists but is not a Bool")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for isReminderNotificationEnabled in UserDefaults")
+        }
+
+        if let soundAny = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationNotificationSound.rawValue) {
+            if let str = soundAny as? String, let sound = NotificationSound(rawValue: str) {
+                UserConfiguration.notificationSound = sound
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: Failed to decode notificationSound from UserDefaults")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for notificationSound in UserDefaults")
+        }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationIsSilentModeEnabled.rawValue) {
+            if let boolVal = any as? Bool {
+                UserConfiguration.isSilentModeEnabled = boolVal
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: isSilentModeEnabled exists but is not a Bool")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for isSilentModeEnabled in UserDefaults")
+        }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationSilentModeStartHour.rawValue) {
+            if let intVal = any as? Int {
+                UserConfiguration.silentModeStartHour = intVal
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: silentModeStartHour exists but is not an Int")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for silentModeStartHour in UserDefaults")
+        }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationSilentModeEndHour.rawValue) {
+            if let intVal = any as? Int {
+                UserConfiguration.silentModeEndHour = intVal
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: silentModeEndHour exists but is not an Int")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for silentModeEndHour in UserDefaults")
+        }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationSilentModeStartMinute.rawValue) {
+            if let intVal = any as? Int {
+                UserConfiguration.silentModeStartMinute = intVal
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: silentModeStartMinute exists but is not an Int")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for silentModeStartMinute in UserDefaults")
+        }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationSilentModeEndMinute.rawValue) {
+            if let intVal = any as? Int {
+                UserConfiguration.silentModeEndMinute = intVal
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: silentModeEndMinute exists but is not an Int")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for silentModeEndMinute in UserDefaults")
+        }
     }
 
     static func reset() {

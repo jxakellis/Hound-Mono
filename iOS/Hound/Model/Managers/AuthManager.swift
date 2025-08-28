@@ -9,6 +9,7 @@
 import Foundation
 import GoogleSignIn
 import KeychainSwift
+import Security
 
 /// Represents which sign in method is currently active for the user.
 enum SignInMethod: String {
@@ -62,13 +63,57 @@ enum AuthManager: UserDefaultPersistable {
     
     static func retrieve() {
         if let methodString = UserDefaults.standard.string(forKey: Constant.Key.signInMethod.rawValue) {
-            signInMethod = SignInMethod(rawValue: methodString)
+            if let method = SignInMethod(rawValue: methodString) {
+                signInMethod = method
+            }
+            else {
+                HoundLogger.general.error("AuthManager.retrieve: Invalid signInMethod raw value \(methodString)")
+            }
         }
-        idToken = keychain.get(Constant.Key.idToken.rawValue)
-        accessToken = keychain.get(Constant.Key.accessToken.rawValue)
-        refreshToken = keychain.get(Constant.Key.refreshToken.rawValue)
-        if let expInterval = UserDefaults.standard.object(forKey: Constant.Key.accessTokenExpiration.rawValue) as? TimeInterval {
-            accessTokenExpiration = Date(timeIntervalSince1970: expInterval)
+        else {
+            HoundLogger.general.error("AuthManager.retrieve: No data found for signInMethod in UserDefaults")
+        }
+
+        if let token = keychain.get(Constant.Key.idToken.rawValue) {
+            idToken = token
+        }
+        else if keychain.lastResultCode == errSecItemNotFound {
+            HoundLogger.general.error("AuthManager.retrieve: No idToken found in keychain")
+        }
+        else {
+            HoundLogger.general.error("AuthManager.retrieve: Failed to get idToken from keychain: \(keychain.lastResultCode)")
+        }
+
+        if let token = keychain.get(Constant.Key.accessToken.rawValue) {
+            accessToken = token
+        }
+        else if keychain.lastResultCode == errSecItemNotFound {
+            HoundLogger.general.error("AuthManager.retrieve: No accessToken found in keychain")
+        }
+        else {
+            HoundLogger.general.error("AuthManager.retrieve: Failed to get accessToken from keychain: \(keychain.lastResultCode)")
+        }
+
+        if let token = keychain.get(Constant.Key.refreshToken.rawValue) {
+            refreshToken = token
+        }
+        else if keychain.lastResultCode == errSecItemNotFound {
+            HoundLogger.general.error("AuthManager.retrieve: No refreshToken found in keychain")
+        }
+        else {
+            HoundLogger.general.error("AuthManager.retrieve: Failed to get refreshToken from keychain: \(keychain.lastResultCode)")
+        }
+
+        if let expIntervalAny = UserDefaults.standard.object(forKey: Constant.Key.accessTokenExpiration.rawValue) {
+            if let expInterval = expIntervalAny as? TimeInterval {
+                accessTokenExpiration = Date(timeIntervalSince1970: expInterval)
+            }
+            else {
+                HoundLogger.general.error("AuthManager.retrieve: Failed to decode accessTokenExpiration as TimeInterval")
+            }
+        }
+        else {
+            HoundLogger.general.error("AuthManager.retrieve: No data found for accessTokenExpiration in UserDefaults")
         }
     }
     

@@ -8,6 +8,7 @@
 
 import Foundation
 import KeychainSwift
+import Security
 
 /// Information specific to the user.
 final class UserInformation: UserDefaultPersistable {
@@ -38,15 +39,58 @@ final class UserInformation: UserDefaultPersistable {
     
     static func retrieve() {
         let keychain = KeychainSwift()
-        
-        UserInformation.userId = UserDefaults.standard.value(forKey: Constant.Key.userId.rawValue).decodeAsString()
-        UserInformation.userAppAccountToken = UserDefaults.standard.value(forKey: Constant.Key.userAppAccountToken.rawValue).decodeAsString()
-        
-        UserInformation.userEmail = keychain.get(Constant.Key.userEmail.rawValue)
-        UserInformation.userFirstName =
-        keychain.get(Constant.Key.userFirstName.rawValue)
-        UserInformation.userLastName =
-        keychain.get(Constant.Key.userLastName.rawValue)
+
+        let userIdValue = UserDefaults.standard.value(forKey: Constant.Key.userId.rawValue)
+        if let userId = userIdValue.decodeAsString() {
+            UserInformation.userId = userId
+        }
+        else if userIdValue != nil {
+            HoundLogger.general.error("UserInformation.retrieve: Failed to decode userId from UserDefaults")
+        }
+        else {
+            HoundLogger.general.error("UserInformation.retrieve: No data found for userId in UserDefaults")
+        }
+
+        let accountTokenValue = UserDefaults.standard.value(forKey: Constant.Key.userAppAccountToken.rawValue)
+        if let token = accountTokenValue.decodeAsString() {
+            UserInformation.userAppAccountToken = token
+        }
+        else if accountTokenValue != nil {
+            HoundLogger.general.error("UserInformation.retrieve: Failed to decode userAppAccountToken from UserDefaults")
+        }
+        else {
+            HoundLogger.general.error("UserInformation.retrieve: No data found for userAppAccountToken in UserDefaults")
+        }
+
+        if let email = keychain.get(Constant.Key.userEmail.rawValue) {
+            UserInformation.userEmail = email
+        }
+        else if keychain.lastResultCode == errSecItemNotFound {
+            HoundLogger.general.error("UserInformation.retrieve: No userEmail found in keychain")
+        }
+        else {
+            HoundLogger.general.error("UserInformation.retrieve: Failed to get userEmail from keychain: \(keychain.lastResultCode)")
+        }
+
+        if let firstName = keychain.get(Constant.Key.userFirstName.rawValue) {
+            UserInformation.userFirstName = firstName
+        }
+        else if keychain.lastResultCode == errSecItemNotFound {
+            HoundLogger.general.error("UserInformation.retrieve: No userFirstName found in keychain")
+        }
+        else {
+            HoundLogger.general.error("UserInformation.retrieve: Failed to get userFirstName from keychain: \(keychain.lastResultCode)")
+        }
+
+        if let lastName = keychain.get(Constant.Key.userLastName.rawValue) {
+            UserInformation.userLastName = lastName
+        }
+        else if keychain.lastResultCode == errSecItemNotFound {
+            HoundLogger.general.error("UserInformation.retrieve: No userLastName found in keychain")
+        }
+        else {
+            HoundLogger.general.error("UserInformation.retrieve: Failed to get userLastName from keychain: \(keychain.lastResultCode)")
+        }
     }
     
     static func reset() {
