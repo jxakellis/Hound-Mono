@@ -10,7 +10,7 @@ import SnapKit
 import UIKit
 
 // TODO BUG if there is no server connection, then this whole sign in flow fails to even do anything. we need to allow the user through even if no server connection (assuming they have globalTypes)
-// TODO UI if we failed due to the server being down / no response, we need to show a different error. it should be more like retry connection. a failure response should drive us to the login page
+// TODO UI we need to change how the server sync ui works. if we get noRsponse, we should show a button that says "retry connection". this should attempt to restart the whole sign in flow. if we get a failure response, we should have two buttons appear. they should be retry login and go to login page. to make the ui for this easier as well, you can put these 3 buttons inside a stack and simple just toggle their individual isHidden. also, make thre UI for serversyncvc use snapkit as well (follow standard hound conventions)
 
 final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegate {
     // MARK: - ServerFamilyIntroductionVCDelegate
