@@ -4,6 +4,7 @@ import { type Queryable, databaseQuery } from '../../../main/database/databaseQu
 import { formatKnownString } from '../../../main/format/formatObject.js';
 import { updateSingleReminderRecipient } from './updateReminderRecipient.js';
 import { LENGTH } from '../../../main/config/constants.js';
+import { updateDogsLastModified } from '../dogs/updateDogs.js';
 
 async function updateSingleReminder(
   databaseConnection: Queryable,
@@ -48,6 +49,8 @@ async function updateSingleReminder(
 
   promises.push(updateSingleReminderRecipient(databaseConnection, reminder));
   await Promise.all(promises);
+
+  await updateDogsLastModified(databaseConnection, reminder.reminderLastModifiedBy, [reminder.dogUUID]);
 }
 
 async function updateMultipleReminders(databaseConnection: Queryable, reminders: NotYetUpdatedDogRemindersRow[]): Promise<void> {

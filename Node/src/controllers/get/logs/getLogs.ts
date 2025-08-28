@@ -3,6 +3,20 @@ import { type DogLogsRow, dogLogsColumns } from '../../../main/types/rows/DogLog
 import { getLogAttributeValuesForLogUUIDs } from './getLogAttributeValue.js';
 import { getLogLikesForLogUUIDs } from './getLogLike.js';
 
+async function getDogUUIDsForLogUUIDs(databaseConnection: Queryable, logUUIDs: string[]): Promise<string[]> {
+  if (logUUIDs.length === 0) {
+    return [];
+  }
+
+  const results = await databaseQuery<{ dogUUID: string }[]>(
+    databaseConnection,
+    'SELECT DISTINCT dogUUID FROM dogLogs WHERE logUUID IN (?)',
+    [logUUIDs],
+  );
+
+  return results.map((r) => r.dogUUID);
+}
+
 async function getLogsForUUIDs(databaseConnection: Queryable, logUUIDs: string[], includeDeletedLogs: boolean): Promise<DogLogsRow[]> {
   let logs = await databaseQuery<DogLogsRow[]>(
     databaseConnection,
@@ -128,4 +142,5 @@ export {
   getAllLogsForDogUUID,
   getLogsForDogUUIDs,
   getNumberOfLogsForDogUUIDs,
+  getDogUUIDsForLogUUIDs,
 };

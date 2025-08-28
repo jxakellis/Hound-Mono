@@ -1,6 +1,7 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { deleteAlarmNotificationsForReminder } from '../../../main/tools/notifications/alarm/deleteAlarmNotification.js';
-import { getAllRemindersForDogUUID } from '../../get/reminders/getReminders.js';
+import { getAllRemindersForDogUUID, getDogUUIDsForReminderUUIDs } from '../../get/reminders/getReminders.js';
+import { updateDogsLastModified } from '../../update/dogs/updateDogs.js';
 
 async function markRemindersDeletedForUUIDs(
   databaseConnection: Queryable,
@@ -8,6 +9,8 @@ async function markRemindersDeletedForUUIDs(
   reminderUUIDs: string[],
   userId: string,
 ): Promise<void> {
+  const dogUUIDs = await getDogUUIDsForReminderUUIDs(databaseConnection, reminderUUIDs);
+
   await databaseQuery(
     databaseConnection,
     `UPDATE dogReminders
@@ -18,6 +21,8 @@ async function markRemindersDeletedForUUIDs(
 
   // everything here succeeded so we shoot off a request to delete the alarm notification for the reminder
   reminderUUIDs.forEach((reminderUUID) => deleteAlarmNotificationsForReminder(familyId, reminderUUID));
+
+  await updateDogsLastModified(databaseConnection, userId, dogUUIDs);
 }
 
 async function markAllRemindersDeletedForDogUUID(
@@ -37,6 +42,8 @@ async function markAllRemindersDeletedForDogUUID(
   const notDeletedReminders = await getAllRemindersForDogUUID(databaseConnection, dogUUID, false);
 
   notDeletedReminders.forEach((notDeletedReminder) => deleteAlarmNotificationsForReminder(familyId, notDeletedReminder.reminderUUID));
+
+  await updateDogsLastModified(databaseConnection, userId, [dogUUID]);
 }
 
 export { markRemindersDeletedForUUIDs, markAllRemindersDeletedForDogUUID };

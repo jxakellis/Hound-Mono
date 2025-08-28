@@ -10,6 +10,7 @@ import { createMultipleLogAttributeValues } from '../../../controllers/create/lo
 import { updateMultipleLogAttributeValues } from './updateLogAttributeValue.js';
 import { deleteMultipleLogAttributeValues } from '../../../controllers/delete/logs/deleteLogAttributeValue.js';
 import { LENGTH } from '../../../main/config/constants.js';
+import { updateDogsLastModified } from '../dogs/updateDogs.js';
 
 async function updateSingleLog(databaseConnection: Queryable, log: NotYetUpdatedDogLogsRow): Promise<void> {
   const userId = log.logLastModifiedBy;
@@ -106,6 +107,8 @@ async function updateSingleLog(databaseConnection: Queryable, log: NotYetUpdated
   }
 
   await Promise.all(secondBatchPromises);
+
+  await updateDogsLastModified(databaseConnection, userId, [existingLog.dogUUID]);
 }
 
 async function updateMultipleLogs(databaseConnection: Queryable, logs: NotYetUpdatedDogLogsRow[]): Promise<void> {

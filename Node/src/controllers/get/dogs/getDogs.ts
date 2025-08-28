@@ -92,24 +92,14 @@ async function getAllDogsForFamilyId(
   includeRemindersLogsTriggers: boolean,
   previousDogManagerSynchronization?: Date,
 ): Promise<DogsRow[] | DogsRowWithRemindersLogsTriggers[]> {
-  // TODO FUTURE EFFICIENCY whenever a reminder/log/trigger is created/modified, then bubble that up to the dog as well so we can get rid of this stupid big query
   let dogs = previousDogManagerSynchronization !== undefined
     ? await databaseQuery<DogsRow[]>(
       databaseConnection,
       `SELECT ${dogsColumns}
       FROM dogs d
-      LEFT JOIN dogReminders dr ON d.dogUUID = dr.dogUUID
-      LEFT JOIN dogLogs dl ON d.dogUUID = dl.dogUUID
-      LEFT JOIN dogTriggers dt ON d.dogUUID = dt.dogUUID
-      WHERE d.familyId = ? 
-      AND (
-        TIMESTAMPDIFF(MICROSECOND, COALESCE(d.dogLastModified, d.dogCreated), ?) <= 0
-        OR TIMESTAMPDIFF(MICROSECOND, COALESCE(dr.reminderLastModified, dr.reminderCreated), ?) <= 0
-        OR TIMESTAMPDIFF(MICROSECOND, COALESCE(dl.logLastModified, dl.logCreated), ?) <= 0
-        OR TIMESTAMPDIFF(MICROSECOND, COALESCE(dt.triggerLastModified, dt.triggerCreated), ?) <= 0
-      )
-      GROUP BY d.dogUUID`,
-      [familyId, previousDogManagerSynchronization, previousDogManagerSynchronization, previousDogManagerSynchronization, previousDogManagerSynchronization],
+      WHERE d.familyId = ?
+      AND TIMESTAMPDIFF(MICROSECOND, COALESCE(d.dogLastModified, d.dogCreated), ?) <= 0`,
+      [familyId, previousDogManagerSynchronization],
     )
     : await databaseQuery<DogsRow[]>(
       databaseConnection,

@@ -148,12 +148,6 @@ final class ServerLoginIntroductionVC: HoundViewController,
     }
 
     // MARK: - Functions
-    
-    static func forceLoginFlow() {
-        if let currentPresentedViewController = PresentationManager.currentPresentedViewController, !(currentPresentedViewController is ServerLoginIntroductionVC) {
-            currentPresentedViewController.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
-        }
-    }
 
     @objc private func didTouchUpInsideSignInWithApple() {
         let appleIDProvider = ASAuthorizationAppleIDProvider()

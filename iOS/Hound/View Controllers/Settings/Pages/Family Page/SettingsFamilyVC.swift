@@ -190,9 +190,8 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
                         guard responseStatus == .successResponse else {
                             return
                         }
-
-                        // family was successfully left, revert to server sync view controller
-                        self.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+                        PersistenceManager.clearStorageToRejoinFamily()
+                        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(destination: ServerSyncVC.self, check: ServerFamilyIntroductionVC.self)
                     }
                 }
             }
@@ -213,8 +212,8 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
                         guard responseStatus == .successResponse else {
                             return
                         }
-                        // family was successfully deleted, revert to server sync view controller
-                        self.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+                        PersistenceManager.clearStorageToRejoinFamily()
+                        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(destination: ServerSyncVC.self, check: ServerFamilyIntroductionVC.self)
                     }
                 }
             }

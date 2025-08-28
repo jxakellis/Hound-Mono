@@ -1,6 +1,10 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
+import { getDogUUIDsForTriggerUUIDs } from '../../get/triggers/getTriggers.js';
+import { updateDogsLastModified } from '../../update/dogs/updateDogs.js';
 
 async function markTriggersDeletedForUUIDs(databaseConnection: Queryable, triggerUUIDs: string[], userId: string): Promise<void> {
+  const dogUUIDs = await getDogUUIDsForTriggerUUIDs(databaseConnection, triggerUUIDs);
+
   await databaseQuery(
     databaseConnection,
     `UPDATE dogTriggers
@@ -8,6 +12,8 @@ async function markTriggersDeletedForUUIDs(databaseConnection: Queryable, trigge
     WHERE triggerUUID IN (?) AND triggerIsDeleted = 0`,
     [userId, triggerUUIDs],
   );
+
+  await updateDogsLastModified(databaseConnection, userId, dogUUIDs);
 }
 
 async function markAllTriggersDeletedForDogUUID(databaseConnection: Queryable, dogUUID: string, userId: string): Promise<void> {
@@ -18,6 +24,8 @@ async function markAllTriggersDeletedForDogUUID(databaseConnection: Queryable, d
     WHERE dogUUID = ? AND triggerIsDeleted = 0`,
     [userId, dogUUID],
   );
+
+  await updateDogsLastModified(databaseConnection, userId, [dogUUID]);
 }
 
 export { markTriggersDeletedForUUIDs, markAllTriggersDeletedForDogUUID };

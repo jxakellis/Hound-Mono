@@ -4,6 +4,23 @@ import { getTriggerLogReactionsForTriggerUUIDs } from './getTriggerLogReaction.j
 import { getTriggerReminderResultForTriggerUUIDs } from './getTriggerReminderResult.js';
 import { getTriggerActivationsForTriggerUUIDs } from './getTriggerActivation.js';
 
+async function getDogUUIDsForTriggerUUIDs(
+  databaseConnection: Queryable,
+  triggerUUIDs: string[],
+): Promise<string[]> {
+  if (triggerUUIDs.length === 0) {
+    return [];
+  }
+
+  const results = await databaseQuery<{ dogUUID: string }[]>(
+    databaseConnection,
+    'SELECT DISTINCT dogUUID FROM dogTriggers WHERE triggerUUID IN (?)',
+    [triggerUUIDs],
+  );
+
+  return results.map((r) => r.dogUUID);
+}
+
 async function getTriggersForUUIDs(
   databaseConnection: Queryable,
   triggerUUIDs: string[],
@@ -139,4 +156,5 @@ export {
   getAllTriggersForDogUUID,
   getTriggersForDogUUIDs,
   getNumberOfTriggersForDogUUIDs,
+  getDogUUIDsForTriggerUUIDs,
 };

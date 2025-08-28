@@ -2,6 +2,23 @@ import { type Queryable, databaseQuery } from '../../../main/database/databaseQu
 import { type DogRemindersRow, dogRemindersColumns } from '../../../main/types/rows/DogRemindersRow.js';
 import { getReminderNotificationUsersForReminderUUIDs } from './getReminderRecipient.js';
 
+async function getDogUUIDsForReminderUUIDs(
+  databaseConnection: Queryable,
+  reminderUUIDs: string[],
+): Promise<string[]> {
+  if (reminderUUIDs.length === 0) {
+    return [];
+  }
+
+  const results = await databaseQuery<{ dogUUID: string }[]>(
+    databaseConnection,
+    'SELECT DISTINCT dogUUID FROM dogReminders WHERE reminderUUID IN (?)',
+    [reminderUUIDs],
+  );
+
+  return results.map((r) => r.dogUUID);
+}
+
 async function getRemindersForUUIDs(
   databaseConnection: Queryable,
   reminderUUIDs: string[],
@@ -125,4 +142,5 @@ export {
   getAllRemindersForDogUUID,
   getRemindersForDogUUIDs,
   getNumberOfRemindersForDogUUIDs,
+  getDogUUIDsForReminderUUIDs,
 };

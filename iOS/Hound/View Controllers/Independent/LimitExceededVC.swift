@@ -142,8 +142,7 @@ class LimitExceededViewController: BluePawVC {
                     guard responseStatus == .successResponse else {
                         return
                     }
-
-                    self.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: nil)
+                    PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(destination: ServerSyncVC.self, check: ServerFamilyIntroductionVC.self)
                 }
             }
         }

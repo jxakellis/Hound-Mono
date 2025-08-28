@@ -3,6 +3,7 @@ import { type Queryable, databaseQuery } from '../../../main/database/databaseQu
 import { updateSingleTriggerLogReaction } from './updateTriggerLogReaction.js';
 import { updateSingleTriggerReminderResult } from './updateTriggerReminderResult.js';
 import { updateSingleTriggerActivation } from './updateTriggerActivation.js';
+import { updateDogsLastModified } from '../dogs/updateDogs.js';
 
 async function updateSingleTrigger(
   databaseConnection: Queryable,
@@ -44,6 +45,8 @@ async function updateSingleTrigger(
   );
 
   await Promise.all(promises);
+
+  await updateDogsLastModified(databaseConnection, trigger.triggerLastModifiedBy, [trigger.dogUUID]);
 }
 
 async function updateMultipleTriggers(

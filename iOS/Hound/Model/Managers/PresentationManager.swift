@@ -125,6 +125,34 @@ enum PresentationManager {
         return viewControllerPresentationQueue.contains { $0 is T }
     }
     
+    /// Dismiss to `destination` unless `check` is already presented or queued for presentation.
+    /// - Parameters:
+    ///   - destination: The view controller type to dismiss back to.
+    ///   - check: The view controller type whose presence/queued state prevents a dismiss.
+    ///   - completionHandler: Invoked after the dismiss (or immediately if no dismiss occurs).
+    static func dismissToViewControllerIfNotPresentingOrQueued<Destination: UIViewController, Check: UIViewController>(
+        destination: Destination.Type,
+        check: Check.Type,
+        completionHandler: (() -> Void)? = nil
+    ) {
+        guard currentPresentedViewController == nil || currentPresentedViewController is Check == false else {
+            completionHandler?()
+            return
+        }
+        guard isViewControllerEnqueued(check) == false else {
+            completionHandler?()
+            return
+        }
+        
+        if let currentVC = currentPresentedViewController {
+            currentVC.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: completionHandler)
+        }
+        else {
+            lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ServerSyncVC.self, completionHandler: completionHandler)
+        }
+        
+    }
+    
     static func enqueueViewController(_ viewController: UIViewController, forceToFront: Bool = false) {
         enqueue(viewController, forceToFront: forceToFront)
     }

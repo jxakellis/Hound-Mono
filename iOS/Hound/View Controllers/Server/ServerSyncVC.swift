@@ -9,8 +9,6 @@
 import SnapKit
 import UIKit
 
-// TODO BUG cannot open the app from a complete shutdown and load in in offline mode. this is b/c GlobalTypes wont load from storage
-
 final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegate {
     // MARK: - ServerFamilyIntroductionVCDelegate
     

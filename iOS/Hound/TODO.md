@@ -13,7 +13,6 @@ API CALLS RETURN UPDATED/CREATED OBJECT
 API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 
 # TEST
-- DONT FORGET THE TODOS ON THE SERVER
 - transactions & linking
     - buy trans
     - delete family and make new one (does it relink?)

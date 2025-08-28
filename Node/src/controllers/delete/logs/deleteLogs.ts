@@ -1,7 +1,10 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
+import { getDogUUIDsForLogUUIDs } from '../../get/logs/getLogs.js';
+import { updateDogsLastModified } from '../../update/dogs/updateDogs.js';
 
 async function markLogsDeletedForUUIDs(databaseConnection: Queryable, logUUIDs: string[], userId: string): Promise<void> {
   if (logUUIDs.length === 0) return;
+  const dogUUIDs = await getDogUUIDsForLogUUIDs(databaseConnection, logUUIDs);
 
   await databaseQuery(
     databaseConnection,
@@ -10,6 +13,8 @@ async function markLogsDeletedForUUIDs(databaseConnection: Queryable, logUUIDs: 
     WHERE logUUID IN (?) AND logIsDeleted = 0`,
     [userId, logUUIDs],
   );
+
+  await updateDogsLastModified(databaseConnection, userId, dogUUIDs);
 }
 
 async function markLogDeletedForUUID(databaseConnection: Queryable, logUUID: string, userId: string): Promise<void> {
@@ -24,6 +29,8 @@ async function markAllLogsDeletedForDogUUID(databaseConnection: Queryable, dogUU
     WHERE dogUUID = ? AND logIsDeleted = 0`,
     [userId, dogUUID],
   );
+
+  await updateDogsLastModified(databaseConnection, userId, [dogUUID]);
 }
 
 export { markLogDeletedForUUID, markLogsDeletedForUUIDs, markAllLogsDeletedForDogUUID };
