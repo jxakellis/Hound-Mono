@@ -68,7 +68,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: LogLikeSpacerCVC.reuseIdentifier, for: indexPath) as? LogLikeSpacerCVC else {
                 return UICollectionViewCell()
             }
-            cell.setSize(width: likeButtonDimension + Constant.Constraint.Spacing.contentIntraHori, height: likeButtonDimension)
+            cell.setSize(width: likeButtonDimension, height: likeButtonDimension)
             return cell
         }
         
@@ -346,7 +346,9 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         contentView.layoutIfNeeded()
         likeButtonDimension = min(contentView.bounds.width * Constant.Constraint.Button.tinyHeightMultiplier, Constant.Constraint.Button.tinyMaxHeight)
         let shouldBeInStack = infoItems.isEmpty && logDurationLabel.text == nil
-        shouldReserveLikeButtonSpace = !shouldBeInStack && !infoItems.isEmpty
+        let collectionWidth = contentView.bounds.width - Constant.Constraint.Spacing.absoluteHoriInset * 2
+        // Determine if the like button's space needs to be reserved based on the actual layout of info bubbles
+        shouldReserveLikeButtonSpace = !shouldBeInStack && needsLikeButtonSpace(collectionWidth: collectionWidth)
         
         let infoItemsChanged = previousInfoItems != infoItems || previousShouldReserveSpace != shouldReserveLikeButtonSpace
         if infoItemsChanged {
@@ -368,6 +370,41 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
     
     // MARK: - Functions
     
+    private func needsLikeButtonSpace(collectionWidth: CGFloat) -> Bool {
+        let spacing = Constant.Constraint.Spacing.contentIntraHori
+        let reserveWidth = likeButtonDimension + spacing
+
+        // Use a sizing cell to calculate each bubble's width accurately
+        let sizingCell = LogInfoBubbleCVC()
+        sizingCell.setMaxWidth(collectionWidth)
+
+        var currentLineWidth: CGFloat = 0
+
+        for text in infoItems {
+            sizingCell.setup(text: text)
+            // Determine the size the cell would take when laid out
+            let targetSize = sizingCell.contentView.systemLayoutSizeFitting(
+                CGSize(width: collectionWidth, height: UIView.layoutFittingCompressedSize.height)
+            )
+            let itemWidth = targetSize.width
+
+            if currentLineWidth == 0 {
+                currentLineWidth = itemWidth
+            }
+            else if currentLineWidth + spacing + itemWidth <= collectionWidth {
+                currentLineWidth += spacing + itemWidth
+            }
+            else {
+                if collectionWidth - currentLineWidth < reserveWidth {
+                    return true
+                }
+                currentLineWidth = itemWidth
+            }
+        }
+
+        return collectionWidth - currentLineWidth < reserveWidth
+    }
+
     private func updateLikeButtonBadge(animated: Bool) {
         let duration = animated ? Constant.Visual.Animation.selectSingleElement : 0.0
         
