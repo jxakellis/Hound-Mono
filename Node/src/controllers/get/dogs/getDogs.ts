@@ -92,7 +92,7 @@ async function getAllDogsForFamilyId(
   includeRemindersLogsTriggers: boolean,
   previousDogManagerSynchronization?: Date,
 ): Promise<DogsRow[] | DogsRowWithRemindersLogsTriggers[]> {
-  // TODO EFF whenever a reminder/log/trigger is created/modified, then bubble that up to the dog as well so we can get rid of this stupid big query
+  // TODO FUTURE EFFICIENCY whenever a reminder/log/trigger is created/modified, then bubble that up to the dog as well so we can get rid of this stupid big query
   let dogs = previousDogManagerSynchronization !== undefined
     ? await databaseQuery<DogsRow[]>(
       databaseConnection,

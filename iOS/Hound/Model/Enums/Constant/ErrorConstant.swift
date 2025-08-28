@@ -70,6 +70,12 @@ public enum ErrorConstant {
             return PermissionResponseError.tokenExpired(requestId: requestId)
         }
 
+        // MARK: - USER
+
+        else if errorCode == "ER_USER_EMAIL_IN_USE" {
+            return UserResponseError.emailInUse(requestId: requestId)
+        }
+
         // MARK: - FAMILY
 
         // MARK: LIMIT
@@ -371,6 +377,17 @@ public enum ErrorConstant {
                 description: "Your authentication token expired. Refreshing…",
                 onTap: nil,
                 canAlert: false,
+                requestId: requestId
+            )
+        }
+    }
+
+    enum UserResponseError {
+        static func emailInUse(requestId: Int) -> HoundServerError {
+            HoundServerError(
+                name: "UserResponseError.emailInUse",
+                description: "That email is already associated with another account. Please sign in or use a different email.",
+                onTap: nil,
                 requestId: requestId
             )
         }

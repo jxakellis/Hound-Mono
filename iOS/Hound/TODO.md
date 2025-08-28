@@ -13,6 +13,7 @@ API CALLS RETURN UPDATED/CREATED OBJECT
 API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 
 # TEST
+- DONT FORGET THE TODOS ON THE SERVER
 - transactions & linking
     - buy trans
     - delete family and make new one (does it relink?)
@@ -108,6 +109,9 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
     - Picture or two
 - SYNCRONIZE CONTINUE WITH GOOGLE AND APPLE STYLING
     - these two buttons have similar styling, but it isnt the same. remake the style in hound with houndbuttons so they look identical 
+- TVC SELECTION ANIMATIONS
+    - add back animations for when TVCs are selected. reminder, log, etc...
+    - its tricky because it shouldnt select the whole cell (we are offset by abshori on each side) but we cant also make the table view inset b/c then when you swipe to delete, then it will look weird and not start from the edge of the screen. is there a way to isnet cells so the swipe to delete/interact starts at the edge of ths screen but the actual content inside is inset (and the deafult selection animation looks fine?).
     
 # SYNC & DATA HANDLING
 - WEBSOCKETS

@@ -4,7 +4,7 @@ import { userConfigurationColumns } from '../../../main/types/rows/UserConfigura
 import { type PublicUsersRow, privateUsersColumns, publicUsersColumns } from '../../../main/types/rows/UsersRow.js';
 
 async function getPrivateUsersWithConfigRow(databaseConnection: Queryable, userId: string): Promise<PrivateUsersWithConfigRow | undefined> {
-  // TODO FUTURE <= 4.2.0 remove fm.familyId
+  // TODO FUTURE DEPREC <= 4.2.0 remove fm.familyId
   const result = await databaseQuery<PrivateUsersWithConfigRow[]>(
     databaseConnection,
     `SELECT ${privateUsersColumns}, fm.familyId, ${userConfigurationColumns}

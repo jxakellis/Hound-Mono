@@ -10,7 +10,6 @@ import SnapKit
 import UIKit
 
 final class DogsReminderTVC: HoundTableViewCell {
-    // TODO: VISUAL add back animations for when TVCs are selected. reminder, log, etc... its tricky because it shouldnt select the whole cell (we are offset by abshori on each side) but we cant also make the table view inset b/c then when you swipe to delete, then it will look weird and not start from the edge of the screen. is there a way to isnet cells so the swipe to delete/interact starts at the edge of ths screen but the actual content inside is inset (and the deafult selection animation looks fine?).
 
     // MARK: - Elements
 

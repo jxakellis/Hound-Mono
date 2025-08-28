@@ -173,10 +173,12 @@ final class ServerLoginIntroductionVC: HoundViewController,
             case .success:
                 self.finishLogin()
             case .noUser:
-                UserRequest.create(errorAlert: .automaticallyAlertForNone, additionalBody: [Constant.Key.idToken.rawValue: .string(idToken)]) { responseStatus, _ in
+                UserRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, additionalBody: [Constant.Key.idToken.rawValue: .string(idToken)]) { responseStatus, houndError in
                     guard responseStatus == .successResponse else {
                         PresentationManager.endFetchingInformationIndicator {
-                            Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                            if houndError == nil {
+                                Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                            }
                         }
                         return
                     }
@@ -205,10 +207,12 @@ final class ServerLoginIntroductionVC: HoundViewController,
             case .success:
                 self.finishLogin()
             case .noUser:
-                UserRequest.create(errorAlert: .automaticallyAlertForNone, additionalBody: [Constant.Key.idToken.rawValue: .string(idToken)]) { responseStatus, _ in
+                UserRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, additionalBody: [Constant.Key.idToken.rawValue: .string(idToken)]) { responseStatus, houndError in
                     guard responseStatus == .successResponse else {
                         PresentationManager.endFetchingInformationIndicator {
-                            Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                            if houndError == nil {
+                                Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                            }
                         }
                         return
                     }

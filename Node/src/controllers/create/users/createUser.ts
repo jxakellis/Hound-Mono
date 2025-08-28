@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
+import { type Queryable, type RowDataPacket, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { hash } from '../../../main/format/hash.js';
 
 import { getPublicUserForSub, getPublicUserForUserIdentifier } from '../../get/users/getUser.js';
@@ -38,7 +38,17 @@ async function createUserForUserIdentifierOrSub(
     return existingUser.userId;
   }
 
-  // TODO API pass back custom error if userEmail is already taken. this should be receieved on the frontend and be parsed so a custom error is shown for the banner that says the email is alreayd in use.
+  if (userEmail !== undefined) {
+    const emailRows = await databaseQuery<RowDataPacket[]>(
+      databaseConnection,
+      'SELECT userId FROM users WHERE userEmail = ?',
+      [formatEmail(userEmail)],
+    );
+    if (emailRows.length > 0) {
+      throw new HoundError('User email already in use', createUserForUserIdentifierOrSub, ERROR_CODES.USER.EMAIL_IN_USE);
+    }
+  }
+
   // TODO API check that userIdentifier and sub (from apple) are the same. if theyre different then accounts wont link
   // TODO API need backwards compatibility from old hashed userIdentifier to new sub
 

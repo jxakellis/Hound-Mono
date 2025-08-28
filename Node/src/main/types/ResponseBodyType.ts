@@ -1,6 +1,6 @@
 import type { StringKeyDict } from './StringKeyDict.js';
 
-// TODO FUTURE <= 4.2.0 we can't fully depreciate this. we will have to still support formats to tell old users to update
+// TODO FUTURE DEPREC <= 4.2.0 we can't fully depreciate this. we will have to still support formats to tell old users to update
 // this means
 //      We keep our existing/new format of { requestId, data: {}, error: {} }
 //      then we add the only part of the legacy format we need { code: "ER_GENERAL_APP_VERSION_OUTDATED" }

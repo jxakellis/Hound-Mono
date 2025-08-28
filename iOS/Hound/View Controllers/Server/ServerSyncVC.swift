@@ -9,7 +9,8 @@
 import SnapKit
 import UIKit
 
-// TODO verify that the sign in flow lets users in (with global types, user, and family) if in offline.
+// TODO BUG cannot open the app from a complete shutdown and load in in offline mode
+
 final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegate {
     // MARK: - ServerFamilyIntroductionVCDelegate
     
@@ -453,7 +454,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         getRequestsProgressView.snp.makeConstraints { make in
             make.top.equalTo(houndPaw.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(retryConnectionButton.snp.height).multipliedBy(0.1)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier * 0.1).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight * 0.1)
         }
         
         buttonStack.snp.makeConstraints { make in
