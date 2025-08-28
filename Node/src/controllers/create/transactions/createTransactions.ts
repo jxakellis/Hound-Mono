@@ -108,20 +108,14 @@ async function upsertTransactionIfValid(
     mt.appAccountToken,
     mt.numberOfFamilyMembers,
     // We undefined-coalesce the values here in the case they don't exist
-    mt.transaction.renewalInfo?.autoRenewProductId ?? mt.transaction.transactionInfo.productId,
-    mt.transaction.renewalInfo?.autoRenewStatus ?? 1,
-    mt.transaction.transactionInfo.environment,
-    formatDate(mt.transaction.transactionInfo.expiresDate),
+    mt.transaction.renewalInfo?.autoRenewProductId ?? mt.transaction.transactionInfo.productId, mt.transaction.renewalInfo?.autoRenewStatus ?? 1,
+    mt.transaction.transactionInfo.environment, formatDate(mt.transaction.transactionInfo.expiresDate),
     mt.transaction.transactionInfo.inAppOwnershipType,
     formatUnknownString(mt.transaction.transactionInfo.offerIdentifier, LENGTH.APP_STORE.OFFER_IDENTIFIER), mt.transaction.transactionInfo.offerType,
     mt.originalTransactionId, mt.transaction.transactionInfo.productId,
     formatDate(mt.transaction.transactionInfo.purchaseDate), mt.transaction.transactionInfo.quantity, mt.transaction.transactionInfo.revocationReason,
     mt.transaction.transactionInfo.subscriptionGroupIdentifier,
     mt.transaction.transactionInfo.transactionId, mt.transaction.transactionInfo.transactionReason, mt.transaction.transactionInfo.webOrderLineItemId,
-    // We pass through the true, non undefined-coalesced, values here for the UPDATE statement
-    mt.transaction.renewalInfo?.autoRenewProductId, mt.transaction.renewalInfo?.autoRenewProductId,
-    mt.transaction.renewalInfo?.autoRenewStatus, mt.transaction.renewalInfo?.autoRenewStatus,
-    mt.transaction.transactionInfo.revocationReason,
   ]);
 
   // We attempt to insert the transaction.
@@ -134,7 +128,8 @@ async function upsertTransactionIfValid(
         appAccountToken,
         numberOfFamilyMembers,
         autoRenewProductId, autoRenewStatus,
-        environment, expiresDate, inAppOwnershipType,
+        environment, expiresDate,
+        inAppOwnershipType,
         offerIdentifier, offerType,
         originalTransactionId, productId,
         purchaseDate, quantity, revocationReason,
