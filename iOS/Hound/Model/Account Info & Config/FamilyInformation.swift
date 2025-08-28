@@ -41,9 +41,38 @@ final class FamilyInformation: UserDefaultPersistable {
     }
     
     static func retrieve() {
-        FamilyInformation.familyId = UserDefaults.standard.value(forKey: Constant.Key.familyId.rawValue).decodeAsString()
-        FamilyInformation.familyHeadUserId = UserDefaults.standard.value(forKey: Constant.Key.familyHeadUserId.rawValue).decodeAsString()
-        FamilyInformation.familyCode = UserDefaults.standard.value(forKey: Constant.Key.familyCode.rawValue).decodeAsString()
+        let familyIdValue = UserDefaults.standard.value(forKey: Constant.Key.familyId.rawValue)
+        if let familyId = familyIdValue.decodeAsString() {
+            FamilyInformation.familyId = familyId
+        }
+        else if familyIdValue != nil {
+            HoundLogger.general.error("FamilyInformation.retrieve: Failed to decode familyId from UserDefaults")
+        }
+        else {
+            HoundLogger.general.error("FamilyInformation.retrieve: No data found for familyId in UserDefaults")
+        }
+
+        let familyHeadUserIdValue = UserDefaults.standard.value(forKey: Constant.Key.familyHeadUserId.rawValue)
+        if let familyHeadUserId = familyHeadUserIdValue.decodeAsString() {
+            FamilyInformation.familyHeadUserId = familyHeadUserId
+        }
+        else if familyHeadUserIdValue != nil {
+            HoundLogger.general.error("FamilyInformation.retrieve: Failed to decode familyHeadUserId from UserDefaults")
+        }
+        else {
+            HoundLogger.general.error("FamilyInformation.retrieve: No data found for familyHeadUserId in UserDefaults")
+        }
+
+        let familyCodeValue = UserDefaults.standard.value(forKey: Constant.Key.familyCode.rawValue)
+        if let familyCode = familyCodeValue.decodeAsString() {
+            FamilyInformation.familyCode = familyCode
+        }
+        else if familyCodeValue != nil {
+            HoundLogger.general.error("FamilyInformation.retrieve: Failed to decode familyCode from UserDefaults")
+        }
+        else {
+            HoundLogger.general.error("FamilyInformation.retrieve: No data found for familyCode in UserDefaults")
+        }
         
         if let dataPreviousFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.previousFamilyMembers.rawValue) {
             do {

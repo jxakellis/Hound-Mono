@@ -62,7 +62,17 @@ final class UserConfiguration: UserDefaultPersistable {
             HoundLogger.general.error("UserConfiguration.retrieve: No data found for measurementSystem in UserDefaults")
         }
 
-        UserConfiguration.isHapticsEnabled = UserDefaults.standard.value(forKey: Constant.Key.userConfigurationIsHapticsEnabled.rawValue).decodeAsBool() ?? UserConfiguration.isHapticsEnabled
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationIsHapticsEnabled.rawValue) {
+            if let boolVal = any as? Bool {
+                UserConfiguration.isHapticsEnabled = boolVal
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: isHapticsEnabled exists but is not a Bool")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for isHapticsEnabled in UserDefaults")
+        }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue) {
             if let boolVal = any as? Bool {

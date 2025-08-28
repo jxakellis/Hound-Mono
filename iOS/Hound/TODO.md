@@ -125,6 +125,8 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
     - investigate using codable for storing/retrieving local data as well as sending/receiving files from server
 - DYNAMIC ERROR MESSAGES
     - if an error cannot be matched to one defined in Constant.Error / ErrorConstant, then create a custom one. This should pull all available info from the error returned by the server.
+- MICROSOFT AND FACEBOOK SIGN-IN
+    - add microsoft and facebook sign-in options
 - MEDIA SYNC
     - Sync icons and photos across devices
     - family member icons, dog icons, log photos

@@ -56,7 +56,17 @@ final class LocalConfiguration: UserDefaultPersistable {
 
     /// Load all of the LocalConfiguration variables and the globalDogManager from the specified UserDefaults
     static func retrieve() {
-        LocalConfiguration.previousDogManagerSynchronization = UserDefaults.standard.value(forKey: Constant.Key.previousDogManagerSynchronization.rawValue) as? Date ?? LocalConfiguration.previousDogManagerSynchronization
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.previousDogManagerSynchronization.rawValue) {
+            if let date = any as? Date {
+                LocalConfiguration.previousDogManagerSynchronization = date
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: previousDogManagerSynchronization exists but is not a Date")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for previousDogManagerSynchronization in UserDefaults")
+        }
 
         guard let dataDogManager: Data = UserDefaults.standard.data(forKey: Constant.Key.dogManager.rawValue) else {
             HoundLogger.general.error("LocalConfiguration.retrieve: No data found for dogManager in UserDefaults")
@@ -117,42 +127,118 @@ final class LocalConfiguration: UserDefaultPersistable {
             HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localPreviousReminderCustomActionNames in UserDefaults")
         }
 
-        LocalConfiguration.localIsNotificationAuthorized =
-        UserDefaults.standard.value(forKey: Constant.Key.localIsNotificationAuthorized.rawValue).decodeAsBool()
-                ?? LocalConfiguration.localIsNotificationAuthorized
-
-        LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested =
-            UserDefaults.standard.value(forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceRequested.rawValue) as? [Date]
-                ?? LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested
-
-        LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted =
-            UserDefaults.standard.value(forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted.rawValue) as? [Date]
-                ?? LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted
-
-        LocalConfiguration.localPreviousDatesUserReviewRequested =
-            UserDefaults.standard.value(forKey: Constant.Key.localPreviousDatesUserReviewRequested.rawValue) as? [Date] ?? LocalConfiguration.localPreviousDatesUserReviewRequested
-
-        if let rawStrings = UserDefaults.standard.value(forKey: Constant.Key.localAppVersionsWithReleaseNotesShown.rawValue) as? [String] {
-            LocalConfiguration.localAppVersionsWithReleaseNotesShown = rawStrings.map { AppVersion(from: $0) }
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.localIsNotificationAuthorized.rawValue) {
+            if let boolVal = any as? Bool {
+                LocalConfiguration.localIsNotificationAuthorized = boolVal
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: localIsNotificationAuthorized exists but is not a Bool")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localIsNotificationAuthorized in UserDefaults")
         }
 
-        LocalConfiguration.localHasCompletedHoundIntroductionViewController =
-            UserDefaults.standard.value(forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue).decodeAsBool()
-                ?? LocalConfiguration.localHasCompletedHoundIntroductionViewController
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceRequested.rawValue) {
+            if let dates = any as? [Date] {
+                LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested = dates
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: localPreviousDatesUserSurveyFeedbackAppExperienceRequested exists but is not a [Date]")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localPreviousDatesUserSurveyFeedbackAppExperienceRequested in UserDefaults")
+        }
 
-        LocalConfiguration.localHasCompletedRemindersIntroductionViewController =
-            UserDefaults.standard.value(forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue).decodeAsBool()
-                ?? LocalConfiguration.localHasCompletedRemindersIntroductionViewController
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted.rawValue) {
+            if let dates = any as? [Date] {
+                LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted = dates
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted exists but is not a [Date]")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted in UserDefaults")
+        }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.localPreviousDatesUserReviewRequested.rawValue) {
+            if let dates = any as? [Date] {
+                LocalConfiguration.localPreviousDatesUserReviewRequested = dates
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: localPreviousDatesUserReviewRequested exists but is not a [Date]")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localPreviousDatesUserReviewRequested in UserDefaults")
+        }
+
+        if let rawStringsAny = UserDefaults.standard.object(forKey: Constant.Key.localAppVersionsWithReleaseNotesShown.rawValue) {
+            if let rawStrings = rawStringsAny as? [String] {
+                LocalConfiguration.localAppVersionsWithReleaseNotesShown = rawStrings.map { AppVersion(from: $0) }
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: localAppVersionsWithReleaseNotesShown exists but is not a [String]")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localAppVersionsWithReleaseNotesShown in UserDefaults")
+        }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue) {
+            if let boolVal = any as? Bool {
+                LocalConfiguration.localHasCompletedHoundIntroductionViewController = boolVal
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: localHasCompletedHoundIntroductionViewController exists but is not a Bool")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localHasCompletedHoundIntroductionViewController in UserDefaults")
+        }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue) {
+            if let boolVal = any as? Bool {
+                LocalConfiguration.localHasCompletedRemindersIntroductionViewController = boolVal
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: localHasCompletedRemindersIntroductionViewController exists but is not a Bool")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localHasCompletedRemindersIntroductionViewController in UserDefaults")
+        }
 
         // Before 4.0.0 "localHasCompletedFamilyUpgradeIntroductionViewController" was "localHasCompletedSettingsFamilyIntroductionViewController"
         if let legacyValue = UserDefaults.standard.value(forKey: "localHasCompletedSettingsFamilyIntroductionViewController").decodeAsBool() {
             UserDefaults.standard.set(legacyValue, forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
             UserDefaults.standard.removeObject(forKey: "localHasCompletedSettingsFamilyIntroductionViewController")
         }
-        LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController =
-            UserDefaults.standard.value(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue).decodeAsBool() ?? LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController
-        LocalConfiguration.latestAppVersion =
-            UserDefaults.standard.value(forKey: Constant.Key.latestAppVersion.rawValue).decodeAsString() ?? LocalConfiguration.latestAppVersion
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue) {
+            if let boolVal = any as? Bool {
+                LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController = boolVal
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: localHasCompletedFamilyUpgradeIntroductionViewController exists but is not a Bool")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localHasCompletedFamilyUpgradeIntroductionViewController in UserDefaults")
+        }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.latestAppVersion.rawValue) {
+            if let str = any as? String {
+                LocalConfiguration.latestAppVersion = str
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to decode latestAppVersion from UserDefaults")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for latestAppVersion in UserDefaults")
+        }
     }
 
     static func reset() {
