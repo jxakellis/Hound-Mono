@@ -8,9 +8,8 @@
 
 import Foundation
 
-class OfflineModeDeletedObject: NSObject, NSSecureCoding {
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+class OfflineModeDeletedObject: NSObject, NSCoding {
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDeletedDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
@@ -65,7 +64,7 @@ class OfflineModeDeletedObject: NSObject, NSSecureCoding {
 }
 
 final class OfflineModeDeletedDog: OfflineModeDeletedObject {
-    // MARK: - NSSecureCoding
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
@@ -109,7 +108,7 @@ final class OfflineModeDeletedDog: OfflineModeDeletedObject {
 }
 
 final class OfflineModeDeletedReminder: OfflineModeDeletedObject {
-    // MARK: - NSSecureCoding
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
@@ -159,7 +158,7 @@ final class OfflineModeDeletedReminder: OfflineModeDeletedObject {
 }
 
 final class OfflineModeDeletedLog: OfflineModeDeletedObject {
-    // MARK: - NSSecureCoding
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
@@ -207,7 +206,7 @@ final class OfflineModeDeletedLog: OfflineModeDeletedObject {
 }
 
 final class OfflineModeDeletedTrigger: OfflineModeDeletedObject {
-    // MARK: - NSSecureCoding
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))

@@ -8,7 +8,7 @@
 
 import UIKit
 
-final class Log: NSObject, NSSecureCoding, NSCopying, Comparable {
+final class Log: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - NSCopying
     
     func copy(with _: NSZone? = nil) -> Any {
@@ -35,8 +35,7 @@ final class Log: NSObject, NSSecureCoding, NSCopying, Comparable {
         return copy
     }
     
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+    // MARK: - NSCoding
     
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedLogId: Int? = aDecoder.decodeOptionalInteger(forKey: Constant.Key.logId.rawValue)

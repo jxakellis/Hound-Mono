@@ -35,21 +35,21 @@ final class FamilyInformation: UserDefaultPersistable {
         }
         
         do {
-            let dataPreviousFamilyMembers = try NSKeyedArchiver.archivedData(withRootObject: previousFamilyMembers, requiringSecureCoding: true)
+            let dataPreviousFamilyMembers = try NSKeyedArchiver.archivedData(withRootObject: previousFamilyMembers, requiringSecureCoding: false)
             UserDefaults.standard.set(dataPreviousFamilyMembers, forKey: Constant.Key.previousFamilyMembers.rawValue)
         }
         catch {
             HoundLogger.general.error("FamilyInformation.persist: Failed to persist previousFamilyMembers with NSKeyedArchiver: \(error)")
         }
         do {
-            let dataFamilyMembers = try NSKeyedArchiver.archivedData(withRootObject: familyMembers, requiringSecureCoding: true)
+            let dataFamilyMembers = try NSKeyedArchiver.archivedData(withRootObject: familyMembers, requiringSecureCoding: false)
             UserDefaults.standard.set(dataFamilyMembers, forKey: Constant.Key.familyMembers.rawValue)
         }
         catch {
             HoundLogger.general.error("FamilyInformation.persist: Failed to persist familyMembers with NSKeyedArchiver: \(error)")
         }
         do {
-            let dataActiveFamilySubscription = try NSKeyedArchiver.archivedData(withRootObject: familyActiveSubscription, requiringSecureCoding: true)
+            let dataActiveFamilySubscription = try NSKeyedArchiver.archivedData(withRootObject: familyActiveSubscription, requiringSecureCoding: false)
             UserDefaults.standard.set(dataActiveFamilySubscription, forKey: Constant.Key.familyActiveSubscription.rawValue)
         }
         catch {
@@ -94,7 +94,7 @@ final class FamilyInformation: UserDefaultPersistable {
         if let dataPreviousFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.previousFamilyMembers.rawValue) {
             do {
                 let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataPreviousFamilyMembers)
-                unarchiver.requiresSecureCoding = true
+                unarchiver.requiresSecureCoding = false
                 if let previousFamilyMembers = unarchiver.decodeObject(of: [NSArray.self, FamilyMember.self], forKey: NSKeyedArchiveRootObjectKey) as? [FamilyMember] {
                     FamilyInformation.previousFamilyMembers = previousFamilyMembers
                 }
@@ -113,7 +113,7 @@ final class FamilyInformation: UserDefaultPersistable {
         if let dataFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.familyMembers.rawValue) {
             do {
                 let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataFamilyMembers)
-                unarchiver.requiresSecureCoding = true
+                unarchiver.requiresSecureCoding = false
                 if let familyMembers = unarchiver.decodeObject(of: [NSArray.self, FamilyMember.self], forKey: NSKeyedArchiveRootObjectKey) as? [FamilyMember] {
                     FamilyInformation.familyMembers = familyMembers
                 }
@@ -132,7 +132,7 @@ final class FamilyInformation: UserDefaultPersistable {
         if let dataFamilyActiveSubscription: Data = UserDefaults.standard.data(forKey: Constant.Key.familyActiveSubscription.rawValue) {
             do {
                 let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataFamilyActiveSubscription)
-                unarchiver.requiresSecureCoding = true
+                unarchiver.requiresSecureCoding = false
                 if let familyActiveSubscription = unarchiver.decodeObject(of: Subscription.self, forKey: NSKeyedArchiveRootObjectKey) {
                     // The familyActiveSubscription should always have isActive true. However, decodeBool might decode it as false if no key exists for that value.
                     familyActiveSubscription.isActive = true

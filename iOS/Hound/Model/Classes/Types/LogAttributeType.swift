@@ -16,7 +16,7 @@ enum LogAttributeValueType: String {
     case datetime
 }
 
-final class LogAttributeType: NSObject, Comparable, NSSecureCoding {
+final class LogAttributeType: NSObject, Comparable, NSCoding {
     // MARK: - Comparable
 
     static func < (lhs: LogAttributeType, rhs: LogAttributeType) -> Bool {
@@ -31,8 +31,7 @@ final class LogAttributeType: NSObject, Comparable, NSSecureCoding {
         return other.logAttributeTypeId == logAttributeTypeId
     }
 
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         guard

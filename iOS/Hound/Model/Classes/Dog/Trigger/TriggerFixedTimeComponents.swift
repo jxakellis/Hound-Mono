@@ -35,7 +35,7 @@ enum TriggerFixedTimeType: String, CaseIterable {
     }
 }
 
-final class TriggerFixedTimeComponents: NSObject, NSSecureCoding, NSCopying {
+final class TriggerFixedTimeComponents: NSObject, NSCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -50,8 +50,7 @@ final class TriggerFixedTimeComponents: NSObject, NSSecureCoding, NSCopying {
         return copy
     }
 
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         let triggerFixedTimeType = TriggerFixedTimeType(rawValue: aDecoder.decodeOptionalString(forKey: Constant.Key.triggerFixedTimeType.rawValue) ?? Constant.Class.Trigger.defaultTriggerFixedTimeType.rawValue)

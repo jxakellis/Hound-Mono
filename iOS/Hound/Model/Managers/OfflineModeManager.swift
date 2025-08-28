@@ -12,12 +12,12 @@ protocol OfflineModeManagerDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
-final class OfflineModeManager: NSObject, NSSecureCoding, UserDefaultPersistable {
+final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
     
     static func persist() {
         do {
-            let dataShared = try NSKeyedArchiver.archivedData(withRootObject: shared, requiringSecureCoding: true)
+            let dataShared = try NSKeyedArchiver.archivedData(withRootObject: shared, requiringSecureCoding: false)
             UserDefaults.standard.set(dataShared, forKey: Constant.Key.offlineModeManagerShared.rawValue)
         }
         catch {
@@ -57,8 +57,7 @@ final class OfflineModeManager: NSObject, NSSecureCoding, UserDefaultPersistable
         UserDefaults.standard.removeObject(forKey: Constant.Key.offlineModeManagerShared.rawValue)
     }
     
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+    // MARK: - NSCoding
     
     required init?(coder aDecoder: NSCoder) {
         shouldUpdateUser = aDecoder.decodeOptionalBool(forKey: Constant.Key.offlineModeManagerShouldUpdateUser.rawValue) ?? shouldUpdateUser

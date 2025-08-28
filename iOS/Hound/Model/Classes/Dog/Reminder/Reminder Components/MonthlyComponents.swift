@@ -8,7 +8,7 @@
 
 import Foundation
 
-final class MonthlyComponents: NSObject, NSSecureCoding, NSCopying {
+final class MonthlyComponents: NSObject, NSCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -20,8 +20,7 @@ final class MonthlyComponents: NSObject, NSSecureCoding, NSCopying {
         return copy
     }
 
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         let zonedDay = aDecoder.decodeOptionalInteger(forKey: Constant.Key.monthlyZonedDay.rawValue)

@@ -8,7 +8,7 @@
 
 import Foundation
 
-final class CountdownComponents: NSObject, NSSecureCoding, NSCopying {
+final class CountdownComponents: NSObject, NSCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -17,8 +17,7 @@ final class CountdownComponents: NSObject, NSSecureCoding, NSCopying {
         return copy
     }
 
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         let executionInterval = aDecoder.decodeOptionalDouble(forKey: Constant.Key.countdownExecutionInterval.rawValue)

@@ -20,9 +20,8 @@ enum SubscriptionGroup20965379Product: String, CaseIterable {
     // case tenFMTenDogs = "com.jonathanxakellis.hound.tenfamilymemberstendogs.monthly"
 }
 
-final class Subscription: NSObject, NSSecureCoding {
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+final class Subscription: NSObject, NSCoding {
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedTransactionId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.transactionId.rawValue)

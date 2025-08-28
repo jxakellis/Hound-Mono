@@ -8,19 +8,20 @@
 
 import UIKit
 
-final class GlobalTypes: NSObject, NSSecureCoding, UserDefaultPersistable {
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
+    // MARK: - NSCoding
     
     required convenience init?(coder aDecoder: NSCoder) {
-        let logActionTypes = aDecoder.decodeOptionalArray(of: LogActionType.self, forKey: Constant.Key.logActionType.rawValue) ?? []
-            let reminderActionTypes = aDecoder.decodeOptionalArray(of: ReminderActionType.self, forKey: Constant.Key.reminderActionType.rawValue) ?? []
-            let mappingLogActionTypeReminderActionType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeReminderActionType.self, forKey: Constant.Key.mappingLogActionTypeReminderActionType.rawValue) ?? []
-            let logUnitTypes = aDecoder.decodeOptionalArray(of: LogUnitType.self, forKey: Constant.Key.logUnitType.rawValue) ?? []
-            let mappingLogActionTypeLogUnitType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogUnitType.self, forKey: Constant.Key.mappingLogActionTypeLogUnitType.rawValue) ?? []
-            let logAttributeTypes = aDecoder.decodeOptionalArray(of: LogAttributeType.self, forKey: Constant.Key.logAttributeType.rawValue) ?? []
-            let logAttributeOptions = aDecoder.decodeOptionalArray(of: LogAttributeOption.self, forKey: Constant.Key.logAttributeOption.rawValue) ?? []
-            let mappingLogActionTypeLogAttributeType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogAttributeType.self, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue) ?? []
+        guard let logActionTypes = aDecoder.decodeOptionalArray(of: LogActionType.self, forKey: Constant.Key.logActionType.rawValue),
+              let reminderActionTypes = aDecoder.decodeOptionalArray(of: ReminderActionType.self, forKey: Constant.Key.reminderActionType.rawValue),
+              let mappingLogActionTypeReminderActionType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeReminderActionType.self, forKey: Constant.Key.mappingLogActionTypeReminderActionType.rawValue),
+              let logUnitTypes = aDecoder.decodeOptionalArray(of: LogUnitType.self, forKey: Constant.Key.logUnitType.rawValue),
+              let mappingLogActionTypeLogUnitType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogUnitType.self, forKey: Constant.Key.mappingLogActionTypeLogUnitType.rawValue),
+              let logAttributeTypes = aDecoder.decodeOptionalArray(of: LogAttributeType.self, forKey: Constant.Key.logAttributeType.rawValue),
+              let logAttributeOptions = aDecoder.decodeOptionalArray(of: LogAttributeOption.self, forKey: Constant.Key.logAttributeOption.rawValue),
+              let mappingLogActionTypeLogAttributeType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogAttributeType.self, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue) else {
+            return nil
+        }
         
         self.init(
             logActionTypes: logActionTypes,
@@ -57,7 +58,7 @@ final class GlobalTypes: NSObject, NSSecureCoding, UserDefaultPersistable {
         }
         
         do {
-            let dataGlobalTypes = try NSKeyedArchiver.archivedData(withRootObject: globalTypes, requiringSecureCoding: true)
+            let dataGlobalTypes = try NSKeyedArchiver.archivedData(withRootObject: globalTypes, requiringSecureCoding: false)
             UserDefaults.standard.set(dataGlobalTypes, forKey: Constant.Key.globalTypes.rawValue)
         }
         catch {

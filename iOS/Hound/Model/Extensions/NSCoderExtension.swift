@@ -18,7 +18,7 @@ public enum RigidValue {
     case string(String)
     case data(Data)
     case date(Date)
-    case object(NSSecureCoding & AnyObject) // any NSSecureCoding object (incl. custom classes)
+    case object(NSCoding & AnyObject) // any NSCoding object (incl. custom classes)
     case array([RigidValue]) // homogeneous or mixed
     case dict([String: RigidValue]) // string-keyed dictionaries
     
@@ -74,19 +74,19 @@ public extension NSCoder {
         encode(value.rigidValue.toFoundation(), forKey: key)
     }
     
-    func encodeRigid<T: NSSecureCoding & AnyObject>(_ object: T, forKey key: String) {
+    func encodeRigid<T: NSCoding & AnyObject>(_ object: T, forKey key: String) {
         encode(object, forKey: key)
     }
     
-    func encodeRigid<T: NSSecureCoding & AnyObject>(_ array: [T], forKey key: String) {
+    func encodeRigid<T: NSCoding & AnyObject>(_ array: [T], forKey key: String) {
         encode(array as NSArray, forKey: key)
     }
     
-    func encodeRigid<T: NSSecureCoding & AnyObject & Hashable>(_ set: Set<T>, forKey key: String) {
+    func encodeRigid<T: NSCoding & AnyObject & Hashable>(_ set: Set<T>, forKey key: String) {
         encode(Array(set) as NSArray, forKey: key)
     }
     
-    func encodeRigid<V: NSSecureCoding & AnyObject>(_ dict: [String: V], forKey key: String) {
+    func encodeRigid<V: NSCoding & AnyObject>(_ dict: [String: V], forKey key: String) {
         encode(dict as NSDictionary, forKey: key)
     }
 }
@@ -118,31 +118,31 @@ extension NSCoder {
         return decodeObject(of: NSData.self, forKey: key) as Data?
     }
     
-    /// Decodes an optional object that conforms to `NSSecureCoding`.
-    func decodeOptionalObject<T: NSSecureCoding & NSObject>(of type: T.Type, forKey key: String) -> T? {
+    /// Decodes an optional object that conforms to `NSCoding`.
+    func decodeOptionalObject<T: NSCoding & NSObject>(of type: T.Type, forKey key: String) -> T? {
         guard containsValue(forKey: key) else { return nil }
         return decodeObject(of: type, forKey: key)
     }
     
     /// Overload for decoding optional `Date` values.
     ///
-    /// `Date` is a struct and does not conform to `NSSecureCoding`, but `NSDate` does.
+    /// `Date` is a struct and does not conform to `NSCoding`, but `NSDate` does.
     /// We decode as `NSDate` and bridge back to `Date`.
     func decodeOptionalObject(of type: Date.Type, forKey key: String) -> Date? {
         containsValue(forKey: key) ? (decodeObject(of: NSDate.self, forKey: key) as Date?) : nil
     }
     
-    func decodeOptionalArray<T: NSSecureCoding & NSObject>(of type: T.Type, forKey key: String) -> [T]? {
+    func decodeOptionalArray<T: NSCoding & NSObject>(of type: T.Type, forKey key: String) -> [T]? {
         guard containsValue(forKey: key) else { return nil }
         return decodeObject(of: [NSArray.self, type], forKey: key) as? [T]
     }
     
-    func decodeOptionalSet<T: NSSecureCoding & NSObject & Hashable>(of type: T.Type, forKey key: String) -> Set<T>? {
+    func decodeOptionalSet<T: NSCoding & NSObject & Hashable>(of type: T.Type, forKey key: String) -> Set<T>? {
         guard let array: [T] = decodeOptionalArray(of: type, forKey: key) else { return nil }
         return Set(array)
     }
     
-    func decodeOptionalDictionary<V: NSSecureCoding & NSObject>(of valueType: V.Type, forKey key: String) -> [String: V]? {
+    func decodeOptionalDictionary<V: NSCoding & NSObject>(of valueType: V.Type, forKey key: String) -> [String: V]? {
         guard containsValue(forKey: key) else { return nil }
         return decodeObject(of: [NSDictionary.self, NSString.self, valueType], forKey: key) as? [String: V]
     }

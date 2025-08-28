@@ -8,7 +8,7 @@
 
 import UIKit
 
-final class MappingLogActionTypeReminderActionType: NSObject, Comparable, NSSecureCoding {
+final class MappingLogActionTypeReminderActionType: NSObject, Comparable, NSCoding {
     // MARK: - Comparable
 
     static func < (lhs: MappingLogActionTypeReminderActionType, rhs: MappingLogActionTypeReminderActionType) -> Bool {
@@ -22,8 +22,7 @@ final class MappingLogActionTypeReminderActionType: NSObject, Comparable, NSSecu
         return other.mappingId == mappingId
     }
 
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         guard

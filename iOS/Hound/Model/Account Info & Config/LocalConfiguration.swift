@@ -24,7 +24,7 @@ final class LocalConfiguration: UserDefaultPersistable {
 
         if let dogManager = LocalConfiguration.globalDogManager {
             do {
-                let dataDogManager = try NSKeyedArchiver.archivedData(withRootObject: dogManager, requiringSecureCoding: true)
+                let dataDogManager = try NSKeyedArchiver.archivedData(withRootObject: dogManager, requiringSecureCoding: false)
                 UserDefaults.standard.set(dataDogManager, forKey: Constant.Key.dogManager.rawValue)
             }
             catch {
@@ -35,14 +35,14 @@ final class LocalConfiguration: UserDefaultPersistable {
             HoundLogger.general.error("LocalConfiguration.persist: globalDogManager is nil, cannot persist to UserDefaults")
         }
         do {
-            let dataLocalPreviousLogCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousLogCustomActionNames, requiringSecureCoding: true)
+            let dataLocalPreviousLogCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousLogCustomActionNames, requiringSecureCoding: false)
             UserDefaults.standard.set(dataLocalPreviousLogCustomActionNames, forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue)
         }
         catch {
             HoundLogger.general.error("LocalConfiguration.persist: Failed to persist localPreviousLogCustomActionNames with NSKeyedArchiver: \(error)")
         }
         do {
-            let dataLocalPreviousReminderCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousReminderCustomActionNames, requiringSecureCoding: true)
+            let dataLocalPreviousReminderCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousReminderCustomActionNames, requiringSecureCoding: false)
             UserDefaults.standard.set(dataLocalPreviousReminderCustomActionNames, forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue)
         }
         catch {

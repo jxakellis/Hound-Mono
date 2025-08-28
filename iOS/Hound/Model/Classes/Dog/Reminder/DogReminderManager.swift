@@ -8,7 +8,7 @@
 
 import UIKit
 
-final class DogReminderManager: NSObject, NSSecureCoding, NSCopying {
+final class DogReminderManager: NSObject, NSCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -21,8 +21,7 @@ final class DogReminderManager: NSObject, NSSecureCoding, NSCopying {
         return copy
     }
 
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+    // MARK: - NSCoding
 
     required init?(coder aDecoder: NSCoder) {
         dogReminders = aDecoder.decodeOptionalArray(of: Reminder.self, forKey: Constant.Key.dogReminders.rawValue) ?? dogReminders

@@ -8,7 +8,7 @@
 
 import Foundation
 
-final class OfflineModeComponents: NSObject, NSSecureCoding, NSCopying {
+final class OfflineModeComponents: NSObject, NSCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -18,8 +18,7 @@ final class OfflineModeComponents: NSObject, NSSecureCoding, NSCopying {
         )
     }
 
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedInitialAttemptedSyncDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.offlineModeComponentsInitialAttemptedSyncDate.rawValue)

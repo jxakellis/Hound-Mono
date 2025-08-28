@@ -8,7 +8,7 @@
 
 import Foundation
 
-final class OneTimeComponents: NSObject, NSSecureCoding, NSCopying {
+final class OneTimeComponents: NSObject, NSCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -17,8 +17,7 @@ final class OneTimeComponents: NSObject, NSSecureCoding, NSCopying {
         return copy
     }
 
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         let oneTimeDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.oneTimeDate.rawValue)

@@ -44,7 +44,7 @@ enum Weekday: Int, CaseIterable, Comparable {
     static func < (lhs: Weekday, rhs: Weekday) -> Bool { lhs.rawValue < rhs.rawValue }
 }
 
-final class WeeklyComponents: NSObject, NSSecureCoding, NSCopying {
+final class WeeklyComponents: NSObject, NSCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -63,8 +63,7 @@ final class WeeklyComponents: NSObject, NSSecureCoding, NSCopying {
         return copy
     }
 
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         let zonedSunday = aDecoder.decodeOptionalBool(forKey: Constant.Key.weeklyZonedSunday.rawValue)

@@ -8,7 +8,7 @@
 
 import Foundation
 
-final class SnoozeComponents: NSObject, NSSecureCoding, NSCopying {
+final class SnoozeComponents: NSObject, NSCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -17,8 +17,7 @@ final class SnoozeComponents: NSObject, NSSecureCoding, NSCopying {
         return copy
     }
 
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         let executionInterval = aDecoder.decodeOptionalDouble(forKey: Constant.Key.snoozeExecutionInterval.rawValue)

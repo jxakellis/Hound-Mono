@@ -8,7 +8,7 @@
 
 import Foundation
 
-final class TriggerLogReaction: NSObject, NSSecureCoding, NSCopying, Comparable {
+final class TriggerLogReaction: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -20,8 +20,7 @@ final class TriggerLogReaction: NSObject, NSSecureCoding, NSCopying, Comparable 
         return copy
     }
 
-    // MARK: - NSSecureCoding
-    static var supportsSecureCoding: Bool { true }
+    // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         guard let decodedLogActionTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.logActionTypeId.rawValue) else {
