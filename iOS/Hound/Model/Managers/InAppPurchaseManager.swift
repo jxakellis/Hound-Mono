@@ -7,11 +7,10 @@
 //
 
 import Foundation
+import Security
 import KeychainSwift
 import StoreKit
-import Security
 
-// This main class provides a streamlined way to perform the main two queries
 enum InAppPurchaseManager {
     /// Initialized InternalInAppPurchaseManager.shared. This creates the InternalInAppPurchaseManager() object, and this in turn sets that object as a observer for the PaymentQueue and as a observer for the price increase consent
     static func initialize() {

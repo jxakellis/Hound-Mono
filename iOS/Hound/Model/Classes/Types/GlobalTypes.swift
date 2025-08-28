@@ -79,12 +79,23 @@ final class GlobalTypes: NSObject, NSSecureCoding, UserDefaultPersistable {
         if let globalTypes = try? NSKeyedUnarchiver.unarchivedObject(ofClass: GlobalTypes.self, from: dataGlobalTypes) {
             GlobalTypes.shared = globalTypes
         }
-        else if let globalTypes = try? NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(dataGlobalTypes) as? GlobalTypes {
-            GlobalTypes.shared = globalTypes
-        }
         else {
-            HoundLogger.general.error("GlobalTypes.retrieve: Failed to unarchive globalTypes")
-            GlobalTypes.reset()
+            do {
+                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataGlobalTypes)
+                unarchiver.requiresSecureCoding = false
+                if let globalTypes = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? GlobalTypes {
+                    GlobalTypes.shared = globalTypes
+                }
+                else {
+                    HoundLogger.general.error("GlobalTypes.retrieve: Failed to unarchive globalTypes")
+                    GlobalTypes.reset()
+                }
+                unarchiver.finishDecoding()
+            }
+            catch {
+                HoundLogger.general.error("GlobalTypes.retrieve: Failed to unarchive globalTypes: \(error)")
+                GlobalTypes.reset()
+            }
         }
     }
 

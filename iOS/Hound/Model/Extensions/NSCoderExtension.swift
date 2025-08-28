@@ -109,25 +109,37 @@ extension NSCoder {
     }
     
     func decodeOptionalString(forKey key: String) -> String? {
-        return decodeOptionalObject(of: NSString.self, forKey: key) as String?
+        guard containsValue(forKey: key) else { return nil }
+        return decodeObject(of: [NSString.self], forKey: key) as? String
     }
-    
+
+    /// Decodes an optional object that conforms to `NSSecureCoding`.
     func decodeOptionalObject<T: NSSecureCoding & NSObject>(of type: T.Type, forKey key: String) -> T? {
-        return containsValue(forKey: key) ? decodeObject(of: type, forKey: key) : nil
+        guard containsValue(forKey: key) else { return nil }
+        return decodeObject(of: type, forKey: key)
+    }
+
+    /// Overload for decoding optional `Date` values.
+    ///
+    /// `Date` is a struct and does not conform to `NSSecureCoding`, but
+    /// `NSDate` does. We decode as `NSDate` and bridge it back to `Date` so the
+    /// call site can simply specify `Date.self`.
+    func decodeOptionalObject(of type: Date.Type, forKey key: String) -> Date? {
+        return containsValue(forKey: key) ? decodeObject(of: NSDate.self, forKey: key) as Date? : nil
     }
     
-    func decodeOptionalArray<T: NSSecureCoding>(of type: T.Type, forKey key: String) -> [T]? {
+    func decodeOptionalArray<T: NSSecureCoding & NSObject>(of type: T.Type, forKey key: String) -> [T]? {
         return containsValue(forKey: key) ? decodeObject(of: [NSArray.self, type], forKey: key) as? [T] : nil
     }
-    
-    func decodeOptionalSet<T: NSSecureCoding & Hashable>(of type: T.Type, forKey key: String) -> Set<T>? {
+
+    func decodeOptionalSet<T: NSSecureCoding & NSObject & Hashable>(of type: T.Type, forKey key: String) -> Set<T>? {
         if let array: [T] = decodeOptionalArray(of: type, forKey: key) {
             return Set(array)
         }
         return nil
     }
-    
-    func decodeOptionalDictionary<V: NSSecureCoding>(of valueType: V.Type, forKey key: String) -> [String: V]? {
+
+    func decodeOptionalDictionary<V: NSSecureCoding & NSObject>(of valueType: V.Type, forKey key: String) -> [String: V]? {
         return containsValue(forKey: key) ? decodeObject(of: [NSDictionary.self, NSString.self, valueType], forKey: key) as? [String: V] : nil
     }
 }

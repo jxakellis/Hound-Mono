@@ -34,11 +34,21 @@ final class OfflineModeManager: NSObject, NSSecureCoding, UserDefaultPersistable
         if let shared = try? NSKeyedUnarchiver.unarchivedObject(ofClass: OfflineModeManager.self, from: dataShared) {
             OfflineModeManager.shared = shared
         }
-        else if let shared = try? NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(dataShared) as? OfflineModeManager {
-            OfflineModeManager.shared = shared
-        }
         else {
-            HoundLogger.general.error("OfflineModeManager.retrieve: Failed to unarchive shared")
+            do {
+                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataShared)
+                unarchiver.requiresSecureCoding = false
+                if let shared = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? OfflineModeManager {
+                    OfflineModeManager.shared = shared
+                }
+                else {
+                    HoundLogger.general.error("OfflineModeManager.retrieve: Failed to unarchive shared")
+                }
+                unarchiver.finishDecoding()
+            }
+            catch {
+                HoundLogger.general.error("OfflineModeManager.retrieve: Failed to unarchive shared: \(error)")
+            }
         }
     }
     
