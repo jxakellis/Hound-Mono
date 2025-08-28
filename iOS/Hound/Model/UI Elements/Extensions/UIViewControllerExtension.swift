@@ -12,37 +12,68 @@ extension UIViewController {
     @objc func dismissKeyboard() {
         view.dismissKeyboard()
     }
-
-    /// Performs recursive dismisses without animation until the next presentingViewController is the same class as ofClass, then performs a dismiss with animation to that viewController of equal ofClass and invokes completionHandler once that finishes. If we run out of presentingViewController without finding one of ofClass, then completionHandler is not include
-    func dismissToViewController(ofClass: AnyClass, completionHandler: (() -> Void)?) {
-        // If we want to dismiss the self, we must make sure its presentedViewController is dismised
-        presentedViewController?.dismiss(animated: false)
-
-        guard isKind(of: ofClass) == false else {
-            // We already have dismissed to that viewController of ofClass
-            completionHandler?()
-            return
-        }
-
-        // With a UITabBarController and UINavigationStack, self.presentingViewController is not a solely reliable way to iterate backwards through the "stack" of presents, segues, modal presentations, etc. Instead, we rely upon the fact that globalPresenter is set by viewIsAppearing, which is invoked after a dismiss is complete
-
-        if presentingViewController?.isKind(of: ofClass) == true {
-            // presentingViewController is ofClass, so perform animations as this is the final dismiss
-            dismiss(animated: true, completion: completionHandler)
-        }
-        else if isBeingPresented == true || presentingViewController != nil {
-            // self.presentingViewController before dismiss and PresentationManager.globalPresenter can be the same, or they can be different. viewIsAppearing of views that appear after dismiss can change PresentationManager.globalPresenter.
-            // This view controller is being presented, so calling dismiss(animated:completion:) will actually dismiss something.
-            dismiss(animated: false) {
-                PresentationManager.lastFromGlobalPresenterStack?.dismissToViewController(ofClass: ofClass, completionHandler: completionHandler)
-            }
+    
+    /// Dismiss back to the nearest presenting ancestor of type `T`.
+    /// If not currently on the main thread, the work is scheduled on the main queue.
+    /// - Note: `completion` is only called if a matching ancestor is found and the dismiss completes.
+    func dismissTo<T: UIViewController>(
+        _ targetType: T.Type,
+        includingSubclasses: Bool = true,
+        animated: Bool = true,
+        completion: (() -> Void)? = nil
+    ) {
+        if Thread.isMainThread {
+            _dismissTo_onMain(
+                targetType,
+                includingSubclasses: includingSubclasses,
+                animated: animated,
+                completion: completion
+            )
         }
         else {
-            // This view controller is NOT being presented, so calling dismiss(animated:completion:) won't do anything. Therefore, we ran out of places to dismiss to and didn't reach ofClass.
-            completionHandler?()
+            DispatchQueue.main.async { [weak self] in
+                self?._dismissTo_onMain(
+                    targetType,
+                    includingSubclasses: includingSubclasses,
+                    animated: animated,
+                    completion: completion
+                )
+            }
         }
     }
-
+    
+    // MARK: - Main-thread implementation
+    
+    private func _dismissTo_onMain<T: UIViewController>(
+        _ targetType: T.Type,
+        includingSubclasses: Bool,
+        animated: Bool,
+        completion: (() -> Void)?
+    ) {
+        // Already at target → nothing to do (spec: don't call completion if not found / nothing to dismiss).
+        guard (self is T) == false else { return }
+        
+        // Walk the modal chain to find nearest ancestor matching the type.
+        var ancestor = presentingViewController
+        while let current = ancestor {
+            let matches = includingSubclasses ? (current is T) : (type(of: current) == T.self)
+            if matches {
+                // If a transition is in flight, enqueue after it.
+                if let coord = transitionCoordinator {
+                    coord.animate(alongsideTransition: nil) { [weak current] _ in
+                        current?.dismiss(animated: animated, completion: completion)
+                    }
+                } else {
+                    current.dismiss(animated: animated, completion: completion)
+                }
+                return
+            }
+            ancestor = current.presentingViewController
+        }
+        
+        // No match → do nothing (and per your spec, don't call completion).
+    }
+    
     func embedChild(_ child: UIViewController) {
         addChild(child)
         view.addSubview(child.view)

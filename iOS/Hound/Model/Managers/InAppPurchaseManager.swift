@@ -7,8 +7,8 @@
 //
 
 import Foundation
-import Security
 import KeychainSwift
+import Security
 import StoreKit
 
 enum InAppPurchaseManager {

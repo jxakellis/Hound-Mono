@@ -101,13 +101,17 @@ enum ShowBonusInformationManager {
 
         guard isDueForSurveyAppExperienceRequest == true else { return }
 
-        // Delay this call slightly so that current ui elements have time to complete
+        // Fire a moment later so in-flight UI completes (push/pop, sheet dismiss, etc.)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            guard !PresentationManager.globalPresenterStack.contains(where: { $0 is SurveyAppExperienceVC }), !(PresentationManager.currentPresentedViewController is SurveyAppExperienceVC) else {
-                return
-            }
-            let vc = SurveyAppExperienceVC()
-            PresentationManager.enqueueViewController(vc)
+            // Optional: only attempt if we have a presenter available
+            guard PresentationManager.globalPresenter != nil else { return }
+
+            // Don't double-present: skip if currently shown or already queued
+            guard !(PresentationManager.currentPresentedViewController is SurveyAppExperienceVC),
+                  PresentationManager.isViewControllerEnqueued(SurveyAppExperienceVC.self) == false
+            else { return }
+
+            PresentationManager.enqueueViewController(SurveyAppExperienceVC())
         }
     }
 }
