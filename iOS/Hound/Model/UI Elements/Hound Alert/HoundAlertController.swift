@@ -9,8 +9,6 @@
 import UIKit
 import SnapKit
 
-// TODO TEST that this actually works. then actually use it to show stuff
-
 final class HoundAlertController: HoundViewController {
     
     /// Defines the layout of the alert.
@@ -57,9 +55,7 @@ final class HoundAlertController: HoundViewController {
     private let alertView: HoundView = {
         let view = HoundView()
         view.backgroundColor = UIColor.systemBackground
-        view.shouldRoundCorners = true
-        view.borderWidth = 1
-        view.borderColor = UIColor.label
+        view.applyStyle(.labelBorder)
         return view
     }()
     
@@ -110,9 +106,8 @@ final class HoundAlertController: HoundViewController {
     func addTextField(configurationHandler: ((HoundTextField) -> Void)? = nil) {
         let textField = HoundTextField()
         textField.shouldInsetText = true
-        textField.borderWidth = 1
-        textField.borderColor = UIColor.systemGray4
-        textField.shouldRoundCorners = true
+        textField.backgroundColor = UIColor.systemBackground
+        textField.applyStyle(.thinGrayBorder)
         configurationHandler?(textField)
         textFields.append(textField)
     }
@@ -182,35 +177,48 @@ final class HoundAlertController: HoundViewController {
         
         for textField in textFields {
             contentStack.addArrangedSubview(textField)
+            textField.snp.makeConstraints { make in
+                make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            }
         }
-        
-        contentStack.addArrangedSubview(actionsStack)
-        
+
+        if !actions.isEmpty {
+            contentStack.addArrangedSubview(actionsStack)
+        }
+
         for action in actions {
             let button = HoundButton()
-            button.shouldRoundCorners = true
             button.setTitle(action.title, for: .normal)
-            button.titleLabel?.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+            button.titleLabel?.font = Constant.Visual.Font.wideButton
+
             let uiAction = UIAction { [weak self] _ in
                 self?.dismiss(animated: true) {
                     action.invoke()
                 }
             }
             button.addAction(uiAction, for: .touchUpInside)
-            
+
             switch action.style {
             case .default:
-                button.backgroundColor = UIColor.systemBlue
-                button.setTitleColor(UIColor.systemBackground, for: .normal)
+                button.setTitleColor(.label, for: .normal)
+                button.backgroundColor = .systemBackground
+                button.applyStyle(.labelBorder)
             case .cancel:
-                button.backgroundColor = UIColor.secondarySystemBackground
-                button.setTitleColor(UIColor.label, for: .normal)
+                button.setTitleColor(.label, for: .normal)
+                button.backgroundColor = .systemBackground
+                button.applyStyle(.labelBorder)
             case .destructive:
-                button.backgroundColor = UIColor.systemRed
-                button.setTitleColor(UIColor.systemBackground, for: .normal)
+                button.setTitleColor(.systemRed, for: .normal)
+                button.backgroundColor = .systemBackground
+                button.applyStyle(.redBorder)
             }
-            
+
             actionsStack.addArrangedSubview(button)
+            button.snp.makeConstraints { make in
+                make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
+            }
         }
     }
     
