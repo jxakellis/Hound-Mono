@@ -33,6 +33,7 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 - CUSTOM ALARM UI
     - Replace default alerts with a branded, Hound-styled view
     - Also, if there are a lot of pending reminders, offer a view that allows for bulk actions (e.g. See all, snooze all, dismiss all)
+- INFO BUBBLES FOR NEW FEATURES
 
 ---
 
