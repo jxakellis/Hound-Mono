@@ -9,6 +9,8 @@
 import SnapKit
 import UIKit
 
+// TODO BUG are there any issues here? there were a lot with logTVC
+
 final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     // MARK: - UICollectionViewDataSource
 

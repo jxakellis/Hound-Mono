@@ -9,6 +9,10 @@
 import SnapKit
 import UIKit
 
+// TODO BUG if deleting first log in set, the top corners of next dont get rounded
+// TODO BUG if swipe to delete log, app crashs
+// TODO FEATURE add swipe right to like/unlike log (swift left is to delete currently)
+
 protocol LogTVCDelegate: AnyObject {
     func didUpdateLogLikes(sender: Sender, dogUUID: UUID, log: Log)
     func shouldShowLogLikes(log: Log)

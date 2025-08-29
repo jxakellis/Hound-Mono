@@ -8,6 +8,8 @@
 import SnapKit
 import UIKit
 
+// TODO BUG if you click delete on the log, the view doesnt disappear
+
 protocol LogsAddLogDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
