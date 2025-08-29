@@ -29,9 +29,9 @@ enum DogIconManager {
     static let (didSelectDogIconController, openCameraOrGalleryForDogIconActionSheet) = {
         let imagePickerController = UIImagePickerController()
 
-        let imagePickMethodAlertController = UIAlertController(title: "Choose Image", message: "Your personal dog icons aren't shared with other family members", preferredStyle: .actionSheet)
+        let imagePickMethodAlertController = HoundAlertController(title: "Choose Image", message: "Your personal dog icons aren't shared with other family members", preferredStyle: .actionSheet)
 
-        imagePickMethodAlertController.addAction(UIAlertAction(title: "Camera", style: .default, handler: { _ in
+        imagePickMethodAlertController.addAction(HoundAlertController.Action(title: "Camera", style: .default, handler: { _ in
             if UIImagePickerController.isSourceTypeAvailable(UIImagePickerController.SourceType.camera) {
                 imagePickerController.sourceType = UIImagePickerController.SourceType.camera
                 imagePickerController.allowsEditing = true
@@ -44,13 +44,13 @@ enum DogIconManager {
             }
         }))
 
-        imagePickMethodAlertController.addAction(UIAlertAction(title: "Gallery", style: .default, handler: { _ in
+        imagePickMethodAlertController.addAction(HoundAlertController.Action(title: "Gallery", style: .default, handler: { _ in
             imagePickerController.sourceType = UIImagePickerController.SourceType.photoLibrary
             imagePickerController.allowsEditing = true
             PresentationManager.enqueueViewController(imagePickerController)
         }))
 
-        imagePickMethodAlertController.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
+        imagePickMethodAlertController.addAction(HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil))
 
         return (imagePickerController, imagePickMethodAlertController)
     }()

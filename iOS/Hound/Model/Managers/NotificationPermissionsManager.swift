@@ -40,13 +40,13 @@ enum NotificationPermissionsManager {
             return
         }
 
-        let askUserAlertController = UIAlertController(title: "Do you want to turn on notifications?", message: "Don't miss out on important events like your dog needing a helping hand or a family member adding a log", preferredStyle: .alert)
+        let askUserAlertController = HoundAlertController(title: "Do you want to turn on notifications?", message: "Don't miss out on important events like your dog needing a helping hand or a family member adding a log", preferredStyle: .alert)
 
-        let turnOnNotificationsAlertAction = UIAlertAction(title: "Turn On Notifications", style: .default) { _ in
+        let turnOnNotificationsAlertAction = HoundAlertController.Action(title: "Turn On Notifications", style: .default) { _ in
             performNotificationAuthorizationRequest()
         }
 
-        let notNowAlertAction = UIAlertAction(title: "Not Now", style: .cancel) { _ in
+        let notNowAlertAction = HoundAlertController.Action(title: "Not Now", style: .cancel) { _ in
             registerForRemoteNotificationsIfAuthorized()
             completionHandler?()
         }

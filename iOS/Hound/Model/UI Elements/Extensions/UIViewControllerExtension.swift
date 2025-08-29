@@ -63,7 +63,8 @@ extension UIViewController {
                     coord.animate(alongsideTransition: nil) { [weak current] _ in
                         current?.dismiss(animated: animated, completion: completion)
                     }
-                } else {
+                }
+                else {
                     current.dismiss(animated: animated, completion: completion)
                 }
                 return

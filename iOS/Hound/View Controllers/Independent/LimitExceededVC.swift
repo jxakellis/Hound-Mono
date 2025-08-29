@@ -96,7 +96,7 @@ class LimitExceededViewController: BluePawVC {
 
     // MARK: - Properties
     
-    private var leaveFamilyAlertController: UIAlertController?
+    private var leaveFamilyAlertController: HoundAlertController?
 
     /// By how many family members the family is exceeding its family member limit
     private var numberOfExceededFamilyMembers: Int {
@@ -133,9 +133,9 @@ class LimitExceededViewController: BluePawVC {
 
         descriptionLabel.text = Constant.Error.FamilyResponseError.limitFamilyMemberExceeded(requestId: -1).description
         
-        let leaveFamilyAlertController = UIAlertController(title: "Leave Family", message: nil, preferredStyle: .alert)
+        let leaveFamilyAlertController = HoundAlertController(title: "Leave Family", message: nil, preferredStyle: .alert)
         leaveFamilyAlertController.title = "Are you sure you want to leave your family?"
-        let leaveAlertAction = UIAlertAction(title: "Leave Family", style: .destructive) { _ in
+        let leaveAlertAction = HoundAlertController.Action(title: "Leave Family", style: .destructive) { _ in
             PresentationManager.beginFetchingInformationIndicator()
             FamilyRequest.delete(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
                 PresentationManager.endFetchingInformationIndicator {
@@ -148,7 +148,7 @@ class LimitExceededViewController: BluePawVC {
         }
         leaveFamilyAlertController.addAction(leaveAlertAction)
 
-        let cancelAlertAction = UIAlertAction(title: "Cancel", style: .cancel)
+        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
         leaveFamilyAlertController.addAction(cancelAlertAction)
         self.leaveFamilyAlertController = leaveFamilyAlertController
     }

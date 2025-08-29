@@ -515,13 +515,13 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
             return
         }
 
-        let alert = UIAlertController(title: action == .reminder ? "Add Reminder" : "Add Automation", message: nil, preferredStyle: .alert)
+        let alert = HoundAlertController(title: action == .reminder ? "Add Reminder" : "Add Automation", message: nil, preferredStyle: .alert)
         for dog in dogManager.dogs {
-            alert.addAction(UIAlertAction(title: dog.dogName, style: .default) { _ in
+            alert.addAction(HoundAlertController.Action(title: dog.dogName, style: .default) { _ in
                 openForDog(dog)
             })
         }
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
+        alert.addAction(HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil))
         PresentationManager.enqueueAlert(alert)
     }
 

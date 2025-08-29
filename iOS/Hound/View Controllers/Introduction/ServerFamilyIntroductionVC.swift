@@ -203,20 +203,22 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
     }
 
     @objc private func willJoinFamily(_: Any) {
-        let familyCodeAlertController = UIAlertController(
+        let familyCodeAlertController = HoundAlertController(
             title: "Join a Family",
             message: "The code is case-insensitive",
             preferredStyle: .alert
         )
+        var codeTextField: HoundTextField?
         familyCodeAlertController.addTextField { textField in
             textField.placeholder = "Enter a family code..."
             textField.autocapitalizationType = .allCharacters
             textField.delegate = self
             textField.returnKeyType = .done
             textField.enablesReturnKeyAutomatically = true
+            codeTextField = textField
         }
-        let joinAction = UIAlertAction(title: "Join", style: .default) { [weak familyCodeAlertController] _ in
-            guard let textField = familyCodeAlertController?.textFields?.first else { return }
+        let joinAction = HoundAlertController.Action(title: "Join", style: .default) { _ in
+            guard let textField = codeTextField else { return }
 
             // Uppercase everything then strip dashes, whitespace, newlines
             let familyCode = (textField.text ?? "")
@@ -264,8 +266,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         }
         joinAction.isEnabled = false
         familyCodeJoinAction = joinAction
-
-        let cancelAction = UIAlertAction(title: "Cancel", style: .cancel, handler: nil)
+        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         familyCodeAlertController.addAction(joinAction)
         familyCodeAlertController.addAction(cancelAction)
 

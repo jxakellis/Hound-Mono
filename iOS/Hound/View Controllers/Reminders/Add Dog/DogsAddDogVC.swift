@@ -234,9 +234,9 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     @objc private func didTouchUpInsideRemoveDog(_: Any) {
         guard let dogToUpdate = dogToUpdate else { return }
 
-        let removeDogConfirmation = UIAlertController(title: "Are you sure you want to delete \(dogNameTextField.text ?? dogToUpdate.dogName)?", message: nil, preferredStyle: .alert)
+        let removeDogConfirmation = HoundAlertController(title: "Are you sure you want to delete \(dogNameTextField.text ?? dogToUpdate.dogName)?", message: nil, preferredStyle: .alert)
 
-        let removeAlertAction = UIAlertAction(title: "Delete", style: .destructive) { _ in
+        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
             DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogToUpdate.dogUUID) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
                     return
@@ -253,7 +253,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
             }
         }
 
-        let cancelAlertAction = UIAlertAction(title: "Cancel", style: .cancel, handler: nil)
+        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
 
         removeDogConfirmation.addAction(removeAlertAction)
         removeDogConfirmation.addAction(cancelAlertAction)

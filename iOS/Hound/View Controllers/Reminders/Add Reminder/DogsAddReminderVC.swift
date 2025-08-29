@@ -256,13 +256,13 @@ final class DogsAddReminderVC: HoundScrollViewController {
             .convertToReadableName(customActionName: reminderToUpdate.reminderCustomActionName)
             ?? reminderToUpdate.reminderActionType.convertToReadableName(customActionName: reminderToUpdate.reminderCustomActionName)
 
-        let alert = UIAlertController(
+        let alert = HoundAlertController(
             title: "Are you sure you want to delete \(actionName)?",
             message: nil,
             preferredStyle: .alert
         )
 
-        let deleteAction = UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
+        let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self = self else { return }
             view.isUserInteractionEnabled = false
 
@@ -284,7 +284,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
             }
         }
 
-        let cancelAction = UIAlertAction(title: "Cancel", style: .cancel, handler: nil)
+        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         alert.addAction(deleteAction)
         alert.addAction(cancelAction)
         PresentationManager.enqueueAlert(alert)

@@ -170,9 +170,9 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
 
         let trigger = dogTriggers.dogTriggers[indexPath.section]
 
-        let removeTriggerConfirmation = UIAlertController(title: "Are you sure you want to delete this trigger?", message: nil, preferredStyle: .alert)
+        let removeTriggerConfirmation = HoundAlertController(title: "Are you sure you want to delete this trigger?", message: nil, preferredStyle: .alert)
 
-        let removeAlertAction = UIAlertAction(title: "Delete", style: .destructive) { _ in
+        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
             self.dogTriggers.removeTrigger(triggerUUID: trigger.triggerUUID)
             self.delegate?.didUpdateTriggerCount()
 
@@ -182,7 +182,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
                 self.layoutIfNeeded()
             }
         }
-        let cancelAlertAction = UIAlertAction(title: "Cancel", style: .cancel, handler: nil)
+        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         removeTriggerConfirmation.addAction(removeAlertAction)
         removeTriggerConfirmation.addAction(cancelAlertAction)
         PresentationManager.enqueueAlert(removeTriggerConfirmation)

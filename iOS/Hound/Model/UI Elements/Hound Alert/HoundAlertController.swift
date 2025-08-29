@@ -6,28 +6,30 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-import UIKit
 import SnapKit
+import UIKit
 
-final class HoundAlertController: HoundViewController {
+
+
+class HoundAlertController: HoundViewController {
     
-    enum Style {
+    enum AlertStyle {
         case alert
         case actionSheet
     }
+
+    enum AlertActionStyle {
+        case `default`
+        case cancel
+        case destructive
+    }
     
     final class Action {
-        enum Style {
-            case `default`
-            case cancel
-            case destructive
-        }
-        
         let title: String?
-        let style: Style
+        let style: AlertActionStyle
         private let handler: ((Action) -> Void)?
         
-        init(title: String?, style: Style, handler: ((Action) -> Void)? = nil) {
+        init(title: String?, style: AlertActionStyle, handler: ((Action) -> Void)? = nil) {
             self.title = title
             self.style = style
             self.handler = handler
@@ -62,7 +64,6 @@ final class HoundAlertController: HoundViewController {
         let stack = HoundStackView()
         stack.axis = .vertical
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
-        
         return stack
     }()
     
@@ -75,9 +76,9 @@ final class HoundAlertController: HoundViewController {
     
     // MARK: - Properties
     
-    private let alertTitle: String?
-    private let message: String?
-    private let preferredStyle: Style
+    let alertTitle: String?
+    let message: String?
+    let preferredStyle: AlertStyle
     /// Actions that are not `.cancel`.
     private var actions: [Action] = []
     /// A single cancel action. If multiple cancel actions are added, the most recent replaces the previous one.
@@ -86,7 +87,7 @@ final class HoundAlertController: HoundViewController {
     
     // MARK: - Main
     
-    init(title: String?, message: String?, preferredStyle: Style) {
+    init(title: String?, message: String?, preferredStyle: AlertStyle) {
         self.alertTitle = title
         self.message = message
         self.preferredStyle = preferredStyle
@@ -202,11 +203,13 @@ final class HoundAlertController: HoundViewController {
             let cancelButton = makeButton(for: cancelAction)
             if preferredStyle == .actionSheet {
                 if !actions.isEmpty {
+                    // TODO WTF is this magic. how does it work
                     contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentSectionVert, after: actionsStack)
                 }
                 contentStack.addArrangedSubview(cancelButton)
                 applyWideButtonConstraints(cancelButton)
-            } else {
+            }
+            else {
                 actionsStack.addArrangedSubview(cancelButton)
                 applyWideButtonConstraints(cancelButton)
             }

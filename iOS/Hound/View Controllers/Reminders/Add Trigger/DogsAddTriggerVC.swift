@@ -211,8 +211,8 @@ final class DogsAddTriggerVC: HoundScrollViewController {
             return
         }
 
-        let alert = UIAlertController(title: "Are you sure you want to delete this trigger?", message: nil, preferredStyle: .alert)
-        let deleteAction = UIAlertAction(title: "Delete", style: .destructive) { _ in
+        let alert = HoundAlertController(title: "Are you sure you want to delete this trigger?", message: nil, preferredStyle: .alert)
+        let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
             self.view.isUserInteractionEnabled = false
             TriggersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, triggerUUIDs: [triggerToUpdate.triggerUUID]) { status, _ in
                 self.view.isUserInteractionEnabled = true
@@ -223,7 +223,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
             }
         }
         alert.addAction(deleteAction)
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
+        alert.addAction(HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil))
         PresentationManager.enqueueAlert(alert)
     }
 

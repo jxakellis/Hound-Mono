@@ -14,8 +14,12 @@ import UIKit
 // MARK: - Internal Utilities
 
 private func onMain(_ work: @escaping () -> Void) {
-    if Thread.isMainThread { work() }
-    else { DispatchQueue.main.async(execute: work) }
+    if Thread.isMainThread {
+        work()
+    }
+    else {
+        DispatchQueue.main.async(execute: work)
+    }
 }
 
 private struct WeakBox<T: AnyObject> {
@@ -34,20 +38,6 @@ private final class AdaptiveDismissDelegate: NSObject, UIAdaptivePresentationCon
     init(onDidDismiss: @escaping () -> Void) { self.onDidDismiss = onDidDismiss }
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
         onDidDismiss()
-    }
-}
-
-// Polls only for UIAlertController(.alert) (Apple forbids setting its presentation delegate).
-private enum AlertDismissPoller {
-    static func start(for alert: UIViewController, onDidDismiss: @escaping () -> Void) {
-        func tick() {
-            if alert.presentingViewController == nil {
-                onDidDismiss()
-                return
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: tick)
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.10, execute: tick)
     }
 }
 
@@ -388,12 +378,12 @@ public final class PresentationManager {
         onMain { self.enqueue(vc, forceToFront: forceToFront) }
     }
     
-    public func enqueueAlert(_ alert: UIAlertController, forceToFront: Bool = false) {
+    public func enqueueAlert(_ alert: HoundAlertController, forceToFront: Bool = false) {
         guard alert.preferredStyle == .alert else { return }
         onMain { self.enqueue(alert, forceToFront: forceToFront) }
     }
-    
-    public func enqueueActionSheet(_ sheet: UIAlertController, sourceView: UIView) {
+
+    public func enqueueActionSheet(_ sheet: HoundAlertController, sourceView: UIView) {
         guard sheet.preferredStyle == .actionSheet else { return }
         onMain {
             if UIDevice.current.userInterfaceIdiom == .pad {
@@ -550,7 +540,7 @@ public final class PresentationManager {
         
         // Special handling: merge alarms when possible.
         if let incoming = vc as? HoundAlarmAlertController {
-            guard incoming.dogUUID != nil, incoming.reminders != nil else { return }
+            guard incoming.absorbedInto == nil else { return }
             if let presented = currentPresentedViewController as? HoundAlarmAlertController, presented.absorb(incoming) {
                 return
             }
@@ -561,8 +551,12 @@ public final class PresentationManager {
             }
         }
         
-        if forceToFront { queue.insert(vc, at: 0) }
-        else { queue.append(vc) }
+        if forceToFront {
+            queue.insert(vc, at: 0)
+        }
+        else {
+            queue.append(vc)
+        }
         presentNext()
     }
     
@@ -617,11 +611,6 @@ public final class PresentationManager {
     // MARK: - Dismiss Observers
     
     private func attachDismissObserver(to vc: UIViewController, onDidDismiss: @escaping () -> Void) {
-        if let alert = vc as? UIAlertController, alert.preferredStyle == .alert {
-            // Forbidden to set delegate on alert-style alerts; poll instead.
-            AlertDismissPoller.start(for: alert, onDidDismiss: onDidDismiss)
-            return
-        }
         guard let pc = vc.presentationController else { return }
         let delegate = AdaptiveDismissDelegate(onDidDismiss: onDidDismiss)
         objc_setAssociatedObject(vc, &AssocKeys.presentationDelegateKey, delegate, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
@@ -653,8 +642,8 @@ public extension PresentationManager {
     }
     
     static func enqueueViewController(_ vc: UIViewController, forceToFront: Bool = false) { shared.enqueueViewController(vc, forceToFront: forceToFront) }
-    static func enqueueAlert(_ alert: UIAlertController, forceToFront: Bool = false) { shared.enqueueAlert(alert, forceToFront: forceToFront) }
-    static func enqueueActionSheet(_ sheet: UIAlertController, sourceView: UIView) { shared.enqueueActionSheet(sheet, sourceView: sourceView) }
+    static func enqueueAlert(_ alert: HoundAlertController, forceToFront: Bool = false) { shared.enqueueAlert(alert, forceToFront: forceToFront) }
+    static func enqueueActionSheet(_ sheet: HoundAlertController, sourceView: UIView) { shared.enqueueActionSheet(sheet, sourceView: sourceView) }
     static func enqueueBanner(title: String, subtitle: String?, style: BannerStyle, onTap: (() -> Void)? = nil) {
         shared.enqueueBanner(title: title, subtitle: subtitle, style: style, onTap: onTap)
     }

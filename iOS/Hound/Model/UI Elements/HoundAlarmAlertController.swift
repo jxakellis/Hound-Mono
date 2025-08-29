@@ -9,62 +9,51 @@
 import Foundation
 import UIKit
 
-final class HoundAlarmAlertController: UIAlertController {
+final class HoundAlarmAlertController: HoundAlertController {
+    
     // MARK: - Properties
 
-    /// If nil, this HoundAlarmAlertController has not been combined. If non-nil, this HoundAlarmAlertController has been combined into another HoundAlarmAlertController.
-    private(set) var absorbedIntoAlarmAlertController: HoundAlarmAlertController?
+    private(set) var absorbedInto: HoundAlarmAlertController?
 
-    /// The dogUUID that the HoundAlarmAlertController is alerting about
-    private(set) var dogUUID: UUID?
-
-    /// The reminder(s) that the HoundAlarmAlertController is alerting about
-    private(set) var reminders: [Reminder]?
+    let dogUUID: UUID
+    let originalReminder: Reminder
+    private(set) var absorbedReminders: [Reminder]
 
     // MARK: - Main
 
-    /// UIAlertController can't be subclassed. Therefore, we can't override the init functions.
-    func setup(dogUUID: UUID, reminder: Reminder) {
+    init(title: String?, message: String?, preferredStyle: HoundAlertController.AlertStyle, dogUUID: UUID, reminder: Reminder) {
         self.dogUUID = dogUUID
-        reminders = [reminder]
+        self.originalReminder = reminder
+        super.init(title: title, message: message, preferredStyle: preferredStyle)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("NIB/Storyboard is not supported")
     }
 
     // MARK: - Functions
 
     /// If the provided HoundAlarmAlertController contains matching data, incorporates that data into self and removes the data from the provided HoundAlarmAlertController. Returns true if successfully absorbed other view controller.
-    func absorb(_ absorbFromAlarmAlertController: HoundAlarmAlertController) -> Bool {
+    func absorb(_ toAbsorb: HoundAlarmAlertController) -> Bool {
         // We don't want to absorb a HoundAlarmAlertController that has already been HoundAlarmAlertController
-        guard absorbFromAlarmAlertController.absorbedIntoAlarmAlertController == nil else {
+        guard toAbsorb.absorbedInto == nil else {
+            return false
+        }
+        
+        // we can only absorb if the dog/reminder match
+        guard dogUUID == toAbsorb.dogUUID else {
+            return false
+        }
+        guard originalReminder.reminderActionTypeId == toAbsorb.originalReminder.reminderActionTypeId else {
+            return false
+        }
+        guard !originalReminder.reminderActionType.allowsCustom || (originalReminder.reminderCustomActionName == toAbsorb.originalReminder.reminderCustomActionName) else {
             return false
         }
 
-        // Check that both HoundAlarmAlertController both are setup with reminders
-        guard let selfReminder = reminders?.first, let absorbedReminder = absorbFromAlarmAlertController.reminders?.first else {
-            return false
-        }
-
-        // Check that both HoundAlarmAlertController both reference the same dog
-        guard let selfDogUUID = dogUUID, let absorbedDogUUID = absorbFromAlarmAlertController.dogUUID, selfDogUUID == absorbedDogUUID else {
-            return false
-        }
-
-        // Check that both HoundAlarmAlertController both reference reminders with the same reminderActionType
-        guard selfReminder.reminderActionType == absorbedReminder.reminderActionType else {
-            return false
-        }
-
-        // If reminderActionType is .custom, check that both HoundAlarmAlertController both reference reminders with the same reminderCustomActionName
-        guard selfReminder.reminderActionType.allowsCustom == false || (selfReminder.reminderCustomActionName == absorbedReminder.reminderCustomActionName) else {
-            return false
-        }
-
-        // Both HoundAlarmAlertController are the same. Add their components together
-        reminders = (reminders ?? []) + (absorbFromAlarmAlertController.reminders ?? [])
-
-        // absorbFromAlarmAlertController should now be dismantled
-        absorbFromAlarmAlertController.absorbedIntoAlarmAlertController = self
-        absorbFromAlarmAlertController.dogUUID = nil
-        absorbFromAlarmAlertController.reminders = nil
+        absorbedReminders.append(originalReminder)
+        absorbedReminders.append(contentsOf: toAbsorb.absorbedReminders)
+        toAbsorb.absorbedInto = self
 
         return true
     }

@@ -201,9 +201,9 @@ final class SettingsAccountVC: HoundScrollViewController {
     }
     
     @objc private func didTapSignOut(_: Any) {
-        let signOutAlertController = UIAlertController(title: "Are you sure you want to sign out?", message: nil, preferredStyle: .alert)
-        
-        let signOutAlertAction = UIAlertAction(title: "Sign Out", style: .default) { _ in
+        let signOutAlertController = HoundAlertController(title: "Are you sure you want to sign out?", message: nil, preferredStyle: .alert)
+
+        let signOutAlertAction = HoundAlertController.Action(title: "Sign Out", style: .default) { _ in
             PresentationManager.beginFetchingInformationIndicator()
             self.signOutButton.isLoading = true
             
@@ -220,17 +220,17 @@ final class SettingsAccountVC: HoundScrollViewController {
             }
         }
         signOutAlertController.addAction(signOutAlertAction)
-        
-        let cancelAlertAction = UIAlertAction(title: "Cancel", style: .cancel)
+
+        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
         signOutAlertController.addAction(cancelAlertAction)
         
         PresentationManager.enqueueAlert(signOutAlertController)
     }
     
     @objc private func didTapDeleteAccount(_: Any) {
-        let deleteAccountAlertController = UIAlertController(title: "Are you sure you want to delete your account?", message: nil, preferredStyle: .alert)
-        
-        let deleteAlertAction = UIAlertAction(title: "Delete Account", style: .destructive) { _ in
+        let deleteAccountAlertController = HoundAlertController(title: "Are you sure you want to delete your account?", message: nil, preferredStyle: .alert)
+
+        let deleteAlertAction = HoundAlertController.Action(title: "Delete Account", style: .destructive) { _ in
             PresentationManager.beginFetchingInformationIndicator()
             self.deleteAccountButton.isLoading = true
             
@@ -247,8 +247,8 @@ final class SettingsAccountVC: HoundScrollViewController {
             }
         }
         deleteAccountAlertController.addAction(deleteAlertAction)
-        
-        let cancelAlertAction = UIAlertAction(title: "Cancel", style: .cancel)
+
+        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
         deleteAccountAlertController.addAction(cancelAlertAction)
         
         PresentationManager.enqueueAlert(deleteAccountAlertController)

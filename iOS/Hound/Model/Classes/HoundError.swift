@@ -35,11 +35,11 @@ class HoundError: Error {
                 message.append("\nSupport ID: \(userId)")
             }
 
-            let errorInformationAlertController = UIAlertController(title: "Error Information", message: message, preferredStyle: .alert)
-            let copyAlertAction = UIAlertAction(title: "Copy to Clipboard", style: .default) { _ in
+            let errorInformationAlertController = HoundAlertController(title: "Error Information", message: message, preferredStyle: .alert)
+            let copyAlertAction = HoundAlertController.Action(title: "Copy to Clipboard", style: .default) { _ in
                 UIPasteboard.general.setPasteboard(string: message)
             }
-            let cancelAlertAction = UIAlertAction(title: "Cancel", style: .cancel)
+            let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
             errorInformationAlertController.addAction(copyAlertAction)
             errorInformationAlertController.addAction(cancelAlertAction)
             PresentationManager.enqueueAlert(errorInformationAlertController)
@@ -98,11 +98,11 @@ final class HoundServerError: HoundError {
                 message.append("\nSupport ID: \(userId)")
             }
 
-            let errorInformationAlertController = UIAlertController(title: "Error Information", message: message, preferredStyle: .alert)
-            let copyAlertAction = UIAlertAction(title: "Copy to Clipboard", style: .default) { _ in
+            let errorInformationAlertController = HoundAlertController(title: "Error Information", message: message, preferredStyle: .alert)
+            let copyAlertAction = HoundAlertController.Action(title: "Copy to Clipboard", style: .default) { _ in
                 UIPasteboard.general.setPasteboard(string: message)
             }
-            let cancelAlertAction = UIAlertAction(title: "Cancel", style: .cancel)
+            let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
             errorInformationAlertController.addAction(copyAlertAction)
             errorInformationAlertController.addAction(cancelAlertAction)
             PresentationManager.enqueueAlert(errorInformationAlertController)
