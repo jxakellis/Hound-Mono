@@ -11,13 +11,11 @@ import SnapKit
 
 final class HoundAlertController: HoundViewController {
     
-    /// Defines the layout of the alert.
     enum Style {
         case alert
         case actionSheet
     }
     
-    /// Action object used by `HoundAlertController`.
     final class Action {
         enum Style {
             case `default`
@@ -54,6 +52,7 @@ final class HoundAlertController: HoundViewController {
     
     private let alertView: HoundView = {
         let view = HoundView()
+        view.shouldRoundCorners = true
         view.backgroundColor = UIColor.systemBackground
         view.applyStyle(.labelBorder)
         return view
@@ -79,7 +78,10 @@ final class HoundAlertController: HoundViewController {
     private let alertTitle: String?
     private let message: String?
     private let preferredStyle: Style
+    /// Actions that are not `.cancel`.
     private var actions: [Action] = []
+    /// A single cancel action. If multiple cancel actions are added, the most recent replaces the previous one.
+    private var cancelAction: Action?
     private var textFields: [HoundTextField] = []
     
     // MARK: - Main
@@ -100,7 +102,12 @@ final class HoundAlertController: HoundViewController {
     // MARK: - Public API
     
     func addAction(_ action: Action) {
-        actions.append(action)
+        switch action.style {
+        case .cancel:
+            cancelAction = action
+        default:
+            actions.append(action)
+        }
     }
     
     func addTextField(configurationHandler: ((HoundTextField) -> Void)? = nil) {
@@ -117,8 +124,6 @@ final class HoundAlertController: HoundViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupContent()
-        
-        
     }
     
     // MARK: - Setup
@@ -188,40 +193,64 @@ final class HoundAlertController: HoundViewController {
         }
 
         for action in actions {
-            let button = HoundButton()
-            button.setTitle(action.title, for: .normal)
-            button.titleLabel?.font = Constant.Visual.Font.wideButton
-
-            let uiAction = UIAction { [weak self] _ in
-                self?.dismiss(animated: true) {
-                    action.invoke()
-                }
-            }
-            button.addAction(uiAction, for: .touchUpInside)
-
-            switch action.style {
-            case .default:
-                button.setTitleColor(.label, for: .normal)
-                button.backgroundColor = .systemBackground
-                button.applyStyle(.labelBorder)
-            case .cancel:
-                button.setTitleColor(.label, for: .normal)
-                button.backgroundColor = .systemBackground
-                button.applyStyle(.labelBorder)
-            case .destructive:
-                button.setTitleColor(.systemRed, for: .normal)
-                button.backgroundColor = .systemBackground
-                button.applyStyle(.redBorder)
-            }
-
+            let button = makeButton(for: action)
             actionsStack.addArrangedSubview(button)
-            button.snp.makeConstraints { make in
-                make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
+            applyWideButtonConstraints(button)
+        }
+
+        if let cancelAction = cancelAction {
+            let cancelButton = makeButton(for: cancelAction)
+            if preferredStyle == .actionSheet {
+                if !actions.isEmpty {
+                    contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentSectionVert, after: actionsStack)
+                }
+                contentStack.addArrangedSubview(cancelButton)
+                applyWideButtonConstraints(cancelButton)
+            } else {
+                actionsStack.addArrangedSubview(cancelButton)
+                applyWideButtonConstraints(cancelButton)
             }
         }
     }
-    
+
+    private func makeButton(for action: Action) -> HoundButton {
+        let button = HoundButton()
+        button.setTitle(action.title, for: .normal)
+        button.titleLabel?.font = Constant.Visual.Font.wideButton
+
+        let uiAction = UIAction { [weak self] _ in
+            self?.dismiss(animated: true) {
+                action.invoke()
+            }
+        }
+        button.addAction(uiAction, for: .touchUpInside)
+
+        switch action.style {
+        case .default:
+            // TODO FUTURE we need to standardize these styles for hound buttons.
+            button.setTitleColor(.systemBackground, for: .normal)
+            button.backgroundColor = UIColor.systemBlue
+            button.shouldRoundCorners = true
+        case .cancel:
+            button.setTitleColor(.label, for: .normal)
+            button.backgroundColor = UIColor.systemBackground
+            button.applyStyle(.labelBorder)
+        case .destructive:
+            button.setTitleColor(.systemBackground, for: .normal)
+            button.backgroundColor = UIColor.systemRed
+            button.shouldRoundCorners = true
+        }
+
+        return button
+    }
+
+    private func applyWideButtonConstraints(_ button: UIView) {
+        button.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
+        }
+    }
+
     @objc private func dismissFromBackground() {
         dismiss(animated: true)
     }
