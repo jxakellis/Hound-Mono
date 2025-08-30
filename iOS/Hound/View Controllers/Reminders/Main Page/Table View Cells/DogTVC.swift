@@ -9,8 +9,6 @@
 import SnapKit
 import UIKit
 
-// TODO round top corners of dogtvc
-
 final class DogTVC: HoundTableViewCell {
     // MARK: - Elements
 

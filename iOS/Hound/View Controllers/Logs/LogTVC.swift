@@ -11,7 +11,6 @@ import UIKit
 
 // TODO BUG if deleting first log in set, the top corners of next dont get rounded
 // TODO BUG if swipe to delete log, app crashs
-// TODO FEATURE add swipe right to like/unlike log (swift left is to delete currently)
 
 protocol LogTVCDelegate: AnyObject {
     func didUpdateLogLikes(sender: Sender, dogUUID: UUID, log: Log)
@@ -269,7 +268,12 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         guard gesture.state == .ended else { return }
         likeButton.sendActions(for: .touchUpInside)
     }
-    
+
+    /// Trigger the like button action, used for swipe gestures.
+    func toggleLike() {
+        likeButton.sendActions(for: .touchUpInside)
+    }
+
     // MARK: - Properties
     
     static let reuseIdentifier = "LogTVC"

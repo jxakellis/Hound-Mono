@@ -314,6 +314,34 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         return cell
     }
 
+    override func tableView(
+        _ tableView: UITableView,
+        leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+    ) -> UISwipeActionsConfiguration? {
+        guard !allLogsGroupedByDate.isEmpty else { return nil }
+
+        let (_, log) = allLogsGroupedByDate[indexPath.section][indexPath.row]
+
+        let isLiked: Bool
+        if let userId = UserInformation.userId {
+            isLiked = log.likedByUserIds.contains(userId)
+        }
+        else {
+            isLiked = false
+        }
+
+        let action = UIContextualAction(style: .normal, title: nil) { _, _, completion in
+            if let cell = tableView.cellForRow(at: indexPath) as? LogTVC {
+                cell.toggleLike()
+            }
+            completion(true)
+        }
+        action.image = UIImage(systemName: isLiked ? "heart.slash" : "heart.fill")
+        action.backgroundColor = isLiked ? .systemGray2 : .systemRed
+
+        return UISwipeActionsConfiguration(actions: [action])
+    }
+
     // Allow swipe-to-delete
     override func tableView(_: UITableView, canEditRowAt _: IndexPath) -> Bool {
         return true
