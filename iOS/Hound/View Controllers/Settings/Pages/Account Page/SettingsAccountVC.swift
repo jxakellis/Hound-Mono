@@ -197,7 +197,7 @@ final class SettingsAccountVC: HoundScrollViewController {
             message: "Are you sure you want to sign out?"
         )
 
-        let signOutAlertAction = HoundAlertController.Action(title: "Sign Out", style: .default) { _ in
+        let signOutAlertAction = HoundAlertController.Action(title: "Sign Out", style: .destructive) { _ in
             PresentationManager.beginFetchingInformationIndicator()
             self.signOutButton.isLoading = true
             
