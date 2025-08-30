@@ -103,12 +103,9 @@ final class SettingsAccountVC: HoundScrollViewController {
         let button = HoundButton(huggingPriority: 270, compressionResistancePriority: 270)
         
         button.setTitle("Redownload Data", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        
-        button.backgroundColor = UIColor.systemBackground
-        
-        button.applyStyle(.labelBorder)
+
+        button.applyStyle(.labelBordered)
         
         button.addTarget(self, action: #selector(didTapRedownloadData), for: .touchUpInside)
         
@@ -131,12 +128,9 @@ final class SettingsAccountVC: HoundScrollViewController {
         let button = HoundButton(huggingPriority: 265, compressionResistancePriority: 265)
         
         button.setTitle("Sign Out", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        
-        button.backgroundColor = UIColor.systemBackground
-        
-        button.applyStyle(.labelBorder)
+
+        button.applyStyle(.labelBordered)
         
         button.addTarget(self, action: #selector(didTapSignOut), for: .touchUpInside)
         
@@ -147,12 +141,9 @@ final class SettingsAccountVC: HoundScrollViewController {
         let button = HoundButton(huggingPriority: 270, compressionResistancePriority: 270)
         
         button.setTitle("Delete Account", for: .normal)
-        button.setTitleColor(.systemBackground, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        
-        button.backgroundColor = UIColor.systemRed
-        
-        button.shouldRoundCorners = true
+
+        button.applyStyle(.filledRed)
         
         button.addTarget(self, action: #selector(didTapDeleteAccount), for: .touchUpInside)
         

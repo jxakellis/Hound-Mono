@@ -13,11 +13,11 @@ struct HoundBorderStyle {
     var borderWidth: Double
     var shouldRoundCorners: Bool
 
-    static let thinLabelBorder = HoundBorderStyle(
-        borderColor: UIColor.label,
-        borderWidth: 2,
-        shouldRoundCorners: true
-    )
+//    static let thinLabelBorder = HoundBorderStyle(
+//        borderColor: UIColor.label,
+//        borderWidth: 2,
+//        shouldRoundCorners: true
+//    )
 
     static let labelBorder = HoundBorderStyle(
         borderColor: UIColor.label,

@@ -1,0 +1,47 @@
+//
+//  HoundButtonStyle.swift
+//  Hound
+//
+//  Created by Jonathan Xakellis on 8/30/25.
+//  Copyright © 2025 Jonathan Xakellis. All rights reserved.
+//
+
+import UIKit
+
+struct HoundButtonStyle {
+    var titleColor: UIColor?
+    var backgroundColor: UIColor?
+    var borderStyle: HoundBorderStyle?
+
+    static let filledBlue = HoundButtonStyle(
+        titleColor: .systemBackground,
+        backgroundColor: .systemBlue,
+        borderStyle: nil
+    )
+
+    static let filledRed = HoundButtonStyle(
+        titleColor: .systemBackground,
+        backgroundColor: .systemRed,
+        borderStyle: nil
+    )
+
+    static let labelBordered = HoundButtonStyle(
+        titleColor: .label,
+        backgroundColor: .systemBackground,
+        borderStyle: .labelBorder
+    )
+}
+
+extension HoundButton {
+    func applyStyle(_ style: HoundButtonStyle) {
+        if let border = style.borderStyle {
+            applyStyle(border)
+        }
+        if let titleColor = style.titleColor {
+            setTitleColor(titleColor, for: .normal)
+        }
+        if let backgroundColor = style.backgroundColor {
+            self.backgroundColor = backgroundColor
+        }
+    }
+}

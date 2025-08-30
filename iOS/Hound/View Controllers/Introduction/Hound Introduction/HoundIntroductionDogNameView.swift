@@ -60,9 +60,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
         button.isEnabled = false
         button.titleLabel?.font = Constant.Visual.Font.wideButton
         button.setTitle("Continue", for: .normal)
-        button.setTitleColor(.label, for: .normal)
-        button.backgroundColor = UIColor.systemBackground
-        button.applyStyle(.labelBorder)
+        button.applyStyle(.labelBordered)
         return button
     }()
 

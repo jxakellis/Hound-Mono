@@ -15,12 +15,9 @@ class AppVersionOutdatedVC: BluePawVC {
         let button = HoundButton()
 
         button.setTitle("Open App Store", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.backgroundColor = UIColor.systemBackground
-
-        button.applyStyle(.labelBorder)
+        button.applyStyle(.labelBordered)
 
         return button
     }()

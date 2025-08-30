@@ -36,12 +36,9 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
         let button = HoundButton()
 
         button.setTitle("Add Automation", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.backgroundColor = UIColor.systemBackground
-
-        button.applyStyle(.thinLabelBorder)
+        button.applyStyle(.labelBordered)
 
         button.addTarget(self, action: #selector(didTouchUpInsideAddTrigger), for: .touchUpInside)
 

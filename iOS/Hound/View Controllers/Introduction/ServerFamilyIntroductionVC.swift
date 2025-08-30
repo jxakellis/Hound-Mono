@@ -93,13 +93,9 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         let button = HoundButton()
 
         button.setTitle("Create", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.backgroundColor = UIColor.systemBackground
-
-        button.applyStyle(.labelBorder)
-
+        button.applyStyle(.labelBordered)
         button.addTarget(self, action: #selector(willCreateFamily), for: .touchUpInside)
 
         return button
@@ -121,13 +117,9 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         let button = HoundButton()
 
         button.setTitle("Join", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.backgroundColor = UIColor.systemBackground
-
-        button.applyStyle(.labelBorder)
-
+        button.applyStyle(.labelBordered)
         button.addTarget(self, action: #selector(willJoinFamily), for: .touchUpInside)
 
         return button

@@ -119,12 +119,9 @@ class LogsSortVC: HoundScrollViewController,
         let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
 
         button.setTitle("Apply", for: .normal)
-        button.setTitleColor(.systemBackground, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.backgroundColor = UIColor.systemBlue
-
-        button.shouldRoundCorners = true
+        button.applyStyle(.filledBlue)
 
         button.shouldDismissParentViewController = true
 
@@ -137,12 +134,9 @@ class LogsSortVC: HoundScrollViewController,
         let button = HoundButton(huggingPriority: 220, compressionResistancePriority: 220)
 
         button.setTitle("Reset", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.backgroundColor = UIColor.systemBackground
-
-        button.applyStyle(.labelBorder)
+        button.applyStyle(.labelBordered)
 
         button.shouldDismissParentViewController = true
 

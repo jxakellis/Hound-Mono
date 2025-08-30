@@ -45,12 +45,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         button.isHidden = true
         
         button.setTitle("Retry Connection", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        
-        button.backgroundColor = UIColor.systemBackground
-        
-        button.applyStyle(.labelBorder)
+
+        button.applyStyle(.labelBordered)
         
         return button
     }()
@@ -60,12 +57,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         button.isHidden = true
         
         button.setTitle("Retry Login", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        
-        button.backgroundColor = UIColor.systemBackground
-        
-        button.applyStyle(.labelBorder)
+
+        button.applyStyle(.labelBordered)
         
         return button
     }()
@@ -75,12 +69,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         button.isHidden = true
         
         button.setTitle("Go to Login Page", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        
-        button.backgroundColor = UIColor.systemBackground
-        
-        button.applyStyle(.labelBorder)
+
+        button.applyStyle(.labelBordered)
         
         return button
     }()

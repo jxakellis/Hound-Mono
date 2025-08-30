@@ -28,7 +28,7 @@ final class SettingsNotifsAlarmsNotificationSoundsTVC: HoundTableViewCell, UITab
         tableView.backgroundColor = UIColor.systemBackground
         tableView.separatorColor = UIColor.systemGray2
 
-        tableView.applyStyle(.thinLabelBorder)
+        tableView.applyStyle(.labelBorder)
 
         return tableView
     }()

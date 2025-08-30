@@ -230,18 +230,11 @@ class HoundAlertController: HoundViewController {
 
         switch action.style {
         case .default:
-            // TODO FUTURE we need to standardize these styles for hound buttons.
-            button.setTitleColor(.systemBackground, for: .normal)
-            button.backgroundColor = UIColor.systemBlue
-            button.shouldRoundCorners = true
+            button.applyStyle(.filledBlue)
         case .cancel:
-            button.setTitleColor(.label, for: .normal)
-            button.backgroundColor = UIColor.systemBackground
-            button.applyStyle(.labelBorder)
+            button.applyStyle(.labelBordered)
         case .destructive:
-            button.setTitleColor(.systemBackground, for: .normal)
-            button.backgroundColor = UIColor.systemRed
-            button.shouldRoundCorners = true
+            button.applyStyle(.filledRed)
         }
 
         return button

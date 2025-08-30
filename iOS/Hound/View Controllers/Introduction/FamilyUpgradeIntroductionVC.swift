@@ -21,10 +21,8 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
     private lazy var upgradeButton: HoundButton = {
         let button = HoundButton(huggingPriority: 270, compressionResistancePriority: 270)
         button.setTitle(self.userPurchasedProductFromSubscriptionGroup20965379 ? "Upgrade" : "Start Free Trial", for: .normal)
-        button.setTitleColor(.systemBackground, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        button.backgroundColor = UIColor.systemBlue
-        button.shouldRoundCorners = true
+        button.applyStyle(.filledBlue)
         button.addTarget(self, action: #selector(didTouchUpInsideUpgrade), for: .touchUpInside)
         return button
     }()
@@ -32,10 +30,8 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
     private lazy var maybeLaterButton: HoundButton = {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
         button.setTitle("Maybe Later", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        button.backgroundColor = UIColor.systemBackground
-        button.applyStyle(.labelBorder)
+        button.applyStyle(.labelBordered)
         button.shouldDismissParentViewController = true
         return button
     }()

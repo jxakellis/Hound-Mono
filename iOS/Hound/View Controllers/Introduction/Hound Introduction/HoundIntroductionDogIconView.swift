@@ -40,10 +40,8 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
     private let finishButton: HoundButton = {
         let button = HoundButton(huggingPriority: 290, compressionResistancePriority: 290)
         button.setTitle("Finish", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        button.backgroundColor = UIColor.systemBackground
-        button.applyStyle(.labelBorder)
+        button.applyStyle(.labelBordered)
         return button
     }()
 

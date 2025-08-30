@@ -17,15 +17,9 @@ class LimitExceededViewController: BluePawVC {
         let button = HoundButton()
 
         button.setTitle("Upgrade Subscription", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-
-        button.backgroundColor = UIColor.systemBackground
-
-        button.applyStyle(.labelBorder)
-        
+        button.applyStyle(.labelBordered)
         button.addTarget(self, action: #selector(didTapPurchaseSubscription), for: .touchUpInside)
-
         return button
     }()
     
@@ -33,12 +27,9 @@ class LimitExceededViewController: BluePawVC {
         let button = HoundButton()
 
         button.setTitle("Leave Family", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.backgroundColor = UIColor.systemBackground
-
-        button.applyStyle(.labelBorder)
+        button.applyStyle(.labelBordered)
         
         button.addTarget(self, action: #selector(didTapLeaveFamily), for: .touchUpInside)
 
@@ -49,11 +40,9 @@ class LimitExceededViewController: BluePawVC {
         let button = HoundButton()
 
         button.setTitle("Back", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.backgroundColor = UIColor.systemBackground
-        button.applyStyle(.labelBorder)
+        button.applyStyle(.labelBordered)
         
         button.addTarget(self, action: #selector(didTapBack), for: .touchUpInside)
 

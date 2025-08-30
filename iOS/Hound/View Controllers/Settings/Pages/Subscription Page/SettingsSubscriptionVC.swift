@@ -117,12 +117,9 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         let button = HoundButton()
 
         button.setTitle("Continue", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.backgroundColor = UIColor.systemBackground
-
-        button.applyStyle(.labelBorder)
+        button.applyStyle(.labelBordered)
 
         button.addTarget(self, action: #selector(didTapContinue), for: .touchUpInside)
 

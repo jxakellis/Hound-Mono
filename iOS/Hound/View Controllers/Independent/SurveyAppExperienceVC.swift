@@ -131,12 +131,9 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         let button = HoundButton()
 
         button.setTitle("Submit", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.backgroundColor = UIColor.systemBackground
-
-        button.applyStyle(.labelBorder)
+        button.applyStyle(.labelBordered)
 
         // Continue button is disabled until the user selects a rating
         button.isEnabled = false

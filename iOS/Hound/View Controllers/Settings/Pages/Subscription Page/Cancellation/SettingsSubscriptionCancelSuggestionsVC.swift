@@ -67,12 +67,9 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
         let button = HoundButton(huggingPriority: 310, compressionResistancePriority: 310)
 
         button.setTitle("Cancel Subscription", for: .normal)
-        button.setTitleColor(.label, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.backgroundColor = UIColor.systemBackground
-
-        button.applyStyle(.labelBorder)
+        button.applyStyle(.labelBordered)
 
         let action = UIAction { [weak self] _ in
             guard let self = self else {
