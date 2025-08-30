@@ -144,7 +144,7 @@ class HoundViewController: UIViewController, HoundUIProtocol, HoundUIKitProtocol
     func presentUnsavedChangesAlert() {
         let unsavedInformationConfirmation = HoundAlertController(title: "Discard changes", message: "Are you sure you want to exit without saving?")
         let exitAlertAction = HoundAlertController.Action(
-            title: "Yes, I don't want to save changes",
+            title: "Discard",
             style: .default
         ) { _ in
             self.dismiss(animated: true)

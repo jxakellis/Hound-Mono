@@ -42,7 +42,7 @@ enum NotificationPermissionsManager {
 
         let askUserAlertController = HoundAlertController(title: "Turn on notifications?", message: "Don't miss out on important events like your dog needing a helping hand or a family member adding a log")
 
-        let turnOnNotificationsAlertAction = HoundAlertController.Action(title: "Turn On Notifications", style: .default) { _ in
+        let turnOnNotificationsAlertAction = HoundAlertController.Action(title: "Enable", style: .default) { _ in
             performNotificationAuthorizationRequest()
         }
 

@@ -126,7 +126,7 @@ class LimitExceededViewController: BluePawVC {
             title: "Leave family?",
             message: "Are you sure you want to leave your family?"
         )
-        let leaveAlertAction = HoundAlertController.Action(title: "Leave Family", style: .destructive) { _ in
+        let leaveAlertAction = HoundAlertController.Action(title: "Leave", style: .destructive) { _ in
             PresentationManager.beginFetchingInformationIndicator()
             FamilyRequest.delete(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
                 PresentationManager.endFetchingInformationIndicator {

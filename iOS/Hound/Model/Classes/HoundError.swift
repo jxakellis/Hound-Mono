@@ -36,7 +36,7 @@ class HoundError: Error {
             }
 
             let errorInformationAlertController = HoundAlertController(title: "Error Information", message: message)
-            let copyAlertAction = HoundAlertController.Action(title: "Copy to Clipboard", style: .default) { _ in
+            let copyAlertAction = HoundAlertController.Action(title: "Copy", style: .default) { _ in
                 UIPasteboard.general.setPasteboard(string: message)
             }
             let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
@@ -99,7 +99,7 @@ final class HoundServerError: HoundError {
             }
 
             let errorInformationAlertController = HoundAlertController(title: "Error Information", message: message)
-            let copyAlertAction = HoundAlertController.Action(title: "Copy to Clipboard", style: .default) { _ in
+            let copyAlertAction = HoundAlertController.Action(title: "Copy", style: .default) { _ in
                 UIPasteboard.general.setPasteboard(string: message)
             }
             let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)

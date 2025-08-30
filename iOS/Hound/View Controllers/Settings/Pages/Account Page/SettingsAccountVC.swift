@@ -227,7 +227,7 @@ final class SettingsAccountVC: HoundScrollViewController {
             message: "Are you sure you want to delete your account?"
         )
 
-        let deleteAlertAction = HoundAlertController.Action(title: "Delete Account", style: .destructive) { _ in
+        let deleteAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
             PresentationManager.beginFetchingInformationIndicator()
             self.deleteAccountButton.isLoading = true
             

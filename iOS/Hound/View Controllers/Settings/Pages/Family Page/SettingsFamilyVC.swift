@@ -176,7 +176,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
                 title: "Leave family?",
                 message: "Are you sure you want to leave your family?"
             )
-            let leaveAlertAction = HoundAlertController.Action(title: "Leave Family", style: .destructive) { _ in
+            let leaveAlertAction = HoundAlertController.Action(title: "Leave", style: .destructive) { _ in
                 PresentationManager.beginFetchingInformationIndicator()
                 FamilyRequest.delete(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
                     PresentationManager.endFetchingInformationIndicator {
@@ -199,7 +199,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
                 title: "Delete family?",
                 message: "Are you sure you want to delete your family?"
             )
-            let deleteAlertAction = HoundAlertController.Action(title: "Delete Family", style: .destructive) { _ in
+            let deleteAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
                 PresentationManager.beginFetchingInformationIndicator()
                 FamilyRequest.delete(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
                     PresentationManager.endFetchingInformationIndicator {
@@ -263,7 +263,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
             message: "Are you sure you want to remove \(familyMember.displayFullName ?? Constant.Visual.Text.unknownName) from your family?"
         )
 
-        let kickAlertAction = HoundAlertController.Action(title: "Kick \(familyMember.displayFullName ?? Constant.Visual.Text.unknownName)", style: .destructive) { _ in
+        let kickAlertAction = HoundAlertController.Action(title: "Kick", style: .destructive) { _ in
             // the user wants to kick the family member so query the server
             let body: JSONRequestBody = [Constant.Key.familyKickUserId.rawValue: .string(familyMember.userId)]
             PresentationManager.beginFetchingInformationIndicator()
