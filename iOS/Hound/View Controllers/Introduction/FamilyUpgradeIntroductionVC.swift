@@ -22,7 +22,7 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
         let button = HoundButton(huggingPriority: 270, compressionResistancePriority: 270)
         button.setTitle(self.userPurchasedProductFromSubscriptionGroup20965379 ? "Upgrade" : "Start Free Trial", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        button.applyStyle(.filledBlue)
+        button.applyStyle(.buttonDefault)
         button.addTarget(self, action: #selector(didTouchUpInsideUpgrade), for: .touchUpInside)
         return button
     }()
@@ -31,7 +31,7 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
         button.setTitle("Maybe Later", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
         button.shouldDismissParentViewController = true
         return button
     }()

@@ -104,11 +104,11 @@ extension UIView {
         }
 
         if let styleable = self as? (UIView & HoundBorderStylable) {
-            styleable.applyStyle(.redBorder)
+            styleable.applyStyle(.borderRed)
         }
         else {
-            layer.borderColor = HoundBorderStyle.redBorder.borderColor.cgColor
-            layer.borderWidth = HoundBorderStyle.redBorder.borderWidth
+            layer.borderColor = HoundBorderStyle.borderRed.borderColor.cgColor
+            layer.borderWidth = HoundBorderStyle.borderRed.borderWidth
             layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
             layer.cornerCurve = .continuous
         }

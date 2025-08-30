@@ -62,7 +62,7 @@ class LogsSortVC: HoundScrollViewController,
     private lazy var dateTypeLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryRegularLabel
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.shouldInsetText = true
 
         label.isUserInteractionEnabled = true
@@ -94,7 +94,7 @@ class LogsSortVC: HoundScrollViewController,
     private lazy var sortDirectionLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryRegularLabel
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.shouldInsetText = true
 
         label.isUserInteractionEnabled = true
@@ -121,7 +121,7 @@ class LogsSortVC: HoundScrollViewController,
         button.setTitle("Apply", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.filledBlue)
+        button.applyStyle(.buttonDefault)
 
         button.shouldDismissParentViewController = true
 
@@ -136,7 +136,7 @@ class LogsSortVC: HoundScrollViewController,
         button.setTitle("Reset", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
 
         button.shouldDismissParentViewController = true
 

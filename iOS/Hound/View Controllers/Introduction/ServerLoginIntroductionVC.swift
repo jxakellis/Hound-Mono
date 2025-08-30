@@ -71,8 +71,8 @@ final class ServerLoginIntroductionVC: HoundViewController,
         button.layer.cornerRadius = CGFloat.greatestFiniteMagnitude
         button.cornerRadius = CGFloat.greatestFiniteMagnitude
         button.addTarget(self, action: #selector(didTouchUpInsideSignInWithApple), for: .touchUpInside)
-        button.layer.borderWidth = HoundBorderStyle.labelBorder.borderWidth
-        button.layer.borderColor = HoundBorderStyle.labelBorder.borderColor.cgColor
+        button.layer.borderWidth = HoundBorderStyle.borderLabel.borderWidth
+        button.layer.borderColor = HoundBorderStyle.borderLabel.borderColor.cgColor
         return button
     }()
 

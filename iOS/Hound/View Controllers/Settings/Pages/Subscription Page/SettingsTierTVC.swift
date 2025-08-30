@@ -118,7 +118,7 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
             self.checkmarkImageView.isHidden = !self.isCustomSelected
             self.savePercentLabel.isHidden = !self.isCustomSelected && self.savePercentLabel.text != nil
 
-            self.containerView.applyStyle(self.isCustomSelected ? .greenSelectionBorder : .labelBorder)
+            self.containerView.applyStyle(self.isCustomSelected ? .borderGreenSelection : .borderLabel)
         }
     }
 

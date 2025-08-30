@@ -33,7 +33,7 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
         button.setTitleColor(.placeholderText, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.circleButton
         button.backgroundColor = UIColor.systemBackground
-        button.applyStyle(.thinGrayBorder)
+        button.applyStyle(.borderThinGray)
         return button
     }()
 
@@ -41,7 +41,7 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
         let button = HoundButton(huggingPriority: 290, compressionResistancePriority: 290)
         button.setTitle("Finish", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
         return button
     }()
 

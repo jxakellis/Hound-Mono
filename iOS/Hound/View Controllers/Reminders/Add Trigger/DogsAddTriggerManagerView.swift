@@ -49,7 +49,7 @@ final class DogsAddTriggerManagerView: HoundView,
     private lazy var logReactionsLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryRegularLabel
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select one or more types..."
         label.shouldInsetText = true
         label.adjustsFontSizeToFitWidth = false
@@ -151,7 +151,7 @@ final class DogsAddTriggerManagerView: HoundView,
     private lazy var reminderResultLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryRegularLabel
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select a reminder type..."
         label.shouldInsetText = true
         label.adjustsFontSizeToFitWidth = false
@@ -170,7 +170,7 @@ final class DogsAddTriggerManagerView: HoundView,
     private lazy var reminderCustomActionNameTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.delegate = self
-        textField.applyStyle(.thinGrayBorder)
+        textField.applyStyle(.borderThinGray)
         textField.placeholder = "Add a custom name... (optional)"
         textField.shouldInsetText = true
         return textField
@@ -201,7 +201,7 @@ final class DogsAddTriggerManagerView: HoundView,
     private lazy var triggerTypeLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryRegularLabel
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(

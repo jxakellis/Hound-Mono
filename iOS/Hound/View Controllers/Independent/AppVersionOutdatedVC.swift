@@ -17,7 +17,7 @@ class AppVersionOutdatedVC: BluePawVC {
         button.setTitle("Open App Store", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
 
         return button
     }()

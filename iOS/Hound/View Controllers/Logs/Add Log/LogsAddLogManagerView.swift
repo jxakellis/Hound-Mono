@@ -238,7 +238,7 @@ final class LogsAddLogManagerView: HoundView,
 
     private lazy var familyMemberLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 285, compressionResistancePriority: 285)
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         // only for showing family member, not actually editable
         label.isEnabled = false
         label.shouldInsetText = true
@@ -277,7 +277,7 @@ final class LogsAddLogManagerView: HoundView,
 
     private lazy var parentDogLabel: HoundLabel = {
         let label = HoundLabel()
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select a dog (or dogs)..."
         label.shouldInsetText = true
 
@@ -309,7 +309,7 @@ final class LogsAddLogManagerView: HoundView,
 
     private lazy var logActionLabel: HoundLabel = {
         let label = HoundLabel()
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select an action..."
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
@@ -341,7 +341,7 @@ final class LogsAddLogManagerView: HoundView,
     private lazy var logCustomActionNameTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.delegate = self
-        textField.applyStyle(.thinGrayBorder)
+        textField.applyStyle(.borderThinGray)
         textField.placeholder = "Add a custom name... (optional)"
         textField.shouldInsetText = true
         return textField
@@ -368,7 +368,7 @@ final class LogsAddLogManagerView: HoundView,
 
     private lazy var logStartDateLabel: HoundLabel = {
         let label = HoundLabel()
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select a start date..."
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
@@ -419,7 +419,7 @@ final class LogsAddLogManagerView: HoundView,
 
     private lazy var logEndDateLabel: HoundLabel = {
         let label = HoundLabel()
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select an end date... (optional)"
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
@@ -471,7 +471,7 @@ final class LogsAddLogManagerView: HoundView,
     private lazy var logNumberOfLogUnitsTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.delegate = self
-        textField.applyStyle(.thinGrayBorder)
+        textField.applyStyle(.borderThinGray)
         textField.placeholder = "0" + (Locale.current.decimalSeparator ?? ".") + "0"
 
         textField.textAlignment = .center
@@ -484,7 +484,7 @@ final class LogsAddLogManagerView: HoundView,
 
     private lazy var logUnitLabel: HoundLabel = {
         let label = HoundLabel()
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select a unit... (optional)"
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
@@ -543,7 +543,7 @@ final class LogsAddLogManagerView: HoundView,
         let textView = HoundTextView()
         textView.delegate = self
         textView.textColor = UIColor.label
-        textView.applyStyle(.thinGrayBorder)
+        textView.applyStyle(.borderThinGray)
         textView.placeholder = "Add any notes... (optional)"
         return textView
     }()
@@ -1115,7 +1115,7 @@ final class LogsAddLogManagerView: HoundView,
             header.text = logAttributeType.readableValue
 
             let value = HoundLabel()
-            value.applyStyle(.thinGrayBorder)
+            value.applyStyle(.borderThinGray)
             value.placeholder = "Select a value... (optional)"
             value.shouldInsetText = true
 

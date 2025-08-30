@@ -47,7 +47,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         button.setTitle("Retry Connection", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
         
         return button
     }()
@@ -59,7 +59,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         button.setTitle("Retry Login", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
         
         return button
     }()
@@ -71,7 +71,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         button.setTitle("Go to Login Page", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
         
         return button
     }()

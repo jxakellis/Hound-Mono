@@ -137,7 +137,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
 
     private lazy var timeZoneLabel: HoundLabel = {
         let label = HoundLabel()
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select a time zone..."
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true

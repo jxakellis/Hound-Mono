@@ -129,7 +129,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         textField.shouldInsetText = true
         textField.backgroundColor = UIColor.systemBackground
 
-        textField.applyStyle(.thinGrayBorder)
+        textField.applyStyle(.borderThinGray)
 
         return textField
     }()
@@ -143,7 +143,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
 
         button.backgroundColor = UIColor.systemBackground
 
-        button.applyStyle(.thinGrayBorder)
+        button.applyStyle(.borderThinGray)
 
         button.addTarget(self, action: #selector(didTouchUpInsideDogIcon), for: .touchUpInside)
 

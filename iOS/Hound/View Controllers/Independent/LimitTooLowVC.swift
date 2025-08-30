@@ -17,7 +17,7 @@ class LimitTooLowViewController: BluePawVC {
         button.setTitle("Back", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
         button.shouldDismissParentViewController = true
 
         return button

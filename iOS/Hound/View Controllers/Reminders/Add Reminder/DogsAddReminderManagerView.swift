@@ -74,7 +74,7 @@ final class DogsAddReminderManagerView: HoundView,
     private lazy var reminderActionLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryRegularLabel
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select a reminder type..."
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
@@ -100,7 +100,7 @@ final class DogsAddReminderManagerView: HoundView,
         let textField = HoundTextField()
         textField.delegate = self
 
-        textField.applyStyle(.thinGrayBorder)
+        textField.applyStyle(.borderThinGray)
         textField.placeholder = "Add a custom name... (optional)"
         textField.shouldInsetText = true
 
@@ -152,7 +152,7 @@ final class DogsAddReminderManagerView: HoundView,
     private lazy var reminderRecipientsLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 295, compressionResistancePriority: 295)
         label.font = Constant.Visual.Font.primaryRegularLabel
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select family members... (optional)"
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
@@ -203,7 +203,7 @@ final class DogsAddReminderManagerView: HoundView,
     private lazy var reminderTypeLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryRegularLabel
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(
@@ -252,7 +252,7 @@ final class DogsAddReminderManagerView: HoundView,
     private lazy var timeZoneLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryRegularLabel
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select a time zone..."
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true

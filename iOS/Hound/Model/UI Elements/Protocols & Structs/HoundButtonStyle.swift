@@ -13,22 +13,22 @@ struct HoundButtonStyle {
     var backgroundColor: UIColor?
     var borderStyle: HoundBorderStyle?
 
-    static let filledBlue = HoundButtonStyle(
+    static let buttonDefault = HoundButtonStyle(
         titleColor: .systemBackground,
         backgroundColor: .systemBlue,
         borderStyle: nil
     )
 
-    static let filledRed = HoundButtonStyle(
+    static let buttonDestructive = HoundButtonStyle(
         titleColor: .systemBackground,
         backgroundColor: .systemRed,
         borderStyle: nil
     )
 
-    static let labelBordered = HoundButtonStyle(
+    static let buttonCancel = HoundButtonStyle(
         titleColor: .label,
         backgroundColor: .systemBackground,
-        borderStyle: .labelBorder
+        borderStyle: .borderLabel
     )
 }
 

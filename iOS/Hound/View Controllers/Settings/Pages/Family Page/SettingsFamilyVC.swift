@@ -58,7 +58,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
         button.setTitle("Invite to Family", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
 
         return button
     }()
@@ -81,7 +81,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
         tableView.isScrollEnabled = false
         tableView.backgroundColor = UIColor.systemBackground
         tableView.shouldAutomaticallyAdjustHeight = true
-        tableView.applyStyle(.labelBorder)
+        tableView.applyStyle(.borderLabel)
         return tableView
     }()
 
@@ -90,7 +90,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
         button.setTitle("Leave Family", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
 
         return button
     }()

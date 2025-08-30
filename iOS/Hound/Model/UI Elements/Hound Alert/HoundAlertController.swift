@@ -56,7 +56,7 @@ class HoundAlertController: HoundViewController {
         let view = HoundView()
         view.shouldRoundCorners = true
         view.backgroundColor = UIColor.systemBackground
-        view.applyStyle(.labelBorder)
+        view.applyStyle(.borderLabel)
         return view
     }()
     
@@ -115,7 +115,7 @@ class HoundAlertController: HoundViewController {
         let textField = HoundTextField()
         textField.shouldInsetText = true
         textField.backgroundColor = UIColor.systemBackground
-        textField.applyStyle(.thinGrayBorder)
+        textField.applyStyle(.borderThinGray)
         configurationHandler?(textField)
         textFields.append(textField)
     }
@@ -230,11 +230,11 @@ class HoundAlertController: HoundViewController {
 
         switch action.style {
         case .default:
-            button.applyStyle(.filledBlue)
+            button.applyStyle(.buttonDefault)
         case .cancel:
-            button.applyStyle(.labelBordered)
+            button.applyStyle(.buttonCancel)
         case .destructive:
-            button.applyStyle(.filledRed)
+            button.applyStyle(.buttonDestructive)
         }
 
         return button

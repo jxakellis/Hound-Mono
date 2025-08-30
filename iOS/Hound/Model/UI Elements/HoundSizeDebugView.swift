@@ -126,8 +126,8 @@ final class HoundSizeDebugView: UIView {
 
             let boxFrame = tgt.convert(tgt.bounds, to: container)
             let box = UIView(frame: boxFrame)
-            box.layer.borderWidth = HoundBorderStyle.redBorder.borderWidth
-            box.layer.borderColor = HoundBorderStyle.redBorder.borderColor.cgColor
+            box.layer.borderWidth = HoundBorderStyle.borderRed.borderWidth
+            box.layer.borderColor = HoundBorderStyle.borderRed.borderColor.cgColor
             box.layer.zPosition = CGFloat(Float.greatestFiniteMagnitude)
             box.isUserInteractionEnabled = false
             container.addSubview(box)

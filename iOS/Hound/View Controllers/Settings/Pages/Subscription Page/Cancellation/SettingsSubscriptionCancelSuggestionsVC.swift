@@ -56,7 +56,7 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
 
         textView.font = Constant.Visual.Font.primaryRegularLabel
 
-        textView.applyStyle(.labelBorder)
+        textView.applyStyle(.borderLabel)
 
         textView.placeholder = "Share any suggestions or issues..."
 
@@ -69,7 +69,7 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
         button.setTitle("Cancel Subscription", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
 
         let action = UIAction { [weak self] _ in
             guard let self = self else {

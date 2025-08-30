@@ -70,7 +70,7 @@ class LogsFilterVC: HoundScrollViewController,
     private lazy var timeRangeFieldLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 335, compressionResistancePriority: 335)
         label.font = Constant.Visual.Font.primaryRegularLabel
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.shouldInsetText = true
         label.placeholder = "Select a date to filter by..."
 
@@ -156,7 +156,7 @@ class LogsFilterVC: HoundScrollViewController,
         textField.placeholder = "Search notes, units, and more..."
         textField.shouldInsetText = true
         textField.backgroundColor = UIColor.systemBackground
-        textField.applyStyle(.thinGrayBorder)
+        textField.applyStyle(.borderThinGray)
         textField.addTarget(self, action: #selector(didChangeSearchText(_:)), for: .editingChanged)
         textField.returnKeyType = .done
         return textField
@@ -172,7 +172,7 @@ class LogsFilterVC: HoundScrollViewController,
     private lazy var filterDogsLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 280, compressionResistancePriority: 280)
         label.font = Constant.Visual.Font.primaryRegularLabel
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select a dog (or dogs)..."
         label.shouldInsetText = true
 
@@ -198,7 +198,7 @@ class LogsFilterVC: HoundScrollViewController,
     private lazy var filterLogActionsSectionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 260, compressionResistancePriority: 260)
         label.font = Constant.Visual.Font.primaryRegularLabel
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select an action (or actions)..."
         label.shouldInsetText = true
 
@@ -224,7 +224,7 @@ class LogsFilterVC: HoundScrollViewController,
     private lazy var filterFamilyMembersLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 240, compressionResistancePriority: 240)
         label.font = Constant.Visual.Font.primaryRegularLabel
-        label.applyStyle(.thinGrayBorder)
+        label.applyStyle(.borderThinGray)
         label.placeholder = "Select a family member (or members)..."
         label.shouldInsetText = true
 
@@ -246,7 +246,7 @@ class LogsFilterVC: HoundScrollViewController,
         button.setTitle("Reset", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
 
         button.addTarget(self, action: #selector(didTapResetFilter), for: .touchUpInside)
 
@@ -259,7 +259,7 @@ class LogsFilterVC: HoundScrollViewController,
         button.setTitle("Apply", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.filledBlue)
+        button.applyStyle(.buttonDefault)
 
         button.addTarget(self, action: #selector(didTapApplyFilter), for: .touchUpInside)
 

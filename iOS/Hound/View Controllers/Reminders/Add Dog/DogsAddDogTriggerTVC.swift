@@ -35,7 +35,7 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
     let containerView: HoundView = {
         let view = HoundView()
         view.backgroundColor = UIColor.systemBackground
-        view.applyStyle(.thinGrayBorder)
+        view.applyStyle(.borderThinGray)
         return view
     }()
 

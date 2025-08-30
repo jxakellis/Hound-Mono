@@ -123,7 +123,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         textView.font = Constant.Visual.Font.primaryRegularLabel
         textView.placeholder = "Share any thoughts, suggestions, or issues..."
 
-        textView.applyStyle(.labelBorder)
+        textView.applyStyle(.borderLabel)
         return textView
     }()
 
@@ -133,7 +133,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         button.setTitle("Submit", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
 
         // Continue button is disabled until the user selects a rating
         button.isEnabled = false

@@ -18,7 +18,7 @@ class LimitExceededViewController: BluePawVC {
 
         button.setTitle("Upgrade Subscription", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
         button.addTarget(self, action: #selector(didTapPurchaseSubscription), for: .touchUpInside)
         return button
     }()
@@ -29,7 +29,7 @@ class LimitExceededViewController: BluePawVC {
         button.setTitle("Leave Family", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
         
         button.addTarget(self, action: #selector(didTapLeaveFamily), for: .touchUpInside)
 
@@ -42,7 +42,7 @@ class LimitExceededViewController: BluePawVC {
         button.setTitle("Back", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
         
         button.addTarget(self, action: #selector(didTapBack), for: .touchUpInside)
 

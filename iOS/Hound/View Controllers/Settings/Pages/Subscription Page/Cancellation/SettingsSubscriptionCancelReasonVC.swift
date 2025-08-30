@@ -68,7 +68,7 @@ final class SettingsSubscriptionCancelReasonVC: HoundScrollViewController, UITab
         button.setTitle("Continue", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
 
         // Continue button is disabled until the user selects a cancellation reason
         button.isEnabled = false

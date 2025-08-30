@@ -51,7 +51,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
         textField.shouldInsetText = true
         textField.textAlignment = .center
         textField.backgroundColor = UIColor.systemBackground
-        textField.applyStyle(.thinGrayBorder)
+        textField.applyStyle(.borderThinGray)
         return textField
     }()
 
@@ -60,7 +60,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
         button.isEnabled = false
         button.titleLabel?.font = Constant.Visual.Font.wideButton
         button.setTitle("Continue", for: .normal)
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
         return button
     }()
 

@@ -13,31 +13,25 @@ struct HoundBorderStyle {
     var borderWidth: Double
     var shouldRoundCorners: Bool
 
-//    static let thinLabelBorder = HoundBorderStyle(
-//        borderColor: UIColor.label,
-//        borderWidth: 2,
-//        shouldRoundCorners: true
-//    )
-
-    static let labelBorder = HoundBorderStyle(
+    static let borderLabel = HoundBorderStyle(
         borderColor: UIColor.label,
         borderWidth: 2,
         shouldRoundCorners: true
     )
 
-    static let thinGrayBorder = HoundBorderStyle(
+    static let borderThinGray = HoundBorderStyle(
         borderColor: UIColor.systemGray2,
         borderWidth: 0.5,
         shouldRoundCorners: true
     )
 
-    static let greenSelectionBorder = HoundBorderStyle(
+    static let borderGreenSelection = HoundBorderStyle(
         borderColor: UIColor.systemGreen,
         borderWidth: 4,
         shouldRoundCorners: true
     )
 
-    static let redBorder = HoundBorderStyle(
+    static let borderRed = HoundBorderStyle(
         borderColor: UIColor.systemRed,
         borderWidth: 2,
         shouldRoundCorners: true

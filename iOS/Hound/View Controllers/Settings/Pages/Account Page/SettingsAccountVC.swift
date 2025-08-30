@@ -105,7 +105,7 @@ final class SettingsAccountVC: HoundScrollViewController {
         button.setTitle("Redownload Data", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
         
         button.addTarget(self, action: #selector(didTapRedownloadData), for: .touchUpInside)
         
@@ -130,7 +130,7 @@ final class SettingsAccountVC: HoundScrollViewController {
         button.setTitle("Sign Out", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
         
         button.addTarget(self, action: #selector(didTapSignOut), for: .touchUpInside)
         
@@ -143,7 +143,7 @@ final class SettingsAccountVC: HoundScrollViewController {
         button.setTitle("Delete Account", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
 
-        button.applyStyle(.filledRed)
+        button.applyStyle(.buttonDestructive)
         
         button.addTarget(self, action: #selector(didTapDeleteAccount), for: .touchUpInside)
         

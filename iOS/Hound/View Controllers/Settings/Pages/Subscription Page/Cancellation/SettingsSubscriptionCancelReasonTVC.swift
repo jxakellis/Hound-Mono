@@ -75,7 +75,7 @@ final class SettingsSubscriptionCancelReasonTVC: HoundTableViewCell {
         UIView.animate(withDuration: animated ? Constant.Visual.Animation.selectSingleElement : 0.0) {
             self.checkmarkButton.isHidden = !self.isCustomSelected
 
-            self.containerView.applyStyle(self.isCustomSelected ? .greenSelectionBorder : .labelBorder)
+            self.containerView.applyStyle(self.isCustomSelected ? .borderGreenSelection : .borderLabel)
 
             self.cancellationReasonLabel.text = self.cancellationReason?.readableValue ?? Constant.Visual.Text.unknownText
         }

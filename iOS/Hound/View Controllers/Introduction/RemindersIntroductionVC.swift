@@ -22,7 +22,7 @@ final class RemindersIntroductionVC: HoundViewController {
 
         button.setTitle("Set Up Reminders", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        button.applyStyle(.filledBlue)
+        button.applyStyle(.buttonDefault)
         button.addTarget(self, action: #selector(didTouchUpInsideSetUpReminders), for: .touchUpInside)
 
         return button
@@ -33,7 +33,7 @@ final class RemindersIntroductionVC: HoundViewController {
 
         button.setTitle("Maybe Later", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-        button.applyStyle(.labelBordered)
+        button.applyStyle(.buttonCancel)
         button.addTarget(self, action: #selector(didTouchUpInsideMaybeLater), for: .touchUpInside)
 
         return button
