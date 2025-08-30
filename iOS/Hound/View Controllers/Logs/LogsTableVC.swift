@@ -342,7 +342,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         else {
             action.image = UIImage(systemName: "heart.fill")?.withTintColor(.systemRed, renderingMode: .alwaysOriginal)
         }
-        action.backgroundColor = .systemGray2
+        action.backgroundColor = .secondarySystemBackground
 
         return UISwipeActionsConfiguration(actions: [action])
     }
