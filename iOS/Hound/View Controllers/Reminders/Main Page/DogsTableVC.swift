@@ -160,7 +160,10 @@ final class DogsTableVC: HoundTableViewController {
             dog.dogUUID == dogUUID
         }) else { return }
         
-        let alertController = HoundAlertController(title: "You Selected: \(dogName)", message: nil)
+        let alertController = HoundAlertController(
+            title: dogName,
+            message: "What would you like to do?"
+        )
         
         let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         
@@ -316,11 +319,7 @@ final class DogsTableVC: HoundTableViewController {
             let logToUndo = findLogFromSkippedReminder(dog: dog, reminder: reminder)
             
             let logAlertAction = HoundAlertController.Action(
-                title:
-                    (logToUndo != nil
-                     ? "Undo Log "
-                     : "Undo Skip ")
-                + "for \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))",
+                title: logToUndo != nil ? "Undo Log" : "Undo Skip",
                 style: .default
             ) { _ in
                 self.userSelectedUnskipReminder(dog: dog, reminder: reminder)
@@ -340,7 +339,7 @@ final class DogsTableVC: HoundTableViewController {
             for logActionType in logActionTypes {
                 let fullReadableName = logActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName, includeMatchingEmoji: true)
                 let logAlertAction = HoundAlertController.Action(
-                    title: "Log \(fullReadableName)",
+                    title: logActionTypes.count <= 1 : "Log" : fullReadableName,
                     style: .default
                 ) { _ in
                     self.userPreemptivelyLoggedReminder(dogUUID: dog.dogUUID, reminder: reminder, logActionType: logActionType)
@@ -691,19 +690,19 @@ final class DogsTableVC: HoundTableViewController {
             PresentationManager.enqueueViewController(removeConfirmation)
         }
     }
-
+    
     override func tableView(
         _ tableView: UITableView,
         trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
         guard dogManager.dogs.isEmpty == false else { return nil }
-
+        
         let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completion in
             self?.tableView(tableView, commit: .delete, forRowAt: indexPath)
             completion(true)
         }
         deleteAction.image = UIImage(systemName: "trash")
-
+        
         return UISwipeActionsConfiguration(actions: [deleteAction])
     }
     
