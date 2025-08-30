@@ -75,7 +75,7 @@ class HoundAlertController: HoundViewController {
     private let actionsStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
-        stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
+        stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
     }()
     
@@ -143,6 +143,7 @@ class HoundAlertController: HoundViewController {
     
     override func setupConstraints() {
         super.setupConstraints()
+        
         dimmingView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
@@ -224,6 +225,7 @@ class HoundAlertController: HoundViewController {
         let button = HoundButton()
         button.setTitle(action.title, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.adjustsFontSizeToFitWidth = true
         
         let uiAction = UIAction { [weak self] _ in
             self?.dismiss(animated: true) {

@@ -259,10 +259,25 @@ final class PresentationManager {
         }
         guard alert.presentingViewController != nil else {
             self.queue.removeAll { $0 === alert }
+            if self.currentPresentedViewController === alert {
+                self.currentPresentedViewController = nil
+            }
+            self.presentNext()
             completion?()
             return
         }
-        alert.dismiss(animated: true) { completion?() }
+        alert.dismiss(animated: true) { [weak self] in
+            guard let self = self else {
+                completion?()
+                return
+            }
+            self.queue.removeAll { $0 === alert }
+            if self.currentPresentedViewController === alert {
+                self.currentPresentedViewController = nil
+            }
+            self.presentNext()
+            completion?()
+        }
     }
 }
     

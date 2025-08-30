@@ -12,6 +12,12 @@ struct HoundBorderStyle {
     var borderColor: UIColor
     var borderWidth: Double
     var shouldRoundCorners: Bool
+    
+    static let noBorderRounded = HoundBorderStyle(
+        borderColor: UIColor.clear,
+        borderWidth: 0,
+        shouldRoundCorners: true
+    )
 
     static let borderLabel = HoundBorderStyle(
         borderColor: UIColor.label,

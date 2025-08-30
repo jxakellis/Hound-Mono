@@ -16,13 +16,13 @@ struct HoundButtonStyle {
     static let buttonDefault = HoundButtonStyle(
         titleColor: .systemBackground,
         backgroundColor: .systemBlue,
-        borderStyle: nil
+        borderStyle: .noBorderRounded
     )
 
     static let buttonDestructive = HoundButtonStyle(
         titleColor: .systemBackground,
         backgroundColor: .systemRed,
-        borderStyle: nil
+        borderStyle: .noBorderRounded
     )
 
     static let buttonCancel = HoundButtonStyle(
