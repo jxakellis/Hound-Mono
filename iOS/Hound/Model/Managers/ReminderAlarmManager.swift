@@ -73,9 +73,10 @@ final class ReminderAlarmManager {
             
             let alarmAlertController = HoundAlarmAlertController(title: title, message: nil, dogUUID: dogUUID, reminder: fetchedReminder)
 
-            let logAlertActions: [HoundAlertController.Action] = fetchedReminder.reminderActionType.associatedLogActionTypes.map { logActionType in
+            let associatedLogActionTypes = fetchedReminder.reminderActionType.associatedLogActionTypes
+            let logAlertActions: [HoundAlertController.Action] = associatedLogActionTypes.map { logActionType in
                 return HoundAlertController.Action(
-                    title: logActionType.convertToReadableName(customActionName: fetchedReminder.reminderCustomActionName),
+                    title: associatedLogActionTypes.count <= 1 ? "Log" : logActionType.convertToReadableName(customActionName: fetchedReminder.reminderCustomActionName),
                     style: .default
                 ) { _ in
                     var alertController = alarmAlertController
