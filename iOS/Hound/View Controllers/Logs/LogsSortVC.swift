@@ -119,7 +119,7 @@ class LogsSortVC: HoundScrollViewController,
         let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
 
         button.setTitle("Apply", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonDefault)
 
@@ -134,7 +134,7 @@ class LogsSortVC: HoundScrollViewController,
         let button = HoundButton(huggingPriority: 220, compressionResistancePriority: 220)
 
         button.setTitle("Reset", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
 
@@ -401,16 +401,16 @@ class LogsSortVC: HoundScrollViewController,
         applyButton.snp.makeConstraints { make in
             make.top.equalTo(sortDirectionStack.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
             make.horizontalEdges.equalTo(containerView).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(containerView.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
+            make.height.equalTo(containerView.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
 
         resetButton.snp.makeConstraints { make in
             make.top.equalTo(applyButton.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
             make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.horizontalEdges.equalTo(containerView).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(containerView.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
+            make.height.equalTo(containerView.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
     }
 }

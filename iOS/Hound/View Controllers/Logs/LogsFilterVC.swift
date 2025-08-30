@@ -244,7 +244,7 @@ class LogsFilterVC: HoundScrollViewController,
         let button = HoundButton(huggingPriority: 220, compressionResistancePriority: 220)
 
         button.setTitle("Reset", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
 
@@ -257,7 +257,7 @@ class LogsFilterVC: HoundScrollViewController,
         let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
 
         button.setTitle("Apply", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonDefault)
 
@@ -814,8 +814,8 @@ class LogsFilterVC: HoundScrollViewController,
             applyButton.topAnchor.constraint(equalTo: filterFamilyMembersLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
             applyButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             applyButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            applyButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            applyButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
+            applyButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            applyButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
 
         // resetButton
@@ -824,8 +824,8 @@ class LogsFilterVC: HoundScrollViewController,
             resetButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset * 2.0),
             resetButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             resetButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            resetButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            resetButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
+            resetButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            resetButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
     }
 }

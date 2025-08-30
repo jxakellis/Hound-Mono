@@ -31,7 +31,7 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
         let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
         button.setTitle("Choose", for: .normal)
         button.setTitleColor(.placeholderText, for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.circleButton
+        button.titleLabel?.font = Constant.Visual.Font.smallButton
         button.backgroundColor = UIColor.systemBackground
         button.applyStyle(.borderThinGray)
         return button
@@ -40,7 +40,7 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
     private let finishButton: HoundButton = {
         let button = HoundButton(huggingPriority: 290, compressionResistancePriority: 290)
         button.setTitle("Finish", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonCancel)
         return button
     }()
@@ -73,7 +73,7 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
     // MARK: - Functions
 
     @objc private func didTouchUpInsideDogIcon(_: Any) {
-        PresentationManager.enqueueActionSheet(DogIconManager.openCameraOrGalleryForDogIconActionSheet, sourceView: dogIconButton)
+        PresentationManager.enqueueViewController(DogIconManager.pickDogIconAlertController)
     }
 
     @objc private func didTouchUpInsideFinish(_: Any) {
@@ -120,13 +120,13 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
             mainStack.trailingAnchor.constraint(equalTo: introductionView.contentView.trailingAnchor),
 
             dogIconButton.createSquareAspectRatio(),
-            dogIconButton.createHeightMultiplier(Constant.Constraint.Button.largeCircleHeightMultiplier * 1.25, relativeToWidthOf: self),
-            dogIconButton.createMaxHeight(Constant.Constraint.Button.largeCircleMaxHeight * 1.25),
+            dogIconButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier * 1.25, relativeToWidthOf: self),
+            dogIconButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight * 1.25),
 
             finishButton.leadingAnchor.constraint(equalTo: mainStack.leadingAnchor),
             finishButton.trailingAnchor.constraint(equalTo: mainStack.trailingAnchor),
-            finishButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: self),
-            finishButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
+            finishButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: self),
+            finishButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
     }
 }

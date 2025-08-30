@@ -25,11 +25,11 @@ enum DogIconManager {
 
     // MARK: - Get Dog Icon
 
-    /// Present openCameraOrGalleryForDogIconActionSheet to prompt the user with an action sheet asking if they want to open their camera or choose from their gallery for their dogIcon. Set didSelectDogIconController.delegate to allow you to recieve the dog icon that the user selected.
-    static let (didSelectDogIconController, openCameraOrGalleryForDogIconActionSheet) = {
+    /// Present pickDogIconAlertController to prompt the user with an action sheet asking if they want to open their camera or choose from their gallery for their dogIcon. Set didSelectDogIconController.delegate to allow you to recieve the dog icon that the user selected.
+    static let (didSelectDogIconController, pickDogIconAlertController) = {
         let imagePickerController = UIImagePickerController()
 
-        let imagePickMethodAlertController = HoundAlertController(title: "Choose Image", message: "Your personal dog icons aren't shared with other family members", preferredStyle: .actionSheet)
+        let imagePickMethodAlertController = HoundAlertController(title: "Choose Image", message: "Your personal dog icons aren't shared with other family members")
 
         imagePickMethodAlertController.addAction(HoundAlertController.Action(title: "Camera", style: .default, handler: { _ in
             if UIImagePickerController.isSourceTypeAvailable(UIImagePickerController.SourceType.camera) {

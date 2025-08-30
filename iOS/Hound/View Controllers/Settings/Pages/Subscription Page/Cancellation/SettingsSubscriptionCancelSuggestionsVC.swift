@@ -66,7 +66,7 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
         let button = HoundButton(huggingPriority: 310, compressionResistancePriority: 310)
 
         button.setTitle("Cancel Subscription", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
 
@@ -168,8 +168,8 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
             continueButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
             continueButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             continueButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            continueButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: containerView),
-            continueButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
+            continueButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: containerView),
+            continueButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
     }
 }

@@ -99,11 +99,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         guard let dogUUIDToUpdate = dogUUIDToUpdate else { return }
         guard let logToUpdate = logToUpdate else { return }
 
-        let removeLogConfirmation = HoundAlertController(
-            title: "Are you sure you want to delete this log?",
-            message: nil,
-            preferredStyle: .alert
-        )
+        let removeLogConfirmation = HoundAlertController(title: "Are you sure you want to delete this log?", message: nil)
 
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self = self else { return }
@@ -141,7 +137,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         removeLogConfirmation.addAction(removeAlertAction)
         removeLogConfirmation.addAction(cancelAlertAction)
 
-        PresentationManager.enqueueAlert(removeLogConfirmation)
+        PresentationManager.enqueueViewController(removeLogConfirmation)
     }
 
     // MARK: - Properties
@@ -422,16 +418,16 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         saveLogButton.snp.makeConstraints { make in
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.largeCircleHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeCircleMaxHeight)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.largeHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
             make.width.equalTo(saveLogButton.snp.height)
         }
 
         backButton.snp.makeConstraints { make in
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.largeCircleHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeCircleMaxHeight)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.largeHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
             make.width.equalTo(backButton.snp.height)
         }
     }

@@ -511,14 +511,14 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
             return
         }
 
-        let alert = HoundAlertController(title: action == .reminder ? "Add Reminder" : "Add Automation", message: nil, preferredStyle: .alert)
+        let alert = HoundAlertController(title: action == .reminder ? "Add Reminder" : "Add Automation", message: nil)
         for dog in dogManager.dogs {
             alert.addAction(HoundAlertController.Action(title: dog.dogName, style: .default) { _ in
                 openForDog(dog)
             })
         }
         alert.addAction(HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil))
-        PresentationManager.enqueueAlert(alert)
+        PresentationManager.enqueueViewController(alert)
     }
 
     private func openCreateNewMenu() {
@@ -582,8 +582,8 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         for button in [createNewDogButton, createNewReminderButton, createNewTriggerButton] {
             NSLayoutConstraint.activate([
                 button.createSquareAspectRatio(),
-                button.createHeightMultiplier(Constant.Constraint.Button.circleHeightMultiplier, relativeToWidthOf: view),
-                button.createMaxHeight(Constant.Constraint.Button.circleMaxHeight)
+                button.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+                button.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
             ])
         }
 
@@ -609,8 +609,8 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
             createNewMenuButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
             createNewMenuButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteCircleHoriInset),
             createNewMenuButton.createSquareAspectRatio(),
-            createNewMenuButton.createHeightMultiplier(Constant.Constraint.Button.largeCircleHeightMultiplier, relativeToWidthOf: view),
-            createNewMenuButton.createMaxHeight(Constant.Constraint.Button.largeCircleMaxHeight)
+            createNewMenuButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier, relativeToWidthOf: view),
+            createNewMenuButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight)
         ])
 
         // screenDimmer

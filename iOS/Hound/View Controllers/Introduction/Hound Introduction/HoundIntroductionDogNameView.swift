@@ -58,7 +58,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
     private let continueButton: HoundButton = {
         let button = HoundButton(huggingPriority: 290, compressionResistancePriority: 290)
         button.isEnabled = false
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.setTitle("Continue", for: .normal)
         button.applyStyle(.buttonCancel)
         return button
@@ -151,8 +151,8 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
 
             dogNameTextField.heightAnchor.constraint(equalTo: continueButton.heightAnchor),
 
-            continueButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: self),
-            continueButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
+            continueButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: self),
+            continueButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
     }
 }

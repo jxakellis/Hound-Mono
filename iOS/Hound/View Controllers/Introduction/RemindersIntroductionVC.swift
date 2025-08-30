@@ -21,7 +21,7 @@ final class RemindersIntroductionVC: HoundViewController {
         let button = HoundButton(huggingPriority: 270, compressionResistancePriority: 270)
 
         button.setTitle("Set Up Reminders", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonDefault)
         button.addTarget(self, action: #selector(didTouchUpInsideSetUpReminders), for: .touchUpInside)
 
@@ -32,7 +32,7 @@ final class RemindersIntroductionVC: HoundViewController {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
 
         button.setTitle("Maybe Later", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonCancel)
         button.addTarget(self, action: #selector(didTouchUpInsideMaybeLater), for: .touchUpInside)
 
@@ -187,8 +187,8 @@ final class RemindersIntroductionVC: HoundViewController {
             buttonStack.leadingAnchor.constraint(equalTo: introductionView.contentView.leadingAnchor),
             buttonStack.trailingAnchor.constraint(equalTo: introductionView.contentView.trailingAnchor),
 
-            setUpRemindersButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            setUpRemindersButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight),
+            setUpRemindersButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            setUpRemindersButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
 
             maybeLaterButton.heightAnchor.constraint(equalTo: setUpRemindersButton.heightAnchor)
         ])

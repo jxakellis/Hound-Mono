@@ -45,7 +45,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         button.isHidden = true
         
         button.setTitle("Retry Connection", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
         
@@ -57,7 +57,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         button.isHidden = true
         
         button.setTitle("Retry Login", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
         
@@ -69,7 +69,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         button.isHidden = true
         
         button.setTitle("Go to Login Page", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
         
@@ -484,8 +484,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         getRequestsProgressView.snp.makeConstraints { make in
             make.top.equalTo(houndPaw.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier * 0.1).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight * 0.1)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier * 0.1).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight * 0.1)
         }
         
         buttonStack.snp.makeConstraints { make in
@@ -495,8 +495,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         
         [retryConnectionButton, retryLoginButton, goToLoginPageButton].forEach { button in
             button.snp.makeConstraints { make in
-                make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
+                make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
             }
         }
     }

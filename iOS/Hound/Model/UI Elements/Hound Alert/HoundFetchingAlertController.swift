@@ -21,7 +21,7 @@ final class HoundFetchingAlertController: HoundAlertController {
     // MARK: - Init
 
     init() {
-        super.init(title: "Fetching Information...", message: nil, preferredStyle: .alert)
+        super.init(title: "Fetching Information...", message: nil)
     }
 
     required init?(coder: NSCoder) {

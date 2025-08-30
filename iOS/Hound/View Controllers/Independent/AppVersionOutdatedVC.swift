@@ -15,7 +15,7 @@ class AppVersionOutdatedVC: BluePawVC {
         let button = HoundButton()
 
         button.setTitle("Open App Store", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
 
@@ -61,8 +61,8 @@ class AppVersionOutdatedVC: BluePawVC {
             openAppStoreButton.topAnchor.constraint(equalTo: contentView.topAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
             openAppStoreButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             openAppStoreButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            openAppStoreButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            openAppStoreButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
+            openAppStoreButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            openAppStoreButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
     }
 }

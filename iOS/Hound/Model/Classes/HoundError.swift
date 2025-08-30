@@ -35,14 +35,14 @@ class HoundError: Error {
                 message.append("\nSupport ID: \(userId)")
             }
 
-            let errorInformationAlertController = HoundAlertController(title: "Error Information", message: message, preferredStyle: .alert)
+            let errorInformationAlertController = HoundAlertController(title: "Error Information", message: message)
             let copyAlertAction = HoundAlertController.Action(title: "Copy to Clipboard", style: .default) { _ in
                 UIPasteboard.general.setPasteboard(string: message)
             }
             let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
             errorInformationAlertController.addAction(copyAlertAction)
             errorInformationAlertController.addAction(cancelAlertAction)
-            PresentationManager.enqueueAlert(errorInformationAlertController)
+            PresentationManager.enqueueViewController(errorInformationAlertController)
         }
 
         self.onTap = onTap ?? defaultOnTap
@@ -98,14 +98,14 @@ final class HoundServerError: HoundError {
                 message.append("\nSupport ID: \(userId)")
             }
 
-            let errorInformationAlertController = HoundAlertController(title: "Error Information", message: message, preferredStyle: .alert)
+            let errorInformationAlertController = HoundAlertController(title: "Error Information", message: message)
             let copyAlertAction = HoundAlertController.Action(title: "Copy to Clipboard", style: .default) { _ in
                 UIPasteboard.general.setPasteboard(string: message)
             }
             let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
             errorInformationAlertController.addAction(copyAlertAction)
             errorInformationAlertController.addAction(cancelAlertAction)
-            PresentationManager.enqueueAlert(errorInformationAlertController)
+            PresentationManager.enqueueViewController(errorInformationAlertController)
         }
 
         super.init(name: name, description: description, onTap: onTap ?? defaultOnTap, canAlert: canAlert)

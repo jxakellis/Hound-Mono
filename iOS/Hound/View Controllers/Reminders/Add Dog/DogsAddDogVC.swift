@@ -224,13 +224,13 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     }()
 
     @objc private func didTouchUpInsideDogIcon(_: Any) {
-        PresentationManager.enqueueActionSheet(DogIconManager.openCameraOrGalleryForDogIconActionSheet, sourceView: dogIconButton)
+        PresentationManager.enqueueViewController(DogIconManager.pickDogIconAlertController)
     }
 
     @objc private func didTouchUpInsideRemoveDog(_: Any) {
         guard let dogToUpdate = dogToUpdate else { return }
 
-        let removeDogConfirmation = HoundAlertController(title: "Are you sure you want to delete \(dogNameTextField.text ?? dogToUpdate.dogName)?", message: nil, preferredStyle: .alert)
+        let removeDogConfirmation = HoundAlertController(title: "Are you sure you want to delete \(dogNameTextField.text ?? dogToUpdate.dogName)?", message: nil)
 
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self = self else { return }
@@ -259,7 +259,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         removeDogConfirmation.addAction(removeAlertAction)
         removeDogConfirmation.addAction(cancelAlertAction)
 
-        PresentationManager.enqueueAlert(removeDogConfirmation)
+        PresentationManager.enqueueViewController(removeDogConfirmation)
     }
 
     @objc private func didUpdateSegment(_ sender: HoundSegmentedControl) {
@@ -666,8 +666,8 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         NSLayoutConstraint.activate([
             dogIconButton.topAnchor.constraint(equalTo: editPageHeaderView.bottomAnchor),
             dogIconButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            dogIconButton.createHeightMultiplier(Constant.Constraint.Button.largeCircleHeightMultiplier, relativeToWidthOf: view),
-            dogIconButton.createMaxHeight(Constant.Constraint.Button.largeCircleMaxHeight),
+            dogIconButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier, relativeToWidthOf: view),
+            dogIconButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight),
             dogIconButton.createSquareAspectRatio()
         ])
 
@@ -701,8 +701,8 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         NSLayoutConstraint.activate([
             saveDogButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
             saveDogButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            saveDogButton.createHeightMultiplier(Constant.Constraint.Button.largeCircleHeightMultiplier, relativeToWidthOf: view),
-            saveDogButton.createMaxHeight(Constant.Constraint.Button.largeCircleMaxHeight),
+            saveDogButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier, relativeToWidthOf: view),
+            saveDogButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight),
             saveDogButton.createSquareAspectRatio()
         ])
 
@@ -710,8 +710,8 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         NSLayoutConstraint.activate([
             backButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
             backButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            backButton.createHeightMultiplier(Constant.Constraint.Button.largeCircleHeightMultiplier, relativeToWidthOf: view),
-            backButton.createMaxHeight(Constant.Constraint.Button.largeCircleMaxHeight),
+            backButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier, relativeToWidthOf: view),
+            backButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight),
             backButton.createSquareAspectRatio()
         ])
     }

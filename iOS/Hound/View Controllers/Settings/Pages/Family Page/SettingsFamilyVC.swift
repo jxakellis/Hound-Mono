@@ -57,7 +57,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
         let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
 
         button.setTitle("Invite to Family", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonCancel)
 
         return button
@@ -89,7 +89,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
         let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
 
         button.setTitle("Leave Family", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonCancel)
 
         return button
@@ -109,7 +109,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
     @objc private func didTouchUpInsideLeaveFamily(_: Any) {
         guard let leaveFamilyAlertController = leaveFamilyAlertController else { return }
 
-        PresentationManager.enqueueAlert(leaveFamilyAlertController)
+        PresentationManager.enqueueViewController(leaveFamilyAlertController)
     }
 
     // MARK: - Properties
@@ -166,7 +166,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
         // MARK: Leave Family Button
 
-        let leaveFamilyAlertController = HoundAlertController(title: "placeholder", message: nil, preferredStyle: .alert)
+        let leaveFamilyAlertController = HoundAlertController(title: "placeholder", message: nil)
 
         // user is not the head of the family, so the button is enabled for them
         if UserInformation.isUserFamilyHead == false {
@@ -256,7 +256,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
         // construct the alert controller which will confirm if the user wants to kick the family member
         let familyMember = FamilyInformation.familyMembers[indexPath.row]
-        let kickFamilyMemberAlertController = HoundAlertController(title: "Do you want to kick \(familyMember.displayFullName ?? Constant.Visual.Text.unknownName) from your family?", message: nil, preferredStyle: .alert)
+        let kickFamilyMemberAlertController = HoundAlertController(title: "Do you want to kick \(familyMember.displayFullName ?? Constant.Visual.Text.unknownName) from your family?", message: nil)
 
         let kickAlertAction = HoundAlertController.Action(title: "Kick \(familyMember.displayFullName ?? Constant.Visual.Text.unknownName)", style: .destructive) { _ in
             // the user wants to kick the family member so query the server
@@ -289,7 +289,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
         kickFamilyMemberAlertController.addAction(kickAlertAction)
         kickFamilyMemberAlertController.addAction(cancelAlertAction)
 
-        PresentationManager.enqueueAlert(kickFamilyMemberAlertController)
+        PresentationManager.enqueueViewController(kickFamilyMemberAlertController)
     }
 
     // MARK: - Setup Elements
@@ -345,8 +345,8 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
         NSLayoutConstraint.activate([
             shareFamilyButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             shareFamilyButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            shareFamilyButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            shareFamilyButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight),
+            shareFamilyButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            shareFamilyButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
             shareFamilyButton.topAnchor.constraint(equalTo: familyCodeDescriptionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert)
         ])
 
@@ -370,8 +370,8 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
         NSLayoutConstraint.activate([
             leaveFamilyButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             leaveFamilyButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            leaveFamilyButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            leaveFamilyButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight),
+            leaveFamilyButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            leaveFamilyButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
             leaveFamilyButton.topAnchor.constraint(equalTo: familyMembersTableView.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert)
         ])
 

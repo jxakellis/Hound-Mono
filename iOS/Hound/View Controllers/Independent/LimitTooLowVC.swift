@@ -15,7 +15,7 @@ class LimitTooLowViewController: BluePawVC {
         let button = HoundButton()
 
         button.setTitle("Back", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
         button.shouldDismissParentViewController = true
@@ -49,8 +49,8 @@ class LimitTooLowViewController: BluePawVC {
             bigBackButton.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 35),
             bigBackButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             bigBackButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            bigBackButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: contentView),
-            bigBackButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
+            bigBackButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: contentView),
+            bigBackButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
     }
 }

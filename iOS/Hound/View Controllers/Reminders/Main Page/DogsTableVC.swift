@@ -160,7 +160,7 @@ final class DogsTableVC: HoundTableViewController {
             dog.dogUUID == dogUUID
         }) else { return }
         
-        let alertController = HoundAlertController(title: "You Selected: \(dogName)", message: nil, preferredStyle: .actionSheet)
+        let alertController = HoundAlertController(title: "You Selected: \(dogName)", message: nil)
         
         let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         
@@ -180,7 +180,7 @@ final class DogsTableVC: HoundTableViewController {
         
         let removeAlertAction = HoundAlertController.Action(title: "Delete Dog", style: .destructive) { _ in
             // REMOVE CONFIRMATION
-            let removeDogConfirmation = HoundAlertController(title: "Are you sure you want to delete \(dogName)?", message: nil, preferredStyle: .alert)
+            let removeDogConfirmation = HoundAlertController(title: "Are you sure you want to delete \(dogName)?", message: nil)
             
             let confirmRemoveDogAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
                 DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID) { responseStatus, _ in
@@ -198,7 +198,7 @@ final class DogsTableVC: HoundTableViewController {
             removeDogConfirmation.addAction(confirmRemoveDogAlertAction)
             removeDogConfirmation.addAction(confirmCancelRemoveDogAlertAction)
             
-            PresentationManager.enqueueAlert(removeDogConfirmation)
+            PresentationManager.enqueueViewController(removeDogConfirmation)
         }
         
         alertController.addAction(addReminderAlertAction)
@@ -210,7 +210,7 @@ final class DogsTableVC: HoundTableViewController {
         
         alertController.addAction(cancelAlertAction)
         
-        PresentationManager.enqueueActionSheet(alertController, sourceView: cell)
+        PresentationManager.enqueueViewController(alertController)
     }
     
     /// Called when a reminder is tapped by the user, display an action sheet of possible modifcations to the alarm/reminder.
@@ -219,19 +219,21 @@ final class DogsTableVC: HoundTableViewController {
         
         guard let reminder = cell.reminder else { return }
         
-        var alertControllerTitle = "\(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName)) for \(dog.dogName)"
+        let alertControllerTitle = "\(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName)) for \(dog.dogName)"
         
         var alertControllerDescription = ""
         if !reminder.reminderIsEnabled {
-            alertControllerDescription += "\n\nReminder is disabled and will not sound"
+            alertControllerDescription += "Reminder is disabled and will not sound"
         }
         if reminder.reminderIsEnabled && !reminder.willReceiveAlarmPushNotifications {
-            alertControllerDescription += "\n\nYou will NOT receive push notifications for this reminder"
+            alertControllerDescription += alertControllerDescription.isEmpty ? "" : "\n"
+            alertControllerDescription += "Currently, you will NOT receive push notifications for this reminder"
         }
         if reminder.reminderIsTriggerResult {
-            alertControllerDescription += "\n\nReminder was created by an automation and cannot be edited"
+            alertControllerDescription += alertControllerDescription.isEmpty ? "" : "\n"
+            alertControllerDescription += "Reminder was created by an automation and cannot be edited"
         }
-        let selectedReminderAlertController = HoundAlertController(title: alertControllerTitle, message: alertControllerDescription, preferredStyle: .actionSheet)
+        let selectedReminderAlertController = HoundAlertController(title: alertControllerTitle, message: alertControllerDescription)
         
         let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         
@@ -240,7 +242,7 @@ final class DogsTableVC: HoundTableViewController {
         }
         
         let removeAlertAction = HoundAlertController.Action(title: "Delete Reminder", style: .destructive) { _ in
-            let removeReminderConfirmation = HoundAlertController(title: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?", message: nil, preferredStyle: .alert)
+            let removeReminderConfirmation = HoundAlertController(title: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?", message: nil)
             
             let removeReminderConfirmationRemove = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
                 RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, reminderUUIDs: [reminder.reminderUUID]) { responseStatus, _ in
@@ -267,7 +269,7 @@ final class DogsTableVC: HoundTableViewController {
             removeReminderConfirmation.addAction(removeReminderConfirmationRemove)
             removeReminderConfirmation.addAction(removeReminderConfirmationCancel)
             
-            PresentationManager.enqueueAlert(removeReminderConfirmation)
+            PresentationManager.enqueueViewController(removeReminderConfirmation)
         }
         
         let skipOnceAlertAction = HoundAlertController.Action(
@@ -358,7 +360,7 @@ final class DogsTableVC: HoundTableViewController {
         
         selectedReminderAlertController.addAction(cancelAlertAction)
         
-        PresentationManager.enqueueActionSheet(selectedReminderAlertController, sourceView: cell)
+        PresentationManager.enqueueViewController(selectedReminderAlertController)
     }
     
     /// The user went to log/skip a reminder on the reminders page. Must updating skipping data and add a log.
@@ -624,7 +626,7 @@ final class DogsTableVC: HoundTableViewController {
         if indexPath.row == 0, let dogCell = tableView.cellForRow(at: indexPath) as? DogTVC, let dog = dogCell.dog {
             // cell in question
             
-            removeConfirmation = HoundAlertController(title: "Are you sure you want to delete \(dog.dogName)?", message: nil, preferredStyle: .alert)
+            removeConfirmation = HoundAlertController(title: "Are you sure you want to delete \(dog.dogName)?", message: nil)
             
             let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
                 DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID) { responseStatus, _ in
@@ -647,7 +649,7 @@ final class DogsTableVC: HoundTableViewController {
         }
         // delete reminder
         if indexPath.row > 0, let reminderCell = tableView.cellForRow(at: indexPath) as? DogsReminderTVC, let dogUUID = reminderCell.dogUUID, let dog: Dog = dogManager.findDog(dogUUID: dogUUID), let reminder = reminderCell.reminder {
-            removeConfirmation = HoundAlertController(title: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?", message: nil, preferredStyle: .alert)
+            removeConfirmation = HoundAlertController(title: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?", message: nil)
             
             let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
                 RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminder.reminderUUID]) { responseStatus, _ in
@@ -674,7 +676,7 @@ final class DogsTableVC: HoundTableViewController {
         }
         
         if let removeConfirmation = removeConfirmation {
-            PresentationManager.enqueueAlert(removeConfirmation)
+            PresentationManager.enqueueViewController(removeConfirmation)
         }
     }
 

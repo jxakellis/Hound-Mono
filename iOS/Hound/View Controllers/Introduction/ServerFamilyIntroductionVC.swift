@@ -96,7 +96,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         let button = HoundButton()
 
         button.setTitle("Create", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
         button.addTarget(self, action: #selector(willCreateFamily), for: .touchUpInside)
@@ -120,7 +120,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         let button = HoundButton()
 
         button.setTitle("Join", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
         button.addTarget(self, action: #selector(willJoinFamily), for: .touchUpInside)
@@ -194,8 +194,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
     @objc private func willJoinFamily(_: Any) {
         let familyCodeAlertController = HoundAlertController(
             title: "Join a Family",
-            message: "The code is case-insensitive",
-            preferredStyle: .alert
+            message: "The code is case-insensitive"
         )
         var codeTextField: HoundTextField?
         familyCodeAlertController.addTextField { textField in
@@ -259,7 +258,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         familyCodeAlertController.addAction(joinAction)
         familyCodeAlertController.addAction(cancelAction)
 
-        PresentationManager.enqueueAlert(familyCodeAlertController)
+        PresentationManager.enqueueViewController(familyCodeAlertController)
     }
 
     // MARK: - Setup Elements
@@ -313,8 +312,8 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         // createFamilyButton
         NSLayoutConstraint.activate([
             createFamilyButton.widthAnchor.constraint(equalTo: mainStack.widthAnchor),
-            createFamilyButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            createFamilyButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
+            createFamilyButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            createFamilyButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
 
         // subDescriptionLabel

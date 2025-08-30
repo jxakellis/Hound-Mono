@@ -71,7 +71,7 @@ final class ReminderAlarmManager {
             // the dogUUID and reminderUUID exist if we got a reminder back
             let title = "\(fetchedReminder.reminderActionType.convertToReadableName(customActionName: fetchedReminder.reminderCustomActionName)) - \(dogName)"
             
-            let alarmAlertController = HoundAlarmAlertController(title: title, message: nil, preferredStyle: .alert, dogUUID: dogUUID, reminder: fetchedReminder)
+            let alarmAlertController = HoundAlarmAlertController(title: title, message: nil, dogUUID: dogUUID, reminder: fetchedReminder)
 
             let logAlertActions: [HoundAlertController.Action] = fetchedReminder.reminderActionType.associatedLogActionTypes.map { logActionType in
                 return HoundAlertController.Action(
@@ -152,7 +152,7 @@ final class ReminderAlarmManager {
             
             delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: fetchedReminder)
             
-            PresentationManager.enqueueAlert(alarmAlertController)
+            PresentationManager.enqueueViewController(alarmAlertController)
         }
     }
     

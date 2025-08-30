@@ -42,7 +42,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
         let button = HoundButton()
 
         button.setTitle("Add Reminder", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonCancel)
 
         button.addTarget(self, action: #selector(didTouchUpInsideAddReminder), for: .touchUpInside)
@@ -181,9 +181,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
 
         let removeReminderConfirmation = HoundAlertController(
             title: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?",
-            message: nil,
-            preferredStyle: .alert
-        )
+            message: nil)
 
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
             self.dogReminders.removeReminder(reminderUUID: reminder.reminderUUID)
@@ -198,7 +196,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
         let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         removeReminderConfirmation.addAction(removeAlertAction)
         removeReminderConfirmation.addAction(cancelAlertAction)
-        PresentationManager.enqueueAlert(removeReminderConfirmation)
+        PresentationManager.enqueueViewController(removeReminderConfirmation)
     }
 
     func tableView(_: UITableView, canEditRowAt _: IndexPath) -> Bool {
@@ -242,8 +240,8 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
             addReminderButton.bottomAnchor.constraint(equalTo: bottomAnchor),
             addReminderButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             addReminderButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            addReminderButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: self),
-            addReminderButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
+            addReminderButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: self),
+            addReminderButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
     }
 }

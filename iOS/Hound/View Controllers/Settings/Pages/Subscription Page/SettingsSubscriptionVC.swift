@@ -116,7 +116,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         let button = HoundButton()
 
         button.setTitle("Continue", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
 
@@ -456,8 +456,8 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         NSLayoutConstraint.activate([
             backButton.topAnchor.constraint(equalTo: containerView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
             backButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            backButton.createHeightMultiplier(Constant.Constraint.Button.circleHeightMultiplier, relativeToWidthOf: view),
-            backButton.createMaxHeight(Constant.Constraint.Button.circleMaxHeight),
+            backButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            backButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
             backButton.createSquareAspectRatio()
         ])
 
@@ -514,8 +514,8 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
             continueButton.topAnchor.constraint(equalTo: tableView.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
             continueButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             continueButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            continueButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            continueButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
+            continueButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            continueButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
 
         // redeemRestoreButtonStack

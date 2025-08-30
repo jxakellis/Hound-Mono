@@ -11,11 +11,6 @@ import UIKit
 
 class HoundAlertController: HoundViewController {
     
-    enum AlertStyle {
-        case alert
-        case actionSheet
-    }
-    
     enum AlertActionStyle {
         case `default`
         case cancel
@@ -85,7 +80,6 @@ class HoundAlertController: HoundViewController {
     
     let alertTitle: String?
     let message: String?
-    let preferredStyle: AlertStyle
     /// Actions that are not `.cancel`.
     private var actions: [Action] = []
     /// A single cancel action. If multiple cancel actions are added, the most recent replaces the previous one.
@@ -94,10 +88,9 @@ class HoundAlertController: HoundViewController {
     
     // MARK: - Main
     
-    init(title: String?, message: String?, preferredStyle: AlertStyle) {
+    init(title: String?, message: String?) {
         self.alertTitle = title
         self.message = message
-        self.preferredStyle = preferredStyle
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .overFullScreen
         modalTransitionStyle = .crossDissolve
@@ -170,22 +163,15 @@ class HoundAlertController: HoundViewController {
         }
         
         alertView.snp.makeConstraints { make in
-            switch preferredStyle {
-            case .alert:
-                make.centerY.equalTo(view.snp.centerY)
-                make.centerX.equalTo(view.snp.centerX)
-                make.width.greaterThanOrEqualTo(view.snp.width).multipliedBy(Constant.Constraint.Alert.minWidthMultiplier)
-                make.width.lessThanOrEqualTo(view.snp.width).multipliedBy(Constant.Constraint.Alert.maxWidthMultiplier)
-            case .actionSheet:
-                make.leading.equalTo(view.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-                make.trailing.equalTo(view.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-                make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
-            }
+            make.centerY.equalTo(view.snp.centerY)
+            make.centerX.equalTo(view.snp.centerX)
+            make.width.greaterThanOrEqualTo(view.snp.width).multipliedBy(Constant.Constraint.Alert.minWidthMultiplier)
+            make.width.lessThanOrEqualTo(view.snp.width).multipliedBy(Constant.Constraint.Alert.maxWidthMultiplier)
         }
         
         contentStack.snp.makeConstraints { make in
-            make.verticalEdges.equalTo(alertView.snp.verticalEdges).inset(Constant.Constraint.Spacing.absoluteVertInset)
-            make.horizontalEdges.equalTo(alertView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.verticalEdges.equalTo(alertView.snp.verticalEdges).inset(Constant.Constraint.Spacing.absoluteVertInset * 2.0)
+            make.horizontalEdges.equalTo(alertView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
         }
     }
     
@@ -216,8 +202,18 @@ class HoundAlertController: HoundViewController {
             }
         }
         
+        let lastContentView = contentStack.arrangedSubviews.last
+        
         if !actions.isEmpty {
+            if let lastContentView = lastContentView {
+                contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: lastContentView)
+            }
             contentStack.addArrangedSubview(actionsStack)
+        }
+        else if cancelAction != nil {
+            if let lastContentView = lastContentView {
+                contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: lastContentView)
+            }
         }
         
         for action in actions {
@@ -228,24 +224,15 @@ class HoundAlertController: HoundViewController {
         
         if let cancelAction = cancelAction {
             let cancelButton = makeButton(for: cancelAction)
-            if preferredStyle == .actionSheet {
-                if !actions.isEmpty {
-                    contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentSectionVert, after: actionsStack)
-                }
-                contentStack.addArrangedSubview(cancelButton)
-                applyWideButtonConstraints(cancelButton)
-            }
-            else {
-                actionsStack.addArrangedSubview(cancelButton)
-                applyWideButtonConstraints(cancelButton)
-            }
+            actionsStack.addArrangedSubview(cancelButton)
+            applyWideButtonConstraints(cancelButton)
         }
     }
     
     private func makeButton(for action: Action) -> HoundButton {
         let button = HoundButton()
         button.setTitle(action.title, for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.smallButton
         button.titleLabel?.adjustsFontSizeToFitWidth = true
         
         let uiAction = UIAction { [weak self] _ in
@@ -272,8 +259,8 @@ class HoundAlertController: HoundViewController {
     
     private func applyWideButtonConstraints(_ button: UIView) {
         button.snp.makeConstraints { make in
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.smallHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
         }
     }
     

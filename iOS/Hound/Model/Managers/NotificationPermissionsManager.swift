@@ -40,7 +40,7 @@ enum NotificationPermissionsManager {
             return
         }
 
-        let askUserAlertController = HoundAlertController(title: "Do you want to turn on notifications?", message: "Don't miss out on important events like your dog needing a helping hand or a family member adding a log", preferredStyle: .alert)
+        let askUserAlertController = HoundAlertController(title: "Turn on notifications?", message: "Don't miss out on important events like your dog needing a helping hand or a family member adding a log")
 
         let turnOnNotificationsAlertAction = HoundAlertController.Action(title: "Turn On Notifications", style: .default) { _ in
             performNotificationAuthorizationRequest()
@@ -54,7 +54,7 @@ enum NotificationPermissionsManager {
         askUserAlertController.addAction(turnOnNotificationsAlertAction)
         askUserAlertController.addAction(notNowAlertAction)
 
-        PresentationManager.enqueueAlert(askUserAlertController)
+        PresentationManager.enqueueViewController(askUserAlertController)
 
         func performNotificationAuthorizationRequest() {
             let beforeUpdateIsNotificationEnabled = UserConfiguration.isNotificationEnabled

@@ -36,7 +36,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
         let button = HoundButton()
 
         button.setTitle("Add Automation", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
 
@@ -167,7 +167,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
 
         let trigger = dogTriggers.dogTriggers[indexPath.section]
 
-        let removeTriggerConfirmation = HoundAlertController(title: "Are you sure you want to delete this trigger?", message: nil, preferredStyle: .alert)
+        let removeTriggerConfirmation = HoundAlertController(title: "Are you sure you want to delete this trigger?", message: nil)
 
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
             self.dogTriggers.removeTrigger(triggerUUID: trigger.triggerUUID)
@@ -182,7 +182,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
         let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         removeTriggerConfirmation.addAction(removeAlertAction)
         removeTriggerConfirmation.addAction(cancelAlertAction)
-        PresentationManager.enqueueAlert(removeTriggerConfirmation)
+        PresentationManager.enqueueViewController(removeTriggerConfirmation)
     }
 
     func tableView(_: UITableView, canEditRowAt _: IndexPath) -> Bool {
@@ -226,8 +226,8 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
             addTriggerButton.bottomAnchor.constraint(equalTo: bottomAnchor),
             addTriggerButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             addTriggerButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            addTriggerButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: self),
-            addTriggerButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
+            addTriggerButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: self),
+            addTriggerButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
     }
 }

@@ -209,7 +209,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
             return
         }
 
-        let alert = HoundAlertController(title: "Are you sure you want to delete this trigger?", message: nil, preferredStyle: .alert)
+        let alert = HoundAlertController(title: "Are you sure you want to delete this trigger?", message: nil)
         let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self = self else { return }
             self.view.isUserInteractionEnabled = false
@@ -224,7 +224,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         }
         alert.addAction(deleteAction)
         alert.addAction(HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil))
-        PresentationManager.enqueueAlert(alert)
+        PresentationManager.enqueueViewController(alert)
     }
 
     @objc private func didTouchUpInsideBack(_: Any) {
@@ -273,15 +273,15 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         NSLayoutConstraint.activate([
             saveButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
             saveButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            saveButton.createHeightMultiplier(Constant.Constraint.Button.largeCircleHeightMultiplier, relativeToWidthOf: view),
-            saveButton.createMaxHeight(Constant.Constraint.Button.largeCircleMaxHeight),
+            saveButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier, relativeToWidthOf: view),
+            saveButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight),
             saveButton.createSquareAspectRatio()
         ])
         NSLayoutConstraint.activate([
             backButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
             backButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            backButton.createHeightMultiplier(Constant.Constraint.Button.largeCircleHeightMultiplier, relativeToWidthOf: view),
-            backButton.createMaxHeight(Constant.Constraint.Button.largeCircleMaxHeight),
+            backButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier, relativeToWidthOf: view),
+            backButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight),
             backButton.createSquareAspectRatio()
         ])
     }

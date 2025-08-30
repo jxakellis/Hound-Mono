@@ -21,11 +21,11 @@ final class HoundAlarmAlertController: HoundAlertController {
 
     // MARK: - Main
 
-    init(title: String?, message: String?, preferredStyle: HoundAlertController.AlertStyle, dogUUID: UUID, reminder: Reminder) {
+    init(title: String?, message: String?, dogUUID: UUID, reminder: Reminder) {
         self.dogUUID = dogUUID
         self.originalReminder = reminder
         self.absorbedReminders = []
-        super.init(title: title, message: message, preferredStyle: preferredStyle)
+        super.init(title: title, message: message)
     }
     
     required init?(coder: NSCoder) {

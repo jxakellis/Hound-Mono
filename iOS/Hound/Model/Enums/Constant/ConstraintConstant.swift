@@ -51,30 +51,20 @@ public enum ConstraintConstant {
     }
 
     enum Button {
-        // MARK: Full Size Circle Button
+        static let largeHeightMultiplier: CGFloat = 100.0 / screenWidth
+        static let largeMaxHeight: CGFloat = Self.largeHeightMultiplier * screenWidth * maxScaleFactor
 
-        static let largeCircleHeightMultiplier: CGFloat = 100.0 / screenWidth
-        static let largeCircleMaxHeight: CGFloat = Self.largeCircleHeightMultiplier * screenWidth * maxScaleFactor
-
-        // MARK: Mini Circle Button
-
-        static let circleHeightMultiplier: CGFloat = 55.0 / screenWidth
-        static let circleMaxHeight: CGFloat = Self.circleHeightMultiplier * screenWidth * maxScaleFactor
-
-        // MARK: Tiny Button
+        static let regularHeightMultiplier: CGFloat = 57.5 / screenWidth
+        static let regularMaxHeight: CGFloat = Self.regularHeightMultiplier * screenWidth * maxScaleFactor
+        
+        static let smallHeightMultiplier: CGFloat = 47.5 / screenWidth
+        static let smallMaxHeight: CGFloat = Self.miniHeightMultiplier * screenWidth * maxScaleFactor
 
         static let miniHeightMultiplier: CGFloat = 35.0 / screenWidth
         static let miniMaxHeight: CGFloat = Self.miniHeightMultiplier * screenWidth * maxScaleFactor
 
-        // MARK: Tiny Button
-
         static let tinyHeightMultiplier: CGFloat = 21.5 / screenWidth
         static let tinyMaxHeight: CGFloat = Self.tinyHeightMultiplier * screenWidth * maxScaleFactor
-
-        // MARK: Screen Width Circle Button
-
-        static let wideHeightMultiplier: CGFloat = 60.0 / screenWidth
-        static let wideMaxHeight: CGFloat = Self.wideHeightMultiplier * screenWidth * maxScaleFactor
 
         // MARK: Chevron Button
 
@@ -109,7 +99,7 @@ public enum ConstraintConstant {
     }
 
     enum Alert {
-        static let minWidthMultiplier: CGFloat = 270.0 / screenWidth
+        static let minWidthMultiplier: CGFloat = 295.0 / screenWidth
         static let maxWidthMultiplier: CGFloat = (screenWidth - (Spacing.absoluteHoriInset * 2)) / screenWidth
     }
 }

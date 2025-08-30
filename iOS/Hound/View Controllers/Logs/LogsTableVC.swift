@@ -320,11 +320,18 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     ) -> UISwipeActionsConfiguration? {
         guard !allLogsGroupedByDate.isEmpty else { return nil }
 
-        let (_, log) = allLogsGroupedByDate[indexPath.section][indexPath.row]
+        // Fetch the current log state directly from dogManager to ensure
+        // the swipe action reflects any recent like/unlike changes that may
+        // not yet be represented in allLogsGroupedByDate.
+        let (dogUUID, cachedLog) = allLogsGroupedByDate[indexPath.section][indexPath.row]
+        let currentLog = dogManager
+            .findDog(dogUUID: dogUUID)?
+            .dogLogs
+            .findLog(logUUID: cachedLog.logUUID) ?? cachedLog
 
         let isLiked: Bool
         if let userId = UserInformation.userId {
-            isLiked = log.likedByUserIds.contains(userId)
+            isLiked = currentLog.likedByUserIds.contains(userId)
         }
         else {
             isLiked = false
@@ -342,7 +349,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         else {
             action.image = UIImage(systemName: "heart.fill")?.withTintColor(.systemRed, renderingMode: .alwaysOriginal)
         }
-        action.backgroundColor = .secondarySystemBackground
+        action.backgroundColor = .systemGray4
 
         return UISwipeActionsConfiguration(actions: [action])
     }

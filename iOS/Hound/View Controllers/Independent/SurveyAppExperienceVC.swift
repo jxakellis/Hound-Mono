@@ -104,7 +104,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         let button = HoundButton()
 
         button.setTitle("Submit", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
 
@@ -280,8 +280,8 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         // Make all stars equal size and square
         for starButton in orderedStarButtons {
             NSLayoutConstraint.activate([
-                starButton.createHeightMultiplier(Constant.Constraint.Button.circleHeightMultiplier * 1.5, relativeToWidthOf: view),
-                starButton.createMaxHeight(Constant.Constraint.Button.circleMaxHeight * 1.5),
+                starButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier * 1.5, relativeToWidthOf: view),
+                starButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight * 1.5),
                 starButton.createSquareAspectRatio()
             ])
         }
@@ -307,8 +307,8 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
             submitButton.topAnchor.constraint(equalTo: suggestionTextView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
             submitButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             submitButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            submitButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            submitButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight),
+            submitButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            submitButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
             submitButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset)
         ])
     }

@@ -103,7 +103,7 @@ final class SettingsAccountVC: HoundScrollViewController {
         let button = HoundButton(huggingPriority: 270, compressionResistancePriority: 270)
         
         button.setTitle("Redownload Data", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
         
@@ -128,7 +128,7 @@ final class SettingsAccountVC: HoundScrollViewController {
         let button = HoundButton(huggingPriority: 265, compressionResistancePriority: 265)
         
         button.setTitle("Sign Out", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonCancel)
         
@@ -141,7 +141,7 @@ final class SettingsAccountVC: HoundScrollViewController {
         let button = HoundButton(huggingPriority: 270, compressionResistancePriority: 270)
         
         button.setTitle("Delete Account", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.wideButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
 
         button.applyStyle(.buttonDestructive)
         
@@ -192,7 +192,7 @@ final class SettingsAccountVC: HoundScrollViewController {
     }
     
     @objc private func didTapSignOut(_: Any) {
-        let signOutAlertController = HoundAlertController(title: "Are you sure you want to sign out?", message: nil, preferredStyle: .alert)
+        let signOutAlertController = HoundAlertController(title: "Are you sure you want to sign out?", message: nil)
 
         let signOutAlertAction = HoundAlertController.Action(title: "Sign Out", style: .default) { _ in
             PresentationManager.beginFetchingInformationIndicator()
@@ -215,11 +215,11 @@ final class SettingsAccountVC: HoundScrollViewController {
         let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
         signOutAlertController.addAction(cancelAlertAction)
         
-        PresentationManager.enqueueAlert(signOutAlertController)
+        PresentationManager.enqueueViewController(signOutAlertController)
     }
     
     @objc private func didTapDeleteAccount(_: Any) {
-        let deleteAccountAlertController = HoundAlertController(title: "Are you sure you want to delete your account?", message: nil, preferredStyle: .alert)
+        let deleteAccountAlertController = HoundAlertController(title: "Are you sure you want to delete your account?", message: nil)
 
         let deleteAlertAction = HoundAlertController.Action(title: "Delete Account", style: .destructive) { _ in
             PresentationManager.beginFetchingInformationIndicator()
@@ -242,7 +242,7 @@ final class SettingsAccountVC: HoundScrollViewController {
         let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
         deleteAccountAlertController.addAction(cancelAlertAction)
         
-        PresentationManager.enqueueAlert(deleteAccountAlertController)
+        PresentationManager.enqueueViewController(deleteAccountAlertController)
     }
     
     // MARK: - Properties
@@ -383,8 +383,8 @@ final class SettingsAccountVC: HoundScrollViewController {
         NSLayoutConstraint.activate([
             redownloadDataButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             redownloadDataButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            redownloadDataButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            redownloadDataButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight),
+            redownloadDataButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            redownloadDataButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
             redownloadDataButton.topAnchor.constraint(equalTo: userIdLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert)
         ])
         
@@ -400,8 +400,8 @@ final class SettingsAccountVC: HoundScrollViewController {
             signOutButton.topAnchor.constraint(equalTo: redownloadDataDescriptionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
             signOutButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             signOutButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            signOutButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            signOutButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
+            signOutButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            signOutButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
         
         // deleteAccountButton
@@ -410,8 +410,8 @@ final class SettingsAccountVC: HoundScrollViewController {
             deleteAccountButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
             deleteAccountButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             deleteAccountButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            deleteAccountButton.createHeightMultiplier(Constant.Constraint.Button.wideHeightMultiplier, relativeToWidthOf: view),
-            deleteAccountButton.createMaxHeight(Constant.Constraint.Button.wideMaxHeight)
+            deleteAccountButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            deleteAccountButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
     }
 }

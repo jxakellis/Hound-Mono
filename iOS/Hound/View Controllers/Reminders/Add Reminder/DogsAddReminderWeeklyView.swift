@@ -289,8 +289,8 @@ final class DogsAddReminderWeeklyView: HoundView {
         for button in weekdayButtons {
             NSLayoutConstraint.activate([
                 button.createSquareAspectRatio(),
-                button.createHeightMultiplier(Constant.Constraint.Button.circleHeightMultiplier, relativeToWidthOf: self),
-                button.createMaxHeight(Constant.Constraint.Button.circleMaxHeight)
+                button.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: self),
+                button.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
             ])
         }
 

@@ -238,7 +238,7 @@ final class PresentationManager {
     // MARK: - Fetching Indicator (Public)
     
     func beginFetchingInformationIndicator() {
-    onMain { self.enqueueAlert(self.fetchingInformationAlertController, forceToFront: false) }
+    onMain { self.enqueueViewController(self.fetchingInformationAlertController, forceToFront: false) }
 }
     
     func endFetchingInformationIndicator(completion: (() -> Void)? = nil) {
@@ -375,24 +375,7 @@ final class PresentationManager {
     // MARK: - Enqueue APIs
 
     func enqueueViewController(_ vc: UIViewController, forceToFront: Bool = false) {
-    onMain { self.enqueue(vc, forceToFront: forceToFront) }
-}
-
-    func enqueueAlert(_ alert: HoundAlertController, forceToFront: Bool = false) {
-        guard alert.preferredStyle == .alert else { return }
-        onMain { self.enqueue(alert, forceToFront: forceToFront) }
-    }
-
-    func enqueueActionSheet(_ sheet: HoundAlertController, sourceView: UIView) {
-        guard sheet.preferredStyle == .actionSheet else { return }
-        onMain {
-            if UIDevice.current.userInterfaceIdiom == .pad {
-                sheet.popoverPresentationController?.sourceView = sourceView
-                sheet.popoverPresentationController?.sourceRect = sourceView.bounds
-                sheet.popoverPresentationController?.permittedArrowDirections = [.up, .down]
-            }
-            self.enqueue(sheet, forceToFront: false)
-        }
+        onMain { self.enqueue(vc, forceToFront: forceToFront) }
     }
     
     func enqueueBanner(title: String, subtitle: String?, style: BannerStyle, onTap: (() -> Void)? = nil) {
@@ -655,8 +638,6 @@ extension PresentationManager {
     }
     
     static func enqueueViewController(_ vc: UIViewController, forceToFront: Bool = false) { shared.enqueueViewController(vc, forceToFront: forceToFront) }
-    static func enqueueAlert(_ alert: HoundAlertController, forceToFront: Bool = false) { shared.enqueueAlert(alert, forceToFront: forceToFront) }
-    static func enqueueActionSheet(_ sheet: HoundAlertController, sourceView: UIView) { shared.enqueueActionSheet(sheet, sourceView: sourceView) }
     static func enqueueBanner(title: String, subtitle: String?, style: BannerStyle, onTap: (() -> Void)? = nil) {
         shared.enqueueBanner(title: title, subtitle: subtitle, style: style, onTap: onTap)
     }
