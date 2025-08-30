@@ -36,9 +36,7 @@ final class SettingsSubscriptionCancelReasonTVC: HoundTableViewCell {
 
         button.isHidden = true
         button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .normal)
-        button.tintColor = UIColor.systemGreen
-
-        button.backgroundCircleTintColor = UIColor.systemBackground
+        button.applyStyle(.icon(tintColor: .systemGreen, backgroundCircleTintColor: .systemBackground))
 
         return button
     }()

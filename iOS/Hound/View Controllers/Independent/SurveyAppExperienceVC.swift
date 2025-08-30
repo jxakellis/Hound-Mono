@@ -41,51 +41,24 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         view.pageHeaderLabel.text = "How Are You Enjoying Hound?"
         view.pageHeaderLabel.textColor = UIColor.systemBackground
 
-        view.backButton.tintColor = UIColor.systemBackground
-        view.backButton.backgroundCircleTintColor = nil
+        view.backButton.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: nil))
 
         return view
     }()
 
-    private lazy var oneStarButton: HoundButton = {
+    private func makeStarButton() -> HoundButton {
         let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
         button.setImage(UIImage(systemName: "star"), for: .normal)
-        button.tintColor = UIColor.white
+        button.applyStyle(.icon(tintColor: .white, backgroundCircleTintColor: nil))
         button.addTarget(self, action: #selector(didTapStar), for: .touchUpInside)
         return button
-    }()
+    }
 
-    private lazy var twoStarButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
-        button.setImage(UIImage(systemName: "star"), for: .normal)
-        button.tintColor = UIColor.white
-        button.addTarget(self, action: #selector(didTapStar), for: .touchUpInside)
-        return button
-    }()
-
-    private lazy var threeStarButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
-        button.setImage(UIImage(systemName: "star"), for: .normal)
-        button.tintColor = UIColor.white
-        button.addTarget(self, action: #selector(didTapStar), for: .touchUpInside)
-        return button
-    }()
-
-    private lazy var fourStarButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
-        button.setImage(UIImage(systemName: "star"), for: .normal)
-        button.tintColor = UIColor.white
-        button.addTarget(self, action: #selector(didTapStar), for: .touchUpInside)
-        return button
-    }()
-
-    private lazy var fiveStarButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
-        button.setImage(UIImage(systemName: "star"), for: .normal)
-        button.tintColor = UIColor.white
-        button.addTarget(self, action: #selector(didTapStar), for: .touchUpInside)
-        return button
-    }()
+    private lazy var oneStarButton: HoundButton = makeStarButton()
+    private lazy var twoStarButton: HoundButton = makeStarButton()
+    private lazy var threeStarButton: HoundButton = makeStarButton()
+    private lazy var fourStarButton: HoundButton = makeStarButton()
+    private lazy var fiveStarButton: HoundButton = makeStarButton()
 
     /// Stack view containing all star rating buttons
     private lazy var starsStackView: UIStackView = {

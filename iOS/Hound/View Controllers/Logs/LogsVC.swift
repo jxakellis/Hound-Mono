@@ -144,9 +144,7 @@ final class LogsVC: HoundViewController,
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
 
         button.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
-        button.setTitleColor(.systemBackground, for: .normal)
-        button.tintColor = UIColor.systemBlue
-        button.backgroundCircleTintColor = UIColor.secondarySystemBackground
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
 
         let action = UIAction { [weak self] _ in
             guard let self = self else { return }
@@ -163,12 +161,11 @@ final class LogsVC: HoundViewController,
     private lazy var resetFilterAndSortButton: HoundButton = {
         let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
 
-        button.tintColor = UIColor.systemRed
         button.setImage(
             UIImage(systemName: "xmark.circle.fill"),
             for: .normal
         )
-        button.backgroundCircleTintColor = UIColor.secondarySystemBackground
+        button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
 
         button.isHidden = true
 
@@ -191,12 +188,11 @@ final class LogsVC: HoundViewController,
     private lazy var filterLogsButton: HoundButton = {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
 
-        button.tintColor = UIColor.systemBlue
         button.setImage(
             UIImage(systemName: "line.3.horizontal.decrease.circle.fill"),
             for: .normal
         )
-        button.backgroundCircleTintColor = UIColor.secondarySystemBackground
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
 
         let action = UIAction { [weak self] _ in
             guard let self = self else { return }
@@ -213,12 +209,11 @@ final class LogsVC: HoundViewController,
     private lazy var sortLogsButton: HoundButton = {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
 
-        button.tintColor = UIColor.systemBlue
         button.setImage(
             UIImage(systemName: "arrow.down.circle.fill"),
             for: .normal
         )
-        button.backgroundCircleTintColor = UIColor.secondarySystemBackground
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
 
         let action = UIAction { [weak self] _ in
             guard let self = self else { return }
@@ -236,13 +231,11 @@ final class LogsVC: HoundViewController,
     private lazy var exportLogsButton: HoundButton = {
         let button = HoundButton(huggingPriority: 250, compressionResistancePriority: 250)
 
-        button.tintColor = UIColor.systemBlue
         button.setImage(
             UIImage(systemName: "square.and.arrow.up.circle.fill"),
             for: .normal
         )
-        button.setTitleColor(.systemBackground, for: .normal)
-        button.backgroundCircleTintColor = UIColor.secondarySystemBackground
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
 
         let action = UIAction { [weak self] _ in
             guard let self = self else { return }

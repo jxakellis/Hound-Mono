@@ -42,10 +42,8 @@ class BluePawVC: HoundViewController {
     let backButton: HoundButton = {
         let button = HoundButton(huggingPriority: 350, compressionResistancePriority: 350)
 
-        button.tintColor = UIColor.systemBackground
         button.setImage(UIImage(systemName: "xmark.circle"), for: .normal)
-        button.setTitleColor(.systemBackground, for: .normal)
-        button.backgroundCircleTintColor = UIColor.systemBlue
+        button.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: .systemBlue))
 
         button.shouldDismissParentViewController = true
         return button

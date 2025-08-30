@@ -241,9 +241,8 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     private lazy var createNewMenuButton: HoundButton = {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
 
-        button.tintColor = UIColor.systemBlue
         button.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
-        button.backgroundCircleTintColor = UIColor.secondarySystemBackground
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
 
         button.addTarget(self, action: #selector(didSelectCreateNew), for: .touchUpInside)
 
@@ -271,8 +270,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         let button = HoundButton()
 
         button.setImage(UIImage(systemName: "plus.circle"), for: .normal)
-        button.tintColor = UIColor.systemBlue
-        button.backgroundCircleTintColor = UIColor.systemBackground
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
 
         button.addTarget(self, action: #selector(didSelectCreateDog), for: .touchUpInside)
 
@@ -309,8 +307,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         let button = HoundButton()
 
         button.setImage(UIImage(systemName: "plus.circle"), for: .normal)
-        button.tintColor = UIColor.systemBlue
-        button.backgroundCircleTintColor = UIColor.systemBackground
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
 
         button.addTarget(self, action: #selector(didSelectCreateReminder), for: .touchUpInside)
 
@@ -347,8 +344,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         let button = HoundButton()
 
         button.setImage(UIImage(systemName: "plus.circle"), for: .normal)
-        button.tintColor = UIColor.systemBlue
-        button.backgroundCircleTintColor = UIColor.systemBackground
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
 
         button.addTarget(self, action: #selector(didSelectCreateTrigger), for: .touchUpInside)
 

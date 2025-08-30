@@ -26,9 +26,8 @@ final class HoundPageSheetHeaderView: HoundView {
     let backButton: HoundButton = {
         let button = HoundButton(huggingPriority: 490, compressionResistancePriority: 490)
 
-        button.tintColor = UIColor.label
         button.setImage(UIImage(systemName: "xmark.circle"), for: .normal)
-        button.backgroundCircleTintColor = UIColor.systemBackground
+        button.applyStyle(.icon(tintColor: .label, backgroundCircleTintColor: .systemBackground))
 
         button.shouldRoundCorners = true
         button.shouldDismissParentViewController = true

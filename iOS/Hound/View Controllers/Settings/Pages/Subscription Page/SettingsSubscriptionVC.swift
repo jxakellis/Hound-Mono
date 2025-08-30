@@ -69,9 +69,8 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
     private let backButton: HoundButton = {
         let button = HoundButton()
 
-        button.tintColor = UIColor.systemBackground
         button.setImage(UIImage(systemName: "xmark.circle"), for: .normal)
-        button.backgroundCircleTintColor = UIColor.systemBlue
+        button.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: .systemBlue))
 
         button.shouldRoundCorners = true
         button.shouldDismissParentViewController = true
