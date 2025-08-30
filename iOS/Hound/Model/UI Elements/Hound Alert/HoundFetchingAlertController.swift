@@ -6,7 +6,6 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-import SnapKit
 import UIKit
 
 final class HoundFetchingAlertController: HoundAlertController {
@@ -15,7 +14,6 @@ final class HoundFetchingAlertController: HoundAlertController {
 
     private let spinner: UIActivityIndicatorView = {
         let v = UIActivityIndicatorView(style: .medium)
-        v.translatesAutoresizingMaskIntoConstraints = false
         v.hidesWhenStopped = true
         return v
     }()
@@ -31,28 +29,9 @@ final class HoundFetchingAlertController: HoundAlertController {
         fatalError("NIB/Storyboard is not supported")
     }
 
-    // MARK: - Setup
-
-    override func setupGeneratedViews() {
-        super.setupGeneratedViews()
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        addContentView(spinner)
         spinner.startAnimating()
-    }
-
-    override func addSubViews() {
-        super.addSubViews()
-        view.addSubview(spinner)
-    }
-
-    override func setupConstraints() {
-        super.setupConstraints()
-        
-        view.snp.makeConstraints { make in
-            make.height.equalTo(90)
-        }
-        
-        spinner.snp.makeConstraints { make in
-            make.centerX.equalToSuperview()
-            make.bottom.equalToSuperview().inset(20)
-        }
     }
 }

@@ -68,6 +68,7 @@ class HoundAlertController: HoundViewController {
     private let contentStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
+        stack.alignment = .center
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
     }()
@@ -75,6 +76,7 @@ class HoundAlertController: HoundViewController {
     private let actionsStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
+        stack.alignment = .center
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
     }()
@@ -125,6 +127,10 @@ class HoundAlertController: HoundViewController {
         textFields.append(textField)
     }
     
+    func addContentView(_ view: UIView) {
+        contentStack.addArrangedSubview(view)
+    }
+    
     // MARK: - Main
     
     override func viewDidLoad() {
@@ -132,7 +138,22 @@ class HoundAlertController: HoundViewController {
         setupContent()
     }
     
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        // Inform the presentation manager when the alert is fully dismissed.
+        if isBeingDismissed {
+            PresentationManager.notifyDismissal(of: self)
+        }
+    }
+    
     // MARK: - Setup
+    
+    override func setupGeneratedViews() {
+        // Allow the presenting view to remain visible through our dimming view.
+        view.backgroundColor = .clear
+        
+        super.setupGeneratedViews()
+    }
     
     override func addSubViews() {
         super.addSubViews()
@@ -153,8 +174,8 @@ class HoundAlertController: HoundViewController {
             case .alert:
                 make.centerY.equalTo(view.snp.centerY)
                 make.centerX.equalTo(view.snp.centerX)
-                make.leading.greaterThanOrEqualTo(view.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-                make.trailing.lessThanOrEqualTo(view.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+                make.width.greaterThanOrEqualTo(view.snp.width).multipliedBy(Constant.Constraint.Alert.minWidthMultiplier)
+                make.width.lessThanOrEqualTo(view.snp.width).multipliedBy(Constant.Constraint.Alert.maxWidthMultiplier)
             case .actionSheet:
                 make.leading.equalTo(view.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
                 make.trailing.equalTo(view.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)

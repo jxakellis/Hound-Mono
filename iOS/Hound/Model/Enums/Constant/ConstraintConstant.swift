@@ -107,4 +107,9 @@ public enum ConstraintConstant {
         static let megaDatePickerHeightMultiplier: CGFloat = datePickerHeightMultiplier * 2.25
         static let megaDatePickerMaxHeight: CGFloat = datePickerMaxHeight * 2.25
     }
+
+    enum Alert {
+        static let minWidthMultiplier: CGFloat = 270.0 / screenWidth
+        static let maxWidthMultiplier: CGFloat = (screenWidth - (Spacing.absoluteHoriInset * 2)) / screenWidth
+    }
 }

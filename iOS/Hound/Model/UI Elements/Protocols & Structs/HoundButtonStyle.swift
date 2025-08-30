@@ -9,27 +9,33 @@
 import UIKit
 
 struct HoundButtonStyle {
-    private(set) var titleColor: UIColor?
-    private(set) var tintColor: UIColor?
-    private(set) var backgroundColor: UIColor?
-    private(set) var backgroundCircleTintColor: UIColor?
-    private(set) var borderStyle: HoundBorderStyle?
+    let titleColor: UIColor?
+    let tintColor: UIColor?
+    let backgroundColor: UIColor?
+    let backgroundCircleTintColor: UIColor?
+    let borderStyle: HoundBorderStyle?
     
     static let buttonDefault = HoundButtonStyle(
         titleColor: .systemBackground,
+        tintColor: nil,
         backgroundColor: .systemBlue,
+        backgroundCircleTintColor: nil,
         borderStyle: .noBorderRounded
     )
     
     static let buttonDestructive = HoundButtonStyle(
         titleColor: .systemBackground,
+        tintColor: nil,
         backgroundColor: .systemRed,
+        backgroundCircleTintColor: nil,
         borderStyle: .noBorderRounded
     )
     
     static let buttonCancel = HoundButtonStyle(
         titleColor: .label,
+        tintColor: nil,
         backgroundColor: .systemBackground,
+        backgroundCircleTintColor: nil,
         borderStyle: .borderLabel
     )
     

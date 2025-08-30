@@ -205,6 +205,21 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
         return dogReminders.dogReminders.isEmpty == false
     }
 
+    func tableView(
+        _ tableView: UITableView,
+        trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+    ) -> UISwipeActionsConfiguration? {
+        guard dogReminders.dogReminders.isEmpty == false else { return nil }
+
+        let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completion in
+            self?.tableView(tableView, commit: .delete, forRowAt: indexPath)
+            completion(true)
+        }
+        deleteAction.image = UIImage(systemName: "trash")
+
+        return UISwipeActionsConfiguration(actions: [deleteAction])
+    }
+
     // MARK: - Setup Elements
 
     override func addSubViews() {

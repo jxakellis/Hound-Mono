@@ -240,19 +240,18 @@ final class DogsAddReminderWeeklyView: HoundView {
     // MARK: - Functions
 
     private func applyWeekdayButtonStyle(_ button: HoundButton) {
-        button.backgroundCircleTintColor = UIColor.systemBackground
         disableWeekdayButton(button)
         button.addTarget(self, action: #selector(didToggleWeekdayButton), for: .touchUpInside)
     }
 
     private func enabledWeekdayButton(_ button: HoundButton) {
         button.tag = Constant.Visual.ViewTag.weekdayEnabled
-        button.tintColor = UIColor.systemBlue
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
     }
 
     private func disableWeekdayButton(_ button: HoundButton) {
         button.tag = Constant.Visual.ViewTag.weekdayDisabled
-        button.tintColor = UIColor.systemGray4
+        button.applyStyle(.icon(tintColor: .systemGray4, backgroundCircleTintColor: .systemBackground))
     }
 
     private func valueForWeekdayButton(_ button: HoundButton) -> Weekday {

@@ -336,10 +336,30 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             }
             completion(true)
         }
-        action.image = UIImage(systemName: isLiked ? "heart.slash" : "heart.fill")
-        action.backgroundColor = isLiked ? .systemGray2 : .systemRed
+        if isLiked {
+            action.image = UIImage(systemName: "heart.slash")
+        }
+        else {
+            action.image = UIImage(systemName: "heart.fill")?.withTintColor(.systemRed, renderingMode: .alwaysOriginal)
+        }
+        action.backgroundColor = .systemGray2
 
         return UISwipeActionsConfiguration(actions: [action])
+    }
+
+    override func tableView(
+        _ tableView: UITableView,
+        trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+    ) -> UISwipeActionsConfiguration? {
+        guard !allLogsGroupedByDate.isEmpty else { return nil }
+
+        let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completion in
+            self?.tableView(tableView, commit: .delete, forRowAt: indexPath)
+            completion(true)
+        }
+        deleteAction.image = UIImage(systemName: "trash")
+
+        return UISwipeActionsConfiguration(actions: [deleteAction])
     }
 
     // Allow swipe-to-delete

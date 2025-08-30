@@ -9,9 +9,9 @@
 import UIKit
 
 struct HoundBorderStyle {
-    var borderColor: UIColor
-    var borderWidth: Double
-    var shouldRoundCorners: Bool
+    let borderColor: UIColor
+    let borderWidth: Double
+    let shouldRoundCorners: Bool
     
     static let noBorderRounded = HoundBorderStyle(
         borderColor: UIColor.clear,

@@ -205,10 +205,8 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
 
     private lazy var saveDogButton: HoundButton = {
         let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
-
-        button.tintColor = UIColor.systemBlue
         button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .normal)
-        button.backgroundCircleTintColor = UIColor.systemBackground
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
 
         button.addTarget(self, action: #selector(didTouchUpInsideSaveDog), for: .touchUpInside)
 
@@ -217,10 +215,8 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
 
     private lazy var backButton: HoundButton = {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
-
-        button.tintColor = UIColor.systemGray2
         button.setImage(UIImage(systemName: "arrow.backward.circle.fill"), for: .normal)
-        button.backgroundCircleTintColor = UIColor.systemBackground
+        button.applyStyle(.icon(tintColor: .systemGray2, backgroundCircleTintColor: .systemBackground))
 
         button.addTarget(self, action: #selector(didTouchUpInsideDismissPage), for: .touchUpInside)
 

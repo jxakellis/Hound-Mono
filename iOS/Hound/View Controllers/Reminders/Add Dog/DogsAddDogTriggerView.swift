@@ -189,6 +189,21 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
         return dogTriggers.dogTriggers.isEmpty == false
     }
 
+    func tableView(
+        _ tableView: UITableView,
+        trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+    ) -> UISwipeActionsConfiguration? {
+        guard dogTriggers.dogTriggers.isEmpty == false else { return nil }
+
+        let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completion in
+            self?.tableView(tableView, commit: .delete, forRowAt: indexPath)
+            completion(true)
+        }
+        deleteAction.image = UIImage(systemName: "trash")
+
+        return UISwipeActionsConfiguration(actions: [deleteAction])
+    }
+
     // MARK: - Setup Elements
 
     override func addSubViews() {

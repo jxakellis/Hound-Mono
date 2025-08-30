@@ -607,7 +607,20 @@ final class PresentationManager {
             }
         }
     }
-    
+
+    /// Manually notify the presentation manager that a view controller has been
+    /// dismissed. This is used for presentation styles that do not provide a
+    /// presentation controller delegate callback.
+    func notifyDismissal(of vc: UIViewController) {
+        onMain {
+            self.queue.removeAll { $0 === vc }
+            if self.currentPresentedViewController === vc {
+                self.currentPresentedViewController = nil
+            }
+            self.presentNext()
+        }
+    }
+
     // MARK: - Dismiss Observers
     
     private func attachDismissObserver(to vc: UIViewController, onDidDismiss: @escaping () -> Void) {
@@ -647,4 +660,6 @@ extension PresentationManager {
     static func enqueueBanner(title: String, subtitle: String?, style: BannerStyle, onTap: (() -> Void)? = nil) {
         shared.enqueueBanner(title: title, subtitle: subtitle, style: style, onTap: onTap)
     }
+
+    static func notifyDismissal(of vc: UIViewController) { shared.notifyDismissal(of: vc) }
 }

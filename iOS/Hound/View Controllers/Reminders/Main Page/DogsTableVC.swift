@@ -675,6 +675,21 @@ final class DogsTableVC: HoundTableViewController {
             PresentationManager.enqueueAlert(removeConfirmation)
         }
     }
+
+    override func tableView(
+        _ tableView: UITableView,
+        trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+    ) -> UISwipeActionsConfiguration? {
+        guard dogManager.dogs.isEmpty == false else { return nil }
+
+        let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completion in
+            self?.tableView(tableView, commit: .delete, forRowAt: indexPath)
+            completion(true)
+        }
+        deleteAction.image = UIImage(systemName: "trash")
+
+        return UISwipeActionsConfiguration(actions: [deleteAction])
+    }
     
     override func tableView(_: UITableView, canEditRowAt _: IndexPath) -> Bool {
         dogManager.dogs.count >= 1
