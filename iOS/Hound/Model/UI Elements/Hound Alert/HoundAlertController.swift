@@ -9,15 +9,13 @@
 import SnapKit
 import UIKit
 
-
-
 class HoundAlertController: HoundViewController {
     
     enum AlertStyle {
         case alert
         case actionSheet
     }
-
+    
     enum AlertActionStyle {
         case `default`
         case cancel
@@ -28,6 +26,13 @@ class HoundAlertController: HoundViewController {
         let title: String?
         let style: AlertActionStyle
         private let handler: ((Action) -> Void)?
+        
+        fileprivate weak var button: HoundButton?
+        var isEnabled: Bool = true {
+            didSet {
+                button?.isEnabled = isEnabled
+            }
+        }
         
         init(title: String?, style: AlertActionStyle, handler: ((Action) -> Void)? = nil) {
             self.title = title
@@ -188,22 +193,21 @@ class HoundAlertController: HoundViewController {
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
             }
         }
-
+        
         if !actions.isEmpty {
             contentStack.addArrangedSubview(actionsStack)
         }
-
+        
         for action in actions {
             let button = makeButton(for: action)
             actionsStack.addArrangedSubview(button)
             applyWideButtonConstraints(button)
         }
-
+        
         if let cancelAction = cancelAction {
             let cancelButton = makeButton(for: cancelAction)
             if preferredStyle == .actionSheet {
                 if !actions.isEmpty {
-                    // TODO WTF is this magic. how does it work
                     contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentSectionVert, after: actionsStack)
                 }
                 contentStack.addArrangedSubview(cancelButton)
@@ -215,19 +219,22 @@ class HoundAlertController: HoundViewController {
             }
         }
     }
-
+    
     private func makeButton(for action: Action) -> HoundButton {
         let button = HoundButton()
         button.setTitle(action.title, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.wideButton
-
+        
         let uiAction = UIAction { [weak self] _ in
             self?.dismiss(animated: true) {
                 action.invoke()
             }
         }
         button.addAction(uiAction, for: .touchUpInside)
-
+        
+        action.button = button
+        button.isEnabled = action.isEnabled
+        
         switch action.style {
         case .default:
             button.applyStyle(.buttonDefault)
@@ -236,17 +243,17 @@ class HoundAlertController: HoundViewController {
         case .destructive:
             button.applyStyle(.buttonDestructive)
         }
-
+        
         return button
     }
-
+    
     private func applyWideButtonConstraints(_ button: UIView) {
         button.snp.makeConstraints { make in
             make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.wideHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.wideMaxHeight)
         }
     }
-
+    
     @objc private func dismissFromBackground() {
         dismiss(animated: true)
     }

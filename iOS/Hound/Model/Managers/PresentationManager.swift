@@ -215,22 +215,7 @@ public final class PresentationManager {
     private let presenterStack = GlobalPresenterStack()
     private var queue: [UIViewController] = []
     
-    private lazy var fetchingInformationAlertController: UIAlertController = {
-        let alert = UIAlertController(title: "Fetching Information...", message: nil, preferredStyle: .alert)
-        alert.view.translatesAutoresizingMaskIntoConstraints = false
-        
-        let spinner = UIActivityIndicatorView(style: .medium)
-        spinner.translatesAutoresizingMaskIntoConstraints = false
-        spinner.startAnimating()
-        alert.view.addSubview(spinner)
-        
-        NSLayoutConstraint.activate([
-            alert.view.heightAnchor.constraint(equalToConstant: 90),
-            spinner.bottomAnchor.constraint(equalTo: alert.view.bottomAnchor, constant: -20),
-            spinner.centerXAnchor.constraint(equalTo: alert.view.centerXAnchor)
-        ])
-        return alert
-    }()
+    private let fetchingInformationAlertController = HoundFetchingInformationAlertController()
     
     private init() {}
     
@@ -256,7 +241,7 @@ public final class PresentationManager {
     // MARK: - Fetching Indicator (Public)
     
     public func beginFetchingInformationIndicator() {
-        onMain { self.enqueue(self.fetchingInformationAlertController, forceToFront: false) }
+        onMain { self.enqueueAlert(self.fetchingInformationAlertController, forceToFront: false) }
     }
     
     public func endFetchingInformationIndicator(completion: (() -> Void)? = nil) {

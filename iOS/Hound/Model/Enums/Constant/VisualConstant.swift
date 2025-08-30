@@ -53,7 +53,7 @@ public enum VisualConstant {
 
         // MARK: Buttons
 
-        static let wideButton = UIFont.systemFont(ofSize: 27.5, weight: .semibold)
+        static let wideButton = UIFont.systemFont(ofSize: 25.0, weight: .semibold)
         static let circleButton = UIFont.systemFont(ofSize: 22.5, weight: .medium)
 
         // MARK: Badge

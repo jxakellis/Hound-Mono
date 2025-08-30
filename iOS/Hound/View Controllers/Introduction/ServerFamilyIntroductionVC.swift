@@ -13,8 +13,6 @@ protocol ServerFamilyIntroductionVCDelegate: AnyObject {
     func didCreateOrJoinFamily()
 }
 
-// TODO UI we need to be able to enabled/diable specific actions within a houndalertcontroller. implement this ability to toggle on / off enabled for certain buttons (probably just add a simply way to reference the buttons) then reimplement the logic here to enable/disable family join btn
-
 final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate {
     // MARK: - UITextFieldDelegate
 
@@ -31,8 +29,9 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
 
         // The user can delete whatever they want. We only want to check when they add a character
         guard uppercasedUpdatedText.count > previousText.count else {
-            // The user deleted a character. Therefore, the join button should always be disabled as code can't exceed length of 8
-            // familyCodeJoinAction?.isEnabled = uppercasedUpdatedText.replacingOccurrences(of: "-", with: "").count == familyCodeWithoutDashLength
+            familyCodeJoinAction?.isEnabled = uppercasedUpdatedText
+                .replacingOccurrences(of: "-", with: "")
+                .count == familyCodeWithoutDashLength
             return true
         }
 
@@ -78,7 +77,9 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         // MARK: Check family code completion
 
         // To reach this point, the updated text only contains valid characters at valid positions
-        // familyCodeJoinAction?.isEnabled = uppercasedUpdatedText.replacingOccurrences(of: "-", with: "").count == familyCodeWithoutDashLength
+        familyCodeJoinAction?.isEnabled = uppercasedUpdatedText
+            .replacingOccurrences(of: "-", with: "")
+            .count == familyCodeWithoutDashLength
 
         // Update the text field's text
         textField.text = uppercasedUpdatedText
@@ -134,7 +135,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
 
     private weak var delegate: ServerFamilyIntroductionVCDelegate?
 
-//    private var familyCodeJoinAction: UIAlertAction?
+    private var familyCodeJoinAction: HoundAlertController.Action?
     private let familyCodeWithoutDashLength = 8
 
     // MARK: - Main
@@ -252,8 +253,8 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
                 }
             }
         }
-//        joinAction.isEnabled = false
-//        familyCodeJoinAction = joinAction
+        joinAction.isEnabled = false
+        familyCodeJoinAction = joinAction
         let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         familyCodeAlertController.addAction(joinAction)
         familyCodeAlertController.addAction(cancelAction)
