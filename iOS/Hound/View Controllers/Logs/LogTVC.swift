@@ -9,7 +9,6 @@
 import SnapKit
 import UIKit
 
-// TODO BUG if deleting first log in set, the top corners of next dont get rounded
 // TODO BUG if swipe to delete log, app crashs
 
 protocol LogTVCDelegate: AnyObject {
