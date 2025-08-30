@@ -167,7 +167,10 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
 
         let trigger = dogTriggers.dogTriggers[indexPath.section]
 
-        let removeTriggerConfirmation = HoundAlertController(title: "Are you sure you want to delete this trigger?", message: nil)
+        let removeTriggerConfirmation = HoundAlertController(
+            title: "Delete trigger?",
+            message: "Are you sure you want to delete this trigger?"
+        )
 
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
             self.dogTriggers.removeTrigger(triggerUUID: trigger.triggerUUID)

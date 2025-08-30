@@ -192,7 +192,10 @@ final class SettingsAccountVC: HoundScrollViewController {
     }
     
     @objc private func didTapSignOut(_: Any) {
-        let signOutAlertController = HoundAlertController(title: "Are you sure you want to sign out?", message: nil)
+        let signOutAlertController = HoundAlertController(
+            title: "Sign out?",
+            message: "Are you sure you want to sign out?"
+        )
 
         let signOutAlertAction = HoundAlertController.Action(title: "Sign Out", style: .default) { _ in
             PresentationManager.beginFetchingInformationIndicator()
@@ -219,7 +222,10 @@ final class SettingsAccountVC: HoundScrollViewController {
     }
     
     @objc private func didTapDeleteAccount(_: Any) {
-        let deleteAccountAlertController = HoundAlertController(title: "Are you sure you want to delete your account?", message: nil)
+        let deleteAccountAlertController = HoundAlertController(
+            title: "Delete account?",
+            message: "Are you sure you want to delete your account?"
+        )
 
         let deleteAlertAction = HoundAlertController.Action(title: "Delete Account", style: .destructive) { _ in
             PresentationManager.beginFetchingInformationIndicator()

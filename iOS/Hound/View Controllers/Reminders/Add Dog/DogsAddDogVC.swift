@@ -230,7 +230,10 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     @objc private func didTouchUpInsideRemoveDog(_: Any) {
         guard let dogToUpdate = dogToUpdate else { return }
 
-        let removeDogConfirmation = HoundAlertController(title: "Are you sure you want to delete \(dogNameTextField.text ?? dogToUpdate.dogName)?", message: nil)
+        let removeDogConfirmation = HoundAlertController(
+            title: "Delete \(dogNameTextField.text ?? dogToUpdate.dogName)?",
+            message: "Are you sure you want to delete \(dogNameTextField.text ?? dogToUpdate.dogName)?"
+        )
 
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self = self else { return }

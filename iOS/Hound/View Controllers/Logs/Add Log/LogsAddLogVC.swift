@@ -99,7 +99,10 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         guard let dogUUIDToUpdate = dogUUIDToUpdate else { return }
         guard let logToUpdate = logToUpdate else { return }
 
-        let removeLogConfirmation = HoundAlertController(title: "Are you sure you want to delete this log?", message: nil)
+        let removeLogConfirmation = HoundAlertController(
+            title: "Delete log?",
+            message: "Are you sure you want to delete this log?"
+        )
 
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self = self else { return }

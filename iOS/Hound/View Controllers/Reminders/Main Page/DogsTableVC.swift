@@ -180,7 +180,10 @@ final class DogsTableVC: HoundTableViewController {
         
         let removeAlertAction = HoundAlertController.Action(title: "Delete Dog", style: .destructive) { _ in
             // REMOVE CONFIRMATION
-            let removeDogConfirmation = HoundAlertController(title: "Are you sure you want to delete \(dogName)?", message: nil)
+            let removeDogConfirmation = HoundAlertController(
+                title: "Delete \(dogName)?",
+                message: "Are you sure you want to delete \(dogName)?"
+            )
             
             let confirmRemoveDogAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
                 DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID) { responseStatus, _ in
@@ -242,7 +245,10 @@ final class DogsTableVC: HoundTableViewController {
         }
         
         let removeAlertAction = HoundAlertController.Action(title: "Delete Reminder", style: .destructive) { _ in
-            let removeReminderConfirmation = HoundAlertController(title: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?", message: nil)
+            let removeReminderConfirmation = HoundAlertController(
+                title: "Delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?",
+                message: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?"
+            )
             
             let removeReminderConfirmationRemove = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
                 RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, reminderUUIDs: [reminder.reminderUUID]) { responseStatus, _ in
@@ -626,7 +632,10 @@ final class DogsTableVC: HoundTableViewController {
         if indexPath.row == 0, let dogCell = tableView.cellForRow(at: indexPath) as? DogTVC, let dog = dogCell.dog {
             // cell in question
             
-            removeConfirmation = HoundAlertController(title: "Are you sure you want to delete \(dog.dogName)?", message: nil)
+            removeConfirmation = HoundAlertController(
+                title: "Delete \(dog.dogName)?",
+                message: "Are you sure you want to delete \(dog.dogName)?"
+            )
             
             let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
                 DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID) { responseStatus, _ in
@@ -649,7 +658,10 @@ final class DogsTableVC: HoundTableViewController {
         }
         // delete reminder
         if indexPath.row > 0, let reminderCell = tableView.cellForRow(at: indexPath) as? DogsReminderTVC, let dogUUID = reminderCell.dogUUID, let dog: Dog = dogManager.findDog(dogUUID: dogUUID), let reminder = reminderCell.reminder {
-            removeConfirmation = HoundAlertController(title: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?", message: nil)
+            removeConfirmation = HoundAlertController(
+                title: "Delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?",
+                message: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?"
+            )
             
             let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
                 RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminder.reminderUUID]) { responseStatus, _ in

@@ -209,7 +209,10 @@ final class DogsAddTriggerVC: HoundScrollViewController {
             return
         }
 
-        let alert = HoundAlertController(title: "Are you sure you want to delete this trigger?", message: nil)
+        let alert = HoundAlertController(
+            title: "Delete trigger?",
+            message: "Are you sure you want to delete this trigger?"
+        )
         let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self = self else { return }
             self.view.isUserInteractionEnabled = false
