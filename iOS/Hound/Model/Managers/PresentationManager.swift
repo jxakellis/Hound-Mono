@@ -318,8 +318,11 @@ public final class PresentationManager {
             // - If current is being dismissed, fall back to the last known presenter.
             let anchor: UIViewController? = {
                 if let current = self.currentPresentedViewController {
-                    if let alert = current as? UIAlertController {
+                    if let alert = current as? HoundAlertController {
                         return alert.presentingViewController ?? self.presenterStack.last
+                    }
+                    if current === self.fetchingInformationAlertController {
+                        return self.fetchingInformationAlertController.presentingViewController ?? self.presenterStack.last
                     }
                     if current.isBeingDismissed { return self.presenterStack.last }
                     return current

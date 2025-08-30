@@ -179,9 +179,13 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
 
         let reminder = dogReminders.dogReminders[indexPath.section]
 
-        let removeReminderConfirmation = UIAlertController(title: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?", message: nil, preferredStyle: .alert)
+        let removeReminderConfirmation = HoundAlertController(
+            title: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?",
+            message: nil,
+            preferredStyle: .alert
+        )
 
-        let removeAlertAction = UIAlertAction(title: "Delete", style: .destructive) { _ in
+        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
             self.dogReminders.removeReminder(reminderUUID: reminder.reminderUUID)
             self.delegate?.didUpdateReminderCount()
 
@@ -191,7 +195,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
                 self.layoutIfNeeded()
             }
         }
-        let cancelAlertAction = UIAlertAction(title: "Cancel", style: .cancel, handler: nil)
+        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         removeReminderConfirmation.addAction(removeAlertAction)
         removeReminderConfirmation.addAction(cancelAlertAction)
         PresentationManager.enqueueAlert(removeReminderConfirmation)

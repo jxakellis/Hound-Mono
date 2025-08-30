@@ -101,13 +101,13 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         guard let dogUUIDToUpdate = dogUUIDToUpdate else { return }
         guard let logToUpdate = logToUpdate else { return }
 
-        let removeLogConfirmation = UIAlertController(
+        let removeLogConfirmation = HoundAlertController(
             title: "Are you sure you want to delete this log?",
             message: nil,
             preferredStyle: .alert
         )
 
-        let removeAlertAction = UIAlertAction(title: "Delete", style: .destructive) { _ in
+        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
             LogsRequest.delete(
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dogUUIDToUpdate,
@@ -131,7 +131,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             }
         }
 
-        let cancelAlertAction = UIAlertAction(title: "Cancel", style: .cancel, handler: nil)
+        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
 
         removeLogConfirmation.addAction(removeAlertAction)
         removeLogConfirmation.addAction(cancelAlertAction)
