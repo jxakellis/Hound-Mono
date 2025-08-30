@@ -229,7 +229,7 @@ final class DogsTableVC: HoundTableViewController {
         
         var alertControllerDescription = ""
         if !reminder.reminderIsEnabled {
-            alertControllerDescription += "Reminder is disabled and will not sound"
+            alertControllerDescription += "Currently, reminder is disabled and will not sound"
         }
         if reminder.reminderIsEnabled && !reminder.willReceiveAlarmPushNotifications {
             alertControllerDescription += alertControllerDescription.isEmpty ? "" : "\n"
@@ -339,7 +339,7 @@ final class DogsTableVC: HoundTableViewController {
             for logActionType in logActionTypes {
                 let fullReadableName = logActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName, includeMatchingEmoji: true)
                 let logAlertAction = HoundAlertController.Action(
-                    title: logActionTypes.count <= 1 : "Log" : fullReadableName,
+                    title: logActionTypes.count <= 1 ? "Log" : fullReadableName,
                     style: .default
                 ) { _ in
                     self.userPreemptivelyLoggedReminder(dogUUID: dog.dogUUID, reminder: reminder, logActionType: logActionType)

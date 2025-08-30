@@ -54,11 +54,11 @@ public enum ConstraintConstant {
         static let largeHeightMultiplier: CGFloat = 100.0 / screenWidth
         static let largeMaxHeight: CGFloat = Self.largeHeightMultiplier * screenWidth * maxScaleFactor
 
-        static let regularHeightMultiplier: CGFloat = 57.5 / screenWidth
+        static let regularHeightMultiplier: CGFloat = 60.0 / screenWidth
         static let regularMaxHeight: CGFloat = Self.regularHeightMultiplier * screenWidth * maxScaleFactor
         
         static let smallHeightMultiplier: CGFloat = 47.5 / screenWidth
-        static let smallMaxHeight: CGFloat = Self.miniHeightMultiplier * screenWidth * maxScaleFactor
+        static let smallMaxHeight: CGFloat = Self.smallHeightMultiplier * screenWidth * maxScaleFactor
 
         static let miniHeightMultiplier: CGFloat = 35.0 / screenWidth
         static let miniMaxHeight: CGFloat = Self.miniHeightMultiplier * screenWidth * maxScaleFactor
