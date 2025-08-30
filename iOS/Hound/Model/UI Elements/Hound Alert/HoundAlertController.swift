@@ -68,7 +68,7 @@ class HoundAlertController: HoundViewController {
     private let contentStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
-        stack.alignment = .center
+        stack.alignment = .fill
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
     }()
@@ -76,7 +76,7 @@ class HoundAlertController: HoundViewController {
     private let actionsStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
-        stack.alignment = .center
+        stack.alignment = .fill
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
     }()
