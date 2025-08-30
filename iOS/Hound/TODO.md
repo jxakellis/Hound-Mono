@@ -4,6 +4,7 @@ GOOGLE SIGN-IN
 NOTIFICATION ACTIONS
 DOUBLE TAP TO LIKE/UNLIKE
 SWIPE TO LIKE/UNLIKE
+CUSTOM ALERT UI
 
 SERVER SIDE APPLE ID VERIFICATION
 BATCH LOG UPDATES
@@ -34,9 +35,6 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 - 24 HOUR TIME/CLOCK SETTING
     - ability to toggle 24-hour display in settings
     - apply consistently across reminders, logs, and analytics
-- CUSTOM ALARM UI
-    - Replace default alerts with a branded, Hound-styled view
-    - Also, if there are a lot of pending reminders, offer a view that allows for bulk actions (e.g. See all, snooze all, dismiss all)
 - INFO BUBBLES FOR NEW FEATURES
 
 ---

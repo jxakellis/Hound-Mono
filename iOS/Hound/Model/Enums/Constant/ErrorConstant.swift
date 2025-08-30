@@ -737,7 +737,7 @@ public enum ErrorConstant {
     }
 
     enum DogError {
-        static let dogNameMissing = "Choose a name for your dog"
+        static let dogNameMissing = "Choose a name"
     }
 
     enum LogError {
@@ -749,8 +749,8 @@ public enum ErrorConstant {
     }
 
     enum ReminderError {
-        static let reminderActionMissing = "Choose an action for your reminder"
-        static let reminderTimeZoneMissing = "Choose a time zone for your reminder"
+        static let reminderActionMissing = "Choose an action"
+        static let reminderTimeZoneMissing = "Choose a time zone"
     }
 
     enum TriggerError {

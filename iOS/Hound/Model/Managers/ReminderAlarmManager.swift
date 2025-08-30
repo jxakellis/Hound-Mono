@@ -125,7 +125,7 @@ final class ReminderAlarmManager {
             
             let dismissAlertAction = HoundAlertController.Action(
                 title: "Dismiss",
-                style: .default
+                style: .cancel
             ) { _ in
                 var alertController = alarmAlertController
                 

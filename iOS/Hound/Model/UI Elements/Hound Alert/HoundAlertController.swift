@@ -171,7 +171,7 @@ class HoundAlertController: HoundViewController {
         
         contentStack.snp.makeConstraints { make in
             make.verticalEdges.equalTo(alertView.snp.verticalEdges).inset(Constant.Constraint.Spacing.absoluteVertInset * 2.0)
-            make.horizontalEdges.equalTo(alertView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
+            make.horizontalEdges.equalTo(alertView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
     }
     
@@ -259,8 +259,8 @@ class HoundAlertController: HoundViewController {
     
     private func applyWideButtonConstraints(_ button: UIView) {
         button.snp.makeConstraints { make in
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.smallHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
     }
     
