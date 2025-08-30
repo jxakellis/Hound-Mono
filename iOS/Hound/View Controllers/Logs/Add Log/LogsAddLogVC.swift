@@ -8,8 +8,6 @@
 import SnapKit
 import UIKit
 
-// TODO BUG if you click delete on the log, the view doesnt disappear
-
 protocol LogsAddLogDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
@@ -107,12 +105,17 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             preferredStyle: .alert
         )
 
-        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
+        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
+            guard let self = self else { return }
+            self.view.isUserInteractionEnabled = false
+
             LogsRequest.delete(
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dogUUIDToUpdate,
                 logUUIDs: [logToUpdate.logUUID]
-            ) { responseStatus, _ in
+            ) { [weak self] responseStatus, _ in
+                guard let self = self else { return }
+                self.view.isUserInteractionEnabled = true
                 guard responseStatus != .failureResponse else {
                     return
                 }
@@ -124,9 +127,11 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                     dogManager: self.dogManager
                 )
                 HapticsManager.notification(.warning)
-                self.dismiss(animated: true) {
-                    // Wait for the view to be dismissed, then see if we should request any sort of review from the user
-                    ShowBonusInformationManager.requestSurveyAppExperienceIfNeeded()
+                DispatchQueue.main.async {
+                    self.dismiss(animated: true) {
+                        // Wait for the view to be dismissed, then see if we should request any sort of review from the user
+                        ShowBonusInformationManager.requestSurveyAppExperienceIfNeeded()
+                    }
                 }
             }
         }

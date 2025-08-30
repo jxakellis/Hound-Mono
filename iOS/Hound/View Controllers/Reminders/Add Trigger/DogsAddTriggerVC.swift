@@ -212,14 +212,16 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         }
 
         let alert = HoundAlertController(title: "Are you sure you want to delete this trigger?", message: nil, preferredStyle: .alert)
-        let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
+        let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
+            guard let self = self else { return }
             self.view.isUserInteractionEnabled = false
-            TriggersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, triggerUUIDs: [triggerToUpdate.triggerUUID]) { status, _ in
+            TriggersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, triggerUUIDs: [triggerToUpdate.triggerUUID]) { [weak self] status, _ in
+                guard let self = self else { return }
                 self.view.isUserInteractionEnabled = true
                 guard status != .failureResponse else { return }
                 self.delegate?.didRemoveTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: dog.dogUUID, triggerUUID: triggerToUpdate.triggerUUID)
                 HapticsManager.notification(.warning)
-                self.dismiss(animated: true)
+                DispatchQueue.main.async { self.dismiss(animated: true) }
             }
         }
         alert.addAction(deleteAction)

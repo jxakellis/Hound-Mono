@@ -373,7 +373,15 @@ enum RequestUtils {
             return
         }
 
-        // 2xx → decode success envelope (or fail gracefully)
+        // If the server returns a success with no body, treat it as a valid success.
+        if data.isEmpty {
+            HoundLogger.apiResponse.debug("Success \(request.httpMethod ?? Constant.Visual.Text.unknownText) Response for \(request.url?.description ?? Constant.Visual.Text.unknownText) with empty body")
+            DispatchQueue.main.async {
+                completion(ResponseResult(status: .successResponse, envelope: nil, houndError: nil))
+            }
+            return
+        }
+
         do {
             let envelope = try HoundJSON.decoder.decode(ResponseBodyEnvelope<T>.self, from: data)
             HoundLogger.apiResponse.debug("Success \(request.httpMethod ?? Constant.Visual.Text.unknownText) Response for \(request.url?.description ?? Constant.Visual.Text.unknownText)")

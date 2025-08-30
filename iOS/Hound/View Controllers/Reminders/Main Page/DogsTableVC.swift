@@ -322,7 +322,8 @@ final class DogsTableVC: HoundTableViewController {
                 PresentationManager.enqueueBanner(title: bannerTitle, subtitle: nil, style: .success)
             }
             alertActionsForLog.append(logAlertAction)
-        } else {
+        }
+        else {
             // Cant convert a reminderActionType of potty directly to logActionType, as it has serveral possible outcomes. Otherwise, logActionType and reminderActionType 1:1
             let logActionTypes: [LogActionType] = reminder.reminderActionType.associatedLogActionTypes
             

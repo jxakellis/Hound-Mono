@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-final class FetchingInformationAlertController: HoundAlertController {
+final class HoundFetchingAlertController: HoundAlertController {
 
     // MARK: - Elements
 

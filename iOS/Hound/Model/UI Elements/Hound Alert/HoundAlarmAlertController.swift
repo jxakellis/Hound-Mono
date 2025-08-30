@@ -24,6 +24,7 @@ final class HoundAlarmAlertController: HoundAlertController {
     init(title: String?, message: String?, preferredStyle: HoundAlertController.AlertStyle, dogUUID: UUID, reminder: Reminder) {
         self.dogUUID = dogUUID
         self.originalReminder = reminder
+        self.absorbedReminders = []
         super.init(title: title, message: message, preferredStyle: preferredStyle)
     }
     

@@ -236,8 +236,13 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
 
         let removeDogConfirmation = HoundAlertController(title: "Are you sure you want to delete \(dogNameTextField.text ?? dogToUpdate.dogName)?", message: nil, preferredStyle: .alert)
 
-        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-            DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogToUpdate.dogUUID) { responseStatus, _ in
+        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
+            guard let self = self else { return }
+            self.view.isUserInteractionEnabled = false
+
+            DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogToUpdate.dogUUID) { [weak self] responseStatus, _ in
+                guard let self = self else { return }
+                self.view.isUserInteractionEnabled = true
                 guard responseStatus != .failureResponse else {
                     return
                 }
@@ -249,7 +254,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
                 }
 
                 HapticsManager.notification(.warning)
-                self.dismiss(animated: true)
+                DispatchQueue.main.async { self.dismiss(animated: true) }
             }
         }
 

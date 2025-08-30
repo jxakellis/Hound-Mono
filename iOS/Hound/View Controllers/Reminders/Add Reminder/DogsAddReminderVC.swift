@@ -280,7 +280,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
                     reminderUUID: reminderToUpdate.reminderUUID
                 )
                 HapticsManager.notification(.warning)
-                self.dismiss(animated: true)
+                DispatchQueue.main.async { self.dismiss(animated: true) }
             }
         }
 
