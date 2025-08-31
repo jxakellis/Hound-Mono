@@ -128,8 +128,17 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         return button
     }()
 
-    private var createStack: UIStackView!
-    private var mainStack: UIStackView!
+    private lazy var stack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.addArrangedSubview(createFamilyButton)
+        stack.addArrangedSubview(subDescriptionLabel)
+        stack.addArrangedSubview(joinFamilyButton)
+        stack.axis = .vertical
+        
+        stack.spacing = Constant.Constraint.Spacing.contentIntraVert
+        stack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: subDescriptionLabel)
+        return stack
+    }()
 
     // MARK: - Properties
 
@@ -273,21 +282,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
 
         view.addSubview(introductionView)
 
-        createStack = UIStackView(arrangedSubviews: [createFamilyButton, subDescriptionLabel])
-        createStack.axis = .vertical
-        createStack.alignment = .center
-        createStack.distribution = .fill
-        createStack.spacing = Constant.Constraint.Spacing.contentIntraVert
-        createStack.translatesAutoresizingMaskIntoConstraints = false
-
-        mainStack = UIStackView(arrangedSubviews: [createStack, joinFamilyButton])
-        mainStack.axis = .vertical
-        mainStack.alignment = .center
-        mainStack.distribution = .fill
-        mainStack.spacing = 30
-        mainStack.translatesAutoresizingMaskIntoConstraints = false
-
-        introductionView.contentView.addSubview(mainStack)
+        introductionView.contentView.addSubview(stack)
     }
 
     override func setupConstraints() {
@@ -301,30 +296,24 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
             introductionView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
 
-        // mainStack
+        // stack
         NSLayoutConstraint.activate([
-            mainStack.centerXAnchor.constraint(equalTo: introductionView.contentView.centerXAnchor),
-            mainStack.centerYAnchor.constraint(equalTo: introductionView.contentView.centerYAnchor),
-            mainStack.leadingAnchor.constraint(equalTo: introductionView.contentView.leadingAnchor),
-            mainStack.trailingAnchor.constraint(equalTo: introductionView.contentView.trailingAnchor)
+            stack.centerXAnchor.constraint(equalTo: introductionView.contentView.centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: introductionView.contentView.centerYAnchor),
+            stack.leadingAnchor.constraint(equalTo: introductionView.contentView.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: introductionView.contentView.trailingAnchor)
         ])
 
         // createFamilyButton
         NSLayoutConstraint.activate([
-            createFamilyButton.widthAnchor.constraint(equalTo: mainStack.widthAnchor),
             createFamilyButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
             createFamilyButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
 
-        // subDescriptionLabel
-        NSLayoutConstraint.activate([
-            subDescriptionLabel.widthAnchor.constraint(equalTo: mainStack.widthAnchor)
-        ])
-
         // joinFamilyButton
         NSLayoutConstraint.activate([
-            joinFamilyButton.widthAnchor.constraint(equalTo: mainStack.widthAnchor),
-            joinFamilyButton.heightAnchor.constraint(equalTo: createFamilyButton.heightAnchor)
+            joinFamilyButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            joinFamilyButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
     }
 }

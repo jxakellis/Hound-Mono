@@ -26,7 +26,7 @@ public enum ConstraintConstant {
 
         static let contentTightIntraVert: CGFloat = 3.75
         static let contentIntraVert: CGFloat = 7.5
-        static let contentTallIntraVert: CGFloat = 22.5
+        static let contentTallIntraVert: CGFloat = 23.75
         static let contentSectionVert: CGFloat = 45.0
     }
 
