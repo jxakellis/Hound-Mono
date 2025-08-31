@@ -476,6 +476,15 @@ enum GenerationManager {
         )
         addLog(
             to: bella,
+            action: "vaccine",
+            start: yesterdayAt(14, 30),
+            note: "Annual check-up",
+            attributes: [
+                makeAttribute("vaccineType", optionInternal: "rabies")
+            ].compactMap { $0 }
+        )
+        addLog(
+            to: bella,
             action: "walk",
             start: yesterdayAt(17, 0),
             end: yesterdayAt(17, 35),
@@ -489,7 +498,6 @@ enum GenerationManager {
             start: todayAt(7, 0),
             unitSymbol: foodUnitSymbol(),
             units: 1.25,
-            note: "Dry kibble",
             attributes: [
                 makeAttribute("foodType", optionInternal: "dry"),
                 makeAttribute("appetiteAmount", optionInternal: "ateMost")
@@ -546,8 +554,8 @@ enum GenerationManager {
         addLog(
             to: charlie,
             action: "water",
-            customName: "Refilled bowl",
             start: yesterdayAt(12, 15),
+            note: "Refilled bowl"
         )
         addLog(
             to: charlie,
@@ -585,6 +593,8 @@ enum GenerationManager {
             action: "medicine",
             customName: "Heartworm",
             start: todayAt(20, 0),
+            unitSymbol: "pill",
+            units: 1,
             attributes: [
                 makeAttribute("medicineName", optionInternal: "milbemycinOxime")
             ].compactMap { $0 },
