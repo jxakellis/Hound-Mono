@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-class HoundAlertController: HoundScrollViewController {
+class HoundAlertController: HoundViewController {
     
     enum AlertActionStyle {
         case `default`
@@ -41,6 +41,16 @@ class HoundAlertController: HoundScrollViewController {
     }
     
     // MARK: - Elements
+    
+    private lazy var dimmingView: HoundView = {
+        let view = HoundView()
+        
+        let tap = UITapGestureRecognizer(target: self, action: #selector(dismissFromBackground))
+        view.addGestureRecognizer(tap)
+        
+        view.backgroundColor = UIColor.black.withAlphaComponent(0.4)
+        return view
+    }()
     
     private let alertView: HoundView = {
         let view = HoundView()
@@ -132,37 +142,33 @@ class HoundAlertController: HoundScrollViewController {
     // MARK: - Setup
     
     override func setupGeneratedViews() {
+        // Allow the presenting view to remain visible through our dimming view.
         view.backgroundColor = .clear
-
-        scrollView.backgroundColor = UIColor.black.withAlphaComponent(0.4)
-
-        let tap = UITapGestureRecognizer(target: self, action: #selector(dismissFromBackground))
-        tap.delegate = self
-        scrollView.addGestureRecognizer(tap)
-
+        
         super.setupGeneratedViews()
     }
     
     override func addSubViews() {
         super.addSubViews()
-        containerView.addSubview(alertView)
+        view.addSubview(dimmingView)
+        view.addSubview(alertView)
         alertView.addSubview(contentStack)
     }
     
     override func setupConstraints() {
         super.setupConstraints()
         
-        containerView.snp.makeConstraints { make in
-            make.height.greaterThanOrEqualTo(scrollView.frameLayoutGuide.snp.height)
+        dimmingView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
         }
-
+        
         alertView.snp.makeConstraints { make in
-            make.centerY.equalTo(containerView.snp.centerY)
-            make.centerX.equalTo(containerView.snp.centerX)
+            make.centerY.equalTo(view.snp.centerY)
+            make.centerX.equalTo(view.snp.centerX)
             make.width.greaterThanOrEqualTo(view.snp.width).multipliedBy(Constant.Constraint.Alert.minWidthMultiplier)
             make.width.lessThanOrEqualTo(view.snp.width).multipliedBy(Constant.Constraint.Alert.maxWidthMultiplier)
         }
-
+        
         contentStack.snp.makeConstraints { make in
             make.verticalEdges.equalTo(alertView.snp.verticalEdges).inset(Constant.Constraint.Spacing.absoluteVertInset * 2.0)
             make.horizontalEdges.equalTo(alertView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
@@ -260,13 +266,5 @@ class HoundAlertController: HoundScrollViewController {
     
     @objc private func dismissFromBackground() {
         dismiss(animated: true)
-    }
-
-    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        let location = touch.location(in: containerView)
-        if gestureRecognizer is UITapGestureRecognizer {
-            return !alertView.frame.contains(location)
-        }
-        return true
     }
 }
