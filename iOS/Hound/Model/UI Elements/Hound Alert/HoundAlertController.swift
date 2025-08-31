@@ -189,7 +189,7 @@ class HoundAlertController: HoundViewController {
             // is smaller than the available space. When the content grows
             // beyond the maximum height, this low-priority constraint will be
             // broken, allowing the scroll view to scroll.
-            make.height.equalTo(scrollView.frameLayoutGuide).priority(.low)
+            make.height.equalTo(scrollView.frameLayoutGuide).priority(.high)
         }
     }
     
