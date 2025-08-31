@@ -308,6 +308,33 @@ enum GenerationManager {
             UserConfiguration.measurementSystem == .metric ? "km" : "mi"
         }
         func foodUnitSymbol() -> String { "cup" }
+        func attributeType(_ internalValue: String) -> LogAttributeType? {
+            GlobalTypes.shared.logAttributeTypes.first { $0.internalValue == internalValue }
+        }
+        func attributeOptionId(_ typeInternal: String, _ optionInternal: String) -> Int? {
+            attributeType(typeInternal)?.associatedOptions.first { $0.internalValue == optionInternal }?.logAttributeOptionId
+        }
+        func makeAttribute(_ typeInternal: String, optionInternal: String? = nil, text: String? = nil) -> LogAttributeValue? {
+            guard let type = attributeType(typeInternal) else { return nil }
+            switch type.valueType {
+            case .option:
+                guard let optionInternal = optionInternal, let optionId = attributeOptionId(typeInternal, optionInternal) else { return nil }
+                return LogAttributeValue(
+                    logAttributeTypeId: type.logAttributeTypeId,
+                    valueType: .option,
+                    logAttributeOptionId: optionId
+                )
+            case .text:
+                guard let text = text else { return nil }
+                return LogAttributeValue(
+                    logAttributeTypeId: type.logAttributeTypeId,
+                    valueType: .text,
+                    valueText: text
+                )
+            default:
+                return nil
+            }
+        }
 
         // --- 1. Dogs ---
         let bella = Dog()
@@ -405,10 +432,13 @@ enum GenerationManager {
             end: Date? = nil,
             unitSymbol: String? = nil,
             units: Double? = nil,
-            note: String? = nil
+            note: String? = nil,
+            attributes: [LogAttributeValue] = [],
+            liked: Bool = false
         ) {
             guard let logType = logType(action) else { return }
             let unitId = unitSymbol.flatMap { logUnit($0)?.logUnitTypeId }
+            let likedIds = liked ? Set([UserInformation.userId].compactMap { $0 }) : nil
             let log = Log(
                 logActionTypeId: logType.logActionTypeId,
                 logCustomActionName: customName,
@@ -416,7 +446,9 @@ enum GenerationManager {
                 logEndDate: end,
                 logNote: note,
                 logUnitTypeId: unitId,
-                logNumberOfUnits: units
+                logNumberOfUnits: units,
+                likedByUserIds: likedIds,
+                attributeValues: attributes
             )
             dog.dogLogs.addLog(log: log, invokeDogTriggers: false)
         }
@@ -428,12 +460,19 @@ enum GenerationManager {
             start: yesterdayAt(7, 0),
             unitSymbol: foodUnitSymbol(),
             units: 1.5,
-            note: "Dry kibble"
+            note: "Dry kibble",
+            attributes: [
+                makeAttribute("foodType", optionInternal: "dry"),
+                makeAttribute("appetiteAmount", optionInternal: "ateAll")
+            ].compactMap { $0 }
         )
         addLog(
             to: bella,
             action: "both",
-            start: yesterdayAt(7, 18)
+            start: yesterdayAt(7, 18),
+            attributes: [
+                makeAttribute("stoolQuality", optionInternal: "normal")
+            ].compactMap { $0 }
         )
         addLog(
             to: bella,
@@ -450,12 +489,19 @@ enum GenerationManager {
             start: todayAt(7, 0),
             unitSymbol: foodUnitSymbol(),
             units: 1.25,
-            note: "Dry kibble"
+            note: "Dry kibble",
+            attributes: [
+                makeAttribute("foodType", optionInternal: "dry"),
+                makeAttribute("appetiteAmount", optionInternal: "ateMost")
+            ].compactMap { $0 }
         )
         addLog(
             to: bella,
             action: "both",
-            start: todayAt(7, 14)
+            start: todayAt(7, 14),
+            attributes: [
+                makeAttribute("stoolQuality", optionInternal: "firm")
+            ].compactMap { $0 }
         )
         addLog(
             to: bella,
@@ -464,7 +510,19 @@ enum GenerationManager {
             end: todayAt(17, 34),
             unitSymbol: walkUnitSymbol(),
             units: 1.0,
-            note: "She sniffed around a lot!"
+            note: "She sniffed around a lot!",
+            liked: true
+        )
+        addLog(
+            to: bella,
+            action: "trainingSession",
+            start: todayAt(18, 30),
+            end: todayAt(18, 45),
+            note: "Working on stay",
+            attributes: [
+                makeAttribute("trainingSkill", text: "Stay"),
+                makeAttribute("trainingOutcome", optionInternal: "great")
+            ].compactMap { $0 }
         )
         addLog(
             to: bella,
@@ -479,7 +537,11 @@ enum GenerationManager {
             action: "feed",
             start: yesterdayAt(8, 0),
             unitSymbol: foodUnitSymbol(),
-            units: 0.9
+            units: 0.9,
+            attributes: [
+                makeAttribute("foodType", optionInternal: "wet"),
+                makeAttribute("appetiteAmount", optionInternal: "ateMost")
+            ].compactMap { $0 }
         )
         addLog(
             to: charlie,
@@ -505,7 +567,11 @@ enum GenerationManager {
             action: "feed",
             start: todayAt(8, 0),
             unitSymbol: foodUnitSymbol(),
-            units: 1.0
+            units: 1.0,
+            attributes: [
+                makeAttribute("foodType", optionInternal: "dry"),
+                makeAttribute("appetiteAmount", optionInternal: "ateAll")
+            ].compactMap { $0 }
         )
         addLog(
             to: charlie,
@@ -518,7 +584,11 @@ enum GenerationManager {
             to: charlie,
             action: "medicine",
             customName: "Heartworm",
-            start: todayAt(20, 0)
+            start: todayAt(20, 0),
+            attributes: [
+                makeAttribute("medicineName", optionInternal: "milbemycinOxime")
+            ].compactMap { $0 },
+            liked: true
         )
         addLog(
             to: charlie,

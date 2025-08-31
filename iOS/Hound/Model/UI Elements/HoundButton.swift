@@ -58,21 +58,21 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
         }
     }
 
-    var textInsets: UIEdgeInsets = .zero {
-        didSet { contentEdgeInsets = textInsets }
-    }
-
-    var customTextInsets: UIEdgeInsets = .init(
+    var textInsets: UIEdgeInsets = .init(
         top: ConstraintConstant.Spacing.contentTightIntraVert,
         left: ConstraintConstant.Spacing.contentIntraHori,
         bottom: ConstraintConstant.Spacing.contentTightIntraVert,
         right: ConstraintConstant.Spacing.contentIntraHori
     ) {
-        didSet { textInsets = shouldInsetText ? customTextInsets : .zero }
+        didSet { updateTextInsets() }
     }
 
     var shouldInsetText: Bool = false {
-        didSet { textInsets = shouldInsetText ? customTextInsets : .zero }
+        didSet { updateTextInsets() }
+    }
+
+    private func updateTextInsets() {
+        contentEdgeInsets = shouldInsetText ? textInsets : .zero
     }
 
     /// Using UIImageView to avoid button recursion/layout issues.
@@ -180,7 +180,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
 
         updateCornerRounding()
         updateScaleImagePointSize()
-        textInsets = shouldInsetText ? customTextInsets : .zero
+        updateTextInsets()
     }
 
     /// Scales SF Symbols via UIButton.Configuration when present; otherwise falls back to per-state config.

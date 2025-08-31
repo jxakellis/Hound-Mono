@@ -232,7 +232,7 @@ class HoundAlertController: HoundViewController {
     private func makeButton(for action: Action) -> HoundButton {
         let button = HoundButton()
         button.setTitle(action.title, for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.smallButton
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.titleLabel?.adjustsFontSizeToFitWidth = true
         
         let uiAction = UIAction { [weak self] _ in
