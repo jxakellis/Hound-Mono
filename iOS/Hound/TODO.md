@@ -18,9 +18,6 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 - TODO BUG if you create a new account transacitons dont link (thats expected), however if you create a new family for a same account, only some link
     - the expiring transaction appears and i can see it, but the renewing one doesnt appear
     
-- swipe to link / unlike
-- delete button in edit log/dog/etc page (bug caused view to not dismiss)
-
 - transactions & linking
     - buy trans
     - delete family and make new one (does it relink?)

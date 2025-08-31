@@ -460,7 +460,6 @@ enum GenerationManager {
             start: yesterdayAt(7, 0),
             unitSymbol: foodUnitSymbol(),
             units: 1.5,
-            note: "Dry kibble",
             attributes: [
                 makeAttribute("foodType", optionInternal: "dry")
             ].compactMap { $0 }
@@ -477,7 +476,6 @@ enum GenerationManager {
             to: bella,
             action: "vaccine",
             start: yesterdayAt(14, 30),
-            note: "Annual check-up",
             attributes: [
                 makeAttribute("vaccineType", optionInternal: "rabies")
             ].compactMap { $0 }
@@ -522,18 +520,17 @@ enum GenerationManager {
             action: "trainingSession",
             start: todayAt(18, 30),
             end: todayAt(18, 45),
-            note: "Working on stay",
+            note: "Worked on stay",
             attributes: [
                 makeAttribute("trainingSkill", text: "Stay"),
                 makeAttribute("trainingOutcome", optionInternal: "great")
             ].compactMap { $0 }
         )
-        addLog(
-            to: bella,
-            action: "treat",
-            start: todayAt(18, 58),
-            note: "After training"
-        )
+//        addLog(
+//            to: bella,
+//            action: "treat",
+//            start: todayAt(18, 58)
+//        )
 
         // Charlie (Yesterday and Today)
         addLog(
@@ -569,48 +566,43 @@ enum GenerationManager {
             to: charlie,
             action: "feed",
             start: todayAt(8, 0),
-            unitSymbol: foodUnitSymbol(),
-            units: 1.0,
+//            unitSymbol: foodUnitSymbol(),
+//            units: 1.0,
             attributes: [
                 makeAttribute("foodType", optionInternal: "dry"),
                 makeAttribute("appetiteAmount", optionInternal: "ateAll")
             ].compactMap { $0 }
         )
-        addLog(
-            to: charlie,
-            action: "water",
-            start: todayAt(12, 11),
-            unitSymbol: "cup",
-            units: 1.75
-        )
-        addLog(
-            to: charlie,
-            action: "medicine",
-            customName: "Heartworm",
-            start: todayAt(20, 0),
-            unitSymbol: "pill",
-            units: 1,
-            attributes: [
-                makeAttribute("medicineName", optionInternal: "milbemycinOxime")
-            ].compactMap { $0 },
-            liked: true
-        )
+//        addLog(
+//            to: charlie,
+//            action: "water",
+//            start: todayAt(12, 11),
+//            unitSymbol: "cup",
+//            units: 1.75
+//        )
+//        addLog(
+//            to: charlie,
+//            action: "medicine",
+//            customName: "Heartworm",
+//            start: todayAt(20, 0),
+//            liked: true
+//        )
         addLog(
             to: charlie,
             action: "both",
             start: todayAt(18, 42),
             attributes: [
-                makeAttribute("stoolQuality", optionInternal: "loose")
+                makeAttribute("stoolQuality", optionInternal: "firm")
             ].compactMap { $0 }
         )
-        addLog(
-            to: charlie,
-            action: "walk",
-            start: todayAt(18, 0),
-            end: todayAt(18, 28),
-            unitSymbol: walkUnitSymbol(),
-            units: 1.2
-        )
+//        addLog(
+//            to: charlie,
+//            action: "walk",
+//            start: todayAt(18, 0),
+//            end: todayAt(18, 28),
+//            unitSymbol: walkUnitSymbol(),
+//            units: 1.2
+//        )
 
         // --- 5. Compose manager ---
         let manager = DogManager()
