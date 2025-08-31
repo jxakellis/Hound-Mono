@@ -185,6 +185,11 @@ class HoundAlertController: HoundViewController {
         contentStack.snp.makeConstraints { make in
             make.edges.equalTo(scrollView.contentLayoutGuide)
             make.width.equalTo(scrollView.frameLayoutGuide)
+            // Ensure the alert view hugs its content when the content's height
+            // is smaller than the available space. When the content grows
+            // beyond the maximum height, this low-priority constraint will be
+            // broken, allowing the scroll view to scroll.
+            make.height.equalTo(scrollView.frameLayoutGuide).priority(.low)
         }
     }
     
