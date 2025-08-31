@@ -1116,5 +1116,72 @@ ALTER TABLE `dogReminders`
 ALTER TABLE `dogTriggers`
   ADD INDEX `dt_IX_triggerCreated` (`triggerCreated`),
   ADD INDEX `dt_IX_triggerLastModified` (`triggerLastModified`);
-  
  
+ 
+ -- changes to sub
+  -- changes to sub
+  -- changes to sub
+ 
+ALTER TABLE users CHANGE COLUMN userIdentifier appleSub varchar(64) DEFAULT NULL;
+ALTER TABLE users CHANGE COLUMN sub googleSub char(21) DEFAULT NULL;
+
+ALTER TABLE users
+  DROP INDEX u_UN_userIdentifier,
+  DROP INDEX u_UN_sub;
+ALTER TABLE users
+  ADD UNIQUE KEY u_UN_appleSub (appleSub),
+  ADD UNIQUE KEY u_UN_googleSub (googleSub);
+ 
+ 
+ 
+ -- num queries
+  -- num queries
+  -- num queries
+ 
+ ALTER TABLE `previousRequests` ADD COLUMN IF NOT EXISTS `numberOfQueries` SMALLINT UNSIGNED NULL AFTER `responseBody`;
+  
+ALTER TABLE developmentHound.familyMembers DROP FOREIGN KEY fm_FK_familyId_families;
+ALTER TABLE developmentHound.familyMembers ADD CONSTRAINT fm_FK_familyId_families FOREIGN KEY (familyId) REFERENCES developmentHound.families(familyId) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE developmentHound.familyMembers DROP FOREIGN KEY fm_FK_userId_users;
+ALTER TABLE developmentHound.familyMembers ADD CONSTRAINT fm_FK_userId_users FOREIGN KEY (userId) REFERENCES developmentHound.users(userId) ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+-- Update: only when a newer child timestamp exists
+-- Update: only when a newer child timestamp exists
+-- Update only when a newer child timestamp exists (no CTE)
+UPDATE dogs d
+JOIN (
+  SELECT d.dogUUID,
+         GREATEST(lm.max_log_ts, rm.max_reminder_ts, tm.max_trigger_ts) AS latest_child_ts
+  FROM dogs d
+  LEFT JOIN (
+    SELECT dogUUID, MAX(COALESCE(logLastModified, logCreated)) AS max_log_ts
+    FROM dogLogs
+    GROUP BY dogUUID
+  ) AS lm ON lm.dogUUID = d.dogUUID
+  LEFT JOIN (
+    SELECT dogUUID, MAX(COALESCE(reminderLastModified, reminderCreated)) AS max_reminder_ts
+    FROM dogReminders
+    GROUP BY dogUUID
+  ) AS rm ON rm.dogUUID = d.dogUUID
+  LEFT JOIN (
+    SELECT dogUUID, MAX(COALESCE(triggerLastModified, triggerCreated)) AS max_trigger_ts
+    FROM dogTriggers
+    GROUP BY dogUUID
+  ) AS tm ON tm.dogUUID = d.dogUUID
+) AS c ON c.dogUUID = d.dogUUID
+SET d.dogLastModified = c.latest_child_ts
+WHERE d.dogIsDeleted = 0
+  AND c.latest_child_ts IS NOT NULL
+  AND (d.dogLastModified IS NULL OR c.latest_child_ts > d.dogLastModified);
+ 
+ 
+ 
+ -- logAttributeType
+UPDATE logAttributeType
+SET readableValue = 'Outcome'
+WHERE internalValue = 'trainingOutcome';
+
+
+

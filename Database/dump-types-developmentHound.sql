@@ -141,7 +141,7 @@ INSERT INTO `logAttributeType` VALUES
 (4,'vaccineType','Vaccine Type','option',40),
 (5,'medicineName','Medicine Type','option',50),
 (6,'appetiteAmount','Appetite','option',90),
-(7,'trainingOutcome','Training Outcome','option',130);
+(7,'trainingOutcome','Outcome','option',130);
 /*!40000 ALTER TABLE `logAttributeType` ENABLE KEYS */;
 UNLOCK TABLES;
 
