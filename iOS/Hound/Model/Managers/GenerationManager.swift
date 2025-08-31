@@ -8,6 +8,191 @@
 
 import Foundation
 
+/*
+ GENERATION REFERENCE MAP
+ ------------------------
+
+ Source: developmentHound (MariaDB 10.6) – tables: logActionType, reminderActionType,
+ logUnitType, logAttributeType, logAttributeOption
+
+ ───────────────────────────────────────────────────────────────────────────────────────────────
+ LOG ACTION TYPES (table: logActionType)
+ id | internalValue     | readableValue         | emoji | sort | allowsCustom
+ ---|-------------------|-----------------------|-------|------|-------------
+  1 | feed              | Feed                  | 🍗    |   5  | 0
+ 21 | didNotEat         | Didn't Eat            | 🍽️    |   7  | 0
+  2 | water             | Fresh Water           | 🚰    |  10  | 0
+  3 | treat             | Treat                 | 🦴    |  15  | 0
+  4 | pee               | Pee                   | 💦    |  20  | 0
+  5 | poo               | Poo                   | 💩    |  25  | 0
+  6 | both              | Pee & Poo             | 🧻    |  30  | 0
+  7 | neither           | Didn't Go Potty       | 🚫    |  35  | 0
+  8 | accident          | Accident              | 🚨    |  40  | 0
+  9 | walk              | Walk                  | 🦮    |  45  | 0
+ 10 | brush             | Brush                 | 💈    |  50  | 0
+ 11 | bathe             | Bathe                 | 🛁    |  55  | 0
+ 12 | medicine          | Medicine              | 💊    |  60  | 1
+ 13 | vaccine           | Vaccine               | 💉    |  65  | 1
+ 14 | weight            | Weight                | ⚖️    |  70  | 0
+ 15 | wakeUp            | Wake Up               | ☀️    |  75  | 0
+ 16 | sleep             | Sleep                 | 💤    |  80  | 0
+ 17 | crate             | Crate                 | 🏡    |  85  | 0
+ 18 | trainingSession   | Training Session      | 🎓    |  90  | 1
+ 19 | doctor            | Doctor Visit          | 🩺    |  95  | 1
+ 20 | custom            | Custom                | 📝    | 100  | 1
+
+ ───────────────────────────────────────────────────────────────────────────────────────────────
+ REMINDER ACTION TYPES (table: reminderActionType)
+ id | internalValue      | readableValue     | emoji | sort | allowsCustom
+ ---|--------------------|-------------------|-------|------|-------------
+  1 | feed               | Feed              | 🍗    |   5  | 0
+  2 | water              | Fresh Water       | 🚰    |  10  | 0
+  3 | potty              | Potty             | 🚽    |  15  | 0
+  4 | walk               | Walk              | 🦮    |  20  | 0
+  5 | brush              | Brush             | 💈    |  25  | 0
+  6 | bathe              | Bathe             | 🛁    |  28  | 0
+  7 | medicine           | Medicine          | 💊    |  30  | 1
+  8 | sleep              | Sleep             | 💤    |  35  | 0
+  9 | trainingSession    | Training Session  | 🎓    |  40  | 1
+ 10 | doctor             | Doctor Visit      | 🩺    |  45  | 1
+ 11 | custom             | Custom            | 📝    |  50  | 1
+ 
+ ───────────────────────────────────────────────────────────────────────────────────────────────
+ LOG UNIT TYPES (table: logUnitType)
+ id | unitSymbol | readableValue | sort | system (I/M) | dimension (mass/vol/len)
+ ---|-----------|---------------|------|---------------|--------------------------
+  1 | mg        | milligram     |  1   | M             | mass
+  2 | g         | gram          |  2   | M             | mass
+  3 | oz        | ounce         |  3   | I             | mass
+  4 | lb        | pound         |  4   | I             | mass
+  5 | kg        | kilogram      |  5   | M             | mass
+  6 | mL        | milliliter    |  6   | M             | volume
+  7 | tsp       | teaspoon      |  7   | I             | volume
+  8 | tbsp      | tablespoon    |  8   | I             | volume
+  9 | fl oz     | fluid ounce   |  9   | I             | volume
+ 10 | cup       | cup           | 10   | I             | volume
+ 11 | L         | liter         | 11   | M             | volume
+ 12 | km        | kilometer     | 12   | M             | length
+ 13 | mi        | mile          | 13   | I             | length
+ 14 | pill      | pill          | 14   | I+M           | —
+ 15 | treat     | treat         | 15   | I+M           | —
+ 16 | calorie   | calorie       | 16   | I+M           | —
+
+ ───────────────────────────────────────────────────────────────────────────────────────────────
+ LOG ATTRIBUTE TYPES (table: logAttributeType)
+ id | internalValue    | readableValue     | valueType | sort
+ ---|------------------|-------------------|-----------|-----
+  1 | stoolQuality     | Stool Quality     | option    | 10
+  2 | foodType         | Food Type         | option    | 20
+  3 | trainingSkill    | Training Skill    | text      | 30
+  4 | vaccineType      | Vaccine Type      | option    | 40
+  5 | medicineName     | Medicine Type     | option    | 50
+  6 | appetiteAmount   | Appetite          | option    | 90
+  7 | trainingOutcome  | Training Outcome  | option    | 130
+
+ ───────────────────────────────────────────────────────────────────────────────────────────────
+ LOG ATTRIBUTE OPTIONS (table: logAttributeOption)
+ (Grouped by attribute type’s internalValue; each row: optionId | internalValue → readableValue | sort)
+
+ • stoolQuality (id:1)
+   1 | watery      → Watery                 | 10
+   2 | loose       → Loose                  | 20
+   3 | normal      → Normal                 | 30
+   4 | firm        → Firm                   | 40
+   5 | hard        → Hard/Constipated       | 50
+
+ • foodType (id:2)
+   6 | dry         → Dry                    | 10
+   7 | wet         → Wet                    | 20
+   8 | fresh       → Fresh                  | 30
+   9 | raw         → Raw                    | 40
+  10 | homeCooked  → Home-cooked            | 50
+
+ • vaccineType (id:4)  (subset shown for brevity—full list in dump)
+  11 | adenovirus              → Adenovirus (CAV-2 / Hepatitis)         | 10
+  12 | bordetella              → Bordetella (Kennel Cough)               | 20
+  13 | influenzaH3N2           → Canine Influenza (H3N2)                 | 30
+  14 | influenzaH3N8           → Canine Influenza (H3N8)                 | 40
+  15 | influenzaBivalent       → Canine Influenza (H3N2/H3N8) - Bivalent | 50
+  16 | dappCombo               → DAPP (Distemper/Adenovirus/Parvo/PI)    | 60
+  17 | dappLeptoCombo          → DA2PP + Leptospirosis (5-in-1 / 6-in-1) | 70
+  18 | distemper               → Distemper (CDV)                         | 80
+  19 | kennelCoughCombo        → KC combo (Bordetella + PI ± CAV-2)      | 90
+  20 | leptospirosis           → Leptospirosis                           | 100
+  21 | lyme                    → Lyme (Borrelia)                         | 110
+  22 | parainfluenza           → Parainfluenza (CPiV)                    | 120
+  23 | parvovirus              → Parvovirus (CPV)                        | 130
+  24 | rabies                  → Rabies                                  | 140
+  25 | rattlesnakeCrotalusAtrox→ Rattlesnake toxoid (C. atrox)           | 150
+
+ • medicineName (id:5)
+   26 | afoxolaner              → Afoxolaner (NexGard)                  | 10
+   27 | amoxicillinClavulanate  → Amoxicillin/Clavulanate (Clavamox)    | 20
+   28 | benazepril              → Benazepril                           | 30
+   29 | carprofen               → Carprofen (Rimadyl)                  | 40
+   30 | cefpodoxime             → Cefpodoxime                          | 50
+   31 | cephalexin              → Cephalexin                           | 60
+   32 | claro                   → Claro (ear)                          | 70
+   33 | clindamycin             → Clindamycin                          | 80
+   34 | cyclosporine            → Cyclosporine                         | 90
+   35 | deracoxib               → Deracoxib (Deramaxx)                 | 100
+   36 | doxycycline             → Doxycycline                          | 110
+   37 | enalapril               → Enalapril                            | 120
+   38 | enrofloxacin            → Enrofloxacin (Baytril)                | 130
+   39 | firocoxib               → Firocoxib (Previcox)                 | 140
+   40 | fluoxetine              → Fluoxetine (Prozac)                  | 150
+   41 | gabapentin              → Gabapentin                           | 160
+   42 | fluralaner              → Fluralaner (Bravecto)                | 170
+   43 | gentamicin              → Gentamicin (ear)                     | 180
+   44 | griseofulvin            → Griseofulvin                         | 190
+   45 | ivermectin              → Ivermectin                           | 200
+   46 | insulinNPH              → Insulin (NPH)                        | 210
+   47 | insulinVetsulin         → Insulin (Vetsulin/Lente)             | 220
+   48 | ketoconazole            → Ketoconazole                         | 230
+   49 | lactulose               → Lactulose                            | 240
+   50 | leflunomide             → Leflunomide                          | 250
+   51 | levothyroxine           → Levothyroxine                        | 260
+   52 | lokivetmab              → Lokivetmab (Cytopoint)               | 270
+   53 | lotilaner               → Lotilaner (Credelio)                 | 280
+   54 | maropitant              → Maropitant (Cerenia)                 | 290
+   55 | meloxicam               → Meloxicam (Metacam)                  | 300
+   56 | metoclopramide          → Metoclopramide                       | 310
+   57 | metronidazole           → Metronidazole                        | 320
+   58 | milbemycinOxime         → Milbemycin Oxime (Interceptor)       | 330
+   59 | mometamax               → Mometamax (ear)                      | 340
+   60 | moxidectin              → Moxidectin                           | 350
+   61 | oclacitinib             → Oclacitinib (Apoquel)                | 360
+   62 | omeprazole              → Omeprazole                           | 370
+   63 | ondansetron             → Ondansetron                          | 380
+   64 | osurnia                 → Osurnia (ear)                        | 390
+   65 | phenobarbital           → Phenobarbital                        | 400
+   66 | pimobendan              → Pimobendan (Vetmedin)                | 410
+   67 | potassiumBromide        → Potassium Bromide                    | 420
+   68 | praziquantel            → Praziquantel                         | 430
+   69 | pyrantelPamoate         → Pyrantel Pamoate                     | 440
+   70 | sarolaner               → Sarolaner (Simparica)                | 450
+   71 | selamectin              → Selamectin (Revolution)              | 460
+   72 | spinosad                → Spinosad (Comfortis)                 | 470
+   73 | spironolactone          → Spironolactone                       | 480
+   74 | sucralfate              → Sucralfate                           | 490
+   75 | trazodone               → Trazodone                            | 500
+   76 | trimethoprimSulfamethoxazole → Trimethoprim-Sulfamethoxazole   | 510
+
+ • appetiteAmount (id:6)
+  77 | ateAll      → Ate all                  | 10
+  78 | ateMost     → Ate most (~75%)          | 20
+  79 | ateSome     → Ate some (25–50%)        | 30
+  80 | pickedAt    → Picked at (<25%)         | 40
+  81 | refused     → Refused                  | 50
+
+ • trainingOutcome (id:7)
+  82 | great       → Great                    | 10
+  83 | good        → Good                     | 20
+  84 | someProgress→ Some progress            | 30
+  85 | struggled   → Struggled                | 40
+  86 | refused     → Refused                  | 50
+*/
+
 enum GenerationManager {
     private static func generateRandomAlphanumericString(ofLength: Int) -> String {
         let characters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
