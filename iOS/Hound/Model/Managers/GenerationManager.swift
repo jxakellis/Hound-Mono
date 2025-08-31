@@ -462,8 +462,7 @@ enum GenerationManager {
             units: 1.5,
             note: "Dry kibble",
             attributes: [
-                makeAttribute("foodType", optionInternal: "dry"),
-                makeAttribute("appetiteAmount", optionInternal: "ateAll")
+                makeAttribute("foodType", optionInternal: "dry")
             ].compactMap { $0 }
         )
         addLog(
@@ -505,11 +504,8 @@ enum GenerationManager {
         )
         addLog(
             to: bella,
-            action: "both",
-            start: todayAt(7, 14),
-            attributes: [
-                makeAttribute("stoolQuality", optionInternal: "firm")
-            ].compactMap { $0 }
+            action: "pee",
+            start: todayAt(7, 14)
         )
         addLog(
             to: bella,
@@ -547,8 +543,7 @@ enum GenerationManager {
             unitSymbol: foodUnitSymbol(),
             units: 0.9,
             attributes: [
-                makeAttribute("foodType", optionInternal: "wet"),
-                makeAttribute("appetiteAmount", optionInternal: "ateMost")
+                makeAttribute("foodType", optionInternal: "wet")
             ].compactMap { $0 }
         )
         addLog(
@@ -602,8 +597,11 @@ enum GenerationManager {
         )
         addLog(
             to: charlie,
-            action: "pee",
-            start: todayAt(18, 42)
+            action: "both",
+            start: todayAt(18, 42),
+            attributes: [
+                makeAttribute("stoolQuality", optionInternal: "loose")
+            ].compactMap { $0 }
         )
         addLog(
             to: charlie,
