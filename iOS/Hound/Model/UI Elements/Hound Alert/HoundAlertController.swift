@@ -59,7 +59,13 @@ class HoundAlertController: HoundViewController {
         view.applyStyle(.borderLabel)
         return view
     }()
-    
+
+    private let scrollView: HoundScrollView = {
+        let scrollView = HoundScrollView()
+        scrollView.onlyScrollIfBigger()
+        return scrollView
+    }()
+
     private let contentStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
@@ -152,7 +158,8 @@ class HoundAlertController: HoundViewController {
         super.addSubViews()
         view.addSubview(dimmingView)
         view.addSubview(alertView)
-        alertView.addSubview(contentStack)
+        alertView.addSubview(scrollView)
+        scrollView.addSubview(contentStack)
     }
     
     override func setupConstraints() {
@@ -161,17 +168,23 @@ class HoundAlertController: HoundViewController {
         dimmingView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
-        
+
         alertView.snp.makeConstraints { make in
             make.centerY.equalTo(view.snp.centerY)
             make.centerX.equalTo(view.snp.centerX)
+            make.verticalEdges.lessThanOrEqualTo(view.safeAreaLayoutGuide.snp.verticalEdges).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.width.greaterThanOrEqualTo(view.snp.width).multipliedBy(Constant.Constraint.Alert.minWidthMultiplier)
             make.width.lessThanOrEqualTo(view.snp.width).multipliedBy(Constant.Constraint.Alert.maxWidthMultiplier)
         }
-        
-        contentStack.snp.makeConstraints { make in
+
+        scrollView.snp.makeConstraints { make in
             make.verticalEdges.equalTo(alertView.snp.verticalEdges).inset(Constant.Constraint.Spacing.absoluteVertInset * 2.0)
             make.horizontalEdges.equalTo(alertView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
+
+        contentStack.snp.makeConstraints { make in
+            make.edges.equalTo(scrollView.contentLayoutGuide)
+            make.width.equalTo(scrollView.frameLayoutGuide)
         }
     }
     
