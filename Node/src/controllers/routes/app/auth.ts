@@ -1,6 +1,6 @@
 import express from 'express';
 import { formatDict, formatUnknownString } from '../../../main/format/formatObject.js';
-import { getTokens } from '../../get/auth/getToken.js';
+import { getRefreshToken } from '../../get/auth/getToken.js';
 import { DatabasePools, getPoolConnection } from '../../../main/database/databaseConnections.js';
 import { HoundError, ERROR_CODES } from '../../../main/config/errors.js';
 import { revokeAllTokensForUser, revokeSingleTokensForUser, rotateRefreshToken } from '../../../controllers/update/auth/updateToken.js';
@@ -98,13 +98,13 @@ async function postRefresh(req: express.Request, res: express.Response): Promise
       throw new HoundError('databaseConnection missing', postRefresh, ERROR_CODES.VALUE.MISSING);
     }
 
-    const token = (await getTokens(databaseConnection, refreshToken)).safeIndex(0);
+    const token = await getRefreshToken(databaseConnection, refreshToken);
 
-    if (token === undefined) {
+    if (token === undefined || token === null) {
       throw new HoundError('session invalid', postRefresh, ERROR_CODES.PERMISSION.INVALID.SESSION);
     }
 
-    if (token.revokedAt !== null) {
+    if (token.revokedAt !== null && token.revokedAt !== undefined) {
       const generalPoolConnection = await getPoolConnection(DatabasePools.general);
       try {
         await revokeAllTokensForUser(generalPoolConnection, token.userId);

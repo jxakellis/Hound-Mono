@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import type { ResultSetHeader } from 'mysql2';
 import type { Queryable } from '../../../main/types/Queryable.js';
 import { databaseQuery } from '../../../main/database/databaseQuery.js';
