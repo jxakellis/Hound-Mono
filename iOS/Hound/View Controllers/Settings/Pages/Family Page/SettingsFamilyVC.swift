@@ -184,7 +184,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
                             return
                         }
                         PersistenceManager.clearStorageToRejoinFamily()
-                        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(destination: ServerSyncVC.self, check: ServerFamilyIntroductionVC.self)
+                        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerFamilyIntroductionVC.self)
                     }
                 }
             }
@@ -207,7 +207,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
                             return
                         }
                         PersistenceManager.clearStorageToRejoinFamily()
-                        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(destination: ServerSyncVC.self, check: ServerFamilyIntroductionVC.self)
+                        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerFamilyIntroductionVC.self)
                     }
                 }
             }

@@ -5,6 +5,7 @@ NOTIFICATION ACTIONS
 DOUBLE TAP TO LIKE/UNLIKE
 SWIPE TO LIKE/UNLIKE
 CUSTOM ALERT UI
+24 HOUR TIME/CLOCK SETTING
 
 SERVER SIDE APPLE ID VERIFICATION
 BATCH LOG UPDATES
@@ -29,9 +30,6 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
     - make sure that ui and everything updates as expected and we dont get mismatch errors
     
 # WIP
-- 24 HOUR TIME/CLOCK SETTING
-    - ability to toggle 24-hour display in settings
-    - apply consistently across reminders, logs, and analytics
 - INFO BUBBLES FOR NEW FEATURES
 
 ---

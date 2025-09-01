@@ -236,7 +236,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
                         sender.selectedSegmentIndex = previousIndex
                         return
                     }
-                    PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(destination: ServerSyncVC.self, check: ServerSyncVC.self)
+                    PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self)
                 }
             }
         }

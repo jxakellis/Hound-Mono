@@ -209,7 +209,7 @@ final class SettingsAccountVC: HoundScrollViewController {
                     }
                     
                     PersistenceManager.clearStorageToReloginToAccount()
-                    PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(destination: ServerSyncVC.self, check: ServerLoginIntroductionVC.self)
+                    PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
                 }
             }
         }
@@ -239,7 +239,7 @@ final class SettingsAccountVC: HoundScrollViewController {
                     }
                     
                     PersistenceManager.clearStorageToReloginToAccount()
-                    PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(destination: ServerSyncVC.self, check: ServerLoginIntroductionVC.self)
+                    PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
                 }
             }
         }

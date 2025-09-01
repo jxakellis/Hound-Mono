@@ -429,6 +429,6 @@ enum AuthManager: UserDefaultPersistable {
     
     private static func forceUserToReLogin() {
         PersistenceManager.clearStorageToReloginToAccount()
-        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(destination: ServerSyncVC.self, check: ServerLoginIntroductionVC.self)
+        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
     }
 }

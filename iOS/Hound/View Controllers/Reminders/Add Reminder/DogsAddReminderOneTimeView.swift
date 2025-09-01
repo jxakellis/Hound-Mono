@@ -52,11 +52,10 @@ final class DogsAddReminderOneTimeView: HoundView {
     }
 
     var descriptionLabelText: String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .long
-        formatter.timeStyle = .short
-        formatter.timeZone = currentTimeZone
-        let dateString = formatter.string(from: oneTimeDatePicker.date)
+        let dateString = oneTimeDatePicker.date.houndFormatted(
+            .formatStyle(date: .long, time: .shortened),
+            displayTimeZone: currentTimeZone
+        )
         return "Reminder will sound once on \(dateString) then automatically delete"
     }
 

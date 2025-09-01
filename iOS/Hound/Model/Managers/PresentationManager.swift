@@ -296,21 +296,21 @@ final class PresentationManager {
     return result
 }
     
-    /// Dismiss back to `Destination` unless a `Check` appears first in the presenting chain (barrier).
-    /// If `Destination` is not found and `Check` is not encountered, a new `Destination` is enqueued.
+    /// Dismiss back to `target` unless a `barrier` appears first in the presenting chain.
+    /// If `target` is not found and `barrier` is not encountered, a new `target` is enqueued.
     /// `completion` is called when the final dismiss or enqueue path finishes.
-    func dismissToViewControllerIfNotPresentingOrQueued<Destination: UIViewController, Check: UIViewController>(
-        destination: Destination.Type,
-        check: Check.Type,
+    func dismissToViewControllerIfNotPresentingOrQueued<Target: UIViewController>(
+        target _: Target.Type,
+        barrier barrierType: UIViewController.Type? = nil,
         animated: Bool = true,
         completion: (() -> Void)? = nil
     ) {
         onMain {
             _ = self.presenterStack.clean()
             
-            // Fast-path: if Destination is already the one being shown or queued, we're done.
-            if self.currentPresentedViewController is Destination { completion?(); return }
-            if self.isViewControllerEnqueued(Destination.self) { completion?(); return }
+            // Fast-path: if the target is already being shown or queued, we're done.
+            if self.currentPresentedViewController is Target { completion?(); return }
+            if self.isViewControllerEnqueued(Target.self) { completion?(); return }
             
             // Pick a stable anchor to start the upward walk:
             // - If an alert is on top, use its presenter (alerts can report nil presenters during transitions).
@@ -330,32 +330,38 @@ final class PresentationManager {
             }()
             
             guard let startVC = anchor else {
-                // No visible stack—just ensure Destination exists.
-                self.enqueue(Destination.init(), forceToFront: true)
+                // No visible stack—just ensure the target exists.
+                self.enqueue(Target.init(), forceToFront: true)
                 completion?()
                 return
             }
             
             // Walk the modal chain upward to find the first match (closest to the top).
             var walker: UIViewController? = startVC
-            var firstDestination: UIViewController?
-            var firstCheck: UIViewController?
-            
+            var firstTarget: UIViewController?
+            var firstBarrier: UIViewController?
+
             while let cur = walker {
                 // barrier encountered first → stop scanning
-                if firstCheck == nil, cur is Check { firstCheck = cur; break }
-                if firstDestination == nil, cur is Destination { firstDestination = cur; break }
+                if firstBarrier == nil, let barrierType = barrierType, cur.isKind(of: barrierType) {
+                    firstBarrier = cur
+                    break
+                }
+                if firstTarget == nil, cur is Target {
+                    firstTarget = cur
+                    break
+                }
                 walker = cur.presentingViewController
             }
-            
-            // If the barrier (Check) is found first → do nothing (do not dismiss it).
-            if firstCheck != nil {
+
+            // If the barrier is found first → do nothing (do not dismiss it).
+            if firstBarrier != nil {
                 completion?()
                 return
             }
-            
-            // If Destination found first → dismiss from that ancestor to reveal it.
-            if let destAncestor = firstDestination {
+
+            // If target found first → dismiss from that ancestor to reveal it.
+            if let destAncestor = firstTarget {
                 // If a transition is in-flight, chain after it to avoid racing UIKit.
                 if let coord = startVC.transitionCoordinator {
                     coord.animate(alongsideTransition: nil) { [weak destAncestor] _ in
@@ -368,8 +374,8 @@ final class PresentationManager {
                 return
             }
             
-            // Neither found (no barrier and no existing Destination) → create one.
-            self.enqueue(Destination.init(), forceToFront: true)
+            // Neither found (no barrier and no existing target) → create one.
+            self.enqueue(Target.init(), forceToFront: true)
             completion?()
         }
     }
@@ -631,12 +637,12 @@ extension PresentationManager {
     
     static func isViewControllerEnqueued<T: UIViewController>(_: T.Type) -> Bool { shared.isViewControllerEnqueued(T.self) }
     
-    static func dismissToViewControllerIfNotPresentingOrQueued<Destination: UIViewController, Check: UIViewController>(
-        destination: Destination.Type,
-        check: Check.Type,
+    static func dismissToViewControllerIfNotPresentingOrQueued<Target: UIViewController>(
+        target: Target.Type,
+        barrier: UIViewController.Type? = nil,
         completion: (() -> Void)? = nil
     ) {
-        shared.dismissToViewControllerIfNotPresentingOrQueued(destination: destination, check: check, completion: completion)
+        shared.dismissToViewControllerIfNotPresentingOrQueued(target: target, barrier: barrier, completion: completion)
     }
     
     static func enqueueViewController(_ vc: UIViewController, forceToFront: Bool = false) { shared.enqueueViewController(vc, forceToFront: forceToFront) }
