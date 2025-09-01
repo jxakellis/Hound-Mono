@@ -41,6 +41,7 @@ final class TimeZoneMonitor {
             HoundLogger.general.error("TimeZoneMonitor.updateDeviceTimeZoneOnServer: Unable to send time zone to server")
             return
         }
+        // device time zone is a calculated property so it already updated itself locally. just need to send to server
         let body: JSONRequestBody = [
             Constant.Key.userConfigurationDeviceTimeZone.rawValue: .string(UserConfiguration.deviceTimeZone.identifier)
         ]

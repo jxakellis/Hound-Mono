@@ -380,22 +380,10 @@ final class UserConfiguration: UserDefaultPersistable {
     static var isHapticsEnabled: Bool = defaultIsHapticsEnabled
 
     private static var defaultUsesDeviceTimeZone: Bool = true
-    static var usesDeviceTimeZone: Bool = defaultUsesDeviceTimeZone {
-        didSet {
-            if oldValue != usesDeviceTimeZone {
-                NotificationCenter.default.post(name: .didUpdateUserTimeZone, object: nil)
-            }
-        }
-    }
+    static var usesDeviceTimeZone: Bool = defaultUsesDeviceTimeZone
 
     private static var defaultUserTimeZone: TimeZone?
-    static var userTimeZone: TimeZone? = defaultUserTimeZone {
-        didSet {
-            if oldValue != userTimeZone {
-                NotificationCenter.default.post(name: .didUpdateUserTimeZone, object: nil)
-            }
-        }
-    }
+    static var userTimeZone: TimeZone? = defaultUserTimeZone
 
     static var deviceTimeZone: TimeZone {
         TimeZone.autoupdatingCurrent
