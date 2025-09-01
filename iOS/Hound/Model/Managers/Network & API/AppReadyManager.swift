@@ -9,24 +9,37 @@
 import UIKit
 
 final class AppReadyManager {
-    private static var tasks: [() -> Void] = []
+    private struct QueuedTask {
+        let requireActive: Bool
+        let task: () -> Void
+    }
+
+    private static var tasks: [QueuedTask] = []
     private static var isObservingAppActive = false
     private static var connectivityObservation: NSKeyValueObservation?
     private static var determinationObservation: NSKeyValueObservation?
 
-    static func performWhenReady(_ task: @escaping () -> Void) {
+    static func performWhenReady(requireActive: Bool = true, _ task: @escaping () -> Void) {
         // UIApplication.applicationState must be used from main thread only
         DispatchQueue.main.async {
-            guard UIApplication.shared.applicationState == .active,
-                  NetworkManager.shared.hasDeterminedConnectivity,
-                  NetworkManager.shared.isConnected else {
+            guard isReady(requireActive: requireActive) else {
                 HoundLogger.apiRequest.warning("AppReadyTaskQueue.performWhenReady: App not ready, queuing task")
-                tasks.append(task)
+                tasks.append(QueuedTask(requireActive: requireActive, task: task))
                 startObserving()
                 return
             }
             task()
         }
+    }
+
+    private static func isReady(requireActive: Bool) -> Bool {
+        if requireActive {
+            return UIApplication.shared.applicationState == .active &&
+                NetworkManager.shared.hasDeterminedConnectivity &&
+                NetworkManager.shared.isConnected
+        }
+        return NetworkManager.shared.hasDeterminedConnectivity &&
+            NetworkManager.shared.isConnected
     }
 
     private static func startObserving() {
@@ -48,21 +61,35 @@ final class AppReadyManager {
 
     @objc private static func handleStateOrConnectivityChange() {
         DispatchQueue.main.async {
-            guard UIApplication.shared.applicationState == .active,
-                  NetworkManager.shared.hasDeterminedConnectivity,
+            guard NetworkManager.shared.hasDeterminedConnectivity,
                   NetworkManager.shared.isConnected else { return }
 
-            HoundLogger.apiRequest.warning("AppReadyTaskQueue.handleStateOrConnectivityChange: App is now active and connected, executing \(tasks.count) tasks immediately")
-            let queued = tasks
-            tasks.removeAll()
-            queued.forEach { $0() }
+            var remaining: [QueuedTask] = []
+            var executing: [QueuedTask] = []
 
-            NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
-            connectivityObservation?.invalidate()
-            determinationObservation?.invalidate()
-            connectivityObservation = nil
-            determinationObservation = nil
-            isObservingAppActive = false
+            for task in tasks {
+                if task.requireActive && UIApplication.shared.applicationState != .active {
+                    remaining.append(task)
+                }
+                else {
+                    executing.append(task)
+                }
+            }
+
+            guard executing.isEmpty == false else { return }
+
+            HoundLogger.apiRequest.warning("AppReadyTaskQueue.handleStateOrConnectivityChange: App/network ready, executing \(executing.count) tasks immediately")
+            executing.forEach { $0.task() }
+            tasks = remaining
+
+            if tasks.isEmpty {
+                NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+                connectivityObservation?.invalidate()
+                determinationObservation?.invalidate()
+                connectivityObservation = nil
+                determinationObservation = nil
+                isObservingAppActive = false
+            }
         }
     }
 }

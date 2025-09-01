@@ -54,8 +54,8 @@ enum DataTaskManager {
 
     /// Attempts to send the dataTask at index 0 of the taskQueue. If the app has sent too many requests in a given time frame, then delays the next requests until
     private static func startTask() {
-        // If API calls are made when the app isn't ready (active and connected), we will have pathing errors to the internet which are hard to pick up with NetworkMonitor
-        AppReadyManager.performWhenReady {
+        // Ensure network connectivity is established before starting tasks to avoid pathing errors.
+        AppReadyManager.performWhenReady(requireActive: false) {
             // startTask already triggered a delay to avoid the rate limit. Wait for that to return
             guard isDelayInProgress == false else {
                 return
