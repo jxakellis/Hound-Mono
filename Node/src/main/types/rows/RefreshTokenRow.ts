@@ -2,7 +2,6 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { formatDict, formatUnknownString } from '../../format/formatObject.js';
 import { ENV } from '../../config/env.js';
-import { DURATION } from '../../config/constants.js';
 
 const refreshTokenColumns = `
 rt.refreshTokenId,
