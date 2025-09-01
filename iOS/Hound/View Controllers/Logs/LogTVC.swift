@@ -9,8 +9,6 @@
 import SnapKit
 import UIKit
 
-// TODO BUG if swipe to delete log, app crashs
-
 protocol LogTVCDelegate: AnyObject {
     func didUpdateLogLikes(sender: Sender, dogUUID: UUID, log: Log)
     func shouldShowLogLikes(log: Log)
