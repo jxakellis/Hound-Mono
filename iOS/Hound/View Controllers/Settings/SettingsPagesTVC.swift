@@ -8,6 +8,13 @@
 
 import UIKit
 
+enum SettingsSection: String, CaseIterable {
+    case preferences = "Preferences"
+    case links = "Links"
+
+    var title: String { rawValue }
+}
+
 enum SettingsPages: String, CaseIterable {
     case account = "Account"
     case family = "Family"
@@ -22,6 +29,23 @@ enum SettingsPages: String, CaseIterable {
     case eula = "EULA"
     case privacyPolicy = "Privacy Policy"
     case termsAndConditions = "Terms and Conditions"
+
+    var section: SettingsSection {
+        switch self {
+        case .account, .family, .subscription, .appearance, .notifications:
+            return .preferences
+        case .website, .feedback, .support, .releaseNotes, .eula, .privacyPolicy, .termsAndConditions:
+            return .links
+        }
+    }
+
+    var isVisible: Bool {
+        switch self {
+        case .subscription: return UserInformation.isUserFamilyHead
+        default:
+            return true
+        }
+    }
 
     var url: URL? {
         switch self {
@@ -80,6 +104,8 @@ enum SettingsPages: String, CaseIterable {
             return UIImage(systemName: "text.book.closed")
         }
     }
+
+    var title: String { rawValue }
 }
 
 final class SettingsPagesTVC: HoundTableViewCell {
@@ -128,7 +154,7 @@ final class SettingsPagesTVC: HoundTableViewCell {
         self.page = page
 
         pageImageView.image = page.image
-        headerLabel.text = page.rawValue
+        headerLabel.text = page.title
     }
 
     // MARK: - Setup Elements
