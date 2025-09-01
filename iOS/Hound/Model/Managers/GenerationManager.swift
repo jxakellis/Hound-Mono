@@ -207,14 +207,22 @@ enum GenerationManager {
 
     private static let sampleWords = [
         "walk", "play", "park", "food", "sleep", "happy", "dog", "run", "bark", "vet",
-        "treat", "nap", "ball", "yard", "leash", "garden", "sniff", "chase", "friend", "grass"
+        "treat", "nap", "ball", "yard", "leash", "garden", "sniff", "chase", "friend", "grass",
+        "snack", "beach", "training", "fetch", "car", "lake", "hike", "sunny", "shade", "zoomies"
     ]
 
     private static func generateRandomWords(min: Int, max: Int) -> String {
         guard min <= max, !sampleWords.isEmpty else { return "" }
         let count = Int.random(in: min ... max)
-        let words = (0 ..< count).map { _ in sampleWords.randomElement() ?? "" }
-        return words.joined(separator: " ")
+        let words = (0 ..< count).compactMap { _ in sampleWords.randomElement() }
+        var sentence = words.joined(separator: " ")
+        if let first = sentence.first {
+            sentence.replaceSubrange(sentence.startIndex ... sentence.startIndex, with: String(first).capitalized)
+        }
+        if Bool.random() {
+            sentence.append(".")
+        }
+        return sentence
     }
 
     /// Generates random attribute values for the provided action type. Each available
@@ -304,8 +312,8 @@ enum GenerationManager {
                 ? nil
                 : generateRandomWords(min: 1, max: 20)
 
-            let logUnitType = logActionType.associatedLogUnitTypes.randomElement()
-            let logNumberOfUnits = Double.random(in: 0.0 ... 1000.0)
+            let logUnitType: LogUnitType? = Bool.random() ? logActionType.associatedLogUnitTypes.randomElement() : nil
+            let logNumberOfUnits: Double? = logUnitType == nil ? nil : Double.random(in: 0.0 ... 1000.0)
 
             let attributeValues = generateRandomAttributeValues(for: logActionType, startDate: logStartDate)
 
