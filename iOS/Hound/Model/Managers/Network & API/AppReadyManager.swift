@@ -28,7 +28,7 @@ final class AppReadyManager {
                 startObserving()
                 return
             }
-            task()
+            execute(task: task, requireActive: requireActive)
         }
     }
 
@@ -38,8 +38,9 @@ final class AppReadyManager {
                 NetworkManager.shared.hasDeterminedConnectivity &&
                 NetworkManager.shared.isConnected
         }
-        return NetworkManager.shared.hasDeterminedConnectivity &&
-            NetworkManager.shared.isConnected
+        // For background tasks, only wait until connectivity is determined so requests can
+        // proceed
+        return NetworkManager.shared.hasDeterminedConnectivity
     }
 
     private static func startObserving() {
@@ -61,8 +62,7 @@ final class AppReadyManager {
 
     @objc private static func handleStateOrConnectivityChange() {
         DispatchQueue.main.async {
-            guard NetworkManager.shared.hasDeterminedConnectivity,
-                  NetworkManager.shared.isConnected else { return }
+            guard NetworkManager.shared.hasDeterminedConnectivity else { return }
 
             var remaining: [QueuedTask] = []
             var executing: [QueuedTask] = []
@@ -79,7 +79,7 @@ final class AppReadyManager {
             guard executing.isEmpty == false else { return }
 
             HoundLogger.apiRequest.warning("AppReadyTaskQueue.handleStateOrConnectivityChange: App/network ready, executing \(executing.count) tasks immediately")
-            executing.forEach { $0.task() }
+            executing.forEach { execute(task: $0.task, requireActive: $0.requireActive) }
             tasks = remaining
 
             if tasks.isEmpty {
@@ -90,6 +90,22 @@ final class AppReadyManager {
                 determinationObservation = nil
                 isObservingAppActive = false
             }
+        }
+    }
+
+    /// Executes a queued task, starting a background task if the app isn't active so
+    /// the request has time to finish.
+    private static func execute(task: @escaping () -> Void, requireActive: Bool) {
+        if requireActive == false && UIApplication.shared.applicationState != .active {
+            var bgTask: UIBackgroundTaskIdentifier = .invalid
+            bgTask = UIApplication.shared.beginBackgroundTask(withName: "AppReadyTask") {
+                UIApplication.shared.endBackgroundTask(bgTask)
+            }
+            task()
+            UIApplication.shared.endBackgroundTask(bgTask)
+        }
+        else {
+            task()
         }
     }
 }

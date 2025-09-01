@@ -201,34 +201,45 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         
         // Reminder data may have changed since the notification was scheduled, so
         // retrieve the latest reminder from the server before handling the action.
-        RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminder) { fetchedReminder, responseStatus, _ in
-            guard responseStatus != .failureResponse, let fetchedReminder = fetchedReminder else {
-                completionHandler()
-                return
-            }
-
-            switch action {
-            case .logNow:
-                ReminderAlarmManager.userSelectedPrepareToLogAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
-                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
-
-                if let dogManager = LocalConfiguration.globalDogManager,
-                   let mainTBC = MainTabBarController.mainTabBarController,
-                   let logActionType = fetchedReminder.reminderActionType.associatedLogActionTypes.first {
-                    let vc = LogsAddLogVC()
-                    vc.setup(delegate: mainTBC, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
-                    vc.prefill(reminderUUID: fetchedReminder.reminderUUID, dogUUID: dogUUID, logActionType: logActionType, logStartDate: Date())
-                    PresentationManager.enqueueViewController(vc, forceToFront: true)
+        AppReadyManager.performWhenReady(requireActive: false) {
+            var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+            if UIApplication.shared.applicationState != .active {
+                backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "NotificationAction") {
+                    UIApplication.shared.endBackgroundTask(backgroundTask)
                 }
-            case .snooze:
-                ReminderAlarmManager.userSelectedSnoozeAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
-                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
-            case .dismiss:
-                ReminderAlarmManager.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
-                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
             }
 
-            completionHandler()
+            RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminder) { fetchedReminder, responseStatus, _ in
+                guard responseStatus != .failureResponse, let fetchedReminder = fetchedReminder else {
+                    completionHandler()
+                    if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+                    return
+                }
+
+                switch action {
+                case .logNow:
+                    ReminderAlarmManager.userSelectedPrepareToLogAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
+                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+
+                    if let dogManager = LocalConfiguration.globalDogManager,
+                       let mainTBC = MainTabBarController.mainTabBarController,
+                       let logActionType = fetchedReminder.reminderActionType.associatedLogActionTypes.first {
+                        let vc = LogsAddLogVC()
+                        vc.setup(delegate: mainTBC, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
+                        vc.prefill(reminderUUID: fetchedReminder.reminderUUID, dogUUID: dogUUID, logActionType: logActionType, logStartDate: Date())
+                        PresentationManager.enqueueViewController(vc, forceToFront: true)
+                    }
+                case .snooze:
+                    ReminderAlarmManager.userSelectedSnoozeAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
+                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+                case .dismiss:
+                    ReminderAlarmManager.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
+                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+                }
+
+                completionHandler()
+                if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+            }
         }
     }
 
