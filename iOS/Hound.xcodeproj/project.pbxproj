@@ -232,6 +232,7 @@
 		A2E66CA625534A8A0068CCA6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2E66CA525534A8A0068CCA6 /* Assets.xcassets */; };
 		A2E66CA925534A8A0068CCA6 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = A2E66CA725534A8A0068CCA6 /* LaunchScreen.storyboard */; };
 		A2EAF17D25C9D45E0022BBDD /* ReminderTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EAF17C25C9D45E0022BBDD /* ReminderTVC.swift */; };
+		A2EB0F052E6629F300241A3D /* HoundInfoBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB0F042E6629F000241A3D /* HoundInfoBubble.swift */; };
 		A2EB7A83285ACEE60063A3B9 /* SettingsSubscriptionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB7A81285ACEE60063A3B9 /* SettingsSubscriptionVC.swift */; };
 		A2EB7A84285ACEE60063A3B9 /* SettingsTierTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB7A82285ACEE60063A3B9 /* SettingsTierTVC.swift */; };
 		A2EBFB9E264F6A1A001AAF18 /* AudioManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EBFB9D264F6A1A001AAF18 /* AudioManager.swift */; };
@@ -517,6 +518,7 @@
 		A2E66CA525534A8A0068CCA6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A2E66CA825534A8A0068CCA6 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		A2EAF17C25C9D45E0022BBDD /* ReminderTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderTVC.swift; sourceTree = "<group>"; };
+		A2EB0F042E6629F000241A3D /* HoundInfoBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundInfoBubble.swift; sourceTree = "<group>"; };
 		A2EB7A81285ACEE60063A3B9 /* SettingsSubscriptionVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsSubscriptionVC.swift; sourceTree = "<group>"; };
 		A2EB7A82285ACEE60063A3B9 /* SettingsTierTVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsTierTVC.swift; sourceTree = "<group>"; };
 		A2EBFB9D264F6A1A001AAF18 /* AudioManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioManager.swift; sourceTree = "<group>"; };
@@ -867,12 +869,8 @@
 		A263B2F52638A4C000E1DCE6 /* UI Elements */ = {
 			isa = PBXGroup;
 			children = (
-				A212C30F2E61307B0004557A /* Alert Controller */,
-				A2EB0F022E66292200241A3D /* Components */,
-				A263B30C2638AACA00E1DCE6 /* Drop Down */,
+				A2EB0F022E66292200241A3D /* Default Components */,
 				A26FA14227F516A300546306 /* Extensions */,
-				A2FAB3FF2E1B42B900E85392 /* Headers & Footers */,
-				A2EB0F002E66290A00241A3D /* Info Bubble */,
 				A2FAB3F82E1B08F500E85392 /* Protocols & Structs */,
 				A2EB0F032E66298B00241A3D /* Subcomponents */,
 			);
@@ -1239,11 +1237,12 @@
 		A2EB0F002E66290A00241A3D /* Info Bubble */ = {
 			isa = PBXGroup;
 			children = (
+				A2EB0F042E6629F000241A3D /* HoundInfoBubble.swift */,
 			);
 			path = "Info Bubble";
 			sourceTree = "<group>";
 		};
-		A2EB0F022E66292200241A3D /* Components */ = {
+		A2EB0F022E66292200241A3D /* Default Components */ = {
 			isa = PBXGroup;
 			children = (
 				A2101E592A68C5C900A65396 /* HoundButton.swift */,
@@ -1268,14 +1267,18 @@
 				A27D941A2A7AE70E00B3C65F /* HoundView.swift */,
 				A2A284842B0C835C00ACC5C0 /* HoundViewController.swift */,
 			);
-			path = Components;
+			path = "Default Components";
 			sourceTree = "<group>";
 		};
 		A2EB0F032E66298B00241A3D /* Subcomponents */ = {
 			isa = PBXGroup;
 			children = (
+				A212C30F2E61307B0004557A /* Alert Controller */,
+				A263B30C2638AACA00E1DCE6 /* Drop Down */,
+				A2FAB3FF2E1B42B900E85392 /* Headers & Footers */,
 				A2FAB3F52E1858E500E85392 /* HoundPawButton.swift */,
 				A28E59C62E0123A50069E687 /* HoundSizeDebugView.swift */,
+				A2EB0F002E66290A00241A3D /* Info Bubble */,
 			);
 			path = Subcomponents;
 			sourceTree = "<group>";
@@ -1809,6 +1812,7 @@
 				A2C2951C2E08CA45008F1054 /* NSCoderExtension.swift in Sources */,
 				A28E59BB2DF3A0650069E687 /* HoundTableViewCell.swift in Sources */,
 				A254803B2B6B29BD002E3A4C /* SurveyFeedbackType.swift in Sources */,
+				A2EB0F052E6629F300241A3D /* HoundInfoBubble.swift in Sources */,
 				A2BAA06E27D6ED720041F3C5 /* UserInformation.swift in Sources */,
 				A21D41BC2E5D5C1600F70C99 /* JSONRequest.swift in Sources */,
 				A299EAA427E2C5050042F8F4 /* SettingsAppearanceVC.swift in Sources */,
