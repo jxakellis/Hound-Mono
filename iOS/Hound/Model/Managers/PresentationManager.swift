@@ -613,8 +613,21 @@ final class PresentationManager {
     }
 
     // MARK: - Dismiss Observers
-    
+
     private func attachDismissObserver(to vc: UIViewController, onDidDismiss: @escaping () -> Void) {
+        // UIActivityViewController manages its own dismissal internally and does not
+        // reliably trigger `UIPresentationControllerDelegate` callbacks. To ensure
+        // the presentation queue continues after it disappears, hook into the
+        // activity controller's completion handler and notify when it finishes.
+        if let activityVC = vc as? UIActivityViewController {
+            let originalHandler = activityVC.completionWithItemsHandler
+            activityVC.completionWithItemsHandler = { activityType, completed, items, error in
+                originalHandler?(activityType, completed, items, error)
+                onDidDismiss()
+            }
+            return
+        }
+
         guard let pc = vc.presentationController else { return }
         let delegate = AdaptiveDismissDelegate(onDidDismiss: onDidDismiss)
         objc_setAssociatedObject(vc, &AssocKeys.presentationDelegateKey, delegate, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)

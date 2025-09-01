@@ -41,7 +41,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         view.pageHeaderLabel.text = "How Are You Enjoying Hound?"
         view.pageHeaderLabel.textColor = UIColor.systemBackground
 
-        view.backButton.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: nil))
+        view.backButton.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: .systemBlue))
 
         return view
     }()
@@ -49,7 +49,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
     private func makeStarButton() -> HoundButton {
         let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
         button.setImage(UIImage(systemName: "star"), for: .normal)
-        button.applyStyle(.icon(tintColor: .white, backgroundCircleTintColor: nil))
+        button.applyStyle(.icon(tintColor: .white, backgroundCircleTintColor: .clear))
         button.addTarget(self, action: #selector(didTapStar), for: .touchUpInside)
         return button
     }

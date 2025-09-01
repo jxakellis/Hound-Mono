@@ -41,11 +41,10 @@ struct HoundButtonStyle {
     
     static func icon(
         tintColor: UIColor,
-        backgroundCircleTintColor: UIColor? = UIColor.secondarySystemBackground,
-        titleColor: UIColor = .systemBackground
+        backgroundCircleTintColor: UIColor
     ) -> HoundButtonStyle {
         HoundButtonStyle(
-            titleColor: titleColor,
+            titleColor: nil,
             tintColor: tintColor,
             backgroundColor: nil,
             backgroundCircleTintColor: backgroundCircleTintColor,

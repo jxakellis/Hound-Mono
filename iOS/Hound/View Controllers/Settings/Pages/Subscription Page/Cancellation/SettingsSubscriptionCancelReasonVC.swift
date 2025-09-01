@@ -40,7 +40,7 @@ final class SettingsSubscriptionCancelReasonVC: HoundScrollViewController, UITab
         view.pageDescriptionLabel.text = "What was wrong with your Hound+ subscription?"
         view.pageDescriptionLabel.textColor = UIColor.systemBackground
 
-        view.backButton.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: nil))
+        view.backButton.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: .systemBlue))
 
         return view
     }()

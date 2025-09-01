@@ -41,7 +41,7 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
         view.pageDescriptionLabel.text = "What could we do to improve?"
         view.pageDescriptionLabel.textColor = UIColor.systemBackground
 
-        view.backButton.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: nil))
+        view.backButton.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: .systemBlue))
 
         return view
     }()
