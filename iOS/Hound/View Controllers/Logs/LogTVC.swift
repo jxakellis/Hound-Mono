@@ -377,7 +377,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
     
     private func needsLikeButtonSpace(collectionWidth: CGFloat) -> Bool {
         let spacing = Constant.Constraint.Spacing.contentIntraHori
-        let reserveWidth = likeButtonDimension + spacing
+        let likeWidth = likeButtonDimension
 
         // Use a sizing cell to calculate each bubble's width accurately
         let sizingCell = LogInfoBubbleCVC()
@@ -385,9 +385,11 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
 
         var currentLineWidth: CGFloat = 0
 
+        // Lay out all info bubbles and keep track of the width used on the
+        // final line. Once all bubbles are accounted for, we can determine if
+        // the like button fits on that same line.
         for text in infoItems {
             sizingCell.setup(text: text)
-            // Determine the size the cell would take when laid out
             let targetSize = sizingCell.contentView.systemLayoutSizeFitting(
                 CGSize(width: collectionWidth, height: UIView.layoutFittingCompressedSize.height)
             )
@@ -400,14 +402,15 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
                 currentLineWidth += spacing + itemWidth
             }
             else {
-                if collectionWidth - currentLineWidth < reserveWidth {
-                    return true
-                }
+                // Item wraps to a new line, so start tracking width for that line
                 currentLineWidth = itemWidth
             }
         }
 
-        return collectionWidth - currentLineWidth < reserveWidth
+        // After placing all bubbles, determine if adding the like button would
+        // exceed the available width on the last line. If so, space needs to be
+        // reserved in the collection view via the invisible placeholder cell.
+        return currentLineWidth + spacing + likeWidth > collectionWidth
     }
 
     private func updateLikeButtonBadge(animated: Bool) {
