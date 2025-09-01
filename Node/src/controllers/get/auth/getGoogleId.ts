@@ -1,6 +1,7 @@
 import { OAuth2Client } from 'google-auth-library';
 import { ENV } from '../../../main/config/env.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
+import { formatNumber } from '../../../main/format/formatObject.js';
 
 const oauthClient = new OAuth2Client(ENV.GID_CLIENT_ID);
 
@@ -39,13 +40,14 @@ export async function verifyGoogleIdToken(idToken: string): Promise<GoogleIdenti
     throw new HoundError(`Unexpected Google token issuer: ${iss}`, verifyGoogleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
   }
 
-  // Google ID tokens expire a few minutes after being issued
-  // Thus, this would constantly force our use to resign-in to get a new one. Therefore just skip the exp checking
-  /* const nowSec = Math.floor(Date.now() / 1000);
+  const nowSec = Math.floor(Date.now() / 1000);
   const exp = formatNumber(payload.exp);
   if (exp === undefined || exp <= nowSec) {
-    throw new HoundError('Google token expired', verifyGoogleIdToken, ERROR_CODES.PERMISSION.TOKEN.EXPIRED);
-  } */
+    // don't pass ERROR_CODES.PERMISSION.TOKEN.EXPIRED
+    // this isn't that the hound token expired, but that the underlying idToken has expired
+    // Thus, the user needs to sign in again with their provider to get a new 3rd party idtoken
+    throw new HoundError('Google token expired', verifyGoogleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
+  }
 
   if (payload.sub === undefined || payload.sub === null) {
     throw new HoundError('Google token missing sub', verifyGoogleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
