@@ -14,9 +14,9 @@ enum AppVersion: Comparable {
     case v4_1_0
     case v4_2_0
     case other(String)
-
+    
     // MARK: - Init
-
+    
     /// Creates an AppVersion from a raw value. Unknown values are stored in the `.other` case.
     init(from string: String) {
         switch string {
@@ -27,9 +27,9 @@ enum AppVersion: Comparable {
         default: self = .other(string)
         }
     }
-
+    
     // MARK: - Raw Value
-
+    
     var rawValue: String {
         switch self {
         case .v4_0_0: return "4.0.0"
@@ -39,13 +39,13 @@ enum AppVersion: Comparable {
         case let .other(value): return value
         }
     }
-
+    
     // MARK: - CaseIterable replacement
-
-    static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0, v4_2_0] }
-
+    
+    static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0, .v4_2_0] }
+    
     // MARK: - Comparable
-
+    
     static func < (lhs: AppVersion, rhs: AppVersion) -> Bool {
         let lhsComponents = lhs.rawValue.split(separator: ".").compactMap { Int($0) }
         let rhsComponents = rhs.rawValue.split(separator: ".").compactMap { Int($0) }
@@ -63,22 +63,22 @@ enum AppVersion: Comparable {
         }
         return false
     }
-
+    
     // MARK: - Compatibility
-
+    
     /// Oldest compatible version of the app. Any version older than this should
     /// have its data considered incompatible.
     static var oldestCompatible: AppVersion { .v4_2_0 }
-
+    
     static func isCompatible(previous: AppVersion?) -> Bool {
         guard let prev = previous else {
             return false
         }
         return prev >= oldestCompatible
     }
-
+    
     // MARK: - Release Notes
-
+    
     var releaseNotes: NSAttributedString {
         switch self {
         case .v4_0_0, .v4_0_1:
@@ -156,27 +156,41 @@ enum AppVersion: Comparable {
             )
             return builder.buildAttributedString()
         case .v4_2_0:
-            let builder = ReleaseNotesBuilder()
-            // TODO: RELEASE NOTES
-//            SIGN-IN WITH GOOGLE
-//            NOTIFICATION ACTIONS (aka if the app is closed / a reminder/alarm comes through, you can press on it to log, snooze, or dismiss it, all without opening the app)
-//            SWIPE & DOUBLE TAP TO LIKE/UNLIKE (previously you had to click on the heart, now you can just double tap or swipe to like)
-//            CUSTOM ALERT UI (all alerts now use a customized hound ui to look better and be more consistent)
-//            24 HOUR TIME/CLOCK SETTING (all time can now be displayed in 24 hour format if you prefer that over AM/PM)
+            var builder = ReleaseNotesBuilder()
+            builder.addFeature(
+                title: "Sign in with Google",
+                description: "Link your Google account and hop into Hound without a password."
+            )
+            builder.addFeature(
+                title: "Notification Actions",
+                description: "Log, snooze, or dismiss reminders straight from the notification, without opening the app."
+            )
+            builder.addFeature(
+                title: "24-Hour Time",
+                description: "Prefer 13:00 over 1 PM? Switch Hound to a 24‑hour clock in Settings."
+            )
+            builder.addFeature(
+                title: "Swipe & Double-Tap Likes",
+                description: "Show some love faster by double-tapping or swiping right on a log to like."
+            )
+            builder.addFeature(
+                title: "Custom Alerts",
+                description: "Every alert now uses Hound's sleek style for a consistent, polished feel."
+            )
             return builder.buildAttributedString()
         case .other:
             return NSAttributedString(string: "")
         }
     }
-
+    
     // MARK: - Helpers
-
+    
     static var current: AppVersion {
         guard let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString").decodeAsString() else {
             return AppVersion.allCases.max() ?? AppVersion.oldestCompatible
         }
         return AppVersion(from: version)
     }
-
+    
     static var previousAppVersion: AppVersion?
 }
