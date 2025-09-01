@@ -217,6 +217,56 @@ enum GenerationManager {
         return words.joined(separator: " ")
     }
 
+    /// Generates random attribute values for the provided action type. Each available
+    /// attribute has a 50% chance of being included. Depending on the value type of the
+    /// attribute, an appropriate random value is generated.
+    private static func generateRandomAttributeValues(for logActionType: LogActionType, startDate: Date) -> [LogAttributeValue] {
+        var attributeValues: [LogAttributeValue] = []
+        for attributeType in logActionType.associatedLogAttributeTypes where Bool.random() {
+            switch attributeType.valueType {
+            case .option:
+                if let option = attributeType.associatedOptions.randomElement() {
+                    attributeValues.append(LogAttributeValue(
+                        logAttributeTypeId: attributeType.logAttributeTypeId,
+                        valueType: .option,
+                        logAttributeOptionId: option.logAttributeOptionId
+                    ))
+                }
+            case .text:
+                attributeValues.append(LogAttributeValue(
+                    logAttributeTypeId: attributeType.logAttributeTypeId,
+                    valueType: .text,
+                    valueText: generateRandomWords(min: 1, max: 3)
+                ))
+            case .number:
+                attributeValues.append(LogAttributeValue(
+                    logAttributeTypeId: attributeType.logAttributeTypeId,
+                    valueType: .number,
+                    valueNumber: Double.random(in: 0.0 ... 100.0)
+                ))
+            case .boolean:
+                attributeValues.append(LogAttributeValue(
+                    logAttributeTypeId: attributeType.logAttributeTypeId,
+                    valueType: .boolean,
+                    valueBoolean: Bool.random()
+                ))
+            case .datetime:
+                attributeValues.append(LogAttributeValue(
+                    logAttributeTypeId: attributeType.logAttributeTypeId,
+                    valueType: .datetime,
+                    valueDateTime: startDate.addingTimeInterval(Double.random(in: 0 ... 3600))
+                ))
+            }
+        }
+        return attributeValues
+    }
+
+    /// Returns a random subset of userIds to represent likes. Each user has an equal
+    /// chance of being included in the resulting set.
+    private static func randomLikedUserIds(from userIds: [String]) -> Set<String> {
+        return Set(userIds.compactMap { Bool.random() ? $0 : nil })
+    }
+
     /// For a given dogManager, generates numberOfLogs of logs total and distrubutes them randomly among its dogs. Once all of these logs have been added to the Hound server, invoked completionHandler
     static func generateRandomLogs(toDogManager: DogManager, numberOfLogs: Int, completionHandler: (() -> Void)?) {
         let completionTracker = CompletionTracker(numberOfTasks: numberOfLogs) {
@@ -257,45 +307,9 @@ enum GenerationManager {
             let logUnitType = logActionType.associatedLogUnitTypes.randomElement()
             let logNumberOfUnits = Double.random(in: 0.0 ... 1000.0)
 
-            var attributeValues: [LogAttributeValue] = []
-            for attributeType in logActionType.associatedLogAttributeTypes where Bool.random() {
-                switch attributeType.valueType {
-                case .option:
-                    if let option = attributeType.associatedOptions.randomElement() {
-                        attributeValues.append(LogAttributeValue(
-                            logAttributeTypeId: attributeType.logAttributeTypeId,
-                            valueType: .option,
-                            logAttributeOptionId: option.logAttributeOptionId
-                        ))
-                    }
-                case .text:
-                    attributeValues.append(LogAttributeValue(
-                        logAttributeTypeId: attributeType.logAttributeTypeId,
-                        valueType: .text,
-                        valueText: generateRandomWords(min: 1, max: 3)
-                    ))
-                case .number:
-                    attributeValues.append(LogAttributeValue(
-                        logAttributeTypeId: attributeType.logAttributeTypeId,
-                        valueType: .number,
-                        valueNumber: Double.random(in: 0.0 ... 100.0)
-                    ))
-                case .boolean:
-                    attributeValues.append(LogAttributeValue(
-                        logAttributeTypeId: attributeType.logAttributeTypeId,
-                        valueType: .boolean,
-                        valueBoolean: Bool.random()
-                    ))
-                case .datetime:
-                    attributeValues.append(LogAttributeValue(
-                        logAttributeTypeId: attributeType.logAttributeTypeId,
-                        valueType: .datetime,
-                        valueDateTime: logStartDate.addingTimeInterval(Double.random(in: 0 ... 3600))
-                    ))
-                }
-            }
+            let attributeValues = generateRandomAttributeValues(for: logActionType, startDate: logStartDate)
 
-            let likedByUserIds = Set(familyUserIds.compactMap { Bool.random() ? $0 : nil })
+            let likedByUserIds = randomLikedUserIds(from: familyUserIds)
 
             let logToCreate = Log(
                 logId: nil,
