@@ -327,7 +327,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
 
         PresentationManager.beginFetchingInformationIndicator()
 
-        TransactionsRequest.get(errorAlert: .automaticallyAlertForAll) { responseStatus, houndError in
+        TransactionsRequest.get(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 guard responseStatus == .successResponse else {
                     completionHandler(nil)
