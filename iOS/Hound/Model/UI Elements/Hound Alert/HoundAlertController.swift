@@ -88,8 +88,10 @@ class HoundAlertController: HoundViewController {
     let message: String?
     /// Actions that are not `.cancel`.
     private var actions: [Action] = []
-    /// A single cancel action. If multiple cancel actions are added, the most recent replaces the previous one.
+    /// A single cancel action. If multiple cancel actions are added, the most recent replaces the previous one and a warning is logged.
     private var cancelAction: Action?
+    /// Allows dismissal by tapping the background even when no cancel action exists. Defaults to `false`.
+    var allowDismissOnBackgroundTapWithoutCancelAction: Bool = false
     private var textFields: [HoundTextField] = []
     
     // MARK: - Main
@@ -111,6 +113,9 @@ class HoundAlertController: HoundViewController {
     func addAction(_ action: Action) {
         switch action.style {
         case .cancel:
+            if cancelAction != nil {
+                HoundLogger.general.warning("HoundAlertController.addAction: multiple cancel actions provided. Using the most recent.")
+            }
             cancelAction = action
         default:
             actions.append(action)
@@ -287,8 +292,15 @@ class HoundAlertController: HoundViewController {
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
     }
-    
+
     @objc private func dismissFromBackground() {
-        dismiss(animated: true)
+        if let cancelAction = cancelAction {
+            dismiss(animated: true) {
+                cancelAction.invoke()
+            }
+        }
+        else if allowDismissOnBackgroundTapWithoutCancelAction {
+            dismiss(animated: true)
+        }
     }
 }
