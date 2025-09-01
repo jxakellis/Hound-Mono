@@ -256,9 +256,12 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         }
         
         AppReadyManager.performWhenReady {
-            // The sync begins now that a connection is established
-            isSyncInProgress = true
-            syncNextObject()
+            // async call & isSyncInProgress could hve changed value
+            guard self.isSyncInProgress == false else {
+                return
+            }
+            self.isSyncInProgress = true
+            self.syncNextObject()
         }
     }
     
