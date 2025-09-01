@@ -63,6 +63,8 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
 
+        upgradeButton.isHidden = !UserInformation.isUserFamilyHead
+
         introductionView.backgroundImageView.image = UIImage(named: "darkGreenForestWithMountainsFamilyWalkingDog")
         introductionView.pageHeaderLabel.text = "Family"
 
@@ -107,6 +109,10 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
     // MARK: - Functions
 
     @objc private func didTouchUpInsideUpgrade(_: Any) {
+        guard UserInformation.isUserFamilyHead else {
+            Constant.Error.InAppPurchaseError.purchasePermission().alert()
+            return
+        }
         dismiss(animated: true) {
             self.delegate?.didTouchUpInsideUpgrade()
         }

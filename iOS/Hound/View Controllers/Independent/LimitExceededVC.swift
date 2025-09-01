@@ -64,12 +64,17 @@ class LimitExceededViewController: BluePawVC {
     }()
     
     @objc private func didTapPurchaseSubscription(_: Any) {
+        guard UserInformation.isUserFamilyHead else {
+            Constant.Error.InAppPurchaseError.purchasePermission().alert()
+            return
+        }
+
         SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
             guard let vc = vc else {
                 // Error message automatically handled
                 return
             }
-            
+
             PresentationManager.enqueueViewController(vc)
         }
     }

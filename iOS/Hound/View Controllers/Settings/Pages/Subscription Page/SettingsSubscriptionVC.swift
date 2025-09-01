@@ -316,8 +316,13 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         }
     }
 
-    /// In order to present SettingsSubscriptionVC, starts a fetching indicator. Then, performs a both a product and transactions request, to ensure those are both updated. If all of that completes successfully, returns the subscription view controller. Otherwise, automatically displays an error message and returns nil
     static func fetchProductsThenGetViewController(completionHandler: @escaping ((SettingsSubscriptionVC?) -> Void)) {
+        guard UserInformation.isUserFamilyHead else {
+            Constant.Error.InAppPurchaseError.purchasePermission().alert()
+            completionHandler(nil)
+            return
+        }
+
         let viewController = SettingsSubscriptionVC()
 
         PresentationManager.beginFetchingInformationIndicator()
@@ -325,7 +330,6 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         TransactionsRequest.get(errorAlert: .automaticallyAlertForAll) { responseStatus, houndError in
             PresentationManager.endFetchingInformationIndicator {
                 guard responseStatus == .successResponse else {
-                    houndError?.alert()
                     completionHandler(nil)
                     return
                 }

@@ -15,120 +15,117 @@ protocol SettingsPagesTableVCDelegate: AnyObject {
 
 final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDelegate, FamilyUpgradeIntroductionVCDelegate {
     // MARK: - SettingsAccountVCDelegate
-
+    
     func didUpdateDogManager(sender: Sender, dogManager: DogManager) {
         delegate?.didUpdateDogManager(sender: Sender(source: sender, lastLocation: self), dogManager: dogManager)
     }
-
+    
     // MARK: - FamilyUpgradeIntroductionVCDelegate
-
+    
     func didTouchUpInsideUpgrade() {
+        guard UserInformation.isUserFamilyHead else {
+            Constant.Error.InAppPurchaseError.purchasePermission().alert()
+            return
+        }
+        
         SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
             guard let vc = vc else {
                 // Error message automatically handled
                 return
             }
-
+            
             PresentationManager.enqueueViewController(vc)
         }
     }
-
+    
     // MARK: - Properties
-
+    
     private weak var delegate: SettingsPagesTableVCDelegate?
-
+    
     // MARK: - Main
-
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
-
+        
         tableView.register(SettingsPagesTVC.self, forCellReuseIdentifier: SettingsPagesTVC.reuseIdentifier)
         tableView.contentInset.top = Constant.Constraint.Spacing.absoluteVertInset
         tableView.contentInset.bottom = Constant.Constraint.Spacing.absoluteVertInset
     }
-
+    
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-
+        
         if LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController == false, FamilyInformation.familyActiveSubscription.productId == Constant.Class.Subscription.defaultSubscription.productId {
             let vc = FamilyUpgradeIntroductionVC()
             vc.setup(delegate: self)
             PresentationManager.enqueueViewController(vc)
         }
     }
-
+    
     // MARK: - Setup
-
+    
     func setup(delegate: SettingsPagesTableVCDelegate) {
         self.delegate = delegate
     }
-
+    
     // MARK: - Table View Data Source
-
+    
+    private func pages(for section: SettingsSection) -> [SettingsPages] {
+        SettingsPages.allCases.filter { $0.section == section && $0.isVisible }
+    }
+    
     override func numberOfSections(in _: UITableView) -> Int {
-        2
+        SettingsSection.allCases.count
     }
-
+    
     override func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
-        var numberOfRows = 0
-
-        // We have two sections of settings pages, splitting them based upon whether they are a setting inside hound or a webpage we redirect the user two
-        for settingsPage in SettingsPages.allCases {
-            switch settingsPage {
-            case .account, .family, .subscription, .appearance, .notifications:
-                numberOfRows += (section == 0 ? 1 : 0)
-            case .website, .feedback, .support, .releaseNotes, .eula, .privacyPolicy, .termsAndConditions:
-                numberOfRows += (section == 1 ? 1 : 0)
-            }
-        }
-
-        return numberOfRows
+        let sectionEnum = SettingsSection.allCases[section]
+        return pages(for: sectionEnum).count
     }
-
+    
     override func tableView(_: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         let headerView = HoundTableHeaderFooterView()
-
-        headerView.setTitle(section == 0 ? "Preferences" : "Links")
-
+        let sectionEnum = SettingsSection.allCases[section]
+        headerView.setTitle(sectionEnum.title)
         return headerView
     }
-
+    
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let settingsPage = SettingsPages.allCases[safe: (indexPath.section * 5) + indexPath.row]
-        guard let settingsPage = settingsPage else {
+        let sectionEnum = SettingsSection.allCases[indexPath.section]
+        let sectionPages = pages(for: sectionEnum)
+        guard let settingsPage = sectionPages[safe: indexPath.row] else {
             return HoundTableViewCell()
         }
-
+        
         let settingsPagesTableViewCell = tableView.dequeueReusableCell(withIdentifier: SettingsPagesTVC.reuseIdentifier, for: indexPath) as? SettingsPagesTVC
-
+        
         guard let settingsPagesTableViewCell = settingsPagesTableViewCell else {
             return HoundTableViewCell()
         }
-
+        
         settingsPagesTableViewCell.setup(page: settingsPage)
-
-        switch settingsPage {
-        case .account:
+        
+        if sectionPages.count == 1 {
+            settingsPagesTableViewCell.containerView.roundCorners(setCorners: .all)
+        }
+        else if indexPath.row == 0 {
             settingsPagesTableViewCell.containerView.roundCorners(setCorners: .top)
-        case .notifications:
+        }
+        else if indexPath.row == sectionPages.count - 1 {
             settingsPagesTableViewCell.containerView.roundCorners(setCorners: .bottom)
-        case .website:
-            settingsPagesTableViewCell.containerView.roundCorners(setCorners: .top)
-        case .termsAndConditions:
-            settingsPagesTableViewCell.containerView.roundCorners(setCorners: .bottom)
-        default:
+        }
+        else {
             settingsPagesTableViewCell.containerView.roundCorners(setCorners: .none)
         }
-
+        
         return settingsPagesTableViewCell
     }
-
+    
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        let settingsPagesTableViewCell = tableView.cellForRow(at: indexPath) as? SettingsPagesTVC
-
-        guard let settingsPagesTableViewCell = settingsPagesTableViewCell, let page = settingsPagesTableViewCell.page else { return }
-
+        let sectionEnum = SettingsSection.allCases[indexPath.section]
+        let page = pages(for: sectionEnum)[indexPath.row]
+        
         switch page {
         case .account:
             let vc = SettingsAccountVC()
@@ -138,12 +135,17 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
             let vc = SettingsFamilyVC()
             PresentationManager.enqueueViewController(vc)
         case .subscription:
+            guard UserInformation.isUserFamilyHead else {
+                Constant.Error.InAppPurchaseError.purchasePermission().alert()
+                return
+            }
+            
             SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
                 guard let vc = vc else {
                     // Error message automatically handled
                     return
                 }
-
+                
                 PresentationManager.enqueueViewController(vc)
             }
         case .appearance:
@@ -165,19 +167,19 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
             PresentationManager.enqueueViewController(vc)
         }
     }
-
+    
     // MARK: - Setup Elements
-
+    
     override func setupGeneratedViews() {
         tableView.backgroundColor = UIColor.secondarySystemBackground
-
+        
         super.setupGeneratedViews()
     }
-
+    
     override func addSubViews() {
         super.addSubViews()
     }
-
+    
     override func setupConstraints() {
         super.setupConstraints()
     }
