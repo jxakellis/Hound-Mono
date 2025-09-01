@@ -218,7 +218,9 @@ final class MainTabBarController: HoundTabBarController,
         didSetupCustomSubviews = true
 
         // Slight delay so tab item frames are valid before drawing underline
-        DispatchQueue.main.asyncAfter(deadline: .now()) {
+        DispatchQueue.main.asyncAfter(deadline: .now()) { [weak self] in
+            // Use weak self in case the tab bar controller disappears before the delayed call
+            guard let self else { return }
             self.addTabBarUpperLine(index: self.selectedIndex)
         }
         

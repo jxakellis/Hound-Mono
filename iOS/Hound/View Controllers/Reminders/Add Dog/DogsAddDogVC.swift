@@ -253,7 +253,10 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
                 }
 
                 HapticsManager.notification(.warning)
-                DispatchQueue.main.async { self.dismiss(animated: true) }
+                DispatchQueue.main.async { [weak self] in
+                    // Dismiss may execute after VC is deallocated
+                    self?.dismiss(animated: true)
+                }
             }
         }
 

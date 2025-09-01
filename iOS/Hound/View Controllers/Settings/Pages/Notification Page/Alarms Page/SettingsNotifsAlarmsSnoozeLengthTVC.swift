@@ -89,8 +89,9 @@ final class SettingsNotifsAlarmsSnoozeLengthTVC: HoundTableViewCell {
         snoozeLengthDatePicker.countDownDuration = UserConfiguration.snoozeLength
 
         // fixes issue with first time datepicker updates not triggering function
-        DispatchQueue.main.asyncAfter(deadline: .now()) {
-            self.snoozeLengthDatePicker.countDownDuration = UserConfiguration.snoozeLength
+        DispatchQueue.main.asyncAfter(deadline: .now()) { [weak self] in
+            // Avoid retaining cell while waiting to update picker
+            self?.snoozeLengthDatePicker.countDownDuration = UserConfiguration.snoozeLength
         }
     }
 

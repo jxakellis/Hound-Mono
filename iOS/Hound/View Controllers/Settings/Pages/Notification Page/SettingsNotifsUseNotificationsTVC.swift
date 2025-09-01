@@ -44,9 +44,11 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
     @objc private func didToggleIsNotificationEnabled(_: Any) {
         let beforeUpdateIsNotificationEnabled = UserConfiguration.isNotificationEnabled
 
-        UNUserNotificationCenter.current().getNotificationSettings { permission in
+        UNUserNotificationCenter.current().getNotificationSettings { [weak self] permission in
             // needed as  UNUserNotificationCenter.current().getNotificationSettings on other thread
-            DispatchQueue.main.async {
+            DispatchQueue.main.async { [weak self] in
+                // Capture self weakly; user may leave this screen before async block fires
+                guard let self else { return }
                 switch permission.authorizationStatus {
                 case .authorized:
                     // even if we get .authorized, they doesn't mean the user wants to enabled notifications. the user could have authorized notifications months ago and now gone to this page to tap the switch, flipping it from on to off.
@@ -57,7 +59,8 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
 
                     let body: JSONRequestBody = [Constant.Key.userConfigurationIsNotificationEnabled.rawValue: .bool(UserConfiguration.isNotificationEnabled)]
 
-                    UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
+                    UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { [weak self] responseStatus, _ in
+                        guard let self else { return }
                         guard responseStatus != .failureResponse else {
                             // Revert local values to previous state due to an error
                             UserConfiguration.isNotificationEnabled = beforeUpdateIsNotificationEnabled
@@ -70,8 +73,9 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
                     // nothing to update (as permissions denied) so we don't tell the server anything
 
                     // Permission is denied, so we want to flip the switch back to its proper off position
-                    let switchDisableTimer = Timer(fire: Date().addingTimeInterval(0.25), interval: -1, repeats: false) { _ in
-                        self.synchronizeValues(animated: true)
+                    let switchDisableTimer = Timer(fire: Date().addingTimeInterval(0.25), interval: -1, repeats: false) { [weak self] _ in
+                        // Timer may outlive cell; avoid retaining self
+                        self?.synchronizeValues(animated: true)
                     }
 
                     RunLoop.main.add(switchDisableTimer, forMode: .common)
@@ -86,10 +90,10 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
                     UIApplication.shared.open(url)
                 case .notDetermined:
                     // don't advise the user if they want to turn on notifications. we already know that the user wants to turn on notification because they just toggle a switch to turn them on
-                    NotificationPermissionsManager.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: false) {
+                    NotificationPermissionsManager.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: false) { [weak self] in
                         // the request get notifications is complete
-                        self.synchronizeValues(animated: true)
-                        self.delegate?.didToggleIsNotificationEnabled()
+                        self?.synchronizeValues(animated: true)
+                        self?.delegate?.didToggleIsNotificationEnabled()
                     }
                 case .provisional:
                     HoundLogger.general.warning("UNUserNotificationCenter.current().getNotificationSettings: .provisional")

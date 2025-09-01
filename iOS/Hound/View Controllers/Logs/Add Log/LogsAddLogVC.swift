@@ -126,8 +126,9 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                     dogManager: self.dogManager
                 )
                 HapticsManager.notification(.warning)
-                DispatchQueue.main.async {
-                    self.dismiss(animated: true) {
+                DispatchQueue.main.async { [weak self] in
+                    // Avoid retaining the view controller while waiting to dismiss
+                    self?.dismiss(animated: true) {
                         // Wait for the view to be dismissed, then see if we should request any sort of review from the user
                         ShowBonusInformationManager.requestSurveyAppExperienceIfNeeded()
                     }

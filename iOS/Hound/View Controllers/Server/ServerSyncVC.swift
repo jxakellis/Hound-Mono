@@ -112,8 +112,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
     
     private func updateFetchingLabel(_ text: String) {
-        DispatchQueue.main.async {
-            guard self.areButtonsHidden else { return }
+        DispatchQueue.main.async { [weak self] in
+            // Avoid retaining the view controller while waiting for main queue
+            guard let self, self.areButtonsHidden else { return }
             self.fetchingRequestLabel.isHidden = false
             self.fetchingRequestLabel.text = text
         }
@@ -215,16 +216,19 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     
     /// If we recieved a failure response from a request, redirect the user to the login page in an attempt to recover
     private func failureResponseForRequest() {
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            // UI update is delayed; capture weak to prevent retain cycle if VC is dismissed
+            guard let self else { return }
             self.retryConnectionButton.isHidden = true
             self.retryLoginButton.isHidden = false
             self.goToLoginPageButton.isHidden = false
             self.fetchingRequestLabel.isHidden = true
         }
     }
-    
+
     private func noResponseForRequest() {
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
             self.retryConnectionButton.isHidden = false
             self.retryLoginButton.isHidden = true
             self.goToLoginPageButton.isHidden = true
@@ -428,19 +432,21 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     
     // The .fractionCompleted variable on one of the progress objects was updated. Therefore, we must update our loading bar
     private func didObserveProgressChange() {
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            // Avoid retaining self while waiting to update progress view
+            guard let self else { return }
             let latestVersionProgress = (self.getLatestAppVersionProgress?.fractionCompleted ?? 0.0) * self.getLatestAppVersionProgressFractionOfWhole
-            
+
             let globalTypesProgress = (self.getGlobalTypesProgress?.fractionCompleted ?? 0.0) * self.getGlobalTypesProgressFractionOfWhole
-            
+
             let userProgress = (self.getUserProgress?.fractionCompleted ?? 0.0) * self.getUserProgressFractionOfWhole
-            
+
             let familyProgress =
             (self.getFamilyProgress?.fractionCompleted ?? 0.0) * self.getFamilyProgressFractionOfWhole
-            
+
             let dogsProgress =
             (self.getDogsProgress?.fractionCompleted ?? 0.0) * self.getDogsProgressFractionOfWhole
-            
+
             self.getRequestsProgressView.setProgress(Float(latestVersionProgress + globalTypesProgress + userProgress + familyProgress + dogsProgress), animated: true)
         }
     }

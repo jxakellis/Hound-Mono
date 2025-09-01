@@ -180,7 +180,9 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
         })
 
         // Call everything on async thread. Otherwise, productsRequestCompletionHandler will be set to nil slightly before productsRequestCompletionHandler(result, result) can be called, therefore not calling the completionHandler.
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            // Capture weak self to avoid retaining the manager if the request outlives it
+            guard let self else { return }
             guard products.count >= 1 else {
                 self.productsRequestCompletionHandler?(Constant.Error.InAppPurchaseError.productRequestNotFound())
                 self.productsRequestCompletionHandler = nil
@@ -198,7 +200,8 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
     func request(_: SKRequest, didFailWithError error: Error) {
         HoundLogger.general.error("InAppPurchaseManager.request: Error retrieving in-app purchase products: \(error.localizedDescription)")
         // return to completion handler then reset for next products request
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
             self.productsRequestCompletionHandler?(Constant.Error.InAppPurchaseError.productRequestFailed())
             self.productsRequestCompletionHandler = nil
         }
@@ -351,7 +354,8 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
 
         for transaction in transactions {
             // We use the main thread so completion handler is on main thread
-            DispatchQueue.main.async {
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
                 switch transaction.transactionState {
                 case .purchasing:
                     // A transaction that is being processed by the App Store.
@@ -372,7 +376,8 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                         HoundLogger.general.error("InAppPurchaseManager.paymentQueue: Failed to set userPurchasedProduct in keychain: \(keychain.lastResultCode)")
                     }
 
-                    TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { responseStatus, error in
+                    TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { [weak self] responseStatus, error in
+                        guard let self else { return }
                         guard responseStatus == .successResponse else {
                             if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount(requestId: -1).name {
                                 SKPaymentQueue.default().finishTransaction(transaction)
@@ -398,7 +403,8 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                     // A transaction that restores content previously purchased by the user.
                     // Read the original property to obtain information about the original purchase.
 
-                    TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { responseStatus, error in
+                    TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { [weak self] responseStatus, error in
+                        guard let self else { return }
                         guard responseStatus == .successResponse else {
                             if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount(requestId: -1).name {
                                 SKPaymentQueue.default().finishTransaction(transaction)
@@ -500,7 +506,8 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
     }
 
     func paymentQueue(_: SKPaymentQueue, restoreCompletedTransactionsFailedWithError _: Error) {
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
             if self.productRestoreCompletionHandler != nil {
                 Constant.Error.InAppPurchaseError.restoreFailed().alert()
             }

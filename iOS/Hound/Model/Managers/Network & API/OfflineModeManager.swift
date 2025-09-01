@@ -24,13 +24,13 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             HoundLogger.general.error("OfflineModeManager.persist: Failed to persist shared with NSKeyedArchiver: \(error)")
         }
     }
-
+    
     static func retrieve() {
         guard let dataShared: Data = UserDefaults.standard.data(forKey: Constant.Key.offlineModeManagerShared.rawValue) else {
             HoundLogger.general.error("OfflineModeManager.retrieve: No data found for shared in UserDefaults")
             return
         }
-
+        
         if let shared = try? NSKeyedUnarchiver.unarchivedObject(ofClass: OfflineModeManager.self, from: dataShared) {
             OfflineModeManager.shared = shared
         }
@@ -237,19 +237,21 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
     /// Invoke this function when there is an indication of lost connectivity to either the internet as a whole or the Hound server. OfflineModeManager will attempt to start syncing its data with the Hound server once connection is re-established.
     func startMonitoring() {
         if Thread.isMainThread == false {
-            DispatchQueue.main.async { self.startMonitoring() }
+            DispatchQueue.main.async { [weak self] in
+                // Start monitoring once back on main thread without retaining manager
+                self?.startMonitoring()
+            }
             return
         }
-
+        
         // Avoid invoking the code below unless a sync is not in progress
         guard isSyncInProgress == false else {
-            // Already syncing
             return
         }
-
+        
         // Perform the isSyncNeeded check second as it is slightly resource intensive. If we can avert it by checking isSyncInProgress first, then that is good.
         guard isSyncNeeded == true else { return }
-
+        
         if hasDisplayedOfflineModeBanner == false {
             hasDisplayedOfflineModeBanner = true
             PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.infoEnteredOfflineModeTitle, subtitle: Constant.Visual.BannerText.infoEnteredOfflineModeSubtitle, style: .info)

@@ -227,7 +227,10 @@ final class DogsAddTriggerVC: HoundScrollViewController {
                 guard status != .failureResponse else { return }
                 self.delegate?.didRemoveTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: dog.dogUUID, triggerUUID: triggerToUpdate.triggerUUID)
                 HapticsManager.notification(.warning)
-                DispatchQueue.main.async { self.dismiss(animated: true) }
+                DispatchQueue.main.async { [weak self] in
+                    // Use weak self; dismissal may occur after controller is gone
+                    self?.dismiss(animated: true)
+                }
             }
         }
         alert.addAction(deleteAction)

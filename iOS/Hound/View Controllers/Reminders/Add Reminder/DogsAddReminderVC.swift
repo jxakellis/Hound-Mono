@@ -272,7 +272,8 @@ final class DogsAddReminderVC: HoundScrollViewController {
                 errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: reminderToUpdateDogUUID,
                 reminderUUIDs: [reminderToUpdate.reminderUUID]
-            ) { responseStatus, _ in
+            ) { [weak self] responseStatus, _ in
+                guard let self else { return }
                 self.view.isUserInteractionEnabled = true
                 guard responseStatus != .failureResponse else { return }
 
@@ -282,7 +283,10 @@ final class DogsAddReminderVC: HoundScrollViewController {
                     reminderUUID: reminderToUpdate.reminderUUID
                 )
                 HapticsManager.notification(.warning)
-                DispatchQueue.main.async { self.dismiss(animated: true) }
+                DispatchQueue.main.async { [weak self] in
+                    // Ensure reminder VC isn't retained through async dismissal
+                    self?.dismiss(animated: true)
+                }
             }
         }
 
