@@ -18,7 +18,9 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 # TEST
 - TODO BUG if you create a new account transacitons dont link (thats expected), however if you create a new family for a same account, only some link
     - the expiring transaction appears and i can see it, but the renewing one doesnt appear
-    
+
+- notification actions
+    - 
 - transactions & linking
     - buy trans
     - delete family and make new one (does it relink?)
