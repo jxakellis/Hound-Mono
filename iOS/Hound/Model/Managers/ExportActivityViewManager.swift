@@ -9,7 +9,6 @@
 import UIKit
 
 enum ExportActivityViewManager {
-    /// Verifys that the family has space for a new family member and is unlocked. If conditions are passed, meaning the family can have a new user join, constructs an activityViewController with the information to share (i.e. the familyCode and short description of Hound) then presents it on viewController
     static func shareFamilyCode(familyCode: String) {
         guard let globalPresenter = PresentationManager.globalPresenter else {
             Constant.Error.ExportError.shareFamilyCode().alert()

@@ -46,7 +46,9 @@ enum SettingsPages: String, CaseIterable {
     var isVisible: Bool {
         switch self {
         case .subscription: return UserInformation.isUserFamilyHead
-        case .logs: return !Constant.Development.isProduction
+        case .logs:
+            let unlocked = UserDefaults.standard.bool(forKey: Constant.Key.localDevToolsUnlocked.rawValue)
+            return unlocked
         default:
             return true
         }

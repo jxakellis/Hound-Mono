@@ -325,4 +325,6 @@ public enum KeyConstant: String {
 
     case localAppVersion
     case localHasIncompatibleData
+
+    case localDevToolsUnlocked
 }

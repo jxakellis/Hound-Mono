@@ -13,7 +13,7 @@ protocol SettingsPagesTableVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
-final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDelegate, FamilyUpgradeIntroductionVCDelegate {
+final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDelegate, FamilyUpgradeIntroductionVCDelegate, UITextFieldDelegate {
     // MARK: - SettingsAccountVCDelegate
     
     func didUpdateDogManager(sender: Sender, dogManager: DogManager) {
@@ -41,16 +41,35 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
     // MARK: - Properties
     
     private weak var delegate: SettingsPagesTableVCDelegate?
+
+    private let devToolsCode = "dev"
+    private lazy var secretTextField: UITextField = {
+        let textField = UITextField()
+        textField.autocapitalizationType = .none
+        textField.autocorrectionType = .no
+        textField.isHidden = true
+        textField.delegate = self
+        return textField
+    }()
+
+    private lazy var secretTapGesture: UITapGestureRecognizer = {
+        let gesture = UITapGestureRecognizer(target: self, action: #selector(revealSecretField))
+        gesture.numberOfTapsRequired = 5
+        return gesture
+    }()
     
     // MARK: - Main
     
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
-        
+
         tableView.register(SettingsPagesTVC.self, forCellReuseIdentifier: SettingsPagesTVC.reuseIdentifier)
         tableView.contentInset.top = Constant.Constraint.Spacing.absoluteVertInset
         tableView.contentInset.bottom = Constant.Constraint.Spacing.absoluteVertInset
+
+        view.addSubview(secretTextField)
+        navigationController?.navigationBar.addGestureRecognizer(secretTapGesture)
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -61,6 +80,26 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
             vc.setup(delegate: self)
             PresentationManager.enqueueViewController(vc)
         }
+    }
+
+    @objc private func revealSecretField() {
+        secretTextField.isHidden = false
+        secretTextField.becomeFirstResponder()
+    }
+
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        defer {
+            textField.text = ""
+            textField.resignFirstResponder()
+            textField.isHidden = true
+        }
+
+        if textField.text?.lowercased() == devToolsCode.lowercased() {
+            UserDefaults.standard.set(true, forKey: Constant.Key.localDevToolsUnlocked.rawValue)
+            tableView.reloadData()
+        }
+
+        return true
     }
     
     // MARK: - Setup
