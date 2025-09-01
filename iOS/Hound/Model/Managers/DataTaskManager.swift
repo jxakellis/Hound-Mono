@@ -47,21 +47,23 @@ private final class DataTaskQueueForAppReady {
     }
 
     @objc private static func handleStateOrConnectivityChange() {
-        guard UIApplication.shared.applicationState == .active,
-              NetworkManager.shared.hasDeterminedConnectivity,
-              NetworkManager.shared.isConnected else { return }
+        DispatchQueue.main.async {
+            guard UIApplication.shared.applicationState == .active,
+                  NetworkManager.shared.hasDeterminedConnectivity,
+                  NetworkManager.shared.isConnected else { return }
 
-        HoundLogger.apiRequest.warning("AppReadyTaskQueue.handleStateOrConnectivityChange: App is now active and connected, executing \(tasks.count) tasks immediately")
-        let queued = tasks
-        tasks.removeAll()
-        queued.forEach { $0() }
+            HoundLogger.apiRequest.warning("AppReadyTaskQueue.handleStateOrConnectivityChange: App is now active and connected, executing \(tasks.count) tasks immediately")
+            let queued = tasks
+            tasks.removeAll()
+            queued.forEach { $0() }
 
-        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
-        connectivityObservation?.invalidate()
-        determinationObservation?.invalidate()
-        connectivityObservation = nil
-        determinationObservation = nil
-        isObservingAppActive = false
+            NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+            connectivityObservation?.invalidate()
+            determinationObservation?.invalidate()
+            connectivityObservation = nil
+            determinationObservation = nil
+            isObservingAppActive = false
+        }
     }
 }
 
@@ -141,7 +143,7 @@ enum DataTaskManager {
             guard delayNeededToAvoidRateLimit <= 0.1 else {
                 isDelayInProgress = true
                 HoundLogger.apiRequest.warning("DataTaskManager.startTask: Rate limit triggered, delaying next request by \(delayNeededToAvoidRateLimit) seconds for \(taskQueue.first?.originalRequest?.url?.description ?? "NO URL")")
-                DispatchQueue.global().asyncAfter(deadline: .now() + delayNeededToAvoidRateLimit) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delayNeededToAvoidRateLimit) {
                     self.isDelayInProgress = false
                     self.startTask()
                 }

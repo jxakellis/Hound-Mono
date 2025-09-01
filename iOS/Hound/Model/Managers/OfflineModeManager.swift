@@ -110,17 +110,21 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 internetConnectionObserver = NetworkManager.shared.observe(\.isConnected, options: [.new]) { _, change in
                     // If isConnected did update and its new value is true, we are now connected to internet
                     if let newValue = change.newValue, newValue == true {
-                        self.isWaitingForInternetConnection = false
+                        DispatchQueue.main.async {
+                            self.isWaitingForInternetConnection = false
+                        }
                     }
                 }
             }
-            
+
             if isWaitingForInternetConnection == false, internetConnectionObserver != nil {
                 // No longer waiting for an internet connection so destroy
                 internetConnectionObserver?.invalidate()
                 internetConnectionObserver = nil
-                // isWaitingForInternetConnection can only be changed by startMonitoring and internetConnectionObserver. If it was set to false and internetConnectionObserver is not nil, then the observer just observed the user getting internet connection again.
-                startMonitoring()
+                DispatchQueue.main.async {
+                    // isWaitingForInternetConnection can only be changed by startMonitoring and internetConnectionObserver. If it was set to false and internetConnectionObserver is not nil, then the observer just observed the user getting internet connection again.
+                    self.startMonitoring()
+                }
             }
         }
     }
@@ -264,29 +268,34 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
     
     /// Invoke this function when there is an indication of lost connectivity to either the internet as a whole or the Hound server. OfflineModeManager will attempt to start syncing its data with the Hound server once connection is re-established.
     func startMonitoring() {
+        if Thread.isMainThread == false {
+            DispatchQueue.main.async { self.startMonitoring() }
+            return
+        }
+
         // Avoid invoking the code below unless a sync is not in progress
         guard isSyncInProgress == false else {
             // Already syncing
             return
         }
-        
+
         // Perform the isSyncNeeded check second as it is slightly resource intensive. If we can avert it by checking isSyncInProgress first, then that is good.
         guard isSyncNeeded == true else { return }
-        
+
         if hasDisplayedOfflineModeBanner == false {
             hasDisplayedOfflineModeBanner = true
             PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.infoEnteredOfflineModeTitle, subtitle: Constant.Visual.BannerText.infoEnteredOfflineModeSubtitle, style: .info)
         }
-        
+
         guard isWaitingForInternetConnection == false, NetworkManager.shared.isConnected == true else {
             // OfflineModeManager can't do anything until its connected to the internet. We wait until we get a signal that internet connection is restored
             isWaitingForInternetConnection = true
             return
         }
-        
+
         // The sync begins now that a connection is established
         isSyncInProgress = true
-        
+
         syncNextObject()
     }
     
