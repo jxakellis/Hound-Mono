@@ -58,21 +58,44 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
         }
     }
 
-    var textInsets: UIEdgeInsets = .init(
+    var textInsets: UIEdgeInsets = .zero {
+        didSet { updateTextInsets() }
+    }
+
+    var customTextInsets: UIEdgeInsets = .init(
         top: ConstraintConstant.Spacing.contentTightIntraVert,
         left: ConstraintConstant.Spacing.contentIntraHori,
         bottom: ConstraintConstant.Spacing.contentTightIntraVert,
         right: ConstraintConstant.Spacing.contentIntraHori
     ) {
-        didSet { updateTextInsets() }
+        didSet { textInsets = shouldInsetText ? customTextInsets : .zero }
     }
 
     var shouldInsetText: Bool = false {
-        didSet { updateTextInsets() }
+        didSet { textInsets = shouldInsetText ? customTextInsets : .zero }
     }
 
     private func updateTextInsets() {
-        contentEdgeInsets = shouldInsetText ? textInsets : .zero
+        let finalInsets = textInsets
+
+// this code below causes the entire app to not load and crash lol
+//        if configuration == nil {
+//            var cfg = UIButton.Configuration.plain()
+//            cfg.title = title(for: .normal)
+//          cfg.attributedTitle = attributedTitle(for: .normal)
+//            cfg.image = image(for: .normal)
+//            configuration = cfg
+//        }
+
+        if var cfg = configuration {
+            cfg.contentInsets = NSDirectionalEdgeInsets(
+                top: finalInsets.top,
+                leading: finalInsets.left,
+                bottom: finalInsets.bottom,
+                trailing: finalInsets.right
+            )
+            configuration = cfg
+        }
     }
 
     /// Using UIImageView to avoid button recursion/layout issues.
