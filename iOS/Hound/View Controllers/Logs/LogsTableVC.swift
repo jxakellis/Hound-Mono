@@ -217,8 +217,9 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         tableView.isUserInteractionEnabled = !allLogsGroupedByDate.isEmpty
         guard allowReloadTable else { return }
         tableView.reloadData()
-        DispatchQueue.main.async { [weak self] in
-            self?.refreshVisibleCells()
+        DispatchQueue.main.async { [self] in
+            // Capture self strongly; the refresh should complete even if VC is being dismissed
+            refreshVisibleCells()
         }
     }
 

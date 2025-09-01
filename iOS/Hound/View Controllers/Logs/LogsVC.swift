@@ -94,13 +94,11 @@ final class LogsVC: HoundViewController,
     /// Pass updated filter to the logs table view controller
     func didUpdateLogsFilter(logsFilter: LogsFilter) {
         logsTableViewController.logsFilter = logsFilter
-        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) { [weak self] in
-            guard let self = self else {
-                return
-            }
-            filterLogsButton.badgeVisible = logsFilter.hasActiveFilter
-            filterLogsButton.badgeValue = logsFilter.numActiveFilters
-            updateResetFilterAndSortButton()
+        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
+            // Short-lived animation; capturing self strongly is safe
+            self.filterLogsButton.badgeVisible = logsFilter.hasActiveFilter
+            self.filterLogsButton.badgeValue = logsFilter.numActiveFilters
+            self.updateResetFilterAndSortButton()
         }
     }
 
@@ -108,8 +106,8 @@ final class LogsVC: HoundViewController,
 
     func didUpdateLogsSort(logsSort: LogsSort) {
         logsTableViewController.logsSort = logsSort
-        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) { [weak self] in
-            guard let self = self else { return }
+        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
+            // Short-lived animation; strong capture avoids unnecessary optionals
             if logsSort.sortDirection == .descending {
                 self.sortLogsButton.imageView?.transform = .identity
             }
@@ -117,8 +115,8 @@ final class LogsVC: HoundViewController,
                 self.sortLogsButton.imageView?.transform = CGAffineTransform(rotationAngle: .pi)
             }
 
-            sortLogsButton.badgeVisible = logsSort.hasActiveSort
-            updateResetFilterAndSortButton()
+            self.sortLogsButton.badgeVisible = logsSort.hasActiveSort
+            self.updateResetFilterAndSortButton()
         }
     }
 

@@ -246,14 +246,16 @@ final class PresentationManager {
         let alert = self.fetchingInformationAlertController
         
         guard alert.isBeingDismissed == false else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                self.endFetchingInformationIndicator(completion: completion)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+                // Avoid retaining the manager while waiting to retry
+                self?.endFetchingInformationIndicator(completion: completion)
             }
             return
         }
         guard alert.isBeingPresented == false else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                self.endFetchingInformationIndicator(completion: completion)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+                // Avoid retaining the manager while waiting to retry
+                self?.endFetchingInformationIndicator(completion: completion)
             }
             return
         }

@@ -45,10 +45,10 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
         let beforeUpdateIsNotificationEnabled = UserConfiguration.isNotificationEnabled
 
         UNUserNotificationCenter.current().getNotificationSettings { [weak self] permission in
-            // needed as  UNUserNotificationCenter.current().getNotificationSettings on other thread
-            DispatchQueue.main.async { [weak self] in
-                // Capture self weakly; user may leave this screen before async block fires
-                guard let self else { return }
+            // Capture weak self so the cell isn't retained while fetching permissions
+            guard let self else { return }
+            // getNotificationSettings calls completion on a background thread
+            DispatchQueue.main.async {
                 switch permission.authorizationStatus {
                 case .authorized:
                     // even if we get .authorized, they doesn't mean the user wants to enabled notifications. the user could have authorized notifications months ago and now gone to this page to tap the switch, flipping it from on to off.
@@ -60,12 +60,11 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
                     let body: JSONRequestBody = [Constant.Key.userConfigurationIsNotificationEnabled.rawValue: .bool(UserConfiguration.isNotificationEnabled)]
 
                     UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { [weak self] responseStatus, _ in
-                        guard let self else { return }
                         guard responseStatus != .failureResponse else {
                             // Revert local values to previous state due to an error
                             UserConfiguration.isNotificationEnabled = beforeUpdateIsNotificationEnabled
-                            self.synchronizeValues(animated: true)
-                            self.delegate?.didToggleIsNotificationEnabled()
+                            self?.synchronizeValues(animated: true)
+                            self?.delegate?.didToggleIsNotificationEnabled()
                             return
                         }
                     }

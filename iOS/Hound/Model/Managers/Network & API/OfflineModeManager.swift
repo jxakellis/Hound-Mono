@@ -270,9 +270,10 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
     /// Invoke if an OfflineModeManager request to the Hound server from syncNextObject() received no response. This invoke a delay before the client will restart the syncing process.
     private func noResponseForSync() {
         // Stop all syncing and wait for a delay until we try again to sync. This should begin again from startMonitoring so it goes through the same network checks to see if the user still has connection.
-        DispatchQueue.main.asyncAfter(deadline: .now() + delayBeforeAttemptingToSyncAgain) {
-            self.isSyncInProgress = false
-            self.startMonitoring()
+        DispatchQueue.main.asyncAfter(deadline: .now() + delayBeforeAttemptingToSyncAgain) { [weak self] in
+            // Capture weak self so the manager isn't retained during the delay
+            self?.isSyncInProgress = false
+            self?.startMonitoring()
         }
     }
     

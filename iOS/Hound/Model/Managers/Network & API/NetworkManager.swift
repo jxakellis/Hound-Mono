@@ -23,10 +23,10 @@ final class NetworkManager: NSObject {
         monitor = NWPathMonitor()
         super.init()
         isConnected = monitor.currentPath.status == .satisfied
-        monitor.pathUpdateHandler = { [weak self] path in
-            guard let self = self else { return }
-            self.hasDeterminedConnectivity = true
-            self.isConnected = path.status == .satisfied
+        monitor.pathUpdateHandler = { [unowned self] path in
+            // NetworkManager is a long-lived singleton; capture unowned to avoid retain cycle
+            hasDeterminedConnectivity = true
+            isConnected = path.status == .satisfied
         }
         monitor.start(queue: queue)
     }
