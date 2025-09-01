@@ -177,7 +177,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         button.changesSelectionAsPrimaryAction = false
         button.configurationUpdateHandler = { button in
             var config = button.configuration
-            config?.baseForegroundColor = button.isSelected ? .systemRed : .systemGray2
+            config?.baseForegroundColor = button.isSelected ? .systemPink : .systemGray2
             config?.background.backgroundColor = .clear
             button.configuration = config
         }

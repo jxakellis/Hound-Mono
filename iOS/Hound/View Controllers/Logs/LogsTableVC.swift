@@ -345,12 +345,12 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             completion(true)
         }
         if isLiked {
-            action.image = UIImage(systemName: "heart.slash")
+            action.image = UIImage(systemName: "heart.slash")?.withTintColor(.white, renderingMode: .alwaysOriginal)
         }
         else {
-            action.image = UIImage(systemName: "heart.fill")?.withTintColor(.systemRed, renderingMode: .alwaysOriginal)
+            action.image = UIImage(systemName: "heart.fill")?.withTintColor(.white, renderingMode: .alwaysOriginal)
         }
-        action.backgroundColor = .systemGray4
+        action.backgroundColor = UIColor.systemPink
 
         return UISwipeActionsConfiguration(actions: [action])
     }
