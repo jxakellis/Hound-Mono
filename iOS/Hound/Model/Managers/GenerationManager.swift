@@ -310,7 +310,7 @@ enum GenerationManager {
 
             let logNote = Int.random(in: 0 ... 1) == 0
                 ? nil
-                : generateRandomWords(min: 1, max: 20)
+                : generateRandomWords(min: 1, max: 8)
 
             let logUnitType: LogUnitType? = Bool.random() ? logActionType.associatedLogUnitTypes.randomElement() : nil
             let logNumberOfUnits: Double? = logUnitType == nil ? nil : Double.random(in: 0.0 ... 1000.0)

@@ -91,7 +91,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
       const logNumberOfLogUnits = formatNumber(unauthNewLogDict?.['logNumberOfLogUnits']);
       const logCreatedByReminderUUID = formatUnknownString(unauthNewLogDict?.['logCreatedByReminderUUID']);
       const rawLikedByUserIds = formatArray(unauthNewLogDict?.['logLikedByUserIds']);
-      const logLikedByUserIds = rawLikedByUserIds?.map((id) => formatUnknownString(id) ?? '').filter((id) => id !== '' && id === authUserId);
+      const logLikedByUserIds = rawLikedByUserIds?.map((id) => formatUnknownString(id) ?? '').filter((id) => id !== '');
       if (logLikedByUserIds === undefined || logLikedByUserIds === null) {
         throw new HoundError('logLikedByUserIds missing', createLog, ERROR_CODES.VALUE.MISSING);
       }
@@ -133,15 +133,24 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
 
     const singleLog = toCreateLogs.safeIndex(0);
     if (toCreateLogs.length === 1 && singleLog !== undefined) {
-      await createSingleLog(databaseConnection, singleLog);
-      await createLogNotification(
-        databaseConnection,
-        authUserId,
-        authFamilyId,
-        singleLog.dogUUID,
-        singleLog.logActionTypeId,
-        singleLog.logCustomActionName,
-      );
+      await createSingleLog(databaseConnection, authUserId, singleLog);
+      const notificationPromises: Promise<void>[] = [
+        createLogNotification(
+          databaseConnection,
+          authUserId,
+          authFamilyId,
+          singleLog.dogUUID,
+          singleLog.logActionTypeId,
+          singleLog.logCustomActionName,
+        ),
+        ...singleLog.logLikedByUserIds.map((id) => createLogLikeNotification(
+          databaseConnection,
+          id,
+          singleLog.dogUUID,
+          singleLog.logUUID,
+        )),
+      ];
+      await Promise.all(notificationPromises);
       const result = await getLogForLogUUID(databaseConnection, singleLog.logUUID, false);
 
       if (result === undefined || result === null) {
@@ -150,17 +159,28 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
       return res.locals.hound.sendSuccessResponse({ legacy: { result: result.logId }, data: { row: result } });
     }
 
-    await createMultipleLogs(databaseConnection, toCreateLogs);
+    await createMultipleLogs(databaseConnection, authUserId, toCreateLogs);
 
     const results = await getLogsForUUIDs(databaseConnection, toCreateLogs.map((r) => r.logUUID), false);
-    await Promise.all(results.map((log) => createLogNotification(
-      databaseConnection,
-      authUserId,
-      authFamilyId,
-      log.dogUUID,
-      log.logActionTypeId,
-      log.logCustomActionName,
-    )));
+
+    const notificationPromises: Promise<void>[] = [
+      ...results.map((log) => createLogNotification(
+        databaseConnection,
+        authUserId,
+        authFamilyId,
+        log.dogUUID,
+        log.logActionTypeId,
+        log.logCustomActionName,
+      )),
+      ...toCreateLogs.flatMap((log) => log.logLikedByUserIds.map((id) => createLogLikeNotification(
+        databaseConnection,
+        id,
+        log.dogUUID,
+        log.logUUID,
+      ))),
+    ];
+
+    await Promise.all(notificationPromises);
 
     return res.locals.hound.sendSuccessResponse({ legacy: { result: results }, data: { rows: results } });
   }

@@ -18,7 +18,6 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 - TODO BUG if you create a new account transacitons dont link (thats expected), however if you create a new family for a same account, only some link
     - the expiring transaction appears and i can see it, but the renewing one doesnt appear
 - BUG family intro dismissed before api call for create/join family completes
-- BUG always get expired back from validate apple token api but just signed in a few hours ago
     
 - transactions & linking
     - buy trans

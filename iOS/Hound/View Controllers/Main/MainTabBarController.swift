@@ -175,6 +175,10 @@ final class MainTabBarController: HoundTabBarController,
         ReminderTimingManager.delegate = self
         ReminderAlarmManager.delegate = self
         OfflineModeManager.shared.delegate = self
+        
+//        GenerationManager.generateRandomLogs(toDogManager: dogManager, numberOfLogs: 500) {
+//            self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
+//        }
     }
 
     override func viewWillAppear(_ animated: Bool) {

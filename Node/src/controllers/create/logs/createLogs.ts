@@ -5,6 +5,7 @@ import { type NotYetCreatedDogLogsRow } from '../../../main/types/rows/DogLogsRo
 import { getNumberOfLogsForDogUUIDs } from '../../get/logs/getLogs.js';
 import { formatKnownString, formatUnknownString } from '../../../main/format/formatObject.js';
 import { createMultipleLogAttributeValues } from './createLogAttributeValue.js';
+import { createMultipleLogLikes } from './createLogLike.js';
 import { updateDogsLastModified } from '../../../controllers/update/dogs/updateDogs.js';
 
 async function createMultipleLogs(
@@ -31,6 +32,18 @@ async function createMultipleLogs(
         ERROR_CODES.FAMILY.LIMIT.LOG_TOO_LOW,
       );
     }
+  });
+
+  const allLikes = logs.flatMap((l) => {
+    const invalidLikes = l.logLikedByUserIds.filter((id) => id !== l.logCreatedBy);
+    if (invalidLikes.length > 0) {
+      throw new HoundError(
+        'Attempted to create log likes for users other than yourself',
+        createMultipleLogs,
+        ERROR_CODES.PERMISSION.NO.LOG,
+      );
+    }
+    return l.logLikedByUserIds.map((id) => ({ logUUID: l.logUUID, userId: id }));
   });
 
   const tuple = `(
@@ -78,6 +91,10 @@ async function createMultipleLogs(
   const allAttributeValues = logs.flatMap((l) => l.logAttributeValues ?? []);
   if (allAttributeValues.length > 0) {
     await createMultipleLogAttributeValues(databaseConnection, allAttributeValues);
+  }
+
+  if (allLikes.length > 0) {
+    await createMultipleLogLikes(databaseConnection, allLikes);
   }
 
   await updateDogsLastModified(databaseConnection, userId, logs.map((l) => l.dogUUID));

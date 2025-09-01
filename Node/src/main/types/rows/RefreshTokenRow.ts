@@ -29,7 +29,7 @@ function signUserIdToAccessToken(userId: string): string {
   const options: jwt.SignOptions = {
     algorithm: 'HS256',
     // this should be a "ms.StringValue" but that type isn't exported to cast to
-    expiresIn: DURATION.ACCESS_TOKEN_EXPIRES_IN_SECS,
+    expiresIn: ENV.HOUND_ACCESS_TOKEN_EXPIRES_IN_SECS,
     issuer: 'hound',
     audience: ENV.APP_BUNDLE_ID,
   };

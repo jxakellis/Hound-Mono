@@ -13,9 +13,8 @@ import { surveyFeedbackRouter } from './surveyFeedback.js';
 
 const familyRouter = express.Router({ mergeParams: true });
 
-// no familyId exists so we skip that validation part
+// no familyId exists for creating so we skip that validation part
 familyRouter.post(['/'], createFamily);
-
 // update family is only people joining and no familyId exists then
 familyRouter.put(['/'], updateFamily);
 
