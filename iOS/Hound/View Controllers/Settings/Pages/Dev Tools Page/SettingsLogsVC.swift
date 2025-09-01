@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-final class SettingsLogsVC: HoundScrollViewController {
+final class SettingsLogsVC: HoundViewController {
     // MARK: - Elements
 
     private let pageHeaderView: HoundPageSheetHeaderView = {
@@ -21,7 +21,8 @@ final class SettingsLogsVC: HoundScrollViewController {
     private let logsTextView: HoundTextView = {
         let textView = HoundTextView()
         textView.isEditable = false
-        textView.isScrollEnabled = false
+        // Allow internal scrolling so the text view frame remains a reasonable size
+        textView.isScrollEnabled = true
         textView.font = Constant.Visual.Font.tertiaryRegularLabel
         textView.applyStyle(.borderThinGray)
         return textView
@@ -63,22 +64,22 @@ final class SettingsLogsVC: HoundScrollViewController {
 
     override func addSubViews() {
         super.addSubViews()
-        containerView.addSubview(pageHeaderView)
-        containerView.addSubview(logsTextView)
+        view.addSubview(pageHeaderView)
+        view.addSubview(logsTextView)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
 
         pageHeaderView.snp.makeConstraints { make in
-            make.top.equalTo(containerView.snp.top)
-            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
+            make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
+            make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges)
         }
-        
+
         logsTextView.snp.makeConstraints { make in
             make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
         }
     }
 }
