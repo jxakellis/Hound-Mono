@@ -654,14 +654,14 @@
 			path = "Hound Introduction";
 			sourceTree = "<group>";
 		};
-		A212C30F2E61307B0004557A /* Hound Alert */ = {
+		A212C30F2E61307B0004557A /* Alert Controller */ = {
 			isa = PBXGroup;
 			children = (
 				A212C3162E63665C0004557A /* HoundFetchingAlertController.swift */,
 				A26D4F5328B52B7200D816AE /* HoundAlarmAlertController.swift */,
 				A212C3122E6130BB0004557A /* HoundAlertController.swift */,
 			);
-			path = "Hound Alert";
+			path = "Alert Controller";
 			sourceTree = "<group>";
 		};
 		A21AAF1F2DECDA170077C89D /* Types */ = {
@@ -867,39 +867,19 @@
 		A263B2F52638A4C000E1DCE6 /* UI Elements */ = {
 			isa = PBXGroup;
 			children = (
-				A212C30F2E61307B0004557A /* Hound Alert */,
+				A212C30F2E61307B0004557A /* Alert Controller */,
+				A2EB0F022E66292200241A3D /* Components */,
+				A263B30C2638AACA00E1DCE6 /* Drop Down */,
 				A26FA14227F516A300546306 /* Extensions */,
 				A2FAB3FF2E1B42B900E85392 /* Headers & Footers */,
-				A263B30C2638AACA00E1DCE6 /* Hound Drop Down */,
-				A2101E592A68C5C900A65396 /* HoundButton.swift */,
-				A28E59BE2DFCF63B0069E687 /* HoundDatePicker.swift */,
-				A2B57EEC2A74B93100013A1B /* HoundImageView.swift */,
-				A2C2951E2E0B8760008F1054 /* HoundIntroductionView.swift */,
-				A24F1325264064D70023BB84 /* HoundLabel.swift */,
-				A2BAFC062E44675E004C3983 /* HoundIntrinsicCollectionView.swift */,
-				A2BAFC042E44609F004C3983 /* HoundLeftAlignedCollectionViewFlowLayout.swift */,
-				A2FAB3F52E1858E500E85392 /* HoundPawButton.swift */,
-				A28E59C22DFCFB2B0069E687 /* HoundProgressView.swift */,
-				A28E59BC2DF3A3C80069E687 /* HoundScrollView.swift */,
-				A2C2952D2E13A865008F1054 /* HoundScrollViewController.swift */,
-				A2FAB4082E1B6A4300E85392 /* HoundSegmentedControl.swift */,
-				A28E59C62E0123A50069E687 /* HoundSizeDebugView.swift */,
-				A2C2952F2E161CC5008F1054 /* HoundStackView.swift */,
-				A28E59C02DFCF96E0069E687 /* HoundSwitch.swift */,
-				A2A284862B0C85F300ACC5C0 /* HoundTabBarController.swift */,
-				A2B57EEE2A74CE6500013A1B /* HoundTableView.swift */,
-				A28E59BA2DF3A05D0069E687 /* HoundTableViewCell.swift */,
-				A2A284882B0C860600ACC5C0 /* HoundTableViewController.swift */,
-				A26FA13B27F513B100546306 /* HoundTextField.swift */,
-				A26FA13927F5119800546306 /* HoundTextView.swift */,
-				A27D941A2A7AE70E00B3C65F /* HoundView.swift */,
-				A2A284842B0C835C00ACC5C0 /* HoundViewController.swift */,
+				A2EB0F002E66290A00241A3D /* Info Bubble */,
 				A2FAB3F82E1B08F500E85392 /* Protocols & Structs */,
+				A2EB0F032E66298B00241A3D /* Subcomponents */,
 			);
 			path = "UI Elements";
 			sourceTree = "<group>";
 		};
-		A263B30C2638AACA00E1DCE6 /* Hound Drop Down */ = {
+		A263B30C2638AACA00E1DCE6 /* Drop Down */ = {
 			isa = PBXGroup;
 			children = (
 				A2AA5CDA27FE481C00FD0134 /* HoundDropDown.swift */,
@@ -907,7 +887,7 @@
 				A20EEB0D2E31A32D00958592 /* HoundDropDownManager.swift */,
 				A2F1791B263F3E5C006824A7 /* HoundDropDownTVC.swift */,
 			);
-			path = "Hound Drop Down";
+			path = "Drop Down";
 			sourceTree = "<group>";
 		};
 		A26AF36C25807878005D5DAB /* Extensions */ = {
@@ -1254,6 +1234,50 @@
 				A2581B7927FDE0590099AFB8 /* VisualConstant.swift */,
 			);
 			path = Constant;
+			sourceTree = "<group>";
+		};
+		A2EB0F002E66290A00241A3D /* Info Bubble */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = "Info Bubble";
+			sourceTree = "<group>";
+		};
+		A2EB0F022E66292200241A3D /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				A2101E592A68C5C900A65396 /* HoundButton.swift */,
+				A28E59BE2DFCF63B0069E687 /* HoundDatePicker.swift */,
+				A2B57EEC2A74B93100013A1B /* HoundImageView.swift */,
+				A2BAFC062E44675E004C3983 /* HoundIntrinsicCollectionView.swift */,
+				A2C2951E2E0B8760008F1054 /* HoundIntroductionView.swift */,
+				A24F1325264064D70023BB84 /* HoundLabel.swift */,
+				A2BAFC042E44609F004C3983 /* HoundLeftAlignedCollectionViewFlowLayout.swift */,
+				A28E59C22DFCFB2B0069E687 /* HoundProgressView.swift */,
+				A28E59BC2DF3A3C80069E687 /* HoundScrollView.swift */,
+				A2C2952D2E13A865008F1054 /* HoundScrollViewController.swift */,
+				A2FAB4082E1B6A4300E85392 /* HoundSegmentedControl.swift */,
+				A2C2952F2E161CC5008F1054 /* HoundStackView.swift */,
+				A28E59C02DFCF96E0069E687 /* HoundSwitch.swift */,
+				A2A284862B0C85F300ACC5C0 /* HoundTabBarController.swift */,
+				A2B57EEE2A74CE6500013A1B /* HoundTableView.swift */,
+				A28E59BA2DF3A05D0069E687 /* HoundTableViewCell.swift */,
+				A2A284882B0C860600ACC5C0 /* HoundTableViewController.swift */,
+				A26FA13B27F513B100546306 /* HoundTextField.swift */,
+				A26FA13927F5119800546306 /* HoundTextView.swift */,
+				A27D941A2A7AE70E00B3C65F /* HoundView.swift */,
+				A2A284842B0C835C00ACC5C0 /* HoundViewController.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		A2EB0F032E66298B00241A3D /* Subcomponents */ = {
+			isa = PBXGroup;
+			children = (
+				A2FAB3F52E1858E500E85392 /* HoundPawButton.swift */,
+				A28E59C62E0123A50069E687 /* HoundSizeDebugView.swift */,
+			);
+			path = Subcomponents;
 			sourceTree = "<group>";
 		};
 		A2EB7A80285ACEE60063A3B9 /* Subscription Page */ = {
