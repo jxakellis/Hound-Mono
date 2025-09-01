@@ -110,7 +110,8 @@ final class AppReadyManager {
             }
             
             task()
-        } else {
+        }
+        else {
             task()
         }
     }

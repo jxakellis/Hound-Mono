@@ -31,7 +31,8 @@ final class HoundFetchingAlertController: HoundAlertController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        addContentView(spinner)
+        // TODO BUG this spinner is never added before views have already been constructed
+        addView(spinner)
         spinner.startAnimating()
     }
 }

@@ -270,30 +270,50 @@ final class SettingsAppearanceVC: HoundScrollViewController,
     @objc private func didToggleUsesDeviceTimeZone(_: Any) {
         let newUses = usesDeviceTimeZoneSwitch.isOn
         let beforeUpdateUses = UserConfiguration.usesDeviceTimeZone
-        
+
         let newTz = usesDeviceTimeZoneSwitch.isOn ? (UserConfiguration.userTimeZone ?? UserConfiguration.timeZone) : UserConfiguration.userTimeZone
         let beforeUpdateTz = UserConfiguration.userTimeZone
-        
-        UserConfiguration.usesDeviceTimeZone = newUses
-        // if setting usesDeviceTimeZone to true, then we need a userTimeZone
-        UserConfiguration.userTimeZone = newTz
-        synchronizeTimeZoneUI(animated: true)
-        
-        let body: JSONRequestBody = [
-            Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue: .bool(newUses),
-            Constant.Key.userConfigurationUserTimeZone.rawValue: .string(newTz?.identifier),
-            /// userConfigurationDeviceTimeZone is unique in the fact that it is a read-only property that can update, so we must notify server of changes to it. TimeZoneManager should do that, but we send it here as well just in case
-            Constant.Key.userConfigurationDeviceTimeZone.rawValue: .string(UserConfiguration.deviceTimeZone.identifier)
-        ]
-        
-        UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
-            guard responseStatus != .failureResponse else {
-                UserConfiguration.usesDeviceTimeZone = beforeUpdateUses
-                UserConfiguration.userTimeZone = beforeUpdateTz
-                self.synchronizeTimeZoneUI(animated: true)
-                return
+
+        let alertController = HoundAlertController(
+            title: "Reload Now",
+            message: "Hound must restart to apply changes"
+        )
+
+        let reloadAction = HoundAlertController.Action(title: "Reload", style: .default) { _ in
+            PresentationManager.beginFetchingInformationIndicator()
+            UserConfiguration.usesDeviceTimeZone = newUses
+            // if setting usesDeviceTimeZone to true, then we need a userTimeZone
+            UserConfiguration.userTimeZone = newTz
+            self.synchronizeTimeZoneUI(animated: true)
+
+            let body: JSONRequestBody = [
+                Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue: .bool(newUses),
+                Constant.Key.userConfigurationUserTimeZone.rawValue: .string(newTz?.identifier),
+                /// userConfigurationDeviceTimeZone is unique in the fact that it is a read-only property that can update, so we must notify server of changes to it. TimeZoneManager should do that, but we send it here as well just in case
+                Constant.Key.userConfigurationDeviceTimeZone.rawValue: .string(UserConfiguration.deviceTimeZone.identifier)
+            ]
+
+            UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
+                PresentationManager.endFetchingInformationIndicator {
+                    guard responseStatus != .failureResponse else {
+                        UserConfiguration.usesDeviceTimeZone = beforeUpdateUses
+                        UserConfiguration.userTimeZone = beforeUpdateTz
+                        self.synchronizeTimeZoneUI(animated: true)
+                        self.usesDeviceTimeZoneSwitch.setOn(beforeUpdateUses, animated: true)
+                        return
+                    }
+                    PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self)
+                }
             }
         }
+        alertController.addAction(reloadAction)
+
+        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel) { _ in
+            self.usesDeviceTimeZoneSwitch.setOn(beforeUpdateUses, animated: true)
+        }
+        alertController.addAction(cancelAction)
+
+        PresentationManager.enqueueViewController(alertController)
     }
     
     // MARK: - Main
@@ -368,38 +388,46 @@ final class SettingsAppearanceVC: HoundScrollViewController,
     
     func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType) {
         guard let type = identifier as? SettingsAppearanceDropDownTypes else { return }
-        guard let dropDown = dropDownManager.dropDown(for: type), let cell = dropDown.dropDownTableView?.cellForRow(at: indexPath) as? HoundDropDownTVC else { return }
+        guard let dropDown = dropDownManager.dropDown(for: type) else { return }
         switch type {
         case .timeZone:
-            if let prevTz = UserConfiguration.userTimeZone,
-               let prevIndex = TimeZone.houndTimeZones.firstIndex(where: { $0.identifier == prevTz.identifier }),
-               prevIndex != indexPath.row {
-                let prevIndexPath = IndexPath(row: prevIndex, section: 0)
-                if let prevCell = dropDown.dropDownTableView?.cellForRow(at: prevIndexPath) as? HoundDropDownTVC {
-                    prevCell.setCustomSelected(false)
-                }
-            }
-            
             let beforeUpdateTz = UserConfiguration.userTimeZone
-            
             let newTz = TimeZone.houndTimeZones[indexPath.row]
-            cell.setCustomSelected(true)
-            UserConfiguration.userTimeZone = newTz
-            // set currentTimeZone to nil so it doesn't append (current) to the end
-            timeZoneLabel.text = newTz.displayName(currentTimeZone: nil)
             dropDown.hideDropDown(animated: true)
-            
-            let body: JSONRequestBody = [
-                Constant.Key.userConfigurationUserTimeZone.rawValue: .string(newTz.identifier)
-            ]
-            
-            UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
-                guard responseStatus != .failureResponse else {
-                    UserConfiguration.userTimeZone = beforeUpdateTz
-                    self.synchronizeTimeZoneUI(animated: true)
-                    return
+
+            let alertController = HoundAlertController(
+                title: "Reload Now",
+                message: "Hound must restart to apply changes"
+            )
+
+            let reloadAction = HoundAlertController.Action(title: "Reload", style: .default) { _ in
+                PresentationManager.beginFetchingInformationIndicator()
+                UserConfiguration.userTimeZone = newTz
+                // set currentTimeZone to nil so it doesn't append (current) to the end
+                self.timeZoneLabel.text = newTz.displayName(currentTimeZone: nil)
+                let body: JSONRequestBody = [
+                    Constant.Key.userConfigurationUserTimeZone.rawValue: .string(newTz.identifier)
+                ]
+
+                UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
+                    PresentationManager.endFetchingInformationIndicator {
+                        guard responseStatus != .failureResponse else {
+                            UserConfiguration.userTimeZone = beforeUpdateTz
+                            self.synchronizeTimeZoneUI(animated: true)
+                            return
+                        }
+                        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self)
+                    }
                 }
             }
+            alertController.addAction(reloadAction)
+
+            let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel) { _ in
+                self.synchronizeTimeZoneUI(animated: true)
+            }
+            alertController.addAction(cancelAction)
+
+            PresentationManager.enqueueViewController(alertController)
         }
     }
     

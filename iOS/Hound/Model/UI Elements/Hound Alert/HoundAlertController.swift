@@ -93,6 +93,7 @@ class HoundAlertController: HoundViewController {
     /// Allows dismissal by tapping the background even when no cancel action exists. Defaults to `false`.
     var allowDismissOnBackgroundTapWithoutCancelAction: Bool = false
     private var textFields: [HoundTextField] = []
+    private var views: [UIView] = []
     
     // MARK: - Main
     
@@ -131,8 +132,8 @@ class HoundAlertController: HoundViewController {
         textFields.append(textField)
     }
     
-    func addContentView(_ view: UIView) {
-        contentStack.addArrangedSubview(view)
+    func addView(_ view: UIView) {
+        views.append(view)
     }
     
     // MARK: - Main
@@ -217,7 +218,20 @@ class HoundAlertController: HoundViewController {
             contentStack.addArrangedSubview(messageLabel)
         }
         
-        var lastContentView = contentStack.arrangedSubviews.last
+        var lastContentView: UIView?
+        
+        lastContentView = contentStack.arrangedSubviews.last
+        if !views.isEmpty {
+            if let lastContentView = lastContentView {
+                contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: lastContentView)
+            }
+            
+            for view in views {
+                contentStack.addArrangedSubview(view)
+            }
+        }
+        
+        lastContentView = contentStack.arrangedSubviews.last
         if !textFields.isEmpty {
             if let lastContentView = lastContentView {
                 contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: lastContentView)
