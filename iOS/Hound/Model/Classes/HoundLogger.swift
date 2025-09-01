@@ -10,6 +10,7 @@ import os.log
 import UIKit
 
 struct HoundLogger {
+    static private(set) var logs: [String] = []
     static var general = HoundLogger(subsystem: "com.example.Pupotty", category: "General")
     static var lifecycle = HoundLogger(subsystem: "com.example.Pupotty", category: "Life Cycle")
     static var apiRequest = HoundLogger(subsystem: "com.example.Pupotty", category: "API Request")
@@ -51,6 +52,8 @@ struct HoundLogger {
     func debug(_ message: String) {
         let formatted = formattedMessage(message)
         print(formatted)
+        Self.logs.append(formatted)
+        NotificationCenter.default.post(name: .didAddHoundLog, object: formatted)
         if forwardToLogger {
             logger.debug("\(message)")
         }
@@ -59,6 +62,8 @@ struct HoundLogger {
     func error(_ message: String) {
         let formatted = formattedMessage(message)
         print(formatted)
+        Self.logs.append(formatted)
+        NotificationCenter.default.post(name: .didAddHoundLog, object: formatted)
         if forwardToLogger {
             logger.error("\(message)")
         }
@@ -67,6 +72,8 @@ struct HoundLogger {
     func warning(_ message: String) {
         let formatted = formattedMessage(message)
         print(formatted)
+        Self.logs.append(formatted)
+        NotificationCenter.default.post(name: .didAddHoundLog, object: formatted)
         if forwardToLogger {
             logger.log(level: .default, "\(message)")
         }

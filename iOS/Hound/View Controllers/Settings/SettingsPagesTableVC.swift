@@ -74,25 +74,29 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
     private func pages(for section: SettingsSection) -> [SettingsPages] {
         SettingsPages.allCases.filter { $0.section == section && $0.isVisible }
     }
-    
-    override func numberOfSections(in _: UITableView) -> Int {
-        SettingsSection.allCases.count
+
+    private var visibleSections: [SettingsSection] {
+        SettingsSection.allCases.filter { !pages(for: $0).isEmpty }
     }
-    
+
+    override func numberOfSections(in _: UITableView) -> Int {
+        visibleSections.count
+    }
+
     override func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
-        let sectionEnum = SettingsSection.allCases[section]
+        let sectionEnum = visibleSections[section]
         return pages(for: sectionEnum).count
     }
-    
+
     override func tableView(_: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         let headerView = HoundTableHeaderFooterView()
-        let sectionEnum = SettingsSection.allCases[section]
+        let sectionEnum = visibleSections[section]
         headerView.setTitle(sectionEnum.title)
         return headerView
     }
     
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let sectionEnum = SettingsSection.allCases[indexPath.section]
+        let sectionEnum = visibleSections[indexPath.section]
         let sectionPages = pages(for: sectionEnum)
         guard let settingsPage = sectionPages[safe: indexPath.row] else {
             return HoundTableViewCell()
@@ -123,7 +127,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
     }
     
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        let sectionEnum = SettingsSection.allCases[indexPath.section]
+        let sectionEnum = visibleSections[indexPath.section]
         let page = pages(for: sectionEnum)[indexPath.row]
         
         switch page {
@@ -153,6 +157,9 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
             PresentationManager.enqueueViewController(vc)
         case .notifications:
             let vc = SettingsNotifsVC()
+            PresentationManager.enqueueViewController(vc)
+        case .logs:
+            let vc = SettingsLogsVC()
             PresentationManager.enqueueViewController(vc)
         case .website, .support, .eula, .privacyPolicy, .termsAndConditions:
             if let url = page.url {

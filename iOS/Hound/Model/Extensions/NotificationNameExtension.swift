@@ -15,4 +15,6 @@ extension Notification.Name {
     /// this notification when the system time zone updates, including daylight
     /// savings transitions
     static let didUpdateUserTimeZone = Notification.Name("didUpdateUserTimeZone")
+    /// Posted whenever a new message is logged by `HoundLogger`.
+    static let didAddHoundLog = Notification.Name("didAddHoundLog")
 }

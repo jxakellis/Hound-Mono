@@ -11,6 +11,7 @@ import UIKit
 enum SettingsSection: String, CaseIterable {
     case preferences = "Preferences"
     case links = "Links"
+    case devTools = "Dev Tools"
 
     var title: String { rawValue }
 }
@@ -29,6 +30,7 @@ enum SettingsPages: String, CaseIterable {
     case eula = "EULA"
     case privacyPolicy = "Privacy Policy"
     case termsAndConditions = "Terms and Conditions"
+    case logs = "Logs"
 
     var section: SettingsSection {
         switch self {
@@ -36,12 +38,15 @@ enum SettingsPages: String, CaseIterable {
             return .preferences
         case .website, .feedback, .support, .releaseNotes, .eula, .privacyPolicy, .termsAndConditions:
             return .links
+        case .logs:
+            return .devTools
         }
     }
 
     var isVisible: Bool {
         switch self {
         case .subscription: return UserInformation.isUserFamilyHead
+        case .logs: return !Constant.Development.isProduction
         default:
             return true
         }
@@ -73,6 +78,8 @@ enum SettingsPages: String, CaseIterable {
             return URL(string: "https://www.houndorganizer.com/privacy")
         case .termsAndConditions:
             return URL(string: "https://www.houndorganizer.com/terms")
+        case .logs:
+            return nil
         }
     }
 
@@ -102,6 +109,8 @@ enum SettingsPages: String, CaseIterable {
             return UIImage(systemName: "shield")
         case .termsAndConditions:
             return UIImage(systemName: "text.book.closed")
+        case .logs:
+            return UIImage(systemName: "terminal")
         }
     }
 

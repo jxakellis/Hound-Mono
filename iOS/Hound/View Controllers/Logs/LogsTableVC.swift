@@ -370,21 +370,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         return UISwipeActionsConfiguration(actions: [deleteAction])
     }
 
-    // Allow swipe-to-delete
-    override func tableView(_: UITableView, canEditRowAt _: IndexPath) -> Bool {
-        return true
-    }
-
-    // Handle deletion of a log
-    override func tableView(
-        _: UITableView,
-        commit editingStyle: UITableViewCell.EditingStyle,
-        forRowAt indexPath: IndexPath
-    ) {
-        guard editingStyle == .delete else { return }
-
-        let (dogUUID, log) = allLogsGroupedByDate[indexPath.section][indexPath.row]
-
+    private func deleteLog(dogUUID: UUID, log: Log, indexPath: IndexPath) {
         LogsRequest.delete(
             errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: dogUUID,
@@ -410,7 +396,6 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             self.tableView.isUserInteractionEnabled = !newLogs.isEmpty
 
             if previousLogs[indexPath.section].count > 1, indexPath.row == 0 {
-                // there is a below log and it needs its corners rounded since it's the new top
                 let belowLogCell = self.tableView.cellForRow(at: IndexPath(row: indexPath.row + 1, section: indexPath.section)) as? LogTVC
                 UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
                     belowLogCell?.containerView.roundCorners(addCorners: .top)
@@ -418,7 +403,6 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             }
 
             if previousLogs[indexPath.section].count > 1, indexPath.row == previousLogs[indexPath.section].count - 1 {
-                // there is an above log and it needs its corners rounded since it's the new bottom
                 let aboveLogCell = self.tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? LogTVC
                 UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
                     aboveLogCell?.containerView.roundCorners(addCorners: .bottom)
@@ -441,24 +425,20 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         }
     }
 
-    override func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
-        let (dogUUID, logToGet) = allLogsGroupedByDate[indexPath.section][indexPath.row]
-
+    private func fetchAndEditLog(dogUUID: UUID, log: Log) {
         PresentationManager.beginFetchingInformationIndicator()
         LogsRequest.get(
             errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: dogUUID,
-            log: logToGet
+            log: log
         ) { fetchedLog, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
-                self.tableView.deselectRow(at: indexPath, animated: true)
-
                 guard responseStatus != .failureResponse else {
                     return
                 }
 
                 guard let fetchedLog = fetchedLog else {
-                    self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.removeLog(logUUID: logToGet.logUUID)
+                    self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.removeLog(logUUID: log.logUUID)
                     self.setDogManager(
                         sender: Sender(source: self, lastLocation: self),
                         dogManager: self.dogManager
@@ -469,6 +449,62 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                 self.delegate?.didSelectLog(dogUUID: dogUUID, log: fetchedLog)
             }
         }
+    }
+
+    private func presentLogOptions(dogUUID: UUID, log: Log, indexPath: IndexPath) {
+        guard let cell = tableView.cellForRow(at: indexPath) as? LogTVC else { return }
+        guard let dog = dogManager.findDog(dogUUID: dogUUID) else { return }
+
+        let alert = HoundAlertController(
+            title: "\(log.logActionType.convertToReadableName(customActionName: log.logCustomActionName, includeMatchingEmoji: false)) for \(dog.dogName)",
+            message: "What would you like to do?")
+
+        if let userId = UserInformation.userId {
+            let isLiked = log.likedByUserIds.contains(userId)
+            let likeTitle = isLiked ? "Unlike" : "Like"
+            let likeAction = HoundAlertController.Action(title: likeTitle, style: .default) { [weak cell] _ in
+                cell?.toggleLike()
+            }
+            alert.addAction(likeAction)
+        }
+
+        let editAction = HoundAlertController.Action(title: "Edit Log", style: .default) { [weak self] _ in
+            self?.fetchAndEditLog(dogUUID: dogUUID, log: log)
+        }
+        alert.addAction(editAction)
+
+        let deleteAction = HoundAlertController.Action(title: "Delete Log", style: .destructive) { [weak self] _ in
+            self?.deleteLog(dogUUID: dogUUID, log: log, indexPath: indexPath)
+        }
+        alert.addAction(deleteAction)
+
+        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
+        alert.addAction(cancelAction)
+
+        PresentationManager.enqueueViewController(alert)
+    }
+
+    // Allow swipe-to-delete
+    override func tableView(_: UITableView, canEditRowAt _: IndexPath) -> Bool {
+        return true
+    }
+
+    // Handle deletion of a log
+    override func tableView(
+        _: UITableView,
+        commit editingStyle: UITableViewCell.EditingStyle,
+        forRowAt indexPath: IndexPath
+    ) {
+        guard editingStyle == .delete else { return }
+
+        let (dogUUID, log) = allLogsGroupedByDate[indexPath.section][indexPath.row]
+        deleteLog(dogUUID: dogUUID, log: log, indexPath: indexPath)
+    }
+
+    override func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        let (dogUUID, log) = allLogsGroupedByDate[indexPath.section][indexPath.row]
+        presentLogOptions(dogUUID: dogUUID, log: log, indexPath: indexPath)
     }
 
     private var isLoadingMoreLogs = false
