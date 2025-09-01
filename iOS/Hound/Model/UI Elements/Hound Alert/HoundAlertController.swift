@@ -212,16 +212,22 @@ class HoundAlertController: HoundViewController {
             contentStack.addArrangedSubview(messageLabel)
         }
         
-        for textField in textFields {
-            contentStack.addArrangedSubview(textField)
-            textField.snp.makeConstraints { make in
-                make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        var lastContentView = contentStack.arrangedSubviews.last
+        if !textFields.isEmpty {
+            if let lastContentView = lastContentView {
+                contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: lastContentView)
+            }
+            
+            for textField in textFields {
+                contentStack.addArrangedSubview(textField)
+                textField.snp.makeConstraints { make in
+                    make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+                    make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                }
             }
         }
         
-        let lastContentView = contentStack.arrangedSubviews.last
-        
+        lastContentView = contentStack.arrangedSubviews.last
         if !actions.isEmpty {
             if let lastContentView = lastContentView {
                 contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: lastContentView)

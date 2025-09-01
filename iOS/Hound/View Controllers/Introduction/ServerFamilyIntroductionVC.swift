@@ -203,7 +203,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
     @objc private func willJoinFamily(_: Any) {
         let familyCodeAlertController = HoundAlertController(
             title: "Join a Family",
-            message: "The code is case-insensitive"
+            message: "The code is eight characters and case-insensitive"
         )
         var codeTextField: HoundTextField?
         familyCodeAlertController.addTextField { textField in
@@ -239,12 +239,10 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
                     body: [Constant.Key.familyCode.rawValue: .string(familyCode)]
                 ) { responseStatus, houndError in
                     PresentationManager.endFetchingInformationIndicator {
-                        // Already in a family
                         if houndError?.name == Constant.Error.FamilyResponseError.joinInFamilyAlready(requestId: -1).name {
                             self.dismiss(animated: true, completion: nil)
                             return
                         }
-                        // Family limit too low
                         if houndError?.name == Constant.Error.FamilyResponseError.limitFamilyMemberTooLow(requestId: -1).name {
                             let vc = LimitTooLowViewController()
                             PresentationManager.enqueueViewController(vc)
