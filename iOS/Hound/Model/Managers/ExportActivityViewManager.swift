@@ -18,13 +18,18 @@ enum ExportActivityViewManager {
 
         // Check that the family has space for at least one new member, otherwise block them from sharing the family.
         guard FamilyInformation.familyMembers.count < FamilyInformation.familyActiveSubscription.numberOfFamilyMembers else {
-            // TODO if user is family head, then just show upgrade menu. however, if the user isnt the family head, we needa  view similar to limit exceeded vc or upgrade subscription vc that tells the user they need to upgrade their subscription to add more members. 
-            SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
-                guard let vc = vc else {
-                    // Error message automatically handled
-                    return
-                }
+            if UserInformation.isUserFamilyHead {
+                SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
+                    guard let vc = vc else {
+                        // Error message automatically handled
+                        return
+                    }
 
+                    PresentationManager.enqueueViewController(vc)
+                }
+            }
+            else {
+                let vc = FamilyFullViewController()
                 PresentationManager.enqueueViewController(vc)
             }
             return

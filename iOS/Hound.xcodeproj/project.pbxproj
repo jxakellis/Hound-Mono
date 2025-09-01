@@ -53,6 +53,7 @@
 		A22D1AB42B82098B003E3DDE /* DataTaskManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D1AB32B82098B003E3DDE /* DataTaskManager.swift */; };
 		A22D335B2E653847004FC6E7 /* AppReadyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335A2E653844004FC6E7 /* AppReadyManager.swift */; };
 		A22D335E2E65F6F8004FC6E7 /* SettingsLogsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335D2E65F6F6004FC6E7 /* SettingsLogsVC.swift */; };
+		A22D33602E65F843004FC6E7 /* FamilyFullVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */; };
 		A22DEAB4298D88AD0036F7B6 /* UIPasteboardExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22DEAB3298D88AD0036F7B6 /* UIPasteboardExtension.swift */; };
 		A233519027FB7BAB00CDF1BF /* ClassConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A233518F27FB7BAB00CDF1BF /* ClassConstant.swift */; };
 		A233519527FC92F800CDF1BF /* FamilyInformation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A233519427FC92F800CDF1BF /* FamilyInformation.swift */; };
@@ -331,6 +332,7 @@
 		A22D1AB32B82098B003E3DDE /* DataTaskManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataTaskManager.swift; sourceTree = "<group>"; };
 		A22D335A2E653844004FC6E7 /* AppReadyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReadyManager.swift; sourceTree = "<group>"; };
 		A22D335D2E65F6F6004FC6E7 /* SettingsLogsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsLogsVC.swift; sourceTree = "<group>"; };
+		A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyFullVC.swift; sourceTree = "<group>"; };
 		A22DEAB3298D88AD0036F7B6 /* UIPasteboardExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIPasteboardExtension.swift; sourceTree = "<group>"; };
 		A233518F27FB7BAB00CDF1BF /* ClassConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassConstant.swift; sourceTree = "<group>"; };
 		A233519427FC92F800CDF1BF /* FamilyInformation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyInformation.swift; sourceTree = "<group>"; };
@@ -1037,6 +1039,7 @@
 		A2A223D92B707AC300780D1A /* Independent */ = {
 			isa = PBXGroup;
 			children = (
+				A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */,
 				A2FAB4022E1B4B4200E85392 /* ReleaseNotesVC.swift */,
 				A2C295202E0B9881008F1054 /* BluePawVC.swift */,
 				A2A223DA2B707B0300780D1A /* SurveyAppExperienceVC.swift */,
@@ -1716,6 +1719,7 @@
 				A2FAB40D2E1DE51E00E85392 /* UIColorExtension.swift in Sources */,
 				A2AC89F627D2778900115831 /* CountdownComponents.swift in Sources */,
 				A2C295302E161CC8008F1054 /* HoundStackView.swift in Sources */,
+				A22D33602E65F843004FC6E7 /* FamilyFullVC.swift in Sources */,
 				A2EAF17D25C9D45E0022BBDD /* ReminderTVC.swift in Sources */,
 				A2581B7627FDDF350099AFB8 /* NotificationSound.swift in Sources */,
 				A2A801112B782B6200CF1BEB /* GeneralProtocols.swift in Sources */,
