@@ -51,6 +51,7 @@
 		A21D41BE2E5D5C4A00F70C99 /* JSONDecode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21D41BD2E5D5C4100F70C99 /* JSONDecode.swift */; };
 		A226736225CDC36800904032 /* StringExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A226736125CDC36800904032 /* StringExtension.swift */; };
 		A22D1AB42B82098B003E3DDE /* DataTaskManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D1AB32B82098B003E3DDE /* DataTaskManager.swift */; };
+		A22D335B2E653847004FC6E7 /* AppReadyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335A2E653844004FC6E7 /* AppReadyManager.swift */; };
 		A22DEAB4298D88AD0036F7B6 /* UIPasteboardExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22DEAB3298D88AD0036F7B6 /* UIPasteboardExtension.swift */; };
 		A233519027FB7BAB00CDF1BF /* ClassConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A233518F27FB7BAB00CDF1BF /* ClassConstant.swift */; };
 		A233519527FC92F800CDF1BF /* FamilyInformation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A233519427FC92F800CDF1BF /* FamilyInformation.swift */; };
@@ -327,6 +328,7 @@
 		A21D41BD2E5D5C4100F70C99 /* JSONDecode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONDecode.swift; sourceTree = "<group>"; };
 		A226736125CDC36800904032 /* StringExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringExtension.swift; sourceTree = "<group>"; };
 		A22D1AB32B82098B003E3DDE /* DataTaskManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataTaskManager.swift; sourceTree = "<group>"; };
+		A22D335A2E653844004FC6E7 /* AppReadyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReadyManager.swift; sourceTree = "<group>"; };
 		A22DEAB3298D88AD0036F7B6 /* UIPasteboardExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIPasteboardExtension.swift; sourceTree = "<group>"; };
 		A233518F27FB7BAB00CDF1BF /* ClassConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassConstant.swift; sourceTree = "<group>"; };
 		A233519427FC92F800CDF1BF /* FamilyInformation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyInformation.swift; sourceTree = "<group>"; };
@@ -680,6 +682,17 @@
 			path = Server;
 			sourceTree = "<group>";
 		};
+		A22D33592E65382F004FC6E7 /* Network & API */ = {
+			isa = PBXGroup;
+			children = (
+				A22D335A2E653844004FC6E7 /* AppReadyManager.swift */,
+				A22D1AB32B82098B003E3DDE /* DataTaskManager.swift */,
+				A2A29D4A287A893A00770993 /* NetworkManager.swift */,
+				A239532D2B76075A00098CED /* OfflineModeManager.swift */,
+			);
+			path = "Network & API";
+			sourceTree = "<group>";
+		};
 		A233519327FC908300CDF1BF /* Family Page */ = {
 			isa = PBXGroup;
 			children = (
@@ -818,9 +831,9 @@
 		A258AEED25661530005242E4 /* Managers */ = {
 			isa = PBXGroup;
 			children = (
+				A22D33592E65382F004FC6E7 /* Network & API */,
 				A245FD8D2E514A4800D98900 /* AuthManager.swift */,
 				A20C8E412E389276000837DA /* TimeZoneManager.swift */,
-				A22D1AB32B82098B003E3DDE /* DataTaskManager.swift */,
 				A2B18E3525E8A4C000951AC3 /* PresentationManager.swift */,
 				A27310FD2B200E4300185C8D /* GenerationManager.swift */,
 				A218EA3127F6A5D90051159C /* NotificationPermissionsManager.swift */,
@@ -828,13 +841,11 @@
 				A2EBFB9D264F6A1A001AAF18 /* AudioManager.swift */,
 				A2040BA2262A13B000D9667E /* PersistenceManager.swift */,
 				A20C999825686B7600E2C9C8 /* ReminderTimingManager.swift */,
-				A239532D2B76075A00098CED /* OfflineModeManager.swift */,
 				A2B565F527E825690091CA25 /* ReminderAlarmManager.swift */,
 				A290F38925D4B10400429C9D /* ShowBonusInformationManager.swift */,
 				A20EEB0B2E305FA000958592 /* HapticsManager.swift */,
 				A207F79F280610D6003248E8 /* DogIconManager.swift */,
 				A2AB7CCB28580BE600851FF2 /* InAppPurchaseManager.swift */,
-				A2A29D4A287A893A00770993 /* NetworkManager.swift */,
 			);
 			path = Managers;
 			sourceTree = "<group>";
@@ -1647,6 +1658,7 @@
 				A226736225CDC36800904032 /* StringExtension.swift in Sources */,
 				A250FEBB2B735107005409FD /* PreviousReminderCustomActionName.swift in Sources */,
 				A2FAB41E2E20B1F900E85392 /* DogsAddDogTriggerView.swift in Sources */,
+				A22D335B2E653847004FC6E7 /* AppReadyManager.swift in Sources */,
 				A2040BA3262A13B000D9667E /* PersistenceManager.swift in Sources */,
 				A233519527FC92F800CDF1BF /* FamilyInformation.swift in Sources */,
 				A2A284892B0C860600ACC5C0 /* HoundTableViewController.swift in Sources */,

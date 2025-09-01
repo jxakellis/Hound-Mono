@@ -255,7 +255,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.infoEnteredOfflineModeTitle, subtitle: Constant.Visual.BannerText.infoEnteredOfflineModeSubtitle, style: .info)
         }
         
-        DataTaskQueueForAppReady.performWhenReady {
+        AppReadyManager.performWhenReady {
             // The sync begins now that a connection is established
             isSyncInProgress = true
             syncNextObject()

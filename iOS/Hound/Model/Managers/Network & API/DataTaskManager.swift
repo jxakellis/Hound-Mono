@@ -8,64 +8,7 @@
 
 import UIKit
 
-final class DataTaskQueueForAppReady {
-    private static var tasks: [() -> Void] = []
-    private static var isObservingAppActive = false
-    private static var connectivityObservation: NSKeyValueObservation?
-    private static var determinationObservation: NSKeyValueObservation?
 
-    static func performWhenReady(_ task: @escaping () -> Void) {
-        // UIApplication.applicationState must be used from main thread only
-        DispatchQueue.main.async {
-            guard UIApplication.shared.applicationState == .active,
-                  NetworkManager.shared.hasDeterminedConnectivity,
-                  NetworkManager.shared.isConnected else {
-                HoundLogger.apiRequest.warning("AppReadyTaskQueue.performWhenReady: App not ready, queuing task")
-                tasks.append(task)
-                startObserving()
-                return
-            }
-            task()
-        }
-    }
-
-    private static func startObserving() {
-        if isObservingAppActive == false {
-            isObservingAppActive = true
-            NotificationCenter.default.addObserver(self, selector: #selector(handleStateOrConnectivityChange), name: UIApplication.didBecomeActiveNotification, object: nil)
-        }
-        if connectivityObservation == nil {
-            connectivityObservation = NetworkManager.shared.observe(\.isConnected, options: [.new]) { _, _ in
-                handleStateOrConnectivityChange()
-            }
-        }
-        if determinationObservation == nil {
-            determinationObservation = NetworkManager.shared.observe(\.hasDeterminedConnectivity, options: [.new]) { _, _ in
-                handleStateOrConnectivityChange()
-            }
-        }
-    }
-
-    @objc private static func handleStateOrConnectivityChange() {
-        DispatchQueue.main.async {
-            guard UIApplication.shared.applicationState == .active,
-                  NetworkManager.shared.hasDeterminedConnectivity,
-                  NetworkManager.shared.isConnected else { return }
-
-            HoundLogger.apiRequest.warning("AppReadyTaskQueue.handleStateOrConnectivityChange: App is now active and connected, executing \(tasks.count) tasks immediately")
-            let queued = tasks
-            tasks.removeAll()
-            queued.forEach { $0() }
-
-            NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
-            connectivityObservation?.invalidate()
-            determinationObservation?.invalidate()
-            connectivityObservation = nil
-            determinationObservation = nil
-            isObservingAppActive = false
-        }
-    }
-}
 
 enum DataTaskManager {
     // MARK: - Properties
@@ -94,7 +37,7 @@ enum DataTaskManager {
     /// If a dataTask hasn't been queued yet
     static func enqueueTask(dataTask: URLSessionDataTask) {
         // `taskQueue` is mutated in `startTask` which is always executed on the
-        // main thread via `DataTaskQueueForAppReady`. Ensure all mutations here
+        // main thread via `AppReadyManager`. Ensure all mutations here
         // also occur on the main thread to avoid concurrent access crashes.
         DispatchQueue.main.async {
             // Guard against enqueuing the same dataTask twice
@@ -114,7 +57,7 @@ enum DataTaskManager {
     /// Attempts to send the dataTask at index 0 of the taskQueue. If the app has sent too many requests in a given time frame, then delays the next requests until
     private static func startTask() {
         // If API calls are made when the app isn't ready (active and connected), we will have pathing errors to the internet which are hard to pick up with NetworkMonitor
-        DataTaskQueueForAppReady.performWhenReady {
+        AppReadyManager.performWhenReady {
             // startTask already triggered a delay to avoid the rate limit. Wait for that to return
             guard isDelayInProgress == false else {
                 return
