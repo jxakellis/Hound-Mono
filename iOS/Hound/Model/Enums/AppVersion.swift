@@ -158,6 +158,11 @@ enum AppVersion: Comparable {
         case .v4_2_0:
             let builder = ReleaseNotesBuilder()
             // TODO: RELEASE NOTES
+//            SIGN-IN WITH GOOGLE
+//            NOTIFICATION ACTIONS (aka if the app is closed / a reminder/alarm comes through, you can press on it to log, snooze, or dismiss it, all without opening the app)
+//            SWIPE & DOUBLE TAP TO LIKE/UNLIKE (previously you had to click on the heart, now you can just double tap or swipe to like)
+//            CUSTOM ALERT UI (all alerts now use a customized hound ui to look better and be more consistent)
+//            24 HOUR TIME/CLOCK SETTING (all time can now be displayed in 24 hour format if you prefer that over AM/PM)
             return builder.buildAttributedString()
         case .other:
             return NSAttributedString(string: "")
