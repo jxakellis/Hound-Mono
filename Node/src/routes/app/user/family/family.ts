@@ -16,6 +16,9 @@ const familyRouter = express.Router({ mergeParams: true });
 // no familyId exists so we skip that validation part
 familyRouter.post(['/'], createFamily);
 
+// update family is only people joining and no familyId exists then
+familyRouter.put(['/'], updateFamily);
+
 familyRouter.use(['/'], validateAndAttachFamilyId, attachActiveSubscription);
 
 familyRouter.use(['/dogs'], dogsRouter);
@@ -25,8 +28,6 @@ familyRouter.use(['/surveyFeedback'], surveyFeedbackRouter);
 
 familyRouter.get(['/'], getFamily);
 familyRouter.patch(['/'], getFamily);
-
-familyRouter.put(['/'], updateFamily);
 
 familyRouter.delete(['/'], deleteFamily);
 

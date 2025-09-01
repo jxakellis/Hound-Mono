@@ -5,7 +5,7 @@ import { ENV } from '../../../main/config/env.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { HTTP_STATUS } from '../../../main/config/constants.js';
 import {
-  formatArray, formatBoolean, formatDict, formatNumber, formatUnknownString,
+  formatArray, formatBoolean, formatDict, formatUnknownString,
 } from '../../../main/format/formatObject.js';
 
 export interface AppleIdentity {
@@ -152,11 +152,13 @@ export async function verifyAppleIdToken(idToken: string): Promise<AppleIdentity
     throw new HoundError('Unexpected Apple token audience', verifyAppleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
   }
 
-  const nowSec = Math.floor(Date.now() / 1000);
+  // Apple ID tokens expire a few minutes after being issued
+  // Thus, this would constantly force our use to resign-in to get a new one. Therefore just skip the exp checking
+  /* const nowSec = Math.floor(Date.now() / 1000);
   const exp = formatNumber(payload['exp']);
   if (exp === undefined || exp <= nowSec) {
     throw new HoundError('Apple token expired', verifyAppleIdToken, ERROR_CODES.PERMISSION.TOKEN.EXPIRED);
-  }
+  } */
 
   const sub = formatUnknownString(payload['sub']);
   if (sub === undefined) {
