@@ -26,8 +26,6 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 - offline mode
     - create a dog and make sure it and everything under it creates
     - update dog then CRUD some of its logs/reminders/triggers. make sure it all updates
-- CRUD for dogs/logs/reminders/triggers
-    - make sure that ui and everything updates as expected and we dont get mismatch errors
     
 # WIP
 - INFO BUBBLES FOR NEW FEATURES
