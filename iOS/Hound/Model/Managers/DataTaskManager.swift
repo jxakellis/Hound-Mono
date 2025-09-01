@@ -8,7 +8,7 @@
 
 import UIKit
 
-private final class DataTaskQueueForAppReady {
+final class DataTaskQueueForAppReady {
     private static var tasks: [() -> Void] = []
     private static var isObservingAppActive = false
     private static var connectivityObservation: NSKeyValueObservation?

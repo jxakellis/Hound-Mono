@@ -65,7 +65,6 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         shouldGetFamily = aDecoder.decodeOptionalBool(forKey: Constant.Key.offlineModeManagerShouldGetFamily.rawValue) ?? shouldGetFamily
         shouldGetDogManager = aDecoder.decodeOptionalBool(forKey: Constant.Key.offlineModeManagerShouldGetDogManager.rawValue) ?? shouldGetDogManager
         offlineModeDeletedObjects = aDecoder.decodeOptionalArray(of: OfflineModeDeletedObject.self, forKey: Constant.Key.offlineModeManagerOfflineModeDeletedObjects.rawValue) ?? offlineModeDeletedObjects
-        // isWaitingForInternetConnection is false when the object is created; changed when startMonitoring is invoked
         // isSyncInProgress is false when the object is created; changed when startMonitoring is invoked
         // hasDisplayedOfflineModeBanner is false when the object is created; changed when we enter offline mode
     }
@@ -78,7 +77,6 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         aCoder.encodeRigid(shouldGetFamily, forKey: Constant.Key.offlineModeManagerShouldGetFamily.rawValue)
         aCoder.encodeRigid(shouldGetDogManager, forKey: Constant.Key.offlineModeManagerShouldGetDogManager.rawValue)
         aCoder.encodeRigid(offlineModeDeletedObjects, forKey: Constant.Key.offlineModeManagerOfflineModeDeletedObjects.rawValue)
-        // isWaitingForInternetConnection is false when the object is created; changed when startMonitoring is invoked
         // isSyncInProgress is false when the object is created; changed when startMonitoring is invoked
     }
     
@@ -98,36 +96,6 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
     private var shouldGetDogManager: Bool = false
     /// Dogs, reminders, or logs that were deleted in offline mode and need their deletion synced with the Hound server
     private var offlineModeDeletedObjects: [OfflineModeDeletedObject] = []
-    
-    // MARK: Pre-Sync Variables
-    
-    private var internetConnectionObserver: NSKeyValueObservation?
-    /// If true, OfflineModeManager is currently observing and waiting for the user's device to get internet so that it can start resyncing.
-    private var isWaitingForInternetConnection: Bool = false {
-        didSet {
-            if isWaitingForInternetConnection == true, internetConnectionObserver == nil {
-                // If we are going to be waiting for an internet connection and have nothing to monitor for that, start monitoring
-                internetConnectionObserver = NetworkManager.shared.observe(\.isConnected, options: [.new]) { _, change in
-                    // If isConnected did update and its new value is true, we are now connected to internet
-                    if let newValue = change.newValue, newValue == true {
-                        DispatchQueue.main.async {
-                            self.isWaitingForInternetConnection = false
-                        }
-                    }
-                }
-            }
-
-            if isWaitingForInternetConnection == false, internetConnectionObserver != nil {
-                // No longer waiting for an internet connection so destroy
-                internetConnectionObserver?.invalidate()
-                internetConnectionObserver = nil
-                DispatchQueue.main.async {
-                    // isWaitingForInternetConnection can only be changed by startMonitoring and internetConnectionObserver. If it was set to false and internetConnectionObserver is not nil, then the observer just observed the user getting internet connection again.
-                    self.startMonitoring()
-                }
-            }
-        }
-    }
     
     // MARK: Syncing Variables
     
@@ -286,17 +254,12 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             hasDisplayedOfflineModeBanner = true
             PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.infoEnteredOfflineModeTitle, subtitle: Constant.Visual.BannerText.infoEnteredOfflineModeSubtitle, style: .info)
         }
-
-        guard isWaitingForInternetConnection == false, NetworkManager.shared.isConnected == true else {
-            // OfflineModeManager can't do anything until its connected to the internet. We wait until we get a signal that internet connection is restored
-            isWaitingForInternetConnection = true
-            return
+        
+        DataTaskQueueForAppReady.performWhenReady {
+            // The sync begins now that a connection is established
+            isSyncInProgress = true
+            syncNextObject()
         }
-
-        // The sync begins now that a connection is established
-        isSyncInProgress = true
-
-        syncNextObject()
     }
     
     /// Invoke if an OfflineModeManager request to the Hound server from syncNextObject() received no response. This invoke a delay before the client will restart the syncing process.
