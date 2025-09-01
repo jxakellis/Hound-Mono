@@ -46,7 +46,7 @@ final class SettingsNotifsCategoriesFamilyTVC: HoundTableViewCell {
             )
 
             message.append(NSAttributedString(
-                string: " Examples include: a user joining, leaving, or locking your family.",
+                string: " Examples include: a user joining or leaving your family.",
                 attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
             )
             )

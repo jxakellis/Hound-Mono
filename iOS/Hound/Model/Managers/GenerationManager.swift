@@ -205,6 +205,18 @@ enum GenerationManager {
         return randomString
     }
 
+    private static let sampleWords = [
+        "walk", "play", "park", "food", "sleep", "happy", "dog", "run", "bark", "vet",
+        "treat", "nap", "ball", "yard", "leash", "garden", "sniff", "chase", "friend", "grass"
+    ]
+
+    private static func generateRandomWords(min: Int, max: Int) -> String {
+        guard min <= max, !sampleWords.isEmpty else { return "" }
+        let count = Int.random(in: min ... max)
+        let words = (0 ..< count).map { _ in sampleWords.randomElement() ?? "" }
+        return words.joined(separator: " ")
+    }
+
     /// For a given dogManager, generates numberOfLogs of logs total and distrubutes them randomly among its dogs. Once all of these logs have been added to the Hound server, invoked completionHandler
     static func generateRandomLogs(toDogManager: DogManager, numberOfLogs: Int, completionHandler: (() -> Void)?) {
         let completionTracker = CompletionTracker(numberOfTasks: numberOfLogs) {
@@ -217,11 +229,15 @@ enum GenerationManager {
             completionHandler?()
         }
 
-        for i in 0 ..< numberOfLogs {
-            guard let logActionType = GlobalTypes.shared.logActionTypes.randomElement() else {
-                return
+        var logsByDog: [UUID: [Log]] = [:]
+        let familyUserIds = FamilyInformation.familyMembers.map { $0.userId }
+
+        for _ in 0 ..< numberOfLogs {
+            guard let logActionType = GlobalTypes.shared.logActionTypes.randomElement(),
+                  let dog = toDogManager.dogs.randomElement() else {
+                continue
             }
-            // If the logActionType is custom, then 50% chance for a random note and 50% chance for no note
+
             let logCustomActionName = logActionType.allowsCustom
                 ? (Int.random(in: 0 ... 1) == 0 ? generateRandomAlphanumericString(ofLength: Int.random(in: 0 ... 32)) : nil)
                 : nil
@@ -236,11 +252,50 @@ enum GenerationManager {
 
             let logNote = Int.random(in: 0 ... 1) == 0
                 ? nil
-                : generateRandomAlphanumericString(ofLength: Int.random(in: 0 ... 100))
+                : generateRandomWords(min: 1, max: 20)
 
             let logUnitType = logActionType.associatedLogUnitTypes.randomElement()
-
             let logNumberOfUnits = Double.random(in: 0.0 ... 1000.0)
+
+            var attributeValues: [LogAttributeValue] = []
+            for attributeType in logActionType.associatedLogAttributeTypes where Bool.random() {
+                switch attributeType.valueType {
+                case .option:
+                    if let option = attributeType.associatedOptions.randomElement() {
+                        attributeValues.append(LogAttributeValue(
+                            logAttributeTypeId: attributeType.logAttributeTypeId,
+                            valueType: .option,
+                            logAttributeOptionId: option.logAttributeOptionId
+                        ))
+                    }
+                case .text:
+                    attributeValues.append(LogAttributeValue(
+                        logAttributeTypeId: attributeType.logAttributeTypeId,
+                        valueType: .text,
+                        valueText: generateRandomWords(min: 1, max: 3)
+                    ))
+                case .number:
+                    attributeValues.append(LogAttributeValue(
+                        logAttributeTypeId: attributeType.logAttributeTypeId,
+                        valueType: .number,
+                        valueNumber: Double.random(in: 0.0 ... 100.0)
+                    ))
+                case .boolean:
+                    attributeValues.append(LogAttributeValue(
+                        logAttributeTypeId: attributeType.logAttributeTypeId,
+                        valueType: .boolean,
+                        valueBoolean: Bool.random()
+                    ))
+                case .datetime:
+                    attributeValues.append(LogAttributeValue(
+                        logAttributeTypeId: attributeType.logAttributeTypeId,
+                        valueType: .datetime,
+                        valueDateTime: logStartDate.addingTimeInterval(Double.random(in: 0 ... 3600))
+                    ))
+                }
+            }
+
+            let likedByUserIds = Set(familyUserIds.compactMap { Bool.random() ? $0 : nil })
 
             let logToCreate = Log(
                 logId: nil,
@@ -251,28 +306,24 @@ enum GenerationManager {
                 logNote: logNote,
                 logUnitTypeId: logUnitType?.logUnitTypeId,
                 logNumberOfUnits: logNumberOfUnits,
-                logCreatedByReminderUUID: nil
+                logCreatedByReminderUUID: nil,
+                likedByUserIds: likedByUserIds,
+                attributeValues: attributeValues
             )
 
-            let dog = toDogManager.dogs.randomElement()
+            logsByDog[dog.dogUUID, default: []].append(logToCreate)
+        }
 
-            guard let dog = dog else {
-                continue
-            }
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + (Double(i) * 0.1)) {
-                guard completionTracker.isFinished == false else {
+        for (dogUUID, logs) in logsByDog {
+            LogsRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogLogs: logs) { createdLogs, responseStatus, _ in
+                guard responseStatus != .failureResponse, let dog = toDogManager.findDog(dogUUID: dogUUID) else {
+                    for _ in logs { completionTracker.failedTask() }
                     return
                 }
 
-                LogsRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dog.dogUUID, dogLogs: [logToCreate]) { createdLogs, responseStatus, _ in
-                    guard responseStatus != .failureResponse, let createdLog = createdLogs.first else {
-                        completionTracker.failedTask()
-                        return
-                    }
-
-                    completionTracker.completedTask()
+                for createdLog in createdLogs {
                     dog.dogLogs.addLog(log: createdLog, invokeDogTriggers: false)
+                    completionTracker.completedTask()
                 }
             }
         }
