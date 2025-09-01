@@ -17,7 +17,7 @@ final class NetworkManager: NSObject {
 
     @objc private(set) dynamic var isConnected: Bool = false
     /// True once NWPathMonitor has provided at least one status update
-    private(set) var hasDeterminedConnectivity: Bool = false
+    @objc private(set) dynamic var hasDeterminedConnectivity: Bool = false
 
     override private init() {
         monitor = NWPathMonitor()

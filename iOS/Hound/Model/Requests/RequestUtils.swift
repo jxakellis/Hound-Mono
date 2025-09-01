@@ -41,7 +41,7 @@ struct ResponseError: Decodable, Error, Equatable {
     let code: String
     let sourceFunctions: String
     let name: String
-
+    
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: DynamicKey.self)
         message = try c.decode(String.self, forKey: DynamicKey(Constant.Key.message.rawValue))
@@ -54,19 +54,19 @@ struct ResponseError: Decodable, Error, Equatable {
 enum ResponseBodyEnvelope<T: Decodable>: Decodable {
     case success(requestId: Int?, data: T)
     case failure(requestId: Int?, error: ResponseError)
-
+    
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: DynamicKey.self)
-
+        
         let requestId = try c.decodeIfPresent(Int.self, forKey: DynamicKey(Constant.Key.requestId.rawValue))
-
+        
         // Prefer the error branch if present
         if c.contains(DynamicKey(Constant.Key.error.rawValue)) {
             let err = try c.decode(ResponseError.self, forKey: DynamicKey(Constant.Key.error.rawValue))
             self = .failure(requestId: requestId, error: err)
             return
         }
-
+        
         let data = try c.decode(T.self, forKey: DynamicKey(Constant.Key.data.rawValue))
         self = .success(requestId: requestId, data: data)
     }
@@ -76,13 +76,13 @@ struct ResponseResult<T: Decodable> {
     let status: ResponseStatusType
     let envelope: ResponseBodyEnvelope<T>?
     let houndError: HoundError?
-
+    
     init(status: ResponseStatusType, envelope: ResponseBodyEnvelope<T>?, houndError: HoundError?) {
         self.status = status
-
+        
         var adjustedEnvelope = envelope
         var adjustedHoundError = houndError
-
+        
         switch status {
         case .successResponse:
             if adjustedEnvelope == nil {
@@ -113,7 +113,7 @@ struct ResponseResult<T: Decodable> {
                 adjustedEnvelope = nil
             }
         }
-
+        
         self.envelope = adjustedEnvelope
         self.houndError = adjustedHoundError
     }
@@ -128,7 +128,7 @@ enum RequestUtils {
     static var baseURL: URL {
         URL(string: Constant.Development.url)! // swiftlint:disable:this force_unwrapping
     }
-
+    
     private static let session = URLSession(configuration: {
         let sessionConfig = URLSessionConfiguration.default
         sessionConfig.timeoutIntervalForRequest = 15.0
@@ -136,7 +136,7 @@ enum RequestUtils {
         sessionConfig.waitsForConnectivity = false
         return sessionConfig
     }())
-
+    
     static func genericGetRequest<T: Decodable>(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType,
@@ -151,7 +151,7 @@ enum RequestUtils {
         req.httpBody = try? JSONSerialization.data(withJSONObject: body.toAnyDictionary())
         return genericRequest(request: req, errorAlert: errorAlert, sourceFunction: sourceFunction, requiresAuth: requiresAuth, completion: completion)
     }
-
+    
     static func genericPostRequest<T: Decodable>(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType,
@@ -166,7 +166,7 @@ enum RequestUtils {
         req.httpBody = try? JSONSerialization.data(withJSONObject: body.toAnyDictionary())
         return genericRequest(request: req, errorAlert: errorAlert, sourceFunction: sourceFunction, requiresAuth: requiresAuth, completion: completion)
     }
-
+    
     static func genericPutRequest<T: Decodable>(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType,
@@ -181,7 +181,7 @@ enum RequestUtils {
         req.httpBody = try? JSONSerialization.data(withJSONObject: body.toAnyDictionary())
         return genericRequest(request: req, errorAlert: errorAlert, sourceFunction: sourceFunction, requiresAuth: requiresAuth, completion: completion)
     }
-
+    
     static func genericDeleteRequest<T: Decodable>(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType,
@@ -196,7 +196,7 @@ enum RequestUtils {
         req.httpBody = try? JSONSerialization.data(withJSONObject: body.toAnyDictionary())
         return genericRequest(request: req, errorAlert: errorAlert, sourceFunction: sourceFunction, requiresAuth: requiresAuth, completion: completion)
     }
-
+    
     private static func genericRequest<T: Decodable>(
         request originalRequest: URLRequest,
         errorAlert: ResponseAutomaticErrorAlertType,
@@ -205,9 +205,8 @@ enum RequestUtils {
         isRetry: Bool = false,
         completion: @escaping (ResponseResult<T>) -> Void
     ) -> Progress? {
-        // If there is no internet connection, return noResponse and invoke OfflineModeManager to start attempting to re-sync data once a connection is restored
-        // If sourceFunction is normal and OfflineModeManager is actively syncing, return noResponse as we want OfflineModeManager to finish syncing before trying to perform any more requests
-        guard NetworkManager.shared.isConnected, sourceFunction != .normal || OfflineModeManager.shared.isSyncInProgress == false else {
+        // If NetworkManager has determined that there is no internet connection, return noResponse and invoke OfflineModeManager to start attempting to re-sync data once a connection is restored
+        if NetworkManager.shared.hasDeterminedConnectivity && NetworkManager.shared.isConnected == false {
             DispatchQueue.main.async {
                 let houndError = Constant.Error.GeneralRequestError.noInternetConnection()
                 if errorAlert == .automaticallyAlertForAll {
@@ -219,7 +218,19 @@ enum RequestUtils {
             }
             return nil
         }
-
+        // If sourceFunction is normal and OfflineModeManager is actively syncing, return noResponse as we want OfflineModeManager to finish syncing before trying to perform any more requests
+        guard sourceFunction != .normal || OfflineModeManager.shared.isSyncInProgress == false else {
+            DispatchQueue.main.async {
+                let houndError = Constant.Error.GeneralRequestError.noInternetConnection()
+                if errorAlert == .automaticallyAlertForAll {
+                    houndError.alert()
+                }
+                completion(ResponseResult(status: .noResponse, envelope: nil, houndError: houndError))
+                OfflineModeManager.shared.startMonitoring()
+            }
+            return nil
+        }
+        
         let progress = Progress(totalUnitCount: 1)
         DispatchQueue.global(qos: .userInitiated).async {
             let startTask: (URLRequest) -> Progress = { req in
@@ -241,7 +252,7 @@ enum RequestUtils {
                 DataTaskManager.enqueueTask(dataTask: task)
                 return task.progress
             }
-
+            
             if requiresAuth {
                 AuthManager.applyAuthentication(to: originalRequest) { authedRequest, authError in
                     guard var req = authedRequest else {
@@ -265,7 +276,7 @@ enum RequestUtils {
         }
         return progress
     }
-
+    
     private static func handleNetworkResponse<T: Decodable>(
         originalRequest: URLRequest,
         request: URLRequest,
@@ -290,10 +301,10 @@ enum RequestUtils {
             }
             return
         }
-
+        
         guard (200 ... 299).contains(resp.statusCode) else {
             let envelope = try? HoundJSON.decoder.decode(ResponseBodyEnvelope<T>.self, from: data)
-
+            
             let codeStr: String? = {
                 if case let .failure(_, err)? = envelope { return err.code }
                 return nil
@@ -302,7 +313,7 @@ enum RequestUtils {
                 if case let .failure(id, _)? = envelope { return id ?? -1 }
                 return -1
             }()
-
+            
             // Auth handling (only once and only for requests that actually require authentication)
             if requiresAuth && !isRetry {
                 let serverError = codeStr.flatMap { Constant.Error.serverError(errorCode: $0, requestId: requestId) }
@@ -322,7 +333,7 @@ enum RequestUtils {
                         else {
                             PersistenceManager.clearStorageToReloginToAccount()
                             PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(destination: ServerSyncVC.self, check: ServerLoginIntroductionVC.self)
-
+                            
                             let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
                             logFailure(request: request, envelope: envelope)
                             DispatchQueue.main.async {
@@ -338,7 +349,7 @@ enum RequestUtils {
                 case .invalidSignInMethod:
                     PersistenceManager.clearStorageToReloginToAccount()
                     PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(destination: ServerSyncVC.self, check: ServerLoginIntroductionVC.self)
-
+                    
                     let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
                     logFailure(request: request, envelope: envelope)
                     DispatchQueue.main.async {
@@ -353,7 +364,7 @@ enum RequestUtils {
                     break
                 }
             }
-
+            
             let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
             logFailure(request: request, envelope: envelope)
             DispatchQueue.main.async {
@@ -363,7 +374,7 @@ enum RequestUtils {
                     completion(ResponseResult(status: .failureResponse, envelope: envelope, houndError: houndError))
                     return
                 }
-
+                
                 if errorAlert == .automaticallyAlertForAll || errorAlert == .automaticallyAlertOnlyForFailure {
                     houndError.alert()
                 }
@@ -372,7 +383,7 @@ enum RequestUtils {
             }
             return
         }
-
+        
         // If the server returns a success with no body, treat it as a valid success.
         if data.isEmpty {
             HoundLogger.apiResponse.debug("Success \(request.httpMethod ?? Constant.Visual.Text.unknownText) Response for \(request.url?.description ?? Constant.Visual.Text.unknownText) with empty body")
@@ -381,7 +392,7 @@ enum RequestUtils {
             }
             return
         }
-
+        
         do {
             let envelope = try HoundJSON.decoder.decode(ResponseBodyEnvelope<T>.self, from: data)
             HoundLogger.apiResponse.debug("Success \(request.httpMethod ?? Constant.Visual.Text.unknownText) Response for \(request.url?.description ?? Constant.Visual.Text.unknownText)")
@@ -403,9 +414,9 @@ enum RequestUtils {
             }
         }
     }
-
+    
     // MARK: - Helpers
-
+    
     private static func defaultNoResponseError(forHTTPMethod method: String?) -> HoundError {
         switch method {
         case "PATCH": return Constant.Error.GeneralResponseError.getNoResponse()
@@ -415,7 +426,7 @@ enum RequestUtils {
         default: return Constant.Error.GeneralResponseError.getNoResponse()
         }
     }
-
+    
     private static func mapFailureHoundError(httpMethod method: String?, codeStr: String?, requestId: Int) -> HoundError {
         if let code = codeStr, let e = Constant.Error.serverError(errorCode: code, requestId: requestId) {
             return e
@@ -428,7 +439,7 @@ enum RequestUtils {
         default: return Constant.Error.GeneralResponseError.getFailureResponse(requestId: requestId)
         }
     }
-
+    
     private static func logFailure<T>(request: URLRequest, envelope: ResponseBodyEnvelope<T>?) {
         let urlStr = request.url?.description ?? Constant.Visual.Text.unknownText
         let method = request.httpMethod ?? Constant.Visual.Text.unknownText
@@ -440,7 +451,7 @@ enum RequestUtils {
         }()
         HoundLogger.apiResponse.warning("Failure \(method) Response for \(urlStr)\n\(msg)")
     }
-
+    
     private static func autoHandleSideEffects(for houndError: HoundError) {
         if houndError.name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
             PersistenceManager.clearStorageToReloginToAccount()
@@ -451,9 +462,9 @@ enum RequestUtils {
             PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(destination: ServerSyncVC.self, check: ServerLoginIntroductionVC.self)
         }
         else if houndError.name == Constant.Error.FamilyResponseError.deletedDog(requestId: -1).name ||
-            houndError.name == Constant.Error.FamilyResponseError.deletedLog(requestId: -1).name ||
-            houndError.name == Constant.Error.FamilyResponseError.deletedReminder(requestId: -1).name ||
-            houndError.name == Constant.Error.FamilyResponseError.deletedTrigger(requestId: -1).name {
+                    houndError.name == Constant.Error.FamilyResponseError.deletedLog(requestId: -1).name ||
+                    houndError.name == Constant.Error.FamilyResponseError.deletedReminder(requestId: -1).name ||
+                    houndError.name == Constant.Error.FamilyResponseError.deletedTrigger(requestId: -1).name {
             MainTabBarController.shouldSilentlyRefreshDogManager = true
         }
         else if houndError.name == Constant.Error.GeneralResponseError.rateLimitExceeded(requestId: -1).name {

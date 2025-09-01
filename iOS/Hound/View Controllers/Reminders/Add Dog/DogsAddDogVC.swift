@@ -606,7 +606,12 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
 
         let minInset = distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
 
-        scrollView.contentInset.bottom = max(scrollView.contentInset.bottom, minInset)
+        let oldBottomInset = scrollView.contentInset.bottom
+        let newBottomInset = max(oldBottomInset, minInset)
+
+        if oldBottomInset != newBottomInset {
+            scrollView.contentInset.bottom = newBottomInset
+        }
     }
 
     // MARK: - Setup

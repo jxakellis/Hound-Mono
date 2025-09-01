@@ -8,39 +8,60 @@
 
 import UIKit
 
-private final class DataTaskQueueForAppActive {
+private final class DataTaskQueueForAppReady {
     private static var tasks: [() -> Void] = []
-    private static var isObserving = false
+    private static var isObservingAppActive = false
+    private static var connectivityObservation: NSKeyValueObservation?
+    private static var determinationObservation: NSKeyValueObservation?
 
-    static func performWhenActive(_ task: @escaping () -> Void) {
+    static func performWhenReady(_ task: @escaping () -> Void) {
         // UIApplication.applicationState must be used from main thread only
         DispatchQueue.main.async {
-            guard UIApplication.shared.applicationState != .active else {
-                task()
+            guard UIApplication.shared.applicationState == .active,
+                  NetworkManager.shared.hasDeterminedConnectivity,
+                  NetworkManager.shared.isConnected else {
+                HoundLogger.apiRequest.warning("AppReadyTaskQueue.performWhenReady: App not ready, queuing task")
+                tasks.append(task)
+                startObserving()
                 return
             }
-            HoundLogger.apiRequest.warning("AppActiveTaskQueue.performWhenActive: App is not active, queuing task to be performed when app becomes active")
-            tasks.append(task)
-            startObserving()
-        }
-    }
-
-    @objc private static func handleDidBecomeActive() {
-        guard UIApplication.shared.applicationState == .active else { return }
-        HoundLogger.apiRequest.warning("AppActiveTaskQueue.handleDidBecomeActive: App is now active, executing \(tasks.count) tasks immediately")
-        let queued = tasks
-        tasks.removeAll()
-        for task in queued {
             task()
         }
-        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
-        isObserving = false
     }
 
     private static func startObserving() {
-        guard isObserving == false else { return }
-        isObserving = true
-        NotificationCenter.default.addObserver(self, selector: #selector(handleDidBecomeActive), name: UIApplication.didBecomeActiveNotification, object: nil)
+        if isObservingAppActive == false {
+            isObservingAppActive = true
+            NotificationCenter.default.addObserver(self, selector: #selector(handleStateOrConnectivityChange), name: UIApplication.didBecomeActiveNotification, object: nil)
+        }
+        if connectivityObservation == nil {
+            connectivityObservation = NetworkManager.shared.observe(\.isConnected, options: [.new]) { _, _ in
+                handleStateOrConnectivityChange()
+            }
+        }
+        if determinationObservation == nil {
+            determinationObservation = NetworkManager.shared.observe(\.hasDeterminedConnectivity, options: [.new]) { _, _ in
+                handleStateOrConnectivityChange()
+            }
+        }
+    }
+
+    @objc private static func handleStateOrConnectivityChange() {
+        guard UIApplication.shared.applicationState == .active,
+              NetworkManager.shared.hasDeterminedConnectivity,
+              NetworkManager.shared.isConnected else { return }
+
+        HoundLogger.apiRequest.warning("AppReadyTaskQueue.handleStateOrConnectivityChange: App is now active and connected, executing \(tasks.count) tasks immediately")
+        let queued = tasks
+        tasks.removeAll()
+        queued.forEach { $0() }
+
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+        connectivityObservation?.invalidate()
+        determinationObservation?.invalidate()
+        connectivityObservation = nil
+        determinationObservation = nil
+        isObservingAppActive = false
     }
 }
 
@@ -71,7 +92,7 @@ enum DataTaskManager {
     /// If a dataTask hasn't been queued yet
     static func enqueueTask(dataTask: URLSessionDataTask) {
         // `taskQueue` is mutated in `startTask` which is always executed on the
-        // main thread via `DataTaskQueueForAppActive`. Ensure all mutations here
+        // main thread via `DataTaskQueueForAppReady`. Ensure all mutations here
         // also occur on the main thread to avoid concurrent access crashes.
         DispatchQueue.main.async {
             // Guard against enqueuing the same dataTask twice
@@ -90,8 +111,8 @@ enum DataTaskManager {
 
     /// Attempts to send the dataTask at index 0 of the taskQueue. If the app has sent too many requests in a given time frame, then delays the next requests until
     private static func startTask() {
-        // If API calls are made when the app isn't active, we will have pathing errors to internet which is hard to pickup with NetworkMonitor
-        DataTaskQueueForAppActive.performWhenActive {
+        // If API calls are made when the app isn't ready (active and connected), we will have pathing errors to the internet which are hard to pick up with NetworkMonitor
+        DataTaskQueueForAppReady.performWhenReady {
             // startTask already triggered a delay to avoid the rate limit. Wait for that to return
             guard isDelayInProgress == false else {
                 return
