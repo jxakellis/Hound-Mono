@@ -252,7 +252,7 @@ async function updateUser(req: express.Request, res: express.Response): Promise<
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const userConfigurationIs24HourTime = formatNumber(req.body['userConfigurationIs24HourTime']);
 
-    await updateUserForUserId(
+    const updatedConfigCount = await updateUserForUserId(
       databaseConnection,
       authUserId,
       {
@@ -277,6 +277,10 @@ async function updateUser(req: express.Request, res: express.Response): Promise<
       },
       userNotificationToken,
     );
+
+    if (updatedConfigCount === 0) {
+      throw new HoundError('No user configuration was updated', updateUser, ERROR_CODES.VALUE.MISSING);
+    }
 
     return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
   }

@@ -21,7 +21,7 @@ async function updateUserForUserId(
   userId: string,
   userConfiguration: Partial<UserConfigurationRow>,
   userNotificationToken?: string,
-): Promise<void> {
+): Promise<number> {
   const {
     userConfigurationIsNotificationEnabled,
     userConfigurationIsLoudNotificationEnabled,
@@ -210,7 +210,9 @@ async function updateUserForUserId(
     ));
   }
 
+  const updateCount = promises.length;
   await Promise.all(promises);
+  return updateCount;
 }
 
 /**
