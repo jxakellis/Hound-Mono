@@ -13,7 +13,7 @@ final class HoundFetchingAlertController: HoundAlertController {
     // MARK: - Elements
 
     private let spinner: UIActivityIndicatorView = {
-        let v = UIActivityIndicatorView(style: .medium)
+        let v = UIActivityIndicatorView(style: .large)
         v.hidesWhenStopped = true
         return v
     }()
@@ -22,6 +22,7 @@ final class HoundFetchingAlertController: HoundAlertController {
 
     init() {
         super.init(title: "Fetching Information", message: nil)
+        addView(spinner)
     }
 
     required init?(coder: NSCoder) {
@@ -31,8 +32,6 @@ final class HoundFetchingAlertController: HoundAlertController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        // TODO BUG this spinner is never added before views have already been constructed
-        addView(spinner)
         spinner.startAnimating()
     }
 }
