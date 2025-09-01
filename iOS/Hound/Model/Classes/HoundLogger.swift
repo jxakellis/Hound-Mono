@@ -10,7 +10,7 @@ import os.log
 import UIKit
 
 struct HoundLogger {
-    static private(set) var logs: [String] = []
+    private(set) static var logs: [String] = []
     static var general = HoundLogger(subsystem: "com.example.Pupotty", category: "General")
     static var lifecycle = HoundLogger(subsystem: "com.example.Pupotty", category: "Life Cycle")
     static var apiRequest = HoundLogger(subsystem: "com.example.Pupotty", category: "API Request")
