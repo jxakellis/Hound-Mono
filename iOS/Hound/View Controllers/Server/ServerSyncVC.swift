@@ -198,7 +198,10 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         retryLoginButton.isHidden = true
         goToLoginPageButton.isHidden = true
         fetchingRequestLabel.isHidden = true
-        
+
+        // reset progress view so repeated appearances start fresh
+        getRequestsProgressView.setProgress(0.0, animated: false)
+
         getLatestAppVersionProgress = nil
         getLatestAppVersionProgressObserver = nil
         getGlobalTypesProgress = nil

@@ -41,7 +41,7 @@ enum NotificationPermissionsManager {
         }
         
         let askUserAlertController = HoundAlertController(
-            title: "Turn on notifications?",
+            title: "Turn On Notifications?",
             message: "Don't miss important events like your dog needing help or a family member adding a log"
         )
         

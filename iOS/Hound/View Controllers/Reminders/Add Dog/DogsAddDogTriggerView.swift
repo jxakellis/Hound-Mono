@@ -168,8 +168,8 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
         let trigger = dogTriggers.dogTriggers[indexPath.section]
 
         let removeTriggerConfirmation = HoundAlertController(
-            title: "Delete trigger?",
-            message: "Are you sure you want to delete this trigger?"
+            title: "Delete Automation?",
+            message: "Are you sure you want to delete this automation?"
         )
 
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
