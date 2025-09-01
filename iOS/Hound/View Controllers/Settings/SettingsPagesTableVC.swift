@@ -13,7 +13,7 @@ protocol SettingsPagesTableVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
-final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDelegate, FamilyUpgradeIntroductionVCDelegate, UITextFieldDelegate {
+final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDelegate, FamilyUpgradeIntroductionVCDelegate {
     // MARK: - SettingsAccountVCDelegate
     
     func didUpdateDogManager(sender: Sender, dogManager: DogManager) {
@@ -43,18 +43,11 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
     private weak var delegate: SettingsPagesTableVCDelegate?
 
     private let devToolsCode = "dev"
-    private lazy var secretTextField: UITextField = {
-        let textField = UITextField()
-        textField.autocapitalizationType = .none
-        textField.autocorrectionType = .no
-        textField.isHidden = true
-        textField.delegate = self
-        return textField
-    }()
 
     private lazy var secretTapGesture: UITapGestureRecognizer = {
-        let gesture = UITapGestureRecognizer(target: self, action: #selector(revealSecretField))
+        let gesture = UITapGestureRecognizer(target: self, action: #selector(promptForDevTools))
         gesture.numberOfTapsRequired = 5
+        gesture.cancelsTouchesInView = false
         return gesture
     }()
     
@@ -68,8 +61,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         tableView.contentInset.top = Constant.Constraint.Spacing.absoluteVertInset
         tableView.contentInset.bottom = Constant.Constraint.Spacing.absoluteVertInset
 
-        view.addSubview(secretTextField)
-        navigationController?.navigationBar.addGestureRecognizer(secretTapGesture)
+        view.addGestureRecognizer(secretTapGesture)
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -82,24 +74,33 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         }
     }
 
-    @objc private func revealSecretField() {
-        secretTextField.isHidden = false
-        secretTextField.becomeFirstResponder()
-    }
-
-    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        defer {
-            textField.text = ""
-            textField.resignFirstResponder()
-            textField.isHidden = true
+    @objc private func promptForDevTools() {
+        guard UserDefaults.standard.bool(forKey: Constant.Key.localDevToolsUnlocked.rawValue) == false else {
+            return
+        }
+        
+        var codeTextField: HoundTextField?
+        let alert = HoundAlertController(title: "Dev Tools", message: nil)
+        alert.addTextField { textField in
+            textField.placeholder = "Enter code..."
+            textField.autocapitalizationType = .none
+            textField.autocorrectionType = .no
+            codeTextField = textField
         }
 
-        if textField.text?.lowercased() == devToolsCode.lowercased() {
-            UserDefaults.standard.set(true, forKey: Constant.Key.localDevToolsUnlocked.rawValue)
-            tableView.reloadData()
+        let unlockAction = HoundAlertController.Action(title: "Unlock", style: .default) { [weak self] _ in
+            guard let self = self else { return }
+            if codeTextField?.text?.lowercased() == self.devToolsCode.lowercased() {
+                UserDefaults.standard.set(true, forKey: Constant.Key.localDevToolsUnlocked.rawValue)
+                self.tableView.reloadData()
+            }
         }
 
-        return true
+        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
+        alert.addAction(unlockAction)
+        alert.addAction(cancelAction)
+
+        PresentationManager.enqueueViewController(alert)
     }
     
     // MARK: - Setup

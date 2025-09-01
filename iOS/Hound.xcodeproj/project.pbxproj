@@ -54,6 +54,7 @@
 		A22D335B2E653847004FC6E7 /* AppReadyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335A2E653844004FC6E7 /* AppReadyManager.swift */; };
 		A22D335E2E65F6F8004FC6E7 /* SettingsLogsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335D2E65F6F6004FC6E7 /* SettingsLogsVC.swift */; };
 		A22D33602E65F843004FC6E7 /* FamilyFullVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */; };
+		A22D33622E65FC17004FC6E7 /* SettingsPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D33612E65FC15004FC6E7 /* SettingsPages.swift */; };
 		A22DEAB4298D88AD0036F7B6 /* UIPasteboardExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22DEAB3298D88AD0036F7B6 /* UIPasteboardExtension.swift */; };
 		A233519027FB7BAB00CDF1BF /* ClassConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A233518F27FB7BAB00CDF1BF /* ClassConstant.swift */; };
 		A233519527FC92F800CDF1BF /* FamilyInformation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A233519427FC92F800CDF1BF /* FamilyInformation.swift */; };
@@ -333,6 +334,7 @@
 		A22D335A2E653844004FC6E7 /* AppReadyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReadyManager.swift; sourceTree = "<group>"; };
 		A22D335D2E65F6F6004FC6E7 /* SettingsLogsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsLogsVC.swift; sourceTree = "<group>"; };
 		A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyFullVC.swift; sourceTree = "<group>"; };
+		A22D33612E65FC15004FC6E7 /* SettingsPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPages.swift; sourceTree = "<group>"; };
 		A22DEAB3298D88AD0036F7B6 /* UIPasteboardExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIPasteboardExtension.swift; sourceTree = "<group>"; };
 		A233518F27FB7BAB00CDF1BF /* ClassConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassConstant.swift; sourceTree = "<group>"; };
 		A233519427FC92F800CDF1BF /* FamilyInformation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyInformation.swift; sourceTree = "<group>"; };
@@ -995,6 +997,7 @@
 			children = (
 				A29400AA2652DA2100725F1C /* SettingsPagesTableVC.swift */,
 				A27100BC2A74264F002103B6 /* SettingsPagesTVC.swift */,
+				A22D33612E65FC15004FC6E7 /* SettingsPages.swift */,
 				A27100BE2A74265E002103B6 /* Pages */,
 			);
 			path = Settings;
@@ -1669,6 +1672,7 @@
 				A2FAB4182E1E122C00E85392 /* DogsAddTriggerTimeDelayView.swift in Sources */,
 				A2BAFC052E4460AA004C3983 /* HoundLeftAlignedCollectionViewFlowLayout.swift in Sources */,
 				A2DAC4522DD5855D0053EB09 /* TriggersRequest.swift in Sources */,
+				A22D33622E65FC17004FC6E7 /* SettingsPages.swift in Sources */,
 				A226736225CDC36800904032 /* StringExtension.swift in Sources */,
 				A250FEBB2B735107005409FD /* PreviousReminderCustomActionName.swift in Sources */,
 				A2FAB41E2E20B1F900E85392 /* DogsAddDogTriggerView.swift in Sources */,
