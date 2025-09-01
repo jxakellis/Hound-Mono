@@ -18,7 +18,6 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 # TEST
 -  BUG if you create a new account transacitons dont link (thats expected), however if you create a new family for a same account, only some link
     - the expiring transaction appears and i can see it, but the renewing one doesnt appear
-- BUG no push notifications on simulator devices for alarms (does it exist on real devices too?)
 
 - notification actions
 - transactions & linking

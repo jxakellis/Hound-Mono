@@ -15,29 +15,37 @@ enum DogsAddTriggerDropDownTypes: String, HoundDropDownType {
 }
 
 final class DogsAddTriggerManagerView: HoundView,
-    UIGestureRecognizerDelegate,
-    DogsAddTriggerTimeDelayViewDelegate,
-    DogsAddTriggerFixedTimeViewDelegate,
-    HoundDropDownDataSource,
-    HoundDropDownManagerDelegate {
+                                       UIGestureRecognizerDelegate,
+                                       UITextFieldDelegate,
+                                       DogsAddTriggerTimeDelayViewDelegate,
+                                       DogsAddTriggerFixedTimeViewDelegate,
+                                       HoundDropDownDataSource,
+                                       HoundDropDownManagerDelegate {
     // MARK: - UIGestureRecognizerDelegate
-
+    
     func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
         return true
     }
-
+    
+    // MARK: - UITextFieldDelegate
+    
+    func textFieldShouldReturn(_: UITextField) -> Bool {
+        dismissKeyboard()
+        return false
+    }
+    
     // MARK: - Delegate Methods
-
+    
     func willDismissKeyboard() {
         dismissKeyboard()
     }
-
+    
     func didUpdateDescriptionLabel() {
         updateTriggerTypeDescriptionLabel()
     }
-
+    
     // MARK: - Elements
-
+    
     private let logReactionsHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -45,7 +53,7 @@ final class DogsAddTriggerManagerView: HoundView,
         label.text = "When This Log is Added"
         return label
     }()
-
+    
     private lazy var logReactionsLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryRegularLabel
@@ -53,7 +61,7 @@ final class DogsAddTriggerManagerView: HoundView,
         label.placeholder = "Select one or more types..."
         label.shouldInsetText = true
         label.adjustsFontSizeToFitWidth = false
-
+        
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(
             dropDownManager.showHideDropDownGesture(
@@ -64,13 +72,13 @@ final class DogsAddTriggerManagerView: HoundView,
         dropDownManager.register(identifier: .logReactions, label: label, autoscroll: .firstOpen)
         return label
     }()
-
+    
     private lazy var logReactionStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(logReactionsHeaderLabel)
         stack.addArrangedSubview(logReactionsLabel)
         return stack
     }()
-
+    
     private let conditionsHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -78,7 +86,7 @@ final class DogsAddTriggerManagerView: HoundView,
         label.text = "If This Log Was..."
         return label
     }()
-
+    
     private let manuallyCreatedLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 250, compressionResistancePriority: 250)
         label.font = Constant.Visual.Font.primaryRegularLabel
@@ -86,7 +94,7 @@ final class DogsAddTriggerManagerView: HoundView,
         label.text = "Added Manually"
         return label
     }()
-
+    
     private let createdByAlarmLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 250, compressionResistancePriority: 250)
         label.font = Constant.Visual.Font.primaryRegularLabel
@@ -94,19 +102,19 @@ final class DogsAddTriggerManagerView: HoundView,
         label.text = "Added by Alarm"
         return label
     }()
-
+    
     private lazy var manuallyCreatedSwitch: HoundSwitch = {
         let uiSwitch = HoundSwitch(huggingPriority: 255, compressionResistancePriority: 255)
         uiSwitch.addTarget(self, action: #selector(didToggleSwitch(_:)), for: .valueChanged)
         return uiSwitch
     }()
-
+    
     private lazy var createdByAlarmSwitch: HoundSwitch = {
         let uiSwitch = HoundSwitch(huggingPriority: 255, compressionResistancePriority: 255)
         uiSwitch.addTarget(self, action: #selector(didToggleSwitch(_:)), for: .valueChanged)
         return uiSwitch
     }()
-
+    
     private lazy var nestedConditionsStack: HoundStackView = {
         let manuallyCreatedStack = HoundStackView()
         manuallyCreatedStack.addArrangedSubview(manuallyCreatedLabel)
@@ -114,32 +122,32 @@ final class DogsAddTriggerManagerView: HoundView,
         manuallyCreatedStack.axis = .horizontal
         manuallyCreatedStack.alignment = .center
         manuallyCreatedStack.spacing = Constant.Constraint.Spacing.contentIntraHori
-
+        
         let createdByAlarmStack = HoundStackView()
         createdByAlarmStack.addArrangedSubview(createdByAlarmLabel)
         createdByAlarmStack.addArrangedSubview(createdByAlarmSwitch)
         createdByAlarmStack.axis = .horizontal
         createdByAlarmStack.alignment = .center
         createdByAlarmStack.spacing = Constant.Constraint.Spacing.contentIntraHori
-
+        
         let nestedStack = HoundStackView()
         nestedStack.addArrangedSubview(manuallyCreatedStack)
         nestedStack.addArrangedSubview(createdByAlarmStack)
         nestedStack.axis = .vertical
         nestedStack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
-
+        
         nestedStack.errorMessageChangesBorder = false
-
+        
         return nestedStack
     }()
-
+    
     private lazy var conditionsStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(conditionsHeaderLabel)
         stack.addArrangedSubview(nestedConditionsStack)
-
+        
         return stack
     }()
-
+    
     private let reminderResultHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -147,7 +155,7 @@ final class DogsAddTriggerManagerView: HoundView,
         label.text = "Then Create This Reminder"
         return label
     }()
-
+    
     private lazy var reminderResultLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryRegularLabel
@@ -155,7 +163,7 @@ final class DogsAddTriggerManagerView: HoundView,
         label.placeholder = "Select a reminder type..."
         label.shouldInsetText = true
         label.adjustsFontSizeToFitWidth = false
-
+        
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(
             dropDownManager.showHideDropDownGesture(
@@ -166,7 +174,7 @@ final class DogsAddTriggerManagerView: HoundView,
         dropDownManager.register(identifier: .reminderResult, label: label, autoscroll: .firstOpen)
         return label
     }()
-
+    
     private lazy var reminderCustomActionNameTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.delegate = self
@@ -175,21 +183,21 @@ final class DogsAddTriggerManagerView: HoundView,
         textField.shouldInsetText = true
         return textField
     }()
-
+    
     private lazy var reminderResultStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(reminderResultHeaderLabel)
-
+        
         let nestedStack = HoundStackView()
         nestedStack.addArrangedSubview(reminderResultLabel)
         nestedStack.addArrangedSubview(reminderCustomActionNameTextField)
         nestedStack.axis = .vertical
         nestedStack.spacing = Constant.Constraint.Spacing.contentIntraVert
-
+        
         stack.addArrangedSubview(nestedStack)
-
+        
         return stack
     }()
-
+    
     private let triggerTypeHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -197,7 +205,7 @@ final class DogsAddTriggerManagerView: HoundView,
         label.text = "When Should the Reminder Be Sent?"
         return label
     }()
-
+    
     private lazy var triggerTypeLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.primaryRegularLabel
@@ -213,7 +221,7 @@ final class DogsAddTriggerManagerView: HoundView,
         dropDownManager.register(identifier: .triggerType, label: label, autoscroll: .firstOpen)
         return label
     }()
-
+    
     private let triggerTypeDescriptionLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryColorDescLabel
@@ -221,7 +229,7 @@ final class DogsAddTriggerManagerView: HoundView,
         label.numberOfLines = 0
         return label
     }()
-
+    
     private lazy var nestedTriggerTypeStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(triggerTypeLabel)
@@ -230,52 +238,52 @@ final class DogsAddTriggerManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
     }()
-
+    
     private lazy var triggerTypeStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(triggerTypeHeaderLabel)
         stack.addArrangedSubview(nestedTriggerTypeStack)
         return stack
     }()
-
+    
     private lazy var timeDelayView: DogsAddTriggerTimeDelayView = {
         let view = DogsAddTriggerTimeDelayView()
         view.isHidden = selectedTriggerType != .timeDelay
-
+        
         let timeDelayTap = UITapGestureRecognizer(target: self, action: #selector(didInteractWithTimeDelayView))
         timeDelayTap.delegate = self
         timeDelayTap.cancelsTouchesInView = false
         view.addGestureRecognizer(timeDelayTap)
         view.isUserInteractionEnabled = true
-
+        
         return view
     }()
-
+    
     private lazy var fixedTimeView: DogsAddTriggerFixedTimeView = {
         let view = DogsAddTriggerFixedTimeView()
         view.isHidden = selectedTriggerType != .fixedTime
-
+        
         let fixedTimeTap = UITapGestureRecognizer(target: self, action: #selector(didInteractWithFixedTimeView))
         fixedTimeTap.delegate = self
         fixedTimeTap.cancelsTouchesInView = false
         view.addGestureRecognizer(fixedTimeTap)
         view.isUserInteractionEnabled = true
-
+        
         return view
     }()
-
+    
     private lazy var triggerViewsStack: HoundStackView = {
         let stack = HoundStackView(arrangedSubviews: [timeDelayView, fixedTimeView])
         stack.axis = .vertical
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
     }()
-
+    
     private lazy var dropDownManager = HoundDropDownManager<DogsAddTriggerDropDownTypes>(
         rootView: self,
         dataSource: self,
         delegate: self
     )
-
+    
     @objc private func didToggleSwitch(_ sender: Any) {
         if sender as? HoundSwitch == manuallyCreatedSwitch || sender as? HoundSwitch == createdByAlarmSwitch {
             if manuallyCreatedSwitch.isOn || createdByAlarmSwitch.isOn {
@@ -283,24 +291,24 @@ final class DogsAddTriggerManagerView: HoundView,
             }
         }
     }
-
+    
     @objc private func didInteractWithTimeDelayView() {
         timeDelayView.errorMessage = nil
     }
-
+    
     @objc private func didInteractWithFixedTimeView() {
         fixedTimeView.errorMessage = nil
     }
-
+    
     // MARK: - Properties
-
+    
     private var dog: Dog?
     private var initialTrigger: Trigger?
     private var triggerToUpdate: Trigger?
-
+    
     private var availableLogReactions: [TriggerLogReaction] = []
     private var selectedLogReactions: [TriggerLogReaction] = []
-
+    
     private var availableReminderResults: [TriggerReminderResult] = []
     private var selectedReminderResult: TriggerReminderResult?
     private let availableTriggerTypes: [TriggerType] = TriggerType.allCases
@@ -312,28 +320,28 @@ final class DogsAddTriggerManagerView: HoundView,
             updateTriggerTypeDescriptionLabel()
         }
     }
-
+    
     var didUpdateInitialValues: Bool {
         guard let initialTrigger = initialTrigger else {
             // creating new trigger right now, so return true
             return true
         }
-
+        
         guard let newTrigger = constructTrigger(showErrorIfFailed: false) else {
             // new trigger has invalid settings so show warning abt exiting
             // we have an initialTrigger, so user HAS to be editing, and if newTrigger couldn't be saved then user input an invalid setting
             return false
         }
-
+        
         return initialTrigger != newTrigger
     }
-
+    
     // MARK: - Function
-
+    
     // Construct trigger based on current selections
     func constructTrigger(showErrorIfFailed: Bool) -> Trigger? {
         let trigger: Trigger = triggerToUpdate?.copy() as? Trigger ?? Trigger()
-
+        
         guard trigger.setTriggerLogReactions(selectedLogReactions) else {
             if showErrorIfFailed {
                 HapticsManager.notification(.error)
@@ -341,7 +349,7 @@ final class DogsAddTriggerManagerView: HoundView,
             }
             return nil
         }
-
+        
         guard manuallyCreatedSwitch.isOn || createdByAlarmSwitch.isOn else {
             if showErrorIfFailed {
                 HapticsManager.notification(.error)
@@ -351,20 +359,20 @@ final class DogsAddTriggerManagerView: HoundView,
         }
         trigger.triggerManualCondition = manuallyCreatedSwitch.isOn
         trigger.triggerAlarmCreatedCondition = createdByAlarmSwitch.isOn
-
+        
         guard let selectedReminderResult = selectedReminderResult else {
             if showErrorIfFailed {
                 HapticsManager.notification(.error)
                 reminderResultLabel.errorMessage = Constant.Error.TriggerError.reminderResultMissing
             }
-
+            
             return nil
         }
-
+        
         let reminderActionType = ReminderActionType.find(reminderActionTypeId: selectedReminderResult.reminderActionTypeId)
         let customName = reminderActionType.allowsCustom ? (reminderCustomActionNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "") : ""
         trigger.triggerReminderResult = TriggerReminderResult(reminderActionTypeId: selectedReminderResult.reminderActionTypeId, reminderCustomActionName: customName)
-
+        
         if selectedTriggerType == .timeDelay {
             trigger.triggerType = .timeDelay
             let component = timeDelayView.currentComponent
@@ -391,25 +399,25 @@ final class DogsAddTriggerManagerView: HoundView,
         }
         return trigger
     }
-
+    
     private func updateDynamicUIElements() {
         logReactionsLabel.text = selectedLogReactions.map { $0.readableName(includeMatchingEmoji: true) }.joined(separator: ", ")
         reminderResultLabel.text = selectedReminderResult?.readableName
         reminderCustomActionNameTextField.text = selectedReminderResult?.reminderCustomActionName
         updateTriggerTypeDescriptionLabel()
-
+        
         let customActionNameIsHidden = !(selectedReminderResult.map { ReminderActionType.find(reminderActionTypeId: $0.reminderActionTypeId).allowsCustom } ?? false)
         if reminderCustomActionNameTextField.isHidden != customActionNameIsHidden {
             reminderCustomActionNameTextField.isHidden = customActionNameIsHidden
             remakeCustomActionNameConstraints()
         }
-
+        
         UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
             self.setNeedsLayout()
             self.layoutIfNeeded()
         }
     }
-
+    
     private func updateTriggerTypeDescriptionLabel() {
         switch selectedTriggerType {
         case .timeDelay:
@@ -418,19 +426,19 @@ final class DogsAddTriggerManagerView: HoundView,
             triggerTypeDescriptionLabel.text = fixedTimeView.descriptionLabelText
         }
     }
-
+    
     @objc override func dismissKeyboard() {
         super.dismissKeyboard()
         endEditing(true)
     }
-
+    
     // MARK: - Setup
-
+    
     func setup(dog: Dog?, triggerToUpdate: Trigger?) {
         self.dog = dog
         self.triggerToUpdate = triggerToUpdate
         initialTrigger = triggerToUpdate?.copy() as? Trigger
-
+        
         availableLogReactions = []
         let logs = dog?.dogLogs.dogLogs ?? []
         for type in GlobalTypes.shared.logActionTypes {
@@ -449,10 +457,10 @@ final class DogsAddTriggerManagerView: HoundView,
                 if seen.count >= PreviousLogCustomActionName.maxStored { break }
             }
         }
-
+        
         manuallyCreatedSwitch.isOn = triggerToUpdate?.triggerManualCondition ?? Constant.Class.Trigger.defaultTriggerManualCondition
         createdByAlarmSwitch.isOn = triggerToUpdate?.triggerAlarmCreatedCondition ?? Constant.Class.Trigger.defaultTriggerAlarmCreatedCondition
-
+        
         // Build available reminder results
         availableReminderResults = []
         let reminders = dog?.dogReminders.dogReminders ?? []
@@ -472,7 +480,7 @@ final class DogsAddTriggerManagerView: HoundView,
                 if seen.count >= PreviousReminderCustomActionName.maxStored { break }
             }
         }
-
+        
         if let trigger = triggerToUpdate {
             selectedLogReactions = trigger.triggerLogReactions
             selectedReminderResult = trigger.triggerReminderResult
@@ -481,26 +489,26 @@ final class DogsAddTriggerManagerView: HoundView,
         else {
             selectedTriggerType = Constant.Class.Trigger.defaultTriggerType
         }
-
+        
         if triggerToUpdate?.triggerType == .timeDelay {
             timeDelayView.setup(delegate: self, components: triggerToUpdate?.timeDelayComponents)
         }
         else {
             timeDelayView.setup(delegate: self, components: nil)
         }
-
+        
         if triggerToUpdate?.triggerType == .fixedTime {
             fixedTimeView.setup(delegate: self, components: triggerToUpdate?.fixedTimeComponents)
         }
         else {
             fixedTimeView.setup(delegate: self, components: nil)
         }
-
+        
         updateDynamicUIElements()
     }
-
+    
     // MARK: - Drop Down Handling
-
+    
     @objc func didTapScreen(sender: UITapGestureRecognizer) {
         dropDownManager.hideDropDownIfNotTapped(sender: sender)
         if let senderView = sender.view {
@@ -510,7 +518,7 @@ final class DogsAddTriggerManagerView: HoundView,
             }
         }
     }
-
+    
     /// Determine and show the next required dropdown in the log creation flow
     private func showNextRequiredDropDown(animated: Bool) {
         if selectedLogReactions.isEmpty, selectedReminderResult == nil {
@@ -520,10 +528,10 @@ final class DogsAddTriggerManagerView: HoundView,
             willShowDropDown(DogsAddTriggerDropDownTypes.reminderResult, animated: animated)
         }
     }
-
+    
     func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
         guard let type = identifier as? DogsAddTriggerDropDownTypes else { return }
-
+        
         let numberOfRows: CGFloat = {
             switch type {
             case .logReactions:
@@ -534,19 +542,19 @@ final class DogsAddTriggerManagerView: HoundView,
                 return CGFloat(availableTriggerTypes.count)
             }
         }()
-
+        
         dropDownManager.show(
             identifier: type,
             numberOfRowsToShow: min(6.5, numberOfRows),
             animated: animated
         )
     }
-
+    
     // MARK: - DropDown Data Source
-
+    
     func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
         guard let type = identifier as? DogsAddTriggerDropDownTypes else { return }
-
+        
         switch type {
         case .logReactions:
             let item = availableLogReactions[indexPath.row]
@@ -564,7 +572,7 @@ final class DogsAddTriggerManagerView: HoundView,
             cell.setCustomSelected(selectedTriggerType == type, animated: false)
         }
     }
-
+    
     func numberOfRows(section _: Int, identifier: any HoundDropDownType) -> Int {
         guard let type = identifier as? DogsAddTriggerDropDownTypes else { return 0 }
         switch type {
@@ -576,31 +584,31 @@ final class DogsAddTriggerManagerView: HoundView,
             return availableTriggerTypes.count
         }
     }
-
+    
     func numberOfSections(identifier _: any HoundDropDownType) -> Int {
         // Each dropdown has a single section
         return 1
     }
-
+    
     func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType) {
         guard let type = identifier as? DogsAddTriggerDropDownTypes else { return }
         guard let dropDown = dropDownManager.dropDown(for: type) else { return }
         guard let cell = dropDown.dropDownTableView?.cellForRow(at: indexPath) as? HoundDropDownTVC else { return }
-
+        
         switch type {
         case .logReactions:
             let beforeSelectNumberOfLogReactions = selectedLogReactions.count
             let reaction = availableLogReactions[indexPath.row]
-
+            
             let indexOfReaction = { (target: TriggerLogReaction) -> Int? in
                 return self.selectedLogReactions.firstIndex { $0 === target }
             }
-
+            
             if let index = indexOfReaction(reaction) {
                 // Deselecting reaction
                 cell.setCustomSelected(false)
                 selectedLogReactions.remove(at: index)
-
+                
                 if reaction.logCustomActionName.hasText() {
                     // Deselect parent if needed
                     if let parentIndex = availableLogReactions.firstIndex(where: { $0.logActionTypeId == reaction.logActionTypeId && !$0.logCustomActionName.hasText() }),
@@ -628,7 +636,7 @@ final class DogsAddTriggerManagerView: HoundView,
                 cell.setCustomSelected(true)
                 selectedLogReactions.append(reaction)
                 logReactionsLabel.errorMessage = nil
-
+                
                 if reaction.logCustomActionName.hasText() == false {
                     // Selecting parent selects all children
                     for (idx, item) in availableLogReactions.enumerated() where item.logActionTypeId == reaction.logActionTypeId && item.logCustomActionName.hasText() {
@@ -641,9 +649,9 @@ final class DogsAddTriggerManagerView: HoundView,
                     }
                 }
             }
-
+            
             updateDynamicUIElements()
-
+            
             if beforeSelectNumberOfLogReactions == 0 || selectedLogReactions.count == availableLogReactions.count {
                 // selected their first log action
                 // selected every log reaction
@@ -652,36 +660,36 @@ final class DogsAddTriggerManagerView: HoundView,
             }
         case .reminderResult:
             let beforeSelection = selectedReminderResult
-
+            
             guard cell.isCustomSelected == false else {
                 cell.setCustomSelected(false)
                 selectedReminderResult = nil
                 updateDynamicUIElements()
                 return
             }
-
+            
             if let previousSelected = availableReminderResults.firstIndex(where: { reminderResult in
                 reminderResult.reminderActionTypeId == selectedReminderResult?.reminderActionTypeId
-                    && ((selectedReminderResult?.reminderCustomActionName.hasText() ?? false)
-                        ? reminderResult.reminderCustomActionName == selectedReminderResult?.reminderCustomActionName
-                        : true)
+                && ((selectedReminderResult?.reminderCustomActionName.hasText() ?? false)
+                    ? reminderResult.reminderCustomActionName == selectedReminderResult?.reminderCustomActionName
+                    : true)
             }) {
                 let previouslySelectedIndexPath = IndexPath(row: previousSelected, section: 0)
                 let previousSelectedCell = dropDown.dropDownTableView?.cellForRow(at: previouslySelectedIndexPath) as? HoundDropDownTVC
                 previousSelectedCell?.setCustomSelected(false)
             }
-
+            
             cell.setCustomSelected(true)
             reminderResultLabel.errorMessage = nil
             selectedReminderResult = availableReminderResults[indexPath.row]
-
+            
             if let selectedReminderResult = selectedReminderResult, ReminderActionType.find(reminderActionTypeId: selectedReminderResult.reminderActionTypeId).allowsCustom {
                 // If custom action is allowed, begin editing textField
                 reminderCustomActionNameTextField.text = selectedReminderResult.reminderCustomActionName
             }
-
+            
             updateDynamicUIElements()
-
+            
             dropDown.hideDropDown(animated: true)
             if beforeSelection == nil, !reminderCustomActionNameTextField.isFirstResponder {
                 // First-time selection of reminder result, so open next dropdown
@@ -689,18 +697,18 @@ final class DogsAddTriggerManagerView: HoundView,
             }
         case .triggerType:
             let type = availableTriggerTypes[indexPath.row]
-
+            
             // prevent deselectiong of trigger type. we shuld always have one selected
             guard type != selectedTriggerType else {
                 return
             }
-
+            
             cell.setCustomSelected(true)
             selectedTriggerType = type
             dropDown.hideDropDown(animated: true)
         }
     }
-
+    
     func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath? {
         guard let type = identifier as? DogsAddTriggerDropDownTypes else { return nil }
         switch type {
@@ -722,9 +730,9 @@ final class DogsAddTriggerManagerView: HoundView,
         }
         return nil
     }
-
+    
     // MARK: - Setup Elements
-
+    
     override func addSubViews() {
         super.addSubViews()
         addSubview(logReactionStack)
@@ -732,7 +740,7 @@ final class DogsAddTriggerManagerView: HoundView,
         addSubview(reminderResultStack)
         addSubview(triggerTypeStack)
         addSubview(triggerViewsStack)
-
+        
         let didTapScreenGesture = UITapGestureRecognizer(
             target: self,
             action: #selector(didTapScreen(sender:))
@@ -741,7 +749,7 @@ final class DogsAddTriggerManagerView: HoundView,
         didTapScreenGesture.cancelsTouchesInView = false
         addGestureRecognizer(didTapScreenGesture)
     }
-
+    
     private func remakeCustomActionNameConstraints() {
         reminderCustomActionNameTextField.snp.remakeConstraints { make in
             if !reminderCustomActionNameTextField.isHidden {
@@ -750,10 +758,10 @@ final class DogsAddTriggerManagerView: HoundView,
             }
         }
     }
-
+    
     override func setupConstraints() {
         super.setupConstraints()
-
+        
         logReactionStack.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
@@ -763,14 +771,14 @@ final class DogsAddTriggerManagerView: HoundView,
             make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
-
+        
         conditionsStack.snp.makeConstraints { make in
             make.top.equalTo(logReactionStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
             // add extra inset for the switches inside
             make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
         }
-
+        
         reminderResultStack.snp.makeConstraints { make in
             make.top.equalTo(conditionsStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
@@ -781,7 +789,7 @@ final class DogsAddTriggerManagerView: HoundView,
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
         remakeCustomActionNameConstraints()
-
+        
         triggerTypeStack.snp.makeConstraints { make in
             make.top.equalTo(reminderResultStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
@@ -791,19 +799,12 @@ final class DogsAddTriggerManagerView: HoundView,
             make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
-
+        
         triggerViewsStack.snp.makeConstraints { make in
             make.top.equalTo(triggerTypeStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.bottom.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.leading.equalToSuperview()
             make.trailing.equalToSuperview()
         }
-    }
-}
-
-extension DogsAddTriggerManagerView: UITextFieldDelegate {
-    func textFieldShouldReturn(_: UITextField) -> Bool {
-        dismissKeyboard()
-        return false
     }
 }

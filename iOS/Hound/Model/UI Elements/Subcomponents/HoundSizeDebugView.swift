@@ -8,28 +8,6 @@
 
 import UIKit
 
-private extension UIApplication {
-    /// Finds the currently visible (topmost) view controller.
-    func topMostViewController() -> UIViewController? {
-        guard var top = UIApplication.keyWindow?.rootViewController else { return nil }
-        while true {
-            if let presented = top.presentedViewController {
-                top = presented
-            }
-            else if let nav = top as? UINavigationController, let v = nav.visibleViewController {
-                top = v
-            }
-            else if let tab = top as? UITabBarController, let v = tab.selectedViewController {
-                top = v
-            }
-            else {
-                break
-            }
-        }
-        return top
-    }
-}
-
 final class HoundSizeDebugView: UIView {
     // MARK: - Properties
 
@@ -158,6 +136,26 @@ final class HoundSizeDebugView: UIView {
     }
 
     // MARK: - Cleanup loop
+    
+    /// Finds the currently visible (topmost) view controller.
+    private func topMostViewController() -> UIViewController? {
+        guard var top = UIApplication.keyWindow?.rootViewController else { return nil }
+        while true {
+            if let presented = top.presentedViewController {
+                top = presented
+            }
+            else if let nav = top as? UINavigationController, let v = nav.visibleViewController {
+                top = v
+            }
+            else if let tab = top as? UITabBarController, let v = tab.selectedViewController {
+                top = v
+            }
+            else {
+                break
+            }
+        }
+        return top
+    }
 
     private func startCleanupLoop() {
         cleanupTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
@@ -175,7 +173,7 @@ final class HoundSizeDebugView: UIView {
                 removeOverlay(); return
             }
             // 2) VC still topmost?
-            if UIApplication.shared.topMostViewController() !== vc {
+            if topMostViewController() !== vc {
                 removeOverlay(); return
             }
             // 3) still around → update

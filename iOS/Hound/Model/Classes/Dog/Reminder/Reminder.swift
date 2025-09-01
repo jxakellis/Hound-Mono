@@ -69,6 +69,20 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         return copy
     }
     
+    func duplicate() -> Reminder? {
+        guard let duplicate = copy() as? Reminder else {
+            return nil
+        }
+        
+        duplicate.reminderId = nil
+        duplicate.reminderUUID = UUID()
+        duplicate.reminderExecutionBasis = Constant.Class.Reminder.defaultReminderExecutionBasis
+        
+        duplicate.resetForNextAlarm()
+        
+        return duplicate
+    }
+    
     // MARK: - NSCoding
     
     required convenience init?(coder aDecoder: NSCoder) {
@@ -688,29 +702,9 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         
         return true
     }
-}
-
-extension Reminder {
-    // MARK: - Duplicate
-    
-    /// Copys a reminder then removes/resets certain properties. This allows a reminder to be an independent copy of a reminder (aka a duplicate) instead of an exact 1:1 clone
-    func duplicate() -> Reminder? {
-        guard let duplicate = copy() as? Reminder else {
-            return nil
-        }
-        
-        duplicate.reminderId = nil
-        duplicate.reminderUUID = UUID()
-        duplicate.reminderExecutionBasis = Constant.Class.Reminder.defaultReminderExecutionBasis
-        
-        duplicate.resetForNextAlarm()
-        
-        return duplicate
-    }
     
     // MARK: - Request
     
-    /// Returns an array literal of the reminders's properties. This is suitable to be used as the JSON body for a HTTP request
     func createBody(dogUUID: UUID) -> JSONRequestBody {
         var body: JSONRequestBody = [:]
         body[Constant.Key.dogUUID.rawValue] = .string(dogUUID.uuidString)
