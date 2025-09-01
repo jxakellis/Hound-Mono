@@ -1183,5 +1183,13 @@ UPDATE logAttributeType
 SET readableValue = 'Outcome'
 WHERE internalValue = 'trainingOutcome';
 
+-- userConfigurationIs24HourTime
+
+ALTER TABLE `userConfiguration`
+  ADD COLUMN `userConfigurationIs24HourTime` TINYINT(1) NOT NULL DEFAULT 0
+    AFTER `userConfigurationSilentModeEndMinute`;
+ALTER TABLE `userConfiguration`
+  MODIFY COLUMN `userConfigurationIs24HourTime` TINYINT(1) NOT NULL;
+
 
 

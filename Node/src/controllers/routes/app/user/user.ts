@@ -109,6 +109,7 @@ async function createUser(req: express.Request, res: express.Response): Promise<
     const userConfigurationSilentModeEndHour = formatNumber(dict['userConfigurationSilentModeEndHour']);
     const userConfigurationSilentModeStartMinute = formatNumber(dict['userConfigurationSilentModeStartMinute']);
     const userConfigurationSilentModeEndMinute = formatNumber(dict['userConfigurationSilentModeEndMinute']);
+    const userConfigurationIs24HourTime = formatNumber(dict['userConfigurationIs24HourTime']) ?? 0;
 
     if (userConfigurationIsNotificationEnabled === undefined || userConfigurationIsNotificationEnabled === null) {
       throw new HoundError('userConfigurationIsNotificationEnabled missing', createUser, ERROR_CODES.VALUE.MISSING);
@@ -159,6 +160,9 @@ async function createUser(req: express.Request, res: express.Response): Promise<
     if (userConfigurationSilentModeEndMinute === undefined || userConfigurationSilentModeEndMinute === null) {
       throw new HoundError('userConfigurationSilentModeEndMinute missing', createUser, ERROR_CODES.VALUE.MISSING);
     }
+    if (userConfigurationIs24HourTime === undefined || userConfigurationIs24HourTime === null) {
+      throw new HoundError('userConfigurationIs24HourTime missing', createUser, ERROR_CODES.VALUE.MISSING);
+    }
 
     const userId = await createUserForAppleSubOrGoogleSub(
       databaseConnection,
@@ -180,6 +184,7 @@ async function createUser(req: express.Request, res: express.Response): Promise<
         userConfigurationSilentModeEndHour,
         userConfigurationSilentModeStartMinute,
         userConfigurationSilentModeEndMinute,
+        userConfigurationIs24HourTime,
       },
       userEmailVerified,
       appleSub,
@@ -244,6 +249,8 @@ async function updateUser(req: express.Request, res: express.Response): Promise<
     const userConfigurationSilentModeStartMinute = formatNumber(req.body['userConfigurationSilentModeStartMinute']) ?? formatNumber(req.body['userConfigurationSilentModeStartUTCMinute']);
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const userConfigurationSilentModeEndMinute = formatNumber(req.body['userConfigurationSilentModeEndMinute']) ?? formatNumber(req.body['userConfigurationSilentModeEndUTCMinute']);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    const userConfigurationIs24HourTime = formatNumber(req.body['userConfigurationIs24HourTime']);
 
     await updateUserForUserId(
       databaseConnection,
@@ -266,6 +273,7 @@ async function updateUser(req: express.Request, res: express.Response): Promise<
         userConfigurationSilentModeEndHour,
         userConfigurationSilentModeStartMinute,
         userConfigurationSilentModeEndMinute,
+        userConfigurationIs24HourTime,
       },
       userNotificationToken,
     );

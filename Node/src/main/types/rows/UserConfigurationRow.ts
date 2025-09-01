@@ -16,7 +16,8 @@ uc.userConfigurationIsSilentModeEnabled,
 uc.userConfigurationSilentModeStartHour, 
 uc.userConfigurationSilentModeEndHour,
 uc.userConfigurationSilentModeStartMinute,
-uc.userConfigurationSilentModeEndMinute
+uc.userConfigurationSilentModeEndMinute,
+uc.userConfigurationIs24HourTime
 `;
 
 type UserConfigurationRow = {
@@ -39,6 +40,7 @@ type UserConfigurationRow = {
     userConfigurationSilentModeEndHour: number
     userConfigurationSilentModeStartMinute: number
     userConfigurationSilentModeEndMinute: number
+    userConfigurationIs24HourTime: number
 };
 
 export {

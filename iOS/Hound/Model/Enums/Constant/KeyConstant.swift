@@ -78,6 +78,7 @@ public enum KeyConstant: String {
     case userConfigurationSilentModeEndHour
     case userConfigurationSilentModeStartMinute
     case userConfigurationSilentModeEndMinute
+    case userConfigurationIs24HourTime
 
     // MARK: App Store Purchase
 

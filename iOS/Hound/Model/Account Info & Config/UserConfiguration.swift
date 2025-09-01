@@ -18,6 +18,7 @@ final class UserConfiguration: UserDefaultPersistable {
         UserDefaults.standard.set(UserConfiguration.isHapticsEnabled, forKey: Constant.Key.userConfigurationIsHapticsEnabled.rawValue)
         UserDefaults.standard.set(UserConfiguration.usesDeviceTimeZone, forKey: Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue)
         UserDefaults.standard.set(UserConfiguration.userTimeZone?.identifier, forKey: Constant.Key.userConfigurationUserTimeZone.rawValue)
+        UserDefaults.standard.set(UserConfiguration.is24HourTime, forKey: Constant.Key.userConfigurationIs24HourTime.rawValue)
         UserDefaults.standard.set(UserConfiguration.userNotificationToken, forKey: Constant.Key.userNotificationToken.rawValue)
         UserDefaults.standard.set(UserConfiguration.snoozeLength, forKey: Constant.Key.userConfigurationSnoozeLength.rawValue)
 
@@ -99,6 +100,18 @@ final class UserConfiguration: UserDefaultPersistable {
             return nil
         }() ?? UserConfiguration.userTimeZone
 
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationIs24HourTime.rawValue) {
+            if let boolVal = any as? Bool {
+                UserConfiguration.is24HourTime = boolVal
+            }
+            else {
+                HoundLogger.general.error("UserConfiguration.retrieve: is24HourTime exists but is not a Bool")
+            }
+        }
+        else {
+            HoundLogger.general.error("UserConfiguration.retrieve: No data found for is24HourTime in UserDefaults")
+        }
+        
         if let tokenAny = UserDefaults.standard.object(forKey: Constant.Key.userNotificationToken.rawValue) {
             if let token = tokenAny as? String {
                 UserConfiguration.userNotificationToken = token
@@ -250,6 +263,7 @@ final class UserConfiguration: UserDefaultPersistable {
         UserConfiguration.isHapticsEnabled = defaultIsHapticsEnabled
         UserConfiguration.usesDeviceTimeZone = defaultUsesDeviceTimeZone
         UserConfiguration.userTimeZone = defaultUserTimeZone
+        UserConfiguration.is24HourTime = defaultIs24HourTime
         UserConfiguration.userNotificationToken = nil
         UserConfiguration.snoozeLength = defaultSnoozeLength
 
@@ -288,7 +302,9 @@ final class UserConfiguration: UserDefaultPersistable {
         if let userTimeZone = body[Constant.Key.userConfigurationUserTimeZone.rawValue].decodeAsString() {
             self.userTimeZone = TimeZone(identifier: userTimeZone)
         }
-
+        if let is24HourTime = body[Constant.Key.userConfigurationIs24HourTime.rawValue]?.decodeAsBool() {
+                   self.is24HourTime = is24HourTime
+               }
         if let snoozeLength = body[Constant.Key.userConfigurationSnoozeLength.rawValue]?.decodeAsDouble() {
             self.snoozeLength = snoozeLength
         }
@@ -356,6 +372,9 @@ final class UserConfiguration: UserDefaultPersistable {
     }()
 
     static var measurementSystem: MeasurementSystem = defaultMeasurementSystem
+    
+    private static var defaultIs24HourTime: Bool = false
+    static var is24HourTime: Bool = defaultIs24HourTime
 
     private static var defaultIsHapticsEnabled: Bool = true
     static var isHapticsEnabled: Bool = defaultIsHapticsEnabled
@@ -440,6 +459,7 @@ extension UserConfiguration {
         body[Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue] = .bool(UserConfiguration.usesDeviceTimeZone)
         body[Constant.Key.userConfigurationUserTimeZone.rawValue] = .string(UserConfiguration.userTimeZone?.identifier)
         body[Constant.Key.userConfigurationDeviceTimeZone.rawValue] = .string(UserConfiguration.deviceTimeZone.identifier)
+        body[Constant.Key.userConfigurationIs24HourTime.rawValue] = .bool(UserConfiguration.is24HourTime)
 
         body[Constant.Key.userConfigurationSnoozeLength.rawValue] = .double(UserConfiguration.snoozeLength)
 

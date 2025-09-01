@@ -40,6 +40,7 @@ async function updateUserForUserId(
     userConfigurationSilentModeEndHour,
     userConfigurationSilentModeStartMinute,
     userConfigurationSilentModeEndMinute,
+    userConfigurationIs24HourTime,
   } = userConfiguration;
 
   const promises = [];
@@ -197,6 +198,15 @@ async function updateUserForUserId(
       SET userConfigurationSilentModeEndMinute = ?
       WHERE userId = ?`,
       [userConfigurationSilentModeEndMinute, userId],
+    ));
+  }
+  if (userConfigurationIs24HourTime !== undefined && userConfigurationIs24HourTime !== null) {
+    promises.push(databaseQuery(
+      databaseConnection,
+      `UPDATE userConfiguration
+      SET userConfigurationIs24HourTime = ?
+      WHERE userId = ?`,
+      [userConfigurationIs24HourTime, userId],
     ));
   }
 

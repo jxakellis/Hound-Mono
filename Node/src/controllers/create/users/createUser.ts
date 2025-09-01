@@ -102,10 +102,9 @@ async function createUserForAppleSubOrGoogleSub(
                 userConfigurationSnoozeLength,
                 userConfigurationNotificationSound,
                 userConfigurationIsSilentModeEnabled,
-                userConfigurationSilentModeStartHour,
-                userConfigurationSilentModeEndHour,
-                userConfigurationSilentModeStartMinute,
-                userConfigurationSilentModeEndMinute
+                userConfigurationSilentModeStartHour, userConfigurationSilentModeEndHour,
+                userConfigurationSilentModeStartMinute, userConfigurationSilentModeEndMinute,
+                userConfigurationIs24HourTime
                 ) 
                 VALUES (
                   ?,
@@ -123,9 +122,8 @@ async function createUserForAppleSubOrGoogleSub(
                   ?,
                   ?,
                   ?,
-                  ?,
-                  ?,
-                  ?,
+                  ?, ?,
+                  ?, ?,
                   ?
                   ) `,
       [
@@ -144,10 +142,9 @@ async function createUserForAppleSubOrGoogleSub(
         userConfiguration.userConfigurationSnoozeLength,
         userConfiguration.userConfigurationNotificationSound,
         userConfiguration.userConfigurationIsSilentModeEnabled,
-        userConfiguration.userConfigurationSilentModeStartHour,
-        userConfiguration.userConfigurationSilentModeEndHour,
-        userConfiguration.userConfigurationSilentModeStartMinute,
-        userConfiguration.userConfigurationSilentModeEndMinute,
+        userConfiguration.userConfigurationSilentModeStartHour, userConfiguration.userConfigurationSilentModeEndHour,
+        userConfiguration.userConfigurationSilentModeStartMinute, userConfiguration.userConfigurationSilentModeEndMinute,
+        userConfiguration.userConfigurationIs24HourTime,
       ],
     )];
 

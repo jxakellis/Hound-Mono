@@ -8,8 +8,6 @@
 
 import UIKit
 
-
-
 enum DataTaskManager {
     // MARK: - Properties
 

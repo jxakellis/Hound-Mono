@@ -57,6 +57,8 @@ final class HoundDatePicker: UIDatePicker, HoundUIProtocol {
         contentVerticalAlignment = .center
         translatesAutoresizingMaskIntoConstraints = false
         timeZone = UserConfiguration.timeZone
+        let baseLocale = Locale.autoupdatingCurrent
+        locale = Locale(identifier: UserConfiguration.is24HourTime ? baseLocale.identifier + "-u-hc-h23" : baseLocale.identifier + "-u-hc-h12")
 
         HoundSizeDebugView.install(on: self)
     }

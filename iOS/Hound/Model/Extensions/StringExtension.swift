@@ -22,7 +22,7 @@ extension String {
             return "\(hour):\(String(format: "%02d", minute))"
         }
 
-        return date.formatted(date: .omitted, time: .shortened)
+        return date.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: UserConfiguration.timeZone)
     }
 
     /// Only works if the label it is being used on has a single line of text OR has its paragraphs predefined with \n (s).
