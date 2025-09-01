@@ -231,7 +231,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         guard let dogToUpdate = dogToUpdate else { return }
 
         let removeDogConfirmation = HoundAlertController(
-            title: "Delete \(dogNameTextField.text ?? dogToUpdate.dogName)?",
+            title: "Delete \(dogNameTextField.text ?? dogToUpdate.dogName)",
             message: "Are you sure you want to delete \(dogNameTextField.text ?? dogToUpdate.dogName)?"
         )
 

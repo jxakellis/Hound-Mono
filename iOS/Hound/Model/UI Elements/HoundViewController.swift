@@ -142,7 +142,7 @@ class HoundViewController: UIViewController, HoundUIProtocol, HoundUIKitProtocol
     func didUpdateUserTimeZone() {}
 
     func presentUnsavedChangesAlert() {
-        let unsavedInformationConfirmation = HoundAlertController(title: "Discard changes", message: "Are you sure you want to exit without saving?")
+        let unsavedInformationConfirmation = HoundAlertController(title: "Discard Changes", message: "Are you sure you want to exit without saving?")
         let exitAlertAction = HoundAlertController.Action(
             title: "Discard",
             style: .destructive

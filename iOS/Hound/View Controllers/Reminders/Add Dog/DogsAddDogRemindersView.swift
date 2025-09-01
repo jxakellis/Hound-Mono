@@ -180,7 +180,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
         let reminder = dogReminders.dogReminders[indexPath.section]
 
         let removeReminderConfirmation = HoundAlertController(
-            title: "Delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?",
+            title: "Delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))",
             message: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?"
         )
 

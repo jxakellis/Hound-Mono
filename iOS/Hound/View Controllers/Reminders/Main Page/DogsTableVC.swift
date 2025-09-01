@@ -184,7 +184,7 @@ final class DogsTableVC: HoundTableViewController {
         let removeAlertAction = HoundAlertController.Action(title: "Delete Dog", style: .destructive) { _ in
             // REMOVE CONFIRMATION
             let removeDogConfirmation = HoundAlertController(
-                title: "Delete \(dogName)?",
+                title: "Delete \(dogName)",
                 message: "Are you sure you want to delete \(dogName)?"
             )
             
@@ -249,7 +249,7 @@ final class DogsTableVC: HoundTableViewController {
         
         let removeAlertAction = HoundAlertController.Action(title: "Delete Reminder", style: .destructive) { _ in
             let removeReminderConfirmation = HoundAlertController(
-                title: "Delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?",
+                title: "Delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))",
                 message: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?"
             )
             
@@ -632,7 +632,7 @@ final class DogsTableVC: HoundTableViewController {
             // cell in question
             
             removeConfirmation = HoundAlertController(
-                title: "Delete \(dog.dogName)?",
+                title: "Delete \(dog.dogName)",
                 message: "Are you sure you want to delete \(dog.dogName)?"
             )
             
@@ -658,7 +658,7 @@ final class DogsTableVC: HoundTableViewController {
         // delete reminder
         if indexPath.row > 0, let reminderCell = tableView.cellForRow(at: indexPath) as? DogsReminderTVC, let dogUUID = reminderCell.dogUUID, let dog: Dog = dogManager.findDog(dogUUID: dogUUID), let reminder = reminderCell.reminder {
             removeConfirmation = HoundAlertController(
-                title: "Delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?",
+                title: "Delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))",
                 message: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?"
             )
             

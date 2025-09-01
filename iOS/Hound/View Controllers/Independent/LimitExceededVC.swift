@@ -128,7 +128,7 @@ class LimitExceededViewController: BluePawVC {
         descriptionLabel.text = Constant.Error.FamilyResponseError.limitFamilyMemberExceeded(requestId: -1).description
         
         let leaveFamilyAlertController = HoundAlertController(
-            title: "Leave Family?",
+            title: "Leave Family",
             message: "Are you sure you want to leave your family?"
         )
         let leaveAlertAction = HoundAlertController.Action(title: "Leave", style: .destructive) { _ in

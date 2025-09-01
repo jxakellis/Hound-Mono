@@ -100,7 +100,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         guard let logToUpdate = logToUpdate else { return }
 
         let removeLogConfirmation = HoundAlertController(
-            title: "Delete Log?",
+            title: "Delete Log",
             message: "Are you sure you want to delete this log?"
         )
 

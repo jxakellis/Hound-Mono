@@ -215,7 +215,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         }
 
         let alert = HoundAlertController(
-            title: "Delete Automation?",
+            title: "Delete Automation",
             message: "Are you sure you want to delete this automation?"
         )
         let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in

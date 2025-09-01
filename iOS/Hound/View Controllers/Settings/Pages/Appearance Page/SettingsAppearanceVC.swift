@@ -221,7 +221,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         let newIs24Hour = sender.selectedSegmentIndex == 1
         
         let alertController = HoundAlertController(
-            title: "Reload Now?",
+            title: "Reload Now",
             message: "Hound must restart to apply changes"
         )
         

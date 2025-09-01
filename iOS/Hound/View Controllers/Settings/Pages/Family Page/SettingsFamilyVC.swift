@@ -173,7 +173,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
             leaveFamilyButton.isEnabled = true
             leaveFamilyButton.setTitle("Leave Family", for: .normal)
             leaveFamilyAlertController = HoundAlertController(
-                title: "Leave family?",
+                title: "Leave Family",
                 message: "Are you sure you want to leave your family?"
             )
             let leaveAlertAction = HoundAlertController.Action(title: "Leave", style: .destructive) { _ in
@@ -196,7 +196,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
             leaveFamilyButton.isEnabled = FamilyInformation.familyMembers.count == 1
             leaveFamilyButton.setTitle("Delete Family", for: .normal)
             leaveFamilyAlertController = HoundAlertController(
-                title: "Delete family?",
+                title: "Delete Family",
                 message: "Are you sure you want to delete your family?"
             )
             let deleteAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
@@ -259,7 +259,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
         // construct the alert controller which will confirm if the user wants to kick the family member
         let familyMember = FamilyInformation.familyMembers[indexPath.row]
         let kickFamilyMemberAlertController = HoundAlertController(
-            title: "Kick \(familyMember.displayFullName ?? Constant.Visual.Text.unknownName)?",
+            title: "Kick \(familyMember.displayFullName ?? Constant.Visual.Text.unknownName)",
             message: "Are you sure you want to remove \(familyMember.displayFullName ?? Constant.Visual.Text.unknownName) from your family?"
         )
 

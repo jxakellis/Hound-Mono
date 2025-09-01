@@ -260,7 +260,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
             ?? reminderToUpdate.reminderActionType.convertToReadableName(customActionName: reminderToUpdate.reminderCustomActionName)
 
         let alert = HoundAlertController(
-            title: "Delete \(actionName)?",
+            title: "Delete \(actionName)",
             message: "Are you sure you want to delete \(actionName)?"
         )
 
