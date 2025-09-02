@@ -43,6 +43,10 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         let alphaConstant = 100.0
         let alpha: Double = max(1.0 - (adjustedContentOffsetY / alphaConstant), 0.0)
         delegate?.shouldUpdateAlphaForButtons(alpha: alpha)
+        
+        // If an info bubble is visible, keep it positioned relative to the
+                // cell as the table scrolls.
+        InfoBubbleManager.updatePosition(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName))
     }
     
     // MARK: - Properties

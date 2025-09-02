@@ -46,7 +46,10 @@ final class InfoBubbleManager {
         }
     }
     
-    private static var current: (id: Identifier, bubble: HoundInfoBubble, gesture: UITapGestureRecognizer?)?
+    // Track the currently visible bubble along with the view it is anchored to so
+    // that we can reposition the bubble if the view moves (e.g. during
+    // scrolling).
+    private static var current: (id: Identifier, bubble: HoundInfoBubble, anchor: UIView, gesture: UITapGestureRecognizer?)?
     
     static func hasShown(_ id: Identifier) -> Bool {
         LocalConfiguration.localShownInfoBubbleIdentifiers.contains(id.key)
@@ -153,7 +156,55 @@ final class InfoBubbleManager {
             break
         }
         
-        current = (id, bubble, gesture)
+        current = (id, bubble, targetView, gesture)
+    }
+    
+    /// Update the position of the current info bubble so it stays anchored to
+    /// its target view. If the target view is no longer in a window, the bubble
+    /// will be hidden.
+    static func updatePosition(_ id: Identifier) {
+        guard let current = current else { return }
+        if current.id.key != id.key { return }
+        guard let rootView = current.anchor.window ?? UIApplication.keyWindow else {
+            hide(animated: false)
+            return
+        }
+        
+        let anchorFrame = current.anchor.convert(current.anchor.bounds, to: rootView)
+        let spaceBelow = rootView.bounds.height - anchorFrame.maxY
+        
+        // Use the existing bubble size for layout.
+        let width = current.bubble.bounds.width
+        let height = current.bubble.bounds.height
+        
+        let willPlaceBelow = (spaceBelow >= (height + Constant.Constraint.Spacing.absoluteVertInset))
+        let finalDirection: HoundInfoBubble.ArrowDirection = willPlaceBelow ? .up : .down
+        current.bubble.setDirection(finalDirection)
+        
+        let centerX = min(
+            max(anchorFrame.midX, width / 2.0 + Constant.Constraint.Spacing.absoluteHoriInset),
+            rootView.bounds.width - width / 2.0 - Constant.Constraint.Spacing.absoluteHoriInset
+        )
+        let bubbleLeft = centerX - width / 2.0
+        
+        current.bubble.snp.remakeConstraints { make in
+            make.width.equalTo(width)
+            make.left.equalTo(bubbleLeft)
+            if willPlaceBelow {
+                make.top.equalTo(anchorFrame.maxY + Constant.Constraint.Spacing.absoluteVertInset)
+            }
+            else {
+                make.bottom.equalTo(anchorFrame.minY - Constant.Constraint.Spacing.absoluteVertInset)
+            }
+        }
+        
+        rootView.layoutIfNeeded()
+        
+        let bubbleCenterX = current.bubble.frame.midX
+        let arrowOffset = anchorFrame.midX - bubbleCenterX
+        let edgeClearance = Constant.Visual.Layer.defaultCornerRadius + 8.0
+        let maxOffset = (width / 2.0) - edgeClearance
+        current.bubble.setArrowOffset(min(max(arrowOffset, -maxOffset), maxOffset))
     }
     
     @objc private static func didTapBubble(_ gesture: UITapGestureRecognizer) {
