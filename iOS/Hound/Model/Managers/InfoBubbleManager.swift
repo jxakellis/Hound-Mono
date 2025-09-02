@@ -10,7 +10,7 @@ import SnapKit
 import UIKit
 
 final class InfoBubbleManager {
-    enum Identifier {
+    enum Identifier: Equatable {
         case logDoubleTapToLike(familyMemberName: String)
         case remindersAddDog
         
@@ -31,6 +31,10 @@ final class InfoBubbleManager {
                 return "Add your first dog by tapping here"
             }
         }
+        
+        static func == (lhs: Identifier, rhs: Identifier) -> Bool {
+            lhs.key == rhs.key
+        }
     }
     
     enum DismissBehavior {
@@ -38,7 +42,7 @@ final class InfoBubbleManager {
         case tapBubble
         case none
     }
-
+    
     enum Placement {
         case auto
         case above
@@ -85,19 +89,18 @@ final class InfoBubbleManager {
     private static func show(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style, dismiss: DismissBehavior, placement: Placement) {
         hide(animated: false) // ensure any previous bubble is removed
         guard let rootView = targetView.window ?? UIApplication.keyWindow else { return }
-
+        
         let text = id.text
-
+        
         let anchorFrame = targetView.convert(targetView.bounds, to: rootView)
-        let spaceBelow = rootView.bounds.height - anchorFrame.maxY
-
+        
         markShown(id)
-
+        
         // Create with a provisional direction; we'll set the final direction after measuring.
         let bubble = HoundInfoBubble(text: text, style: style, direction: .up)
         bubble.alpha = 0.0
         rootView.addSubview(bubble)
-
+        
         let maxAllowedWidth = min(
             Constant.Constraint.InfoBubble.maxWidth,
             rootView.bounds.width - Constant.Constraint.Spacing.absoluteHoriInset * 2.0
@@ -109,52 +112,14 @@ final class InfoBubbleManager {
         )
         let width  = size.width
         let height = size.height
-
-        let willPlaceBelow: Bool
-        switch placement {
-        case .above:
-            willPlaceBelow = false
-        case .below:
-            willPlaceBelow = true
-        case .auto:
-            willPlaceBelow = (spaceBelow >= (height + Constant.Constraint.Spacing.absoluteVertInset))
-        }
-        let finalDirection: HoundInfoBubble.ArrowDirection = willPlaceBelow ? .up : .down
-        bubble.setDirection(finalDirection)
-
-        let centerX = min(
-            max(anchorFrame.midX, width / 2.0 + Constant.Constraint.Spacing.absoluteHoriInset),
-            rootView.bounds.width - width / 2.0 - Constant.Constraint.Spacing.absoluteHoriInset
-        )
-        let bubbleLeft = centerX - width / 2.0
-
-        bubble.snp.makeConstraints { make in
-            make.width.equalTo(width)
-            make.left.equalToSuperview().offset(bubbleLeft)
-            if willPlaceBelow {
-                // Bubble sits BELOW the target; arrow should be on TOP edge pointing UP.
-                make.top.equalToSuperview().offset(anchorFrame.maxY + Constant.Constraint.Spacing.absoluteVertInset)
-            }
-            else {
-                // Bubble sits ABOVE the target; arrow should be on BOTTOM edge pointing DOWN.
-                let top = anchorFrame.minY - Constant.Constraint.Spacing.absoluteVertInset - height
-                make.top.equalToSuperview().offset(top)
-            }
-        }
         
-        rootView.layoutIfNeeded()
+        layoutBubble(bubble,
+                     anchorFrame: anchorFrame,
+                     rootView: rootView,
+                     width: width,
+                     height: height,
+                     placement: placement)
         
-        let bubbleCenterX = bubble.frame.midX
-        let arrowOffset = anchorFrame.midX - bubbleCenterX
-        
-        // Keep the arrow away from rounded corners a bit more to avoid clipping.
-        // If you have concrete values on the bubble for arrow width/padding, use them here.
-        let edgeClearance = Constant.Visual.Layer.defaultCornerRadius + 8.0
-        let maxOffset = (width / 2.0) - edgeClearance
-        
-        bubble.setArrowOffset(min(max(arrowOffset, -maxOffset), maxOffset))
-        
-        rootView.layoutIfNeeded()
         UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
             bubble.alpha = 1.0
         }
@@ -198,49 +163,15 @@ final class InfoBubbleManager {
             return
         }
         
-        let spaceBelow = rootView.bounds.height - anchorFrame.maxY
-
-        // Use the existing bubble size for layout.
         let width = current.bubble.bounds.width
         let height = current.bubble.bounds.height
-
-        let willPlaceBelow: Bool
-        switch current.placement {
-        case .above:
-            willPlaceBelow = false
-        case .below:
-            willPlaceBelow = true
-        case .auto:
-            willPlaceBelow = (spaceBelow >= (height + Constant.Constraint.Spacing.absoluteVertInset))
-        }
-        let finalDirection: HoundInfoBubble.ArrowDirection = willPlaceBelow ? .up : .down
-        current.bubble.setDirection(finalDirection)
         
-        let centerX = min(
-            max(anchorFrame.midX, width / 2.0 + Constant.Constraint.Spacing.absoluteHoriInset),
-            rootView.bounds.width - width / 2.0 - Constant.Constraint.Spacing.absoluteHoriInset
-        )
-        let bubbleLeft = centerX - width / 2.0
-        
-        current.bubble.snp.remakeConstraints { make in
-            make.width.equalTo(width)
-            make.left.equalToSuperview().offset(bubbleLeft)
-            if willPlaceBelow {
-                make.top.equalToSuperview().offset(anchorFrame.maxY + Constant.Constraint.Spacing.absoluteVertInset)
-            }
-            else {
-                let top = anchorFrame.minY - Constant.Constraint.Spacing.absoluteVertInset - height
-                make.top.equalToSuperview().offset(top)
-            }
-        }
-        
-        rootView.layoutIfNeeded()
-        
-        let bubbleCenterX = current.bubble.frame.midX
-        let arrowOffset = anchorFrame.midX - bubbleCenterX
-        let edgeClearance = Constant.Visual.Layer.defaultCornerRadius + 8.0
-        let maxOffset = (width / 2.0) - edgeClearance
-        current.bubble.setArrowOffset(min(max(arrowOffset, -maxOffset), maxOffset))
+        layoutBubble(current.bubble,
+                     anchorFrame: anchorFrame,
+                     rootView: rootView,
+                     width: width,
+                     height: height,
+                     placement: current.placement)
     }
     
     @objc private static func didTapBubble(_ gesture: UITapGestureRecognizer) {
@@ -258,6 +189,55 @@ final class InfoBubbleManager {
         }
         current.bubble.hide(animated: animated)
         self.current = nil
+    }
+    
+    // MARK: - Helpers
+    
+    /// Positions the bubble on screen and adjusts the arrow for the anchor view.
+    private static func layoutBubble(_ bubble: HoundInfoBubble,
+                                     anchorFrame: CGRect,
+                                     rootView: UIView,
+                                     width: CGFloat,
+                                     height: CGFloat,
+                                     placement: Placement) {
+        let spaceBelow = rootView.bounds.height - anchorFrame.maxY
+        let willPlaceBelow: Bool
+        switch placement {
+        case .above:
+            willPlaceBelow = false
+        case .below:
+            willPlaceBelow = true
+        case .auto:
+            willPlaceBelow = (spaceBelow >= (height + Constant.Constraint.Spacing.absoluteVertInset))
+        }
+        let finalDirection: HoundInfoBubble.ArrowDirection = willPlaceBelow ? .up : .down
+        bubble.setDirection(finalDirection)
+        
+        let centerX = min(
+            max(anchorFrame.midX, width / 2.0 + Constant.Constraint.Spacing.absoluteHoriInset),
+            rootView.bounds.width - width / 2.0 - Constant.Constraint.Spacing.absoluteHoriInset
+        )
+        let bubbleLeft = centerX - width / 2.0
+        
+        bubble.snp.remakeConstraints { make in
+            make.width.equalTo(width)
+            make.left.equalToSuperview().offset(bubbleLeft)
+            if willPlaceBelow {
+                make.top.equalToSuperview().offset(anchorFrame.maxY + Constant.Constraint.Spacing.absoluteVertInset)
+            }
+            else {
+                let top = anchorFrame.minY - Constant.Constraint.Spacing.absoluteVertInset - height
+                make.top.equalToSuperview().offset(top)
+            }
+        }
+        
+        rootView.layoutIfNeeded()
+        
+        let bubbleCenterX = bubble.frame.midX
+        let arrowOffset = anchorFrame.midX - bubbleCenterX
+        let edgeClearance = Constant.Visual.Layer.defaultCornerRadius + 8.0
+        let maxOffset = (width / 2.0) - edgeClearance
+        bubble.setArrowOffset(min(max(arrowOffset, -maxOffset), maxOffset))
     }
     
     static func reset(_ id: Identifier) {
