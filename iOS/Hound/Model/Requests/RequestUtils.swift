@@ -41,13 +41,23 @@ struct ResponseError: Decodable, Error, Equatable {
     let code: String
     let sourceFunctions: String
     let name: String
-    
+
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: DynamicKey.self)
-        message = try c.decode(String.self, forKey: DynamicKey(Constant.Key.message.rawValue))
-        code = try c.decode(String.self, forKey: DynamicKey(Constant.Key.code.rawValue))
-        sourceFunctions = try c.decode(String.self, forKey: DynamicKey(Constant.Key.sourceFunctions.rawValue))
-        name = try c.decode(String.self, forKey: DynamicKey(Constant.Key.name.rawValue))
+
+        // Some backend errors, such as an invalid session response from the Apple
+        // refresh endpoint, omit certain fields in the error payload. Decoding with
+        // `decode` would fail when a field is missing, resulting in the entire
+        // envelope being `nil`. To ensure we still surface these errors, decode
+        // each field optionally and provide a fallback value when absent.
+        message = try c.decodeIfPresent(String.self, forKey: DynamicKey(Constant.Key.message.rawValue))
+            ?? Constant.Visual.Text.unknownText
+        code = try c.decodeIfPresent(String.self, forKey: DynamicKey(Constant.Key.code.rawValue))
+            ?? Constant.Visual.Text.unknownText
+        sourceFunctions = try c.decodeIfPresent(String.self, forKey: DynamicKey(Constant.Key.sourceFunctions.rawValue))
+            ?? Constant.Visual.Text.unknownText
+        name = try c.decodeIfPresent(String.self, forKey: DynamicKey(Constant.Key.name.rawValue))
+            ?? Constant.Visual.Text.unknownText
     }
 }
 

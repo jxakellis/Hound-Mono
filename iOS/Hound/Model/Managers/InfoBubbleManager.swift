@@ -105,11 +105,12 @@ final class InfoBubbleManager {
     @objc private static func didTapBubble(_ gesture: UITapGestureRecognizer) {
         guard let current = current else { return }
         let bubble = current.bubble
-        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement, animations: {
+        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
             bubble.alpha = 0.0
-        }) { _ in
+        } completion: { _ in
             bubble.removeFromSuperview()
         }
+
         self.current = nil
     }
     

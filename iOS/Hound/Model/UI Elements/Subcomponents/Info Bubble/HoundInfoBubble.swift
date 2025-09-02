@@ -69,7 +69,9 @@ final class HoundInfoBubble: HoundView {
         backgroundColor = style.backgroundColor
         borderWidth = HoundBorderStyle.borderLabel.borderWidth
         borderColor = style.borderColor
-        shouldRoundCorners = true
+        layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
+        layer.cornerCurve = .continuous
+        clipsToBounds = false
         textLabel.text = text
         textLabel.textColor = style.textColor
         arrowView.fillColor = style.backgroundColor
@@ -101,20 +103,20 @@ final class HoundInfoBubble: HoundView {
         arrowView.snp.makeConstraints { make in
             switch direction {
             case .down:
-                make.top.equalToSuperview()
+                make.top.equalTo(self.snp.bottom)
                 arrowOffsetConstraint = make.centerX.equalToSuperview().constraint
                 make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius * 2, height: Constant.Visual.Layer.defaultCornerRadius))
             case .up:
-                make.bottom.equalToSuperview()
+                make.bottom.equalTo(self.snp.top)
                 arrowOffsetConstraint = make.centerX.equalToSuperview().constraint
                 make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius * 2, height: Constant.Visual.Layer.defaultCornerRadius))
             case .left:
                 arrowOffsetConstraint = make.centerY.equalToSuperview().constraint
-                make.right.equalToSuperview()
+                make.right.equalTo(self.snp.left)
                 make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius, height: Constant.Visual.Layer.defaultCornerRadius * 2))
             case .right:
                 arrowOffsetConstraint = make.centerY.equalToSuperview().constraint
-                make.left.equalToSuperview()
+                make.left.equalTo(self.snp.right)
                 make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius, height: Constant.Visual.Layer.defaultCornerRadius * 2))
             }
         }
@@ -140,7 +142,14 @@ final class HoundInfoBubble: HoundView {
     /// Returns the width required to display the text without wrapping.
     func contentWidth() -> CGFloat {
         let labelSize = textLabel.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude))
-        return labelSize.width + contentInsets.left + contentInsets.right
+        var width = labelSize.width + contentInsets.left + contentInsets.right
+        switch direction {
+        case .left, .right:
+            width += Constant.Visual.Layer.defaultCornerRadius
+        case .up, .down:
+            break
+        }
+        return width
     }
     
     /// Calculates a size for the bubble that fits the provided constraints while
