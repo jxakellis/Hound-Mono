@@ -10,13 +10,20 @@ import SnapKit
 import UIKit
 
 final class InfoBubbleManager {
-    enum Identifier: String {
-        case logDoubleTapToLike
+    enum Identifier {
+        case logDoubleTapToLike(familyMemberName: String)
+        
+        var key: String {
+                    switch self {
+                    case .logDoubleTapToLike:
+                        return "logDoubleTapToLike"
+                    }
+                }
         
         var text: String {
-            switch self {
-            case .logDoubleTapToLike:
-                return "Double tap a log to like it"
+                    switch self {
+                    case .logDoubleTapToLike(let familyMemberName):
+                        return "Show \(familyMemberName) some love by doubling tapping to like!"
             }
         }
     }
@@ -42,11 +49,11 @@ final class InfoBubbleManager {
     private static var current: (id: Identifier, bubble: HoundInfoBubble, gesture: UITapGestureRecognizer?)?
     
     static func hasShown(_ id: Identifier) -> Bool {
-        LocalConfiguration.localShownInfoBubbleIdentifiers.contains(id.rawValue)
+        LocalConfiguration.localShownInfoBubbleIdentifiers.contains(id.key)
     }
     
     private static func markShown(_ id: Identifier) {
-        LocalConfiguration.localShownInfoBubbleIdentifiers.insert(id.rawValue)
+        LocalConfiguration.localShownInfoBubbleIdentifiers.insert(id.key)
         let array = Array(LocalConfiguration.localShownInfoBubbleIdentifiers)
         UserDefaults.standard.set(array, forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
     }
@@ -158,7 +165,7 @@ final class InfoBubbleManager {
     /// the bubble will only hide if it matches.
     static func hide(_ id: Identifier? = nil, animated: Bool = true) {
         guard let current = current else { return }
-        if let id = id, current.id != id { return }
+        if let id = id, current.id.key != id.key { return }
         if let gesture = current.gesture {
             gesture.view?.removeGestureRecognizer(gesture)
         }
@@ -167,7 +174,7 @@ final class InfoBubbleManager {
     }
     
     static func reset(_ id: Identifier) {
-        LocalConfiguration.localShownInfoBubbleIdentifiers.remove(id.rawValue)
+        LocalConfiguration.localShownInfoBubbleIdentifiers.remove(id.key)
         let array = Array(LocalConfiguration.localShownInfoBubbleIdentifiers)
         UserDefaults.standard.set(array, forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
     }

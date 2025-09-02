@@ -189,7 +189,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             
             HapticsManager.selectionChanged()
 
-            InfoBubbleManager.hide(.logDoubleTapToLike, animated: true)
+            InfoBubbleManager.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: true)
             
             let currentlyLiked = logToUpdate.likedByUserIds.contains(userId)
             logToUpdate.setLogLike(!currentlyLiked)
