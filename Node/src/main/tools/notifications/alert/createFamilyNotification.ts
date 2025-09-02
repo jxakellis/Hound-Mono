@@ -13,7 +13,7 @@ import type { Queryable } from '../../../../main/types/Queryable.js';
  */
 async function abbreviatedFullNameForUserId(databaseConnection: Queryable, userId: string): Promise<string> {
   const result = await getPublicUserForUserId(databaseConnection, userId);
-  return formatFirstLastName(true, result?.userFirstName, result?.userLastName);
+  return formatFirstLastName(true, result?.userFirstName ?? undefined, result?.userLastName ?? undefined);
 }
 
 /**

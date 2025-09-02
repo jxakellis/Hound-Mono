@@ -15,8 +15,8 @@ type PreviousFamilyMembersRow = {
     familyId: string
     userId: string
     familyMemberJoinDate: Date
-    userFirstName?: string
-    userLastName?: string
+    userFirstName: string | null | undefined
+    userLastName: string | null | undefined
     familyMemberLeaveDate: Date
     familyMemberLeaveReason: FamilyMemberLeaveReasonType
 };

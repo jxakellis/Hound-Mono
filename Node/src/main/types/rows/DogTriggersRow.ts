@@ -38,8 +38,8 @@ type DogTriggersRow = {
     triggerAlarmCreatedCondition: number
     triggerCreated: Date
     triggerCreatedBy: string
-    triggerLastModified?: Date
-    triggerLastModifiedBy?: string
+    triggerLastModified: Date | null | undefined
+    triggerLastModifiedBy: string | null | undefined
     triggerActivations: DogTriggerActivationRow[]
     triggerIsDeleted: number
 };

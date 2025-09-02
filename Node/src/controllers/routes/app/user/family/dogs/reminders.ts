@@ -233,7 +233,7 @@ async function createReminder(req: express.Request, res: express.Response): Prom
       createAlarmNotificationForFamily(
         authFamilyId,
         result.reminderUUID,
-        result.reminderExecutionDate,
+        result.reminderExecutionDate ?? undefined,
       );
     });
 
@@ -417,7 +417,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
       createAlarmNotificationForFamily(
         authFamilyId,
         reminder.reminderUUID,
-        reminder.reminderExecutionDate,
+        reminder.reminderExecutionDate ?? undefined,
       );
     });
 

@@ -47,50 +47,50 @@ assn.transactionInfoWebOrderLineItemId
 
 type AppStoreServerNotificationsRow = {
     // NOTE: database booleans (tinyint(1)) are returned as 0 or 1 numbers, not booleans. therefore, we have to use number instead of boolean
-    notificationType?: string,
-    subtype?: string,
+    notificationType: string | null | undefined
+    subtype: string | null | undefined
     notificationUUID: string,
-    version?: string,
-    signedDate?: Date,
-    dataAppAppleId?: string,
-    dataBundleId?: string,
-    dataBundleVersion?: number,
-    dataEnvironment?: string,
-    dataStatus?: number,
-    renewalInfoAutoRenewProductId?: string,
-    renewalInfoAutoRenewStatus?: number,
-    renewalInfoEnvironment?: string,
-    renewalInfoExpirationIntent?: number,
-    renewalInfoGracePeriodExpiresDate?: Date,
-    renewalInfoIsInBillingRetryPeriod?: number,
-    renewalInfoOfferIdentifier?: string,
-    renewalInfoOfferType?: number,
-    renewalInfoOriginalTransactionId?: number,
-    renewalInfoPriceIncreaseStatus?: number,
-    renewalInfoProductId?: string,
-    renewalInfoRecentSubscriptionStartDate?: Date,
-    renewalInfoRenewalDate?: Date,
-    renewalInfoSignedDate?: Date,
-    transactionInfoAppAccountToken?: string,
-    transactionInfoBundleId?: string,
-    transactionInfoEnvironment?: string,
+    version: string | null | undefined
+    signedDate: Date | null | undefined
+    dataAppAppleId: string | null | undefined
+    dataBundleId: string | null | undefined
+    dataBundleVersion: number | null | undefined
+    dataEnvironment: string | null | undefined
+    dataStatus: number | null | undefined
+    renewalInfoAutoRenewProductId: string | null | undefined
+    renewalInfoAutoRenewStatus: number | null | undefined
+    renewalInfoEnvironment: string | null | undefined
+    renewalInfoExpirationIntent: number | null | undefined
+    renewalInfoGracePeriodExpiresDate: Date | null | undefined
+    renewalInfoIsInBillingRetryPeriod: number | null | undefined
+    renewalInfoOfferIdentifier: string | null | undefined
+    renewalInfoOfferType: number | null | undefined
+    renewalInfoOriginalTransactionId: number | null | undefined
+    renewalInfoPriceIncreaseStatus: number | null | undefined
+    renewalInfoProductId: string | null | undefined
+    renewalInfoRecentSubscriptionStartDate: Date | null | undefined
+    renewalInfoRenewalDate: Date | null | undefined
+    renewalInfoSignedDate: Date | null | undefined
+    transactionInfoAppAccountToken: string | null | undefined
+    transactionInfoBundleId: string | null | undefined
+    transactionInfoEnvironment: string | null | undefined
     transactionInfoExpiresDate: Date,
-    transactionInfoInAppOwnershipType?: string,
-    transactionInfoIsUpgraded?: number,
-    transactionInfoOfferIdentifier?: string,
-    transactionInfoOfferType?: number,
-    transactionInfoOriginalPurchaseDate?: Date,
-    transactionInfoOriginalTransactionId?: number,
-    transactionInfoProductId?: string,
-    transactionInfoPurchaseDate?: Date,
-    transactionInfoQuantity: number,
-    transactionInfoRevocationDate?: Date,
-    transactionInfoRevocationReason: number,
-    transactionInfoSignedDate?: Date,
-    transactionInfoSubscriptionGroupIdentifier?: number,
-    transactionInfoTransactionId?: number,
-    transactionInfoType?: string,
-    transactionInfoWebOrderLineItemId?: number,
+    transactionInfoInAppOwnershipType: string | null | undefined
+    transactionInfoIsUpgraded: number | null | undefined
+    transactionInfoOfferIdentifier: string | null | undefined
+    transactionInfoOfferType: number | null,
+    transactionInfoOriginalPurchaseDate: Date | null,
+    transactionInfoOriginalTransactionId: number | null,
+    transactionInfoProductId: string | null | undefined
+    transactionInfoPurchaseDate: Date | null | undefined
+    transactionInfoQuantity: number
+    transactionInfoRevocationDate: Date | null | undefined
+    transactionInfoRevocationReason: number
+    transactionInfoSignedDate: Date | null | undefined
+    transactionInfoSubscriptionGroupIdentifier: number | null | undefined
+    transactionInfoTransactionId: number | null | undefined
+    transactionInfoType: string | null | undefined
+    transactionInfoWebOrderLineItemId: number | null,
 };
 
 export { type AppStoreServerNotificationsRow, appStoreServerNotificationsColumns };

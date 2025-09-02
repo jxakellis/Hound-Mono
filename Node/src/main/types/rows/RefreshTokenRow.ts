@@ -15,13 +15,13 @@ rt.replacedBy
 
 type RefreshTokenRow = {
     // NOTE: database booleans (tinyint(1)) are returned as 0 or 1 numbers, not booleans. therefore, we have to use number instead of boolean
-    refreshTokenId: string;
-    userId: string;
-    tokenHash: string;
-    createdAt: Date;
-    expiresAt: Date;
-    revokedAt?: Date;
-    replacedBy?: string;
+    refreshTokenId: string
+    userId: string
+    tokenHash: string
+    createdAt: Date
+    expiresAt: Date
+    revokedAt: Date | null | undefined
+    replacedBy: string | null | undefined
 };
 
 function signUserIdToAccessToken(userId: string): string {

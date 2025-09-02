@@ -48,7 +48,7 @@ DogsRow & DogRemindersRow)[]>(
       createAlarmNotificationForFamily(
         alarmNotificationInformation.familyId,
         alarmNotificationInformation.reminderUUID,
-        alarmNotificationInformation.reminderExecutionDate,
+        alarmNotificationInformation.reminderExecutionDate ?? undefined,
       );
     });
   }

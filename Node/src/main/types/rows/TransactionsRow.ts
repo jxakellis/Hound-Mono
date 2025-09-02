@@ -21,10 +21,10 @@ type TransactionsRow = {
     numberOfFamilyMembers: number
     autoRenewStatus: number
     autoRenewProductId: string
-    revocationReason?: number
-    offerIdentifier?: number
+    revocationReason: number | null | undefined
+    offerIdentifier: number | null | undefined
     // This row is added manually after a database query. This serves as a flag that can be used client-side to easily determine which subscription is the active one
-    isActive?: number
+    isActive: number | null | undefined
 };
 
 export {

@@ -29,7 +29,7 @@ async function createLogNotification(databaseConnection: Queryable, userId: stri
       throw new Error(`logActionType ${logActionTypeId} not found`);
     }
 
-    const abbreviatedFullName = formatFirstLastName(true, user?.userFirstName, user?.userLastName);
+    const abbreviatedFullName = formatFirstLastName(true, user?.userFirstName ?? undefined, user?.userLastName ?? undefined);
     const formattedLogAction = convertActionTypeToFinalReadable(logActionType, true, logCustomActionName);
 
     // now we can construct the messages

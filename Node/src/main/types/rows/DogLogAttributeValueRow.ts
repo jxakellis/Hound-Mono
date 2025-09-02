@@ -19,15 +19,15 @@ const dogLogAttributeValueColumns = `
 
 type DogLogAttributeValueRow = {
   // NOTE: database booleans (tinyint(1)) are returned as 0 or 1 numbers, not booleans. therefore, we have to use number instead of boolean
-  attributeValueId: number;
-  logUUID: string;
-  logAttributeTypeId: number;
-  valueType: LogAttributeValueType;
-  logAttributeOptionId?: number;
-  valueText?: string;
-  valueNumber?: number;
-  valueBoolean?: number;
-  valueDateTime?: Date;
+  attributeValueId: number
+  logUUID: string
+  logAttributeTypeId: number
+  valueType: LogAttributeValueType
+  logAttributeOptionId: number | null | undefined
+  valueText: string | null | undefined
+  valueNumber: number | null | undefined
+  valueBoolean: number | null | undefined
+  valueDateTime: Date | null | undefined
 };
 
 type NotYetCreatedDogLogAttributeValueRow = Omit<DogLogAttributeValueRow, 'attributeValueId'>;
@@ -97,18 +97,18 @@ function normalizeNotYetCreated(
     logUUID: logUUID ?? v.logUUID,
     logAttributeTypeId: v.logAttributeTypeId,
     valueType: v.valueType,
-    logAttributeOptionId: undefined,
-    valueText: undefined,
-    valueNumber: undefined,
-    valueBoolean: undefined,
-    valueDateTime: undefined,
+    logAttributeOptionId: null,
+    valueText: null,
+    valueNumber: null,
+    valueBoolean: null,
+    valueDateTime: null,
   };
   switch (v.valueType) {
-    case 'option': base.logAttributeOptionId = v.logAttributeOptionId ?? undefined; break;
-    case 'text': base.valueText = v.valueText ?? undefined; break;
-    case 'number': base.valueNumber = v.valueNumber ?? undefined; break;
-    case 'boolean': base.valueBoolean = v.valueBoolean ?? undefined; break;
-    case 'datetime': base.valueDateTime = v.valueDateTime ?? undefined; break;
+    case 'option': base.logAttributeOptionId = v.logAttributeOptionId ?? null; break;
+    case 'text': base.valueText = v.valueText ?? null; break;
+    case 'number': base.valueNumber = v.valueNumber ?? null; break;
+    case 'boolean': base.valueBoolean = v.valueBoolean ?? null; break;
+    case 'datetime': base.valueDateTime = v.valueDateTime ?? null; break;
     default: break;
   }
   return base;
@@ -121,18 +121,18 @@ function normalizeExisting(v: DogLogAttributeValueRow): DogLogAttributeValueRow 
     logUUID: v.logUUID,
     logAttributeTypeId: v.logAttributeTypeId,
     valueType: v.valueType,
-    logAttributeOptionId: undefined,
-    valueText: undefined,
-    valueNumber: undefined,
-    valueBoolean: undefined,
-    valueDateTime: undefined,
+    logAttributeOptionId: null,
+    valueText: null,
+    valueNumber: null,
+    valueBoolean: null,
+    valueDateTime: null,
   };
   switch (v.valueType) {
-    case 'option': base.logAttributeOptionId = v.logAttributeOptionId ?? undefined; break;
-    case 'text': base.valueText = v.valueText ?? undefined; break;
-    case 'number': base.valueNumber = v.valueNumber ?? undefined; break;
-    case 'boolean': base.valueBoolean = v.valueBoolean ?? undefined; break;
-    case 'datetime': base.valueDateTime = v.valueDateTime ?? undefined; break;
+    case 'option': base.logAttributeOptionId = v.logAttributeOptionId ?? null; break;
+    case 'text': base.valueText = v.valueText ?? null; break;
+    case 'number': base.valueNumber = v.valueNumber ?? null; break;
+    case 'boolean': base.valueBoolean = v.valueBoolean ?? null; break;
+    case 'datetime': base.valueDateTime = v.valueDateTime ?? null; break;
     default: break;
   }
   return base;
@@ -144,10 +144,10 @@ function payloadEquals(
 ): boolean {
   if (a.valueType !== b.valueType) return false;
   switch (a.valueType) {
-    case 'option': return (a.logAttributeOptionId ?? undefined) === (b.logAttributeOptionId ?? undefined);
-    case 'text': return (a.valueText ?? undefined) === (b.valueText ?? undefined);
-    case 'number': return (a.valueNumber ?? undefined) === (b.valueNumber ?? undefined);
-    case 'boolean': return (a.valueBoolean ?? undefined) === (b.valueBoolean ?? undefined);
+    case 'option': return (a.logAttributeOptionId ?? null) === (b.logAttributeOptionId ?? null);
+    case 'text': return (a.valueText ?? null) === (b.valueText ?? null);
+    case 'number': return (a.valueNumber ?? null) === (b.valueNumber ?? null);
+    case 'boolean': return (a.valueBoolean ?? null) === (b.valueBoolean ?? null);
     case 'datetime': {
       const aMs = a.valueDateTime?.getTime();
       const bMs = b.valueDateTime?.getTime();

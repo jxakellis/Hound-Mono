@@ -167,6 +167,7 @@ async function createUser(req: express.Request, res: express.Response): Promise<
     const userId = await createUserForAppleSubOrGoogleSub(
       databaseConnection,
       {
+        userNotificationToken: undefined,
         userConfigurationIsNotificationEnabled,
         userConfigurationIsLoudNotificationEnabled,
         userConfigurationIsLogNotificationEnabled,

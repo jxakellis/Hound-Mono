@@ -40,7 +40,7 @@ async function createLogLikeNotification(databaseConnection: Queryable, likerUse
       throw new Error(`logActionType ${log.logActionTypeId} not found`);
     }
 
-    const abbreviatedFullName = formatFirstLastName(true, liker?.userFirstName, liker?.userLastName);
+    const abbreviatedFullName = formatFirstLastName(true, liker?.userFirstName ?? undefined, liker?.userLastName ?? undefined);
     const formattedLogAction = convertActionTypeToFinalReadable(logActionType, true, log.logCustomActionName);
     const { dogName } = dog;
 

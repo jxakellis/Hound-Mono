@@ -25,17 +25,17 @@ type DogLogsRow = {
     logUUID: string
     dogUUID: string
     logStartDate: Date
-    logEndDate?: Date
+    logEndDate: Date | null | undefined
     logNote: string
     logActionTypeId: number
     logCustomActionName: string
-    logUnitTypeId?: number,
-    logNumberOfLogUnits?: number
-    logCreatedByReminderUUID?: string
+    logUnitTypeId: number | null | undefined
+    logNumberOfLogUnits: number | null | undefined
+    logCreatedByReminderUUID: string | null | undefined
     logCreated: Date
     logCreatedBy: string
-    logLastModified?: Date
-    logLastModifiedBy?: string
+    logLastModified: Date | null | undefined
+    logLastModifiedBy: string | null | undefined
     logIsDeleted: number
     // added w/ separate queries
     logLikedByUserIds: string[]

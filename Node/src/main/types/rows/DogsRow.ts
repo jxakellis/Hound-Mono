@@ -22,8 +22,8 @@ type DogsRow = {
     dogName: string
     dogCreated: Date
     dogCreatedBy: string
-    dogLastModified?: Date
-    dogLastModifiedBy?: string
+    dogLastModified: Date | null | undefined
+    dogLastModifiedBy: string | null | undefined
     dogIsDeleted: number
 };
 

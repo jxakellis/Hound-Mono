@@ -22,7 +22,7 @@ uc.userConfigurationIs24HourTime
 
 type UserConfigurationRow = {
     // NOTE: database booleans (tinyint(1)) are returned as 0 or 1 numbers, not booleans. therefore, we have to use number instead of boolean
-    userNotificationToken?: string
+    userNotificationToken: string | null | undefined
     userConfigurationIsNotificationEnabled: number
     userConfigurationIsLoudNotificationEnabled: number
     userConfigurationIsLogNotificationEnabled: number
@@ -30,7 +30,7 @@ type UserConfigurationRow = {
     userConfigurationInterfaceStyle: number
     userConfigurationIsHapticsEnabled: number
     userConfigurationUsesDeviceTimeZone: number
-    userConfigurationUserTimeZone?: string
+    userConfigurationUserTimeZone: string | null | undefined
     userConfigurationDeviceTimeZone: string
     userConfigurationMeasurementSystem: number
     userConfigurationSnoozeLength: number

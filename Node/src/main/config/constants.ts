@@ -165,6 +165,7 @@ const DEFAULT_SUBSCRIPTION_OPTION: TransactionsRow = {
   autoRenewProductId: DEFAULT_SUBSCRIPTION_PRODUCT_ID,
   revocationReason: undefined,
   offerIdentifier: undefined,
+  isActive: undefined,
 };
 
 const SUBSCRIPTION_OPTIONS: TransactionsRow[] = [
@@ -180,6 +181,7 @@ const SUBSCRIPTION_OPTIONS: TransactionsRow[] = [
     autoRenewProductId: 'com.jonathanxakellis.hound.twofamilymemberstwodogs.monthly',
     revocationReason: undefined,
     offerIdentifier: undefined,
+    isActive: undefined,
   },
   {
     originalTransactionId: -1,
@@ -192,6 +194,7 @@ const SUBSCRIPTION_OPTIONS: TransactionsRow[] = [
     autoRenewProductId: 'com.jonathanxakellis.hound.fourfamilymembersfourdogs.monthly',
     revocationReason: undefined,
     offerIdentifier: undefined,
+    isActive: undefined,
   },
   {
     originalTransactionId: -1,
@@ -204,6 +207,7 @@ const SUBSCRIPTION_OPTIONS: TransactionsRow[] = [
     autoRenewProductId: 'com.jonathanxakellis.hound.sixfamilymemberssixdogs.monthly',
     revocationReason: undefined,
     offerIdentifier: undefined,
+    isActive: undefined,
   },
   {
     originalTransactionId: -1,
@@ -216,6 +220,7 @@ const SUBSCRIPTION_OPTIONS: TransactionsRow[] = [
     autoRenewProductId: 'com.jonathanxakellis.hound.tenfamilymemberstendogs.monthly',
     revocationReason: undefined,
     offerIdentifier: undefined,
+    isActive: undefined,
   },
   {
     originalTransactionId: -1,
@@ -228,6 +233,7 @@ const SUBSCRIPTION_OPTIONS: TransactionsRow[] = [
     autoRenewProductId: 'com.jonathanxakellis.hound.sixfamilymembers.onemonth',
     revocationReason: undefined,
     offerIdentifier: undefined,
+    isActive: undefined,
   },
   {
     originalTransactionId: -1,
@@ -240,6 +246,7 @@ const SUBSCRIPTION_OPTIONS: TransactionsRow[] = [
     autoRenewProductId: 'com.jonathanxakellis.hound.sixfamilymembers.sixmonth',
     revocationReason: undefined,
     offerIdentifier: undefined,
+    isActive: undefined,
   },
   {
     originalTransactionId: -1,
@@ -252,6 +259,7 @@ const SUBSCRIPTION_OPTIONS: TransactionsRow[] = [
     autoRenewProductId: 'com.jonathanxakellis.hound.sixfamilymembers.oneyear',
     revocationReason: undefined,
     offerIdentifier: undefined,
+    isActive: undefined,
   },
 ];
 

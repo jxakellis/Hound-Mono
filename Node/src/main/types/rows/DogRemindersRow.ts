@@ -45,14 +45,14 @@ type DogRemindersRow = {
     reminderIsTriggerResult: number
     reminderIsEnabled: number
     reminderExecutionBasis: Date
-    reminderExecutionDate?: Date
+    reminderExecutionDate: Date | null | undefined
     reminderTimeZone: string
     reminderCreated: Date
     reminderCreatedBy: string
-    reminderLastModified?: Date
-    reminderLastModifiedBy?: string
+    reminderLastModified: Date | null | undefined
+    reminderLastModifiedBy: string | null | undefined
     reminderIsDeleted: number
-    snoozeExecutionInterval?: number
+    snoozeExecutionInterval: number | null | undefined
     countdownExecutionInterval: number
     weeklyZonedHour: number
     weeklyZonedMinute: number
@@ -63,11 +63,11 @@ type DogRemindersRow = {
     weeklyZonedThursday: number
     weeklyZonedFriday: number
     weeklyZonedSaturday: number
-    weeklySkippedDate?: Date
+    weeklySkippedDate: Date | null | undefined
     monthlyZonedDay: number
     monthlyZonedHour: number
     monthlyZonedMinute: number
-    monthlySkippedDate?: Date
+    monthlySkippedDate: Date | null | undefined
     oneTimeDate: Date
     // added w/ separate queries
     reminderRecipientUserIds: string[]

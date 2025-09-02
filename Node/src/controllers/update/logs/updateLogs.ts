@@ -19,7 +19,7 @@ async function updateSingleLog(databaseConnection: Queryable, log: NotYetUpdated
   if (existingLog === undefined) {
     throw new HoundError('Log not found or permission denied', updateSingleLog, ERROR_CODES.VALUE.MISSING);
   }
-  if (userId === undefined) {
+  if (userId === undefined || userId === null) {
     throw new HoundError('User not found or permission denied', updateSingleLog, ERROR_CODES.VALUE.MISSING);
   }
 
