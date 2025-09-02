@@ -128,6 +128,29 @@ final class HoundInfoBubble: HoundView {
             }
         }
     }
+    
+    // MARK: - Sizing Helpers
+
+     /// Returns the total height for the bubble given a desired width.
+     /// Accounts for content insets and the arrow direction.
+     func contentHeight(forWidth width: CGFloat) -> CGFloat {
+         let labelWidth = width - contentInsets.left - contentInsets.right
+         let labelSize = textLabel.sizeThatFits(CGSize(width: labelWidth, height: .greatestFiniteMagnitude))
+         var height = labelSize.height + contentInsets.top + contentInsets.bottom
+         switch direction {
+         case .up, .down:
+             height += Constant.Visual.Layer.defaultCornerRadius
+         case .left, .right:
+             break
+         }
+         return height
+     }
+
+     /// Returns the width required to display the text without wrapping.
+     func contentWidth() -> CGFloat {
+         let labelSize = textLabel.sizeThatFits(CGSize(width: .greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
+         return labelSize.width + contentInsets.left + contentInsets.right
+     }
 }
 
 // MARK: - ArrowView

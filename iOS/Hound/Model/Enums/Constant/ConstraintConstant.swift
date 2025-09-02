@@ -8,8 +8,8 @@
 
 import Foundation
 
-let maxScaleFactor = 1.3
-let screenWidth = 414.0
+fileprivate let maxScaleFactor = 1.3
+fileprivate let screenWidth = 414.0
 
 public enum ConstraintConstant {
     enum Spacing {
@@ -101,5 +101,12 @@ public enum ConstraintConstant {
     enum Alert {
         static let minWidthMultiplier: CGFloat = 295.0 / screenWidth
         static let maxWidthMultiplier: CGFloat = (screenWidth - (Spacing.absoluteHoriInset * 2)) / screenWidth
+    }
+    
+    enum InfoBubble {
+        static let maxWidth: CGFloat = 0.75 * screenWidth
+        static let minWidth: CGFloat = 0.3 * screenWidth
+        static let aspectRatio: CGFloat = 3.0 / 1.0
+        
     }
 }

@@ -12,7 +12,7 @@ import SnapKit
 final class InfoBubbleManager {
     enum Identifier: String {
         case logDoubleTapToLike
-
+        
         var text: String {
             switch self {
             case .logDoubleTapToLike:
@@ -22,8 +22,6 @@ final class InfoBubbleManager {
     }
     
     private static var current: (id: Identifier, bubble: HoundInfoBubble)?
-    
-    private static let maxWidth: CGFloat = 250.0
     
     static func hasShown(_ id: Identifier) -> Bool {
         LocalConfiguration.localShownInfoBubbleIdentifiers.contains(id.rawValue)
@@ -39,35 +37,44 @@ final class InfoBubbleManager {
         guard hasShown(id) == false else { return }
         show(id, for: targetView, style: style)
     }
-
+    
     private static func show(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style) {
         guard current == nil else { return }
         guard let rootView = targetView.window ?? UIApplication.keyWindow else { return }
-
+        
         let text = id.text
-
+        
         let anchorFrame = targetView.convert(targetView.bounds, to: rootView)
         let spaceAbove = anchorFrame.minY
         let spaceBelow = rootView.bounds.height - anchorFrame.maxY
         let direction: HoundInfoBubble.ArrowDirection = (spaceBelow >= spaceAbove) ? .down : .up
-
+        
         markShown(id)
-
+        
         let bubble = HoundInfoBubble(text: text, style: style, direction: direction)
         bubble.alpha = 0.0
         rootView.addSubview(bubble)
         
-        let allowableWidth = min(
-            maxWidth,
+        let maxAllowedWidth = min(
+            Constant.Constraint.InfoBubble.maxWidth,
             rootView.bounds.width - Constant.Constraint.Spacing.absoluteHoriInset * 2.0
         )
+        var width = min(maxAllowedWidth, bubble.contentWidth())
+        width = max(width, Constant.Constraint.InfoBubble.minWidth)
+        var height = bubble.contentHeight(forWidth: width)
+        
+        while width / height > Constant.Constraint.InfoBubble.aspectRatio && width > Constant.Constraint.InfoBubble.minWidth {
+            width = max(Constant.Constraint.InfoBubble.minWidth, width - 10.0)
+            height = bubble.contentHeight(forWidth: width)
+        }
+        
         let centerX = min(
-            max(anchorFrame.midX, allowableWidth / 2.0 + Constant.Constraint.Spacing.absoluteHoriInset),
-            rootView.bounds.width - allowableWidth / 2.0 - Constant.Constraint.Spacing.absoluteHoriInset
+            max(anchorFrame.midX, width / 2.0 + Constant.Constraint.Spacing.absoluteHoriInset),
+            rootView.bounds.width - width / 2.0 - Constant.Constraint.Spacing.absoluteHoriInset
         )
         
         bubble.snp.makeConstraints { make in
-            make.width.lessThanOrEqualTo(allowableWidth)
+            make.width.equalTo(width)
             make.centerX.equalTo(centerX)
             switch direction {
             case .down:
