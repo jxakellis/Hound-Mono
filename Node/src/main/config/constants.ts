@@ -100,7 +100,7 @@ const NOTIFICATION = {
     REMINDER: {
       ALARM: 'reminder.alarm',
     },
-  },
+  } as const,
 };
 
 const DURATION = {

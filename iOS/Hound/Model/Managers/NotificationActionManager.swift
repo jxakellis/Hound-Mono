@@ -24,7 +24,11 @@ enum NotificationActionManager {
     }
 
     private struct CategoryDefinition {
-        let identifier: String
+        /// Notification category represented by this definition. The category's
+        /// `allIdentifiers` are used so that we register both the new
+        /// hierarchical identifier and any legacy identifiers expected by older
+        /// clients.
+        let category: NotificationCategory
         let actions: [ActionDefinition]
     }
 
@@ -32,7 +36,7 @@ enum NotificationActionManager {
 
     private static let categoryDefinitions: [CategoryDefinition] = [
         CategoryDefinition(
-            identifier: "NOTIFICATION_CATEGORY_REMINDER",
+            category: .reminder(.alarm),
             actions: [
                 ActionDefinition(action: .reminderLogNow, title: "Log Now", options: [.foreground]) { response, completion in
                     handleReminderAction(.reminderLogNow, response: response, completionHandler: completion)
@@ -46,7 +50,7 @@ enum NotificationActionManager {
             ]
         ),
         CategoryDefinition(
-            identifier: "NOTIFICATION_CATEGORY_LOG_CREATED",
+            category: .log(.created),
             actions: [
                 ActionDefinition(action: .logLike, title: "Like", options: [], handler: handleLikeLog),
             ]
@@ -67,14 +71,16 @@ enum NotificationActionManager {
                 )
             }
 
-            categories.append(
-                UNNotificationCategory(
-                    identifier: categoryDefinition.identifier,
-                    actions: actions,
-                    intentIdentifiers: [],
-                    options: []
+            for identifier in categoryDefinition.category.allIdentifiers {
+                categories.append(
+                    UNNotificationCategory(
+                        identifier: identifier,
+                        actions: actions,
+                        intentIdentifiers: [],
+                        options: []
+                    )
                 )
-            )
+            }
         }
 
         UNUserNotificationCenter.current().setNotificationCategories(Set(categories))
