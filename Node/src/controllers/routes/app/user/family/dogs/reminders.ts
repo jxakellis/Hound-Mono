@@ -225,7 +225,7 @@ async function createReminder(req: express.Request, res: express.Response): Prom
       });
     });
 
-    await createMultipleReminders(databaseConnection, toCreateReminders);
+    await createMultipleReminders(databaseConnection, authUserId, toCreateReminders);
 
     const results = await getRemindersForUUIDs(databaseConnection, toCreateReminders.map((reminder) => reminder.reminderUUID), false);
 
@@ -253,6 +253,9 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
     }
     if (authFamilyId === undefined || authFamilyId === null) {
       throw new HoundError('Family not found or permission denied', updateReminder, ERROR_CODES.PERMISSION.NO.FAMILY);
+    }
+    if (authUserId === undefined || authUserId === null) {
+      throw new HoundError('authUserId missing', updateReminder, ERROR_CODES.VALUE.MISSING);
     }
     if (authReminders === undefined || authReminders === null) {
       throw new HoundError('authReminders missing', updateReminder, ERROR_CODES.VALUE.MISSING);
@@ -406,7 +409,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
       });
     });
 
-    await updateMultipleReminders(databaseConnection, toUpdateReminders);
+    await updateMultipleReminders(databaseConnection, authUserId, toUpdateReminders);
 
     const results = await getRemindersForUUIDs(databaseConnection, toUpdateReminders.map((r) => r.reminderUUID), false);
 

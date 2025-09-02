@@ -8,6 +8,7 @@ import { updateDogsLastModified } from '../dogs/updateDogs.js';
 
 async function updateSingleReminder(
   databaseConnection: Queryable,
+  userId: string,
   reminder: NotYetUpdatedDogRemindersRow,
 ): Promise<void> {
   const promises: Promise<unknown>[] = [];
@@ -34,7 +35,7 @@ async function updateSingleReminder(
       reminder.reminderIsTriggerResult,
       reminder.reminderIsEnabled,
       reminder.reminderExecutionBasis, reminder.reminderExecutionDate,
-      reminder.reminderLastModifiedBy,
+      userId,
       reminder.snoozeExecutionInterval, reminder.countdownExecutionInterval,
       reminder.weeklyZonedHour, reminder.weeklyZonedMinute,
       reminder.weeklyZonedSunday, reminder.weeklyZonedMonday, reminder.weeklyZonedTuesday, reminder.weeklyZonedWednesday,
@@ -50,13 +51,14 @@ async function updateSingleReminder(
   promises.push(updateSingleReminderRecipient(databaseConnection, reminder));
   await Promise.all(promises);
 
-  await updateDogsLastModified(databaseConnection, reminder.reminderLastModifiedBy, [reminder.dogUUID]);
+  await updateDogsLastModified(databaseConnection, userId, [reminder.dogUUID]);
 }
 
-async function updateMultipleReminders(databaseConnection: Queryable, reminders: NotYetUpdatedDogRemindersRow[]): Promise<void> {
+async function updateMultipleReminders(databaseConnection: Queryable, userId: string, reminders: NotYetUpdatedDogRemindersRow[]): Promise<void> {
   const promises: Promise<void>[] = [];
   reminders.forEach((reminder) => promises.push(updateSingleReminder(
     databaseConnection,
+    userId,
     reminder,
   )));
 

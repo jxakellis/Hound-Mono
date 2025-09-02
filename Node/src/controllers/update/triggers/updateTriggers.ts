@@ -7,6 +7,7 @@ import { updateDogsLastModified } from '../dogs/updateDogs.js';
 
 async function updateSingleTrigger(
   databaseConnection: Queryable,
+  userId: string,
   trigger: NotYetUpdatedDogTriggersRow,
 ): Promise<void> {
   const promises: Promise<unknown>[] = [];
@@ -35,7 +36,7 @@ async function updateSingleTrigger(
         trigger.triggerFixedTimeMinute,
         trigger.triggerManualCondition,
         trigger.triggerAlarmCreatedCondition,
-        trigger.triggerLastModifiedBy,
+        userId,
         trigger.triggerUUID,
       ],
     ),
@@ -46,14 +47,15 @@ async function updateSingleTrigger(
 
   await Promise.all(promises);
 
-  await updateDogsLastModified(databaseConnection, trigger.triggerLastModifiedBy, [trigger.dogUUID]);
+  await updateDogsLastModified(databaseConnection, userId, [trigger.dogUUID]);
 }
 
 async function updateMultipleTriggers(
   databaseConnection: Queryable,
+  userId: string,
   triggers: NotYetUpdatedDogTriggersRow[],
 ): Promise<void> {
-  const promises: Promise<void>[] = triggers.map((t) => updateSingleTrigger(databaseConnection, t));
+  const promises: Promise<void>[] = triggers.map((t) => updateSingleTrigger(databaseConnection, userId, t));
   await Promise.all(promises);
 }
 

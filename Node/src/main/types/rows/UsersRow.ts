@@ -10,9 +10,9 @@ type PrivateUsersRow = {
     // NOTE: database booleans (tinyint(1)) are returned as 0 or 1 numbers, not booleans. therefore, we have to use number instead of boolean
     userId: string
     userAppAccountToken: string
-    userEmail?: string
-    userFirstName?: string
-    userLastName?: string
+    userEmail: string | null
+    userFirstName: string | null
+    userLastName: string | null
 };
 
 const publicUsersColumns = `

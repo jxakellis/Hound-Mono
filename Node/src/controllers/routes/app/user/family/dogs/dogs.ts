@@ -118,6 +118,9 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
     if (authFamilyId === undefined || authFamilyId === null) {
       throw new HoundError('Family not found or permission denied', updateDog, ERROR_CODES.PERMISSION.NO.FAMILY);
     }
+    if (authUserId === undefined || authUserId === null) {
+      throw new HoundError('User not found or permission denied', updateDog, ERROR_CODES.PERMISSION.NO.USER);
+    }
     if (authDog === undefined || authDog === null) {
       throw new HoundError('authDog missing', updateDog, ERROR_CODES.VALUE.MISSING);
     }
@@ -128,7 +131,7 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('dogName missing', updateDog, ERROR_CODES.VALUE.MISSING);
     }
 
-    await updateSingleDog(databaseConnection, {
+    await updateSingleDog(databaseConnection, authUserId, {
       familyId: authFamilyId,
       dogId: authDog.authDog.dogId,
       dogUUID: authDog.authDog.dogUUID,

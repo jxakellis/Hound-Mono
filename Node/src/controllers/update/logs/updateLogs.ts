@@ -57,7 +57,7 @@ async function updateSingleLog(databaseConnection: Queryable, log: NotYetUpdated
         formatKnownString(log.logNote, LENGTH.LOG.NOTE), log.logUnitTypeId, log.logNumberOfLogUnits,
         // logCreatedByReminderUUID can't be updated once the reminder is created
         // none, default values
-        log.logLastModifiedBy,
+        userId,
         log.logUUID,
       ],
     ),

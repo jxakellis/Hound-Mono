@@ -31,7 +31,7 @@ async function updateDogsLastModified(
   await Promise.all(promises);
 }
 
-async function updateSingleDog(databaseConnection: Queryable, dog: NotYetUpdatedDogsRow): Promise<void> {
+async function updateSingleDog(databaseConnection: Queryable, userId: string, dog: NotYetUpdatedDogsRow): Promise<void> {
   await databaseQuery(
     databaseConnection,
     `UPDATE dogs
@@ -39,7 +39,7 @@ async function updateSingleDog(databaseConnection: Queryable, dog: NotYetUpdated
     WHERE dogUUID = ?`,
     [
       formatKnownString(dog.dogName, LENGTH.DOG.NAME),
-      dog.dogLastModifiedBy,
+      userId,
       dog.dogUUID,
     ],
   );

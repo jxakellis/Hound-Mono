@@ -180,7 +180,7 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
       });
     });
 
-    await createMultipleTriggers(databaseConnection, toCreateTriggers);
+    await createMultipleTriggers(databaseConnection, authUserId, toCreateTriggers);
 
     const results = await getTriggersForUUIDs(databaseConnection, toCreateTriggers.map((trigger) => trigger.triggerUUID), false);
 
@@ -200,6 +200,9 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
     }
     if (authFamilyId === undefined || authFamilyId === null) {
       throw new HoundError('Family not found or permission denied', updateTrigger, ERROR_CODES.PERMISSION.NO.FAMILY);
+    }
+    if (authUserId === undefined || authUserId === null) {
+      throw new HoundError('authUserId missing', updateTrigger, ERROR_CODES.VALUE.MISSING);
     }
     if (authTriggers === undefined || authTriggers === null) {
       throw new HoundError('authTriggers missing', updateTrigger, ERROR_CODES.VALUE.MISSING);
@@ -317,7 +320,7 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
       });
     });
 
-    await updateMultipleTriggers(databaseConnection, toUpdateTriggers);
+    await updateMultipleTriggers(databaseConnection, authUserId, toUpdateTriggers);
 
     const results = await getTriggersForUUIDs(databaseConnection, toUpdateTriggers.map((t) => t.triggerUUID), false);
 

@@ -21,16 +21,16 @@ async function createUserForAppleSubOrGoogleSub(
   userLastName?: string,
   userNotificationToken?: string,
 ): Promise<string> {
-  if (appleSub !== undefined && googleSub !== undefined) {
+  if (appleSub !== undefined && appleSub !== null && googleSub !== undefined && googleSub !== null) {
     throw new HoundError('Only one of appleSub or googleSub must be provided', createUserForAppleSubOrGoogleSub, ERROR_CODES.VALUE.MISSING);
   }
 
   let existingUser: PublicUsersRow | undefined;
 
-  if (appleSub !== undefined) {
+  if (appleSub !== undefined && appleSub !== null) {
     existingUser = await getPublicUserForAppleSub(databaseConnection, appleSub);
   }
-  else if (googleSub !== undefined) {
+  else if (googleSub !== undefined && googleSub !== null) {
     existingUser = await getPublicUserForGoogleSub(databaseConnection, googleSub);
   }
 
@@ -38,7 +38,7 @@ async function createUserForAppleSubOrGoogleSub(
     return existingUser.userId;
   }
 
-  if (userEmail !== undefined) {
+  if (userEmail !== undefined && userEmail !== null) {
     const emailRows = await databaseQuery<RowDataPacket[]>(
       databaseConnection,
       'SELECT userId FROM users WHERE userEmail = ?',
