@@ -455,9 +455,15 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         eligibleForGlobalPresenter = true
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        showAddDogInfoBubbleIfNeeded()
+    }
+
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         closeCreateNewMenu()
+        InfoBubbleManager.hide(.remindersAddDog, animated: animated)
     }
 
     // MARK: - Setup
@@ -471,6 +477,20 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     func scrollDogsTableViewControllerToTop() {
         guard let y = dogsTableViewController.referenceContentOffsetY else { return }
         dogsTableViewController.tableView?.setContentOffset(CGPoint(x: 0, y: y), animated: true)
+    }
+
+    private func showAddDogInfoBubbleIfNeeded() {
+        // TODO TEMP
+        guard true || dogManager.dogs.isEmpty else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self = self else { return }
+            InfoBubbleManager.showIfNeeded(
+                .remindersAddDog,
+                for: self.createNewMenuButton,
+                style: .blue,
+                dismiss: .tapAnywhere
+            )
+        }
     }
 
     private enum CreateAction {

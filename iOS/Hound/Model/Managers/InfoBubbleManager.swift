@@ -12,11 +12,14 @@ import UIKit
 final class InfoBubbleManager {
     enum Identifier {
         case logDoubleTapToLike(familyMemberName: String)
+        case remindersAddDog
         
         var key: String {
             switch self {
             case .logDoubleTapToLike:
                 return "logDoubleTapToLike"
+            case .remindersAddDog:
+                return "remindersAddDog"
             }
         }
         
@@ -24,6 +27,8 @@ final class InfoBubbleManager {
             switch self {
             case .logDoubleTapToLike(let familyMemberName):
                 return "Double-tap to like and show \(familyMemberName) some love!"
+            case .remindersAddDog:
+                return "Add your first dog by tapping here"
             }
         }
     }
