@@ -116,6 +116,7 @@ final class UserInformation: UserDefaultPersistable {
     }
     
     static func reset() {
+        HoundLogger.general.debug("UserInformation.reset: Resetting")
         UserInformation.userId = nil
         UserInformation.userAppAccountToken = nil
         

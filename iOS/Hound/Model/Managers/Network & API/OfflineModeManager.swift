@@ -53,6 +53,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
     }
     
     static func reset() {
+        HoundLogger.general.debug("OfflineModeManager.reset: Resetting")
         OfflineModeManager.shared = OfflineModeManager()
         UserDefaults.standard.removeObject(forKey: Constant.Key.offlineModeManagerShared.rawValue)
     }

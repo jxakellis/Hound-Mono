@@ -152,6 +152,7 @@ final class FamilyInformation: UserDefaultPersistable {
     }
     
     static func reset() {
+        HoundLogger.general.debug("FamilyInformation.reset: Resetting")
         familyId = nil
         familyHeadUserId = nil
         familyCode = nil

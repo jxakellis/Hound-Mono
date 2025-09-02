@@ -98,6 +98,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     }
     
     static func reset() {
+        HoundLogger.general.debug("GlobalTypes.reset: Resetting")
         GlobalTypes.shared = nil
         UserDefaults.standard.removeObject(forKey: Constant.Key.globalTypes.rawValue)
         // clear dogManager and previousDogManagerSynchronization as if those try to init without global types, the app will crash

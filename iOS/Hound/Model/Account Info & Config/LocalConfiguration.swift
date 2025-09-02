@@ -282,6 +282,7 @@ final class LocalConfiguration: UserDefaultPersistable {
     }
 
     static func reset() {
+        HoundLogger.general.info("LocalConfiguration.reset: Resetting")
         resetDogManager()
         LocalConfiguration.localPreviousLogCustomActionNames = []
         LocalConfiguration.localPreviousReminderCustomActionNames = []
@@ -306,6 +307,7 @@ final class LocalConfiguration: UserDefaultPersistable {
     }
 
     static func resetDogManager() {
+        HoundLogger.general.debug("LocalConfiguration.resetDogManager: Resetting")
         LocalConfiguration.previousDogManagerSynchronization = nil
         LocalConfiguration.globalDogManager = nil
         UserDefaults.standard.removeObject(forKey: Constant.Key.previousDogManagerSynchronization.rawValue)

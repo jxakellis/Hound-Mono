@@ -139,6 +139,7 @@ enum AuthManager: UserDefaultPersistable {
     }
     
     static func reset() {
+        HoundLogger.general.debug("AuthManager.reset: Resetting")
         signInMethod = nil
         idToken = nil
         accessToken = nil

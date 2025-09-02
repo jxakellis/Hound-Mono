@@ -258,6 +258,7 @@ final class UserConfiguration: UserDefaultPersistable {
     }
 
     static func reset() {
+        HoundLogger.general.debug("UserConfiguration.reset: Resetting")
         UserConfiguration.interfaceStyle = defaultInterfaceStyle
         UserConfiguration.measurementSystem = defaultMeasurementSystem
         UserConfiguration.isHapticsEnabled = defaultIsHapticsEnabled
