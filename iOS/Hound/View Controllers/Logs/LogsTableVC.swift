@@ -152,6 +152,11 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         }
     }
 
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        InfoBubbleManager.hide(.logDoubleTapToLike, animated: animated)
+    }
+
     // MARK: - Setup
 
     func setup(delegate: LogsTableVCDelegate) {
@@ -227,24 +232,30 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     private func showLogDoubleTapToLikeInfoBubbleIfNeeded() {
         guard let userId = UserInformation.userId else { return }
         guard !allLogsGroupedByDate.isEmpty else { return }
+        guard InfoBubbleManager.hasShown(.logDoubleTapToLike) == false else { return }
 
-        var inspected = 0
-        for (sectionIndex, section) in allLogsGroupedByDate.enumerated() {
-            for (rowIndex, element) in section.enumerated() {
-                let (_, log) = element
-                if true || log.logCreatedBy != userId {
-                    let indexPath = IndexPath(row: rowIndex, section: sectionIndex)
-                    if let cell = tableView.cellForRow(at: indexPath) as? LogTVC {
-                        InfoBubbleManager.showIfNeeded(
-                            .logDoubleTapToLike,
-                            for: cell.containerView,
-                            style: .blue,
-                        )
+        // make it show up after a tiny delay
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self = self else { return }
+            var inspected = 0
+            for (sectionIndex, section) in self.allLogsGroupedByDate.enumerated() {
+                for (rowIndex, element) in section.enumerated() {
+                    let (_, log) = element
+                    // TODO TEMP
+                    if true || log.logCreatedBy != userId {
+                        let indexPath = IndexPath(row: rowIndex, section: sectionIndex)
+                        if let cell = tableView.cellForRow(at: indexPath) as? LogTVC {
+                            InfoBubbleManager.showIfNeeded(
+                                .logDoubleTapToLike,
+                                for: cell.containerView,
+                                style: .blue,
+                            )
+                        }
+                        return
                     }
-                    return
+                    inspected += 1
+                    if inspected >= 3 { return }
                 }
-                inspected += 1
-                if inspected >= 3 { return }
             }
         }
     }

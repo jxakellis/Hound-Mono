@@ -68,30 +68,33 @@ final class HoundInfoBubble: HoundView {
     private var arrowSizeLeftRight: CGSize { .init(width: Constant.Visual.Layer.defaultCornerRadius,
                                                    height: Constant.Visual.Layer.defaultCornerRadius * 2) }
 
+    /// Positions the arrow view relative to the bubble for the provided direction.
+    /// The arrow slightly overlaps the bubble by the border width so that there
+    /// is no visible gap between the two layers.
     private func applyArrowConstraints(for direction: ArrowDirection) {
+        let borderWidth = CGFloat(self.borderWidth)
         arrowView.snp.remakeConstraints { make in
             switch direction {
             case .down:
-                make.top.equalTo(self.snp.bottom)
+                make.top.equalTo(self.snp.bottom).offset(-borderWidth)
                 arrowOffsetConstraint = make.centerX.equalToSuperview().offset(arrowOffset).constraint
                 make.size.equalTo(arrowSizeUpDown)
             case .up:
-                make.bottom.equalTo(self.snp.top)
+                make.bottom.equalTo(self.snp.top).offset(borderWidth)
                 arrowOffsetConstraint = make.centerX.equalToSuperview().offset(arrowOffset).constraint
                 make.size.equalTo(arrowSizeUpDown)
             case .left:
-                make.right.equalTo(self.snp.left)
+                make.right.equalTo(self.snp.left).offset(borderWidth)
                 arrowOffsetConstraint = make.centerY.equalToSuperview().offset(arrowOffset).constraint
                 make.size.equalTo(arrowSizeLeftRight)
             case .right:
-                make.left.equalTo(self.snp.right)
+                make.left.equalTo(self.snp.right).offset(-borderWidth)
                 arrowOffsetConstraint = make.centerY.equalToSuperview().offset(arrowOffset).constraint
                 make.size.equalTo(arrowSizeLeftRight)
             }
         }
     }
 
-    
     // MARK: - Main
     
     /// Creates a bubble with configurable content and arrow direction.
@@ -250,7 +253,9 @@ private final class ArrowView: HoundView {
         super.init()
         backgroundColor = .clear
         layer.addSublayer(arrowLayer)
-        arrowLayer.lineJoin = .round
+        // Use a miter join so the arrow's stroke joins cleanly with the bubble's
+        // border without leaving rounded gaps.
+        arrowLayer.lineJoin = .miter
         borderWidth = HoundBorderStyle.borderLabel.borderWidth
         borderColor = HoundBorderStyle.borderLabel.borderColor
     }
@@ -288,6 +293,7 @@ private final class ArrowView: HoundView {
             path.close()
             return path
         case .left:
+            // Arrow tip points to the left with base along the right edge
             let path = UIBezierPath()
             path.move(to: CGPoint(x: bounds.width, y: 0))
             path.addLine(to: CGPoint(x: 0, y: bounds.height / 2))
@@ -295,6 +301,7 @@ private final class ArrowView: HoundView {
             path.close()
             return path
         case .right:
+            // Arrow tip points to the right with base along the left edge
             let path = UIBezierPath()
             path.move(to: .zero)
             path.addLine(to: CGPoint(x: bounds.width, y: bounds.height / 2))
