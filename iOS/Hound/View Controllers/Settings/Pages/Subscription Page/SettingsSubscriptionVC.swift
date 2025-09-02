@@ -19,7 +19,8 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         if let attributedText = continueButton.titleLabel?.attributedText {
             let mutableAttributedText = NSMutableAttributedString(attributedString: attributedText)
             let buttonTitle: String = {
-                if FamilyInformation.familyActiveSubscription.autoRenewProductId == lastSelectedCell?.product?.productIdentifier {
+                if FamilyInformation.familyActiveSubscription.autoRenewStatus == true,
+                   FamilyInformation.familyActiveSubscription.autoRenewProductId == lastSelectedCell?.product?.productIdentifier {
                     return "Cancel Subscription"
                 }
 
@@ -228,12 +229,14 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
             return
         }
 
-        // If the last selected cell contains a subscription that is going to be renewed, open the Apple menu to allow a user to edit their current subscription (e.g. cancel). If we attempt to purchase a product that is set to be renewed, we get the 'Youre already subscribed message'
-        // The second case shouldn't happen. The last selected cell shouldn't be nil ever nor should a cell's product
-        guard FamilyInformation.familyActiveSubscription.autoRenewProductId != lastSelectedCell?.product?.productIdentifier, let product = lastSelectedCell?.product else {
+        // If the last selected cell contains a subscription that is going to be renewed, open the Apple menu to allow a user to edit their current subscription (e.g. cancel). If we attempt to purchase a product that is set to be renewed, we get the 'You're already subscribed message'
+        if FamilyInformation.familyActiveSubscription.autoRenewStatus == true,
+           FamilyInformation.familyActiveSubscription.autoRenewProductId == lastSelectedCell?.product?.productIdentifier {
             PresentationManager.enqueueViewController(SettingsSubscriptionCancelReasonVC())
             return
         }
+
+        guard let product = lastSelectedCell?.product else { return }
 
         continueButton.isEnabled = false
 
@@ -382,9 +385,15 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
             lastSelectedCell = nil
         }
 
-        // If true, then one of the cells we are going to display is an active subscription, meaning its already been purchased.
-        let renewingSubscriptionIsPartOfSubscriptionProducts = InAppPurchaseManager.subscriptionProducts.first { product in
-            FamilyInformation.familyActiveSubscription.autoRenewProductId == product.productIdentifier
+        // Determine which product should be considered active.
+        let activeSubscriptionProductIdentifier: String? = {
+            if FamilyInformation.familyActiveSubscription.autoRenewStatus == true {
+                return FamilyInformation.familyActiveSubscription.autoRenewProductId
+            }
+            return FamilyInformation.familyActiveSubscription.productId
+        }()
+        let activeSubscriptionIsPartOfSubscriptionProducts = InAppPurchaseManager.subscriptionProducts.first { product in
+            activeSubscriptionProductIdentifier == product.productIdentifier
         } != nil
 
         let cellProduct: SKProduct = InAppPurchaseManager.subscriptionProducts[indexPath.section]
@@ -394,12 +403,13 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
                 return lastSelectedCell?.product?.productIdentifier == cellProduct.productIdentifier
             }
 
-            if renewingSubscriptionIsPartOfSubscriptionProducts {
-                // One of the cells are we going to display is the active subscription, and this cell is that active subscription cell
-                return cellProduct.productIdentifier == FamilyInformation.familyActiveSubscription.autoRenewProductId
+            if activeSubscriptionIsPartOfSubscriptionProducts,
+               let activeSubscriptionProductIdentifier = activeSubscriptionProductIdentifier {
+                // One of the cells we are going to display is the active subscription, and this cell is that active subscription cell
+                return cellProduct.productIdentifier == activeSubscriptionProductIdentifier
             }
             else {
-                // None of the cells are we going to display are the active subscription, SKProduct at index 0 is presumed to be the most important, so we select that one.
+                // None of the cells we are going to display are the active subscription, SKProduct at index 0 is presumed to be the most important, so we select that one.
                 return indexPath.section == 0
             }
         }()

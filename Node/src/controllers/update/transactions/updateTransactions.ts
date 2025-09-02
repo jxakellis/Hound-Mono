@@ -22,6 +22,11 @@ async function clearRenewalStatusFromOldTransactions(databaseConnection: Queryab
       CASE
       WHEN t.transactionId = mostRecentTransaction.transactionId THEN mostRecentTransaction.autoRenewStatus
       ELSE 0
+    END,
+    t.autoRenewProductId =
+      CASE
+      WHEN t.transactionId = mostRecentTransaction.transactionId THEN mostRecentTransaction.autoRenewProductId
+      ELSE t.productId
     END
     WHERE tl.userId = ?`,
     [userId, userId],
