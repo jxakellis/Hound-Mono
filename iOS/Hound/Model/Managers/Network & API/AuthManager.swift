@@ -199,6 +199,10 @@ enum AuthManager: UserDefaultPersistable {
             if let exp = decodeExpiration(fromJWT: access) {
                 AuthManager.accessTokenExpiration = Date(timeIntervalSince1970: TimeInterval(exp))
             }
+            // Persist newly received authentication details immediately so
+            // subsequent launches use the latest tokens and don't attempt to
+            // refresh with a revoked token.
+            AuthManager.persist()
             completion(.success)
         }
     }
@@ -276,6 +280,9 @@ enum AuthManager: UserDefaultPersistable {
             if let exp = decodeExpiration(fromJWT: access) {
                 AuthManager.accessTokenExpiration = Date(timeIntervalSince1970: TimeInterval(exp))
             }
+            // Save refreshed tokens right away to avoid using outdated values
+            // if the app terminates before a later persistence cycle.
+            AuthManager.persist()
             completion(true)
         }
     }
