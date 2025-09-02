@@ -95,12 +95,13 @@ enum NotificationActionManager {
               let reminderUUIDString = userInfo[Constant.Key.reminderUUID.rawValue].decodeAsString(),
               let dogUUID = UUID(uuidString: dogUUIDString),
               let reminderUUID = UUID(uuidString: reminderUUIDString),
-              let dog = LocalConfiguration.globalDogManager?.findDog(dogUUID: dogUUID),
-              let reminder = dog.dogReminders.findReminder(reminderUUID: reminderUUID) else {
+              let dog = LocalConfiguration.globalDogManager?.findDog(dogUUID: dogUUID) else {
             HoundLogger.general.error("NotificationActionManager.handleReminderAction: Unable to process notification action due to missing or invalid dogUUID \(userInfo[Constant.Key.dogUUID.rawValue] ?? Constant.Visual.Text.unknownText) or reminderUUID \(userInfo[Constant.Key.reminderUUID.rawValue] ?? Constant.Visual.Text.unknownText)")
             completionHandler()
             return
         }
+
+        let reminder = dog.dogReminders.findReminder(reminderUUID: reminderUUID)
 
         AppReadyManager.performWhenReady(requireActive: false) {
             let backgroundTask: UIBackgroundTaskIdentifier =
@@ -110,11 +111,17 @@ enum NotificationActionManager {
                 })
                 : .invalid
 
-            RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminder) { fetchedReminder, responseStatus, _ in
+            let reminderToGet = reminder ?? Reminder(reminderUUID: reminderUUID)
+
+            RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminderToGet) { fetchedReminder, responseStatus, _ in
                 guard responseStatus != .failureResponse, let fetchedReminder = fetchedReminder else {
                     completionHandler()
                     if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
                     return
+                }
+
+                if reminder == nil {
+                    dog.dogReminders.addReminder(reminder: fetchedReminder)
                 }
 
                 switch action {
