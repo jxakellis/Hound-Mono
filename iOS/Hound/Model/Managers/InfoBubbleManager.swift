@@ -121,12 +121,12 @@ final class InfoBubbleManager {
         rootView.addSubview(bubble)
         
         let maxAllowedWidth = min(
-            Constant.Constraint.InfoBubble.maxWidth,
+            rootView.bounds.width * Constant.Constraint.InfoBubble.maxWidthMultiplier,
             rootView.bounds.width - Constant.Constraint.Spacing.absoluteHoriInset * 2.0
         )
         let size = bubble.sizeFitting(
             maxWidth: maxAllowedWidth,
-            minWidth: Constant.Constraint.InfoBubble.minWidth,
+            minWidth: 0.0,
             aspectRatio: Constant.Constraint.InfoBubble.aspectRatio
         )
         let width  = size.width

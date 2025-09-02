@@ -102,12 +102,10 @@ public enum ConstraintConstant {
         static let minWidthMultiplier: CGFloat = 0.7
         static let maxWidthMultiplier: CGFloat = (screenWidth - (Spacing.absoluteHoriInset * 2)) / screenWidth
     }
-    
+
     enum InfoBubble {
-        // TODO INFO BUBBLE screen width is NOT accurate for diff devices b/c its an abolsute value based off of 414. instead there should be no min width (its determined by the content inside. then the max width should be a multiplier of whatever view the info buble is presetned on. similar to maxWidthMultiplier for Alert but instead max is only around 0.7 of the screen size
-        static let maxWidth: CGFloat = 0.7 * screenWidth
-        static let minWidth: CGFloat = 0.3 * screenWidth
+        static let maxWidthMultiplier: CGFloat = 0.7
         static let aspectRatio: CGFloat = 3.5 / 1.0
-        
+
     }
 }
