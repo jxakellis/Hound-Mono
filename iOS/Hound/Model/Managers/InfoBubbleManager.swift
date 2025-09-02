@@ -76,10 +76,11 @@ final class InfoBubbleManager {
             max(anchorFrame.midX, width / 2.0 + Constant.Constraint.Spacing.absoluteHoriInset),
             rootView.bounds.width - width / 2.0 - Constant.Constraint.Spacing.absoluteHoriInset
         )
+        let bubbleLeft = centerX - width / 2.0
 
         bubble.snp.makeConstraints { make in
             make.width.equalTo(width)
-            make.centerX.equalTo(centerX)
+            make.left.equalTo(bubbleLeft)
             if willPlaceBelow {
                 // Bubble sits BELOW the target; arrow should be on TOP edge pointing UP.
                 make.top.equalTo(anchorFrame.maxY + Constant.Constraint.Spacing.absoluteVertInset)
