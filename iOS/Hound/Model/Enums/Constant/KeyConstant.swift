@@ -317,6 +317,7 @@ public enum KeyConstant: String {
     case localPreviousDatesUserReviewRequested
 
     case localAppVersionsWithReleaseNotesShown
+    case localShownInfoBubbleIdentifiers
 
     case localHasCompletedFirstTimeSetup
     case localHasCompletedHoundIntroductionViewController

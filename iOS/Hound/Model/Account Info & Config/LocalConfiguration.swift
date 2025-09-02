@@ -53,6 +53,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.set(LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted, forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted.rawValue)
         let versionsRaw = LocalConfiguration.localAppVersionsWithReleaseNotesShown.map { $0.rawValue }
         UserDefaults.standard.set(versionsRaw, forKey: Constant.Key.localAppVersionsWithReleaseNotesShown.rawValue)
+        UserDefaults.standard.set(Array(LocalConfiguration.localShownInfoBubbleIdentifiers), forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedHoundIntroductionViewController, forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedRemindersIntroductionViewController, forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController, forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
@@ -214,6 +215,18 @@ final class LocalConfiguration: UserDefaultPersistable {
             HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localAppVersionsWithReleaseNotesShown in UserDefaults")
         }
 
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue) {
+            if let ids = any as? [String] {
+                LocalConfiguration.localShownInfoBubbleIdentifiers = Set(ids)
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: localShownInfoBubbleIdentifiers exists but is not a [String]")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localShownInfoBubbleIdentifiers in UserDefaults")
+        }
+
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue) {
             if let boolVal = any as? Bool {
                 LocalConfiguration.localHasCompletedHoundIntroductionViewController = boolVal
@@ -272,6 +285,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         resetDogManager()
         LocalConfiguration.localPreviousLogCustomActionNames = []
         LocalConfiguration.localPreviousReminderCustomActionNames = []
+        LocalConfiguration.localShownInfoBubbleIdentifiers = []
         // these values need to remain persisted through all versions/accounts
 //        LocalConfiguration.localIsNotificationAuthorized
 //        LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested
@@ -287,6 +301,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.latestAppVersion.rawValue)
     }
 
@@ -396,6 +411,9 @@ final class LocalConfiguration: UserDefaultPersistable {
 
     /// Keeps track of what Hound versions the release notes have been shown for. For example, if we show the release notes for Hound 2.0.0, then we will store 2.0.0 in the array. This makes sure the release notes are only shown once for a given update
     static var localAppVersionsWithReleaseNotesShown: [AppVersion] = []
+
+    /// Identifiers of info bubbles already shown to the user so they are not repeated
+    static var localShownInfoBubbleIdentifiers: Set<String> = []
 
     /// The latest app version according to the server. Used to determine if the installed app is outdated.
     static var latestAppVersion: String?

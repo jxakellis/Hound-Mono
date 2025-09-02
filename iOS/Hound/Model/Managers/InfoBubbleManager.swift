@@ -1,0 +1,100 @@
+//
+//  InfoBubbleManager.swift
+//  Hound
+//
+//  Created by Jonathan Xakellis on 9/2/25.
+//  Copyright © 2025 Jonathan Xakellis. All rights reserved.
+//
+
+import UIKit
+import SnapKit
+
+final class InfoBubbleManager {
+    enum Identifier: String {
+        case logDoubleTapToLike
+    }
+    
+    private static var current: (id: Identifier, bubble: HoundInfoBubble)?
+    
+    private static let maxWidth: CGFloat = 250.0
+    
+    static func hasShown(_ id: Identifier) -> Bool {
+        LocalConfiguration.localShownInfoBubbleIdentifiers.contains(id.rawValue)
+    }
+    
+    private static func markShown(_ id: Identifier) {
+        LocalConfiguration.localShownInfoBubbleIdentifiers.insert(id.rawValue)
+        let array = Array(LocalConfiguration.localShownInfoBubbleIdentifiers)
+        UserDefaults.standard.set(array, forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
+    }
+    
+    static func showIfNeeded(id: Identifier, text: String, for targetView: UIView, style: HoundInfoBubble.Style = .light) {
+        guard hasShown(id) == false else { return }
+        show(id: id, text: text, for: targetView, style: style)
+    }
+    
+    private static func show(id: Identifier, text: String, for targetView: UIView, style: HoundInfoBubble.Style = .light) {
+        guard current == nil else { return }
+        guard let rootView = UIApplication.keyWindow else { return }
+        
+        let anchorFrame = targetView.convert(targetView.bounds, to: rootView)
+        let spaceAbove = anchorFrame.minY
+        let spaceBelow = rootView.bounds.height - anchorFrame.maxY
+        let direction: HoundInfoBubble.ArrowDirection = (spaceBelow >= spaceAbove) ? .down : .up
+        
+        markShown(id)
+        
+        let bubble = HoundInfoBubble(text: text, style: style, direction: direction)
+        bubble.alpha = 0.0
+        rootView.addSubview(bubble)
+        
+        let allowableWidth = min(
+            maxWidth,
+            rootView.bounds.width - Constant.Constraint.Spacing.absoluteHoriInset * 2.0
+        )
+        let centerX = min(
+            max(anchorFrame.midX, allowableWidth / 2.0 + Constant.Constraint.Spacing.absoluteHoriInset),
+            rootView.bounds.width - allowableWidth / 2.0 - Constant.Constraint.Spacing.absoluteHoriInset
+        )
+        
+        bubble.snp.makeConstraints { make in
+            make.width.lessThanOrEqualTo(allowableWidth)
+            make.centerX.equalTo(centerX)
+            switch direction {
+            case .down:
+                make.top.equalTo(anchorFrame.maxY + Constant.Constraint.Spacing.absoluteVertInset)
+            case .up:
+                make.bottom.equalTo(anchorFrame.minY - Constant.Constraint.Spacing.absoluteVertInset)
+            case .left, .right:
+                break
+            }
+        }
+        
+        rootView.layoutIfNeeded()
+        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
+            bubble.alpha = 1.0
+        }
+        
+        let tap = UITapGestureRecognizer(target: self, action: #selector(didTapBubble))
+        bubble.addGestureRecognizer(tap)
+        
+        current = (id, bubble)
+    }
+    
+    @objc private static func didTapBubble(_ gesture: UITapGestureRecognizer) {
+        guard let current = current else { return }
+        let bubble = current.bubble
+        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement, animations: {
+            bubble.alpha = 0.0
+        }) { _ in
+            bubble.removeFromSuperview()
+        }
+        self.current = nil
+    }
+    
+    static func reset(_ id: Identifier) {
+        LocalConfiguration.localShownInfoBubbleIdentifiers.remove(id.rawValue)
+        let array = Array(LocalConfiguration.localShownInfoBubbleIdentifiers)
+        UserDefaults.standard.set(array, forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
+    }
+}
