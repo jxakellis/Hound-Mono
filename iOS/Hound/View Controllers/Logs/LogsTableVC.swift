@@ -516,6 +516,16 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                 cell?.toggleLike()
             }
             alert.addAction(likeAction)
+            
+            let likedByAnotherUser = log.likedByUserIds.contains { $0 != userId }
+            if likedByAnotherUser {
+                let likesCount = log.likedByUserIds.count
+                let seeLikesTitle = "See Likes (\(likesCount))"
+                let seeLikesAction = HoundAlertController.Action(title: seeLikesTitle, style: .default) { [weak self] _ in
+                    self?.shouldShowLogLikes(log: log)
+                }
+                alert.addAction(seeLikesAction)
+            }
         }
         
         let editAction = HoundAlertController.Action(title: "Edit Log", style: .default) { [weak self] _ in
