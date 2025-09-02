@@ -181,7 +181,7 @@ final class InfoBubbleManager {
     /// will be hidden.
     static func updatePosition(_ id: Identifier) {
         guard let current = current else { return }
-        if current.id.key != id.key { return }
+        guard current.id.key == id.key else { return }
         guard let rootView = current.anchor.window ?? UIApplication.keyWindow else {
             hide(animated: false)
             return
