@@ -16,37 +16,37 @@ final class HoundInfoBubble: HoundView {
         case left
         case right
     }
-
+    
     struct Style {
         let backgroundColor: UIColor
         let textColor: UIColor
         let borderColor: UIColor
-
+        
         static let regular = Style(
             backgroundColor: UIColor.systemBackground,
             textColor: UIColor.label,
             borderColor: UIColor.label
         )
-
+        
         static let blue = Style(
             backgroundColor: UIColor.systemBlue,
             textColor: UIColor.systemBackground,
             borderColor: UIColor.systemBlue
         )
     }
-
+    
     // MARK: - Elements
-
+    
     private let textLabel: HoundLabel = {
         let label = HoundLabel()
         label.numberOfLines = 0
         return label
     }()
-
+    
     private let arrowView = ArrowView()
-
+    
     // MARK: - Properties
-
+    
     private let style: Style
     private let direction: ArrowDirection
     private let contentInsets = UIEdgeInsets(
@@ -55,42 +55,42 @@ final class HoundInfoBubble: HoundView {
         bottom: Constant.Constraint.Spacing.absoluteVertInset,
         right: Constant.Constraint.Spacing.absoluteHoriInset
     )
-
+    
     // MARK: - Main
-
+    
     init(text: String, style: Style, direction: ArrowDirection = .down) {
         self.style = style
         self.direction = direction
         super.init()
-
+        
         backgroundColor = style.backgroundColor
-        layer.borderWidth = HoundBorderStyle.borderLabel.borderWidth
-        layer.borderColor = style.borderColor.cgColor
+        borderWidth = HoundBorderStyle.borderLabel.borderWidth
+        borderColor = style.borderColor
         shouldRoundCorners = true
         textLabel.text = text
         textLabel.textColor = style.textColor
         arrowView.fillColor = style.backgroundColor
         arrowView.borderColor = style.borderColor
         arrowView.direction = direction
-
+        
         setupGeneratedViews()
     }
-
+    
     required init?(coder: NSCoder) {
         fatalError("NIB/Storyboard is not supported")
     }
-
+    
     // MARK: - Setup Elements
-
+    
     override func addSubViews() {
         super.addSubViews()
         addSubview(textLabel)
         addSubview(arrowView)
     }
-
+    
     override func setupConstraints() {
         super.setupConstraints()
-
+        
         textLabel.snp.makeConstraints { make in
             make.left.equalToSuperview().inset(contentInsets.left)
             make.right.equalToSuperview().inset(contentInsets.right)
@@ -106,7 +106,7 @@ final class HoundInfoBubble: HoundView {
                 make.bottom.equalToSuperview().inset(contentInsets.bottom)
             }
         }
-
+        
         arrowView.snp.makeConstraints { make in
             switch direction {
             case .down:
@@ -136,37 +136,50 @@ private final class ArrowView: HoundView {
     var direction: HoundInfoBubble.ArrowDirection = .down {
         didSet { setNeedsLayout() }
     }
-
+    
     var fillColor: UIColor = UIColor.systemBackground {
         didSet { arrowLayer.fillColor = fillColor.cgColor }
     }
-
-    var borderColor: UIColor = UIColor.label {
-        didSet { arrowLayer.strokeColor = borderColor.cgColor }
+    
+    override var borderColor: UIColor? {
+        didSet {
+            layer.borderColor = borderColor?.cgColor
+            arrowLayer.strokeColor = borderColor?.cgColor
+        }
     }
-
+    
+    override var borderWidth: Double {
+        get { super.borderWidth }
+        set {
+            super.borderWidth = newValue
+            arrowLayer.lineWidth = CGFloat(newValue)
+        }
+    }
+    
     private let arrowLayer = CAShapeLayer()
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    
+    override init() {
+        super.init()
         backgroundColor = .clear
         layer.addSublayer(arrowLayer)
-        arrowLayer.lineWidth = 1.0
-        arrowLayer.strokeColor = borderColor.cgColor
+        borderWidth = HoundBorderStyle.borderLabel.borderWidth
+        borderColor = HoundBorderStyle.borderLabel.borderColor
     }
-
+    
     required init?(coder: NSCoder) {
         fatalError("NIB/Storyboard is not supported")
     }
-
+    
     override func layoutSubviews() {
         super.layoutSubviews()
         arrowLayer.frame = bounds
         arrowLayer.fillColor = fillColor.cgColor
-        arrowLayer.strokeColor = borderColor.cgColor
+        if let borderColor = borderColor {
+            arrowLayer.strokeColor = borderColor.cgColor
+        }
         arrowLayer.path = path(for: direction).cgPath
     }
-
+    
     private func path(for direction: HoundInfoBubble.ArrowDirection) -> UIBezierPath {
         switch direction {
         case .down:
