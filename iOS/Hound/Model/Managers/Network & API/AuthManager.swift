@@ -199,6 +199,7 @@ enum AuthManager: UserDefaultPersistable {
             if let exp = decodeExpiration(fromJWT: access) {
                 AuthManager.accessTokenExpiration = Date(timeIntervalSince1970: TimeInterval(exp))
             }
+            AuthManager.persist()
             completion(.success)
         }
     }
@@ -276,6 +277,7 @@ enum AuthManager: UserDefaultPersistable {
             if let exp = decodeExpiration(fromJWT: access) {
                 AuthManager.accessTokenExpiration = Date(timeIntervalSince1970: TimeInterval(exp))
             }
+            AuthManager.persist()
             completion(true)
         }
     }
