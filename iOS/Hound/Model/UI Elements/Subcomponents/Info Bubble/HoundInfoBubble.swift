@@ -67,7 +67,7 @@ final class HoundInfoBubble: HoundView {
                                                 height: Constant.Visual.Layer.defaultCornerRadius) }
     private var arrowSizeLeftRight: CGSize { .init(width: Constant.Visual.Layer.defaultCornerRadius,
                                                    height: Constant.Visual.Layer.defaultCornerRadius * 2) }
-
+    
     /// Positions the arrow view relative to the bubble for the provided direction.
     /// The arrow slightly overlaps the bubble by the border width so that there
     /// is no visible gap between the two layers.
@@ -94,7 +94,7 @@ final class HoundInfoBubble: HoundView {
             }
         }
     }
-
+    
     // MARK: - Main
     
     /// Creates a bubble with configurable content and arrow direction.
@@ -115,7 +115,11 @@ final class HoundInfoBubble: HoundView {
         arrowView.borderColor = style.borderColor
         arrowView.direction = direction
         
-        setupGeneratedViews()
+        // Updating the border width after the initial setupGeneratedViews call in
+        // `HoundView` means the arrow constraints were created using the default
+        // border width of `0`. Re‑apply the arrow constraints so the arrow is
+        // positioned correctly relative to the new border.
+        applyArrowConstraints(for: direction)
     }
     
     required init?(coder: NSCoder) {
@@ -139,7 +143,7 @@ final class HoundInfoBubble: HoundView {
     func hide(animated: Bool = true) {
         let removal = { self.removeFromSuperview() }
         guard animated else { return removal() }
-
+        
         UIView.animate(withDuration: 0.2, animations: { self.alpha = 0 }, completion: { _ in removal() })
     }
     
@@ -197,7 +201,7 @@ final class HoundInfoBubble: HoundView {
     func sizeFitting(maxWidth: CGFloat, minWidth: CGFloat, aspectRatio: CGFloat) -> CGSize {
         var width = min(maxWidth, contentWidth())
         width = max(width, minWidth)
-
+        
         var height = contentHeight(forWidth: width)
         while width / height > aspectRatio && width > minWidth {
             width = max(minWidth, width - 10.0)
@@ -205,7 +209,7 @@ final class HoundInfoBubble: HoundView {
         }
         return CGSize(width: width, height: height)
     }
-
+    
     /// Adjusts the horizontal/vertical offset for the arrow while keeping it
     /// inside the bounds of the bubble.
     func setArrowOffset(_ offset: CGFloat) {
@@ -239,7 +243,7 @@ private final class ArrowView: HoundView {
             arrowLayer.strokeColor = borderColor?.cgColor
         }
     }
-
+    
     override var borderWidth: Double {
         get { Double(arrowLayer.lineWidth) }
         set {

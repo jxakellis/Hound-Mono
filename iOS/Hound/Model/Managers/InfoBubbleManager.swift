@@ -130,14 +130,15 @@ final class InfoBubbleManager {
 
         bubble.snp.makeConstraints { make in
             make.width.equalTo(width)
-            make.left.equalTo(bubbleLeft)
+            make.left.equalToSuperview().offset(bubbleLeft)
             if willPlaceBelow {
                 // Bubble sits BELOW the target; arrow should be on TOP edge pointing UP.
-                make.top.equalTo(anchorFrame.maxY + Constant.Constraint.Spacing.absoluteVertInset)
+                make.top.equalToSuperview().offset(anchorFrame.maxY + Constant.Constraint.Spacing.absoluteVertInset)
             }
             else {
                 // Bubble sits ABOVE the target; arrow should be on BOTTOM edge pointing DOWN.
-                make.bottom.equalTo(anchorFrame.minY - Constant.Constraint.Spacing.absoluteVertInset)
+                let top = anchorFrame.minY - Constant.Constraint.Spacing.absoluteVertInset - height
+                make.top.equalToSuperview().offset(top)
             }
         }
         
@@ -223,12 +224,13 @@ final class InfoBubbleManager {
         
         current.bubble.snp.remakeConstraints { make in
             make.width.equalTo(width)
-            make.left.equalTo(bubbleLeft)
+            make.left.equalToSuperview().offset(bubbleLeft)
             if willPlaceBelow {
-                make.top.equalTo(anchorFrame.maxY + Constant.Constraint.Spacing.absoluteVertInset)
+                make.top.equalToSuperview().offset(anchorFrame.maxY + Constant.Constraint.Spacing.absoluteVertInset)
             }
             else {
-                make.bottom.equalTo(anchorFrame.minY - Constant.Constraint.Spacing.absoluteVertInset)
+                let top = anchorFrame.minY - Constant.Constraint.Spacing.absoluteVertInset - height
+                make.top.equalToSuperview().offset(top)
             }
         }
         
