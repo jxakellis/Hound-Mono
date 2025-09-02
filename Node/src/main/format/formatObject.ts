@@ -76,7 +76,7 @@ function formatEmail(email?: string): string | undefined {
 
   let userEmail = formatUnknownString(email, maximumEmailLengthWithAngleBrackets);
 
-  if (userEmail === undefined || userEmail == null) {
+  if (userEmail === undefined || userEmail === null) {
     return undefined;
   }
 

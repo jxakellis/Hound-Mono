@@ -21,7 +21,7 @@ async function upsertTransactionIfValid(
 ): Promise<void> {
   // https://developer.apple.com/documentation/appstoreservernotifications/jwstransactiondecodedpayload
   // appAccountToken; A UUID that associates the transaction with a user on your own service. If your app doesn’t provide an appAccountToken, this string is empty. For more information, see appAccountToken(_:).
-  // autoRenewStatus; The product identifier of the subscription that will renew when the current subscription expires. autoRenewProductId == productId when a subscription is created
+  // autoRenewStatus; The product identifier of the subscription that will renew when the current subscription expires. autoRenewProductId === productId when a subscription is created
   // autoRenewStatus; The renewal status for an auto-renewable subscription.
   // bundleId; The bundle identifier of the app.
   // environment; The server environment, either Sandbox or Production.

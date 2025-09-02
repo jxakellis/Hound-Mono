@@ -14,7 +14,7 @@ function parseFormData(req: express.Request, res: express.Response, next: expres
     extended: true,
     limit: '4mb',
   })(req, res, (error) => {
-    if (error != null) {
+    if (error !== null && error !== undefined) {
       const houndError = new HoundError(
         'Unable to parse form data',
         parseFormData,
@@ -31,7 +31,7 @@ function parseJSON(req: express.Request, res: express.Response, next: express.Ne
   express.json({
     limit: '4mb',
   })(req, res, (error) => {
-    if (error != null) {
+    if (error !== null && error !== undefined) {
       const houndError = new HoundError(
         'Unable to parse json',
         parseJSON,

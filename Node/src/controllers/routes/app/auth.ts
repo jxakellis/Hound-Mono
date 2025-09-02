@@ -52,7 +52,7 @@ async function handleThirdPartyLogin(
       user = await getPublicUserForAppleSub(databaseConnection, identity.sub);
     }
 
-    if (user === undefined) {
+    if (user === undefined || user === null) {
       throw new HoundError('User not found or permission denied', handleThirdPartyLogin, ERROR_CODES.PERMISSION.NO.USER);
     }
 

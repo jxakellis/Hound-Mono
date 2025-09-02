@@ -34,7 +34,7 @@ async function validateAndAttachLog(req: express.Request, res: express.Response,
     masterUnvalidatedDict.forEach((unauthNewLogDict) => {
       const logUUID = formatUnknownString(unauthNewLogDict['logUUID']);
 
-      if (logUUID === undefined || logUUID == null) {
+      if (logUUID === undefined || logUUID === null) {
         // If logUUID is missing, the log body wasn't provided
         res.locals.hound.unauthenticated.unauthLogsDict.push(unauthNewLogDict);
         return;
