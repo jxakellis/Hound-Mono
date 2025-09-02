@@ -558,9 +558,20 @@ final class PresentationManager {
             HoundLogger.general.debug("PresentationManager.presentNext: queue empty \(queue)")
             return
         }
-        guard currentPresentedViewController == nil else {
-            HoundLogger.general.debug("PresentationManager.presentNext: already presenting \(currentPresentedViewController.debugDescription)")
-            return
+        if let current = currentPresentedViewController {
+            // If the currently tracked view controller no longer has a presenter
+            // and its view has been detached from the window hierarchy, then it
+            // has effectively been dismissed without notifying the presentation
+            // manager. Clear it out so the queue can continue.
+            if current.presentingViewController == nil,
+               current.viewIfLoaded?.window == nil,
+               current.parent == nil {
+                HoundLogger.general.debug("PresentationManager.presentNext: clearing stale currentPresentedViewController \(current.debugDescription)")
+                currentPresentedViewController = nil
+            } else {
+                HoundLogger.general.debug("PresentationManager.presentNext: already presenting \(current.debugDescription)")
+                return
+            }
         }
         guard let presenter = presenterStack.last,
               presenter.isBeingPresented == false,
