@@ -40,6 +40,8 @@ final class HoundInfoBubble: HoundView {
     private let textLabel: HoundLabel = {
         let label = HoundLabel()
         label.numberOfLines = 0
+        label.font = Constant.Visual.Font.secondaryRegularLabel
+        label.textAlignment = .center
         return label
     }()
     
@@ -55,6 +57,7 @@ final class HoundInfoBubble: HoundView {
         bottom: Constant.Constraint.Spacing.absoluteVertInset,
         right: Constant.Constraint.Spacing.absoluteHoriInset
     )
+    private var arrowOffsetConstraint: Constraint?
     
     // MARK: - Main
     
@@ -92,37 +95,25 @@ final class HoundInfoBubble: HoundView {
         super.setupConstraints()
         
         textLabel.snp.makeConstraints { make in
-            make.left.equalToSuperview().inset(contentInsets.left)
-            make.right.equalToSuperview().inset(contentInsets.right)
-            switch direction {
-            case .down:
-                make.top.equalToSuperview().inset(contentInsets.top + Constant.Visual.Layer.defaultCornerRadius)
-                make.bottom.equalToSuperview().inset(contentInsets.bottom)
-            case .up:
-                make.top.equalToSuperview().inset(contentInsets.top)
-                make.bottom.equalToSuperview().inset(contentInsets.bottom + Constant.Visual.Layer.defaultCornerRadius)
-            case .left, .right:
-                make.top.equalToSuperview().inset(contentInsets.top)
-                make.bottom.equalToSuperview().inset(contentInsets.bottom)
-            }
+            make.edges.equalToSuperview().inset(contentInsets)
         }
         
         arrowView.snp.makeConstraints { make in
             switch direction {
             case .down:
                 make.top.equalToSuperview()
-                make.centerX.equalToSuperview()
+                arrowOffsetConstraint = make.centerX.equalToSuperview().constraint
                 make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius * 2, height: Constant.Visual.Layer.defaultCornerRadius))
             case .up:
                 make.bottom.equalToSuperview()
-                make.centerX.equalToSuperview()
+                arrowOffsetConstraint = make.centerX.equalToSuperview().constraint
                 make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius * 2, height: Constant.Visual.Layer.defaultCornerRadius))
             case .left:
-                make.centerY.equalToSuperview()
+                arrowOffsetConstraint = make.centerY.equalToSuperview().constraint
                 make.right.equalToSuperview()
                 make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius, height: Constant.Visual.Layer.defaultCornerRadius * 2))
             case .right:
-                make.centerY.equalToSuperview()
+                arrowOffsetConstraint = make.centerY.equalToSuperview().constraint
                 make.left.equalToSuperview()
                 make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius, height: Constant.Visual.Layer.defaultCornerRadius * 2))
             }
@@ -130,41 +121,45 @@ final class HoundInfoBubble: HoundView {
     }
     
     // MARK: - Sizing Helpers
-
-     /// Returns the total height for the bubble given a desired width.
-     /// Accounts for content insets and the arrow direction.
-     func contentHeight(forWidth width: CGFloat) -> CGFloat {
-         let labelWidth = width - contentInsets.left - contentInsets.right
-         let labelSize = textLabel.sizeThatFits(CGSize(width: labelWidth, height: .greatestFiniteMagnitude))
-         var height = labelSize.height + contentInsets.top + contentInsets.bottom
-         switch direction {
-         case .up, .down:
-             height += Constant.Visual.Layer.defaultCornerRadius
-         case .left, .right:
-             break
-         }
-         return height
-     }
-
-     /// Returns the width required to display the text without wrapping.
-     func contentWidth() -> CGFloat {
-         let labelSize = textLabel.sizeThatFits(CGSize(width: .greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
-         return labelSize.width + contentInsets.left + contentInsets.right
-     }
-
+    
+    /// Returns the total height for the bubble given a desired width.
+    /// Accounts for content insets and the arrow direction.
+    func contentHeight(forWidth width: CGFloat) -> CGFloat {
+        let labelWidth = width - contentInsets.left - contentInsets.right
+        let labelSize = textLabel.sizeThatFits(CGSize(width: labelWidth, height: .greatestFiniteMagnitude))
+        var height = labelSize.height + contentInsets.top + contentInsets.bottom
+        switch direction {
+        case .up, .down:
+            height += Constant.Visual.Layer.defaultCornerRadius
+        case .left, .right:
+            break
+        }
+        return height
+    }
+    
+    /// Returns the width required to display the text without wrapping.
+    func contentWidth() -> CGFloat {
+        let labelSize = textLabel.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude))
+        return labelSize.width + contentInsets.left + contentInsets.right
+    }
+    
     /// Calculates a size for the bubble that fits the provided constraints while
     /// attempting to respect an aspect ratio of width to height. The resulting
     /// width will always fall within the passed in min and max bounds.
     func sizeFitting(maxWidth: CGFloat, minWidth: CGFloat, aspectRatio: CGFloat) -> CGSize {
         var width = min(maxWidth, contentWidth())
         width = max(width, minWidth)
-
+        
         var height = contentHeight(forWidth: width)
         while width / height > aspectRatio && width > minWidth {
             width = max(minWidth, width - 10.0)
             height = contentHeight(forWidth: width)
         }
         return CGSize(width: width, height: height)
+    }
+    
+    func setArrowOffset(_ offset: CGFloat) {
+        arrowOffsetConstraint?.update(offset: offset)
     }
 }
 

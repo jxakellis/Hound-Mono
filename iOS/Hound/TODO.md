@@ -14,6 +14,7 @@ API SCHEMA FORMAT CHANGES
 TRANSACTION LINKING LOGIC REWORK
 API CALLS RETURN UPDATED/CREATED OBJECT
 API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
+INFO BUBBLES FOR NEW FEATURES
 
 # TEST
 -  BUG if you create a new account transacitons dont link (thats expected), however if you create a new family for a same account, only some link
@@ -29,7 +30,6 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
     - update dog then CRUD some of its logs/reminders/triggers. make sure it all updates
     
 # WIP
-- INFO BUBBLES FOR NEW FEATURES
 
 ---
 

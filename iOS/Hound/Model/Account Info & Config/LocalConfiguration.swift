@@ -218,6 +218,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue) {
             if let ids = any as? [String] {
                 LocalConfiguration.localShownInfoBubbleIdentifiers = Set(ids)
+                LocalConfiguration.localShownInfoBubbleIdentifiers = Set()
             }
             else {
                 HoundLogger.general.error("LocalConfiguration.retrieve: localShownInfoBubbleIdentifiers exists but is not a [String]")

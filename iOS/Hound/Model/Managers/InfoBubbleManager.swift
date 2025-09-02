@@ -6,8 +6,8 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-import UIKit
 import SnapKit
+import UIKit
 
 final class InfoBubbleManager {
     enum Identifier: String {
@@ -83,7 +83,14 @@ final class InfoBubbleManager {
                 break
             }
         }
-        
+
+        rootView.layoutIfNeeded()
+
+        let bubbleCenterX = bubble.frame.midX
+        let arrowOffset = anchorFrame.midX - bubbleCenterX
+        let maxOffset = width / 2.0 - Constant.Visual.Layer.defaultCornerRadius
+        bubble.setArrowOffset(min(max(arrowOffset, -maxOffset), maxOffset))
+
         rootView.layoutIfNeeded()
         UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
             bubble.alpha = 1.0

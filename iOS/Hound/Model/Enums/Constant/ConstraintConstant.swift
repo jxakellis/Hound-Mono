@@ -8,8 +8,8 @@
 
 import Foundation
 
-fileprivate let maxScaleFactor = 1.3
-fileprivate let screenWidth = 414.0
+private let maxScaleFactor = 1.3
+private let screenWidth = 414.0
 
 public enum ConstraintConstant {
     enum Spacing {
