@@ -21,7 +21,25 @@ final class InfoBubbleManager {
         }
     }
     
-    private static var current: (id: Identifier, bubble: HoundInfoBubble)?
+    enum DismissBehavior {
+        case tapAnywhere
+        case tapBubble
+        case none
+    }
+
+    private final class PassthroughTapGestureRecognizer: UITapGestureRecognizer, UIGestureRecognizerDelegate {
+        override init(target: Any?, action: Selector?) {
+            super.init(target: target, action: action)
+            cancelsTouchesInView = false
+            delegate = self
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+            true
+        }
+    }
+
+    private static var current: (id: Identifier, bubble: HoundInfoBubble, gesture: UITapGestureRecognizer?)?
     
     static func hasShown(_ id: Identifier) -> Bool {
         LocalConfiguration.localShownInfoBubbleIdentifiers.contains(id.rawValue)
@@ -35,15 +53,15 @@ final class InfoBubbleManager {
     
     /// Show an info bubble if the identifier has not been displayed before.
     /// Calling this multiple times for the same identifier will only show once.
-    static func showIfNeeded(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style) {
+    static func showIfNeeded(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style, dismiss: DismissBehavior = .tapBubble) {
         guard hasShown(id) == false else { return }
-        show(id, for: targetView, style: style)
+        show(id, for: targetView, style: style, dismiss: dismiss)
     }
 
     /// Present an info bubble anchored to the supplied view. If another bubble is
     /// already visible it will be hidden first so only one bubble is onscreen at
     /// a time.
-    private static func show(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style) {
+    private static func show(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style, dismiss: DismissBehavior) {
         hide(animated: false) // ensure any previous bubble is removed
         guard let rootView = targetView.window ?? UIApplication.keyWindow else { return }
         
@@ -112,11 +130,23 @@ final class InfoBubbleManager {
         UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
             bubble.alpha = 1.0
         }
-        
-        let tap = UITapGestureRecognizer(target: self, action: #selector(didTapBubble))
-        bubble.addGestureRecognizer(tap)
 
-        current = (id, bubble)
+        var gesture: UITapGestureRecognizer?
+
+        switch dismiss {
+        case .tapAnywhere:
+            let tap = PassthroughTapGestureRecognizer(target: self, action: #selector(didTapBubble))
+            rootView.addGestureRecognizer(tap)
+            gesture = tap
+        case .tapBubble:
+            let tap = PassthroughTapGestureRecognizer(target: self, action: #selector(didTapBubble))
+            bubble.addGestureRecognizer(tap)
+            gesture = tap
+        case .none:
+            break
+        }
+
+        current = (id, bubble, gesture)
     }
 
     @objc private static func didTapBubble(_ gesture: UITapGestureRecognizer) {
@@ -129,6 +159,9 @@ final class InfoBubbleManager {
     static func hide(_ id: Identifier? = nil, animated: Bool = true) {
         guard let current = current else { return }
         if let id = id, current.id != id { return }
+        if let gesture = current.gesture {
+            gesture.view?.removeGestureRecognizer(gesture)
+        }
         current.bubble.hide(animated: animated)
         self.current = nil
     }

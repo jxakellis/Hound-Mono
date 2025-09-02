@@ -249,6 +249,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                                 .logDoubleTapToLike,
                                 for: cell.containerView,
                                 style: .blue,
+                                dismiss: .tapAnywhere
                             )
                         }
                         return
