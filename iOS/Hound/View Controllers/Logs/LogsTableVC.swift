@@ -237,19 +237,18 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         guard let userId = UserInformation.userId else { return }
         guard !allLogsGroupedByDate.isEmpty else { return }
         guard InfoBubbleManager.hasShown(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName)) == false else {
-            InfoBubbleManager.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: true)
+//            InfoBubbleManager.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: true)
             return
         }
         
         // make it show up after a tiny delay
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
             guard let self = self else { return }
             var inspected = 0
             for (sectionIndex, section) in self.allLogsGroupedByDate.enumerated() {
                 for (rowIndex, element) in section.enumerated() {
                     let (_, log) = element
-                    // TODO TEMP
-                    if true || log.logCreatedBy != userId {
+                    if log.logCreatedBy != userId {
                         
                         let familyMemberName = FamilyInformation
                             .findFamilyMember(userId: log.logCreatedBy)?
