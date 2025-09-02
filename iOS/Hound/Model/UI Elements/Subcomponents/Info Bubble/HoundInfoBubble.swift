@@ -9,7 +9,10 @@
 import SnapKit
 import UIKit
 
+/// Small bubble style popover that can optionally display a directional arrow.
+/// The bubble is designed to be lightweight and reusable across the app.
 final class HoundInfoBubble: HoundView {
+    /// Direction the arrow protrudes from the bubble.
     enum ArrowDirection {
         case up
         case down
@@ -50,7 +53,7 @@ final class HoundInfoBubble: HoundView {
     // MARK: - Properties
     
     private let style: Style
-    private let direction: ArrowDirection
+    private(set) var direction: ArrowDirection
     private let contentInsets = UIEdgeInsets(
         top: Constant.Constraint.Spacing.absoluteVertInset,
         left: Constant.Constraint.Spacing.absoluteHoriInset,
@@ -59,8 +62,38 @@ final class HoundInfoBubble: HoundView {
     )
     private var arrowOffsetConstraint: Constraint?
     
+    private var arrowSizeUpDown: CGSize { .init(width: Constant.Visual.Layer.defaultCornerRadius * 2,
+                                                height: Constant.Visual.Layer.defaultCornerRadius) }
+    private var arrowSizeLeftRight: CGSize { .init(width: Constant.Visual.Layer.defaultCornerRadius,
+                                                   height: Constant.Visual.Layer.defaultCornerRadius * 2) }
+
+    private func applyArrowConstraints(for direction: ArrowDirection) {
+        arrowView.snp.remakeConstraints { make in
+            switch direction {
+            case .down:
+                make.top.equalTo(self.snp.bottom)
+                arrowOffsetConstraint = make.centerX.equalToSuperview().constraint
+                make.size.equalTo(arrowSizeUpDown)
+            case .up:
+                make.bottom.equalTo(self.snp.top)
+                arrowOffsetConstraint = make.centerX.equalToSuperview().constraint
+                make.size.equalTo(arrowSizeUpDown)
+            case .left:
+                make.right.equalTo(self.snp.left)
+                arrowOffsetConstraint = make.centerY.equalToSuperview().constraint
+                make.size.equalTo(arrowSizeLeftRight)
+            case .right:
+                make.left.equalTo(self.snp.right)
+                arrowOffsetConstraint = make.centerY.equalToSuperview().constraint
+                make.size.equalTo(arrowSizeLeftRight)
+            }
+        }
+    }
+
+    
     // MARK: - Main
     
+    /// Creates a bubble with configurable content and arrow direction.
     init(text: String, style: Style, direction: ArrowDirection = .down) {
         self.style = style
         self.direction = direction
@@ -85,6 +118,27 @@ final class HoundInfoBubble: HoundView {
         fatalError("NIB/Storyboard is not supported")
     }
     
+    // MARK: - Functions
+    
+    /// Changes the arrow direction and updates constraints accordingly.
+    /// Safe to call after the view is added; preserves arrow offset anchor axis.
+    func setDirection(_ newDirection: ArrowDirection) {
+        guard direction != newDirection else { return }
+        direction = newDirection
+        arrowView.direction = newDirection
+        applyArrowConstraints(for: newDirection)
+        setNeedsLayout()
+        layoutIfNeeded()
+    }
+    
+    /// Removes the bubble from its superview, optionally animating the fade out.
+    func hide(animated: Bool = true) {
+        let removal = { self.removeFromSuperview() }
+        guard animated else { return removal() }
+
+        UIView.animate(withDuration: 0.2, animations: { self.alpha = 0 }, completion: { _ in removal() })
+    }
+    
     // MARK: - Setup Elements
     
     override func addSubViews() {
@@ -100,26 +154,7 @@ final class HoundInfoBubble: HoundView {
             make.edges.equalToSuperview().inset(contentInsets)
         }
         
-        arrowView.snp.makeConstraints { make in
-            switch direction {
-            case .down:
-                make.top.equalTo(self.snp.bottom)
-                arrowOffsetConstraint = make.centerX.equalToSuperview().constraint
-                make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius * 2, height: Constant.Visual.Layer.defaultCornerRadius))
-            case .up:
-                make.bottom.equalTo(self.snp.top)
-                arrowOffsetConstraint = make.centerX.equalToSuperview().constraint
-                make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius * 2, height: Constant.Visual.Layer.defaultCornerRadius))
-            case .left:
-                arrowOffsetConstraint = make.centerY.equalToSuperview().constraint
-                make.right.equalTo(self.snp.left)
-                make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius, height: Constant.Visual.Layer.defaultCornerRadius * 2))
-            case .right:
-                arrowOffsetConstraint = make.centerY.equalToSuperview().constraint
-                make.left.equalTo(self.snp.right)
-                make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius, height: Constant.Visual.Layer.defaultCornerRadius * 2))
-            }
-        }
+        applyArrowConstraints(for: direction)
     }
     
     // MARK: - Sizing Helpers
@@ -158,7 +193,7 @@ final class HoundInfoBubble: HoundView {
     func sizeFitting(maxWidth: CGFloat, minWidth: CGFloat, aspectRatio: CGFloat) -> CGSize {
         var width = min(maxWidth, contentWidth())
         width = max(width, minWidth)
-        
+
         var height = contentHeight(forWidth: width)
         while width / height > aspectRatio && width > minWidth {
             width = max(minWidth, width - 10.0)
@@ -166,14 +201,25 @@ final class HoundInfoBubble: HoundView {
         }
         return CGSize(width: width, height: height)
     }
-    
+
+    /// Adjusts the horizontal/vertical offset for the arrow while keeping it
+    /// inside the bounds of the bubble.
     func setArrowOffset(_ offset: CGFloat) {
-        arrowOffsetConstraint?.update(offset: offset)
+        let maxOffset: CGFloat
+        switch direction {
+        case .up, .down:
+            maxOffset = (bounds.width / 2) - Constant.Visual.Layer.defaultCornerRadius
+        case .left, .right:
+            maxOffset = (bounds.height / 2) - Constant.Visual.Layer.defaultCornerRadius
+        }
+        let clampedOffset = max(-maxOffset, min(maxOffset, offset))
+        arrowOffsetConstraint?.update(offset: clampedOffset)
     }
 }
 
 // MARK: - ArrowView
 
+/// Simple view backed by a `CAShapeLayer` that draws the triangular arrow.
 private final class ArrowView: HoundView {
     var direction: HoundInfoBubble.ArrowDirection = .down {
         didSet { setNeedsLayout() }
@@ -185,15 +231,13 @@ private final class ArrowView: HoundView {
     
     override var borderColor: UIColor? {
         didSet {
-            layer.borderColor = borderColor?.cgColor
             arrowLayer.strokeColor = borderColor?.cgColor
         }
     }
-    
+
     override var borderWidth: Double {
-        get { super.borderWidth }
+        get { Double(arrowLayer.lineWidth) }
         set {
-            super.borderWidth = newValue
             arrowLayer.lineWidth = CGFloat(newValue)
         }
     }
@@ -204,6 +248,7 @@ private final class ArrowView: HoundView {
         super.init()
         backgroundColor = .clear
         layer.addSublayer(arrowLayer)
+        arrowLayer.lineJoin = .round
         borderWidth = HoundBorderStyle.borderLabel.borderWidth
         borderColor = HoundBorderStyle.borderLabel.borderColor
     }
@@ -225,17 +270,19 @@ private final class ArrowView: HoundView {
     private func path(for direction: HoundInfoBubble.ArrowDirection) -> UIBezierPath {
         switch direction {
         case .down:
-            let path = UIBezierPath()
-            path.move(to: CGPoint(x: 0, y: bounds.height))
-            path.addLine(to: CGPoint(x: bounds.width / 2, y: 0))
-            path.addLine(to: CGPoint(x: bounds.width, y: bounds.height))
-            path.close()
-            return path
-        case .up:
+            // Arrow tip points downward with base along the top edge
             let path = UIBezierPath()
             path.move(to: .zero)
             path.addLine(to: CGPoint(x: bounds.width / 2, y: bounds.height))
             path.addLine(to: CGPoint(x: bounds.width, y: 0))
+            path.close()
+            return path
+        case .up:
+            // Arrow tip points upward with base along the bottom edge
+            let path = UIBezierPath()
+            path.move(to: CGPoint(x: 0, y: bounds.height))
+            path.addLine(to: CGPoint(x: bounds.width / 2, y: 0))
+            path.addLine(to: CGPoint(x: bounds.width, y: bounds.height))
             path.close()
             return path
         case .left:

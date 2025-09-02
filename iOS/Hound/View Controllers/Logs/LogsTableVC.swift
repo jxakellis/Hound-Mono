@@ -220,34 +220,34 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         DispatchQueue.main.async { [self] in
             // Capture self strongly; the refresh should complete even if VC is being dismissed
             refreshVisibleCells()
-            // showLogDoubleTapToLikeInfoBubbleIfNeeded()
+            showLogDoubleTapToLikeInfoBubbleIfNeeded()
         }
     }
 
-//    private func showLogDoubleTapToLikeInfoBubbleIfNeeded() {
-//        guard let userId = UserInformation.userId else { return }
-//        guard !allLogsGroupedByDate.isEmpty else { return }
-//
-//        var inspected = 0
-//        for (sectionIndex, section) in allLogsGroupedByDate.enumerated() {
-//            for (rowIndex, element) in section.enumerated() {
-//                let (_, log) = element
-//                if true || log.logCreatedBy != userId {
-//                    let indexPath = IndexPath(row: rowIndex, section: sectionIndex)
-//                    if let cell = tableView.cellForRow(at: indexPath) as? LogTVC {
-//                        InfoBubbleManager.showIfNeeded(
-//                            .logDoubleTapToLike,
-//                            for: cell.containerView,
-//                            style: .blue
-//                        )
-//                    }
-//                    return
-//                }
-//                inspected += 1
-//                if inspected >= 3 { return }
-//            }
-//        }
-//    }
+    private func showLogDoubleTapToLikeInfoBubbleIfNeeded() {
+        guard let userId = UserInformation.userId else { return }
+        guard !allLogsGroupedByDate.isEmpty else { return }
+
+        var inspected = 0
+        for (sectionIndex, section) in allLogsGroupedByDate.enumerated() {
+            for (rowIndex, element) in section.enumerated() {
+                let (_, log) = element
+                if true || log.logCreatedBy != userId {
+                    let indexPath = IndexPath(row: rowIndex, section: sectionIndex)
+                    if let cell = tableView.cellForRow(at: indexPath) as? LogTVC {
+                        InfoBubbleManager.showIfNeeded(
+                            .logDoubleTapToLike,
+                            for: cell.containerView,
+                            style: .blue,
+                        )
+                    }
+                    return
+                }
+                inspected += 1
+                if inspected >= 3 { return }
+            }
+        }
+    }
 
     func scrollToTop(animated: Bool) {
         guard let referenceContentOffsetY = referenceContentOffsetY else { return }

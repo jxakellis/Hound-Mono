@@ -47,14 +47,14 @@ final class InfoBubbleManager {
         let anchorFrame = targetView.convert(targetView.bounds, to: rootView)
         let spaceAbove = anchorFrame.minY
         let spaceBelow = rootView.bounds.height - anchorFrame.maxY
-        let direction: HoundInfoBubble.ArrowDirection = (spaceBelow >= spaceAbove) ? .down : .up
         
         markShown(id)
         
-        let bubble = HoundInfoBubble(text: text, style: style, direction: direction)
+        // Create with a provisional direction; we’ll set the final direction after measuring.
+        let bubble = HoundInfoBubble(text: text, style: style, direction: .up)
         bubble.alpha = 0.0
         rootView.addSubview(bubble)
-        
+
         let maxAllowedWidth = min(
             Constant.Constraint.InfoBubble.maxWidth,
             rootView.bounds.width - Constant.Constraint.Spacing.absoluteHoriInset * 2.0
@@ -64,23 +64,28 @@ final class InfoBubbleManager {
             minWidth: Constant.Constraint.InfoBubble.minWidth,
             aspectRatio: Constant.Constraint.InfoBubble.aspectRatio
         )
-        let width = size.width
+        let width  = size.width
+        let height = size.height
+
+        // Decide placement using actual height + inset.
+        let willPlaceBelow = (spaceBelow >= (height + Constant.Constraint.Spacing.absoluteVertInset))
+        let finalDirection: HoundInfoBubble.ArrowDirection = willPlaceBelow ? .up : .down
+        bubble.setDirection(finalDirection)
         
         let centerX = min(
             max(anchorFrame.midX, width / 2.0 + Constant.Constraint.Spacing.absoluteHoriInset),
             rootView.bounds.width - width / 2.0 - Constant.Constraint.Spacing.absoluteHoriInset
         )
-        
+
         bubble.snp.makeConstraints { make in
             make.width.equalTo(width)
             make.centerX.equalTo(centerX)
-            switch direction {
-            case .down:
+            if willPlaceBelow {
+                // Bubble sits BELOW the target; arrow should be on TOP edge pointing UP.
                 make.top.equalTo(anchorFrame.maxY + Constant.Constraint.Spacing.absoluteVertInset)
-            case .up:
+            } else {
+                // Bubble sits ABOVE the target; arrow should be on BOTTOM edge pointing DOWN.
                 make.bottom.equalTo(anchorFrame.minY - Constant.Constraint.Spacing.absoluteVertInset)
-            case .left, .right:
-                break
             }
         }
 
@@ -88,7 +93,12 @@ final class InfoBubbleManager {
 
         let bubbleCenterX = bubble.frame.midX
         let arrowOffset = anchorFrame.midX - bubbleCenterX
-        let maxOffset = width / 2.0 - Constant.Visual.Layer.defaultCornerRadius
+
+        // Keep the arrow away from rounded corners a bit more to avoid clipping.
+        // If you have concrete values on the bubble for arrow width/padding, use them here.
+        let edgeClearance = Constant.Visual.Layer.defaultCornerRadius + 8.0
+        let maxOffset = (width / 2.0) - edgeClearance
+
         bubble.setArrowOffset(min(max(arrowOffset, -maxOffset), maxOffset))
 
         rootView.layoutIfNeeded()
