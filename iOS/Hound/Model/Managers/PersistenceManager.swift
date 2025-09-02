@@ -15,7 +15,7 @@ enum PersistenceManager {
     /// Sometimes when the app is launchniong, it calls didEnterBackground, which causes us to save our UserDefaults even before we've loaded them
     private static var hasLoadedUserDefault: Bool = false
     /// Called by App or Scene Delegate when setting up in didFinishLaunchingWithOptions, can be either the first time setup or a recurring setup (i.e. not the app isnt being opened for the first time)
-    static func loadUserDefaults() {
+    static func loadAllUserDefaults() {
         // MARK: Log Launch
 
         HoundLogger.general.debug("\n-----Device Info-----\n Model: \(UIDevice.current.model) \n Name: \(UIDevice.current.name) \n System Name: \(UIDevice.current.systemName) \n System Version: \(UIDevice.current.systemVersion)")
@@ -57,21 +57,33 @@ enum PersistenceManager {
         OfflineModeManager.retrieve()
         hasLoadedUserDefault = true
     }
-
-    private static var mostRecentBackgroundEntry = Date()
-    /// Called by App or Scene Delegate when entering the background, used to save information, can be called when terminating for a slightly modifed case.
-    static func didEnterBackground(isTerminating: Bool) {
-        guard mostRecentBackgroundEntry.distance(to: Date()) >= 1 else {
-            // don't save more than once per second
-            return
-        }
+    
+    private static var mostRecentPersist: Date?
+    static func persistAllUserDefaults() {
         guard hasLoadedUserDefault else {
             return
         }
+        if let mostRecentPersist = mostRecentPersist, mostRecentPersist.distance(to: Date()) <= 1 {
+            // don't save more than once per second
+            return
+        }
+        mostRecentPersist = Date()
         
-        mostRecentBackgroundEntry = Date()
-        // MARK: Loud Notifications and Silent Audio
-
+        GlobalTypes.persist()
+        AuthManager.persist()
+        UserInformation.persist()
+        FamilyInformation.persist()
+        UserConfiguration.persist()
+        LocalConfiguration.persist()
+        OfflineModeManager.persist()
+    }
+    
+    /// Called by App or Scene Delegate when entering the background, used to save information, can be called when terminating for a slightly modifed case.
+    static func didEnterBackground(isTerminating: Bool) {
+        guard hasLoadedUserDefault else {
+            return
+        }
+       
         // Check to see if the user is eligible for loud notifications
         // Don't check for enabled reminders, as client could be out of sync with server
         if UserConfiguration.isNotificationEnabled, UserConfiguration.isLoudNotificationEnabled {
@@ -87,14 +99,10 @@ enum PersistenceManager {
             }
         }
 
-        GlobalTypes.persist()
-        AuthManager.persist()
-        UserInformation.persist()
-        FamilyInformation.persist()
-        UserConfiguration.persist()
-        LocalConfiguration.persist()
-        OfflineModeManager.persist()
+        persistAllUserDefaults()
     }
+    
+    
 
     static func didBecomeActive() {
         // Scene must be active for synchronizeReminderAlarmQueueIfNeeded to work

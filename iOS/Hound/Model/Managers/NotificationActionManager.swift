@@ -152,6 +152,13 @@ enum NotificationActionManager {
                 default:
                     break
                 }
+                
+                // If the app remains in the background after this action, persist any
+                // changes made to models (e.g. dogManager) so they are not lost when
+                // the process is suspended by the system
+                if UIApplication.shared.applicationState != .active {
+                    PersistenceManager.persistAllUserDefaults()
+                }
 
                 completionHandler()
                 if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }

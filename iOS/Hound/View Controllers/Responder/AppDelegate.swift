@@ -20,7 +20,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         HoundLogger.lifecycle.debug("Application Did Finish Launching with Options")
         
         // MUST come first, as other things might rely on user defaults
-        PersistenceManager.loadUserDefaults()
+        PersistenceManager.loadAllUserDefaults()
         
         // Get InAppPurchaseManager to pre-load products
         InAppPurchaseManager.initialize()
