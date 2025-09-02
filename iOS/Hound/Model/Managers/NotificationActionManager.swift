@@ -16,55 +16,68 @@ enum NotificationActionManager {
         case reminderDismiss = "NOTIFICATION_ACTION_REMINDER_DISMISS"
         case logLike = "NOTIFICATION_ACTION_LOG_LIKE"
     }
+    private struct ActionDefinition {
+        let action: NotificationAction
+        let title: String
+        let options: UNNotificationActionOptions
+        let handler: (UNNotificationResponse, @escaping () -> Void) -> Void
+    }
+
+    private struct CategoryDefinition {
+        let identifier: String
+        let actions: [ActionDefinition]
+    }
 
     private static var handlers: [NotificationAction: (UNNotificationResponse, @escaping () -> Void) -> Void] = [:]
 
-    static func configure() {
-        let logNowAction = UNNotificationAction(
-            identifier: NotificationAction.reminderLogNow.rawValue,
-            title: "Log Now",
-            options: [.foreground]
-        )
-        let snoozeAction = UNNotificationAction(
-            identifier: NotificationAction.reminderSnooze.rawValue,
-            title: "Snooze",
-            options: []
-        )
-        let dismissAction = UNNotificationAction(
-            identifier: NotificationAction.reminderDismiss.rawValue,
-            title: "Dismiss",
-            options: [.destructive]
-        )
-        let likeAction = UNNotificationAction(
-            identifier: NotificationAction.logLike.rawValue,
-            title: "Like",
-            options: []
-        )
-
-        let reminderCategory = UNNotificationCategory(
+    private static let categoryDefinitions: [CategoryDefinition] = [
+        CategoryDefinition(
             identifier: "NOTIFICATION_CATEGORY_REMINDER",
-            actions: [logNowAction, snoozeAction, dismissAction],
-            intentIdentifiers: [],
-            options: []
-        )
-        let logCategory = UNNotificationCategory(
+            actions: [
+                ActionDefinition(action: .reminderLogNow, title: "Log Now", options: [.foreground]) { response, completion in
+                    handleReminderAction(.reminderLogNow, response: response, completionHandler: completion)
+                },
+                ActionDefinition(action: .reminderSnooze, title: "Snooze", options: []) { response, completion in
+                    handleReminderAction(.reminderSnooze, response: response, completionHandler: completion)
+                },
+                ActionDefinition(action: .reminderDismiss, title: "Dismiss", options: [.destructive]) { response, completion in
+                    handleReminderAction(.reminderDismiss, response: response, completionHandler: completion)
+                },
+            ]
+        ),
+        CategoryDefinition(
             identifier: "NOTIFICATION_CATEGORY_LOG_CREATED",
-            actions: [likeAction],
-            intentIdentifiers: [],
-            options: []
-        )
-        UNUserNotificationCenter.current().setNotificationCategories([reminderCategory, logCategory])
+            actions: [
+                ActionDefinition(action: .logLike, title: "Like", options: [], handler: handleLikeLog),
+            ]
+        ),
+    ]
 
-        handlers[.reminderLogNow] = { response, completion in
-            handleReminderAction(.reminderLogNow, response: response, completionHandler: completion)
+    static func configure() {
+        var categories: [UNNotificationCategory] = []
+        handlers.removeAll()
+
+        for categoryDefinition in categoryDefinitions {
+            let actions = categoryDefinition.actions.map { definition -> UNNotificationAction in
+                handlers[definition.action] = definition.handler
+                return UNNotificationAction(
+                    identifier: definition.action.rawValue,
+                    title: definition.title,
+                    options: definition.options
+                )
+            }
+
+            categories.append(
+                UNNotificationCategory(
+                    identifier: categoryDefinition.identifier,
+                    actions: actions,
+                    intentIdentifiers: [],
+                    options: []
+                )
+            )
         }
-        handlers[.reminderSnooze] = { response, completion in
-            handleReminderAction(.reminderSnooze, response: response, completionHandler: completion)
-        }
-        handlers[.reminderDismiss] = { response, completion in
-            handleReminderAction(.reminderDismiss, response: response, completionHandler: completion)
-        }
-        handlers[.logLike] = handleLikeLog
+
+        UNUserNotificationCenter.current().setNotificationCategories(Set(categories))
     }
 
     static func handle(response: UNNotificationResponse, completionHandler: @escaping () -> Void) {
@@ -154,7 +167,13 @@ enum NotificationActionManager {
 
             let tempLog = Log(logUUID: logUUID)
             LogsRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, log: tempLog) { fetchedLog, responseStatus, _ in
-                guard responseStatus != .failureResponse, let fetchedLog = fetchedLog else {
+                guard responseStatus != .failureResponse, let fetchedLog = fetchedLog, let userId = UserInformation.userId else {
+                    completionHandler()
+                    if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+                    return
+                }
+                
+                guard !fetchedLog.likedByUserIds.contains(userId) else {
                     completionHandler()
                     if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
                     return

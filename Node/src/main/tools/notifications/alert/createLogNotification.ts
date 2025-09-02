@@ -49,7 +49,8 @@ async function createLogNotification(
     // Maximum possible length of message: 8 (raw) + 34 (variable) + 32 (variable) = 74 ( <= ALERT_BODY_LIMIT )
     const alertBody = `${abbreviatedFullName} logged ${formattedLogAction}`;
 
-    const customPayload = { dogUUID, logUUID };
+    // Include identifiers so the client can resolve the log when a notification action is taken.
+    const customPayload: { dogUUID: string; logUUID: string } = { dogUUID, logUUID };
 
     // we now have the messages and can send our APN
     sendNotificationForAllFamilyExcludingUser(
