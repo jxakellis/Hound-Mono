@@ -141,10 +141,12 @@ final class HoundInfoBubble: HoundView {
     
     /// Removes the bubble from its superview, optionally animating the fade out.
     func hide(animated: Bool = true) {
-        let removal = { self.removeFromSuperview() }
-        guard animated else { return removal() }
-        
-        UIView.animate(withDuration: 0.2, animations: { self.alpha = 0 }, completion: { _ in removal() })
+        let removal: () -> Void = { [weak self] in self?.removeFromSuperview() }
+        guard animated else { removal(); return }
+
+        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+                       animations: { [weak self] in self?.alpha = 0 },
+                       completion: { _ in removal() })
     }
     
     // MARK: - Setup Elements

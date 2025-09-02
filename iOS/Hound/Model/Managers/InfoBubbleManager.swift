@@ -62,9 +62,28 @@ final class InfoBubbleManager {
     }
     
     // Track the currently visible bubble along with the view it is anchored to so
-    // that we can reposition the bubble if the view moves (e.g. during
-    // scrolling).
-    private static var current: (id: Identifier, bubble: HoundInfoBubble, anchor: UIView, gesture: UITapGestureRecognizer?, placement: Placement)?
+    // that we can reposition the bubble if the view moves (e.g. during scrolling).
+    private final class ActiveBubble {
+        let id: Identifier
+        let bubble: HoundInfoBubble
+        weak var anchor: UIView?
+        let gesture: UITapGestureRecognizer?
+        let placement: Placement
+
+        init(id: Identifier,
+             bubble: HoundInfoBubble,
+             anchor: UIView,
+             gesture: UITapGestureRecognizer?,
+             placement: Placement) {
+            self.id = id
+            self.bubble = bubble
+            self.anchor = anchor
+            self.gesture = gesture
+            self.placement = placement
+        }
+    }
+
+    private static var current: ActiveBubble?
     
     static func hasShown(_ id: Identifier) -> Bool {
         LocalConfiguration.localShownInfoBubbleIdentifiers.contains(id.key)
@@ -139,21 +158,29 @@ final class InfoBubbleManager {
             break
         }
         
-        current = (id, bubble, targetView, gesture, placement)
+        current = ActiveBubble(id: id,
+                               bubble: bubble,
+                               anchor: targetView,
+                               gesture: gesture,
+                               placement: placement)
     }
-    
+
     /// Update the position of the current info bubble so it stays anchored to
     /// its target view. If the target view is no longer in a window, the bubble
     /// will be hidden.
     static func updatePosition(_ id: Identifier) {
         guard let current = current else { return }
-        guard current.id.key == id.key else { return }
-        guard let rootView = current.anchor.window ?? UIApplication.keyWindow else {
+        guard current.id == id else { return }
+        guard let anchor = current.anchor else {
             hide(animated: false)
             return
         }
-        
-        let anchorFrame = current.anchor.convert(current.anchor.bounds, to: rootView)
+        guard let rootView = anchor.window ?? UIApplication.keyWindow else {
+            hide(animated: false)
+            return
+        }
+
+        let anchorFrame = anchor.convert(anchor.bounds, to: rootView)
         
         // If the target view is no longer visible on screen (e.g. the cell has
         // been scrolled offscreen and reused for another log), hide the bubble
@@ -163,9 +190,9 @@ final class InfoBubbleManager {
             return
         }
         
-        let width = current.bubble.bounds.width
+        let width  = current.bubble.bounds.width
         let height = current.bubble.bounds.height
-        
+
         layoutBubble(current.bubble,
                      anchorFrame: anchorFrame,
                      rootView: rootView,
@@ -183,7 +210,7 @@ final class InfoBubbleManager {
     /// the bubble will only hide if it matches.
     static func hide(_ id: Identifier? = nil, animated: Bool = true) {
         guard let current = current else { return }
-        if let id = id, current.id.key != id.key { return }
+        if let id = id, current.id != id { return }
         if let gesture = current.gesture {
             gesture.view?.removeGestureRecognizer(gesture)
         }
