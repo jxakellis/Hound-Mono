@@ -79,6 +79,28 @@ const NOTIFICATION = {
       ALARM: 'NOTIFICATION_CATEGORY_REMINDER_ALARM',
     },
   },
+  // Future hierarchical naming scheme for notification categories. The server
+  // continues to emit values from CATEGORY for backwards compatibility with
+  // existing clients. CATEGORY_V2 provides a structured alternative that can be
+  // adopted once older clients are deprecated.
+  CATEGORY_V2: {
+    USER: {
+      TERMINATE: 'user.terminate',
+      KICKED: 'user.kicked',
+    },
+    FAMILY: {
+      JOIN: 'family.join',
+      LEAVE: 'family.leave',
+      LOCK: 'family.lock',
+    },
+    LOG: {
+      CREATED: 'log.created',
+      LIKED: 'log.liked',
+    },
+    REMINDER: {
+      ALARM: 'reminder.alarm',
+    },
+  },
 };
 
 const DURATION = {

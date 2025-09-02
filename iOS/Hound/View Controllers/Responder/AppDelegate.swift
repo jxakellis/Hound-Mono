@@ -103,30 +103,32 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             return
         }
         
-        guard let category = aps["category"].decodeAsString() else {
+        guard let categoryString = aps["category"].decodeAsString(),
+              let notificationCategory = NotificationCategory(identifier: categoryString) else {
             completionHandler(.noData)
             return
         }
-        
-        if category.contains("NOTIFICATION_CATEGORY_USER_KICKED") {
+
+        switch notificationCategory {
+        case .user(.kicked):
             // user was kicked from their family so we should back them into the server sync meny
             PersistenceManager.clearStorageToRejoinFamily()
             PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerFamilyIntroductionVC.self)
             completionHandler(.newData)
             return
-        }
-        else if category.contains("NOTIFICATION_CATEGORY_FAMILY") {
+
+        case .family:
             // family was updated so we should refresh the family
             MainTabBarController.shouldSilentlyRefreshFamily = true
             completionHandler(.newData)
             return
-        }
-        // Always refresh the dog manager when we recieve a log notification, as that means another user logged something.
-        // If we invoke on 'NOTIFICATION_CATEGORY_REMINDER' as well, then everytime a reminder triggers its alarm and a notification comes thru, it will cause a refresh. This will cause a weird interaction as we will be simultaneously showing an alert in app
-        else if category.contains("NOTIFICATION_CATEGORY_LOG") {
+
+        case let .log(logAction):
+            // Always refresh the dog manager when we recieve a log notification, as that means another user logged something.
+            // If we invoke on 'NOTIFICATION_CATEGORY_REMINDER' as well, then everytime a reminder triggers its alarm and a notification comes thru, it will cause a refresh. This will cause a weird interaction as we will be simultaneously showing an alert in app
             MainTabBarController.shouldSilentlyRefreshDogManager = true
             if application.applicationState == .active,
-               category.contains("NOTIFICATION_CATEGORY_LOG_CREATED") || category.contains("NOTIFICATION_CATEGORY_LOG_LIKED"),
+               (logAction == .created || logAction == .liked),
                let alert = aps["alert"] {
                 var bannerTitle: String?
                 var bannerSubtitle: String?
@@ -147,17 +149,16 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             }
             completionHandler(.newData)
             return
-        }
-        // if the notification is a reminder, then check to see if loud notification can be played
-        else if category.contains("NOTIFICATION_CATEGORY_REMINDER") {
-            // check to see if we have a reminderLastModified available to us
+
+        case .reminder:
+            // if the notification is a reminder, then check to see if loud notification can be played
             if let reminderLastModifiedString = userInfo["reminderLastModified"].decodeAsString(), let reminderLastModified = reminderLastModifiedString.formatISO8601IntoDate() {
                 if let previousDogManagerSynchronization = LocalConfiguration.previousDogManagerSynchronization, previousDogManagerSynchronization.distance(to: reminderLastModified) > 0 {
                     // If the reminder was modified after the last time we synced our whole dogManager, then that means our local reminder is out of date.
                     // This makes our local reminder untrustworthy. The server reminder could have been deleted (and we don't know), the server reminder could have been created (and we don't have it locally), or the server reminder could have had its timing changes (and our locally timing will be inaccurate).
                     // Therefore, we should refresh the dogManager to make sure we are up to date on important features of the reminder's state: create, delete, timing.
                     // Once everything is synced again, the alarm will be shown as expected.
-                    
+
                     // Note: we also individually refresh a reminder before immediately constructing its alertController for its alarm. This ensure, even if the user has notifications turned off (meaning this piece of code right here won't be executed), that the reminder they are being show is up to date.
                     MainTabBarController.shouldSilentlyRefreshDogManager = true
                 }
@@ -165,13 +166,16 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
                     MainTabBarController.shouldSilentlyRefreshDogManager = true
                 }
             }
-            
+
             AudioManager.playLoudNotification()
-            
+
             completionHandler(.newData)
             return
+
+        default:
+            break
         }
-        
+
         completionHandler(.noData)
     }
     

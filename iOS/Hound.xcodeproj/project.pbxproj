@@ -235,6 +235,7 @@
 		A2EB0F052E6629F300241A3D /* HoundInfoBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB0F042E6629F000241A3D /* HoundInfoBubble.swift */; };
 		A2EB0F082E66B20900241A3D /* InfoBubbleManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB0F072E66B20500241A3D /* InfoBubbleManager.swift */; };
 		A2EB0F0A2E6781EC00241A3D /* NotificationActionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB0F092E6781E800241A3D /* NotificationActionManager.swift */; };
+		A2EB0F0C2E67863500241A3D /* NotificationCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB0F0B2E67863300241A3D /* NotificationCategory.swift */; };
 		A2EB7A83285ACEE60063A3B9 /* SettingsSubscriptionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB7A81285ACEE60063A3B9 /* SettingsSubscriptionVC.swift */; };
 		A2EB7A84285ACEE60063A3B9 /* SettingsTierTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB7A82285ACEE60063A3B9 /* SettingsTierTVC.swift */; };
 		A2EBFB9E264F6A1A001AAF18 /* AudioManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EBFB9D264F6A1A001AAF18 /* AudioManager.swift */; };
@@ -523,6 +524,7 @@
 		A2EB0F042E6629F000241A3D /* HoundInfoBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundInfoBubble.swift; sourceTree = "<group>"; };
 		A2EB0F072E66B20500241A3D /* InfoBubbleManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoBubbleManager.swift; sourceTree = "<group>"; };
 		A2EB0F092E6781E800241A3D /* NotificationActionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationActionManager.swift; sourceTree = "<group>"; };
+		A2EB0F0B2E67863300241A3D /* NotificationCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationCategory.swift; sourceTree = "<group>"; };
 		A2EB7A81285ACEE60063A3B9 /* SettingsSubscriptionVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsSubscriptionVC.swift; sourceTree = "<group>"; };
 		A2EB7A82285ACEE60063A3B9 /* SettingsTierTVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsTierTVC.swift; sourceTree = "<group>"; };
 		A2EBFB9D264F6A1A001AAF18 /* AudioManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioManager.swift; sourceTree = "<group>"; };
@@ -990,8 +992,8 @@
 		A286934725769D4E00C0C06E /* Enums */ = {
 			isa = PBXGroup;
 			children = (
+				A2EB0F0B2E67863300241A3D /* NotificationCategory.swift */,
 				A20C8E3D2E388AA0000837DA /* AppVersion.swift */,
-				A2EA864C28E22176009148EC /* Constant */,
 				A2DB6A742AF7704E0060F9FB /* LogUnitTypeConverter.swift */,
 				A2DB6A722AF7621B0060F9FB /* MeasurementSystem.swift */,
 				A2581B7527FDDF350099AFB8 /* NotificationSound.swift */,
@@ -999,6 +1001,7 @@
 				A2D7A25D2B672B2C00EB7D10 /* SubscriptionCancellationReason.swift */,
 				A254803A2B6B29BD002E3A4C /* SurveyFeedbackType.swift */,
 				A2173DA92B07E64D0000C08A /* TimeQuickSelect.swift */,
+				A2EA864C28E22176009148EC /* Constant */,
 			);
 			path = Enums;
 			sourceTree = "<group>";
@@ -1796,6 +1799,7 @@
 				A29C985227CE6D8E00B9C8E4 /* LogsRequest.swift in Sources */,
 				A2194D2E2A61E6A400A22AC7 /* SKProductExtension.swift in Sources */,
 				A20D64A42880E0CD001BDC9B /* Subscription.swift in Sources */,
+				A2EB0F0C2E67863500241A3D /* NotificationCategory.swift in Sources */,
 				A20EEB0C2E305FA400958592 /* HapticsManager.swift in Sources */,
 				A2588BA929308AAF00B0ACB2 /* SettingsNotifsAlarmsLoudNotificationsTVC.swift in Sources */,
 				A24BA7A52B7A050F0057E8EB /* OfflineModeDeletedObject.swift in Sources */,
