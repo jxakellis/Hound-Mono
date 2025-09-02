@@ -23,7 +23,7 @@ final class InfoBubbleManager {
         var text: String {
             switch self {
             case .logDoubleTapToLike(let familyMemberName):
-                return "Show \(familyMemberName) some love by doubling tapping to like!"
+                return "Double-tap to like and show \(familyMemberName) some love!"
             }
         }
     }
@@ -171,6 +171,15 @@ final class InfoBubbleManager {
         }
         
         let anchorFrame = current.anchor.convert(current.anchor.bounds, to: rootView)
+        
+        // If the target view is no longer visible on screen (e.g. the cell has
+        // been scrolled offscreen and reused for another log), hide the bubble
+        // so it isn't repositioned onto the reused cell.
+        guard rootView.bounds.intersects(anchorFrame) else {
+            hide(animated: false)
+            return
+        }
+        
         let spaceBelow = rootView.bounds.height - anchorFrame.maxY
         
         // Use the existing bubble size for layout.
