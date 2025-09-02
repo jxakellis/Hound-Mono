@@ -104,7 +104,7 @@ public enum ConstraintConstant {
     }
     
     enum InfoBubble {
-        // TODO INFO BUBBLE screen width is NOT accurate for diff devices. this should be max/minWidthMultiplier
+        // TODO INFO BUBBLE screen width is NOT accurate for diff devices b/c its an abolsute value based off of 414. this should be max/minWidthMultiplier
         static let maxWidth: CGFloat = 0.8 * screenWidth
         static let minWidth: CGFloat = 0.3 * screenWidth
         static let aspectRatio: CGFloat = 3.5 / 1.0
