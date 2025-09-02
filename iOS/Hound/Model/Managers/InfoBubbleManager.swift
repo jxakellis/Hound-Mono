@@ -14,16 +14,16 @@ final class InfoBubbleManager {
         case logDoubleTapToLike(familyMemberName: String)
         
         var key: String {
-                    switch self {
-                    case .logDoubleTapToLike:
-                        return "logDoubleTapToLike"
-                    }
-                }
+            switch self {
+            case .logDoubleTapToLike:
+                return "logDoubleTapToLike"
+            }
+        }
         
         var text: String {
-                    switch self {
-                    case .logDoubleTapToLike(let familyMemberName):
-                        return "Show \(familyMemberName) some love by doubling tapping to like!"
+            switch self {
+            case .logDoubleTapToLike(let familyMemberName):
+                return "Show \(familyMemberName) some love by doubling tapping to like!"
             }
         }
     }
@@ -33,19 +33,19 @@ final class InfoBubbleManager {
         case tapBubble
         case none
     }
-
+    
     private final class PassthroughTapGestureRecognizer: UITapGestureRecognizer, UIGestureRecognizerDelegate {
         override init(target: Any?, action: Selector?) {
             super.init(target: target, action: action)
             cancelsTouchesInView = false
             delegate = self
         }
-
+        
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
             true
         }
     }
-
+    
     private static var current: (id: Identifier, bubble: HoundInfoBubble, gesture: UITapGestureRecognizer?)?
     
     static func hasShown(_ id: Identifier) -> Bool {
@@ -64,7 +64,7 @@ final class InfoBubbleManager {
         guard hasShown(id) == false else { return }
         show(id, for: targetView, style: style, dismiss: dismiss)
     }
-
+    
     /// Present an info bubble anchored to the supplied view. If another bubble is
     /// already visible it will be hidden first so only one bubble is onscreen at
     /// a time.
@@ -75,7 +75,7 @@ final class InfoBubbleManager {
         let text = id.text
         
         let anchorFrame = targetView.convert(targetView.bounds, to: rootView)
-//        let spaceAbove = anchorFrame.minY
+        //        let spaceAbove = anchorFrame.minY
         let spaceBelow = rootView.bounds.height - anchorFrame.maxY
         
         markShown(id)
@@ -84,7 +84,7 @@ final class InfoBubbleManager {
         let bubble = HoundInfoBubble(text: text, style: style, direction: .up)
         bubble.alpha = 0.0
         rootView.addSubview(bubble)
-
+        
         let maxAllowedWidth = min(
             Constant.Constraint.InfoBubble.maxWidth,
             rootView.bounds.width - Constant.Constraint.Spacing.absoluteHoriInset * 2.0
@@ -96,7 +96,7 @@ final class InfoBubbleManager {
         )
         let width  = size.width
         let height = size.height
-
+        
         // Decide placement using actual height + inset.
         let willPlaceBelow = (spaceBelow >= (height + Constant.Constraint.Spacing.absoluteVertInset))
         let finalDirection: HoundInfoBubble.ArrowDirection = willPlaceBelow ? .up : .down
@@ -107,7 +107,7 @@ final class InfoBubbleManager {
             rootView.bounds.width - width / 2.0 - Constant.Constraint.Spacing.absoluteHoriInset
         )
         let bubbleLeft = centerX - width / 2.0
-
+        
         bubble.snp.makeConstraints { make in
             make.width.equalTo(width)
             make.left.equalTo(bubbleLeft)
@@ -120,26 +120,26 @@ final class InfoBubbleManager {
                 make.bottom.equalTo(anchorFrame.minY - Constant.Constraint.Spacing.absoluteVertInset)
             }
         }
-
+        
         rootView.layoutIfNeeded()
-
+        
         let bubbleCenterX = bubble.frame.midX
         let arrowOffset = anchorFrame.midX - bubbleCenterX
-
+        
         // Keep the arrow away from rounded corners a bit more to avoid clipping.
         // If you have concrete values on the bubble for arrow width/padding, use them here.
         let edgeClearance = Constant.Visual.Layer.defaultCornerRadius + 8.0
         let maxOffset = (width / 2.0) - edgeClearance
-
+        
         bubble.setArrowOffset(min(max(arrowOffset, -maxOffset), maxOffset))
-
+        
         rootView.layoutIfNeeded()
         UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
             bubble.alpha = 1.0
         }
-
+        
         var gesture: UITapGestureRecognizer?
-
+        
         switch dismiss {
         case .tapAnywhere:
             let tap = PassthroughTapGestureRecognizer(target: self, action: #selector(didTapBubble))
@@ -152,15 +152,15 @@ final class InfoBubbleManager {
         case .none:
             break
         }
-
+        
         current = (id, bubble, gesture)
     }
-
+    
     @objc private static func didTapBubble(_ gesture: UITapGestureRecognizer) {
         // Tapping anywhere on the bubble dismisses it immediately.
         hide()
     }
-
+    
     /// Hide the currently presented info bubble. If an identifier is supplied,
     /// the bubble will only hide if it matches.
     static func hide(_ id: Identifier? = nil, animated: Bool = true) {
