@@ -87,7 +87,8 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       userLastName = formatUnknownString(dict['userLastName']);
     }
 
-    if (googleSub === undefined && appleSub === undefined) {
+    if ((googleSub === undefined || googleSub === null)
+        && (appleSub === undefined || appleSub === null)) {
       throw new HoundError('googleSub or appleSub missing', createUser, ERROR_CODES.VALUE.MISSING);
     }
 

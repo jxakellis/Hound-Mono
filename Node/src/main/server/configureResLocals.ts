@@ -16,7 +16,7 @@ function releaseDatabaseConnection(res: express.Response): void {
 
   const connectionWithLog: PoolConnection & { houndQueryLog?: SQLQueryLogEntry[] } = res.locals.hound.databaseConnection;
 
-  if (connectionWithLog.houndQueryLog !== undefined) {
+  if (connectionWithLog.houndQueryLog !== undefined && connectionWithLog.houndQueryLog !== null) {
     const { houndQueryLog } = connectionWithLog;
     res.locals.hound.numberOfQueries = houndQueryLog.length;
     requestLogger.debug(`Request ${res.locals.hound.requestId ?? 'unknown'} executed ${houndQueryLog.length} queries`);
@@ -39,7 +39,7 @@ function releaseDatabaseConnection(res: express.Response): void {
 }
 
 async function commitTransaction(res: express.Response): Promise<void> {
-  if (res.locals.hound.databaseConnection !== undefined && res.locals.hound.hasActiveDatabaseTransaction === true) {
+  if (res.locals.hound.databaseConnection !== undefined && res.locals.hound.databaseConnection !== null && res.locals.hound.hasActiveDatabaseTransaction === true) {
     try {
       // Attempt to COMMIT the transaction
       await databaseQuery(res.locals.hound.databaseConnection, 'COMMIT');
@@ -78,7 +78,7 @@ async function commitTransaction(res: express.Response): Promise<void> {
 }
 
 async function rollbackTransaction(res: express.Response): Promise<void> {
-  if (res.locals.hound.databaseConnection !== undefined && res.locals.hound.hasActiveDatabaseTransaction === true) {
+  if (res.locals.hound.databaseConnection !== undefined && res.locals.hound.databaseConnection !== null && res.locals.hound.hasActiveDatabaseTransaction === true) {
     try {
       await databaseQuery(res.locals.hound.databaseConnection, 'ROLLBACK');
       res.locals.hound.hasActiveDatabaseTransaction = false;

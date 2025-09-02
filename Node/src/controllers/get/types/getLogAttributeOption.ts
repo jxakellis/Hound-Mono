@@ -6,7 +6,7 @@ async function getAllLogAttributeOptions(
   databaseConnection: Queryable,
 ): Promise<LogAttributeOptionRow[]> {
   const cached = getCached(CACHE_KEYS.LOG_ATTRIBUTE_OPTIONS);
-  if (cached !== undefined) {
+  if (cached !== undefined && cached !== null) {
     return cached;
   }
 

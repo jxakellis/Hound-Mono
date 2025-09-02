@@ -73,7 +73,7 @@ function initDogLogAttributeValueExisting(logUUID: string, object?: unknown): Do
     throw new HoundError('dict missing or invalid format', initDogLogAttributeValueExisting, ERROR_CODES.VALUE.MISSING);
   }
   const notYetCreated = initNotYetCreatedDogLogAttributeValue(logUUID, dict);
-  if (notYetCreated === undefined) {
+  if (notYetCreated === undefined || notYetCreated === null) {
     throw new HoundError('notYetCreated missing or invalid format', initDogLogAttributeValueExisting, ERROR_CODES.VALUE.MISSING);
   }
 
@@ -151,7 +151,7 @@ function payloadEquals(
     case 'datetime': {
       const aMs = a.valueDateTime?.getTime();
       const bMs = b.valueDateTime?.getTime();
-      if (aMs === undefined || bMs === undefined) return aMs === bMs;
+      if (aMs === undefined || aMs === null || bMs === undefined || bMs === null) return aMs === bMs;
       return Math.abs(aMs - bMs) <= SERVER.DATE_EQUALITY_TOLERANCE_MS;
     }
     default: return false;

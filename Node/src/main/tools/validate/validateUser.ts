@@ -25,7 +25,7 @@ async function validateAndAttachUserId(req: express.Request, res: express.Respon
       }
       res.locals.hound.authenticated.authUserId = user.userId;
     }
-    else if (authHeader !== undefined && authHeader.startsWith('Bearer ')) {
+    else if (authHeader !== undefined && authHeader !== null && authHeader.startsWith('Bearer ')) {
       const token = authHeader.replace('Bearer ', '');
       let decoded;
       try {
@@ -43,7 +43,7 @@ async function validateAndAttachUserId(req: express.Request, res: express.Respon
 
       const dict = formatDict(decoded);
       const userId = formatUnknownString(dict?.['userId']);
-      if (userId === undefined) {
+      if (userId === undefined || userId === null) {
         throw new HoundError('session invalid', validateAndAttachUserId, ERROR_CODES.PERMISSION.INVALID.SESSION);
       }
       const user = await getPublicUserForUserId(databaseConnection, userId);

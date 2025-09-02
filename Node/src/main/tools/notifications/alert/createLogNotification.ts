@@ -25,7 +25,7 @@ async function createLogNotification(databaseConnection: Queryable, userId: stri
 
     const logActionType = logActionTypes.find((lat) => lat.logActionTypeId === logActionTypeId);
 
-    if (logActionType === undefined) {
+    if (logActionType === undefined || logActionType === null) {
       throw new Error(`logActionType ${logActionTypeId} not found`);
     }
 

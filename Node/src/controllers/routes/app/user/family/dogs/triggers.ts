@@ -82,20 +82,20 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
       }
 
       const logReactionsRaw = formatArray(unauthNewTriggerDict['triggerLogReactions']);
-      if (logReactionsRaw === undefined) {
+      if (logReactionsRaw === undefined || logReactionsRaw === null) {
         throw new HoundError('triggerLogReactions missing', createTrigger, ERROR_CODES.VALUE.MISSING);
       }
       const triggerLogReactions = logReactionsRaw.map((raw) => {
         const rawTriggerLogReaction = formatDict(raw);
-        if (rawTriggerLogReaction === undefined) {
+        if (rawTriggerLogReaction === undefined || rawTriggerLogReaction === null) {
           throw new HoundError('triggerLogReaction missing in triggerLogReactions', createTrigger, ERROR_CODES.VALUE.MISSING);
         }
         const logActionTypeId = formatNumber(rawTriggerLogReaction['logActionTypeId']);
         const logCustomActionName = formatUnknownString(rawTriggerLogReaction['logCustomActionName']);
-        if (logActionTypeId === undefined) {
+        if (logActionTypeId === undefined || logActionTypeId === null) {
           throw new HoundError('logActionTypeId missing in triggerLogReactions', createTrigger, ERROR_CODES.VALUE.MISSING);
         }
-        if (logCustomActionName === undefined) {
+        if (logCustomActionName === undefined || logCustomActionName === null) {
           throw new HoundError('logCustomActionName missing in triggerLogReactions', createTrigger, ERROR_CODES.VALUE.MISSING);
         }
         return { triggerUUID, logActionTypeId, logCustomActionName };
@@ -106,10 +106,10 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
       }
       const reminderActionTypeId = formatNumber(rawTriggerReminderResult['reminderActionTypeId']);
       const reminderCustomActionName = formatUnknownString(rawTriggerReminderResult['reminderCustomActionName']);
-      if (reminderActionTypeId === undefined) {
+      if (reminderActionTypeId === undefined || reminderActionTypeId === null) {
         throw new HoundError('reminderActionTypeId missing in triggerReminderResult', createTrigger, ERROR_CODES.VALUE.MISSING);
       }
-      if (reminderCustomActionName === undefined) {
+      if (reminderCustomActionName === undefined || reminderCustomActionName === null) {
         throw new HoundError('reminderCustomActionName missing in triggerReminderResult', createTrigger, ERROR_CODES.VALUE.MISSING);
       }
       const triggerReminderResult = { triggerUUID, reminderActionTypeId, reminderCustomActionName };
@@ -124,11 +124,11 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
       const rawActivations = formatArray(unauthNewTriggerDict['triggerActivations']);
       const triggerActivations = rawActivations?.map((raw) => {
         const rawTriggerActivation = formatDict(raw);
-        if (rawTriggerActivation === undefined) {
+        if (rawTriggerActivation === undefined || rawTriggerActivation === null) {
           throw new HoundError('triggerActivation missing in triggerActivations', createTrigger, ERROR_CODES.VALUE.MISSING);
         }
         const activationDate = formatDate(rawTriggerActivation['activationDate']);
-        if (activationDate === undefined) {
+        if (activationDate === undefined || activationDate === null) {
           throw new HoundError('activationDate missing in triggerActivations', createTrigger, ERROR_CODES.VALUE.MISSING);
         }
         return { triggerUUID, activationDate };
@@ -220,20 +220,20 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
       }
 
       const logReactionsRaw = formatArray(authTrigger.unauthNewTriggerDict?.['triggerLogReactions']);
-      if (logReactionsRaw === undefined) {
+      if (logReactionsRaw === undefined || logReactionsRaw === null) {
         throw new HoundError('triggerLogReactions missing', updateTrigger, ERROR_CODES.VALUE.MISSING);
       }
       const triggerLogReactions = logReactionsRaw.map((raw) => {
         const rawTriggerLogReaction = formatDict(raw);
-        if (rawTriggerLogReaction === undefined) {
+        if (rawTriggerLogReaction === undefined || rawTriggerLogReaction === null) {
           throw new HoundError('triggerLogReaction missing in triggerLogReactions', updateTrigger, ERROR_CODES.VALUE.MISSING);
         }
         const logActionTypeId = formatNumber(rawTriggerLogReaction['logActionTypeId']);
         const logCustomActionName = formatUnknownString(rawTriggerLogReaction['logCustomActionName']);
-        if (logActionTypeId === undefined) {
+        if (logActionTypeId === undefined || logActionTypeId === null) {
           throw new HoundError('logActionTypeId missing in triggerLogReactions', updateTrigger, ERROR_CODES.VALUE.MISSING);
         }
-        if (logCustomActionName === undefined) {
+        if (logCustomActionName === undefined || logCustomActionName === null) {
           throw new HoundError('logCustomActionName missing in triggerLogReactions', updateTrigger, ERROR_CODES.VALUE.MISSING);
         }
         return { triggerUUID, logActionTypeId, logCustomActionName };
@@ -244,10 +244,10 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
       }
       const reminderActionTypeId = formatNumber(rawTriggerReminderResult['reminderActionTypeId']);
       const reminderCustomActionName = formatUnknownString(rawTriggerReminderResult['reminderCustomActionName']);
-      if (reminderActionTypeId === undefined) {
+      if (reminderActionTypeId === undefined || reminderActionTypeId === null) {
         throw new HoundError('reminderActionTypeId missing in triggerReminderResult', updateTrigger, ERROR_CODES.VALUE.MISSING);
       }
-      if (reminderCustomActionName === undefined) {
+      if (reminderCustomActionName === undefined || reminderCustomActionName === null) {
         throw new HoundError('reminderCustomActionName missing in triggerReminderResult', updateTrigger, ERROR_CODES.VALUE.MISSING);
       }
       const triggerReminderResult = { triggerUUID, reminderActionTypeId, reminderCustomActionName };
@@ -263,11 +263,11 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
       const rawActivations = formatArray(authTrigger.unauthNewTriggerDict?.['triggerActivations']);
       const triggerActivations = rawActivations?.map((raw) => {
         const rawTriggerActivation = formatDict(raw);
-        if (rawTriggerActivation === undefined) {
+        if (rawTriggerActivation === undefined || rawTriggerActivation === null) {
           throw new HoundError('triggerActivation missing in triggerActivations', updateTrigger, ERROR_CODES.VALUE.MISSING);
         }
         const activationDate = formatDate(rawTriggerActivation['activationDate']);
-        if (activationDate === undefined) {
+        if (activationDate === undefined || activationDate === null) {
           throw new HoundError('activationDate missing in triggerActivations', updateTrigger, ERROR_CODES.VALUE.MISSING);
         }
         return { triggerUUID, activationDate };

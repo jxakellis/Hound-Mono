@@ -42,7 +42,7 @@ export async function verifyGoogleIdToken(idToken: string): Promise<GoogleIdenti
 
   const nowSec = Math.floor(Date.now() / 1000);
   const exp = formatNumber(payload.exp);
-  if (exp === undefined || exp <= nowSec) {
+  if (exp === undefined || exp === null || exp <= nowSec) {
     // don't pass ERROR_CODES.PERMISSION.TOKEN.EXPIRED
     // this isn't that the hound token expired, but that the underlying idToken has expired
     // Thus, the user needs to sign in again with their provider to get a new 3rd party idtoken

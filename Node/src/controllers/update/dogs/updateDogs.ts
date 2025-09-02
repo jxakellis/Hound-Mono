@@ -10,7 +10,7 @@ async function updateDogsLastModified(
 ): Promise<void> {
   const uniqueUUIDs = new Set<string>();
   dogUUIDs.forEach((dogUUID) => {
-    if (dogUUID !== undefined && userId !== undefined && !uniqueUUIDs.has(dogUUID)) {
+    if (dogUUID !== undefined && dogUUID !== null && userId !== undefined && userId !== null && !uniqueUUIDs.has(dogUUID)) {
       uniqueUUIDs.add(dogUUID);
     }
   });

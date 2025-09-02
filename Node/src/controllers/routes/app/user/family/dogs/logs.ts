@@ -132,7 +132,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
     });
 
     const singleLog = toCreateLogs.safeIndex(0);
-    if (toCreateLogs.length === 1 && singleLog !== undefined) {
+    if (toCreateLogs.length === 1 && singleLog !== undefined && singleLog !== null) {
       await createSingleLog(databaseConnection, authUserId, singleLog);
       const notificationPromises: Promise<void>[] = [
         createLogNotification(

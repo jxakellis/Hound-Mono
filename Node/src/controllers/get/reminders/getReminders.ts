@@ -68,7 +68,7 @@ async function getRemindersForDogUUIDs(
     return [];
   }
 
-  let reminders = previousDogManagerSynchronization !== undefined
+  let reminders = previousDogManagerSynchronization !== undefined && previousDogManagerSynchronization !== null
     ? await databaseQuery<DogRemindersRow[]>(
       databaseConnection,
       `SELECT ${dogRemindersColumns}

@@ -127,7 +127,7 @@ export async function verifyAppleIdToken(idToken: string): Promise<AppleIdentity
       : new HoundError('Unable to fetch Apple ID keys', verifyAppleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD, error);
   }
   const jwk = jwks.keys.find((k) => k['kid'] === kid);
-  if (jwk === undefined) {
+  if (jwk === undefined || jwk === null) {
     throw new HoundError('Invalid Apple ID token', verifyAppleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
   }
 

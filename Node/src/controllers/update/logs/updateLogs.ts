@@ -16,7 +16,7 @@ async function updateSingleLog(databaseConnection: Queryable, log: NotYetUpdated
   const userId = log.logLastModifiedBy;
   const existingLog = await getLogForLogUUID(databaseConnection, log.logUUID, false);
 
-  if (existingLog === undefined) {
+  if (existingLog === undefined || existingLog === null) {
     throw new HoundError('Log not found or permission denied', updateSingleLog, ERROR_CODES.VALUE.MISSING);
   }
   if (userId === undefined || userId === null) {

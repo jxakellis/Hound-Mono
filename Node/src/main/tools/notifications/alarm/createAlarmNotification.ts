@@ -55,7 +55,7 @@ async function sendAPNNotificationForFamilyHelper(familyId: string, reminderUUID
 
       const reminderAction = reminderActionTypes.find((rat) => rat.reminderActionTypeId === reminder.reminderActionTypeId);
 
-      if (reminderAction === undefined) {
+      if (reminderAction === undefined || reminderAction === null) {
         throw new Error(`Reminder action type ${reminder.reminderActionTypeId} not found`);
       }
 

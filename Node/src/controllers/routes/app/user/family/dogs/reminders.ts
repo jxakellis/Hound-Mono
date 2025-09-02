@@ -112,7 +112,7 @@ async function createReminder(req: express.Request, res: express.Response): Prom
       const oneTimeDate = formatDate(unauthNewReminderDict['oneTimeDate']);
 
       const notifUsersRaw = formatArray(unauthNewReminderDict['reminderRecipientUserIds']);
-      const reminderRecipientUserIds = notifUsersRaw !== undefined
+      const reminderRecipientUserIds = notifUsersRaw !== undefined && notifUsersRaw !== null
         ? notifUsersRaw.map((id) => formatUnknownString(id) ?? '').filter((id) => id !== '')
         : defaultUserIds;
 
@@ -299,7 +299,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
       const oneTimeDate = formatDate(authReminder.unauthNewReminderDict?.['oneTimeDate']);
 
       const notifUsersRaw = formatArray(authReminder.unauthNewReminderDict?.['reminderRecipientUserIds']);
-      const reminderRecipientUserIds = notifUsersRaw !== undefined
+      const reminderRecipientUserIds = notifUsersRaw !== undefined && notifUsersRaw !== null
         ? notifUsersRaw.map((id) => formatUnknownString(id) ?? '').filter((id) => id !== '')
         : [];
       const reminderTimeZone = formatUnknownString(authReminder.unauthNewReminderDict?.['reminderTimeZone'], LENGTH.TIME_ZONE);

@@ -6,7 +6,7 @@ async function getAllLogUnitTypes(
   databaseConnection: Queryable,
 ): Promise<LogUnitTypeRow[]> {
   const cached = getCached(CACHE_KEYS.LOG_UNIT_TYPES);
-  if (cached !== undefined) {
+  if (cached !== undefined && cached !== null) {
     return cached;
   }
 

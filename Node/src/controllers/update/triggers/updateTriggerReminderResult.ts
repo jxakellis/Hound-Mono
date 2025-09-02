@@ -15,7 +15,7 @@ async function updateSingleTriggerReminderResult(
     return `${r.reminderActionTypeId}:${r.reminderCustomActionName ?? ''}`;
   }
 
-  if (existingReminderResult === undefined) {
+  if (existingReminderResult === undefined || existingReminderResult === null) {
     await createSingleTriggerReminderResult(databaseConnection, {
       triggerUUID: trigger.triggerUUID,
       reminderActionTypeId: newReminderResult.reminderActionTypeId,

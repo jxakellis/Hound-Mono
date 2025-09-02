@@ -95,7 +95,7 @@ async function upsertTransactionIfValid(
   const existingOwners = await getTransactionsOwners(databaseConnection, mappedTransactions);
 
   existingOwners.forEach((existingOwner) => {
-    if (existingOwner.userId !== undefined && existingOwner.userId !== userId) {
+    if (existingOwner.userId !== undefined && existingOwner.userId !== null && existingOwner.userId !== userId) {
       throw new HoundError(
         `Transaction belongs to a different user ${userId} ${existingOwner.userId} ${existingOwner.transactionId}`,
         upsertTransactionIfValid,

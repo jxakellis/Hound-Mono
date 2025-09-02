@@ -73,7 +73,7 @@ async function getTriggersForDogUUIDs(
     return [];
   }
 
-  let triggers = previousTriggerManagerSynchronization !== undefined
+  let triggers = previousTriggerManagerSynchronization !== undefined && previousTriggerManagerSynchronization !== null
     ? await databaseQuery<DogTriggersRow[]>(
       databaseConnection,
       `SELECT ${dogTriggersColumns}

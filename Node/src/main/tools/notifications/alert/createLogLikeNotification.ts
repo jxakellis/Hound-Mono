@@ -19,10 +19,10 @@ async function createLogLikeNotification(databaseConnection: Queryable, likerUse
     const log = await getLogForLogUUID(databaseConnection, logUUID, false);
     const dog = await getDogForDogUUID(databaseConnection, dogUUID, false, false);
 
-    if (log === undefined) {
+    if (log === undefined || log === null) {
       throw new Error(`log ${logUUID} not found`);
     }
-    if (dog === undefined) {
+    if (dog === undefined || dog === null) {
       throw new Error(`dog ${dogUUID} not found`);
     }
 
@@ -36,7 +36,7 @@ async function createLogLikeNotification(databaseConnection: Queryable, likerUse
     }
 
     const logActionType = logActionTypes.find((lat) => lat.logActionTypeId === log.logActionTypeId);
-    if (logActionType === undefined) {
+    if (logActionType === undefined || logActionType === null) {
       throw new Error(`logActionType ${log.logActionTypeId} not found`);
     }
 

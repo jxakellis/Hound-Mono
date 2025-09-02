@@ -6,7 +6,7 @@ async function getAllMappingLogActionTypeLogAttributeType(
   databaseConnection: Queryable,
 ): Promise<MappingLogActionTypeLogAttributeTypeRow[]> {
   const cached = getCached(CACHE_KEYS.MAPPING_LOG_ACTION_LOG_ATTRIBUTE_TYPES);
-  if (cached !== undefined) {
+  if (cached !== undefined && cached !== null) {
     return cached;
   }
 

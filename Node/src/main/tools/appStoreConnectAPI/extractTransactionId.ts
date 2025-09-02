@@ -26,8 +26,7 @@ function extractTransactionIdFromAppStoreReceiptURL(appStoreReceiptURL: string):
 
   let index = 0;
   // Looping through receipt sections using their structure.
-  while (ASN1HEX.getVbyList(receiptInfo, 0, [index, 0]) !== null
-    && ASN1HEX.getVbyList(receiptInfo, 0, [index, 0]) !== undefined) {
+  while (ASN1HEX.getVbyList(receiptInfo, 0, [index, 0]) !== null && ASN1HEX.getVbyList(receiptInfo, 0, [index, 0]) !== undefined) {
     const receiptInfoVal = ASN1HEX.getVbyList(receiptInfo, 0, [index, 0]);
 
     if (receiptInfoVal === null || receiptInfoVal === undefined) {
@@ -42,8 +41,7 @@ function extractTransactionIdFromAppStoreReceiptURL(appStoreReceiptURL: string):
         return undefined;
       }
       // Loop through the in-app purchase details.
-      while (ASN1HEX.getVbyList(inAppInfo, 0, [inAppIndex, 0]) !== null
-        && ASN1HEX.getVbyList(inAppInfo, 0, [inAppIndex, 0]) !== undefined) {
+      while (ASN1HEX.getVbyList(inAppInfo, 0, [inAppIndex, 0]) !== null && ASN1HEX.getVbyList(inAppInfo, 0, [inAppIndex, 0]) !== undefined) {
         const inAppIndexVal = ASN1HEX.getVbyList(inAppInfo, 0, [inAppIndex, 0]);
 
         if (inAppIndexVal === null || inAppIndexVal === undefined) {

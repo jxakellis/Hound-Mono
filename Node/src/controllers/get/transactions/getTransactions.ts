@@ -168,7 +168,7 @@ async function getTransactionsOwners(
     if (directUserIdByTransactionId.has(transactionId)) return;
 
     const txSet = originalTransactionIdToTransactionIds.get(originalTransactionId);
-    if (txSet !== undefined) txSet.forEach((txId) => siblingTransactionIds.add(txId));
+    if (txSet !== undefined && txSet !== null) txSet.forEach((txId) => siblingTransactionIds.add(txId));
   });
 
   // Fetch links for siblings in one call.
@@ -183,7 +183,7 @@ async function getTransactionsOwners(
   const originalTransactionIdToUserIds = new Map<number, Set<string>>();
   transactionIdToUserId.forEach((userId, transactionId) => {
     const originalTransactionId = transactionIdToOriginalTransactionId.get(transactionId);
-    if (originalTransactionId === undefined) return;
+    if (originalTransactionId === undefined || originalTransactionId === null) return;
     if (!originalTransactionIdToUserIds.has(originalTransactionId)) originalTransactionIdToUserIds.set(originalTransactionId, new Set<string>());
     originalTransactionIdToUserIds.get(originalTransactionId)!.add(userId);
   });
@@ -197,14 +197,14 @@ async function getTransactionsOwners(
 
     // transaction's transactionId is linked to a userId
     const directUserId = directUserIdByTransactionId.get(transactionId);
-    if (directUserId !== undefined) {
+    if (directUserId !== undefined && directUserId !== null) {
       results.push({ transactionId, userId: directUserId });
       return;
     }
 
     // transaction's  originalTransactionId is linked to other transactions (siblings of this transaction) with userIds
     const siblingUserIds = originalTransactionIdToUserIds.get(originalTransactionId);
-    if (siblingUserIds !== undefined) {
+    if (siblingUserIds !== undefined && siblingUserIds !== null) {
       if (siblingUserIds.size === 1) {
         results.push({ transactionId, userId: Array.from(siblingUserIds)[0] });
         return;
@@ -222,7 +222,7 @@ async function getTransactionsOwners(
     const appAccountTokenUser = (appAccountToken !== undefined && appAccountToken !== null && appAccountToken !== '')
       ? appAccountTokenToUser.get(appAccountToken)
       : undefined;
-    if (appAccountTokenUser !== undefined) {
+    if (appAccountTokenUser !== undefined && appAccountTokenUser !== null) {
       results.push({ transactionId, userId: appAccountTokenUser.userId });
       return;
     }

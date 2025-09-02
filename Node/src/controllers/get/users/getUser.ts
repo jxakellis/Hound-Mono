@@ -46,7 +46,7 @@ async function getPublicUserForAppleSub(databaseConnection: Queryable, appleSub?
     [appleSub],
   );
 
-  if (result === undefined && appleSub !== undefined) {
+  if ((result === undefined || result === null) && appleSub !== undefined && appleSub !== null) {
     // in legacy, we used to hash the appleSub b/c we thought it was confidential (it wasn't)
     // so we have to try to link old accounts that are still like that
     const legacyAppleSub = hash(appleSub);
@@ -60,7 +60,7 @@ async function getPublicUserForAppleSub(databaseConnection: Queryable, appleSub?
       [legacyAppleSub],
     );
 
-    if (result !== undefined) {
+    if (result !== undefined && result !== null) {
       updateUserAppleSubIfHashed(databaseConnection, appleSub, legacyAppleSub);
     }
   }
@@ -102,7 +102,7 @@ async function getPrivateUsersForAppAccountTokens(databaseConnection: Queryable,
 }
 
 async function getPrivateUserForAppAccountToken(databaseConnection: Queryable, appAccountToken?: string): Promise<PrivateUsersRow | undefined> {
-  if (appAccountToken === undefined) return undefined;
+  if (appAccountToken === undefined || appAccountToken === null) return undefined;
 
   return (await getPrivateUsersForAppAccountTokens(databaseConnection, [appAccountToken])).get(appAccountToken);
 }

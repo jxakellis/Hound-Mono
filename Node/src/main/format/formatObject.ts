@@ -30,7 +30,7 @@ function formatUnknownString(string?: unknown, maximumLength?: number): string |
     return undefined;
   }
 
-  if (maximumLength !== undefined && !Number.isNaN(maximumLength)) {
+  if (maximumLength !== undefined && maximumLength !== null && !Number.isNaN(maximumLength)) {
     return string.substring(0, maximumLength);
   }
 
@@ -38,7 +38,7 @@ function formatUnknownString(string?: unknown, maximumLength?: number): string |
 }
 
 function formatKnownString(string: string, maximumLength?: number): string {
-  if (maximumLength !== undefined && !Number.isNaN(maximumLength)) {
+  if (maximumLength !== undefined && maximumLength !== null && !Number.isNaN(maximumLength)) {
     return string.substring(0, maximumLength);
   }
 

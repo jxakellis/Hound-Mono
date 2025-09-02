@@ -8,7 +8,7 @@ import type { ReminderActionTypeRow } from '../types/rows/ReminderActionTypeRow.
 function convertActionTypeToFinalReadable(actionType: (ReminderActionTypeRow | LogActionTypeRow), includeMatchingEmoji: boolean, customActionName?: string): string | undefined {
   let string = '';
 
-  if (actionType.allowsCustom === 1 && customActionName !== undefined && customActionName.trim() !== '') {
+  if (actionType.allowsCustom === 1 && customActionName !== undefined && customActionName !== null && customActionName.trim() !== '') {
     string += customActionName.trim();
   }
   else {

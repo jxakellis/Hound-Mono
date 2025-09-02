@@ -42,7 +42,7 @@ function getCached<K extends CacheKey>(
   key: K,
 ): CacheValue<K> | undefined {
   const entry = cache.get(key);
-  if (entry === undefined || Date.now() > entry.expiresAt) {
+  if (entry === undefined || entry === null || Date.now() > entry.expiresAt) {
     cache.delete(key);
     return undefined;
   }

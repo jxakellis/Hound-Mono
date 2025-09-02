@@ -6,7 +6,7 @@ async function getAllReminderActionTypes(
   databaseConnection: Queryable,
 ): Promise<ReminderActionTypeRow[]> {
   const cached = getCached(CACHE_KEYS.REMINDER_ACTION_TYPES);
-  if (cached !== undefined) {
+  if (cached !== undefined && cached !== null) {
     return cached;
   }
 

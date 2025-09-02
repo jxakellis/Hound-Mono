@@ -63,7 +63,7 @@ async function getLogsForDogUUIDs(
     return [];
   }
 
-  let logs = previousDogManagerSynchronization !== undefined
+  let logs = previousDogManagerSynchronization !== undefined && previousDogManagerSynchronization !== null
     ? await databaseQuery<DogLogsRow[]>(
       databaseConnection,
       `SELECT ${dogLogsColumns}

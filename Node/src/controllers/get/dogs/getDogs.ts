@@ -92,7 +92,7 @@ async function getAllDogsForFamilyId(
   includeRemindersLogsTriggers: boolean,
   previousDogManagerSynchronization?: Date,
 ): Promise<DogsRow[] | DogsRowWithRemindersLogsTriggers[]> {
-  let dogs = previousDogManagerSynchronization !== undefined
+  let dogs = previousDogManagerSynchronization !== undefined && previousDogManagerSynchronization !== null
     ? await databaseQuery<DogsRow[]>(
       databaseConnection,
       `SELECT ${dogsColumns}

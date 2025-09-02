@@ -6,7 +6,7 @@ async function getAllLogActionTypes(
   databaseConnection: Queryable,
 ): Promise<LogActionTypeRow[]> {
   const cached = getCached(CACHE_KEYS.LOG_ACTION_TYPES);
-  if (cached !== undefined) {
+  if (cached !== undefined && cached !== null) {
     return cached;
   }
 
