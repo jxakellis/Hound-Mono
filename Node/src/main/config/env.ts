@@ -100,7 +100,7 @@ const INITIAL_ENV = cleanEnv(process.env, {
 
   // JWT Token Auth
   HOUND_JWT_SECRET: str(),
-  HOUND_ACCESS_TOKEN_EXPIRES_IN_SECS: num({ default: 24 * 60 * 60 }),
+  HOUND_ACCESS_TOKEN_EXPIRES_IN_SECS: num({ default: 12 * 60 * 60 }),
   HOUND_REFRESH_TOKEN_EXPIRES_IN_SECS: num({ default: 30 * 24 * 60 * 60 }),
 });
 
