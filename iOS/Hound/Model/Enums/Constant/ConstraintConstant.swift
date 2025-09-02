@@ -99,14 +99,15 @@ public enum ConstraintConstant {
     }
 
     enum Alert {
-        static let minWidthMultiplier: CGFloat = 295.0 / screenWidth
+        static let minWidthMultiplier: CGFloat = 0.7
         static let maxWidthMultiplier: CGFloat = (screenWidth - (Spacing.absoluteHoriInset * 2)) / screenWidth
     }
     
     enum InfoBubble {
-        static let maxWidth: CGFloat = 0.75 * screenWidth
+        // TODO INFO BUBBLE screen width is NOT accurate for diff devices. this should be max/minWidthMultiplier
+        static let maxWidth: CGFloat = 0.8 * screenWidth
         static let minWidth: CGFloat = 0.3 * screenWidth
-        static let aspectRatio: CGFloat = 3.0 / 1.0
+        static let aspectRatio: CGFloat = 3.5 / 1.0
         
     }
 }
