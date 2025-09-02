@@ -488,7 +488,8 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
                 .remindersAddDog,
                 for: self.createNewMenuButton,
                 style: .blue,
-                dismiss: .tapAnywhere
+                dismiss: .tapAnywhere,
+                placement: .above
             )
         }
     }

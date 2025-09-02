@@ -38,6 +38,12 @@ final class InfoBubbleManager {
         case tapBubble
         case none
     }
+
+    enum Placement {
+        case auto
+        case above
+        case below
+    }
     
     private final class PassthroughTapGestureRecognizer: UITapGestureRecognizer, UIGestureRecognizerDelegate {
         override init(target: Any?, action: Selector?) {
@@ -54,7 +60,7 @@ final class InfoBubbleManager {
     // Track the currently visible bubble along with the view it is anchored to so
     // that we can reposition the bubble if the view moves (e.g. during
     // scrolling).
-    private static var current: (id: Identifier, bubble: HoundInfoBubble, anchor: UIView, gesture: UITapGestureRecognizer?)?
+    private static var current: (id: Identifier, bubble: HoundInfoBubble, anchor: UIView, gesture: UITapGestureRecognizer?, placement: Placement)?
     
     static func hasShown(_ id: Identifier) -> Bool {
         LocalConfiguration.localShownInfoBubbleIdentifiers.contains(id.key)
@@ -68,31 +74,30 @@ final class InfoBubbleManager {
     
     /// Show an info bubble if the identifier has not been displayed before.
     /// Calling this multiple times for the same identifier will only show once.
-    static func showIfNeeded(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style, dismiss: DismissBehavior = .tapBubble) {
+    static func showIfNeeded(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style, dismiss: DismissBehavior = .tapBubble, placement: Placement = .auto) {
         guard hasShown(id) == false else { return }
-        show(id, for: targetView, style: style, dismiss: dismiss)
+        show(id, for: targetView, style: style, dismiss: dismiss, placement: placement)
     }
     
     /// Present an info bubble anchored to the supplied view. If another bubble is
     /// already visible it will be hidden first so only one bubble is onscreen at
     /// a time.
-    private static func show(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style, dismiss: DismissBehavior) {
+    private static func show(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style, dismiss: DismissBehavior, placement: Placement) {
         hide(animated: false) // ensure any previous bubble is removed
         guard let rootView = targetView.window ?? UIApplication.keyWindow else { return }
-        
+
         let text = id.text
-        
+
         let anchorFrame = targetView.convert(targetView.bounds, to: rootView)
-        //        let spaceAbove = anchorFrame.minY
         let spaceBelow = rootView.bounds.height - anchorFrame.maxY
-        
+
         markShown(id)
-        
-        // Create with a provisional direction; we’ll set the final direction after measuring.
+
+        // Create with a provisional direction; we'll set the final direction after measuring.
         let bubble = HoundInfoBubble(text: text, style: style, direction: .up)
         bubble.alpha = 0.0
         rootView.addSubview(bubble)
-        
+
         let maxAllowedWidth = min(
             Constant.Constraint.InfoBubble.maxWidth,
             rootView.bounds.width - Constant.Constraint.Spacing.absoluteHoriInset * 2.0
@@ -104,18 +109,25 @@ final class InfoBubbleManager {
         )
         let width  = size.width
         let height = size.height
-        
-        // Decide placement using actual height + inset.
-        let willPlaceBelow = (spaceBelow >= (height + Constant.Constraint.Spacing.absoluteVertInset))
+
+        let willPlaceBelow: Bool
+        switch placement {
+        case .above:
+            willPlaceBelow = false
+        case .below:
+            willPlaceBelow = true
+        case .auto:
+            willPlaceBelow = (spaceBelow >= (height + Constant.Constraint.Spacing.absoluteVertInset))
+        }
         let finalDirection: HoundInfoBubble.ArrowDirection = willPlaceBelow ? .up : .down
         bubble.setDirection(finalDirection)
-        
+
         let centerX = min(
             max(anchorFrame.midX, width / 2.0 + Constant.Constraint.Spacing.absoluteHoriInset),
             rootView.bounds.width - width / 2.0 - Constant.Constraint.Spacing.absoluteHoriInset
         )
         let bubbleLeft = centerX - width / 2.0
-        
+
         bubble.snp.makeConstraints { make in
             make.width.equalTo(width)
             make.left.equalTo(bubbleLeft)
@@ -161,7 +173,7 @@ final class InfoBubbleManager {
             break
         }
         
-        current = (id, bubble, targetView, gesture)
+        current = (id, bubble, targetView, gesture, placement)
     }
     
     /// Update the position of the current info bubble so it stays anchored to
@@ -186,12 +198,20 @@ final class InfoBubbleManager {
         }
         
         let spaceBelow = rootView.bounds.height - anchorFrame.maxY
-        
+
         // Use the existing bubble size for layout.
         let width = current.bubble.bounds.width
         let height = current.bubble.bounds.height
-        
-        let willPlaceBelow = (spaceBelow >= (height + Constant.Constraint.Spacing.absoluteVertInset))
+
+        let willPlaceBelow: Bool
+        switch current.placement {
+        case .above:
+            willPlaceBelow = false
+        case .below:
+            willPlaceBelow = true
+        case .auto:
+            willPlaceBelow = (spaceBelow >= (height + Constant.Constraint.Spacing.absoluteVertInset))
+        }
         let finalDirection: HoundInfoBubble.ArrowDirection = willPlaceBelow ? .up : .down
         current.bubble.setDirection(finalDirection)
         
