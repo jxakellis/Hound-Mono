@@ -14,11 +14,6 @@ import UserNotifications
 @UIApplicationMain
 
 final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    private enum NotificationAction: String {
-        case logNow = "NOTIFICATION_ACTION_LOG_NOW"
-        case snooze = "NOTIFICATION_ACTION_SNOOZE"
-        case dismiss = "NOTIFICATION_ACTION_DISMISS"
-    }
     
     func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
@@ -35,7 +30,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         _ = TimeZoneMonitor.shared
         
         UNUserNotificationCenter.current().delegate = self
-        configureNotificationActions()
+        NotificationActionManager.configure()
         
         return true
     }
@@ -181,92 +176,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     }
     
     func userNotificationCenter(_: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
-        guard let action = NotificationAction(rawValue: response.actionIdentifier) else {
-            completionHandler()
-            return
-        }
-        
-        let userInfo = response.notification.request.content.userInfo
-        
-        guard let dogUUIDString = userInfo[Constant.Key.dogUUID.rawValue].decodeAsString(),
-              let reminderUUIDString = userInfo[Constant.Key.reminderUUID.rawValue].decodeAsString(),
-              let dogUUID = UUID(uuidString: dogUUIDString),
-              let reminderUUID = UUID(uuidString: reminderUUIDString),
-              let dog = LocalConfiguration.globalDogManager?.findDog(dogUUID: dogUUID),
-              let reminder = dog.dogReminders.findReminder(reminderUUID: reminderUUID)  else {
-            HoundLogger.general.error("AppDelegate.userNotificationCenter: Unable to process notification action due to missing or invalid dogUUID \(userInfo[Constant.Key.dogUUID.rawValue] ?? "") or reminderUUID \(userInfo[Constant.Key.reminderUUID.rawValue] ?? "")")
-            completionHandler()
-            return
-        }
-        
-        // Reminder data may have changed since the notification was scheduled, so
-        // retrieve the latest reminder from the server before handling the action.
-        AppReadyManager.performWhenReady(requireActive: false) {
-            let backgroundTask: UIBackgroundTaskIdentifier =
-            (UIApplication.shared.applicationState != .active)
-            ? UIApplication.shared.beginBackgroundTask(withName: "NotificationAction", expirationHandler: {
-                // Don’t capture the task id here; just log.
-                HoundLogger.general.error("AppDelegate.userNotificationCenter: Background task expired before completion")
-            })
-            : .invalid
-            
-            RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminder) { fetchedReminder, responseStatus, _ in
-                guard responseStatus != .failureResponse, let fetchedReminder = fetchedReminder else {
-                    completionHandler()
-                    if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
-                    return
-                }
-                
-                switch action {
-                case .logNow:
-                    ReminderAlarmManager.userSelectedPrepareToLogAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
-                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
-                    
-                    if let dogManager = LocalConfiguration.globalDogManager,
-                       let mainTBC = MainTabBarController.mainTabBarController,
-                       let logActionType = fetchedReminder.reminderActionType.associatedLogActionTypes.first {
-                        let vc = LogsAddLogVC()
-                        vc.setup(delegate: mainTBC, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
-                        vc.prefill(reminderUUID: fetchedReminder.reminderUUID, dogUUID: dogUUID, logActionType: logActionType, logStartDate: Date())
-                        PresentationManager.enqueueViewController(vc, forceToFront: true)
-                    }
-                case .snooze:
-                    ReminderAlarmManager.userSelectedSnoozeAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
-                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
-                case .dismiss:
-                    ReminderAlarmManager.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
-                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
-                }
-                
-                completionHandler()
-                if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
-            }
-        }
-    }
-    
-    private func configureNotificationActions() {
-        let logAction = UNNotificationAction(
-            identifier: NotificationAction.logNow.rawValue,
-            title: "Log Now",
-            options: [.foreground]
-        )
-        let snoozeAction = UNNotificationAction(
-            identifier: NotificationAction.snooze.rawValue,
-            title: "Snooze",
-            options: []
-        )
-        let dismissAction = UNNotificationAction(
-            identifier: NotificationAction.dismiss.rawValue,
-            title: "Dismiss",
-            options: [.destructive]
-        )
-        let reminderCategory = UNNotificationCategory(
-            identifier: "NOTIFICATION_CATEGORY_REMINDER",
-            actions: [logAction, snoozeAction, dismissAction],
-            intentIdentifiers: [],
-            options: []
-        )
-        UNUserNotificationCenter.current().setNotificationCategories([reminderCategory])
+        NotificationActionManager.handle(response: response, completionHandler: completionHandler)
     }
     
     func application(_: UIApplication, supportedInterfaceOrientationsFor _: UIWindow?) -> UIInterfaceOrientationMask {

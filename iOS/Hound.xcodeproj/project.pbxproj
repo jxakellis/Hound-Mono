@@ -234,6 +234,7 @@
 		A2EAF17D25C9D45E0022BBDD /* ReminderTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EAF17C25C9D45E0022BBDD /* ReminderTVC.swift */; };
 		A2EB0F052E6629F300241A3D /* HoundInfoBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB0F042E6629F000241A3D /* HoundInfoBubble.swift */; };
 		A2EB0F082E66B20900241A3D /* InfoBubbleManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB0F072E66B20500241A3D /* InfoBubbleManager.swift */; };
+		A2EB0F0A2E6781EC00241A3D /* NotificationActionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB0F092E6781E800241A3D /* NotificationActionManager.swift */; };
 		A2EB7A83285ACEE60063A3B9 /* SettingsSubscriptionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB7A81285ACEE60063A3B9 /* SettingsSubscriptionVC.swift */; };
 		A2EB7A84285ACEE60063A3B9 /* SettingsTierTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB7A82285ACEE60063A3B9 /* SettingsTierTVC.swift */; };
 		A2EBFB9E264F6A1A001AAF18 /* AudioManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EBFB9D264F6A1A001AAF18 /* AudioManager.swift */; };
@@ -521,6 +522,7 @@
 		A2EAF17C25C9D45E0022BBDD /* ReminderTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderTVC.swift; sourceTree = "<group>"; };
 		A2EB0F042E6629F000241A3D /* HoundInfoBubble.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundInfoBubble.swift; sourceTree = "<group>"; };
 		A2EB0F072E66B20500241A3D /* InfoBubbleManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoBubbleManager.swift; sourceTree = "<group>"; };
+		A2EB0F092E6781E800241A3D /* NotificationActionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationActionManager.swift; sourceTree = "<group>"; };
 		A2EB7A81285ACEE60063A3B9 /* SettingsSubscriptionVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsSubscriptionVC.swift; sourceTree = "<group>"; };
 		A2EB7A82285ACEE60063A3B9 /* SettingsTierTVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsTierTVC.swift; sourceTree = "<group>"; };
 		A2EBFB9D264F6A1A001AAF18 /* AudioManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioManager.swift; sourceTree = "<group>"; };
@@ -850,13 +852,14 @@
 		A258AEED25661530005242E4 /* Managers */ = {
 			isa = PBXGroup;
 			children = (
-				A2EB0F072E66B20500241A3D /* InfoBubbleManager.swift */,
 				A2EBFB9D264F6A1A001AAF18 /* AudioManager.swift */,
 				A207F79F280610D6003248E8 /* DogIconManager.swift */,
 				A254337A28CFC7AE00B6C199 /* ExportActivityViewManager.swift */,
 				A27310FD2B200E4300185C8D /* GenerationManager.swift */,
 				A20EEB0B2E305FA000958592 /* HapticsManager.swift */,
 				A2AB7CCB28580BE600851FF2 /* InAppPurchaseManager.swift */,
+				A2EB0F072E66B20500241A3D /* InfoBubbleManager.swift */,
+				A2EB0F092E6781E800241A3D /* NotificationActionManager.swift */,
 				A218EA3127F6A5D90051159C /* NotificationPermissionsManager.swift */,
 				A2040BA2262A13B000D9667E /* PersistenceManager.swift */,
 				A2B18E3525E8A4C000951AC3 /* PresentationManager.swift */,
@@ -1716,6 +1719,7 @@
 				A263B2F72638A54F00E1DCE6 /* Sender.swift in Sources */,
 				A21AAF1A2DECD53B0077C89D /* LogActionType.swift in Sources */,
 				A218EA3227F6A5D90051159C /* NotificationPermissionsManager.swift in Sources */,
+				A2EB0F0A2E6781EC00241A3D /* NotificationActionManager.swift in Sources */,
 				A2D7A25E2B672B2C00EB7D10 /* SubscriptionCancellationReason.swift in Sources */,
 				A2BAFC032E444E3F004C3983 /* LogInfoBubbleCVC.swift in Sources */,
 				A20EEB0E2E31A33200958592 /* HoundDropDownManager.swift in Sources */,

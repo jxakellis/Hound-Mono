@@ -50,7 +50,15 @@ async function createLogLikeNotification(databaseConnection: Queryable, likerUse
     // Maximum possible length of message: 8 (raw) + 34 (variable) = 42 ( <= ALERT_BODY_LIMIT )
     const alertBody = `${abbreviatedFullName} liked ${dogName}'s log`;
 
-    sendNotificationForUser(log.logCreatedBy, NOTIFICATION.CATEGORY.LOG.LIKED, alertTitle, alertBody, {});
+    const customPayload = { dogUUID, logUUID };
+
+    sendNotificationForUser(
+      log.logCreatedBy,
+      NOTIFICATION.CATEGORY.LOG.LIKED,
+      alertTitle,
+      alertBody,
+      customPayload,
+    );
   }
   catch (error) {
     logServerError(

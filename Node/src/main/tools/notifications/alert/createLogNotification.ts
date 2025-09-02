@@ -14,9 +14,19 @@ import type { Queryable } from '../../../../main/types/Queryable.js';
 /**
  * Sends an alert to all of the family members that one of them has logged something.
  */
-async function createLogNotification(databaseConnection: Queryable, userId: string, familyId: string, dogUUID: string, logActionTypeId: number, logCustomActionName?: string): Promise<void> {
+async function createLogNotification(
+  databaseConnection: Queryable,
+  userId: string,
+  familyId: string,
+  dogUUID: string,
+  logUUID: string,
+  logActionTypeId: number,
+  logCustomActionName?: string,
+): Promise<void> {
   try {
-    alertLogger.debug(`createLogNotification ${userId}, ${familyId}, ${dogUUID}, ${logActionTypeId}, ${logCustomActionName}`);
+    alertLogger.debug(
+      `createLogNotification ${userId}, ${familyId}, ${dogUUID}, ${logUUID}, ${logActionTypeId}, ${logCustomActionName}`,
+    );
     const [user, notDeletedDog, logActionTypes] = await Promise.all([
       getPublicUserForUserId(databaseConnection, userId),
       getDogForDogUUID(databaseConnection, dogUUID, false, false, undefined),
@@ -39,8 +49,17 @@ async function createLogNotification(databaseConnection: Queryable, userId: stri
     // Maximum possible length of message: 8 (raw) + 34 (variable) + 32 (variable) = 74 ( <= ALERT_BODY_LIMIT )
     const alertBody = `${abbreviatedFullName} logged ${formattedLogAction}`;
 
+    const customPayload = { dogUUID, logUUID };
+
     // we now have the messages and can send our APN
-    sendNotificationForAllFamilyExcludingUser(userId, familyId, NOTIFICATION.CATEGORY.LOG.CREATED, alertTitle, alertBody, {});
+    sendNotificationForAllFamilyExcludingUser(
+      userId,
+      familyId,
+      NOTIFICATION.CATEGORY.LOG.CREATED,
+      alertTitle,
+      alertBody,
+      customPayload,
+    );
   }
   catch (error) {
     logServerError(

@@ -1,0 +1,172 @@
+//
+//  NotificationActionManager.swift
+//  Hound
+//
+//  Created by Jonathan Xakellis on 9/2/25.
+//  Copyright © 2025 Jonathan Xakellis. All rights reserved.
+//
+
+import UIKit
+import UserNotifications
+
+enum NotificationActionManager {
+    private enum NotificationAction: String {
+        case reminderLogNow = "NOTIFICATION_ACTION_REMINDER_LOG_NOW"
+        case reminderSnooze = "NOTIFICATION_ACTION_REMINDER_SNOOZE"
+        case reminderDismiss = "NOTIFICATION_ACTION_REMINDER_DISMISS"
+        case logLike = "NOTIFICATION_ACTION_LOG_LIKE"
+    }
+
+    private static var handlers: [NotificationAction: (UNNotificationResponse, @escaping () -> Void) -> Void] = [:]
+
+    static func configure() {
+        let logNowAction = UNNotificationAction(
+            identifier: NotificationAction.reminderLogNow.rawValue,
+            title: "Log Now",
+            options: [.foreground]
+        )
+        let snoozeAction = UNNotificationAction(
+            identifier: NotificationAction.reminderSnooze.rawValue,
+            title: "Snooze",
+            options: []
+        )
+        let dismissAction = UNNotificationAction(
+            identifier: NotificationAction.reminderDismiss.rawValue,
+            title: "Dismiss",
+            options: [.destructive]
+        )
+        let likeAction = UNNotificationAction(
+            identifier: NotificationAction.logLike.rawValue,
+            title: "Like",
+            options: []
+        )
+
+        let reminderCategory = UNNotificationCategory(
+            identifier: "NOTIFICATION_CATEGORY_REMINDER",
+            actions: [logNowAction, snoozeAction, dismissAction],
+            intentIdentifiers: [],
+            options: []
+        )
+        let logCategory = UNNotificationCategory(
+            identifier: "NOTIFICATION_CATEGORY_LOG_CREATED",
+            actions: [likeAction],
+            intentIdentifiers: [],
+            options: []
+        )
+        UNUserNotificationCenter.current().setNotificationCategories([reminderCategory, logCategory])
+
+        handlers[.reminderLogNow] = { response, completion in
+            handleReminderAction(.reminderLogNow, response: response, completionHandler: completion)
+        }
+        handlers[.reminderSnooze] = { response, completion in
+            handleReminderAction(.reminderSnooze, response: response, completionHandler: completion)
+        }
+        handlers[.reminderDismiss] = { response, completion in
+            handleReminderAction(.reminderDismiss, response: response, completionHandler: completion)
+        }
+        handlers[.logLike] = handleLikeLog
+    }
+
+    static func handle(response: UNNotificationResponse, completionHandler: @escaping () -> Void) {
+        guard let action = NotificationAction(rawValue: response.actionIdentifier), let handler = handlers[action] else {
+            completionHandler()
+            return
+        }
+        handler(response, completionHandler)
+    }
+
+    private static func handleReminderAction(_ action: NotificationAction, response: UNNotificationResponse, completionHandler: @escaping () -> Void) {
+        let userInfo = response.notification.request.content.userInfo
+
+        guard let dogUUIDString = userInfo[Constant.Key.dogUUID.rawValue].decodeAsString(),
+              let reminderUUIDString = userInfo[Constant.Key.reminderUUID.rawValue].decodeAsString(),
+              let dogUUID = UUID(uuidString: dogUUIDString),
+              let reminderUUID = UUID(uuidString: reminderUUIDString),
+              let dog = LocalConfiguration.globalDogManager?.findDog(dogUUID: dogUUID),
+              let reminder = dog.dogReminders.findReminder(reminderUUID: reminderUUID) else {
+            HoundLogger.general.error("NotificationActionManager.handleReminderAction: Unable to process notification action due to missing or invalid dogUUID \(userInfo[Constant.Key.dogUUID.rawValue] ?? Constant.Visual.Text.unknownText) or reminderUUID \(userInfo[Constant.Key.reminderUUID.rawValue] ?? Constant.Visual.Text.unknownText)")
+            completionHandler()
+            return
+        }
+
+        AppReadyManager.performWhenReady(requireActive: false) {
+            let backgroundTask: UIBackgroundTaskIdentifier =
+                (UIApplication.shared.applicationState != .active)
+                ? UIApplication.shared.beginBackgroundTask(withName: "NotificationAction", expirationHandler: {
+                    HoundLogger.general.error("NotificationActionManager.handleReminderAction: Background task expired before completion")
+                })
+                : .invalid
+
+            RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminder) { fetchedReminder, responseStatus, _ in
+                guard responseStatus != .failureResponse, let fetchedReminder = fetchedReminder else {
+                    completionHandler()
+                    if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+                    return
+                }
+
+                switch action {
+                case .reminderLogNow:
+                    ReminderAlarmManager.userSelectedPrepareToLogAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
+                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+
+                    if let dogManager = LocalConfiguration.globalDogManager,
+                       let mainTBC = MainTabBarController.mainTabBarController,
+                       let logActionType = fetchedReminder.reminderActionType.associatedLogActionTypes.first {
+                        let vc = LogsAddLogVC()
+                        vc.setup(delegate: mainTBC, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
+                        vc.prefill(reminderUUID: fetchedReminder.reminderUUID, dogUUID: dogUUID, logActionType: logActionType, logStartDate: Date())
+                        PresentationManager.enqueueViewController(vc, forceToFront: true)
+                    }
+                case .reminderSnooze:
+                    ReminderAlarmManager.userSelectedSnoozeAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
+                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+                case .reminderDismiss:
+                    ReminderAlarmManager.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
+                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+                default:
+                    break
+                }
+
+                completionHandler()
+                if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+            }
+        }
+    }
+
+    private static func handleLikeLog(response: UNNotificationResponse, completionHandler: @escaping () -> Void) {
+        let userInfo = response.notification.request.content.userInfo
+        guard let dogUUIDString = userInfo[Constant.Key.dogUUID.rawValue].decodeAsString(),
+              let logUUIDString = userInfo[Constant.Key.logUUID.rawValue].decodeAsString(),
+              let dogUUID = UUID(uuidString: dogUUIDString),
+              let logUUID = UUID(uuidString: logUUIDString) else {
+            HoundLogger.general.error("NotificationActionManager.handleLikeLog: Unable to process notification action due to missing or invalid dogUUID \(userInfo[Constant.Key.dogUUID.rawValue] ?? Constant.Visual.Text.unknownText) or logUUID \(userInfo[Constant.Key.logUUID.rawValue] ?? Constant.Visual.Text.unknownText)")
+            completionHandler()
+            return
+        }
+
+        AppReadyManager.performWhenReady(requireActive: false) {
+            let backgroundTask: UIBackgroundTaskIdentifier =
+                (UIApplication.shared.applicationState != .active)
+                ? UIApplication.shared.beginBackgroundTask(withName: "NotificationAction", expirationHandler: {
+                    HoundLogger.general.error("NotificationActionManager.handleLikeLog: Background task expired before completion")
+                })
+                : .invalid
+
+            let tempLog = Log(logUUID: logUUID)
+            LogsRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, log: tempLog) { fetchedLog, responseStatus, _ in
+                guard responseStatus != .failureResponse, let fetchedLog = fetchedLog else {
+                    completionHandler()
+                    if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+                    return
+                }
+
+                fetchedLog.setLogLike(true)
+                LogsRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogLogs: [fetchedLog]) { _, _, _ in
+                    MainTabBarController.shouldSilentlyRefreshDogManager = true
+                    completionHandler()
+                    if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+                }
+            }
+        }
+    }
+}
