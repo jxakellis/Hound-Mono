@@ -158,7 +158,7 @@ async function postLogout(req: express.Request, res: express.Response): Promise<
     const dict = formatDict(req.body);
     const refreshToken = formatUnknownString(dict?.['refreshToken']);
 
-    if (refreshToken !== undefined) {
+    if (refreshToken !== undefined && refreshToken !== null) {
       await revokeSingleTokensForUser(databaseConnection, authUserId, refreshToken);
     }
     else {

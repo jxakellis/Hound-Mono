@@ -26,7 +26,7 @@ function normalizePem(raw: string, label: string): string {
   // Validate markers
   const mBegin = s.match(/^-----BEGIN ([A-Z0-9 -]+)-----/m);
   const mEnd = s.match(/-----END ([A-Z0-9 -]+)-----\s*$/m);
-  if (mBegin === null || mEnd === null || mBegin[1] !== mEnd[1]) {
+  if (mBegin === null || mBegin === undefined || mEnd === null || mEnd === undefined || mBegin[1] !== mEnd[1]) {
     throw new Error(`PEM for ${label} is not valid (BEGIN/END mismatch or missing).`);
   }
 

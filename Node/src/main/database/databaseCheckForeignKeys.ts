@@ -75,7 +75,7 @@ async function checkForeignKeyIndexes(): Promise<void> {
           ? null
           : { tableName: fk.tableName, constraintName: fk.constraintName, fkCols };
       })
-      .filter((x): x is { tableName: string; constraintName: string; fkCols: string[] } => x !== null);
+      .filter((x): x is { tableName: string; constraintName: string; fkCols: string[] } => x !== null && x !== undefined);
 
     if (offenders.length === 0) {
       serverLogger.info('All foreign key columns are properly indexed.');

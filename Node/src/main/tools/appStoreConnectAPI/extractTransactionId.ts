@@ -20,16 +20,17 @@ function extractTransactionIdFromAppStoreReceiptURL(appStoreReceiptURL: string):
   // Decoding the receipt from base64 to a hex string.
   const receiptInfo = ASN1HEX.getVbyList(Buffer.from(appStoreReceiptURL, 'base64').toString('hex'), 0, [1, 0, 2, 1, 0]);
 
-  if (receiptInfo === null) {
+  if (receiptInfo === null || receiptInfo === undefined) {
     return undefined;
   }
 
   let index = 0;
   // Looping through receipt sections using their structure.
-  while (ASN1HEX.getVbyList(receiptInfo, 0, [index, 0]) !== null) {
+  while (ASN1HEX.getVbyList(receiptInfo, 0, [index, 0]) !== null
+    && ASN1HEX.getVbyList(receiptInfo, 0, [index, 0]) !== undefined) {
     const receiptInfoVal = ASN1HEX.getVbyList(receiptInfo, 0, [index, 0]);
 
-    if (receiptInfoVal === null) {
+    if (receiptInfoVal === null || receiptInfoVal === undefined) {
       return undefined;
     }
     // Check if the current section represents an in-app purchase.
@@ -37,26 +38,27 @@ function extractTransactionIdFromAppStoreReceiptURL(appStoreReceiptURL: string):
       const inAppInfo = ASN1HEX.getVbyList(receiptInfo, 0, [index, 2]);
       let inAppIndex = 0;
 
-      if (inAppInfo === null) {
+      if (inAppInfo === null || inAppInfo === undefined) {
         return undefined;
       }
       // Loop through the in-app purchase details.
-      while (ASN1HEX.getVbyList(inAppInfo, 0, [inAppIndex, 0]) !== null) {
+      while (ASN1HEX.getVbyList(inAppInfo, 0, [inAppIndex, 0]) !== null
+        && ASN1HEX.getVbyList(inAppInfo, 0, [inAppIndex, 0]) !== undefined) {
         const inAppIndexVal = ASN1HEX.getVbyList(inAppInfo, 0, [inAppIndex, 0]);
 
-        if (inAppIndexVal === null) {
+        if (inAppIndexVal === null || inAppIndexVal === undefined) {
           return undefined;
         }
         // Check if the current entry is either a regular transaction ID or an original transaction ID.
         if (TRANSACTION_IDENTIFIER_TYPE_ID === parseInt(inAppIndexVal, 16) || ORIGINAL_TRANSACTION_IDENTIFIER_TYPE_ID === parseInt(inAppIndexVal, 16)) {
           const transactionIdUTF8String = ASN1HEX.getVbyList(inAppInfo, 0, [inAppIndex, 2]);
-          if (transactionIdUTF8String === null) {
+          if (transactionIdUTF8String === null || transactionIdUTF8String === undefined) {
             return undefined;
           }
 
           const transactionId = ASN1HEX.getVbyList(transactionIdUTF8String, 0, []);
 
-          if (transactionId === null) {
+          if (transactionId === null || transactionId === undefined) {
             return undefined;
           }
           // Convert the hex-encoded transaction ID to a string and return it.

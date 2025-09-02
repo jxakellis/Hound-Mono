@@ -28,7 +28,7 @@ let cachedAppleKeysFetchedAt = 0;
 
 function formatAppleJwk(raw?: unknown): AppleJwk | undefined {
   const dict = formatDict(raw);
-  if (dict === undefined) {
+  if (dict === undefined || dict === null) {
     return undefined;
   }
   const kty = formatUnknownString(dict['kty']);
@@ -37,7 +37,7 @@ function formatAppleJwk(raw?: unknown): AppleJwk | undefined {
   const e = formatUnknownString(dict['e']);
   const alg = formatUnknownString(dict['alg']);
   const use = formatUnknownString(dict['use']);
-  if (kty !== 'RSA' || kid === undefined || n === undefined || e === undefined) {
+  if (kty !== 'RSA' || kid === undefined || kid === null || n === undefined || n === null || e === undefined || e === null) {
     return undefined;
   }
   const jwk: AppleJwk = {
@@ -46,17 +46,17 @@ function formatAppleJwk(raw?: unknown): AppleJwk | undefined {
     n,
     e,
   };
-  if (alg !== undefined) {
+  if (alg !== undefined && alg !== null) {
     jwk.alg = alg;
   }
-  if (use !== undefined) {
+  if (use !== undefined && use !== null) {
     jwk.use = use;
   }
   return jwk;
 }
 
 async function fetchAppleKeys(): Promise<{ keys: Array<AppleJwk> }> {
-  if (cachedAppleKeys !== undefined && Date.now() - cachedAppleKeysFetchedAt < ENV.DB_CACHE_APPLE_KEYS_TTL_MS) {
+  if (cachedAppleKeys !== undefined && cachedAppleKeys !== null && Date.now() - cachedAppleKeysFetchedAt < ENV.DB_CACHE_APPLE_KEYS_TTL_MS) {
     return cachedAppleKeys;
   }
   return new Promise((resolve, reject) => {
@@ -76,13 +76,13 @@ async function fetchAppleKeys(): Promise<{ keys: Array<AppleJwk> }> {
           try {
             const parsed = formatDict(JSON.parse(data));
             const rawKeys = formatArray(parsed?.['keys']);
-            if (parsed === undefined || rawKeys === undefined) {
+            if (parsed === undefined || parsed === null || rawKeys === undefined || rawKeys === null) {
               throw new Error('keys missing');
             }
             const keys: AppleJwk[] = [];
             rawKeys.forEach((key) => {
               const formatted = formatAppleJwk(key);
-              if (formatted !== undefined) {
+              if (formatted !== undefined && formatted !== null) {
                 keys.push(formatted);
               }
             });
@@ -107,7 +107,7 @@ async function fetchAppleKeys(): Promise<{ keys: Array<AppleJwk> }> {
 
 export async function verifyAppleIdToken(idToken: string): Promise<AppleIdentity> {
   const decoded = jwt.decode(idToken, { complete: true });
-  if (decoded === null) {
+  if (decoded === null || decoded === undefined) {
     throw new HoundError('Invalid Apple token payload', verifyAppleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
   }
 
@@ -141,7 +141,7 @@ export async function verifyAppleIdToken(idToken: string): Promise<AppleIdentity
   }
 
   const payload = formatDict(decoded.payload);
-  if (payload === undefined) {
+  if (payload === undefined || payload === null) {
     throw new HoundError('Invalid Apple token payload', verifyAppleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
   }
   if (payload['iss'] !== 'https://appleid.apple.com') {
@@ -154,7 +154,7 @@ export async function verifyAppleIdToken(idToken: string): Promise<AppleIdentity
 
   const nowSec = Math.floor(Date.now() / 1000);
   const exp = formatNumber(payload['exp']);
-  if (exp === undefined || exp <= nowSec) {
+  if (exp === undefined || exp === null || exp <= nowSec) {
     // don't pass ERROR_CODES.PERMISSION.TOKEN.EXPIRED
     // this isn't that the hound token expired, but that the underlying idToken has expired
     // Thus, the user needs to sign in again with their provider to get a new 3rd party idtoken
@@ -162,7 +162,7 @@ export async function verifyAppleIdToken(idToken: string): Promise<AppleIdentity
   }
 
   const sub = formatUnknownString(payload['sub']);
-  if (sub === undefined) {
+  if (sub === undefined || sub === null) {
     throw new HoundError('Apple token missing sub', verifyAppleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
   }
 

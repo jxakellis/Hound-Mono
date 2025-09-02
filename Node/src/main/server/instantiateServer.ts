@@ -37,7 +37,7 @@ async function shutdown(): Promise<void> {
     const numberOfShutdownsNeeded = 3;
     let numberOfShutdownsCompleted = 0;
 
-    if (testDatabaseConnectionInterval !== null) {
+    if (testDatabaseConnectionInterval !== null && testDatabaseConnectionInterval !== undefined) {
       serverLogger.info('Cleared Interval for testDatabaseConnectionInterval');
       clearInterval(testDatabaseConnectionInterval);
     }
@@ -55,7 +55,7 @@ async function shutdown(): Promise<void> {
           `npx kill-port ${ENV.SERVER_PORT}`,
           { timeout: 2500 }, // ms
           (error) => {
-            if (error !== null) {
+            if (error !== null && error !== undefined) {
               serverLogger.error(`kill-port failed or timed out: ${error.message}`);
             }
             else {
