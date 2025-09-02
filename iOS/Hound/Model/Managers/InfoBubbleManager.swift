@@ -59,14 +59,12 @@ final class InfoBubbleManager {
             Constant.Constraint.InfoBubble.maxWidth,
             rootView.bounds.width - Constant.Constraint.Spacing.absoluteHoriInset * 2.0
         )
-        var width = min(maxAllowedWidth, bubble.contentWidth())
-        width = max(width, Constant.Constraint.InfoBubble.minWidth)
-        var height = bubble.contentHeight(forWidth: width)
-        
-        while width / height > Constant.Constraint.InfoBubble.aspectRatio && width > Constant.Constraint.InfoBubble.minWidth {
-            width = max(Constant.Constraint.InfoBubble.minWidth, width - 10.0)
-            height = bubble.contentHeight(forWidth: width)
-        }
+        let size = bubble.sizeFitting(
+            maxWidth: maxAllowedWidth,
+            minWidth: Constant.Constraint.InfoBubble.minWidth,
+            aspectRatio: Constant.Constraint.InfoBubble.aspectRatio
+        )
+        let width = size.width
         
         let centerX = min(
             max(anchorFrame.midX, width / 2.0 + Constant.Constraint.Spacing.absoluteHoriInset),

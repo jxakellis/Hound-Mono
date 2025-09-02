@@ -151,6 +151,21 @@ final class HoundInfoBubble: HoundView {
          let labelSize = textLabel.sizeThatFits(CGSize(width: .greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
          return labelSize.width + contentInsets.left + contentInsets.right
      }
+
+    /// Calculates a size for the bubble that fits the provided constraints while
+    /// attempting to respect an aspect ratio of width to height. The resulting
+    /// width will always fall within the passed in min and max bounds.
+    func sizeFitting(maxWidth: CGFloat, minWidth: CGFloat, aspectRatio: CGFloat) -> CGSize {
+        var width = min(maxWidth, contentWidth())
+        width = max(width, minWidth)
+
+        var height = contentHeight(forWidth: width)
+        while width / height > aspectRatio && width > minWidth {
+            width = max(minWidth, width - 10.0)
+            height = contentHeight(forWidth: width)
+        }
+        return CGSize(width: width, height: height)
+    }
 }
 
 // MARK: - ArrowView
