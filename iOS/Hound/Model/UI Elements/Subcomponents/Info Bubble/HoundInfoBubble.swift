@@ -20,9 +20,19 @@ final class HoundInfoBubble: HoundView {
     struct Style {
         let backgroundColor: UIColor
         let textColor: UIColor
+        let borderColor: UIColor
 
-        static let light = Style(backgroundColor: UIColor.systemBackground, textColor: UIColor.label)
-        static let dark = Style(backgroundColor: UIColor.systemBlue, textColor: UIColor.systemBackground)
+        static let regular = Style(
+            backgroundColor: UIColor.systemBackground,
+            textColor: UIColor.label,
+            borderColor: UIColor.label
+        )
+
+        static let blue = Style(
+            backgroundColor: UIColor.systemBlue,
+            textColor: UIColor.systemBackground,
+            borderColor: UIColor.systemBlue
+        )
     }
 
     // MARK: - Elements
@@ -48,17 +58,19 @@ final class HoundInfoBubble: HoundView {
 
     // MARK: - Main
 
-    init(text: String, style: Style = .light, direction: ArrowDirection = .down) {
+    init(text: String, style: Style, direction: ArrowDirection = .down) {
         self.style = style
         self.direction = direction
         super.init()
 
         backgroundColor = style.backgroundColor
+        layer.borderWidth = HoundBorderStyle.borderLabel.borderWidth
+        layer.borderColor = style.borderColor.cgColor
         shouldRoundCorners = true
-        staticCornerRadius = 8.0
         textLabel.text = text
         textLabel.textColor = style.textColor
         arrowView.fillColor = style.backgroundColor
+        arrowView.borderColor = style.borderColor
         arrowView.direction = direction
 
         setupGeneratedViews()
@@ -84,11 +96,11 @@ final class HoundInfoBubble: HoundView {
             make.right.equalToSuperview().inset(contentInsets.right)
             switch direction {
             case .down:
-                make.top.equalToSuperview().inset(contentInsets.top + 8)
+                make.top.equalToSuperview().inset(contentInsets.top + Constant.Visual.Layer.defaultCornerRadius)
                 make.bottom.equalToSuperview().inset(contentInsets.bottom)
             case .up:
                 make.top.equalToSuperview().inset(contentInsets.top)
-                make.bottom.equalToSuperview().inset(contentInsets.bottom + 8)
+                make.bottom.equalToSuperview().inset(contentInsets.bottom + Constant.Visual.Layer.defaultCornerRadius)
             case .left, .right:
                 make.top.equalToSuperview().inset(contentInsets.top)
                 make.bottom.equalToSuperview().inset(contentInsets.bottom)
@@ -100,19 +112,19 @@ final class HoundInfoBubble: HoundView {
             case .down:
                 make.top.equalToSuperview()
                 make.centerX.equalToSuperview()
-                make.size.equalTo(CGSize(width: 16, height: 8))
+                make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius * 2, height: Constant.Visual.Layer.defaultCornerRadius))
             case .up:
                 make.bottom.equalToSuperview()
                 make.centerX.equalToSuperview()
-                make.size.equalTo(CGSize(width: 16, height: 8))
+                make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius * 2, height: Constant.Visual.Layer.defaultCornerRadius))
             case .left:
                 make.centerY.equalToSuperview()
                 make.right.equalToSuperview()
-                make.size.equalTo(CGSize(width: 8, height: 16))
+                make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius, height: Constant.Visual.Layer.defaultCornerRadius * 2))
             case .right:
                 make.centerY.equalToSuperview()
                 make.left.equalToSuperview()
-                make.size.equalTo(CGSize(width: 8, height: 16))
+                make.size.equalTo(CGSize(width: Constant.Visual.Layer.defaultCornerRadius, height: Constant.Visual.Layer.defaultCornerRadius * 2))
             }
         }
     }
@@ -129,12 +141,18 @@ private final class ArrowView: HoundView {
         didSet { arrowLayer.fillColor = fillColor.cgColor }
     }
 
+    var borderColor: UIColor = UIColor.label {
+        didSet { arrowLayer.strokeColor = borderColor.cgColor }
+    }
+
     private let arrowLayer = CAShapeLayer()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear
         layer.addSublayer(arrowLayer)
+        arrowLayer.lineWidth = 1.0
+        arrowLayer.strokeColor = borderColor.cgColor
     }
 
     required init?(coder: NSCoder) {
@@ -145,6 +163,7 @@ private final class ArrowView: HoundView {
         super.layoutSubviews()
         arrowLayer.frame = bounds
         arrowLayer.fillColor = fillColor.cgColor
+        arrowLayer.strokeColor = borderColor.cgColor
         arrowLayer.path = path(for: direction).cgPath
     }
 
@@ -155,24 +174,28 @@ private final class ArrowView: HoundView {
             path.move(to: CGPoint(x: 0, y: bounds.height))
             path.addLine(to: CGPoint(x: bounds.width / 2, y: 0))
             path.addLine(to: CGPoint(x: bounds.width, y: bounds.height))
+            path.close()
             return path
         case .up:
             let path = UIBezierPath()
             path.move(to: .zero)
             path.addLine(to: CGPoint(x: bounds.width / 2, y: bounds.height))
             path.addLine(to: CGPoint(x: bounds.width, y: 0))
+            path.close()
             return path
         case .left:
             let path = UIBezierPath()
             path.move(to: CGPoint(x: bounds.width, y: 0))
             path.addLine(to: CGPoint(x: 0, y: bounds.height / 2))
             path.addLine(to: CGPoint(x: bounds.width, y: bounds.height))
+            path.close()
             return path
         case .right:
             let path = UIBezierPath()
             path.move(to: .zero)
             path.addLine(to: CGPoint(x: bounds.width, y: bounds.height / 2))
             path.addLine(to: CGPoint(x: 0, y: bounds.height))
+            path.close()
             return path
         }
     }

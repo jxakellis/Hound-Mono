@@ -12,6 +12,13 @@ import SnapKit
 final class InfoBubbleManager {
     enum Identifier: String {
         case logDoubleTapToLike
+
+        var text: String {
+            switch self {
+            case .logDoubleTapToLike:
+                return "Double tap a log to like it"
+            }
+        }
     }
     
     private static var current: (id: Identifier, bubble: HoundInfoBubble)?
@@ -28,22 +35,24 @@ final class InfoBubbleManager {
         UserDefaults.standard.set(array, forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
     }
     
-    static func showIfNeeded(id: Identifier, text: String, for targetView: UIView, style: HoundInfoBubble.Style = .light) {
+    static func showIfNeeded(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style) {
         guard hasShown(id) == false else { return }
-        show(id: id, text: text, for: targetView, style: style)
+        show(id, for: targetView, style: style)
     }
-    
-    private static func show(id: Identifier, text: String, for targetView: UIView, style: HoundInfoBubble.Style = .light) {
+
+    private static func show(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style) {
         guard current == nil else { return }
-        guard let rootView = UIApplication.keyWindow else { return }
-        
+        guard let rootView = targetView.window ?? UIApplication.keyWindow else { return }
+
+        let text = id.text
+
         let anchorFrame = targetView.convert(targetView.bounds, to: rootView)
         let spaceAbove = anchorFrame.minY
         let spaceBelow = rootView.bounds.height - anchorFrame.maxY
         let direction: HoundInfoBubble.ArrowDirection = (spaceBelow >= spaceAbove) ? .down : .up
-        
+
         markShown(id)
-        
+
         let bubble = HoundInfoBubble(text: text, style: style, direction: direction)
         bubble.alpha = 0.0
         rootView.addSubview(bubble)
