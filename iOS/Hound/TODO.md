@@ -19,13 +19,16 @@ INFO BUBBLES FOR NEW FEATURES
 # TEST
 -  BUG if you create a new account transacitons dont link (thats expected), however if you create a new family for a same account, only some link
     - the expiring transaction appears and i can see it, but the renewing one doesnt appear
-- failure response but nil envelope
+    
+- refresh token actually refreshes
 
-- notification actions
+- notification actions (reminder & log created)
+
 - transactions & linking
     - buy trans
     - delete family and make new one (does it relink?)
     - delete family and join one (nothing should link)
+    
 - offline mode
     - create a dog and make sure it and everything under it creates
     - update dog then CRUD some of its logs/reminders/triggers. make sure it all updates
