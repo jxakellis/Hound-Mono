@@ -84,7 +84,7 @@ const NOTIFICATION = {
   // existing clients. CATEGORY_V2 provides a structured alternative that can be
   // adopted once older clients are deprecated.
   CATEGORY_V2: {
-    // TODO FUTURE switch to this after 4.2.0
+    // TODO FUTURE DEPREC switch to this after 4.2.0
     USER: {
       TERMINATE: 'user.terminate',
       KICKED: 'user.kicked',

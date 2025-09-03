@@ -314,6 +314,11 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
                 return
             }
 
+            // Clear the previously selected cell as subscription data may have changed
+            // (e.g. a user cancels a pending downgrade and the active subscription reverts).
+            // Without resetting, the old selection persists and highlights the wrong tier.
+            settingsSubscriptionViewController.lastSelectedCell = nil
+
             // this is a background refresh so no animations
             settingsSubscriptionViewController.tableView.reloadData()
         }
