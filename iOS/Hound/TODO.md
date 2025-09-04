@@ -21,12 +21,8 @@ INFO BUBBLES FOR NEW FEATURES
 - offline mode
     - create a dog and make sure it and everything under it creates
     - update dog then CRUD some of its logs/reminders/triggers. make sure it all updates
-    
-- BUG duplicate transaction id causes appStoreServerNotifications post to fail (if we already find it for an insert / initial buy, then just upsert)
 
-- BUG if multiple matching remindesr for a single log, we skip them all. this seems like a bug (e.g. 3 diff feed reminders at same time, then we make a feed log, it should only mark one as done, not all 3)
-
-- BUG if you click log now for a notifcation action and it opens the app, the reminder alarm still appears on screen
+- CONSIDERATION its possible to easily spam a lot of triggers and create lots of reminders for same automation. prevent that somehow?
     
 # WIP
 

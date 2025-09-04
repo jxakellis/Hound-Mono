@@ -300,29 +300,47 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     }
     
     /// For a given logActionType and logCustomActionName, finds all enabled reminders that match these two properties. We attempt to translate LogActionType into ReminderActionType, but that can possibly fail, as the mapping isn't 1:1 (some LogActionTypes have no corresponding ReminderActionType), therefore in that case we return nothing
-    func matchingReminders(logActionType: LogActionType, logCustomActionName: String?) -> [Reminder] {
+    func matchingReminder(logActionType: LogActionType, logCustomActionName: String?) -> Reminder? {
         // Must have a reminder action and our conversion failed as no corresponding reminderActionType exists for the logActionType
         guard let associatedReminderActionType = logActionType.associatedReminderActionType else {
-            return []
+            return nil
         }
-        
+
         let matchingReminders = dogReminders.dogReminders.filter { dogReminder in
             guard dogReminder.reminderIsEnabled == true else {
                 // Reminder needs to be enabled to be considered
                 return false
             }
-            
+
             guard dogReminder.reminderActionTypeId == associatedReminderActionType.reminderActionTypeId else {
                 // Both reminderActionTypes need to match
                 return false
             }
-            
+
             // If the reminderActionType can have customActionName, then the customActionName need to also match.
             return associatedReminderActionType.allowsCustom == false
             || (dogReminder.reminderCustomActionName == logCustomActionName)
         }
-        
-        return matchingReminders
+
+        // Filter out reminders that are already skipping
+        let notSkipping = matchingReminders.filter { reminder in
+            switch reminder.reminderType {
+            case .weekly:
+                return reminder.weeklyComponents.isSkipping == false
+            case .monthly:
+                return reminder.monthlyComponents.isSkipping == false
+            default:
+                return true
+            }
+        }
+
+        // Find the reminder scheduled to execute soonest
+        return notSkipping.min { r1, r2 in
+            guard let d1 = r1.reminderExecutionDate, let d2 = r2.reminderExecutionDate else {
+                return false
+            }
+            return d1 < d2
+        }
     }
     
     /// Returns an array literal of the dog's properties (does not include nested properties, e.g. logs or reminders). This is suitable to be used as the JSON body for a HTTP request
