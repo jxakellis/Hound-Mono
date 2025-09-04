@@ -46,15 +46,15 @@ enum NotificationActionManager {
                 },
                 ActionDefinition(action: .reminderDismiss, title: "Dismiss", options: [.destructive]) { response, completion in
                     handleReminderAction(.reminderDismiss, response: response, completionHandler: completion)
-                },
+                }
             ]
         ),
         CategoryDefinition(
             category: .log(.created),
             actions: [
-                ActionDefinition(action: .logLike, title: "Like", options: [], handler: handleLikeLog),
+                ActionDefinition(action: .logLike, title: "Like ❤️", options: [], handler: handleLikeLog)
             ]
-        ),
+        )
     ]
 
     static func configure() {
