@@ -154,7 +154,7 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
     
     /// Adds a log to the dogLogs array and sorts. If invokeDogTriggers is true, it will the dog to see if any triggers are activated (and if so, generate reminders from them and return those reminders)
     @discardableResult
-    func addLog(log: Log, invokeDogTriggers: Bool) -> (reminders: [Reminder], triggers: [Trigger]) {
+    func addLog(log: Log, invokeDogTriggers: Bool, currentDate: Date = Date()) -> (reminders: [Reminder], triggers: [Trigger]) {
         removeLog(logUUID: log.logUUID)
         
         dogLogs.append(log)
@@ -167,7 +167,7 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
             if let dog = parentDog {
                 let triggers = dog.dogTriggers.matchingActivatedTriggers(log: log)
                 for trigger in triggers {
-                    if let reminder = trigger.createTriggerResultReminder(afterLog: log) {
+                    if let reminder = trigger.createTriggerResultReminder(afterLog: log, currentDate: currentDate) {
                         let existing = dog.dogReminders.dogReminders + generatedReminders
                         if !triggerReminderIsDuplicate(reminder, existingReminders: existing) {
                             generatedReminders.append(reminder)
@@ -186,7 +186,7 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
     
     /// Adds a log to the dogLogs array and sorts. If invokeDogTriggers is true, it will the dog to see if any triggers are activated (and if so, generate reminders from them and return those reminders)
     @discardableResult
-    func addLogs(logs: [Log], invokeDogTriggers: Bool) -> (reminders: [Reminder], triggers: [Trigger]) {
+    func addLogs(logs: [Log], invokeDogTriggers: Bool, currentDate: Date = Date()) -> (reminders: [Reminder], triggers: [Trigger]) {
         removeLogs(logUUIDs: logs.map { $0.logUUID })
         
         dogLogs.append(contentsOf: logs)
@@ -200,7 +200,7 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
                 for log in logs {
                     let triggers = dog.dogTriggers.matchingActivatedTriggers(log: log)
                     for trigger in triggers {
-                        if let reminder = trigger.createTriggerResultReminder(afterLog: log) {
+                        if let reminder = trigger.createTriggerResultReminder(afterLog: log, currentDate: currentDate) {
                             let existing = dog.dogReminders.dogReminders + generatedReminders
                             if !triggerReminderIsDuplicate(reminder, existingReminders: existing) {
                                 generatedReminders.append(reminder)
