@@ -30,6 +30,17 @@ final class ReminderAlarmManager {
     
     /// If the globalPresenter is not loaded, indicating that the app is in the background, we store all willCreateAndShowReminderAlarm calls in this alarmQueue. This ensures that once the app is opened, the alarm queue is executed so that it refreshes the most current information from the server.
     private static var alarmQueue: [AlarmQueueItem] = []
+
+    /// Removes any queued alarms matching the provided dog and reminder UUIDs.
+    ///
+    /// - Parameters:
+    ///   - dogUUID: The UUID of the dog associated with the reminder.
+    ///   - reminderUUID: The UUID of the reminder to remove from the queue.
+    private static func removeFromAlarmQueue(dogUUID: UUID, reminderUUID: UUID) {
+        alarmQueue.removeAll { item in
+            item.dogUUID == dogUUID && item.reminder.reminderUUID == reminderUUID
+        }
+    }
     
     /// Creates HoundAlarmAlertController to show the user about their alarm going off. We query the server with the information provided first to make sure it is up to date.
     static func willCreateAndShowReminderAlarm(dogName: String, dogUUID: UUID, reminder reminderToGet: Reminder) {
@@ -178,6 +189,7 @@ final class ReminderAlarmManager {
     
     /// User responded to the reminder's alarm that popped up on their screen. They selected to 'Snooze' the reminder. Therefore we modify the timing data so the reminder turns into .snooze mode, alerting them again soon. We don't add a log
     static func userSelectedSnoozeAlarm(dogUUID: UUID, reminder reminderToUpdate: Reminder) {
+        removeFromAlarmQueue(dogUUID: dogUUID, reminderUUID: reminderToUpdate.reminderUUID)
         reminderToUpdate.resetForNextAlarm()
         reminderToUpdate.snoozeComponents.changeExecutionInterval(UserConfiguration.snoozeLength)
         
@@ -193,6 +205,7 @@ final class ReminderAlarmManager {
     
     /// User responded to the reminder's alarm that popped up on their screen. They selected to 'Dismiss' the reminder. Therefore we reset the timing data and don't add a log.
     static func userSelectedDismissAlarm(dogUUID: UUID, reminder reminderToUpdate: Reminder) {
+        removeFromAlarmQueue(dogUUID: dogUUID, reminderUUID: reminderToUpdate.reminderUUID)
         // special case. Once a oneTime reminder executes, it must be delete. Therefore there are special server queries.
         if reminderToUpdate.reminderType == .oneTime {
             // just make request to delete reminder for oneTime remidner
@@ -223,6 +236,7 @@ final class ReminderAlarmManager {
     /// User chose to log the reminder, so prepare the reminder for logging by updating its timing data
     /// but do not actually create a log yet.
     static func userSelectedPrepareToLogAlarm(dogUUID: UUID, reminder reminderToUpdate: Reminder) {
+        removeFromAlarmQueue(dogUUID: dogUUID, reminderUUID: reminderToUpdate.reminderUUID)
         if reminderToUpdate.reminderType == .oneTime {
             RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminderToUpdate.reminderUUID]) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
