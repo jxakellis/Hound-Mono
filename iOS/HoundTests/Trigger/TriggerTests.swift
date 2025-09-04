@@ -231,12 +231,67 @@ final class TriggerTests: XCTestCase {
 
         let log1 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-01T00:00:00Z"))
         let result1 = dog.dogLogs.addLog(log: log1, invokeDogTriggers: true)
-        XCTAssertEqual(result1.0.count, 1)
+        XCTAssertEqual(result1.reminders.count, 1)
         dog.dogReminders.addReminders(reminders: result1.0)
 
         let log2 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-01T00:00:05Z"))
         let result2 = dog.dogLogs.addLog(log: log2, invokeDogTriggers: true)
-        XCTAssertEqual(result2.0.count, 0)
+        XCTAssertEqual(result2.reminders.count, 0)
+    }
+
+    func testTriggerRemindersCreatedWhenBeyondTolerance() {
+        let dog = Dog()
+        let reaction = TriggerLogReaction(logActionTypeId: 1, logCustomActionName: nil)
+        let reminderResult = TriggerReminderResult(reminderActionTypeId: 2, reminderCustomActionName: nil)
+        let trig = Trigger(triggerLogReactions: [reaction],
+                           triggerReminderResult: reminderResult,
+                           triggerType: .timeDelay,
+                           triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
+        dog.dogTriggers.addTrigger(trigger: trig)
+
+        let log1 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let res1 = dog.dogLogs.addLog(log: log1, invokeDogTriggers: true)
+        dog.dogReminders.addReminders(reminders: res1.0)
+
+        let log2 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-01T00:06:00Z"))
+        let res2 = dog.dogLogs.addLog(log: log2, invokeDogTriggers: true)
+        XCTAssertEqual(res2.reminders.count, 1)
+    }
+
+    func testDuplicateTriggerRemindersIgnoredWithinBatch() {
+        let dog = Dog()
+        let reaction = TriggerLogReaction(logActionTypeId: 1, logCustomActionName: nil)
+        let reminderResult = TriggerReminderResult(reminderActionTypeId: 2, reminderCustomActionName: nil)
+        let trig = Trigger(triggerLogReactions: [reaction],
+                           triggerReminderResult: reminderResult,
+                           triggerType: .timeDelay,
+                           triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
+        dog.dogTriggers.addTrigger(trigger: trig)
+
+        let log1 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let log2 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-01T00:00:05Z"))
+        let result = dog.dogLogs.addLogs(logs: [log1, log2], invokeDogTriggers: true)
+        XCTAssertEqual(result.reminders.count, 1)
+    }
+
+    func testDuplicateTriggerRemindersIgnoredAcrossTriggers() {
+        let dog = Dog()
+        let reaction = TriggerLogReaction(logActionTypeId: 1, logCustomActionName: nil)
+        let reminderResult = TriggerReminderResult(reminderActionTypeId: 2, reminderCustomActionName: nil)
+        let trig1 = Trigger(triggerLogReactions: [reaction],
+                            triggerReminderResult: reminderResult,
+                            triggerType: .timeDelay,
+                            triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
+        let trig2 = Trigger(triggerLogReactions: [reaction],
+                            triggerReminderResult: reminderResult,
+                            triggerType: .timeDelay,
+                            triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
+        dog.dogTriggers.addTrigger(trigger: trig1)
+        dog.dogTriggers.addTrigger(trigger: trig2)
+
+        let log = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let res = dog.dogLogs.addLog(log: log, invokeDogTriggers: true)
+        XCTAssertEqual(res.reminders.count, 1)
     }
 
     func testReadableTimeOutputs() {

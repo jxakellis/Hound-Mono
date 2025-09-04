@@ -323,8 +323,8 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 )
 
                 if let result = self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.addLog(log: createdLog, invokeDogTriggers: true) {
-                    let reminders = result.0
-                    let activatedTriggersToUpdate = result.1
+                    let reminders = result.reminders
+                    let activatedTriggersToUpdate = result.triggers
                     if !reminders.isEmpty {
                         if triggerRemindersByDogUUID[dogUUID] != nil {
                             triggerRemindersByDogUUID[dogUUID]! += reminders // swiftlint:disable:this force_unwrapping

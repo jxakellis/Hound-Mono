@@ -393,8 +393,8 @@ final class DogsTableVC: HoundTableViewController {
                 return
             }
             
-            let remindersToCreate = result.0
-            let activatedTriggersToUpdate = result.1
+            let remindersToCreate = result.reminders
+            let activatedTriggersToUpdate = result.triggers
             
             if !remindersToCreate.isEmpty {
                 // silently try to create trigger reminders
