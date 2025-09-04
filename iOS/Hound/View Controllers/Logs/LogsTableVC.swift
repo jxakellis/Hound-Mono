@@ -248,7 +248,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             for (sectionIndex, section) in self.allLogsGroupedByDate.enumerated() {
                 for (rowIndex, element) in section.enumerated() {
                     let (_, log) = element
-                    if log.logCreatedBy != userId {
+                    if log.logCreatedBy != userId && log.likedByUserIds.contains(userId) == false {
                         
                         let familyMemberName = FamilyInformation
                             .findFamilyMember(userId: log.logCreatedBy)?
