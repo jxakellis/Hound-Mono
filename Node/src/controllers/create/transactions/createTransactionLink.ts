@@ -70,9 +70,12 @@ async function createTransactionLinksIfNotExists(
 
   if (params2D.length === 0) return;
 
+  // There can sometimes be a race condition between frontend /transaction call and ASSN notification for creating a transaction
+  // The above checks can be valid at the same time but by the time the transactions are commited it can be invalid, thus add ON DUPLICATE to fix
   await databaseQuery(
     databaseConnection,
-    'INSERT INTO transactionLinks (transactionId, userId, familyId) VALUES ?',
+    `INSERT INTO transactionLinks (transactionId, userId, familyId) VALUES ?
+    ON DUPLICATE KEY UPDATE userId = VALUES(userId), familyId = VALUES(familyId)`,
     [params2D],
   );
 }
