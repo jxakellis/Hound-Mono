@@ -539,7 +539,7 @@ enum GenerationManager {
         )
         addLog(
             to: bella,
-            action: "both",
+            action: "poo",
             start: yesterdayAt(7, 18),
             attributes: [
                 makeAttribute("stoolQuality", optionInternal: "normal")
@@ -560,7 +560,8 @@ enum GenerationManager {
             end: yesterdayAt(17, 35),
             unitSymbol: walkUnitSymbol(),
             units: 1.1,
-            note: "Nice long walk"
+            note: "Nice long walk",
+            liked: true
         )
         addLog(
             to: bella,
@@ -585,8 +586,7 @@ enum GenerationManager {
             end: todayAt(17, 34),
             unitSymbol: walkUnitSymbol(),
             units: 1.0,
-            note: "She sniffed around a lot!",
-            liked: true
+            note: "She sniffed around a lot!"
         )
         addLog(
             to: bella,
@@ -597,13 +597,9 @@ enum GenerationManager {
             attributes: [
                 makeAttribute("trainingSkill", text: "Stay"),
                 makeAttribute("trainingOutcome", optionInternal: "great")
-            ].compactMap { $0 }
+            ].compactMap { $0 },
+            liked: true
         )
-//        addLog(
-//            to: bella,
-//            action: "treat",
-//            start: todayAt(18, 58)
-//        )
 
         // Charlie (Yesterday and Today)
         addLog(
@@ -639,20 +635,12 @@ enum GenerationManager {
             to: charlie,
             action: "feed",
             start: todayAt(8, 0),
-//            unitSymbol: foodUnitSymbol(),
-//            units: 1.0,
             attributes: [
                 makeAttribute("foodType", optionInternal: "dry"),
                 makeAttribute("appetiteAmount", optionInternal: "ateAll")
-            ].compactMap { $0 }
+            ].compactMap { $0 },
+            liked: true
         )
-//        addLog(
-//            to: charlie,
-//            action: "water",
-//            start: todayAt(12, 11),
-//            unitSymbol: "cup",
-//            units: 1.75
-//        )
 //        addLog(
 //            to: charlie,
 //            action: "medicine",
@@ -662,20 +650,12 @@ enum GenerationManager {
 //        )
         addLog(
             to: charlie,
-            action: "both",
-            start: todayAt(18, 42),
-            attributes: [
-                makeAttribute("stoolQuality", optionInternal: "firm")
-            ].compactMap { $0 }
+            action: "poo",
+            start: todayAt(18, 42)
+//            attributes: [
+//                makeAttribute("stoolQuality", optionInternal: "normal")
+//            ].compactMap { $0 }
         )
-//        addLog(
-//            to: charlie,
-//            action: "walk",
-//            start: todayAt(18, 0),
-//            end: todayAt(18, 28),
-//            unitSymbol: walkUnitSymbol(),
-//            units: 1.2
-//        )
 
         // --- 5. Compose manager ---
         let manager = DogManager()
