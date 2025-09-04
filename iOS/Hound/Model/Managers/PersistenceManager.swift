@@ -102,8 +102,6 @@ enum PersistenceManager {
         persistAllUserDefaults()
     }
     
-    
-
     static func didBecomeActive() {
         // Scene must be active for synchronizeReminderAlarmQueueIfNeeded to work
         ReminderAlarmManager.synchronizeReminderAlarmQueueIfNeeded()

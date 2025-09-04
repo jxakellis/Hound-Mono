@@ -17,22 +17,16 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 INFO BUBBLES FOR NEW FEATURES
 
 # TEST
--  if you create a new account transacitons dont link (thats expected), however if you create a new family for a same account, only some link
-
-- if you downgrade subscription, then cancel the renewing downgrade, the downgrade is selected as if it was renewing
-    
-- refresh token actually refreshes
-
-- notification actions (reminder & log created)
-
-- transactions & linking
-    - buy trans
-    - delete family and make new one (does it relink?)
-    - delete family and join one (nothing should link)
     
 - offline mode
     - create a dog and make sure it and everything under it creates
     - update dog then CRUD some of its logs/reminders/triggers. make sure it all updates
+    
+- BUG duplicate transaction id causes appStoreServerNotifications post to fail (if we already find it for an insert / initial buy, then just upsert)
+
+- BUG if multiple matching remindesr for a single log, we skip them all. this seems like a bug (e.g. 3 diff feed reminders at same time, then we make a feed log, it should only mark one as done, not all 3)
+
+- BUG if you click log now for a notifcation action and it opens the app, the reminder alarm still appears on screen
     
 # WIP
 
