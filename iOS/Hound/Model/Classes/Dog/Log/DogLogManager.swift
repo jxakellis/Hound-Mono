@@ -131,6 +131,27 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
         return sortDirection == .ascending ? ascendingLogs : Array(ascendingLogs.reversed())
     }
 
+    private static let triggerReminderDuplicateTolerance: TimeInterval = 60 * 5
+
+    /// To prevent spamming of triggers, we dont allow triggers to create identical reminders within 5 minutes of each other
+    private func triggerReminderIsDuplicate(_ newReminder: Reminder, existingReminders: [Reminder]) -> Bool {
+        guard newReminder.reminderIsTriggerResult,
+              let newDate = newReminder.reminderExecutionDate else {
+            return false
+        }
+
+        return existingReminders.contains { existing in
+            guard existing.reminderIsTriggerResult,
+                  existing.reminderActionTypeId == newReminder.reminderActionTypeId,
+                  existing.reminderCustomActionName == newReminder.reminderCustomActionName,
+                  let existingDate = existing.reminderExecutionDate else {
+                return false
+            }
+
+            return abs(existingDate.timeIntervalSince(newDate)) <= DogLogManager.triggerReminderDuplicateTolerance
+        }
+    }
+
     /// Adds a log to the dogLogs array and sorts. If invokeDogTriggers is true, it will the dog to see if any triggers are activated (and if so, generate reminders from them and return those reminders)
     @discardableResult
     func addLog(log: Log, invokeDogTriggers: Bool) -> ([Reminder], [Trigger]) {
@@ -147,8 +168,11 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
                 let triggers = dog.dogTriggers.matchingActivatedTriggers(log: log)
                 for trigger in triggers {
                     if let reminder = trigger.createTriggerResultReminder(afterLog: log) {
-                        generatedReminders.append(reminder)
-                        activatedTriggers.append(trigger)
+                        let existing = dog.dogReminders.dogReminders + generatedReminders
+                        if !triggerReminderIsDuplicate(reminder, existingReminders: existing) {
+                            generatedReminders.append(reminder)
+                            activatedTriggers.append(trigger)
+                        }
                     }
                 }
             }
@@ -177,8 +201,11 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
                     let triggers = dog.dogTriggers.matchingActivatedTriggers(log: log)
                     for trigger in triggers {
                         if let reminder = trigger.createTriggerResultReminder(afterLog: log) {
-                            generatedReminders.append(reminder)
-                            activatedTriggers.append(trigger)
+                            let existing = dog.dogReminders.dogReminders + generatedReminders
+                            if !triggerReminderIsDuplicate(reminder, existingReminders: existing) {
+                                generatedReminders.append(reminder)
+                                activatedTriggers.append(trigger)
+                            }
                         }
                     }
                 }

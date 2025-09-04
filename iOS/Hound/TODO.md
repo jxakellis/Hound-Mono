@@ -17,13 +17,7 @@ API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
 INFO BUBBLES FOR NEW FEATURES
 
 # TEST
-    
-- offline mode
-    - create a dog and make sure it and everything under it creates
-    - update dog then CRUD some of its logs/reminders/triggers. make sure it all updates
 
-- CONSIDERATION its possible to easily spam a lot of triggers and create lots of reminders for same automation. prevent that somehow?
-    
 # WIP
 
 ---

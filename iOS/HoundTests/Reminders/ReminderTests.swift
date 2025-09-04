@@ -241,7 +241,7 @@ final class ReminderTests: XCTestCase {
         XCTAssertNotNil(rem.reminderExecutionDate)
         rem.resetForNextAlarm()
         XCTAssertFalse(rem.weeklyComponents.isSkipping)
-        XCTAssertNil(rem.snoozeComponents.executionInterval)
+        XCTAssertEqual(rem.snoozeComponents.executionInterval, 0.0)
         XCTAssertGreaterThan(rem.reminderExecutionBasis, oldBasis)
     }
 

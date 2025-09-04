@@ -219,6 +219,26 @@ final class TriggerTests: XCTestCase {
         XCTAssertNil(rem)
     }
 
+    func testDuplicateTriggerRemindersIgnored() {
+        let dog = Dog()
+        let reaction = TriggerLogReaction(logActionTypeId: 1, logCustomActionName: nil)
+        let reminderResult = TriggerReminderResult(reminderActionTypeId: 2, reminderCustomActionName: nil)
+        let trig = Trigger(triggerLogReactions: [reaction],
+                           triggerReminderResult: reminderResult,
+                           triggerType: .timeDelay,
+                           triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
+        dog.dogTriggers.addTrigger(trigger: trig)
+
+        let log1 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let result1 = dog.dogLogs.addLog(log: log1, invokeDogTriggers: true)
+        XCTAssertEqual(result1.0.count, 1)
+        dog.dogReminders.addReminders(reminders: result1.0)
+
+        let log2 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-01T00:00:05Z"))
+        let result2 = dog.dogLogs.addLog(log: log2, invokeDogTriggers: true)
+        XCTAssertEqual(result2.0.count, 0)
+    }
+
     func testReadableTimeOutputs() {
         let td = Trigger(triggerType: .timeDelay,
                          triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 3600))
