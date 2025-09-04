@@ -251,7 +251,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
 
     private lazy var createNewDogLabel: HoundLabel = {
         let label = HoundLabel()
-        label.text = "Create New Dog"
+        label.text = "Create Dog"
         label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
         label.textColor = UIColor.systemBackground
         label.isUserInteractionEnabled = true
@@ -288,7 +288,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
 
     private lazy var createNewReminderLabel: HoundLabel = {
         let label = HoundLabel()
-        label.text = "Create New Reminder"
+        label.text = "Create Reminder"
         label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
         label.textColor = UIColor.systemBackground
         label.isUserInteractionEnabled = true
@@ -325,7 +325,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
 
     private lazy var createNewTriggerLabel: HoundLabel = {
         let label = HoundLabel()
-        label.text = "Create New Automation"
+        label.text = "Create Automation"
         label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
         label.textColor = UIColor.systemBackground
         label.isUserInteractionEnabled = true
