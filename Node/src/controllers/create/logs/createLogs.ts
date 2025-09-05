@@ -20,7 +20,9 @@ async function createMultipleLogs(
   const existingByDog = new Map(existingCounts.map(({ dogUUID, count }) => [dogUUID, count]));
 
   const incomingByDog = new Map<string, number>();
-  dogsInBatch.forEach((dogUUID) => incomingByDog.set(dogUUID, logs.filter((l) => l.dogUUID === dogUUID).length));
+  logs.forEach((log) => {
+    incomingByDog.set(log.dogUUID, (incomingByDog.get(log.dogUUID) ?? 0) + 1);
+  });
 
   dogsInBatch.forEach((dogUUID) => {
     const existing = existingByDog.get(dogUUID) ?? 0;

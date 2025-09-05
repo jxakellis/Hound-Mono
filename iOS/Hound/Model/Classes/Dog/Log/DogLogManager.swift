@@ -238,21 +238,12 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
     }
     
     @discardableResult func removeLogs(logUUIDs: [UUID]) -> Bool {
-        var didRemoveObject = false
-        
-        dogLogs.removeAll { l in
-            guard logUUIDs.contains(l.logUUID) else {
-                return false
-            }
-            
-            didRemoveObject = true
-            return true
-        }
-        
-        if didRemoveObject {
-            invalidateSortedCaches()
-        }
-        
+        let logUUIDSet = Set(logUUIDs)
+        let originalCount = dogLogs.count
+        dogLogs.removeAll { logUUIDSet.contains($0.logUUID) }
+
+        let didRemoveObject = dogLogs.count != originalCount
+        if didRemoveObject { invalidateSortedCaches() }
         return didRemoveObject
     }
 }

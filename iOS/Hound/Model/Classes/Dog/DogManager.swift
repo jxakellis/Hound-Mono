@@ -255,14 +255,10 @@ final class DogManager: NSObject, NSCoding, NSCopying {
     /// Iterates through all dogs for a given array of dogUUIDs. Finds all reminders for each of those dogs where the reminder is enabled, its reminderActionType matches, and its reminderCustomActionName matches.
     func matchingReminders(dogUUIDs: [UUID], logActionType: LogActionType, logCustomActionName: String?) -> [(UUID, Reminder)] {
         var allMatchingReminders: [(UUID, Reminder)] = []
-
-        // Find the dogs that are currently selected
-        let dogs = dogs.filter { dog in
-            dogUUIDs.contains(dog.dogUUID)
-        }
+        let dogUUIDSet = Set(dogUUIDs)
 
         // Search through all of the dogs currently selected. For each dog, find the matching reminder
-        for dog in dogs {
+        for dog in dogs where dogUUIDSet.contains(dog.dogUUID) {
             if let matchingReminder = dog.matchingReminder(logActionType: logActionType, logCustomActionName: logCustomActionName) {
                 allMatchingReminders.append((dog.dogUUID, matchingReminder))
             }

@@ -1,7 +1,41 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { type DogLogsRow, dogLogsColumns } from '../../../main/types/rows/DogLogsRow.js';
+import type { DogLogLikeRow } from '../../../main/types/rows/DogLogLikeRow.js';
+import type { DogLogAttributeValueRow } from '../../../main/types/rows/DogLogAttributeValueRow.js';
 import { getLogAttributeValuesForLogUUIDs } from './getLogAttributeValue.js';
 import { getLogLikesForLogUUIDs } from './getLogLike.js';
+
+function attachLikesAndAttributes(
+  logs: DogLogsRow[],
+  likes: DogLogLikeRow[],
+  attributes: DogLogAttributeValueRow[],
+): void {
+  const likesMap = new Map<string, string[]>();
+  likes.forEach((l) => {
+    const arr = likesMap.get(l.logUUID);
+    if (arr === undefined) {
+      likesMap.set(l.logUUID, [l.userId]);
+    }
+    else {
+      arr.push(l.userId);
+    }
+  });
+  const attrMap = new Map<string, DogLogAttributeValueRow[]>();
+  attributes.forEach((a) => {
+    const arr = attrMap.get(a.logUUID);
+    if (arr === undefined) {
+      attrMap.set(a.logUUID, [a]);
+    }
+    else {
+      arr.push(a);
+    }
+  });
+  logs.forEach((log) => {
+    const l = log;
+    l.logLikedByUserIds = likesMap.get(l.logUUID) ?? [];
+    l.logAttributeValues = attrMap.get(l.logUUID) ?? [];
+  });
+}
 
 async function getDogUUIDsForLogUUIDs(databaseConnection: Queryable, logUUIDs: string[]): Promise<string[]> {
   if (logUUIDs.length === 0) {
@@ -10,11 +44,11 @@ async function getDogUUIDsForLogUUIDs(databaseConnection: Queryable, logUUIDs: s
 
   const results = await databaseQuery<{ dogUUID: string }[]>(
     databaseConnection,
-    'SELECT DISTINCT dogUUID FROM dogLogs WHERE logUUID IN (?)',
+    'SELECT dogUUID FROM dogLogs WHERE logUUID IN (?)',
     [logUUIDs],
   );
 
-  return results.map((r) => r.dogUUID);
+  return [...new Set(results.map((r) => r.dogUUID))];
 }
 
 async function getLogsForUUIDs(databaseConnection: Queryable, logUUIDs: string[], includeDeletedLogs: boolean): Promise<DogLogsRow[]> {
@@ -34,13 +68,7 @@ async function getLogsForUUIDs(databaseConnection: Queryable, logUUIDs: string[]
     getLogLikesForLogUUIDs(databaseConnection, logUUIDs),
     getLogAttributeValuesForLogUUIDs(databaseConnection, logUUIDs),
   ]);
-  logs.forEach((log, index) => {
-    logs[index].logLikedByUserIds = allLikes
-      .filter((l) => l.logUUID === log.logUUID)
-      .map((l) => l.userId);
-    logs[index].logAttributeValues = allAttributes
-      .filter((a) => a.logUUID === log.logUUID);
-  });
+  attachLikesAndAttributes(logs, allLikes, allAttributes);
 
   return logs;
 }
@@ -68,8 +96,10 @@ async function getLogsForDogUUIDs(
       databaseConnection,
       `SELECT ${dogLogsColumns}
       FROM dogLogs dl
-      WHERE dogUUID IN (?) AND TIMESTAMPDIFF(MICROSECOND, COALESCE(logLastModified, logCreated), ?) <= 0`,
-      [dogUUIDs, previousDogManagerSynchronization],
+      WHERE dogUUID IN (?)
+        AND ((logLastModified IS NOT NULL AND logLastModified >= ?)
+          OR (logLastModified IS NULL AND logCreated >= ?))`,
+      [dogUUIDs, previousDogManagerSynchronization, previousDogManagerSynchronization],
     )
     : await databaseQuery<DogLogsRow[]>(
       databaseConnection,
@@ -89,13 +119,7 @@ async function getLogsForDogUUIDs(
       getLogLikesForLogUUIDs(databaseConnection, logUUIDs),
       getLogAttributeValuesForLogUUIDs(databaseConnection, logUUIDs),
     ]);
-    logs.forEach((log, index) => {
-      logs[index].logLikedByUserIds = allLikes
-        .filter((l) => l.logUUID === log.logUUID)
-        .map((l) => l.userId);
-      logs[index].logAttributeValues = allAttributes
-        .filter((a) => a.logUUID === log.logUUID);
-    });
+    attachLikesAndAttributes(logs, allLikes, allAttributes);
   }
 
   const grouped: Record<string, DogLogsRow[]> = {};

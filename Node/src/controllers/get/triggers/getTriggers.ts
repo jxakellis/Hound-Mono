@@ -4,6 +4,17 @@ import { getTriggerLogReactionsForTriggerUUIDs } from './getTriggerLogReaction.j
 import { getTriggerReminderResultForTriggerUUIDs } from './getTriggerReminderResult.js';
 import { getTriggerActivationsForTriggerUUIDs } from './getTriggerActivation.js';
 
+function groupByTriggerUUID<T extends { triggerUUID: string }>(rows: T[]): Record<string, T[]> {
+  const grouped: Record<string, T[]> = {};
+  rows.forEach((row) => {
+    if (grouped[row.triggerUUID] === undefined) {
+      grouped[row.triggerUUID] = [];
+    }
+    grouped[row.triggerUUID].push(row);
+  });
+  return grouped;
+}
+
 async function getDogUUIDsForTriggerUUIDs(
   databaseConnection: Queryable,
   triggerUUIDs: string[],
@@ -44,11 +55,15 @@ async function getTriggersForUUIDs(
     getTriggerActivationsForTriggerUUIDs(databaseConnection, triggerUUIDs),
   ]);
 
+  const reactionsByTrigger = groupByTriggerUUID(allLogReactions);
+  const reminderResultsByTrigger = groupByTriggerUUID(allReminderResults);
+  const activationsByTrigger = groupByTriggerUUID(allActivations);
+
   triggers.forEach((trigger) => {
     const updatedTrigger = { ...trigger };
-    updatedTrigger.triggerLogReactions = allLogReactions.filter((r) => r.triggerUUID === trigger.triggerUUID);
-    [updatedTrigger.triggerReminderResult] = allReminderResults.filter((r) => r.triggerUUID === trigger.triggerUUID);
-    updatedTrigger.triggerActivations = allActivations.filter((r) => r.triggerUUID === trigger.triggerUUID);
+    updatedTrigger.triggerLogReactions = reactionsByTrigger[trigger.triggerUUID] ?? [];
+    [updatedTrigger.triggerReminderResult] = reminderResultsByTrigger[trigger.triggerUUID] ?? [];
+    updatedTrigger.triggerActivations = activationsByTrigger[trigger.triggerUUID] ?? [];
     Object.assign(trigger, updatedTrigger);
   });
 
@@ -104,11 +119,15 @@ async function getTriggersForDogUUIDs(
       getTriggerActivationsForTriggerUUIDs(databaseConnection, triggerUUIDs),
     ]);
 
+  const reactionsByTrigger = groupByTriggerUUID(allLogReactions);
+  const reminderResultsByTrigger = groupByTriggerUUID(allReminderResults);
+  const activationsByTrigger = groupByTriggerUUID(allActivations);
+
   triggers.forEach((trigger) => {
     const updatedTrigger = { ...trigger };
-    updatedTrigger.triggerLogReactions = allLogReactions.filter((r) => r.triggerUUID === trigger.triggerUUID);
-    [updatedTrigger.triggerReminderResult] = allReminderResults.filter((r) => r.triggerUUID === trigger.triggerUUID);
-    updatedTrigger.triggerActivations = allActivations.filter((r) => r.triggerUUID === trigger.triggerUUID);
+    updatedTrigger.triggerLogReactions = reactionsByTrigger[trigger.triggerUUID] ?? [];
+    [updatedTrigger.triggerReminderResult] = reminderResultsByTrigger[trigger.triggerUUID] ?? [];
+    updatedTrigger.triggerActivations = activationsByTrigger[trigger.triggerUUID] ?? [];
     Object.assign(trigger, updatedTrigger);
   });
 

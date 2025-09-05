@@ -102,15 +102,21 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     private var allowReloadTable: Bool = true
     
     private weak var delegate: LogsTableVCDelegate?
-    
+
     private weak var logLikesVC: LogLikesVC?
-    
+
     // MARK: Page Loader
-    
+
     /// How many logs to load each time user scrolls to bottom
     private var logsDisplayedLimitIncrementation = 500
     /// Number of logs currently displayed; initial value is twice the incrementation
     lazy var logsDisplayedLimit: Int = logsDisplayedLimitIncrementation * 2
+
+    /// Cumulative counts of logs for each section, used to quickly translate an
+    /// IndexPath into a linear log index without iterating over every section.
+    private var sectionLogOffsets: [Int] = []
+    /// Total number of logs currently materialized in `allLogsGroupedByDate`.
+    private var totalLogsCount: Int = 0
     
     // MARK: - Dog Manager
     
@@ -223,6 +229,18 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     private func reloadTable() {
         // Avoid recomputation if no logs
         allLogsGroupedByDate = dogManager.allLogsGroupedByDate(filter: logsFilter, sort: logsSort, limit: logsDisplayedLimit)
+
+        // Precompute linear offsets so we can translate IndexPaths into a flat index
+        // without repeatedly iterating over every section when determining whether
+        // more logs should be loaded.
+        sectionLogOffsets = []
+        var runningOffset = 0
+        for section in allLogsGroupedByDate {
+            sectionLogOffsets.append(runningOffset)
+            runningOffset += section.count
+        }
+        totalLogsCount = runningOffset
+
         tableView.isUserInteractionEnabled = !allLogsGroupedByDate.isEmpty
         guard allowReloadTable else { return }
         tableView.reloadData()
@@ -568,35 +586,37 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     }
     
     private var isLoadingMoreLogs = false
-    
+
     override func tableView(
         _: UITableView,
         willDisplay _: UITableViewCell,
         forRowAt indexPath: IndexPath
     ) {
         guard !isLoadingMoreLogs else { return }
-        // Check if user has scrolled near bottom to load more logs
-        var possibleLogsDisplayed = 0
-        var currentLogsDisplayed = 0
-        
-        for (index, array) in allLogsGroupedByDate.enumerated() {
-            possibleLogsDisplayed += array.count
-            if index <= indexPath.section {
-                currentLogsDisplayed += array.count
-            }
-        }
-        
-        // If at limit and near bottom, increase limit and reload
-        guard possibleLogsDisplayed >= logsDisplayedLimit, currentLogsDisplayed >= (possibleLogsDisplayed - logsDisplayedLimitIncrementation)
-        else { return }
-        
+
+        // Determine how far into the dataset this cell is without iterating over
+        // every section on each call. This dramatically reduces overhead when
+        // displaying thousands of rows.
+        let currentIndex = linearLogIndex(for: indexPath)
+
+        // If we're within `logsDisplayedLimitIncrementation` of the end of the
+        // currently materialized logs, load more.
+        guard totalLogsCount >= logsDisplayedLimit,
+              currentIndex >= totalLogsCount - logsDisplayedLimitIncrementation else { return }
+
         isLoadingMoreLogs = true
         logsDisplayedLimit += logsDisplayedLimitIncrementation
-        
+
         DispatchQueue.main.async { [weak self] in
             self?.reloadTable()
             self?.isLoadingMoreLogs = false
         }
+    }
+
+    /// Returns the linear index of a given IndexPath based on `sectionLogOffsets`.
+    private func linearLogIndex(for indexPath: IndexPath) -> Int {
+        guard indexPath.section < sectionLogOffsets.count else { return 0 }
+        return sectionLogOffsets[indexPath.section] + indexPath.row
     }
     
     // MARK: - Setup Elements
