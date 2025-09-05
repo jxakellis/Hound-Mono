@@ -54,38 +54,6 @@ const NOTIFICATION = {
   },
   CATEGORY: {
     USER: {
-      // user terminated the Hound app (disabling their loud notifications)
-      TERMINATE: 'NOTIFICATION_CATEGORY_USER_TERMINATE',
-      KICKED: 'NOTIFICATION_CATEGORY_USER_KICKED',
-    },
-    FAMILY: {
-      JOIN: 'NOTIFICATION_CATEGORY_FAMILY_JOIN',
-      LEAVE: 'NOTIFICATION_CATEGORY_FAMILY_LEAVE',
-      LOCK: 'NOTIFICATION_CATEGORY_FAMILY_LOCK',
-    },
-    LOG: {
-      /*
-       NOTE: If you add more categories for this section, you will have to update the rest of the Hound code to recognize this.
-       Components specific rely upon checking for LOG.CREATED exactly instead of checking for LOG.*
-      */
-      CREATED: 'NOTIFICATION_CATEGORY_LOG_CREATED',
-      LIKED: 'NOTIFICATION_CATEGORY_LOG_LIKED',
-    },
-    REMINDER: {
-      /*
-       NOTE: If you add more categories for this section, you will have to update the rest of the Hound code to recognize this.
-       Components specific rely upon checking for REMINDER.ALARM exactly instead of checking for REMINDER.*
-      */
-      ALARM: 'NOTIFICATION_CATEGORY_REMINDER_ALARM',
-    },
-  },
-  // Future hierarchical naming scheme for notification categories. The server
-  // continues to emit values from CATEGORY for backwards compatibility with
-  // existing clients. CATEGORY_V2 provides a structured alternative that can be
-  // adopted once older clients are deprecated.
-  CATEGORY_V2: {
-    // TODO FUTURE DEPREC switch to this after 4.2.0
-    USER: {
       TERMINATE: 'user.terminate',
       KICKED: 'user.kicked',
     },

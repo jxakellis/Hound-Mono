@@ -8,6 +8,17 @@ import { HoundError, ERROR_CODES } from '../config/errors.js';
 import { appRouter } from '../../routes/app/app.js';
 import { logServerError } from '../logging/logServerError.js';
 import { configureResLocals } from './configureResLocals.js';
+import { formatUnknownString } from '../format/formatObject.js';
+import { LENGTH } from '../config/constants.js';
+
+async function validateMethod(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
+  const method = formatUnknownString(req.method, LENGTH.REQUEST.METHOD);
+  if (method !== 'GET' && method !== 'PATCH' && method !== 'POST' && method !== 'PUT' && method !== 'DELETE') {
+    const houndError = new HoundError('method invalid', logRequest, ERROR_CODES.VALUE.INVALID);
+    return res.locals.hound.sendFailureResponse(houndError);
+  }
+  return next();
+}
 
 function parseFormData(req: express.Request, res: express.Response, next: express.NextFunction): void {
   express.urlencoded({
@@ -45,24 +56,21 @@ function parseJSON(req: express.Request, res: express.Response, next: express.Ne
 }
 
 function configureApp(app: express.Application): void {
-  // Setup res.locals.hound
   app.use(configureResLocals);
 
-  // Parse data
+  app.use(validateMethod);
+
   app.use(parseFormData);
   app.use(express.urlencoded({ extended: false }));
   app.use(parseJSON);
 
-  // Log request
   app.use(logRequest);
 
-  // Match path
   app.use('/watchdog', watchdogRouter);
   app.use('/appStoreServerNotifications', appStoreServerNotificationsRouter);
   app.use('/affiliateTransactions', affiliateTransactionsRouter);
   app.use('/app', appRouter);
 
-  // Throw back the request if an unknown path is used
   app.use(
     '*',
     async (req: express.Request, res: express.Response) => (res.locals.hound.sendFailureResponse(

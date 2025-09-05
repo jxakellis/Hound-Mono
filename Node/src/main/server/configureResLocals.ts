@@ -8,6 +8,7 @@ import { databaseQuery, type SQLQueryLogEntry } from '../database/databaseQuery.
 import { DatabasePools, getPoolConnection } from '../database/databaseConnections.js';
 import { type ResponseBodyType, type SuccessBodyType } from '../types/ResponseBodyType.js';
 import { requestLogger } from '../logging/loggers.js';
+import { formatUnknownString } from '../format/formatObject.js';
 
 function releaseDatabaseConnection(res: express.Response): void {
   if (res.locals.hound.databaseConnection === undefined || res.locals.hound.databaseConnection === null) {
@@ -147,9 +148,7 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
         return;
       }
 
-      // TODO FUTURE DEPREC <= 4.2.0 remove legacy stuff
       const response: ResponseBodyType = {
-        ...body.legacy,
         requestId: res.locals.hound.requestId,
         data: body.data,
         error: undefined,
@@ -191,21 +190,20 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
         return;
       }
 
-      // If we user provided an error, then we convert that error to JSON and use it as the body
-      // By default, we initialize this message to the error missing message
-      let unsafeForUsersResponseDoNotSendWithoutRemovingPrivateInfo = new HoundError('error missing', sendFailureResponse, undefined, error).toJSON();
+      let includeCodeInLegacyFormat = false;
+      let errorJSON = new HoundError('error missing', sendFailureResponse, undefined, error).toJSON();
 
-      // If there is an Error provided that we can decode, overwrite the original message
       if (error !== undefined && error !== null) {
         if (error instanceof HoundError) {
-          unsafeForUsersResponseDoNotSendWithoutRemovingPrivateInfo = error.toJSON();
+          includeCodeInLegacyFormat = formatUnknownString(error?.houndDeclarationCode) === 'ER_GENERAL_APP_VERSION_OUTDATED';
+          errorJSON = error.toJSON();
         }
         else if (error instanceof Error) {
-          unsafeForUsersResponseDoNotSendWithoutRemovingPrivateInfo = new HoundError(undefined, sendFailureResponse, undefined, error).toJSON();
+          errorJSON = new HoundError(undefined, sendFailureResponse, undefined, error).toJSON();
         }
       }
 
-      await logResponse(req, res, status, JSON.stringify(unsafeForUsersResponseDoNotSendWithoutRemovingPrivateInfo));
+      await logResponse(req, res, status, JSON.stringify(errorJSON));
 
       if (req.originalUrl === '/watchdog') {
         res.locals.hound.hasSentResponse = true;
@@ -213,21 +211,20 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
         return;
       }
 
-      // TODO FUTURE DEPREC <= 4.2.0 remove legacy stuff
       const response: ResponseBodyType = {
-        ...unsafeForUsersResponseDoNotSendWithoutRemovingPrivateInfo,
-        stack: undefined,
-        debugInfo: undefined,
         requestId: res.locals.hound.requestId,
         data: undefined,
         error: {
-          ...unsafeForUsersResponseDoNotSendWithoutRemovingPrivateInfo,
+          ...errorJSON,
           // explicity remove stack and debug info
           stack: undefined,
           debugInfo: undefined,
         },
-        legacy: undefined,
-      } as unknown as ResponseBodyType;
+      };
+
+      if (includeCodeInLegacyFormat === true) {
+        (response as ResponseBodyType & { code: string }).code = errorJSON.code;
+      }
 
       res.locals.hound.hasSentResponse = true;
       res.status(status).json(response);

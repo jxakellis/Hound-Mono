@@ -46,43 +46,34 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       throw new HoundError('Invalid request body', createUser, ERROR_CODES.VALUE.INVALID);
     }
 
-    // Determine user identity either from idToken or legacy appleSub header
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const idToken = formatUnknownString(dict['idToken']);
-    let appleSub: string | undefined;
     if (idToken === undefined || idToken === null) {
-      appleSub = formatUnknownString(req.headers['houndheader-useridentifier']);
+      throw new HoundError('idToken missing', createUser, ERROR_CODES.VALUE.MISSING);
     }
+    let appleSub: string | undefined;
     let googleSub: string | undefined;
     let userEmail: string | undefined;
     let userEmailVerified = false;
     let userFirstName: string | undefined;
     let userLastName: string | undefined;
 
-    if (idToken !== undefined && idToken !== null) {
-      try {
-        const identity = await verifyGoogleIdToken(idToken);
-        googleSub = identity.sub;
-        appleSub = undefined;
-        userEmail = formatUnknownString(identity.email);
-        userEmailVerified = identity.emailVerified ?? false;
-        userFirstName = formatUnknownString(identity.givenName) ?? formatUnknownString(dict['userFirstName']);
-        userLastName = formatUnknownString(identity.familyName) ?? formatUnknownString(dict['userLastName']);
-      }
-      catch {
-        const identity = await verifyAppleIdToken(idToken);
-        googleSub = undefined;
-        appleSub = identity.sub;
-        userEmail = formatUnknownString(identity.email);
-        userEmailVerified = identity.emailVerified ?? false;
-        // Apple tokens do not include name information
-        userFirstName = formatUnknownString(dict['userFirstName']);
-        userLastName = formatUnknownString(dict['userLastName']);
-      }
+    try {
+      const identity = await verifyGoogleIdToken(idToken);
+      googleSub = identity.sub;
+      appleSub = undefined;
+      userEmail = formatUnknownString(identity.email);
+      userEmailVerified = identity.emailVerified ?? false;
+      userFirstName = formatUnknownString(identity.givenName) ?? formatUnknownString(dict['userFirstName']);
+      userLastName = formatUnknownString(identity.familyName) ?? formatUnknownString(dict['userLastName']);
     }
-    else {
-      userEmail = formatUnknownString(dict['userEmail']);
-      userEmailVerified = false;
+    catch {
+      const identity = await verifyAppleIdToken(idToken);
+      googleSub = undefined;
+      appleSub = identity.sub;
+      userEmail = formatUnknownString(identity.email);
+      userEmailVerified = identity.emailVerified ?? false;
+      // Apple tokens do not include name information
       userFirstName = formatUnknownString(dict['userFirstName']);
       userLastName = formatUnknownString(dict['userLastName']);
     }

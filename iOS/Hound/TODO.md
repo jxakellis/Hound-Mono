@@ -1,20 +1,5 @@
 # 🚀 Now
 # DONE
-GOOGLE SIGN-IN
-NOTIFICATION ACTIONS
-DOUBLE TAP TO LIKE/UNLIKE
-SWIPE TO LIKE/UNLIKE
-CUSTOM ALERT UI
-24 HOUR TIME/CLOCK SETTING
-
-SERVER SIDE APPLE ID VERIFICATION
-BATCH LOG UPDATES
-SERVER SHOULD SEND LATEST VERSION
-API SCHEMA FORMAT CHANGES
-TRANSACTION LINKING LOGIC REWORK
-API CALLS RETURN UPDATED/CREATED OBJECT
-API CALLS MISMATCH INPUT OBJECT VS RETURNED OBJECT DETECTOR
-INFO BUBBLES FOR NEW FEATURES
 
 # TEST
 
@@ -45,6 +30,9 @@ INFO BUBBLES FOR NEW FEATURES
     - Live activity location tracking
         - Attach GPS route or park location to walk entries
         - Display basic stats like distance and duration
+- WIDGETS
+    - show recent logs
+    - show upcoming reminders
 - ADDITIONAL DOG FIELDS
     - There should be static 1:1 fields on a dog itself
         - Date of birth  

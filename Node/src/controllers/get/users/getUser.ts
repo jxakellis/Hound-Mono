@@ -8,13 +8,11 @@ import {
 import { updateUserAppleSubIfHashed } from '../../../controllers/update/users/updateUser.js';
 
 async function getPrivateUsersWithConfigRow(databaseConnection: Queryable, userId: string): Promise<PrivateUsersWithConfigRow | undefined> {
-  // TODO FUTURE DEPREC <= 4.2.0 remove fm.familyId
   const result = await databaseQuery<PrivateUsersWithConfigRow[]>(
     databaseConnection,
-    `SELECT ${privateUsersColumns}, fm.familyId, ${userConfigurationColumns}
+    `SELECT ${privateUsersColumns}, ${userConfigurationColumns}
     FROM users u
     JOIN userConfiguration uc ON u.userId = uc.userId
-    LEFT JOIN familyMembers fm ON u.userId = fm.userId
     WHERE u.userId = ?
     LIMIT 1`,
     [userId],

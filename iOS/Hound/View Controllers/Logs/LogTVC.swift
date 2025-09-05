@@ -9,6 +9,8 @@
 import SnapKit
 import UIKit
 
+// TODO BUG swipe to delete broken and still crashes hound
+
 protocol LogTVCDelegate: AnyObject {
     func didUpdateLogLikes(sender: Sender, dogUUID: UUID, log: Log)
     func shouldShowLogLikes(log: Log)

@@ -508,6 +508,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             title: "\(log.logActionType.convertToReadableName(customActionName: log.logCustomActionName, includeMatchingEmoji: false)) for \(dog.dogName)",
             message: "What would you like to do?")
         
+        // TODO BUG this isn't properly updating when a user likes/unlikes a log
         if let userId = UserInformation.userId {
             let isLiked = log.likedByUserIds.contains(userId)
             let likeTitle = isLiked ? "Unlike" : "Like"
