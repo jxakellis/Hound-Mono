@@ -9,8 +9,6 @@
 import SnapKit
 import UIKit
 
-// TODO BUG swipe to delete broken and still crashes hound
-
 protocol LogTVCDelegate: AnyObject {
     func didUpdateLogLikes(sender: Sender, dogUUID: UUID, log: Log)
     func shouldShowLogLikes(log: Log)
@@ -74,7 +72,11 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             return cell
         }
         
-        guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: LogInfoBubbleCVC.reuseIdentifier, for: indexPath) as? LogInfoBubbleCVC else {
+        guard indexPath.item < infoItems.count,
+              let cell = collectionView.dequeueReusableCell(
+                withReuseIdentifier: LogInfoBubbleCVC.reuseIdentifier,
+                for: indexPath
+              ) as? LogInfoBubbleCVC else {
             return UICollectionViewCell()
         }
         cell.setup(text: infoItems[indexPath.item])
@@ -190,7 +192,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             guard let userId = UserInformation.userId else { return }
             
             HapticsManager.selectionChanged()
-
+            
             InfoBubbleManager.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: true)
             
             let currentlyLiked = logToUpdate.likedByUserIds.contains(userId)
@@ -230,7 +232,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         button.addGestureRecognizer(longPressGesture)
         return button
     }()
-
+    
     private lazy var infoBubbleCollectionView: UICollectionView = {
         let layout = HoundLeftAlignedCollectionViewFlowLayout()
         layout.minimumInteritemSpacing = Constant.Constraint.Spacing.contentIntraHori
@@ -246,10 +248,10 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         collectionView.isUserInteractionEnabled = false
         collectionView.dataSource = self
         collectionView.delegate = self
-
+        
         return collectionView
     }()
-
+    
     private lazy var doubleTapToLikeGesture: UITapGestureRecognizer = {
         let gesture = UITapGestureRecognizer(target: self, action: #selector(handleDoubleTapToLike(_:)))
         gesture.numberOfTapsRequired = 2
@@ -264,17 +266,17 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         HapticsManager.selectionChanged()
         delegate?.shouldShowLogLikes(log: log)
     }
-
+    
     @objc private func handleDoubleTapToLike(_ gesture: UITapGestureRecognizer) {
         guard gesture.state == .ended else { return }
         likeButton.sendActions(for: .touchUpInside)
     }
-
+    
     /// Trigger the like button action, used for swipe gestures.
     func toggleLike() {
         likeButton.sendActions(for: .touchUpInside)
     }
-
+    
     // MARK: - Properties
     
     static let reuseIdentifier = "LogTVC"
@@ -382,13 +384,13 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
     private func needsLikeButtonSpace(collectionWidth: CGFloat) -> Bool {
         let spacing = Constant.Constraint.Spacing.contentIntraHori
         let likeWidth = likeButtonDimension
-
+        
         // Use a sizing cell to calculate each bubble's width accurately
         let sizingCell = LogInfoBubbleCVC()
         sizingCell.setMaxWidth(collectionWidth)
-
+        
         var currentLineWidth: CGFloat = 0
-
+        
         // Lay out all info bubbles and keep track of the width used on the
         // final line. Once all bubbles are accounted for, we can determine if
         // the like button fits on that same line.
@@ -398,7 +400,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
                 CGSize(width: collectionWidth, height: UIView.layoutFittingCompressedSize.height)
             )
             let itemWidth = targetSize.width
-
+            
             if currentLineWidth == 0 {
                 currentLineWidth = itemWidth
             }
@@ -410,13 +412,13 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
                 currentLineWidth = itemWidth
             }
         }
-
+        
         // After placing all bubbles, determine if adding the like button would
         // exceed the available width on the last line. If so, space needs to be
         // reserved in the collection view via the invisible placeholder cell.
         return currentLineWidth + spacing + likeWidth > collectionWidth
     }
-
+    
     private func updateLikeButtonBadge(animated: Bool) {
         let duration = animated ? Constant.Visual.Animation.selectSingleElement : 0.0
         
@@ -453,7 +455,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         containerView.addSubview(likeButton)
         containerView.addGestureRecognizer(doubleTapToLikeGesture)
     }
-
+    
     override func didMoveToSuperview() {
         super.didMoveToSuperview()
         guard let tableView = closestTableView else { return }

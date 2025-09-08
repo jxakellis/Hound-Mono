@@ -3,7 +3,7 @@ import { ENV } from '../../../main/config/env.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { formatNumber } from '../../../main/format/formatObject.js';
 
-const oauthClient = new OAuth2Client(ENV.GID_SERVER_CLIENT_ID);
+const oauthClient = new OAuth2Client();
 
 export interface GoogleIdentity {
   sub: string;
@@ -18,7 +18,7 @@ export async function verifyGoogleIdToken(idToken: string): Promise<GoogleIdenti
   try {
     ticket = await oauthClient.verifyIdToken({
       idToken,
-      audience: ENV.GID_SERVER_CLIENT_ID,
+      audience: [ENV.GID_CLIENT_ID, ENV.GID_SERVER_CLIENT_ID],
     });
   }
   catch (error) {
@@ -30,7 +30,7 @@ export async function verifyGoogleIdToken(idToken: string): Promise<GoogleIdenti
     throw new HoundError('Invalid Google token payload', verifyGoogleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
   }
 
-  if (payload.aud !== ENV.GID_SERVER_CLIENT_ID) {
+  if (payload.aud !== ENV.GID_CLIENT_ID && payload.aud !== ENV.GID_SERVER_CLIENT_ID) {
     throw new HoundError('Unexpected Google token audience', verifyGoogleIdToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
   }
 

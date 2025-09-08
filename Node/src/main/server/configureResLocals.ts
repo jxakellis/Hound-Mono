@@ -148,7 +148,6 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
         return;
       }
 
-      serverLogger.debug(`Request URLs: url=${req.url}, baseUrl=${req.baseUrl}, url=${req.url}, originalUrl=${req.originalUrl}`);
       if (req.originalUrl === '/watchdog') {
         const response = { result: '' };
         await logResponse(req, res, status, JSON.stringify(response));

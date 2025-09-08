@@ -45,7 +45,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         delegate?.shouldUpdateAlphaForButtons(alpha: alpha)
         
         // If an info bubble is visible, keep it positioned relative to the
-                // cell as the table scrolls.
+        // cell as the table scrolls.
         InfoBubbleManager.updatePosition(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName))
     }
     
@@ -102,16 +102,16 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     private var allowReloadTable: Bool = true
     
     private weak var delegate: LogsTableVCDelegate?
-
+    
     private weak var logLikesVC: LogLikesVC?
-
+    
     // MARK: Page Loader
-
+    
     /// How many logs to load each time user scrolls to bottom
     private var logsDisplayedLimitIncrementation = 500
     /// Number of logs currently displayed; initial value is twice the incrementation
     lazy var logsDisplayedLimit: Int = logsDisplayedLimitIncrementation * 2
-
+    
     /// Cumulative counts of logs for each section, used to quickly translate an
     /// IndexPath into a linear log index without iterating over every section.
     private var sectionLogOffsets: [Int] = []
@@ -229,7 +229,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     private func reloadTable() {
         // Avoid recomputation if no logs
         allLogsGroupedByDate = dogManager.allLogsGroupedByDate(filter: logsFilter, sort: logsSort, limit: logsDisplayedLimit)
-
+        
         // Precompute linear offsets so we can translate IndexPaths into a flat index
         // without repeatedly iterating over every section when determining whether
         // more logs should be loaded.
@@ -240,7 +240,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             runningOffset += section.count
         }
         totalLogsCount = runningOffset
-
+        
         tableView.isUserInteractionEnabled = !allLogsGroupedByDate.isEmpty
         guard allowReloadTable else { return }
         tableView.reloadData()
@@ -255,7 +255,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         guard let userId = UserInformation.userId else { return }
         guard !allLogsGroupedByDate.isEmpty else { return }
         guard InfoBubbleManager.hasShown(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName)) == false else {
-//            InfoBubbleManager.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: true)
+            //            InfoBubbleManager.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: true)
             return
         }
         
@@ -386,7 +386,9 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         _ tableView: UITableView,
         leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
-        guard !allLogsGroupedByDate.isEmpty else { return nil }
+        guard !allLogsGroupedByDate.isEmpty,
+              indexPath.section < allLogsGroupedByDate.count,
+              indexPath.row < allLogsGroupedByDate[indexPath.section].count else { return nil }
         
         // Fetch the current log state directly from dogManager to ensure
         // the swipe action reflects any recent like/unlike changes that may
@@ -426,7 +428,9 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         _ tableView: UITableView,
         trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
-        guard !allLogsGroupedByDate.isEmpty else { return nil }
+        guard !allLogsGroupedByDate.isEmpty,
+              indexPath.section < allLogsGroupedByDate.count,
+              indexPath.row < allLogsGroupedByDate[indexPath.section].count else { return nil }
         
         let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completion in
             self?.tableView(tableView, commit: .delete, forRowAt: indexPath)
@@ -448,6 +452,16 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             }
             
             let previousLogs = self.allLogsGroupedByDate
+            
+            // If the table is showing as many logs as allowed by
+            // `logsDisplayedLimit`, reloading after deleting one would pull in
+            // an extra log from the end to maintain the limit. That would leave
+            // the data source with the same number of rows even though we plan
+            // to delete one, causing a crash. Reduce `logsDisplayedLimit` by one
+            // so the data source reflects the removed log.
+            if self.totalLogsCount == self.logsDisplayedLimit && self.logsDisplayedLimit > 0 {
+                self.logsDisplayedLimit -= 1
+            }
             
             self.dogManager.findDog(dogUUID: dogUUID)?
                 .dogLogs.removeLog(logUUID: log.logUUID)
@@ -521,15 +535,15 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     private func presentLogOptions(dogUUID: UUID, log: Log, indexPath: IndexPath) {
         guard let cell = tableView.cellForRow(at: indexPath) as? LogTVC else { return }
         guard let dog = dogManager.findDog(dogUUID: dogUUID) else { return }
-
+        
         // Fetch the most up-to-date version of the log since the passed-in `log`
         // may be stale if likes were toggled without reloading the table.
         let currentLog = dog.dogLogs.dogLogs.first(where: { $0.logUUID == log.logUUID }) ?? log
-
+        
         let alert = HoundAlertController(
             title: "\(currentLog.logActionType.convertToReadableName(customActionName: currentLog.logCustomActionName, includeMatchingEmoji: false)) for \(dog.dogName)",
             message: "What would you like to do?")
-
+        
         if let userId = UserInformation.userId {
             let isLiked = currentLog.likedByUserIds.contains(userId)
             let likeTitle = isLiked ? "Unlike" : "Like"
@@ -537,7 +551,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                 cell?.toggleLike()
             }
             alert.addAction(likeAction)
-
+            
             let likedByAnotherUser = currentLog.likedByUserIds.contains { $0 != userId }
             if likedByAnotherUser {
                 let likesCount = currentLog.likedByUserIds.count
@@ -548,17 +562,17 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                 alert.addAction(seeLikesAction)
             }
         }
-
+        
         let editAction = HoundAlertController.Action(title: "Edit Log", style: .default) { [weak self] _ in
             self?.fetchAndEditLog(dogUUID: dogUUID, log: currentLog)
         }
         alert.addAction(editAction)
-
+        
         let deleteAction = HoundAlertController.Action(title: "Delete Log", style: .destructive) { [weak self] _ in
             self?.deleteLog(dogUUID: dogUUID, log: currentLog, indexPath: indexPath)
         }
         alert.addAction(deleteAction)
-
+        
         let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         alert.addAction(cancelAction)
         
@@ -577,6 +591,8 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         forRowAt indexPath: IndexPath
     ) {
         guard editingStyle == .delete else { return }
+        guard indexPath.section < allLogsGroupedByDate.count,
+              indexPath.row < allLogsGroupedByDate[indexPath.section].count else { return }
         
         let (dogUUID, log) = allLogsGroupedByDate[indexPath.section][indexPath.row]
         deleteLog(dogUUID: dogUUID, log: log, indexPath: indexPath)
@@ -584,38 +600,40 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     
     override func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
+        guard indexPath.section < allLogsGroupedByDate.count,
+              indexPath.row < allLogsGroupedByDate[indexPath.section].count else { return }
         let (dogUUID, log) = allLogsGroupedByDate[indexPath.section][indexPath.row]
         presentLogOptions(dogUUID: dogUUID, log: log, indexPath: indexPath)
     }
     
     private var isLoadingMoreLogs = false
-
+    
     override func tableView(
         _: UITableView,
         willDisplay _: UITableViewCell,
         forRowAt indexPath: IndexPath
     ) {
         guard !isLoadingMoreLogs else { return }
-
+        
         // Determine how far into the dataset this cell is without iterating over
         // every section on each call. This dramatically reduces overhead when
         // displaying thousands of rows.
         let currentIndex = linearLogIndex(for: indexPath)
-
+        
         // If we're within `logsDisplayedLimitIncrementation` of the end of the
         // currently materialized logs, load more.
         guard totalLogsCount >= logsDisplayedLimit,
               currentIndex >= totalLogsCount - logsDisplayedLimitIncrementation else { return }
-
+        
         isLoadingMoreLogs = true
         logsDisplayedLimit += logsDisplayedLimitIncrementation
-
+        
         DispatchQueue.main.async { [weak self] in
             self?.reloadTable()
             self?.isLoadingMoreLogs = false
         }
     }
-
+    
     /// Returns the linear index of a given IndexPath based on `sectionLogOffsets`.
     private func linearLogIndex(for indexPath: IndexPath) -> Int {
         guard indexPath.section < sectionLogOffsets.count else { return 0 }
