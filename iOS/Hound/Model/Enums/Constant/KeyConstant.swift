@@ -213,6 +213,7 @@ public enum KeyConstant: String {
 
     case emoji
     case allowsCustom
+    case supportsEndDate
 
     // MARK: MappingXXXType
 

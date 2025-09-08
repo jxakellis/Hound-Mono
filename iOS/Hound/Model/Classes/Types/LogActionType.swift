@@ -34,7 +34,8 @@ final class LogActionType: NSObject, Comparable, NSCoding {
             let decodedReadableValue = aDecoder.decodeOptionalString(forKey: Constant.Key.readableValue.rawValue),
             let decodedEmoji = aDecoder.decodeOptionalString(forKey: Constant.Key.emoji.rawValue),
             let decodedSortOrder = aDecoder.decodeOptionalInteger(forKey: Constant.Key.sortOrder.rawValue),
-            let decodedAllowsCustom = aDecoder.decodeOptionalBool(forKey: Constant.Key.allowsCustom.rawValue)
+            let decodedAllowsCustom = aDecoder.decodeOptionalBool(forKey: Constant.Key.allowsCustom.rawValue),
+            let decodedSupportsEndDate = aDecoder.decodeOptionalBool(forKey: Constant.Key.supportsEndDate.rawValue)
         else {
             return nil
         }
@@ -45,7 +46,8 @@ final class LogActionType: NSObject, Comparable, NSCoding {
             readableValue: decodedReadableValue,
             emoji: decodedEmoji,
             sortOrder: decodedSortOrder,
-            allowsCustom: decodedAllowsCustom
+            allowsCustom: decodedAllowsCustom,
+            supportsEndDate: decodedSupportsEndDate
         )
     }
 
@@ -58,6 +60,7 @@ final class LogActionType: NSObject, Comparable, NSCoding {
         aCoder.encodeRigid(emoji, forKey: Constant.Key.emoji.rawValue)
         aCoder.encodeRigid(sortOrder, forKey: Constant.Key.sortOrder.rawValue)
         aCoder.encodeRigid(allowsCustom, forKey: Constant.Key.allowsCustom.rawValue)
+        aCoder.encodeRigid(supportsEndDate, forKey: Constant.Key.supportsEndDate.rawValue)
     }
 
     // MARK: - Properties
@@ -68,6 +71,7 @@ final class LogActionType: NSObject, Comparable, NSCoding {
     private(set) var emoji: String
     private(set) var sortOrder: Int
     private(set) var allowsCustom: Bool
+    private(set) var supportsEndDate: Bool
 
     var associatedReminderActionType: ReminderActionType? {
         let matchingMappings = GlobalTypes.shared.mappingLogActionTypeReminderActionType.filter {
@@ -133,7 +137,8 @@ final class LogActionType: NSObject, Comparable, NSCoding {
         readableValue: String,
         emoji: String,
         sortOrder: Int,
-        allowsCustom: Bool
+        allowsCustom: Bool,
+        supportsEndDate: Bool
     ) {
         self.logActionTypeId = logActionTypeId
         self.internalValue = internalValue
@@ -141,6 +146,7 @@ final class LogActionType: NSObject, Comparable, NSCoding {
         self.emoji = emoji
         self.sortOrder = sortOrder
         self.allowsCustom = allowsCustom
+        self.supportsEndDate = supportsEndDate
         super.init()
     }
 
@@ -151,7 +157,8 @@ final class LogActionType: NSObject, Comparable, NSCoding {
             let readableVal = fromBody[Constant.Key.readableValue.rawValue].decodeAsString(),
             let emojiVal = fromBody[Constant.Key.emoji.rawValue].decodeAsString(),
             let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue].decodeAsInt(),
-            let allowsCustomVal = fromBody[Constant.Key.allowsCustom.rawValue]?.decodeAsBool()
+            let allowsCustomVal = fromBody[Constant.Key.allowsCustom.rawValue]?.decodeAsBool(),
+            let supportsEndDateVal = fromBody[Constant.Key.supportsEndDate.rawValue]?.decodeAsBool()
         else {
             return nil
         }
@@ -162,7 +169,8 @@ final class LogActionType: NSObject, Comparable, NSCoding {
             readableValue: readableVal,
             emoji: emojiVal,
             sortOrder: sortOrderVal,
-            allowsCustom: allowsCustomVal
+            allowsCustom: allowsCustomVal,
+            supportsEndDate: supportsEndDateVal
         )
     }
 

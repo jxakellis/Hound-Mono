@@ -4,7 +4,8 @@ lat.internalValue,
 lat.readableValue,
 lat.emoji,
 lat.sortOrder,
-lat.allowsCustom
+lat.allowsCustom,
+lat.supportsEndDate
 `;
 
 type LogActionTypeRow = {
@@ -15,6 +16,7 @@ type LogActionTypeRow = {
     emoji: string
     sortOrder: number
     allowsCustom: number
+    supportsEndDate: number
 };
 
 export {

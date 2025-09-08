@@ -304,9 +304,13 @@ enum GenerationManager {
             let logStartDate = referenceDate.addingTimeInterval(
                 Double.random(in: 0.0 ... referenceDate.distance(to: Date()))
             )
-            let logEndDate = Int.random(in: 0 ... 1) == 0
-                ? nil
-                : logStartDate.addingTimeInterval(Double.random(in: 0.0 ... logStartDate.distance(to: Date())))
+            let logEndDate: Date? = {
+                guard logActionType.supportsEndDate else { return nil }
+                if Int.random(in: 0 ... 1) == 0 {
+                    return nil
+                }
+                return logStartDate.addingTimeInterval(Double.random(in: 0.0 ... logStartDate.distance(to: Date())))
+            }()
 
             let logNote = Int.random(in: 0 ... 1) == 0
                 ? nil

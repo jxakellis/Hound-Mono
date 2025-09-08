@@ -668,7 +668,8 @@ final class LogsAddLogManagerView: HoundView,
             }
             return nil
         }
-        log.setLogDate(logStartDate: selectedLogStartDate, logEndDate: selectedLogEndDate)
+        let endDateToUse = (selectedLogAction?.supportsEndDate ?? false) ? selectedLogEndDate : nil
+        log.setLogDate(logStartDate: selectedLogStartDate, logEndDate: endDateToUse)
         log.setLogUnit(
             logUnitTypeId: selectedLogUnitType?.logUnitTypeId,
             logNumberOfLogUnits: LogUnitType.convertStringToDouble(logNumberOfLogUnits: logNumberOfLogUnitsTextField.text)
@@ -759,6 +760,11 @@ final class LogsAddLogManagerView: HoundView,
             }
             else {
                 selectedLogUnitType = nil
+            }
+
+            if selectedLogAction?.supportsEndDate == false {
+                selectedLogEndDate = nil
+                isShowingLogEndDatePicker = false
             }
 
             rebuildLogAttributesUI()
@@ -951,7 +957,10 @@ final class LogsAddLogManagerView: HoundView,
             )
         }()
 
-        selectedLogEndDate = logToUpdate?.logEndDate
+        selectedLogEndDate = {
+            guard let logToUpdate, logToUpdate.logActionType.supportsEndDate else { return nil }
+            return logToUpdate.logEndDate
+        }()
         availableLogEndDateOptions = {
             // If selectedLogStartDate is nil, all options are valid
             guard let start = logToUpdate?.logStartDate else {
@@ -1004,6 +1013,12 @@ final class LogsAddLogManagerView: HoundView,
             logStartDateLabel.isHidden = isShowingLogStartDatePicker
             logStartDatePicker.isHidden = !isShowingLogStartDatePicker
             remakeStartDateConstraints()
+        }
+
+        let logEndDateIsHidden = selectedLogAction == nil || !(selectedLogAction?.supportsEndDate ?? false)
+        if logEndDateStack.isHidden != logEndDateIsHidden {
+            logEndDateStack.isHidden = logEndDateIsHidden
+            remakeEndDateConstraints()
         }
 
         if logEndDateLabel.isHidden != isShowingLogEndDatePicker || logEndDatePicker.isHidden != !isShowingLogEndDatePicker {
