@@ -392,6 +392,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         likeButtonDimension = min(contentView.bounds.width * Constant.Constraint.Button.tinyHeightMultiplier, Constant.Constraint.Button.tinyMaxHeight)
         let shouldBeInStack = infoItems.isEmpty && logDurationLabel.text == nil
         
+        // collectionView is inset on both sides by absoluteHoriInset, and cells have intra spacing between them
         let collectionWidth = contentView.bounds.width - Constant.Constraint.Spacing.absoluteHoriInset * 4
         // Determine if the like button's space needs to be reserved based on the actual layout of info bubbles
         shouldReserveLikeButtonSpace = !shouldBeInStack && needsLikeButtonSpace(collectionWidth: collectionWidth)
