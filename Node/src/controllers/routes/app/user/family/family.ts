@@ -32,7 +32,7 @@ async function getFamily(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('result missing', getFamily, ERROR_CODES.VALUE.MISSING);
     }
 
-    return res.locals.hound.sendSuccessResponse({data: { row: result } });
+    return res.locals.hound.sendSuccessResponse({ data: { row: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

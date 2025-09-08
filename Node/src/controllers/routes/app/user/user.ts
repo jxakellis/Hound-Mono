@@ -28,7 +28,7 @@ async function getUser(req: express.Request, res: express.Response): Promise<voi
       throw new HoundError('User not found or permission denied', getUser, ERROR_CODES.PERMISSION.NO.USER);
     }
 
-    return res.locals.hound.sendSuccessResponse({data: { row: result } });
+    return res.locals.hound.sendSuccessResponse({ data: { row: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
