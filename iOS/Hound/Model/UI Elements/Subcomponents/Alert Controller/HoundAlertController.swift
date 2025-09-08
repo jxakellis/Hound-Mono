@@ -365,9 +365,9 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
             }
 
             let duration = transitionDuration(using: transitionContext)
-            UIView.animate(withDuration: duration, animations: {
+            UIView.animate(withDuration: duration) {
                 view.alpha = self.isPresenting ? 1.0 : 0.0
-            }) { finished in
+            } completion: { finished in
                 if self.isPresenting == false {
                     view.removeFromSuperview()
                 }
@@ -376,4 +376,3 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
         }
     }
 }
-
