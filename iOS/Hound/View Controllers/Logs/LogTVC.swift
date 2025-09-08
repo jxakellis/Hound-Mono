@@ -111,7 +111,9 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         infoBubbleSizingCell.setup(text: infoItems[indexPath.item])
 
         let targetSize = infoBubbleSizingCell.contentView.systemLayoutSizeFitting(
-            CGSize(width: maxWidth, height: UIView.layoutFittingCompressedSize.height)
+            CGSize(width: maxWidth, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .fittingSizeLevel,
+            verticalFittingPriority: .fittingSizeLevel
         )
 
         return CGSize(width: ceil(targetSize.width), height: ceil(targetSize.height))
@@ -389,7 +391,8 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         contentView.layoutIfNeeded()
         likeButtonDimension = min(contentView.bounds.width * Constant.Constraint.Button.tinyHeightMultiplier, Constant.Constraint.Button.tinyMaxHeight)
         let shouldBeInStack = infoItems.isEmpty && logDurationLabel.text == nil
-        let collectionWidth = contentView.bounds.width - Constant.Constraint.Spacing.absoluteHoriInset * 2
+        
+        let collectionWidth = contentView.bounds.width - Constant.Constraint.Spacing.absoluteHoriInset * 4
         // Determine if the like button's space needs to be reserved based on the actual layout of info bubbles
         shouldReserveLikeButtonSpace = !shouldBeInStack && needsLikeButtonSpace(collectionWidth: collectionWidth)
         
@@ -429,7 +432,9 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         for text in infoItems {
             sizingCell.setup(text: text)
             let targetSize = sizingCell.contentView.systemLayoutSizeFitting(
-                CGSize(width: collectionWidth, height: UIView.layoutFittingCompressedSize.height)
+                CGSize(width: collectionWidth, height: UIView.layoutFittingCompressedSize.height),
+                withHorizontalFittingPriority: .fittingSizeLevel,
+                verticalFittingPriority: .fittingSizeLevel
             )
             let itemWidth = ceil(targetSize.width)
             
