@@ -102,7 +102,7 @@ class HoundAlertController: HoundViewController {
         self.message = message
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .overFullScreen
-        modalTransitionStyle = .crossDissolve
+        transitioningDelegate = self
     }
     
     required init?(coder: NSCoder) {
@@ -318,3 +318,62 @@ class HoundAlertController: HoundViewController {
         }
     }
 }
+
+// MARK: - UIViewControllerTransitioningDelegate
+
+extension HoundAlertController: UIViewControllerTransitioningDelegate {
+    func animationController(
+        forPresented presented: UIViewController,
+        presenting: UIViewController,
+        source: UIViewController
+    ) -> UIViewControllerAnimatedTransitioning? {
+        FadeAnimator(isPresenting: true)
+    }
+
+    func animationController(
+        forDismissed dismissed: UIViewController
+    ) -> UIViewControllerAnimatedTransitioning? {
+        FadeAnimator(isPresenting: false)
+    }
+
+    private final class FadeAnimator: NSObject, UIViewControllerAnimatedTransitioning {
+        let isPresenting: Bool
+
+        init(isPresenting: Bool) {
+            self.isPresenting = isPresenting
+        }
+
+        func transitionDuration(
+            using transitionContext: UIViewControllerContextTransitioning?
+        ) -> TimeInterval {
+            Constant.Visual.Animation.showOrHideSingleElement
+        }
+
+        func animateTransition(
+            using transitionContext: UIViewControllerContextTransitioning
+        ) {
+            let key: UITransitionContextViewKey = isPresenting ? .to : .from
+            guard let view = transitionContext.view(forKey: key) else {
+                transitionContext.completeTransition(false)
+                return
+            }
+
+            let container = transitionContext.containerView
+            if isPresenting {
+                view.alpha = 0.0
+                container.addSubview(view)
+            }
+
+            let duration = transitionDuration(using: transitionContext)
+            UIView.animate(withDuration: duration, animations: {
+                view.alpha = self.isPresenting ? 1.0 : 0.0
+            }) { finished in
+                if self.isPresenting == false {
+                    view.removeFromSuperview()
+                }
+                transitionContext.completeTransition(finished)
+            }
+        }
+    }
+}
+

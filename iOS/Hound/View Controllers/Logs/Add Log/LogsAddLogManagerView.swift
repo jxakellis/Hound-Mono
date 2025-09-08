@@ -668,7 +668,7 @@ final class LogsAddLogManagerView: HoundView,
             }
             return nil
         }
-        let endDateToUse = (selectedLogAction?.supportsEndDate ?? false) ? selectedLogEndDate : nil
+        let endDateToUse = selectedLogAction.supportsEndDate ? selectedLogEndDate : nil
         log.setLogDate(logStartDate: selectedLogStartDate, logEndDate: endDateToUse)
         log.setLogUnit(
             logUnitTypeId: selectedLogUnitType?.logUnitTypeId,

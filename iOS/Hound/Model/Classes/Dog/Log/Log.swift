@@ -204,7 +204,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     private(set) var logStartDate: Date = Constant.Class.Log.defaultLogStartDate
     private(set) var logEndDate: Date?
     var readableDuration: String? {
-        guard let logEndDate = logEndDate else {
+        guard let logEndDate = logEndDate, logActionType.supportsEndDate else {
             return nil
         }
         return logStartDate.distance(to: logEndDate).readable(capitalizeWords: false, abbreviationLevel: .short, maxComponents: 2, enforceSequentialComponents: true)

@@ -8,8 +8,6 @@
 import SnapKit
 import UIKit
 
-// TODO we should only support / show end date for certain log types
-
 protocol LogsAddLogDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }

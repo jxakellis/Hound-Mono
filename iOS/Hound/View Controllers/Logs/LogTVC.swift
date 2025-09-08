@@ -323,7 +323,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         // e.g., “7:53 AM”
         logStartToEndDateLabel.text = convertDateToRelative(log.logStartDate)
         
-        if let logEndDate = log.logEndDate {
+        if let logEndDate = log.logEndDate, log.logActionType.supportsEndDate {
             logStartToEndDateLabel.text = logStartToEndDateLabel.text?.appending(" - \(convertDateToRelative(logEndDate))")
         }
         

@@ -13,6 +13,7 @@ enum AppVersion: Comparable {
     case v4_0_1
     case v4_1_0
     case v4_2_0
+    case v4_2_1
     case other(String)
     
     // MARK: - Init
@@ -24,6 +25,7 @@ enum AppVersion: Comparable {
         case "4.0.1": self = .v4_0_1
         case "4.1.0": self = .v4_1_0
         case "4.2.0": self = .v4_2_0
+        case "4.2.1": self = .v4_2_1
         default: self = .other(string)
         }
     }
@@ -36,13 +38,14 @@ enum AppVersion: Comparable {
         case .v4_0_1: return "4.0.1"
         case .v4_1_0: return "4.1.0"
         case .v4_2_0: return "4.2.0"
+        case .v4_2_1: return "4.2.1"
         case let .other(value): return value
         }
     }
     
     // MARK: - CaseIterable replacement
     
-    static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0, .v4_2_0] }
+    static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0, .v4_2_0, .v4_2_1] }
     
     // MARK: - Comparable
     
@@ -155,7 +158,7 @@ enum AppVersion: Comparable {
                 description: "Each log now keeps track of when it was created, when it was modified, and who made the changes."
             )
             return builder.buildAttributedString()
-        case .v4_2_0:
+        case .v4_2_0, .v4_2_1:
             var builder = ReleaseNotesBuilder()
             builder.addFeature(
                 title: "Sign in with Google",
