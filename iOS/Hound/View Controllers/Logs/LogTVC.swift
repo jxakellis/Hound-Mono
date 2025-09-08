@@ -88,6 +88,34 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         
         return cell
     }
+
+    // MARK: - UICollectionViewDelegateFlowLayout
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        layout collectionViewLayout: UICollectionViewLayout,
+        sizeForItemAt indexPath: IndexPath
+    ) -> CGSize {
+        if shouldReserveLikeButtonSpace && indexPath.item == infoItems.count {
+            let dimension = likeButtonDimension
+            return CGSize(width: dimension, height: dimension)
+        }
+
+        guard indexPath.item < infoItems.count else { return .zero }
+
+        let layout = collectionViewLayout as? UICollectionViewFlowLayout
+        let inset = layout?.sectionInset ?? .zero
+        let maxWidth = collectionView.bounds.width - inset.left - inset.right
+
+        infoBubbleSizingCell.setMaxWidth(maxWidth)
+        infoBubbleSizingCell.setup(text: infoItems[indexPath.item])
+
+        let targetSize = infoBubbleSizingCell.contentView.systemLayoutSizeFitting(
+            CGSize(width: maxWidth, height: UIView.layoutFittingCompressedSize.height)
+        )
+
+        return CGSize(width: ceil(targetSize.width), height: ceil(targetSize.height))
+    }
     
     // MARK: - Elements
     
@@ -237,7 +265,9 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         let layout = HoundLeftAlignedCollectionViewFlowLayout()
         layout.minimumInteritemSpacing = Constant.Constraint.Spacing.contentIntraHori
         layout.minimumLineSpacing = Constant.Constraint.Spacing.contentIntraVert
-        layout.estimatedItemSize = UICollectionViewFlowLayout.automaticSize
+        // Explicit sizing avoids Auto Layout inconsistencies that caused the
+        // like button placeholder to misbehave.
+        layout.estimatedItemSize = .zero
         layout.scrollDirection = .vertical
         
         let collectionView = HoundIntrinsicCollectionView(frame: .zero, collectionViewLayout: layout)
@@ -284,6 +314,8 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
     private var infoItems: [String] = []
     private var shouldReserveLikeButtonSpace = false
     private var likeButtonDimension: CGFloat = 0.0
+    /// Reusable sizing cell for calculating info bubble dimensions.
+    private let infoBubbleSizingCell = LogInfoBubbleCVC()
     
     private weak var delegate: LogTVCDelegate?
     private var dogUUID: UUID?
@@ -386,7 +418,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         let likeWidth = likeButtonDimension
         
         // Use a sizing cell to calculate each bubble's width accurately
-        let sizingCell = LogInfoBubbleCVC()
+        let sizingCell = infoBubbleSizingCell
         sizingCell.setMaxWidth(collectionWidth)
         
         var currentLineWidth: CGFloat = 0
@@ -399,7 +431,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             let targetSize = sizingCell.contentView.systemLayoutSizeFitting(
                 CGSize(width: collectionWidth, height: UIView.layoutFittingCompressedSize.height)
             )
-            let itemWidth = targetSize.width
+            let itemWidth = ceil(targetSize.width)
             
             if currentLineWidth == 0 {
                 currentLineWidth = itemWidth
