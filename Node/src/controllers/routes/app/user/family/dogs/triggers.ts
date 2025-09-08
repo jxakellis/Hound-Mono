@@ -38,14 +38,14 @@ async function getTriggers(req: express.Request, res: express.Response): Promise
         throw new HoundError('getTriggerForTriggerUUID possibleDeletedTrigger missing', getTriggers, ERROR_CODES.VALUE.MISSING);
       }
 
-      return res.locals.hound.sendSuccessResponse({ legacy: { result: possibleDeletedTrigger }, data: { row: possibleDeletedTrigger } });
+      return res.locals.hound.sendSuccessResponse({ data: { row: possibleDeletedTrigger } });
     }
 
     const previousDogManagerSynchronization = formatDate(req.query['previousDogManagerSynchronization'] ?? req.query['userConfigurationPreviousDogManagerSynchronization']);
 
     const possibleDeletedTriggers = await getAllTriggersForDogUUID(databaseConnection, authDog.authDog.dogUUID, true, previousDogManagerSynchronization);
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: possibleDeletedTriggers }, data: { rows: possibleDeletedTriggers } });
+    return res.locals.hound.sendSuccessResponse({ data: { rows: possibleDeletedTriggers } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -184,7 +184,7 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
 
     const results = await getTriggersForUUIDs(databaseConnection, toCreateTriggers.map((trigger) => trigger.triggerUUID), false);
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: results }, data: { rows: results } });
+    return res.locals.hound.sendSuccessResponse({ data: { rows: results } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -324,7 +324,7 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
 
     const results = await getTriggersForUUIDs(databaseConnection, toUpdateTriggers.map((t) => t.triggerUUID), false);
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { rows: results } });
+    return res.locals.hound.sendSuccessResponse({ data: { rows: results } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -354,7 +354,7 @@ async function deleteTrigger(req: express.Request, res: express.Response): Promi
       authUserId,
     );
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    return res.locals.hound.sendSuccessResponse({ data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

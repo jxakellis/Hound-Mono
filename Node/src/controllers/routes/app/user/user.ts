@@ -28,7 +28,7 @@ async function getUser(req: express.Request, res: express.Response): Promise<voi
       throw new HoundError('User not found or permission denied', getUser, ERROR_CODES.PERMISSION.NO.USER);
     }
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result }, data: { row: result } });
+    return res.locals.hound.sendSuccessResponse({data: { row: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -188,7 +188,7 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       userNotificationToken,
     );
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: userId }, data: { id: userId } });
+    return res.locals.hound.sendSuccessResponse({ data: { id: userId } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -275,7 +275,7 @@ async function updateUser(req: express.Request, res: express.Response): Promise<
       throw new HoundError('No user configuration was updated', updateUser, ERROR_CODES.VALUE.MISSING);
     }
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    return res.locals.hound.sendSuccessResponse({ data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -298,7 +298,7 @@ async function deleteUser(req: express.Request, res: express.Response): Promise<
       authUserId,
     );
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    return res.locals.hound.sendSuccessResponse({ data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

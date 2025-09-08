@@ -22,7 +22,7 @@ async function getAffiliateTransactions(req: express.Request, res: express.Respo
       throw new HoundError('result missing', getAffiliateTransactions, ERROR_CODES.VALUE.MISSING);
     }
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result }, data: { rows: result } });
+    return res.locals.hound.sendSuccessResponse({ data: { rows: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

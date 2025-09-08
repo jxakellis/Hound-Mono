@@ -39,14 +39,14 @@ async function getReminders(req: express.Request, res: express.Response): Promis
         throw new HoundError('getReminderForReminderUUID possibleDeletedReminder missing', getReminders, ERROR_CODES.VALUE.MISSING);
       }
 
-      return res.locals.hound.sendSuccessResponse({ legacy: { result: possibleDeletedReminder }, data: { row: possibleDeletedReminder } });
+      return res.locals.hound.sendSuccessResponse({ data: { row: possibleDeletedReminder } });
     }
 
     const previousDogManagerSynchronization = formatDate(req.query['previousDogManagerSynchronization'] ?? req.query['userConfigurationPreviousDogManagerSynchronization']);
 
     const possibleDeletedReminders = await getAllRemindersForDogUUID(databaseConnection, authDog.authDog.dogUUID, true, previousDogManagerSynchronization);
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: possibleDeletedReminders }, data: { rows: possibleDeletedReminders } });
+    return res.locals.hound.sendSuccessResponse({ data: { rows: possibleDeletedReminders } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -237,7 +237,7 @@ async function createReminder(req: express.Request, res: express.Response): Prom
       );
     });
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: results }, data: { rows: results } });
+    return res.locals.hound.sendSuccessResponse({ data: { rows: results } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -421,7 +421,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
       );
     });
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { rows: results } });
+    return res.locals.hound.sendSuccessResponse({ data: { rows: results } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -452,7 +452,7 @@ async function deleteReminder(req: express.Request, res: express.Response): Prom
       authUserId,
     );
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    return res.locals.hound.sendSuccessResponse({ data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

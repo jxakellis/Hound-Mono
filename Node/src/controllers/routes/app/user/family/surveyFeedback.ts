@@ -84,7 +84,7 @@ async function createSurveyFeedback(req: express.Request, res: express.Response)
       },
     );
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    return res.locals.hound.sendSuccessResponse({ data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

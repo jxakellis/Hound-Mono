@@ -32,7 +32,7 @@ async function getFamily(req: express.Request, res: express.Response): Promise<v
       throw new HoundError('result missing', getFamily, ERROR_CODES.VALUE.MISSING);
     }
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result }, data: { row: result } });
+    return res.locals.hound.sendSuccessResponse({data: { row: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -52,7 +52,7 @@ async function createFamily(req: express.Request, res: express.Response): Promis
 
     const familyId = await createFamilyForUserId(databaseConnection, authUserId);
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: familyId }, data: { id: familyId } });
+    return res.locals.hound.sendSuccessResponse({ data: { id: familyId } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -77,7 +77,7 @@ async function updateFamily(req: express.Request, res: express.Response): Promis
     }
 
     await addFamilyMember(databaseConnection, authUserId, familyCode);
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    return res.locals.hound.sendSuccessResponse({ data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -112,7 +112,7 @@ async function deleteFamily(req: express.Request, res: express.Response): Promis
       await deleteOrLeaveFamily(databaseConnection, authUserId, authFamilyId, authFamilyActiveSubscription);
     }
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    return res.locals.hound.sendSuccessResponse({ data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

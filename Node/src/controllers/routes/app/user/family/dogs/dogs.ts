@@ -43,7 +43,7 @@ async function getDogs(req: express.Request, res: express.Response): Promise<voi
         throw new HoundError('getDogForDogUUID possiblyDeletedDog missing', getDogs, ERROR_CODES.VALUE.MISSING);
       }
 
-      return res.locals.hound.sendSuccessResponse({ legacy: { result: possiblyDeletedDog }, data: { row: possiblyDeletedDog } });
+      return res.locals.hound.sendSuccessResponse({ data: { row: possiblyDeletedDog } });
     }
 
     const possiblyDeletedDogs = await getAllDogsForFamilyId(
@@ -54,7 +54,7 @@ async function getDogs(req: express.Request, res: express.Response): Promise<voi
       previousDogManagerSynchronization,
     );
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: possiblyDeletedDogs }, data: { rows: possiblyDeletedDogs } });
+    return res.locals.hound.sendSuccessResponse({ data: { rows: possiblyDeletedDogs } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -100,7 +100,7 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
 
     const result = await getDogForDogUUID(databaseConnection, dogUUID, false, false);
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: result?.dogId }, data: { row: result } });
+    return res.locals.hound.sendSuccessResponse({ data: { row: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -141,7 +141,7 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
 
     const result = await getDogForDogUUID(databaseConnection, authDog.authDog.dogUUID, false, false);
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { row: result } });
+    return res.locals.hound.sendSuccessResponse({ data: { row: result } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -168,7 +168,7 @@ async function deleteDog(req: express.Request, res: express.Response): Promise<v
 
     await markDogsDeletedForDogUUID(databaseConnection, authFamilyId, authDog.authDog.dogUUID, authUserId);
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    return res.locals.hound.sendSuccessResponse({ data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

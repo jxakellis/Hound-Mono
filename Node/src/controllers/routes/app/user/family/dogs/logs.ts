@@ -37,14 +37,14 @@ async function getLogs(req: express.Request, res: express.Response): Promise<voi
         throw new HoundError('getLogForLogUUID possiblyDeletedLog missing', getLogs, ERROR_CODES.VALUE.MISSING);
       }
 
-      return res.locals.hound.sendSuccessResponse({ legacy: { result: possiblyDeletedLog }, data: { row: possiblyDeletedLog } });
+      return res.locals.hound.sendSuccessResponse({ data: { row: possiblyDeletedLog } });
     }
 
     const previousDogManagerSynchronization = formatDate(req.query['previousDogManagerSynchronization'] ?? req.query['userConfigurationPreviousDogManagerSynchronization']);
 
     const possibleDeletedLogs = await getAllLogsForDogUUID(databaseConnection, authDog.authDog.dogUUID, true, previousDogManagerSynchronization);
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: possibleDeletedLogs }, data: { rows: possibleDeletedLogs } });
+    return res.locals.hound.sendSuccessResponse({ data: { rows: possibleDeletedLogs } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -157,7 +157,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
       if (result === undefined || result === null) {
         throw new HoundError('result missing', createLog, ERROR_CODES.VALUE.MISSING);
       }
-      return res.locals.hound.sendSuccessResponse({ legacy: { result: result.logId }, data: { row: result } });
+      return res.locals.hound.sendSuccessResponse({ data: { row: result } });
     }
 
     await createMultipleLogs(databaseConnection, authUserId, toCreateLogs);
@@ -184,7 +184,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
 
     await Promise.all(notificationPromises);
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: results }, data: { rows: results } });
+    return res.locals.hound.sendSuccessResponse({ data: { rows: results } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -280,7 +280,7 @@ async function updateLog(req: express.Request, res: express.Response): Promise<v
 
     const results = await getLogsForUUIDs(databaseConnection, toUpdateLogs.map((log) => log.logUUID), false);
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { rows: results } });
+    return res.locals.hound.sendSuccessResponse({ data: { rows: results } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -303,13 +303,13 @@ async function deleteLog(req: express.Request, res: express.Response): Promise<v
 
     if (authLogs.length === 1) {
       await markLogDeletedForUUID(databaseConnection, authLogs[0].authLog.logUUID, authUserId);
-      return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+      return res.locals.hound.sendSuccessResponse({ data: { } });
     }
 
     const logUUIDs = authLogs.map((authLog) => authLog.authLog.logUUID);
     await markLogsDeletedForUUIDs(databaseConnection, logUUIDs, authUserId);
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    return res.locals.hound.sendSuccessResponse({ data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

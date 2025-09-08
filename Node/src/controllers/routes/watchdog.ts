@@ -12,7 +12,7 @@ async function getWatchdog(req: express.Request, res: express.Response): Promise
     }
 
     await getDatabaseStatusForWatchdog(databaseConnection);
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    return res.locals.hound.sendSuccessResponse({ data: { } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

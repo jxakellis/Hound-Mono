@@ -21,7 +21,7 @@ async function createAppStoreServerNotification(req: express.Request, res: expre
 
     await createASSNForSignedPayload(databaseConnection, signedPayload);
 
-    return res.locals.hound.sendSuccessResponse({ legacy: { result: '' }, data: { } });
+    return res.locals.hound.sendSuccessResponse({ data: { } });
   }
   catch (error) {
     // Errors shouldn't occur when dealing with App Store Server Notifications
