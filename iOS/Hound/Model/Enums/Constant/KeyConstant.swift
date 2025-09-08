@@ -318,6 +318,7 @@ public enum KeyConstant: String {
     case localPreviousDatesUserReviewRequested
 
     case localAppVersionsWithReleaseNotesShown
+    case localAppVersionsWithOutdatedAppVersionBannerShown
     case localShownInfoBubbleIdentifiers
 
     case localHasCompletedFirstTimeSetup

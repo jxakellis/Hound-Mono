@@ -148,20 +148,18 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
         return;
       }
 
-      const response: ResponseBodyType = {
-        requestId: res.locals.hound.requestId,
-        data: body.data,
-        error: undefined,
-      };
-
-      await logResponse(req, res, status, JSON.stringify(response));
-
       serverLogger.debug(`Request URLs: url=${req.url}, baseUrl=${req.baseUrl}, url=${req.url}, originalUrl=${req.originalUrl}`);
       if (req.originalUrl === '/watchdog') {
+        const response = { result: '' };
+        await logResponse(req, res, status, JSON.stringify(response));
+
         res.locals.hound.hasSentResponse = true;
-        res.status(200).json({ result: '' });
+        res.status(200).json(response);
         return;
       }
+
+      const response: ResponseBodyType = { requestId: res.locals.hound.requestId, data: body.data, error: undefined };
+      await logResponse(req, res, status, JSON.stringify(response));
 
       res.locals.hound.hasSentResponse = true;
       res.status(status).json(response);
