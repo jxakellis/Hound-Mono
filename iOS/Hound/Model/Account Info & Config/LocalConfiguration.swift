@@ -53,6 +53,8 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.set(LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted, forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted.rawValue)
         let versionsRaw = LocalConfiguration.localAppVersionsWithReleaseNotesShown.map { $0.rawValue }
         UserDefaults.standard.set(versionsRaw, forKey: Constant.Key.localAppVersionsWithReleaseNotesShown.rawValue)
+        let outdatedBannerVersionsRaw = LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown.map { $0.rawValue }
+        UserDefaults.standard.set(outdatedBannerVersionsRaw, forKey: Constant.Key.localAppVersionsWithOutdatedAppVersionBannerShown.rawValue)
         UserDefaults.standard.set(Array(LocalConfiguration.localShownInfoBubbleIdentifiers), forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedHoundIntroductionViewController, forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedRemindersIntroductionViewController, forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
@@ -215,6 +217,18 @@ final class LocalConfiguration: UserDefaultPersistable {
             HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localAppVersionsWithReleaseNotesShown in UserDefaults")
         }
 
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.localAppVersionsWithOutdatedAppVersionBannerShown.rawValue) {
+            if let rawStrings = any as? [String] {
+                LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown = rawStrings.map { AppVersion(from: $0) }
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: localAppVersionsWithOutdatedAppVersionBannerShown exists but is not a [String]")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localAppVersionsWithOutdatedAppVersionBannerShown in UserDefaults")
+        }
+
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue) {
             if let ids = any as? [String] {
                 LocalConfiguration.localShownInfoBubbleIdentifiers = Set(ids)
@@ -292,6 +306,7 @@ final class LocalConfiguration: UserDefaultPersistable {
 //        LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested
 //        LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted
 //        LocalConfiguration.localAppVersionsWithReleaseNotesShown
+//        LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown
         LocalConfiguration.localHasCompletedHoundIntroductionViewController = false
         LocalConfiguration.localHasCompletedRemindersIntroductionViewController = false
         LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController = false
@@ -413,6 +428,10 @@ final class LocalConfiguration: UserDefaultPersistable {
 
     /// Keeps track of what Hound versions the release notes have been shown for. For example, if we show the release notes for Hound 2.0.0, then we will store 2.0.0 in the array. This makes sure the release notes are only shown once for a given update
     static var localAppVersionsWithReleaseNotesShown: [AppVersion] = []
+
+    /// Keeps track of what app versions the outdated app version banner has been shown for. If we show the
+    /// banner to update to 2.0.0, then 2.0.0 will be stored so we only prompt once per version
+    static var localAppVersionsWithOutdatedAppVersionBannerShown: [AppVersion] = []
 
     /// Identifiers of info bubbles already shown to the user so they are not repeated
     static var localShownInfoBubbleIdentifiers: Set<String> = []

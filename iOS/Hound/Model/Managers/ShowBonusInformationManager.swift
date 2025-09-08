@@ -16,6 +16,8 @@ enum ShowBonusInformationManager {
         guard let latestString = LocalConfiguration.latestAppVersion else { return }
         let latest = AppVersion(from: latestString)
         guard latest > AppVersion.current else { return }
+        // Ensure we only show the banner once for a given version
+        guard LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown.contains(latest) == false else { return }
         PresentationManager.enqueueBanner(
             title: Constant.Visual.BannerText.outdatedAppVersionTitle,
             subtitle: Constant.Visual.BannerText.outdatedAppVersionSubtitle,
@@ -24,6 +26,8 @@ enum ShowBonusInformationManager {
             guard let url = URL(string: "https://apps.apple.com/app/hound-family-dog-organizer/id1564604025") else { return }
             UIApplication.shared.open(url)
         }
+        // Track that the banner was shown for this version
+        LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown.append(latest)
     }
 
     /// Displays release notes about a new version to the user if they have that setting enabled and the app was updated to that new version
