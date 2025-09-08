@@ -7,7 +7,7 @@ import { logServerError } from '../logging/logServerError.js';
 import { databaseQuery, type SQLQueryLogEntry } from '../database/databaseQuery.js';
 import { DatabasePools, getPoolConnection } from '../database/databaseConnections.js';
 import { type ResponseBodyType, type SuccessBodyType } from '../types/ResponseBodyType.js';
-import { requestLogger } from '../logging/loggers.js';
+import { requestLogger, serverLogger } from '../logging/loggers.js';
 import { formatUnknownString } from '../format/formatObject.js';
 
 function releaseDatabaseConnection(res: express.Response): void {
@@ -156,6 +156,7 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
 
       await logResponse(req, res, status, JSON.stringify(response));
 
+      serverLogger.debug(`Request URLs: url=${req.url}, baseUrl=${req.baseUrl}, url=${req.url}, originalUrl=${req.originalUrl}`);
       if (req.originalUrl === '/watchdog') {
         res.locals.hound.hasSentResponse = true;
         res.status(200).json({ result: '' });
