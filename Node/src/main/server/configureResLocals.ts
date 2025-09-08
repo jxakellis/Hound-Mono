@@ -7,7 +7,7 @@ import { logServerError } from '../logging/logServerError.js';
 import { databaseQuery, type SQLQueryLogEntry } from '../database/databaseQuery.js';
 import { DatabasePools, getPoolConnection } from '../database/databaseConnections.js';
 import { type ResponseBodyType, type SuccessBodyType } from '../types/ResponseBodyType.js';
-import { requestLogger, serverLogger } from '../logging/loggers.js';
+import { requestLogger } from '../logging/loggers.js';
 import { formatUnknownString } from '../format/formatObject.js';
 
 function releaseDatabaseConnection(res: express.Response): void {
