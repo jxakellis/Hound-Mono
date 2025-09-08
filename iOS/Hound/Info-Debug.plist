@@ -70,40 +70,40 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
-
 	<key>NSAppTransportSecurity</key>
 	<dict>
-    	<key>NSAllowsArbitraryLoads</key>
-    	<false/>
-    	<key>NSExceptionDomains</key>
-    	<dict>
-      	  <key>localhost</key>
-      	  <dict>
-      	      <key>NSExceptionAllowsInsecureHTTPLoads</key>
-      	      <true/>
-      	      <key>NSIncludesSubdomains</key>
-      	      <true/>
-      	  </dict>
-     	   <key>0.0.0.0</key>
-     	   <dict>
-     	       <key>NSExceptionAllowsInsecureHTTPLoads</key>
-    	        <true/>
-    	        <key>NSIncludesSubdomains</key>
-    	        <true/>
-     	   </dict>
-    	</dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<false/>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>localhost</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+			</dict>
+			<key>0.0.0.0</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+			</dict>
+		</dict>
 	</dict>
-
 	<key>GIDClientID</key>
 	<string>705267751768-7p6plhcql80ikjqglji4gl7ivcl3vjt6.apps.googleusercontent.com</string>
+	<key>GIDServerClientID</key>
+	<string>705267751768-gto90kvlc7gll3f1fksbv2nkgg5ot0n4.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
 	<array>
-  		<dict>
-    		<key>CFBundleURLSchemes</key>
-    		<array>
-      			<string>com.googleusercontent.apps.705267751768-7p6plhcql80ikjqglji4gl7ivcl3vjt6</string>
-    		</array>
-  		</dict>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.705267751768-7p6plhcql80ikjqglji4gl7ivcl3vjt6</string>
+			</array>
+		</dict>
 	</array>
 </dict>
 </plist>
