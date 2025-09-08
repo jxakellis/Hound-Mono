@@ -189,6 +189,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     
     func application(_: UIApplication, open url: URL,
                      options _: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        GIDSignIn.sharedInstance.configuration = GIDConfiguration(
+            clientID: Constant.Development.googleClientID,
+            serverClientID: Constant.Development.googleServerClientID
+        )
         return GIDSignIn.sharedInstance.handle(url)
     }
 }

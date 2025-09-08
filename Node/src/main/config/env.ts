@@ -97,6 +97,7 @@ const INITIAL_ENV = cleanEnv(process.env, {
 
   // Google Sign In
   GID_CLIENT_ID: str(),
+  GID_SERVER_CLIENT_ID: str(),
 
   // JWT Token Auth
   HOUND_JWT_SECRET: str(),

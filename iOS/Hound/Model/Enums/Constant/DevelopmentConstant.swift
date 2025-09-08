@@ -80,4 +80,11 @@ public enum DevelopmentConstant {
         }
         return v
     }()
+    
+    static let googleServerClientID: String = {
+        guard let v = Bundle.main.object(forInfoDictionaryKey: "GIDServerClientID").decodeAsString(), !v.isEmpty else {
+            fatalError("Missing GIDServerClientID in Info.plist")
+        }
+        return v
+    }()
 }

@@ -90,6 +90,10 @@ final class ServerLoginIntroductionVC: HoundViewController,
     }()
 
     @objc private func didTouchUpInsideSignInWithGoogle() {
+        GIDSignIn.sharedInstance.configuration = GIDConfiguration(
+            clientID: Constant.Development.googleClientID,
+            serverClientID: Constant.Development.googleServerClientID
+        )
         GIDSignIn.sharedInstance.signIn(withPresenting: self) { result, error in
             guard error == nil, let user = result?.user, let idToken = user.idToken?.tokenString else {
                 Constant.Error.GeneralResponseError.getNoResponse().alert()

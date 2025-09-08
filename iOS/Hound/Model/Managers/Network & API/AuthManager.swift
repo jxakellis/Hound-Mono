@@ -334,6 +334,10 @@ enum AuthManager: UserDefaultPersistable {
     static func reauthenticate(completion: @escaping (Bool) -> Void) {
         switch AuthManager.signInMethod {
         case .google:
+            GIDSignIn.sharedInstance.configuration = GIDConfiguration(
+                clientID: Constant.Development.googleClientID,
+                serverClientID: Constant.Development.googleServerClientID
+            )
             GIDSignIn.sharedInstance.restorePreviousSignIn { user, error in
                 guard error == nil, let user = user else {
                     completion(false)
