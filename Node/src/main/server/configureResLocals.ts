@@ -149,11 +149,8 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
       }
 
       if (req.originalUrl === '/watchdog') {
-        const response = { result: '' };
-        await logResponse(req, res, status, JSON.stringify(response));
-
         res.locals.hound.hasSentResponse = true;
-        res.status(200).json(response);
+        res.status(200).json({ result: '' });
         return;
       }
 
@@ -201,8 +198,6 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
         }
       }
 
-      await logResponse(req, res, status, JSON.stringify(errorJSON));
-
       if (req.originalUrl === '/watchdog') {
         res.locals.hound.hasSentResponse = true;
         res.status(400);
@@ -219,6 +214,8 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
           debugInfo: undefined,
         },
       };
+
+      await logResponse(req, res, status, JSON.stringify(errorJSON));
 
       if (includeCodeInLegacyFormat === true) {
         (response as ResponseBodyType & { code: string }).code = errorJSON.code;

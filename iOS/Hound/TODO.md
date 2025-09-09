@@ -5,6 +5,27 @@
 
 # WIP
 
+- LIVE ACTIVITIES (similar to Pup-To-Date)
+    - Add live activities for tracking walks or other activities in real-time
+    - Show on lock screen and notification center
+      - Tap to stop and save duration as a log.
+- WIDGETS
+    - show recent logs
+    - show upcoming reminders
+- DOG FIELDS
+    - There should be static 1:1 fields on a dog itself
+        - Date of birth  
+        - Sex  
+        - Microchip #  
+        - License #  
+        - Rabies vaccine #  
+        - Insurance provider & #  
+        - Notes  
+- SYNCRONIZE CONTINUE WITH GOOGLE AND APPLE STYLING
+    - these two buttons have similar styling, but it isnt the same. remake the style in hound with houndbuttons so they look identical 
+- MICROSOFT AND FACEBOOK SIGN-IN
+    - add microsoft and facebook sign-in options
+    
 ---
 
 # 🎯 Future
@@ -23,26 +44,7 @@
 - LOG ANALYTICS PAGE (like DogLog)
     - e.g. for the past 14 days for feed, you've had this many logs for each days
     - further, you could aggregate this data then bin it by hour, so over the past 14 days youve had x logs between 6-7am, x logs between 7-8am, etc.
-- LIVE ACTIVITIES (similar to Pup-To-Date)
-    - Add live activities for tracking walks or other activities in real-time
-    - Show on lock screen and notification center
-      - Tap to stop and save duration as a log.
-    - Live activity location tracking
-        - Attach GPS route or park location to walk entries
-        - Display basic stats like distance and duration
-- WIDGETS
-    - show recent logs
-    - show upcoming reminders
-- ADDITIONAL DOG FIELDS
-    - There should be static 1:1 fields on a dog itself
-        - Date of birth  
-        - Sex  
-        - Microchip #  
-        - License #  
-        - Rabies vaccine #  
-        - Insurance provider & #  
-        - Notes  
-    - there should also be dynamic fields
+- DYNAMIC DOG FIELDS
         - weight
         - temperature
         - etc.
@@ -67,24 +69,16 @@
     - You could also go indepth and allow editing of comment 
     - Allow comment delete but then show deleted comment in log
     - Show comments in a collapsible section below each log
-- LOG TEMPLATES
-    - allow users to save frequently used log formats (e.g., walk, feeding)
-    - templates prefill fields to speed up creation
 - Location‑Based Reminders
   - Trigger reminders when arriving at or leaving locations like home, the dog park, or the vet clinic.
   - Include geofence management and battery‑friendly location updates.
 
 # UI & STYLING
 - CALENDAR VIEW
-    - Visualize logs on a calendar grid in addition to the daily scroll.
-- LOGS QUICK SEARCH
-    - add magnifying glass to quickly search for things without opening the filter page
-    - ensure that as many things as possible are searchable on a log
+    - Visualize logs on a calendar grid in addition to the daily scroll
 - ABOUT PAGE
     - Brief description of me and how hound came to be
     - Picture or two
-- SYNCRONIZE CONTINUE WITH GOOGLE AND APPLE STYLING
-    - these two buttons have similar styling, but it isnt the same. remake the style in hound with houndbuttons so they look identical 
 - TVC SELECTION ANIMATIONS
     - add back animations for when TVCs are selected. reminder, log, etc...
     - its tricky because it shouldnt select the whole cell (we are offset by abshori on each side) but we cant also make the table view inset b/c then when you swipe to delete, then it will look weird and not start from the edge of the screen. is there a way to isnet cells so the swipe to delete/interact starts at the edge of ths screen but the actual content inside is inset (and the deafult selection animation looks fine?).
@@ -101,8 +95,6 @@
     - investigate using codable for storing/retrieving local data as well as sending/receiving files from server
 - DYNAMIC ERROR MESSAGES
     - if an error cannot be matched to one defined in Constant.Error / ErrorConstant, then create a custom one. This should pull all available info from the error returned by the server.
-- MICROSOFT AND FACEBOOK SIGN-IN
-    - add microsoft and facebook sign-in options
 - MEDIA SYNC
     - Sync icons and photos across devices
     - family member icons, dog icons, log photos
