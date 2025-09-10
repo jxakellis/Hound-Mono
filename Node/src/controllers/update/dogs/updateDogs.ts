@@ -1,6 +1,6 @@
 import type { NotYetUpdatedDogsRow } from '../../../main/types/rows/DogsRow.js';
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
-import { formatKnownString } from '../../../main/format/formatObject.js';
+import { formatKnownString, formatDate } from '../../../main/format/formatObject.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
 async function updateDogsLastModified(
@@ -35,10 +35,27 @@ async function updateSingleDog(databaseConnection: Queryable, userId: string, do
   await databaseQuery(
     databaseConnection,
     `UPDATE dogs
-    SET dogName = ?, dogLastModified = UTC_TIMESTAMP(3), dogLastModifiedBy = ?
+    SET dogName = ?,
+      dogDateOfBirth = ?,
+      dogSex = ?,
+      dogMicrochipNumber = ?,
+      dogLicenseNumber = ?,
+      dogRabiesVaccineNumber = ?,
+      dogIsSpayedOrNeutered = ?,
+      dogBreed = ?,
+      dogNotes = ?,
+      dogLastModified = UTC_TIMESTAMP(3), dogLastModifiedBy = ?
     WHERE dogUUID = ?`,
     [
       formatKnownString(dog.dogName, LENGTH.DOG.NAME),
+      formatDate(dog.dogDateOfBirth),
+      formatKnownString(dog.dogSex, LENGTH.DOG.SEX),
+      formatKnownString(dog.dogMicrochipNumber, LENGTH.DOG.MICROCHIP_NUMBER),
+      formatKnownString(dog.dogLicenseNumber, LENGTH.DOG.LICENSE_NUMBER),
+      formatKnownString(dog.dogRabiesVaccineNumber, LENGTH.DOG.RABIES_VACCINE_NUMBER),
+      dog.dogIsSpayedOrNeutered,
+      formatKnownString(dog.dogBreed, LENGTH.DOG.BREED),
+      formatKnownString(dog.dogNotes, LENGTH.DOG.NOTES),
       userId,
       dog.dogUUID,
     ],

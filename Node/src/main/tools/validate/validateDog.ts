@@ -26,6 +26,8 @@ async function validateAndAttachDog(req: express.Request, res: express.Response,
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       ?? req.body['dogLogs']
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+      ?? req.body['dogContacts']
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       ?? req.body['dogTriggers']
       ?? [req.body]);
 

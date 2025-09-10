@@ -10,6 +10,7 @@ import { validateAndAttachDog } from '../../../../../main/tools/validate/validat
 import { logsRouter } from './logs.js';
 import { remindersRouter } from './reminders.js';
 import { triggersRouter } from './triggers.js';
+import { contactsRouter } from './contacts.js';
 
 const dogsRouter = express.Router({ mergeParams: true });
 
@@ -18,6 +19,7 @@ dogsRouter.use(['/'], validateSubscription, validateAndAttachDog);
 dogsRouter.use(['/dogLogs', '/logs'], logsRouter);
 dogsRouter.use(['/dogReminders', '/reminders'], remindersRouter);
 dogsRouter.use(['/dogTriggers', '/triggers'], triggersRouter);
+dogsRouter.use(['/dogContacts', '/contacts'], contactsRouter);
 
 dogsRouter.get(['/'], getDogs);
 dogsRouter.patch(['/'], getDogs);

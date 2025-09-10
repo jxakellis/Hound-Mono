@@ -119,6 +119,12 @@ const LENGTH = {
   DOG: {
     UUID: 36,
     NAME: 32,
+    SEX: 16,
+    MICROCHIP_NUMBER: 64,
+    LICENSE_NUMBER: 64,
+    RABIES_VACCINE_NUMBER: 64,
+    NOTES: 500,
+    BREED: 32,
   },
   LOG: {
     UUID: 36,
@@ -131,6 +137,19 @@ const LENGTH = {
   },
   TRIGGER: {
     UUID: 36,
+  },
+  DOG_CONTACT: {
+    UUID: 36,
+    NAME: 64,
+    POLICY_NUMBER: 64,
+    ADDRESS: 128,
+    CITY: 64,
+    STATE: 32,
+    ZIP: 16,
+    PHONE: 32,
+    EMAIL: 64,
+    WEBSITE: 128,
+    NOTES: 500,
   },
   APP_STORE: {
     OFFER_IDENTIFIER: 64,

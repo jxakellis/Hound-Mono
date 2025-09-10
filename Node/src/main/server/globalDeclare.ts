@@ -6,6 +6,7 @@ import type { DogLogsRow } from '../types/rows/DogLogsRow.js';
 import type { DogRemindersRow } from '../types/rows/DogRemindersRow.js';
 import type { DogTriggersRow } from '../types/rows/DogTriggersRow.js';
 import type { SuccessBodyType } from '../types/ResponseBodyType.js';
+import type { DogContactsRow } from '../types/rows/DogContactsRow.js';
 
 declare global {
     interface Error {
@@ -28,12 +29,14 @@ declare module 'express-serve-static-core' {
                 authLogs: { authLog: DogLogsRow, unauthNewLogDict: (StringKeyDict | undefined) }[]
                 authReminders: { authReminder: DogRemindersRow, unauthNewReminderDict: (StringKeyDict | undefined) }[]
                 authTriggers: { authTrigger: DogTriggersRow, unauthNewTriggerDict: (StringKeyDict | undefined) }[]
+                authContacts: { authContact: DogContactsRow, unauthNewContactDict: (StringKeyDict | undefined) }[]
             },
             unauthenticated: {
                 unauthDogsDict: StringKeyDict[]
                 unauthLogsDict: StringKeyDict[]
                 unauthRemindersDict: StringKeyDict[]
                 unauthTriggersDict: StringKeyDict[]
+                unauthContactsDict: StringKeyDict[]
                 unauthSurveyFeedbackDict: StringKeyDict
             }
             hasSentResponse: boolean

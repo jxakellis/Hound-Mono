@@ -9,7 +9,7 @@ import { updateSingleDog } from '../../../../../update/dogs/updateDogs.js';
 import { markDogsDeletedForDogUUID } from '../../../../../delete/dogs/deleteDogs.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
 import { LENGTH } from '../../../../../../main/config/constants.js';
-import { formatDate, formatUnknownString } from '../../../../../../main/format/formatObject.js';
+import { formatDate, formatUnknownString, formatNumber } from '../../../../../../main/format/formatObject.js';
 
 async function getDogs(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -81,6 +81,14 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
     const dogUUID = formatUnknownString(unauthNewDogDict?.['dogUUID'], LENGTH.DOG.UUID);
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const dogName = formatUnknownString(unauthNewDogDict?.['dogName']);
+    const dogDateOfBirth = formatDate(unauthNewDogDict?.['dogDateOfBirth']);
+    const dogSex = formatUnknownString(unauthNewDogDict?.['dogSex']);
+    const dogMicrochipNumber = formatUnknownString(unauthNewDogDict?.['dogMicrochipNumber']);
+    const dogLicenseNumber = formatUnknownString(unauthNewDogDict?.['dogLicenseNumber']);
+    const dogRabiesVaccineNumber = formatUnknownString(unauthNewDogDict?.['dogRabiesVaccineNumber']);
+    const dogIsSpayedOrNeutered = formatNumber(unauthNewDogDict?.['dogIsSpayedOrNeutered']) ?? 0;
+    const dogBreed = formatUnknownString(unauthNewDogDict?.['dogBreed']);
+    const dogNotes = formatUnknownString(unauthNewDogDict?.['dogNotes']);
     if (authUserId === undefined || authUserId === null) {
       throw new HoundError('User not found or permission denied', createDog, ERROR_CODES.PERMISSION.NO.USER);
     }
@@ -95,6 +103,14 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
       familyId: authFamilyId,
       dogUUID,
       dogName,
+      dogDateOfBirth,
+      dogSex,
+      dogMicrochipNumber,
+      dogLicenseNumber,
+      dogRabiesVaccineNumber,
+      dogIsSpayedOrNeutered,
+      dogBreed,
+      dogNotes,
       dogCreatedBy: authUserId,
     });
 
@@ -127,6 +143,15 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const dogName = formatUnknownString(authDog.unauthNewDogDict?.['dogName']);
+    const dogDateOfBirth = formatDate(authDog.unauthNewDogDict?.['dogDateOfBirth']);
+    const dogSex = formatUnknownString(authDog.unauthNewDogDict?.['dogSex']);
+    const dogMicrochipNumber = formatUnknownString(authDog.unauthNewDogDict?.['dogMicrochipNumber']);
+    const dogLicenseNumber = formatUnknownString(authDog.unauthNewDogDict?.['dogLicenseNumber']);
+    const dogRabiesVaccineNumber = formatUnknownString(authDog.unauthNewDogDict?.['dogRabiesVaccineNumber']);
+    const dogIsSpayedOrNeutered = formatNumber(authDog.unauthNewDogDict?.['dogIsSpayedOrNeutered']) ?? 0;
+    const dogBreed = formatUnknownString(authDog.unauthNewDogDict?.['dogBreed']);
+    const dogNotes = formatUnknownString(authDog.unauthNewDogDict?.['dogNotes']);
+
     if (dogName === undefined || dogName === null) {
       throw new HoundError('dogName missing', updateDog, ERROR_CODES.VALUE.MISSING);
     }
@@ -136,6 +161,14 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
       dogId: authDog.authDog.dogId,
       dogUUID: authDog.authDog.dogUUID,
       dogName,
+      dogDateOfBirth,
+      dogSex,
+      dogMicrochipNumber,
+      dogLicenseNumber,
+      dogRabiesVaccineNumber,
+      dogIsSpayedOrNeutered,
+      dogBreed,
+      dogNotes,
       dogLastModifiedBy: authUserId,
     });
 
