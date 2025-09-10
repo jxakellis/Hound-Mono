@@ -467,6 +467,42 @@ INSERT INTO `logAttributeType` VALUES
 (7,'trainingOutcome','Outcome','option',130);
 /*!40000 ALTER TABLE `logAttributeType` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `dogContactTypes`
+--
+
+DROP TABLE IF EXISTS `dogContactTypes`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `dogContactTypes` (
+  `contactTypeId` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `internalValue` varchar(32) NOT NULL,
+  `readableValue` varchar(64) NOT NULL,
+  `policyNumberEnabled` tinyint(1) NOT NULL DEFAULT 0,
+  `addressEnabled` tinyint(1) NOT NULL DEFAULT 1,
+  `phoneEnabled` tinyint(1) NOT NULL DEFAULT 1,
+  `emailEnabled` tinyint(1) NOT NULL DEFAULT 1,
+  `websiteEnabled` tinyint(1) NOT NULL DEFAULT 0,
+  `notesEnabled` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`contactTypeId`),
+  UNIQUE KEY `dct_UN_internalValue` (`internalValue`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `dogContactTypes`
+--
+
+LOCK TABLES `dogContactTypes` WRITE;
+/*!40000 ALTER TABLE `dogContactTypes` DISABLE KEYS */;
+INSERT INTO `dogContactTypes` VALUES
+(1,'insurance','Insurance',1,1,1,1,0,1),
+(2,'vet','Vet',0,1,1,1,0,1),
+(3,'groomer','Groomer',0,1,1,1,0,1),
+(4,'sitter','Sitter',0,1,1,1,0,1);
+/*!40000 ALTER TABLE `dogContactTypes` ENABLE KEYS */;
+UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

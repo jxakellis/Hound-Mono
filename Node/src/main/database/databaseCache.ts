@@ -7,6 +7,7 @@ import type { MappingLogActionTypeLogAttributeTypeRow } from '../types/rows/Mapp
 import type { MappingLogActionTypeLogUnitTypeRow } from '../types/rows/MappingLogActionTypeLogUnitTypeRow.js';
 import type { MappingLogActionTypeReminderActionTypeRow } from '../types/rows/MappingLogActionTypeReminderActionTypeRow.js';
 import type { ReminderActionTypeRow } from '../types/rows/ReminderActionTypeRow.js';
+import type { DogContactTypeRow } from '../types/rows/DogContactTypeRow.js';
 
 const CACHE_KEYS = {
   LOG_ACTION_TYPES: 'LOG_ACTION_TYPES',
@@ -17,6 +18,7 @@ const CACHE_KEYS = {
   LOG_ATTRIBUTE_TYPES: 'LOG_ATTRIBUTE_TYPES',
   LOG_ATTRIBUTE_OPTIONS: 'LOG_ATTRIBUTE_OPTIONS',
   MAPPING_LOG_ACTION_LOG_ATTRIBUTE_TYPES: 'MAPPING_LOG_ACTION_LOG_ATTRIBUTE_TYPES',
+  DOG_CONTACT_TYPES: 'DOG_CONTACT_TYPES',
 } as const;
 
 type CacheKey = typeof CACHE_KEYS[keyof typeof CACHE_KEYS];
@@ -30,6 +32,7 @@ interface CacheStore {
     [CACHE_KEYS.LOG_ATTRIBUTE_TYPES]: LogAttributeTypeRow[];
     [CACHE_KEYS.LOG_ATTRIBUTE_OPTIONS]: LogAttributeOptionRow[];
     [CACHE_KEYS.MAPPING_LOG_ACTION_LOG_ATTRIBUTE_TYPES]: MappingLogActionTypeLogAttributeTypeRow[];
+    [CACHE_KEYS.DOG_CONTACT_TYPES]: DogContactTypeRow[];
 }
 type CacheValue<K extends CacheKey> = CacheStore[K];
 

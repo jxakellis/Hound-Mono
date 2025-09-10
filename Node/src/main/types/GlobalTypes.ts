@@ -6,6 +6,7 @@ import type { MappingLogActionTypeLogAttributeTypeRow } from './rows/MappingLogA
 import type { MappingLogActionTypeLogUnitTypeRow } from './rows/MappingLogActionTypeLogUnitTypeRow.js';
 import type { MappingLogActionTypeReminderActionTypeRow } from './rows/MappingLogActionTypeReminderActionTypeRow.js';
 import type { ReminderActionTypeRow } from './rows/ReminderActionTypeRow.js';
+import type { DogContactTypeRow } from './rows/DogContactTypeRow.js';
 
 type GlobalTypes = {
     logActionType: LogActionTypeRow[]
@@ -16,6 +17,7 @@ type GlobalTypes = {
     logAttributeType: LogAttributeTypeRow[];
     logAttributeOption: LogAttributeOptionRow[];
     mappingLogActionTypeLogAttributeType: MappingLogActionTypeLogAttributeTypeRow[];
+    dogContactType: DogContactTypeRow[];
 };
 
 export { type GlobalTypes };

@@ -10,6 +10,7 @@ import { getAllMappingLogActionTypeLogUnitType } from '../../../controllers/get/
 import { getAllLogAttributeTypes } from '../../../controllers/get/types/getLogAttributeType.js';
 import { getAllLogAttributeOptions } from '../../../controllers/get/types/getLogAttributeOption.js';
 import { getAllMappingLogActionTypeLogAttributeType } from '../../../controllers/get/types/getMappingLogActionTypeLogAttributeType.js';
+import { getAllDogContactTypes } from '../../get/types/getDogContactType.js';
 
 async function getGlobalTypes(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -27,6 +28,7 @@ async function getGlobalTypes(req: express.Request, res: express.Response): Prom
       logAttributeType,
       logAttributeOption,
       mappingLogActionTypeLogAttributeType,
+      dogContactType,
     ] = await Promise.all([
       getAllLogActionTypes(databaseConnection),
       getAllReminderActionTypes(databaseConnection),
@@ -36,6 +38,7 @@ async function getGlobalTypes(req: express.Request, res: express.Response): Prom
       getAllLogAttributeTypes(databaseConnection),
       getAllLogAttributeOptions(databaseConnection),
       getAllMappingLogActionTypeLogAttributeType(databaseConnection),
+      getAllDogContactTypes(databaseConnection),
     ]);
 
     const result: GlobalTypes = {
@@ -47,6 +50,7 @@ async function getGlobalTypes(req: express.Request, res: express.Response): Prom
       logAttributeType,
       logAttributeOption,
       mappingLogActionTypeLogAttributeType,
+      dogContactType,
     };
 
     return res.locals.hound.sendSuccessResponse({ data: { rows: result } });

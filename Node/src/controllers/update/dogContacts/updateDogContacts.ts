@@ -8,7 +8,7 @@ async function updateDogContact(databaseConnection: Queryable, contact: NotYetUp
   await databaseQuery(
     databaseConnection,
     `UPDATE dogContacts
-      SET contactType = ?,
+      SET contactTypeId = ?,
         contactName = ?,
         contactPolicyNumber = ?,
         contactAddress1 = ?,
@@ -24,7 +24,7 @@ async function updateDogContact(databaseConnection: Queryable, contact: NotYetUp
         contactLastModifiedBy = ?
       WHERE contactUUID = ?`,
     [
-      contact.contactType,
+      contact.contactTypeId,
       formatKnownString(contact.contactName, LENGTH.DOG_CONTACT.NAME),
       formatUnknownString(contact.contactPolicyNumber, LENGTH.DOG_CONTACT.POLICY_NUMBER),
       formatUnknownString(contact.contactAddress1, LENGTH.DOG_CONTACT.ADDRESS),

@@ -2,7 +2,7 @@ const dogContactsColumns = `
   dc.contactId,
   dc.contactUUID,
   dc.dogUUID,
-  dc.contactType,
+  dc.contactTypeId,
   dc.contactName,
   dc.contactPolicyNumber,
   dc.contactAddress1,
@@ -21,13 +21,11 @@ const dogContactsColumns = `
   dc.contactIsDeleted
 `;
 
-// contactType is a string enum stored in the database
-
 type DogContactsRow = {
   contactId: number
   contactUUID: string
   dogUUID: string
-  contactType: string
+  contactTypeId: number
   contactName: string
   contactPolicyNumber: string | null | undefined
   contactAddress1: string | null | undefined

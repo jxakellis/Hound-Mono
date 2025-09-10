@@ -9,7 +9,7 @@ async function createDogContact(databaseConnection: Queryable, contact: NotYetCr
     `INSERT INTO dogContacts (
       dogUUID,
       contactUUID,
-      contactType,
+      contactTypeId,
       contactName,
       contactPolicyNumber,
       contactAddress1,
@@ -29,7 +29,7 @@ async function createDogContact(databaseConnection: Queryable, contact: NotYetCr
     [
       contact.dogUUID,
       formatKnownString(contact.contactUUID, LENGTH.DOG_CONTACT.UUID),
-      contact.contactType,
+      contact.contactTypeId,
       formatKnownString(contact.contactName, LENGTH.DOG_CONTACT.NAME),
       formatUnknownString(contact.contactPolicyNumber, LENGTH.DOG_CONTACT.POLICY_NUMBER),
       formatUnknownString(contact.contactAddress1, LENGTH.DOG_CONTACT.ADDRESS),

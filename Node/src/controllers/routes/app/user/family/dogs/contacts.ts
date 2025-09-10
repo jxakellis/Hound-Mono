@@ -4,7 +4,7 @@ import { createDogContact } from '../../../../../create/dogContacts/createDogCon
 import { markDogContactDeletedForUUID, markDogContactsDeletedForUUIDs } from '../../../../../delete/dogContacts/deleteDogContacts.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
 import { LENGTH } from '../../../../../../main/config/constants.js';
-import { formatUnknownString } from '../../../../../../main/format/formatObject.js';
+import { formatUnknownString, formatNumber } from '../../../../../../main/format/formatObject.js';
 import type { NotYetCreatedDogContactsRow, NotYetUpdatedDogContactsRow } from '../../../../../../main/types/rows/DogContactsRow.js';
 import { updateDogContact } from '../../../../../../controllers/update/dogContacts/updateDogContacts.js';
 
@@ -62,7 +62,7 @@ async function createContact(req: express.Request, res: express.Response): Promi
     const toCreateContacts: NotYetCreatedDogContactsRow[] = [];
     unauthContactsDict.forEach((unauthContactDict) => {
       const contactUUID = formatUnknownString(unauthContactDict['contactUUID'], LENGTH.DOG_CONTACT.UUID);
-      const contactType = formatUnknownString(unauthContactDict['contactType']);
+      const contactTypeId = formatNumber(unauthContactDict['contactTypeId']);
       const contactName = formatUnknownString(unauthContactDict['contactName']);
       const contactPolicyNumber = formatUnknownString(unauthContactDict['contactPolicyNumber']);
       const contactAddress1 = formatUnknownString(unauthContactDict['contactAddress1']);
@@ -77,8 +77,8 @@ async function createContact(req: express.Request, res: express.Response): Promi
       if (contactUUID === undefined || contactUUID === null) {
         throw new HoundError('contactUUID missing', createContact, ERROR_CODES.VALUE.MISSING);
       }
-      if (contactType === undefined || contactType === null) {
-        throw new HoundError('contactType missing', createContact, ERROR_CODES.VALUE.MISSING);
+      if (contactTypeId === undefined || contactTypeId === null) {
+        throw new HoundError('contactTypeId missing', createContact, ERROR_CODES.VALUE.MISSING);
       }
       if (contactName === undefined || contactName === null) {
         throw new HoundError('contactName missing', createContact, ERROR_CODES.VALUE.MISSING);
@@ -86,7 +86,7 @@ async function createContact(req: express.Request, res: express.Response): Promi
       toCreateContacts.push({
         dogUUID: authDog.authDog.dogUUID,
         contactUUID,
-        contactType,
+        contactTypeId,
         contactName,
         contactPolicyNumber,
         contactAddress1,
@@ -129,7 +129,7 @@ async function updateContact(req: express.Request, res: express.Response): Promi
 
     const toUpdateContacts: NotYetUpdatedDogContactsRow[] = [];
     authContacts.forEach((authContact) => {
-      const contactType = formatUnknownString(authContact.unauthNewContactDict?.['contactType']);
+      const contactTypeId = formatNumber(authContact.unauthNewContactDict?.['contactTypeId']);
       const contactName = formatUnknownString(authContact.unauthNewContactDict?.['contactName']);
       const contactPolicyNumber = formatUnknownString(authContact.unauthNewContactDict?.['contactPolicyNumber']);
       const contactAddress1 = formatUnknownString(authContact.unauthNewContactDict?.['contactAddress1']);
@@ -141,8 +141,8 @@ async function updateContact(req: express.Request, res: express.Response): Promi
       const contactEmail = formatUnknownString(authContact.unauthNewContactDict?.['contactEmail']);
       const contactWebsite = formatUnknownString(authContact.unauthNewContactDict?.['contactWebsite']);
       const contactNotes = formatUnknownString(authContact.unauthNewContactDict?.['contactNotes']);
-      if (contactType === undefined || contactType === null) {
-        throw new HoundError('contactType missing', updateContact, ERROR_CODES.VALUE.MISSING);
+      if (contactTypeId === undefined || contactTypeId === null) {
+        throw new HoundError('contactTypeId missing', updateContact, ERROR_CODES.VALUE.MISSING);
       }
       if (contactName === undefined || contactName === null) {
         throw new HoundError('contactName missing', updateContact, ERROR_CODES.VALUE.MISSING);
@@ -151,7 +151,7 @@ async function updateContact(req: express.Request, res: express.Response): Promi
         contactId: authContact.authContact.contactId,
         contactUUID: authContact.authContact.contactUUID,
         dogUUID: authContact.authContact.dogUUID,
-        contactType,
+        contactTypeId,
         contactName,
         contactPolicyNumber,
         contactAddress1,
