@@ -1,6 +1,6 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { type DogsRow, type DogsRowWithSubObjects, dogsColumns } from '../../../main/types/rows/DogsRow.js';
-import { getDogContactsForDogUUID, getDogContactsForDogUUIDs } from '../dogContacts/getDogContacts.js';
+import { getDogContactsForDogUUIDs } from '../dogContacts/getDogContacts.js';
 
 import { getLogsForDogUUIDs } from '../logs/getLogs.js';
 import { getRemindersForDogUUIDs } from '../reminders/getReminders.js';
@@ -66,6 +66,7 @@ async function getDogForDogUUID(
       dogReminders: reminders,
       dogLogs: logs,
       dogTriggers: triggers,
+      dogContacts: contacts,
     };
   }
 

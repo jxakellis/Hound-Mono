@@ -1,5 +1,5 @@
 import express from 'express';
-import { getDogContactForUUID, getDogContactsForDogUUIDs } from '../../../../../get/dogContacts/getDogContacts.js';
+import { getDogContactForUUID, getAllContactsForDogUUID } from '../../../../../get/dogContacts/getDogContacts.js';
 import { createDogContact } from '../../../../../create/dogContacts/createDogContacts.js';
 import { markDogContactDeletedForUUID, markDogContactsDeletedForUUIDs } from '../../../../../delete/dogContacts/deleteDogContacts.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
@@ -29,7 +29,7 @@ async function getContacts(req: express.Request, res: express.Response): Promise
       return res.locals.hound.sendSuccessResponse({ data: { row: contact } });
     }
 
-    const contacts = await getDogContactsForDogUUID(databaseConnection, authDog.authDog.dogUUID, true);
+    const contacts = await getAllContactsForDogUUID(databaseConnection, authDog.authDog.dogUUID, true);
     return res.locals.hound.sendSuccessResponse({ data: { rows: contacts } });
   }
   catch (error) {

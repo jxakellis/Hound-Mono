@@ -5,22 +5,59 @@ async function getDogContactsForDogUUIDs(
   databaseConnection: Queryable,
   dogUUIDs: string[],
   includeDeletedContacts: boolean,
-): Promise<DogContactsRow[]> {
-  // TODO FIX this query so that it returns Promise<{ dogUUID: string; rows: DogContactsRow[] }[]>
-  // TODO FIX this so it matches the pattern of reminders/logs/triggers of using previous dog manager sync
-  let contacts = await databaseQuery<DogContactsRow[]>(
-    databaseConnection,
-    `SELECT ${dogContactsColumns}
+  previousDogManagerSynchronization?: Date,
+): Promise<{ dogUUID: string; rows: DogContactsRow[] }[]> {
+  if (dogUUIDs.length === 0) {
+    return [];
+  }
+
+  let contacts = previousDogManagerSynchronization !== undefined && previousDogManagerSynchronization !== null
+    ? await databaseQuery<DogContactsRow[]>(
+      databaseConnection,
+      `SELECT ${dogContactsColumns}
+      FROM dogContacts dc
+      WHERE dc.dogUUID IN (?) AND TIMESTAMPDIFF(MICROSECOND, COALESCE(dc.contactLastModified, dc.contactCreated), ?) <= 0`,
+      [dogUUIDs, previousDogManagerSynchronization],
+    )
+    : await databaseQuery<DogContactsRow[]>(
+      databaseConnection,
+      `SELECT ${dogContactsColumns}
       FROM dogContacts dc
       WHERE dc.dogUUID IN (?)`,
-    [dogUUIDs],
-  );
+      [dogUUIDs],
+    );
 
   if (includeDeletedContacts === false) {
     contacts = contacts.filter((contact) => contact.contactIsDeleted === 0);
   }
 
-  return contacts;
+  const grouped: Record<string, DogContactsRow[]> = {};
+  dogUUIDs.forEach((dogUUID) => {
+    grouped[dogUUID] = [];
+  });
+  contacts.forEach((contact) => {
+    if (grouped[contact.dogUUID] === undefined) {
+      grouped[contact.dogUUID] = [];
+    }
+    grouped[contact.dogUUID].push(contact);
+  });
+
+  return Object.entries(grouped).map(([dogUUID, rows]) => ({ dogUUID, rows }));
+}
+
+async function getAllContactsForDogUUID(
+  databaseConnection: Queryable,
+  dogUUID: string,
+  includeDeletedContacts: boolean,
+  previousDogManagerSynchronization?: Date,
+): Promise<DogContactsRow[]> {
+  const result = await getDogContactsForDogUUIDs(
+    databaseConnection,
+    [dogUUID],
+    includeDeletedContacts,
+    previousDogManagerSynchronization,
+  );
+  return result.safeIndex(0)?.rows ?? [];
 }
 
 async function getDogContactForUUID(
@@ -44,4 +81,4 @@ async function getDogContactForUUID(
   return contacts.safeIndex(0);
 }
 
-export { getDogContactsForDogUUIDs, getDogContactForUUID };
+export { getDogContactsForDogUUIDs, getAllContactsForDogUUID, getDogContactForUUID };
