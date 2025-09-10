@@ -13,126 +13,65 @@ import UIKit
 
 enum AudioManager {
     private static var sharedPlayer: AVAudioPlayer?
+    private static var shouldVibrate = false
 
     static var isPlaying: Bool {
-        // if the shared player is nil, then its impossible to be playing anything
-        return sharedPlayer?.isPlaying ?? false
+        sharedPlayer?.isPlaying ?? false
+    }
+
+    private static func playSound(named name: String, volume: Float, mixWithOthers: Bool, numberOfLoops: Int) {
+        DispatchQueue.global().async {
+            guard let url = Bundle.main.url(forResource: name, withExtension: "mp3") else { return }
+            do {
+                stopAudio()
+                sharedPlayer = try AVAudioPlayer(contentsOf: url)
+                sharedPlayer?.numberOfLoops = numberOfLoops
+                sharedPlayer?.volume = volume
+
+                let options: AVAudioSession.CategoryOptions = mixWithOthers ? [.mixWithOthers] : []
+                try AVAudioSession.sharedInstance().setCategory(.playback, options: options)
+                try AVAudioSession.sharedInstance().setActive(true)
+                sharedPlayer?.play()
+            } catch {
+                HoundLogger.general.error("AudioManager.playSound: Encountered an error: \(error.localizedDescription)")
+            }
+        }
     }
 
     // MARK: - General Audio
-
-    static func playAudio(audioPath: String) {
-        DispatchQueue.global().async {
-            guard let path = Bundle.main.path(forResource: audioPath, ofType: "mp3") else {
-                return
-            }
-
-            let url = URL(fileURLWithPath: path)
-
-            do {
-                stopAudio()
-
-                AudioManager.sharedPlayer = try AVAudioPlayer(contentsOf: url)
-                AudioManager.sharedPlayer?.numberOfLoops = -1
-                AudioManager.sharedPlayer?.volume = 1.0
-
-                // generic .playback audio that mixes with others. most compatible and non intrustive
-                try AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers])
-                try AVAudioSession.sharedInstance().setActive(true)
-
-                AudioManager.sharedPlayer?.play()
-            }
-            catch {
-                HoundLogger.general.error("AudioManager.playAudio: Encountered an error: \(error.localizedDescription)")
-            }
-        }
+    static func playAudio(audioPath: String, numberOfLoops: Int) {
+        playSound(named: audioPath, volume: 1.0, mixWithOthers: true, numberOfLoops: numberOfLoops)
     }
 
     static func stopAudio() {
         DispatchQueue.global().async {
             shouldVibrate = false
-            AudioManager.sharedPlayer?.stop()
+            sharedPlayer?.stop()
         }
     }
 
     // MARK: - Silent Audio
-
     static func playSilenceAudio() {
-        DispatchQueue.global().async {
-            guard let path = Bundle.main.path(forResource: "silence", ofType: "mp3") else {
-                return
-            }
-
-            let url = URL(fileURLWithPath: path)
-
-            do {
-                stopAudio()
-
-                AudioManager.sharedPlayer = try AVAudioPlayer(contentsOf: url)
-                AudioManager.sharedPlayer?.numberOfLoops = -1
-                AudioManager.sharedPlayer?.volume = 0
-
-                // generic .playback audio that mixes with others. most compatible and non intrustive
-                try AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers])
-                try AVAudioSession.sharedInstance().setActive(true)
-
-                AudioManager.sharedPlayer?.play()
-            }
-            catch {
-                HoundLogger.general.error("AudioManager.playSilenceAudio: Encountered an error: \(error.localizedDescription)")
-            }
-        }
+        playSound(named: "silence", volume: 0, mixWithOthers: true, numberOfLoops: -1)
     }
 
     // MARK: - Loud Audio
-
-    ///
-    private static var shouldVibrate = false
-
-    /// Checks to see if the user has notifications enabled, loud notifications enabled, and the app is in the background and, if all conditions are met, then begins loud notification and vibration.
     static func playLoudNotification() {
-        // make sure the user wants loud notifications
-        // don't check for if there are enabled reminders, as client could be out of sync with server which has a reminder
-        guard UserConfiguration.isNotificationEnabled, UserConfiguration.isLoudNotificationEnabled, UIApplication.shared.applicationState == .background else { return }
+        guard UserConfiguration.isNotificationEnabled,
+              UserConfiguration.isLoudNotificationEnabled,
+              UIApplication.shared.applicationState == .background else { return }
 
         shouldVibrate = true
-        loopVibrate()
-        // make the device repeadedly vibrate
         func loopVibrate() {
-            if shouldVibrate == true {
-                AudioServicesPlayAlertSoundWithCompletion(SystemSoundID(kSystemSoundID_Vibrate)) {
-                    DispatchQueue.global().asyncAfter(deadline: .now() + 1.0) {
-                        loopVibrate()
-                    }
-                }
+            guard shouldVibrate else { return }
+            AudioServicesPlayAlertSoundWithCompletion(SystemSoundID(kSystemSoundID_Vibrate)) {
+                DispatchQueue.global().asyncAfter(deadline: .now() + 1.0, execute: loopVibrate)
             }
         }
+        loopVibrate()
 
-        // make the device play the loud notification sound
-        DispatchQueue.global().async {
-            guard let path = Bundle.main.path(forResource: "\(UserConfiguration.notificationSound.rawValue.lowercased())", ofType: "mp3") else {
-                return
-            }
-            let url = URL(fileURLWithPath: path)
-
-            do {
-                stopAudio()
-
-                AudioManager.sharedPlayer = try AVAudioPlayer(contentsOf: url)
-                AudioManager.sharedPlayer?.numberOfLoops = -1
-                AudioManager.sharedPlayer?.volume = 1.0
-
-                MPVolumeView.setVolume(1.0)
-
-                try AVAudioSession.sharedInstance().setCategory(.playback, options: [])
-                try AVAudioSession.sharedInstance().setActive(true)
-
-                AudioManager.sharedPlayer?.play()
-            }
-            catch {
-                HoundLogger.general.error("AudioManager.playLoudNotification: Encountered an error: \(error.localizedDescription)")
-            }
-        }
+        MPVolumeView.setVolume(1.0)
+        playSound(named: UserConfiguration.notificationSound.rawValue.lowercased(), volume: 1.0, mixWithOthers: false, numberOfLoops: -1)
     }
 }
 
@@ -140,10 +79,9 @@ extension MPVolumeView {
     static func setVolume(_ volume: Float) {
         DispatchQueue.main.async {
             let volumeView = MPVolumeView()
-            let slider = volumeView.subviews.first(where: { $0 is UISlider }) as? UISlider
-
-            DispatchQueue.main.asyncAfter(deadline: DispatchTime.now() + 0.05) {
-                slider?.value = volume
+            guard let slider = volumeView.subviews.first(where: { $0 is UISlider }) as? UISlider else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                slider.value = volume
             }
         }
     }

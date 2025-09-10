@@ -8,7 +8,11 @@
 
 import UIKit
 
-final class SettingsNotifsAlarmsVC: HoundViewController, UITableViewDelegate, UITableViewDataSource {
+final class SettingsNotifsAlarmsVC: HoundViewController,
+    UITableViewDelegate,
+    UITableViewDataSource,
+    HoundDropDownDataSource,
+    HoundDropDownManagerDelegate {
     // MARK: - Properties
 
     private lazy var tableView = {
@@ -38,16 +42,17 @@ final class SettingsNotifsAlarmsVC: HoundViewController, UITableViewDelegate, UI
         SettingsNotifsAlarmsNotificationSoundsTVC.reuseIdentifier
     ]
 
+    private lazy var dropDownManager = HoundDropDownManager<SettingsNotifsAlarmsDropDownTypes>(rootView: view, dataSource: self, delegate: self)
+
     // MARK: - Main
 
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
-    }
-
-    override func viewWillDisappear(_ animated: Bool) {
-        super.viewWillDisappear(animated)
-        AudioManager.stopAudio()
+        let didTapScreenGesture = UITapGestureRecognizer(target: self, action: #selector(didTapScreen(sender:)))
+        didTapScreenGesture.delegate = self
+        didTapScreenGesture.cancelsTouchesInView = false
+        view.addGestureRecognizer(didTapScreenGesture)
     }
 
     // MARK: - Functions
@@ -89,6 +94,9 @@ final class SettingsNotifsAlarmsVC: HoundViewController, UITableViewDelegate, UI
         }
         let identifier = settingsNotifsCategoriesTVCReuseIdentifiers[indexPath.row]
         let cell = tableView.dequeueReusableCell(withIdentifier: identifier, for: indexPath)
+        if let soundCell = cell as? SettingsNotifsAlarmsNotificationSoundsTVC {
+            soundCell.configure(dropDownManager: dropDownManager, delegate: self)
+        }
         return cell
     }
 
@@ -112,5 +120,93 @@ final class SettingsNotifsAlarmsVC: HoundViewController, UITableViewDelegate, UI
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
+    }
+
+    // MARK: - HoundDropDownManagerDelegate
+
+    @objc func didTapScreen(sender: UITapGestureRecognizer) {
+        dropDownManager.hideDropDownIfNotTapped(sender: sender)
+    }
+
+    func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
+        guard let type = identifier as? SettingsNotifsAlarmsDropDownTypes else { return }
+        switch type {
+        case .notificationSound:
+            dropDownManager.show(identifier: .notificationSound, numberOfRowsToShow: CGFloat(NotificationSound.allCases.count), animated: animated)
+        }
+    }
+
+    // MARK: - HoundDropDownDataSource
+
+    func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
+        guard let type = identifier as? SettingsNotifsAlarmsDropDownTypes else { return }
+        switch type {
+        case .notificationSound:
+            let sound = NotificationSound.allCases[indexPath.row]
+            cell.label.text = sound == .radar ? "Radar (Default)" : sound.rawValue
+            cell.setCustomSelected(sound == UserConfiguration.notificationSound, animated: false)
+        }
+    }
+
+    func numberOfRows(section _: Int, identifier: any HoundDropDownType) -> Int {
+        guard let type = identifier as? SettingsNotifsAlarmsDropDownTypes else { return 0 }
+        switch type {
+        case .notificationSound:
+            return NotificationSound.allCases.count
+        }
+    }
+
+    func numberOfSections(identifier _: any HoundDropDownType) -> Int {
+        1
+    }
+
+    func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType) {
+        guard let type = identifier as? SettingsNotifsAlarmsDropDownTypes else { return }
+        switch type {
+        case .notificationSound:
+            guard let dropDown = dropDownManager.dropDown(for: .notificationSound),
+                  let cell = dropDown.dropDownTableView?.cellForRow(at: indexPath) as? HoundDropDownTVC else { return }
+
+            let selectedSound = NotificationSound.allCases[indexPath.row]
+
+            AudioManager.stopAudio()
+            AudioManager.playAudio(audioPath: "\(selectedSound.rawValue.lowercased())", numberOfLoops: 1)
+
+            cell.setCustomSelected(true)
+
+            guard selectedSound != UserConfiguration.notificationSound else {
+                return
+            }
+
+            let beforeUpdate = UserConfiguration.notificationSound
+            UserConfiguration.notificationSound = selectedSound
+
+            dropDown.hideDropDown(animated: true)
+
+            let body: JSONRequestBody = [Constant.Key.userConfigurationNotificationSound.rawValue: .string(UserConfiguration.notificationSound.rawValue)]
+
+            UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
+                guard responseStatus != .failureResponse else {
+                    UserConfiguration.notificationSound = beforeUpdate
+                    let indexPath = IndexPath(row: self.settingsNotifsCategoriesTVCReuseIdentifiers.firstIndex(of: SettingsNotifsAlarmsNotificationSoundsTVC.reuseIdentifier) ?? 0, section: 0)
+                    self.tableView.reloadRows(at: [indexPath], with: .none)
+                    return
+                }
+            }
+
+            let indexPath = IndexPath(row: settingsNotifsCategoriesTVCReuseIdentifiers.firstIndex(of: SettingsNotifsAlarmsNotificationSoundsTVC.reuseIdentifier) ?? 0, section: 0)
+            tableView.reloadRows(at: [indexPath], with: .none)
+        }
+    }
+
+    func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath? {
+        guard let type = identifier as? SettingsNotifsAlarmsDropDownTypes else { return nil }
+        switch type {
+        case .notificationSound:
+            if let idx = NotificationSound.allCases.firstIndex(of: UserConfiguration.notificationSound) {
+                return IndexPath(row: idx, section: 0)
+            }
+            return nil
+        }
     }
 }

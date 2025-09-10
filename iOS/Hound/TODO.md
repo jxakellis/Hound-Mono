@@ -3,15 +3,14 @@
 
 # TEST
 
+- dropdown for notification sound
+    - appears properly
+    - communicates w server properly
+    - plays audio onces if tapped
+    - loud notifs work
+
 # WIP
 
-- LIVE ACTIVITIES (similar to Pup-To-Date)
-    - Add live activities for tracking walks or other activities in real-time
-    - Show on lock screen and notification center
-      - Tap to stop and save duration as a log.
-- WIDGETS
-    - show recent logs
-    - show upcoming reminders
 - DOG FIELDS
     - There should be static 1:1 fields on a dog itself
         - Date of birth  
@@ -21,10 +20,16 @@
         - Rabies vaccine #  
         - Insurance provider & #  
         - Notes  
+        
 - SYNCRONIZE CONTINUE WITH GOOGLE AND APPLE STYLING
     - these two buttons have similar styling, but it isnt the same. remake the style in hound with houndbuttons so they look identical 
 - MICROSOFT AND FACEBOOK SIGN-IN
     - add microsoft and facebook sign-in options
+
+- LIVE ACTIVITIES (similar to Pup-To-Date)
+    - Add live activities for tracking walks or other activities in real-time
+    - Show on lock screen and notification center
+      - Tap to stop and save duration as a log.
     
 ---
 
@@ -45,10 +50,10 @@
     - e.g. for the past 14 days for feed, you've had this many logs for each days
     - further, you could aggregate this data then bin it by hour, so over the past 14 days youve had x logs between 6-7am, x logs between 7-8am, etc.
 - DYNAMIC DOG FIELDS
-        - weight
-        - temperature
-        - etc.
-        - you could view statistics on these fields over time, see how your dog is envolving. tie into "Analytics on Dogs"
+    - weight
+    - temperature
+    - etc.
+    - you could view statistics on these fields over time, see how your dog is envolving. tie into "Analytics on Dogs"
 - TAGGING SYSTEM
     - Custom tags like #training or #meds for better filtering
     - Filter analytics and reminders by tag
@@ -76,6 +81,9 @@
 # UI & STYLING
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll
+- WIDGETS
+    - show recent logs
+    - show upcoming reminders
 - ABOUT PAGE
     - Brief description of me and how hound came to be
     - Picture or two
