@@ -41,19 +41,6 @@ class HoundScrollViewController: HoundViewController {
         scrollView.contentOffset.y = -view.safeAreaInsets.top
     }
 
-    // MARK: - Setup
-
-    func configureDetents(
-        detents: [HoundSheetDetent] = HoundSheetDetent.allCases,
-        initialDetent: HoundSheetDetent
-    ) {
-        super.configureDetents(
-            detents: detents,
-            initialDetent: initialDetent,
-            prefersScrollingExpandsWhenScrolledToEdge: true
-        )
-    }
-
     // MARK: - Functions
 
     func scrollDescendantViewToVisibleIfNeeded(_ targetView: UIView, verticalPadding: CGFloat = Constant.Constraint.Spacing.absoluteVertInset) {

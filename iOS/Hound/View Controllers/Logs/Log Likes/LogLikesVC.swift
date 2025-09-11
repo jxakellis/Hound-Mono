@@ -62,7 +62,11 @@ final class LogLikesVC: HoundScrollViewController, UITableViewDelegate, UITableV
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
 
-        configureDetents(detents: [.third, .large], initialDetent: .third)
+        configureDetents(
+            detents: [.third, .large],
+            initialDetent: .third,
+            prefersScrollingExpandsWhenScrolledToEdge: true
+        )
     }
 
     // MARK: - Setup

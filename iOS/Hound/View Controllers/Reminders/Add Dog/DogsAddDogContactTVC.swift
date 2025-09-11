@@ -27,7 +27,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         label.lineBreakMode = .byWordWrapping
         return label
     }()
-
+    
     private let policyNumberLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -37,7 +37,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         label.isHidden = true
         return label
     }()
-
+    
     private let addressLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -47,7 +47,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         label.isHidden = true
         return label
     }()
-
+    
     private let phoneLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -57,7 +57,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         label.isHidden = true
         return label
     }()
-
+    
     private let emailLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -67,7 +67,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         label.isHidden = true
         return label
     }()
-
+    
     private let websiteLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -77,7 +77,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         label.isHidden = true
         return label
     }()
-
+    
     private lazy var labelStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
@@ -119,14 +119,15 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
     func setup(contact: DogContact) {
         nameLabel.text = contact.contactName
         let contactType = DogContactType.find(contactTypeId: contact.contactTypeId)
-
+        
         if contactType.policyNumberEnabled, let policy = contact.contactPolicyNumber, !policy.isEmpty {
             policyNumberLabel.text = "Policy #: \(policy)"
             policyNumberLabel.isHidden = false
-        } else {
+        }
+        else {
             policyNumberLabel.isHidden = true
         }
-
+        
         if contactType.addressEnabled {
             var parts: [String] = []
             if let a1 = contact.contactAddress1, !a1.isEmpty { parts.append(a1) }
@@ -139,28 +140,32 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
             let addressText = parts.joined(separator: ", ")
             addressLabel.text = addressText
             addressLabel.isHidden = addressText.isEmpty
-        } else {
+        }
+        else {
             addressLabel.isHidden = true
         }
-
+        
         if contactType.phoneEnabled, let phone = contact.contactPhone, !phone.isEmpty {
             phoneLabel.text = "Phone: \(phone)"
             phoneLabel.isHidden = false
-        } else {
+        }
+        else {
             phoneLabel.isHidden = true
         }
-
+        
         if contactType.emailEnabled, let email = contact.contactEmail, !email.isEmpty {
             emailLabel.text = "Email: \(email)"
             emailLabel.isHidden = false
-        } else {
+        }
+        else {
             emailLabel.isHidden = true
         }
-
+        
         if contactType.websiteEnabled, let website = contact.contactWebsite, !website.isEmpty {
             websiteLabel.text = "Website: \(website)"
             websiteLabel.isHidden = false
-        } else {
+        }
+        else {
             websiteLabel.isHidden = true
         }
     }

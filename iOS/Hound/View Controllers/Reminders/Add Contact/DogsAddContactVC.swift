@@ -54,6 +54,8 @@ final class DogsAddContactVC: HoundScrollViewController {
     private var dogUUID: UUID?
     private var contactType: DogContactType?
     private var contactToUpdate: DogContact?
+    /// This variable is not solely based upon the existence of `dogUUID`. If it is true, then `dogUUID` MUST be provided. However, `dogUUID` can be provided and this can be false (e.g. `DogsAddDogVC` is editing a dog and opens this menu to add/edit a contact. It doesn't want server persistence, but it does have a `dogUUID` set).
+    private var shouldPersistChangesToServer: Bool = false
     
     // MARK: - Main
 
@@ -92,12 +94,24 @@ final class DogsAddContactVC: HoundScrollViewController {
     
     // MARK: - Setup
     
-    func setup(delegate: DogsAddContactVCDelegate, dogUUID: UUID?, contactType: DogContactType, contactToUpdate: DogContact?) {
+    /// Changes made by this view controller will not be persisted to the server, and will only be used locally. `dogUUID` is optional.
+    func setupWithoutServerPersistence(delegate: DogsAddContactVCDelegate, dogUUID: UUID?, contactType: DogContactType, contactToUpdate: DogContact?) {
+        shouldPersistChangesToServer = false
+        commonSetup(delegate: delegate, dogUUID: dogUUID, contactType: contactType, contactToUpdate: contactToUpdate)
+    }
+
+    /// Changes made by this view controller will be persisted to the server. `dogUUID` is required.
+    func setupWithServerPersistence(delegate: DogsAddContactVCDelegate, dogUUID: UUID, contactType: DogContactType, contactToUpdate: DogContact?) {
+        shouldPersistChangesToServer = true
+        commonSetup(delegate: delegate, dogUUID: dogUUID, contactType: contactType, contactToUpdate: contactToUpdate)
+    }
+
+    private func commonSetup(delegate: DogsAddContactVCDelegate, dogUUID: UUID?, contactType: DogContactType, contactToUpdate: DogContact?) {
         self.delegate = delegate
         self.dogUUID = dogUUID
         self.contactType = contactType
         self.contactToUpdate = contactToUpdate
-        
+
         editPageHeaderView.setTitle(contactToUpdate == nil ? "Create \(contactType.readableValue)" : "Edit \(contactType.readableValue)")
         editPageHeaderView.isTrailingButtonEnabled = contactToUpdate != nil
         managerView.setup(contactType: contactType, contactToUpdate: contactToUpdate)
@@ -107,8 +121,12 @@ final class DogsAddContactVC: HoundScrollViewController {
     
     @objc private func didTouchUpInsideSaveContact(_: Any) {
         guard let contact = managerView.constructContact() else { return }
-        
-        guard let dogUUID = dogUUID else {
+
+        if shouldPersistChangesToServer, dogUUID == nil {
+            HoundLogger.general.error("DogsAddContactVC.didTouchUpInsideSaveContact: dogUUID must be set when persisting changes to server.")
+        }
+
+        guard shouldPersistChangesToServer, let dogUUID = dogUUID else {
             if contactToUpdate == nil {
                 delegate?.didAddContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contact: contact)
             }
@@ -119,10 +137,10 @@ final class DogsAddContactVC: HoundScrollViewController {
             dismiss(animated: true)
             return
         }
-        
+
         view.isUserInteractionEnabled = false
         saveButton.isLoading = true
-        
+
         let completion: ([DogContact], ResponseStatusType, HoundError?) -> Void = { [weak self] contacts, status, _ in
             guard let self = self, let createdOrUpdated = contacts.first else { return }
             self.view.isUserInteractionEnabled = true
@@ -137,7 +155,7 @@ final class DogsAddContactVC: HoundScrollViewController {
             HapticsManager.notification(.success)
             self.dismiss(animated: true)
         }
-        
+
         if contactToUpdate == nil {
             DogContactRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogContacts: [contact], completionHandler: completion)
         }
@@ -149,16 +167,20 @@ final class DogsAddContactVC: HoundScrollViewController {
     @objc private func didTouchUpInsideRemoveContact(_: Any) {
         guard let contactToUpdate = contactToUpdate else { return }
         
-        guard let dogUUID = dogUUID else {
+        if shouldPersistChangesToServer, dogUUID == nil {
+            HoundLogger.general.error("DogsAddContactVC.didTouchUpInsideRemoveContact: dogUUID must be set when persisting changes to server.")
+        }
+
+        guard shouldPersistChangesToServer, let dogUUID = dogUUID else {
             delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contactUUID: contactToUpdate.contactUUID)
             HapticsManager.notification(.warning)
             dismiss(animated: true)
             return
         }
-        
+
         view.isUserInteractionEnabled = false
         saveButton.isLoading = true
-        
+
         DogContactRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, contactUUIDs: [contactToUpdate.contactUUID]) { [weak self] status, _ in
             guard let self = self else { return }
             self.view.isUserInteractionEnabled = true

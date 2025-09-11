@@ -50,6 +50,8 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     private var dogUUID: UUID?
     private var contactType: DogContactType?
     private var contacts: [DogContact] = []
+    /// This variable is not solely based upon the existence of `dogUUID`. If it is true, then `dogUUID` MUST be provided. However, `dogUUID` can be provided and this can be false (e.g. `DogsAddDogVC` is editing a dog and opens this menu to add/edit a contact. It doesn't want server persistence, but it does have a `dogUUID` set).
+    private var shouldPersistChangesToServer: Bool = false
     
     // MARK: - Main
 
@@ -70,14 +72,26 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
 
     // MARK: - Setup
     
-    func setup(delegate: DogsAddDogContactTypeVCDelegate, dogUUID: UUID?, contactType: DogContactType, contacts: [DogContact]) {
+    /// Changes made by this view controller will not be persisted to the server, and will only be used locally. `dogUUID` is optional.
+    func setupWithoutServerPersistence(delegate: DogsAddDogContactTypeVCDelegate, dogUUID: UUID?, contactType: DogContactType, contacts: [DogContact]) {
+        shouldPersistChangesToServer = false
+        commonSetup(delegate: delegate, dogUUID: dogUUID, contactType: contactType, contacts: contacts)
+    }
+
+    /// Changes made by this view controller will be persisted to the server. `dogUUID` is required.
+    func setupWithServerPersistence(delegate: DogsAddDogContactTypeVCDelegate, dogUUID: UUID, contactType: DogContactType, contacts: [DogContact]) {
+        shouldPersistChangesToServer = true
+        commonSetup(delegate: delegate, dogUUID: dogUUID, contactType: contactType, contacts: contacts)
+    }
+
+    private func commonSetup(delegate: DogsAddDogContactTypeVCDelegate, dogUUID: UUID?, contactType: DogContactType, contacts: [DogContact]) {
         self.delegate = delegate
         self.dogUUID = dogUUID
         self.contactType = contactType
         self.contacts = contacts.sorted()
-        
+
         pageHeaderView.pageHeaderLabel.text = contactType.readableValue
-                addContactButton.setTitle("Add \(contactType.readableValue)", for: .normal)
+        addContactButton.setTitle("Add \(contactType.readableValue)", for: .normal)
         tableView.reloadData()
     }
     
@@ -86,7 +100,12 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     @objc private func didTouchUpInsideAddContact(_: Any) {
         guard let contactType else { return }
         let vc = DogsAddContactVC()
-        vc.setup(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: nil)
+        if shouldPersistChangesToServer, let dogUUID = dogUUID {
+            vc.setupWithServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: nil)
+        }
+        else {
+            vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: nil)
+        }
         PresentationManager.enqueueViewController(vc)
     }
     
@@ -147,10 +166,15 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        guard let dogUUID, let contactType else { return }
+        guard let contactType else { return }
         let contact = contacts[indexPath.section]
         let vc = DogsAddContactVC()
-        vc.setup(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: contact)
+        if shouldPersistChangesToServer, let dogUUID = dogUUID {
+            vc.setupWithServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: contact)
+        }
+        else {
+            vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: contact)
+        }
         PresentationManager.enqueueViewController(vc)
     }
 
@@ -165,7 +189,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         
         let removeAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self = self else { return }
-            if let dogUUID = self.dogUUID {
+            if self.shouldPersistChangesToServer, let dogUUID = self.dogUUID {
                 DogContactRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, contactUUIDs: [contact.contactUUID]) { status, _ in
                     guard status != .failureResponse else { return }
                     self.contacts.remove(at: indexPath.section)

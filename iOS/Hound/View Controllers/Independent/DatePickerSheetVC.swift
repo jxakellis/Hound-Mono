@@ -26,7 +26,7 @@ final class DatePickerSheetVC: HoundViewController {
     }()
 
     private let cancelButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 490, compressionResistancePriority: 490)
+        let button = HoundButton()
         button.setImage(UIImage(systemName: "xmark.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .label, backgroundCircleTintColor: .systemBackground))
         button.shouldRoundCorners = true
@@ -34,26 +34,29 @@ final class DatePickerSheetVC: HoundViewController {
     }()
 
     private let clearButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
+        let button = HoundButton()
         button.setTitle("Clear", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
-        button.applyStyle(.buttonDestructive)
-        button.shouldInsetText = true
+        button.setTitleColor(.systemRed, for: .normal)
         return button
     }()
 
     private let doneButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
+        let button = HoundButton()
         button.setTitle("Done", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
-        button.applyStyle(.buttonDefault)
-        button.shouldInsetText = true
+        button.setTitleColor(.systemBlue, for: .normal)
         return button
     }()
 
     private lazy var buttonStack: HoundStackView = {
+        let trailingStack = HoundStackView(arrangedSubviews: [clearButton, doneButton])
+        trailingStack.axis = .horizontal
+        trailingStack.alignment = .center
+        trailingStack.spacing = Constant.Constraint.Spacing.contentIntraHori
+
         let spacer = UIView()
-        let stack = HoundStackView(arrangedSubviews: [cancelButton, spacer, clearButton, doneButton])
+        let stack = HoundStackView(arrangedSubviews: [cancelButton, spacer, trailingStack])
         stack.axis = .horizontal
         stack.alignment = .center
         stack.spacing = Constant.Constraint.Spacing.contentIntraHori
@@ -64,27 +67,23 @@ final class DatePickerSheetVC: HoundViewController {
     
     weak var delegate: DatePickerSheetVCDelegate?
 
-    private var detents: [HoundSheetDetent] = [.third]
-    private var initialDetent: HoundSheetDetent = .third
-    
     // MARK: - Setup
-    
+
     func setup(
         initialDate: Date?,
         delegate: DatePickerSheetVCDelegate,
-        detents: [HoundSheetDetent] = [.third],
+        detents: [HoundSheetDetent] = HoundSheetDetent.allCases,
         initialDetent: HoundSheetDetent = .third,
         datePickerMode: UIDatePicker.Mode = .date,
         showClearButton: Bool = true
     ) {
         self.delegate = delegate
-        self.detents = detents
-        self.initialDetent = initialDetent
         datePicker.datePickerMode = datePickerMode
         clearButton.isHidden = !showClearButton
         if let initialDate = initialDate {
             datePicker.date = initialDate
         }
+        configureDetents(detents: detents, initialDetent: initialDetent)
     }
     
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
@@ -103,8 +102,6 @@ final class DatePickerSheetVC: HoundViewController {
         cancelButton.addTarget(self, action: #selector(didTapCancel), for: .touchUpInside)
         clearButton.addTarget(self, action: #selector(didTapClear), for: .touchUpInside)
         doneButton.addTarget(self, action: #selector(didTapDone), for: .touchUpInside)
-
-        configureDetents(detents: detents, initialDetent: initialDetent)
     }
     
     // MARK: - Setup Elements

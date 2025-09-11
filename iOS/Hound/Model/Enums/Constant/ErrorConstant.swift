@@ -737,6 +737,7 @@ public enum ErrorConstant {
     }
 
     enum ContactError {
+        static let nameMissing = "Enter a name"
         static let invalidEmail = "Enter a valid email"
         static let invalidPhone = "Enter a valid phone number"
         static let invalidWebsite = "Enter a valid website URL"

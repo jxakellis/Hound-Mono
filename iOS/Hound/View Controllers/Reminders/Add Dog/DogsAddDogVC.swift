@@ -115,12 +115,12 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     func shouldOpenContactType(contactType: DogContactType, contacts: [DogContact]) {
         if contacts.isEmpty {
             let vc = DogsAddContactVC()
-            vc.setup(delegate: self, dogUUID: dogToUpdate?.dogUUID, contactType: contactType, contactToUpdate: nil)
+            vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogToUpdate?.dogUUID, contactType: contactType, contactToUpdate: nil)
             PresentationManager.enqueueViewController(vc)
         }
         else {
             let vc = DogsAddDogContactTypeVC()
-            vc.setup(delegate: self, dogUUID: dogToUpdate?.dogUUID, contactType: contactType, contacts: contacts)
+            vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogToUpdate?.dogUUID, contactType: contactType, contacts: contacts)
             PresentationManager.enqueueViewController(vc)
         }
     }

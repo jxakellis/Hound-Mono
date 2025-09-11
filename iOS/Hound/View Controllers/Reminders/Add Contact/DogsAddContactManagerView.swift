@@ -254,7 +254,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         emailStack.isHidden = !contactType.emailEnabled
         websiteStack.isHidden = !contactType.websiteEnabled
         notesStack.isHidden = !contactType.notesEnabled
-
+        
         remakePolicyConstraints()
         remakeAddressConstraints()
         remakePhoneConstraints()
@@ -262,54 +262,60 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         remakeWebsiteConstraints()
         remakeNotesConstraints()
     }
-
+    
     func constructContact() -> DogContact? {
         guard let contactType = contactType, validateFields() else { return nil }
         let contact = contactToUpdate ?? DogContact()
         contact.contactTypeId = contactType.contactTypeId
         contact.contactName = nameTextField.text ?? Constant.Class.DogContact.defaultContactName
-
+        
         if policyStack.isHidden {
             contact.contactPolicyNumber = nil
-        } else {
+        }
+        else {
             contact.contactPolicyNumber = policyTextField.text
         }
-
+        
         if addressStack.isHidden {
             contact.contactAddress1 = nil
             contact.contactAddress2 = nil
             contact.contactCity = nil
             contact.contactState = nil
             contact.contactZip = nil
-        } else {
+        }
+        else {
             contact.contactAddress1 = address1TextField.text
             contact.contactAddress2 = address2TextField.text
             contact.contactCity = cityTextField.text
             contact.contactState = stateTextField.text
             contact.contactZip = zipTextField.text
         }
-
+        
         if phoneStack.isHidden {
             contact.contactPhone = nil
-        } else {
+        }
+        else {
             contact.contactPhone = phoneTextField.text
         }
-
+        
         if emailStack.isHidden {
             contact.contactEmail = nil
-        } else {
+        }
+        else {
             contact.contactEmail = emailTextField.text
         }
-
+        
         if websiteStack.isHidden {
             contact.contactWebsite = nil
-        } else {
+        }
+        else {
             contact.contactWebsite = websiteTextField.text
         }
-
+        
         if notesStack.isHidden {
             contact.contactNotes = nil
-        } else {
+        }
+        else {
             contact.contactNotes = notesTextView.text
         }
         return contact
@@ -317,6 +323,13 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
     
     private func validateFields() -> Bool {
         var isValid = true
+        if (nameTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            nameTextField.errorMessage = Constant.Error.ContactError.nameMissing
+            isValid = false
+        }
+        else {
+            nameTextField.errorMessage = nil
+        }
         if let email = emailTextField.text, !email.isEmpty {
             let regex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
             let pred = NSPredicate(format: "SELF MATCHES %@", regex)
@@ -369,6 +382,9 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         guard let currentText = textField.text, let stringRange = Range(range, in: currentText) else { return true }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
         let limit: Int
+        if textField == nameTextField, !string.isEmpty {
+            nameTextField.errorMessage = nil
+        }
         switch textField {
         case nameTextField:
             limit = Constant.Length.DogContact.name
@@ -399,21 +415,21 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         }
         return updatedText.count <= limit
     }
-
+    
     // MARK: - UITextViewDelegate
-
+    
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
         guard text != "\n" else {
             endEditing(true)
             return false
         }
-
+        
         let currentText = textView.text ?? ""
         guard let stringRange = Range(range, in: currentText) else { return false }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
         return updatedText.count <= Constant.Length.DogContact.notes
     }
-
+    
     func textViewDidChange(_ textView: UITextView) {
         if textView.text.contains("\n") {
             textView.text = textView.text.replacingOccurrences(of: "\n", with: "")
@@ -436,7 +452,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
             make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteVertInset)
         }
-
+        
         let textFields: [HoundTextField] = [
             nameTextField,
             policyTextField,
@@ -449,7 +465,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
             emailTextField,
             websiteTextField
         ]
-
+        
         textFields.forEach { textField in
             textField.snp.makeConstraints { make in
                 make.height.equalTo(self.snp.width)
@@ -458,14 +474,14 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
             }
         }
-
+        
         notesTextView.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width)
                 .multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier)
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
         }
-
+        
         remakePolicyConstraints()
         remakeAddressConstraints()
         remakePhoneConstraints()
@@ -473,7 +489,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         remakeWebsiteConstraints()
         remakeNotesConstraints()
     }
-
+    
     private func remakePolicyConstraints() {
         policyTextField.snp.remakeConstraints { make in
             if !policyStack.isHidden {
@@ -484,7 +500,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
             }
         }
     }
-
+    
     private func remakeAddressConstraints() {
         [address1TextField, address2TextField, cityTextField, stateTextField, zipTextField].forEach { field in
             field.snp.remakeConstraints { make in
@@ -497,7 +513,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
             }
         }
     }
-
+    
     private func remakePhoneConstraints() {
         phoneTextField.snp.remakeConstraints { make in
             if !phoneStack.isHidden {
@@ -508,7 +524,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
             }
         }
     }
-
+    
     private func remakeEmailConstraints() {
         emailTextField.snp.remakeConstraints { make in
             if !emailStack.isHidden {
@@ -519,7 +535,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
             }
         }
     }
-
+    
     private func remakeWebsiteConstraints() {
         websiteTextField.snp.remakeConstraints { make in
             if !websiteStack.isHidden {
@@ -530,7 +546,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
             }
         }
     }
-
+    
     private func remakeNotesConstraints() {
         notesTextView.snp.remakeConstraints { make in
             if !notesStack.isHidden {

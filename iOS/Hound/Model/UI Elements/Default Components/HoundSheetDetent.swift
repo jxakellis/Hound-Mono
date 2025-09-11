@@ -36,7 +36,8 @@ enum HoundSheetDetent: CaseIterable {
             case .large:
                 return .large()
             }
-        } else {
+        }
+        else {
             switch self {
             case .third:
                 return .medium()
@@ -55,13 +56,13 @@ extension UISheetPresentationController.Detent.Identifier {
 
 extension HoundViewController {
     func configureDetents(
-        detents: [HoundSheetDetent],
-        initialDetent: HoundSheetDetent,
+        detents: [HoundSheetDetent] = HoundSheetDetent.allCases,
+        initialDetent: HoundSheetDetent? = nil,
         prefersScrollingExpandsWhenScrolledToEdge: Bool = false
     ) {
-        guard let sheet = sheetPresentationController, !detents.isEmpty else { return }
+        guard let sheet = sheetPresentationController, !detents.isEmpty, let firstDetent = detents.first else { return }
         sheet.detents = detents.map { $0.detent }
-        sheet.selectedDetentIdentifier = initialDetent.identifier
+        sheet.selectedDetentIdentifier = (initialDetent ?? firstDetent).identifier
         sheet.prefersGrabberVisible = true
         sheet.prefersScrollingExpandsWhenScrolledToEdge = prefersScrollingExpandsWhenScrolledToEdge
     }
