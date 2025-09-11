@@ -1,17 +1,10 @@
 # 🚀 Now
 # DONE
-
  DOG INFO FIELDS
 
-# TEST
 
-- dropdown for notification sound
-    - appears properly
-    - communicates w server properly
-    - plays audio onces if tapped
-    - loud notifs work
-- log like -> unlike -> scroll away then back BUG is fixed
-- app version outdated screen displays latest version correctly
+
+# TEST
 
 - DOG FIELDS
     - birthday and diff TZs
@@ -23,11 +16,6 @@
 - MICROSOFT AND FACEBOOK SIGN-IN
     - add microsoft and facebook sign-in options
 
-- LIVE ACTIVITIES (similar to Pup-To-Date)
-    - Add live activities for tracking walks or other activities in real-time
-    - Show on lock screen and notification center
-      - Tap to stop and save duration as a log.
-    
 ---
 
 # 🎯 Future
@@ -51,6 +39,10 @@
     - temperature
     - etc.
     - you could view statistics on these fields over time, see how your dog is envolving. tie into "Analytics on Dogs"
+- LIVE ACTIVITIES (similar to Pup-To-Date)
+    - Add live activities for tracking walks or other activities in real-time
+    - Show on lock screen and notification center
+      - Tap to stop and save duration as a log.
 - TAGGING SYSTEM
     - Custom tags like #training or #meds for better filtering
     - Filter analytics and reminders by tag
@@ -74,6 +66,8 @@
 - Location‑Based Reminders
   - Trigger reminders when arriving at or leaving locations like home, the dog park, or the vet clinic.
   - Include geofence management and battery‑friendly location updates.
+- BIRTHDAY NOTIFICATIONS
+    - when it is a dog's birthday, send a special notification. this would be sent in each of the user's time zone at 8am to tell them that its their dog's bday
 
 # UI & STYLING
 - CALENDAR VIEW

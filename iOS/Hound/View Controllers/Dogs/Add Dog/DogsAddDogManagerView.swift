@@ -335,7 +335,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         guard let type = identifier as? DogsAddDogManagerDropDownType else { return }
         switch type {
         case .sex:
-            dropDownManager.show(identifier: .sex, numberOfRowsToShow: 2, animated: animated)
+            dropDownManager.show(identifier: .sex, numberOfRowsToShow: CGFloat(sexOptions.count), animated: animated)
         }
     }
 

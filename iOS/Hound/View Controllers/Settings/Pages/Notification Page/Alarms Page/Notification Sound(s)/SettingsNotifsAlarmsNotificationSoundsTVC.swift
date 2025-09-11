@@ -101,7 +101,9 @@ final class SettingsNotifsAlarmsNotificationSoundsTVC: HoundTableViewCell {
         NSLayoutConstraint.activate([
             notificationSoundLabel.topAnchor.constraint(equalTo: headerLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
             notificationSoundLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            notificationSoundLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
+            notificationSoundLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
+            notificationSoundLabel.createMaxHeight(Constant.Constraint.Input.textFieldMaxHeight),
+            notificationSoundLabel.createHeightMultiplier(Constant.Constraint.Input.textFieldHeightMultiplier, relativeToWidthOf: contentView)
         ])
 
         // descriptionLabel

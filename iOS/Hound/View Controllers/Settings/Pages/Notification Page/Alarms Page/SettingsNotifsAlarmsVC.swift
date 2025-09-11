@@ -132,7 +132,8 @@ final class SettingsNotifsAlarmsVC: HoundViewController,
         guard let type = identifier as? SettingsNotifsAlarmsDropDownTypes else { return }
         switch type {
         case .notificationSound:
-            dropDownManager.show(identifier: .notificationSound, numberOfRowsToShow: CGFloat(NotificationSound.allCases.count), animated: animated)
+            let rows = min(6.5, CGFloat(NotificationSound.allCases.count))
+            dropDownManager.show(identifier: .notificationSound, numberOfRowsToShow: rows, animated: animated)
         }
     }
 
@@ -170,7 +171,7 @@ final class SettingsNotifsAlarmsVC: HoundViewController,
             let selectedSound = NotificationSound.allCases[indexPath.row]
 
             AudioManager.stopAudio()
-            AudioManager.playAudio(audioPath: "\(selectedSound.rawValue.lowercased())", numberOfLoops: 1)
+            AudioManager.playAudio(audioPath: "\(selectedSound.rawValue.lowercased())", numberOfLoops: 0)
 
             cell.setCustomSelected(true)
 
