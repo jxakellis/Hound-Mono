@@ -8,27 +8,27 @@ async function updateDogsLastModified(
   userId: string,
   dogUUIDs: string[],
 ): Promise<void> {
-  const uniqueUUIDs = new Set<string>();
-  dogUUIDs.forEach((dogUUID) => {
-    if (dogUUID !== undefined && dogUUID !== null && userId !== undefined && userId !== null && !uniqueUUIDs.has(dogUUID)) {
-      uniqueUUIDs.add(dogUUID);
-    }
-  });
-
-  const promises: Promise<unknown>[] = [];
-  uniqueUUIDs.forEach((dogUUID) => {
-    promises.push(
-      databaseQuery(
-        databaseConnection,
-        `UPDATE dogs
-        SET dogLastModified = UTC_TIMESTAMP(3), dogLastModifiedBy = ?
-        WHERE dogUUID = ?`,
-        [userId, dogUUID],
+  const uniqueUUIDs = Array.from(
+    new Set(
+      dogUUIDs.filter(
+        (dogUUID) => dogUUID !== undefined && dogUUID !== null && userId !== undefined && userId !== null,
       ),
-    );
-  });
+    ),
+  );
 
-  await Promise.all(promises);
+  if (uniqueUUIDs.length === 0) {
+    return;
+  }
+
+  uniqueUUIDs.sort();
+
+  await databaseQuery(
+    databaseConnection,
+    `UPDATE dogs
+    SET dogLastModified = UTC_TIMESTAMP(3), dogLastModifiedBy = ?
+    WHERE dogUUID IN (?)`,
+    [userId, uniqueUUIDs],
+  );
 }
 
 async function updateSingleDog(databaseConnection: Queryable, userId: string, dog: NotYetUpdatedDogsRow): Promise<void> {

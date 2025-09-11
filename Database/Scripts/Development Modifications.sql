@@ -169,3 +169,4 @@ ALTER TABLE dogs MODIFY COLUMN dogBirthday DATE DEFAULT NULL;
 
 -- Improve reminder lookup by execution date
 CREATE INDEX dr_IX_reminderExecutionDate ON dogReminders (reminderExecutionDate);
+ CREATE INDEX `dr_IX_dogUUID_reminderIsDeleted` ON dogReminders (`dogUUID`,`reminderIsDeleted`);

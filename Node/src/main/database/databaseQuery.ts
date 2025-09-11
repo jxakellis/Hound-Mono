@@ -19,7 +19,10 @@ const DEADLOCK_MAX_RETRY_ATTEMPTS = 3;
 const DEADLOCK_ERROR_CODES = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT']);
 // Numeric MySQL error codes for the same transient locking issues
 const DEADLOCK_ERROR_NUMBERS = new Set([1213, 1205]);
-const DEADLOCK_RETRY_DELAY_MS = 25;
+// SQLSTATE codes for locking issues
+const DEADLOCK_SQL_STATES = new Set(['40001']);
+const DEADLOCK_RETRY_DELAY_MS = 20;
+const DEADLOCK_RETRY_JITTER_MS = 20;
 
 /**
  * Queries the database with the given sqlString. If a databaseConnection is provided, then uses that databaseConnection, otherwise uses the databaseConnectionForGeneral.
@@ -57,10 +60,16 @@ const databaseQuery = <T>(
         connectionWithLog.houndQueryLog.push({ sql: SQLString, durationMs });
 
         if (error !== undefined && error !== null) {
-          const isDeadlock = DEADLOCK_ERROR_CODES.has(error.code ?? '') || DEADLOCK_ERROR_NUMBERS.has(error.errno ?? 0);
+          const isDeadlock = DEADLOCK_ERROR_CODES.has(error.code ?? '')
+            || DEADLOCK_ERROR_NUMBERS.has(error.errno ?? 0)
+            || DEADLOCK_SQL_STATES.has(error.sqlState ?? '');
           if (isDeadlock && attempt < DEADLOCK_MAX_RETRY_ATTEMPTS) {
-            serverLogger.warn(`Retryable database error (${error.code}). Retrying query (attempt ${attempt + 1} of ${DEADLOCK_MAX_RETRY_ATTEMPTS}).`);
-            setTimeout(() => attemptQuery(attempt + 1, resolve, reject), DEADLOCK_RETRY_DELAY_MS);
+            const jitter = Math.floor(Math.random() * DEADLOCK_RETRY_JITTER_MS);
+            const delay = DEADLOCK_RETRY_DELAY_MS + jitter;
+            serverLogger.warn(
+              `Retryable database error (${error.code}). Retrying query (attempt ${attempt + 1} of ${DEADLOCK_MAX_RETRY_ATTEMPTS}) in ${delay}ms.`,
+            );
+            setTimeout(() => attemptQuery(attempt + 1, resolve, reject), delay);
             return;
           }
 
