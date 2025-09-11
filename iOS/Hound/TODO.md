@@ -10,6 +10,8 @@
     - birthday and diff TZs
 
 # WIP
+
+- TEMPERATURE log field
         
 - SYNCRONIZE CONTINUE WITH GOOGLE AND APPLE STYLING
     - these two buttons have similar styling, but it isnt the same. remake the style in hound with houndbuttons so they look identical 
@@ -34,11 +36,6 @@
 - LOG ANALYTICS PAGE (like DogLog)
     - e.g. for the past 14 days for feed, you've had this many logs for each days
     - further, you could aggregate this data then bin it by hour, so over the past 14 days youve had x logs between 6-7am, x logs between 7-8am, etc.
-- DYNAMIC DOG FIELDS
-    - weight
-    - temperature
-    - etc.
-    - you could view statistics on these fields over time, see how your dog is envolving. tie into "Analytics on Dogs"
 - LIVE ACTIVITIES (similar to Pup-To-Date)
     - Add live activities for tracking walks or other activities in real-time
     - Show on lock screen and notification center
