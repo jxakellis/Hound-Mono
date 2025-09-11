@@ -157,9 +157,10 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
 
     private let birthdayFormatter: DateFormatter = {
         let formatter = DateFormatter()
+        formatter.calendar = .houndUTC
+        formatter.timeZone = .houndUTC
         formatter.dateStyle = .medium
         formatter.timeStyle = .none
-        formatter.timeZone = .houndUTC
         return formatter
     }()
 
@@ -302,7 +303,8 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
             let vc = DatePickerSheetVC()
             let initialDate: Date? = {
                 guard birthdayWasEdited else { return nil }
-                let components = Calendar.houndUTC.dateComponents([.year, .month, .day], from: birthdayDatePickerDate)
+                var components = Calendar.houndUTC.dateComponents([.year, .month, .day], from: birthdayDatePickerDate)
+                components.timeZone = UserConfiguration.timeZone
                 return Calendar.fromZone(UserConfiguration.timeZone).date(from: components)
             }()
             vc.setup(initialDate: initialDate, delegate: self)
@@ -371,8 +373,8 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     // MARK: - DatePickerSheetVCDelegate
 
     func datePickerSheetVC(_ vc: DatePickerSheetVC, didSelect date: Date) {
-        let calendar = Calendar.fromZone(UserConfiguration.timeZone)
-        let components = calendar.dateComponents([.year, .month, .day], from: date)
+        var components = Calendar.fromZone(UserConfiguration.timeZone).dateComponents([.year, .month, .day], from: date)
+        components.timeZone = .houndUTC
         let utcDate = Calendar.houndUTC.date(from: components) ?? date
         birthdayDatePickerDate = utcDate
         birthdayTextField.text = birthdayFormatter.string(from: utcDate)
