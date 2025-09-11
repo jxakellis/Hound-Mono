@@ -102,45 +102,61 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     func didUpdateContact(sender: Sender, dogUUID: UUID?, contact: DogContact) {
         if let index = contacts.firstIndex(where: { $0.contactUUID == contact.contactUUID }) {
             contacts[index] = contact
-            tableView.reloadRows(at: [IndexPath(row: index, section: 0)], with: .automatic)
+            tableView.reloadSections([index], with: .automatic)
         }
         delegate?.didUpdateContact(sender: sender, dogUUID: dogUUID, contact: contact)
     }
-    
+
     func didRemoveContact(sender: Sender, dogUUID: UUID?, contactUUID: UUID) {
         if let index = contacts.firstIndex(where: { $0.contactUUID == contactUUID }) {
             contacts.remove(at: index)
-            tableView.deleteRows(at: [IndexPath(row: index, section: 0)], with: .automatic)
+            tableView.deleteSections([index], with: .automatic)
         }
         delegate?.didRemoveContact(sender: sender, dogUUID: dogUUID, contactUUID: contactUUID)
     }
     
     // MARK: - Table View Data Source
     
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    func numberOfSections(in _: UITableView) -> Int {
         return contacts.count
     }
-    
+
+    func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
+        return 1
+    }
+
+    func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
+        let lastSection = contacts.count - 1
+        return section == lastSection ? 0 : Constant.Constraint.Spacing.contentTallIntraVert
+    }
+
+    func tableView(_: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        let lastSection = contacts.count - 1
+        guard section != lastSection else { return nil }
+        let footer = HoundHeaderFooterView()
+        return footer
+    }
+
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: DogsAddDogContactTVC.reuseIdentifier, for: indexPath)
         if let casted = cell as? DogsAddDogContactTVC {
-            casted.setup(contact: contacts[indexPath.row])
+            casted.setup(contact: contacts[indexPath.section])
             casted.containerView.roundCorners(setCorners: .all)
         }
         return cell
     }
-    
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         guard let dogUUID, let contactType else { return }
-        let contact = contacts[indexPath.row]
+        let contact = contacts[indexPath.section]
         let vc = DogsAddContactVC()
         vc.setup(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: contact)
         PresentationManager.enqueueViewController(vc)
     }
-    
+
     func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
         guard editingStyle == .delete else { return }
-        let contact = contacts[indexPath.row]
+        let contact = contacts[indexPath.section]
         
         let removeConfirmation = HoundAlertController(
             title: "Delete \(contact.contactName)",
@@ -152,14 +168,14 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
             if let dogUUID = self.dogUUID {
                 DogContactRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, contactUUIDs: [contact.contactUUID]) { status, _ in
                     guard status != .failureResponse else { return }
-                    self.contacts.remove(at: indexPath.row)
-                    self.tableView.deleteRows(at: [indexPath], with: .fade)
+                    self.contacts.remove(at: indexPath.section)
+                    self.tableView.deleteSections([indexPath.section], with: .fade)
                     self.delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contactUUID: contact.contactUUID)
                 }
             }
             else {
-                self.contacts.remove(at: indexPath.row)
-                self.tableView.deleteRows(at: [indexPath], with: .fade)
+                self.contacts.remove(at: indexPath.section)
+                self.tableView.deleteSections([indexPath.section], with: .fade)
                 self.delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contactUUID: contact.contactUUID)
             }
         }
@@ -170,14 +186,15 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         PresentationManager.enqueueViewController(removeConfirmation)
     }
     
-    func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool {
-        return true
+    func tableView(_: UITableView, canEditRowAt _: IndexPath) -> Bool {
+        return contacts.isEmpty == false
     }
-    
+
     func tableView(
         _ tableView: UITableView,
         trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
+        guard contacts.isEmpty == false else { return nil }
         let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completion in
             self?.tableView(tableView, commit: .delete, forRowAt: indexPath)
             completion(true)

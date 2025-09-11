@@ -318,23 +318,39 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     
     // MARK: - Table View Data Source
     
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    func numberOfSections(in _: UITableView) -> Int {
         return GlobalTypes.shared.dogContactTypes.count
     }
-    
+
+    func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
+        return 1
+    }
+
+    func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
+        let lastSection = GlobalTypes.shared.dogContactTypes.count - 1
+        return section == lastSection ? 0 : Constant.Constraint.Spacing.contentTallIntraVert
+    }
+
+    func tableView(_: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        let lastSection = GlobalTypes.shared.dogContactTypes.count - 1
+        guard section != lastSection else { return nil }
+        let footer = HoundHeaderFooterView()
+        return footer
+    }
+
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: DogsAddDogContactTypeTVC.reuseIdentifier, for: indexPath)
         if let casted = cell as? DogsAddDogContactTypeTVC {
-            let type = GlobalTypes.shared.dogContactTypes[indexPath.row]
+            let type = GlobalTypes.shared.dogContactTypes[indexPath.section]
             let count = dogContacts.dogContacts.count(where: { $0.contactTypeId == type.contactTypeId })
             casted.setup(contactType: type, count: count)
             casted.containerView.roundCorners(setCorners: .all)
         }
         return cell
     }
-    
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        let type = GlobalTypes.shared.dogContactTypes[indexPath.row]
+        let type = GlobalTypes.shared.dogContactTypes[indexPath.section]
         let contacts = dogContacts.dogContacts.filter { $0.contactTypeId == type.contactTypeId }
         delegate?.shouldOpenContactType(contactType: type, contacts: contacts)
     }
@@ -450,9 +466,9 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         
         tableView.snp.makeConstraints { make in
             make.top.equalTo(infoStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.leading.equalTo(snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalTo(snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.bottom.equalTo(snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.leading.equalToSuperview()
+            make.trailing.equalToSuperview()
+            make.bottom.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteVertInset)
         }
     }
 }

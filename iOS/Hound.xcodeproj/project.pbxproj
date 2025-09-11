@@ -803,11 +803,11 @@
 		A25820A82E726BE20019D3C8 /* Add Contact */ = {
 			isa = PBXGroup;
 			children = (
-				A25820B42E726EEF0019D3C8 /* DogsAddDogContactTypeVC.swift */,
-				A25820B12E726E7B0019D3C8 /* DogsAddDogContactTVC.swift */,
 				A25820A92E726BE90019D3C8 /* DogsAddContactManagerView.swift */,
-				A25820AB2E726C130019D3C8 /* DogsAddContactVC.swift */,
 				A25820AD2E726C280019D3C8 /* DogsAddContactTypeTVC.swift */,
+				A25820AB2E726C130019D3C8 /* DogsAddContactVC.swift */,
+				A25820B12E726E7B0019D3C8 /* DogsAddDogContactTVC.swift */,
+				A25820B42E726EEF0019D3C8 /* DogsAddDogContactTypeVC.swift */,
 				A25820AF2E726C450019D3C8 /* DogsAddDogContactView.swift */,
 			);
 			path = "Add Contact";
