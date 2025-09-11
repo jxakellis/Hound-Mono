@@ -43,7 +43,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
 
         button.setTitle("Add Reminder", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
-        button.applyStyle(.buttonCancel)
+        button.applyStyle(.buttonDefault)
 
         button.addTarget(self, action: #selector(didTouchUpInsideAddReminder), for: .touchUpInside)
 

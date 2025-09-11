@@ -38,7 +38,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
         button.setTitle("Add Automation", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
 
-        button.applyStyle(.buttonCancel)
+        button.applyStyle(.buttonDefault)
 
         button.addTarget(self, action: #selector(didTouchUpInsideAddTrigger), for: .touchUpInside)
 
