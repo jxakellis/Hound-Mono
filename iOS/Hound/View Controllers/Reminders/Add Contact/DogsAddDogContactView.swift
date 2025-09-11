@@ -15,6 +15,7 @@ protocol DogsAddDogContactViewDelegate: AnyObject {
 }
 
 final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableViewDelegate {
+    // TODO how does birthday handle across time zones? if a user changes the time zone, will the date stored in the db possible be decoded to be a different day? fix this issue
     // MARK: - Elements
     
     private let birthdayHeaderLabel: HoundLabel = {
