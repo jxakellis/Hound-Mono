@@ -144,8 +144,8 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         PresentationManager.enqueueViewController(DogIconManager.pickDogIconAlertController)
     }
 
-    func didSelectInfo() {
-        presentSection(title: "Info", view: contactsView)
+    func didSelectProfile() {
+        presentSection(title: "Profile", view: contactsView) // Alternative titles: "Contacts", "Details"
     }
 
     func didSelectReminders() {
@@ -257,9 +257,10 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
 
         dogToCreateOrUpdate.dogIcon = managerView.dogIcon
         
+        managerView.updateDogPropertiesFromFields()
         contactsView.updateDogPropertiesFromFields()
-        dogToCreateOrUpdate.dogBirthday = contactsView.dogBirthday
-        dogToCreateOrUpdate.dogSex = contactsView.dogSex
+        dogToCreateOrUpdate.dogBirthday = managerView.dogBirthday
+        dogToCreateOrUpdate.dogSex = managerView.dogSex
         dogToCreateOrUpdate.dogMicrochip = contactsView.dogMicrochip
         dogToCreateOrUpdate.dogNotes = contactsView.dogNotes
         
@@ -608,7 +609,9 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     
     private var initialDogName: String?
     private var initialDogIcon: UIImage?
-    
+    private var initialDogBirthday: Date?
+    private var initialDogSex: String?
+
     var didUpdateInitialValues: Bool {
         if managerView.dogName != initialDogName {
             return true
@@ -616,7 +619,13 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         if managerView.dogIcon != initialDogIcon {
             return true
         }
-        
+        if managerView.dogBirthday != initialDogBirthday {
+            return true
+        }
+        if managerView.dogSex != initialDogSex {
+            return true
+        }
+
         if remindersView.didUpdateInitialValues {
             return true
         }
@@ -626,7 +635,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         if contactsView.didUpdateInitialValues {
             return true
         }
-        
+
         return false
     }
     
@@ -688,12 +697,16 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             delegate: self,
             dogName: dogToUpdate?.dogName,
             dogIcon: dogToUpdate?.dogIcon,
+            dogBirthday: dogToUpdate?.dogBirthday,
+            dogSex: dogToUpdate?.dogSex,
             reminderCount: remindersView.dogReminders.dogReminders.count,
             automationCount: triggersView.dogTriggers.dogTriggers.count
         )
 
         initialDogName = dogToUpdate?.dogName
         initialDogIcon = dogToUpdate?.dogIcon
+        initialDogBirthday = dogToUpdate?.dogBirthday
+        initialDogSex = dogToUpdate?.dogSex
     }
     
     // MARK: - Functions
