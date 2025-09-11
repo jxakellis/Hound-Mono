@@ -27,11 +27,11 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         // Alternative names: contacts, details
         case profile, reminders, automations
 
-        var emoji: String {
+        var systemImageName: String {
             switch self {
-            case .profile: return "📝"
-            case .reminders: return "⏰"
-            case .automations: return "🤖"
+            case .profile: return "note.text"
+            case .reminders: return "alarm"
+            case .automations: return "sparkles"
             }
         }
     }
@@ -184,7 +184,8 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         if let image = image {
             dogIconButton.setTitle(nil, for: .normal)
             dogIconButton.setImage(image, for: .normal)
-        } else {
+        }
+        else {
             dogIconButton.setImage(nil, for: .normal)
             dogIconButton.setTitle("Choose", for: .normal)
             dogIconButton.setTitleColor(.placeholderText, for: .normal)
@@ -197,15 +198,16 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         setDogIcon(dogIcon)
         self.reminderCount = reminderCount
         self.automationCount = automationCount
-        dogBirthday = dogBirthday
-        dogSex = dogSex
+        self.dogBirthday = dogBirthday
+        self.dogSex = dogSex
         initialDogBirthday = dogBirthday
         initialDogSex = dogSex
         birthdayWasEdited = dogBirthday != nil
         if let birthday = dogBirthday {
             birthdayDatePickerDate = birthday
             birthdayTextField.text = birthdayFormatter.string(from: birthday)
-        } else {
+        }
+        else {
             birthdayDatePickerDate = Date()
             birthdayTextField.text = nil
         }
@@ -253,7 +255,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
             case .automations:
                 title = "Automations (\(automationCount))"
             }
-            casted.setup(emoji: section.emoji, title: title)
+            casted.setup(systemImageName: section.systemImageName, title: title)
             casted.containerView.roundCorners(setCorners: .all)
         }
         return cell
@@ -385,10 +387,13 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         birthdayBeforeEditing = nil
         birthdayWasEditedBeforeEditing = false
     }
+    
+    // TODO doesnt implement datepickersheed did cancel
 
     // MARK: - Gestures
 
     @objc private func didTapScreen(sender _: UITapGestureRecognizer) {
+        // TODO hideDropDowns doesnt exist
         dropDownManager.hideDropDowns(animated: true)
         endEditing(true)
     }

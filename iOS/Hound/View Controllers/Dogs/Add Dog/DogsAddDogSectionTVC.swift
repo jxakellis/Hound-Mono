@@ -19,11 +19,11 @@ final class DogsAddDogSectionTVC: HoundTableViewCell {
         return view
     }()
 
-    private let emojiLabel: HoundLabel = {
-        let label = HoundLabel(huggingPriority: 300, compressionResistancePriority: 300)
-        label.textAlignment = .center
-        label.font = UIFont.systemFont(ofSize: Constant.Visual.Font.secondaryHeaderLabel.pointSize, weight: .medium)
-        return label
+    private let iconImageView: HoundImageView = {
+        let imageView = HoundImageView(huggingPriority: 300, compressionResistancePriority: 300)
+        imageView.tintColor = .label
+        imageView.contentMode = .scaleAspectFit
+        return imageView
     }()
 
     private let titleLabel: HoundLabel = {
@@ -48,7 +48,7 @@ final class DogsAddDogSectionTVC: HoundTableViewCell {
         stack.axis = .horizontal
         stack.alignment = .center
         stack.spacing = Constant.Constraint.Spacing.contentIntraHori
-        stack.addArrangedSubview(emojiLabel)
+        stack.addArrangedSubview(iconImageView)
         stack.addArrangedSubview(titleLabel)
         stack.addArrangedSubview(chevronImageView)
         return stack
@@ -60,8 +60,8 @@ final class DogsAddDogSectionTVC: HoundTableViewCell {
 
     // MARK: - Setup
 
-    func setup(emoji: String, title: String) {
-        emojiLabel.text = emoji
+    func setup(systemImageName: String, title: String) {
+        iconImageView.image = UIImage(systemName: systemImageName)
         titleLabel.text = title
     }
 
@@ -96,8 +96,8 @@ final class DogsAddDogSectionTVC: HoundTableViewCell {
             make.width.equalTo(chevronImageView.snp.height).multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
 
-        emojiLabel.snp.makeConstraints { make in
-            make.height.equalTo(emojiLabel.snp.width)
+        iconImageView.snp.makeConstraints { make in
+            make.height.equalTo(iconImageView.snp.width)
         }
     }
 }

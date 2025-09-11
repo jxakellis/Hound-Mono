@@ -136,10 +136,8 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
 
     func tableView(_: UITableView, viewForFooterInSection section: Int) -> UIView? {
         // Only return a view if not the last section
-        let lastSection = InAppPurchaseManager.subscriptionProducts.count - 1
-        if section == lastSection {
-            return nil
-        }
+        let lastSection = dogTriggers.dogTriggers.count - 1
+        guard section != lastSection else { return nil }
 
         let footer = HoundHeaderFooterView()
         return footer
