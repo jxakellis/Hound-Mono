@@ -10,6 +10,8 @@ import SnapKit
 import UIKit
 
 final class DogsAddContactManagerView: HoundView {
+    // TODO a bunch of these fields need either headers (if important enough) or placeholders. these should be readable and nice
+    // TODO need input validation. enforce the length maximums as defined in length constant so these fields dont exceed the length max
     // MARK: - Elements
     
     private let nameHeaderLabel: HoundLabel = {

@@ -1,0 +1,210 @@
+//
+//  DogsAddDogContactTypeVC.swift
+//  Hound
+//
+//  Created by Jonathan Xakellis on 9/10/25.
+//  Copyright © 2025 Jonathan Xakellis. All rights reserved.
+//
+
+import SnapKit
+import UIKit
+
+protocol DogsAddDogContactTypeVCDelegate: AnyObject {
+    func didAddContact(sender: Sender, dogUUID: UUID?, contact: DogContact)
+    func didUpdateContact(sender: Sender, dogUUID: UUID?, contact: DogContact)
+    func didRemoveContact(sender: Sender, dogUUID: UUID?, contactUUID: UUID)
+}
+
+final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataSource, UITableViewDelegate, DogsAddContactVCDelegate {
+    // MARK: - Elements
+    
+    private lazy var editPageHeaderView: HoundEditPageHeaderView = {
+        let view = HoundEditPageHeaderView(huggingPriority: 330, compressionResistancePriority: 330)
+        view.isTrailingButtonEnabled = false
+        return view
+    }()
+    
+    private lazy var tableView: HoundTableView = {
+        let tableView = HoundTableView()
+        tableView.dataSource = self
+        tableView.delegate = self
+        tableView.register(DogsAddDogContactTVC.self, forCellReuseIdentifier: DogsAddDogContactTVC.reuseIdentifier)
+        tableView.isScrollEnabled = false
+        tableView.shouldAutomaticallyAdjustHeight = true
+        tableView.emptyStateEnabled = true
+        tableView.emptyStateMessage = "No contacts yet..."
+        return tableView
+    }()
+    
+    // TODO fix these buttons. they should be the standard gray back in bottom left or blue checkmark in bottom right. infer this from the trigger/reminder pages
+    private lazy var addContactButton: HoundButton = {
+        let button = HoundButton()
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
+        button.applyStyle(.buttonCancel)
+        button.addTarget(self, action: #selector(didTouchUpInsideAddContact), for: .touchUpInside)
+        return button
+    }()
+    
+    // MARK: - Properties
+    
+    private weak var delegate: DogsAddDogContactTypeVCDelegate?
+    private var dogUUID: UUID?
+    private var contactType: DogContactType = GlobalTypes.shared.dogContactTypes.first!
+    private var contacts: [DogContact] = []
+    
+    // MARK: - Setup
+    
+    func setup(delegate: DogsAddDogContactTypeVCDelegate, dogUUID: UUID?, contactType: DogContactType, contacts: [DogContact]) {
+        self.delegate = delegate
+        self.dogUUID = dogUUID
+        self.contactType = contactType
+        self.contacts = contacts.sorted()
+        
+        editPageHeaderView.setTitle(contactType.readableValue)
+        editPageHeaderView.leadingButton.setImage(UIImage(systemName: "arrow.backward.circle.fill"), for: .normal)
+        editPageHeaderView.leadingButton.addTarget(self, action: #selector(didTouchUpInsideBack), for: .touchUpInside)
+        editPageHeaderView.isLeadingButtonEnabled = true
+        
+        addContactButton.setTitle("Add \(contactType.readableValue)", for: .normal)
+        
+        tableView.reloadData()
+    }
+    
+    // MARK: - Functions
+    
+    @objc private func didTouchUpInsideBack(_: Any) {
+        dismiss(animated: true)
+    }
+    
+    @objc private func didTouchUpInsideAddContact(_: Any) {
+        let vc = DogsAddContactVC()
+        vc.setup(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: nil)
+        PresentationManager.enqueueViewController(vc)
+    }
+    
+    // MARK: - DogsAddContactVCDelegate
+    
+    func didAddContact(sender: Sender, dogUUID: UUID?, contact: DogContact) {
+        contacts.append(contact)
+        contacts.sort()
+        tableView.reloadData()
+        delegate?.didAddContact(sender: sender, dogUUID: dogUUID, contact: contact)
+    }
+    
+    func didUpdateContact(sender: Sender, dogUUID: UUID?, contact: DogContact) {
+        if let index = contacts.firstIndex(where: { $0.contactUUID == contact.contactUUID }) {
+            contacts[index] = contact
+            tableView.reloadRows(at: [IndexPath(row: index, section: 0)], with: .automatic)
+        }
+        delegate?.didUpdateContact(sender: sender, dogUUID: dogUUID, contact: contact)
+    }
+    
+    func didRemoveContact(sender: Sender, dogUUID: UUID?, contactUUID: UUID) {
+        if let index = contacts.firstIndex(where: { $0.contactUUID == contactUUID }) {
+            contacts.remove(at: index)
+            tableView.deleteRows(at: [IndexPath(row: index, section: 0)], with: .automatic)
+        }
+        delegate?.didRemoveContact(sender: sender, dogUUID: dogUUID, contactUUID: contactUUID)
+    }
+    
+    // MARK: - Table View Data Source
+    
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        return contacts.count
+    }
+    
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: DogsAddDogContactTVC.reuseIdentifier, for: indexPath)
+        if let casted = cell as? DogsAddDogContactTVC {
+            casted.setup(contact: contacts[indexPath.row])
+            casted.containerView.roundCorners(setCorners: .all)
+        }
+        return cell
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        let contact = contacts[indexPath.row]
+        let vc = DogsAddContactVC()
+        vc.setup(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: contact)
+        PresentationManager.enqueueViewController(vc)
+    }
+    
+    func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
+        guard editingStyle == .delete else { return }
+        let contact = contacts[indexPath.row]
+        
+        let removeConfirmation = HoundAlertController(
+            title: "Delete \(contact.contactName)",
+            message: "Are you sure you want to delete \(contact.contactName)?"
+        )
+        
+        let removeAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
+            guard let self = self else { return }
+            if let dogUUID = self.dogUUID {
+                DogContactRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, contactUUIDs: [contact.contactUUID]) { status, _ in
+                    guard status != .failureResponse else { return }
+                    self.contacts.remove(at: indexPath.row)
+                    self.tableView.deleteRows(at: [indexPath], with: .fade)
+                    self.delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contactUUID: contact.contactUUID)
+                }
+            } else {
+                self.contacts.remove(at: indexPath.row)
+                self.tableView.deleteRows(at: [indexPath], with: .fade)
+                self.delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contactUUID: contact.contactUUID)
+            }
+        }
+        
+        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
+        removeConfirmation.addAction(removeAction)
+        removeConfirmation.addAction(cancelAction)
+        PresentationManager.enqueueViewController(removeConfirmation)
+    }
+    
+    func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool {
+        return true
+    }
+    
+    func tableView(
+        _ tableView: UITableView,
+        trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+    ) -> UISwipeActionsConfiguration? {
+        let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completion in
+            self?.tableView(tableView, commit: .delete, forRowAt: indexPath)
+            completion(true)
+        }
+        deleteAction.image = UIImage(systemName: "trash")
+        return UISwipeActionsConfiguration(actions: [deleteAction])
+    }
+    
+    // MARK: - Setup Elements
+    
+    override func addSubViews() {
+        super.addSubViews()
+        containerView.addSubview(editPageHeaderView)
+        containerView.addSubview(tableView)
+        containerView.addSubview(addContactButton)
+    }
+    
+    override func setupConstraints() {
+        super.setupConstraints()
+        
+        editPageHeaderView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top)
+            make.leading.equalTo(containerView.snp.leading)
+            make.trailing.equalTo(containerView.snp.trailing)
+        }
+        
+        tableView.snp.makeConstraints { make in
+            make.top.equalTo(editPageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalTo(containerView.snp.leading)
+            make.trailing.equalTo(containerView.snp.trailing)
+        }
+        
+        addContactButton.snp.makeConstraints { make in
+            make.top.equalTo(tableView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(containerView.snp.bottom)
+        }
+    }
+}
