@@ -1,6 +1,6 @@
 import type { NotYetUpdatedDogsRow } from '../../../main/types/rows/DogsRow.js';
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
-import { formatKnownString, formatDate } from '../../../main/format/formatObject.js';
+import { formatKnownString, formatDate, formatUnknownString } from '../../../main/format/formatObject.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
 async function updateDogsLastModified(
@@ -49,13 +49,13 @@ async function updateSingleDog(databaseConnection: Queryable, userId: string, do
     [
       formatKnownString(dog.dogName, LENGTH.DOG.NAME),
       formatDate(dog.dogDateOfBirth),
-      formatKnownString(dog.dogSex, LENGTH.DOG.SEX),
-      formatKnownString(dog.dogMicrochipNumber, LENGTH.DOG.MICROCHIP_NUMBER),
-      formatKnownString(dog.dogLicenseNumber, LENGTH.DOG.LICENSE_NUMBER),
-      formatKnownString(dog.dogRabiesVaccineNumber, LENGTH.DOG.RABIES_VACCINE_NUMBER),
+      formatUnknownString(dog.dogSex, LENGTH.DOG.SEX),
+      formatUnknownString(dog.dogMicrochipNumber, LENGTH.DOG.MICROCHIP_NUMBER),
+      formatUnknownString(dog.dogLicenseNumber, LENGTH.DOG.LICENSE_NUMBER),
+      formatUnknownString(dog.dogRabiesVaccineNumber, LENGTH.DOG.RABIES_VACCINE_NUMBER),
       dog.dogIsSpayedOrNeutered,
-      formatKnownString(dog.dogBreed, LENGTH.DOG.BREED),
-      formatKnownString(dog.dogNotes, LENGTH.DOG.NOTES),
+      formatUnknownString(dog.dogBreed, LENGTH.DOG.BREED),
+      formatUnknownString(dog.dogNotes, LENGTH.DOG.NOTES),
       userId,
       dog.dogUUID,
     ],
