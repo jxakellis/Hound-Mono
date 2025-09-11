@@ -439,6 +439,12 @@ final class LocalConfiguration: UserDefaultPersistable {
     /// The latest app version according to the server. Used to determine if the installed app is outdated.
     static var latestAppVersion: String?
 
+    // MARK: Dev Tools
+
+    /// Tracks if dev tools have been unlocked during the current app session. This value is not persisted
+    /// and resets whenever the app restarts.
+    static var localDevToolsUnlocked: Bool = false
+
     /// Keeps track of if the user has viewed AND completed the family introduction view controller (which helps the user setup their first dog)
     static var localHasCompletedHoundIntroductionViewController: Bool = false
 

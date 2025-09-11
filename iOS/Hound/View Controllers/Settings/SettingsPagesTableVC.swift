@@ -75,7 +75,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
     }
 
     @objc private func promptForDevTools() {
-        guard UserDefaults.standard.bool(forKey: Constant.Key.localDevToolsUnlocked.rawValue) == false else {
+        guard LocalConfiguration.localDevToolsUnlocked == false else {
             return
         }
         
@@ -91,7 +91,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         let unlockAction = HoundAlertController.Action(title: "Unlock", style: .default) { [weak self] _ in
             guard let self = self else { return }
             if codeTextField?.text?.lowercased() == self.devToolsCode.lowercased() {
-                UserDefaults.standard.set(true, forKey: Constant.Key.localDevToolsUnlocked.rawValue)
+                LocalConfiguration.localDevToolsUnlocked = true
                 self.tableView.reloadData()
             }
         }
