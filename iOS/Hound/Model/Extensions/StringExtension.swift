@@ -52,6 +52,15 @@ extension String {
         return formatterWithMilliseconds.date(from: self) ?? formatterWithoutMilliseconds.date(from: self)
     }
 
+    /// Attempts to create a Date from a YYYY-MM-DD string without applying timezone conversion.
+    func formatYYYYMMDDIntoDate(timeZone: TimeZone) -> Date? {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .iso8601)
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.date(from: self)
+    }
+
     /// If string contains a , or a ",  replaces all occurances of double-quotes with a pair of double quotes then encloses field in double quotes
     func formatIntoCSV() -> String {
         var string = self

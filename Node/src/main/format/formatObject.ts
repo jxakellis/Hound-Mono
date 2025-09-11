@@ -133,6 +133,40 @@ function formatDate(forDate?: unknown): Date | undefined {
 }
 
 /**
+ * Extracts the date portion (YYYY-MM-DD) from a given value without applying any timezone conversion.
+ *
+ * @param forDate - The input date value.
+ * @returns String in YYYY-MM-DD format if valid, undefined otherwise.
+ */
+function formatDateOnly(forDate?: unknown): string | undefined {
+  if (forDate === undefined || forDate === null) {
+    return undefined;
+  }
+
+  if (typeof forDate === 'string') {
+    const match = forDate.match(/^(\d{4}-\d{2}-\d{2})/u);
+    return match?.[1];
+  }
+
+  let date: Date;
+  if (typeof forDate === 'number') {
+    date = new Date(forDate);
+  }
+  else if (forDate instanceof Date) {
+    date = forDate;
+  }
+  else {
+    return undefined;
+  }
+
+  if (Number.isNaN(date.getTime())) {
+    return undefined;
+  }
+
+  return date.toISOString().slice(0, 10);
+}
+
+/**
  * Converts the provided input to a boolean.
  *
  * @param boolean - The input value.
@@ -245,6 +279,7 @@ export {
   formatArray,
   formatEmail,
   formatDate,
+  formatDateOnly,
   formatBoolean,
   formatNumber,
   formatBase64EncodedString,

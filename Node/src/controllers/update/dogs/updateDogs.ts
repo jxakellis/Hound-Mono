@@ -1,6 +1,6 @@
 import type { NotYetUpdatedDogsRow } from '../../../main/types/rows/DogsRow.js';
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
-import { formatKnownString, formatDate, formatUnknownString } from '../../../main/format/formatObject.js';
+import { formatKnownString, formatDateOnly, formatUnknownString } from '../../../main/format/formatObject.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
 async function updateDogsLastModified(
@@ -48,7 +48,7 @@ async function updateSingleDog(databaseConnection: Queryable, userId: string, do
     WHERE dogUUID = ?`,
     [
       formatKnownString(dog.dogName, LENGTH.DOG.NAME),
-      formatDate(dog.dogBirthday),
+      formatDateOnly(dog.dogBirthday),
       formatUnknownString(dog.dogSex, LENGTH.DOG.SEX),
       formatUnknownString(dog.dogMicrochip, LENGTH.DOG.MICROCHIP_NUMBER),
       formatUnknownString(dog.dogLicenseNumber, LENGTH.DOG.LICENSE_NUMBER),

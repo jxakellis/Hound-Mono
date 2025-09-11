@@ -9,7 +9,12 @@ import { updateSingleDog } from '../../../../../update/dogs/updateDogs.js';
 import { markDogsDeletedForDogUUID } from '../../../../../delete/dogs/deleteDogs.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
 import { LENGTH } from '../../../../../../main/config/constants.js';
-import { formatDate, formatUnknownString, formatNumber } from '../../../../../../main/format/formatObject.js';
+import {
+  formatDateOnly,
+  formatDate,
+  formatUnknownString,
+  formatNumber,
+} from '../../../../../../main/format/formatObject.js';
 
 async function getDogs(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -81,7 +86,7 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
     const dogUUID = formatUnknownString(unauthNewDogDict?.['dogUUID'], LENGTH.DOG.UUID);
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const dogName = formatUnknownString(unauthNewDogDict?.['dogName']);
-    const dogBirthday = formatDate(unauthNewDogDict?.['dogBirthday']);
+    const dogBirthday = formatDateOnly(unauthNewDogDict?.['dogBirthday']);
     const dogSex = formatUnknownString(unauthNewDogDict?.['dogSex']);
     const dogMicrochip = formatUnknownString(unauthNewDogDict?.['dogMicrochip']);
     const dogLicenseNumber = formatUnknownString(unauthNewDogDict?.['dogLicenseNumber']);
@@ -143,7 +148,7 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const dogName = formatUnknownString(authDog.unauthNewDogDict?.['dogName']);
-    const dogBirthday = formatDate(authDog.unauthNewDogDict?.['dogBirthday']);
+    const dogBirthday = formatDateOnly(authDog.unauthNewDogDict?.['dogBirthday']);
     const dogSex = formatUnknownString(authDog.unauthNewDogDict?.['dogSex']);
     const dogMicrochip = formatUnknownString(authDog.unauthNewDogDict?.['dogMicrochip']);
     const dogLicenseNumber = formatUnknownString(authDog.unauthNewDogDict?.['dogLicenseNumber']);

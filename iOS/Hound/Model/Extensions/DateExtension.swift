@@ -48,6 +48,15 @@ extension Date {
     func ISO8601FormatWithFractionalSeconds() -> String {
         ISO8601Format(Date.ISO8601FormatStyle(dateSeparator: .dash, dateTimeSeparator: .standard, timeSeparator: .colon, includingFractionalSeconds: true))
     }
+
+    /// Formats the date into a YYYY-MM-DD string using the provided time zone.
+    func ISO8601FormatDateOnly(timeZone: TimeZone) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .iso8601)
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: self)
+    }
     
     func houndFormatted(_ format: HoundDateFormat, displayTimeZone: TimeZone) -> String {
         format.string(from: self, displayTimeZone: displayTimeZone)

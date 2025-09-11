@@ -671,7 +671,7 @@ CREATE TABLE `dogs` (
   `dogLastModified` datetime(3) DEFAULT NULL,
   `dogLastModifiedBy` char(64) DEFAULT NULL,
   `dogIsDeleted` tinyint(1) NOT NULL DEFAULT 0,
-  `dogBirthday` datetime(3) DEFAULT NULL,
+  `dogBirthday` date DEFAULT NULL,
   `dogSex` varchar(16) DEFAULT NULL,
   `dogMicrochip` varchar(64) DEFAULT NULL,
   `dogLicenseNumber` varchar(64) DEFAULT NULL,

@@ -3,7 +3,7 @@ import { LIMIT, LENGTH } from '../../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import { type NotYetCreatedDogsRow } from '../../../main/types/rows/DogsRow.js';
 import { getAllDogsForFamilyId } from '../../get/dogs/getDogs.js';
-import { formatKnownString, formatDate, formatUnknownString } from '../../../main/format/formatObject.js';
+import { formatKnownString, formatDateOnly, formatUnknownString } from '../../../main/format/formatObject.js';
 
 async function createDogForFamilyId(databaseConnection: Queryable, dog: NotYetCreatedDogsRow): Promise<void> {
   const notDeletedDogs = await getAllDogsForFamilyId(databaseConnection, dog.familyId, false, false, undefined);
@@ -49,7 +49,7 @@ async function createDogForFamilyId(databaseConnection: Queryable, dog: NotYetCr
       dog.familyId,
       formatKnownString(dog.dogUUID, LENGTH.DOG.UUID),
       formatKnownString(dog.dogName, LENGTH.DOG.NAME),
-      formatDate(dog.dogBirthday),
+      formatDateOnly(dog.dogBirthday),
       formatUnknownString(dog.dogSex, LENGTH.DOG.SEX),
       formatUnknownString(dog.dogMicrochip, LENGTH.DOG.MICROCHIP_NUMBER),
       formatUnknownString(dog.dogLicenseNumber, LENGTH.DOG.LICENSE_NUMBER),

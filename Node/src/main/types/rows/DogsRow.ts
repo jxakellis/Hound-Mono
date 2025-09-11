@@ -8,7 +8,7 @@ d.dogId,
 d.dogUUID,
 d.familyId,
 d.dogName,
-d.dogBirthday,
+DATE_FORMAT(d.dogBirthday, '%Y-%m-%d') AS dogBirthday,
 d.dogSex,
 d.dogMicrochip,
 d.dogLicenseNumber,
@@ -29,7 +29,7 @@ type DogsRow = {
     dogUUID: string
     familyId: string
     dogName: string
-    dogBirthday: Date | null | undefined
+    dogBirthday: string | null | undefined
     dogSex: string | null | undefined
     dogMicrochip: string | null | undefined
     dogLicenseNumber: string | null | undefined
