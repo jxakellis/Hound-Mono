@@ -34,7 +34,7 @@ CREATE TABLE `logActionType` (
   PRIMARY KEY (`logActionTypeId`),
   UNIQUE KEY `lat_UN_sortOrder` (`sortOrder`),
   UNIQUE KEY `lat_UN_internalValue` (`internalValue`)
-) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -64,7 +64,8 @@ INSERT INTO `logActionType` VALUES
 (18,'trainingSession','Training Session','🎓',90,1,1),
 (19,'doctor','Doctor Visit','🩺',95,1,1),
 (20,'custom','Custom','📝',100,1,1),
-(21,'didNotEat','Didn\'t Eat','🍽️',7,0,0);
+(21,'didNotEat','Didn\'t Eat','🍽️',7,0,0),
+(22,'temperature','Temperature','🌡️',72,0,0);
 /*!40000 ALTER TABLE `logActionType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -91,7 +92,7 @@ CREATE TABLE `logUnitType` (
   UNIQUE KEY `lut_UN_sortOrder` (`sortOrder`),
   CONSTRAINT `lut_CHECK_isUnitDimension` CHECK (`isUnitMass` + `isUnitVolume` + `isUnitLength` <= 1),
   CONSTRAINT `lut_CHECK_isMeasurementSystem` CHECK (`isImperial` + `isMetric` >= 1)
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -116,7 +117,9 @@ INSERT INTO `logUnitType` VALUES
 (13,'mi','mile',1,0,0,0,1,13),
 (14,'pill','pill',1,1,0,0,0,14),
 (15,'treat','treat',1,1,0,0,0,15),
-(16,'calorie','calorie',1,1,0,0,0,16);
+(16,'calorie','calorie',1,1,0,0,0,16),
+(17,'°F','°F',1,0,0,0,0,17),
+(18,'°C','°C',0,1,0,0,0,18);
 /*!40000 ALTER TABLE `logUnitType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -177,7 +180,7 @@ CREATE TABLE `mappingLogActionTypeLogUnitType` (
   KEY `mlatlut_IX_logUnitTypeId` (`logUnitTypeId`),
   CONSTRAINT `mlatlut_FK_logActionTypeId_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `mlatlut_FK_logUnitTypeId_logUnitType` FOREIGN KEY (`logUnitTypeId`) REFERENCES `logUnitType` (`logUnitTypeId`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -225,7 +228,11 @@ INSERT INTO `mappingLogActionTypeLogUnitType` VALUES
 (36,20,13),
 (37,20,14),
 (38,20,15),
-(39,20,16);
+(39,20,16),
+(44,20,17),
+(43,20,18),
+(41,22,17),
+(40,22,18);
 /*!40000 ALTER TABLE `mappingLogActionTypeLogUnitType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -518,4 +525,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-11  8:06:34
+-- Dump completed on 2025-09-11 11:39:39

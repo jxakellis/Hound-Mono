@@ -180,6 +180,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
     func pluralReadableValueNoNumUnits(logNumberOfLogUnits: Double?) -> String? {
         let logNumberOfLogUnits = logNumberOfLogUnits ?? 0.0
 
+        // TODO this should only append s to certain types. e.g. farenhight / calciuls and C/F dont need s added onto the end. the logUnit type should store the singular / plural values
         return (abs(logNumberOfLogUnits - 1.0) < 0.0001) ? readableValue : readableValue.appending("s")
     }
 
