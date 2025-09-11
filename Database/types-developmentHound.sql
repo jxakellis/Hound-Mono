@@ -487,7 +487,7 @@ CREATE TABLE `dogContactType` (
   `notesEnabled` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`contactTypeId`),
   UNIQUE KEY `dct_UN_internalValue` (`internalValue`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -500,7 +500,8 @@ INSERT INTO `dogContactType` VALUES
 (1,'insurance','Insurance',1,1,1,1,0,1),
 (2,'vet','Vet',0,1,1,1,0,1),
 (3,'groomer','Groomer',0,1,1,1,0,1),
-(4,'sitter','Sitter',0,1,1,1,0,1);
+(4,'sitter','Sitter',0,1,1,1,0,1),
+(5,'walker','Walker',0,0,1,1,0,1);
 /*!40000 ALTER TABLE `dogContactType` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -513,4 +514,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-10 17:48:44
+-- Dump completed on 2025-09-10 18:08:26
