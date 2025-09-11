@@ -770,9 +770,17 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     // MARK: - Functions
     
     private func updateSegmentedControlTitles() {
-        segmentedControl.setTitle("Info", forSegmentAt: SegmentedControlSection.info.rawValue)
-        segmentedControl.setTitle("Reminders (\(remindersView.dogReminders.dogReminders.count))", forSegmentAt: SegmentedControlSection.reminders.rawValue)
-        segmentedControl.setTitle("Automations (\(triggersView.dogTriggers.dogTriggers.count))", forSegmentAt: SegmentedControlSection.triggers.rawValue)
+        let contactCount = contactsView.dogContacts.dogContacts.count
+        let infoTitle = contactCount > 0 ? "Info (\(contactCount))" : "Info"
+        segmentedControl.setTitle(infoTitle, forSegmentAt: SegmentedControlSection.info.rawValue)
+        segmentedControl.setTitle(
+            "Reminders (\(remindersView.dogReminders.dogReminders.count))",
+            forSegmentAt: SegmentedControlSection.reminders.rawValue
+        )
+        segmentedControl.setTitle(
+            "Automations (\(triggersView.dogTriggers.dogTriggers.count))",
+            forSegmentAt: SegmentedControlSection.triggers.rawValue
+        )
     }
     
     // MARK: - Setup Elements
