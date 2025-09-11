@@ -198,22 +198,10 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     // MARK: - UITextViewDelegate
 
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
-        guard text != "\n" else {
-            endEditing(true)
-            return false
-        }
-
         let currentText = textView.text ?? ""
         guard let stringRange = Range(range, in: currentText) else { return false }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
         return updatedText.count <= Constant.Length.Dog.notes
-    }
-
-    func textViewDidChange(_ textView: UITextView) {
-        if textView.text.contains("\n") {
-            textView.text = textView.text.replacingOccurrences(of: "\n", with: "")
-            endEditing(true)
-        }
     }
 
     // MARK: - Setup Elements

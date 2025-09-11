@@ -16,12 +16,6 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
     // MARK: - UITextViewDelegate
 
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
-        // Don't allow new lines; treat as "done"
-        guard text != "\n" else {
-            dismissKeyboard()
-            return false
-        }
-
         let currentText = textView.text ?? ""
         guard let stringRange = Range(range, in: currentText) else { return false }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: text)

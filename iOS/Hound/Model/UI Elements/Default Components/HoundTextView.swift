@@ -47,6 +47,10 @@ final class HoundTextView: UITextView, HoundUIProtocol, HoundDynamicBorder, Houn
         }
     }
 
+    override var keyboardType: UIKeyboardType {
+        didSet { updateKeyboardToolbar() }
+    }
+
     // MARK: - Placeholder Label
 
     var placeholder: String? {
@@ -161,6 +165,7 @@ final class HoundTextView: UITextView, HoundUIProtocol, HoundDynamicBorder, Houn
         font = Constant.Visual.Font.primaryRegularLabel
         isScrollEnabled = false
         returnKeyType = .done
+        updateKeyboardToolbar()
 
         translatesAutoresizingMaskIntoConstraints = false
 
@@ -239,5 +244,28 @@ final class HoundTextView: UITextView, HoundUIProtocol, HoundDynamicBorder, Houn
 
         placeholderLabel.preferredMaxLayoutWidth = maxWidth
         placeholderLabel.setNeedsLayout()
+    }
+
+    override func insertText(_ text: String) {
+        if text == "\n" && returnKeyType == .done {
+            resignFirstResponder()
+        }
+        else {
+            super.insertText(text)
+        }
+    }
+
+    private func updateKeyboardToolbar() {
+        if [.numberPad, .decimalPad, .phonePad].contains(keyboardType) {
+            let toolbar = UIToolbar()
+            toolbar.sizeToFit()
+            let flex = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
+            let done = UIBarButtonItem(title: "Done", style: .done, target: self, action: #selector(resignFirstResponder))
+            toolbar.items = [flex, done]
+            inputAccessoryView = toolbar
+        }
+        else {
+            inputAccessoryView = nil
+        }
     }
 }

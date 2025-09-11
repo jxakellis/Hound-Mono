@@ -199,29 +199,12 @@ final class LogsAddLogManagerView: HoundView,
     func textViewDidBeginEditing(_ textView: UITextView) {
         delegate?.scrollDescendantViewToVisibleIfNeeded(textView)
     }
-    
+
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
-        // Don't allow the user to add a new line. If they do, we interpret that as the user hitting the done button.
-        guard text != "\n" else {
-            dismissKeyboard()
-            return false
-        }
-        
         let currentText = textView.text ?? ""
-        
         guard let stringRange = Range(range, in: currentText) else { return false }
-        
         let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
-        
         return updatedText.count <= Constant.Length.Log.note
-    }
-    
-    // if extra space is added, removes it and ends editing, makes done button function like done instead of adding new line
-    func textViewDidChange(_ textView: UITextView) {
-        if textView.text.contains("\n") {
-            textView.text = textView.text.trimmingCharacters(in: .newlines)
-            dismissKeyboard()
-        }
     }
     
     // MARK: - Elements

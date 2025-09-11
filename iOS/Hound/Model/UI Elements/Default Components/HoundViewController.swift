@@ -75,6 +75,7 @@ class HoundViewController: UIViewController, HoundUIProtocol, HoundUIKitProtocol
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.dismissKeyboardOnTap(delegate: self)
         timeZoneObserver = NotificationCenter.default.addObserver(
             forName: .didUpdateUserTimeZone,
             object: nil,
