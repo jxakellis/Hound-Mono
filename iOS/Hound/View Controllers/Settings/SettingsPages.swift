@@ -45,6 +45,8 @@ enum SettingsPages: String, CaseIterable {
 
     var isVisible: Bool {
         switch self {
+        case .eula, .termsAndConditions:
+            return false
         case .subscription: return UserInformation.isUserFamilyHead
         case .logs:
             return LocalConfiguration.localDevToolsUnlocked
