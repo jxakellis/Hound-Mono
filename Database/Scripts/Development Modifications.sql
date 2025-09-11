@@ -91,3 +91,30 @@ ALTER TABLE dogContacts
   DROP FOREIGN KEY dc_FK_contactType_dogContactType,
   ADD CONSTRAINT dc_FK_contactTypeId_dogContactType FOREIGN KEY (contactTypeId) REFERENCES dogContactType (contactTypeId) ON UPDATE CASCADE;
  
+ 
+ -- DB INDEXES AND CONSTRAITS
+ 
+ -- Optimize orphaned transaction lookups from appStoreServerNotifications
+CREATE INDEX asns_IX_transInfoAppAccountToken_transInfoTransId
+  ON appStoreServerNotifications (transactionInfoAppAccountToken, transactionInfoTransactionId);
+
+-- Enforce valid enumeration values on transactions
+ALTER TABLE transactions
+  ADD CONSTRAINT t_CHECK_autoRenewStatus CHECK (autoRenewStatus IN (0,1)),
+  ADD CONSTRAINT t_CHECK_revocationReason CHECK (revocationReason IS NULL OR revocationReason IN (0,1,2));
+ 
+ -- Enforce boolean fields in app store server notifications
+ALTER TABLE appStoreServerNotifications
+  ADD CONSTRAINT asns_CHECK_transactionInfoIsUpgraded CHECK (transactionInfoIsUpgraded IN (0,1)),
+  ADD CONSTRAINT asns_CHECK_renewalInfoIsInBillingRetryPeriod CHECK (renewalInfoIsInBillingRetryPeriod IN (0,1));
+
+-- Improve retrieval of transactions by originalTransactionId
+CREATE INDEX t_IX_originalTransactionId_revocationReason_purchaseDate
+  ON transactions (originalTransactionId, revocationReason, purchaseDate);
+ 
+ -- Ensure refresh tokens belong to existing users and optimize revocation lookups
+ALTER TABLE refreshTokens
+  DROP KEY rt_IX_userId,
+  ADD CONSTRAINT rt_FK_userId_users FOREIGN KEY (userId) REFERENCES users (userId) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD KEY rt_IX_userId_revokedAt (userId, revokedAt);
+ 
