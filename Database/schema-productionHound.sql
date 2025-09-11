@@ -920,4 +920,247 @@ DROP TABLE IF EXISTS `surveyFeedback`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `surveyFeedback` (
-  `surveyFeedbackId` bigint(20) un
+  `surveyFeedbackId` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `userId` char(64) NOT NULL,
+  `familyId` char(64) NOT NULL,
+  `surveyFeedbackDate` datetime(3) NOT NULL,
+  `surveyFeedbackType` enum('cancelSubscription','appExperience') NOT NULL,
+  `surveyFeedbackDeviceMetricModel` varchar(100) NOT NULL,
+  `surveyFeedbackDeviceMetricSystemVersion` varchar(10) NOT NULL,
+  `surveyFeedbackDeviceMetricAppVersion` varchar(10) NOT NULL,
+  `surveyFeedbackDeviceMetricLocale` varchar(100) NOT NULL,
+  PRIMARY KEY (`surveyFeedbackId`)
+) ENGINE=InnoDB AUTO_INCREMENT=81 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `surveyFeedbackAppExperience`
+--
+
+DROP TABLE IF EXISTS `surveyFeedbackAppExperience`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `surveyFeedbackAppExperience` (
+  `surveyFeedbackId` bigint(20) unsigned NOT NULL,
+  `surveyFeedbackAppExperienceNumberOfStars` tinyint(3) unsigned NOT NULL,
+  `surveyFeedbackAppExperienceFeedback` varchar(1000) NOT NULL,
+  PRIMARY KEY (`surveyFeedbackId`),
+  CONSTRAINT `sfae_FK_surveyFeedbackId_surveyFeedback` FOREIGN KEY (`surveyFeedbackId`) REFERENCES `surveyFeedback` (`surveyFeedbackId`),
+  CONSTRAINT `sfae_CHECK_numberOfStars` CHECK (`surveyFeedbackAppExperienceNumberOfStars` >= 1 and `surveyFeedbackAppExperienceNumberOfStars` <= 5)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `surveyFeedbackCancelSubscription`
+--
+
+DROP TABLE IF EXISTS `surveyFeedbackCancelSubscription`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `surveyFeedbackCancelSubscription` (
+  `surveyFeedbackId` bigint(20) unsigned NOT NULL,
+  `activeSubscriptionTransactionId` bigint(20) unsigned DEFAULT NULL,
+  `surveyFeedbackUserCancellationReason` enum('tooExpensive','lackingKeyFeatures','foundBetterAlternative','puppyOutgrewApp','notUseful','tooManyBugs','updateMadeThingsWorse','somethingElse') DEFAULT NULL,
+  `surveyFeedbackUserCancellationFeedback` varchar(1000) NOT NULL,
+  PRIMARY KEY (`surveyFeedbackId`),
+  CONSTRAINT `sfcs_FK_surveyFeedbackId_surveyFeedback` FOREIGN KEY (`surveyFeedbackId`) REFERENCES `surveyFeedback` (`surveyFeedbackId`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `transactionLinks`
+--
+
+DROP TABLE IF EXISTS `transactionLinks`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `transactionLinks` (
+  `transactionId` bigint(20) unsigned NOT NULL,
+  `userId` char(64) NOT NULL,
+  `familyId` char(64) NOT NULL,
+  PRIMARY KEY (`transactionId`),
+  KEY `tl_IX_familyId` (`familyId`),
+  KEY `tl_IX_userId` (`userId`),
+  CONSTRAINT `tl_FK_familyId_families` FOREIGN KEY (`familyId`) REFERENCES `families` (`familyId`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `tl_FK_transactionId_transactions` FOREIGN KEY (`transactionId`) REFERENCES `transactions` (`transactionId`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `tl_FK_userId_families` FOREIGN KEY (`userId`) REFERENCES `families` (`familyHeadUserId`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`admin`@`%`*/ /*!50003 TRIGGER BEFORE_INSERT_tl_VALIDATE
+BEFORE INSERT ON transactionLinks
+FOR EACH ROW
+BEGIN
+  -- family must not be linked to a different user
+  IF EXISTS (SELECT 1 FROM transactionLinks WHERE familyId = NEW.familyId AND userId <> NEW.userId) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'familyId already linked to a different userId';
+  END IF;
+
+  -- user must not be linked to a different family
+  IF EXISTS (SELECT 1 FROM transactionLinks WHERE userId = NEW.userId AND familyId <> NEW.familyId) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'userId already linked to a different familyId';
+  END IF;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_unicode_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50017 DEFINER=`admin`@`%`*/ /*!50003 TRIGGER BEFORE_UPDATE_tl_VALIDATE
+BEFORE UPDATE ON transactionLinks
+FOR EACH ROW
+BEGIN
+  -- If either side changes, re-check bijection
+  IF (NEW.familyId <> OLD.familyId OR NEW.userId <> OLD.userId) THEN
+    IF EXISTS (SELECT 1 FROM transactionLinks WHERE familyId = NEW.familyId AND userId <> NEW.userId AND transactionId <> OLD.transactionId) THEN
+      SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'familyId already linked to a different userId';
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM transactionLinks WHERE userId = NEW.userId AND familyId <> NEW.familyId AND transactionId <> OLD.transactionId) THEN
+      SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'userId already linked to a different familyId';
+    END IF;
+  END IF;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+
+--
+-- Table structure for table `transactions`
+--
+
+DROP TABLE IF EXISTS `transactions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `transactions` (
+  `numberOfFamilyMembers` tinyint(3) unsigned NOT NULL COMMENT 'The number of family members this transaction, if its a subscription, gives the family access to',
+  `autoRenewProductId` varchar(100) NOT NULL,
+  `autoRenewStatus` tinyint(1) NOT NULL COMMENT 'The renewal status for an auto-renewable subscription.',
+  `didUtilizeOfferIdentifier` tinyint(1) DEFAULT 0 COMMENT 'True if transaction had an offerIdentifier and a family member joined the family. False otherwise',
+  `environment` enum('Sandbox','Production') NOT NULL COMMENT 'The server environment, either Sandbox or Production.',
+  `expiresDate` datetime(3) NOT NULL COMMENT 'The UNIX time, in milliseconds, the subscription expires or renews.',
+  `inAppOwnershipType` enum('FAMILY_SHARED','PURCHASED') NOT NULL COMMENT 'A string that describes whether the transaction was purchased by the user, or is available to them through Family Sharing.',
+  `offerIdentifier` varchar(64) DEFAULT NULL COMMENT 'The reference name of a subscription offer that you configured in App Store Connect. This field is present when a customer redeems a subscription offer code. For more information about offer codes, see Set Up Offer Codes, and Implementing Offer Codes in Your App.',
+  `offerType` tinyint(1) DEFAULT NULL COMMENT 'A value that represents the promotional offer type. The offer types 2 and 3 have an offerIdentifier.',
+  `originalTransactionId` bigint(20) unsigned NOT NULL COMMENT 'The transaction identifier of the original purchase.',
+  `productId` enum('com.jonathanxakellis.hound.twofamilymemberstwodogs.monthly','com.jonathanxakellis.hound.fourfamilymembersfourdogs.monthly','com.jonathanxakellis.hound.sixfamilymemberssixdogs.monthly','com.jonathanxakellis.hound.tenfamilymemberstendogs.monthly','com.jonathanxakellis.hound.sixfamilymembers.onemonth','com.jonathanxakellis.hound.sixfamilymembers.sixmonth','com.jonathanxakellis.hound.sixfamilymembers.oneyear') NOT NULL COMMENT 'The product identifier of the in-app purchase.',
+  `purchaseDate` datetime(3) NOT NULL COMMENT 'The UNIX time, in milliseconds, that the App Store charged the user’s account for a purchase, restored product, subscription, or subscription renewal after a lapse.',
+  `quantity` tinyint(3) unsigned NOT NULL COMMENT 'The number of consumable products the user purchased.',
+  `revocationReason` tinyint(3) unsigned DEFAULT NULL COMMENT 'The revocation status for a transaction that has been refunded by the App Store or revoked from family sharing',
+  `subscriptionGroupIdentifier` int(10) unsigned NOT NULL COMMENT 'The identifier of the subscription group the subscription belongs to.',
+  `transactionId` bigint(20) unsigned NOT NULL COMMENT 'The unique identifier of the transaction.',
+  `transactionReason` enum('PURCHASE','RENEWAL') DEFAULT NULL COMMENT 'The cause of a purchase transaction, which indicates whether it’s a customer’s purchase or a renewal for an auto-renewable subscription that the system initiates.',
+  `webOrderLineItemId` bigint(20) unsigned NOT NULL COMMENT 'The unique identifier of subscription purchase events across devices, including subscription renewals.',
+  `appAccountToken` char(36) DEFAULT NULL,
+  PRIMARY KEY (`transactionId`),
+  KEY `t_IX_expiresDate` (`expiresDate`),
+  CONSTRAINT `t_CHECK_quantity` CHECK (`quantity` is null or `quantity` >= 1),
+  CONSTRAINT `t_CHECK_numberOfFamilyMembers` CHECK (`numberOfFamilyMembers` is null or `numberOfFamilyMembers` >= 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `userConfiguration`
+--
+
+DROP TABLE IF EXISTS `userConfiguration`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `userConfiguration` (
+  `userId` char(64) NOT NULL,
+  `userConfigurationIsNotificationEnabled` tinyint(1) NOT NULL,
+  `userConfigurationIsLoudNotificationEnabled` tinyint(1) NOT NULL,
+  `userConfigurationIsLogNotificationEnabled` tinyint(1) NOT NULL,
+  `userConfigurationIsReminderNotificationEnabled` tinyint(1) NOT NULL,
+  `userConfigurationMeasurementSystem` tinyint(3) unsigned NOT NULL,
+  `userConfigurationInterfaceStyle` tinyint(3) unsigned NOT NULL,
+  `userConfigurationSnoozeLength` mediumint(8) unsigned NOT NULL,
+  `userConfigurationNotificationSound` enum('Radar','Circuit','Illuminate','Presto','Sencha','Signal','Silk','Stargaze','Twinkle','Waves') NOT NULL,
+  `userConfigurationIsSilentModeEnabled` tinyint(1) NOT NULL,
+  `userConfigurationSilentModeStartHour` tinyint(3) unsigned NOT NULL,
+  `userConfigurationSilentModeEndHour` tinyint(3) unsigned NOT NULL,
+  `userConfigurationSilentModeStartMinute` tinyint(3) unsigned NOT NULL,
+  `userConfigurationSilentModeEndMinute` tinyint(3) unsigned NOT NULL,
+  `userConfigurationIs24HourTime` tinyint(1) NOT NULL,
+  `userConfigurationIsHapticsEnabled` tinyint(1) NOT NULL,
+  `userConfigurationUsesDeviceTimeZone` tinyint(1) NOT NULL,
+  `userConfigurationUserTimeZone` varchar(100) DEFAULT NULL,
+  `userConfigurationDeviceTimeZone` varchar(100) NOT NULL,
+  `userNotificationToken` varchar(256) DEFAULT NULL,
+  PRIMARY KEY (`userId`),
+  CONSTRAINT `uc_FK_userId_users` FOREIGN KEY (`userId`) REFERENCES `users` (`userId`),
+  CONSTRAINT `uc_CHECK_interfaceStyle` CHECK (`userConfigurationInterfaceStyle` <= 2),
+  CONSTRAINT `uc_CHECK_silentModeHour` CHECK (`userConfigurationSilentModeStartHour` >= 0 and `userConfigurationSilentModeStartHour` <= 23 and `userConfigurationSilentModeEndHour` >= 0 and `userConfigurationSilentModeEndHour` <= 23),
+  CONSTRAINT `uc_CHECK_silentModeMinute` CHECK (`userConfigurationSilentModeStartMinute` >= 0 and `userConfigurationSilentModeStartMinute` <= 59 and `userConfigurationSilentModeEndMinute` >= 0 and `userConfigurationSilentModeEndMinute` <= 59)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `users`
+--
+
+DROP TABLE IF EXISTS `users`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `users` (
+  `userId` char(64) NOT NULL,
+  `appleSub` varchar(64) DEFAULT NULL,
+  `googleSub` char(21) DEFAULT NULL,
+  `userAppAccountToken` varchar(36) NOT NULL,
+  `userEmail` varchar(254) DEFAULT NULL,
+  `userEmailVerified` tinyint(1) NOT NULL DEFAULT 0,
+  `userFirstName` varchar(32) DEFAULT NULL,
+  `userLastName` varchar(32) DEFAULT NULL,
+  `userAccountCreationDate` datetime(3) NOT NULL,
+  `userLatestRequestDate` datetime(3) NOT NULL,
+  PRIMARY KEY (`userId`),
+  UNIQUE KEY `u_UN_userAppAccountToken` (`userAppAccountToken`),
+  UNIQUE KEY `u_UN_userEmail` (`userEmail`),
+  UNIQUE KEY `u_UN_appleSub` (`appleSub`),
+  UNIQUE KEY `u_UN_googleSub` (`googleSub`),
+  CONSTRAINT `u_CHECK_userEmail` CHECK (`userEmail` <> ''),
+  CONSTRAINT `u_CHECK_sub_userIdentifier` CHECK (`googleSub` is not null or `appleSub` is not null)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping events for database 'productionHound'
+--
+
+--
+-- Dumping routines for database 'productionHound'
+--
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
+
+-- Dump completed on 2025-09-10 17:54:59
