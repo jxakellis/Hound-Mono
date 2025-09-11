@@ -9,12 +9,12 @@
 import SnapKit
 import UIKit
 
-enum HoundScrollViewDetent: CaseIterable {
+enum HoundSheetDetent: CaseIterable {
     case third
     case medium
     case large
 
-    fileprivate var identifier: UISheetPresentationController.Detent.Identifier {
+    var identifier: UISheetPresentationController.Detent.Identifier {
         switch self {
         case .third:
             return .third
@@ -25,7 +25,7 @@ enum HoundScrollViewDetent: CaseIterable {
         }
     }
 
-    fileprivate var detent: UISheetPresentationController.Detent {
+    var detent: UISheetPresentationController.Detent {
         if #available(iOS 16.0, *) {
             switch self {
             case .third:
@@ -55,6 +55,20 @@ extension UISheetPresentationController.Detent.Identifier {
     static let third = UISheetPresentationController.Detent.Identifier("third")
 }
 
+extension HoundViewController {
+    func configureDetents(
+        detents: [HoundSheetDetent],
+        initialDetent: HoundSheetDetent,
+        prefersScrollingExpandsWhenScrolledToEdge: Bool = false
+    ) {
+        guard let sheet = sheetPresentationController, !detents.isEmpty else { return }
+        sheet.detents = detents.map { $0.detent }
+        sheet.selectedDetentIdentifier = initialDetent.identifier
+        sheet.prefersGrabberVisible = true
+        sheet.prefersScrollingExpandsWhenScrolledToEdge = prefersScrollingExpandsWhenScrolledToEdge
+    }
+}
+
 class HoundScrollViewController: HoundViewController {
     // MARK: - Elements
 
@@ -68,11 +82,6 @@ class HoundScrollViewController: HoundViewController {
     }()
 
     let containerView: HoundView = .init()
-
-    // MARK: - Properties
-
-    private var detents: [HoundScrollViewDetent] = []
-    private var initialDetent: HoundScrollViewDetent?
 
     // MARK: - Main
 
@@ -95,12 +104,14 @@ class HoundScrollViewController: HoundViewController {
     // MARK: - Setup
 
     func configureDents(
-        detents: [HoundScrollViewDetent] = HoundScrollViewDetent.allCases,
-        initialDetent: HoundScrollViewDetent
+        detents: [HoundSheetDetent] = HoundSheetDetent.allCases,
+        initialDetent: HoundSheetDetent
     ) {
-        self.detents = detents
-        self.initialDetent = initialDetent
-        configureDetents()
+        configureDetents(
+            detents: detents,
+            initialDetent: initialDetent,
+            prefersScrollingExpandsWhenScrolledToEdge: true
+        )
     }
 
     // MARK: - Functions
@@ -115,15 +126,6 @@ class HoundScrollViewController: HoundViewController {
         if !visibleRect.contains(paddedRect) {
             scrollView.scrollRectToVisible(paddedRect, animated: true)
         }
-    }
-
-    private func configureDetents() {
-        guard let sheet = sheetPresentationController else { return }
-        guard let initialDetent = initialDetent, !detents.isEmpty else { return }
-        sheet.detents = detents.map { $0.detent }
-        sheet.selectedDetentIdentifier = initialDetent.identifier
-        sheet.prefersGrabberVisible = true
-        sheet.prefersScrollingExpandsWhenScrolledToEdge = true
     }
 
     // MARK: - Setup
