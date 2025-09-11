@@ -118,3 +118,8 @@ ALTER TABLE refreshTokens
   ADD CONSTRAINT rt_FK_userId_users FOREIGN KEY (userId) REFERENCES users (userId) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD KEY rt_IX_userId_revokedAt (userId, revokedAt);
  
+ -- Enable website field for professional contact types
+UPDATE dogContactType
+SET websiteEnabled = 1
+WHERE internalValue IN ('insurance', 'vet', 'groomer');
+ 
