@@ -336,6 +336,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         dogToCreateOrUpdate.dogBirthday = contactsView.dogBirthday
         dogToCreateOrUpdate.dogSex = contactsView.dogSex
         dogToCreateOrUpdate.dogMicrochip = contactsView.dogMicrochip
+        dogToCreateOrUpdate.dogNotes = contactsView.dogNotes
         
         saveDogButton.isLoading = true
         

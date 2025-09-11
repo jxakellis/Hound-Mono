@@ -122,7 +122,7 @@ final class DatePickerSheetVC: HoundViewController {
         }
         
         datePicker.snp.makeConstraints { make in
-            make.top.equalTo(cancelButton.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.top.greaterThanOrEqualTo(cancelButton.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalTo(doneButton.snp.top).offset(-Constant.Constraint.Spacing.contentTallIntraVert)
         }

@@ -24,6 +24,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         copy.dogBirthday = dogBirthday
         copy.dogSex = dogSex
         copy.dogMicrochip = dogMicrochip
+        copy.dogNotes = dogNotes
         copy.dogIcon = dogIcon?.copy() as? UIImage
         copy.dogReminders = dogReminders.copy() as? DogReminderManager ?? DogReminderManager()
         copy.dogLogs = dogLogs.copy() as? DogLogManager ?? DogLogManager(parentDog: nil)
@@ -48,6 +49,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let decodedDogBirthday = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.dogBirthday.rawValue)
         let decodedDogSex: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.dogSex.rawValue)
         let decodedDogMicrochip: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.dogMicrochip.rawValue)
+        let decodedDogNotes: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.dogNotes.rawValue)
         let decodedDogReminders = aDecoder.decodeOptionalObject(of: DogReminderManager.self, forKey: Constant.Key.dogReminders.rawValue)
         let decodedDogLogs = aDecoder.decodeOptionalObject(of: DogLogManager.self, forKey: Constant.Key.dogLogs.rawValue)
         let decodedDogTriggers = aDecoder.decodeOptionalObject(of: DogTriggerManager.self, forKey: Constant.Key.dogTriggers.rawValue)
@@ -64,6 +66,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             dogBirthday: decodedDogBirthday,
             dogSex: decodedDogSex,
             dogMicrochip: decodedDogMicrochip,
+            dogNotes: decodedDogNotes,
             dogReminders: decodedDogReminders,
             dogLogs: decodedDogLogs,
             dogTriggers: decodedDogTriggers,
@@ -97,6 +100,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         if let dogMicrochip = dogMicrochip {
             aCoder.encodeRigid(dogMicrochip, forKey: Constant.Key.dogMicrochip.rawValue)
         }
+        if let dogNotes = dogNotes {
+            aCoder.encodeRigid(dogNotes, forKey: Constant.Key.dogNotes.rawValue)
+        }
         aCoder.encodeRigid(dogContacts, forKey: Constant.Key.dogContacts.rawValue)
         aCoder.encodeRigid(dogReminders, forKey: Constant.Key.dogReminders.rawValue)
         aCoder.encodeRigid(dogLogs, forKey: Constant.Key.dogLogs.rawValue)
@@ -118,6 +124,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         if !Date.areTolerantlyEqual(dogBirthday, other.dogBirthday) { return false }
         if dogSex != other.dogSex { return false }
         if dogMicrochip != other.dogMicrochip { return false }
+        if dogNotes != other.dogNotes { return false }
         if dogReminders != other.dogReminders { return false }
         if dogLogs != other.dogLogs { return false }
         if dogTriggers != other.dogTriggers { return false }
@@ -189,6 +196,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     var dogBirthday: Date?
     var dogSex: String?
     var dogMicrochip: String?
+    var dogNotes: String?
     
     // MARK: - Main
     
@@ -203,6 +211,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         dogBirthday: Date? = nil,
         dogSex: String? = nil,
         dogMicrochip: String? = nil,
+        dogNotes: String? = nil,
         dogReminders: DogReminderManager? = nil,
         dogLogs: DogLogManager? = nil,
         dogTriggers: DogTriggerManager? = nil,
@@ -220,6 +229,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         self.dogBirthday = dogBirthday ?? self.dogBirthday
         self.dogSex = dogSex ?? self.dogSex
         self.dogMicrochip = dogMicrochip ?? self.dogMicrochip
+        self.dogNotes = dogNotes ?? self.dogNotes
         dogIcon = DogIconManager.getIcon(dogUUID: dogUUID ?? self.dogUUID)
         self.dogReminders = dogReminders ?? self.dogReminders
         self.dogLogs = dogLogs ?? self.dogLogs
@@ -273,6 +283,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let dogBirthday: Date? = (fromBody[Constant.Key.dogBirthday.rawValue].decodeAsString())?.formatISO8601IntoDate() ?? toOverride?.dogBirthday
         let dogSex: String? = fromBody[Constant.Key.dogSex.rawValue].decodeAsString() ?? toOverride?.dogSex
         let dogMicrochip: String? = fromBody[Constant.Key.dogMicrochip.rawValue].decodeAsString() ?? toOverride?.dogMicrochip
+        let dogNotes: String? = fromBody[Constant.Key.dogNotes.rawValue].decodeAsString() ?? toOverride?.dogNotes
         
         let dogReminders: DogReminderManager? = {
             guard let reminderBodies = fromBody[Constant.Key.dogReminders.rawValue] as? [JSONResponseBody] else {
@@ -317,6 +328,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             dogBirthday: dogBirthday,
             dogSex: dogSex,
             dogMicrochip: dogMicrochip,
+            dogNotes: dogNotes,
             dogReminders: dogReminders,
             dogLogs: dogLogs,
             dogTriggers: dogTriggers,
@@ -412,6 +424,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         body[Constant.Key.dogBirthday.rawValue] = .string(dogBirthday?.ISO8601FormatWithFractionalSeconds())
         body[Constant.Key.dogSex.rawValue] = .string(dogSex)
         body[Constant.Key.dogMicrochip.rawValue] = .string(dogMicrochip)
+        body[Constant.Key.dogNotes.rawValue] = .string(dogNotes)
         return body
     }
 }

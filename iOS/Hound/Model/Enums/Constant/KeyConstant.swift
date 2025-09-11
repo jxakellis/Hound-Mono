@@ -129,6 +129,7 @@ public enum KeyConstant: String {
     case dogBirthday
     case dogSex
     case dogMicrochip
+    case dogNotes
     case dogContacts
     
     case dogCreated

@@ -18,7 +18,7 @@ private enum DogsAddDogContactDropDownType: String, HoundDropDownType {
     case sex
 }
 
-final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate, UIGestureRecognizerDelegate, HoundDropDownDataSource, HoundDropDownManagerDelegate, DatePickerSheetVCDelegate {
+final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate, UITextViewDelegate, UIGestureRecognizerDelegate, HoundDropDownDataSource, HoundDropDownManagerDelegate, DatePickerSheetVCDelegate {
     
     // MARK: - UIGestureRecognizerDelegate
     
@@ -137,6 +137,30 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         tableView.shouldAutomaticallyAdjustHeight = true
         return tableView
     }()
+
+    private let notesHeaderLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+        label.textColor = .label
+        label.text = "Notes"
+        return label
+    }()
+
+    private lazy var notesTextView: HoundTextView = {
+        let textView = HoundTextView()
+        textView.delegate = self
+        textView.textColor = UIColor.label
+        textView.applyStyle(.borderThinGray)
+        textView.placeholder = "Enter notes..."
+        textView.autocapitalizationType = .sentences
+        return textView
+    }()
+
+    private lazy var notesStack: HoundStackView = {
+        let stack = HoundStackView.inputFieldStack(notesHeaderLabel)
+        stack.addArrangedSubview(notesTextView)
+        return stack
+    }()
     
     private lazy var dropDownManager = HoundDropDownManager<DogsAddDogContactDropDownType>(
         rootView: self,
@@ -175,15 +199,18 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     var dogBirthday: Date?
     var dogSex: String?
     var dogMicrochip: String?
-    
+    var dogNotes: String?
+
     private var initialDogBirthday: Date?
     private var initialDogSex: String?
     private var initialDogMicrochip: String?
+    private var initialDogNotes: String?
     
     var didUpdateInitialValues: Bool {
         if dogBirthday != initialDogBirthday { return true }
         if dogSex != initialDogSex { return true }
         if dogMicrochip != initialDogMicrochip { return true }
+        if dogNotes != initialDogNotes { return true }
         if initialContacts.dogContacts.count != dogContacts.dogContacts.count { return true }
         for contact in initialContacts.dogContacts where dogContacts.dogContacts.first(where: { $0.contactUUID == contact.contactUUID && $0 == contact }) == nil {
             return true
@@ -200,9 +227,11 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         dogBirthday = dog?.dogBirthday
         dogSex = dog?.dogSex
         dogMicrochip = dog?.dogMicrochip
+        dogNotes = dog?.dogNotes
         initialDogBirthday = dog?.dogBirthday
         initialDogSex = dog?.dogSex
         initialDogMicrochip = dog?.dogMicrochip
+        initialDogNotes = dog?.dogNotes
         
         birthdayWasEdited = dogBirthday != nil
         if let birthday = dogBirthday {
@@ -215,7 +244,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         }
         sexLabel.text = dogSex
         microchipTextField.text = dogMicrochip
-        
+        notesTextView.text = dogNotes
+
         tableView.reloadData()
     }
     
@@ -243,6 +273,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         dogBirthday = birthdayWasEdited ? birthdayDatePickerDate : nil
         dogSex = sexLabel.text
         dogMicrochip = microchipTextField.text
+        dogNotes = notesTextView.text
     }
     
     // MARK: - Table View Data Source
@@ -312,7 +343,28 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
             return true
         }
     }
-    
+
+    // MARK: - UITextViewDelegate
+
+    func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+        guard text != "\n" else {
+            endEditing(true)
+            return false
+        }
+
+        let currentText = textView.text ?? ""
+        guard let stringRange = Range(range, in: currentText) else { return false }
+        let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
+        return updatedText.count <= Constant.Length.Dog.notes
+    }
+
+    func textViewDidChange(_ textView: UITextView) {
+        if textView.text.contains("\n") {
+            textView.text = textView.text.replacingOccurrences(of: "\n", with: "")
+            endEditing(true)
+        }
+    }
+
     // MARK: - DatePickerSheetVCDelegate
     
     func datePickerSheetVC(_ vc: DatePickerSheetVC, didSelect date: Date) {
@@ -394,6 +446,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         super.addSubViews()
         addSubview(infoStack)
         addSubview(tableView)
+        addSubview(notesStack)
         addGestureRecognizer(didTapGesture)
     }
     
@@ -419,18 +472,31 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
-        
+
         microchipTextField.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width)
                 .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
-        
+
+        notesTextView.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
+        }
+
         tableView.snp.makeConstraints { make in
             make.top.equalTo(infoStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalToSuperview()
             make.trailing.equalToSuperview()
+            make.bottom.equalTo(notesStack.snp.top).offset(-Constant.Constraint.Spacing.contentTallIntraVert)
+        }
+
+        notesStack.snp.makeConstraints { make in
+            make.leading.equalTo(snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteVertInset)
         }
     }
