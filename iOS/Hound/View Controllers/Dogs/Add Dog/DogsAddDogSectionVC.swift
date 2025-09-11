@@ -1,0 +1,73 @@
+//
+//  DogsAddDogSectionVC.swift
+//  Hound
+//
+//  Created by Jonathan Xakellis on 9/11/25.
+//  Copyright © 2025 Jonathan Xakellis. All rights reserved.
+//
+
+import SnapKit
+import UIKit
+
+final class DogsAddDogSectionVC: HoundScrollViewController {
+    // MARK: - Elements
+
+    private lazy var pageHeaderView: HoundPageSheetHeaderView = {
+        let view = HoundPageSheetHeaderView(huggingPriority: 330, compressionResistancePriority: 330)
+        return view
+    }()
+
+    private var managerView: HoundView?
+
+    // MARK: - Main
+
+    override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
+        super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
+        modalPresentationStyle = .pageSheet
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        fatalError("NIB/Storyboard is not supported")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        eligibleForGlobalPresenter = true
+    }
+
+    // MARK: - Setup
+
+    func setup(title: String, managerView: HoundView) {
+        pageHeaderView.pageHeaderLabel.text = title
+        managerView.removeFromSuperview()
+        self.managerView = managerView
+    }
+
+    // MARK: - Setup Elements
+
+    override func addSubViews() {
+        super.addSubViews()
+        guard let managerView else { return }
+        containerView.addSubview(pageHeaderView)
+        containerView.addSubview(managerView)
+    }
+
+    override func setupConstraints() {
+        super.setupConstraints()
+        guard let managerView else { return }
+
+        pageHeaderView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top)
+            make.leading.equalTo(containerView.snp.leading)
+            make.trailing.equalTo(containerView.snp.trailing)
+        }
+
+        managerView.snp.makeConstraints { make in
+            make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalTo(containerView.snp.leading)
+            make.trailing.equalTo(containerView.snp.trailing)
+            make.bottom.equalTo(containerView.snp.bottom)
+        }
+    }
+}

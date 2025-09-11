@@ -7,51 +7,25 @@
 //
 
 import UIKit
+import SnapKit
 
 protocol DogsAddDogVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
-final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, DogsAddReminderVCDelegate, DogsAddTriggerVCDelegate, DogsAddDogRemindersViewDelegate, DogsAddDogTriggersViewDelegate, DogsAddDogContactViewDelegate, DogsAddDogContactTypeVCDelegate, DogsAddContactVCDelegate {
+final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDelegate, UINavigationControllerDelegate, DogsAddReminderVCDelegate, DogsAddTriggerVCDelegate, DogsAddDogRemindersViewDelegate, DogsAddDogTriggersViewDelegate, DogsAddDogContactViewDelegate, DogsAddDogContactTypeVCDelegate, DogsAddContactVCDelegate, DogsAddDogManagerViewDelegate, UIGestureRecognizerDelegate {
     // MARK: - UIImagePickerControllerDelegate
-    
+
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
         if let dogIcon = DogIconManager.processDogIcon(info: info) {
-            dogIconButton.setTitle(nil, for: .normal)
-            dogIconButton.setImage(dogIcon, for: .normal)
+            managerView.setDogIcon(dogIcon)
         }
-        
+
         picker.dismiss(animated: true)
     }
-    
-    // MARK: - UITextFieldDelegate
-    
-    func textFieldShouldReturn(_: UITextField) -> Bool {
-        if !(dogNameTextField.text ?? "").isEmpty {
-            dogNameTextField.errorMessage = nil
-        }
-        dismissKeyboard()
-        return false
-    }
-    
-    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
-        if !string.isEmpty {
-            dogNameTextField.errorMessage = nil
-        }
-        // attempt to read the range they are trying to change
-        guard let currentText = textField.text, let stringRange = Range(range, in: currentText) else {
-            return true
-        }
-        
-        // add their new text to the existing text
-        let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
-        
-        // make sure the result is under the defined character limit
-        return updatedText.count <= Constant.Length.Dog.name
-    }
-    
+
     // MARK: - UIGestureRecognizerDelegate
-    
+
     func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
         return true
     }
@@ -87,9 +61,12 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     func didRemoveReminder(sender _: Sender, dogUUID _: UUID?, reminderUUID: UUID) {
         remindersView.didRemoveReminder(reminderUUID: reminderUUID)
     }
-    
+
     func didUpdateReminderCount() {
-        updateSegmentedControlTitles()
+        managerView.updateCounts(
+            reminderCount: remindersView.dogReminders.dogReminders.count,
+            automationCount: triggersView.dogTriggers.dogTriggers.count
+        )
     }
     
     // MARK: - DogsAddTriggerVCDelegate
@@ -105,9 +82,12 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     func didRemoveTrigger(sender _: Sender, dogUUID _: UUID?, triggerUUID: UUID) {
         triggersView.didRemoveTrigger(triggerUUID: triggerUUID)
     }
-    
+
     func didUpdateTriggerCount() {
-        updateSegmentedControlTitles()
+        managerView.updateCounts(
+            reminderCount: remindersView.dogReminders.dogReminders.count,
+            automationCount: triggersView.dogTriggers.dogTriggers.count
+        )
     }
     
     // MARK: - DogsAddDogContactViewDelegate
@@ -126,24 +106,60 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     }
     
     func didUpdateContactCount() {
-        updateSegmentedControlTitles()
+        managerView.updateCounts(
+            reminderCount: remindersView.dogReminders.dogReminders.count,
+            automationCount: triggersView.dogTriggers.dogTriggers.count
+        )
     }
     
     // MARK: - DogsAddContactVCDelegate
     
     func didAddContact(sender _: Sender, dogUUID _: UUID?, contact: DogContact) {
         contactsView.didAddContact(contact: contact)
-        updateSegmentedControlTitles()
+        managerView.updateCounts(
+            reminderCount: remindersView.dogReminders.dogReminders.count,
+            automationCount: triggersView.dogTriggers.dogTriggers.count
+        )
     }
     
     func didUpdateContact(sender _: Sender, dogUUID _: UUID?, contact: DogContact) {
         contactsView.didUpdateContact(contact: contact)
-        updateSegmentedControlTitles()
+        managerView.updateCounts(
+            reminderCount: remindersView.dogReminders.dogReminders.count,
+            automationCount: triggersView.dogTriggers.dogTriggers.count
+        )
     }
     
     func didRemoveContact(sender _: Sender, dogUUID _: UUID?, contactUUID: UUID) {
         contactsView.didRemoveContact(contactUUID: contactUUID)
-        updateSegmentedControlTitles()
+        managerView.updateCounts(
+            reminderCount: remindersView.dogReminders.dogReminders.count,
+            automationCount: triggersView.dogTriggers.dogTriggers.count
+        )
+    }
+
+    // MARK: - DogsAddDogManagerViewDelegate
+
+    func didTapDogIcon() {
+        PresentationManager.enqueueViewController(DogIconManager.pickDogIconAlertController)
+    }
+
+    func didSelectInfo() {
+        presentSection(title: "Info", view: contactsView)
+    }
+
+    func didSelectReminders() {
+        presentSection(title: "Reminders", view: remindersView)
+    }
+
+    func didSelectAutomations() {
+        presentSection(title: "Automations", view: triggersView)
+    }
+
+    private func presentSection(title: String, view: HoundView) {
+        let vc = DogsAddDogSectionVC()
+        vc.setup(title: title, managerView: view)
+        PresentationManager.enqueueViewController(vc)
     }
     
     // MARK: - Elements
@@ -157,98 +173,17 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         return view
     }()
     
-    private lazy var dogNameTextField: HoundTextField = {
-        let textField = HoundTextField(huggingPriority: 290, compressionResistancePriority: 290)
-        textField.delegate = self
-
-        textField.placeholder = "Enter your dog's name..."
-        textField.shouldInsetText = true
-        textField.backgroundColor = UIColor.systemBackground
-
-        textField.applyStyle(.borderThinGray)
-        textField.clearsOnBeginEditing = false
-        textField.autocapitalizationType = .words
-        textField.textContentType = .name
-
-        return textField
-    }()
     
-    private lazy var dogIconButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 290, compressionResistancePriority: 290)
-        
-        button.setTitle("Choose", for: .normal)
-        button.setTitleColor(.placeholderText, for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
-        
-        button.backgroundColor = UIColor.systemBackground
-        
-        button.applyStyle(.borderThinGray)
-        
-        button.addTarget(self, action: #selector(didTouchUpInsideDogIcon), for: .touchUpInside)
-        
-        return button
-    }()
-    
-    private enum SegmentedControlSection: Int, CaseIterable {
-        case info
-        case reminders
-        case triggers
-        
-        var title: String {
-            switch self {
-            case .info: return "Info"
-            case .reminders: return "Reminders"
-            case .triggers: return "Automations"
-            }
-        }
-        
-        static func index(of section: SegmentedControlSection) -> Int { section.rawValue }
-    }
-    
-    private lazy var segmentedControl: HoundSegmentedControl = {
-        let segmentedControl = HoundSegmentedControl()
-        segmentedControl.selectedSegmentTintColor = UIColor.systemBlue
-        for (index, section) in SegmentedControlSection.allCases.enumerated() {
-            segmentedControl.insertSegment(withTitle: section.title, at: index, animated: false)
-        }
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: Constant.Visual.Font.emphasizedPrimaryRegularLabel,
-            .foregroundColor: UIColor.systemBackground
-        ]
-        segmentedControl.setTitleTextAttributes(attributes, for: .normal)
-        segmentedControl.backgroundColor = UIColor.systemGray4
-        
-        segmentedControl.selectedSegmentIndex = SegmentedControlSection.info.rawValue
-        segmentedControl.apportionsSegmentWidthsByContent = true
-        
-        segmentedControl.addTarget(self, action: #selector(didUpdateSegment), for: .valueChanged)
-        return segmentedControl
-    }()
-    
-    private lazy var contactsView: DogsAddDogContactView = {
-        let view = DogsAddDogContactView()
-        view.isHidden = segmentedControl.selectedSegmentIndex != SegmentedControlSection.info.rawValue
+    private let managerView: DogsAddDogManagerView = {
+        let view = DogsAddDogManagerView()
         return view
     }()
-    
-    private lazy var remindersView: DogsAddDogRemindersView = {
-        let view = DogsAddDogRemindersView()
-        view.isHidden = segmentedControl.selectedSegmentIndex != SegmentedControlSection.reminders.rawValue
-        return view
-    }()
-    
-    private lazy var triggersView: DogsAddDogTriggersView = {
-        let view = DogsAddDogTriggersView()
-        view.isHidden = segmentedControl.selectedSegmentIndex != SegmentedControlSection.triggers.rawValue
-        return view
-    }()
-    
-    private lazy var tableViewsStack: HoundStackView = {
-        let stack = HoundStackView(arrangedSubviews: [contactsView, remindersView, triggersView])
-        stack.axis = .vertical
-        stack.spacing = Constant.Constraint.Spacing.contentIntraVert
-        return stack
-    }()
+
+    private let contactsView: DogsAddDogContactView = DogsAddDogContactView()
+
+    private let remindersView: DogsAddDogRemindersView = DogsAddDogRemindersView()
+
+    private let triggersView: DogsAddDogTriggersView = DogsAddDogTriggersView()
     
     private lazy var saveDogButton: HoundButton = {
         let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
@@ -270,16 +205,12 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         return button
     }()
     
-    @objc private func didTouchUpInsideDogIcon(_: Any) {
-        PresentationManager.enqueueViewController(DogIconManager.pickDogIconAlertController)
-    }
-    
     @objc private func didTouchUpInsideRemoveDog(_: Any) {
         guard let dogToUpdate = dogToUpdate else { return }
-        
+
         let removeDogConfirmation = HoundAlertController(
-            title: "Delete \(dogNameTextField.text ?? dogToUpdate.dogName)",
-            message: "Are you sure you want to delete \(dogNameTextField.text ?? dogToUpdate.dogName)? All of its logs, reminders, and automations will also be deleted."
+            title: "Delete \(managerView.dogName ?? dogToUpdate.dogName)",
+            message: "Are you sure you want to delete \(managerView.dogName ?? dogToUpdate.dogName)? All of its logs, reminders, and automations will also be deleted."
         )
         
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
@@ -315,22 +246,16 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         PresentationManager.enqueueViewController(removeDogConfirmation)
     }
     
-    @objc private func didUpdateSegment(_ sender: HoundSegmentedControl) {
-        contactsView.isHidden = sender.selectedSegmentIndex != SegmentedControlSection.info.rawValue
-        remindersView.isHidden = sender.selectedSegmentIndex != SegmentedControlSection.reminders.rawValue
-        triggersView.isHidden = sender.selectedSegmentIndex != SegmentedControlSection.triggers.rawValue
-    }
-    
     // When the add button is tapped, runs a series of checks. Makes sure the name and description of the dog is valid, and if so then passes information up chain of view controllers to DogsVC.
     @objc private func didTouchUpInsideSaveDog(_: Any) {
         let dogToCreateOrUpdate = dogToUpdate ?? Dog()
-        guard dogToCreateOrUpdate.changeDogName(dogName: dogNameTextField.text) else {
+        guard dogToCreateOrUpdate.changeDogName(dogName: managerView.dogName) else {
             HapticsManager.notification(.error)
-            dogNameTextField.errorMessage = Constant.Error.DogError.dogNameMissing
+            managerView.setDogNameError(Constant.Error.DogError.dogNameMissing)
             return
         }
-        
-        dogToCreateOrUpdate.dogIcon = dogIconButton.imageView?.image
+
+        dogToCreateOrUpdate.dogIcon = managerView.dogIcon
         
         contactsView.updateDogPropertiesFromFields()
         dogToCreateOrUpdate.dogBirthday = contactsView.dogBirthday
@@ -685,10 +610,10 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     private var initialDogIcon: UIImage?
     
     var didUpdateInitialValues: Bool {
-        if dogNameTextField.text != initialDogName {
+        if managerView.dogName != initialDogName {
             return true
         }
-        if let image = dogIconButton.imageView?.image, image != initialDogIcon {
+        if managerView.dogIcon != initialDogIcon {
             return true
         }
         
@@ -751,39 +676,27 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         self.delegate = delegate
         self.dogManager = dogManager
         self.dogToUpdate = dogToUpdate
-        
+
         editPageHeaderView.setTitle(dogToUpdate == nil ? "Create Dog" : "Edit Dog")
         editPageHeaderView.isTrailingButtonEnabled = dogToUpdate != nil
-        
-        dogNameTextField.text = dogToUpdate?.dogName
-        initialDogName = dogToUpdate?.dogName
-        
-        if let dogIcon = dogToUpdate?.dogIcon {
-            dogIconButton.setTitle(nil, for: .normal)
-            dogIconButton.setImage(dogIcon, for: .normal)
-        }
-        initialDogIcon = dogToUpdate?.dogIcon
-        
+
         contactsView.setup(delegate: self, dog: dogToUpdate)
         remindersView.setup(delegate: self, dogReminders: dogToUpdate?.dogReminders)
         triggersView.setup(delegate: self, dogTriggers: dogToUpdate?.dogTriggers)
-        
-        updateSegmentedControlTitles()
+
+        managerView.setup(
+            delegate: self,
+            dogName: dogToUpdate?.dogName,
+            dogIcon: dogToUpdate?.dogIcon,
+            reminderCount: remindersView.dogReminders.dogReminders.count,
+            automationCount: triggersView.dogTriggers.dogTriggers.count
+        )
+
+        initialDogName = dogToUpdate?.dogName
+        initialDogIcon = dogToUpdate?.dogIcon
     }
     
     // MARK: - Functions
-    
-    private func updateSegmentedControlTitles() {
-        segmentedControl.setTitle("Info", forSegmentAt: SegmentedControlSection.info.rawValue)
-        segmentedControl.setTitle(
-            "Reminders (\(remindersView.dogReminders.dogReminders.count))",
-            forSegmentAt: SegmentedControlSection.reminders.rawValue
-        )
-        segmentedControl.setTitle(
-            "Automations (\(triggersView.dogTriggers.dogTriggers.count))",
-            forSegmentAt: SegmentedControlSection.triggers.rawValue
-        )
-    }
     
     // MARK: - Setup Elements
     
@@ -791,75 +704,41 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         super.addSubViews()
         view.addSubview(saveDogButton)
         view.addSubview(backButton)
-        
+
         containerView.addSubview(editPageHeaderView)
-        containerView.addSubview(dogIconButton)
-        containerView.addSubview(dogNameTextField)
-        containerView.addSubview(segmentedControl)
-        containerView.addSubview(tableViewsStack)
+        containerView.addSubview(managerView)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
-        // editPageHeaderView
-        NSLayoutConstraint.activate([
-            editPageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor),
-            editPageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            editPageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
-        ])
-        
-        // dogIconButton
-        NSLayoutConstraint.activate([
-            dogIconButton.topAnchor.constraint(equalTo: editPageHeaderView.bottomAnchor),
-            dogIconButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            dogIconButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier, relativeToWidthOf: view),
-            dogIconButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight),
-            dogIconButton.createSquareAspectRatio()
-        ])
-        
-        // dogNameTextField
-        NSLayoutConstraint.activate([
-            dogNameTextField.leadingAnchor.constraint(equalTo: dogIconButton.trailingAnchor, constant: Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            dogNameTextField.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            dogNameTextField.centerYAnchor.constraint(equalTo: dogIconButton.centerYAnchor),
-            dogNameTextField.createHeightMultiplier(Constant.Constraint.Input.textFieldHeightMultiplier, relativeToWidthOf: view),
-            dogNameTextField.createMaxHeight(Constant.Constraint.Input.textFieldMaxHeight)
-        ])
-        
-        // segmentedControl
-        NSLayoutConstraint.activate([
-            segmentedControl.topAnchor.constraint(equalTo: dogIconButton.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            segmentedControl.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset / 2.0),
-            segmentedControl.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset / 2.0),
-            segmentedControl.createHeightMultiplier(Constant.Constraint.Input.segmentedHeightMultiplier, relativeToWidthOf: view),
-            segmentedControl.createMaxHeight(Constant.Constraint.Input.segmentedMaxHeight)
-        ])
-        
-        // tableViewsStack
-        NSLayoutConstraint.activate([
-            tableViewsStack.topAnchor.constraint(equalTo: segmentedControl.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            tableViewsStack.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
-            tableViewsStack.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            tableViewsStack.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
-        ])
-        
-        // saveLogButton
-        NSLayoutConstraint.activate([
-            saveDogButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
-            saveDogButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            saveDogButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier, relativeToWidthOf: view),
-            saveDogButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight),
-            saveDogButton.createSquareAspectRatio()
-        ])
-        
-        // backButton
-        NSLayoutConstraint.activate([
-            backButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
-            backButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            backButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier, relativeToWidthOf: view),
-            backButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight),
-            backButton.createSquareAspectRatio()
-        ])
+
+        editPageHeaderView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top)
+            make.leading.equalTo(containerView.snp.leading)
+            make.trailing.equalTo(containerView.snp.trailing)
+        }
+
+        managerView.snp.makeConstraints { make in
+            make.top.equalTo(editPageHeaderView.snp.bottom)
+            make.leading.equalTo(containerView.snp.leading)
+            make.trailing.equalTo(containerView.snp.trailing)
+            make.bottom.equalTo(containerView.snp.bottom)
+        }
+
+        saveDogButton.snp.makeConstraints { make in
+            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.largeHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+            make.width.equalTo(saveDogButton.snp.height)
+        }
+
+        backButton.snp.makeConstraints { make in
+            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.largeHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+            make.width.equalTo(backButton.snp.height)
+        }
     }
 }
