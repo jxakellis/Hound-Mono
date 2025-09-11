@@ -49,7 +49,7 @@ END//
 DELIMITER ;
 
 -- Table defining available dog contact types and field configuration
-CREATE TABLE dogContactTypes (
+CREATE TABLE dogContactType (
   contactTypeId bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   internalValue varchar(32) NOT NULL,
   readableValue varchar(64) NOT NULL,
@@ -62,8 +62,8 @@ CREATE TABLE dogContactTypes (
   PRIMARY KEY (contactTypeId),
   UNIQUE KEY dct_UN_internalValue (internalValue)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
-INSERT INTO dogContactTypes (internalValue, readableValue, policyNumberEnabled)
+  
+INSERT INTO dogContactType (internalValue, readableValue, policyNumberEnabled)
 VALUES ('insurance','Insurance',1),
        ('vet','Vet',0),
        ('groomer','Groomer',0),
@@ -76,11 +76,10 @@ ALTER TABLE dogContacts
 ALTER TABLE dogContacts
   DROP COLUMN contactType,
   CHANGE COLUMN contactTypeTemp contactType bigint(20) unsigned NOT NULL,
-  ADD CONSTRAINT dc_FK_contactType_dogContactTypes FOREIGN KEY (contactType) REFERENCES dogContactTypes (contactTypeId) ON DELETE RESTRICT ON UPDATE CASCADE;
+  ADD CONSTRAINT dc_FK_contactType_dogContactType FOREIGN KEY (contactType) REFERENCES dogContactType (contactTypeId) ON DELETE RESTRICT ON UPDATE CASCADE;
  
 ALTER TABLE dogContacts
   CHANGE COLUMN contactType contactTypeId bigint(20) unsigned NOT NULL,
-  DROP FOREIGN KEY dc_FK_contactType_dogContactTypes,
-  ADD CONSTRAINT dc_FK_contactTypeId_dogContactTypes FOREIGN KEY (contactTypeId) REFERENCES dogContactTypes (contactTypeId) ON UPDATE CASCADE;
-
+  DROP FOREIGN KEY dc_FK_contactType_dogContactType,
+  ADD CONSTRAINT dc_FK_contactTypeId_dogContactType FOREIGN KEY (contactTypeId) REFERENCES dogContactType (contactTypeId) ON UPDATE CASCADE;
  

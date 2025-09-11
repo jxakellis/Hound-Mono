@@ -469,13 +469,13 @@ INSERT INTO `logAttributeType` VALUES
 UNLOCK TABLES;
 
 --
--- Table structure for table `dogContactTypes`
+-- Table structure for table `dogContactType`
 --
 
-DROP TABLE IF EXISTS `dogContactTypes`;
+DROP TABLE IF EXISTS `dogContactType`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `dogContactTypes` (
+CREATE TABLE `dogContactType` (
   `contactTypeId` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `internalValue` varchar(32) NOT NULL,
   `readableValue` varchar(64) NOT NULL,
@@ -491,17 +491,17 @@ CREATE TABLE `dogContactTypes` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data for table `dogContactTypes`
+-- Dumping data for table `dogContactType`
 --
 
-LOCK TABLES `dogContactTypes` WRITE;
-/*!40000 ALTER TABLE `dogContactTypes` DISABLE KEYS */;
-INSERT INTO `dogContactTypes` VALUES
+LOCK TABLES `dogContactType` WRITE;
+/*!40000 ALTER TABLE `dogContactType` DISABLE KEYS */;
+INSERT INTO `dogContactType` VALUES
 (1,'insurance','Insurance',1,1,1,1,0,1),
 (2,'vet','Vet',0,1,1,1,0,1),
 (3,'groomer','Groomer',0,1,1,1,0,1),
 (4,'sitter','Sitter',0,1,1,1,0,1);
-/*!40000 ALTER TABLE `dogContactTypes` ENABLE KEYS */;
+/*!40000 ALTER TABLE `dogContactType` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
