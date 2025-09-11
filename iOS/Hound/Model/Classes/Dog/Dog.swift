@@ -151,8 +151,8 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             // lhs has a dogId but rhs doesn't. lhs should come first
             return true
         }
-        
-        return lhsDogId <= rhsDogId
+
+        return lhsDogId < rhsDogId
     }
     
     // MARK: - Properties

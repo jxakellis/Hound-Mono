@@ -15,7 +15,7 @@ enum ReminderAction: CaseIterable, Comparable {
         let lhsIndex = ReminderAction.allCases.firstIndex(of: lhs) ?? .max
         let rhsIndex = ReminderAction.allCases.firstIndex(of: rhs) ?? .max
 
-        return lhsIndex <= rhsIndex
+        return lhsIndex < rhsIndex
     }
 
     // MARK: - Main

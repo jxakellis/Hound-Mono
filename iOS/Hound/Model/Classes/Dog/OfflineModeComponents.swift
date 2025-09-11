@@ -12,10 +12,11 @@ final class OfflineModeComponents: NSObject, NSCoding, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
-        return OfflineModeComponents(
-            initialAttemptedSyncDate: initialAttemptedSyncDate,
-            initialCreationDate: initialCreationDate
-        )
+        let copy = OfflineModeComponents()
+        // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
+        copy.initialAttemptedSyncDate = initialAttemptedSyncDate
+        copy.initialCreationDate = initialCreationDate
+        return copy
     }
 
     // MARK: - NSCoding

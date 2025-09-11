@@ -208,12 +208,12 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         case let (lhsId, rhsId) where lhsId == nil && rhsId == nil: break
         case let (lhsId, _) where lhsId == nil: return false
         case let (_, rhsId) where rhsId == nil: return true
-        case let (lhsId, rhsId) where lhsId! <= rhsId!: return true // swiftlint:disable:this force_unwrapping
+        case let (lhsId, rhsId) where lhsId! < rhsId!: return true // swiftlint:disable:this force_unwrapping
         default: break
         }
         
         // If all else fails, compare triggerUUID
-        return lhs.triggerUUID.uuidString <= rhs.triggerUUID.uuidString
+        return lhs.triggerUUID.uuidString < rhs.triggerUUID.uuidString
     }
     
     // MARK: - Properties

@@ -27,6 +27,7 @@ final class TriggerActivation: NSObject, NSCoding, NSCopying, Comparable {
     }
 
     func encode(with aCoder: NSCoder) {
+        // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of errors will happen that results in a completely default dog being decoded.
         aCoder.encodeRigid(activationDate, forKey: Constant.Key.activationDate.rawValue)
     }
 

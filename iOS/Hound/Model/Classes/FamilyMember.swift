@@ -54,7 +54,7 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
 
         if lhsName.isEmpty && rhsName.isEmpty {
             // Both names are blank, use userId to determine order
-            return lhs.userId <= rhs.userId
+            return lhs.userId < rhs.userId
         }
         // we know one of OR both of the lhsName and rhsName are != nil &&.isEmpty == false
         else if lhsName.isEmpty {
@@ -68,7 +68,7 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
 
         // Neither names are empty
         // "Bella" would come before "Zach"
-        return lhsName <= rhsName
+        return lhsName < rhsName
     }
 
     // MARK: - Properties
