@@ -14,10 +14,10 @@ type GlobalTypes = {
     mappingLogActionTypeReminderActionType: MappingLogActionTypeReminderActionTypeRow[]
     logUnitType: LogUnitTypeRow[]
     mappingLogActionTypeLogUnitType: MappingLogActionTypeLogUnitTypeRow[]
-    logAttributeType: LogAttributeTypeRow[];
-    logAttributeOption: LogAttributeOptionRow[];
-    mappingLogActionTypeLogAttributeType: MappingLogActionTypeLogAttributeTypeRow[];
-    dogContactType: DogContactTypeRow[];
+    logAttributeType: LogAttributeTypeRow[]
+    logAttributeOption: LogAttributeOptionRow[]
+    mappingLogActionTypeLogAttributeType: MappingLogActionTypeLogAttributeTypeRow[]
+    dogContactType: DogContactTypeRow[]
 };
 
 export { type GlobalTypes };

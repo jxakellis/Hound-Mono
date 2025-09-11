@@ -28,7 +28,6 @@ interface CacheStore {
     [CACHE_KEYS.MAPPING_LOG_ACTION_REMINDER_ACTION_TYPES]: MappingLogActionTypeReminderActionTypeRow[];
     [CACHE_KEYS.LOG_UNIT_TYPES]: LogUnitTypeRow[];
     [CACHE_KEYS.MAPPING_LOG_ACTION_LOG_UNIT_TYPES]: MappingLogActionTypeLogUnitTypeRow[];
-    [CACHE_KEYS.LOG_ACTION_TYPES]: LogActionTypeRow[];
     [CACHE_KEYS.LOG_ATTRIBUTE_TYPES]: LogAttributeTypeRow[];
     [CACHE_KEYS.LOG_ATTRIBUTE_OPTIONS]: LogAttributeOptionRow[];
     [CACHE_KEYS.MAPPING_LOG_ACTION_LOG_ATTRIBUTE_TYPES]: MappingLogActionTypeLogAttributeTypeRow[];

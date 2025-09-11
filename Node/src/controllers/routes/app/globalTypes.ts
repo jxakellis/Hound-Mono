@@ -5,11 +5,11 @@ import type { GlobalTypes } from '../../../main/types/GlobalTypes.js';
 import { getAllLogActionTypes } from '../../get/types/getLogActionType.js';
 import { getAllReminderActionTypes } from '../../get/types/getReminderActionType.js';
 import { getAllMappingLogActionTypeReminderActionType } from '../../get/types/getMappingLogActionTypeReminderActionType.js';
-import { getAllLogUnitTypes } from '../../../controllers/get/types/getLogUnitType.js';
-import { getAllMappingLogActionTypeLogUnitType } from '../../../controllers/get/types/getMappingLogActionTypeLogUnitType.js';
-import { getAllLogAttributeTypes } from '../../../controllers/get/types/getLogAttributeType.js';
-import { getAllLogAttributeOptions } from '../../../controllers/get/types/getLogAttributeOption.js';
-import { getAllMappingLogActionTypeLogAttributeType } from '../../../controllers/get/types/getMappingLogActionTypeLogAttributeType.js';
+import { getAllLogUnitTypes } from '../../get/types/getLogUnitType.js';
+import { getAllMappingLogActionTypeLogUnitType } from '../../get/types/getMappingLogActionTypeLogUnitType.js';
+import { getAllLogAttributeTypes } from '../../get/types/getLogAttributeType.js';
+import { getAllLogAttributeOptions } from '../../get/types/getLogAttributeOption.js';
+import { getAllMappingLogActionTypeLogAttributeType } from '../../get/types/getMappingLogActionTypeLogAttributeType.js';
 import { getAllDogContactTypes } from '../../get/types/getDogContactType.js';
 
 async function getGlobalTypes(req: express.Request, res: express.Response): Promise<void> {
