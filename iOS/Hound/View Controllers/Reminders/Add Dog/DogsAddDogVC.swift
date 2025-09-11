@@ -118,11 +118,6 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
             vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogToUpdate?.dogUUID, contactType: contactType, contactToUpdate: nil)
             PresentationManager.enqueueViewController(vc)
         }
-        else if contacts.count == 1, let contact = contacts.first {
-            let vc = DogsAddContactVC()
-            vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogToUpdate?.dogUUID, contactType: contactType, contactToUpdate: contact)
-            PresentationManager.enqueueViewController(vc)
-        }
         else {
             let vc = DogsAddDogContactTypeVC()
             vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogToUpdate?.dogUUID, contactType: contactType, contacts: contacts)
@@ -284,7 +279,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         
         let removeDogConfirmation = HoundAlertController(
             title: "Delete \(dogNameTextField.text ?? dogToUpdate.dogName)",
-            message: "Are you sure you want to delete \(dogNameTextField.text ?? dogToUpdate.dogName)? All logs, reminders, and automations for this dog will also be deleted."
+            message: "Are you sure you want to delete \(dogNameTextField.text ?? dogToUpdate.dogName)? All of its logs, reminders, and automations will also be deleted."
         )
         
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
