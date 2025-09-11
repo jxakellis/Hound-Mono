@@ -12,7 +12,7 @@ protocol DogsAddDogVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
-final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, DogsAddReminderVCDelegate, DogsAddTriggerVCDelegate, DogsAddDogRemindersViewDelegate, DogsAddDogTriggersViewDelegate {
+final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, DogsAddReminderVCDelegate, DogsAddTriggerVCDelegate, DogsAddDogRemindersViewDelegate, DogsAddDogTriggersViewDelegate, DogsAddDogContactViewDelegate, DogsAddContactVCDelegate {
     // MARK: - UIImagePickerControllerDelegate
 
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
@@ -110,6 +110,35 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         updateSegmentedControlTitles()
     }
 
+    // MARK: - DogsAddDogContactViewDelegate
+
+    func shouldOpenContactType(contactType: DogContactType, contacts: [DogContact]) {
+        let vc = DogsAddContactVC()
+        vc.setup(delegate: self, dogUUID: dogToUpdate?.dogUUID, contactType: contactType, contactToUpdate: contacts.first)
+        PresentationManager.enqueueViewController(vc)
+    }
+
+    func didUpdateContactCount() {
+        updateSegmentedControlTitles()
+    }
+
+    // MARK: - DogsAddContactVCDelegate
+
+    func didAddContact(sender _: Sender, dogUUID _: UUID?, contact: DogContact) {
+        contactsView.didAddContact(contact: contact)
+        updateSegmentedControlTitles()
+    }
+
+    func didUpdateContact(sender _: Sender, dogUUID _: UUID?, contact: DogContact) {
+        contactsView.didUpdateContact(contact: contact)
+        updateSegmentedControlTitles()
+    }
+
+    func didRemoveContact(sender _: Sender, dogUUID _: UUID?, contactUUID: UUID) {
+        contactsView.didRemoveContact(contactUUID: contactUUID)
+        updateSegmentedControlTitles()
+    }
+
     // MARK: - Elements
 
     private lazy var editPageHeaderView: HoundEditPageHeaderView = {
@@ -151,11 +180,13 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     }()
 
     private enum SegmentedControlSection: Int, CaseIterable {
+        case info
         case reminders
         case triggers
 
         var title: String {
             switch self {
+            case .info: return "Info"
             case .reminders: return "Reminders"
             case .triggers: return "Automations"
             }
@@ -177,11 +208,17 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         segmentedControl.setTitleTextAttributes(attributes, for: .normal)
         segmentedControl.backgroundColor = UIColor.systemGray4
 
-        segmentedControl.selectedSegmentIndex = SegmentedControlSection.reminders.rawValue
+        segmentedControl.selectedSegmentIndex = SegmentedControlSection.info.rawValue
         segmentedControl.apportionsSegmentWidthsByContent = false
 
         segmentedControl.addTarget(self, action: #selector(didUpdateSegment), for: .valueChanged)
         return segmentedControl
+    }()
+
+    private lazy var contactsView: DogsAddDogContactView = {
+        let view = DogsAddDogContactView()
+        view.isHidden = segmentedControl.selectedSegmentIndex != SegmentedControlSection.info.rawValue
+        return view
     }()
 
     private lazy var remindersView: DogsAddDogRemindersView = {
@@ -197,7 +234,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     }()
 
     private lazy var tableViewsStack: HoundStackView = {
-        let stack = HoundStackView(arrangedSubviews: [remindersView, triggersView])
+        let stack = HoundStackView(arrangedSubviews: [contactsView, remindersView, triggersView])
         stack.axis = .vertical
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
@@ -269,6 +306,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     }
 
     @objc private func didUpdateSegment(_ sender: HoundSegmentedControl) {
+        contactsView.isHidden = sender.selectedSegmentIndex != SegmentedControlSection.info.rawValue
         remindersView.isHidden = sender.selectedSegmentIndex != SegmentedControlSection.reminders.rawValue
         triggersView.isHidden = sender.selectedSegmentIndex != SegmentedControlSection.triggers.rawValue
     }
@@ -284,16 +322,24 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
 
         dogToCreateOrUpdate.dogIcon = dogIconButton.imageView?.image
 
+        contactsView.updateDogPropertiesFromFields()
+        dogToCreateOrUpdate.dogBirthday = contactsView.dogBirthday
+        dogToCreateOrUpdate.dogSex = contactsView.dogSex
+        dogToCreateOrUpdate.dogMicrochip = contactsView.dogMicrochip
+
         saveDogButton.isLoading = true
 
         let initialReminders = remindersView.initialReminders.dogReminders
         let initialTriggers = triggersView.initialTriggers.dogTriggers
+        let initialContacts = contactsView.initialContacts.dogContacts
 
         let currentReminders = remindersView.dogReminders.dogReminders
         let currentTriggers = triggersView.dogTriggers.dogTriggers
+        let currentContacts = contactsView.dogContacts.dogContacts
 
         let remindersToCreate = currentReminders.filter { $0.reminderId == nil }
         let triggersToCreate = currentTriggers.filter { $0.triggerId == nil }
+        let contactsToCreate = currentContacts.filter { $0.contactId == nil }
 
         for reminder in remindersToCreate {
             reminder.resetForNextAlarm()
@@ -322,6 +368,11 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
             }
             return currentTrigger != initialTrigger
         }
+        let contactsToUpdate = currentContacts.filter { contact in
+            guard contact.contactId != nil else { return false }
+            guard let initialContact = initialContacts.first(where: { $0.contactUUID == contact.contactUUID }) else { return false }
+            return contact != initialContact
+        }
         for reminderToUpdate in remindersToUpdate {
             // updated reminder could have had its timing updating, so resetForNextAlarm to clear skippedDate, snoozing, etc.
             reminderToUpdate.resetForNextAlarm()
@@ -341,6 +392,10 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
             }
             return currentTriggers.contains(where: { $0.triggerUUID == initialTrigger.triggerUUID }) == false
         }
+        let contactsToDelete = initialContacts.filter { initialContact in
+            guard initialContact.contactId != nil else { return false }
+            return currentContacts.contains(where: { $0.contactUUID == initialContact.contactUUID }) == false
+        }
 
         guard dogToUpdate != nil else {
             DogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dog: dogToCreateOrUpdate) { createdDog, responseStatusDogCreate, _ in
@@ -356,6 +411,9 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
                     numTasks += 1
                 }
                 if triggersToCreate.count >= 1 {
+                    numTasks += 1
+                }
+                if contactsToCreate.count >= 1 {
                     numTasks += 1
                 }
 
@@ -403,6 +461,15 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
                         completionTracker.completedTask()
                     }
                 }
+                if contactsToCreate.count >= 1 {
+                    DogContactRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: createdDog.dogUUID, dogContacts: contactsToCreate) { createdContacts, responseStatusContactCreate, _ in
+                        guard responseStatusContactCreate != .failureResponse else {
+                            return
+                        }
+                        createdDog.dogContacts.addContacts(contacts: createdContacts)
+                        completionTracker.completedTask()
+                    }
+                }
             }
             return
         }
@@ -425,6 +492,15 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
                 numberOfTasks += 1
             }
             if triggersToDelete.count >= 1 {
+                numberOfTasks += 1
+            }
+            if contactsToCreate.count >= 1 {
+                numberOfTasks += 1
+            }
+            if contactsToUpdate.count >= 1 {
+                numberOfTasks += 1
+            }
+            if contactsToDelete.count >= 1 {
                 numberOfTasks += 1
             }
             return numberOfTasks
@@ -476,6 +552,16 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
                     completionTracker.completedTask()
                 }
             }
+            if contactsToCreate.count >= 1 {
+                DogContactRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: updatedDog.dogUUID, dogContacts: contactsToCreate) { createdContacts, responseStatusContactCreate, _ in
+                    guard responseStatusContactCreate != .failureResponse else {
+                        completionTracker.failedTask()
+                        return
+                    }
+                    updatedDog.dogContacts.addContacts(contacts: createdContacts)
+                    completionTracker.completedTask()
+                }
+            }
 
             if remindersToUpdate.count >= 1 {
                 RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: updatedDog.dogUUID, dogReminders: remindersToUpdate) { updatedReminders, responseStatusReminderUpdate, _ in
@@ -494,6 +580,16 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
                         return
                     }
                     updatedDog.dogTriggers.addTriggers(dogTriggers: updatedTriggers)
+                    completionTracker.completedTask()
+                }
+            }
+            if contactsToUpdate.count >= 1 {
+                DogContactRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: updatedDog.dogUUID, dogContacts: contactsToUpdate) { updatedContacts, responseStatusContactUpdate, _ in
+                    guard responseStatusContactUpdate != .failureResponse else {
+                        completionTracker.failedTask()
+                        return
+                    }
+                    updatedDog.dogContacts.addContacts(contacts: updatedContacts)
                     completionTracker.completedTask()
                 }
             }
@@ -530,6 +626,24 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
                     }
                     for triggerToDelete in triggersToDelete {
                         updatedDog.dogTriggers.removeTrigger(triggerUUID: triggerToDelete.triggerUUID)
+                    }
+                    completionTracker.completedTask()
+                }
+            }
+            if contactsToDelete.count >= 1 {
+                DogContactRequest.delete(
+                    errorAlert: .automaticallyAlertOnlyForFailure,
+                    dogUUID: updatedDog.dogUUID,
+                    contactUUIDs: contactsToDelete.map { contact in
+                        contact.contactUUID
+                    }
+                ) { responseStatusContactDelete, _ in
+                    guard responseStatusContactDelete != .failureResponse else {
+                        completionTracker.failedTask()
+                        return
+                    }
+                    for contactToDelete in contactsToDelete {
+                        updatedDog.dogContacts.removeContact(contactUUID: contactToDelete.contactUUID)
                     }
                     completionTracker.completedTask()
                 }
@@ -571,6 +685,9 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
             return true
         }
         if triggersView.didUpdateInitialValues {
+            return true
+        }
+        if contactsView.didUpdateInitialValues {
             return true
         }
 
@@ -636,6 +753,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         }
         initialDogIcon = dogToUpdate?.dogIcon
 
+        contactsView.setup(delegate: self, dog: dogToUpdate)
         remindersView.setup(delegate: self, dogReminders: dogToUpdate?.dogReminders)
         triggersView.setup(delegate: self, dogTriggers: dogToUpdate?.dogTriggers)
 
@@ -645,6 +763,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     // MARK: - Functions
 
     private func updateSegmentedControlTitles() {
+        segmentedControl.setTitle("Info", forSegmentAt: SegmentedControlSection.info.rawValue)
         segmentedControl.setTitle("Reminders (\(remindersView.dogReminders.dogReminders.count))", forSegmentAt: SegmentedControlSection.reminders.rawValue)
         segmentedControl.setTitle("Automations (\(triggersView.dogTriggers.dogTriggers.count))", forSegmentAt: SegmentedControlSection.triggers.rawValue)
     }

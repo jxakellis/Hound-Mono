@@ -1,0 +1,168 @@
+//
+//  DogsAddContactVC.swift
+//  Hound
+//
+//  Created by Jonathan Xakellis on 9/10/25.
+//  Copyright © 2025 Jonathan Xakellis. All rights reserved.
+//
+
+import UIKit
+
+protocol DogsAddContactVCDelegate: AnyObject {
+    func didAddContact(sender: Sender, dogUUID: UUID?, contact: DogContact)
+    func didUpdateContact(sender: Sender, dogUUID: UUID?, contact: DogContact)
+    func didRemoveContact(sender: Sender, dogUUID: UUID?, contactUUID: UUID)
+}
+
+final class DogsAddContactVC: HoundScrollViewController {
+    // MARK: - Elements
+    
+    private lazy var editPageHeaderView: HoundEditPageHeaderView = {
+        let view = HoundEditPageHeaderView(huggingPriority: 330, compressionResistancePriority: 330)
+        view.trailingButton.setImage(UIImage(systemName: "trash.circle"), for: .normal)
+        view.trailingButton.addTarget(self, action: #selector(didTouchUpInsideRemoveContact), for: .touchUpInside)
+        return view
+    }()
+    
+    private let managerView: DogsAddContactManagerView = {
+        let view = DogsAddContactManagerView(huggingPriority: 320, compressionResistancePriority: 320)
+        return view
+    }()
+    
+    private lazy var saveButton: HoundButton = {
+        let button = HoundButton(huggingPriority: 350, compressionResistancePriority: 350)
+        button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .normal)
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
+        button.addTarget(self, action: #selector(didTouchUpInsideSaveContact), for: .touchUpInside)
+        return button
+    }()
+    
+    private lazy var backButton: HoundButton = {
+        let button = HoundButton(huggingPriority: 340, compressionResistancePriority: 340)
+        button.setImage(UIImage(systemName: "arrow.backward.circle.fill"), for: .normal)
+        button.applyStyle(.icon(tintColor: .systemGray2, backgroundCircleTintColor: .systemBackground))
+        button.addTarget(self, action: #selector(didTouchUpInsideBack), for: .touchUpInside)
+        return button
+    }()
+    
+    // MARK: - Properties
+    
+    private weak var delegate: DogsAddContactVCDelegate?
+    private var dogUUID: UUID?
+    private var contactType: DogContactType = GlobalTypes.shared.dogContactTypes.first!
+    private var contactToUpdate: DogContact?
+    
+    // MARK: - Setup
+    
+    func setup(delegate: DogsAddContactVCDelegate, dogUUID: UUID?, contactType: DogContactType, contactToUpdate: DogContact?) {
+        self.delegate = delegate
+        self.dogUUID = dogUUID
+        self.contactType = contactType
+        self.contactToUpdate = contactToUpdate
+        
+        editPageHeaderView.setTitle(contactToUpdate == nil ? "Create Contact" : "Edit Contact")
+        editPageHeaderView.isTrailingButtonEnabled = contactToUpdate != nil
+        managerView.setup(contactType: contactType, contactToUpdate: contactToUpdate)
+    }
+    
+    // MARK: - Functions
+    
+    @objc private func didTouchUpInsideSaveContact(_: Any) {
+        guard let contact = managerView.constructContact() else { return }
+        
+        guard let dogUUID = dogUUID else {
+            if contactToUpdate == nil {
+                delegate?.didAddContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contact: contact)
+            } else {
+                delegate?.didUpdateContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contact: contact)
+            }
+            HapticsManager.notification(.success)
+            dismiss(animated: true)
+            return
+        }
+        
+        view.isUserInteractionEnabled = false
+        saveButton.isLoading = true
+        
+        let completion: ([DogContact], ResponseStatusType, HoundError?) -> Void = { [weak self] contacts, status, _ in
+            guard let self = self, let createdOrUpdated = contacts.first else { return }
+            self.view.isUserInteractionEnabled = true
+            self.saveButton.isLoading = false
+            guard status != .failureResponse else { return }
+            if self.contactToUpdate == nil {
+                self.delegate?.didAddContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contact: createdOrUpdated)
+            } else {
+                self.delegate?.didUpdateContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contact: createdOrUpdated)
+            }
+            HapticsManager.notification(.success)
+            self.dismiss(animated: true)
+        }
+        
+        if contactToUpdate == nil {
+            DogContactRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogContacts: [contact], completionHandler: completion)
+        } else {
+            DogContactRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogContacts: [contact], completionHandler: completion)
+        }
+    }
+    
+    @objc private func didTouchUpInsideRemoveContact(_: Any) {
+        guard let contactToUpdate = contactToUpdate else { return }
+        
+        guard let dogUUID = dogUUID else {
+            delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contactUUID: contactToUpdate.contactUUID)
+            HapticsManager.notification(.warning)
+            dismiss(animated: true)
+            return
+        }
+        
+        view.isUserInteractionEnabled = false
+        saveButton.isLoading = true
+        
+        DogContactRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, contactUUIDs: [contactToUpdate.contactUUID]) { [weak self] status, _ in
+            guard let self = self else { return }
+            self.view.isUserInteractionEnabled = true
+            self.saveButton.isLoading = false
+            guard status != .failureResponse else { return }
+            self.delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contactUUID: contactToUpdate.contactUUID)
+            HapticsManager.notification(.warning)
+            self.dismiss(animated: true)
+        }
+    }
+    
+    @objc private func didTouchUpInsideBack(_: Any) {
+        dismiss(animated: true)
+    }
+    
+    // MARK: - Setup Elements
+    
+    override func addSubViews() {
+        super.addSubViews()
+        view.addSubview(saveButton)
+        view.addSubview(backButton)
+        containerView.addSubview(editPageHeaderView)
+        containerView.addSubview(managerView)
+    }
+    
+    override func setupConstraints() {
+        super.setupConstraints()
+        
+        editPageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor).isActive = true
+        editPageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor).isActive = true
+        editPageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor).isActive = true
+        
+        managerView.topAnchor.constraint(equalTo: editPageHeaderView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert).isActive = true
+        managerView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor).isActive = true
+        managerView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor).isActive = true
+        managerView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor).isActive = true
+        
+        saveButton.snp.makeConstraints { make in
+            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+        }
+        
+        backButton.snp.makeConstraints { make in
+            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+        }
+    }
+}
