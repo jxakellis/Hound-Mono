@@ -169,4 +169,31 @@ ALTER TABLE dogs MODIFY COLUMN dogBirthday DATE DEFAULT NULL;
 
 -- Improve reminder lookup by execution date
 CREATE INDEX dr_IX_reminderExecutionDate ON dogReminders (reminderExecutionDate);
- CREATE INDEX `dr_IX_dogUUID_reminderIsDeleted` ON dogReminders (`dogUUID`,`reminderIsDeleted`);
+CREATE INDEX `dr_IX_dogUUID_reminderIsDeleted` ON dogReminders (`dogUUID`,`reminderIsDeleted`);
+ 
+
+-- Add Temperature log action type
+INSERT INTO logActionType (internalValue, readableValue, emoji, sortOrder, supportsEndDate)
+VALUES ('temperature','Temperature','🌡️',72, 0);
+
+-- Add Fahrenheit and Celsius log unit types
+INSERT INTO logUnitType (unitSymbol, readableValue, isImperial, isMetric, isUnitMass, isUnitVolume, isUnitLength, sortOrder)
+VALUES ('°F','fahrenheit',1,0,0,0,0,17),
+       ('°C','celsius',0,1,0,0,0,18);
+
+-- Map Temperature log action to Fahrenheit and Celsius
+INSERT INTO mappingLogActionTypeLogUnitType (logActionTypeId, logUnitTypeId)
+SELECT lat.logActionTypeId, lut.logUnitTypeId
+FROM logActionType lat
+JOIN logUnitType lut ON lut.unitSymbol IN ('°F','°C')
+WHERE lat.internalValue = 'temperature';
+
+-- Map Custom log action to Fahrenheit and Celsius
+INSERT INTO mappingLogActionTypeLogUnitType (logActionTypeId, logUnitTypeId)
+SELECT lat.logActionTypeId, lut.logUnitTypeId
+FROM logActionType lat
+JOIN logUnitType lut ON lut.unitSymbol IN ('°F','°C')
+WHERE lat.internalValue = 'custom';
+
+UPDATE logUnitType SET readableValue = '°F' WHERE unitSymbol = '°F';
+UPDATE logUnitType SET readableValue = '°C' WHERE unitSymbol = '°C';

@@ -107,3 +107,16 @@ extension UnitVolume {
         }
     }
 }
+
+// MARK: - UnitTemperature Symbol Mapping
+
+extension UnitTemperature {
+    /// Returns the Foundation UnitTemperature for a given symbol string (e.g. "°C", "°F"), or nil if not recognized.
+    static func from(symbol: String) -> UnitTemperature? {
+        switch symbol {
+        case "°F": return .fahrenheit
+        case "°C": return .celsius
+        default: return nil
+        }
+    }
+}
