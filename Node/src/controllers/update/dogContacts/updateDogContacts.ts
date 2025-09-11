@@ -4,7 +4,7 @@ import type { NotYetUpdatedDogContactsRow } from '../../../main/types/rows/DogCo
 import { LENGTH } from '../../../main/config/constants.js';
 import { updateDogsLastModified } from '../dogs/updateDogs.js';
 
-async function updateDogContact(databaseConnection: Queryable, contact: NotYetUpdatedDogContactsRow): Promise<void> {
+async function updateDogContact(databaseConnection: Queryable, userId: string, contact: NotYetUpdatedDogContactsRow): Promise<void> {
   await databaseQuery(
     databaseConnection,
     `UPDATE dogContacts
@@ -41,7 +41,7 @@ async function updateDogContact(databaseConnection: Queryable, contact: NotYetUp
     ],
   );
 
-  await updateDogsLastModified(databaseConnection, contact.contactLastModifiedBy, [contact.dogUUID]);
+  await updateDogsLastModified(databaseConnection, userId, [contact.dogUUID]);
 }
 
 export { updateDogContact };

@@ -178,7 +178,7 @@ async function updateContact(req: express.Request, res: express.Response): Promi
       });
     });
 
-    const updatePromises = toUpdateContacts.map((contact) => updateDogContact(databaseConnection, contact));
+    const updatePromises = toUpdateContacts.map((contact) => updateDogContact(databaseConnection, authUserId, contact));
     await Promise.all(updatePromises);
 
     const contactUUIDs = toUpdateContacts.map((c) => c.contactUUID);
