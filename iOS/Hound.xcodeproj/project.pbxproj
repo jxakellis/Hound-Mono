@@ -636,14 +636,6 @@
 		A20C87DC2636339700CC6AEF /* Add Dog */ = {
 			isa = PBXGroup;
 			children = (
-				A25820B12E726E7B0019D3C8 /* DogsAddDogContactTVC.swift */,
-				A25820AD2E726C280019D3C8 /* DogsAddDogContactTypeTVC.swift */,
-				A25820B42E726EEF0019D3C8 /* DogsAddDogContactTypeVC.swift */,
-				A25820AF2E726C450019D3C8 /* DogsAddDogContactView.swift */,
-				A2FAB41B2E20ABA500E85392 /* DogsAddDogRemindersView.swift */,
-				A249619227E3A75E006CFDCC /* DogsAddDogReminderTVC.swift */,
-				A2FAB41F2E20B50100E85392 /* DogsAddDogTriggerTVC.swift */,
-				A2FAB41D2E20B1F500E85392 /* DogsAddDogTriggerView.swift */,
 				A27C3D8A25B781B4005F46BA /* DogsAddDogVC.swift */,
 			);
 			path = "Add Dog";
@@ -811,10 +803,72 @@
 		A25820A82E726BE20019D3C8 /* Add Contact */ = {
 			isa = PBXGroup;
 			children = (
+				A25820BB2E731DDA0019D3C8 /* Nested Under Dog Menu */,
+				A25820BA2E731DCC0019D3C8 /* Independent */,
+			);
+			path = "Add Contact";
+			sourceTree = "<group>";
+		};
+		A25820BA2E731DCC0019D3C8 /* Independent */ = {
+			isa = PBXGroup;
+			children = (
 				A25820A92E726BE90019D3C8 /* DogsAddContactManagerView.swift */,
 				A25820AB2E726C130019D3C8 /* DogsAddContactVC.swift */,
 			);
-			path = "Add Contact";
+			path = Independent;
+			sourceTree = "<group>";
+		};
+		A25820BB2E731DDA0019D3C8 /* Nested Under Dog Menu */ = {
+			isa = PBXGroup;
+			children = (
+				A25820B12E726E7B0019D3C8 /* DogsAddDogContactTVC.swift */,
+				A25820AD2E726C280019D3C8 /* DogsAddDogContactTypeTVC.swift */,
+				A25820B42E726EEF0019D3C8 /* DogsAddDogContactTypeVC.swift */,
+				A25820AF2E726C450019D3C8 /* DogsAddDogContactView.swift */,
+			);
+			path = "Nested Under Dog Menu";
+			sourceTree = "<group>";
+		};
+		A25820BC2E731DF50019D3C8 /* Independent */ = {
+			isa = PBXGroup;
+			children = (
+				A278ED8B2610FF3D000575FC /* DogsAddReminderCountdownView.swift */,
+				A278ED872610FF05000575FC /* DogsAddReminderManagerView.swift */,
+				A2DC23A7264D822F00EB287A /* DogsAddReminderMonthlyView.swift */,
+				A2121DBC26649C7E00647682 /* DogsAddReminderOneTimeView.swift */,
+				A28AF46C25E9C7C80018B575 /* DogsAddReminderVC.swift */,
+				A278ED932610FF89000575FC /* DogsAddReminderWeeklyView.swift */,
+			);
+			path = Independent;
+			sourceTree = "<group>";
+		};
+		A25820BD2E731DFC0019D3C8 /* Nested Under Dog Menu */ = {
+			isa = PBXGroup;
+			children = (
+				A2FAB41B2E20ABA500E85392 /* DogsAddDogRemindersView.swift */,
+				A249619227E3A75E006CFDCC /* DogsAddDogReminderTVC.swift */,
+			);
+			path = "Nested Under Dog Menu";
+			sourceTree = "<group>";
+		};
+		A25820BE2E731E130019D3C8 /* Independent */ = {
+			isa = PBXGroup;
+			children = (
+				A2FAB4132E1E11F900E85392 /* DogsAddTriggerFixedTimeView.swift */,
+				A2FAB4152E1E121300E85392 /* DogsAddTriggerManagerView.swift */,
+				A2FAB4172E1E122300E85392 /* DogsAddTriggerTimeDelayView.swift */,
+				A2FAB4192E1E123B00E85392 /* DogsAddTriggerVC.swift */,
+			);
+			path = Independent;
+			sourceTree = "<group>";
+		};
+		A25820BF2E731E1E0019D3C8 /* Nested Under Dog Menu */ = {
+			isa = PBXGroup;
+			children = (
+				A2FAB41F2E20B50100E85392 /* DogsAddDogTriggerTVC.swift */,
+				A2FAB41D2E20B1F500E85392 /* DogsAddDogTriggerView.swift */,
+			);
+			path = "Nested Under Dog Menu";
 			sourceTree = "<group>";
 		};
 		A2588B9329306A4C00B0ACB2 /* Notification Page */ = {
@@ -862,7 +916,7 @@
 				A2C295242E0B9FB9008F1054 /* Introduction */,
 				A2B9DAE7262B2DD500A47D57 /* Logs */,
 				A2E447032636FF9A0087B1A3 /* Main */,
-				A27C138A25AD2A520031B6A0 /* Reminders */,
+				A27C138A25AD2A520031B6A0 /* Dogs */,
 				A27100B92A74073B002103B6 /* Responder */,
 				A224D02727E125900083CFCB /* Server */,
 				A27C138C25AD2A620031B6A0 /* Settings */,
@@ -999,17 +1053,13 @@
 		A278ED922610FF55000575FC /* Add Reminder */ = {
 			isa = PBXGroup;
 			children = (
-				A278ED8B2610FF3D000575FC /* DogsAddReminderCountdownView.swift */,
-				A278ED872610FF05000575FC /* DogsAddReminderManagerView.swift */,
-				A2DC23A7264D822F00EB287A /* DogsAddReminderMonthlyView.swift */,
-				A2121DBC26649C7E00647682 /* DogsAddReminderOneTimeView.swift */,
-				A28AF46C25E9C7C80018B575 /* DogsAddReminderVC.swift */,
-				A278ED932610FF89000575FC /* DogsAddReminderWeeklyView.swift */,
+				A25820BC2E731DF50019D3C8 /* Independent */,
+				A25820BD2E731DFC0019D3C8 /* Nested Under Dog Menu */,
 			);
 			path = "Add Reminder";
 			sourceTree = "<group>";
 		};
-		A27C138A25AD2A520031B6A0 /* Reminders */ = {
+		A27C138A25AD2A520031B6A0 /* Dogs */ = {
 			isa = PBXGroup;
 			children = (
 				A25820A82E726BE20019D3C8 /* Add Contact */,
@@ -1018,7 +1068,7 @@
 				A2FAB4122E1E11E500E85392 /* Add Trigger */,
 				A20C87DB2636338700CC6AEF /* Main Page */,
 			);
-			path = Reminders;
+			path = Dogs;
 			sourceTree = "<group>";
 		};
 		A27C138C25AD2A620031B6A0 /* Settings */ = {
@@ -1408,10 +1458,8 @@
 		A2FAB4122E1E11E500E85392 /* Add Trigger */ = {
 			isa = PBXGroup;
 			children = (
-				A2FAB4132E1E11F900E85392 /* DogsAddTriggerFixedTimeView.swift */,
-				A2FAB4152E1E121300E85392 /* DogsAddTriggerManagerView.swift */,
-				A2FAB4172E1E122300E85392 /* DogsAddTriggerTimeDelayView.swift */,
-				A2FAB4192E1E123B00E85392 /* DogsAddTriggerVC.swift */,
+				A25820BE2E731E130019D3C8 /* Independent */,
+				A25820BF2E731E1E0019D3C8 /* Nested Under Dog Menu */,
 			);
 			path = "Add Trigger";
 			sourceTree = "<group>";
