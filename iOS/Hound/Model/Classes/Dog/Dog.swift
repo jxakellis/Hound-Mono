@@ -151,7 +151,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             // lhs has a dogId but rhs doesn't. lhs should come first
             return true
         }
-
+        
         return lhsDogId < rhsDogId
     }
     
@@ -167,9 +167,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     private(set) var dogLastModifiedBy: String?
     
     var dogIcon: UIImage?
-
+    
     private(set) var dogName: String = Constant.Class.Dog.defaultDogName
-
+    
     /// DogReminderManager that handles all specified reminders for a dog, e.g. being taken to the outside every time interval or being fed.
     private(set) var dogReminders: DogReminderManager = .init()
     
@@ -178,13 +178,13 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     
     /// DogTriggerManager that handles all the dogTriggers for a dog
     private(set) var dogTriggers: DogTriggerManager = .init()
-
+    
     /// DogContactManager that handles all the contacts for a dog
     private(set) var dogContacts: DogContactManager = .init()
-
+    
     /// Components that are used to track an object to determine whether it was synced with the Hound server and whether it needs to be when the device comes back online
     private(set) var offlineModeComponents: OfflineModeComponents = .init()
-
+    
     // Basic dog info
     var dogBirthday: Date?
     var dogSex: String?
@@ -246,7 +246,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         }
         
         let dogLastModified: Date? = (fromBody[Constant.Key.dogLastModified.rawValue].decodeAsString())?.formatISO8601IntoDate()
-
+        
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer update takes precedence over our update
         if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= dogLastModified ?? dogCreated {
             self.init(
@@ -295,10 +295,10 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             guard let triggerBodies = fromBody[Constant.Key.dogTriggers.rawValue] as? [JSONResponseBody] else {
                 return nil
             }
-
+            
             return DogTriggerManager(fromBody: triggerBodies, toOverride: toOverride?.dogTriggers)
         }() ?? toOverride?.dogTriggers
-
+        
         let dogContacts: DogContactManager? = {
             guard let contactBodies = fromBody[Constant.Key.dogContacts.rawValue] as? [JSONResponseBody] else {
                 return nil
@@ -361,23 +361,23 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         guard let associatedReminderActionType = logActionType.associatedReminderActionType else {
             return nil
         }
-
+        
         let matchingReminders = dogReminders.dogReminders.filter { dogReminder in
             guard dogReminder.reminderIsEnabled == true else {
                 // Reminder needs to be enabled to be considered
                 return false
             }
-
+            
             guard dogReminder.reminderActionTypeId == associatedReminderActionType.reminderActionTypeId else {
                 // Both reminderActionTypes need to match
                 return false
             }
-
+            
             // If the reminderActionType can have customActionName, then the customActionName need to also match.
             return associatedReminderActionType.allowsCustom == false
             || (dogReminder.reminderCustomActionName == logCustomActionName)
         }
-
+        
         // Filter out reminders that are already skipping
         let notSkipping = matchingReminders.filter { reminder in
             switch reminder.reminderType {
@@ -389,7 +389,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
                 return true
             }
         }
-
+        
         // Find the reminder scheduled to execute soonest
         return notSkipping.min { r1, r2 in
             guard let d1 = r1.reminderExecutionDate, let d2 = r2.reminderExecutionDate else {
