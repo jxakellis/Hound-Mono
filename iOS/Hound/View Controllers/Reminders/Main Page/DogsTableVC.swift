@@ -175,17 +175,17 @@ final class DogsTableVC: HoundTableViewController {
         }
         
         let editAlertAction = HoundAlertController.Action(
-            title: "Edit Dog",
+            title: "Edit",
             style: .default
         ) { _ in
             self.delegate?.shouldOpenDogMenu(dogUUID: dogUUID)
         }
         
-        let removeAlertAction = HoundAlertController.Action(title: "Delete Dog", style: .destructive) { _ in
+        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
             // REMOVE CONFIRMATION
             let removeDogConfirmation = HoundAlertController(
                 title: "Delete \(dogName)",
-                message: "Are you sure you want to delete \(dogName)?"
+                message: "Are you sure you want to delete \(dogName)? All logs, reminders, and automations for this dog will also be deleted."
             )
             
             let confirmRemoveDogAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
@@ -243,11 +243,11 @@ final class DogsTableVC: HoundTableViewController {
         
         let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         
-        let editAlertAction = HoundAlertController.Action(title: "Edit Reminder", style: .default) { _ in
+        let editAlertAction = HoundAlertController.Action(title: "Edit", style: .default) { _ in
             self.delegate?.shouldOpenReminderMenu(dogUUID: dogUUID, reminder: reminder)
         }
         
-        let removeAlertAction = HoundAlertController.Action(title: "Delete Reminder", style: .destructive) { _ in
+        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
             let removeReminderConfirmation = HoundAlertController(
                 title: "Delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))",
                 message: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?"
@@ -633,7 +633,7 @@ final class DogsTableVC: HoundTableViewController {
             
             removeConfirmation = HoundAlertController(
                 title: "Delete \(dog.dogName)",
-                message: "Are you sure you want to delete \(dog.dogName)?"
+                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this dog will also be deleted."
             )
             
             let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in

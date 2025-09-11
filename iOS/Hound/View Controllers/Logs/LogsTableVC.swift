@@ -563,12 +563,12 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             }
         }
         
-        let editAction = HoundAlertController.Action(title: "Edit Log", style: .default) { [weak self] _ in
+        let editAction = HoundAlertController.Action(title: "Edit", style: .default) { [weak self] _ in
             self?.fetchAndEditLog(dogUUID: dogUUID, log: currentLog)
         }
         alert.addAction(editAction)
-        
-        let deleteAction = HoundAlertController.Action(title: "Delete Log", style: .destructive) { [weak self] _ in
+
+        let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
             self?.deleteLog(dogUUID: dogUUID, log: currentLog, indexPath: indexPath)
         }
         alert.addAction(deleteAction)
