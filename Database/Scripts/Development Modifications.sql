@@ -159,3 +159,7 @@ UPDATE dogContactType SET emoji = '🛋️' WHERE internalValue = 'sitter';
 UPDATE dogContactType SET emoji = '🦮' WHERE internalValue = 'walker';
 
 INSERT INTO dogContactType (internalValue, readableValue, sortOrder, emoji) VALUES ('other','Other',30,'📁');
+
+ALTER TABLE dogs
+  CHANGE COLUMN dogDateOfBirth dogBirthday DATE DEFAULT NULL,
+  CHANGE COLUMN dogMicrochipNumber dogMicrochip VARCHAR(64) DEFAULT NULL;

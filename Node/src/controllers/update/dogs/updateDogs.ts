@@ -36,9 +36,9 @@ async function updateSingleDog(databaseConnection: Queryable, userId: string, do
     databaseConnection,
     `UPDATE dogs
     SET dogName = ?,
-      dogDateOfBirth = ?,
+      dogBirthday = ?,
       dogSex = ?,
-      dogMicrochipNumber = ?,
+      dogMicrochip = ?,
       dogLicenseNumber = ?,
       dogRabiesVaccineNumber = ?,
       dogIsSpayedOrNeutered = ?,
@@ -48,9 +48,9 @@ async function updateSingleDog(databaseConnection: Queryable, userId: string, do
     WHERE dogUUID = ?`,
     [
       formatKnownString(dog.dogName, LENGTH.DOG.NAME),
-      formatDate(dog.dogDateOfBirth),
+      formatDate(dog.dogBirthday),
       formatUnknownString(dog.dogSex, LENGTH.DOG.SEX),
-      formatUnknownString(dog.dogMicrochipNumber, LENGTH.DOG.MICROCHIP_NUMBER),
+      formatUnknownString(dog.dogMicrochip, LENGTH.DOG.MICROCHIP_NUMBER),
       formatUnknownString(dog.dogLicenseNumber, LENGTH.DOG.LICENSE_NUMBER),
       formatUnknownString(dog.dogRabiesVaccineNumber, LENGTH.DOG.RABIES_VACCINE_NUMBER),
       dog.dogIsSpayedOrNeutered,

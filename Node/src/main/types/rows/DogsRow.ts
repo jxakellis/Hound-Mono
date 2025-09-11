@@ -8,9 +8,9 @@ d.dogId,
 d.dogUUID,
 d.familyId,
 d.dogName,
-d.dogDateOfBirth,
+d.dogBirthday,
 d.dogSex,
-d.dogMicrochipNumber,
+d.dogMicrochip,
 d.dogLicenseNumber,
 d.dogRabiesVaccineNumber,
 d.dogIsSpayedOrNeutered,
@@ -29,9 +29,9 @@ type DogsRow = {
     dogUUID: string
     familyId: string
     dogName: string
-    dogDateOfBirth: Date | null | undefined
+    dogBirthday: Date | null | undefined
     dogSex: string | null | undefined
-    dogMicrochipNumber: string | null | undefined
+    dogMicrochip: string | null | undefined
     dogLicenseNumber: string | null | undefined
     dogRabiesVaccineNumber: string | null | undefined
     dogIsSpayedOrNeutered: number

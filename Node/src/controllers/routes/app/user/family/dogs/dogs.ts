@@ -81,9 +81,9 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
     const dogUUID = formatUnknownString(unauthNewDogDict?.['dogUUID'], LENGTH.DOG.UUID);
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const dogName = formatUnknownString(unauthNewDogDict?.['dogName']);
-    const dogDateOfBirth = formatDate(unauthNewDogDict?.['dogDateOfBirth']);
+    const dogBirthday = formatDate(unauthNewDogDict?.['dogBirthday']);
     const dogSex = formatUnknownString(unauthNewDogDict?.['dogSex']);
-    const dogMicrochipNumber = formatUnknownString(unauthNewDogDict?.['dogMicrochipNumber']);
+    const dogMicrochip = formatUnknownString(unauthNewDogDict?.['dogMicrochip']);
     const dogLicenseNumber = formatUnknownString(unauthNewDogDict?.['dogLicenseNumber']);
     const dogRabiesVaccineNumber = formatUnknownString(unauthNewDogDict?.['dogRabiesVaccineNumber']);
     const dogIsSpayedOrNeutered = formatNumber(unauthNewDogDict?.['dogIsSpayedOrNeutered']) ?? 0;
@@ -103,9 +103,9 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
       familyId: authFamilyId,
       dogUUID,
       dogName,
-      dogDateOfBirth,
+      dogBirthday,
       dogSex,
-      dogMicrochipNumber,
+      dogMicrochip,
       dogLicenseNumber,
       dogRabiesVaccineNumber,
       dogIsSpayedOrNeutered,
@@ -143,9 +143,9 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const dogName = formatUnknownString(authDog.unauthNewDogDict?.['dogName']);
-    const dogDateOfBirth = formatDate(authDog.unauthNewDogDict?.['dogDateOfBirth']);
+    const dogBirthday = formatDate(authDog.unauthNewDogDict?.['dogBirthday']);
     const dogSex = formatUnknownString(authDog.unauthNewDogDict?.['dogSex']);
-    const dogMicrochipNumber = formatUnknownString(authDog.unauthNewDogDict?.['dogMicrochipNumber']);
+    const dogMicrochip = formatUnknownString(authDog.unauthNewDogDict?.['dogMicrochip']);
     const dogLicenseNumber = formatUnknownString(authDog.unauthNewDogDict?.['dogLicenseNumber']);
     const dogRabiesVaccineNumber = formatUnknownString(authDog.unauthNewDogDict?.['dogRabiesVaccineNumber']);
     const dogIsSpayedOrNeutered = formatNumber(authDog.unauthNewDogDict?.['dogIsSpayedOrNeutered']) ?? 0;
@@ -161,9 +161,9 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
       dogId: authDog.authDog.dogId,
       dogUUID: authDog.authDog.dogUUID,
       dogName,
-      dogDateOfBirth,
+      dogBirthday,
       dogSex,
-      dogMicrochipNumber,
+      dogMicrochip,
       dogLicenseNumber,
       dogRabiesVaccineNumber,
       dogIsSpayedOrNeutered,
