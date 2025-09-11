@@ -104,7 +104,8 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
             vc.setupWithServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: nil)
         }
         else {
-            vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: nil)
+            let localDogUUID: UUID? = shouldPersistChangesToServer ? dogUUID : nil
+            vc.setupWithoutServerPersistence(delegate: self, dogUUID: localDogUUID, contactType: contactType, contactToUpdate: nil)
         }
         PresentationManager.enqueueViewController(vc)
     }
@@ -173,7 +174,8 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
             vc.setupWithServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: contact)
         }
         else {
-            vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: contact)
+            let localDogUUID: UUID? = shouldPersistChangesToServer ? dogUUID : nil
+            vc.setupWithoutServerPersistence(delegate: self, dogUUID: localDogUUID, contactType: contactType, contactToUpdate: contact)
         }
         PresentationManager.enqueueViewController(vc)
     }

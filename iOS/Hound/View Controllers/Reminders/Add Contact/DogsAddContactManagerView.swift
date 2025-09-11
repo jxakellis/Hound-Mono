@@ -267,7 +267,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         guard let contactType = contactType, validateFields() else { return nil }
         let contact = contactToUpdate ?? DogContact()
         contact.contactTypeId = contactType.contactTypeId
-        contact.contactName = nameTextField.text ?? Constant.Class.DogContact.defaultContactName
+        contact.contactName = (nameTextField.text ?? Constant.Class.DogContact.defaultContactName).trimmingCharacters(in: .whitespacesAndNewlines)
         
         if policyStack.isHidden {
             contact.contactPolicyNumber = nil

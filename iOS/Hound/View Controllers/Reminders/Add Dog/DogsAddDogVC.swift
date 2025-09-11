@@ -118,6 +118,11 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
             vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogToUpdate?.dogUUID, contactType: contactType, contactToUpdate: nil)
             PresentationManager.enqueueViewController(vc)
         }
+        else if contacts.count == 1, let contact = contacts.first {
+            let vc = DogsAddContactVC()
+            vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogToUpdate?.dogUUID, contactType: contactType, contactToUpdate: contact)
+            PresentationManager.enqueueViewController(vc)
+        }
         else {
             let vc = DogsAddDogContactTypeVC()
             vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogToUpdate?.dogUUID, contactType: contactType, contacts: contacts)
@@ -206,6 +211,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     
     private lazy var segmentedControl: HoundSegmentedControl = {
         let segmentedControl = HoundSegmentedControl()
+        segmentedControl.apportionsSegmentWidthsByContent = true
         segmentedControl.selectedSegmentTintColor = UIColor.systemBlue
         for (index, section) in SegmentedControlSection.allCases.enumerated() {
             segmentedControl.insertSegment(withTitle: section.title, at: index, animated: false)

@@ -128,10 +128,10 @@ final class DogsAddContactVC: HoundScrollViewController {
 
         guard shouldPersistChangesToServer, let dogUUID = dogUUID else {
             if contactToUpdate == nil {
-                delegate?.didAddContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contact: contact)
+                delegate?.didAddContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contact: contact)
             }
             else {
-                delegate?.didUpdateContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contact: contact)
+                delegate?.didUpdateContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contact: contact)
             }
             HapticsManager.notification(.success)
             dismiss(animated: true)
@@ -172,7 +172,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         }
 
         guard shouldPersistChangesToServer, let dogUUID = dogUUID else {
-            delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contactUUID: contactToUpdate.contactUUID)
+            delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contactUUID: contactToUpdate.contactUUID)
             HapticsManager.notification(.warning)
             dismiss(animated: true)
             return
