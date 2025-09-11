@@ -36,6 +36,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         return label
     }()
     
+    // TODO REVISE this should be a actual date time picker instead of a text field
     private lazy var birthdayTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.placeholder = "MM/DD/YYYY"

@@ -11,6 +11,7 @@ import UIKit
 
 final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     // MARK: - Elements
+    // TODO remove the placeholder for all of these fields, isntead, add a placeholder for every field (if it doesnt have it already)
     private let nameHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
