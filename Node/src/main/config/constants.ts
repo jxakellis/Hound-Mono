@@ -29,6 +29,8 @@ const LIMIT = {
   NUMBER_OF_TRIGGERS_PER_DOG: 25,
   // IMPORTANT: If you modify this value, change the value on Hound app's DogConstant
   NUMBER_OF_DOGS_PER_FAMILY: 10,
+  // Hard cap on the number of log-related notifications sent in a single request
+  NUMBER_OF_LOG_NOTIFICATIONS_PER_REQUEST: 25,
 };
 
 const NOTIFICATION = {

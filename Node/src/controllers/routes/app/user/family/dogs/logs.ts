@@ -7,7 +7,7 @@ import { createSingleLog, createMultipleLogs } from '../../../../../create/logs/
 
 import { markLogDeletedForUUID, markLogsDeletedForUUIDs } from '../../../../../delete/logs/deleteLogs.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
-import { LENGTH } from '../../../../../../main/config/constants.js';
+import { LENGTH, LIMIT } from '../../../../../../main/config/constants.js';
 
 import {
   formatArray, formatDate, formatNumber, formatUnknownString,
@@ -57,6 +57,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
     const { authUserId, authFamilyId, authDogs } = res.locals.hound.authenticated;
     const authDog = authDogs.safeIndex(0);
     const { unauthLogsDict } = res.locals.hound.unauthenticated;
+    const maxNotifications = LIMIT.NUMBER_OF_LOG_NOTIFICATIONS_PER_REQUEST;
 
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', createLog, ERROR_CODES.VALUE.MISSING);
@@ -134,23 +135,31 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
     const singleLog = toCreateLogs.safeIndex(0);
     if (toCreateLogs.length === 1 && singleLog !== undefined && singleLog !== null) {
       await createSingleLog(databaseConnection, authUserId, singleLog);
-      const notificationPromises: Promise<void>[] = [
-        createLogNotification(
-          databaseConnection,
-          authUserId,
-          authFamilyId,
-          singleLog.dogUUID,
-          singleLog.logUUID,
-          singleLog.logActionTypeId,
-          singleLog.logCustomActionName,
-        ),
-        ...singleLog.logLikedByUserIds.map((id) => createLogLikeNotification(
-          databaseConnection,
-          id,
-          singleLog.dogUUID,
-          singleLog.logUUID,
-        )),
-      ];
+      const notificationPromises: Promise<void>[] = [];
+      if (notificationPromises.length < maxNotifications) {
+        notificationPromises.push(
+          createLogNotification(
+            databaseConnection,
+            authUserId,
+            authFamilyId,
+            singleLog.dogUUID,
+            singleLog.logUUID,
+            singleLog.logActionTypeId,
+            singleLog.logCustomActionName,
+          ),
+        );
+      }
+      for (let i = 0; i < singleLog.logLikedByUserIds.length && notificationPromises.length < maxNotifications; i += 1) {
+        const id = singleLog.logLikedByUserIds[i];
+        notificationPromises.push(
+          createLogLikeNotification(
+            databaseConnection,
+            id,
+            singleLog.dogUUID,
+            singleLog.logUUID,
+          ),
+        );
+      }
       await Promise.all(notificationPromises);
       const result = await getLogForLogUUID(databaseConnection, singleLog.logUUID, false);
 
@@ -164,23 +173,37 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
 
     const results = await getLogsForUUIDs(databaseConnection, toCreateLogs.map((r) => r.logUUID), false);
 
-    const notificationPromises: Promise<void>[] = [
-      ...results.map((log) => createLogNotification(
-        databaseConnection,
-        authUserId,
-        authFamilyId,
-        log.dogUUID,
-        log.logUUID,
-        log.logActionTypeId,
-        log.logCustomActionName,
-      )),
-      ...toCreateLogs.flatMap((log) => log.logLikedByUserIds.map((id) => createLogLikeNotification(
-        databaseConnection,
-        id,
-        log.dogUUID,
-        log.logUUID,
-      ))),
-    ];
+    const notificationPromises: Promise<void>[] = [];
+
+    for (let i = 0; i < results.length && notificationPromises.length < maxNotifications; i += 1) {
+      const log = results[i];
+      notificationPromises.push(
+        createLogNotification(
+          databaseConnection,
+          authUserId,
+          authFamilyId,
+          log.dogUUID,
+          log.logUUID,
+          log.logActionTypeId,
+          log.logCustomActionName,
+        ),
+      );
+    }
+
+    for (let i = 0; i < toCreateLogs.length && notificationPromises.length < maxNotifications; i += 1) {
+      const log = toCreateLogs[i];
+      for (let j = 0; j < log.logLikedByUserIds.length && notificationPromises.length < maxNotifications; j += 1) {
+        const id = log.logLikedByUserIds[j];
+        notificationPromises.push(
+          createLogLikeNotification(
+            databaseConnection,
+            id,
+            log.dogUUID,
+            log.logUUID,
+          ),
+        );
+      }
+    }
 
     await Promise.all(notificationPromises);
 
@@ -207,6 +230,7 @@ async function updateLog(req: express.Request, res: express.Response): Promise<v
 
     const toUpdateLogs: NotYetUpdatedDogLogsRow[] = [];
     const notificationPromises: Promise<void>[] = [];
+    const maxNotifications = LIMIT.NUMBER_OF_LOG_NOTIFICATIONS_PER_REQUEST;
 
     authLogs.forEach((authLog) => {
       const logStartDate = formatDate(authLog.unauthNewLogDict?.['logStartDate']);
@@ -263,14 +287,17 @@ async function updateLog(req: express.Request, res: express.Response): Promise<v
       const addedLikeUserIds = newLikeUserIds.filter((id) => !oldLikeUserIds.includes(id));
 
       if (addedLikeUserIds.length > 0) {
-        notificationPromises.push(
-          ...addedLikeUserIds.map((addedLikeUserId) => createLogLikeNotification(
-            databaseConnection,
-            addedLikeUserId,
-            authLog.authLog.dogUUID,
-            authLog.authLog.logUUID,
-          )),
-        );
+        for (let i = 0; i < addedLikeUserIds.length && notificationPromises.length < maxNotifications; i += 1) {
+          const addedLikeUserId = addedLikeUserIds[i];
+          notificationPromises.push(
+            createLogLikeNotification(
+              databaseConnection,
+              addedLikeUserId,
+              authLog.authLog.dogUUID,
+              authLog.authLog.logUUID,
+            ),
+          );
+        }
       }
     });
 
