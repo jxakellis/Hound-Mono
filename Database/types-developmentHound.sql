@@ -486,10 +486,11 @@ CREATE TABLE `dogContactType` (
   `websiteEnabled` tinyint(1) NOT NULL DEFAULT 0,
   `notesEnabled` tinyint(1) NOT NULL DEFAULT 1,
   `sortOrder` smallint(5) unsigned NOT NULL,
+  `emoji` varchar(32) NOT NULL,
   PRIMARY KEY (`contactTypeId`),
   UNIQUE KEY `dct_UN_internalValue` (`internalValue`),
   UNIQUE KEY `dct_UN_sortOrder` (`sortOrder`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -499,11 +500,12 @@ CREATE TABLE `dogContactType` (
 LOCK TABLES `dogContactType` WRITE;
 /*!40000 ALTER TABLE `dogContactType` DISABLE KEYS */;
 INSERT INTO `dogContactType` VALUES
-(1,'insurance','Insurance',1,1,1,1,1,1,10),
-(2,'vet','Vet',0,1,1,1,1,1,20),
-(3,'groomer','Groomer',0,1,1,1,1,1,5),
-(4,'sitter','Sitter',0,1,1,1,0,1,15),
-(5,'walker','Walker',0,0,1,1,0,1,25);
+(1,'insurance','Insurance',1,1,1,1,1,1,10,'🛡️'),
+(2,'vet','Vet',0,1,1,1,1,1,5,'🩺'),
+(3,'groomer','Groomer',0,1,1,1,1,1,15,'💈'),
+(4,'sitter','Sitter',0,1,1,1,0,1,20,'🛋️'),
+(5,'walker','Walker',0,0,1,1,0,1,25,'🦮'),
+(6,'other','Other',0,1,1,1,0,1,30,'📁');
 /*!40000 ALTER TABLE `dogContactType` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -516,4 +518,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-10 23:34:32
+-- Dump completed on 2025-09-11  8:06:34

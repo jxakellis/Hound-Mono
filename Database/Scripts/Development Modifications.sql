@@ -163,3 +163,5 @@ INSERT INTO dogContactType (internalValue, readableValue, sortOrder, emoji) VALU
 ALTER TABLE dogs
   CHANGE COLUMN dogDateOfBirth dogBirthday DATE DEFAULT NULL,
   CHANGE COLUMN dogMicrochipNumber dogMicrochip VARCHAR(64) DEFAULT NULL;
+ 
+ ALTER TABLE dogs MODIFY COLUMN dogBirthday DATETIME(3) DEFAULT NULL;
