@@ -187,9 +187,14 @@ final class LogsAddLogManagerView: HoundView,
                 }
             }
         }
-        
+
         // At the end of the function, update the text field's text to the updated text
+        // and manually trigger any listeners since returning false prevents the normal
+        // editingChanged control event from firing. Without this, dynamic UI elements
+        // such as the logUnitLabel would not update when characters are added.
         logNumberOfLogUnitsTextField.text = updatedText
+        didUpdateLogNumberOfLogUnits()
+
         // Return false because we manually set the text field's text
         return false
     }
