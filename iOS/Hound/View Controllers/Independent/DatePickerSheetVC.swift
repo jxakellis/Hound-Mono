@@ -21,12 +21,12 @@ final class DatePickerSheetVC: HoundViewController {
     private let datePicker: HoundDatePicker = {
         let picker = HoundDatePicker()
         picker.datePickerMode = .date
-        picker.preferredDatePickerStyle = .automatic
+        picker.preferredDatePickerStyle = .wheels
         return picker
     }()
 
     private let cancelButton: HoundButton = {
-        let button = HoundButton()
+        let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
         button.setImage(UIImage(systemName: "xmark.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .label, backgroundCircleTintColor: .systemBackground))
         button.shouldRoundCorners = true
@@ -34,14 +34,14 @@ final class DatePickerSheetVC: HoundViewController {
     }()
 
     private let clearButton: HoundButton = {
-        let button = HoundButton()
+        let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
         button.setImage(UIImage(systemName: "trash.circle"), for: .normal)
         button.tintColor = UIColor.systemRed
         return button
     }()
 
     private let doneButton: HoundButton = {
-        let button = HoundButton()
+        let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
         button.setTitle("Done", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonDefault)
@@ -58,7 +58,7 @@ final class DatePickerSheetVC: HoundViewController {
         initialDate: Date?,
         delegate: DatePickerSheetVCDelegate,
         detents: [HoundSheetDetent] = HoundSheetDetent.allCases,
-        initialDetent: HoundSheetDetent = .third,
+        initialDetent: HoundSheetDetent = .medium,
         datePickerMode: UIDatePicker.Mode = .date,
         showClearButton: Bool = true
     ) {
@@ -112,7 +112,7 @@ final class DatePickerSheetVC: HoundViewController {
         }
 
         clearButton.snp.makeConstraints { make in
-            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
             make.height.equalTo(view.snp.width)
                 .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
