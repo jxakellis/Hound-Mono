@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
+final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextViewDelegate {
     // MARK: - Elements
     private let nameHeaderLabel: HoundLabel = {
         let label = HoundLabel()
@@ -203,17 +203,18 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         return label
     }()
     
-    private lazy var notesTextField: HoundTextField = {
-        let textField = DogsAddContactManagerView.standardTextField()
-        textField.placeholder = "Enter notes..."
-        textField.delegate = self
-        textField.autocapitalizationType = .sentences
-        textField.textContentType = .none
-        return textField
+    private lazy var notesTextView: HoundTextView = {
+        let textView = HoundTextView()
+        textView.delegate = self
+        textView.textColor = UIColor.label
+        textView.applyStyle(.borderThinGray)
+        textView.placeholder = "Enter notes..."
+        textView.autocapitalizationType = .sentences
+        return textView
     }()
     private lazy var notesStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(notesHeaderLabel)
-        stack.addArrangedSubview(notesTextField)
+        stack.addArrangedSubview(notesTextView)
         return stack
     }()
     
@@ -245,7 +246,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         phoneTextField.text = contactToUpdate?.contactPhone
         emailTextField.text = contactToUpdate?.contactEmail
         websiteTextField.text = contactToUpdate?.contactWebsite
-        notesTextField.text = contactToUpdate?.contactNotes
+        notesTextView.text = contactToUpdate?.contactNotes
         
         policyStack.isHidden = !contactType.policyNumberEnabled
         addressStack.isHidden = !contactType.addressEnabled
@@ -309,7 +310,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         if notesStack.isHidden {
             contact.contactNotes = nil
         } else {
-            contact.contactNotes = notesTextField.text
+            contact.contactNotes = notesTextView.text
         }
         return contact
     }
@@ -393,12 +394,31 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
             limit = Constant.Length.DogContact.email
         case websiteTextField:
             limit = Constant.Length.DogContact.website
-        case notesTextField:
-            limit = Constant.Length.DogContact.notes
         default:
             limit = Int.max
         }
         return updatedText.count <= limit
+    }
+
+    // MARK: - UITextViewDelegate
+
+    func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+        guard text != "\n" else {
+            endEditing(true)
+            return false
+        }
+
+        let currentText = textView.text ?? ""
+        guard let stringRange = Range(range, in: currentText) else { return false }
+        let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
+        return updatedText.count <= Constant.Length.DogContact.notes
+    }
+
+    func textViewDidChange(_ textView: UITextView) {
+        if textView.text.contains("\n") {
+            textView.text = textView.text.replacingOccurrences(of: "\n", with: "")
+            endEditing(true)
+        }
     }
     
     // MARK: - Setup Elements
@@ -427,8 +447,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
             zipTextField,
             phoneTextField,
             emailTextField,
-            websiteTextField,
-            notesTextField
+            websiteTextField
         ]
 
         textFields.forEach { textField in
@@ -438,6 +457,13 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
                     .priority(.high)
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
             }
+        }
+
+        notesTextView.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
         }
 
         remakePolicyConstraints()
@@ -506,12 +532,12 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     }
 
     private func remakeNotesConstraints() {
-        notesTextField.snp.remakeConstraints { make in
+        notesTextView.snp.remakeConstraints { make in
             if !notesStack.isHidden {
                 make.height.equalTo(self.snp.width)
-                    .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                    .multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier)
                     .priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
             }
         }
     }
