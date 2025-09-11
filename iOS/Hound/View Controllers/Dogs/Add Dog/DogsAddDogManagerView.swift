@@ -29,7 +29,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
 
         var systemImageName: String {
             switch self {
-            case .profile: return "note.text"
+            case .profile: return "pawprint"
             case .reminders: return "alarm"
             case .automations: return "sparkles"
             }
@@ -372,7 +372,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
 
     // MARK: - DatePickerSheetVCDelegate
 
-    func datePickerSheetVC(_ vc: DatePickerSheetVC, didSelect date: Date) {
+    func datePickerSheetVC(_: DatePickerSheetVC, didSelect date: Date) {
         var components = Calendar.fromZone(UserConfiguration.timeZone).dateComponents([.year, .month, .day], from: date)
         components.timeZone = .houndUTC
         let utcDate = Calendar.houndUTC.date(from: components) ?? date
@@ -383,20 +383,33 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         birthdayWasEditedBeforeEditing = false
     }
 
-    func datePickerSheetVCDidClear(_ vc: DatePickerSheetVC) {
+    func datePickerSheetVCDidClear(_: DatePickerSheetVC) {
         birthdayTextField.text = nil
         birthdayWasEdited = false
         birthdayBeforeEditing = nil
         birthdayWasEditedBeforeEditing = false
     }
     
-    // TODO doesnt implement datepickersheed did cancel
+    func datePickerSheetVCDidCancel(_: DatePickerSheetVC) {
+            if birthdayWasEditedBeforeEditing {
+                birthdayWasEdited = true
+                if let previousBirthday = birthdayBeforeEditing {
+                    birthdayDatePickerDate = previousBirthday
+                    birthdayTextField.text = birthdayFormatter.string(from: previousBirthday)
+                }
+            }
+            else {
+                birthdayWasEdited = false
+                birthdayTextField.text = nil
+            }
+            birthdayBeforeEditing = nil
+            birthdayWasEditedBeforeEditing = false
+        }
 
     // MARK: - Gestures
 
-    @objc private func didTapScreen(sender _: UITapGestureRecognizer) {
-        // TODO hideDropDowns doesnt exist
-        dropDownManager.hideDropDowns(animated: true)
+    @objc private func didTapScreen(sender: UITapGestureRecognizer) {
+        dropDownManager.hideDropDownIfNotTapped(sender: sender)
         endEditing(true)
     }
 
