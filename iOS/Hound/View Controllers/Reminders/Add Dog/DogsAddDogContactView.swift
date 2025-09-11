@@ -18,7 +18,7 @@ private enum DogsAddDogContactDropDownType: String, HoundDropDownType {
     case sex
 }
 
-final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate, UIGestureRecognizerDelegate, HoundDropDownDataSource, HoundDropDownManagerDelegate {
+final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate, UIGestureRecognizerDelegate, HoundDropDownDataSource, HoundDropDownManagerDelegate, DatePickerSheetVCDelegate {
     
     // MARK: - UIGestureRecognizerDelegate
     
@@ -36,54 +36,6 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         return label
     }()
     
-    private lazy var birthdayDatePicker: HoundDatePicker = {
-        let picker = HoundDatePicker()
-        picker.datePickerMode = .date
-        picker.preferredDatePickerStyle = .wheels
-        picker.addTarget(self, action: #selector(didUpdateBirthdayDatePicker), for: .valueChanged)
-        return picker
-    }()
-    
-    private lazy var birthdayToolBar: UIToolbar = {
-        let toolBar = UIToolbar()
-        toolBar.sizeToFit()
-        toolBar.barTintColor = .systemBackground
-        toolBar.backgroundColor = .systemBackground
-        toolBar.isTranslucent = false
-
-        let cancelButton = HoundButton()
-        cancelButton.setTitle("Cancel", for: .normal)
-        cancelButton.titleLabel?.font = Constant.Visual.Font.smallButton
-        cancelButton.applyStyle(.buttonCancel)
-        cancelButton.shouldInsetText = true
-        cancelButton.addTarget(self, action: #selector(didCancelBirthdayPicker), for: .touchUpInside)
-        cancelButton.heightAnchor.constraint(equalToConstant: 32).isActive = true
-
-        let clearButton = HoundButton()
-        clearButton.setTitle("Clear", for: .normal)
-        clearButton.titleLabel?.font = Constant.Visual.Font.smallButton
-        clearButton.applyStyle(.buttonDestructive)
-        clearButton.shouldInsetText = true
-        clearButton.addTarget(self, action: #selector(didClearBirthdayPicker), for: .touchUpInside)
-        clearButton.heightAnchor.constraint(equalToConstant: 32).isActive = true
-
-        let doneButton = HoundButton()
-        doneButton.setTitle("Done", for: .normal)
-        doneButton.titleLabel?.font = Constant.Visual.Font.smallButton
-        doneButton.applyStyle(.buttonDefault)
-        doneButton.shouldInsetText = true
-        doneButton.addTarget(self, action: #selector(didFinishBirthdayPicker), for: .touchUpInside)
-        doneButton.heightAnchor.constraint(equalToConstant: 32).isActive = true
-
-        let cancel = UIBarButtonItem(customView: cancelButton)
-        let clear = UIBarButtonItem(customView: clearButton)
-        let flex1 = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
-        let flex2 = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
-        let done = UIBarButtonItem(customView: doneButton)
-        toolBar.setItems([cancel, flex1, clear, flex2, done], animated: false)
-        return toolBar
-    }()
-    
     private lazy var birthdayTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.shouldInsetText = true
@@ -91,8 +43,6 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
         textField.delegate = self
-        textField.inputView = birthdayDatePicker
-        textField.inputAccessoryView = birthdayToolBar
         textField.clearsOnBeginEditing = false
         textField.tintColor = .clear
         return textField
@@ -103,31 +53,6 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         stack.addArrangedSubview(birthdayTextField)
         return stack
     }()
-    
-    @objc private func didUpdateBirthdayDatePicker(_ sender: UIDatePicker) {
-        birthdayTextField.text = birthdayFormatter.string(from: sender.date)
-    }
-    
-    @objc private func didFinishBirthdayPicker() {
-        birthdayTextField.text = birthdayFormatter.string(from: birthdayDatePicker.date)
-        birthdayWasEdited = true
-        birthdayTextField.resignFirstResponder()
-        birthdayBeforeEditing = nil
-        birthdayWasEditedBeforeEditing = false
-    }
-    
-    @objc private func didCancelBirthdayPicker() {
-        if let previous = birthdayBeforeEditing {
-            birthdayDatePicker.date = previous
-            birthdayTextField.text = birthdayFormatter.string(from: previous)
-        } else {
-            birthdayTextField.text = nil
-        }
-        birthdayWasEdited = birthdayWasEditedBeforeEditing
-        birthdayTextField.resignFirstResponder()
-        birthdayBeforeEditing = nil
-        birthdayWasEditedBeforeEditing = false
-    }
     
     @objc private func didClearBirthdayPicker() {
         birthdayTextField.text = nil
@@ -243,6 +168,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     private var birthdayWasEdited = false
     private var birthdayBeforeEditing: Date?
     private var birthdayWasEditedBeforeEditing = false
+    private var birthdayDatePickerDate = Date()
     
     var dogBirthday: Date?
     var dogSex: String?
@@ -278,10 +204,11 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         
         birthdayWasEdited = dogBirthday != nil
         if let birthday = dogBirthday {
-            birthdayDatePicker.date = birthday
+            birthdayDatePickerDate = birthday
             birthdayTextField.text = birthdayFormatter.string(from: birthday)
         }
         else {
+            birthdayDatePickerDate = Date()
             birthdayTextField.text = nil
         }
         sexLabel.text = dogSex
@@ -311,7 +238,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     }
     
     func updateDogPropertiesFromFields() {
-        dogBirthday = birthdayWasEdited ? birthdayDatePicker.date : nil
+        dogBirthday = birthdayWasEdited ? birthdayDatePickerDate : nil
         dogSex = sexLabel.text
         dogMicrochip = microchipTextField.text
     }
@@ -321,23 +248,23 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     func numberOfSections(in _: UITableView) -> Int {
         return GlobalTypes.shared.dogContactTypes.count
     }
-
+    
     func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
         return 1
     }
-
+    
     func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
         let lastSection = GlobalTypes.shared.dogContactTypes.count - 1
         return section == lastSection ? 0 : Constant.Constraint.Spacing.contentTallIntraVert
     }
-
+    
     func tableView(_: UITableView, viewForFooterInSection section: Int) -> UIView? {
         let lastSection = GlobalTypes.shared.dogContactTypes.count - 1
         guard section != lastSection else { return nil }
         let footer = HoundHeaderFooterView()
         return footer
     }
-
+    
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: DogsAddDogContactTypeTVC.reuseIdentifier, for: indexPath)
         if let casted = cell as? DogsAddDogContactTypeTVC {
@@ -348,7 +275,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         }
         return cell
     }
-
+    
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let type = GlobalTypes.shared.dogContactTypes[indexPath.section]
         let contacts = dogContacts.dogContacts.filter { $0.contactTypeId == type.contactTypeId }
@@ -357,13 +284,17 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     
     // MARK: - UITextFieldDelegate
     
-    func textFieldDidBeginEditing(_ textField: UITextField) {
+    func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
         switch textField {
         case birthdayTextField:
             birthdayWasEditedBeforeEditing = birthdayWasEdited
-            birthdayBeforeEditing = birthdayWasEdited ? birthdayDatePicker.date : nil
+            birthdayBeforeEditing = birthdayWasEdited ? birthdayDatePickerDate : nil
+            let vc = DatePickerSheetVC()
+            vc.setup(initialDate: birthdayWasEdited ? birthdayDatePickerDate : nil, delegate: self)
+            PresentationManager.enqueueViewController(vc)
+            return false
         default:
-            break
+            return true
         }
     }
     
@@ -378,6 +309,35 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         default:
             return true
         }
+    }
+    
+    // MARK: - DatePickerSheetVCDelegate
+    
+    func datePickerSheetVC(_ vc: DatePickerSheetVC, didSelect date: Date) {
+        birthdayDatePickerDate = date
+        birthdayTextField.text = birthdayFormatter.string(from: date)
+        birthdayWasEdited = true
+        birthdayBeforeEditing = nil
+        birthdayWasEditedBeforeEditing = false
+    }
+    
+    func datePickerSheetVCDidClear(_ vc: DatePickerSheetVC) {
+        birthdayTextField.text = nil
+        birthdayWasEdited = false
+        birthdayBeforeEditing = nil
+        birthdayWasEditedBeforeEditing = false
+    }
+    
+    func datePickerSheetVCDidCancel(_ vc: DatePickerSheetVC) {
+        if let previous = birthdayBeforeEditing {
+            birthdayDatePickerDate = previous
+            birthdayTextField.text = birthdayFormatter.string(from: previous)
+        } else {
+            birthdayTextField.text = nil
+        }
+        birthdayWasEdited = birthdayWasEditedBeforeEditing
+        birthdayBeforeEditing = nil
+        birthdayWasEditedBeforeEditing = false
     }
     
     // MARK: - Drop Down

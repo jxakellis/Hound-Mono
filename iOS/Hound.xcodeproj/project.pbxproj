@@ -112,6 +112,7 @@
 		A25820B02E726C4A0019D3C8 /* DogsAddDogContactView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820AF2E726C450019D3C8 /* DogsAddDogContactView.swift */; };
 		A25820B22E726E7F0019D3C8 /* DogsAddDogContactTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820B12E726E7B0019D3C8 /* DogsAddDogContactTVC.swift */; };
 		A25820B52E726EF90019D3C8 /* DogsAddDogContactTypeVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820B42E726EEF0019D3C8 /* DogsAddDogContactTypeVC.swift */; };
+		A25820B72E7296780019D3C8 /* DatePickerSheetVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820B62E7296700019D3C8 /* DatePickerSheetVC.swift */; };
 		A2588B9529306A7800B0ACB2 /* SettingsNotifsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9429306A7800B0ACB2 /* SettingsNotifsVC.swift */; };
 		A2588B9729306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9629306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift */; };
 		A2588B9929306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9829306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift */; };
@@ -408,6 +409,7 @@
 		A25820AF2E726C450019D3C8 /* DogsAddDogContactView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsAddDogContactView.swift; sourceTree = "<group>"; };
 		A25820B12E726E7B0019D3C8 /* DogsAddDogContactTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsAddDogContactTVC.swift; sourceTree = "<group>"; };
 		A25820B42E726EEF0019D3C8 /* DogsAddDogContactTypeVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsAddDogContactTypeVC.swift; sourceTree = "<group>"; };
+		A25820B62E7296700019D3C8 /* DatePickerSheetVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatePickerSheetVC.swift; sourceTree = "<group>"; };
 		A2588B9429306A7800B0ACB2 /* SettingsNotifsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsVC.swift; sourceTree = "<group>"; };
 		A2588B9629306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsCategoriesVC.swift; sourceTree = "<group>"; };
 		A2588B9829306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsAlarmsVC.swift; sourceTree = "<group>"; };
@@ -1068,6 +1070,7 @@
 		A2A223D92B707AC300780D1A /* Independent */ = {
 			isa = PBXGroup;
 			children = (
+				A25820B62E7296700019D3C8 /* DatePickerSheetVC.swift */,
 				A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */,
 				A2FAB4022E1B4B4200E85392 /* ReleaseNotesVC.swift */,
 				A2C295202E0B9881008F1054 /* BluePawVC.swift */,
@@ -1750,6 +1753,7 @@
 				A249619127E3A642006CFDCC /* HoundIntroductionVC.swift in Sources */,
 				A2BAA07227D6EDA20041F3C5 /* LocalConfiguration.swift in Sources */,
 				A25820AC2E726C170019D3C8 /* DogsAddContactVC.swift in Sources */,
+				A25820B72E7296780019D3C8 /* DatePickerSheetVC.swift in Sources */,
 				A25820B52E726EF90019D3C8 /* DogsAddDogContactTypeVC.swift in Sources */,
 				A24F1326264064D70023BB84 /* HoundLabel.swift in Sources */,
 				A2AA5CEF27FE487200FD0134 /* DogTVC.swift in Sources */,
