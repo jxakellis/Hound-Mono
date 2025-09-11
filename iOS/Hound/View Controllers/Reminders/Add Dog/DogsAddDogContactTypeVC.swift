@@ -104,8 +104,9 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
             vc.setupWithServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: nil)
         }
         else {
-            let localDogUUID: UUID? = shouldPersistChangesToServer ? dogUUID : nil
-            vc.setupWithoutServerPersistence(delegate: self, dogUUID: localDogUUID, contactType: contactType, contactToUpdate: nil)
+            // When not persisting to the server, still pass along dogUUID (if available)
+            // so the delegate chain knows which dog the contact belongs to.
+            vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: nil)
         }
         PresentationManager.enqueueViewController(vc)
     }
@@ -174,8 +175,9 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
             vc.setupWithServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: contact)
         }
         else {
-            let localDogUUID: UUID? = shouldPersistChangesToServer ? dogUUID : nil
-            vc.setupWithoutServerPersistence(delegate: self, dogUUID: localDogUUID, contactType: contactType, contactToUpdate: contact)
+            // Pass through `dogUUID` (if present) so that nested editors can still reference it
+            // while avoiding direct API calls.
+            vc.setupWithoutServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: contact)
         }
         PresentationManager.enqueueViewController(vc)
     }
