@@ -103,6 +103,7 @@ final class DogsAddReminderManagerView: HoundView,
         textField.applyStyle(.borderThinGray)
         textField.placeholder = "Add a custom name... (optional)"
         textField.shouldInsetText = true
+        textField.clearsOnBeginEditing = false
         textField.autocapitalizationType = .words
         textField.textContentType = .none
 

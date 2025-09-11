@@ -25,6 +25,8 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.placeholder = "Enter name..."
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
+        textField.clearsOnBeginEditing = false
+        textField.clearButtonMode = .whileEditing
         textField.delegate = self
         textField.autocapitalizationType = .words
         textField.textContentType = .name
@@ -51,6 +53,8 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.placeholder = "Enter policy number..."
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
+        textField.clearsOnBeginEditing = false
+        textField.clearButtonMode = .whileEditing
         textField.delegate = self
         textField.keyboardType = .asciiCapable
         textField.autocapitalizationType = .allCharacters
@@ -569,6 +573,8 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.shouldInsetText = true
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
+        textField.clearsOnBeginEditing = false
+        textField.clearButtonMode = .whileEditing
         return textField
     }
 }

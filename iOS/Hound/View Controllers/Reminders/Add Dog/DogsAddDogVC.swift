@@ -166,6 +166,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         textField.backgroundColor = UIColor.systemBackground
 
         textField.applyStyle(.borderThinGray)
+        textField.clearsOnBeginEditing = false
         textField.autocapitalizationType = .words
         textField.textContentType = .name
 
