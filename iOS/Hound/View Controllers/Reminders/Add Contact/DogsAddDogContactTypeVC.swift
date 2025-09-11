@@ -19,11 +19,10 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
 
     // MARK: - Elements
     
-    private lazy var editPageHeaderView: HoundEditPageHeaderView = {
-        let view = HoundEditPageHeaderView(huggingPriority: 330, compressionResistancePriority: 330)
-        view.isTrailingButtonEnabled = false
-        return view
-    }()
+    private lazy var pageHeaderView: HoundPageSheetHeaderView = {
+           let view = HoundPageSheetHeaderView(huggingPriority: 330, compressionResistancePriority: 330)
+           return view
+       }()
     
     private lazy var tableView: HoundTableView = {
         let tableView = HoundTableView()
@@ -39,17 +38,9 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     
     private lazy var addContactButton: HoundButton = {
         let button = HoundButton(huggingPriority: 350, compressionResistancePriority: 350)
-        button.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
-        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
+               button.applyStyle(.buttonDefault)
         button.addTarget(self, action: #selector(didTouchUpInsideAddContact), for: .touchUpInside)
-        return button
-    }()
-
-    private lazy var backButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 340, compressionResistancePriority: 340)
-        button.setImage(UIImage(systemName: "arrow.backward.circle.fill"), for: .normal)
-        button.applyStyle(.icon(tintColor: .systemGray2, backgroundCircleTintColor: .systemBackground))
-        button.addTarget(self, action: #selector(didTouchUpInsideBack), for: .touchUpInside)
         return button
     }()
     
@@ -59,21 +50,6 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     private var dogUUID: UUID?
     private var contactType: DogContactType?
     private var contacts: [DogContact] = []
-
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-
-        let addButtonTop = addContactButton.convert(addContactButton.bounds, to: view).minY
-        let backButtonTop = backButton.convert(backButton.bounds, to: view).minY
-        let buttonTop = min(addButtonTop, backButtonTop)
-        let distanceFromBottom = view.bounds.height - buttonTop
-        let minInset = distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
-        let oldBottomInset = scrollView.contentInset.bottom
-        let newBottomInset = max(oldBottomInset, minInset)
-        if oldBottomInset != newBottomInset {
-            scrollView.contentInset.bottom = newBottomInset
-        }
-    }
     
     // MARK: - Main
 
@@ -100,15 +76,12 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         self.contactType = contactType
         self.contacts = contacts.sorted()
         
-        editPageHeaderView.setTitle(contactType.readableValue)
+        pageHeaderView.pageHeaderLabel.text = contactType.readableValue
+                addContactButton.setTitle("Add \(contactType.readableValue)", for: .normal)
         tableView.reloadData()
     }
     
     // MARK: - Functions
-    
-    @objc private func didTouchUpInsideBack(_: Any) {
-        dismiss(animated: true)
-    }
     
     @objc private func didTouchUpInsideAddContact(_: Any) {
         guard let contactType else { return }
@@ -218,45 +191,34 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     override func addSubViews() {
         super.addSubViews()
         view.addSubview(addContactButton)
-        view.addSubview(backButton)
-        containerView.addSubview(editPageHeaderView)
+        containerView.addSubview(pageHeaderView)
         containerView.addSubview(tableView)
     }
     
     override func setupConstraints() {
         super.setupConstraints()
         
-        editPageHeaderView.snp.makeConstraints { make in
+        pageHeaderView.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top)
             make.leading.equalTo(containerView.snp.leading)
             make.trailing.equalTo(containerView.snp.trailing)
         }
         
         tableView.snp.makeConstraints { make in
-            make.top.equalTo(editPageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+                        make.leading.equalTo(containerView.snp.leading)
+                        make.trailing.equalTo(containerView.snp.trailing)
             make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
         }
 
         addContactButton.snp.makeConstraints { make in
+            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.largeHeightMultiplier)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
                 .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
-            make.width.equalTo(addContactButton.snp.height)
-        }
-
-        backButton.snp.makeConstraints { make in
-            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.largeHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
-            make.width.equalTo(backButton.snp.height)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
     }
 }

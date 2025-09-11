@@ -47,11 +47,39 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     private lazy var birthdayToolBar: UIToolbar = {
         let toolBar = UIToolbar()
         toolBar.sizeToFit()
-        let cancel = UIBarButtonItem(title: "Cancel", style: .plain, target: self, action: #selector(didCancelBirthdayPicker))
-        let clear = UIBarButtonItem(title: "Clear", style: .plain, target: self, action: #selector(didClearBirthdayPicker))
+        toolBar.barTintColor = .systemBackground
+        toolBar.backgroundColor = .systemBackground
+        toolBar.isTranslucent = false
+
+        let cancelButton = HoundButton()
+        cancelButton.setTitle("Cancel", for: .normal)
+        cancelButton.titleLabel?.font = Constant.Visual.Font.smallButton
+        cancelButton.applyStyle(.buttonCancel)
+        cancelButton.shouldInsetText = true
+        cancelButton.addTarget(self, action: #selector(didCancelBirthdayPicker), for: .touchUpInside)
+        cancelButton.heightAnchor.constraint(equalToConstant: 32).isActive = true
+
+        let clearButton = HoundButton()
+        clearButton.setTitle("Clear", for: .normal)
+        clearButton.titleLabel?.font = Constant.Visual.Font.smallButton
+        clearButton.applyStyle(.buttonDestructive)
+        clearButton.shouldInsetText = true
+        clearButton.addTarget(self, action: #selector(didClearBirthdayPicker), for: .touchUpInside)
+        clearButton.heightAnchor.constraint(equalToConstant: 32).isActive = true
+
+        let doneButton = HoundButton()
+        doneButton.setTitle("Done", for: .normal)
+        doneButton.titleLabel?.font = Constant.Visual.Font.smallButton
+        doneButton.applyStyle(.buttonDefault)
+        doneButton.shouldInsetText = true
+        doneButton.addTarget(self, action: #selector(didFinishBirthdayPicker), for: .touchUpInside)
+        doneButton.heightAnchor.constraint(equalToConstant: 32).isActive = true
+
+        let cancel = UIBarButtonItem(customView: cancelButton)
+        let clear = UIBarButtonItem(customView: clearButton)
         let flex1 = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
         let flex2 = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
-        let done = UIBarButtonItem(title: "Done", style: .done, target: self, action: #selector(didFinishBirthdayPicker))
+        let done = UIBarButtonItem(customView: doneButton)
         toolBar.setItems([cancel, flex1, clear, flex2, done], animated: false)
         return toolBar
     }()
@@ -394,7 +422,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         super.setupConstraints()
         
         infoStack.snp.makeConstraints { make in
-            make.top.equalTo(snp.top).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.top.equalTo(snp.top)
             make.leading.equalTo(snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
