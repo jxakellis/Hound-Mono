@@ -16,6 +16,8 @@ protocol DogsAddContactVCDelegate: AnyObject {
 }
 
 final class DogsAddContactVC: HoundScrollViewController {
+   
+
     // MARK: - Elements
     
     private lazy var editPageHeaderView: HoundEditPageHeaderView = {
@@ -53,6 +55,41 @@ final class DogsAddContactVC: HoundScrollViewController {
     private var contactType: DogContactType?
     private var contactToUpdate: DogContact?
     
+    // MARK: - Main
+
+    override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
+        super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
+        modalPresentationStyle = .fullScreen
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        fatalError("NIB/Storyboard is not supported")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        eligibleForGlobalPresenter = true
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+
+        let saveButtonTop = saveButton.convert(saveButton.bounds, to: view).minY
+        let backButtonTop = backButton.convert(backButton.bounds, to: view).minY
+        let buttonTop = min(saveButtonTop, backButtonTop)
+
+        let distanceFromBottom = view.bounds.height - buttonTop
+        let minInset = distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
+
+        let oldBottomInset = scrollView.contentInset.bottom
+        let newBottomInset = max(oldBottomInset, minInset)
+
+        if oldBottomInset != newBottomInset {
+            scrollView.contentInset.bottom = newBottomInset
+        }
+    }
+    
     // MARK: - Setup
     
     func setup(delegate: DogsAddContactVCDelegate, dogUUID: UUID?, contactType: DogContactType, contactToUpdate: DogContact?) {
@@ -61,7 +98,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         self.contactType = contactType
         self.contactToUpdate = contactToUpdate
         
-        editPageHeaderView.setTitle(contactToUpdate == nil ? "Create Contact" : "Edit Contact")
+        editPageHeaderView.setTitle(contactToUpdate == nil ? "Create \(contactType.readableValue)" : "Edit \(contactType.readableValue)")
         editPageHeaderView.isTrailingButtonEnabled = contactToUpdate != nil
         managerView.setup(contactType: contactType, contactToUpdate: contactToUpdate)
     }
@@ -157,7 +194,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         }
 
         managerView.snp.makeConstraints { make in
-            make.top.equalTo(editPageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.top.equalTo(editPageHeaderView.snp.bottom)
             make.leading.equalTo(containerView.snp.leading)
             make.trailing.equalTo(containerView.snp.trailing)
             make.bottom.equalTo(containerView.snp.bottom)

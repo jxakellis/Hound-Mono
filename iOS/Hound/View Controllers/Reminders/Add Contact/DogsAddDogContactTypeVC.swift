@@ -16,6 +16,7 @@ protocol DogsAddDogContactTypeVCDelegate: AnyObject {
 }
 
 final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataSource, UITableViewDelegate, DogsAddContactVCDelegate {
+
     // MARK: - Elements
     
     private lazy var editPageHeaderView: HoundEditPageHeaderView = {
@@ -72,6 +73,23 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         if oldBottomInset != newBottomInset {
             scrollView.contentInset.bottom = newBottomInset
         }
+    }
+    
+    // MARK: - Main
+
+    override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
+        super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
+        modalPresentationStyle = .fullScreen
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        fatalError("NIB/Storyboard is not supported")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        eligibleForGlobalPresenter = true
     }
 
     // MARK: - Setup

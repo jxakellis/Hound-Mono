@@ -253,23 +253,64 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         emailStack.isHidden = !contactType.emailEnabled
         websiteStack.isHidden = !contactType.websiteEnabled
         notesStack.isHidden = !contactType.notesEnabled
+
+        remakePolicyConstraints()
+        remakeAddressConstraints()
+        remakePhoneConstraints()
+        remakeEmailConstraints()
+        remakeWebsiteConstraints()
+        remakeNotesConstraints()
     }
-    
+
     func constructContact() -> DogContact? {
         guard let contactType = contactType, validateFields() else { return nil }
         let contact = contactToUpdate ?? DogContact()
         contact.contactTypeId = contactType.contactTypeId
         contact.contactName = nameTextField.text ?? Constant.Class.DogContact.defaultContactName
-        contact.contactPolicyNumber = policyTextField.text
-        contact.contactAddress1 = address1TextField.text
-        contact.contactAddress2 = address2TextField.text
-        contact.contactCity = cityTextField.text
-        contact.contactState = stateTextField.text
-        contact.contactZip = zipTextField.text
-        contact.contactPhone = phoneTextField.text
-        contact.contactEmail = emailTextField.text
-        contact.contactWebsite = websiteTextField.text
-        contact.contactNotes = notesTextField.text
+
+        if policyStack.isHidden {
+            contact.contactPolicyNumber = nil
+        } else {
+            contact.contactPolicyNumber = policyTextField.text
+        }
+
+        if addressStack.isHidden {
+            contact.contactAddress1 = nil
+            contact.contactAddress2 = nil
+            contact.contactCity = nil
+            contact.contactState = nil
+            contact.contactZip = nil
+        } else {
+            contact.contactAddress1 = address1TextField.text
+            contact.contactAddress2 = address2TextField.text
+            contact.contactCity = cityTextField.text
+            contact.contactState = stateTextField.text
+            contact.contactZip = zipTextField.text
+        }
+
+        if phoneStack.isHidden {
+            contact.contactPhone = nil
+        } else {
+            contact.contactPhone = phoneTextField.text
+        }
+
+        if emailStack.isHidden {
+            contact.contactEmail = nil
+        } else {
+            contact.contactEmail = emailTextField.text
+        }
+
+        if websiteStack.isHidden {
+            contact.contactWebsite = nil
+        } else {
+            contact.contactWebsite = websiteTextField.text
+        }
+
+        if notesStack.isHidden {
+            contact.contactNotes = nil
+        } else {
+            contact.contactNotes = notesTextField.text
+        }
         return contact
     }
     
@@ -392,6 +433,81 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
 
         textFields.forEach { textField in
             textField.snp.makeConstraints { make in
+                make.height.equalTo(self.snp.width)
+                    .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                    .priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            }
+        }
+
+        remakePolicyConstraints()
+        remakeAddressConstraints()
+        remakePhoneConstraints()
+        remakeEmailConstraints()
+        remakeWebsiteConstraints()
+        remakeNotesConstraints()
+    }
+
+    private func remakePolicyConstraints() {
+        policyTextField.snp.remakeConstraints { make in
+            if !policyStack.isHidden {
+                make.height.equalTo(self.snp.width)
+                    .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                    .priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            }
+        }
+    }
+
+    private func remakeAddressConstraints() {
+        [address1TextField, address2TextField, cityTextField, stateTextField, zipTextField].forEach { field in
+            field.snp.remakeConstraints { make in
+                if !addressStack.isHidden {
+                    make.height.equalTo(self.snp.width)
+                        .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                        .priority(.high)
+                    make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                }
+            }
+        }
+    }
+
+    private func remakePhoneConstraints() {
+        phoneTextField.snp.remakeConstraints { make in
+            if !phoneStack.isHidden {
+                make.height.equalTo(self.snp.width)
+                    .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                    .priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            }
+        }
+    }
+
+    private func remakeEmailConstraints() {
+        emailTextField.snp.remakeConstraints { make in
+            if !emailStack.isHidden {
+                make.height.equalTo(self.snp.width)
+                    .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                    .priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            }
+        }
+    }
+
+    private func remakeWebsiteConstraints() {
+        websiteTextField.snp.remakeConstraints { make in
+            if !websiteStack.isHidden {
+                make.height.equalTo(self.snp.width)
+                    .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                    .priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            }
+        }
+    }
+
+    private func remakeNotesConstraints() {
+        notesTextField.snp.remakeConstraints { make in
+            if !notesStack.isHidden {
                 make.height.equalTo(self.snp.width)
                     .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
                     .priority(.high)
