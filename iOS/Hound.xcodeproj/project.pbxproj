@@ -108,7 +108,7 @@
 		A25820A72E7262290019D3C8 /* LengthConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820A62E7262270019D3C8 /* LengthConstant.swift */; };
 		A25820AA2E726BF00019D3C8 /* DogsAddContactManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820A92E726BE90019D3C8 /* DogsAddContactManagerView.swift */; };
 		A25820AC2E726C170019D3C8 /* DogsAddContactVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820AB2E726C130019D3C8 /* DogsAddContactVC.swift */; };
-		A25820AE2E726C2F0019D3C8 /* DogsAddContactTypeTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820AD2E726C280019D3C8 /* DogsAddContactTypeTVC.swift */; };
+		A25820AE2E726C2F0019D3C8 /* DogsAddDogContactTypeTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820AD2E726C280019D3C8 /* DogsAddDogContactTypeTVC.swift */; };
 		A25820B02E726C4A0019D3C8 /* DogsAddDogContactView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820AF2E726C450019D3C8 /* DogsAddDogContactView.swift */; };
 		A25820B22E726E7F0019D3C8 /* DogsAddDogContactTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820B12E726E7B0019D3C8 /* DogsAddDogContactTVC.swift */; };
 		A25820B52E726EF90019D3C8 /* DogsAddDogContactTypeVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820B42E726EEF0019D3C8 /* DogsAddDogContactTypeVC.swift */; };
@@ -404,7 +404,7 @@
 		A25820A62E7262270019D3C8 /* LengthConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LengthConstant.swift; sourceTree = "<group>"; };
 		A25820A92E726BE90019D3C8 /* DogsAddContactManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsAddContactManagerView.swift; sourceTree = "<group>"; };
 		A25820AB2E726C130019D3C8 /* DogsAddContactVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsAddContactVC.swift; sourceTree = "<group>"; };
-		A25820AD2E726C280019D3C8 /* DogsAddContactTypeTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsAddContactTypeTVC.swift; sourceTree = "<group>"; };
+		A25820AD2E726C280019D3C8 /* DogsAddDogContactTypeTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsAddDogContactTypeTVC.swift; sourceTree = "<group>"; };
 		A25820AF2E726C450019D3C8 /* DogsAddDogContactView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsAddDogContactView.swift; sourceTree = "<group>"; };
 		A25820B12E726E7B0019D3C8 /* DogsAddDogContactTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsAddDogContactTVC.swift; sourceTree = "<group>"; };
 		A25820B42E726EEF0019D3C8 /* DogsAddDogContactTypeVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsAddDogContactTypeVC.swift; sourceTree = "<group>"; };
@@ -632,6 +632,10 @@
 		A20C87DC2636339700CC6AEF /* Add Dog */ = {
 			isa = PBXGroup;
 			children = (
+				A25820B12E726E7B0019D3C8 /* DogsAddDogContactTVC.swift */,
+				A25820AD2E726C280019D3C8 /* DogsAddDogContactTypeTVC.swift */,
+				A25820B42E726EEF0019D3C8 /* DogsAddDogContactTypeVC.swift */,
+				A25820AF2E726C450019D3C8 /* DogsAddDogContactView.swift */,
 				A2FAB41B2E20ABA500E85392 /* DogsAddDogRemindersView.swift */,
 				A249619227E3A75E006CFDCC /* DogsAddDogReminderTVC.swift */,
 				A2FAB41F2E20B50100E85392 /* DogsAddDogTriggerTVC.swift */,
@@ -804,11 +808,7 @@
 			isa = PBXGroup;
 			children = (
 				A25820A92E726BE90019D3C8 /* DogsAddContactManagerView.swift */,
-				A25820AD2E726C280019D3C8 /* DogsAddContactTypeTVC.swift */,
 				A25820AB2E726C130019D3C8 /* DogsAddContactVC.swift */,
-				A25820B12E726E7B0019D3C8 /* DogsAddDogContactTVC.swift */,
-				A25820B42E726EEF0019D3C8 /* DogsAddDogContactTypeVC.swift */,
-				A25820AF2E726C450019D3C8 /* DogsAddDogContactView.swift */,
 			);
 			path = "Add Contact";
 			sourceTree = "<group>";
@@ -1746,7 +1746,7 @@
 				A2AA5CD727FE47F500FD0134 /* Dog.swift in Sources */,
 				A2B00F9C27FA376000C6126E /* ServerFamilyIntroductionVC.swift in Sources */,
 				A25820AA2E726BF00019D3C8 /* DogsAddContactManagerView.swift in Sources */,
-				A25820AE2E726C2F0019D3C8 /* DogsAddContactTypeTVC.swift in Sources */,
+				A25820AE2E726C2F0019D3C8 /* DogsAddDogContactTypeTVC.swift in Sources */,
 				A249619127E3A642006CFDCC /* HoundIntroductionVC.swift in Sources */,
 				A2BAA07227D6EDA20041F3C5 /* LocalConfiguration.swift in Sources */,
 				A25820AC2E726C170019D3C8 /* DogsAddContactVC.swift in Sources */,
