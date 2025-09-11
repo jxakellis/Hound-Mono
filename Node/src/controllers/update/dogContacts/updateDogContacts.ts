@@ -1,8 +1,8 @@
-import type { Queryable } from '../../../main/types/Queryable.js';
+import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { formatKnownString, formatUnknownString } from '../../../main/format/formatObject.js';
 import type { NotYetUpdatedDogContactsRow } from '../../../main/types/rows/DogContactsRow.js';
-import { databaseQuery } from '../../../main/database/databaseQuery.js';
 import { LENGTH } from '../../../main/config/constants.js';
+import { updateDogsLastModified } from '../dogs/updateDogs.js';
 
 async function updateDogContact(databaseConnection: Queryable, contact: NotYetUpdatedDogContactsRow): Promise<void> {
   await databaseQuery(
@@ -40,6 +40,8 @@ async function updateDogContact(databaseConnection: Queryable, contact: NotYetUp
       contact.contactUUID,
     ],
   );
+
+  await updateDogsLastModified(databaseConnection, contact.contactLastModifiedBy, [contact.dogUUID]);
 }
 
 export { updateDogContact };

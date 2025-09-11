@@ -2,8 +2,13 @@ import { type Queryable, type ResultSetHeader, databaseQuery } from '../../../ma
 import { LENGTH } from '../../../main/config/constants.js';
 import { formatKnownString, formatUnknownString } from '../../../main/format/formatObject.js';
 import type { NotYetCreatedDogContactsRow } from '../../../main/types/rows/DogContactsRow.js';
+import { updateDogsLastModified } from '../../update/dogs/updateDogs.js';
 
-async function createDogContact(databaseConnection: Queryable, contact: NotYetCreatedDogContactsRow): Promise<void> {
+async function createDogContact(
+  databaseConnection: Queryable,
+  userId: string,
+  contact: NotYetCreatedDogContactsRow,
+): Promise<void> {
   await databaseQuery<ResultSetHeader>(
     databaseConnection,
     `INSERT INTO dogContacts (
@@ -24,7 +29,7 @@ async function createDogContact(databaseConnection: Queryable, contact: NotYetCr
       contactCreated,
       contactCreatedBy
     ) VALUES (
-      ?,?,?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3),?
+      ?,?,?,?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3),?
     )`,
     [
       contact.dogUUID,
@@ -44,6 +49,8 @@ async function createDogContact(databaseConnection: Queryable, contact: NotYetCr
       contact.contactCreatedBy,
     ],
   );
+
+  await updateDogsLastModified(databaseConnection, userId, [contact.dogUUID]);
 }
 
 export { createDogContact };

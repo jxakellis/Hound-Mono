@@ -48,7 +48,7 @@ async function validateAndAttachContact(req: express.Request, res: express.Respo
         throw new HoundError('Contact has invalid permissions', validateAndAttachContact, ERROR_CODES.PERMISSION.NO.DOG);
       }
       if (queriedContact.contactIsDeleted === 1) {
-        throw new HoundError('Contact has been deleted', validateAndAttachContact, ERROR_CODES.FAMILY.DELETED.LOG);
+        throw new HoundError('Contact has been deleted', validateAndAttachContact, ERROR_CODES.FAMILY.DELETED.CONTACT);
       }
       res.locals.hound.authenticated.authContacts.push({
         authContact: queriedContact,

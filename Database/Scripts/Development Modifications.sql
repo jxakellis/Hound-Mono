@@ -69,6 +69,14 @@ VALUES ('insurance','Insurance',1),
        ('groomer','Groomer',0),
        ('sitter','Sitter',0);
 
+-- Add dog walker contact type without address fields
+INSERT INTO dogContactType (
+  internalValue,
+  readableValue,
+  policyNumberEnabled,
+  addressEnabled
+) VALUES ('walker','Walker',0,0);
+
 -- Convert dogContacts.contactType from string to foreign key
 ALTER TABLE dogContacts
   ADD COLUMN contactTypeTemp bigint(20) unsigned DEFAULT NULL AFTER dogUUID;

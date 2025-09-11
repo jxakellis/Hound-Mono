@@ -6,7 +6,7 @@ import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js
 import { LENGTH } from '../../../../../../main/config/constants.js';
 import { formatUnknownString, formatNumber } from '../../../../../../main/format/formatObject.js';
 import type { NotYetCreatedDogContactsRow, NotYetUpdatedDogContactsRow } from '../../../../../../main/types/rows/DogContactsRow.js';
-import { updateDogContact } from '../../../../../../controllers/update/dogContacts/updateDogContacts.js';
+import { updateDogContact } from '../../../../../update/dogContacts/updateDogContacts.js';
 
 async function getContacts(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -102,7 +102,7 @@ async function createContact(req: express.Request, res: express.Response): Promi
       });
     });
 
-    const creationPromises = toCreateContacts.map((contact) => createDogContact(databaseConnection, contact));
+    const creationPromises = toCreateContacts.map((contact) => createDogContact(databaseConnection, authUserId, contact));
     await Promise.all(creationPromises);
 
     const results = await Promise.all(toCreateContacts.map((c) => getDogContactForUUID(databaseConnection, c.contactUUID, false)));

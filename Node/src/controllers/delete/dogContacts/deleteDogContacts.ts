@@ -1,36 +1,34 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
-
-async function markDogContactDeletedForUUID(
-  databaseConnection: Queryable,
-  contactUUID: string,
-  userId: string,
-): Promise<void> {
-  await databaseQuery(
-    databaseConnection,
-    `UPDATE dogContacts
-      SET contactIsDeleted = 1,
-        contactLastModified = UTC_TIMESTAMP(3),
-        contactLastModifiedBy = ?
-      WHERE contactUUID = ?`,
-    [userId, contactUUID],
-  );
-}
+import { getDogUUIDsForContactUUIDs } from '../../get/dogContacts/getDogContacts.js';
+import { updateDogsLastModified } from '../../update/dogs/updateDogs.js';
 
 async function markDogContactsDeletedForUUIDs(
   databaseConnection: Queryable,
   contactUUIDs: string[],
   userId: string,
 ): Promise<void> {
-  const promises = contactUUIDs.map((uuid) => databaseQuery(
+  if (contactUUIDs.length === 0) return;
+  const dogUUIDs = await getDogUUIDsForContactUUIDs(databaseConnection, contactUUIDs);
+
+  await databaseQuery(
     databaseConnection,
     `UPDATE dogContacts
       SET contactIsDeleted = 1,
         contactLastModified = UTC_TIMESTAMP(3),
         contactLastModifiedBy = ?
-      WHERE contactUUID = ?`,
-    [userId, uuid],
-  ));
-  await Promise.all(promises);
+      WHERE contactUUID IN (?) AND contactIsDeleted = 0`,
+    [userId, contactUUIDs],
+  );
+
+  await updateDogsLastModified(databaseConnection, userId, dogUUIDs);
+}
+
+async function markDogContactDeletedForUUID(
+  databaseConnection: Queryable,
+  contactUUID: string,
+  userId: string,
+): Promise<void> {
+  await markDogContactsDeletedForUUIDs(databaseConnection, [contactUUID], userId);
 }
 
 export { markDogContactDeletedForUUID, markDogContactsDeletedForUUIDs };

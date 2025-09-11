@@ -81,4 +81,23 @@ async function getDogContactForUUID(
   return contacts.safeIndex(0);
 }
 
-export { getDogContactsForDogUUIDs, getAllContactsForDogUUID, getDogContactForUUID };
+async function getDogUUIDsForContactUUIDs(databaseConnection: Queryable, contactUUIDs: string[]): Promise<string[]> {
+  if (contactUUIDs.length === 0) {
+    return [];
+  }
+
+  const results = await databaseQuery<{ dogUUID: string }[]>(
+    databaseConnection,
+    'SELECT dogUUID FROM dogContacts WHERE contactUUID IN (?)',
+    [contactUUIDs],
+  );
+
+  return [...new Set(results.map((r) => r.dogUUID))];
+}
+
+export {
+  getDogContactsForDogUUIDs,
+  getAllContactsForDogUUID,
+  getDogContactForUUID,
+  getDogUUIDsForContactUUIDs,
+};
