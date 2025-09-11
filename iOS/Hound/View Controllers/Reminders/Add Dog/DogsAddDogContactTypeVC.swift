@@ -55,7 +55,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
 
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
-        modalPresentationStyle = .fullScreen
+        modalPresentationStyle = .pageSheet
     }
 
     required init?(coder: NSCoder) {

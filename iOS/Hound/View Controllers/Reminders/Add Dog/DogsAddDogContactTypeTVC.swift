@@ -28,12 +28,12 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
         return label
     }()
     
-    private let countLabel: HoundLabel = {
-        let label = HoundLabel(huggingPriority: 290, compressionResistancePriority: 290)
-        label.font = Constant.Visual.Font.secondaryRegularLabel
-        label.textColor = .secondaryLabel
-        return label
-    }()
+//    private let countLabel: HoundLabel = {
+//        let label = HoundLabel(huggingPriority: 290, compressionResistancePriority: 290)
+//        label.font = Constant.Visual.Font.secondaryRegularLabel
+//        label.textColor = .secondaryLabel
+//        return label
+//    }()
     
     private let chevronImageView: HoundImageView = {
         let imageView = HoundImageView()
@@ -48,7 +48,7 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
         stack.axis = .horizontal
         stack.spacing = Constant.Constraint.Spacing.contentIntraHori
         stack.alignment = .center
-        stack.addArrangedSubview(countLabel)
+//        stack.addArrangedSubview(countLabel)
         stack.addArrangedSubview(chevronImageView)
         return stack
     }()
@@ -71,8 +71,11 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
     
     func setup(contactType: DogContactType, count c: Int) {
         titleLabel.text = contactType.readableValue
-        countLabel.text = c > 0 ? "\(c)" : "Add"
-        countLabel.textColor = c > 0 ? .secondaryLabel : .systemBlue
+        if c > 0 {
+            titleLabel.text = (titleLabel.text ?? "") + " (\(c))"
+        }
+//        countLabel.text = c > 0 ? "\(c)" : "Add"
+//        countLabel.textColor = c > 0 ? .secondaryLabel : .systemBlue
     }
     
     // MARK: - Setup Elements
