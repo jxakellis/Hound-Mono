@@ -10,6 +10,7 @@ import UIKit
 
 public enum ClassConstant {
     public typealias Dog = DogConstant
+    public typealias DogContact = DogContactConstant
     public typealias Log = LogConstant
     public typealias Reminder = ReminderConstant
     public typealias ReminderComponent = ReminderComponentConstant
@@ -49,6 +50,11 @@ public enum DogConstant {
     static let maximumNumberOfReminders = 100
     // IMPORTANT: If you modify this value, change the value on Hound server's globalConstant LIMIT
     static let maximumNumberOfTriggers = 25
+}
+
+public enum DogContactConstant {
+    static let defaultDogContactTypeId = 1
+    static let defaultDogContactName: String = ""
 }
 
 public enum LogConstant {

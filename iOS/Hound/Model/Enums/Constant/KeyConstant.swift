@@ -160,8 +160,12 @@ public enum KeyConstant: String {
     case dogContactIsDeleted
 
     // MARK: DogContactType
-    case dogContactTypeName
-    case dogContactTypeFields
+    case policyNumberEnabled
+    case addressEnabled
+    case phoneEnabled
+    case emailEnabled
+    case websiteEnabled
+    case notesEnabled
     case dogContactType
 
     // MARK: Log

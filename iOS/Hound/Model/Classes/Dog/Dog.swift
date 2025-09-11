@@ -29,7 +29,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         copy.dogLogs = dogLogs.copy() as? DogLogManager ?? DogLogManager(parentDog: nil)
         copy.dogLogs.parentDog = copy
         copy.dogTriggers = dogTriggers.copy() as? DogTriggerManager ?? DogTriggerManager()
-        copy.dogContacts = dogContacts.compactMap { $0.copy() as? DogContact }
+        copy.dogContacts = dogContacts.copy() as? DogContactManager ?? DogContactManager()
         copy.offlineModeComponents = offlineModeComponents.copy() as? OfflineModeComponents ?? OfflineModeComponents()
         
         return copy
@@ -51,7 +51,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let decodedDogReminders = aDecoder.decodeOptionalObject(of: DogReminderManager.self, forKey: Constant.Key.dogReminders.rawValue)
         let decodedDogLogs = aDecoder.decodeOptionalObject(of: DogLogManager.self, forKey: Constant.Key.dogLogs.rawValue)
         let decodedDogTriggers = aDecoder.decodeOptionalObject(of: DogTriggerManager.self, forKey: Constant.Key.dogTriggers.rawValue)
-        let decodedDogContacts = aDecoder.decodeOptionalArray(of: DogContact.self, forKey: Constant.Key.dogContacts.rawValue)
+        let decodedDogContacts = aDecoder.decodeOptionalObject(of: DogContactManager.self, forKey: Constant.Key.dogContacts.rawValue)
         let decodedOfflineModeComponents = aDecoder.decodeOptionalObject(of: OfflineModeComponents.self, forKey: Constant.Key.offlineModeComponents.rawValue)
         self.init(
             dogId: decodedDogId,
@@ -121,7 +121,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         if dogReminders != other.dogReminders { return false }
         if dogLogs != other.dogLogs { return false }
         if dogTriggers != other.dogTriggers { return false }
-        if !dogContacts.isEqualIgnoringOrder(to: other.dogContacts) { return false }
+        if dogContacts != other.dogContacts { return false }
         if offlineModeComponents != other.offlineModeComponents { return false }
         return true
     }
@@ -186,7 +186,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     var dogBirthday: Date?
     var dogSex: String?
     var dogMicrochip: String?
-    var dogContacts: [DogContact] = []
+    private(set) var dogContacts: DogContactManager = .init()
     
     // MARK: - Main
     
@@ -204,7 +204,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         dogReminders: DogReminderManager? = nil,
         dogLogs: DogLogManager? = nil,
         dogTriggers: DogTriggerManager? = nil,
-        dogContacts: [DogContact]? = nil,
+        dogContacts: DogContactManager? = nil,
         offlineModeComponents: OfflineModeComponents? = nil
     ) {
         super.init()
@@ -297,11 +297,11 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             return DogTriggerManager(fromBody: triggerBodies, toOverride: toOverride?.dogTriggers)
         }() ?? toOverride?.dogTriggers
 
-        let dogContacts: [DogContact]? = {
+        let dogContacts: DogContactManager? = {
             guard let contactBodies = fromBody[Constant.Key.dogContacts.rawValue] as? [JSONResponseBody] else {
                 return nil
             }
-            return contactBodies.compactMap { DogContact(fromBody: $0) }
+            return DogContactManager(fromBody: contactBodies, toOverride: toOverride?.dogContacts)
         }() ?? toOverride?.dogContacts
         
         self.init(
