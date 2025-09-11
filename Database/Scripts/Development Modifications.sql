@@ -204,3 +204,21 @@ ALTER TABLE logUnitType
 
 UPDATE logUnitType SET supportsPlural = 0 WHERE unitSymbol = '°F';
 UPDATE logUnitType SET supportsPlural = 0 WHERE unitSymbol = '°C';
+
+
+-- Remove all rows
+TRUNCATE TABLE `mappingLogActionTypeLogAttributeType`;
+
+-- Re-insert data (ignore mappingId, only action + attribute ids matter)
+INSERT INTO `mappingLogActionTypeLogAttributeType` (logActionTypeId, logAttributeTypeId) VALUES
+(1,2),
+(1,6),
+(5,1),
+(6,1),
+(12,5),
+(13,4),
+(18,3),
+(18,7),
+(19,4),
+(19,5),
+(21,6);

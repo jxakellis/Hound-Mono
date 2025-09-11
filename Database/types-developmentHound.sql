@@ -86,6 +86,7 @@ CREATE TABLE `logUnitType` (
   `isUnitVolume` tinyint(1) NOT NULL,
   `isUnitLength` tinyint(1) NOT NULL,
   `sortOrder` smallint(5) unsigned NOT NULL,
+  `supportsPlural` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`logUnitTypeId`),
   UNIQUE KEY `lut_UN_readableValue` (`readableValue`),
   UNIQUE KEY `lut_UN_unitSymbol` (`unitSymbol`),
@@ -102,24 +103,24 @@ CREATE TABLE `logUnitType` (
 LOCK TABLES `logUnitType` WRITE;
 /*!40000 ALTER TABLE `logUnitType` DISABLE KEYS */;
 INSERT INTO `logUnitType` VALUES
-(1,'mg','milligram',0,1,1,0,0,1),
-(2,'g','gram',0,1,1,0,0,2),
-(3,'oz','ounce',1,0,1,0,0,3),
-(4,'lb','pound',1,0,1,0,0,4),
-(5,'kg','kilogram',0,1,1,0,0,5),
-(6,'mL','milliliter',0,1,0,1,0,6),
-(7,'tsp','teaspoon',1,0,0,1,0,7),
-(8,'tbsp','tablespoon',1,0,0,1,0,8),
-(9,'fl oz','fluid ounce',1,0,0,1,0,9),
-(10,'cup','cup',1,0,0,1,0,10),
-(11,'L','liter',0,1,0,1,0,11),
-(12,'km','kilometer',0,1,0,0,1,12),
-(13,'mi','mile',1,0,0,0,1,13),
-(14,'pill','pill',1,1,0,0,0,14),
-(15,'treat','treat',1,1,0,0,0,15),
-(16,'calorie','calorie',1,1,0,0,0,16),
-(17,'°F','°F',1,0,0,0,0,17),
-(18,'°C','°C',0,1,0,0,0,18);
+(1,'mg','milligram',0,1,1,0,0,1,1),
+(2,'g','gram',0,1,1,0,0,2,1),
+(3,'oz','ounce',1,0,1,0,0,3,1),
+(4,'lb','pound',1,0,1,0,0,4,1),
+(5,'kg','kilogram',0,1,1,0,0,5,1),
+(6,'mL','milliliter',0,1,0,1,0,6,1),
+(7,'tsp','teaspoon',1,0,0,1,0,7,1),
+(8,'tbsp','tablespoon',1,0,0,1,0,8,1),
+(9,'fl oz','fluid ounce',1,0,0,1,0,9,1),
+(10,'cup','cup',1,0,0,1,0,10,1),
+(11,'L','liter',0,1,0,1,0,11,1),
+(12,'km','kilometer',0,1,0,0,1,12,1),
+(13,'mi','mile',1,0,0,0,1,13,1),
+(14,'pill','pill',1,1,0,0,0,14,1),
+(15,'treat','treat',1,1,0,0,0,15,1),
+(16,'calorie','calorie',1,1,0,0,0,16,1),
+(17,'°F','°F',1,0,0,0,0,17,0),
+(18,'°C','°C',0,1,0,0,0,18,0);
 /*!40000 ALTER TABLE `logUnitType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -252,7 +253,7 @@ CREATE TABLE `mappingLogActionTypeLogAttributeType` (
   KEY `mlatlat_IX_logAttributeTypeId` (`logAttributeTypeId`),
   CONSTRAINT `mlatlat_FK_logActionTypeId_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `mlatlat_FK_logAttributeTypeId_logAttributeType` FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -262,17 +263,17 @@ CREATE TABLE `mappingLogActionTypeLogAttributeType` (
 LOCK TABLES `mappingLogActionTypeLogAttributeType` WRITE;
 /*!40000 ALTER TABLE `mappingLogActionTypeLogAttributeType` DISABLE KEYS */;
 INSERT INTO `mappingLogActionTypeLogAttributeType` VALUES
-(5,1,2),
-(12,1,6),
-(1,5,1),
-(2,6,1),
-(10,12,5),
-(8,13,4),
+(1,1,2),
+(2,1,6),
+(3,5,1),
+(4,6,1),
+(5,12,5),
+(6,13,4),
 (7,18,3),
-(14,18,7),
+(8,18,7),
 (9,19,4),
-(11,19,5),
-(13,21,6);
+(10,19,5),
+(11,21,6);
 /*!40000 ALTER TABLE `mappingLogActionTypeLogAttributeType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -525,4 +526,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-11 11:39:39
+-- Dump completed on 2025-09-11 13:47:29

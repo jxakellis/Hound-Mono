@@ -16,6 +16,9 @@
     - these two buttons have similar styling, but it isnt the same. remake the style in hound with houndbuttons so they look identical 
 - MICROSOFT AND FACEBOOK SIGN-IN
     - add microsoft and facebook sign-in options
+    
+- CALENDAR VIEW
+    - Visualize logs on a calendar grid in addition to the daily scroll
 
 ---
 
@@ -27,7 +30,7 @@
     - Build referral page that users can get a code to share with other users
     - They can also track the progress of their rewards
     - Only get reward if user actually buys subscription
-- Community Features
+- COMMUNITY FEATURES
   - Optional in-app feed to share pet moments; family chat or notes section.
   - Include moderation tools and the ability to mute or report content.
     
@@ -66,8 +69,6 @@
     - when it is a dog's birthday, send a special notification. this would be sent in each of the user's time zone at 8am to tell them that its their dog's bday
 
 # UI & STYLING
-- CALENDAR VIEW
-    - Visualize logs on a calendar grid in addition to the daily scroll
 - WIDGETS
     - show recent logs
     - show upcoming reminders
