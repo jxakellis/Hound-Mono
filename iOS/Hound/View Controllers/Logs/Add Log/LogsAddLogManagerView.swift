@@ -344,6 +344,8 @@ final class LogsAddLogManagerView: HoundView,
         textField.applyStyle(.borderThinGray)
         textField.placeholder = "Add a custom name... (optional)"
         textField.shouldInsetText = true
+        textField.autocapitalizationType = .words
+        textField.textContentType = .none
         return textField
     }()
     
@@ -473,12 +475,15 @@ final class LogsAddLogManagerView: HoundView,
         textField.delegate = self
         textField.applyStyle(.borderThinGray)
         textField.placeholder = "0" + (Locale.current.decimalSeparator ?? ".") + "0"
-        
+
         textField.textAlignment = .center
         textField.keyboardType = .decimalPad
-        
+
         textField.addTarget(self, action: #selector(didUpdateLogNumberOfLogUnits), for: .editingChanged)
-        
+
+        textField.autocapitalizationType = .none
+        textField.textContentType = .none
+
         return textField
     }()
     

@@ -160,13 +160,15 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     private lazy var dogNameTextField: HoundTextField = {
         let textField = HoundTextField(huggingPriority: 290, compressionResistancePriority: 290)
         textField.delegate = self
-        
+
         textField.placeholder = "Enter your dog's name..."
         textField.shouldInsetText = true
         textField.backgroundColor = UIColor.systemBackground
-        
+
         textField.applyStyle(.borderThinGray)
-        
+        textField.autocapitalizationType = .words
+        textField.textContentType = .name
+
         return textField
     }()
     

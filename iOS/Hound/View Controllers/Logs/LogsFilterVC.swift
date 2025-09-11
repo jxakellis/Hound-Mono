@@ -159,6 +159,8 @@ class LogsFilterVC: HoundScrollViewController,
         textField.applyStyle(.borderThinGray)
         textField.addTarget(self, action: #selector(didChangeSearchText(_:)), for: .editingChanged)
         textField.returnKeyType = .done
+        textField.autocapitalizationType = .none
+        textField.textContentType = .none
         return textField
     }()
 

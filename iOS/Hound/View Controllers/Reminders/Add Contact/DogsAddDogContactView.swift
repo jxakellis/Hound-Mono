@@ -43,6 +43,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
         textField.delegate = self
+        textField.autocapitalizationType = .none
+        textField.textContentType = .dateTime
         return textField
     }()
     
@@ -98,6 +100,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
         textField.delegate = self
+        textField.autocapitalizationType = .allCharacters
+        textField.textContentType = .none
         return textField
     }()
     

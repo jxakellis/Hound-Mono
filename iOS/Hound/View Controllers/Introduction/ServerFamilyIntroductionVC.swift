@@ -210,6 +210,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         familyCodeAlertController.addTextField { textField in
             textField.placeholder = "Enter a family code..."
             textField.autocapitalizationType = .allCharacters
+            textField.textContentType = .oneTimeCode
             textField.delegate = self
             textField.returnKeyType = .done
             textField.enablesReturnKeyAutomatically = true

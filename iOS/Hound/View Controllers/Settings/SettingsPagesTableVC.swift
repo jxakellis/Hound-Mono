@@ -85,6 +85,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
             textField.placeholder = "Enter code..."
             textField.autocapitalizationType = .none
             textField.autocorrectionType = .no
+            textField.textContentType = .oneTimeCode
             codeTextField = textField
         }
 

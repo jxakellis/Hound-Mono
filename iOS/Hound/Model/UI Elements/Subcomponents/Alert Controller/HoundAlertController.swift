@@ -128,6 +128,8 @@ class HoundAlertController: HoundViewController {
         textField.shouldInsetText = true
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
+        textField.autocapitalizationType = .sentences
+        textField.textContentType = .none
         configurationHandler?(textField)
         textFields.append(textField)
     }

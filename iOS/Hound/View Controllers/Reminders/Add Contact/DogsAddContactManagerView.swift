@@ -53,6 +53,8 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         textField.applyStyle(.borderThinGray)
         textField.delegate = self
         textField.keyboardType = .asciiCapable
+        textField.autocapitalizationType = .allCharacters
+        textField.textContentType = .none
         return textField
     }()
     
@@ -75,6 +77,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         textField.placeholder = "Street Address"
         textField.delegate = self
         textField.textContentType = .streetAddressLine1
+        textField.autocapitalizationType = .words
         return textField
     }()
     private lazy var address2TextField: HoundTextField = {
@@ -82,6 +85,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         textField.placeholder = "Apt, Suite, Unit, Building"
         textField.delegate = self
         textField.textContentType = .streetAddressLine2
+        textField.autocapitalizationType = .words
         return textField
     }()
     private lazy var cityTextField: HoundTextField = {
@@ -106,6 +110,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         textField.delegate = self
         textField.keyboardType = .numbersAndPunctuation
         textField.textContentType = .postalCode
+        textField.autocapitalizationType = .allCharacters
         return textField
     }()
     
@@ -135,6 +140,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         textField.delegate = self
         textField.keyboardType = .phonePad
         textField.textContentType = .telephoneNumber
+        textField.autocapitalizationType = .none
         return textField
     }()
     private lazy var phoneStack: HoundStackView = {
@@ -157,6 +163,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         textField.delegate = self
         textField.keyboardType = .emailAddress
         textField.textContentType = .emailAddress
+        textField.autocapitalizationType = .none
         return textField
     }()
     private lazy var emailStack: HoundStackView = {
@@ -179,6 +186,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         textField.delegate = self
         textField.keyboardType = .URL
         textField.textContentType = .URL
+        textField.autocapitalizationType = .none
         return textField
     }()
     private lazy var websiteStack: HoundStackView = {
@@ -199,6 +207,8 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         let textField = DogsAddContactManagerView.standardTextField()
         textField.placeholder = "Enter notes..."
         textField.delegate = self
+        textField.autocapitalizationType = .sentences
+        textField.textContentType = .none
         return textField
     }()
     private lazy var notesStack: HoundStackView = {

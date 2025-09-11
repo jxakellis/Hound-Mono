@@ -99,11 +99,13 @@ final class DogsAddReminderManagerView: HoundView,
     private lazy var reminderCustomActionNameTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.delegate = self
-        
+
         textField.applyStyle(.borderThinGray)
         textField.placeholder = "Add a custom name... (optional)"
         textField.shouldInsetText = true
-        
+        textField.autocapitalizationType = .words
+        textField.textContentType = .none
+
         return textField
     }()
     
