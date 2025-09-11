@@ -102,11 +102,10 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     
     static func reset() {
         HoundLogger.general.debug("GlobalTypes.reset: Resetting")
-        GlobalTypes.shared = nil
-        UserDefaults.standard.removeObject(forKey: Constant.Key.globalTypes.rawValue)
-        // clear dogManager and previousDogManagerSynchronization as if those try to init without global types, the app will crash
-        // client needs to fetch global types from server
-        LocalConfiguration.resetDogManager()
+        GlobalTypes.shared = GlobalTypes.defaultGlobalTypes()
+        //        UserDefaults.standard.removeObject(forKey: Constant.Key.globalTypes.rawValue)
+        // clear dogManager and previousDogManagerSynchronization before assigning defaults
+        //        LocalConfiguration.resetDogManager()
     }
     
     // MARK: - Properties
@@ -199,8 +198,8 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         let mlatlutMapped = mappingLogActionTypeLogUnitTypeArr.compactMap { MappingLogActionTypeLogUnitType(fromBody: $0) }
         let lattMapped = logAttributeTypeArr.compactMap { LogAttributeType(fromBody: $0) }
         let laoMapped = logAttributeOptionArr.compactMap { LogAttributeOption(fromBody: $0) }
-            let mlatlatMapped = mappingLogActionTypeLogAttributeTypeArr.compactMap { MappingLogActionTypeLogAttributeType(fromBody: $0) }
-            let dctMapped = dogContactTypeArr.compactMap { DogContactType(fromBody: $0) }
+        let mlatlatMapped = mappingLogActionTypeLogAttributeTypeArr.compactMap { MappingLogActionTypeLogAttributeType(fromBody: $0) }
+        let dctMapped = dogContactTypeArr.compactMap { DogContactType(fromBody: $0) }
         
         self.init(
             logActionTypes: latMapped,

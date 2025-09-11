@@ -181,7 +181,7 @@ CREATE TABLE `mappingLogActionTypeLogUnitType` (
   KEY `mlatlut_IX_logUnitTypeId` (`logUnitTypeId`),
   CONSTRAINT `mlatlut_FK_logActionTypeId_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `mlatlut_FK_logUnitTypeId_logUnitType` FOREIGN KEY (`logUnitTypeId`) REFERENCES `logUnitType` (`logUnitTypeId`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=44 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -191,18 +191,18 @@ CREATE TABLE `mappingLogActionTypeLogUnitType` (
 LOCK TABLES `mappingLogActionTypeLogUnitType` WRITE;
 /*!40000 ALTER TABLE `mappingLogActionTypeLogUnitType` DISABLE KEYS */;
 INSERT INTO `mappingLogActionTypeLogUnitType` VALUES
-(2,1,2),
-(4,1,3),
-(5,1,4),
-(3,1,5),
-(6,1,10),
-(1,1,16),
+(1,1,2),
+(2,1,3),
+(3,1,4),
+(4,1,5),
+(5,1,10),
+(6,1,16),
 (7,2,6),
-(9,2,9),
-(10,2,10),
-(8,2,11),
-(12,3,15),
-(11,3,16),
+(8,2,9),
+(9,2,10),
+(10,2,11),
+(11,3,15),
+(12,3,16),
 (13,9,12),
 (14,9,13),
 (15,12,1),
@@ -211,9 +211,9 @@ INSERT INTO `mappingLogActionTypeLogUnitType` VALUES
 (18,12,8),
 (19,12,14),
 (20,14,2),
-(22,14,3),
-(23,14,4),
-(21,14,5),
+(21,14,3),
+(22,14,4),
+(23,14,5),
 (24,20,1),
 (25,20,2),
 (26,20,3),
@@ -230,10 +230,10 @@ INSERT INTO `mappingLogActionTypeLogUnitType` VALUES
 (37,20,14),
 (38,20,15),
 (39,20,16),
-(44,20,17),
-(43,20,18),
-(41,22,17),
-(40,22,18);
+(40,20,17),
+(41,20,18),
+(42,22,17),
+(43,22,18);
 /*!40000 ALTER TABLE `mappingLogActionTypeLogUnitType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -456,7 +456,7 @@ CREATE TABLE `logAttributeType` (
   PRIMARY KEY (`logAttributeTypeId`),
   UNIQUE KEY `lat_UN_internalValue` (`internalValue`),
   UNIQUE KEY `lat_UN_sortOrder` (`sortOrder`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -526,4 +526,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-11 13:47:29
+-- Dump completed on 2025-09-11 13:56:16

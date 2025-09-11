@@ -222,3 +222,53 @@ INSERT INTO `mappingLogActionTypeLogAttributeType` (logActionTypeId, logAttribut
 (19,4),
 (19,5),
 (21,6);
+
+-- Remove all rows and reset AUTO_INCREMENT
+TRUNCATE TABLE `mappingLogActionTypeLogUnitType`;
+
+-- Re-insert data (ignore mappingId, only action + unit type ids matter)
+INSERT INTO `mappingLogActionTypeLogUnitType` (logActionTypeId, logUnitTypeId) VALUES
+(1,2),
+(1,3),
+(1,4),
+(1,5),
+(1,10),
+(1,16),
+(2,6),
+(2,9),
+(2,10),
+(2,11),
+(3,15),
+(3,16),
+(9,12),
+(9,13),
+(12,1),
+(12,6),
+(12,7),
+(12,8),
+(12,14),
+(14,2),
+(14,3),
+(14,4),
+(14,5),
+(20,1),
+(20,2),
+(20,3),
+(20,4),
+(20,5),
+(20,6),
+(20,7),
+(20,8),
+(20,9),
+(20,10),
+(20,11),
+(20,12),
+(20,13),
+(20,14),
+(20,15),
+(20,16),
+(20,17),
+(20,18),
+(22,17),
+(22,18);
+
