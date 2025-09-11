@@ -69,13 +69,16 @@ CREATE TABLE `appStoreServerNotifications` (
   `transactionInfoType` varchar(32) DEFAULT NULL,
   `transactionInfoWebOrderLineItemId` bigint(20) unsigned DEFAULT NULL COMMENT 'The unique identifier of subscription purchase events across devices, including subscription renewals.',
   PRIMARY KEY (`notificationUUID`),
+  KEY `asns_IX_transInfoAppAccountToken_transInfoTransId` (`transactionInfoAppAccountToken`,`transactionInfoTransactionId`),
   CONSTRAINT `asns_CHECK_renewalInfoAutoRenewStatus` CHECK (`renewalInfoAutoRenewStatus` is null or `renewalInfoAutoRenewStatus` >= 0 and `renewalInfoAutoRenewStatus` <= 1),
   CONSTRAINT `asns_CHECK_renewalInfoExpirationIntent` CHECK (`renewalInfoExpirationIntent` is null or `renewalInfoExpirationIntent` >= 1 and `renewalInfoExpirationIntent` <= 4),
   CONSTRAINT `asns_CHECK_renewalInfoOfferType` CHECK (`renewalInfoOfferType` is null or `renewalInfoOfferType` >= 1 and `renewalInfoOfferType` <= 3),
   CONSTRAINT `asns_CHECK_renewalInfoPriceIncreaseStatus` CHECK (`renewalInfoPriceIncreaseStatus` is null or `renewalInfoPriceIncreaseStatus` >= 0 and `renewalInfoPriceIncreaseStatus` <= 1),
   CONSTRAINT `asns_CHECK_transactionInfoOfferType` CHECK (`transactionInfoOfferType` is null or `transactionInfoOfferType` >= 1 and `transactionInfoOfferType` <= 3),
   CONSTRAINT `asns_CHECK_transactionInfoQuantity` CHECK (`transactionInfoQuantity` is null or `transactionInfoQuantity` >= 1),
-  CONSTRAINT `asns_CHECK_transactionInfoRevocationReason` CHECK (`transactionInfoRevocationReason` is null or `transactionInfoRevocationReason` in (0,1,2))
+  CONSTRAINT `asns_CHECK_transactionInfoRevocationReason` CHECK (`transactionInfoRevocationReason` is null or `transactionInfoRevocationReason` in (0,1,2)),
+  CONSTRAINT `asns_CHECK_transactionInfoIsUpgraded` CHECK (`transactionInfoIsUpgraded` in (0,1)),
+  CONSTRAINT `asns_CHECK_renewalInfoIsInBillingRetryPeriod` CHECK (`renewalInfoIsInBillingRetryPeriod` in (0,1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -98,7 +101,7 @@ CREATE TABLE `dogContactType` (
   `notesEnabled` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`contactTypeId`),
   UNIQUE KEY `dct_UN_internalValue` (`internalValue`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -935,7 +938,7 @@ CREATE TABLE `previousRequests` (
   KEY `pr_IX_requestFamilyId` (`requestFamilyId`),
   KEY `pr_IX_requestMethod` (`requestMethod`),
   KEY `pr_IX_responseStatus` (`responseStatus`)
-) ENGINE=InnoDB AUTO_INCREMENT=1343676 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1343997 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -955,7 +958,7 @@ CREATE TABLE `previousServerErrors` (
   `errorStack` varchar(2500) DEFAULT NULL,
   `errorDebugInfo` varchar(2500) DEFAULT NULL,
   PRIMARY KEY (`errorId`)
-) ENGINE=InnoDB AUTO_INCREMENT=2067 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2068 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -977,7 +980,8 @@ CREATE TABLE `refreshTokens` (
   `ip` varbinary(16) DEFAULT NULL,
   PRIMARY KEY (`refreshTokenId`),
   UNIQUE KEY `rt_UN_tokenHash` (`tokenHash`),
-  KEY `rt_IX_userId` (`userId`)
+  KEY `rt_IX_userId_revokedAt` (`userId`,`revokedAt`),
+  CONSTRAINT `rt_FK_userId_users` FOREIGN KEY (`userId`) REFERENCES `users` (`userId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1166,8 +1170,11 @@ CREATE TABLE `transactions` (
   `appAccountToken` char(36) DEFAULT NULL,
   PRIMARY KEY (`transactionId`),
   KEY `t_IX_expiresDate` (`expiresDate`),
+  KEY `t_IX_originalTransactionId_revocationReason_purchaseDate` (`originalTransactionId`,`revocationReason`,`purchaseDate`),
   CONSTRAINT `t_CHECK_quantity` CHECK (`quantity` is null or `quantity` >= 1),
-  CONSTRAINT `t_CHECK_numberOfFamilyMembers` CHECK (`numberOfFamilyMembers` is null or `numberOfFamilyMembers` >= 1)
+  CONSTRAINT `t_CHECK_numberOfFamilyMembers` CHECK (`numberOfFamilyMembers` is null or `numberOfFamilyMembers` >= 1),
+  CONSTRAINT `t_CHECK_autoRenewStatus` CHECK (`autoRenewStatus` in (0,1)),
+  CONSTRAINT `t_CHECK_revocationReason` CHECK (`revocationReason` is null or `revocationReason` in (0,1,2))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1252,4 +1259,4 @@ CREATE TABLE `users` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-10 17:54:08
+-- Dump completed on 2025-09-10 21:31:26
