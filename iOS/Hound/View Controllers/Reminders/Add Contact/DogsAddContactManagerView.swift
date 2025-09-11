@@ -98,7 +98,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     }()
     private lazy var stateTextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
-        textField.placeholder = "State/Province"
+        textField.placeholder = "State / Province"
         textField.delegate = self
         textField.autocapitalizationType = .allCharacters
         textField.textContentType = .addressState
@@ -106,7 +106,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     }()
     private lazy var zipTextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
-        textField.placeholder = "ZIP / Postal code"
+        textField.placeholder = "ZIP / Postal Code"
         textField.delegate = self
         textField.keyboardType = .numbersAndPunctuation
         textField.textContentType = .postalCode
