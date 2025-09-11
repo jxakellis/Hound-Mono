@@ -332,7 +332,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         if let previous = birthdayBeforeEditing {
             birthdayDatePickerDate = previous
             birthdayTextField.text = birthdayFormatter.string(from: previous)
-        } else {
+        }
+        else {
             birthdayTextField.text = nil
         }
         birthdayWasEdited = birthdayWasEditedBeforeEditing
