@@ -13,27 +13,27 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
-        let copy = DogContact(
-            contactId: contactId,
-            contactUUID: contactUUID,
-            contactTypeId: contactTypeId,
-            contactName: contactName,
-            contactPolicyNumber: contactPolicyNumber,
-            contactAddress1: contactAddress1,
-            contactAddress2: contactAddress2,
-            contactCity: contactCity,
-            contactState: contactState,
-            contactZip: contactZip,
-            contactPhone: contactPhone,
-            contactEmail: contactEmail,
-            contactWebsite: contactWebsite,
-            contactNotes: contactNotes,
-            contactCreated: contactCreated,
-            contactCreatedBy: contactCreatedBy,
-            contactLastModified: contactLastModified,
-            contactLastModifiedBy: contactLastModifiedBy,
-            offlineModeComponents: offlineModeComponents
-        )
+        let copy = DogContact()
+        // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
+        copy.contactId = contactId
+        copy.contactUUID = contactUUID
+        copy.contactTypeId = contactTypeId
+        copy.contactName = contactName
+        copy.contactPolicyNumber = contactPolicyNumber
+        copy.contactAddress1 = contactAddress1
+        copy.contactAddress2 = contactAddress2
+        copy.contactCity = contactCity
+        copy.contactState = contactState
+        copy.contactZip = contactZip
+        copy.contactPhone = contactPhone
+        copy.contactEmail = contactEmail
+        copy.contactWebsite = contactWebsite
+        copy.contactNotes = contactNotes
+        copy.contactCreated = contactCreated
+        copy.contactCreatedBy = contactCreatedBy
+        copy.contactLastModified = contactLastModified
+        copy.contactLastModifiedBy = contactLastModifiedBy
+        copy.offlineModeComponents = offlineModeComponents.copy() as? OfflineModeComponents ?? OfflineModeComponents()
         return copy
     }
 
@@ -202,6 +202,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         contactLastModifiedBy: String?,
         offlineModeComponents: OfflineModeComponents?
     ) {
+        super.init()
         self.contactId = contactId
         self.contactUUID = contactUUID ?? self.contactUUID
         self.contactTypeId = contactTypeId
@@ -221,7 +222,6 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         self.contactLastModified = contactLastModified
         self.contactLastModifiedBy = contactLastModifiedBy
         self.offlineModeComponents = offlineModeComponents ?? self.offlineModeComponents
-        super.init()
     }
 
     /// Provide a dictionary literal of contact properties to instantiate DogContact. Optionally, provide a contact to override with new properties from fromBody.

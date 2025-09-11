@@ -61,9 +61,9 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
     convenience init(fromBody: [JSONResponseBody], toOverride: DogContactManager?) {
         self.init(contacts: toOverride?.dogContacts ?? [])
 
-        for fromBody in fromBody {
-            let contactUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.dogContactUUID.rawValue].decodeAsString())
-            let contactIsDeleted: Bool? = fromBody[Constant.Key.dogContactIsDeleted.rawValue]?.decodeAsBool()
+        for body in fromBody {
+            let contactUUID: UUID? = UUID.fromString(UUIDString: body[Constant.Key.dogContactUUID.rawValue].decodeAsString())
+            let contactIsDeleted: Bool? = body[Constant.Key.dogContactIsDeleted.rawValue]?.decodeAsBool()
 
             guard let contactUUID = contactUUID, let contactIsDeleted = contactIsDeleted else {
                 continue
@@ -74,7 +74,7 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
                 continue
             }
 
-            if let contact = DogContact(fromBody: fromBody, toOverride: findContact(contactUUID: contactUUID)) {
+            if let contact = DogContact(fromBody: body, toOverride: findContact(contactUUID: contactUUID)) {
                 addContact(contact: contact)
             }
         }

@@ -6,7 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-import Foundation
+import UIKit
 
 final class DogContactType: NSObject, NSCoding, Comparable {
 
@@ -112,12 +112,12 @@ final class DogContactType: NSObject, NSCoding, Comparable {
             let contactTypeIdVal = fromBody[Constant.Key.contactTypeId.rawValue].decodeAsInt(),
             let internalVal = fromBody[Constant.Key.internalValue.rawValue].decodeAsString(),
             let readableVal = fromBody[Constant.Key.readableValue.rawValue].decodeAsString(),
-            let policyVal = fromBody[Constant.Key.policyNumberEnabled.rawValue]?.decodeAsBool(),
-            let addressVal = fromBody[Constant.Key.addressEnabled.rawValue]?.decodeAsBool(),
-            let phoneVal = fromBody[Constant.Key.phoneEnabled.rawValue]?.decodeAsBool(),
-            let emailVal = fromBody[Constant.Key.emailEnabled.rawValue]?.decodeAsBool(),
-            let websiteVal = fromBody[Constant.Key.websiteEnabled.rawValue]?.decodeAsBool(),
-            let notesVal = fromBody[Constant.Key.notesEnabled.rawValue]?.decodeAsBool()
+            let policyNumberEnabledVal = fromBody[Constant.Key.policyNumberEnabled.rawValue]?.decodeAsBool(),
+            let addressEnabledVal = fromBody[Constant.Key.addressEnabled.rawValue]?.decodeAsBool(),
+            let phoneEnabledVal = fromBody[Constant.Key.phoneEnabled.rawValue]?.decodeAsBool(),
+            let emailEnabledVal = fromBody[Constant.Key.emailEnabled.rawValue]?.decodeAsBool(),
+            let websiteEnabledVal = fromBody[Constant.Key.websiteEnabled.rawValue]?.decodeAsBool(),
+            let notesEnabledVal = fromBody[Constant.Key.notesEnabled.rawValue]?.decodeAsBool()
         else {
             return nil
         }
@@ -126,12 +126,12 @@ final class DogContactType: NSObject, NSCoding, Comparable {
             contactTypeId: contactTypeIdVal,
             internalValue: internalVal,
             readableValue: readableVal,
-            policyNumberEnabled: policyVal,
-            addressEnabled: addressVal,
-            phoneEnabled: phoneVal,
-            emailEnabled: emailVal,
-            websiteEnabled: websiteVal,
-            notesEnabled: notesVal
+            policyNumberEnabled: policyNumberEnabledVal,
+            addressEnabled: addressEnabledVal,
+            phoneEnabled: phoneEnabledVal,
+            emailEnabled: emailEnabledVal,
+            websiteEnabled: websiteEnabledVal,
+            notesEnabled: notesEnabledVal
         )
     }
 
