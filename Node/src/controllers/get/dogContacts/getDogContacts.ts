@@ -81,6 +81,30 @@ async function getDogContactForUUID(
   return contacts.safeIndex(0);
 }
 
+async function getDogContactsForUUIDs(
+  databaseConnection: Queryable,
+  contactUUIDs: string[],
+  includeDeletedContacts: boolean,
+): Promise<DogContactsRow[]> {
+  if (contactUUIDs.length === 0) {
+    return [];
+  }
+
+  let contacts = await databaseQuery<DogContactsRow[]>(
+    databaseConnection,
+    `SELECT ${dogContactsColumns}
+      FROM dogContacts dc
+      WHERE dc.contactUUID IN (?)`,
+    [contactUUIDs],
+  );
+
+  if (includeDeletedContacts === false) {
+    contacts = contacts.filter((contact) => contact.contactIsDeleted === 0);
+  }
+
+  return contacts;
+}
+
 async function getDogUUIDsForContactUUIDs(databaseConnection: Queryable, contactUUIDs: string[]): Promise<string[]> {
   if (contactUUIDs.length === 0) {
     return [];
@@ -99,5 +123,6 @@ export {
   getDogContactsForDogUUIDs,
   getAllContactsForDogUUID,
   getDogContactForUUID,
+  getDogContactsForUUIDs,
   getDogUUIDsForContactUUIDs,
 };

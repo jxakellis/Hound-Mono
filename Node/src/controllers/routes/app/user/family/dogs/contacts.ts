@@ -1,5 +1,5 @@
 import express from 'express';
-import { getDogContactForUUID, getAllContactsForDogUUID } from '../../../../../get/dogContacts/getDogContacts.js';
+import { getDogContactForUUID, getAllContactsForDogUUID, getDogContactsForUUIDs } from '../../../../../get/dogContacts/getDogContacts.js';
 import { createDogContact } from '../../../../../create/dogContacts/createDogContacts.js';
 import { markDogContactDeletedForUUID, markDogContactsDeletedForUUIDs } from '../../../../../delete/dogContacts/deleteDogContacts.js';
 import { ERROR_CODES, HoundError } from '../../../../../../main/config/errors.js';
@@ -115,9 +115,9 @@ async function createContact(req: express.Request, res: express.Response): Promi
     const creationPromises = toCreateContacts.map((contact) => createDogContact(databaseConnection, authUserId, contact));
     await Promise.all(creationPromises);
 
-    // TODO DC add a getContactsForUUIDs and use that instead
-    const results = await Promise.all(toCreateContacts.map((c) => getDogContactForUUID(databaseConnection, c.contactUUID, false)));
-    return res.locals.hound.sendSuccessResponse({ data: { rows: results.filter((r) => r !== undefined) } });
+    const contactUUIDs = toCreateContacts.map((c) => c.contactUUID);
+    const results = await getDogContactsForUUIDs(databaseConnection, contactUUIDs, false);
+    return res.locals.hound.sendSuccessResponse({ data: { rows: results } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
@@ -181,9 +181,9 @@ async function updateContact(req: express.Request, res: express.Response): Promi
     const updatePromises = toUpdateContacts.map((contact) => updateDogContact(databaseConnection, contact));
     await Promise.all(updatePromises);
 
-    // TODO DC add a getContactsForUUIDs and use that instead
-    const results = await Promise.all(toUpdateContacts.map((c) => getDogContactForUUID(databaseConnection, c.contactUUID, false)));
-    return res.locals.hound.sendSuccessResponse({ data: { rows: results.filter((r) => r !== undefined) } });
+    const contactUUIDs = toUpdateContacts.map((c) => c.contactUUID);
+    const results = await getDogContactsForUUIDs(databaseConnection, contactUUIDs, false);
+    return res.locals.hound.sendSuccessResponse({ data: { rows: results } });
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
