@@ -56,8 +56,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     
     private weak var delegate: DogsAddDogContactTypeVCDelegate?
     private var dogUUID: UUID?
-    // TODO no force unwrapping allowed
-    private var contactType: DogContactType = GlobalTypes.shared.dogContactTypes.first!
+    private var contactType: DogContactType?
     private var contacts: [DogContact] = []
 
     override func viewDidLayoutSubviews() {
@@ -94,6 +93,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     }
     
     @objc private func didTouchUpInsideAddContact(_: Any) {
+        guard let contactType else { return }
         let vc = DogsAddContactVC()
         vc.setup(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: nil)
         PresentationManager.enqueueViewController(vc)
@@ -140,6 +140,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        guard let dogUUID, let contactType else { return }
         let contact = contacts[indexPath.row]
         let vc = DogsAddContactVC()
         vc.setup(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: contact)

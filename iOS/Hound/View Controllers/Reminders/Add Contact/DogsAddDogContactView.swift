@@ -14,7 +14,18 @@ protocol DogsAddDogContactViewDelegate: AnyObject {
     func didUpdateContactCount()
 }
 
-final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate {
+private enum DogsAddDogContactDropDownType: String, HoundDropDownType {
+    case sex
+}
+
+final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate, UIGestureRecognizerDelegate, HoundDropDownDataSource, HoundDropDownManagerDelegate {
+    
+    // MARK: - UIGestureRecognizerDelegate
+    
+    func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
+        true
+    }
+    
     // MARK: - Elements
     
     private let birthdayHeaderLabel: HoundLabel = {
@@ -49,20 +60,26 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         return label
     }()
     
-    // TODO SEX should be a dropdown selectable option. default nothing but it is a dropdown thing
-    private lazy var sexTextField: HoundTextField = {
-        let textField = HoundTextField()
-        textField.shouldInsetText = true
-        textField.placeholder = "Male/Female"
-        textField.backgroundColor = UIColor.systemBackground
-        textField.applyStyle(.borderThinGray)
-        textField.delegate = self
-        return textField
+    private lazy var sexLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.primaryRegularLabel
+        label.applyStyle(.borderThinGray)
+        label.placeholder = "Select sex..."
+        label.shouldInsetText = true
+        label.isUserInteractionEnabled = true
+        label.addGestureRecognizer(
+            dropDownManager.showHideDropDownGesture(
+                identifier: DogsAddDogContactDropDownType.sex,
+                delegate: self
+            )
+        )
+        dropDownManager.register(identifier: .sex, label: label)
+        return label
     }()
     
     private lazy var sexStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(sexHeaderLabel)
-        stack.addArrangedSubview(sexTextField)
+        stack.addArrangedSubview(sexLabel)
         return stack
     }()
     
@@ -74,11 +91,10 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         return label
     }()
     
-    // TODO work on a lot of these placeholders. make them more natural
     private lazy var microchipTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.shouldInsetText = true
-        textField.placeholder = "Enter microchip..."
+        textField.placeholder = "Enter microchip number..."
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
         textField.delegate = self
@@ -108,12 +124,27 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         return tableView
     }()
     
+    private lazy var dropDownManager = HoundDropDownManager<DogsAddDogContactDropDownType>(
+        rootView: self,
+        dataSource: self,
+        delegate: self
+    )
+    
+    private lazy var didTapGesture: UITapGestureRecognizer = {
+        let gesture = UITapGestureRecognizer(target: self, action: #selector(didTapScreen(sender:)))
+        gesture.delegate = self
+        gesture.cancelsTouchesInView = false
+        return gesture
+    }()
+    
     // MARK: - Properties
     
     private weak var delegate: DogsAddDogContactViewDelegate?
     
     private(set) var dogContacts: DogContactManager = .init()
     private(set) var initialContacts: DogContactManager = .init()
+    
+    private let sexOptions = ["Male", "Female"]
     
     var dogBirthday: Date?
     var dogSex: String?
@@ -153,7 +184,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
             formatter.timeZone = TimeZone(secondsFromGMT: 0)
             birthdayTextField.text = formatter.string(from: birthday)
         }
-        sexTextField.text = dogSex
+        sexLabel.text = dogSex
         microchipTextField.text = dogMicrochip
         
         tableView.reloadData()
@@ -189,7 +220,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         else {
             dogBirthday = nil
         }
-        dogSex = sexTextField.text
+        dogSex = sexLabel.text
         dogMicrochip = microchipTextField.text
     }
     
@@ -215,15 +246,13 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         let contacts = dogContacts.dogContacts.filter { $0.contactTypeId == type.contactTypeId }
         delegate?.shouldOpenContactType(contactType: type, contacts: contacts)
     }
-
+    
     // MARK: - UITextFieldDelegate
-
+    
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         guard let currentText = textField.text, let stringRange = Range(range, in: currentText) else { return true }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
         switch textField {
-        case sexTextField:
-            return updatedText.count <= Constant.Length.Dog.sex
         case microchipTextField:
             return updatedText.count <= Constant.Length.Dog.microchipNumber
         case birthdayTextField:
@@ -233,12 +262,57 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         }
     }
     
+    // MARK: - Drop Down
+    
+    @objc private func didTapScreen(sender: UITapGestureRecognizer) {
+        dropDownManager.hideDropDownIfNotTapped(sender: sender)
+    }
+    
+    func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
+        guard let type = identifier as? DogsAddDogContactDropDownType else { return }
+        switch type {
+        case .sex:
+            dropDownManager.show(identifier: .sex, numberOfRowsToShow: 2, animated: animated)
+        }
+    }
+    
+    func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
+        guard let type = identifier as? DogsAddDogContactDropDownType else { return }
+        switch type {
+        case .sex:
+            let option = sexOptions[indexPath.row]
+            cell.label.text = option
+            cell.setCustomSelected(option == dogSex, animated: false)
+        }
+    }
+    
+    func numberOfRows(section _: Int, identifier _: any HoundDropDownType) -> Int {
+        return sexOptions.count
+    }
+    
+    func numberOfSections(identifier _: any HoundDropDownType) -> Int {
+        return 1
+    }
+    
+    func selectItemInDropDown(indexPath: IndexPath, identifier _: any HoundDropDownType) {
+        let option = sexOptions[indexPath.row]
+        dogSex = option
+        sexLabel.text = option
+        dropDownManager.dropDown(for: .sex)?.hideDropDown(animated: true)
+    }
+    
+    func firstSelectedIndexPath(identifier _: any HoundDropDownType) -> IndexPath? {
+        guard let sex = dogSex, let idx = sexOptions.firstIndex(of: sex) else { return nil }
+        return IndexPath(row: idx, section: 0)
+    }
+    
     // MARK: - Setup Elements
     
     override func addSubViews() {
         super.addSubViews()
         addSubview(infoStack)
         addSubview(tableView)
+        addGestureRecognizer(didTapGesture)
     }
     
     override func setupConstraints() {

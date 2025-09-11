@@ -11,10 +11,6 @@ import UIKit
 
 final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     // MARK: - Elements
-    
-    // TODO work on the placeholder text for a lot of these fields. make them more standard and what placeholders are like for these kind of input fieldss
-    // TODO customize what type of keyboard is shown for these different firelds. it shouldnt alwas be the basic keyboard, some should be number pads or other types of stuff
-    // TODO add input validation to these different fields of some kind (does apple support this validation/type natively so we dont have to make it ourselves?), they should support lots of different locates. not all filds need validation (e.g. address we just trust that the user put in the right thing
     private let nameHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -30,6 +26,8 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
         textField.delegate = self
+        textField.autocapitalizationType = .words
+        textField.textContentType = .name
         return textField
     }()
     
@@ -50,10 +48,11 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     private lazy var policyTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.shouldInsetText = true
-        textField.placeholder = "Policy number"
+        textField.placeholder = "Enter policy number..."
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
         textField.delegate = self
+        textField.keyboardType = .asciiCapable
         return textField
     }()
     
@@ -71,35 +70,42 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         return label
     }()
     
-    // TODO it should be more lie the whole thing of where address 1 is the aactual address then the second line is aparatment/unit/etc, make placeholders refect that sort of notion
     private lazy var address1TextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
-        textField.placeholder = "Address line 1"
+        textField.placeholder = "Street Address"
         textField.delegate = self
+        textField.textContentType = .streetAddressLine1
         return textField
     }()
     private lazy var address2TextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
-        textField.placeholder = "Address line 2"
+        textField.placeholder = "Apt, Suite, Unit, Building"
         textField.delegate = self
+        textField.textContentType = .streetAddressLine2
         return textField
     }()
     private lazy var cityTextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
         textField.placeholder = "City"
         textField.delegate = self
+        textField.autocapitalizationType = .words
+        textField.textContentType = .addressCity
         return textField
     }()
     private lazy var stateTextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
-        textField.placeholder = "State"
+        textField.placeholder = "State/Province"
         textField.delegate = self
+        textField.autocapitalizationType = .allCharacters
+        textField.textContentType = .addressState
         return textField
     }()
     private lazy var zipTextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
-        textField.placeholder = "ZIP Code"
+        textField.placeholder = "ZIP / Postal code"
         textField.delegate = self
+        textField.keyboardType = .numbersAndPunctuation
+        textField.textContentType = .postalCode
         return textField
     }()
     
@@ -125,8 +131,10 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     
     private lazy var phoneTextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
-        textField.placeholder = "Phone number"
+        textField.placeholder = "Enter phone number..."
         textField.delegate = self
+        textField.keyboardType = .phonePad
+        textField.textContentType = .telephoneNumber
         return textField
     }()
     private lazy var phoneStack: HoundStackView = {
@@ -143,11 +151,12 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         return label
     }()
     
-    // TODO these placeholders shouldn't just exactly copy what the header says, it should be more standard hound format for how laceholders look
     private lazy var emailTextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
-        textField.placeholder = "Email"
+        textField.placeholder = "name@example.com"
         textField.delegate = self
+        textField.keyboardType = .emailAddress
+        textField.textContentType = .emailAddress
         return textField
     }()
     private lazy var emailStack: HoundStackView = {
@@ -160,14 +169,16 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         label.textColor = .label
-        label.text = "Website"
+        label.text = "Enter website..."
         return label
     }()
     
     private lazy var websiteTextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
-        textField.placeholder = "Website"
+        textField.placeholder = "example.com"
         textField.delegate = self
+        textField.keyboardType = .URL
+        textField.textContentType = .URL
         return textField
     }()
     private lazy var websiteStack: HoundStackView = {
@@ -186,7 +197,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     
     private lazy var notesTextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
-        textField.placeholder = "Notes"
+        textField.placeholder = "Enter notes..."
         textField.delegate = self
         return textField
     }()
@@ -205,8 +216,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     
     // MARK: - Properties
     
-    // TODO no force unwrapping allowed
-    private var contactType: DogContactType = GlobalTypes.shared.dogContactTypes.first!
+    private var contactType: DogContactType?
     private var contactToUpdate: DogContact?
     
     // MARK: - Setup
@@ -236,6 +246,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     }
     
     func constructContact() -> DogContact? {
+        guard let contactType = contactType, validateFields() else { return nil }
         let contact = contactToUpdate ?? DogContact()
         contact.contactTypeId = contactType.contactTypeId
         contact.contactName = nameTextField.text ?? Constant.Class.DogContact.defaultContactName
@@ -251,9 +262,57 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         contact.contactNotes = notesTextField.text
         return contact
     }
-
+    
+    private func validateFields() -> Bool {
+        var isValid = true
+        if let email = emailTextField.text, !email.isEmpty {
+            let regex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
+            let pred = NSPredicate(format: "SELF MATCHES %@", regex)
+            if pred.evaluate(with: email) == false {
+                emailTextField.errorMessage = Constant.Error.ContactError.invalidEmail
+                isValid = false
+            }
+            else {
+                emailTextField.errorMessage = nil
+            }
+        }
+        else {
+            emailTextField.errorMessage = nil
+        }
+        
+        if let phone = phoneTextField.text, !phone.isEmpty {
+            let regex = "^[0-9+()\\-\\s]*$"
+            let pred = NSPredicate(format: "SELF MATCHES %@", regex)
+            if pred.evaluate(with: phone) == false {
+                phoneTextField.errorMessage = Constant.Error.ContactError.invalidPhone
+                isValid = false
+            }
+            else {
+                phoneTextField.errorMessage = nil
+            }
+        }
+        else {
+            phoneTextField.errorMessage = nil
+        }
+        
+        if let website = websiteTextField.text, !website.isEmpty {
+            if URL(string: website) == nil {
+                websiteTextField.errorMessage = Constant.Error.ContactError.invalidWebsite
+                isValid = false
+            }
+            else {
+                websiteTextField.errorMessage = nil
+            }
+        }
+        else {
+            websiteTextField.errorMessage = nil
+        }
+        
+        return isValid
+    }
+    
     // MARK: - UITextFieldDelegate
-
+    
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         guard let currentText = textField.text, let stringRange = Range(range, in: currentText) else { return true }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
@@ -270,8 +329,14 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         case stateTextField:
             limit = Constant.Length.DogContact.state
         case zipTextField:
+            if string.rangeOfCharacter(from: CharacterSet.decimalDigits.inverted) != nil {
+                return false
+            }
             limit = Constant.Length.DogContact.zip
         case phoneTextField:
+            if string.rangeOfCharacter(from: CharacterSet.decimalDigits.inverted) != nil {
+                return false
+            }
             limit = Constant.Length.DogContact.phone
         case emailTextField:
             limit = Constant.Length.DogContact.email

@@ -49,8 +49,7 @@ final class DogsAddContactVC: HoundScrollViewController {
     
     private weak var delegate: DogsAddContactVCDelegate?
     private var dogUUID: UUID?
-    // TODO no force unwrapping allowed
-    private var contactType: DogContactType = GlobalTypes.shared.dogContactTypes.first!
+    private var contactType: DogContactType?
     private var contactToUpdate: DogContact?
     
     // MARK: - Setup
