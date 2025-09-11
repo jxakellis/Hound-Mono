@@ -284,17 +284,24 @@ final class PresentationManager {
 }
     
     func isViewControllerEnqueued<T: UIViewController>(_: T.Type) -> Bool {
-    var result = false
-    onMain {
-        if self.currentPresentedViewController is T {
-            result = true
+        // Ensure the check happens on the main thread so the result is accurate
+        // even if called from a background thread.
+        if Thread.isMainThread {
+            if self.currentPresentedViewController is T { return true }
+            return self.queue.contains { $0 is T }
         }
-        else {
-            result = self.queue.contains { $0 is T }
+
+        var result = false
+        DispatchQueue.main.sync {
+            if self.currentPresentedViewController is T {
+                result = true
+            }
+            else {
+                result = self.queue.contains { $0 is T }
+            }
         }
+        return result
     }
-    return result
-}
     
     /// Dismiss back to `target` unless a `barrier` appears first in the presenting chain.
     /// If `target` is not found and `barrier` is not encountered, a new `target` is enqueued.

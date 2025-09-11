@@ -33,6 +33,8 @@ class AppVersionOutdatedVC: BluePawVC {
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
+        // Hide the default back button so the user only sees the update action
+        backButton.isHidden = true
         let currentVersion = AppVersion.current.rawValue
         let latestVersion = LocalConfiguration.latestAppVersion ?? Constant.Visual.Text.unknownText
         headerLabel.text = "Update Required"
