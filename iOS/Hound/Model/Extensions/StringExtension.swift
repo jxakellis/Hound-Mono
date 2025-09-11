@@ -53,10 +53,10 @@ extension String {
     }
 
     /// Attempts to create a Date from a YYYY-MM-DD string without applying timezone conversion.
-    func formatYYYYMMDDIntoDate(timeZone: TimeZone) -> Date? {
+    func formatYYYYMMDDIntoDate(using calendar: Calendar = .houndUTC) -> Date? {
         let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .iso8601)
-        formatter.timeZone = timeZone
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
         formatter.dateFormat = "yyyy-MM-dd"
         return formatter.date(from: self)
     }

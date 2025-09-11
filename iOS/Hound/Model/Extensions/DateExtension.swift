@@ -49,11 +49,11 @@ extension Date {
         ISO8601Format(Date.ISO8601FormatStyle(dateSeparator: .dash, dateTimeSeparator: .standard, timeSeparator: .colon, includingFractionalSeconds: true))
     }
 
-    /// Formats the date into a YYYY-MM-DD string using the provided time zone.
-    func ISO8601FormatDateOnly(timeZone: TimeZone) -> String {
+    /// Formats the date into a YYYY-MM-DD string using the app's UTC calendar.
+    func ISO8601FormatDateOnly(calendar: Calendar = .houndUTC) -> String {
         let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .iso8601)
-        formatter.timeZone = timeZone
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
         formatter.dateFormat = "yyyy-MM-dd"
         return formatter.string(from: self)
     }

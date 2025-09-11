@@ -24,4 +24,9 @@ extension Calendar {
     static var user: Calendar {
         return Calendar.fromZone(UserConfiguration.timeZone)
     }
+
+    /// Calendar fixed to the app's preferred GMT/UTC time zone.
+    static var houndUTC: Calendar {
+        return Calendar.fromZone(TimeZone.houndUTC)
+    }
 }

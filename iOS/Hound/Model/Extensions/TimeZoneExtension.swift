@@ -40,6 +40,11 @@ extension TimeZone {
         return Cache.houndTimeZones
     }
 
+    /// A stable GMT/UTC timezone without force unwrapping.
+    static var houndUTC: TimeZone {
+        TimeZone(secondsFromGMT: 0) ?? TimeZone(abbreviation: "UTC") ?? .current
+    }
+
     func displayName(currentTimeZone: TimeZone? = nil) -> String {
         let genericName = localizedName(for: .generic, locale: .current) ?? ""
         let cityName = identifier.components(separatedBy: "/").last?.replacingOccurrences(of: "_", with: " ") ?? identifier
