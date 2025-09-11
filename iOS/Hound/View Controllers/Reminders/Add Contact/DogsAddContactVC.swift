@@ -6,6 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol DogsAddContactVCDelegate: AnyObject {
@@ -148,24 +149,38 @@ final class DogsAddContactVC: HoundScrollViewController {
     
     override func setupConstraints() {
         super.setupConstraints()
-        
-        editPageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor).isActive = true
-        editPageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor).isActive = true
-        editPageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor).isActive = true
-        
-        managerView.topAnchor.constraint(equalTo: editPageHeaderView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert).isActive = true
-        managerView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor).isActive = true
-        managerView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor).isActive = true
-        managerView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor).isActive = true
+
+        editPageHeaderView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top)
+            make.leading.equalTo(containerView.snp.leading)
+            make.trailing.equalTo(containerView.snp.trailing)
+        }
+
+        managerView.snp.makeConstraints { make in
+            make.top.equalTo(editPageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalTo(containerView.snp.leading)
+            make.trailing.equalTo(containerView.snp.trailing)
+            make.bottom.equalTo(containerView.snp.bottom)
+        }
         
         saveButton.snp.makeConstraints { make in
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.largeHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+            make.width.equalTo(saveButton.snp.height)
         }
-        
+
         backButton.snp.makeConstraints { make in
             make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.largeHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+            make.width.equalTo(backButton.snp.height)
         }
     }
 }

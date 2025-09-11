@@ -224,11 +224,21 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         addContactButton.snp.makeConstraints { make in
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.largeHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+            make.width.equalTo(addContactButton.snp.height)
         }
 
         backButton.snp.makeConstraints { make in
             make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.largeHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+            make.width.equalTo(backButton.snp.height)
         }
     }
 }
