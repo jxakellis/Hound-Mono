@@ -19,7 +19,8 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
               let mappingLogActionTypeLogUnitType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogUnitType.self, forKey: Constant.Key.mappingLogActionTypeLogUnitType.rawValue),
               let logAttributeTypes = aDecoder.decodeOptionalArray(of: LogAttributeType.self, forKey: Constant.Key.logAttributeType.rawValue),
               let logAttributeOptions = aDecoder.decodeOptionalArray(of: LogAttributeOption.self, forKey: Constant.Key.logAttributeOption.rawValue),
-              let mappingLogActionTypeLogAttributeType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogAttributeType.self, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue) else {
+              let mappingLogActionTypeLogAttributeType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogAttributeType.self, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue),
+              let dogContactTypes = aDecoder.decodeOptionalArray(of: DogContactType.self, forKey: Constant.Key.dogContactType.rawValue) else {
             return nil
         }
         
@@ -31,7 +32,8 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             mappingLogActionTypeLogUnitType: mappingLogActionTypeLogUnitType,
             logAttributeTypes: logAttributeTypes,
             logAttributeOptions: logAttributeOptions,
-            mappingLogActionTypeLogAttributeType: mappingLogActionTypeLogAttributeType
+            mappingLogActionTypeLogAttributeType: mappingLogActionTypeLogAttributeType,
+            dogContactTypes: dogContactTypes
         )
     }
     
@@ -46,6 +48,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         aCoder.encodeRigid(logAttributeTypes, forKey: Constant.Key.logAttributeType.rawValue)
         aCoder.encodeRigid(logAttributeOptions, forKey: Constant.Key.logAttributeOption.rawValue)
         aCoder.encodeRigid(mappingLogActionTypeLogAttributeType, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue)
+        aCoder.encodeRigid(dogContactTypes, forKey: Constant.Key.dogContactType.rawValue)
     }
     
     // MARK: - UserDefaultPersistable
@@ -116,6 +119,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     private(set) var logAttributeTypes: [LogAttributeType]
     private(set) var logAttributeOptions: [LogAttributeOption]
     private(set) var mappingLogActionTypeLogAttributeType: [MappingLogActionTypeLogAttributeType]
+    private(set) var dogContactTypes: [DogContactType]
     
     static var shared: GlobalTypes!
     
@@ -129,7 +133,8 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         mappingLogActionTypeLogUnitType: [MappingLogActionTypeLogUnitType],
         logAttributeTypes: [LogAttributeType],
         logAttributeOptions: [LogAttributeOption],
-        mappingLogActionTypeLogAttributeType: [MappingLogActionTypeLogAttributeType]
+        mappingLogActionTypeLogAttributeType: [MappingLogActionTypeLogAttributeType],
+        dogContactTypes: [DogContactType]
     ) {
         self.logActionTypes = logActionTypes.sorted()
         self.reminderActionTypes = reminderActionTypes.sorted()
@@ -139,6 +144,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         self.logAttributeTypes = logAttributeTypes.sorted()
         self.logAttributeOptions = logAttributeOptions.sorted()
         self.mappingLogActionTypeLogAttributeType = mappingLogActionTypeLogAttributeType.sorted()
+        self.dogContactTypes = dogContactTypes.sorted()
         if logActionTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: logActionTypes is empty for GlobalTypes")
         }
@@ -164,6 +170,9 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         if mappingLogActionTypeLogAttributeType.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: mappingLogActionTypeLogAttributeType is empty for GlobalTypes")
         }
+        if dogContactTypes.isEmpty {
+            HoundLogger.general.error("GlobalTypes.init: dogContactTypes is empty for GlobalTypes")
+        }
         super.init()
     }
     
@@ -176,7 +185,8 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             let mappingLogActionTypeLogUnitTypeArr = fromBody[Constant.Key.mappingLogActionTypeLogUnitType.rawValue] as? [JSONResponseBody],
             let logAttributeTypeArr = fromBody[Constant.Key.logAttributeType.rawValue] as? [JSONResponseBody],
             let logAttributeOptionArr = fromBody[Constant.Key.logAttributeOption.rawValue] as? [JSONResponseBody],
-            let mappingLogActionTypeLogAttributeTypeArr = fromBody[Constant.Key.mappingLogActionTypeLogAttributeType.rawValue] as? [JSONResponseBody]
+            let mappingLogActionTypeLogAttributeTypeArr = fromBody[Constant.Key.mappingLogActionTypeLogAttributeType.rawValue] as? [JSONResponseBody],
+            let dogContactTypeArr = fromBody[Constant.Key.dogContactType.rawValue] as? [JSONResponseBody]
         else {
             HoundLogger.general.error("GlobalTypes.init: Unable to decode types for GlobalTypes. fromBody is as follows \(fromBody)")
             return nil
@@ -189,7 +199,8 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         let mlatlutMapped = mappingLogActionTypeLogUnitTypeArr.compactMap { MappingLogActionTypeLogUnitType(fromBody: $0) }
         let lattMapped = logAttributeTypeArr.compactMap { LogAttributeType(fromBody: $0) }
         let laoMapped = logAttributeOptionArr.compactMap { LogAttributeOption(fromBody: $0) }
-        let mlatlatMapped = mappingLogActionTypeLogAttributeTypeArr.compactMap { MappingLogActionTypeLogAttributeType(fromBody: $0) }
+            let mlatlatMapped = mappingLogActionTypeLogAttributeTypeArr.compactMap { MappingLogActionTypeLogAttributeType(fromBody: $0) }
+            let dctMapped = dogContactTypeArr.compactMap { DogContactType(fromBody: $0) }
         
         self.init(
             logActionTypes: latMapped,
@@ -199,7 +210,8 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             mappingLogActionTypeLogUnitType: mlatlutMapped,
             logAttributeTypes: lattMapped,
             logAttributeOptions: laoMapped,
-            mappingLogActionTypeLogAttributeType: mlatlatMapped
+            mappingLogActionTypeLogAttributeType: mlatlatMapped,
+            dogContactTypes: dctMapped
         )
     }
 }

@@ -101,6 +101,8 @@
 		A254803E2B6B77D9002E3A4C /* AppVersionOutdatedVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A254803D2B6B77D9002E3A4C /* AppVersionOutdatedVC.swift */; };
 		A2581B7627FDDF350099AFB8 /* NotificationSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2581B7527FDDF350099AFB8 /* NotificationSound.swift */; };
 		A2581B7A27FDE0590099AFB8 /* VisualConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2581B7927FDE0590099AFB8 /* VisualConstant.swift */; };
+		A258209B2E7249380019D3C8 /* DogContact.swift in Sources */ = {isa = PBXBuildFile; fileRef = A258209A2E7249360019D3C8 /* DogContact.swift */; };
+		A258209D2E724A350019D3C8 /* DogContactType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A258209C2E724A320019D3C8 /* DogContactType.swift */; };
 		A2588B9529306A7800B0ACB2 /* SettingsNotifsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9429306A7800B0ACB2 /* SettingsNotifsVC.swift */; };
 		A2588B9729306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9629306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift */; };
 		A2588B9929306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9829306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift */; };
@@ -386,6 +388,8 @@
 		A254803D2B6B77D9002E3A4C /* AppVersionOutdatedVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersionOutdatedVC.swift; sourceTree = "<group>"; };
 		A2581B7527FDDF350099AFB8 /* NotificationSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSound.swift; sourceTree = "<group>"; };
 		A2581B7927FDE0590099AFB8 /* VisualConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualConstant.swift; sourceTree = "<group>"; };
+		A258209A2E7249360019D3C8 /* DogContact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogContact.swift; sourceTree = "<group>"; };
+		A258209C2E724A320019D3C8 /* DogContactType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogContactType.swift; sourceTree = "<group>"; };
 		A2588B9429306A7800B0ACB2 /* SettingsNotifsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsVC.swift; sourceTree = "<group>"; };
 		A2588B9629306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsCategoriesVC.swift; sourceTree = "<group>"; };
 		A2588B9829306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsAlarmsVC.swift; sourceTree = "<group>"; };
@@ -667,6 +671,7 @@
 		A21AAF1F2DECDA170077C89D /* Types */ = {
 			isa = PBXGroup;
 			children = (
+				A258209C2E724A320019D3C8 /* DogContactType.swift */,
 				A21AAF222DECDACC0077C89D /* GlobalTypes.swift */,
 				A21AAF192DECD5360077C89D /* LogActionType.swift */,
 				A2BAFC112E494B2F004C3983 /* LogAttributeOption.swift */,
@@ -724,6 +729,7 @@
 				A2AA5CD627FE47F500FD0134 /* Dog.swift */,
 				A29390722608480800879C79 /* DogManager.swift */,
 				A239532F2B76C86A00098CED /* OfflineModeComponents.swift */,
+				A25820992E72492E0019D3C8 /* Contact */,
 				A233519727FC945000CDF1BF /* Log */,
 				A29390762608491100879C79 /* Reminder */,
 				A2DAC4532DDA7F3B0053EB09 /* Trigger */,
@@ -765,6 +771,14 @@
 				A2FBEA282B7DCA6500D564EB /* UserDefaultPersistable.swift */,
 			);
 			path = Protocols;
+			sourceTree = "<group>";
+		};
+		A25820992E72492E0019D3C8 /* Contact */ = {
+			isa = PBXGroup;
+			children = (
+				A258209A2E7249360019D3C8 /* DogContact.swift */,
+			);
+			path = Contact;
 			sourceTree = "<group>";
 		};
 		A2588B9329306A4C00B0ACB2 /* Notification Page */ = {
@@ -1600,6 +1614,7 @@
 				A2FAB40B2E1DE15800E85392 /* UIScrollViewExtension.swift in Sources */,
 				A20EEB122E331C6B00958592 /* TimeZoneExtension.swift in Sources */,
 				A2BAFC1B2E4978E9004C3983 /* LogsAddLogManagerView.swift in Sources */,
+				A258209D2E724A350019D3C8 /* DogContactType.swift in Sources */,
 				A20C8E3C2E370D54000837DA /* TriggerTimeDelayComponents.swift in Sources */,
 				A24BAD9F28B5BE9F00EEFD44 /* CalendarExtension.swift in Sources */,
 				A21AAF1C2DECD7E80077C89D /* ReminderActionType.swift in Sources */,
@@ -1651,6 +1666,7 @@
 				A2588BA12930875B00B0ACB2 /* SettingsNotifsCategoriesAccountTVC.swift in Sources */,
 				A2EB7A83285ACEE60063A3B9 /* SettingsSubscriptionVC.swift in Sources */,
 				A2FAB4092E1B6A4900E85392 /* HoundSegmentedControl.swift in Sources */,
+				A258209B2E7249380019D3C8 /* DogContact.swift in Sources */,
 				A245FD8E2E514A4A00D98900 /* AuthManager.swift in Sources */,
 				A28E59C32DFCFB2F0069E687 /* HoundProgressView.swift in Sources */,
 				A249619027E3A642006CFDCC /* MainTabBarController.swift in Sources */,

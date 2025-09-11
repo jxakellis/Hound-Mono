@@ -21,11 +21,15 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         copy.dogCreatedBy = dogCreatedBy
         copy.dogLastModified = dogLastModified
         copy.dogLastModifiedBy = dogLastModifiedBy
+        copy.dogBirthday = dogBirthday
+        copy.dogSex = dogSex
+        copy.dogMicrochip = dogMicrochip
         copy.dogIcon = dogIcon?.copy() as? UIImage
         copy.dogReminders = dogReminders.copy() as? DogReminderManager ?? DogReminderManager()
         copy.dogLogs = dogLogs.copy() as? DogLogManager ?? DogLogManager(parentDog: nil)
         copy.dogLogs.parentDog = copy
         copy.dogTriggers = dogTriggers.copy() as? DogTriggerManager ?? DogTriggerManager()
+        copy.dogContacts = dogContacts.compactMap { $0.copy() as? DogContact }
         copy.offlineModeComponents = offlineModeComponents.copy() as? OfflineModeComponents ?? OfflineModeComponents()
         
         return copy
@@ -41,9 +45,13 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let decodedDogCreatedBy: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.dogCreatedBy.rawValue) ?? Constant.Class.Log.defaultUserId
         let decodedDogLastModified: Date? = (aDecoder.decodeOptionalString(forKey: Constant.Key.dogLastModified.rawValue)?.formatISO8601IntoDate())
         let decodedDogLastModifiedBy: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.dogLastModifiedBy.rawValue)
+        let decodedDogBirthday = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.dogBirthday.rawValue)
+        let decodedDogSex: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.dogSex.rawValue)
+        let decodedDogMicrochip: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.dogMicrochip.rawValue)
         let decodedDogReminders = aDecoder.decodeOptionalObject(of: DogReminderManager.self, forKey: Constant.Key.dogReminders.rawValue)
         let decodedDogLogs = aDecoder.decodeOptionalObject(of: DogLogManager.self, forKey: Constant.Key.dogLogs.rawValue)
         let decodedDogTriggers = aDecoder.decodeOptionalObject(of: DogTriggerManager.self, forKey: Constant.Key.dogTriggers.rawValue)
+        let decodedDogContacts = aDecoder.decodeOptionalArray(of: DogContact.self, forKey: Constant.Key.dogContacts.rawValue)
         let decodedOfflineModeComponents = aDecoder.decodeOptionalObject(of: OfflineModeComponents.self, forKey: Constant.Key.offlineModeComponents.rawValue)
         self.init(
             dogId: decodedDogId,
@@ -53,9 +61,13 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             dogCreatedBy: decodedDogCreatedBy,
             dogLastModified: decodedDogLastModified,
             dogLastModifiedBy: decodedDogLastModifiedBy,
+            dogBirthday: decodedDogBirthday,
+            dogSex: decodedDogSex,
+            dogMicrochip: decodedDogMicrochip,
             dogReminders: decodedDogReminders,
             dogLogs: decodedDogLogs,
             dogTriggers: decodedDogTriggers,
+            dogContacts: decodedDogContacts,
             offlineModeComponents: decodedOfflineModeComponents
         )
     }
@@ -76,6 +88,16 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             aCoder.encodeRigid(dogLastModifiedBy, forKey: Constant.Key.dogLastModifiedBy.rawValue)
         }
         aCoder.encodeRigid(dogName, forKey: Constant.Key.dogName.rawValue)
+        if let dogBirthday = dogBirthday {
+            aCoder.encodeRigid(dogBirthday, forKey: Constant.Key.dogBirthday.rawValue)
+        }
+        if let dogSex = dogSex {
+            aCoder.encodeRigid(dogSex, forKey: Constant.Key.dogSex.rawValue)
+        }
+        if let dogMicrochip = dogMicrochip {
+            aCoder.encodeRigid(dogMicrochip, forKey: Constant.Key.dogMicrochip.rawValue)
+        }
+        aCoder.encodeRigid(dogContacts, forKey: Constant.Key.dogContacts.rawValue)
         aCoder.encodeRigid(dogReminders, forKey: Constant.Key.dogReminders.rawValue)
         aCoder.encodeRigid(dogLogs, forKey: Constant.Key.dogLogs.rawValue)
         aCoder.encodeRigid(dogTriggers, forKey: Constant.Key.dogTriggers.rawValue)
@@ -93,9 +115,13 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         if !Date.areTolerantlyEqual(dogLastModified, other.dogLastModified) { return false }
         if dogLastModifiedBy != other.dogLastModifiedBy { return false }
         if dogName != other.dogName { return false }
+        if !Date.areTolerantlyEqual(dogBirthday, other.dogBirthday) { return false }
+        if dogSex != other.dogSex { return false }
+        if dogMicrochip != other.dogMicrochip { return false }
         if dogReminders != other.dogReminders { return false }
         if dogLogs != other.dogLogs { return false }
         if dogTriggers != other.dogTriggers { return false }
+        if !dogContacts.isEqualIgnoringOrder(to: other.dogContacts) { return false }
         if offlineModeComponents != other.offlineModeComponents { return false }
         return true
     }
@@ -141,9 +167,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     private(set) var dogLastModifiedBy: String?
     
     var dogIcon: UIImage?
-    
+
     private(set) var dogName: String = Constant.Class.Dog.defaultDogName
-    
+
     /// DogReminderManager that handles all specified reminders for a dog, e.g. being taken to the outside every time interval or being fed.
     private(set) var dogReminders: DogReminderManager = .init()
     
@@ -155,6 +181,12 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     
     /// Components that are used to track an object to determine whether it was synced with the Hound server and whether it needs to be when the device comes back online
     private(set) var offlineModeComponents: OfflineModeComponents = .init()
+
+    // Basic dog info
+    var dogBirthday: Date?
+    var dogSex: String?
+    var dogMicrochip: String?
+    var dogContacts: [DogContact] = []
     
     // MARK: - Main
     
@@ -166,9 +198,13 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         dogCreatedBy: String? = nil,
         dogLastModified: Date? = nil,
         dogLastModifiedBy: String? = nil,
+        dogBirthday: Date? = nil,
+        dogSex: String? = nil,
+        dogMicrochip: String? = nil,
         dogReminders: DogReminderManager? = nil,
         dogLogs: DogLogManager? = nil,
         dogTriggers: DogTriggerManager? = nil,
+        dogContacts: [DogContact]? = nil,
         offlineModeComponents: OfflineModeComponents? = nil
     ) {
         super.init()
@@ -179,11 +215,15 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         self.dogCreatedBy = dogCreatedBy ?? self.dogCreatedBy
         self.dogLastModified = dogLastModified ?? self.dogLastModified
         self.dogLastModifiedBy = dogLastModifiedBy ?? self.dogLastModifiedBy
+        self.dogBirthday = dogBirthday ?? self.dogBirthday
+        self.dogSex = dogSex ?? self.dogSex
+        self.dogMicrochip = dogMicrochip ?? self.dogMicrochip
         dogIcon = DogIconManager.getIcon(dogUUID: dogUUID ?? self.dogUUID)
         self.dogReminders = dogReminders ?? self.dogReminders
         self.dogLogs = dogLogs ?? self.dogLogs
         self.dogLogs.parentDog = self
         self.dogTriggers = dogTriggers ?? self.dogTriggers
+        self.dogContacts = dogContacts ?? self.dogContacts
         self.offlineModeComponents = offlineModeComponents ?? self.offlineModeComponents
     }
     
@@ -203,7 +243,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             return nil
         }
         
-        let dogLastModified: Date? = (fromBody[Constant.Key.dogLastModified.rawValue].decodeAsString())?.formatISO8601IntoDate()
+        let dogLastModiferaied: Date? = (fromBody[Constant.Key.dogLastModified.rawValue].decodeAsString())?.formatISO8601IntoDate()
         
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer update takes precedence over our update
         if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= dogLastModified ?? dogCreated {
@@ -228,6 +268,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let dogCreatedBy: String? = fromBody[Constant.Key.dogCreatedBy.rawValue].decodeAsString() ?? toOverride?.dogCreatedBy
         let dogLastModifiedBy: String? = fromBody[Constant.Key.dogLastModifiedBy.rawValue].decodeAsString() ?? toOverride?.dogLastModifiedBy
         let dogName: String? = fromBody[Constant.Key.dogName.rawValue].decodeAsString() ?? toOverride?.dogName
+        let dogBirthday: Date? = (fromBody[Constant.Key.dogBirthday.rawValue].decodeAsString())?.formatISO8601IntoDate() ?? toOverride?.dogBirthday
+        let dogSex: String? = fromBody[Constant.Key.dogSex.rawValue].decodeAsString() ?? toOverride?.dogSex
+        let dogMicrochip: String? = fromBody[Constant.Key.dogMicrochip.rawValue].decodeAsString() ?? toOverride?.dogMicrochip
         
         let dogReminders: DogReminderManager? = {
             guard let reminderBodies = fromBody[Constant.Key.dogReminders.rawValue] as? [JSONResponseBody] else {
@@ -250,9 +293,16 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             guard let triggerBodies = fromBody[Constant.Key.dogTriggers.rawValue] as? [JSONResponseBody] else {
                 return nil
             }
-            
+
             return DogTriggerManager(fromBody: triggerBodies, toOverride: toOverride?.dogTriggers)
         }() ?? toOverride?.dogTriggers
+
+        let dogContacts: [DogContact]? = {
+            guard let contactBodies = fromBody[Constant.Key.dogContacts.rawValue] as? [JSONResponseBody] else {
+                return nil
+            }
+            return contactBodies.compactMap { DogContact(fromBody: $0) }
+        }() ?? toOverride?.dogContacts
         
         self.init(
             dogId: dogId,
@@ -262,9 +312,13 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             dogCreatedBy: dogCreatedBy,
             dogLastModified: dogLastModified,
             dogLastModifiedBy: dogLastModifiedBy,
+            dogBirthday: dogBirthday,
+            dogSex: dogSex,
+            dogMicrochip: dogMicrochip,
             dogReminders: dogReminders,
             dogLogs: dogLogs,
             dogTriggers: dogTriggers,
+            dogContacts: dogContacts,
             // Verified that the update from the server happened more recently than our local changes, so no need to offline sync anymore
             offlineModeComponents: nil
         )
@@ -353,6 +407,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         body[Constant.Key.dogCreatedBy.rawValue] = .string(dogCreatedBy)
         body[Constant.Key.dogLastModified.rawValue] = .string(dogLastModified?.ISO8601FormatWithFractionalSeconds())
         body[Constant.Key.dogLastModifiedBy.rawValue] = .string(dogLastModifiedBy)
+        body[Constant.Key.dogBirthday.rawValue] = .string(dogBirthday?.ISO8601FormatWithFractionalSeconds())
+        body[Constant.Key.dogSex.rawValue] = .string(dogSex)
+        body[Constant.Key.dogMicrochip.rawValue] = .string(dogMicrochip)
         return body
     }
 }

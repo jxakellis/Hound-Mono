@@ -78,6 +78,7 @@ const DURATION = {
 };
 
 const LENGTH = {
+  // TODO DC we need a centralized place on the frontend to enforce these limits aswel
   ERROR: {
     SOURCE_FUNCTIONS: 500,
     NAME: 500,

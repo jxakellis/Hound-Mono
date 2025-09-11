@@ -125,11 +125,44 @@ public enum KeyConstant: String {
     case dogId
     case dogUUID
     case dogName
+   
+    case dogBirthday
+    case dogSex
+    case dogMicrochip
+    case dogContacts
+    
     case dogCreated
     case dogCreatedBy
     case dogLastModified
     case dogLastModifiedBy
     case dogIsDeleted
+
+    // MARK: DogContact
+    
+    case dogContactId
+    case dogContactUUID
+    case dogContactTypeId
+    case dogContactName
+    case dogContactPolicyNumber
+    case dogContactAddress1
+    case dogContactAddress2
+    case dogContactCity
+    case dogContactState
+    case dogContactZipCode
+    case dogContactPhone
+    case dogContactEmail
+    case dogContactWebsite
+    case dogContactNotes
+    case dogContactCreated
+    case dogContactCreatedBy
+    case dogContactLastModified
+    case dogContactLastModifiedBy
+    case dogContactIsDeleted
+
+    // MARK: DogContactType
+    case dogContactTypeName
+    case dogContactTypeFields
+    case dogContactType
 
     // MARK: Log
 
@@ -161,7 +194,6 @@ public enum KeyConstant: String {
 
     // MARK: Reminder
 
-    // client and server
     case reminderId
     case reminderUUID
     case reminderActionTypeId // also used for ReminderActionType
