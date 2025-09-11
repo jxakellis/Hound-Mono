@@ -167,12 +167,12 @@ final class DogsTableVC: HoundTableViewController {
         
         let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         
-        let addReminderAlertAction = HoundAlertController.Action(title: "Add Reminder", style: .default) { _ in
-            self.delegate?.shouldOpenReminderMenu(dogUUID: dogUUID, reminder: nil)
-        }
-        let addTriggerAlertAction = HoundAlertController.Action(title: "Add Automation", style: .default) { _ in
-            self.delegate?.shouldOpenTriggerMenu(dog: dog, trigger: nil)
-        }
+//        let addReminderAlertAction = HoundAlertController.Action(title: "Add Reminder", style: .default) { _ in
+//            self.delegate?.shouldOpenReminderMenu(dogUUID: dogUUID, reminder: nil)
+//        }
+//        let addTriggerAlertAction = HoundAlertController.Action(title: "Add Automation", style: .default) { _ in
+//            self.delegate?.shouldOpenTriggerMenu(dog: dog, trigger: nil)
+//        }
         
         let editAlertAction = HoundAlertController.Action(
             title: "Edit",
@@ -207,8 +207,8 @@ final class DogsTableVC: HoundTableViewController {
             PresentationManager.enqueueViewController(removeDogConfirmation)
         }
         
-        alertController.addAction(addReminderAlertAction)
-        alertController.addAction(addTriggerAlertAction)
+//        alertController.addAction(addReminderAlertAction)
+//        alertController.addAction(addTriggerAlertAction)
         
         alertController.addAction(editAlertAction)
         
