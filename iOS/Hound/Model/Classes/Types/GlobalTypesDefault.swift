@@ -8,6 +8,30 @@
 
 import UIKit
 
+/**
+ PROMPT
+ 
+ Update GlobalTypesDefault.swift (the iOS fallback) to be in sync with dump-types-developmentHound.sql (the server source).
+
+ Task
+ — Treat the SQL dump as the single source of truth for “global types.” Read both files, parse the SQL, and update the Swift fallback so it mirrors the SQL exactly.
+
+ Transformations and typing (generic rules)
+ — Convert SQL tinyint(1)/bit to Swift Bool when the existing Swift field is Bool; otherwise keep the existing Swift type.
+ — Keep date/time values as they currently appear in Swift (e.g., String vs Date); if the Swift model uses Strings, format ISO-8601 if needed.
+ — Preserve Unicode as-is (including emojis).
+ — If SQL has a column that doesn’t exist in the Swift entity, extend the Swift initializer/struct to include it if the type is defined in the same file. If the type is external or cannot be safely changed, add the value to an “extras” dictionary field if present; otherwise, add a comment noting the missing field and skip it.
+ — If Swift has a field not present in SQL, remove it from the data payload (or set a sensible default) and leave a brief comment.
+
+ Code edit scope and style
+ — Only modify the data returned by defaultGlobalTypes() and any directly related model definitions in GlobalTypesDefault.swift if you must add fields. Do not change unrelated code or file layout.
+ — Preserve existing Swift formatting, access modifiers, and trailing commas.
+ — Keep arrays/dictionaries ordered per the sorting rules above.
+
+ Notes
+ — Never generate or alter SQL. Only reflect it in Swift.
+ */
+
 extension GlobalTypes {
     static func defaultGlobalTypes() -> GlobalTypes {
         let logActionTypes = [
