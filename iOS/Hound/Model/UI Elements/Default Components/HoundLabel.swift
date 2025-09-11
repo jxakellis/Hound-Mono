@@ -36,9 +36,7 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
 
     var borderColor: UIColor? {
         didSet {
-            if let borderColor = borderColor {
-                layer.borderColor = borderColor.cgColor
-            }
+             layer.borderColor = borderColor?.cgColor
         }
     }
 

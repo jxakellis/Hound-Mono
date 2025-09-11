@@ -31,9 +31,7 @@ final class HoundTextView: UITextView, HoundUIProtocol, HoundDynamicBorder, Houn
 
     var borderColor: UIColor? {
         didSet {
-            if let borderColor = borderColor {
-                layer.borderColor = borderColor.cgColor
-            }
+             layer.borderColor = borderColor?.cgColor
         }
     }
 

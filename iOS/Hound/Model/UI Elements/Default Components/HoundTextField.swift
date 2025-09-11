@@ -34,9 +34,7 @@ final class HoundTextField: UITextField, HoundUIProtocol, HoundDynamicBorder, Ho
 
     var borderColor: UIColor? {
         didSet {
-            if let borderColor = borderColor {
-                layer.borderColor = borderColor.cgColor
-            }
+             layer.borderColor = borderColor?.cgColor
         }
     }
 

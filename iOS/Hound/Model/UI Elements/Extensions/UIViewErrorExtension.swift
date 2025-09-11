@@ -126,21 +126,39 @@ extension UIView {
 
         // Restore original border
         if let styleable = self as? HoundBorderStylable {
-            styleable.borderWidth = objc_getAssociatedObject(self, &originalBorderWidthKey) as? CGFloat ?? styleable.borderWidth
-            styleable.borderColor = objc_getAssociatedObject(self, &originalBorderColorKey) as? UIColor
-            styleable.shouldRoundCorners = objc_getAssociatedObject(self, &originalShouldRoundCornersKey) as? Bool ?? styleable.shouldRoundCorners
+            if let widthNumber = objc_getAssociatedObject(self, &originalBorderWidthKey) as? NSNumber {
+                styleable.borderWidth = widthNumber.doubleValue
+            }
+
+            if let storedColor = objc_getAssociatedObject(self, &originalBorderColorKey) as? UIColor {
+                styleable.borderColor = storedColor
+            }
+
+            if let shouldRound = objc_getAssociatedObject(self, &originalShouldRoundCornersKey) as? NSNumber {
+                styleable.shouldRoundCorners = shouldRound.boolValue
+            }
         }
         else {
-            layer.borderColor = (objc_getAssociatedObject(self, &originalBorderColorKey) as? UIColor)?.cgColor ?? layer.borderColor
-            layer.borderWidth = objc_getAssociatedObject(self, &originalBorderWidthKey) as? CGFloat ?? layer.borderWidth
-            layer.cornerRadius = objc_getAssociatedObject(self, &originalCornerRadiusKey) as? CGFloat ?? layer.cornerRadius
-            layer.cornerCurve = objc_getAssociatedObject(self, &originalCornerCurveKey) as? CALayerCornerCurve ?? layer.cornerCurve
+            if let storedColor = objc_getAssociatedObject(self, &originalBorderColorKey) as? UIColor {
+                layer.borderColor = storedColor.cgColor
+            }
+
+            if let widthNumber = objc_getAssociatedObject(self, &originalBorderWidthKey) as? NSNumber {
+                layer.borderWidth = CGFloat(widthNumber.doubleValue)
+            }
+
+            if let radiusNumber = objc_getAssociatedObject(self, &originalCornerRadiusKey) as? NSNumber {
+                layer.cornerRadius = CGFloat(radiusNumber.doubleValue)
+            }
+
+            if let storedCurve = objc_getAssociatedObject(self, &originalCornerCurveKey) as? CALayerCornerCurve {
+                layer.cornerCurve = storedCurve
+            }
         }
 
         // Remove stored original border values
         objc_setAssociatedObject(self, &originalBorderColorKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         objc_setAssociatedObject(self, &originalBorderWidthKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        objc_setAssociatedObject(self, &originalBorderColorKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         objc_setAssociatedObject(self, &originalShouldRoundCornersKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         objc_setAssociatedObject(self, &originalCornerRadiusKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         objc_setAssociatedObject(self, &originalCornerCurveKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
