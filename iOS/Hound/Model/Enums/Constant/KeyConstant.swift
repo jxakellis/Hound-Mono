@@ -141,7 +141,7 @@ public enum KeyConstant: String {
     
     case dogContactId
     case dogContactUUID
-    case dogContactTypeId
+    case contactTypeId
     case dogContactName
     case dogContactPolicyNumber
     case dogContactAddress1

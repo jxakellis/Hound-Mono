@@ -16,7 +16,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         let copy = DogContact(
             dogContactId: dogContactId,
             dogContactUUID: dogContactUUID,
-            dogContactTypeId: dogContactTypeId,
+            contactTypeId: contactTypeId,
             name: name,
             policyNumber: policyNumber,
             address1: address1,
@@ -42,44 +42,44 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedDogContactId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.dogContactId.rawValue)
         let decodedDogContactUUID = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactUUID.rawValue))
-        let decodedDogContactTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.dogContactTypeId.rawValue)
-        let decodedName = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactName.rawValue)
+        let decodedContactTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.contactTypeId.rawValue)
+        let decodedContactName = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactName.rawValue)
         let decodedPolicyNumber = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactPolicyNumber.rawValue)
         let decodedAddress1 = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactAddress1.rawValue)
         let decodedAddress2 = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactAddress2.rawValue)
-        let decodedCity = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactCity.rawValue)
-        let decodedState = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactState.rawValue)
-        let decodedZip = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactZipCode.rawValue)
-        let decodedPhone = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactPhone.rawValue)
-        let decodedEmail = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactEmail.rawValue)
-        let decodedWebsite = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactWebsite.rawValue)
-        let decodedNotes = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactNotes.rawValue)
-        let decodedCreated = (aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactCreated.rawValue))?.formatISO8601IntoDate()
-        let decodedCreatedBy = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactCreatedBy.rawValue)
-        let decodedLastModified = (aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactLastModified.rawValue))?.formatISO8601IntoDate()
-        let decodedLastModifiedBy = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactLastModifiedBy.rawValue)
-        let decodedOffline = aDecoder.decodeOptionalObject(of: OfflineModeComponents.self, forKey: Constant.Key.offlineModeComponents.rawValue)
+        let decodedContactCity = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactCity.rawValue)
+        let decodedContactState = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactState.rawValue)
+        let decodedContactZipCode = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactZipCode.rawValue)
+        let decodedContactPhone = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactPhone.rawValue)
+        let decodedContactEmail = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactEmail.rawValue)
+        let decodedContactWebsite = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactWebsite.rawValue)
+        let decodedContactNotes = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactNotes.rawValue)
+        let decodedContactCreated = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactCreated.rawValue)?.formatISO8601IntoDate()
+        let decodedContactCreatedBy = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactCreatedBy.rawValue)
+        let decodedContactLastModified = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactLastModified.rawValue)?.formatISO8601IntoDate()
+        let decodedContactLastModifiedBy = aDecoder.decodeOptionalString(forKey: Constant.Key.dogContactLastModifiedBy.rawValue)
+        let decodedOfflineModeComponents = aDecoder.decodeOptionalObject(of: OfflineModeComponents.self, forKey: Constant.Key.offlineModeComponents.rawValue)
 
         self.init(
             dogContactId: decodedDogContactId,
             dogContactUUID: decodedDogContactUUID,
-            dogContactTypeId: decodedDogContactTypeId ?? Constant.Class.DogContact.defaultDogContactTypeId,
-            name: decodedName ?? Constant.Class.DogContact.defaultDogContactName,
+            contactTypeId: decodedContactTypeId ?? Constant.Class.DogContact.defaultContactTypeId,
+            name: decodedContactName ?? Constant.Class.DogContact.defaultDogContactName,
             policyNumber: decodedPolicyNumber,
             address1: decodedAddress1,
             address2: decodedAddress2,
-            city: decodedCity,
-            state: decodedState,
-            zipCode: decodedZip,
-            phone: decodedPhone,
-            email: decodedEmail,
-            website: decodedWebsite,
-            notes: decodedNotes,
-            contactCreated: decodedCreated,
-            contactCreatedBy: decodedCreatedBy,
-            contactLastModified: decodedLastModified,
-            contactLastModifiedBy: decodedLastModifiedBy,
-            offlineModeComponents: decodedOffline
+            city: decodedContactCity,
+            state: decodedContactState,
+            zipCode: decodedContactZipCode,
+            phone: decodedContactPhone,
+            email: decodedContactEmail,
+            website: decodedContactWebsite,
+            notes: decodedContactNotes,
+            contactCreated: decodedContactCreated,
+            contactCreatedBy: decodedContactCreatedBy,
+            contactLastModified: decodedContactLastModified,
+            contactLastModifiedBy: decodedContactLastModifiedBy,
+            offlineModeComponents: decodedOfflineModeComponents
         )
     }
 
@@ -90,7 +90,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             aCoder.encodeRigid(dogContactId, forKey: Constant.Key.dogContactId.rawValue)
         }
         aCoder.encodeRigid(dogContactUUID.uuidString, forKey: Constant.Key.dogContactUUID.rawValue)
-        aCoder.encodeRigid(dogContactTypeId, forKey: Constant.Key.dogContactTypeId.rawValue)
+        aCoder.encodeRigid(contactTypeId, forKey: Constant.Key.contactTypeId.rawValue)
         aCoder.encodeRigid(name, forKey: Constant.Key.dogContactName.rawValue)
         aCoder.encodeRigid(policyNumber, forKey: Constant.Key.dogContactPolicyNumber.rawValue)
         aCoder.encodeRigid(address1, forKey: Constant.Key.dogContactAddress1.rawValue)
@@ -119,7 +119,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         }
         if dogContactId != other.dogContactId { return false }
         if dogContactUUID != other.dogContactUUID { return false }
-        if dogContactTypeId != other.dogContactTypeId { return false }
+        if contactTypeId != other.contactTypeId { return false }
         if name != other.name { return false }
         if policyNumber != other.policyNumber { return false }
         if address1 != other.address1 { return false }
@@ -142,8 +142,8 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - Comparable
 
     static func < (lhs: DogContact, rhs: DogContact) -> Bool {
-        if let lId = lhs.dogContactId, let rId = rhs.dogContactId, lId != rId {
-            return lId < rId
+        if let lhsContactId = lhs.dogContactId, let rhsContactId = rhs.dogContactId, lhsContactId != rhsContactId {
+            return lhsContactId < rhsContactId
         }
         return lhs.dogContactUUID.uuidString < rhs.dogContactUUID.uuidString
     }
@@ -159,7 +159,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
     private(set) var contactLastModified: Date?
     private(set) var contactLastModifiedBy: String?
 
-    var dogContactTypeId: Int = Constant.Class.DogContact.defaultDogContactTypeId
+    var contactTypeId: Int = Constant.Class.DogContact.defaultContactTypeId
     var name: String = Constant.Class.DogContact.defaultDogContactName
     var policyNumber: String?
     var address1: String?
@@ -172,6 +172,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
     var website: String?
     var notes: String?
 
+    /// Components that are used to track an object to determine whether it was synced with the Hound server and whether it needs to be when the device comes back online
     private(set) var offlineModeComponents: OfflineModeComponents = .init()
 
     // MARK: - Init
@@ -183,7 +184,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
     init(
         dogContactId: Int?,
         dogContactUUID: UUID?,
-        dogContactTypeId: Int,
+        contactTypeId: Int,
         name: String,
         policyNumber: String?,
         address1: String?,
@@ -203,7 +204,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
     ) {
         self.dogContactId = dogContactId
         self.dogContactUUID = dogContactUUID ?? self.dogContactUUID
-        self.dogContactTypeId = dogContactTypeId
+        self.contactTypeId = contactTypeId
         self.name = name
         self.policyNumber = policyNumber
         self.address1 = address1
@@ -223,65 +224,102 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         super.init()
     }
 
-    convenience init?(fromBody: JSONResponseBody) {
-        let dogContactId = fromBody[Constant.Key.dogContactId.rawValue].decodeAsInt()
-        let dogContactUUID = UUID.fromString(UUIDString: fromBody[Constant.Key.dogContactUUID.rawValue].decodeAsString())
-        let dogContactIsDeleted = fromBody[Constant.Key.dogContactIsDeleted.rawValue]?.decodeAsBool()
+    /// Provide a dictionary literal of contact properties to instantiate DogContact. Optionally, provide a contact to override with new properties from fromBody.
+    convenience init?(fromBody: JSONResponseBody, toOverride: DogContact?) {
+        // Don't pull dogContactId, dogContactIsDeleted, or dogContactCreated from toOverride. A valid fromBody needs to provide this itself
+        let contactId = fromBody[Constant.Key.dogContactId.rawValue].decodeAsInt()
+        let contactUUID = UUID.fromString(UUIDString: fromBody[Constant.Key.dogContactUUID.rawValue].decodeAsString())
+        let contactCreated = fromBody[Constant.Key.dogContactCreated.rawValue].decodeAsString()?.formatISO8601IntoDate()
+        let contactIsDeleted = fromBody[Constant.Key.dogContactIsDeleted.rawValue]?.decodeAsBool()
 
-        guard let contactUUID = dogContactUUID, let isDeleted = dogContactIsDeleted, isDeleted == false else {
+        guard let contactId = contactId, let contactUUID = contactUUID, let contactCreated = contactCreated, let contactIsDeleted = contactIsDeleted else {
             return nil
         }
 
-        guard let contactTypeId = fromBody[Constant.Key.dogContactTypeId.rawValue].decodeAsInt(),
-              let contactName = fromBody[Constant.Key.dogContactName.rawValue].decodeAsString() else {
+        guard contactIsDeleted == false else {
             return nil
         }
 
-        let policyNumber = fromBody[Constant.Key.dogContactPolicyNumber.rawValue].decodeAsString()
-        let address1 = fromBody[Constant.Key.dogContactAddress1.rawValue].decodeAsString()
-        let address2 = fromBody[Constant.Key.dogContactAddress2.rawValue].decodeAsString()
-        let city = fromBody[Constant.Key.dogContactCity.rawValue].decodeAsString()
-        let state = fromBody[Constant.Key.dogContactState.rawValue].decodeAsString()
-        let zip = fromBody[Constant.Key.dogContactZipCode.rawValue].decodeAsString()
-        let phone = fromBody[Constant.Key.dogContactPhone.rawValue].decodeAsString()
-        let email = fromBody[Constant.Key.dogContactEmail.rawValue].decodeAsString()
-        let website = fromBody[Constant.Key.dogContactWebsite.rawValue].decodeAsString()
-        let notes = fromBody[Constant.Key.dogContactNotes.rawValue].decodeAsString()
-        let created = fromBody[Constant.Key.dogContactCreated.rawValue].decodeAsString()?.formatISO8601IntoDate()
-        let createdBy = fromBody[Constant.Key.dogContactCreatedBy.rawValue].decodeAsString()
-        let lastModified = fromBody[Constant.Key.dogContactLastModified.rawValue].decodeAsString()?.formatISO8601IntoDate()
-        let lastModifiedBy = fromBody[Constant.Key.dogContactLastModifiedBy.rawValue].decodeAsString()
-        let offline = OfflineModeComponents(fromBody: fromBody[Constant.Key.offlineModeComponents.rawValue] as? JSONResponseBody)
+        let contactLastModified = fromBody[Constant.Key.dogContactLastModified.rawValue].decodeAsString()?.formatISO8601IntoDate()
+
+        // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer update takes precedence over our update
+        if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= contactLastModified ?? contactCreated {
+            self.init(
+                dogContactId: toOverride.dogContactId,
+                dogContactUUID: toOverride.dogContactUUID,
+                contactTypeId: toOverride.contactTypeId,
+                name: toOverride.name,
+                policyNumber: toOverride.policyNumber,
+                address1: toOverride.address1,
+                address2: toOverride.address2,
+                city: toOverride.city,
+                state: toOverride.state,
+                zipCode: toOverride.zipCode,
+                phone: toOverride.phone,
+                email: toOverride.email,
+                website: toOverride.website,
+                notes: toOverride.notes,
+                contactCreated: toOverride.contactCreated,
+                contactCreatedBy: toOverride.contactCreatedBy,
+                contactLastModified: toOverride.contactLastModified,
+                contactLastModifiedBy: toOverride.contactLastModifiedBy,
+                offlineModeComponents: toOverride.offlineModeComponents
+            )
+            return
+        }
+
+        // if the contact is the same, then we pull values from toOverride
+        // if the contact is updated, then we pull values from fromBody
+        let contactCreatedBy = fromBody[Constant.Key.dogContactCreatedBy.rawValue].decodeAsString() ?? toOverride?.contactCreatedBy
+        let contactLastModifiedBy = fromBody[Constant.Key.dogContactLastModifiedBy.rawValue].decodeAsString() ?? toOverride?.contactLastModifiedBy
+        let contactTypeId = fromBody[Constant.Key.contactTypeId.rawValue].decodeAsInt() ?? toOverride?.contactTypeId
+        let contactName = fromBody[Constant.Key.dogContactName.rawValue].decodeAsString() ?? toOverride?.name
+        let policyNumber = fromBody[Constant.Key.dogContactPolicyNumber.rawValue].decodeAsString() ?? toOverride?.policyNumber
+        let address1 = fromBody[Constant.Key.dogContactAddress1.rawValue].decodeAsString() ?? toOverride?.address1
+        let address2 = fromBody[Constant.Key.dogContactAddress2.rawValue].decodeAsString() ?? toOverride?.address2
+        let city = fromBody[Constant.Key.dogContactCity.rawValue].decodeAsString() ?? toOverride?.city
+        let state = fromBody[Constant.Key.dogContactState.rawValue].decodeAsString() ?? toOverride?.state
+        let zipCode = fromBody[Constant.Key.dogContactZipCode.rawValue].decodeAsString() ?? toOverride?.zipCode
+        let phone = fromBody[Constant.Key.dogContactPhone.rawValue].decodeAsString() ?? toOverride?.phone
+        let email = fromBody[Constant.Key.dogContactEmail.rawValue].decodeAsString() ?? toOverride?.email
+        let website = fromBody[Constant.Key.dogContactWebsite.rawValue].decodeAsString() ?? toOverride?.website
+        let notes = fromBody[Constant.Key.dogContactNotes.rawValue].decodeAsString() ?? toOverride?.notes
+        let offlineModeComponents = OfflineModeComponents(fromBody: fromBody[Constant.Key.offlineModeComponents.rawValue] as? JSONResponseBody) ?? toOverride?.offlineModeComponents
+
+        guard let contactTypeId = contactTypeId, let contactName = contactName else {
+            return nil
+        }
 
         self.init(
-            dogContactId: dogContactId,
+            dogContactId: contactId,
             dogContactUUID: contactUUID,
-            dogContactTypeId: contactTypeId,
+            contactTypeId: contactTypeId,
             name: contactName,
             policyNumber: policyNumber,
             address1: address1,
             address2: address2,
             city: city,
             state: state,
-            zipCode: zip,
+            zipCode: zipCode,
             phone: phone,
             email: email,
             website: website,
             notes: notes,
-            contactCreated: created,
-            contactCreatedBy: createdBy,
-            contactLastModified: lastModified,
-            contactLastModifiedBy: lastModifiedBy,
-            offlineModeComponents: offline
+            contactCreated: contactCreated,
+            contactCreatedBy: contactCreatedBy,
+            contactLastModified: contactLastModified,
+            contactLastModifiedBy: contactLastModifiedBy,
+            offlineModeComponents: offlineModeComponents
         )
     }
 
     // MARK: - Request
 
+    /// Returns an array literal of the contact's properties. This is suitable to be used as the JSON body for a HTTP request
     func createBody() -> JSONRequestBody {
         var body: JSONRequestBody = [:]
         body[Constant.Key.dogContactUUID.rawValue] = .string(dogContactUUID.uuidString)
-        body[Constant.Key.dogContactTypeId.rawValue] = .int(dogContactTypeId)
+        body[Constant.Key.contactTypeId.rawValue] = .int(contactTypeId)
         body[Constant.Key.dogContactName.rawValue] = .string(name)
         body[Constant.Key.dogContactPolicyNumber.rawValue] = .string(policyNumber)
         body[Constant.Key.dogContactAddress1.rawValue] = .string(address1)

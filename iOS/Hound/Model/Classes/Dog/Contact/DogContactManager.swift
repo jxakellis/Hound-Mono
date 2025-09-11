@@ -43,6 +43,7 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
 
     // MARK: - Properties
 
+    /// Array of dogContacts
     private(set) var dogContacts: [DogContact] = []
 
     // MARK: - Main
@@ -52,6 +53,7 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
         addContacts(contacts: contacts)
     }
 
+    /// Provide an array of dictionary literal of contact properties to instantiate dogContacts. Provide a contactManager to have the contacts add themselves into, update themselves in, or delete themselves from.
     convenience init(fromBody: [JSONResponseBody], toOverride: DogContactManager?) {
         self.init(contacts: toOverride?.dogContacts ?? [])
 
@@ -68,7 +70,7 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
                 continue
             }
 
-            if let contact = DogContact(fromBody: fromBody) {
+            if let contact = DogContact(fromBody: fromBody, toOverride: findContact(contactUUID: contactUUID)) {
                 addContact(contact: contact)
             }
         }
@@ -76,20 +78,24 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
 
     // MARK: - Functions
 
+    /// finds and returns the reference of a contact matching the given contactUUID
     func findContact(contactUUID: UUID) -> DogContact? {
         dogContacts.first(where: { $0.dogContactUUID == contactUUID })
     }
 
+    /// Helper function allows us to use the same logic for addContact and addContacts and allows us to only sort at the end.
     private func addContactWithoutSorting(contact: DogContact) {
         dogContacts.removeAll { $0.dogContactUUID == contact.dogContactUUID }
         dogContacts.append(contact)
     }
 
+    /// If a contact with the same UUID is already present, removes it. Then adds the new contact
     func addContact(contact: DogContact) {
         addContactWithoutSorting(contact: contact)
         dogContacts.sort(by: { $0 <= $1 })
     }
 
+    /// Invokes addContact(contact:) for contacts.count times (but only sorts once at the end to be more efficent)
     func addContacts(contacts: [DogContact]) {
         for contact in contacts {
             addContactWithoutSorting(contact: contact)
@@ -97,6 +103,7 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
         dogContacts.sort(by: { $0 <= $1 })
     }
 
+    /// Returns true if it removed at least one contact with the same contactUUID
     @discardableResult func removeContact(contactUUID: UUID) -> Bool {
         var didRemoveObject = false
         dogContacts.removeAll { contact in

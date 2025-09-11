@@ -13,8 +13,8 @@ final class DogContactType: NSObject, NSCoding, Comparable {
     // MARK: - Comparable
 
     static func < (lhs: DogContactType, rhs: DogContactType) -> Bool {
-        if lhs.dogContactTypeId != rhs.dogContactTypeId {
-            return lhs.dogContactTypeId < rhs.dogContactTypeId
+        if lhs.contactTypeId != rhs.contactTypeId {
+            return lhs.contactTypeId < rhs.contactTypeId
         }
         return lhs.readableValue < rhs.readableValue
     }
@@ -23,14 +23,14 @@ final class DogContactType: NSObject, NSCoding, Comparable {
         guard let other = object as? DogContactType else {
             return false
         }
-        return dogContactTypeId == other.dogContactTypeId
+        return contactTypeId == other.contactTypeId
     }
 
     // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
         guard
-            let decodedDogContactTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.dogContactTypeId.rawValue),
+            let decodedContactTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.contactTypeId.rawValue),
             let decodedInternalValue = aDecoder.decodeOptionalString(forKey: Constant.Key.internalValue.rawValue),
             let decodedReadableValue = aDecoder.decodeOptionalString(forKey: Constant.Key.readableValue.rawValue),
             let decodedPolicyNumberEnabled = aDecoder.decodeOptionalBool(forKey: Constant.Key.policyNumberEnabled.rawValue),
@@ -44,7 +44,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
         }
 
         self.init(
-            dogContactTypeId: decodedDogContactTypeId,
+            contactTypeId: decodedContactTypeId,
             internalValue: decodedInternalValue,
             readableValue: decodedReadableValue,
             policyNumberEnabled: decodedPolicyNumberEnabled,
@@ -59,7 +59,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
 
-        aCoder.encodeRigid(dogContactTypeId, forKey: Constant.Key.dogContactTypeId.rawValue)
+        aCoder.encodeRigid(contactTypeId, forKey: Constant.Key.contactTypeId.rawValue)
         aCoder.encodeRigid(internalValue, forKey: Constant.Key.internalValue.rawValue)
         aCoder.encodeRigid(readableValue, forKey: Constant.Key.readableValue.rawValue)
         aCoder.encodeRigid(policyNumberEnabled, forKey: Constant.Key.policyNumberEnabled.rawValue)
@@ -72,7 +72,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
 
     // MARK: - Properties
 
-    private(set) var dogContactTypeId: Int
+    private(set) var contactTypeId: Int
     private(set) var internalValue: String
     private(set) var readableValue: String
     private(set) var policyNumberEnabled: Bool
@@ -85,7 +85,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
     // MARK: - Init
 
     init(
-        dogContactTypeId: Int,
+        contactTypeId: Int,
         internalValue: String,
         readableValue: String,
         policyNumberEnabled: Bool,
@@ -95,7 +95,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
         websiteEnabled: Bool,
         notesEnabled: Bool
     ) {
-        self.dogContactTypeId = dogContactTypeId
+        self.contactTypeId = contactTypeId
         self.internalValue = internalValue
         self.readableValue = readableValue
         self.policyNumberEnabled = policyNumberEnabled
@@ -109,7 +109,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
 
     convenience init?(fromBody: JSONResponseBody) {
         guard
-            let idVal = fromBody[Constant.Key.dogContactTypeId.rawValue].decodeAsInt(),
+            let contactTypeIdVal = fromBody[Constant.Key.contactTypeId.rawValue].decodeAsInt(),
             let internalVal = fromBody[Constant.Key.internalValue.rawValue].decodeAsString(),
             let readableVal = fromBody[Constant.Key.readableValue.rawValue].decodeAsString(),
             let policyVal = fromBody[Constant.Key.policyNumberEnabled.rawValue]?.decodeAsBool(),
@@ -123,7 +123,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
         }
 
         self.init(
-            dogContactTypeId: idVal,
+            contactTypeId: contactTypeIdVal,
             internalValue: internalVal,
             readableValue: readableVal,
             policyNumberEnabled: policyVal,
@@ -137,9 +137,9 @@ final class DogContactType: NSObject, NSCoding, Comparable {
 
     // MARK: - Functions
 
-    static func find(dogContactTypeId: Int) -> DogContactType {
-        guard let found = GlobalTypes.shared.dogContactTypes.first(where: { $0.dogContactTypeId == dogContactTypeId }) else {
-            HoundLogger.general.error("DogContactType.find: No DogContactType found for id \(dogContactTypeId). Returning default DogContactType.")
+    static func find(contactTypeId: Int) -> DogContactType {
+        guard let found = GlobalTypes.shared.dogContactTypes.first(where: { $0.contactTypeId == contactTypeId }) else {
+            HoundLogger.general.error("DogContactType.find: No DogContactType found for id \(contactTypeId). Returning default DogContactType.")
             return GlobalTypes.shared.dogContactTypes[0]
         }
         return found

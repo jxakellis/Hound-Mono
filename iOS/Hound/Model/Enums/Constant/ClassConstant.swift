@@ -53,7 +53,7 @@ public enum DogConstant {
 }
 
 public enum DogContactConstant {
-    static let defaultDogContactTypeId = 1
+    static let defaultContactTypeId = 1
     static let defaultDogContactName: String = ""
 }
 
