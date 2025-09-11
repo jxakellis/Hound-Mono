@@ -139,7 +139,11 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             for trigger in dog.dogTriggers.dogTriggers where trigger.offlineModeComponents.needsSyncedWithHoundServer == true {
                 return true
             }
-            
+
+            for contact in dog.dogContacts.dogContacts where contact.offlineModeComponents.needsSyncedWithHoundServer == true {
+                return true
+            }
+
             for log in dog.dogLogs.dogLogs where log.offlineModeComponents.needsSyncedWithHoundServer == true {
                 return true
             }
@@ -227,8 +231,12 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             // OfflineModeDeletedTrigger comes next
             if objectOne is OfflineModeDeletedTrigger { return true }
             if objectTwo is OfflineModeDeletedTrigger { return false }
-            
-            // Remaining case: OfflineModeDeletedTrigger (all others fall here)
+
+            // OfflineModeDeletedDogContact comes next
+            if objectOne is OfflineModeDeletedDogContact { return true }
+            if objectTwo is OfflineModeDeletedDogContact { return false }
+
+            // Remaining case
             return true
         }
     }
@@ -401,6 +409,9 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     if let trigger = object as? OfflineModeDeletedTrigger {
                         return trigger.dogUUID == deletedDog.dogUUID
                     }
+                    if let contact = object as? OfflineModeDeletedDogContact {
+                        return contact.dogUUID == deletedDog.dogUUID
+                    }
                     return false
                 }
                 
@@ -545,6 +556,50 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 self.syncNextObject()
             }
         }
+        else if let deletedContact = offlineModeDeletedObject as? OfflineModeDeletedDogContact {
+            let dogUUID = deletedContact.dogUUID
+            var contactUUIDs: [UUID] = []
+            for object in offlineModeDeletedObjects {
+                if let contact = object as? OfflineModeDeletedDogContact, contact.dogUUID == dogUUID {
+                    contactUUIDs.append(contact.contactUUID)
+                }
+                else {
+                    break
+                }
+            }
+
+            DogContactsRequest.delete(
+                errorAlert: .automaticallyAlertForNone,
+                sourceFunction: .offlineModeManager,
+                dogUUID: dogUUID,
+                contactUUIDs: contactUUIDs
+            ) { responseStatus, _ in
+                guard responseStatus != .noResponse else {
+                    self.noResponseForSync()
+                    return
+                }
+
+                self.offlineModeDeletedObjects.removeAll { o in
+                    if let contact = o as? OfflineModeDeletedDogContact {
+                        return contact.dogUUID == dogUUID && contactUUIDs.contains(contact.contactUUID)
+                    }
+                    return false
+                }
+
+                if let globalDogManager = LocalConfiguration.globalDogManager,
+                   let dog = globalDogManager.findDog(dogUUID: dogUUID) {
+                    var didUpdate = false
+                    for uuid in contactUUIDs where dog.dogContacts.removeContact(contactUUID: uuid) {
+                        didUpdate = true
+                    }
+                    if didUpdate {
+                        self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
+                    }
+                }
+
+                self.syncNextObject()
+            }
+        }
         else {
             HoundLogger.general.warning("Encountered an unknown OfflineModeDeletedObject type: \(type(of: offlineModeDeletedObject)) with properties: \(offlineModeDeletedObject). This object will not be synced with the Hound server.")
             offlineModeDeletedObjects.removeFirst()
@@ -597,6 +652,9 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                         if createdDog.dogTriggers !== existingDog.dogTriggers {
                             createdDog.dogTriggers.addTriggers(dogTriggers: existingDog.dogTriggers.dogTriggers)
                         }
+                        if createdDog.dogContacts !== existingDog.dogContacts {
+                            createdDog.dogContacts.addContacts(contacts: existingDog.dogContacts.dogContacts)
+                        }
                     }
                     globalDogManager.addDog(dog: createdDog)
                     self.delegate?.didUpdateDogManager(
@@ -635,6 +693,9 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                     }
                     if updatedDog.dogTriggers !== existingDog.dogTriggers {
                         updatedDog.dogTriggers.addTriggers(dogTriggers: existingDog.dogTriggers.dogTriggers)
+                    }
+                    if updatedDog.dogContacts !== existingDog.dogContacts {
+                        updatedDog.dogContacts.addContacts(contacts: existingDog.dogContacts.dogContacts)
                     }
                 }
                 globalDogManager.addDog(dog: updatedDog)
@@ -787,7 +848,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         
         self.helperSyncLogs(syncNeededLogs: [])
     }
-    
+
     /// Helper function for sync. Attempts to sync all of the unsynced triggers. Groups triggers by dog and performs bulk create/update requests.
     private func helperSyncTriggers(syncNeededTriggers: [(UUID, Trigger)]) {
         guard let first = syncNeededTriggers.first else {
@@ -857,8 +918,78 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         
         self.helperSyncTriggers(syncNeededTriggers: [])
     }
+
+    /// Helper function for sync. Attempts to sync all of the unsynced contacts. Groups contacts by dog and performs bulk create/update requests.
+    private func helperSyncContacts(syncNeededContacts: [(UUID, DogContact)]) {
+        guard let first = syncNeededContacts.first else {
+            syncNextObject()
+            return
+        }
+
+        let dogUUID = first.0
+        let currentContacts = syncNeededContacts.filter { $0.0 == dogUUID }.map { $0.1 }
+
+        let contactsToCreate = currentContacts.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.contactId == nil }
+
+        guard contactsToCreate.isEmpty else {
+            DogContactsRequest.create(
+                errorAlert: .automaticallyAlertForNone,
+                sourceFunction: .offlineModeManager,
+                dogUUID: dogUUID,
+                dogContacts: contactsToCreate
+            ) { createdContacts, responseStatus, _ in
+                guard responseStatus != .noResponse else {
+                    self.noResponseForSync()
+                    return
+                }
+                if responseStatus == .successResponse,
+                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let dog = globalDogManager.findDog(dogUUID: dogUUID) {
+                    dog.dogContacts.addContacts(contacts: createdContacts)
+                    self.delegate?.didUpdateDogManager(
+                        sender: Sender(source: self, lastLocation: self),
+                        dogManager: globalDogManager
+                    )
+                }
+
+                let createdContactUUIDs = contactsToCreate.compactMap { $0.contactUUID }
+                self.helperSyncContacts(syncNeededContacts: syncNeededContacts.filter { !createdContactUUIDs.contains($0.1.contactUUID) })
+            }
+            return
+        }
+
+        let contactsToUpdate = currentContacts.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.contactId != nil }
+
+        guard contactsToUpdate.isEmpty else {
+            DogContactsRequest.update(
+                errorAlert: .automaticallyAlertForNone,
+                sourceFunction: .offlineModeManager,
+                dogUUID: dogUUID,
+                dogContacts: contactsToUpdate
+            ) { updatedContacts, responseStatus, _ in
+                guard responseStatus != .noResponse else {
+                    self.noResponseForSync()
+                    return
+                }
+                if responseStatus == .successResponse,
+                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let dog = globalDogManager.findDog(dogUUID: dogUUID) {
+                    dog.dogContacts.addContacts(contacts: updatedContacts)
+                    self.delegate?.didUpdateDogManager(
+                        sender: Sender(source: self, lastLocation: self),
+                        dogManager: globalDogManager
+                    )
+                }
+
+                self.helperSyncContacts(syncNeededContacts: [])
+            }
+            return
+        }
+
+        self.helperSyncContacts(syncNeededContacts: [])
+    }
     
-    /// Helper function for sync. Attempts to sync, in order of priority, unsynced dogs, reminders, triggers, and logs. Invokes sync or noResponseForSync depending upon its result when it completes.
+    /// Helper function for sync. Attempts to sync, in order of priority, unsynced dogs, reminders, triggers, contacts, and logs. Invokes sync or noResponseForSync depending upon its result when it completes.
     private func helperSyncDogsRemindersLogsTriggers() {
         guard let globalDogManager = LocalConfiguration.globalDogManager else {
             syncNextObject()
@@ -906,12 +1037,29 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 let trigger2 = tuple2.1
                 return (trigger1.offlineModeComponents.initialAttemptedSyncDate ?? trigger1.offlineModeComponents.initialCreationDate) <= (trigger2.offlineModeComponents.initialAttemptedSyncDate ?? trigger2.offlineModeComponents.initialCreationDate)
             }
-        
+
         guard syncNeededTriggers.isEmpty == true else {
             helperSyncTriggers(syncNeededTriggers: syncNeededTriggers)
             return
         }
-        
+
+        // Find all contacts that need to be synced and order them by oldest initialAttemptedSyncDate (index 0) to newest (index end)
+        let syncNeededContacts = globalDogManager.dogs.flatMap { dog -> [(UUID, DogContact)] in
+            return dog.dogContacts.dogContacts
+                .filter { $0.offlineModeComponents.needsSyncedWithHoundServer }
+                .map { (dog.dogUUID, $0) }
+        }
+            .sorted { tuple1, tuple2 in
+                let contact1 = tuple1.1
+                let contact2 = tuple2.1
+                return (contact1.offlineModeComponents.initialAttemptedSyncDate ?? contact1.offlineModeComponents.initialCreationDate) <= (contact2.offlineModeComponents.initialAttemptedSyncDate ?? contact2.offlineModeComponents.initialCreationDate)
+            }
+
+        guard syncNeededContacts.isEmpty == true else {
+            helperSyncContacts(syncNeededContacts: syncNeededContacts)
+            return
+        }
+
         // Find all logs that need to be synced and order them by oldest initialAttemptedSyncDate (index 0) to newest (index end)
         let syncNeededLogs = globalDogManager.dogs.flatMap { dog -> [(UUID, Log)] in
             return dog.dogLogs.dogLogs
@@ -930,7 +1078,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             return
         }
         
-        // We have synced all the dogs, reminders, triggers, and logs
+        // We have synced all the dogs, reminders, triggers, contacts, and logs
         syncNextObject()
     }
     

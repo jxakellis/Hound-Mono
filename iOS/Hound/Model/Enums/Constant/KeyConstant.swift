@@ -139,25 +139,25 @@ public enum KeyConstant: String {
 
     // MARK: DogContact
     
-    case dogContactId
-    case dogContactUUID
+    case contactId
+    case contactUUID
     case contactTypeId
-    case dogContactName
-    case dogContactPolicyNumber
-    case dogContactAddress1
-    case dogContactAddress2
-    case dogContactCity
-    case dogContactState
-    case dogContactZipCode
-    case dogContactPhone
-    case dogContactEmail
-    case dogContactWebsite
-    case dogContactNotes
-    case dogContactCreated
-    case dogContactCreatedBy
-    case dogContactLastModified
-    case dogContactLastModifiedBy
-    case dogContactIsDeleted
+    case contactName
+    case contactPolicyNumber
+    case contactAddress1
+    case contactAddress2
+    case contactCity
+    case contactState
+    case contactZipCode
+    case contactPhone
+    case contactEmail
+    case contactWebsite
+    case contactNotes
+    case contactCreated
+    case contactCreatedBy
+    case contactLastModified
+    case contactLastModifiedBy
+    case contactIsDeleted
 
     // MARK: DogContactType
     case policyNumberEnabled

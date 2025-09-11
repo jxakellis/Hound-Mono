@@ -62,8 +62,8 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
         self.init(contacts: toOverride?.dogContacts ?? [])
 
         for body in fromBody {
-            let contactUUID: UUID? = UUID.fromString(UUIDString: body[Constant.Key.dogContactUUID.rawValue].decodeAsString())
-            let contactIsDeleted: Bool? = body[Constant.Key.dogContactIsDeleted.rawValue]?.decodeAsBool()
+            let contactUUID: UUID? = UUID.fromString(UUIDString: body[Constant.Key.contactUUID.rawValue].decodeAsString())
+            let contactIsDeleted: Bool? = body[Constant.Key.contactIsDeleted.rawValue]?.decodeAsBool()
 
             guard let contactUUID = contactUUID, let contactIsDeleted = contactIsDeleted else {
                 continue

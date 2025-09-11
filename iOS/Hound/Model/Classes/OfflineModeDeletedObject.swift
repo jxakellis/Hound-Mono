@@ -48,6 +48,9 @@ class OfflineModeDeletedObject: NSObject, NSCoding {
         else if let lhs = self as? OfflineModeDeletedTrigger, let rhs = rhs as? OfflineModeDeletedTrigger {
             return lhs == rhs
         }
+        else if let lhs = self as? OfflineModeDeletedDogContact, let rhs = rhs as? OfflineModeDeletedDogContact {
+            return lhs == rhs
+        }
 
         return false
     }
@@ -249,6 +252,52 @@ final class OfflineModeDeletedTrigger: OfflineModeDeletedObject {
     init(dogUUID: UUID, triggerUUID: UUID, deletedDate: Date) {
         self.dogUUID = dogUUID
         self.triggerUUID = triggerUUID
+        super.init(deletedDate: deletedDate)
+    }
+}
+
+final class OfflineModeDeletedDogContact: OfflineModeDeletedObject {
+    // MARK: - NSCoding
+
+    required convenience init?(coder aDecoder: NSCoder) {
+        let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
+        let decodedContactUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.contactUUID.rawValue))
+        let decodedDeletedDate = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
+        self.init(
+            dogUUID: decodedDogUUID ?? Constant.Visual.Text.unknownUUID,
+            contactUUID: decodedContactUUID ?? Constant.Visual.Text.unknownUUID,
+            deletedDate: decodedDeletedDate ?? Date()
+        )
+    }
+
+    override func encode(with aCoder: NSCoder) {
+        aCoder.encodeRigid(dogUUID.uuidString, forKey: Constant.Key.dogUUID.rawValue)
+        aCoder.encodeRigid(contactUUID.uuidString, forKey: Constant.Key.contactUUID.rawValue)
+        aCoder.encodeRigid(deletedDate, forKey: Constant.Key.offlineModeDeletedObjectDeletedDate.rawValue)
+    }
+
+    override func isEqual(_ object: Any?) -> Bool {
+        guard let other = object as? OfflineModeDeletedDogContact else {
+            return false
+        }
+
+        if dogUUID != other.dogUUID { return false }
+        if contactUUID != other.contactUUID { return false }
+        if !Date.areTolerantlyEqual(deletedDate, other.deletedDate) { return false }
+
+        return true
+    }
+
+    // MARK: - Properties
+
+    var dogUUID: UUID
+    var contactUUID: UUID
+
+    // MARK: - Main
+
+    init(dogUUID: UUID, contactUUID: UUID, deletedDate: Date) {
+        self.dogUUID = dogUUID
+        self.contactUUID = contactUUID
         super.init(deletedDate: deletedDate)
     }
 }
