@@ -22,7 +22,7 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
     private let emojiLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 300, compressionResistancePriority: 300)
         label.textAlignment = .center
-        label.font = UIFont.systemFont(ofSize: 42.5, weight: .medium)
+        label.font = UIFont.systemFont(ofSize: Constant.Visual.Font.secondaryHeaderLabel.pointSize, weight: .medium)
         return label
     }()
 
