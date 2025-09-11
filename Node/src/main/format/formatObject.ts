@@ -133,44 +133,59 @@ function formatDate(forDate?: unknown): Date | undefined {
 }
 
 /**
- * Extracts the date portion (YYYY-MM-DD) from a given value. For `Date` inputs the
- * result is normalised to UTC so that the returned value does not shift when the
- * server or client timezone changes.
+ * Extracts the date portion (YYYY-MM-DD) from a given value.
+ * For Date/epoch/ISO strings, the result is normalized to UTC so the returned day
+ * does not shift with server/client timezone changes.
  *
- * @param forDate - The input date value.
- * @returns String in YYYY-MM-DD format if valid, undefined otherwise.
+ * @param forDate - Date | epoch (ms or s) | ISO/date string
+ * @returns YYYY-MM-DD or undefined if invalid.
  */
 function formatDateOnly(forDate?: unknown): string | undefined {
-  if (forDate === undefined || forDate === null) {
-    return undefined;
+  if (forDate == null) return undefined;
+
+  // Helper: validate YYYY-MM-DD strictly as a real calendar date.
+  const returnIfValidDateOnly = (s: string): string | undefined => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (m === undefined || m === null) return undefined;
+    const y = Number(m[1]);
+    const mo = Number(m[2]);
+    const d = Number(m[3]);
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    return (dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d)
+      ? s
+      : undefined;
+  };
+
+  // 1) Pure date string? Validate and return as-is.
+  if (typeof forDate === 'string') {
+    const validated = returnIfValidDateOnly(forDate);
+    if (validated !== undefined && validated !== null) return validated;
   }
 
-  let date: Date;
-  if (typeof forDate === 'string') {
-    const match = forDate.match(/^(\d{4}-\d{2}-\d{2})/u);
-    if (match !== null && match[1] !== undefined) {
-      return match[1];
-    }
-    const parsed = new Date(forDate);
-    if (Number.isNaN(parsed.getTime())) {
-      return undefined;
-    }
-    date = parsed;
+  // 2) Build a Date from other inputs (or non-date strings), then UTC-normalize.
+  let date: Date | undefined;
+
+  if (forDate instanceof Date) {
+    date = new Date(forDate.getTime()); // clone
   }
-  else if (forDate instanceof Date || typeof forDate === 'number') {
-    date = new Date(forDate);
-    if (Number.isNaN(date.getTime())) {
-      return undefined;
-    }
+  else if (typeof forDate === 'number' && Number.isFinite(forDate)) {
+    // Heuristic: < 1e11 → seconds; otherwise milliseconds.
+    const n = forDate;
+    const ms = Math.abs(n) < 1e11 ? n * 1000 : n;
+    date = new Date(ms);
+  }
+  else if (typeof forDate === 'string') {
+    const parsed = new Date(forDate);
+    if (!Number.isNaN(parsed.getTime())) date = parsed;
   }
   else {
     return undefined;
   }
 
-  const year = date.getUTCFullYear();
-  const month = `${date.getUTCMonth() + 1}`.padStart(2, '0');
-  const day = `${date.getUTCDate()}`.padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  if (date === undefined || date === null || Number.isNaN(date.getTime())) return undefined;
+
+  // UTC-normalized YYYY-MM-DD
+  return date.toISOString().slice(0, 10);
 }
 
 /**
