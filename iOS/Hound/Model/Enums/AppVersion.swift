@@ -14,6 +14,7 @@ enum AppVersion: Comparable {
     case v4_1_0
     case v4_2_0
     case v4_2_1
+    // TODO AppVersion ADD 4.3.0 AND RELEASE NOTES
     case other(String)
     
     // MARK: - Init

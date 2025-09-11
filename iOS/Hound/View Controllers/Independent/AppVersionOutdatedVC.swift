@@ -33,9 +33,10 @@ class AppVersionOutdatedVC: BluePawVC {
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
-
-        headerLabel.text = "New Hound Update Available"
-        descriptionLabel.text = "It looks like you're using an outdated version of Hound. Update now for the latest features and improvements!"
+        let currentVersion = AppVersion.current.rawValue
+        let latestVersion = LocalConfiguration.latestAppVersion ?? Constant.Visual.Text.unknownText
+        headerLabel.text = "Update Required"
+        descriptionLabel.text = "You're using Hound v\(currentVersion), which is no longer compatible. Update to v\(latestVersion) from the App Store to continue."
     }
 
     // MARK: - Setup Elements

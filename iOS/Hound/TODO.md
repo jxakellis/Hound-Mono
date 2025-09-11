@@ -9,6 +9,7 @@
     - plays audio onces if tapped
     - loud notifs work
 - log like -> unlike -> scroll away then back BUG is fixed
+- app version outdated screen displays latest version correctly
 
 # WIP
 
