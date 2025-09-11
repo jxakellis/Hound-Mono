@@ -97,6 +97,8 @@ final class DogsAddDogSectionTVC: HoundTableViewCell {
         }
 
         iconImageView.snp.makeConstraints { make in
+            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.smallHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
             make.height.equalTo(iconImageView.snp.width)
         }
     }

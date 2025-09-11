@@ -145,24 +145,32 @@ function formatDateOnly(forDate?: unknown): string | undefined {
     return undefined;
   }
 
+  let date: Date;
   if (typeof forDate === 'string') {
     const match = forDate.match(/^(\d{4}-\d{2}-\d{2})/u);
     if (match !== null && match[1] !== undefined) {
       return match[1];
     }
     const parsed = new Date(forDate);
-    if (!Number.isNaN(parsed.getTime())) {
-      return parsed.toISOString().slice(0, 10);
+    if (Number.isNaN(parsed.getTime())) {
+      return undefined;
     }
+    date = parsed;
+  }
+  else if (forDate instanceof Date || typeof forDate === 'number') {
+    date = new Date(forDate);
+    if (Number.isNaN(date.getTime())) {
+      return undefined;
+    }
+  }
+  else {
     return undefined;
   }
 
-  const date = new Date(forDate);
-  if (Number.isNaN(date.getTime())) {
-    return undefined;
-  }
-
-  return date.toISOString().slice(0, 10);
+  const year = date.getUTCFullYear();
+  const month = `${date.getUTCMonth() + 1}`.padStart(2, '0');
+  const day = `${date.getUTCDate()}`.padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 /**

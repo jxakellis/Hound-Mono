@@ -6,8 +6,8 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
-import UIKit
 import SnapKit
+import UIKit
 
 protocol DogsAddDogVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
@@ -144,21 +144,33 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         PresentationManager.enqueueViewController(DogIconManager.pickDogIconAlertController)
     }
 
+    private enum Section {
+        case profile, reminders, automations
+
+        var title: String {
+            switch self {
+            case .profile: return "Profile" // Alternative titles: "Contacts", "Details"
+            case .reminders: return "Reminders"
+            case .automations: return "Automations"
+            }
+        }
+    }
+
     func didSelectProfile() {
-        presentSection(title: "Profile", view: contactsView) // Alternative titles: "Contacts", "Details"
+        presentSection(.profile, view: contactsView)
     }
 
     func didSelectReminders() {
-        presentSection(title: "Reminders", view: remindersView)
+        presentSection(.reminders, view: remindersView)
     }
 
     func didSelectAutomations() {
-        presentSection(title: "Automations", view: triggersView)
+        presentSection(.automations, view: triggersView)
     }
 
-    private func presentSection(title: String, view: HoundView) {
+    private func presentSection(_ section: Section, view: HoundView) {
         let vc = DogsAddDogSectionVC()
-        vc.setup(title: title, managerView: view)
+        vc.setup(title: section.title, managerView: view)
         PresentationManager.enqueueViewController(vc)
     }
     
@@ -172,7 +184,6 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         
         return view
     }()
-    
     
     private let managerView: DogsAddDogManagerView = {
         let view = DogsAddDogManagerView()
@@ -733,8 +744,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
 
         managerView.snp.makeConstraints { make in
             make.top.equalTo(editPageHeaderView.snp.bottom)
-            make.leading.equalTo(containerView.snp.leading)
-            make.trailing.equalTo(containerView.snp.trailing)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
             make.bottom.equalTo(containerView.snp.bottom)
         }
 

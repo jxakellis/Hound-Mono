@@ -223,8 +223,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     override func addSubViews() {
         super.addSubViews()
         addSubview(microchipStack)
-        addSubview(tableView)
         addSubview(notesStack)
+        addSubview(tableView)
     }
 
     override func setupConstraints() {
@@ -235,6 +235,13 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
             make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
+        
+        microchipTextField.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        }
 
         tableView.snp.makeConstraints { make in
             make.top.equalTo(microchipStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
@@ -243,11 +250,17 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         }
 
         notesStack.snp.makeConstraints { make in
-            make.top.equalTo(tableView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallInterVert)
+            make.top.equalTo(tableView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalToSuperview()
         }
+        
+        notesTextView.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
+        }
     }
 }
-

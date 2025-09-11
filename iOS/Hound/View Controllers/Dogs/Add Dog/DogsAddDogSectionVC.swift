@@ -59,14 +59,12 @@ final class DogsAddDogSectionVC: HoundScrollViewController {
 
         pageHeaderView.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top)
-            make.leading.equalTo(containerView.snp.leading)
-            make.trailing.equalTo(containerView.snp.trailing)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
         }
 
         managerView.snp.makeConstraints { make in
             make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.leading.equalTo(containerView.snp.leading)
-            make.trailing.equalTo(containerView.snp.trailing)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
             make.bottom.equalTo(containerView.snp.bottom)
         }
     }

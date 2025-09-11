@@ -60,11 +60,14 @@ final class DatePickerSheetVC: HoundViewController {
         detents: [HoundSheetDetent] = HoundSheetDetent.allCases,
         initialDetent: HoundSheetDetent = .medium,
         datePickerMode: UIDatePicker.Mode = .date,
-        showClearButton: Bool = true
+        showClearButton: Bool = true,
+        timeZone: TimeZone = .houndUTC
     ) {
         self.delegate = delegate
         datePicker.datePickerMode = datePickerMode
         clearButton.isHidden = !showClearButton
+        datePicker.calendar = .fromZone(timeZone)
+        datePicker.timeZone = timeZone
         if let initialDate = initialDate {
             datePicker.date = initialDate
         }

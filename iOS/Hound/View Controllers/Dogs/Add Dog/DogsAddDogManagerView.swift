@@ -34,6 +34,14 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
             case .automations: return "sparkles"
             }
         }
+
+        func title(reminderCount: Int, automationCount: Int) -> String {
+            switch self {
+            case .profile: return "Profile" // Alternative titles: "Contacts", "Details"
+            case .reminders: return "Reminders (\(reminderCount))"
+            case .automations: return "Automations (\(automationCount))"
+            }
+        }
     }
 
     // MARK: - Elements
@@ -173,7 +181,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     private var birthdayWasEdited = false
     private var birthdayBeforeEditing: Date?
     private var birthdayWasEditedBeforeEditing = false
-    private var birthdayDatePickerDate = Date()
+    private var birthdayDatePickerDate = Calendar.houndUTC.startOfDay(for: Date())
     private var initialDogBirthday: Date?
     private var initialDogSex: String?
 
@@ -247,23 +255,18 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         let section = Section.allCases[indexPath.section]
         let cell = tableView.dequeueReusableCell(withIdentifier: DogsAddDogSectionTVC.reuseIdentifier, for: indexPath)
         if let casted = cell as? DogsAddDogSectionTVC {
-            let title: String
-            switch section {
-            case .profile:
-                title = "Profile" // Alternative titles: "Contacts", "Details"
-            case .reminders:
-                title = "Reminders (\(reminderCount))"
-            case .automations:
-                title = "Automations (\(automationCount))"
-            }
-            casted.setup(systemImageName: section.systemImageName, title: title)
+            casted.setup(
+                systemImageName: section.systemImageName,
+                title: section.title(reminderCount: reminderCount, automationCount: automationCount)
+            )
             casted.containerView.roundCorners(setCorners: .all)
         }
         return cell
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        switch Section.allCases[indexPath.section] {
+        let section = Section.allCases[indexPath.section]
+        switch section {
         case .profile:
             delegate?.didSelectProfile()
         case .reminders:
@@ -301,13 +304,8 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
             birthdayWasEditedBeforeEditing = birthdayWasEdited
             birthdayBeforeEditing = birthdayWasEdited ? birthdayDatePickerDate : nil
             let vc = DatePickerSheetVC()
-            let initialDate: Date? = {
-                guard birthdayWasEdited else { return nil }
-                var components = Calendar.houndUTC.dateComponents([.year, .month, .day], from: birthdayDatePickerDate)
-                components.timeZone = UserConfiguration.timeZone
-                return Calendar.fromZone(UserConfiguration.timeZone).date(from: components)
-            }()
-            vc.setup(initialDate: initialDate, delegate: self)
+            let initialDate: Date? = birthdayWasEdited ? birthdayDatePickerDate : nil
+            vc.setup(initialDate: initialDate, delegate: self, timeZone: .houndUTC)
             PresentationManager.enqueueViewController(vc)
             return false
         default:
@@ -344,7 +342,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     }
 
     func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
-        guard let _ = identifier as? DogsAddDogManagerDropDownType else { return }
+        guard (identifier as? DogsAddDogManagerDropDownType) != nil else { return }
         let option = sexOptions[indexPath.row]
         cell.label.text = option
         cell.setCustomSelected(option == dogSex, animated: false)
@@ -373,9 +371,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     // MARK: - DatePickerSheetVCDelegate
 
     func datePickerSheetVC(_: DatePickerSheetVC, didSelect date: Date) {
-        var components = Calendar.fromZone(UserConfiguration.timeZone).dateComponents([.year, .month, .day], from: date)
-        components.timeZone = .houndUTC
-        let utcDate = Calendar.houndUTC.date(from: components) ?? date
+        let utcDate = Calendar.houndUTC.startOfDay(for: date)
         birthdayDatePickerDate = utcDate
         birthdayTextField.text = birthdayFormatter.string(from: utcDate)
         birthdayWasEdited = true
@@ -443,6 +439,16 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
             make.leading.equalTo(dogIconButton.snp.trailing).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.centerY.equalTo(dogIconButton.snp.centerY)
+            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        }
+        
+        birthdayTextField.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        }
+        
+        sexLabel.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
