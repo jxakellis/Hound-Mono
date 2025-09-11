@@ -35,7 +35,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         label.text = "Birthday"
         return label
     }()
-
+    
     private lazy var birthdayDatePicker: HoundDatePicker = {
         let picker = HoundDatePicker()
         picker.datePickerMode = .date
@@ -43,16 +43,58 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         picker.addTarget(self, action: #selector(didUpdateBirthdayDatePicker), for: .valueChanged)
         return picker
     }()
-
-    @objc private func didUpdateBirthdayDatePicker(_: Any) {
-        birthdayWasEdited = true
-    }
-
+    
+    private lazy var birthdayToolBar: UIToolbar = {
+        let toolBar = UIToolbar()
+        toolBar.sizeToFit()
+        let cancel = UIBarButtonItem(title: "Cancel", style: .plain, target: self, action: #selector(didCancelBirthdayPicker))
+        let clear = UIBarButtonItem(title: "Clear", style: .plain, target: self, action: #selector(didClearBirthdayPicker))
+        let flex = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
+        let done = UIBarButtonItem(title: "Done", style: .done, target: self, action: #selector(didFinishBirthdayPicker))
+        toolBar.setItems([cancel, flex, clear, done], animated: false)
+        return toolBar
+    }()
+    
+    private lazy var birthdayTextField: HoundTextField = {
+        let textField = HoundTextField()
+        textField.shouldInsetText = true
+        textField.placeholder = "Select birthday..."
+        textField.backgroundColor = UIColor.systemBackground
+        textField.applyStyle(.borderThinGray)
+        textField.delegate = self
+        textField.inputView = birthdayDatePicker
+        textField.inputAccessoryView = birthdayToolBar
+        textField.clearsOnBeginEditing = false
+        textField.tintColor = .clear
+        return textField
+    }()
+    
     private lazy var birthdayStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(birthdayHeaderLabel)
-        stack.addArrangedSubview(birthdayDatePicker)
+        stack.addArrangedSubview(birthdayTextField)
         return stack
     }()
+    
+    @objc private func didUpdateBirthdayDatePicker(_ sender: UIDatePicker) {
+        birthdayTextField.text = birthdayFormatter.string(from: sender.date)
+        birthdayWasEdited = true
+    }
+    
+    @objc private func didFinishBirthdayPicker() {
+        birthdayTextField.text = birthdayFormatter.string(from: birthdayDatePicker.date)
+        birthdayWasEdited = true
+        birthdayTextField.resignFirstResponder()
+    }
+    
+    @objc private func didCancelBirthdayPicker() {
+        birthdayTextField.resignFirstResponder()
+    }
+    
+    @objc private func didClearBirthdayPicker() {
+        birthdayTextField.text = nil
+        birthdayWasEdited = false
+        birthdayTextField.resignFirstResponder()
+    }
     
     private let sexHeaderLabel: HoundLabel = {
         let label = HoundLabel()
@@ -141,17 +183,24 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         return gesture
     }()
     
+    private let birthdayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter
+    }()
+    
     // MARK: - Properties
     
     private weak var delegate: DogsAddDogContactViewDelegate?
     
     private(set) var dogContacts: DogContactManager = .init()
     private(set) var initialContacts: DogContactManager = .init()
-
+    
     private let sexOptions = ["Male", "Female"]
-
+    
     private var birthdayWasEdited = false
-
+    
     var dogBirthday: Date?
     var dogSex: String?
     var dogMicrochip: String?
@@ -183,14 +232,18 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         initialDogBirthday = dog?.dogBirthday
         initialDogSex = dog?.dogSex
         initialDogMicrochip = dog?.dogMicrochip
-
+        
         birthdayWasEdited = dogBirthday != nil
         if let birthday = dogBirthday {
             birthdayDatePicker.date = birthday
+            birthdayTextField.text = birthdayFormatter.string(from: birthday)
+        }
+        else {
+            birthdayTextField.text = nil
         }
         sexLabel.text = dogSex
         microchipTextField.text = dogMicrochip
-
+        
         tableView.reloadData()
     }
     
@@ -251,6 +304,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         switch textField {
         case microchipTextField:
             return updatedText.count <= Constant.Length.Dog.microchipNumber
+        case birthdayTextField:
+            return false
         default:
             return true
         }
@@ -259,6 +314,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     // MARK: - Drop Down
     
     @objc private func didTapScreen(sender: UITapGestureRecognizer) {
+        endEditing(true)
         dropDownManager.hideDropDownIfNotTapped(sender: sender)
     }
     
@@ -311,34 +367,27 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     
     override func setupConstraints() {
         super.setupConstraints()
-
+        
         infoStack.snp.makeConstraints { make in
             make.top.equalTo(snp.top).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalTo(snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-
-        birthdayDatePicker.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Input.datePickerHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.datePickerMaxHeight)
-        }
-
+        
         sexLabel.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width)
                 .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
-
+        
         microchipTextField.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width)
                 .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
-
+        
         tableView.snp.makeConstraints { make in
             make.top.equalTo(infoStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalTo(snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
