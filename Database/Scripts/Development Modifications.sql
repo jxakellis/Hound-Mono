@@ -135,3 +135,25 @@ UPDATE dogContactType SET sortOrder = 25 WHERE internalValue = 'walker';
 
 ALTER TABLE dogContactType
   ADD UNIQUE KEY dct_UN_sortOrder (sortOrder);
+ 
+ 
+ -- Reorder dog contact types to: vet, insurance, groomer, sitter, walker
+UPDATE dogContactType
+SET sortOrder = sortOrder + 100
+WHERE internalValue IN ('vet','insurance','groomer','sitter','walker');
+
+UPDATE dogContactType SET sortOrder = 5 WHERE internalValue = 'vet';
+UPDATE dogContactType SET sortOrder = 10 WHERE internalValue = 'insurance';
+UPDATE dogContactType SET sortOrder = 15 WHERE internalValue = 'groomer';
+UPDATE dogContactType SET sortOrder = 20 WHERE internalValue = 'sitter';
+UPDATE dogContactType SET sortOrder = 25 WHERE internalValue = 'walker';
+
+-- Add emoji to dog contact types
+ALTER TABLE dogContactType
+  ADD COLUMN emoji varchar(32) NOT NULL;
+
+UPDATE dogContactType SET emoji = '🛡️' WHERE internalValue = 'insurance';
+UPDATE dogContactType SET emoji = '🩺' WHERE internalValue = 'vet';
+UPDATE dogContactType SET emoji = '💈' WHERE internalValue = 'groomer';
+UPDATE dogContactType SET emoji = '🛋️' WHERE internalValue = 'sitter';
+UPDATE dogContactType SET emoji = '🦮' WHERE internalValue = 'walker';

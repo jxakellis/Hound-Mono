@@ -90,8 +90,9 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         self.contactType = contactType
         self.contacts = contacts.sorted()
 
-        pageHeaderView.pageHeaderLabel.text = contactType.readableValue
-        addContactButton.setTitle("Add \(contactType.readableValue)", for: .normal)
+        let readable = "\(contactType.emoji) \(contactType.readableValue)"
+        pageHeaderView.pageHeaderLabel.text = readable
+        addContactButton.setTitle("Add \(readable)", for: .normal)
         tableView.reloadData()
     }
     

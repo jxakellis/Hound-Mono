@@ -2,6 +2,7 @@ const dogContactTypeColumns = `
   dct.contactTypeId,
   dct.internalValue,
   dct.readableValue,
+  dct.emoji,
   dct.sortOrder,
   dct.policyNumberEnabled,
   dct.addressEnabled,
@@ -17,6 +18,7 @@ type DogContactTypeRow = {
   contactTypeId: number
   internalValue: string
   readableValue: string
+  emoji: string
   sortOrder: number
   policyNumberEnabled: number
   addressEnabled: number

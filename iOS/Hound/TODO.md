@@ -1,6 +1,8 @@
 # 🚀 Now
 # DONE
 
+ DOG INFO FIELDS
+
 # TEST
 
 - dropdown for notification sound
@@ -15,16 +17,6 @@
     - birthday and diff TZs
 
 # WIP
-
-- DOG FIELDS
-    - There should be static 1:1 fields on a dog itself
-        - Date of birth  
-        - Sex  
-        - Microchip #  
-        - License #  
-        - Rabies vaccine #  
-        - Insurance provider & #  
-        - Notes  
         
 - SYNCRONIZE CONTINUE WITH GOOGLE AND APPLE STYLING
     - these two buttons have similar styling, but it isnt the same. remake the style in hound with houndbuttons so they look identical 

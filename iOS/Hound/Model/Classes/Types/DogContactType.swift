@@ -36,6 +36,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
             let decodedContactTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.contactTypeId.rawValue),
             let decodedInternalValue = aDecoder.decodeOptionalString(forKey: Constant.Key.internalValue.rawValue),
             let decodedReadableValue = aDecoder.decodeOptionalString(forKey: Constant.Key.readableValue.rawValue),
+            let decodedEmoji = aDecoder.decodeOptionalString(forKey: Constant.Key.emoji.rawValue),
             let decodedSortOrder = aDecoder.decodeOptionalInteger(forKey: Constant.Key.sortOrder.rawValue),
             let decodedPolicyNumberEnabled = aDecoder.decodeOptionalBool(forKey: Constant.Key.policyNumberEnabled.rawValue),
             let decodedAddressEnabled = aDecoder.decodeOptionalBool(forKey: Constant.Key.addressEnabled.rawValue),
@@ -51,6 +52,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
             contactTypeId: decodedContactTypeId,
             internalValue: decodedInternalValue,
             readableValue: decodedReadableValue,
+            emoji: decodedEmoji,
             sortOrder: decodedSortOrder,
             policyNumberEnabled: decodedPolicyNumberEnabled,
             addressEnabled: decodedAddressEnabled,
@@ -67,6 +69,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
         aCoder.encodeRigid(contactTypeId, forKey: Constant.Key.contactTypeId.rawValue)
         aCoder.encodeRigid(internalValue, forKey: Constant.Key.internalValue.rawValue)
         aCoder.encodeRigid(readableValue, forKey: Constant.Key.readableValue.rawValue)
+        aCoder.encodeRigid(emoji, forKey: Constant.Key.emoji.rawValue)
         aCoder.encodeRigid(sortOrder, forKey: Constant.Key.sortOrder.rawValue)
         aCoder.encodeRigid(policyNumberEnabled, forKey: Constant.Key.policyNumberEnabled.rawValue)
         aCoder.encodeRigid(addressEnabled, forKey: Constant.Key.addressEnabled.rawValue)
@@ -81,6 +84,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
     private(set) var contactTypeId: Int
     private(set) var internalValue: String
     private(set) var readableValue: String
+    private(set) var emoji: String
     private(set) var sortOrder: Int
     private(set) var policyNumberEnabled: Bool
     private(set) var addressEnabled: Bool
@@ -95,6 +99,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
         contactTypeId: Int,
         internalValue: String,
         readableValue: String,
+        emoji: String,
         sortOrder: Int,
         policyNumberEnabled: Bool,
         addressEnabled: Bool,
@@ -106,6 +111,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
         self.contactTypeId = contactTypeId
         self.internalValue = internalValue
         self.readableValue = readableValue
+        self.emoji = emoji
         self.sortOrder = sortOrder
         self.policyNumberEnabled = policyNumberEnabled
         self.addressEnabled = addressEnabled
@@ -121,6 +127,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
             let contactTypeIdVal = fromBody[Constant.Key.contactTypeId.rawValue].decodeAsInt(),
             let internalVal = fromBody[Constant.Key.internalValue.rawValue].decodeAsString(),
             let readableVal = fromBody[Constant.Key.readableValue.rawValue].decodeAsString(),
+            let emojiVal = fromBody[Constant.Key.emoji.rawValue].decodeAsString(),
             let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue].decodeAsInt(),
             let policyNumberEnabledVal = fromBody[Constant.Key.policyNumberEnabled.rawValue]?.decodeAsBool(),
             let addressEnabledVal = fromBody[Constant.Key.addressEnabled.rawValue]?.decodeAsBool(),
@@ -136,6 +143,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
             contactTypeId: contactTypeIdVal,
             internalValue: internalVal,
             readableValue: readableVal,
+            emoji: emojiVal,
             sortOrder: sortOrderVal,
             policyNumberEnabled: policyNumberEnabledVal,
             addressEnabled: addressEnabledVal,

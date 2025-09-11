@@ -18,7 +18,14 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
         view.applyStyle(.borderThinGray)
         return view
     }()
-    
+
+    private let emojiLabel: HoundLabel = {
+        let label = HoundLabel(huggingPriority: 300, compressionResistancePriority: 300)
+        label.textAlignment = .center
+        label.font = UIFont.systemFont(ofSize: 42.5, weight: .medium)
+        return label
+    }()
+
     private let titleLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
@@ -58,6 +65,7 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
         stack.axis = .horizontal
         stack.alignment = .center
         stack.spacing = Constant.Constraint.Spacing.contentIntraHori
+        stack.addArrangedSubview(emojiLabel)
         stack.addArrangedSubview(titleLabel)
         stack.addArrangedSubview(trailingStack)
         return stack
@@ -70,6 +78,7 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
     // MARK: - Setup
     
     func setup(contactType: DogContactType, count c: Int) {
+        emojiLabel.text = contactType.emoji
         titleLabel.text = contactType.readableValue
         if c > 0 {
             titleLabel.text = (titleLabel.text ?? "") + " (\(c))"
@@ -107,6 +116,10 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
             make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
             make.width.equalTo(chevronImageView.snp.height).multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
+        }
+
+        emojiLabel.snp.makeConstraints { make in
+            make.height.equalTo(emojiLabel.snp.width)
         }
     }
 }
