@@ -37,7 +37,8 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
             let isUnitMass = aDecoder.decodeOptionalBool(forKey: Constant.Key.isUnitMass.rawValue),
             let isUnitVolume = aDecoder.decodeOptionalBool(forKey: Constant.Key.isUnitVolume.rawValue),
             let isUnitLength = aDecoder.decodeOptionalBool(forKey: Constant.Key.isUnitLength.rawValue),
-            let sortOrder = aDecoder.decodeOptionalInteger(forKey: Constant.Key.sortOrder.rawValue)
+            let sortOrder = aDecoder.decodeOptionalInteger(forKey: Constant.Key.sortOrder.rawValue),
+            let supportsPlural = aDecoder.decodeOptionalBool(forKey: Constant.Key.supportsPlural.rawValue)
         else {
             return nil
         }
@@ -51,7 +52,8 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
             isUnitMass: isUnitMass,
             isUnitVolume: isUnitVolume,
             isUnitLength: isUnitLength,
-            sortOrder: sortOrder
+            sortOrder: sortOrder,
+            supportsPlural: supportsPlural
         )
     }
 
@@ -67,6 +69,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         aCoder.encodeRigid(isUnitVolume, forKey: Constant.Key.isUnitVolume.rawValue)
         aCoder.encodeRigid(isUnitLength, forKey: Constant.Key.isUnitLength.rawValue)
         aCoder.encodeRigid(sortOrder, forKey: Constant.Key.sortOrder.rawValue)
+        aCoder.encodeRigid(supportsPlural, forKey: Constant.Key.supportsPlural.rawValue)
     }
 
     // MARK: - Properties
@@ -80,6 +83,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
     private(set) var isUnitVolume: Bool
     private(set) var isUnitLength: Bool
     private(set) var sortOrder: Int
+    private(set) var supportsPlural: Bool
 
     // MARK: - Initialization
 
@@ -92,7 +96,8 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         isUnitMass: Bool,
         isUnitVolume: Bool,
         isUnitLength: Bool,
-        sortOrder: Int
+        sortOrder: Int,
+        supportsPlural: Bool
     ) {
         self.logUnitTypeId = logUnitTypeId
         self.unitSymbol = unitSymbol
@@ -103,6 +108,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         self.isUnitVolume = isUnitVolume
         self.isUnitLength = isUnitLength
         self.sortOrder = sortOrder
+        self.supportsPlural = supportsPlural
         super.init()
     }
 
@@ -116,7 +122,8 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
             let isMassVal = fromBody[Constant.Key.isUnitMass.rawValue]?.decodeAsBool(),
             let isVolumeVal = fromBody[Constant.Key.isUnitVolume.rawValue]?.decodeAsBool(),
             let isLengthVal = fromBody[Constant.Key.isUnitLength.rawValue]?.decodeAsBool(),
-            let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue].decodeAsInt()
+            let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue].decodeAsInt(),
+            let supportsPluralVal = fromBody[Constant.Key.supportsPlural.rawValue]?.decodeAsBool()
         else {
             return nil
         }
@@ -130,7 +137,8 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
             isUnitMass: isMassVal,
             isUnitVolume: isVolumeVal,
             isUnitLength: isLengthVal,
-            sortOrder: sortOrderVal
+            sortOrder: sortOrderVal,
+            supportsPlural: supportsPluralVal
         )
     }
 
@@ -180,8 +188,10 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
     func pluralReadableValueNoNumUnits(logNumberOfLogUnits: Double?) -> String? {
         let logNumberOfLogUnits = logNumberOfLogUnits ?? 0.0
 
-        // TODO this should only append s to certain types. e.g. farenhight / calciuls and C/F dont need s added onto the end. the logUnit type should store the singular / plural values
-        return (abs(logNumberOfLogUnits - 1.0) < 0.0001) ? readableValue : readableValue.appending("s")
+        if !supportsPlural || abs(logNumberOfLogUnits - 1.0) < 0.0001 {
+            return readableValue
+        }
+        return readableValue.appending("s")
     }
 
     /// Produces a logUnitType and logNumberOfLogUnits that is more readable to the user. Converts the unit and value of units into the correct system.For example: .cup, 1.5 -> "1.5 cups"; .g, 1.0 -> "1g" Also if the logUnit is in the wrong measurement system, e.g. its grams and the user wants imperial,

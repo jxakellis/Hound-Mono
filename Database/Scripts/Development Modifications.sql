@@ -197,3 +197,10 @@ WHERE lat.internalValue = 'custom';
 
 UPDATE logUnitType SET readableValue = '°F' WHERE unitSymbol = '°F';
 UPDATE logUnitType SET readableValue = '°C' WHERE unitSymbol = '°C';
+
+
+ALTER TABLE logUnitType
+  ADD COLUMN supportsPlural TINYINT(1) NOT NULL DEFAULT 1 AFTER sortOrder;
+
+UPDATE logUnitType SET supportsPlural = 0 WHERE unitSymbol = '°F';
+UPDATE logUnitType SET supportsPlural = 0 WHERE unitSymbol = '°C';

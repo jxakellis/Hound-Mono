@@ -7,7 +7,8 @@ lut.isMetric,
 lut.isUnitMass,
 lut.isUnitVolume,
 lut.isUnitLength,
-lut.sortOrder
+lut.sortOrder,
+lut.supportsPlural
 `;
 
 type LogUnitTypeRow = {
@@ -21,6 +22,7 @@ type LogUnitTypeRow = {
     isUnitVolume: number
     isUnitLength: number
     sortOrder: number
+    supportsPlural: number
 };
 
 export {

@@ -236,6 +236,7 @@ public enum KeyConstant: String {
     case isUnitMass
     case isUnitVolume
     case isUnitLength
+    case supportsPlural
 
     // MARK: LogAttributeType/LogAttribute
 
