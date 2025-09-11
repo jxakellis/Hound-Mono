@@ -23,6 +23,11 @@ class HoundScrollViewController: HoundViewController {
 
     let containerView: HoundView = .init()
 
+    // MARK: - Properties
+
+    private var baseBottomContentInset: CGFloat = 0
+    private var currentKeyboardHeight: CGFloat = 0
+
     // MARK: - Main
 
     override func viewDidLoad() {
@@ -30,15 +35,38 @@ class HoundScrollViewController: HoundViewController {
         addSubViews()
         setupConstraints()
 
-        view.dismissKeyboardOnTap(delegate: self)
+        scrollView.dismissKeyboardOnTap(delegate: self)
         scrollView.keyboardDismissMode = .interactive
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillShow(_:)),
+            name: UIResponder.keyboardWillShowNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillHide(_:)),
+            name: UIResponder.keyboardWillHideNotification,
+            object: nil
+        )
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        baseBottomContentInset = calculateBaseBottomContentInset()
+        updateScrollViewInsets()
     }
 
     override func viewSafeAreaInsetsDidChange() {
         super.viewSafeAreaInsetsDidChange()
         // Set the top content inset so the scroll view's content initially starts just below the safe area (e.g., under the notch or status bar).
         scrollView.contentInset.top = view.safeAreaInsets.top
-        scrollView.contentInset.bottom = view.safeAreaInsets.bottom
+        updateScrollViewInsets()
         // Reset the content offset so the top of the contelont is aligned exactly with the safe area top when the view first appears.
         // This avoids the scroll view appearing already scrolled down due to system adjustments when the inset is changed.
         scrollView.contentOffset.y = -view.safeAreaInsets.top
@@ -55,6 +83,32 @@ class HoundScrollViewController: HoundViewController {
 
         if !visibleRect.contains(paddedRect) {
             scrollView.scrollRectToVisible(paddedRect, animated: true)
+        }
+    }
+
+    func calculateBaseBottomContentInset() -> CGFloat {
+        view.safeAreaInsets.bottom
+    }
+
+    @objc private func keyboardWillShow(_ notification: Notification) {
+        guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+        currentKeyboardHeight = frame.height - view.safeAreaInsets.bottom + Constant.Constraint.Spacing.absoluteVertInset
+        updateScrollViewInsets()
+        if let responder = view.findFirstResponder() {
+            scrollDescendantViewToVisibleIfNeeded(responder)
+        }
+    }
+
+    @objc private func keyboardWillHide(_: Notification) {
+        currentKeyboardHeight = 0
+        updateScrollViewInsets()
+    }
+
+    private func updateScrollViewInsets() {
+        let inset = max(baseBottomContentInset, currentKeyboardHeight)
+        if scrollView.contentInset.bottom != inset {
+            scrollView.contentInset.bottom = inset
+            scrollView.verticalScrollIndicatorInsets.bottom = inset
         }
     }
 

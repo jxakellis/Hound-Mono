@@ -69,6 +69,10 @@ final class HoundTextField: UITextField, HoundUIProtocol, HoundDynamicBorder, Ho
         }
     }
 
+    override var keyboardType: UIKeyboardType {
+        didSet { updateKeyboardToolbar() }
+    }
+
     // MARK: - Main
 
     init(
@@ -134,7 +138,21 @@ final class HoundTextField: UITextField, HoundUIProtocol, HoundDynamicBorder, Ho
         addTarget(self, action: #selector(resignFirstResponder), for: .editingDidEndOnExit)
 
         HoundSizeDebugView.install(on: self)
-
         updateCornerRounding()
+        updateKeyboardToolbar()
+    }
+
+    private func updateKeyboardToolbar() {
+        if [.numberPad, .decimalPad, .phonePad].contains(keyboardType) {
+            let toolbar = UIToolbar()
+            toolbar.sizeToFit()
+            let flex = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
+            let done = UIBarButtonItem(title: "Done", style: .done, target: self, action: #selector(resignFirstResponder))
+            toolbar.items = [flex, done]
+            inputAccessoryView = toolbar
+        }
+        else {
+            inputAccessoryView = nil
+        }
     }
 }

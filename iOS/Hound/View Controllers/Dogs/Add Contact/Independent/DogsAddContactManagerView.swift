@@ -460,11 +460,6 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
     override func addSubViews() {
         super.addSubViews()
         addSubview(finalStack)
-        dismissKeyboardOnTap(delegate: self)
-    }
-
-    func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
-        true
     }
     
     override func setupConstraints() {

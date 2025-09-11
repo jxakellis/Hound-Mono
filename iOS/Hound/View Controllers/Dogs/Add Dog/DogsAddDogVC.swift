@@ -26,7 +26,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
 
     // MARK: - UIGestureRecognizerDelegate
 
-    func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
+    override func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
         return true
     }
     
@@ -665,29 +665,17 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
-        
-        view.dismissKeyboardOnTap(delegate: self)
-        
         DogIconManager.didSelectDogIconController.delegate = self
     }
-    
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        
+
+    override func calculateBaseBottomContentInset() -> CGFloat {
         let saveButtonTop = saveDogButton.convert(saveDogButton.bounds, to: view).minY
         let backButtonTop = backButton.convert(backButton.bounds, to: view).minY
         let buttonTop = min(saveButtonTop, backButtonTop)
-        
+
         let distanceFromBottom = view.bounds.height - buttonTop
-        
-        let minInset = distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
-        
-        let oldBottomInset = scrollView.contentInset.bottom
-        let newBottomInset = max(oldBottomInset, minInset)
-        
-        if oldBottomInset != newBottomInset {
-            scrollView.contentInset.bottom = newBottomInset
-        }
+
+        return distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
     }
     
     // MARK: - Setup

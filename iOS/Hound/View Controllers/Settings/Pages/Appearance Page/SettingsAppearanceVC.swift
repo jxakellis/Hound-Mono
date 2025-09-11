@@ -49,7 +49,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
                                   HoundDropDownManagerDelegate {
     // MARK: - UIGestureRecognizerDelegate
     
-    func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
+    override func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
         return true
     }
     
@@ -270,29 +270,29 @@ final class SettingsAppearanceVC: HoundScrollViewController,
     @objc private func didToggleUsesDeviceTimeZone(_: Any) {
         let newUses = usesDeviceTimeZoneSwitch.isOn
         let beforeUpdateUses = UserConfiguration.usesDeviceTimeZone
-
+        
         let newTz = usesDeviceTimeZoneSwitch.isOn ? (UserConfiguration.userTimeZone ?? UserConfiguration.timeZone) : UserConfiguration.userTimeZone
         let beforeUpdateTz = UserConfiguration.userTimeZone
-
+        
         let alertController = HoundAlertController(
             title: "Reload Now",
             message: "Hound must restart to apply changes"
         )
-
+        
         let reloadAction = HoundAlertController.Action(title: "Reload", style: .default) { _ in
             PresentationManager.beginFetchingInformationIndicator()
             UserConfiguration.usesDeviceTimeZone = newUses
             // if setting usesDeviceTimeZone to true, then we need a userTimeZone
             UserConfiguration.userTimeZone = newTz
             self.synchronizeTimeZoneUI(animated: true)
-
+            
             let body: JSONRequestBody = [
                 Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue: .bool(newUses),
                 Constant.Key.userConfigurationUserTimeZone.rawValue: .string(newTz?.identifier),
                 /// userConfigurationDeviceTimeZone is unique in the fact that it is a read-only property that can update, so we must notify server of changes to it. TimeZoneManager should do that, but we send it here as well just in case
                 Constant.Key.userConfigurationDeviceTimeZone.rawValue: .string(UserConfiguration.deviceTimeZone.identifier)
             ]
-
+            
             UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
                 PresentationManager.endFetchingInformationIndicator {
                     guard responseStatus != .failureResponse else {
@@ -307,12 +307,12 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             }
         }
         alertController.addAction(reloadAction)
-
+        
         let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel) { _ in
             self.usesDeviceTimeZoneSwitch.setOn(beforeUpdateUses, animated: true)
         }
         alertController.addAction(cancelAction)
-
+        
         PresentationManager.enqueueViewController(alertController)
     }
     
@@ -394,12 +394,12 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             let beforeUpdateTz = UserConfiguration.userTimeZone
             let newTz = TimeZone.houndTimeZones[indexPath.row]
             dropDown.hideDropDown(animated: true)
-
+            
             let alertController = HoundAlertController(
                 title: "Reload Now",
                 message: "Hound must restart to apply changes"
             )
-
+            
             let reloadAction = HoundAlertController.Action(title: "Reload", style: .default) { _ in
                 PresentationManager.beginFetchingInformationIndicator()
                 UserConfiguration.userTimeZone = newTz
@@ -408,7 +408,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
                 let body: JSONRequestBody = [
                     Constant.Key.userConfigurationUserTimeZone.rawValue: .string(newTz.identifier)
                 ]
-
+                
                 UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
                     PresentationManager.endFetchingInformationIndicator {
                         guard responseStatus != .failureResponse else {
@@ -421,12 +421,12 @@ final class SettingsAppearanceVC: HoundScrollViewController,
                 }
             }
             alertController.addAction(reloadAction)
-
+            
             let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel) { _ in
                 self.synchronizeTimeZoneUI(animated: true)
             }
             alertController.addAction(cancelAction)
-
+            
             PresentationManager.enqueueViewController(alertController)
         }
     }

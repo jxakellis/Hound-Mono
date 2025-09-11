@@ -55,9 +55,6 @@ final class DogsAddContactVC: HoundScrollViewController {
     private var contactToUpdate: DogContact?
     /// This variable is not solely based upon the existence of `dogUUID`. If it is true, then `dogUUID` MUST be provided. However, `dogUUID` can be provided and this can be false (e.g. `DogsAddDogVC` is editing a dog and opens this menu to add/edit a contact. It doesn't want server persistence, but it does have a `dogUUID` set).
     private var shouldPersistChangesToServer: Bool = false
-
-    private var baseBottomContentInset: CGFloat = 0
-    private var currentKeyboardHeight: CGFloat = 0
     
     // MARK: - Main
 
@@ -74,48 +71,15 @@ final class DogsAddContactVC: HoundScrollViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow(_:)), name: UIResponder.keyboardWillShowNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide(_:)), name: UIResponder.keyboardWillHideNotification, object: nil)
     }
 
-    deinit {
-        NotificationCenter.default.removeObserver(self)
-    }
-
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-
+    override func calculateBaseBottomContentInset() -> CGFloat {
         let saveButtonTop = saveButton.convert(saveButton.bounds, to: view).minY
         let backButtonTop = backButton.convert(backButton.bounds, to: view).minY
         let buttonTop = min(saveButtonTop, backButtonTop)
 
         let distanceFromBottom = view.bounds.height - buttonTop
-        let minInset = distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
-
-        baseBottomContentInset = minInset
-        updateScrollViewInsets()
-    }
-
-    @objc private func keyboardWillShow(_ notification: Notification) {
-        guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
-        currentKeyboardHeight = frame.height - view.safeAreaInsets.bottom + Constant.Constraint.Spacing.absoluteVertInset
-        updateScrollViewInsets()
-        if let responder = view.findFirstResponder() {
-            scrollDescendantViewToVisibleIfNeeded(responder)
-        }
-    }
-
-    @objc private func keyboardWillHide(_: Notification) {
-        currentKeyboardHeight = 0
-        updateScrollViewInsets()
-    }
-
-    private func updateScrollViewInsets() {
-        let inset = max(baseBottomContentInset, currentKeyboardHeight)
-        if scrollView.contentInset.bottom != inset {
-            scrollView.contentInset.bottom = inset
-            scrollView.verticalScrollIndicatorInsets.bottom = inset
-        }
+        return distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
     }
     
     // MARK: - Setup

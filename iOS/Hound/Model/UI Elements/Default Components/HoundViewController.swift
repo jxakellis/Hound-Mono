@@ -154,4 +154,11 @@ class HoundViewController: UIViewController, HoundUIProtocol, HoundUIKitProtocol
         unsavedInformationConfirmation.addAction(cancelAlertAction)
         PresentationManager.enqueueViewController(unsavedInformationConfirmation)
     }
+
+    func gestureRecognizer(
+        _: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer
+    ) -> Bool {
+        true
+    }
 }
