@@ -178,7 +178,10 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     
     /// DogTriggerManager that handles all the dogTriggers for a dog
     private(set) var dogTriggers: DogTriggerManager = .init()
-    
+
+    /// DogContactManager that handles all the contacts for a dog
+    private(set) var dogContacts: DogContactManager = .init()
+
     /// Components that are used to track an object to determine whether it was synced with the Hound server and whether it needs to be when the device comes back online
     private(set) var offlineModeComponents: OfflineModeComponents = .init()
 
@@ -186,7 +189,6 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     var dogBirthday: Date?
     var dogSex: String?
     var dogMicrochip: String?
-    private(set) var dogContacts: DogContactManager = .init()
     
     // MARK: - Main
     

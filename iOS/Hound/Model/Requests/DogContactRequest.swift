@@ -23,12 +23,11 @@ enum DogContactRequest {
     }
     
     private static func createBody(dogUUID: UUID, contactUUIDs: [UUID]) -> JSONRequestBody {
-        var bodies: [JSONRequestBody] = []
-        for contactUUID in contactUUIDs {
+        let bodies: [JSONRequestBody] = contactUUIDs.map { contactUUID in
             var contactBody: JSONRequestBody = [:]
             contactBody[Constant.Key.dogUUID.rawValue] = .string(dogUUID.uuidString)
             contactBody[Constant.Key.contactUUID.rawValue] = .string(contactUUID.uuidString)
-            bodies.append(contactBody)
+            return contactBody
         }
         let body: JSONRequestBody = [Constant.Key.dogContacts.rawValue: .array(bodies.map { .object($0.compactMapValues { $0 }) })]
         return body
