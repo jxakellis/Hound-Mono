@@ -11,7 +11,7 @@
 
 # WIP
 
-- TEMPERATURE log field
+- TEMPERATURE
         
 - SYNCRONIZE CONTINUE WITH GOOGLE AND APPLE STYLING
     - these two buttons have similar styling, but it isnt the same. remake the style in hound with houndbuttons so they look identical 
