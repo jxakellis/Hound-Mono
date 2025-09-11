@@ -88,6 +88,15 @@ final class DogTVC: HoundTableViewCell {
 
         houndPaw.shouldRoundCorners = dog.dogIcon != nil
 
+        if let icon = dog.dogIcon {
+            houndPaw.image = icon
+        }
+        else {
+            houndPaw.image = UITraitCollection.current.userInterfaceStyle == .dark
+                ? UIImage(named: "blackPaw") ?? UIImage()
+                : UIImage(named: "whitePaw") ?? UIImage()
+        }
+
         dogNameLabel.text = dog.dogName
         if dog.dogTriggers.dogTriggers.isEmpty {
             dogTriggersLabel.text = "No automations ✨"
