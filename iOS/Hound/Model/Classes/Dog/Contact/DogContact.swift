@@ -92,17 +92,36 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         aCoder.encodeRigid(contactUUID.uuidString, forKey: Constant.Key.contactUUID.rawValue)
         aCoder.encodeRigid(contactTypeId, forKey: Constant.Key.contactTypeId.rawValue)
         aCoder.encodeRigid(contactName, forKey: Constant.Key.contactName.rawValue)
-        // TODO only encode these following values if they are (anka do like if let contactPolicyNumber = contactPolicyNumber {})
-        aCoder.encodeRigid(contactPolicyNumber, forKey: Constant.Key.contactPolicyNumber.rawValue)
-        aCoder.encodeRigid(contactAddress1, forKey: Constant.Key.contactAddress1.rawValue)
-        aCoder.encodeRigid(contactAddress2, forKey: Constant.Key.contactAddress2.rawValue)
-        aCoder.encodeRigid(contactCity, forKey: Constant.Key.contactCity.rawValue)
-        aCoder.encodeRigid(contactState, forKey: Constant.Key.contactState.rawValue)
-        aCoder.encodeRigid(contactZip, forKey: Constant.Key.contactZip.rawValue)
-        aCoder.encodeRigid(contactPhone, forKey: Constant.Key.contactPhone.rawValue)
-        aCoder.encodeRigid(contactEmail, forKey: Constant.Key.contactEmail.rawValue)
-        aCoder.encodeRigid(contactWebsite, forKey: Constant.Key.contactWebsite.rawValue)
-        aCoder.encodeRigid(contactNotes, forKey: Constant.Key.contactNotes.rawValue)
+        if let contactPolicyNumber = contactPolicyNumber {
+            aCoder.encodeRigid(contactPolicyNumber, forKey: Constant.Key.contactPolicyNumber.rawValue)
+        }
+        if let contactAddress1 = contactAddress1 {
+            aCoder.encodeRigid(contactAddress1, forKey: Constant.Key.contactAddress1.rawValue)
+        }
+        if let contactAddress2 = contactAddress2 {
+            aCoder.encodeRigid(contactAddress2, forKey: Constant.Key.contactAddress2.rawValue)
+        }
+        if let contactCity = contactCity {
+            aCoder.encodeRigid(contactCity, forKey: Constant.Key.contactCity.rawValue)
+        }
+        if let contactState = contactState {
+            aCoder.encodeRigid(contactState, forKey: Constant.Key.contactState.rawValue)
+        }
+        if let contactZip = contactZip {
+            aCoder.encodeRigid(contactZip, forKey: Constant.Key.contactZip.rawValue)
+        }
+        if let contactPhone = contactPhone {
+            aCoder.encodeRigid(contactPhone, forKey: Constant.Key.contactPhone.rawValue)
+        }
+        if let contactEmail = contactEmail {
+            aCoder.encodeRigid(contactEmail, forKey: Constant.Key.contactEmail.rawValue)
+        }
+        if let contactWebsite = contactWebsite {
+            aCoder.encodeRigid(contactWebsite, forKey: Constant.Key.contactWebsite.rawValue)
+        }
+        if let contactNotes = contactNotes {
+            aCoder.encodeRigid(contactNotes, forKey: Constant.Key.contactNotes.rawValue)
+        }
         aCoder.encodeRigid(contactCreated.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.contactCreated.rawValue)
         aCoder.encodeRigid(contactCreatedBy, forKey: Constant.Key.contactCreatedBy.rawValue)
         if let contactLastModified = contactLastModified {
