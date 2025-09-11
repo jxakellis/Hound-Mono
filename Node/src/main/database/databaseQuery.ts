@@ -13,6 +13,12 @@ type SQLQueryLogEntry = {
   durationMs: number;
 };
 
+// Maximum number of times to retry a query if a transient database error occurs
+const DEADLOCK_MAX_RETRY_ATTEMPTS = 3;
+// MySQL error codes that represent transient locking issues
+const DEADLOCK_ERROR_CODES = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT']);
+const DEADLOCK_RETRY_DELAY_MS = 50;
+
 /**
  * Queries the database with the given sqlString. If a databaseConnection is provided, then uses that databaseConnection, otherwise uses the databaseConnectionForGeneral.
  * The generic type <T> is mandatory to specify when calling this function to ensure the type of the returned data is known.
@@ -38,7 +44,7 @@ const databaseQuery = <T>(
     return variable;
   });
 
-  return new Promise<T>((resolve, reject) => {
+  const attemptQuery = (attempt: number, resolve: (value: T) => void, reject: (reason?: unknown) => void): void => {
     const startTime = Date.now();
     databaseConnection.query(
       { sql: SQLString, values: SQLVars, timeout: ENV.DB_STATEMENT_TIMEOUT_SEC * 1000 },
@@ -47,17 +53,32 @@ const databaseQuery = <T>(
         const connectionWithLog: Queryable & { houndQueryLog?: SQLQueryLogEntry[] } = databaseConnection;
         connectionWithLog.houndQueryLog = connectionWithLog.houndQueryLog ?? [];
         connectionWithLog.houndQueryLog.push({ sql: SQLString, durationMs });
+
+        if (error !== undefined && error !== null) {
+          if (DEADLOCK_ERROR_CODES.has(error.code ?? '') && attempt < DEADLOCK_MAX_RETRY_ATTEMPTS) {
+            serverLogger.warn(`Retryable database error (${error.code}). Retrying query (attempt ${attempt + 1} of ${DEADLOCK_MAX_RETRY_ATTEMPTS}).`);
+            setTimeout(() => attemptQuery(attempt + 1, resolve, reject), DEADLOCK_RETRY_DELAY_MS);
+            return;
+          }
+
+          serverLogger.debug(`Error querying database: ${error}\n\n SQLString: ${SQLString}\n\nSQLVariables: ${JSON.stringify(SQLVars)}`);
+          reject(new HoundError(undefined, databaseQuery, undefined, error));
+          return;
+        }
+
         if (result === undefined || result === null) {
-          // error when trying to do query to database
           serverLogger.debug(`Error querying database: ${error}\n\n SQLString: ${SQLString}\n\nSQLVariables: ${JSON.stringify(SQLVars)}`);
           reject(new HoundError(undefined, databaseQuery, undefined, error));
         }
         else {
-          // database queried successfully
-          resolve(result as T); // Cast to our 'impossible' type
+          resolve(result as T);
         }
       },
     );
+  };
+
+  return new Promise<T>((resolve, reject) => {
+    attemptQuery(0, resolve, reject);
   });
 };
 
