@@ -125,7 +125,10 @@ final class HoundTextField: UITextField, HoundUIProtocol, HoundDynamicBorder, Ho
         contentVerticalAlignment = .center
         translatesAutoresizingMaskIntoConstraints = false
         textAlignment = .natural
-        clearsOnBeginEditing = true
+        clearsOnBeginEditing = false
+        clearButtonMode = .whileEditing
+        returnKeyType = .done
+        enablesReturnKeyAutomatically = true
         font = Constant.Visual.Font.primaryRegularLabel
 
         HoundSizeDebugView.install(on: self)

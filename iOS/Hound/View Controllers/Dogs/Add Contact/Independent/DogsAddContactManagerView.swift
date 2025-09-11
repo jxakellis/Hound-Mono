@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextViewDelegate {
+final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextViewDelegate, UIGestureRecognizerDelegate {
     // MARK: - Elements
     private let nameHeaderLabel: HoundLabel = {
         let label = HoundLabel()
@@ -25,8 +25,6 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.placeholder = "Enter name..."
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
-        textField.clearsOnBeginEditing = false
-        textField.clearButtonMode = .whileEditing
         textField.delegate = self
         textField.autocapitalizationType = .words
         textField.textContentType = .name
@@ -53,8 +51,6 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.placeholder = "Enter policy number..."
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
-        textField.clearsOnBeginEditing = false
-        textField.clearButtonMode = .whileEditing
         textField.delegate = self
         textField.keyboardType = .asciiCapable
         textField.autocapitalizationType = .allCharacters
@@ -214,6 +210,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textView.applyStyle(.borderThinGray)
         textView.placeholder = "Enter notes..."
         textView.autocapitalizationType = .sentences
+        textView.returnKeyType = .done
         return textView
     }()
     private lazy var notesStack: HoundStackView = {
@@ -385,7 +382,16 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
     }
     
     // MARK: - UITextFieldDelegate
-    
+
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        endEditing(true)
+        return false
+    }
+
+    func textFieldDidBeginEditing(_ textField: UITextField) {
+        (closestParentViewController as? HoundScrollViewController)?.scrollDescendantViewToVisibleIfNeeded(textField)
+    }
+
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         guard let currentText = textField.text, let stringRange = Range(range, in: currentText) else { return true }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
@@ -425,7 +431,11 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
     }
     
     // MARK: - UITextViewDelegate
-    
+
+    func textViewDidBeginEditing(_ textView: UITextView) {
+        (closestParentViewController as? HoundScrollViewController)?.scrollDescendantViewToVisibleIfNeeded(textView)
+    }
+
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
         guard text != "\n" else {
             endEditing(true)
@@ -450,6 +460,11 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
     override func addSubViews() {
         super.addSubViews()
         addSubview(finalStack)
+        dismissKeyboardOnTap(delegate: self)
+    }
+
+    func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
+        true
     }
     
     override func setupConstraints() {
@@ -573,8 +588,6 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.shouldInsetText = true
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
-        textField.clearsOnBeginEditing = false
-        textField.clearButtonMode = .whileEditing
         return textField
     }
 }

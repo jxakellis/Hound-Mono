@@ -158,7 +158,6 @@ class LogsFilterVC: HoundScrollViewController,
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
         textField.addTarget(self, action: #selector(didChangeSearchText(_:)), for: .editingChanged)
-        textField.returnKeyType = .done
         textField.autocapitalizationType = .none
         textField.textContentType = .none
         return textField

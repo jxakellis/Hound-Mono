@@ -64,7 +64,6 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         textField.shouldInsetText = true
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
-        textField.clearsOnBeginEditing = false
         textField.autocapitalizationType = .words
         textField.textContentType = .name
         return textField
@@ -85,7 +84,6 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
         textField.delegate = self
-        textField.clearsOnBeginEditing = false
         textField.tintColor = .clear
         return textField
     }()

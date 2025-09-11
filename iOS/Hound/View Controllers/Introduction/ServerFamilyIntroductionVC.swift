@@ -212,8 +212,6 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
             textField.autocapitalizationType = .allCharacters
             textField.textContentType = .oneTimeCode
             textField.delegate = self
-            textField.returnKeyType = .done
-            textField.enablesReturnKeyAutomatically = true
             codeTextField = textField
         }
         let joinAction = HoundAlertController.Action(title: "Join", style: .default) { _ in

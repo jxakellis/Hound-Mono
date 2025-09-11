@@ -52,7 +52,6 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
         textField.textAlignment = .center
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
-        textField.clearsOnBeginEditing = false
         textField.autocapitalizationType = .words
         textField.textContentType = .name
         return textField

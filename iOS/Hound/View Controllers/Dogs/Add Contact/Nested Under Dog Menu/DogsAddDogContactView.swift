@@ -32,8 +32,6 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         textField.placeholder = "Enter microchip number..."
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
-        textField.clearsOnBeginEditing = false
-        textField.clearButtonMode = .whileEditing
         textField.delegate = self
         textField.autocapitalizationType = .allCharacters
         textField.textContentType = .none
