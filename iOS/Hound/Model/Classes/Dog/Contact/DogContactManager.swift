@@ -48,6 +48,10 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
 
     // MARK: - Main
 
+    override init() {
+        super.init()
+    }
+
     init(contacts: [DogContact] = []) {
         super.init()
         addContacts(contacts: contacts)
@@ -58,8 +62,8 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
         self.init(contacts: toOverride?.dogContacts ?? [])
 
         for fromBody in fromBody {
-            let contactUUID = UUID.fromString(UUIDString: fromBody[Constant.Key.dogContactUUID.rawValue].decodeAsString())
-            let contactIsDeleted = fromBody[Constant.Key.dogContactIsDeleted.rawValue]?.decodeAsBool()
+            let contactUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.dogContactUUID.rawValue].decodeAsString())
+            let contactIsDeleted: Bool? = fromBody[Constant.Key.dogContactIsDeleted.rawValue]?.decodeAsBool()
 
             guard let contactUUID = contactUUID, let contactIsDeleted = contactIsDeleted else {
                 continue
@@ -80,12 +84,12 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
 
     /// finds and returns the reference of a contact matching the given contactUUID
     func findContact(contactUUID: UUID) -> DogContact? {
-        dogContacts.first(where: { $0.dogContactUUID == contactUUID })
+        dogContacts.first(where: { $0.contactUUID == contactUUID })
     }
 
     /// Helper function allows us to use the same logic for addContact and addContacts and allows us to only sort at the end.
     private func addContactWithoutSorting(contact: DogContact) {
-        dogContacts.removeAll { $0.dogContactUUID == contact.dogContactUUID }
+        dogContacts.removeAll { $0.contactUUID == contact.contactUUID }
         dogContacts.append(contact)
     }
 
@@ -107,7 +111,7 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
     @discardableResult func removeContact(contactUUID: UUID) -> Bool {
         var didRemoveObject = false
         dogContacts.removeAll { contact in
-            guard contact.dogContactUUID == contactUUID else {
+            guard contact.contactUUID == contactUUID else {
                 return false
             }
             didRemoveObject = true

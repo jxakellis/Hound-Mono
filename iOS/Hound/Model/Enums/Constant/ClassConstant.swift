@@ -54,7 +54,7 @@ public enum DogConstant {
 
 public enum DogContactConstant {
     static let defaultContactTypeId = 1
-    static let defaultDogContactName: String = ""
+    static let defaultContactName: String = ""
 }
 
 public enum LogConstant {
