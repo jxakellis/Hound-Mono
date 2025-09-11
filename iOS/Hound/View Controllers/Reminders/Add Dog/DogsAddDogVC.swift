@@ -207,7 +207,6 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
     
     private lazy var segmentedControl: HoundSegmentedControl = {
         let segmentedControl = HoundSegmentedControl()
-        segmentedControl.apportionsSegmentWidthsByContent = true
         segmentedControl.selectedSegmentTintColor = UIColor.systemBlue
         for (index, section) in SegmentedControlSection.allCases.enumerated() {
             segmentedControl.insertSegment(withTitle: section.title, at: index, animated: false)
@@ -220,7 +219,7 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         segmentedControl.backgroundColor = UIColor.systemGray4
         
         segmentedControl.selectedSegmentIndex = SegmentedControlSection.info.rawValue
-        segmentedControl.apportionsSegmentWidthsByContent = false
+        segmentedControl.apportionsSegmentWidthsByContent = true
         
         segmentedControl.addTarget(self, action: #selector(didUpdateSegment), for: .valueChanged)
         return segmentedControl

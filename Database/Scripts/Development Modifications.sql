@@ -157,3 +157,5 @@ UPDATE dogContactType SET emoji = '🩺' WHERE internalValue = 'vet';
 UPDATE dogContactType SET emoji = '💈' WHERE internalValue = 'groomer';
 UPDATE dogContactType SET emoji = '🛋️' WHERE internalValue = 'sitter';
 UPDATE dogContactType SET emoji = '🦮' WHERE internalValue = 'walker';
+
+INSERT INTO dogContactType (internalValue, readableValue, sortOrder, emoji) VALUES ('other','Other',30,'📁');
