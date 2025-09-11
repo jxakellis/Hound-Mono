@@ -34,7 +34,7 @@ DogsRow & DogRemindersRow)[]>(
       WHERE d.dogIsDeleted = 0
       AND dr.reminderIsDeleted = 0
       AND dr.reminderExecutionDate IS NOT NULL
-      AND TIMESTAMPDIFF(MICROSECOND, UTC_TIMESTAMP(3), dr.reminderExecutionDate) >= 0`,
+      AND dr.reminderExecutionDate >= UTC_TIMESTAMP(3)`,
         );
     }
     finally {

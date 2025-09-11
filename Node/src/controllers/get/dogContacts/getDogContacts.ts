@@ -16,7 +16,7 @@ async function getDogContactsForDogUUIDs(
       databaseConnection,
       `SELECT ${dogContactsColumns}
       FROM dogContacts dc
-      WHERE dc.dogUUID IN (?) AND TIMESTAMPDIFF(MICROSECOND, COALESCE(dc.contactLastModified, dc.contactCreated), ?) <= 0`,
+      WHERE dc.dogUUID IN (?) AND COALESCE(dc.contactLastModified, dc.contactCreated) >= ?`,
       [dogUUIDs, previousDogManagerSynchronization],
     )
     : await databaseQuery<DogContactsRow[]>(

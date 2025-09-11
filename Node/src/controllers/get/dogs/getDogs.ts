@@ -102,7 +102,7 @@ async function getAllDogsForFamilyId(
       `SELECT ${dogsColumns}
       FROM dogs d
       WHERE d.familyId = ?
-      AND TIMESTAMPDIFF(MICROSECOND, COALESCE(d.dogLastModified, d.dogCreated), ?) <= 0`,
+      AND COALESCE(d.dogLastModified, d.dogCreated) >= ?`,
       [familyId, previousDogManagerSynchronization],
     )
     : await databaseQuery<DogsRow[]>(

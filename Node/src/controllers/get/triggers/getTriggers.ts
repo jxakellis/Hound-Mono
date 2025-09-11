@@ -94,7 +94,7 @@ async function getTriggersForDogUUIDs(
       `SELECT ${dogTriggersColumns}
              FROM dogTriggers dt
             WHERE dt.dogUUID IN (?)
-              AND TIMESTAMPDIFF(MICROSECOND, COALESCE(triggerLastModified, triggerCreated), ?) <= 0`,
+              AND COALESCE(triggerLastModified, triggerCreated) >= ?`,
       [dogUUIDs, previousTriggerManagerSynchronization],
     )
     : await databaseQuery<DogTriggersRow[]>(

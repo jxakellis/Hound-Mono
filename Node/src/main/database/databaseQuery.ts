@@ -17,7 +17,9 @@ type SQLQueryLogEntry = {
 const DEADLOCK_MAX_RETRY_ATTEMPTS = 3;
 // MySQL error codes that represent transient locking issues
 const DEADLOCK_ERROR_CODES = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT']);
-const DEADLOCK_RETRY_DELAY_MS = 50;
+// Numeric MySQL error codes for the same transient locking issues
+const DEADLOCK_ERROR_NUMBERS = new Set([1213, 1205]);
+const DEADLOCK_RETRY_DELAY_MS = 25;
 
 /**
  * Queries the database with the given sqlString. If a databaseConnection is provided, then uses that databaseConnection, otherwise uses the databaseConnectionForGeneral.
@@ -55,7 +57,8 @@ const databaseQuery = <T>(
         connectionWithLog.houndQueryLog.push({ sql: SQLString, durationMs });
 
         if (error !== undefined && error !== null) {
-          if (DEADLOCK_ERROR_CODES.has(error.code ?? '') && attempt < DEADLOCK_MAX_RETRY_ATTEMPTS) {
+          const isDeadlock = DEADLOCK_ERROR_CODES.has(error.code ?? '') || DEADLOCK_ERROR_NUMBERS.has(error.errno ?? 0);
+          if (isDeadlock && attempt < DEADLOCK_MAX_RETRY_ATTEMPTS) {
             serverLogger.warn(`Retryable database error (${error.code}). Retrying query (attempt ${attempt + 1} of ${DEADLOCK_MAX_RETRY_ATTEMPTS}).`);
             setTimeout(() => attemptQuery(attempt + 1, resolve, reject), DEADLOCK_RETRY_DELAY_MS);
             return;

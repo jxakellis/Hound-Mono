@@ -28,7 +28,7 @@ async function getActiveTransactionForFamilyId(databaseConnection: Queryable, fa
         FROM transactions t
         JOIN transactionLinks tl ON t.transactionId = tl.transactionId
         WHERE tl.familyId = ?
-        AND t.revocationReason IS NULL AND (TIMESTAMPDIFF(MICROSECOND, UTC_TIMESTAMP(3), expiresDate) >= 0)
+        AND t.revocationReason IS NULL AND expiresDate >= UTC_TIMESTAMP(3)
     )
     SELECT ${transactionsColumns}
     FROM mostRecentlyPurchasedForEachProductId AS t
