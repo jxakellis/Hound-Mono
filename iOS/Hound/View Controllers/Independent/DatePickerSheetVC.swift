@@ -21,7 +21,7 @@ final class DatePickerSheetVC: HoundViewController {
     private let datePicker: HoundDatePicker = {
         let picker = HoundDatePicker()
         picker.datePickerMode = .date
-        picker.preferredDatePickerStyle = .wheels
+        picker.preferredDatePickerStyle = .automatic
         return picker
     }()
 
@@ -35,9 +35,8 @@ final class DatePickerSheetVC: HoundViewController {
 
     private let clearButton: HoundButton = {
         let button = HoundButton()
-        button.setTitle("Clear", for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.regularButton
-        button.setTitleColor(.systemRed, for: .normal)
+        button.setImage(UIImage(systemName: "trash.circle"), for: .normal)
+        button.tintColor = UIColor.systemRed
         return button
     }()
 
@@ -45,22 +44,8 @@ final class DatePickerSheetVC: HoundViewController {
         let button = HoundButton()
         button.setTitle("Done", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
-        button.setTitleColor(.systemBlue, for: .normal)
+        button.applyStyle(.buttonDefault)
         return button
-    }()
-
-    private lazy var buttonStack: HoundStackView = {
-        let trailingStack = HoundStackView(arrangedSubviews: [clearButton, doneButton])
-        trailingStack.axis = .horizontal
-        trailingStack.alignment = .center
-        trailingStack.spacing = Constant.Constraint.Spacing.contentIntraHori
-
-        let spacer = UIView()
-        let stack = HoundStackView(arrangedSubviews: [cancelButton, spacer, trailingStack])
-        stack.axis = .horizontal
-        stack.alignment = .center
-        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
-        return stack
     }()
     
     // MARK: - Properties
@@ -108,23 +93,49 @@ final class DatePickerSheetVC: HoundViewController {
     
     override func addSubViews() {
         super.addSubViews()
-        view.addSubview(buttonStack)
+        view.addSubview(cancelButton)
+        view.addSubview(clearButton)
         view.addSubview(datePicker)
+        view.addSubview(doneButton)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
-        buttonStack.snp.makeConstraints { make in
+        cancelButton.snp.makeConstraints { make in
+            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
-            make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.width.equalTo(cancelButton.snp.height)
         }
 
-        datePicker.snp.makeConstraints { make in
-            make.top.equalTo(buttonStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+        clearButton.snp.makeConstraints { make in
+            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.width.equalTo(clearButton.snp.height)
         }
+        
+        datePicker.snp.makeConstraints { make in
+            make.top.equalTo(cancelButton.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(doneButton.snp.top).offset(-Constant.Constraint.Spacing.contentTallIntraVert)
+        }
+
+        doneButton.snp.makeConstraints { make in
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
+
     }
     
     // MARK: - Actions
