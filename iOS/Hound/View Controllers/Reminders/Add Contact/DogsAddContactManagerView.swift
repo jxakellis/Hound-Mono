@@ -12,6 +12,9 @@ import UIKit
 final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     // MARK: - Elements
     
+    // TODO work on the placeholder text for a lot of these fields. make them more standard and what placeholders are like for these kind of input fieldss
+    // TODO customize what type of keyboard is shown for these different firelds. it shouldnt alwas be the basic keyboard, some should be number pads or other types of stuff
+    // TODO add input validation to these different fields of some kind (does apple support this validation/type natively so we dont have to make it ourselves?), they should support lots of different locates. not all filds need validation (e.g. address we just trust that the user put in the right thing
     private let nameHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -68,6 +71,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         return label
     }()
     
+    // TODO it should be more lie the whole thing of where address 1 is the aactual address then the second line is aparatment/unit/etc, make placeholders refect that sort of notion
     private lazy var address1TextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
         textField.placeholder = "Address line 1"
@@ -139,6 +143,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
         return label
     }()
     
+    // TODO these placeholders shouldn't just exactly copy what the header says, it should be more standard hound format for how laceholders look
     private lazy var emailTextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
         textField.placeholder = "Email"
@@ -200,6 +205,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     
     // MARK: - Properties
     
+    // TODO no force unwrapping allowed
     private var contactType: DogContactType = GlobalTypes.shared.dogContactTypes.first!
     private var contactToUpdate: DogContact?
     

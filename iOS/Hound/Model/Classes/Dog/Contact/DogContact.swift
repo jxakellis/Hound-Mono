@@ -92,6 +92,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         aCoder.encodeRigid(contactUUID.uuidString, forKey: Constant.Key.contactUUID.rawValue)
         aCoder.encodeRigid(contactTypeId, forKey: Constant.Key.contactTypeId.rawValue)
         aCoder.encodeRigid(contactName, forKey: Constant.Key.contactName.rawValue)
+        // TODO only encode these following values if they are (anka do like if let contactPolicyNumber = contactPolicyNumber {})
         aCoder.encodeRigid(contactPolicyNumber, forKey: Constant.Key.contactPolicyNumber.rawValue)
         aCoder.encodeRigid(contactAddress1, forKey: Constant.Key.contactAddress1.rawValue)
         aCoder.encodeRigid(contactAddress2, forKey: Constant.Key.contactAddress2.rawValue)

@@ -49,6 +49,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         return label
     }()
     
+    // TODO SEX should be a dropdown selectable option. default nothing but it is a dropdown thing
     private lazy var sexTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.shouldInsetText = true
@@ -73,6 +74,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         return label
     }()
     
+    // TODO work on a lot of these placeholders. make them more natural
     private lazy var microchipTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.shouldInsetText = true
@@ -126,10 +128,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         if dogSex != initialDogSex { return true }
         if dogMicrochip != initialDogMicrochip { return true }
         if initialContacts.dogContacts.count != dogContacts.dogContacts.count { return true }
-        for contact in initialContacts.dogContacts {
-            if dogContacts.dogContacts.first(where: { $0.contactUUID == contact.contactUUID && $0 == contact }) == nil {
-                return true
-            }
+        for contact in initialContacts.dogContacts where dogContacts.dogContacts.first(where: { $0.contactUUID == contact.contactUUID && $0 == contact }) == nil {
+            return true
         }
         return false
     }
@@ -185,7 +185,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
             formatter.dateFormat = "MM/dd/yyyy"
             formatter.timeZone = TimeZone(secondsFromGMT: 0)
             dogBirthday = formatter.date(from: text)
-        } else {
+        }
+        else {
             dogBirthday = nil
         }
         dogSex = sexTextField.text

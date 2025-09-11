@@ -56,6 +56,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     
     private weak var delegate: DogsAddDogContactTypeVCDelegate?
     private var dogUUID: UUID?
+    // TODO no force unwrapping allowed
     private var contactType: DogContactType = GlobalTypes.shared.dogContactTypes.first!
     private var contacts: [DogContact] = []
 
@@ -163,7 +164,8 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
                     self.tableView.deleteRows(at: [indexPath], with: .fade)
                     self.delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contactUUID: contact.contactUUID)
                 }
-            } else {
+            }
+            else {
                 self.contacts.remove(at: indexPath.row)
                 self.tableView.deleteRows(at: [indexPath], with: .fade)
                 self.delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contactUUID: contact.contactUUID)

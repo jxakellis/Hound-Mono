@@ -69,10 +69,10 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
     
     // MARK: - Setup
     
-    func setup(contactType: DogContactType, count: Int) {
+    func setup(contactType: DogContactType, count c: Int) {
         titleLabel.text = contactType.readableValue
-        countLabel.text = count > 0 ? "\(count)" : "Add"
-        countLabel.textColor = count > 0 ? .secondaryLabel : .systemBlue
+        countLabel.text = c > 0 ? "\(c)" : "Add"
+        countLabel.textColor = c > 0 ? .secondaryLabel : .systemBlue
     }
     
     // MARK: - Setup Elements

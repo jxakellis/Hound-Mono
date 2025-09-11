@@ -49,6 +49,7 @@ final class DogsAddContactVC: HoundScrollViewController {
     
     private weak var delegate: DogsAddContactVCDelegate?
     private var dogUUID: UUID?
+    // TODO no force unwrapping allowed
     private var contactType: DogContactType = GlobalTypes.shared.dogContactTypes.first!
     private var contactToUpdate: DogContact?
     
@@ -73,7 +74,8 @@ final class DogsAddContactVC: HoundScrollViewController {
         guard let dogUUID = dogUUID else {
             if contactToUpdate == nil {
                 delegate?.didAddContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contact: contact)
-            } else {
+            }
+            else {
                 delegate?.didUpdateContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contact: contact)
             }
             HapticsManager.notification(.success)
@@ -91,7 +93,8 @@ final class DogsAddContactVC: HoundScrollViewController {
             guard status != .failureResponse else { return }
             if self.contactToUpdate == nil {
                 self.delegate?.didAddContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contact: createdOrUpdated)
-            } else {
+            }
+            else {
                 self.delegate?.didUpdateContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contact: createdOrUpdated)
             }
             HapticsManager.notification(.success)
@@ -100,7 +103,8 @@ final class DogsAddContactVC: HoundScrollViewController {
         
         if contactToUpdate == nil {
             DogContactRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogContacts: [contact], completionHandler: completion)
-        } else {
+        }
+        else {
             DogContactRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogContacts: [contact], completionHandler: completion)
         }
     }
