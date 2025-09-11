@@ -311,11 +311,11 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         infoStack.snp.makeConstraints { make in
-            make.top.equalTo(snp.top)
-            make.leading.equalTo(snp.leading)
-            make.trailing.equalTo(snp.trailing)
+            make.top.equalTo(snp.top).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalTo(snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
 
         birthdayDatePicker.snp.makeConstraints { make in
@@ -325,11 +325,25 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.datePickerMaxHeight)
         }
 
+        sexLabel.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        }
+
+        microchipTextField.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        }
+
         tableView.snp.makeConstraints { make in
             make.top.equalTo(infoStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.leading.equalTo(snp.leading)
-            make.trailing.equalTo(snp.trailing)
-            make.bottom.equalTo(snp.bottom)
+            make.leading.equalTo(snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
         }
     }
 }

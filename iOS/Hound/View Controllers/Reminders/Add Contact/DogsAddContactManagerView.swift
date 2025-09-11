@@ -370,10 +370,33 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     override func setupConstraints() {
         super.setupConstraints()
         finalStack.snp.makeConstraints { make in
-            make.top.equalTo(snp.top)
-            make.leading.equalTo(snp.leading)
-            make.trailing.equalTo(snp.trailing)
-            make.bottom.equalTo(snp.bottom)
+            make.top.equalToSuperview().offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteVertInset)
+        }
+
+        let textFields: [HoundTextField] = [
+            nameTextField,
+            policyTextField,
+            address1TextField,
+            address2TextField,
+            cityTextField,
+            stateTextField,
+            zipTextField,
+            phoneTextField,
+            emailTextField,
+            websiteTextField,
+            notesTextField
+        ]
+
+        textFields.forEach { textField in
+            textField.snp.makeConstraints { make in
+                make.height.equalTo(self.snp.width)
+                    .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                    .priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            }
         }
     }
     
