@@ -9,9 +9,7 @@
 import SnapKit
 import UIKit
 
-final class DogsAddContactManagerView: HoundView {
-    // TODO a bunch of these fields need either headers (if important enough) or placeholders. these should be readable and nice
-    // TODO need input validation. enforce the length maximums as defined in length constant so these fields dont exceed the length max
+final class DogsAddContactManagerView: HoundView, UITextFieldDelegate {
     // MARK: - Elements
     
     private let nameHeaderLabel: HoundLabel = {
@@ -25,8 +23,10 @@ final class DogsAddContactManagerView: HoundView {
     private lazy var nameTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.shouldInsetText = true
+        textField.placeholder = "Enter name..."
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
+        textField.delegate = self
         return textField
     }()
     
@@ -47,8 +47,10 @@ final class DogsAddContactManagerView: HoundView {
     private lazy var policyTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.shouldInsetText = true
+        textField.placeholder = "Policy number"
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
+        textField.delegate = self
         return textField
     }()
     
@@ -66,11 +68,36 @@ final class DogsAddContactManagerView: HoundView {
         return label
     }()
     
-    private lazy var address1TextField = DogsAddContactManagerView.standardTextField()
-    private lazy var address2TextField = DogsAddContactManagerView.standardTextField()
-    private lazy var cityTextField = DogsAddContactManagerView.standardTextField()
-    private lazy var stateTextField = DogsAddContactManagerView.standardTextField()
-    private lazy var zipTextField = DogsAddContactManagerView.standardTextField()
+    private lazy var address1TextField: HoundTextField = {
+        let textField = DogsAddContactManagerView.standardTextField()
+        textField.placeholder = "Address line 1"
+        textField.delegate = self
+        return textField
+    }()
+    private lazy var address2TextField: HoundTextField = {
+        let textField = DogsAddContactManagerView.standardTextField()
+        textField.placeholder = "Address line 2"
+        textField.delegate = self
+        return textField
+    }()
+    private lazy var cityTextField: HoundTextField = {
+        let textField = DogsAddContactManagerView.standardTextField()
+        textField.placeholder = "City"
+        textField.delegate = self
+        return textField
+    }()
+    private lazy var stateTextField: HoundTextField = {
+        let textField = DogsAddContactManagerView.standardTextField()
+        textField.placeholder = "State"
+        textField.delegate = self
+        return textField
+    }()
+    private lazy var zipTextField: HoundTextField = {
+        let textField = DogsAddContactManagerView.standardTextField()
+        textField.placeholder = "ZIP Code"
+        textField.delegate = self
+        return textField
+    }()
     
     private lazy var addressStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(addressHeaderLabel)
@@ -92,7 +119,12 @@ final class DogsAddContactManagerView: HoundView {
         return label
     }()
     
-    private lazy var phoneTextField = DogsAddContactManagerView.standardTextField()
+    private lazy var phoneTextField: HoundTextField = {
+        let textField = DogsAddContactManagerView.standardTextField()
+        textField.placeholder = "Phone number"
+        textField.delegate = self
+        return textField
+    }()
     private lazy var phoneStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(phoneHeaderLabel)
         stack.addArrangedSubview(phoneTextField)
@@ -107,7 +139,12 @@ final class DogsAddContactManagerView: HoundView {
         return label
     }()
     
-    private lazy var emailTextField = DogsAddContactManagerView.standardTextField()
+    private lazy var emailTextField: HoundTextField = {
+        let textField = DogsAddContactManagerView.standardTextField()
+        textField.placeholder = "Email"
+        textField.delegate = self
+        return textField
+    }()
     private lazy var emailStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(emailHeaderLabel)
         stack.addArrangedSubview(emailTextField)
@@ -122,7 +159,12 @@ final class DogsAddContactManagerView: HoundView {
         return label
     }()
     
-    private lazy var websiteTextField = DogsAddContactManagerView.standardTextField()
+    private lazy var websiteTextField: HoundTextField = {
+        let textField = DogsAddContactManagerView.standardTextField()
+        textField.placeholder = "Website"
+        textField.delegate = self
+        return textField
+    }()
     private lazy var websiteStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(websiteHeaderLabel)
         stack.addArrangedSubview(websiteTextField)
@@ -137,7 +179,12 @@ final class DogsAddContactManagerView: HoundView {
         return label
     }()
     
-    private lazy var notesTextField = DogsAddContactManagerView.standardTextField()
+    private lazy var notesTextField: HoundTextField = {
+        let textField = DogsAddContactManagerView.standardTextField()
+        textField.placeholder = "Notes"
+        textField.delegate = self
+        return textField
+    }()
     private lazy var notesStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(notesHeaderLabel)
         stack.addArrangedSubview(notesTextField)
@@ -197,6 +244,39 @@ final class DogsAddContactManagerView: HoundView {
         contact.contactWebsite = websiteTextField.text
         contact.contactNotes = notesTextField.text
         return contact
+    }
+
+    // MARK: - UITextFieldDelegate
+
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        guard let currentText = textField.text, let stringRange = Range(range, in: currentText) else { return true }
+        let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+        let limit: Int
+        switch textField {
+        case nameTextField:
+            limit = Constant.Length.DogContact.name
+        case policyTextField:
+            limit = Constant.Length.DogContact.policyNumber
+        case address1TextField, address2TextField:
+            limit = Constant.Length.DogContact.address
+        case cityTextField:
+            limit = Constant.Length.DogContact.city
+        case stateTextField:
+            limit = Constant.Length.DogContact.state
+        case zipTextField:
+            limit = Constant.Length.DogContact.zip
+        case phoneTextField:
+            limit = Constant.Length.DogContact.phone
+        case emailTextField:
+            limit = Constant.Length.DogContact.email
+        case websiteTextField:
+            limit = Constant.Length.DogContact.website
+        case notesTextField:
+            limit = Constant.Length.DogContact.notes
+        default:
+            limit = Int.max
+        }
+        return updatedText.count <= limit
     }
     
     // MARK: - Setup Elements

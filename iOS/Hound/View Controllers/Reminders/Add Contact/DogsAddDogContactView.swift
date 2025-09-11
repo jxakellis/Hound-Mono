@@ -14,8 +14,7 @@ protocol DogsAddDogContactViewDelegate: AnyObject {
     func didUpdateContactCount()
 }
 
-final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableViewDelegate {
-    // TODO how does birthday handle across time zones? if a user changes the time zone, will the date stored in the db possible be decoded to be a different day? fix this issue
+final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate {
     // MARK: - Elements
     
     private let birthdayHeaderLabel: HoundLabel = {
@@ -32,6 +31,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         textField.shouldInsetText = true
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
+        textField.delegate = self
         return textField
     }()
     
@@ -55,6 +55,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         textField.placeholder = "Male/Female"
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
+        textField.delegate = self
         return textField
     }()
     
@@ -78,6 +79,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         textField.placeholder = "Enter microchip..."
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
+        textField.delegate = self
         return textField
     }()
     
@@ -147,7 +149,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         
         if let birthday = dogBirthday {
             let formatter = DateFormatter()
-            formatter.dateStyle = .short
+            formatter.dateFormat = "MM/dd/yyyy"
+            formatter.timeZone = TimeZone(secondsFromGMT: 0)
             birthdayTextField.text = formatter.string(from: birthday)
         }
         sexTextField.text = dogSex
@@ -179,7 +182,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     func updateDogPropertiesFromFields() {
         if let text = birthdayTextField.text, !text.isEmpty {
             let formatter = DateFormatter()
-            formatter.dateStyle = .short
+            formatter.dateFormat = "MM/dd/yyyy"
+            formatter.timeZone = TimeZone(secondsFromGMT: 0)
             dogBirthday = formatter.date(from: text)
         } else {
             dogBirthday = nil
@@ -209,6 +213,23 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         let type = GlobalTypes.shared.dogContactTypes[indexPath.row]
         let contacts = dogContacts.dogContacts.filter { $0.contactTypeId == type.contactTypeId }
         delegate?.shouldOpenContactType(contactType: type, contacts: contacts)
+    }
+
+    // MARK: - UITextFieldDelegate
+
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        guard let currentText = textField.text, let stringRange = Range(range, in: currentText) else { return true }
+        let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+        switch textField {
+        case sexTextField:
+            return updatedText.count <= Constant.Length.Dog.sex
+        case microchipTextField:
+            return updatedText.count <= Constant.Length.Dog.microchipNumber
+        case birthdayTextField:
+            return updatedText.count <= 10
+        default:
+            return true
+        }
     }
     
     // MARK: - Setup Elements

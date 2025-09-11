@@ -11,6 +11,9 @@
 - log like -> unlike -> scroll away then back BUG is fixed
 - app version outdated screen displays latest version correctly
 
+- DOG FIELDS
+    - birthday and diff TZs
+
 # WIP
 
 - DOG FIELDS

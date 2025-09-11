@@ -36,12 +36,19 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         return tableView
     }()
     
-    // TODO fix these buttons. they should be the standard gray back in bottom left or blue checkmark in bottom right. infer this from the trigger/reminder pages
     private lazy var addContactButton: HoundButton = {
-        let button = HoundButton()
-        button.titleLabel?.font = Constant.Visual.Font.regularButton
-        button.applyStyle(.buttonCancel)
+        let button = HoundButton(huggingPriority: 350, compressionResistancePriority: 350)
+        button.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
         button.addTarget(self, action: #selector(didTouchUpInsideAddContact), for: .touchUpInside)
+        return button
+    }()
+
+    private lazy var backButton: HoundButton = {
+        let button = HoundButton(huggingPriority: 340, compressionResistancePriority: 340)
+        button.setImage(UIImage(systemName: "arrow.backward.circle.fill"), for: .normal)
+        button.applyStyle(.icon(tintColor: .systemGray2, backgroundCircleTintColor: .systemBackground))
+        button.addTarget(self, action: #selector(didTouchUpInsideBack), for: .touchUpInside)
         return button
     }()
     
@@ -51,7 +58,22 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     private var dogUUID: UUID?
     private var contactType: DogContactType = GlobalTypes.shared.dogContactTypes.first!
     private var contacts: [DogContact] = []
-    
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+
+        let addButtonTop = addContactButton.convert(addContactButton.bounds, to: view).minY
+        let backButtonTop = backButton.convert(backButton.bounds, to: view).minY
+        let buttonTop = min(addButtonTop, backButtonTop)
+        let distanceFromBottom = view.bounds.height - buttonTop
+        let minInset = distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
+        let oldBottomInset = scrollView.contentInset.bottom
+        let newBottomInset = max(oldBottomInset, minInset)
+        if oldBottomInset != newBottomInset {
+            scrollView.contentInset.bottom = newBottomInset
+        }
+    }
+
     // MARK: - Setup
     
     func setup(delegate: DogsAddDogContactTypeVCDelegate, dogUUID: UUID?, contactType: DogContactType, contacts: [DogContact]) {
@@ -61,12 +83,6 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         self.contacts = contacts.sorted()
         
         editPageHeaderView.setTitle(contactType.readableValue)
-        editPageHeaderView.leadingButton.setImage(UIImage(systemName: "arrow.backward.circle.fill"), for: .normal)
-        editPageHeaderView.leadingButton.addTarget(self, action: #selector(didTouchUpInsideBack), for: .touchUpInside)
-        editPageHeaderView.isLeadingButtonEnabled = true
-        
-        addContactButton.setTitle("Add \(contactType.readableValue)", for: .normal)
-        
         tableView.reloadData()
     }
     
@@ -180,9 +196,10 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     
     override func addSubViews() {
         super.addSubViews()
+        view.addSubview(addContactButton)
+        view.addSubview(backButton)
         containerView.addSubview(editPageHeaderView)
         containerView.addSubview(tableView)
-        containerView.addSubview(addContactButton)
     }
     
     override func setupConstraints() {
@@ -198,13 +215,17 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
             make.top.equalTo(editPageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalTo(containerView.snp.leading)
             make.trailing.equalTo(containerView.snp.trailing)
-        }
-        
-        addContactButton.snp.makeConstraints { make in
-            make.top.equalTo(tableView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalTo(containerView.snp.bottom)
+        }
+
+        addContactButton.snp.makeConstraints { make in
+            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+        }
+
+        backButton.snp.makeConstraints { make in
+            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
         }
     }
 }
