@@ -32,7 +32,8 @@ enum AudioManager {
                 try AVAudioSession.sharedInstance().setCategory(.playback, options: options)
                 try AVAudioSession.sharedInstance().setActive(true)
                 sharedPlayer?.play()
-            } catch {
+            }
+            catch {
                 HoundLogger.general.error("AudioManager.playSound: Encountered an error: \(error.localizedDescription)")
             }
         }

@@ -390,4 +390,3 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         return body
     }
 }
-
