@@ -133,7 +133,9 @@ function formatDate(forDate?: unknown): Date | undefined {
 }
 
 /**
- * Extracts the date portion (YYYY-MM-DD) from a given value without applying any timezone conversion.
+ * Extracts the date portion (YYYY-MM-DD) from a given value. For `Date` inputs the
+ * result is normalised to UTC so that the returned value does not shift when the
+ * server or client timezone changes.
  *
  * @param forDate - The input date value.
  * @returns String in YYYY-MM-DD format if valid, undefined otherwise.
@@ -163,7 +165,11 @@ function formatDateOnly(forDate?: unknown): string | undefined {
     return undefined;
   }
 
-  return date.toISOString().slice(0, 10);
+  const year = date.getUTCFullYear().toString().padStart(4, '0');
+  const month = (date.getUTCMonth() + 1).toString().padStart(2, '0');
+  const day = date.getUTCDate().toString().padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
 }
 
 /**
