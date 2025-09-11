@@ -57,8 +57,8 @@ final class DatePickerSheetVC: HoundViewController {
     func setup(
         initialDate: Date?,
         delegate: DatePickerSheetVCDelegate,
-        detents: [HoundSheetDetent] = HoundSheetDetent.allCases,
-        initialDetent: HoundSheetDetent = .medium,
+//        detents: [HoundSheetDetent] = HoundSheetDetent.allCases,
+//        initialDetent: HoundSheetDetent = .medium,
         datePickerMode: UIDatePicker.Mode = .date,
         showClearButton: Bool = true,
         timeZone: TimeZone = .houndUTC
@@ -71,7 +71,7 @@ final class DatePickerSheetVC: HoundViewController {
         if let initialDate = initialDate {
             datePicker.date = initialDate
         }
-        configureDetents(detents: detents, initialDetent: initialDetent)
+        configureDetents(detents: [.medium], initialDetent: .medium)
     }
     
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
