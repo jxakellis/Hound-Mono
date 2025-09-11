@@ -207,11 +207,11 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     
     override func addSubViews() {
         super.addSubViews()
-        view.addSubview(addContactButton)
         containerView.addSubview(pageHeaderView)
         containerView.addSubview(tableView)
+        containerView.addSubview(addContactButton)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
         
@@ -223,15 +223,15 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         
         tableView.snp.makeConstraints { make in
             make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-                        make.leading.equalTo(containerView.snp.leading)
-                        make.trailing.equalTo(containerView.snp.trailing)
-            make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.leading.equalTo(containerView.snp.leading)
+            make.trailing.equalTo(containerView.snp.trailing)
+            make.bottom.equalTo(addContactButton.snp.top).offset(-Constant.Constraint.Spacing.contentTallIntraVert)
         }
 
         addContactButton.snp.makeConstraints { make in
-            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.height.equalTo(view.snp.width)
                 .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
                 .priority(.high)
