@@ -131,6 +131,8 @@ final class HoundTextField: UITextField, HoundUIProtocol, HoundDynamicBorder, Ho
         enablesReturnKeyAutomatically = true
         font = Constant.Visual.Font.primaryRegularLabel
 
+        addTarget(self, action: #selector(resignFirstResponder), for: .editingDidEndOnExit)
+
         HoundSizeDebugView.install(on: self)
 
         updateCornerRounding()

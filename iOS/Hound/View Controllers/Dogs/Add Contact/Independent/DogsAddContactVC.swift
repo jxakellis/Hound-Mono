@@ -74,7 +74,6 @@ final class DogsAddContactVC: HoundScrollViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
-        scrollView.keyboardDismissMode = .interactive
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillShow(_:)), name: UIResponder.keyboardWillShowNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide(_:)), name: UIResponder.keyboardWillHideNotification, object: nil)
     }
@@ -101,6 +100,9 @@ final class DogsAddContactVC: HoundScrollViewController {
         guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
         currentKeyboardHeight = frame.height - view.safeAreaInsets.bottom + Constant.Constraint.Spacing.absoluteVertInset
         updateScrollViewInsets()
+        if let responder = view.findFirstResponder() {
+            scrollDescendantViewToVisibleIfNeeded(responder)
+        }
     }
 
     @objc private func keyboardWillHide(_: Notification) {

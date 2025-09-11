@@ -27,6 +27,18 @@ extension UIView {
         endEditing(true)
     }
 
+    func findFirstResponder() -> UIView? {
+        if isFirstResponder {
+            return self
+        }
+        for subview in subviews {
+            if let responder = subview.findFirstResponder() {
+                return responder
+            }
+        }
+        return nil
+    }
+
     enum SetRoundedCorners {
         case none
         case top

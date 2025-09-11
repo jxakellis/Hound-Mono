@@ -29,6 +29,9 @@ class HoundScrollViewController: HoundViewController {
         super.viewDidLoad()
         addSubViews()
         setupConstraints()
+
+        view.dismissKeyboardOnTap(delegate: self)
+        scrollView.keyboardDismissMode = .interactive
     }
 
     override func viewSafeAreaInsetsDidChange() {

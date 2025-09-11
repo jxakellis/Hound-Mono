@@ -160,6 +160,7 @@ final class HoundTextView: UITextView, HoundUIProtocol, HoundDynamicBorder, Houn
         )
         font = Constant.Visual.Font.primaryRegularLabel
         isScrollEnabled = false
+        returnKeyType = .done
 
         translatesAutoresizingMaskIntoConstraints = false
 
