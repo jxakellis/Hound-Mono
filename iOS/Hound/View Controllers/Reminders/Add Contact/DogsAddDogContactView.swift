@@ -49,9 +49,10 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         toolBar.sizeToFit()
         let cancel = UIBarButtonItem(title: "Cancel", style: .plain, target: self, action: #selector(didCancelBirthdayPicker))
         let clear = UIBarButtonItem(title: "Clear", style: .plain, target: self, action: #selector(didClearBirthdayPicker))
-        let flex = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
+        let flex1 = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
+        let flex2 = UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
         let done = UIBarButtonItem(title: "Done", style: .done, target: self, action: #selector(didFinishBirthdayPicker))
-        toolBar.setItems([cancel, flex, clear, done], animated: false)
+        toolBar.setItems([cancel, flex1, clear, flex2, done], animated: false)
         return toolBar
     }()
     
@@ -77,23 +78,35 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     
     @objc private func didUpdateBirthdayDatePicker(_ sender: UIDatePicker) {
         birthdayTextField.text = birthdayFormatter.string(from: sender.date)
-        birthdayWasEdited = true
     }
     
     @objc private func didFinishBirthdayPicker() {
         birthdayTextField.text = birthdayFormatter.string(from: birthdayDatePicker.date)
         birthdayWasEdited = true
         birthdayTextField.resignFirstResponder()
+        birthdayBeforeEditing = nil
+        birthdayWasEditedBeforeEditing = false
     }
     
     @objc private func didCancelBirthdayPicker() {
+        if let previous = birthdayBeforeEditing {
+            birthdayDatePicker.date = previous
+            birthdayTextField.text = birthdayFormatter.string(from: previous)
+        } else {
+            birthdayTextField.text = nil
+        }
+        birthdayWasEdited = birthdayWasEditedBeforeEditing
         birthdayTextField.resignFirstResponder()
+        birthdayBeforeEditing = nil
+        birthdayWasEditedBeforeEditing = false
     }
     
     @objc private func didClearBirthdayPicker() {
         birthdayTextField.text = nil
         birthdayWasEdited = false
         birthdayTextField.resignFirstResponder()
+        birthdayBeforeEditing = nil
+        birthdayWasEditedBeforeEditing = false
     }
     
     private let sexHeaderLabel: HoundLabel = {
@@ -200,6 +213,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     private let sexOptions = ["Male", "Female"]
     
     private var birthdayWasEdited = false
+    private var birthdayBeforeEditing: Date?
+    private var birthdayWasEditedBeforeEditing = false
     
     var dogBirthday: Date?
     var dogSex: String?
@@ -298,6 +313,16 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     
     // MARK: - UITextFieldDelegate
     
+    func textFieldDidBeginEditing(_ textField: UITextField) {
+        switch textField {
+        case birthdayTextField:
+            birthdayWasEditedBeforeEditing = birthdayWasEdited
+            birthdayBeforeEditing = birthdayWasEdited ? birthdayDatePicker.date : nil
+        default:
+            break
+        }
+    }
+    
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         guard let currentText = textField.text, let stringRange = Range(range, in: currentText) else { return true }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
@@ -372,6 +397,13 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
             make.top.equalTo(snp.top).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalTo(snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
+        
+        birthdayTextField.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
         
         sexLabel.snp.makeConstraints { make in
