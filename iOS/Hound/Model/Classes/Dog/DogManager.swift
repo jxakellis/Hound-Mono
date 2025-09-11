@@ -13,6 +13,7 @@ final class DogManager: NSObject, NSCoding, NSCopying {
 
     func copy(with _: NSZone? = nil) -> Any {
         let copy = DogManager()
+        // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
         for dog in dogs {
             if let dogCopy = dog.copy() as? Dog {
                 copy.dogs.append(dogCopy)

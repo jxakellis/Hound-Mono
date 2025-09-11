@@ -49,6 +49,7 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
 
     func copy(with _: NSZone? = nil) -> Any {
         let copy = WeeklyComponents()
+        // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
         copy.zonedSunday = zonedSunday
         copy.zonedMonday = zonedMonday
         copy.zonedTuesday = zonedTuesday

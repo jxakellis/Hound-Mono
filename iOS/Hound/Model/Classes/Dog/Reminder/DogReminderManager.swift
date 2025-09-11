@@ -13,6 +13,7 @@ final class DogReminderManager: NSObject, NSCoding, NSCopying {
 
     func copy(with _: NSZone? = nil) -> Any {
         let copy = DogReminderManager()
+        // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
         for dogReminder in dogReminders {
             if let reminderCopy = dogReminder.copy() as? Reminder {
                 copy.dogReminders.append(reminderCopy)

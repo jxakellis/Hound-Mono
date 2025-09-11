@@ -8,11 +8,12 @@
 
 import Foundation
 
-class LogsFilter: NSObject, NSCopying {
+final class LogsFilter: NSObject, NSCopying {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
         let copy = LogsFilter(dogManagerForDogUUIDs: dogManagerForDogUUIDs)
+        // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
         copy.searchText = searchText
         copy.filteredDogsUUIDs = filteredDogsUUIDs
         copy.filteredLogActionActionTypeIds = filteredLogActionActionTypeIds
@@ -34,7 +35,6 @@ class LogsFilter: NSObject, NSCopying {
         // DONT check availableDogManager
         return filteredDogsUUIDs == other.filteredDogsUUIDs &&
             searchText == other.searchText &&
-            filteredDogsUUIDs == other.filteredDogsUUIDs &&
             filteredLogActionActionTypeIds == other.filteredLogActionActionTypeIds &&
             filteredFamilyMemberUserIds == other.filteredFamilyMemberUserIds &&
             timeRangeField == other.timeRangeField &&

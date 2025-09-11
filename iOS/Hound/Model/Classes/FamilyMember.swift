@@ -104,6 +104,8 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
     }
 
     /// Assume array of family properties
+    /// No `toOverride` parameter is needed as family members are always
+    /// constructed anew from server responses.
     convenience init(fromBody body: JSONResponseBody) {
         let userId = body[Constant.Key.userId.rawValue].decodeAsString()
         let firstName = body[Constant.Key.userFirstName.rawValue].decodeAsString()

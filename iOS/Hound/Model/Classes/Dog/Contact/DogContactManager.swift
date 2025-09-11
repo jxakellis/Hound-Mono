@@ -14,6 +14,7 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
 
     func copy(with _: NSZone? = nil) -> Any {
         let copy = DogContactManager()
+        // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
         for contact in dogContacts {
             if let contactCopy = contact.copy() as? DogContact {
                 copy.dogContacts.append(contactCopy)

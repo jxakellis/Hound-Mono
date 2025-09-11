@@ -13,6 +13,7 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
 
     func copy(with _: NSZone? = nil) -> Any {
         let copy = DogTriggerManager()
+        // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
         for trigger in dogTriggers {
             if let triggerCopy = trigger.copy() as? Trigger {
                 copy.dogTriggers.append(triggerCopy)

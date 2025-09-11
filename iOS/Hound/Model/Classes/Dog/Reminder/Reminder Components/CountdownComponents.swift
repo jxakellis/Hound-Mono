@@ -13,6 +13,7 @@ final class CountdownComponents: NSObject, NSCoding, NSCopying {
 
     func copy(with _: NSZone? = nil) -> Any {
         let copy = CountdownComponents()
+        // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
         copy.executionInterval = executionInterval
         return copy
     }
@@ -25,6 +26,7 @@ final class CountdownComponents: NSObject, NSCoding, NSCopying {
     }
 
     func encode(with aCoder: NSCoder) {
+        // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
         aCoder.encodeRigid(executionInterval, forKey: Constant.Key.countdownExecutionInterval.rawValue)
     }
 

@@ -135,7 +135,9 @@ final class Subscription: NSObject, NSCoding {
         )
     }
 
-    /// Assume array of family properties
+    /// Assume array of subscription properties.
+    /// Subscriptions are immutable snapshots from the server, so
+    /// overriding an existing instance is unnecessary.
     convenience init(fromBody body: JSONResponseBody) {
         let transactionId: Int? = body[Constant.Key.transactionId.rawValue].decodeAsInt()
         let productId: String? = body[Constant.Key.productId.rawValue].decodeAsString()

@@ -13,6 +13,7 @@ final class SnoozeComponents: NSObject, NSCoding, NSCopying {
 
     func copy(with _: NSZone? = nil) -> Any {
         let copy = SnoozeComponents()
+        // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
         copy.executionInterval = executionInterval
         return copy
     }

@@ -13,6 +13,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
+        // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
         let copy = LogAttributeValue(
             attributeValueId: attributeValueId,
             logAttributeTypeId: logAttributeTypeId,
@@ -56,6 +57,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
     }
 
     func encode(with aCoder: NSCoder) {
+        // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
         if let attributeValueId = attributeValueId {
             aCoder.encodeRigid(attributeValueId, forKey: Constant.Key.attributeValueId.rawValue)
         }
@@ -179,15 +181,15 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - Request
 
     func createBody() -> JSONRequestBody {
-        var dict: JSONRequestBody = [:]
-        dict[Constant.Key.attributeValueId.rawValue] = .int(attributeValueId)
-        dict[Constant.Key.logAttributeTypeId.rawValue] = .int(logAttributeTypeId)
-        dict[Constant.Key.valueType.rawValue] = .string(valueType.rawValue)
-        dict[Constant.Key.logAttributeOptionId.rawValue] = .int(logAttributeOptionId)
-        dict[Constant.Key.valueText.rawValue] = .string(valueText)
-        dict[Constant.Key.valueNumber.rawValue] = .double(valueNumber)
-        dict[Constant.Key.valueBoolean.rawValue] = .bool(valueBoolean)
-        dict[Constant.Key.valueDateTime.rawValue] = .string(valueDateTime?.ISO8601FormatWithFractionalSeconds())
-        return dict
+        var body: JSONRequestBody = [:]
+        body[Constant.Key.attributeValueId.rawValue] = .int(attributeValueId)
+        body[Constant.Key.logAttributeTypeId.rawValue] = .int(logAttributeTypeId)
+        body[Constant.Key.valueType.rawValue] = .string(valueType.rawValue)
+        body[Constant.Key.logAttributeOptionId.rawValue] = .int(logAttributeOptionId)
+        body[Constant.Key.valueText.rawValue] = .string(valueText)
+        body[Constant.Key.valueNumber.rawValue] = .double(valueNumber)
+        body[Constant.Key.valueBoolean.rawValue] = .bool(valueBoolean)
+        body[Constant.Key.valueDateTime.rawValue] = .string(valueDateTime?.ISO8601FormatWithFractionalSeconds())
+        return body
     }
 }
