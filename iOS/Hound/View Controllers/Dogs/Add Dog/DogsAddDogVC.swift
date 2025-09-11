@@ -13,7 +13,7 @@ protocol DogsAddDogVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
-final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDelegate, UINavigationControllerDelegate, DogsAddReminderVCDelegate, DogsAddTriggerVCDelegate, DogsAddDogRemindersViewDelegate, DogsAddDogTriggersViewDelegate, DogsAddDogContactViewDelegate, DogsAddDogContactTypeVCDelegate, DogsAddContactVCDelegate, DogsAddDogManagerViewDelegate, UIGestureRecognizerDelegate {
+final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDelegate, UINavigationControllerDelegate, DogsAddReminderVCDelegate, DogsAddTriggerVCDelegate, DogsAddDogRemindersViewDelegate, DogsAddDogTriggersViewDelegate, DogsAddDogContactViewDelegate, DogsAddDogContactTypeVCDelegate, DogsAddContactVCDelegate, DogsAddDogManagerViewDelegate {
     // MARK: - UIImagePickerControllerDelegate
 
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {

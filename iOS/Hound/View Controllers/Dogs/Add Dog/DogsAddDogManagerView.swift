@@ -11,22 +11,27 @@ import UIKit
 
 protocol DogsAddDogManagerViewDelegate: AnyObject {
     func didTapDogIcon()
-    func didSelectInfo()
+    func didSelectProfile()
     func didSelectReminders()
     func didSelectAutomations()
 }
 
-final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate {
+private enum DogsAddDogManagerDropDownType: String, HoundDropDownType {
+    case sex
+}
+
+final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate, UIGestureRecognizerDelegate, HoundDropDownDataSource, HoundDropDownManagerDelegate, DatePickerSheetVCDelegate {
     // MARK: - Sections
 
     private enum Section: Int, CaseIterable {
-        case info, reminders, automations
+        // Alternative names: contacts, details
+        case profile, reminders, automations
 
         var emoji: String {
             switch self {
-            case .info: return "ℹ️"
-            case .reminders: return "🔔"
-            case .automations: return "⚙️"
+            case .profile: return "📝"
+            case .reminders: return "⏰"
+            case .automations: return "🤖"
             }
         }
     }
@@ -57,6 +62,70 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         return textField
     }()
 
+    private let birthdayHeaderLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+        label.textColor = .label
+        label.text = "Birthday"
+        return label
+    }()
+
+    private lazy var birthdayTextField: HoundTextField = {
+        let textField = HoundTextField()
+        textField.shouldInsetText = true
+        textField.placeholder = "Select birthday..."
+        textField.backgroundColor = UIColor.systemBackground
+        textField.applyStyle(.borderThinGray)
+        textField.delegate = self
+        textField.clearsOnBeginEditing = false
+        textField.tintColor = .clear
+        return textField
+    }()
+
+    private lazy var birthdayStack: HoundStackView = {
+        let stack = HoundStackView.inputFieldStack(birthdayHeaderLabel)
+        stack.addArrangedSubview(birthdayTextField)
+        return stack
+    }()
+
+    private let sexHeaderLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+        label.textColor = .label
+        label.text = "Sex"
+        return label
+    }()
+
+    private lazy var sexLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.primaryRegularLabel
+        label.applyStyle(.borderThinGray)
+        label.placeholder = "Select sex..."
+        label.shouldInsetText = true
+        label.isUserInteractionEnabled = true
+        label.addGestureRecognizer(
+            dropDownManager.showHideDropDownGesture(
+                identifier: DogsAddDogManagerDropDownType.sex,
+                delegate: self
+            )
+        )
+        dropDownManager.register(identifier: .sex, label: label)
+        return label
+    }()
+
+    private lazy var sexStack: HoundStackView = {
+        let stack = HoundStackView.inputFieldStack(sexHeaderLabel)
+        stack.addArrangedSubview(sexLabel)
+        return stack
+    }()
+
+    private lazy var detailsStack: HoundStackView = {
+        let stack = HoundStackView(arrangedSubviews: [birthdayStack, sexStack])
+        stack.axis = .vertical
+        stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
+        return stack
+    }()
+
     private lazy var tableView: HoundTableView = {
         let tableView = HoundTableView()
         tableView.dataSource = self
@@ -73,8 +142,39 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     private var reminderCount: Int = 0
     private var automationCount: Int = 0
 
+    private lazy var dropDownManager = HoundDropDownManager<DogsAddDogManagerDropDownType>(
+        rootView: self,
+        dataSource: self,
+        delegate: self
+    )
+
+    private lazy var didTapGesture: UITapGestureRecognizer = {
+        let gesture = UITapGestureRecognizer(target: self, action: #selector(didTapScreen(sender:)))
+        gesture.delegate = self
+        gesture.cancelsTouchesInView = false
+        return gesture
+    }()
+
+    private let birthdayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        return formatter
+    }()
+
+    private let sexOptions = ["Male", "Female"]
+
     var dogName: String? { dogNameTextField.text }
     var dogIcon: UIImage? { dogIconButton.image(for: .normal) }
+    var dogBirthday: Date?
+    var dogSex: String?
+    private var birthdayWasEdited = false
+    private var birthdayBeforeEditing: Date?
+    private var birthdayWasEditedBeforeEditing = false
+    private var birthdayDatePickerDate = Date()
+    private var initialDogBirthday: Date?
+    private var initialDogSex: String?
 
     func setDogNameError(_ message: String?) {
         dogNameTextField.errorMessage = message
@@ -91,12 +191,25 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         }
     }
 
-    func setup(delegate: DogsAddDogManagerViewDelegate, dogName: String?, dogIcon: UIImage?, reminderCount: Int, automationCount: Int) {
+    func setup(delegate: DogsAddDogManagerViewDelegate, dogName: String?, dogIcon: UIImage?, dogBirthday: Date?, dogSex: String?, reminderCount: Int, automationCount: Int) {
         self.delegate = delegate
         dogNameTextField.text = dogName
         setDogIcon(dogIcon)
         self.reminderCount = reminderCount
         self.automationCount = automationCount
+        dogBirthday = dogBirthday
+        dogSex = dogSex
+        initialDogBirthday = dogBirthday
+        initialDogSex = dogSex
+        birthdayWasEdited = dogBirthday != nil
+        if let birthday = dogBirthday {
+            birthdayDatePickerDate = birthday
+            birthdayTextField.text = birthdayFormatter.string(from: birthday)
+        } else {
+            birthdayDatePickerDate = Date()
+            birthdayTextField.text = nil
+        }
+        sexLabel.text = dogSex
         tableView.reloadData()
     }
 
@@ -104,6 +217,11 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         self.reminderCount = reminderCount
         self.automationCount = automationCount
         tableView.reloadData()
+    }
+
+    func updateDogPropertiesFromFields() {
+        dogBirthday = birthdayWasEdited ? birthdayDatePickerDate : nil
+        dogSex = sexLabel.text
     }
 
     // MARK: - Actions
@@ -114,18 +232,22 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
 
     // MARK: - TableView Data Source
 
-    func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
+    func numberOfSections(in _: UITableView) -> Int {
         Section.allCases.count
     }
 
+    func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
+        1
+    }
+
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let section = Section.allCases[indexPath.row]
+        let section = Section.allCases[indexPath.section]
         let cell = tableView.dequeueReusableCell(withIdentifier: DogsAddDogSectionTVC.reuseIdentifier, for: indexPath)
         if let casted = cell as? DogsAddDogSectionTVC {
             let title: String
             switch section {
-            case .info:
-                title = "Info"
+            case .profile:
+                title = "Profile" // Alternative titles: "Contacts", "Details"
             case .reminders:
                 title = "Reminders (\(reminderCount))"
             case .automations:
@@ -138,14 +260,26 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        switch Section.allCases[indexPath.row] {
-        case .info:
-            delegate?.didSelectInfo()
+        switch Section.allCases[indexPath.section] {
+        case .profile:
+            delegate?.didSelectProfile()
         case .reminders:
             delegate?.didSelectReminders()
         case .automations:
             delegate?.didSelectAutomations()
         }
+    }
+
+    func tableView(_: UITableView, heightForFooterInSection section: Int) -> CGFloat {
+        let lastSection = Section.allCases.count - 1
+        return section == lastSection ? 0 : Constant.Constraint.Spacing.contentTallIntraVert
+    }
+
+    func tableView(_: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        let lastSection = Section.allCases.count - 1
+        guard section != lastSection else { return nil }
+        let footer = HoundHeaderFooterView()
+        return footer
     }
 
     // MARK: - UITextFieldDelegate
@@ -158,6 +292,29 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         return false
     }
 
+    func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
+        switch textField {
+        case birthdayTextField:
+            birthdayWasEditedBeforeEditing = birthdayWasEdited
+            birthdayBeforeEditing = birthdayWasEdited ? birthdayDatePickerDate : nil
+            let vc = DatePickerSheetVC()
+            let initialDate: Date? = {
+                guard birthdayWasEdited else { return nil }
+                var utcCalendar = Calendar(identifier: .iso8601)
+                utcCalendar.timeZone = TimeZone(secondsFromGMT: 0)!
+                let components = utcCalendar.dateComponents([.year, .month, .day], from: birthdayDatePickerDate)
+                var localCalendar = Calendar(identifier: .iso8601)
+                localCalendar.timeZone = UserConfiguration.timeZone
+                return localCalendar.date(from: components)
+            }()
+            vc.setup(initialDate: initialDate, delegate: self)
+            PresentationManager.enqueueViewController(vc)
+            return false
+        default:
+            return true
+        }
+    }
+
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         if !string.isEmpty {
             dogNameTextField.errorMessage = nil
@@ -166,7 +323,85 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
             return true
         }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
-        return updatedText.count <= Constant.Length.Dog.name
+        switch textField {
+        case dogNameTextField:
+            return updatedText.count <= Constant.Length.Dog.name
+        case birthdayTextField:
+            return false
+        default:
+            return true
+        }
+    }
+
+    // MARK: - Drop Down
+
+    func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
+        guard let type = identifier as? DogsAddDogManagerDropDownType else { return }
+        switch type {
+        case .sex:
+            dropDownManager.show(identifier: .sex, numberOfRowsToShow: 2, animated: animated)
+        }
+    }
+
+    func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
+        guard let _ = identifier as? DogsAddDogManagerDropDownType else { return }
+        let option = sexOptions[indexPath.row]
+        cell.label.text = option
+        cell.setCustomSelected(option == dogSex, animated: false)
+    }
+
+    func numberOfRows(section _: Int, identifier _: any HoundDropDownType) -> Int {
+        sexOptions.count
+    }
+
+    func numberOfSections(identifier _: any HoundDropDownType) -> Int {
+        1
+    }
+
+    func selectItemInDropDown(indexPath: IndexPath, identifier _: any HoundDropDownType) {
+        let option = sexOptions[indexPath.row]
+        dogSex = option
+        sexLabel.text = option
+        dropDownManager.dropDown(for: .sex)?.hideDropDown(animated: true)
+    }
+
+    func firstSelectedIndexPath(identifier _: any HoundDropDownType) -> IndexPath? {
+        guard let sex = dogSex, let idx = sexOptions.firstIndex(of: sex) else { return nil }
+        return IndexPath(row: idx, section: 0)
+    }
+
+    // MARK: - DatePickerSheetVCDelegate
+
+    func datePickerSheetVC(_ vc: DatePickerSheetVC, didSelect date: Date) {
+        var calendar = Calendar(identifier: .iso8601)
+        calendar.timeZone = UserConfiguration.timeZone
+        let components = calendar.dateComponents([.year, .month, .day], from: date)
+        var utcCalendar = Calendar(identifier: .iso8601)
+        utcCalendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let utcDate = utcCalendar.date(from: components) ?? date
+        birthdayDatePickerDate = utcDate
+        birthdayTextField.text = birthdayFormatter.string(from: utcDate)
+        birthdayWasEdited = true
+        birthdayBeforeEditing = nil
+        birthdayWasEditedBeforeEditing = false
+    }
+
+    func datePickerSheetVCDidClear(_ vc: DatePickerSheetVC) {
+        birthdayTextField.text = nil
+        birthdayWasEdited = false
+        birthdayBeforeEditing = nil
+        birthdayWasEditedBeforeEditing = false
+    }
+
+    // MARK: - Gestures
+
+    @objc private func didTapScreen(sender _: UITapGestureRecognizer) {
+        dropDownManager.hideDropDowns(animated: true)
+        endEditing(true)
+    }
+
+    func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
+        true
     }
 
     // MARK: - Setup Elements
@@ -175,7 +410,9 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         super.addSubViews()
         addSubview(dogIconButton)
         addSubview(dogNameTextField)
+        addSubview(detailsStack)
         addSubview(tableView)
+        addGestureRecognizer(didTapGesture)
     }
 
     override func setupConstraints() {
@@ -197,8 +434,14 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
-        tableView.snp.makeConstraints { make in
+        detailsStack.snp.makeConstraints { make in
             make.top.equalTo(dogIconButton.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
+
+        tableView.snp.makeConstraints { make in
+            make.top.equalTo(detailsStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalToSuperview()
             make.trailing.equalToSuperview()
             make.bottom.equalToSuperview()
