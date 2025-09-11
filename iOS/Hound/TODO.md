@@ -8,6 +8,7 @@
     - communicates w server properly
     - plays audio onces if tapped
     - loud notifs work
+- log like -> unlike -> scroll away then back BUG is fixed
 
 # WIP
 

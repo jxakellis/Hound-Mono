@@ -23,6 +23,16 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         if let dog = dogManager.findDog(dogUUID: dogUUID) {
             dog.dogLogs.addLogs(logs: [log], invokeDogTriggers: false)
         }
+        // Ensure our local data source reflects the updated like state so that
+        // when cells are reused, they display the correct heart selection.
+        for sectionIndex in 0..<allLogsGroupedByDate.count {
+            if let rowIndex = allLogsGroupedByDate[sectionIndex]
+                .firstIndex(where: { $0.1.logUUID == log.logUUID }) {
+                allLogsGroupedByDate[sectionIndex][rowIndex].1 = log
+                break
+            }
+        }
+        
         setDogManager(sender: sender, dogManager: dogManager)
     }
     
@@ -567,7 +577,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             self?.fetchAndEditLog(dogUUID: dogUUID, log: currentLog)
         }
         alert.addAction(editAction)
-
+        
         let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
             self?.deleteLog(dogUUID: dogUUID, log: currentLog, indexPath: indexPath)
         }
