@@ -255,7 +255,7 @@ public enum KeyConstant: String {
 
     case mappingId
 
-    // MARK: ReminderActionType/LogActionType/LogAttributeType/LogAttributeOption/ LogUnitType/
+    // MARK: ReminderActionType/LogActionType/LogAttributeType/LogAttributeOption/LogUnitType/DogContactType
 
     case internalValue
     case readableValue

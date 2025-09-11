@@ -13,7 +13,8 @@ async function getAllDogContactTypes(
   const rows = await databaseQuery<DogContactTypeRow[]>(
     databaseConnection,
     `SELECT ${dogContactTypeColumns}
-      FROM dogContactType dct`,
+      FROM dogContactType dct
+      ORDER BY dct.sortOrder`,
   );
 
   setCached(CACHE_KEYS.DOG_CONTACT_TYPES, rows);

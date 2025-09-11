@@ -123,3 +123,15 @@ UPDATE dogContactType
 SET websiteEnabled = 1
 WHERE internalValue IN ('insurance', 'vet', 'groomer');
  
+-- Add sort order to dog contact types
+ALTER TABLE dogContactType
+  ADD COLUMN sortOrder smallint(5) unsigned NOT NULL;
+
+UPDATE dogContactType SET sortOrder = 5 WHERE internalValue = 'groomer';
+UPDATE dogContactType SET sortOrder = 10 WHERE internalValue = 'insurance';
+UPDATE dogContactType SET sortOrder = 15 WHERE internalValue = 'sitter';
+UPDATE dogContactType SET sortOrder = 20 WHERE internalValue = 'vet';
+UPDATE dogContactType SET sortOrder = 25 WHERE internalValue = 'walker';
+
+ALTER TABLE dogContactType
+  ADD UNIQUE KEY dct_UN_sortOrder (sortOrder);
