@@ -78,7 +78,7 @@ const DURATION = {
 };
 
 const LENGTH = {
-  // TODO DC we need a centralized place on the frontend to enforce these limits aswel
+  // Keep in sync with iOS/Model/Enums/Constant/LengthConstant.swift
   ERROR: {
     SOURCE_FUNCTIONS: 500,
     NAME: 500,

@@ -50,11 +50,12 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         // MARK: Verify dash (-) placement and count
 
         // If uppercasedUpdatedText has a dash and previousText doesn't have a dash, the user added a dash.
+        let dashPosition = familyCodeWithoutDashLength / 2
         if let dashIndexInNew = uppercasedUpdatedText.firstIndex(of: "-"),
            previousText.firstIndex(of: "-") == nil {
             let indexOfAddedDash = uppercasedUpdatedText.distance(from: uppercasedUpdatedText.startIndex, to: dashIndexInNew)
-            // If the dash isn't exactly in index 4, reject the change
-            if indexOfAddedDash != 4 {
+            // If the dash isn't exactly in the middle, reject the change
+            if indexOfAddedDash != dashPosition {
                 return false
             }
         }
@@ -62,9 +63,9 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         else if previousText.firstIndex(of: "-") != uppercasedUpdatedText.lastIndex(of: "-") {
             return false
         }
-        // If uppercasedUpdatedText doesn't have a dash and its length is ≥ 4, insert a dash at position 4
-        else if uppercasedUpdatedText.firstIndex(of: "-") == nil && uppercasedUpdatedText.count >= 4 {
-            let dashIndexPosition = uppercasedUpdatedText.index(uppercasedUpdatedText.startIndex, offsetBy: 4)
+        // If uppercasedUpdatedText doesn't have a dash and its length is ≥ half the total length, insert a dash at the halfw
+        else if uppercasedUpdatedText.firstIndex(of: "-") == nil && uppercasedUpdatedText.count >= dashPosition {
+            let dashIndexPosition = uppercasedUpdatedText.index(uppercasedUpdatedText.startIndex, offsetBy: dashPosition)
             uppercasedUpdatedText.insert("-", at: dashIndexPosition)
         }
 
@@ -145,7 +146,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
     private weak var delegate: ServerFamilyIntroductionVCDelegate?
 
     private var familyCodeJoinAction: HoundAlertController.Action?
-    private let familyCodeWithoutDashLength = 8
+    private let familyCodeWithoutDashLength = Constant.Length.Family.code
 
     // MARK: - Main
 
@@ -203,7 +204,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
     @objc private func willJoinFamily(_: Any) {
         let familyCodeAlertController = HoundAlertController(
             title: "Join a Family",
-            message: "The code is eight characters and case-insensitive"
+            message: "The code is \(Constant.Length.Family.code) characters and case-insensitive"
         )
         var codeTextField: HoundTextField?
         familyCodeAlertController.addTextField { textField in

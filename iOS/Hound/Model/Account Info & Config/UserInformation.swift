@@ -41,7 +41,7 @@ final class UserInformation: UserDefaultPersistable {
         }
 
         if let firstName = UserInformation.userFirstName {
-            if keychain.set(firstName, forKey: Constant.Key.userFirstName.rawValue) == false {
+            if keychain.set(String(firstName.prefix(Constant.Length.User.firstName)), forKey: Constant.Key.userFirstName.rawValue) == false {
                 HoundLogger.general.error("UserInformation.persist: Failed to set userFirstName in keychain")
             }
         }
@@ -50,7 +50,7 @@ final class UserInformation: UserDefaultPersistable {
         }
 
         if let lastName = UserInformation.userLastName {
-            if keychain.set(lastName, forKey: Constant.Key.userLastName.rawValue) == false {
+            if keychain.set(String(lastName.prefix(Constant.Length.User.lastName)), forKey: Constant.Key.userLastName.rawValue) == false {
                 HoundLogger.general.error("UserInformation.persist: Failed to set userLastName in keychain")
             }
         }
@@ -95,7 +95,7 @@ final class UserInformation: UserDefaultPersistable {
         }
 
         if let firstName = keychain.get(Constant.Key.userFirstName.rawValue) {
-            UserInformation.userFirstName = firstName
+            UserInformation.userFirstName = String(firstName.prefix(Constant.Length.User.firstName))
         }
         else if keychain.lastResultCode == errSecItemNotFound {
             HoundLogger.general.error("UserInformation.retrieve: No userFirstName found in keychain")
@@ -105,7 +105,7 @@ final class UserInformation: UserDefaultPersistable {
         }
 
         if let lastName = keychain.get(Constant.Key.userLastName.rawValue) {
-            UserInformation.userLastName = lastName
+            UserInformation.userLastName = String(lastName.prefix(Constant.Length.User.lastName))
         }
         else if keychain.lastResultCode == errSecItemNotFound {
             HoundLogger.general.error("UserInformation.retrieve: No userLastName found in keychain")
@@ -162,10 +162,10 @@ final class UserInformation: UserDefaultPersistable {
             self.userEmail = userEmail
         }
         if let userFirstName = body[Constant.Key.userFirstName.rawValue].decodeAsString() {
-            self.userFirstName = userFirstName
+            self.userFirstName = String(userFirstName.prefix(Constant.Length.User.firstName))
         }
         if let userLastName = body[Constant.Key.userLastName.rawValue].decodeAsString() {
-            self.userLastName = userLastName
+            self.userLastName = String(userLastName.prefix(Constant.Length.User.lastName))
         }
     }
     

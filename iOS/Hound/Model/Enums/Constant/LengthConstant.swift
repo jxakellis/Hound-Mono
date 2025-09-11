@@ -9,6 +9,15 @@
 import Foundation
 
 public enum LengthConstant {
+    public enum Family {
+        public static let code = 8
+    }
+
+    public enum User {
+        public static let firstName = 32
+        public static let lastName = 32
+    }
+
     public enum Dog {
         public static let name = 32
         public static let sex = 16
