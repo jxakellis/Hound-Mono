@@ -280,7 +280,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let dogCreatedBy: String? = fromBody[Constant.Key.dogCreatedBy.rawValue].decodeAsString() ?? toOverride?.dogCreatedBy
         let dogLastModifiedBy: String? = fromBody[Constant.Key.dogLastModifiedBy.rawValue].decodeAsString() ?? toOverride?.dogLastModifiedBy
         let dogName: String? = fromBody[Constant.Key.dogName.rawValue].decodeAsString() ?? toOverride?.dogName
-        let dogBirthday: Date? = (fromBody[Constant.Key.dogBirthday.rawValue].decodeAsString())?.formatYYYYMMDDIntoDate(timeZone: UserConfiguration.timeZone) ?? toOverride?.dogBirthday
+        let dogBirthday: Date? = (fromBody[Constant.Key.dogBirthday.rawValue].decodeAsString())?.formatYYYYMMDDIntoDate(timeZone: TimeZone(secondsFromGMT: 0)!) ?? toOverride?.dogBirthday
         let dogSex: String? = fromBody[Constant.Key.dogSex.rawValue].decodeAsString() ?? toOverride?.dogSex
         let dogMicrochip: String? = fromBody[Constant.Key.dogMicrochip.rawValue].decodeAsString() ?? toOverride?.dogMicrochip
         let dogNotes: String? = fromBody[Constant.Key.dogNotes.rawValue].decodeAsString() ?? toOverride?.dogNotes
@@ -421,7 +421,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         body[Constant.Key.dogCreatedBy.rawValue] = .string(dogCreatedBy)
         body[Constant.Key.dogLastModified.rawValue] = .string(dogLastModified?.ISO8601FormatWithFractionalSeconds())
         body[Constant.Key.dogLastModifiedBy.rawValue] = .string(dogLastModifiedBy)
-        body[Constant.Key.dogBirthday.rawValue] = .string(dogBirthday?.ISO8601FormatDateOnly(timeZone: UserConfiguration.timeZone))
+        body[Constant.Key.dogBirthday.rawValue] = .string(dogBirthday?.ISO8601FormatDateOnly(timeZone: TimeZone(secondsFromGMT: 0)!))
         body[Constant.Key.dogSex.rawValue] = .string(dogSex)
         body[Constant.Key.dogMicrochip.rawValue] = .string(dogMicrochip)
         body[Constant.Key.dogNotes.rawValue] = .string(dogNotes)

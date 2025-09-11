@@ -179,6 +179,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
         formatter.timeStyle = .none
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
         return formatter
     }()
     
@@ -323,7 +324,16 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
             birthdayWasEditedBeforeEditing = birthdayWasEdited
             birthdayBeforeEditing = birthdayWasEdited ? birthdayDatePickerDate : nil
             let vc = DatePickerSheetVC()
-            vc.setup(initialDate: birthdayWasEdited ? birthdayDatePickerDate : nil, delegate: self)
+            let initialDate: Date? = {
+                guard birthdayWasEdited else { return nil }
+                var utcCalendar = Calendar(identifier: .iso8601)
+                utcCalendar.timeZone = TimeZone(secondsFromGMT: 0)!
+                let components = utcCalendar.dateComponents([.year, .month, .day], from: birthdayDatePickerDate)
+                var localCalendar = Calendar(identifier: .iso8601)
+                localCalendar.timeZone = UserConfiguration.timeZone
+                return localCalendar.date(from: components)
+            }()
+            vc.setup(initialDate: initialDate, delegate: self)
             PresentationManager.enqueueViewController(vc)
             return false
         default:
@@ -368,8 +378,14 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     // MARK: - DatePickerSheetVCDelegate
     
     func datePickerSheetVC(_ vc: DatePickerSheetVC, didSelect date: Date) {
-        birthdayDatePickerDate = date
-        birthdayTextField.text = birthdayFormatter.string(from: date)
+        var calendar = Calendar(identifier: .iso8601)
+        calendar.timeZone = UserConfiguration.timeZone
+        let components = calendar.dateComponents([.year, .month, .day], from: date)
+        var utcCalendar = Calendar(identifier: .iso8601)
+        utcCalendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let utcDate = utcCalendar.date(from: components) ?? date
+        birthdayDatePickerDate = utcDate
+        birthdayTextField.text = birthdayFormatter.string(from: utcDate)
         birthdayWasEdited = true
         birthdayBeforeEditing = nil
         birthdayWasEditedBeforeEditing = false
