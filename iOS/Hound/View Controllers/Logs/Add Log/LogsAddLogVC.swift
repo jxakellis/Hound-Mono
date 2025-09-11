@@ -169,30 +169,24 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         eligibleForGlobalPresenter = true
         enableSwipeBackToDismiss = true
     }
-    
-    private var didAskManagerToOpenInitialDropdown = false
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        
+    override func calculateBaseBottomContentInset() -> CGFloat {
         let saveButtonTop = saveLogButton.convert(saveLogButton.bounds, to: view).minY
         let backButtonTop = backButton.convert(backButton.bounds, to: view).minY
         let buttonTop = min(saveButtonTop, backButtonTop)
-        
+
         let distanceFromBottom = view.bounds.height - buttonTop
-        
-        let minInset = distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
-        
-        let oldBottomInset = scrollView.contentInset.bottom
-        let newBottomInset = max(oldBottomInset, minInset)
-        
-        if oldBottomInset != newBottomInset {
-            scrollView.contentInset.bottom = newBottomInset
-        }
-        
+
+        return distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
+    }
+
+    private var didAskManagerToOpenInitialDropdown = false
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+
         if !didAskManagerToOpenInitialDropdown {
             view.layoutIfNeeded()
             logsAddLogManagerView.layoutIfNeeded()
-            
+
             logsAddLogManagerView.maybeAutoOpenInitialDropdownIfNeeded()
             didAskManagerToOpenInitialDropdown = true
         }
