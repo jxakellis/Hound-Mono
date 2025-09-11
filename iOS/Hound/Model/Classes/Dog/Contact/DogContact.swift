@@ -160,17 +160,41 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
     private(set) var contactLastModifiedBy: String?
 
     var contactTypeId: Int = Constant.Class.DogContact.defaultContactTypeId
-    var contactName: String = Constant.Class.DogContact.defaultContactName
-    var contactPolicyNumber: String?
-    var contactAddress1: String?
-    var contactAddress2: String?
-    var contactCity: String?
-    var contactState: String?
-    var contactZip: String?
-    var contactPhone: String?
-    var contactEmail: String?
-    var contactWebsite: String?
-    var contactNotes: String?
+    var contactName: String = Constant.Class.DogContact.defaultContactName {
+        didSet {
+            contactName = clamp(contactName, limit: Constant.Length.DogContact.name) ?? Constant.Class.DogContact.defaultContactName
+        }
+    }
+    var contactPolicyNumber: String? {
+        didSet { contactPolicyNumber = clamp(contactPolicyNumber, limit: Constant.Length.DogContact.policyNumber) }
+    }
+    var contactAddress1: String? {
+        didSet { contactAddress1 = clamp(contactAddress1, limit: Constant.Length.DogContact.address) }
+    }
+    var contactAddress2: String? {
+        didSet { contactAddress2 = clamp(contactAddress2, limit: Constant.Length.DogContact.address) }
+    }
+    var contactCity: String? {
+        didSet { contactCity = clamp(contactCity, limit: Constant.Length.DogContact.city) }
+    }
+    var contactState: String? {
+        didSet { contactState = clamp(contactState, limit: Constant.Length.DogContact.state) }
+    }
+    var contactZip: String? {
+        didSet { contactZip = clamp(contactZip, limit: Constant.Length.DogContact.zip) }
+    }
+    var contactPhone: String? {
+        didSet { contactPhone = clamp(contactPhone, limit: Constant.Length.DogContact.phone) }
+    }
+    var contactEmail: String? {
+        didSet { contactEmail = clamp(contactEmail, limit: Constant.Length.DogContact.email) }
+    }
+    var contactWebsite: String? {
+        didSet { contactWebsite = clamp(contactWebsite, limit: Constant.Length.DogContact.website) }
+    }
+    var contactNotes: String? {
+        didSet { contactNotes = clamp(contactNotes, limit: Constant.Length.DogContact.notes) }
+    }
 
     /// Components that are used to track an object to determine whether it was synced with the Hound server and whether it needs to be when the device comes back online
     private(set) var offlineModeComponents: OfflineModeComponents = .init()
@@ -222,6 +246,13 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         self.contactLastModified = contactLastModified
         self.contactLastModifiedBy = contactLastModifiedBy
         self.offlineModeComponents = offlineModeComponents ?? self.offlineModeComponents
+    }
+
+    // MARK: - Helpers
+
+    private func clamp(_ value: String?, limit: Int) -> String? {
+        guard let value = value else { return nil }
+        return String(value.prefix(limit))
     }
 
     /// Provide a dictionary literal of contact properties to instantiate DogContact. Optionally, provide a contact to override with new properties from fromBody.

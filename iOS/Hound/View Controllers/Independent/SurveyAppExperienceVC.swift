@@ -28,8 +28,8 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         // add their new text to the existing text
         let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
 
-        // make sure the result is under logNoteCharacterLimit
-        return updatedText.count <= Constant.Class.Feedback.appExperienceSuggestionCharacterLimit
+        // make sure the result is under the defined character limit
+        return updatedText.count <= Constant.Length.Feedback.appExperienceSuggestion
     }
 
     // MARK: - Elements

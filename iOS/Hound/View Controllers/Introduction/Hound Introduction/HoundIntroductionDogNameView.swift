@@ -32,7 +32,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
             return true
         }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
-        return updatedText.count <= Constant.Class.Dog.dogNameCharacterLimit
+        return updatedText.count <= Constant.Length.Dog.name
     }
 
     // MARK: - UIGestureRecognizerDelegate

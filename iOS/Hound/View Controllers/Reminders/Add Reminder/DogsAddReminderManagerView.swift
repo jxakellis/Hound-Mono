@@ -57,8 +57,8 @@ final class DogsAddReminderManagerView: HoundView,
         // add their new text to the existing text
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
         
-        // make sure the result is under reminderCustomActionNameCharacterLimit
-        return updatedText.count <= Constant.Class.Reminder.reminderCustomActionNameCharacterLimit
+        // make sure the result is under the defined character limit
+        return updatedText.count <= Constant.Length.Reminder.customActionName
     }
     
     // MARK: - Elements

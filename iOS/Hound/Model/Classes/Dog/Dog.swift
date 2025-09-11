@@ -349,7 +349,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             return false
         }
         
-        self.dogName = String(dogName.prefix(Constant.Class.Dog.dogNameCharacterLimit))
+        self.dogName = String(dogName.prefix(Constant.Length.Dog.name))
         return true
     }
     

@@ -97,7 +97,7 @@ final class LogsAddLogManagerView: HoundView,
         
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
         
-        return updatedText.count <= Constant.Class.Log.logCustomActionNameCharacterLimit
+        return updatedText.count <= Constant.Length.Log.customActionName
     }
     
     private func processLogNumberOfLogUnitsTextField(shouldChangeCharactersIn newRange: NSRange, replacementString newString: String) -> Bool {
@@ -213,7 +213,7 @@ final class LogsAddLogManagerView: HoundView,
         
         let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
         
-        return updatedText.count <= Constant.Class.Log.logNoteCharacterLimit
+        return updatedText.count <= Constant.Length.Log.note
     }
     
     // if extra space is added, removes it and ends editing, makes done button function like done instead of adding new line

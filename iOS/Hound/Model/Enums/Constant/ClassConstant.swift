@@ -40,8 +40,6 @@ public enum SubscriptionConstant {
 
 public enum DogConstant {
     static let defaultDogName: String = "Bella"
-
-    static let dogNameCharacterLimit: Int = 32
     // IMPORTANT: If you modify this value, change the value on Hound server's globalConstant LIMIT
     static let maximumNumberOfDogs = 10
     // IMPORTANT: If you modify this value, change the value on Hound server's globalConstant LIMIT
@@ -64,8 +62,6 @@ public enum LogConstant {
 
     static let defaultLogActionTypeId = 1
     static var defaultLogStartDate: Date { Date() }
-    static let logCustomActionNameCharacterLimit: Int = 32
-    static let logNoteCharacterLimit: Int = 500
 }
 
 public enum ReminderConstant {
@@ -76,8 +72,6 @@ public enum ReminderConstant {
     static var defaultReminderRecipientUserIds: [String] {
         FamilyInformation.familyMembers.map { $0.userId }
     }
-
-    static let reminderCustomActionNameCharacterLimit: Int = 32
     static var defaultReminders: [Reminder] {
         [defaultReminderOne, defaultReminderTwo, defaultReminderThree, defaultReminderFour]
     }
@@ -150,6 +144,4 @@ public enum TriggerConstant {
 }
 
 public enum FeedbackConstant {
-    static let subscriptionCancellationSuggestionCharacterLimit: Int = 1000
-    static let appExperienceSuggestionCharacterLimit: Int = 1000
 }

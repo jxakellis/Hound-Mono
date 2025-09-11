@@ -46,8 +46,8 @@ final class DogsAddDogVC: HoundScrollViewController, UITextFieldDelegate, UIImag
         // add their new text to the existing text
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
 
-        // make sure the result is under dogNameCharacterLimit
-        return updatedText.count <= Constant.Class.Dog.dogNameCharacterLimit
+        // make sure the result is under the defined character limit
+        return updatedText.count <= Constant.Length.Dog.name
     }
 
     // MARK: - UIGestureRecognizerDelegate

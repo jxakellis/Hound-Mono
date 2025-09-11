@@ -193,7 +193,7 @@ final class ReminderTests: XCTestCase {
     func testCustomActionNameSanitization() {
         let rem = makeFullReminder(type: .countdown)
         rem.reminderCustomActionName = "   extremely long custom name that should be truncated to thirty two characters  "
-        XCTAssertLessThanOrEqual(rem.reminderCustomActionName.count, Constant.Class.Reminder.reminderCustomActionNameCharacterLimit)
+        XCTAssertLessThanOrEqual(rem.reminderCustomActionName.count, Constant.Length.Reminder.customActionName)
         XCTAssertFalse(rem.reminderCustomActionName.hasPrefix(" "))
     }
 

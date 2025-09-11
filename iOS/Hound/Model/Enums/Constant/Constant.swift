@@ -15,4 +15,5 @@ public enum Constant {
     public typealias Class = ClassConstant
     public typealias Development = DevelopmentConstant
     public typealias Key = KeyConstant
+    public typealias Length = LengthConstant
 }
