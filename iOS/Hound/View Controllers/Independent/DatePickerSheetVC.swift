@@ -26,7 +26,7 @@ final class DatePickerSheetVC: HoundViewController {
     }()
 
     private let cancelButton: HoundButton = {
-        let button = HoundButton()
+        let button = HoundButton(huggingPriority: 490, compressionResistancePriority: 490)
         button.setImage(UIImage(systemName: "xmark.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .label, backgroundCircleTintColor: .systemBackground))
         button.shouldRoundCorners = true
@@ -34,7 +34,7 @@ final class DatePickerSheetVC: HoundViewController {
     }()
 
     private let clearButton: HoundButton = {
-        let button = HoundButton()
+        let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
         button.setTitle("Clear", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonDestructive)
@@ -43,7 +43,7 @@ final class DatePickerSheetVC: HoundViewController {
     }()
 
     private let doneButton: HoundButton = {
-        let button = HoundButton()
+        let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
         button.setTitle("Done", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonDefault)
@@ -63,11 +63,25 @@ final class DatePickerSheetVC: HoundViewController {
     // MARK: - Properties
     
     weak var delegate: DatePickerSheetVCDelegate?
+
+    private var detents: [HoundSheetDetent] = [.third]
+    private var initialDetent: HoundSheetDetent = .third
     
     // MARK: - Setup
     
-    func setup(initialDate: Date?, delegate: DatePickerSheetVCDelegate) {
+    func setup(
+        initialDate: Date?,
+        delegate: DatePickerSheetVCDelegate,
+        detents: [HoundSheetDetent] = [.third],
+        initialDetent: HoundSheetDetent = .third,
+        datePickerMode: UIDatePicker.Mode = .date,
+        showClearButton: Bool = true
+    ) {
         self.delegate = delegate
+        self.detents = detents
+        self.initialDetent = initialDetent
+        datePicker.datePickerMode = datePickerMode
+        clearButton.isHidden = !showClearButton
         if let initialDate = initialDate {
             datePicker.date = initialDate
         }
@@ -90,7 +104,7 @@ final class DatePickerSheetVC: HoundViewController {
         clearButton.addTarget(self, action: #selector(didTapClear), for: .touchUpInside)
         doneButton.addTarget(self, action: #selector(didTapDone), for: .touchUpInside)
 
-        configureDetents(detents: [.third], initialDetent: .third)
+        configureDetents(detents: detents, initialDetent: initialDetent)
     }
     
     // MARK: - Setup Elements
@@ -105,16 +119,14 @@ final class DatePickerSheetVC: HoundViewController {
         super.setupConstraints()
         
         buttonStack.snp.makeConstraints { make in
-            make.top.equalTo(view.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
-            make.leading.equalTo(view.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalTo(view.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-        
+
         datePicker.snp.makeConstraints { make in
             make.top.equalTo(buttonStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.leading.equalTo(view.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalTo(view.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.bottom.equalTo(view.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
         }
     }
     

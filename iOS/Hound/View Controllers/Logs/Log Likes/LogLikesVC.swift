@@ -62,7 +62,7 @@ final class LogLikesVC: HoundScrollViewController, UITableViewDelegate, UITableV
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
 
-        configureDents(detents: [.third, .large], initialDetent: .third)
+        configureDetents(detents: [.third, .large], initialDetent: .third)
     }
 
     // MARK: - Setup
