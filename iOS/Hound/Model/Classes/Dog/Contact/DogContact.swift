@@ -49,7 +49,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         let decodedAddress2: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.contactAddress2.rawValue)
         let decodedCity: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.contactCity.rawValue)
         let decodedState: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.contactState.rawValue)
-        let decodedZip: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.contactZipCode.rawValue)
+        let decodedZip: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.contactZip.rawValue)
         let decodedPhone: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.contactPhone.rawValue)
         let decodedEmail: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.contactEmail.rawValue)
         let decodedWebsite: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.contactWebsite.rawValue)
@@ -97,7 +97,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         aCoder.encodeRigid(contactAddress2, forKey: Constant.Key.contactAddress2.rawValue)
         aCoder.encodeRigid(contactCity, forKey: Constant.Key.contactCity.rawValue)
         aCoder.encodeRigid(contactState, forKey: Constant.Key.contactState.rawValue)
-        aCoder.encodeRigid(contactZip, forKey: Constant.Key.contactZipCode.rawValue)
+        aCoder.encodeRigid(contactZip, forKey: Constant.Key.contactZip.rawValue)
         aCoder.encodeRigid(contactPhone, forKey: Constant.Key.contactPhone.rawValue)
         aCoder.encodeRigid(contactEmail, forKey: Constant.Key.contactEmail.rawValue)
         aCoder.encodeRigid(contactWebsite, forKey: Constant.Key.contactWebsite.rawValue)
@@ -279,7 +279,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         let contactAddress2: String? = fromBody[Constant.Key.contactAddress2.rawValue].decodeAsString() ?? toOverride?.contactAddress2
         let contactCity: String? = fromBody[Constant.Key.contactCity.rawValue].decodeAsString() ?? toOverride?.contactCity
         let contactState: String? = fromBody[Constant.Key.contactState.rawValue].decodeAsString() ?? toOverride?.contactState
-        let contactZip: String? = fromBody[Constant.Key.contactZipCode.rawValue].decodeAsString() ?? toOverride?.contactZip
+        let contactZip: String? = fromBody[Constant.Key.contactZip.rawValue].decodeAsString() ?? toOverride?.contactZip
         let contactPhone: String? = fromBody[Constant.Key.contactPhone.rawValue].decodeAsString() ?? toOverride?.contactPhone
         let contactEmail: String? = fromBody[Constant.Key.contactEmail.rawValue].decodeAsString() ?? toOverride?.contactEmail
         let contactWebsite: String? = fromBody[Constant.Key.contactWebsite.rawValue].decodeAsString() ?? toOverride?.contactWebsite
@@ -351,7 +351,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         body[Constant.Key.contactAddress2.rawValue] = .string(contactAddress2)
         body[Constant.Key.contactCity.rawValue] = .string(contactCity)
         body[Constant.Key.contactState.rawValue] = .string(contactState)
-        body[Constant.Key.contactZipCode.rawValue] = .string(contactZip)
+        body[Constant.Key.contactZip.rawValue] = .string(contactZip)
         body[Constant.Key.contactPhone.rawValue] = .string(contactPhone)
         body[Constant.Key.contactEmail.rawValue] = .string(contactEmail)
         body[Constant.Key.contactWebsite.rawValue] = .string(contactWebsite)

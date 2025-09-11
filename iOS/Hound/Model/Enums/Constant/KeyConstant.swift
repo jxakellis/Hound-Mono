@@ -148,7 +148,7 @@ public enum KeyConstant: String {
     case contactAddress2
     case contactCity
     case contactState
-    case contactZipCode
+    case contactZip
     case contactPhone
     case contactEmail
     case contactWebsite

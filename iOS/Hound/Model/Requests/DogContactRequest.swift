@@ -1,5 +1,5 @@
 //
-//  DogContactsRequest.swift
+//  DogContactRequest.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/10/25.
@@ -8,7 +8,7 @@
 
 import Foundation
 
-enum DogContactsRequest {
+enum DogContactRequest {
     static var baseURL: URL { DogsRequest.baseURL.appendingPathComponent("/contacts") }
     
     private static func createBody(
@@ -72,7 +72,7 @@ enum DogContactsRequest {
                     }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogContactsRequest.get")
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogContactRequest.get")
                 }
             }
             
@@ -132,7 +132,7 @@ enum DogContactsRequest {
                     }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogContactsRequest.create")
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogContactRequest.create")
                 }
             }
             
@@ -151,13 +151,13 @@ enum DogContactsRequest {
                         )
                         if original != createdContact {
                             HoundLogger.apiResponse.warning(
-                                "Created contact does not match original in DogContactsRequest.create\nOriginal:\n\(HoundLogger.describe(original))\nCreated:\n\(HoundLogger.describe(createdContact))"
+                                "Created contact does not match original in DogContactRequest.create\nOriginal:\n\(HoundLogger.describe(original))\nCreated:\n\(HoundLogger.describe(createdContact))"
                             )
                         }
                     }
                     else {
                         HoundLogger.apiResponse.warning(
-                            "Failed to find matching contact for created contact in DogContactsRequest.create\nCreated:\n\(HoundLogger.describe(createdContact))"
+                            "Failed to find matching contact for created contact in DogContactRequest.create\nCreated:\n\(HoundLogger.describe(createdContact))"
                         )
                     }
                     createdContacts.append(createdContact)
@@ -217,7 +217,7 @@ enum DogContactsRequest {
                     }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogContactsRequest.update")
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogContactRequest.update")
                 }
             }
             
@@ -236,13 +236,13 @@ enum DogContactsRequest {
                         )
                         if original != updatedContact {
                             HoundLogger.apiResponse.warning(
-                                "Updated contact does not match original in DogContactsRequest.update\nOriginal:\n\(HoundLogger.describe(original))\nUpdated:\n\(HoundLogger.describe(updatedContact))"
+                                "Updated contact does not match original in DogContactRequest.update\nOriginal:\n\(HoundLogger.describe(original))\nUpdated:\n\(HoundLogger.describe(updatedContact))"
                             )
                         }
                     }
                     else {
                         HoundLogger.apiResponse.warning(
-                            "Failed to find matching contact for updated contact in DogContactsRequest.update\nUpdated:\n\(HoundLogger.describe(updatedContact))"
+                            "Failed to find matching contact for updated contact in DogContactRequest.update\nUpdated:\n\(HoundLogger.describe(updatedContact))"
                         )
                     }
                     updatedContacts.append(updatedContact)

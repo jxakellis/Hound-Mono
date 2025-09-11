@@ -568,7 +568,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
                 }
             }
 
-            DogContactsRequest.delete(
+            DogContactRequest.delete(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
                 dogUUID: dogUUID,
@@ -932,7 +932,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         let contactsToCreate = currentContacts.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.contactId == nil }
 
         guard contactsToCreate.isEmpty else {
-            DogContactsRequest.create(
+            DogContactRequest.create(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
                 dogUUID: dogUUID,
@@ -961,7 +961,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
         let contactsToUpdate = currentContacts.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.contactId != nil }
 
         guard contactsToUpdate.isEmpty else {
-            DogContactsRequest.update(
+            DogContactRequest.update(
                 errorAlert: .automaticallyAlertForNone,
                 sourceFunction: .offlineModeManager,
                 dogUUID: dogUUID,
