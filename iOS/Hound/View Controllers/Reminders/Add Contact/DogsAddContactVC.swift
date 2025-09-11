@@ -201,7 +201,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         }
         
         saveButton.snp.makeConstraints { make in
-            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.height.equalTo(view.snp.width)
                 .multipliedBy(Constant.Constraint.Button.largeHeightMultiplier)
@@ -211,7 +211,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         }
 
         backButton.snp.makeConstraints { make in
-            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.height.equalTo(view.snp.width)
                 .multipliedBy(Constant.Constraint.Button.largeHeightMultiplier)

@@ -27,6 +27,70 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         label.lineBreakMode = .byWordWrapping
         return label
     }()
+
+    private let policyNumberLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.secondaryRegularLabel
+        label.textColor = .secondaryLabel
+        label.numberOfLines = 0
+        label.lineBreakMode = .byWordWrapping
+        label.isHidden = true
+        return label
+    }()
+
+    private let addressLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.secondaryRegularLabel
+        label.textColor = .secondaryLabel
+        label.numberOfLines = 0
+        label.lineBreakMode = .byWordWrapping
+        label.isHidden = true
+        return label
+    }()
+
+    private let phoneLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.secondaryRegularLabel
+        label.textColor = .secondaryLabel
+        label.numberOfLines = 0
+        label.lineBreakMode = .byWordWrapping
+        label.isHidden = true
+        return label
+    }()
+
+    private let emailLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.secondaryRegularLabel
+        label.textColor = .secondaryLabel
+        label.numberOfLines = 0
+        label.lineBreakMode = .byWordWrapping
+        label.isHidden = true
+        return label
+    }()
+
+    private let websiteLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.secondaryRegularLabel
+        label.textColor = .secondaryLabel
+        label.numberOfLines = 0
+        label.lineBreakMode = .byWordWrapping
+        label.isHidden = true
+        return label
+    }()
+
+    private lazy var labelStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .vertical
+        stack.alignment = .leading
+        stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
+        stack.addArrangedSubview(nameLabel)
+        stack.addArrangedSubview(policyNumberLabel)
+        stack.addArrangedSubview(addressLabel)
+        stack.addArrangedSubview(phoneLabel)
+        stack.addArrangedSubview(emailLabel)
+        stack.addArrangedSubview(websiteLabel)
+        return stack
+    }()
     
     private let chevronImageView: HoundImageView = {
         let imageView = HoundImageView()
@@ -41,7 +105,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         stack.axis = .horizontal
         stack.alignment = .center
         stack.spacing = Constant.Constraint.Spacing.contentIntraHori
-        stack.addArrangedSubview(nameLabel)
+        stack.addArrangedSubview(labelStack)
         stack.addArrangedSubview(chevronImageView)
         return stack
     }()
@@ -54,6 +118,51 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
     
     func setup(contact: DogContact) {
         nameLabel.text = contact.contactName
+        let contactType = DogContactType.find(contactTypeId: contact.contactTypeId)
+
+        if contactType.policyNumberEnabled, let policy = contact.contactPolicyNumber, !policy.isEmpty {
+            policyNumberLabel.text = "Policy #: \(policy)"
+            policyNumberLabel.isHidden = false
+        } else {
+            policyNumberLabel.isHidden = true
+        }
+
+        if contactType.addressEnabled {
+            var parts: [String] = []
+            if let a1 = contact.contactAddress1, !a1.isEmpty { parts.append(a1) }
+            if let a2 = contact.contactAddress2, !a2.isEmpty { parts.append(a2) }
+            var cityStateZip: [String] = []
+            if let city = contact.contactCity, !city.isEmpty { cityStateZip.append(city) }
+            if let state = contact.contactState, !state.isEmpty { cityStateZip.append(state) }
+            if let zip = contact.contactZip, !zip.isEmpty { cityStateZip.append(zip) }
+            if !cityStateZip.isEmpty { parts.append(cityStateZip.joined(separator: ", ")) }
+            let addressText = parts.joined(separator: ", ")
+            addressLabel.text = addressText
+            addressLabel.isHidden = addressText.isEmpty
+        } else {
+            addressLabel.isHidden = true
+        }
+
+        if contactType.phoneEnabled, let phone = contact.contactPhone, !phone.isEmpty {
+            phoneLabel.text = "Phone: \(phone)"
+            phoneLabel.isHidden = false
+        } else {
+            phoneLabel.isHidden = true
+        }
+
+        if contactType.emailEnabled, let email = contact.contactEmail, !email.isEmpty {
+            emailLabel.text = "Email: \(email)"
+            emailLabel.isHidden = false
+        } else {
+            emailLabel.isHidden = true
+        }
+
+        if contactType.websiteEnabled, let website = contact.contactWebsite, !website.isEmpty {
+            websiteLabel.text = "Website: \(website)"
+            websiteLabel.isHidden = false
+        } else {
+            websiteLabel.isHidden = true
+        }
     }
     
     // MARK: - Setup Elements
