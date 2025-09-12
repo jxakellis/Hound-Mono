@@ -14,6 +14,9 @@ final class InfoBubbleManager {
         case logDoubleTapToLike(familyMemberName: String)
         case remindersAddDog
         
+        // TODO add info bubble for live activity
+        // TODO add info bubble that appears if device has a dog with no info (e.g. no bday, sex, contacts, etc...) that tells them they can store info
+        
         var key: String {
             switch self {
             case .logDoubleTapToLike:

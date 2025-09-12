@@ -21,6 +21,11 @@
     
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll
+    
+- LIVE ACTIVITIES (similar to Pup-To-Date)
+    - Add live activities for tracking walks or other activities in real-time
+    - Show on lock screen and notification center
+      - Tap to stop and save duration as a log.
 
 ---
 
@@ -40,10 +45,6 @@
 - LOG ANALYTICS PAGE (like DogLog)
     - e.g. for the past 14 days for feed, you've had this many logs for each days
     - further, you could aggregate this data then bin it by hour, so over the past 14 days youve had x logs between 6-7am, x logs between 7-8am, etc.
-- LIVE ACTIVITIES (similar to Pup-To-Date)
-    - Add live activities for tracking walks or other activities in real-time
-    - Show on lock screen and notification center
-      - Tap to stop and save duration as a log.
 - TAGGING SYSTEM
     - Custom tags like #training or #meds for better filtering
     - Filter analytics and reminders by tag
