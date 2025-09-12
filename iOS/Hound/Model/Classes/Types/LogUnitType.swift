@@ -6,6 +6,8 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+// TODO add isUnitTemperature
+// TODO  of just saying "How many units", it should say "How far/What temperature/etc... for the appropiate unit (this assume that for a given log, all of the associated log unit types are of the same type, e.g. all mass, or all volume...), otherwise we just say "How many units"
 import UIKit
 
 final class LogUnitType: NSObject, Comparable, NSCoding {

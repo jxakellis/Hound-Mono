@@ -16,6 +16,7 @@ protocol DogsAddDogContactViewDelegate: AnyObject {
 
 final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate, UITextViewDelegate {
 
+    // TODO restructure this. 1. move microchip and notes to the main create/edit dog page. then rename "Profile" to "Contacts"
     // MARK: - Elements
 
     private let microchipHeaderLabel: HoundLabel = {
