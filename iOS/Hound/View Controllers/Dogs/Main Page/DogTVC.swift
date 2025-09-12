@@ -52,6 +52,7 @@ final class DogTVC: HoundTableViewCell {
         return imageView
     }()
 
+    // TODO add an info bubble for # contacts as well here
     private let dogTriggersLabel: HoundLabel = {
         let label = HoundLabel()
         label.backgroundColor = UIColor.systemBackground
