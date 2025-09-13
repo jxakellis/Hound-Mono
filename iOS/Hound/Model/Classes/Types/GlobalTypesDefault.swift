@@ -9,8 +9,6 @@
 import UIKit
 
 /**
- PROMPT
- 
  Update GlobalTypesDefault.swift (the iOS fallback) to be in sync with dump-types-developmentHound.sql (the server source).
  
  Task
