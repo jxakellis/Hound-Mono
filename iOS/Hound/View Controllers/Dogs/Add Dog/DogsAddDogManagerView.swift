@@ -34,11 +34,11 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
             }
         }
 
-        func title(reminderCount: Int, automationCount: Int) -> String {
+        func title(reminderCount: Int, automationCount: Int, contactCount: Int) -> String {
             switch self {
             case .reminders: return "Reminders (\(reminderCount))"
             case .automations: return "Automations (\(automationCount))"
-            case .contacts: return "Contacts"
+            case .contacts: return "Contacts (\(contactCount))"
             }
         }
     }
@@ -207,6 +207,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     weak var delegate: DogsAddDogManagerViewDelegate?
     private var reminderCount: Int = 0
     private var automationCount: Int = 0
+    private var contactCount: Int = 0
 
     private lazy var dropDownManager = HoundDropDownManager<DogsAddDogManagerDropDownType>(
         rootView: self,
@@ -261,12 +262,13 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         }
     }
 
-    func setup(delegate: DogsAddDogManagerViewDelegate, dogName: String?, dogIcon: UIImage?, dogBirthday: Date?, dogSex: String?, dogMicrochip: String?, dogNotes: String?, reminderCount: Int, automationCount: Int) {
+    func setup(delegate: DogsAddDogManagerViewDelegate, dogName: String?, dogIcon: UIImage?, dogBirthday: Date?, dogSex: String?, dogMicrochip: String?, dogNotes: String?, reminderCount: Int, automationCount: Int, contactCount: Int) {
         self.delegate = delegate
         dogNameTextField.text = dogName
         setDogIcon(dogIcon)
         self.reminderCount = reminderCount
         self.automationCount = automationCount
+        self.contactCount = contactCount
         self.dogBirthday = dogBirthday
         self.dogSex = dogSex
         self.dogMicrochip = dogMicrochip
@@ -288,9 +290,10 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         tableView.reloadData()
     }
 
-    func updateCounts(reminderCount: Int, automationCount: Int) {
+    func updateCounts(reminderCount: Int, automationCount: Int, contactCount: Int) {
         self.reminderCount = reminderCount
         self.automationCount = automationCount
+        self.contactCount = contactCount
         tableView.reloadData()
     }
 
@@ -323,7 +326,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         if let casted = cell as? DogsAddDogSectionTVC {
             casted.setup(
                 systemImageName: section.systemImageName,
-                title: section.title(reminderCount: reminderCount, automationCount: automationCount)
+                title: section.title(reminderCount: reminderCount, automationCount: automationCount, contactCount: contactCount)
             )
             casted.containerView.roundCorners(setCorners: .all)
         }
