@@ -419,7 +419,9 @@ final class LogsAddLogManagerView: HoundView,
     private lazy var liveActivityView: LogsLiveActivityView = {
         let view = LogsLiveActivityView()
         view.isHidden = true
-        view.onStop = {
+        view.onStop = { [weak self] in
+            guard let self = self else { return }
+            self.persistLiveActivityData()
             _ = LiveActivityManager.stop()
         }
         return view
@@ -621,7 +623,15 @@ final class LogsAddLogManagerView: HoundView,
     
     @objc private func didTouchUpInsideStartLiveActivity(_: Any) {
         guard let action = selectedLogAction, action.supportsEndDate else { return }
-        LiveActivityManager.start(logActionType: action)
+        LiveActivityManager.start(
+            logActionType: action,
+            dogUUIDs: selectedDogUUIDs,
+            logCustomActionName: logCustomActionNameTextField.text,
+            logUnitType: selectedLogUnitType,
+            logNumberOfLogUnits: LogUnitType.convertStringToDouble(logNumberOfLogUnits: logNumberOfLogUnitsTextField.text),
+            logAttributeOptionSelections: selectedOptionIdByAttributeTypeId,
+            logNote: logNoteTextView.text
+        )
         configureForLiveActivityIfNeeded()
     }
     
@@ -642,11 +652,23 @@ final class LogsAddLogManagerView: HoundView,
     }
     
     func applyLiveActivityData(_ data: LiveActivityManager.LiveActivityData) {
+        selectedDogUUIDs = data.dogUUIDs
+        selectedOptionIdByAttributeTypeId = data.logAttributeOptionSelections
         selectedLogAction = data.logActionType
+        logCustomActionNameTextField.text = data.logCustomActionName
+        selectedLogUnitType = data.logUnitType
+        if let num = data.logNumberOfLogUnits {
+            logNumberOfLogUnitsTextField.text = LogUnitType.readableRoundedNumUnits(logNumberOfLogUnits: num)
+        }
+        else {
+            logNumberOfLogUnitsTextField.text = nil
+        }
+        logNoteTextView.text = data.logNote
         selectedLogStartDate = data.startDate
         if let end = data.endDate {
             selectedLogEndDate = end
         }
+        updateDynamicUIElements()
     }
     
     private func toggleLiveActivityUI(isLive: Bool) {
@@ -659,6 +681,18 @@ final class LogsAddLogManagerView: HoundView,
         }
         remakeStartDateConstraints()
         remakeEndDateConstraints()
+    }
+
+    func persistLiveActivityData() {
+        guard LiveActivityManager.isActive else { return }
+        LiveActivityManager.update(
+            dogUUIDs: selectedDogUUIDs,
+            logCustomActionName: logCustomActionNameTextField.text,
+            logUnitType: selectedLogUnitType,
+            logNumberOfLogUnits: LogUnitType.convertStringToDouble(logNumberOfLogUnits: logNumberOfLogUnitsTextField.text),
+            logAttributeOptionSelections: selectedOptionIdByAttributeTypeId,
+            logNote: logNoteTextView.text
+        )
     }
     
     // MARK: - Properties

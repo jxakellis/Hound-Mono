@@ -29,11 +29,16 @@ import ActivityKit
 #endif
 
 enum LiveActivityManager {
-    // TODO BUG "Cannot find type 'HoundLiveActivityAttributes' in scope"
     struct LiveActivityData {
         let logActionType: LogActionType
         let startDate: Date
         var endDate: Date?
+        var dogUUIDs: [UUID]
+        var logCustomActionName: String?
+        var logUnitType: LogUnitType?
+        var logNumberOfLogUnits: Double?
+        var logAttributeOptionSelections: [Int: Int]
+        var logNote: String?
     }
 
     static let didStartNotification = Notification.Name("LiveActivityManagerDidStart")
@@ -50,10 +55,26 @@ enum LiveActivityManager {
 
     static var session: LiveActivityData? { current }
 
-    static func start(logActionType: LogActionType) {
+    static func start(logActionType: LogActionType,
+                      dogUUIDs: [UUID],
+                      logCustomActionName: String?,
+                      logUnitType: LogUnitType?,
+                      logNumberOfLogUnits: Double?,
+                      logAttributeOptionSelections: [Int: Int],
+                      logNote: String?) {
         guard current == nil else { return }
         let start = Date()
-        current = LiveActivityData(logActionType: logActionType, startDate: start, endDate: nil)
+        current = LiveActivityData(
+            logActionType: logActionType,
+            startDate: start,
+            endDate: nil,
+            dogUUIDs: dogUUIDs,
+            logCustomActionName: logCustomActionName,
+            logUnitType: logUnitType,
+            logNumberOfLogUnits: logNumberOfLogUnits,
+            logAttributeOptionSelections: logAttributeOptionSelections,
+            logNote: logNote
+        )
 
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
@@ -67,6 +88,22 @@ enum LiveActivityManager {
         #endif
 
         NotificationCenter.default.post(name: didStartNotification, object: nil)
+    }
+
+    static func update(dogUUIDs: [UUID],
+                       logCustomActionName: String?,
+                       logUnitType: LogUnitType?,
+                       logNumberOfLogUnits: Double?,
+                       logAttributeOptionSelections: [Int: Int],
+                       logNote: String?) {
+        guard var data = current else { return }
+        data.dogUUIDs = dogUUIDs
+        data.logCustomActionName = logCustomActionName
+        data.logUnitType = logUnitType
+        data.logNumberOfLogUnits = logNumberOfLogUnits
+        data.logAttributeOptionSelections = logAttributeOptionSelections
+        data.logNote = logNote
+        current = data
     }
 
     @discardableResult
