@@ -61,8 +61,8 @@ final class DogTVC: HoundTableViewCell {
         label.shouldInsetText = true
         label.shouldRoundCorners = true
         label.staticCornerRadius = nil
-        label.customTextInsets.top = Constant.Constraint.Spacing.contentIntraVert
-        label.customTextInsets.bottom = Constant.Constraint.Spacing.contentIntraVert
+        //        label.customTextInsets.top = Constant.Constraint.Spacing.contentIntraVert
+        //        label.customTextInsets.bottom = Constant.Constraint.Spacing.contentIntraVert
         
         return label
     }()
@@ -76,8 +76,8 @@ final class DogTVC: HoundTableViewCell {
         label.shouldInsetText = true
         label.shouldRoundCorners = true
         label.staticCornerRadius = nil
-        label.customTextInsets.top = Constant.Constraint.Spacing.contentIntraVert
-        label.customTextInsets.bottom = Constant.Constraint.Spacing.contentIntraVert
+        //        label.customTextInsets.top = Constant.Constraint.Spacing.contentIntraVert
+        //        label.customTextInsets.bottom = Constant.Constraint.Spacing.contentIntraVert
         
         return label
     }()
