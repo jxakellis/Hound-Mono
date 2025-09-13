@@ -10,8 +10,22 @@ import UIKit
 import SnapKit
 
 final class LogsLiveActivityView: HoundView {
-    
+
     // MARK: - Elements
+    private let logTypeLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+        label.textColor = .label
+        return label
+    }()
+
+    private let startTimeLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.secondaryRegularLabel
+        label.textColor = .secondaryLabel
+        return label
+    }()
+
     private let durationLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -28,13 +42,31 @@ final class LogsLiveActivityView: HoundView {
         button.addTarget(self, action: #selector(didTouchUpInsideStop), for: .touchUpInside)
         return button
     }()
+
+    private lazy var infoStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .horizontal
+        stack.spacing = Constant.Constraint.Spacing.contentTightIntraHori
+        stack.addArrangedSubview(startTimeLabel)
+        stack.addArrangedSubview(durationLabel)
+        stack.addArrangedSubview(stopButton)
+        return stack
+    }()
+
+    private lazy var containerStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .vertical
+        stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
+        stack.addArrangedSubview(logTypeLabel)
+        stack.addArrangedSubview(infoStack)
+        return stack
+    }()
     
     // MARK: - Properties
     
     private var timer: Timer?
     private var startDate: Date?
-    private var logActionType: LogActionType?
-    
+
     var onStop: (() -> Void)?
     
     // MARK: - Main
@@ -46,8 +78,12 @@ final class LogsLiveActivityView: HoundView {
     // MARK: - Setup
     
     func configure(logActionType: LogActionType, startDate: Date) {
-        self.logActionType = logActionType
         self.startDate = startDate
+        logTypeLabel.text = logActionType.readableValue
+        let formatter = DateFormatter()
+        formatter.dateStyle = .none
+        formatter.timeStyle = .short
+        startTimeLabel.text = formatter.string(from: startDate)
         startTimer()
     }
     
@@ -79,26 +115,22 @@ final class LogsLiveActivityView: HoundView {
     
     override func addSubViews() {
         super.addSubViews()
-        addSubview(durationLabel)
-        addSubview(stopButton)
+        addSubview(containerStack)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
-        durationLabel.snp.makeConstraints { make in
-            make.leading.top.bottom.equalToSuperview()
+
+        containerStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
         }
-        
+
         stopButton.snp.makeConstraints { make in
-            make.leading.equalTo(durationLabel.snp.trailing).offset(Constant.Constraint.Spacing.contentTightIntraHori)
-            make.trailing.equalToSuperview()
-            make.centerY.equalTo(durationLabel)
             make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
             make.width.equalTo(stopButton.snp.height)
         }
     }
+
     
-   
 }

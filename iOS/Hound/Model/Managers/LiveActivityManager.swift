@@ -56,8 +56,10 @@ enum LiveActivityManager {
 
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
-            // TODO BUG 'async' call in a function that does not support concurrency
-            activity?.end(dismissalPolicy: .immediate)
+            let endingActivity = activity
+            Task {
+                await endingActivity?.end(dismissalPolicy: .immediate)
+            }
             activity = nil
         }
         #endif
