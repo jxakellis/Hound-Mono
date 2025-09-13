@@ -157,11 +157,7 @@ final class TriggerFixedTimeComponents: NSObject, NSCoding, NSCopying {
         case 1: text += "next day"
         default: text += "\(triggerFixedTimeTypeAmount) days later"
         }
-        text += " @ \(String.convert(
-            hour: triggerFixedTimeHour,
-            minute: triggerFixedTimeMinute,
-            displayTimeZone: displayTimeZone
-        ))"
+        text += " @ \(String.convert(hour: triggerFixedTimeHour, minute: triggerFixedTimeMinute, displayTimeZone: displayTimeZone))"
         return text
     }
 
