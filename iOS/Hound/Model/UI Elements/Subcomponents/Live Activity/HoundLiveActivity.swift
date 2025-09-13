@@ -6,9 +6,12 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+#if canImport(WidgetKit) && !canImport(UIKit)
 import ActivityKit
 import SwiftUI
 import WidgetKit
+
+private let stopLiveActivityURL = URL(string: "hound://live-activity/stop")! // swiftlint:disable:this force_unwrapping
 
 @available(iOS 16.1, *)
 struct HoundLiveActivityLiveActivity: Widget {
@@ -27,7 +30,7 @@ struct HoundLiveActivityLiveActivity: Widget {
                     .monospacedDigit()
                     .font(.title)
                     .foregroundColor(.red)
-                Link(destination: Constant.Link.stopLiveActivity) {
+                Link(destination: stopLiveActivityURL) {
                     Image(systemName: "stop.fill")
                         .foregroundColor(.red)
                 }
@@ -59,3 +62,4 @@ struct HoundLiveActivityLiveActivity: Widget {
         }
     }
 }
+#endif

@@ -626,7 +626,11 @@ final class LogsAddLogManagerView: HoundView,
     }
     
     @objc private func didTouchUpInsideStartLiveActivity(_: Any) {
-        guard let action = selectedLogAction, action.supportsEndDate else { return }
+        guard let action = selectedLogAction, action.supportsEndDate else {
+            HoundLogger.general.error("LogsAddLogManagerView.didTouchUpInsideStartLiveActivity: log action missing or does not support end date")
+            return
+        }
+        HoundLogger.general.debug("LogsAddLogManagerView.didTouchUpInsideStartLiveActivity: starting live activity for action \(action.logActionTypeId)")
         LiveActivityManager.start(
             logActionType: action,
             dogUUIDs: selectedDogUUIDs,
@@ -638,19 +642,25 @@ final class LogsAddLogManagerView: HoundView,
         )
         configureForLiveActivityIfNeeded()
     }
-    
+
     @objc private func liveActivityDidStop(_ notification: Notification) {
-        guard let data = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData else { return }
+        guard let data = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData else {
+            HoundLogger.general.error("LogsAddLogManagerView.liveActivityDidStop: missing data")
+            return
+        }
+        HoundLogger.general.debug("LogsAddLogManagerView.liveActivityDidStop: applying live activity data")
         applyLiveActivityData(data)
         toggleLiveActivityUI(isLive: false)
     }
-    
+
     func configureForLiveActivityIfNeeded() {
         if let session = LiveActivityManager.session {
+            HoundLogger.general.debug("LogsAddLogManagerView.configureForLiveActivityIfNeeded: active session")
             applyLiveActivityData(session)
             toggleLiveActivityUI(isLive: true)
         }
         else {
+            HoundLogger.general.debug("LogsAddLogManagerView.configureForLiveActivityIfNeeded: no active session")
             toggleLiveActivityUI(isLive: false)
         }
     }
@@ -1677,6 +1687,7 @@ final class LogsAddLogManagerView: HoundView,
                 make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Button.smallHeightMultiplier).priority(.high)
                 make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
                 make.width.equalTo(liveActivityStartButton.snp.height)
+                make.centerY.equalTo(logStartDateLabel.snp.centerY)
             }
         }
         logStartDatePicker.snp.remakeConstraints { make in

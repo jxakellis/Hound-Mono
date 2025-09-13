@@ -90,22 +90,29 @@ final class LogsVC: HoundViewController,
     }
     
     @objc private func liveActivityDidStart(_: Notification) {
+        HoundLogger.general.debug("LogsVC.liveActivityDidStart")
         recordingIndicatorButton.isHidden = false
     }
-    
+
     @objc private func liveActivityDidStop(_ notification: Notification) {
+        HoundLogger.general.debug("LogsVC.liveActivityDidStop")
         recordingIndicatorButton.isHidden = true
         let data = (notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData)
             ?? LiveActivityManager.consumeLastCompletedSession()
         _ = LiveActivityManager.consumeLastCompletedSession()
-        guard let data else { return }
+        guard let data else {
+            HoundLogger.general.error("LogsVC.liveActivityDidStop: missing data")
+            return
+        }
         if let vc = logsAddLogViewController, vc.viewIfLoaded?.window != nil {
             return
         }
+        HoundLogger.general.debug("LogsVC.liveActivityDidStop: handling finished live activity")
         handleFinishedLiveActivity(data)
     }
 
     private func handleFinishedLiveActivity(_ data: LiveActivityManager.LiveActivityData) {
+        HoundLogger.general.debug("LogsVC.handleFinishedLiveActivity: presenting add log")
         if let vc = logsAddLogViewController, vc.viewIfLoaded?.window != nil {
             vc.prefill(liveActivityData: data)
         }
