@@ -72,11 +72,13 @@ final class LogsVC: HoundViewController,
         sortLogsButton.alpha = alpha
         filterLogsButton.alpha = alpha
         resetFilterAndSortButton.alpha = alpha
-
+        recordingIndicatorButton.alpha = alpha
+        
         addLogButton.isHidden = (addLogButton.alpha == 0.0) || dogManager.dogs.isEmpty
         sortLogsButton.isHidden = (sortLogsButton.alpha == 0.0) || !familyHasAtLeastOneLog
         updateFilterLogsButton()
         updateResetFilterAndSortButton()
+        recordingIndicatorButton.isHidden = (recordingIndicatorButton.alpha == 0.0) || !LiveActivityManager.isActive
     }
     
     func updateFilterLogsButton() {
@@ -85,6 +87,25 @@ final class LogsVC: HoundViewController,
     
     func updateResetFilterAndSortButton() {
         resetFilterAndSortButton.isHidden = (resetFilterAndSortButton.alpha == 0.0) || !familyHasAtLeastOneLog || (!logsTableViewController.logsFilter.hasActiveFilter && !logsTableViewController.logsSort.hasActiveSort)
+    }
+    
+    @objc private func liveActivityDidStart(_: Notification) {
+        recordingIndicatorButton.isHidden = false
+    }
+    
+    @objc private func liveActivityDidStop(_ notification: Notification) {
+        recordingIndicatorButton.isHidden = true
+        guard let data = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData else { return }
+        if let vc = logsAddLogViewController, vc.viewIfLoaded?.window != nil {
+            vc.prefill(liveActivityData: data)
+        }
+        else {
+            let vc = LogsAddLogVC()
+            logsAddLogViewController = vc
+            vc.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
+            vc.prefill(liveActivityData: data)
+            PresentationManager.enqueueViewController(vc)
+        }
     }
     
     // MARK: - LogsFilterDelegate
@@ -151,6 +172,22 @@ final class LogsVC: HoundViewController,
         }
         button.addAction(action, for: .touchUpInside)
         
+        return button
+    }()
+    
+    private lazy var recordingIndicatorButton: HoundButton = {
+        let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
+        button.setImage(UIImage(systemName: "record.circle"), for: .normal)
+        button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
+        button.isHidden = true
+        let action = UIAction { [weak self] _ in
+            guard let self = self else { return }
+            let vc = LogsAddLogVC()
+            self.logsAddLogViewController = vc
+            vc.setup(delegate: self, dogManager: self.dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
+            PresentationManager.enqueueViewController(vc)
+        }
+        button.addAction(action, for: .touchUpInside)
         return button
     }()
     
@@ -269,6 +306,10 @@ final class LogsVC: HoundViewController,
         eligibleForGlobalPresenter = true
         
         logsTableViewController.setup(delegate: self)
+        
+        recordingIndicatorButton.isHidden = !LiveActivityManager.isActive
+        NotificationCenter.default.addObserver(self, selector: #selector(liveActivityDidStart(_:)), name: LiveActivityManager.didStartNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(liveActivityDidStop(_:)), name: LiveActivityManager.didStopNotification, object: nil)
     }
     
     override func viewDidLayoutSubviews() {
@@ -279,7 +320,7 @@ final class LogsVC: HoundViewController,
             .filter { !$0.isHidden }
             .map { $0.convert($0.bounds, to: view).height }
             .max() ?? 0.0
-
+        
         let newTopInset = topButtonBottom // + Constant.Constraint.Spacing.absoluteVertInset
         let oldTopInset = logsTableViewController.tableView.contentInset.top
         
@@ -291,6 +332,10 @@ final class LogsVC: HoundViewController,
         }
         
         logsTableViewController.tableView.contentInset.bottom = Constant.Constraint.Spacing.absoluteVertInset
+    }
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
     
     // MARK: - Setup
@@ -314,7 +359,8 @@ final class LogsVC: HoundViewController,
         
         view.addSubview(noLogsRecordedLabel)
         view.addSubview(addLogButton)
-
+        view.addSubview(recordingIndicatorButton)
+        
         view.addSubview(resetFilterAndSortButton)
         view.addSubview(filterLogsButton)
         view.addSubview(sortLogsButton)
@@ -338,6 +384,15 @@ final class LogsVC: HoundViewController,
             addLogButton.createSquareAspectRatio(),
             addLogButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier, relativeToWidthOf: view),
             addLogButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight)
+        ])
+        
+        // recordingIndicatorButton
+        NSLayoutConstraint.activate([
+            recordingIndicatorButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
+            recordingIndicatorButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteCircleHoriInset),
+            recordingIndicatorButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            recordingIndicatorButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
+            recordingIndicatorButton.createSquareAspectRatio()
         ])
         
         // sortLogsButton

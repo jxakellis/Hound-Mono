@@ -187,14 +187,14 @@ final class LogsAddLogManagerView: HoundView,
                 }
             }
         }
-
+        
         // At the end of the function, update the text field's text to the updated text
         // and manually trigger any listeners since returning false prevents the normal
         // editingChanged control event from firing. Without this, dynamic UI elements
         // such as the logUnitLabel would not update when characters are added.
         logNumberOfLogUnitsTextField.text = updatedText
         didUpdateLogNumberOfLogUnits()
-
+        
         // Return false because we manually set the text field's text
         return false
     }
@@ -204,7 +204,7 @@ final class LogsAddLogManagerView: HoundView,
     func textViewDidBeginEditing(_ textView: UITextView) {
         delegate?.scrollDescendantViewToVisibleIfNeeded(textView)
     }
-
+    
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
         let currentText = textView.text ?? ""
         guard let stringRange = Range(range, in: currentText) else { return false }
@@ -379,9 +379,26 @@ final class LogsAddLogManagerView: HoundView,
         return datePicker
     }()
     
+    private lazy var liveActivityStartButton: HoundButton = {
+        let button = HoundButton(huggingPriority: 250, compressionResistancePriority: 250)
+        button.setImage(UIImage(systemName: "stopwatch"), for: .normal)
+        button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
+        button.addTarget(self, action: #selector(didTouchUpInsideStartLiveActivity), for: .touchUpInside)
+        return button
+    }()
+    
+    private lazy var logStartDateRowStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .horizontal
+        stack.spacing = Constant.Constraint.Spacing.contentTightIntraHori
+        stack.addArrangedSubview(logStartDateLabel)
+        stack.addArrangedSubview(liveActivityStartButton)
+        return stack
+    }()
+    
     private lazy var nestedLogStartDateStack: HoundStackView = {
         let stack = HoundStackView()
-        stack.addArrangedSubview(logStartDateLabel)
+        stack.addArrangedSubview(logStartDateRowStack)
         stack.addArrangedSubview(logStartDatePicker)
         stack.axis = .vertical
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
@@ -395,6 +412,17 @@ final class LogsAddLogManagerView: HoundView,
         stack.axis = .vertical
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
+    }()
+    
+    // MARK: liveActivity
+    
+    private lazy var liveActivityView: LogsLiveActivityView = {
+        let view = LogsLiveActivityView()
+        view.isHidden = true
+        view.onStop = {
+            _ = LiveActivityManager.stop()
+        }
+        return view
     }()
     
     // MARK: logEndDate
@@ -462,15 +490,15 @@ final class LogsAddLogManagerView: HoundView,
         textField.delegate = self
         textField.applyStyle(.borderThinGray)
         textField.placeholder = "0" + (Locale.current.decimalSeparator ?? ".") + "0"
-
+        
         textField.textAlignment = .center
         textField.keyboardType = .decimalPad
-
+        
         textField.addTarget(self, action: #selector(didUpdateLogNumberOfLogUnits), for: .editingChanged)
-
+        
         textField.autocapitalizationType = .none
         textField.textContentType = .none
-
+        
         return textField
     }()
     
@@ -557,6 +585,7 @@ final class LogsAddLogManagerView: HoundView,
         stack.addArrangedSubview(logCustomActionNameStack)
         stack.addArrangedSubview(logStartDateStack)
         stack.addArrangedSubview(logEndDateStack)
+        stack.addArrangedSubview(liveActivityView)
         stack.addArrangedSubview(logAttributesStack)
         stack.addArrangedSubview(logUnitStack)
         stack.addArrangedSubview(logNoteStack)
@@ -588,6 +617,48 @@ final class LogsAddLogManagerView: HoundView,
         // (e.g. no number but "pills" then the user enters 1 so "pills" should become "pill").
         // So by setting logUnitTypeSelected it updates logUnitLabel.
         updateDynamicUIElements()
+    }
+    
+    @objc private func didTouchUpInsideStartLiveActivity(_: Any) {
+        guard let action = selectedLogAction, action.supportsEndDate else { return }
+        LiveActivityManager.start(logActionType: action)
+        configureForLiveActivityIfNeeded()
+    }
+    
+    @objc private func liveActivityDidStop(_ notification: Notification) {
+        guard let data = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData else { return }
+        applyLiveActivityData(data)
+        toggleLiveActivityUI(isLive: false)
+    }
+    
+    func configureForLiveActivityIfNeeded() {
+        if let session = LiveActivityManager.session {
+            applyLiveActivityData(session)
+            toggleLiveActivityUI(isLive: true)
+        }
+        else {
+            toggleLiveActivityUI(isLive: false)
+        }
+    }
+    
+    func applyLiveActivityData(_ data: LiveActivityManager.LiveActivityData) {
+        selectedLogAction = data.logActionType
+        selectedLogStartDate = data.startDate
+        if let end = data.endDate {
+            selectedLogEndDate = end
+        }
+    }
+    
+    private func toggleLiveActivityUI(isLive: Bool) {
+        logStartDateStack.isHidden = isLive
+        logEndDateStack.isHidden = isLive
+        liveActivityView.isHidden = !isLive
+        liveActivityStartButton.isHidden = !(selectedLogAction?.supportsEndDate ?? false) || isLive
+        if isLive, let session = LiveActivityManager.session {
+            liveActivityView.configure(logActionType: session.logActionType, startDate: session.startDate)
+        }
+        remakeStartDateConstraints()
+        remakeEndDateConstraints()
     }
     
     // MARK: - Properties
@@ -759,6 +830,8 @@ final class LogsAddLogManagerView: HoundView,
                 isShowingLogEndDatePicker = false
             }
             
+            liveActivityStartButton.isHidden = !(selectedLogAction?.supportsEndDate ?? false) || LiveActivityManager.isActive
+            
             rebuildLogAttributesUI()
             updateDynamicUIElements()
         }
@@ -845,6 +918,12 @@ final class LogsAddLogManagerView: HoundView,
     
     private var didAutoOpenInitialDropdown = false
     
+    // MARK: - Main
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+    
     // MARK: - Setup
     
     func setup(
@@ -857,6 +936,8 @@ final class LogsAddLogManagerView: HoundView,
         self.dogManager = dogManager
         self.logToUpdate = logToUpdate
         initialLog = logToUpdate?.copy() as? Log
+        
+        NotificationCenter.default.addObserver(self, selector: #selector(liveActivityDidStop(_:)), name: LiveActivityManager.didStopNotification, object: nil)
         
         if let dogUUIDToUpdate = dogUUIDToUpdate {
             selectedDogUUIDs = [dogUUIDToUpdate]
@@ -1026,12 +1107,12 @@ final class LogsAddLogManagerView: HoundView,
         )
         logUnitLabel.isEnabled = selectedLogAction != nil
         logNumberOfLogUnitsTextField.isEnabled = selectedLogAction != nil
-
+        
         logUnitHeaderLabel.text = {
             guard let units = selectedLogAction?.associatedLogUnitTypes, !units.isEmpty else {
                 return "How many?"
             }
-
+            
             if units.allSatisfy({ $0.isUnitMass }) {
                 return "How much?"
             }
@@ -1046,7 +1127,7 @@ final class LogsAddLogManagerView: HoundView,
             }
             return "How many?"
         }()
-
+        
         let logUnitIsHidden = selectedLogAction != nil && (selectedLogAction?.associatedLogUnitTypes.isEmpty ?? true)
         if logUnitStack.isHidden != logUnitIsHidden {
             logUnitStack.isHidden = logUnitIsHidden
@@ -1543,6 +1624,13 @@ final class LogsAddLogManagerView: HoundView,
             if !logStartDateLabel.isHidden, !logStartDateStack.isHidden {
                 make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            }
+        }
+        liveActivityStartButton.snp.remakeConstraints { make in
+            if !liveActivityStartButton.isHidden, !logStartDateStack.isHidden {
+                make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.width.equalTo(liveActivityStartButton.snp.height)
             }
         }
         logStartDatePicker.snp.remakeConstraints { make in

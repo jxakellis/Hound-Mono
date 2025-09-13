@@ -19,13 +19,13 @@ final class HoundSizeDebugView: UIView {
     /// If true, all overlays are permanently disabled and will never reappear.
     private static var permanentlyDisabled = true
 
-    // MARK: - Shared state
+    // MARK: - Shared State
 
     private static let overlays = NSHashTable<HoundSizeDebugView>.weakObjects()
     private static var highlightsVisible = false
     private static var highlightBoxes: [UIView] = []
 
-    // MARK: - Init & teardown
+    // MARK: - Main
 
     init(measuring view: UIView) {
         super.init(frame: .zero)

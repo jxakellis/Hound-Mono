@@ -32,6 +32,8 @@ final class TimeZoneMonitor {
             NotificationCenter.default.removeObserver(systemObserver)
         }
     }
+    
+    // MARK: - Functions
 
     private func systemTimeZoneDidChange() {
         updateDeviceTimeZoneOnServer()

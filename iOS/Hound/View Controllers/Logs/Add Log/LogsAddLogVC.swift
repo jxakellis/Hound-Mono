@@ -71,15 +71,21 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
     }()
     
     @objc private func didTouchUpInsideBack(_: Any) {
+        if LiveActivityManager.isActive {
+            dismiss(animated: true)
+            return
+        }
         guard logsAddLogManagerView.didUpdateInitialValues else {
             dismiss(animated: true)
             return
         }
-        
         presentUnsavedChangesAlert()
     }
     
     @objc private func didTouchUpInsideSaveLog(_: Any) {
+        if LiveActivityManager.isActive, let data = LiveActivityManager.stop() {
+            logsAddLogManagerView.applyLiveActivityData(data)
+        }
         let newLog = logsAddLogManagerView.constructLog(showErrorIfFailed: true)
         
         guard let newLog = newLog else {
@@ -173,20 +179,20 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         let saveButtonTop = saveLogButton.convert(saveLogButton.bounds, to: view).minY
         let backButtonTop = backButton.convert(backButton.bounds, to: view).minY
         let buttonTop = min(saveButtonTop, backButtonTop)
-
+        
         let distanceFromBottom = view.bounds.height - buttonTop
-
+        
         return distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
     }
-
+    
     private var didAskManagerToOpenInitialDropdown = false
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-
+        
         if !didAskManagerToOpenInitialDropdown {
             view.layoutIfNeeded()
             logsAddLogManagerView.layoutIfNeeded()
-
+            
             logsAddLogManagerView.maybeAutoOpenInitialDropdownIfNeeded()
             didAskManagerToOpenInitialDropdown = true
         }
@@ -213,12 +219,19 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         }
         
         logsAddLogManagerView.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: dogUUIDToUpdate, logToUpdate: logToUpdate)
+        logsAddLogManagerView.configureForLiveActivityIfNeeded()
     }
     
     /// Prefill the add log view controller with initial values when logging from an alarm.
     func prefill(reminderUUID: UUID, dogUUID: UUID, logActionType: LogActionType, logStartDate: Date) {
         loadViewIfNeeded()
         logsAddLogManagerView.prefill(reminderUUID: reminderUUID, dogUUID: dogUUID, logActionType: logActionType, logStartDate: logStartDate)
+    }
+    
+    func prefill(liveActivityData: LiveActivityManager.LiveActivityData) {
+        loadViewIfNeeded()
+        logsAddLogManagerView.applyLiveActivityData(liveActivityData)
+        logsAddLogManagerView.configureForLiveActivityIfNeeded()
     }
     
     // MARK: - Drop Down Handling
