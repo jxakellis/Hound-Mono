@@ -379,6 +379,7 @@ final class LogsAddLogManagerView: HoundView,
         return datePicker
     }()
     
+    // TODO BUG when liveActivityStartButton first appears, its size seems to be completely unconstrained. it grows to almost 300 px tall and is massive / takes up half the width of the screen. find and fix this
     private lazy var liveActivityStartButton: HoundButton = {
         let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
         button.setImage(UIImage(systemName: "stopwatch"), for: .normal)
