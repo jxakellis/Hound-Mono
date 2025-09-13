@@ -268,7 +268,7 @@ extension GlobalTypes {
             DogContactType(contactTypeId: 3, internalValue: "groomer", readableValue: "Groomer", emoji: "💈", sortOrder: 15, policyNumberEnabled: false, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: true, notesEnabled: true),
             DogContactType(contactTypeId: 4, internalValue: "sitter", readableValue: "Sitter", emoji: "🛋️", sortOrder: 20, policyNumberEnabled: false, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: false, notesEnabled: true),
             DogContactType(contactTypeId: 5, internalValue: "walker", readableValue: "Walker", emoji: "🦮", sortOrder: 25, policyNumberEnabled: false, addressEnabled: false, phoneEnabled: true, emailEnabled: true, websiteEnabled: false, notesEnabled: true),
-            DogContactType(contactTypeId: 6, internalValue: "other", readableValue: "Other", emoji: "📁", sortOrder: 30, policyNumberEnabled: true, addressEnabled: true, phoneEnabled: false, emailEnabled: true, websiteEnabled: false, notesEnabled: true)
+            DogContactType(contactTypeId: 6, internalValue: "other", readableValue: "Other", emoji: "📁", sortOrder: 30, policyNumberEnabled: false, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: false, notesEnabled: true)
         ]
         return GlobalTypes(
             logActionTypes: logActionTypes,
