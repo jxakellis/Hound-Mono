@@ -55,7 +55,7 @@ final class DogTVC: HoundTableViewCell {
     private let dogTriggersLabel: HoundLabel = {
         let label = HoundLabel()
         label.backgroundColor = UIColor.systemBackground
-        label.font = Constant.Visual.Font.emphasizedTertiaryRegularLabel
+        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         label.textColor = UIColor.label
         
         label.shouldInsetText = true
@@ -67,7 +67,7 @@ final class DogTVC: HoundTableViewCell {
     private let dogContactsLabel: HoundLabel = {
         let label = HoundLabel()
         label.backgroundColor = UIColor.systemBackground
-        label.font = Constant.Visual.Font.emphasizedTertiaryRegularLabel
+        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         label.textColor = UIColor.label
         
         label.shouldInsetText = true

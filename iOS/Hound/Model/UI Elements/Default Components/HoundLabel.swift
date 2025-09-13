@@ -107,7 +107,17 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
 
     override func textRect(forBounds bounds: CGRect, limitedToNumberOfLines numberOfLines: Int) -> CGRect {
         let insetBounds = bounds.inset(by: textInsets)
-        let textRect = super.textRect(forBounds: insetBounds, limitedToNumberOfLines: numberOfLines)
+        let textRect: CGRect
+        if let attributedText {
+            textRect = attributedText.boundingRect(
+                with: insetBounds.size,
+                options: .usesLineFragmentOrigin,
+                context: nil
+            )
+        }
+        else {
+            textRect = super.textRect(forBounds: insetBounds, limitedToNumberOfLines: numberOfLines)
+        }
         return CGRect(
             x: textRect.origin.x - textInsets.left,
             y: textRect.origin.y - textInsets.top,
@@ -117,7 +127,17 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
     }
 
     override var intrinsicContentSize: CGSize {
-        let size = super.intrinsicContentSize
+        let size: CGSize
+        if let attributedText {
+            size = attributedText.boundingRect(
+                with: CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude),
+                options: .usesLineFragmentOrigin,
+                context: nil
+            ).size
+        }
+        else {
+            size = super.intrinsicContentSize
+        }
         return CGSize(width: size.width + textInsets.left + textInsets.right,
                       height: size.height + textInsets.top + textInsets.bottom)
     }
