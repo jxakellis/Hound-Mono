@@ -189,7 +189,7 @@ final class MonthlyComponentsTests: XCTestCase {
             return
         }
         let (d, h, m) = est.convert(day: 15, hour: 22, minute: 45, to: pst, referenceDate: next)
-        let expected = "Every \(d)\(d.daySuffix()) at \(String.convert(hour: h, minute: m))"
+        let expected = "Every \(d)\(d.daySuffix()) at \(String.convert(hour: h, minute: m, displayTimeZone: pst))"
         XCTAssertEqual(comp.readableRecurrence(reminderExecutionBasis: basis, reminderTimeZone: est, displayTimeZone: pst), expected)
     }
 

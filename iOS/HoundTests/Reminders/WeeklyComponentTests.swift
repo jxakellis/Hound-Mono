@@ -127,8 +127,12 @@ final class WeeklyComponentsTests: XCTestCase {
         let basis = TestHelper.date("2024-07-01T00:00:00Z")
         let rec = comp.readableRecurrance(reminderExecutionBasis: basis, reminderTimeZone: pst, displayTimeZone: utc)
         let days = pst.convert(weekdays: [.monday, .wednesday], hour: 9, minute: 0, to: utc, referenceDate: basis)
-        let time = String.convert(hour: pst.convert(hour: 9, minute: 0, to: utc, referenceDate: basis).hour,
-                                  minute: pst.convert(hour: 9, minute: 0, to: utc, referenceDate: basis).minute)
+        let converted = pst.convert(hour: 9, minute: 0, to: utc, referenceDate: basis)
+        let time = String.convert(
+            hour: converted.hour,
+            minute: converted.minute,
+            displayTimeZone: utc
+        )
         let daysString = days.count > 1 ? days.sorted().map { $0.shortAbbreviation }.joined(separator: ", ") : days.first!.longName
         let expected = "\(daysString) at \(time)"
         XCTAssertEqual(rec, expected)

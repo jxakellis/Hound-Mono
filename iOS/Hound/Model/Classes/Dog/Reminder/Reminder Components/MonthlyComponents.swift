@@ -133,7 +133,7 @@ final class MonthlyComponents: NSObject, NSCoding, NSCopying {
             referenceDate: referenceDate ?? reminderExecutionBasis
         )
 
-        return "Every \(day)\(day.daySuffix()) at \(String.convert(hour: hour, minute: minute))"
+        return "Every \(day)\(day.daySuffix()) at \(String.convert(hour: hour, minute: minute, displayTimeZone: displayTimeZone ?? reminderTimeZone))"
     }
 
     // MARK: - Mutation

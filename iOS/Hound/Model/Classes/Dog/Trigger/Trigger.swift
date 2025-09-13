@@ -432,12 +432,12 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         triggerActivations.sort()
     }
     
-    func readableTime() -> String {
+    func readableTime(displayTimeZone: TimeZone = UserConfiguration.timeZone) -> String {
         switch triggerType {
         case .timeDelay:
             return timeDelayComponents.readableTime()
         case .fixedTime:
-            return fixedTimeComponents.readableTime()
+            return fixedTimeComponents.readableTime(displayTimeZone: displayTimeZone)
         }
     }
     

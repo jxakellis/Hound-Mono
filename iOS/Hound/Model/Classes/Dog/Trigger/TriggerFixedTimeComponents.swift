@@ -150,14 +150,18 @@ final class TriggerFixedTimeComponents: NSObject, NSCoding, NSCopying {
 
     // MARK: - Functions
 
-    func readableTime() -> String {
+    func readableTime(displayTimeZone: TimeZone = UserConfiguration.timeZone) -> String {
         var text = ""
         switch triggerFixedTimeTypeAmount {
         case 0: text += "same day"
         case 1: text += "next day"
         default: text += "\(triggerFixedTimeTypeAmount) days later"
         }
-        text += " @ \(String.convert(hour: triggerFixedTimeHour, minute: triggerFixedTimeMinute))"
+        text += " @ \(String.convert(
+            hour: triggerFixedTimeHour,
+            minute: triggerFixedTimeMinute,
+            displayTimeZone: displayTimeZone
+        ))"
         return text
     }
 

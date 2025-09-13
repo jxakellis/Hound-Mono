@@ -9,7 +9,7 @@
 import UIKit
 
 extension String {
-    static func convert(hour: Int, minute: Int) -> String {
+    static func convert(hour: Int, minute: Int, displayTimeZone: TimeZone = UserConfiguration.timeZone) -> String {
         // Build a date with the hour/minute (date is arbitrary, e.g., Jan 1, 2000)
         var components = DateComponents()
         components.year = 2000
@@ -17,12 +17,13 @@ extension String {
         components.day = 1
         components.hour = hour
         components.minute = minute
-        // leave as Calendar.curent. we already have the hour and minute, just need it in a readable time
-        guard let date = Calendar.current.date(from: components) else {
+        // Create the date in the display TZ so formatting aligns regardless of device settings
+        let calendar = Calendar.fromZone(displayTimeZone)
+        guard let date = calendar.date(from: components) else {
             return "\(hour):\(String(format: "%02d", minute))"
         }
 
-        return date.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: UserConfiguration.timeZone)
+        return date.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: displayTimeZone)
     }
 
     /// Only works if the label it is being used on has a single line of text OR has its paragraphs predefined with \n (s).

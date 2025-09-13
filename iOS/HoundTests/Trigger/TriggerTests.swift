@@ -297,13 +297,13 @@ final class TriggerTests: XCTestCase {
     func testReadableTimeOutputs() {
         let td = Trigger(triggerType: .timeDelay,
                          triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 3600))
-        XCTAssertEqual(td.readableTime(), "1h later")
+        XCTAssertEqual(td.readableTime(displayTimeZone: TestHelper.utc), "1h later")
         let ft = Trigger(triggerType: .fixedTime,
                          triggerFixedTimeComponents: TriggerFixedTimeComponents(
                              triggerFixedTimeTypeAmount: 1,
                              triggerFixedTimeHour: 7,
                              triggerFixedTimeMinute: 30
                          ))
-        XCTAssertEqual(ft.readableTime().normalizeSpaces(), "next day @ 7:30 AM")
+        XCTAssertEqual(ft.readableTime(displayTimeZone: TestHelper.utc).normalizeSpaces(), "next day @ 7:30 AM")
     }
 }

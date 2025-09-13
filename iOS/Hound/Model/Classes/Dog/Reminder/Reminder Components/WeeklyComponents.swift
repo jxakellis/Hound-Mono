@@ -278,8 +278,17 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
             reminderTimeZone: reminderTimeZone
         )
 
-        let (hour, minute) = reminderTimeZone.convert(hour: zonedHour, minute: zonedMinute, to: displayTimeZone ?? reminderTimeZone, referenceDate: referenceDate ?? reminderExecutionBasis)
-        return String.convert(hour: hour, minute: minute)
+        let (hour, minute) = reminderTimeZone.convert(
+            hour: zonedHour,
+            minute: zonedMinute,
+            to: displayTimeZone ?? reminderTimeZone,
+            referenceDate: referenceDate ?? reminderExecutionBasis
+        )
+        return String.convert(
+            hour: hour,
+            minute: minute,
+            displayTimeZone: displayTimeZone ?? reminderTimeZone
+        )
     }
 
     func readableRecurrance(reminderExecutionBasis: Date, reminderTimeZone: TimeZone, displayTimeZone: TimeZone? = nil) -> String {
