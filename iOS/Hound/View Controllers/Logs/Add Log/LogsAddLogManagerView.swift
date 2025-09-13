@@ -381,7 +381,7 @@ final class LogsAddLogManagerView: HoundView,
     
     private lazy var liveActivityStartButton: HoundButton = {
         let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
-        button.setImage(UIImage(systemName: "stopwatch"), for: .normal)
+        button.setImage(UIImage(systemName: "stopwatch.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .clear))
         button.addTarget(self, action: #selector(didTouchUpInsideStartLiveActivity), for: .touchUpInside)
         return button

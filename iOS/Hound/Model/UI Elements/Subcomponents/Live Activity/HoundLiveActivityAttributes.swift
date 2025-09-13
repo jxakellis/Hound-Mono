@@ -7,8 +7,8 @@
 //
 
 #if canImport(ActivityKit)
-import Foundation
 import ActivityKit
+import Foundation
 
 @available(iOS 16.1, *)
 struct HoundLiveActivityAttributes: ActivityAttributes {

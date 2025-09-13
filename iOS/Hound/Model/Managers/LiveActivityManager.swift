@@ -52,19 +52,11 @@ enum LiveActivityManager {
                       logNumberOfLogUnits: Double?,
                       logAttributeOptionSelections: [Int: Int],
                       logNote: String?) {
-        guard current == nil else { return }
+        guard current == nil else {
+            HoundLogger.general.error("LiveActivityManager.start: activity already active")
+            return
+        }
         let start = Date()
-        current = LiveActivityData(
-            logActionType: logActionType,
-            startDate: start,
-            endDate: nil,
-            dogUUIDs: dogUUIDs,
-            logCustomActionName: logCustomActionName,
-            logUnitType: logUnitType,
-            logNumberOfLogUnits: logNumberOfLogUnits,
-            logAttributeOptionSelections: logAttributeOptionSelections,
-            logNote: logNote
-        )
 
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
@@ -84,12 +76,33 @@ enum LiveActivityManager {
                     attributes: attributes,
                     contentState: content
                 )
+                HoundLogger.general.debug("LiveActivityManager.start: started activity")
             }
             catch {
                 HoundLogger.general.error("LiveActivityManager.start: failed to start activity: \(error.localizedDescription)")
+                return
             }
         }
+        else {
+            HoundLogger.general.error("LiveActivityManager.start: ActivityKit unavailable")
+            return
+        }
+        #else
+        HoundLogger.general.error("LiveActivityManager.start: ActivityKit unavailable")
+        return
         #endif
+
+        current = LiveActivityData(
+            logActionType: logActionType,
+            startDate: start,
+            endDate: nil,
+            dogUUIDs: dogUUIDs,
+            logCustomActionName: logCustomActionName,
+            logUnitType: logUnitType,
+            logNumberOfLogUnits: logNumberOfLogUnits,
+            logAttributeOptionSelections: logAttributeOptionSelections,
+            logNote: logNote
+        )
 
         NotificationCenter.default.post(name: didStartNotification, object: nil)
     }
@@ -100,7 +113,10 @@ enum LiveActivityManager {
                        logNumberOfLogUnits: Double?,
                        logAttributeOptionSelections: [Int: Int],
                        logNote: String?) {
-        guard var data = current else { return }
+        guard var data = current else {
+            HoundLogger.general.error("LiveActivityManager.update: no active session")
+            return
+        }
         data.dogUUIDs = dogUUIDs
         data.logCustomActionName = logCustomActionName
         data.logUnitType = logUnitType
@@ -112,7 +128,10 @@ enum LiveActivityManager {
 
     @discardableResult
     static func stop() -> LiveActivityData? {
-        guard var data = current else { return nil }
+        guard var data = current else {
+            HoundLogger.general.error("LiveActivityManager.stop: no active session")
+            return nil
+        }
         data.endDate = Date()
 
         #if canImport(ActivityKit)
@@ -128,6 +147,7 @@ enum LiveActivityManager {
         current = nil
         lastCompleted = data
         NotificationCenter.default.post(name: didStopNotification, object: nil, userInfo: ["data": data])
+        HoundLogger.general.debug("LiveActivityManager.stop: activity stopped")
         return data
     }
 }
