@@ -10,22 +10,6 @@ import UIKit
 
 #if canImport(ActivityKit)
 import ActivityKit
-
-@available(iOS 16.1, *)
-struct HoundLiveActivityAttributes: ActivityAttributes {
-    struct ActivityContentState: Codable, Hashable {
-        let startDate: Date
-    }
-
-    typealias ContentState = ActivityContentState
-
-    let logActionTypeId: Int
-    let logActionTypeName: String
-}
-#endif
-
-#if canImport(ActivityKit)
-import ActivityKit
 #endif
 
 enum LiveActivityManager {

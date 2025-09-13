@@ -99,6 +99,9 @@ final class LogsVC: HoundViewController,
             ?? LiveActivityManager.consumeLastCompletedSession()
         _ = LiveActivityManager.consumeLastCompletedSession()
         guard let data else { return }
+        if let vc = logsAddLogViewController, vc.viewIfLoaded?.window != nil {
+            return
+        }
         handleFinishedLiveActivity(data)
     }
 

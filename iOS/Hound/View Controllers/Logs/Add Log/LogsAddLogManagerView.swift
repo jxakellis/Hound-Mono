@@ -379,7 +379,6 @@ final class LogsAddLogManagerView: HoundView,
         return datePicker
     }()
     
-    // TODO BUG when liveActivityStartButton first appears, its size seems to be completely unconstrained. it grows to almost 300 px tall and is massive / takes up half the width of the screen. find and fix this
     private lazy var liveActivityStartButton: HoundButton = {
         let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
         button.setImage(UIImage(systemName: "stopwatch"), for: .normal)
@@ -409,8 +408,6 @@ final class LogsAddLogManagerView: HoundView,
     
     private lazy var liveActivityView: LogsLiveActivityView = {
         let view = LogsLiveActivityView()
-        // TODO BUG if the log live activity is stopped externally, then it should of course open a new LogsAddLogVC and populate iot with the info
-        // however, if the create log menu is already opened and its stopped, it shouldnt open a new create log menu. instead it should just take the current one and populate it with the appropiate start/end date (not overwriting other fields as they couldve been updated since the live activity started, normally this isnt an issue since the logs addlogvc is closed and the fields are saved but in this case th logsaddlogvc was never closed and the fields couldve been updated
         view.isHidden = true
         view.onStop = { [weak self] in
             guard let self = self else { return }
@@ -639,7 +636,8 @@ final class LogsAddLogManagerView: HoundView,
     
     @objc private func liveActivityDidStop(_ notification: Notification) {
         guard let data = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData else { return }
-        applyLiveActivityData(data)
+        selectedLogStartDate = data.startDate
+        selectedLogEndDate = data.endDate
         toggleLiveActivityUI(isLive: false)
     }
     
@@ -867,7 +865,8 @@ final class LogsAddLogManagerView: HoundView,
             }
             
             liveActivityStartButton.isHidden = !(selectedLogAction?.supportsEndDate ?? false) || LiveActivityManager.isActive
-            
+            remakeStartDateConstraints()
+
             rebuildLogAttributesUI()
             updateDynamicUIElements()
         }
