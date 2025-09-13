@@ -1027,7 +1027,27 @@ final class LogsAddLogManagerView: HoundView,
         )
         logUnitLabel.isEnabled = selectedLogAction != nil
         logNumberOfLogUnitsTextField.isEnabled = selectedLogAction != nil
-        
+
+        logUnitHeaderLabel.text = {
+            guard let units = selectedLogAction?.associatedLogUnitTypes, !units.isEmpty else {
+                return "How many units?"
+            }
+
+            if units.allSatisfy({ $0.isUnitMass }) {
+                return "How much?"
+            }
+            if units.allSatisfy({ $0.isUnitVolume }) {
+                return "How much?"
+            }
+            if units.allSatisfy({ $0.isUnitLength }) {
+                return "How far?"
+            }
+            if units.allSatisfy({ $0.isUnitTemperature }) {
+                return "What temperature?"
+            }
+            return "How many units?"
+        }()
+
         let logUnitIsHidden = selectedLogAction != nil && (selectedLogAction?.associatedLogUnitTypes.isEmpty ?? true)
         if logUnitStack.isHidden != logUnitIsHidden {
             logUnitStack.isHidden = logUnitIsHidden

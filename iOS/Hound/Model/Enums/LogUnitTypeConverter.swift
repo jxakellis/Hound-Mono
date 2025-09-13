@@ -31,7 +31,7 @@ enum LogUnitTypeConverter {
         else if logUnitType.isUnitLength, let unit = UnitLength.from(symbol: logUnitType.unitSymbol) {
             return convertUnitLength(measurement: Measurement(value: numberOfLogUnits, unit: unit), toTargetSystem: toTargetSystem)
         }
-        else if let unit = UnitTemperature.from(symbol: logUnitType.unitSymbol) {
+        else if logUnitType.isUnitTemperature, let unit = UnitTemperature.from(symbol: logUnitType.unitSymbol) {
             return convertUnitTemperature(
                 logUnitType: logUnitType,
                 measurement: Measurement(value: numberOfLogUnits, unit: unit),

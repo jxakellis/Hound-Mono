@@ -6,8 +6,6 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-// TODO add isUnitTemperature
-// TODO  of just saying "How many units", it should say "How far/What temperature/etc... for the appropiate unit (this assume that for a given log, all of the associated log unit types are of the same type, e.g. all mass, or all volume...), otherwise we just say "How many units"
 import UIKit
 
 final class LogUnitType: NSObject, Comparable, NSCoding {
@@ -39,6 +37,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
             let isUnitMass = aDecoder.decodeOptionalBool(forKey: Constant.Key.isUnitMass.rawValue),
             let isUnitVolume = aDecoder.decodeOptionalBool(forKey: Constant.Key.isUnitVolume.rawValue),
             let isUnitLength = aDecoder.decodeOptionalBool(forKey: Constant.Key.isUnitLength.rawValue),
+            let isUnitTemperature = aDecoder.decodeOptionalBool(forKey: Constant.Key.isUnitTemperature.rawValue),
             let sortOrder = aDecoder.decodeOptionalInteger(forKey: Constant.Key.sortOrder.rawValue),
             let supportsPlural = aDecoder.decodeOptionalBool(forKey: Constant.Key.supportsPlural.rawValue)
         else {
@@ -54,6 +53,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
             isUnitMass: isUnitMass,
             isUnitVolume: isUnitVolume,
             isUnitLength: isUnitLength,
+            isUnitTemperature: isUnitTemperature,
             sortOrder: sortOrder,
             supportsPlural: supportsPlural
         )
@@ -70,6 +70,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         aCoder.encodeRigid(isUnitMass, forKey: Constant.Key.isUnitMass.rawValue)
         aCoder.encodeRigid(isUnitVolume, forKey: Constant.Key.isUnitVolume.rawValue)
         aCoder.encodeRigid(isUnitLength, forKey: Constant.Key.isUnitLength.rawValue)
+        aCoder.encodeRigid(isUnitTemperature, forKey: Constant.Key.isUnitTemperature.rawValue)
         aCoder.encodeRigid(sortOrder, forKey: Constant.Key.sortOrder.rawValue)
         aCoder.encodeRigid(supportsPlural, forKey: Constant.Key.supportsPlural.rawValue)
     }
@@ -84,6 +85,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
     private(set) var isUnitMass: Bool
     private(set) var isUnitVolume: Bool
     private(set) var isUnitLength: Bool
+    private(set) var isUnitTemperature: Bool
     private(set) var sortOrder: Int
     private(set) var supportsPlural: Bool
 
@@ -98,6 +100,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         isUnitMass: Bool,
         isUnitVolume: Bool,
         isUnitLength: Bool,
+        isUnitTemperature: Bool,
         sortOrder: Int,
         supportsPlural: Bool
     ) {
@@ -109,6 +112,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         self.isUnitMass = isUnitMass
         self.isUnitVolume = isUnitVolume
         self.isUnitLength = isUnitLength
+        self.isUnitTemperature = isUnitTemperature
         self.sortOrder = sortOrder
         self.supportsPlural = supportsPlural
         super.init()
@@ -124,6 +128,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
             let isMassVal = fromBody[Constant.Key.isUnitMass.rawValue]?.decodeAsBool(),
             let isVolumeVal = fromBody[Constant.Key.isUnitVolume.rawValue]?.decodeAsBool(),
             let isLengthVal = fromBody[Constant.Key.isUnitLength.rawValue]?.decodeAsBool(),
+            let isTemperatureVal = fromBody[Constant.Key.isUnitTemperature.rawValue]?.decodeAsBool(),
             let sortOrderVal = fromBody[Constant.Key.sortOrder.rawValue].decodeAsInt(),
             let supportsPluralVal = fromBody[Constant.Key.supportsPlural.rawValue]?.decodeAsBool()
         else {
@@ -139,6 +144,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
             isUnitMass: isMassVal,
             isUnitVolume: isVolumeVal,
             isUnitLength: isLengthVal,
+            isUnitTemperature: isTemperatureVal,
             sortOrder: sortOrderVal,
             supportsPlural: supportsPluralVal
         )

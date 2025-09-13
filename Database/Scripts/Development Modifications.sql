@@ -272,3 +272,18 @@ INSERT INTO `mappingLogActionTypeLogUnitType` (logActionTypeId, logUnitTypeId) V
 (22,17),
 (22,18);
 
+-- Add temperature indicator for log unit types
+ALTER TABLE logUnitType
+  ADD COLUMN isUnitTemperature TINYINT(1) NOT NULL AFTER isUnitLength;
+
+UPDATE logUnitType
+SET isUnitTemperature = 1
+WHERE unitSymbol IN ('°F', '°C');
+
+UPDATE logUnitType
+SET isUnitTemperature = 0
+WHERE isUnitTemperature IS NULL;
+
+ALTER TABLE logUnitType
+  DROP CONSTRAINT lut_CHECK_isUnitDimension,
+  ADD CONSTRAINT lut_CHECK_isUnitDimension CHECK (isUnitMass + isUnitVolume + isUnitLength + isUnitTemperature <= 1);
