@@ -15,6 +15,8 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 
 - DOG FIELDS
     - birthday and diff TZs
+- DOG INFO BUBBLE
+    - .dogsAddInfo
 
 # WIP
 

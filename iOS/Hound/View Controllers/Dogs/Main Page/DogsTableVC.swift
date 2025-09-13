@@ -17,6 +17,8 @@ protocol DogsTableVCDelegate: AnyObject {
 }
 
 final class DogsTableVC: HoundTableViewController {
+    private static let addInfoGracePeriod: TimeInterval = 60.0 * 60.0 * 24.0
+    
     // MARK: - UIScrollViewDelegate
     
     override func scrollViewDidScroll(_ scrollView: UIScrollView) {
@@ -28,6 +30,7 @@ final class DogsTableVC: HoundTableViewController {
         let alphaConstant = 100.0
         let alpha: Double = max(1.0 - (adjustedContentOffsetY / alphaConstant), 0.0)
         delegate?.shouldUpdateAlphaForButtons(alpha: alpha)
+        InfoBubbleManager.updatePosition(.dogsAddInfo)
     }
     
     // MARK: - Properties
@@ -66,6 +69,7 @@ final class DogsTableVC: HoundTableViewController {
                 RunLoop.main.add(loopTimer, forMode: .common)
             }
         }
+        showAddInfoBubbleIfNeeded()
     }
     
     // MARK: - Main
@@ -99,12 +103,18 @@ final class DogsTableVC: HoundTableViewController {
         }
     }
     
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        showAddInfoBubbleIfNeeded()
+    }
+    
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         viewIsBeingViewed = false
         
         loopTimer?.invalidate()
         loopTimer = nil
+        InfoBubbleManager.hide(.dogsAddInfo, animated: animated)
     }
     
     // MARK: - Setup
@@ -151,7 +161,43 @@ final class DogsTableVC: HoundTableViewController {
                 
                 self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: fetchedDogManager)
                 self.tableView.reloadData()
+                self.showAddInfoBubbleIfNeeded()
             }
+        }
+    }
+    
+    private func showAddInfoBubbleIfNeeded() {
+        guard dogManager.dogs.isEmpty == false else {
+            InfoBubbleManager.hide(.dogsAddInfo, animated: true)
+            return
+        }
+        
+        guard dogManager.dogs.allSatisfy({ $0.hasInfo == false }) else {
+            InfoBubbleManager.hide(.dogsAddInfo, animated: true)
+            return
+        }
+        
+        guard let firstDog = dogManager.dogs.first else { return }
+        
+        guard Date().timeIntervalSince(firstDog.dogCreated) > Self.addInfoGracePeriod else {
+            InfoBubbleManager.hide(.dogsAddInfo, animated: true)
+            return
+        }
+        
+        let indexPath = IndexPath(row: 0, section: 0)
+        guard tableView.cellForRow(at: indexPath) is DogTVC else { return }
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            guard let self = self,
+                  let cell = self.tableView.cellForRow(at: indexPath) as? DogTVC
+            else { return }
+            InfoBubbleManager.showIfNeeded(
+                .dogsAddInfo,
+                for: cell.containerView,
+                style: .blue,
+                dismiss: .tapAnywhere,
+                placement: .below
+            )
         }
     }
     
@@ -167,12 +213,12 @@ final class DogsTableVC: HoundTableViewController {
         
         let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         
-//        let addReminderAlertAction = HoundAlertController.Action(title: "Add Reminder", style: .default) { _ in
-//            self.delegate?.shouldOpenReminderMenu(dogUUID: dogUUID, reminder: nil)
-//        }
-//        let addTriggerAlertAction = HoundAlertController.Action(title: "Add Automation", style: .default) { _ in
-//            self.delegate?.shouldOpenTriggerMenu(dog: dog, trigger: nil)
-//        }
+        //        let addReminderAlertAction = HoundAlertController.Action(title: "Add Reminder", style: .default) { _ in
+        //            self.delegate?.shouldOpenReminderMenu(dogUUID: dogUUID, reminder: nil)
+        //        }
+        //        let addTriggerAlertAction = HoundAlertController.Action(title: "Add Automation", style: .default) { _ in
+        //            self.delegate?.shouldOpenTriggerMenu(dog: dog, trigger: nil)
+        //        }
         
         let editAlertAction = HoundAlertController.Action(
             title: "Edit",
@@ -207,8 +253,8 @@ final class DogsTableVC: HoundTableViewController {
             PresentationManager.enqueueViewController(removeDogConfirmation)
         }
         
-//        alertController.addAction(addReminderAlertAction)
-//        alertController.addAction(addTriggerAlertAction)
+        //        alertController.addAction(addReminderAlertAction)
+        //        alertController.addAction(addTriggerAlertAction)
         
         alertController.addAction(editAlertAction)
         

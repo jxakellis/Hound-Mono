@@ -198,6 +198,14 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     var dogMicrochip: String?
     var dogNotes: String?
     
+    var hasInfo: Bool {
+        dogBirthday != nil ||
+        dogSex != nil ||
+        dogMicrochip != nil ||
+        dogNotes != nil ||
+        dogContacts.dogContacts.isEmpty == false
+    }
+    
     // MARK: - Main
     
     init(

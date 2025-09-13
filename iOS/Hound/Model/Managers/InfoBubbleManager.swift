@@ -13,16 +13,18 @@ final class InfoBubbleManager {
     enum Identifier: Equatable {
         case logDoubleTapToLike(familyMemberName: String)
         case remindersAddDog
+        case dogsAddInfo
         
         // TODO add info bubble for live activity
-        // TODO add info bubble that appears if device has a dog with no info (e.g. no bday, sex, contacts, etc...) that tells them they can store info
-        
+       
         var key: String {
             switch self {
             case .logDoubleTapToLike:
                 return "logDoubleTapToLike"
             case .remindersAddDog:
                 return "remindersAddDog"
+            case .dogsAddInfo:
+                return "dogsAddInfo"
             }
         }
         
@@ -32,6 +34,8 @@ final class InfoBubbleManager {
                 return "Double-tap to like and show \(familyMemberName) some love!"
             case .remindersAddDog:
                 return "Add your first dog by tapping here"
+            case .dogsAddInfo:
+                return "Keep your dog's info and contacts here"
             }
         }
         
@@ -72,7 +76,7 @@ final class InfoBubbleManager {
         weak var anchor: UIView?
         let gesture: UITapGestureRecognizer?
         let placement: Placement
-
+        
         init(id: Identifier,
              bubble: HoundInfoBubble,
              anchor: UIView,
@@ -85,7 +89,7 @@ final class InfoBubbleManager {
             self.placement = placement
         }
     }
-
+    
     private static var current: ActiveBubble?
     
     static func hasShown(_ id: Identifier) -> Bool {
@@ -167,7 +171,7 @@ final class InfoBubbleManager {
                                gesture: gesture,
                                placement: placement)
     }
-
+    
     /// Update the position of the current info bubble so it stays anchored to
     /// its target view. If the target view is no longer in a window, the bubble
     /// will be hidden.
@@ -182,7 +186,7 @@ final class InfoBubbleManager {
             hide(animated: false)
             return
         }
-
+        
         let anchorFrame = anchor.convert(anchor.bounds, to: rootView)
         
         // If the target view is no longer visible on screen (e.g. the cell has
@@ -195,7 +199,7 @@ final class InfoBubbleManager {
         
         let width  = current.bubble.bounds.width
         let height = current.bubble.bounds.height
-
+        
         layoutBubble(current.bubble,
                      anchorFrame: anchorFrame,
                      rootView: rootView,
