@@ -8,6 +8,7 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 # DONE
  DOG INFO FIELDS
  TEMPERATURE
+ LIVE ACTIVITIES (similar to Pup-To-Date)
  
  DEFAULT OFFLINE GLOBAL TYPES
 
@@ -17,6 +18,7 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
     - birthday and diff TZs
 - DOG INFO BUBBLE
     - .dogsAddInfo
+- Live activites
 
 # WIP
 
@@ -28,11 +30,6 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
     
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll
-    
-- LIVE ACTIVITIES (similar to Pup-To-Date)
-    - Add live activities for tracking walks or other activities in real-time
-    - Show on lock screen and notification center
-      - Tap to stop and save duration as a log.
 
 ---
 
