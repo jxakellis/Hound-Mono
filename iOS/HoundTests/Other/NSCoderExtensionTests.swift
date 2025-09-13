@@ -169,18 +169,6 @@ final class NSCoderExtensionTests: XCTestCase {
         unarchiver.finishDecoding()
     }
 
-    func testEncodeRigidRawRepresentable() {
-        // TODO this test doesnt work bc Sample doesnt conform to NSCoding
-//        enum Sample: Int { case alpha = 1, beta = 2 }
-//        let archiver = NSKeyedArchiver(requiringSecureCoding: false)
-//        archiver.encodeRigid(Sample.alpha, forKey: "enum")
-//        let data = archiver.encodedData
-//        let unarchiver = try! NSKeyedUnarchiver(forReadingFrom: data)
-//        unarchiver.requiresSecureCoding = false
-//        XCTAssertEqual(unarchiver.decodeOptionalInteger(forKey: "enum"), Sample.alpha.rawValue)
-//        unarchiver.finishDecoding()
-    }
-
     func testDecodeOptionalStringDataBridging() {
         let nsString: NSString = "bridge"
         let nsData: NSData = "bridge".data(using: .utf8)! as NSData
