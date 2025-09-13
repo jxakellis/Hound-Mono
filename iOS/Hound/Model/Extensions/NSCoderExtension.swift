@@ -93,19 +93,39 @@ public extension NSCoder {
 
 extension NSCoder {
     func decodeOptionalInteger(forKey key: String) -> Int? {
-        return containsValue(forKey: key) ? decodeInteger(forKey: key) : nil
+        guard containsValue(forKey: key) else { return nil }
+        // Secure path first
+        if let n = decodeObject(of: NSNumber.self, forKey: key) { return n.intValue }
+        // Legacy/non-secure fallback
+        if let n = decodeObject(forKey: key) as? NSNumber { return n.intValue }
+        return nil
     }
-    
+
     func decodeOptionalBool(forKey key: String) -> Bool? {
-        return containsValue(forKey: key) ? decodeBool(forKey: key) : nil
+        guard containsValue(forKey: key) else { return nil }
+        // Secure path first
+        if let n = decodeObject(of: NSNumber.self, forKey: key) { return n.boolValue }
+        // Legacy/non-secure fallback
+        if let n = decodeObject(forKey: key) as? NSNumber { return n.boolValue }
+        return nil
     }
-    
+
     func decodeOptionalDouble(forKey key: String) -> Double? {
-        return containsValue(forKey: key) ? decodeDouble(forKey: key) : nil
+        guard containsValue(forKey: key) else { return nil }
+        // Secure path first
+        if let n = decodeObject(of: NSNumber.self, forKey: key) { return n.doubleValue }
+        // Legacy/non-secure fallback
+        if let n = decodeObject(forKey: key) as? NSNumber { return n.doubleValue }
+        return nil
     }
-    
+
     func decodeOptionalFloat(forKey key: String) -> Float? {
-        return containsValue(forKey: key) ? decodeFloat(forKey: key) : nil
+        guard containsValue(forKey: key) else { return nil }
+        // Secure path first
+        if let n = decodeObject(of: NSNumber.self, forKey: key) { return n.floatValue }
+        // Legacy/non-secure fallback
+        if let n = decodeObject(forKey: key) as? NSNumber { return n.floatValue }
+        return nil
     }
     
     func decodeOptionalString(forKey key: String) -> String? {
