@@ -35,7 +35,7 @@ final class InfoBubbleManager {
             case .remindersAddDog:
                 return "Add your first dog by tapping here"
             case .dogsAddInfo:
-                return "Keep your dog's info and contacts here"
+                return "Add your dog's birthday, microchip, contacts, and more here"
             }
         }
         

@@ -201,8 +201,8 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     var hasInfo: Bool {
         dogBirthday != nil ||
         dogSex != nil ||
-        dogMicrochip != nil ||
-        dogNotes != nil ||
+        !(dogMicrochip ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+        !(dogNotes ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
         dogContacts.dogContacts.isEmpty == false
     }
     

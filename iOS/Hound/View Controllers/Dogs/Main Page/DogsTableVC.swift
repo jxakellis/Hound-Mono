@@ -17,7 +17,8 @@ protocol DogsTableVCDelegate: AnyObject {
 }
 
 final class DogsTableVC: HoundTableViewController {
-    private static let addInfoGracePeriod: TimeInterval = 60.0 * 60.0 * 24.0
+    /// Wait 24 hours before showing the info bubble to a user that they can add info to their dog (assuming none of their dogs have any info)
+    private static let dogInfoBubbleGracePeriod: TimeInterval = 60.0 * 60.0 * 24.0
     
     // MARK: - UIScrollViewDelegate
     
@@ -179,7 +180,7 @@ final class DogsTableVC: HoundTableViewController {
         
         guard let firstDog = dogManager.dogs.first else { return }
         
-        guard Date().timeIntervalSince(firstDog.dogCreated) > Self.addInfoGracePeriod else {
+        guard Date().timeIntervalSince(firstDog.dogCreated) > Self.dogInfoBubbleGracePeriod else {
             InfoBubbleManager.hide(.dogsAddInfo, animated: true)
             return
         }
