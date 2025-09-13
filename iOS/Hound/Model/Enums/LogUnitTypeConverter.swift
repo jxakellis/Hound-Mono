@@ -9,6 +9,10 @@
 import Foundation
 
 enum LogUnitTypeConverter {
+    private enum ConversionConstant {
+        static let minimumConversionValue = 1.0
+    }
+    
     /// For a given logUnitType and its numberOfLogUnits, converts to the targetSystem. If the targetSystem is .both, then nothing is done as all units are acceptable. Otherwise, converts between imperial and metric. For example: 1 oz -> 28.3495 grams
     static func convert(logUnitType: LogUnitType, numberOfLogUnits: Double, toTargetSystem: MeasurementSystem) -> (LogUnitType, Double) {
         // If the target system accepts both measurement systems, no conversion is needed
@@ -32,11 +36,7 @@ enum LogUnitTypeConverter {
             return convertUnitLength(measurement: Measurement(value: numberOfLogUnits, unit: unit), toTargetSystem: toTargetSystem)
         }
         else if logUnitType.isUnitTemperature, let unit = UnitTemperature.from(symbol: logUnitType.unitSymbol) {
-            return convertUnitTemperature(
-                logUnitType: logUnitType,
-                measurement: Measurement(value: numberOfLogUnits, unit: unit),
-                toTargetSystem: toTargetSystem
-            )
+            return convertUnitTemperature(measurement: Measurement(value: numberOfLogUnits, unit: unit), toTargetSystem: toTargetSystem)
         }
         
         // Some units can't be converted, e.g. treats
@@ -67,11 +67,11 @@ enum LogUnitTypeConverter {
         // Sort ascending by the converted value
         let sortedByValue = conversions.sorted { $0.1 < $1.1 }
         
-        // Find all with value > 1.0
-        let aboveOne = sortedByValue.filter { $0.1 > 1.0 }
+        // Find all with value > Constant.minimumConversionValue
+        let aboveMinimum = sortedByValue.filter { $0.1 > ConversionConstant.minimumConversionValue }
         
-        // 4) If any > 1.0, pick the last (largest); otherwise pick the final entry in sorted list
-        if let best = aboveOne.first {
+        // If any > Constant.minimumConversionValue, pick the first (smallest); otherwise pick the initial entry in the sorted list
+        if let best = aboveMinimum.first {
             return (best.0, best.1)
         }
         
@@ -103,11 +103,11 @@ enum LogUnitTypeConverter {
         // Sort ascending by the converted value
         let sortedByValue = conversions.sorted { $0.1 < $1.1 }
         
-        // Find all with value > 1.0
-        let aboveOne = sortedByValue.filter { $0.1 > 1.0 }
+        // Find all with value > Constant.minimumConversionValue
+        let aboveMinimum = sortedByValue.filter { $0.1 > ConversionConstant.minimumConversionValue }
         
-        // 4) If any > 1.0, pick the last (largest); otherwise pick the final entry in sorted list
-        if let best = aboveOne.first {
+        // If any > Constant.minimumConversionValue, pick the first (smallest); otherwise pick the initial entry in the sorted list
+        if let best = aboveMinimum.first {
             return (best.0, best.1)
         }
         
@@ -139,11 +139,11 @@ enum LogUnitTypeConverter {
         // Sort ascending by the converted value
         let sortedByValue = conversions.sorted { $0.1 < $1.1 }
         
-        // Find all with value > 1.0
-        let aboveOne = sortedByValue.filter { $0.1 > 1.0 }
+        // Find all with value > Constant.minimumConversionValue
+        let aboveMinimum = sortedByValue.filter { $0.1 > ConversionConstant.minimumConversionValue }
         
-        // 4) If any > 1.0, pick the last (largest); otherwise pick the final entry in sorted list
-        if let best = aboveOne.first {
+        // If any > Constant.minimumConversionValue, pick the first (smallest); otherwise pick the initial entry in the sorted list
+        if let best = aboveMinimum.first {
             return (best.0, best.1)
         }
         
@@ -152,24 +152,34 @@ enum LogUnitTypeConverter {
     }
     
     private static func convertUnitTemperature(
-        logUnitType: LogUnitType,
         measurement: Measurement<UnitTemperature>,
         toTargetSystem targetSystem: MeasurementSystem
     ) -> (LogUnitType, Double) {
-        let targetUnit: UnitTemperature
-        switch targetSystem {
-        case .imperial:
-            targetUnit = .fahrenheit
-        case .metric:
-            targetUnit = .celsius
-        case .both:
-            return (logUnitType, measurement.value)
+        let conversions = GlobalTypes.shared.logUnitTypes.filter { lut in
+            lut.isUnitTemperature && UnitTemperature.from(symbol: lut.unitSymbol) != nil
+        }
+            .filter { logUnitType in
+                switch targetSystem {
+                case .imperial: return logUnitType.isImperial
+                case .metric: return logUnitType.isMetric
+                case .both: return logUnitType.isMetric || logUnitType.isImperial
+                }
+            }
+            .compactMap { lut in
+                let unit = UnitTemperature.from(symbol: lut.unitSymbol)! // swiftlint:disable:this force_unwrapping
+                let converted = measurement.converted(to: unit).value
+                return (lut, converted)
+            }
+        
+        let sortedByValue = conversions.sorted { $0.1 < $1.1 }
+        
+        let aboveMinimum = sortedByValue.filter { $0.1 > ConversionConstant.minimumConversionValue }
+        
+        if let best = aboveMinimum.first {
+            return (best.0, best.1)
         }
         
-        let convertedValue = measurement.converted(to: targetUnit).value
-        if let lut = GlobalTypes.shared.logUnitTypes.first(where: { $0.unitSymbol == targetUnit.symbol }) {
-            return (lut, convertedValue)
-        }
-        return (logUnitType, convertedValue)
+        let fallback = sortedByValue.first! // swiftlint:disable:this force_unwrapping
+        return (fallback.0, fallback.1)
     }
 }
