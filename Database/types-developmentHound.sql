@@ -85,14 +85,15 @@ CREATE TABLE `logUnitType` (
   `isUnitMass` tinyint(1) NOT NULL,
   `isUnitVolume` tinyint(1) NOT NULL,
   `isUnitLength` tinyint(1) NOT NULL,
+  `isUnitTemperature` tinyint(1) NOT NULL,
   `sortOrder` smallint(5) unsigned NOT NULL,
   `supportsPlural` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`logUnitTypeId`),
   UNIQUE KEY `lut_UN_readableValue` (`readableValue`),
   UNIQUE KEY `lut_UN_unitSymbol` (`unitSymbol`),
   UNIQUE KEY `lut_UN_sortOrder` (`sortOrder`),
-  CONSTRAINT `lut_CHECK_isUnitDimension` CHECK (`isUnitMass` + `isUnitVolume` + `isUnitLength` <= 1),
-  CONSTRAINT `lut_CHECK_isMeasurementSystem` CHECK (`isImperial` + `isMetric` >= 1)
+  CONSTRAINT `lut_CHECK_isMeasurementSystem` CHECK (`isImperial` + `isMetric` >= 1),
+  CONSTRAINT `lut_CHECK_isUnitDimension` CHECK (`isUnitMass` + `isUnitVolume` + `isUnitLength` + `isUnitTemperature` <= 1)
 ) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -103,24 +104,24 @@ CREATE TABLE `logUnitType` (
 LOCK TABLES `logUnitType` WRITE;
 /*!40000 ALTER TABLE `logUnitType` DISABLE KEYS */;
 INSERT INTO `logUnitType` VALUES
-(1,'mg','milligram',0,1,1,0,0,1,1),
-(2,'g','gram',0,1,1,0,0,2,1),
-(3,'oz','ounce',1,0,1,0,0,3,1),
-(4,'lb','pound',1,0,1,0,0,4,1),
-(5,'kg','kilogram',0,1,1,0,0,5,1),
-(6,'mL','milliliter',0,1,0,1,0,6,1),
-(7,'tsp','teaspoon',1,0,0,1,0,7,1),
-(8,'tbsp','tablespoon',1,0,0,1,0,8,1),
-(9,'fl oz','fluid ounce',1,0,0,1,0,9,1),
-(10,'cup','cup',1,0,0,1,0,10,1),
-(11,'L','liter',0,1,0,1,0,11,1),
-(12,'km','kilometer',0,1,0,0,1,12,1),
-(13,'mi','mile',1,0,0,0,1,13,1),
-(14,'pill','pill',1,1,0,0,0,14,1),
-(15,'treat','treat',1,1,0,0,0,15,1),
-(16,'calorie','calorie',1,1,0,0,0,16,1),
-(17,'°F','°F',1,0,0,0,0,17,0),
-(18,'°C','°C',0,1,0,0,0,18,0);
+(1,'mg','milligram',0,1,1,0,0,0,1,1),
+(2,'g','gram',0,1,1,0,0,0,2,1),
+(3,'oz','ounce',1,0,1,0,0,0,3,1),
+(4,'lb','pound',1,0,1,0,0,0,4,1),
+(5,'kg','kilogram',0,1,1,0,0,0,5,1),
+(6,'mL','milliliter',0,1,0,1,0,0,6,1),
+(7,'tsp','teaspoon',1,0,0,1,0,0,7,1),
+(8,'tbsp','tablespoon',1,0,0,1,0,0,8,1),
+(9,'fl oz','fluid ounce',1,0,0,1,0,0,9,1),
+(10,'cup','cup',1,0,0,1,0,0,10,1),
+(11,'L','liter',0,1,0,1,0,0,11,1),
+(12,'km','kilometer',0,1,0,0,1,0,12,1),
+(13,'mi','mile',1,0,0,0,1,0,13,1),
+(14,'pill','pill',1,1,0,0,0,0,14,1),
+(15,'treat','treat',1,1,0,0,0,0,15,1),
+(16,'calorie','calorie',1,1,0,0,0,0,16,1),
+(17,'°F','°F',1,0,0,0,0,1,17,0),
+(18,'°C','°C',0,1,0,0,0,1,18,0);
 /*!40000 ALTER TABLE `logUnitType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -141,7 +142,7 @@ CREATE TABLE `reminderActionType` (
   PRIMARY KEY (`reminderActionTypeId`),
   UNIQUE KEY `rat_UN_sortOrder` (`sortOrder`),
   UNIQUE KEY `rat_UN_internalValue` (`internalValue`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -526,4 +527,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-11 13:56:16
+-- Dump completed on 2025-09-13 12:38:51

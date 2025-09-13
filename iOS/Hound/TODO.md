@@ -8,7 +8,14 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 # DONE
  DOG INFO FIELDS
  TEMPERATURE
- LIVE ACTIVITIES (similar to Pup-To-Date)
+ LIVE ACTIVITIES (similar to Pup-To-Date)\
+    - regular stuff
+    - time zones (they start to act funky, but thats maybe only on the simulator device and not real)
+    
+LOGSADDLOGVC
+    - change time zonea  few tiems
+    - go to the page and select the NOW/5 MIN AGO/ETC
+    - see if it displays right
  
  DEFAULT OFFLINE GLOBAL TYPES
 
