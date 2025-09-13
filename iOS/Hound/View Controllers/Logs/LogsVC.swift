@@ -95,7 +95,14 @@ final class LogsVC: HoundViewController,
     
     @objc private func liveActivityDidStop(_ notification: Notification) {
         recordingIndicatorButton.isHidden = true
-        guard let data = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData else { return }
+        let data = (notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData)
+            ?? LiveActivityManager.consumeLastCompletedSession()
+        _ = LiveActivityManager.consumeLastCompletedSession()
+        guard let data else { return }
+        handleFinishedLiveActivity(data)
+    }
+
+    private func handleFinishedLiveActivity(_ data: LiveActivityManager.LiveActivityData) {
         if let vc = logsAddLogViewController, vc.viewIfLoaded?.window != nil {
             vc.prefill(liveActivityData: data)
         }
@@ -334,7 +341,14 @@ final class LogsVC: HoundViewController,
             logsTableViewController.tableView.contentInset.bottom = Constant.Constraint.Spacing.absoluteVertInset
         }
     }
-    
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if let data = LiveActivityManager.consumeLastCompletedSession() {
+            handleFinishedLiveActivity(data)
+        }
+    }
+
     deinit {
         NotificationCenter.default.removeObserver(self)
     }

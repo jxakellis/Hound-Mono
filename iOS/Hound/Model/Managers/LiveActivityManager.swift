@@ -45,6 +45,7 @@ enum LiveActivityManager {
     static let didStopNotification = Notification.Name("LiveActivityManagerDidStop")
 
     private static var current: LiveActivityData?
+    private static var lastCompleted: LiveActivityData?
 
     #if canImport(ActivityKit)
     @available(iOS 16.1, *)
@@ -54,6 +55,11 @@ enum LiveActivityManager {
     static var isActive: Bool { current != nil }
 
     static var session: LiveActivityData? { current }
+
+    static func consumeLastCompletedSession() -> LiveActivityData? {
+        defer { lastCompleted = nil }
+        return lastCompleted
+    }
 
     static func start(logActionType: LogActionType,
                       dogUUIDs: [UUID],
@@ -122,6 +128,7 @@ enum LiveActivityManager {
         #endif
 
         current = nil
+        lastCompleted = data
         NotificationCenter.default.post(name: didStopNotification, object: nil, userInfo: ["data": data])
         return data
     }
