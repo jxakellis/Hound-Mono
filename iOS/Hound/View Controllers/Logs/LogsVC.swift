@@ -184,7 +184,7 @@ final class LogsVC: HoundViewController,
     
     private lazy var recordingIndicatorButton: HoundButton = {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
-        button.setImage(UIImage(systemName: "record.circle"), for: .normal)
+        button.setImage(UIImage(systemName: "stop.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
         button.isHidden = true
         let action = UIAction { [weak self] _ in
@@ -327,7 +327,7 @@ final class LogsVC: HoundViewController,
             .map { $0.convert($0.bounds, to: view).height }
             .max() ?? 0.0
         
-        let newTopInset = topButtonBottom // + Constant.Constraint.Spacing.absoluteVertInset
+        let newTopInset = topButtonBottom + Constant.Constraint.Spacing.absoluteVertInset
         let oldTopInset = logsTableViewController.tableView.contentInset.top
         
         if oldTopInset != newTopInset {

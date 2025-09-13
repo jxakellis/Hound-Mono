@@ -380,9 +380,9 @@ final class LogsAddLogManagerView: HoundView,
     }()
     
     private lazy var liveActivityStartButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 250, compressionResistancePriority: 250)
+        let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
         button.setImage(UIImage(systemName: "stopwatch"), for: .normal)
-        button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .clear))
         button.addTarget(self, action: #selector(didTouchUpInsideStartLiveActivity), for: .touchUpInside)
         return button
     }()
@@ -390,7 +390,8 @@ final class LogsAddLogManagerView: HoundView,
     private lazy var logStartDateRowStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .horizontal
-        stack.spacing = Constant.Constraint.Spacing.contentTightIntraHori
+        stack.alignment = .center
+        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
         stack.addArrangedSubview(logStartDateLabel)
         stack.addArrangedSubview(liveActivityStartButton)
         return stack
@@ -405,19 +406,10 @@ final class LogsAddLogManagerView: HoundView,
         return stack
     }()
     
-    private lazy var logStartDateStack: HoundStackView = {
-        let stack = HoundStackView()
-        stack.addArrangedSubview(logStartDateHeaderLabel)
-        stack.addArrangedSubview(nestedLogStartDateStack)
-        stack.axis = .vertical
-        stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
-        return stack
-    }()
-    
-    // MARK: liveActivity
-    
     private lazy var liveActivityView: LogsLiveActivityView = {
         let view = LogsLiveActivityView()
+        // TODO BUG if the log live activity is stopped externally, then it should of course open a new LogsAddLogVC and populate iot with the info
+        // however, if the create log menu is already opened and its stopped, it shouldnt open a new create log menu. instead it should just take the current one and populate it with the appropiate start/end date (not overwriting other fields as they couldve been updated since the live activity started, normally this isnt an issue since the logs addlogvc is closed and the fields are saved but in this case th logsaddlogvc was never closed and the fields couldve been updated
         view.isHidden = true
         view.onStop = { [weak self] in
             guard let self = self else { return }
@@ -425,6 +417,16 @@ final class LogsAddLogManagerView: HoundView,
             _ = LiveActivityManager.stop()
         }
         return view
+    }()
+    
+    private lazy var logStartDateAndLiveActivityStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.addArrangedSubview(logStartDateHeaderLabel)
+        stack.addArrangedSubview(liveActivityView)
+        stack.addArrangedSubview(nestedLogStartDateStack)
+        stack.axis = .vertical
+        stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
+        return stack
     }()
     
     // MARK: logEndDate
@@ -585,9 +587,8 @@ final class LogsAddLogManagerView: HoundView,
         stack.addArrangedSubview(parentDogStack)
         stack.addArrangedSubview(logActionStack)
         stack.addArrangedSubview(logCustomActionNameStack)
-        stack.addArrangedSubview(logStartDateStack)
+        stack.addArrangedSubview(logStartDateAndLiveActivityStack)
         stack.addArrangedSubview(logEndDateStack)
-        stack.addArrangedSubview(liveActivityView)
         stack.addArrangedSubview(logAttributesStack)
         stack.addArrangedSubview(logUnitStack)
         stack.addArrangedSubview(logNoteStack)
@@ -672,12 +673,12 @@ final class LogsAddLogManagerView: HoundView,
     }
     
     private func toggleLiveActivityUI(isLive: Bool) {
-        logStartDateStack.isHidden = isLive
+        nestedLogStartDateStack.isHidden = isLive
         logEndDateStack.isHidden = isLive
         liveActivityView.isHidden = !isLive
         liveActivityStartButton.isHidden = !(selectedLogAction?.supportsEndDate ?? false) || isLive
         if isLive, let session = LiveActivityManager.session {
-            liveActivityView.configure(logActionType: session.logActionType, startDate: session.startDate)
+            liveActivityView.configure(startDate: session.startDate)
         }
         remakeStartDateConstraints()
         remakeEndDateConstraints()
@@ -1655,20 +1656,20 @@ final class LogsAddLogManagerView: HoundView,
     
     private func remakeStartDateConstraints() {
         logStartDateLabel.snp.remakeConstraints { make in
-            if !logStartDateLabel.isHidden, !logStartDateStack.isHidden {
+            if !logStartDateLabel.isHidden, !nestedLogStartDateStack.isHidden, !logStartDateAndLiveActivityStack.isHidden {
                 make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
             }
         }
         liveActivityStartButton.snp.remakeConstraints { make in
-            if !liveActivityStartButton.isHidden, !logStartDateStack.isHidden {
-                make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            if !liveActivityStartButton.isHidden, !nestedLogStartDateStack.isHidden, !logStartDateAndLiveActivityStack.isHidden {
+                make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Button.smallHeightMultiplier).priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
                 make.width.equalTo(liveActivityStartButton.snp.height)
             }
         }
         logStartDatePicker.snp.remakeConstraints { make in
-            if !logStartDatePicker.isHidden, !logStartDateStack.isHidden {
+            if !logStartDatePicker.isHidden, !nestedLogStartDateStack.isHidden, !logStartDateAndLiveActivityStack.isHidden {
                 make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.datePickerHeightMultiplier).priority(.high)
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.datePickerMaxHeight)
             }

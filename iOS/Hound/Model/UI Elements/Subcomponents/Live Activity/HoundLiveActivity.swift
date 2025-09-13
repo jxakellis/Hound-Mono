@@ -7,8 +7,8 @@
 //
 
 import ActivityKit
-import WidgetKit
 import SwiftUI
+import WidgetKit
 
 @available(iOS 16.1, *)
 struct HoundLiveActivityLiveActivity: Widget {
@@ -37,7 +37,12 @@ struct HoundLiveActivityLiveActivity: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
                     HStack {
-                        Text(context.attributes.logActionTypeName)
+                        VStack(alignment: .leading) {
+                            Text(context.attributes.logActionTypeName)
+                            Text(context.state.startDate, style: .time)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
                         Spacer()
                         Text(timerInterval: context.state.startDate...Date(), countsDown: false)
                             .monospacedDigit()

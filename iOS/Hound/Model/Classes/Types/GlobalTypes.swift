@@ -103,9 +103,9 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     static func reset() {
         HoundLogger.general.debug("GlobalTypes.reset: Resetting to defaultGlobalTypes")
         GlobalTypes.shared = GlobalTypes.defaultGlobalTypes()
-        //        UserDefaults.standard.removeObject(forKey: Constant.Key.globalTypes.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.globalTypes.rawValue)
         // clear dogManager and previousDogManagerSynchronization before assigning defaults
-        //        LocalConfiguration.resetDogManager()
+        LocalConfiguration.resetDogManager()
     }
     
     // MARK: - Properties

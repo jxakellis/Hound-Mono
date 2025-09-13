@@ -6,39 +6,30 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-import UIKit
 import SnapKit
+import UIKit
 
 final class LogsLiveActivityView: HoundView {
 
     // MARK: - Elements
-    private let logTypeLabel: HoundLabel = {
-        let label = HoundLabel()
-        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
-        label.textColor = .label
-        return label
-    }()
 
     private let startTimeLabel: HoundLabel = {
         let label = HoundLabel()
-        label.font = Constant.Visual.Font.secondaryRegularLabel
-        label.textColor = .secondaryLabel
         return label
     }()
 
     private let durationLabel: HoundLabel = {
         let label = HoundLabel()
-        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+        label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
         label.textAlignment = .center
         label.textColor = .systemRed
-        label.text = "00:00"
         return label
     }()
     
     private lazy var stopButton: HoundButton = {
         let button = HoundButton()
-        button.setImage(UIImage(systemName: "stop.fill"), for: .normal)
-        button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
+        button.setImage(UIImage(systemName: "stop.circle"), for: .normal)
+        button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .clear))
         button.addTarget(self, action: #selector(didTouchUpInsideStop), for: .touchUpInside)
         return button
     }()
@@ -46,19 +37,10 @@ final class LogsLiveActivityView: HoundView {
     private lazy var infoStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .horizontal
-        stack.spacing = Constant.Constraint.Spacing.contentTightIntraHori
+        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
         stack.addArrangedSubview(startTimeLabel)
         stack.addArrangedSubview(durationLabel)
         stack.addArrangedSubview(stopButton)
-        return stack
-    }()
-
-    private lazy var containerStack: HoundStackView = {
-        let stack = HoundStackView()
-        stack.axis = .vertical
-        stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
-        stack.addArrangedSubview(logTypeLabel)
-        stack.addArrangedSubview(infoStack)
         return stack
     }()
     
@@ -77,9 +59,8 @@ final class LogsLiveActivityView: HoundView {
     
     // MARK: - Setup
     
-    func configure(logActionType: LogActionType, startDate: Date) {
+    func configure(startDate: Date) {
         self.startDate = startDate
-        logTypeLabel.text = logActionType.readableValue
         let formatter = DateFormatter()
         formatter.dateStyle = .none
         formatter.timeStyle = .short
@@ -115,13 +96,13 @@ final class LogsLiveActivityView: HoundView {
     
     override func addSubViews() {
         super.addSubViews()
-        addSubview(containerStack)
+        addSubview(infoStack)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
 
-        containerStack.snp.makeConstraints { make in
+        infoStack.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
 
@@ -131,6 +112,4 @@ final class LogsLiveActivityView: HoundView {
             make.width.equalTo(stopButton.snp.height)
         }
     }
-
-    
 }
