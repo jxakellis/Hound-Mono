@@ -70,6 +70,21 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>GIDClientID</key>
+	<string>705267751768-7p6plhcql80ikjqglji4gl7ivcl3vjt6.apps.googleusercontent.com</string>
+	<key>GIDServerClientID</key>
+	<string>705267751768-gto90kvlc7gll3f1fksbv2nkgg5ot0n4.apps.googleusercontent.com</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.705267751768-7p6plhcql80ikjqglji4gl7ivcl3vjt6</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
@@ -92,18 +107,5 @@
 			</dict>
 		</dict>
 	</dict>
-	<key>GIDClientID</key>
-	<string>705267751768-7p6plhcql80ikjqglji4gl7ivcl3vjt6.apps.googleusercontent.com</string>
-	<key>GIDServerClientID</key>
-	<string>705267751768-gto90kvlc7gll3f1fksbv2nkgg5ot0n4.apps.googleusercontent.com</string>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>com.googleusercontent.apps.705267751768-7p6plhcql80ikjqglji4gl7ivcl3vjt6</string>
-			</array>
-		</dict>
-	</array>
 </dict>
 </plist>

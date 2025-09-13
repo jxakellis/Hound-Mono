@@ -70,6 +70,8 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>GIDClientID</key>
 	<string>705267751768-7p6plhcql80ikjqglji4gl7ivcl3vjt6.apps.googleusercontent.com</string>
 	<key>GIDServerClientID</key>
