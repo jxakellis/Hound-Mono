@@ -34,7 +34,7 @@ final class DogsAddTriggerFixedTimeView: HoundView, HoundDropDownDataSource, Hou
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .dayOffset, delegate: self))
-        dropDownManager.register(identifier: .dayOffset, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .dayOffset, label: label, autoscroll: .always)
         return label
     }()
 

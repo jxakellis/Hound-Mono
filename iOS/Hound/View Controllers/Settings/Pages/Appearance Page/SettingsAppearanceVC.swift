@@ -166,7 +166,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .timeZone, delegate: self))
-        dropDownManager.register(identifier: .timeZone, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .timeZone, label: label, autoscroll: .always)
         return label
     }()
     

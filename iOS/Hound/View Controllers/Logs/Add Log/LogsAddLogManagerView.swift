@@ -271,7 +271,7 @@ final class LogsAddLogManagerView: HoundView,
         
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: LogsAddLogDropDownTypes.parentDog, delegate: self))
-        dropDownManager.register(identifier: .parentDog, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .parentDog, label: label, autoscroll: .always)
         
         return label
     }()
@@ -302,7 +302,7 @@ final class LogsAddLogManagerView: HoundView,
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .logActionType, delegate: self))
-        dropDownManager.register(identifier: .logActionType, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .logActionType, label: label, autoscroll: .always)
         
         return label
     }()
@@ -363,7 +363,7 @@ final class LogsAddLogManagerView: HoundView,
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .logStartDate, delegate: self))
-        dropDownManager.register(identifier: .logStartDate, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .logStartDate, label: label, autoscroll: .always)
         
         return label
     }()
@@ -414,7 +414,7 @@ final class LogsAddLogManagerView: HoundView,
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .logEndDate, delegate: self))
-        dropDownManager.register(identifier: .logEndDate, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .logEndDate, label: label, autoscroll: .always)
         
         return label
     }()
@@ -454,7 +454,6 @@ final class LogsAddLogManagerView: HoundView,
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         label.textColor = .label
-        label.text = "How many units?"
         return label
     }()
     
@@ -482,7 +481,7 @@ final class LogsAddLogManagerView: HoundView,
         label.shouldInsetText = true
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .logUnit, delegate: self))
-        dropDownManager.register(identifier: .logUnit, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .logUnit, label: label, autoscroll: .always)
         
         return label
     }()
@@ -1030,7 +1029,7 @@ final class LogsAddLogManagerView: HoundView,
 
         logUnitHeaderLabel.text = {
             guard let units = selectedLogAction?.associatedLogUnitTypes, !units.isEmpty else {
-                return "How many units?"
+                return "How many?"
             }
 
             if units.allSatisfy({ $0.isUnitMass }) {
@@ -1045,7 +1044,7 @@ final class LogsAddLogManagerView: HoundView,
             if units.allSatisfy({ $0.isUnitTemperature }) {
                 return "What temperature?"
             }
-            return "How many units?"
+            return "How many?"
         }()
 
         let logUnitIsHidden = selectedLogAction != nil && (selectedLogAction?.associatedLogUnitTypes.isEmpty ?? true)
@@ -1156,7 +1155,7 @@ final class LogsAddLogManagerView: HoundView,
             let identifier: LogsAddLogDropDownTypes = .logAttribute(logAttributeTypeId: logAttributeType.logAttributeTypeId)
             value.isUserInteractionEnabled = true
             value.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: identifier, delegate: self))
-            dropDownManager.register(identifier: identifier, label: value, autoscroll: .firstOpen)
+            dropDownManager.register(identifier: identifier, label: value, autoscroll: .always)
             
             let row = HoundStackView()
             row.axis = .vertical

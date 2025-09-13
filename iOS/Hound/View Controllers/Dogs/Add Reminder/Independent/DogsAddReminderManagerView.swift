@@ -84,7 +84,7 @@ final class DogsAddReminderManagerView: HoundView,
                 delegate: self
             )
         )
-        dropDownManager.register(identifier: .reminderAction, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .reminderAction, label: label, autoscroll: .always)
         
         return label
     }()
@@ -160,7 +160,7 @@ final class DogsAddReminderManagerView: HoundView,
                 delegate: self
             )
         )
-        dropDownManager.register(identifier: .reminderRecipients, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .reminderRecipients, label: label, autoscroll: .always)
         return label
     }()
     
@@ -203,7 +203,7 @@ final class DogsAddReminderManagerView: HoundView,
                 delegate: self
             )
         )
-        dropDownManager.register(identifier: .reminderType, label: label, direction: .down, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .reminderType, label: label, direction: .down, autoscroll: .always)
         return label
     }()
     
@@ -247,7 +247,7 @@ final class DogsAddReminderManagerView: HoundView,
                 delegate: self
             )
         )
-        dropDownManager.register(identifier: .reminderTimeZone, label: label, direction: .up, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .reminderTimeZone, label: label, direction: .up, autoscroll: .always)
         return label
     }()
     

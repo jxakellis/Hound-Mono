@@ -81,7 +81,7 @@ class LogsFilterVC: HoundScrollViewController,
                 delegate: self
             )
         )
-        dropDownManager.register(identifier: .filterTimeRange, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .filterTimeRange, label: label, autoscroll: .always)
         
         return label
     }()
@@ -184,7 +184,7 @@ class LogsFilterVC: HoundScrollViewController,
                 delegate: self
             )
         )
-        dropDownManager.register(identifier: .filterDogs, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .filterDogs, label: label, autoscroll: .always)
         
         return label
     }()
@@ -210,7 +210,7 @@ class LogsFilterVC: HoundScrollViewController,
                 delegate: self
             )
         )
-        dropDownManager.register(identifier: .filterLogActions, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .filterLogActions, label: label, autoscroll: .always)
         
         return label
     }()
@@ -236,7 +236,7 @@ class LogsFilterVC: HoundScrollViewController,
                 delegate: self
             )
         )
-        dropDownManager.register(identifier: .filterFamilyMembers, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .filterFamilyMembers, label: label, autoscroll: .always)
         
         return label
     }()

@@ -72,7 +72,7 @@ class LogsSortVC: HoundScrollViewController,
                 delegate: self
             )
         )
-        dropDownManager.register(identifier: .dateType, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .dateType, label: label, autoscroll: .always)
         
         return label
     }()
@@ -104,7 +104,7 @@ class LogsSortVC: HoundScrollViewController,
                 delegate: self
             )
         )
-        dropDownManager.register(identifier: .sortDirection, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .sortDirection, label: label, autoscroll: .always)
         
         return label
     }()

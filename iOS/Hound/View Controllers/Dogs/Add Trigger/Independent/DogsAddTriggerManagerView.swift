@@ -69,7 +69,7 @@ final class DogsAddTriggerManagerView: HoundView,
                 delegate: self
             )
         )
-        dropDownManager.register(identifier: .logReactions, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .logReactions, label: label, autoscroll: .always)
         return label
     }()
     
@@ -171,7 +171,7 @@ final class DogsAddTriggerManagerView: HoundView,
                 delegate: self
             )
         )
-        dropDownManager.register(identifier: .reminderResult, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .reminderResult, label: label, autoscroll: .always)
         return label
     }()
     
@@ -220,7 +220,7 @@ final class DogsAddTriggerManagerView: HoundView,
                 delegate: self
             )
         )
-        dropDownManager.register(identifier: .triggerType, label: label, autoscroll: .firstOpen)
+        dropDownManager.register(identifier: .triggerType, label: label, autoscroll: .always)
         return label
     }()
     
