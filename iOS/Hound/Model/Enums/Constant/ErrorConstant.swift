@@ -828,7 +828,7 @@ public enum ErrorConstant {
         static func exportLogs() -> HoundError {
             HoundError(
                 name: "ExportError.shareHound",
-                description: "Unable to present menu to export logs",
+                description: "Unable to display the export logs menu",
                 onTap: nil
             )
         }

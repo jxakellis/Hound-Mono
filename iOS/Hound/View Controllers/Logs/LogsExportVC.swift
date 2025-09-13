@@ -102,8 +102,7 @@ final class LogsExportVC: HoundViewController {
         
         parts.append("Up to \(ConstantLocal.exportLimit) logs can be exported")
         
-        // TODO improve this text
-        parts.append("Your current filter and sort will be applied to the exported logs (what you see on the logs page is what will be exported)")
+        parts.append("Only logs matching your active filter and sort settings are exported")
 
         disclaimerLabel.text = parts.joined(separator: "\n\n")
     }
