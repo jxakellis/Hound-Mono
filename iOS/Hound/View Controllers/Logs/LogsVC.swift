@@ -69,13 +69,11 @@ final class LogsVC: HoundViewController,
     /// Adjust button alphas and hide/show based on scroll offset and log availability
     func shouldUpdateAlphaForButtons(alpha: Double) {
         addLogButton.alpha = alpha
-        exportLogsButton.alpha = alpha
         sortLogsButton.alpha = alpha
         filterLogsButton.alpha = alpha
         resetFilterAndSortButton.alpha = alpha
-        
+
         addLogButton.isHidden = (addLogButton.alpha == 0.0) || dogManager.dogs.isEmpty
-        exportLogsButton.isHidden = (exportLogsButton.alpha == 0.0) || !familyHasAtLeastOneLog
         sortLogsButton.isHidden = (sortLogsButton.alpha == 0.0) || !familyHasAtLeastOneLog
         updateFilterLogsButton()
         updateResetFilterAndSortButton()
@@ -225,36 +223,6 @@ final class LogsVC: HoundViewController,
         return button
     }()
     
-    /// Button to export logs; tint color and background set
-    private lazy var exportLogsButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 250, compressionResistancePriority: 250)
-        
-        button.setImage(
-            UIImage(systemName: "square.and.arrow.up.circle.fill"),
-            for: .normal
-        )
-        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
-        
-        let action = UIAction { [weak self] _ in
-            guard let self = self else { return }
-            
-            var dogUUIDLogTuples: [(UUID, Log)] = []
-            
-            // Flatten the 2D array into a single array
-            for item in logsTableViewController.allLogsGroupedByDate {
-                dogUUIDLogTuples += item
-            }
-            
-            ExportActivityViewManager.exportLogs(dogUUIDLogTuples: dogUUIDLogTuples)
-        }
-        button.addAction(action, for: .touchUpInside)
-        
-        return button
-    }()
-    
-    /// Action for the export logs button; collects all logs and invokes export manager
-    @objc private func didTouchUpInsideExportLogs(_: Any) {}
-    
     // MARK: - Properties
     
     /// Returns true if at least one dog has at least one log
@@ -277,7 +245,6 @@ final class LogsVC: HoundViewController,
         self.dogManager = dogManager
         
         addLogButton.isHidden = dogManager.dogs.isEmpty
-        exportLogsButton.isHidden = !familyHasAtLeastOneLog
         filterLogsButton.isHidden = !familyHasAtLeastOneLog
         sortLogsButton.isHidden = !familyHasAtLeastOneLog
         
@@ -308,9 +275,12 @@ final class LogsVC: HoundViewController,
         super.viewDidLayoutSubviews()
         
         // don't use .maxY because this adds height + safe area inset, but logsTableVC already accounts for safe area inset, so that offsets it too much
-        let exportButtonBottom = exportLogsButton.convert(exportLogsButton.bounds, to: view).height
-        
-        let newTopInset = exportButtonBottom + Constant.Constraint.Spacing.absoluteVertInset
+        let topButtonBottom = [sortLogsButton, filterLogsButton, resetFilterAndSortButton]
+            .filter { !$0.isHidden }
+            .map { $0.convert($0.bounds, to: view).height }
+            .max() ?? 0.0
+
+        let newTopInset = topButtonBottom + Constant.Constraint.Spacing.absoluteVertInset
         let oldTopInset = logsTableViewController.tableView.contentInset.top
         
         if oldTopInset != newTopInset {
@@ -344,9 +314,7 @@ final class LogsVC: HoundViewController,
         
         view.addSubview(noLogsRecordedLabel)
         view.addSubview(addLogButton)
-        
-        view.addSubview(exportLogsButton)
-        
+
         view.addSubview(resetFilterAndSortButton)
         view.addSubview(filterLogsButton)
         view.addSubview(sortLogsButton)
@@ -370,15 +338,6 @@ final class LogsVC: HoundViewController,
             addLogButton.createSquareAspectRatio(),
             addLogButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier, relativeToWidthOf: view),
             addLogButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight)
-        ])
-        
-        // exportLogsButton
-        NSLayoutConstraint.activate([
-            exportLogsButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
-            exportLogsButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            exportLogsButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            exportLogsButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
-            exportLogsButton.createSquareAspectRatio()
         ])
         
         // sortLogsButton

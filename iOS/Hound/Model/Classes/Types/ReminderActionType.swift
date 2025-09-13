@@ -70,7 +70,7 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
     private(set) var allowsCustom: Bool
 
     var associatedLogActionTypes: [LogActionType] {
-        let matchingMappings = GlobalTypes.shared.mappingLogActionTypeReminderActionType.filter {
+        let matchingMappings = GlobalTypes.shared.mappingLogActionTypeReminderActionTypes.filter {
             $0.reminderActionTypeId == self.reminderActionTypeId
         }
 

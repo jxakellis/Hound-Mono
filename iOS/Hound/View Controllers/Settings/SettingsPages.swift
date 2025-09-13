@@ -26,6 +26,7 @@ enum SettingsPages: String, CaseIterable {
     case website = "Website"
     case feedback = "Feedback"
     case support = "Support"
+    case exportLogs = "Export Logs"
     case releaseNotes = "Release Notes"
     case eula = "EULA"
     case privacyPolicy = "Privacy Policy"
@@ -36,7 +37,7 @@ enum SettingsPages: String, CaseIterable {
         switch self {
         case .account, .family, .subscription, .appearance, .notifications:
             return .preferences
-        case .website, .feedback, .support, .releaseNotes, .eula, .privacyPolicy, .termsAndConditions:
+        case .website, .feedback, .support, .exportLogs, .releaseNotes, .eula, .privacyPolicy, .termsAndConditions:
             return .links
         case .logs:
             return .devTools
@@ -50,6 +51,8 @@ enum SettingsPages: String, CaseIterable {
         case .subscription: return UserInformation.isUserFamilyHead
         case .logs:
             return LocalConfiguration.localDevToolsUnlocked
+        case .exportLogs:
+            return true
         default:
             return true
         }
@@ -75,6 +78,8 @@ enum SettingsPages: String, CaseIterable {
             return nil
         case .support:
             return URL(string: "https://www.houndorganizer.com/contact")
+        case .exportLogs:
+            return nil
         case .eula:
             return URL(string: "https://www.houndorganizer.com/eula")
         case .privacyPolicy:
@@ -106,6 +111,8 @@ enum SettingsPages: String, CaseIterable {
             return UIImage(systemName: "square.and.pencil")
         case .support:
             return UIImage(systemName: "envelope")
+        case .exportLogs:
+            return UIImage(systemName: "square.and.arrow.up")
         case .eula:
             return UIImage(systemName: "doc.plaintext")
         case .privacyPolicy:

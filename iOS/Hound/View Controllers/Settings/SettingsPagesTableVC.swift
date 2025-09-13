@@ -202,6 +202,9 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         case .logs:
             let vc = SettingsLogsVC()
             PresentationManager.enqueueViewController(vc)
+        case .exportLogs:
+            let vc = LogsExportVC()
+            PresentationManager.enqueueViewController(vc)
         case .website, .support, .eula, .privacyPolicy, .termsAndConditions:
             if let url = page.url {
                 UIApplication.shared.open(url)

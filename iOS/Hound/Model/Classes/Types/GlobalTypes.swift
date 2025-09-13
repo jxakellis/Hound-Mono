@@ -14,12 +14,12 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     required convenience init?(coder aDecoder: NSCoder) {
         guard let logActionTypes = aDecoder.decodeOptionalArray(of: LogActionType.self, forKey: Constant.Key.logActionType.rawValue),
               let reminderActionTypes = aDecoder.decodeOptionalArray(of: ReminderActionType.self, forKey: Constant.Key.reminderActionType.rawValue),
-              let mappingLogActionTypeReminderActionType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeReminderActionType.self, forKey: Constant.Key.mappingLogActionTypeReminderActionType.rawValue),
+              let mappingLogActionTypeReminderActionTypes = aDecoder.decodeOptionalArray(of: MappingLogActionTypeReminderActionType.self, forKey: Constant.Key.mappingLogActionTypeReminderActionType.rawValue),
               let logUnitTypes = aDecoder.decodeOptionalArray(of: LogUnitType.self, forKey: Constant.Key.logUnitType.rawValue),
-              let mappingLogActionTypeLogUnitType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogUnitType.self, forKey: Constant.Key.mappingLogActionTypeLogUnitType.rawValue),
+              let mappingLogActionTypeLogUnitTypes = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogUnitType.self, forKey: Constant.Key.mappingLogActionTypeLogUnitType.rawValue),
               let logAttributeTypes = aDecoder.decodeOptionalArray(of: LogAttributeType.self, forKey: Constant.Key.logAttributeType.rawValue),
               let logAttributeOptions = aDecoder.decodeOptionalArray(of: LogAttributeOption.self, forKey: Constant.Key.logAttributeOption.rawValue),
-              let mappingLogActionTypeLogAttributeType = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogAttributeType.self, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue),
+              let mappingLogActionTypeLogAttributeTypes = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogAttributeType.self, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue),
               let dogContactTypes = aDecoder.decodeOptionalArray(of: DogContactType.self, forKey: Constant.Key.dogContactType.rawValue) else {
             return nil
         }
@@ -27,12 +27,12 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         self.init(
             logActionTypes: logActionTypes,
             reminderActionTypes: reminderActionTypes,
-            mappingLogActionTypeReminderActionType: mappingLogActionTypeReminderActionType,
+            mappingLogActionTypeReminderActionTypes: mappingLogActionTypeReminderActionTypes,
             logUnitTypes: logUnitTypes,
-            mappingLogActionTypeLogUnitType: mappingLogActionTypeLogUnitType,
+            mappingLogActionTypeLogUnitTypes: mappingLogActionTypeLogUnitTypes,
             logAttributeTypes: logAttributeTypes,
             logAttributeOptions: logAttributeOptions,
-            mappingLogActionTypeLogAttributeType: mappingLogActionTypeLogAttributeType,
+            mappingLogActionTypeLogAttributeTypes: mappingLogActionTypeLogAttributeTypes,
             dogContactTypes: dogContactTypes
         )
     }
@@ -42,12 +42,12 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         
         aCoder.encodeRigid(logActionTypes, forKey: Constant.Key.logActionType.rawValue)
         aCoder.encodeRigid(reminderActionTypes, forKey: Constant.Key.reminderActionType.rawValue)
-        aCoder.encodeRigid(mappingLogActionTypeReminderActionType, forKey: Constant.Key.mappingLogActionTypeReminderActionType.rawValue)
+        aCoder.encodeRigid(mappingLogActionTypeReminderActionTypes, forKey: Constant.Key.mappingLogActionTypeReminderActionType.rawValue)
         aCoder.encodeRigid(logUnitTypes, forKey: Constant.Key.logUnitType.rawValue)
-        aCoder.encodeRigid(mappingLogActionTypeLogUnitType, forKey: Constant.Key.mappingLogActionTypeLogUnitType.rawValue)
+        aCoder.encodeRigid(mappingLogActionTypeLogUnitTypes, forKey: Constant.Key.mappingLogActionTypeLogUnitType.rawValue)
         aCoder.encodeRigid(logAttributeTypes, forKey: Constant.Key.logAttributeType.rawValue)
         aCoder.encodeRigid(logAttributeOptions, forKey: Constant.Key.logAttributeOption.rawValue)
-        aCoder.encodeRigid(mappingLogActionTypeLogAttributeType, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue)
+        aCoder.encodeRigid(mappingLogActionTypeLogAttributeTypes, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue)
         aCoder.encodeRigid(dogContactTypes, forKey: Constant.Key.dogContactType.rawValue)
     }
     
@@ -112,12 +112,12 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     
     private(set) var logActionTypes: [LogActionType]
     private(set) var reminderActionTypes: [ReminderActionType]
-    private(set) var mappingLogActionTypeReminderActionType: [MappingLogActionTypeReminderActionType]
+    private(set) var mappingLogActionTypeReminderActionTypes: [MappingLogActionTypeReminderActionType]
     private(set) var logUnitTypes: [LogUnitType]
-    private(set) var mappingLogActionTypeLogUnitType: [MappingLogActionTypeLogUnitType]
+    private(set) var mappingLogActionTypeLogUnitTypes: [MappingLogActionTypeLogUnitType]
     private(set) var logAttributeTypes: [LogAttributeType]
     private(set) var logAttributeOptions: [LogAttributeOption]
-    private(set) var mappingLogActionTypeLogAttributeType: [MappingLogActionTypeLogAttributeType]
+    private(set) var mappingLogActionTypeLogAttributeTypes: [MappingLogActionTypeLogAttributeType]
     private(set) var dogContactTypes: [DogContactType]
     
     static var shared: GlobalTypes!
@@ -127,22 +127,22 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     init(
         logActionTypes: [LogActionType],
         reminderActionTypes: [ReminderActionType],
-        mappingLogActionTypeReminderActionType: [MappingLogActionTypeReminderActionType],
+        mappingLogActionTypeReminderActionTypes: [MappingLogActionTypeReminderActionType],
         logUnitTypes: [LogUnitType],
-        mappingLogActionTypeLogUnitType: [MappingLogActionTypeLogUnitType],
+        mappingLogActionTypeLogUnitTypes: [MappingLogActionTypeLogUnitType],
         logAttributeTypes: [LogAttributeType],
         logAttributeOptions: [LogAttributeOption],
-        mappingLogActionTypeLogAttributeType: [MappingLogActionTypeLogAttributeType],
+        mappingLogActionTypeLogAttributeTypes: [MappingLogActionTypeLogAttributeType],
         dogContactTypes: [DogContactType]
     ) {
         self.logActionTypes = logActionTypes.sorted()
         self.reminderActionTypes = reminderActionTypes.sorted()
-        self.mappingLogActionTypeReminderActionType = mappingLogActionTypeReminderActionType.sorted()
+        self.mappingLogActionTypeReminderActionTypes = mappingLogActionTypeReminderActionTypes.sorted()
         self.logUnitTypes = logUnitTypes.sorted()
-        self.mappingLogActionTypeLogUnitType = mappingLogActionTypeLogUnitType.sorted()
+        self.mappingLogActionTypeLogUnitTypes = mappingLogActionTypeLogUnitTypes.sorted()
         self.logAttributeTypes = logAttributeTypes.sorted()
         self.logAttributeOptions = logAttributeOptions.sorted()
-        self.mappingLogActionTypeLogAttributeType = mappingLogActionTypeLogAttributeType.sorted()
+        self.mappingLogActionTypeLogAttributeTypes = mappingLogActionTypeLogAttributeTypes.sorted()
         self.dogContactTypes = dogContactTypes.sorted()
         if logActionTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: logActionTypes is empty for GlobalTypes")
@@ -150,14 +150,14 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         if reminderActionTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: reminderActionTypes is empty for GlobalTypes")
         }
-        if mappingLogActionTypeReminderActionType.isEmpty {
-            HoundLogger.general.error("GlobalTypes.init: mappingLogActionTypeReminderActionType is empty for GlobalTypes")
+        if mappingLogActionTypeReminderActionTypes.isEmpty {
+            HoundLogger.general.error("GlobalTypes.init: mappingLogActionTypeReminderActionTypes is empty for GlobalTypes")
         }
         if logUnitTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: logUnitTypes is empty for GlobalTypes")
         }
-        if mappingLogActionTypeLogUnitType.isEmpty {
-            HoundLogger.general.error("GlobalTypes.init: mappingLogActionTypeLogUnitType is empty for GlobalTypes")
+        if mappingLogActionTypeLogUnitTypes.isEmpty {
+            HoundLogger.general.error("GlobalTypes.init: mappingLogActionTypeLogUnitTypes is empty for GlobalTypes")
         }
         if logAttributeTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: logAttributeTypes is empty for GlobalTypes")
@@ -166,8 +166,8 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             // options can be empty if no option-based attributes exist; still log for visibility
             HoundLogger.general.error("GlobalTypes.init: logAttributeOptions is empty for GlobalTypes")
         }
-        if mappingLogActionTypeLogAttributeType.isEmpty {
-            HoundLogger.general.error("GlobalTypes.init: mappingLogActionTypeLogAttributeType is empty for GlobalTypes")
+        if mappingLogActionTypeLogAttributeTypes.isEmpty {
+            HoundLogger.general.error("GlobalTypes.init: mappingLogActionTypeLogAttributeTypes is empty for GlobalTypes")
         }
         if dogContactTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: dogContactTypes is empty for GlobalTypes")
@@ -204,12 +204,12 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         self.init(
             logActionTypes: latMapped,
             reminderActionTypes: ratMapped,
-            mappingLogActionTypeReminderActionType: mlatratMapped,
+            mappingLogActionTypeReminderActionTypes: mlatratMapped,
             logUnitTypes: lutMapped,
-            mappingLogActionTypeLogUnitType: mlatlutMapped,
+            mappingLogActionTypeLogUnitTypes: mlatlutMapped,
             logAttributeTypes: lattMapped,
             logAttributeOptions: laoMapped,
-            mappingLogActionTypeLogAttributeType: mlatlatMapped,
+            mappingLogActionTypeLogAttributeTypes: mlatlatMapped,
             dogContactTypes: dctMapped
         )
     }

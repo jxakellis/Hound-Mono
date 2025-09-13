@@ -12,22 +12,22 @@ import UIKit
  PROMPT
  
  Update GlobalTypesDefault.swift (the iOS fallback) to be in sync with dump-types-developmentHound.sql (the server source).
-
+ 
  Task
- — Treat the SQL dump as the single source of truth for “global types.” Read both files, parse the SQL, and update the Swift fallback so it mirrors the SQL exactly.
-
- Transformations and typing (generic rules)
+ - Treat the SQL dump as the single source of truth for “global types.” Read both files, parse the SQL, and update the Swift fallback so it mirrors the SQL exactly.
+ 
+ Transformations
+ - The order that which entries appear in the INSERT INTO statement is the same order which they should the GlobalTypesDefault arrays
  — Convert SQL tinyint(1)/bit to Swift Bool when the existing Swift field is Bool; otherwise keep the existing Swift type.
  — Keep date/time values as they currently appear in Swift (e.g., String vs Date); if the Swift model uses Strings, format ISO-8601 if needed.
  — Preserve Unicode as-is (including emojis).
- — If SQL has a column that doesn’t exist in the Swift entity, extend the Swift initializer/struct to include it if the type is defined in the same file. If the type is external or cannot be safely changed, add the value to an “extras” dictionary field if present; otherwise, add a comment noting the missing field and skip it.
- — If Swift has a field not present in SQL, remove it from the data payload (or set a sensible default) and leave a brief comment.
-
+ — If SQL has a column that doesn’t exist in the Swift entity, leave a brief comment in all capitals on every line where that field would be (e.g., // NEW XXX (the column name) IGNORED).
+ 
  Code edit scope and style
- — Only modify the data returned by defaultGlobalTypes() and any directly related model definitions in GlobalTypesDefault.swift if you must add fields. Do not change unrelated code or file layout.
- — Preserve existing Swift formatting, access modifiers, and trailing commas.
- — Keep arrays/dictionaries ordered per the sorting rules above.
-
+ — Only modify the data returned by defaultGlobalTypes()
+ — Preserve existing Swift formatting
+ — Keep arrays/dictionaries ordered as they are in the INSERT INTO statement
+ 
  Notes
  — Never generate or alter SQL. Only reflect it in Swift.
  */
@@ -56,7 +56,7 @@ extension GlobalTypes {
             LogActionType(logActionTypeId: 19, internalValue: "doctor", readableValue: "Doctor Visit", emoji: "🩺", sortOrder: 95, allowsCustom: true, supportsEndDate: true),
             LogActionType(logActionTypeId: 20, internalValue: "custom", readableValue: "Custom", emoji: "📝", sortOrder: 100, allowsCustom: true, supportsEndDate: true),
             LogActionType(logActionTypeId: 21, internalValue: "didNotEat", readableValue: "Didn't Eat", emoji: "🍽️", sortOrder: 7, allowsCustom: false, supportsEndDate: false),
-            LogActionType(logActionTypeId: 22, internalValue: "temperature", readableValue: "Temperature", emoji: "🌡️", sortOrder: 72, allowsCustom: false, supportsEndDate: false),
+            LogActionType(logActionTypeId: 22, internalValue: "temperature", readableValue: "Temperature", emoji: "🌡️", sortOrder: 72, allowsCustom: false, supportsEndDate: false)
         ]
         let logUnitTypes = [
             LogUnitType(logUnitTypeId: 1, unitSymbol: "mg", readableValue: "milligram", isImperial: false, isMetric: true, isUnitMass: true, isUnitVolume: false, isUnitLength: false, sortOrder: 1, supportsPlural: true),
@@ -76,7 +76,7 @@ extension GlobalTypes {
             LogUnitType(logUnitTypeId: 15, unitSymbol: "treat", readableValue: "treat", isImperial: true, isMetric: true, isUnitMass: false, isUnitVolume: false, isUnitLength: false, sortOrder: 15, supportsPlural: true),
             LogUnitType(logUnitTypeId: 16, unitSymbol: "calorie", readableValue: "calorie", isImperial: true, isMetric: true, isUnitMass: false, isUnitVolume: false, isUnitLength: false, sortOrder: 16, supportsPlural: true),
             LogUnitType(logUnitTypeId: 17, unitSymbol: "°F", readableValue: "°F", isImperial: true, isMetric: false, isUnitMass: false, isUnitVolume: false, isUnitLength: false, sortOrder: 17, supportsPlural: false),
-            LogUnitType(logUnitTypeId: 18, unitSymbol: "°C", readableValue: "°C", isImperial: false, isMetric: true, isUnitMass: false, isUnitVolume: false, isUnitLength: false, sortOrder: 18, supportsPlural: false),
+            LogUnitType(logUnitTypeId: 18, unitSymbol: "°C", readableValue: "°C", isImperial: false, isMetric: true, isUnitMass: false, isUnitVolume: false, isUnitLength: false, sortOrder: 18, supportsPlural: false)
         ]
         let reminderActionTypes = [
             ReminderActionType(reminderActionTypeId: 1, internalValue: "feed", readableValue: "Feed", emoji: "🍗", sortOrder: 5, allowsCustom: false),
@@ -89,9 +89,9 @@ extension GlobalTypes {
             ReminderActionType(reminderActionTypeId: 8, internalValue: "sleep", readableValue: "Sleep", emoji: "💤", sortOrder: 35, allowsCustom: false),
             ReminderActionType(reminderActionTypeId: 9, internalValue: "trainingSession", readableValue: "Training Session", emoji: "🎓", sortOrder: 40, allowsCustom: true),
             ReminderActionType(reminderActionTypeId: 10, internalValue: "doctor", readableValue: "Doctor Visit", emoji: "🩺", sortOrder: 45, allowsCustom: true),
-            ReminderActionType(reminderActionTypeId: 11, internalValue: "custom", readableValue: "Custom", emoji: "📝", sortOrder: 50, allowsCustom: true),
+            ReminderActionType(reminderActionTypeId: 11, internalValue: "custom", readableValue: "Custom", emoji: "📝", sortOrder: 50, allowsCustom: true)
         ]
-        let mappingLogActionTypeLogUnitType = [
+        let mappingLogActionTypeLogUnitTypes = [
             MappingLogActionTypeLogUnitType(mappingId: 1, logActionTypeId: 1, logUnitTypeId: 2),
             MappingLogActionTypeLogUnitType(mappingId: 2, logActionTypeId: 1, logUnitTypeId: 3),
             MappingLogActionTypeLogUnitType(mappingId: 3, logActionTypeId: 1, logUnitTypeId: 4),
@@ -134,9 +134,9 @@ extension GlobalTypes {
             MappingLogActionTypeLogUnitType(mappingId: 40, logActionTypeId: 20, logUnitTypeId: 17),
             MappingLogActionTypeLogUnitType(mappingId: 41, logActionTypeId: 20, logUnitTypeId: 18),
             MappingLogActionTypeLogUnitType(mappingId: 42, logActionTypeId: 22, logUnitTypeId: 17),
-            MappingLogActionTypeLogUnitType(mappingId: 43, logActionTypeId: 22, logUnitTypeId: 18),
+            MappingLogActionTypeLogUnitType(mappingId: 43, logActionTypeId: 22, logUnitTypeId: 18)
         ]
-        let mappingLogActionTypeLogAttributeType = [
+        let mappingLogActionTypeLogAttributeTypes = [
             MappingLogActionTypeLogAttributeType(mappingId: 1, logActionTypeId: 1, logAttributeTypeId: 2),
             MappingLogActionTypeLogAttributeType(mappingId: 2, logActionTypeId: 1, logAttributeTypeId: 6),
             MappingLogActionTypeLogAttributeType(mappingId: 3, logActionTypeId: 5, logAttributeTypeId: 1),
@@ -147,9 +147,9 @@ extension GlobalTypes {
             MappingLogActionTypeLogAttributeType(mappingId: 8, logActionTypeId: 18, logAttributeTypeId: 7),
             MappingLogActionTypeLogAttributeType(mappingId: 9, logActionTypeId: 19, logAttributeTypeId: 4),
             MappingLogActionTypeLogAttributeType(mappingId: 10, logActionTypeId: 19, logAttributeTypeId: 5),
-            MappingLogActionTypeLogAttributeType(mappingId: 11, logActionTypeId: 21, logAttributeTypeId: 6),
+            MappingLogActionTypeLogAttributeType(mappingId: 11, logActionTypeId: 21, logAttributeTypeId: 6)
         ]
-        let mappingLogActionTypeReminderActionType = [
+        let mappingLogActionTypeReminderActionTypes = [
             MappingLogActionTypeReminderActionType(mappingId: 1, logActionTypeId: 1, reminderActionTypeId: 1),
             MappingLogActionTypeReminderActionType(mappingId: 2, logActionTypeId: 2, reminderActionTypeId: 2),
             MappingLogActionTypeReminderActionType(mappingId: 6, logActionTypeId: 4, reminderActionTypeId: 3),
@@ -165,7 +165,7 @@ extension GlobalTypes {
             MappingLogActionTypeReminderActionType(mappingId: 14, logActionTypeId: 18, reminderActionTypeId: 9),
             MappingLogActionTypeReminderActionType(mappingId: 11, logActionTypeId: 19, reminderActionTypeId: 10),
             MappingLogActionTypeReminderActionType(mappingId: 10, logActionTypeId: 20, reminderActionTypeId: 11),
-            MappingLogActionTypeReminderActionType(mappingId: 16, logActionTypeId: 21, reminderActionTypeId: 1),
+            MappingLogActionTypeReminderActionType(mappingId: 16, logActionTypeId: 21, reminderActionTypeId: 1)
         ]
         let logAttributeOptions = [
             LogAttributeOption(logAttributeOptionId: 1, logAttributeTypeId: 1, internalValue: "watery", readableValue: "Watery", sortOrder: 10),
@@ -253,7 +253,7 @@ extension GlobalTypes {
             LogAttributeOption(logAttributeOptionId: 83, logAttributeTypeId: 7, internalValue: "good", readableValue: "Good", sortOrder: 20),
             LogAttributeOption(logAttributeOptionId: 84, logAttributeTypeId: 7, internalValue: "someProgress", readableValue: "Some progress", sortOrder: 30),
             LogAttributeOption(logAttributeOptionId: 85, logAttributeTypeId: 7, internalValue: "struggled", readableValue: "Struggled", sortOrder: 40),
-            LogAttributeOption(logAttributeOptionId: 86, logAttributeTypeId: 7, internalValue: "refused", readableValue: "Refused", sortOrder: 50),
+            LogAttributeOption(logAttributeOptionId: 86, logAttributeTypeId: 7, internalValue: "refused", readableValue: "Refused", sortOrder: 50)
         ]
         let logAttributeTypes = [
             LogAttributeType(logAttributeTypeId: 1, internalValue: "stoolQuality", readableValue: "Stool Quality", valueType: .option, sortOrder: 10),
@@ -262,25 +262,25 @@ extension GlobalTypes {
             LogAttributeType(logAttributeTypeId: 4, internalValue: "vaccineType", readableValue: "Vaccine Type", valueType: .option, sortOrder: 40),
             LogAttributeType(logAttributeTypeId: 5, internalValue: "medicineName", readableValue: "Medicine Type", valueType: .option, sortOrder: 50),
             LogAttributeType(logAttributeTypeId: 6, internalValue: "appetiteAmount", readableValue: "Appetite", valueType: .option, sortOrder: 90),
-            LogAttributeType(logAttributeTypeId: 7, internalValue: "trainingOutcome", readableValue: "Outcome", valueType: .option, sortOrder: 130),
+            LogAttributeType(logAttributeTypeId: 7, internalValue: "trainingOutcome", readableValue: "Outcome", valueType: .option, sortOrder: 130)
         ]
         let dogContactTypes = [
-            DogContactType(contactTypeId: 1, internalValue: "insurance", readableValue: "Insurance", policyNumberEnabled: true, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: true, notesEnabled: true, sortOrder: 10, emoji: "🛡️"),
-            DogContactType(contactTypeId: 2, internalValue: "vet", readableValue: "Vet", policyNumberEnabled: false, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: true, notesEnabled: true, sortOrder: 5, emoji: "🩺"),
-            DogContactType(contactTypeId: 3, internalValue: "groomer", readableValue: "Groomer", policyNumberEnabled: false, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: true, notesEnabled: true, sortOrder: 15, emoji: "💈"),
-            DogContactType(contactTypeId: 4, internalValue: "sitter", readableValue: "Sitter", policyNumberEnabled: false, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: false, notesEnabled: true, sortOrder: 20, emoji: "🛋️"),
-            DogContactType(contactTypeId: 5, internalValue: "walker", readableValue: "Walker", policyNumberEnabled: false, addressEnabled: false, phoneEnabled: true, emailEnabled: true, websiteEnabled: false, notesEnabled: true, sortOrder: 25, emoji: "🦮"),
-            DogContactType(contactTypeId: 6, internalValue: "other", readableValue: "Other", policyNumberEnabled: false, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: false, notesEnabled: true, sortOrder: 30, emoji: "📁"),
+            DogContactType(contactTypeId: 1, internalValue: "insurance", readableValue: "Insurance", emoji: "🛡️", sortOrder: 10, policyNumberEnabled: true, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: true, notesEnabled: true),
+            DogContactType(contactTypeId: 2, internalValue: "vet", readableValue: "Vet", emoji: "🩺", sortOrder: 5, policyNumberEnabled: false, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: true, notesEnabled: true),
+            DogContactType(contactTypeId: 3, internalValue: "groomer", readableValue: "Groomer", emoji: "💈", sortOrder: 15, policyNumberEnabled: false, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: true, notesEnabled: true),
+            DogContactType(contactTypeId: 4, internalValue: "sitter", readableValue: "Sitter", emoji: "🛋️", sortOrder: 20, policyNumberEnabled: false, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: false, notesEnabled: true),
+            DogContactType(contactTypeId: 5, internalValue: "walker", readableValue: "Walker", emoji: "🦮", sortOrder: 25, policyNumberEnabled: false, addressEnabled: false, phoneEnabled: true, emailEnabled: true, websiteEnabled: false, notesEnabled: true),
+            DogContactType(contactTypeId: 6, internalValue: "other", readableValue: "Other", emoji: "📁", sortOrder: 30, policyNumberEnabled: true, addressEnabled: true, phoneEnabled: false, emailEnabled: true, websiteEnabled: false, notesEnabled: true)
         ]
         return GlobalTypes(
             logActionTypes: logActionTypes,
-            logUnitTypes: logUnitTypes,
             reminderActionTypes: reminderActionTypes,
-            mappingLogActionTypeLogUnitType: mappingLogActionTypeLogUnitType,
-            mappingLogActionTypeLogAttributeType: mappingLogActionTypeLogAttributeType,
-            mappingLogActionTypeReminderActionType: mappingLogActionTypeReminderActionType,
-            logAttributeOptions: logAttributeOptions,
+            mappingLogActionTypeReminderActionTypes: mappingLogActionTypeReminderActionTypes,
+            logUnitTypes: logUnitTypes,
+            mappingLogActionTypeLogUnitTypes: mappingLogActionTypeLogUnitTypes,
             logAttributeTypes: logAttributeTypes,
+            logAttributeOptions: logAttributeOptions,
+            mappingLogActionTypeLogAttributeTypes: mappingLogActionTypeLogAttributeTypes,
             dogContactTypes: dogContactTypes
         )
     }

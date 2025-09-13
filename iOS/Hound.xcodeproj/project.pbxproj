@@ -118,6 +118,7 @@
 		A25820C32E7322BE0019D3C8 /* DogsAddDogSectionTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820C22E7322B70019D3C8 /* DogsAddDogSectionTVC.swift */; };
 		A25820C52E7322DE0019D3C8 /* DogsAddDogSectionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820C42E7322DA0019D3C8 /* DogsAddDogSectionVC.swift */; };
 		A25820C72E736F9B0019D3C8 /* GlobalTypesDefault.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820C62E736F960019D3C8 /* GlobalTypesDefault.swift */; };
+		A25820C92E74F8E30019D3C8 /* LogsExportVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820C82E74F8E00019D3C8 /* LogsExportVC.swift */; };
 		A2588B9529306A7800B0ACB2 /* SettingsNotifsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9429306A7800B0ACB2 /* SettingsNotifsVC.swift */; };
 		A2588B9729306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9629306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift */; };
 		A2588B9929306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9829306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift */; };
@@ -420,6 +421,7 @@
 		A25820C22E7322B70019D3C8 /* DogsAddDogSectionTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsAddDogSectionTVC.swift; sourceTree = "<group>"; };
 		A25820C42E7322DA0019D3C8 /* DogsAddDogSectionVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogsAddDogSectionVC.swift; sourceTree = "<group>"; };
 		A25820C62E736F960019D3C8 /* GlobalTypesDefault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalTypesDefault.swift; sourceTree = "<group>"; };
+		A25820C82E74F8E00019D3C8 /* LogsExportVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsExportVC.swift; sourceTree = "<group>"; };
 		A2588B9429306A7800B0ACB2 /* SettingsNotifsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsVC.swift; sourceTree = "<group>"; };
 		A2588B9629306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsCategoriesVC.swift; sourceTree = "<group>"; };
 		A2588B9829306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsAlarmsVC.swift; sourceTree = "<group>"; };
@@ -1186,6 +1188,7 @@
 		A2B9DAE7262B2DD500A47D57 /* Logs */ = {
 			isa = PBXGroup;
 			children = (
+				A25820C82E74F8E00019D3C8 /* LogsExportVC.swift */,
 				A2A284822B0C4D1000ACC5C0 /* LogsFilterVC.swift */,
 				A2E525A02E41923200C3D45C /* LogsSortVC.swift */,
 				A2B9DAF0262B2F2D00A47D57 /* LogsTableVC.swift */,
@@ -1737,6 +1740,7 @@
 				A2999CFB2DF007FA00D71164 /* HoundIntroductionDogNameView.swift in Sources */,
 				A28E59C72E0123A90069E687 /* HoundSizeDebugView.swift in Sources */,
 				A2AB7CCC28580BE600851FF2 /* InAppPurchaseManager.swift in Sources */,
+				A25820C92E74F8E30019D3C8 /* LogsExportVC.swift in Sources */,
 				A2104AC928DB85BF00A6F512 /* KeyConstant.swift in Sources */,
 				A2A284872B0C85F300ACC5C0 /* HoundTabBarController.swift in Sources */,
 				A2E5259F2E4185C900C3D45C /* LogsSort.swift in Sources */,

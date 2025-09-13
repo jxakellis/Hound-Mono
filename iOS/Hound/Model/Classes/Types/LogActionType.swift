@@ -74,7 +74,7 @@ final class LogActionType: NSObject, Comparable, NSCoding {
     private(set) var supportsEndDate: Bool
 
     var associatedReminderActionType: ReminderActionType? {
-        let matchingMappings = GlobalTypes.shared.mappingLogActionTypeReminderActionType.filter {
+        let matchingMappings = GlobalTypes.shared.mappingLogActionTypeReminderActionTypes.filter {
             $0.logActionTypeId == self.logActionTypeId
         }
 
@@ -91,7 +91,7 @@ final class LogActionType: NSObject, Comparable, NSCoding {
     }
 
     var associatedLogUnitTypes: [LogUnitType] {
-        let matchingMappings = GlobalTypes.shared.mappingLogActionTypeLogUnitType.filter {
+        let matchingMappings = GlobalTypes.shared.mappingLogActionTypeLogUnitTypes.filter {
             $0.logActionTypeId == self.logActionTypeId
         }
 
@@ -116,7 +116,7 @@ final class LogActionType: NSObject, Comparable, NSCoding {
     }
 
     var associatedLogAttributeTypes: [LogAttributeType] {
-        let matchingMappings = GlobalTypes.shared.mappingLogActionTypeLogAttributeType.filter {
+        let matchingMappings = GlobalTypes.shared.mappingLogActionTypeLogAttributeTypes.filter {
             $0.logActionTypeId == self.logActionTypeId
         }
 
