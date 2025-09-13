@@ -4,7 +4,11 @@
  TEMPERATURE
  
  DEFAULT OFFLINE GLOBAL TYPES
+# CODEX PROMPTS
 
+DO ALL OF THESE TASKS. FOLLOW STANDARD HOUND CODE CONVENTIONS. CODE IN HOUNDS STYLE, ADD COMMENTS ONLY IF REQUIRED (NO SURFACE LEVEL OR REDUNDANT COMMENTS, COMMENTS SHOULD ONLY BE ADDED TO EXPLAIN NICHE/CONFUSING/NOT IMMEDIATELY APPARTENT THINGS AND ADD GENUINE VALUE), NO MAGIC NUMBERS, USE CONSTANTS. REMEMBER, LOOK AT OTHER HOUND FILES IN ORDER TO FOLLOW STANDARD CONVENTIONS
+
+If you have to make changes to SQL, do this by adding new lines to the bottom of the expisting Development Modifications.sql script. Do NOT edit any of the other sql files. Do NOT edit any of the existing sql lines in Development Modifications.sql. If you have to make changes, that is done by adding new lines to the bottom of the file.
 
 # TEST
 
