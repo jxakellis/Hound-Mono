@@ -156,12 +156,12 @@ final class DogsTableVC: HoundTableViewController {
     }
     
     private func willShowDogActionSheet(cell: DogTVC, indexPath _: IndexPath) {
-        guard let dog = cell.dog, let dogName = cell.dog?.dogName, let dogUUID = cell.dog?.dogUUID, let section = dogManager.dogs.firstIndex(where: { dog in
-            dog.dogUUID == dogUUID
+        guard let dog = cell.dog, let section = dogManager.dogs.firstIndex(where: { dog in
+            dog.dogUUID == dog.dogUUID
         }) else { return }
         
         let alertController = HoundAlertController(
-            title: dogName,
+            title: dog.dogName,
             message: "What would you like to do?"
         )
         
@@ -178,22 +178,22 @@ final class DogsTableVC: HoundTableViewController {
             title: "Edit",
             style: .default
         ) { _ in
-            self.delegate?.shouldOpenDogMenu(dogUUID: dogUUID)
+            self.delegate?.shouldOpenDogMenu(dogUUID: dog.dogUUID)
         }
         
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
             // REMOVE CONFIRMATION
             let removeDogConfirmation = HoundAlertController(
-                title: "Delete \(dogName)",
-                message: "Are you sure you want to delete \(dogName)? All logs, reminders, and automations for this dog will also be deleted."
+                title: "Delete \(dog.dogName)",
+                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this dog will also be deleted."
             )
             
             let confirmRemoveDogAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-                DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID) { responseStatus, _ in
+                DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID) { responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         return
                     }
-                    self.dogManager.removeDog(dogUUID: dogUUID)
+                    self.dogManager.removeDog(dogUUID: dog.dogUUID)
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.tableView.deleteSections([section], with: .automatic)
                 }

@@ -545,7 +545,8 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
             view.snp.makeConstraints { make in
                 if let previous = previousView {
                     make.top.equalTo(previous.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-                } else {
+                }
+                else {
                     make.top.equalToSuperview()
                 }
                 switch view {

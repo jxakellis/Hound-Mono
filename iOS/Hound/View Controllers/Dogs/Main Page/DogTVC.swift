@@ -55,24 +55,30 @@ final class DogTVC: HoundTableViewCell {
     private let dogTriggersLabel: HoundLabel = {
         let label = HoundLabel()
         label.backgroundColor = UIColor.systemBackground
-        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+        label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
         label.textColor = UIColor.label
         
         label.shouldInsetText = true
         label.shouldRoundCorners = true
         label.staticCornerRadius = nil
+        label.customTextInsets.top = Constant.Constraint.Spacing.contentIntraVert
+        label.customTextInsets.bottom = Constant.Constraint.Spacing.contentIntraVert
+        
         return label
     }()
     
     private let dogContactsLabel: HoundLabel = {
         let label = HoundLabel()
         label.backgroundColor = UIColor.systemBackground
-        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+        label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
         label.textColor = UIColor.label
         
         label.shouldInsetText = true
         label.shouldRoundCorners = true
         label.staticCornerRadius = nil
+        label.customTextInsets.top = Constant.Constraint.Spacing.contentIntraVert
+        label.customTextInsets.bottom = Constant.Constraint.Spacing.contentIntraVert
+        
         return label
     }()
     

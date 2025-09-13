@@ -55,6 +55,11 @@ final class SettingsNotifsAlarmsVC: HoundViewController,
         view.addGestureRecognizer(didTapScreenGesture)
     }
 
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        AudioManager.stopAudio()
+    }
+
     // MARK: - Functions
 
     func synchronizeAllIsEnabled() {

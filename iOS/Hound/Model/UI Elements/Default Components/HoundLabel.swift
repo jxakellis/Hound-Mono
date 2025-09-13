@@ -105,15 +105,17 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
         super.drawText(in: rect.inset(by: textInsets))
     }
 
+    private let boundingRectOptions: NSStringDrawingOptions = [.usesLineFragmentOrigin, .usesFontLeading]
+
     override func textRect(forBounds bounds: CGRect, limitedToNumberOfLines numberOfLines: Int) -> CGRect {
         let insetBounds = bounds.inset(by: textInsets)
         let textRect: CGRect
         if let attributedText {
             textRect = attributedText.boundingRect(
                 with: insetBounds.size,
-                options: .usesLineFragmentOrigin,
+                options: boundingRectOptions,
                 context: nil
-            )
+            ).integral
         }
         else {
             textRect = super.textRect(forBounds: insetBounds, limitedToNumberOfLines: numberOfLines)
@@ -131,15 +133,17 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
         if let attributedText {
             size = attributedText.boundingRect(
                 with: CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude),
-                options: .usesLineFragmentOrigin,
+                options: boundingRectOptions,
                 context: nil
-            ).size
+            ).integral.size
         }
         else {
             size = super.intrinsicContentSize
         }
-        return CGSize(width: size.width + textInsets.left + textInsets.right,
-                      height: size.height + textInsets.top + textInsets.bottom)
+        return CGSize(
+            width: size.width + textInsets.left + textInsets.right,
+            height: size.height + textInsets.top + textInsets.bottom
+        )
     }
 
     override var text: String? {
