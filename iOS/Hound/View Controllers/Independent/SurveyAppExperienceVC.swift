@@ -145,7 +145,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
                 }
 
                 LocalConfiguration.localPreviousDatesUserReviewRequested.append(Date())
-                PersistenceManager.persistRateReviewRequestedDates()
+                LocalConfiguration.persistPreviousDatesUserReviewRequested()
             }
         }
     }

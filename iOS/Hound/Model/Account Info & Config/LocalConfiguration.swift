@@ -51,6 +51,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.set(LocalConfiguration.localIsNotificationAuthorized, forKey: Constant.Key.localIsNotificationAuthorized.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested, forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceRequested.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted, forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted.rawValue)
+        persistPreviousDatesUserReviewRequested()
         let versionsRaw = LocalConfiguration.localAppVersionsWithReleaseNotesShown.map { $0.rawValue }
         UserDefaults.standard.set(versionsRaw, forKey: Constant.Key.localAppVersionsWithReleaseNotesShown.rawValue)
         let outdatedBannerVersionsRaw = LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown.map { $0.rawValue }
@@ -425,6 +426,10 @@ final class LocalConfiguration: UserDefaultPersistable {
 
     /// Used to track when the user was shown Apple's request review pop-up that allows the user to one to five star Hound
     static var localPreviousDatesUserReviewRequested: [Date] = []
+    /// It is important to persist this value to memory immediately. Apple keeps track of when we ask the user for a rate review and we must keep accurate track. But, if Hound crashes before we can save an updated value of localPreviousDatesUserReviewRequested, then our value and Apple's true value is mismatched.
+    static func persistPreviousDatesUserReviewRequested() {
+        UserDefaults.standard.set(LocalConfiguration.localPreviousDatesUserReviewRequested, forKey: Constant.Key.localPreviousDatesUserReviewRequested.rawValue)
+    }
 
     /// Keeps track of what Hound versions the release notes have been shown for. For example, if we show the release notes for Hound 2.0.0, then we will store 2.0.0 in the array. This makes sure the release notes are only shown once for a given update
     static var localAppVersionsWithReleaseNotesShown: [AppVersion] = []

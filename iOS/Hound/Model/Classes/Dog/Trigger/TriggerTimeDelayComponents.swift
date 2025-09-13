@@ -69,7 +69,9 @@ final class TriggerTimeDelayComponents: NSObject, NSCoding, NSCopying {
 
     // MARK: - Functions
 
-    func readableTime() -> String {
+    func readableTime(displayTimeZone _: TimeZone = UserConfiguration.timeZone) -> String {
+        // A time delay is independent of display time zone, but the parameter
+        // exists for API parity so callers can explicitly supply their test zone.
         return "\(triggerTimeDelay.readable(capitalizeWords: false, abbreviationLevel: .short)) later"
     }
 

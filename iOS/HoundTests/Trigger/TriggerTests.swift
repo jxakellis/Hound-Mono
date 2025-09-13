@@ -298,6 +298,7 @@ final class TriggerTests: XCTestCase {
         let td = Trigger(triggerType: .timeDelay,
                          triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 3600))
         XCTAssertEqual(td.readableTime(displayTimeZone: TestHelper.utc), "1h later")
+        XCTAssertEqual(td.timeDelayComponents.readableTime(displayTimeZone: TestHelper.utc), "1h later")
         let ft = Trigger(triggerType: .fixedTime,
                          triggerFixedTimeComponents: TriggerFixedTimeComponents(
                              triggerFixedTimeTypeAmount: 1,

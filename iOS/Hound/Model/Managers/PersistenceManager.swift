@@ -129,11 +129,6 @@ enum PersistenceManager {
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
     }
 
-    /// It is important to persist this value to memory immediately. Apple keeps track of when we ask the user for a rate review and we must keep accurate track. But, if Hound crashes before we can save an updated value of localPreviousDatesUserReviewRequested, then our value and Apple's true value is mismatched.
-    static func persistRateReviewRequestedDates() {
-        UserDefaults.standard.set(LocalConfiguration.localPreviousDatesUserReviewRequested, forKey: Constant.Key.localPreviousDatesUserReviewRequested.rawValue)
-    }
-
     /// Removes values stored in the keychain and UserDefaults for userId. Additionally, invokes clearStorageToRejoinFamily().
     static func clearStorageToReloginToAccount() {
         UserInformation.reset()
