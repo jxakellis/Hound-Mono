@@ -1,0 +1,19 @@
+//
+//  HoundLiveActivityBundle.swift
+//  Hound
+//
+//  Created by Jonathan Xakellis on 9/12/25.
+//  Copyright © 2025 Jonathan Xakellis. All rights reserved.
+//
+
+import WidgetKit
+import SwiftUI
+
+@main
+struct HoundLiveActivityBundle: WidgetBundle {
+    var body: some Widget {
+        if #available(iOS 16.1, *) {
+            HoundLiveActivityLiveActivity()
+        }
+    }
+}

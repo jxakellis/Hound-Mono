@@ -10,9 +10,26 @@ import UIKit
 
 #if canImport(ActivityKit)
 import ActivityKit
+
+@available(iOS 16.1, *)
+struct HoundLiveActivityAttributes: ActivityAttributes {
+    struct ActivityContentState: Codable, Hashable {
+        let startDate: Date
+    }
+
+    typealias ContentState = ActivityContentState
+
+    let logActionTypeId: Int
+    let logActionTypeName: String
+}
+#endif
+
+#if canImport(ActivityKit)
+import ActivityKit
 #endif
 
 enum LiveActivityManager {
+    // TODO BUG "Cannot find type 'HoundLiveActivityAttributes' in scope"
     struct LiveActivityData {
         let logActionType: LogActionType
         let startDate: Date
@@ -40,7 +57,10 @@ enum LiveActivityManager {
 
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
-            let attributes = HoundLiveActivityAttributes(logActionTypeId: logActionType.logActionTypeId)
+            let attributes = HoundLiveActivityAttributes(
+                logActionTypeId: logActionType.logActionTypeId,
+                logActionTypeName: logActionType.readableValue
+            )
             let content = HoundLiveActivityAttributes.ContentState(startDate: start)
             activity = try? Activity<HoundLiveActivityAttributes>.request(attributes: attributes, contentState: content)
         }
@@ -69,16 +89,3 @@ enum LiveActivityManager {
         return data
     }
 }
-
-#if canImport(ActivityKit)
-@available(iOS 16.1, *)
-struct HoundLiveActivityAttributes: ActivityAttributes {
-    public typealias ContentState = ActivityContentState
-
-    public struct ActivityContentState: Codable, Hashable {
-        var startDate: Date
-    }
-
-    var logActionTypeId: Int
-}
-#endif

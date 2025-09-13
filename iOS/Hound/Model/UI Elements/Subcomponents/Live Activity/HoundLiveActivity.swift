@@ -1,0 +1,56 @@
+//
+//  HoundLiveActivity.swift
+//  Hound
+//
+//  Created by Jonathan Xakellis on 9/12/25.
+//  Copyright © 2025 Jonathan Xakellis. All rights reserved.
+//
+
+import ActivityKit
+import WidgetKit
+import SwiftUI
+
+@available(iOS 16.1, *)
+struct HoundLiveActivityLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: HoundLiveActivityAttributes.self) { context in
+            HStack {
+                VStack(alignment: .leading) {
+                    Text(context.attributes.logActionTypeName)
+                        .font(.headline)
+                    Text(context.state.startDate, style: .time)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Spacer()
+                Text(timerInterval: context.state.startDate...Date(), countsDown: false)
+                    .monospacedDigit()
+                    .font(.title)
+                    .foregroundColor(.red)
+                Link(destination: Constant.Link.stopLiveActivity) {
+                    Image(systemName: "stop.fill")
+                        .foregroundColor(.red)
+                }
+            }
+            .padding()
+        } dynamicIsland: { context in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.center) {
+                    HStack {
+                        Text(context.attributes.logActionTypeName)
+                        Spacer()
+                        Text(timerInterval: context.state.startDate...Date(), countsDown: false)
+                            .monospacedDigit()
+                    }
+                }
+            } compactLeading: {
+                Text("🐾")
+            } compactTrailing: {
+                Text(timerInterval: context.state.startDate...Date(), countsDown: false)
+                    .monospacedDigit()
+            } minimal: {
+                Text("🐾")
+            }
+        }
+    }
+}

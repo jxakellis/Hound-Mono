@@ -285,9 +285,6 @@ final class LogsVC: HoundViewController,
         filterLogsButton.isHidden = !familyHasAtLeastOneLog
         sortLogsButton.isHidden = !familyHasAtLeastOneLog
         
-        // could have gone from 0 logs -> 1 log, and the table view needs to update its insets
-        insetTableViewForTopButtons()
-        
         if (sender.lastLocation is LogsTableVC) == false {
             logsTableViewController.setDogManager(
                 sender: Sender(source: sender, lastLocation: self),
@@ -318,25 +315,8 @@ final class LogsVC: HoundViewController,
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         
-        insetTableViewForTopButtons()
-    }
-    
-    deinit {
-        NotificationCenter.default.removeObserver(self)
-    }
-    
-    // MARK: - Setup
-    
-    func setup(delegate: LogsVCDelegate) {
-        self.delegate = delegate
-    }
-    
-    // MARK: - Functions
-    
-    private func insetTableViewForTopButtons() {
         // don't use .maxY because this adds height + safe area inset, but logsTableVC already accounts for safe area inset, so that offsets it too much
         let topButtonBottom = [sortLogsButton, filterLogsButton]
-            .filter { !$0.isHidden }
             .map { $0.convert($0.bounds, to: view).height }
             .max() ?? 0.0
         
@@ -353,6 +333,16 @@ final class LogsVC: HoundViewController,
         if logsTableViewController.tableView.contentInset.bottom != Constant.Constraint.Spacing.absoluteVertInset {
             logsTableViewController.tableView.contentInset.bottom = Constant.Constraint.Spacing.absoluteVertInset
         }
+    }
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+    
+    // MARK: - Setup
+    
+    func setup(delegate: LogsVCDelegate) {
+        self.delegate = delegate
     }
     
     // MARK: - Setup Elements

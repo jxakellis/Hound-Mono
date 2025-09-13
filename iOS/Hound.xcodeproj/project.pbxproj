@@ -136,6 +136,9 @@
 		A26AF36E25807887005D5DAB /* DateExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26AF36D25807887005D5DAB /* DateExtension.swift */; };
 		A26C35B92E75139700077448 /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35B82E75139300077448 /* LiveActivityManager.swift */; };
 		A26C35BB2E7514A100077448 /* LogsLiveActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35BA2E75149D00077448 /* LogsLiveActivityView.swift */; };
+		A26C35BD2E7519D100077448 /* LinkConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35BC2E7519D000077448 /* LinkConstant.swift */; };
+		A26C35C02E751A5000077448 /* HoundLiveActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35BF2E751A4900077448 /* HoundLiveActivityBundle.swift */; };
+		A26C35C22E751A6300077448 /* HoundLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35C12E751A5E00077448 /* HoundLiveActivity.swift */; };
 		A26D4F5028B3F84F00D816AE /* ErrorConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26D4F4F28B3F84F00D816AE /* ErrorConstant.swift */; };
 		A26D4F5228B4053B00D816AE /* HoundError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26D4F5128B4053B00D816AE /* HoundError.swift */; };
 		A26D4F5428B52B7200D816AE /* HoundAlarmAlertController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26D4F5328B52B7200D816AE /* HoundAlarmAlertController.swift */; };
@@ -442,6 +445,9 @@
 		A26AF36D25807887005D5DAB /* DateExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateExtension.swift; sourceTree = "<group>"; };
 		A26C35B82E75139300077448 /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
 		A26C35BA2E75149D00077448 /* LogsLiveActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsLiveActivityView.swift; sourceTree = "<group>"; };
+		A26C35BC2E7519D000077448 /* LinkConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkConstant.swift; sourceTree = "<group>"; };
+		A26C35BF2E751A4900077448 /* HoundLiveActivityBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundLiveActivityBundle.swift; sourceTree = "<group>"; };
+		A26C35C12E751A5E00077448 /* HoundLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundLiveActivity.swift; sourceTree = "<group>"; };
 		A26D4F4F28B3F84F00D816AE /* ErrorConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorConstant.swift; sourceTree = "<group>"; };
 		A26D4F5128B4053B00D816AE /* HoundError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundError.swift; sourceTree = "<group>"; };
 		A26D4F5328B52B7200D816AE /* HoundAlarmAlertController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundAlarmAlertController.swift; sourceTree = "<group>"; };
@@ -1033,6 +1039,15 @@
 			path = Extensions;
 			sourceTree = "<group>";
 		};
+		A26C35BE2E751A3500077448 /* Live Activity */ = {
+			isa = PBXGroup;
+			children = (
+				A26C35BF2E751A4900077448 /* HoundLiveActivityBundle.swift */,
+				A26C35C12E751A5E00077448 /* HoundLiveActivity.swift */,
+			);
+			path = "Live Activity";
+			sourceTree = "<group>";
+		};
 		A26FA14227F516A300546306 /* Extensions */ = {
 			isa = PBXGroup;
 			children = (
@@ -1348,6 +1363,7 @@
 		A2EA864C28E22176009148EC /* Constant */ = {
 			isa = PBXGroup;
 			children = (
+				A26C35BC2E7519D000077448 /* LinkConstant.swift */,
 				A233518F27FB7BAB00CDF1BF /* ClassConstant.swift */,
 				A20EEB092E2D7A9B00958592 /* Constant.swift */,
 				A28E59C82E022DB00069E687 /* ConstraintConstant.swift */,
@@ -1406,6 +1422,7 @@
 				A263B30C2638AACA00E1DCE6 /* Drop Down */,
 				A2FAB3FF2E1B42B900E85392 /* Headers & Footers */,
 				A2EB0F002E66290A00241A3D /* Info Bubble */,
+				A26C35BE2E751A3500077448 /* Live Activity */,
 			);
 			path = Subcomponents;
 			sourceTree = "<group>";
@@ -1754,6 +1771,7 @@
 				A26D4F5028B3F84F00D816AE /* ErrorConstant.swift in Sources */,
 				A2DAC44E2DD572C70053EB09 /* Trigger.swift in Sources */,
 				A2FAB41C2E20ABB200E85392 /* DogsAddDogRemindersView.swift in Sources */,
+				A26C35BD2E7519D100077448 /* LinkConstant.swift in Sources */,
 				A2AC89FE27D2782100115831 /* OneTimeComponents.swift in Sources */,
 				A2121DBD26649C7E00647682 /* DogsAddReminderOneTimeView.swift in Sources */,
 				A2AF01B727FC9CF500D06638 /* SettingsHeadTVC.swift in Sources */,
@@ -1816,6 +1834,7 @@
 				A2BAA06C27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift in Sources */,
 				A29400AB2652DA2100725F1C /* SettingsPagesTableVC.swift in Sources */,
 				A28E59BF2DFCF6400069E687 /* HoundDatePicker.swift in Sources */,
+				A26C35C22E751A6300077448 /* HoundLiveActivity.swift in Sources */,
 				A2588BA52930877000B0ACB2 /* SettingsNotifsCategoriesLogTVC.swift in Sources */,
 				A2EB0F082E66B20900241A3D /* InfoBubbleManager.swift in Sources */,
 				A2588BAB29308AC200B0ACB2 /* SettingsNotifsAlarmsSnoozeLengthTVC.swift in Sources */,
@@ -1861,6 +1880,7 @@
 				A2E66C9B25534A880068CCA6 /* AppDelegate.swift in Sources */,
 				A2536B54260843E900E2FF6A /* Reminder.swift in Sources */,
 				A25820C52E7322DE0019D3C8 /* DogsAddDogSectionVC.swift in Sources */,
+				A26C35C02E751A5000077448 /* HoundLiveActivityBundle.swift in Sources */,
 				A2DAC4502DD5830E0053EB09 /* DogTriggerManager.swift in Sources */,
 				A2F1791C263F3E5C006824A7 /* HoundDropDownTVC.swift in Sources */,
 				A2FBEA292B7DCA6500D564EB /* UserDefaultPersistable.swift in Sources */,
