@@ -81,7 +81,7 @@ final class DogTVC: HoundTableViewCell {
         stack.addArrangedSubview(dogTriggersLabel)
         stack.addArrangedSubview(dogContactsLabel)
         stack.axis = .horizontal
-        stack.spacing = Constant.Constraint.Spacing.contentTightIntraHori
+        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
         stack.alignment = .leading
         return stack
     }()
