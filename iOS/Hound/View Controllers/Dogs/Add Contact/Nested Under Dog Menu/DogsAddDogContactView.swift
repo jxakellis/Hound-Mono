@@ -14,36 +14,8 @@ protocol DogsAddDogContactViewDelegate: AnyObject {
     func didUpdateContactCount()
 }
 
-final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate, UITextViewDelegate {
-
-    // TODO restructure this. 1. move microchip and notes to the main create/edit dog page. then rename "Profile" to "Contacts"
+final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableViewDelegate {
     // MARK: - Elements
-
-    private let microchipHeaderLabel: HoundLabel = {
-        let label = HoundLabel()
-        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
-        label.textColor = .label
-        label.text = "Microchip"
-        return label
-    }()
-
-    private lazy var microchipTextField: HoundTextField = {
-        let textField = HoundTextField()
-        textField.shouldInsetText = true
-        textField.placeholder = "Enter microchip number..."
-        textField.backgroundColor = UIColor.systemBackground
-        textField.applyStyle(.borderThinGray)
-        textField.delegate = self
-        textField.autocapitalizationType = .allCharacters
-        textField.textContentType = .none
-        return textField
-    }()
-
-    private lazy var microchipStack: HoundStackView = {
-        let stack = HoundStackView.inputFieldStack(microchipHeaderLabel)
-        stack.addArrangedSubview(microchipTextField)
-        return stack
-    }()
 
     private lazy var tableView: HoundTableView = {
         let tableView = HoundTableView()
@@ -55,30 +27,6 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         return tableView
     }()
 
-    private let notesHeaderLabel: HoundLabel = {
-        let label = HoundLabel()
-        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
-        label.textColor = .label
-        label.text = "Notes"
-        return label
-    }()
-
-    private lazy var notesTextView: HoundTextView = {
-        let textView = HoundTextView()
-        textView.delegate = self
-        textView.textColor = UIColor.label
-        textView.applyStyle(.borderThinGray)
-        textView.placeholder = "Enter notes..."
-        textView.autocapitalizationType = .sentences
-        return textView
-    }()
-
-    private lazy var notesStack: HoundStackView = {
-        let stack = HoundStackView.inputFieldStack(notesHeaderLabel)
-        stack.addArrangedSubview(notesTextView)
-        return stack
-    }()
-
     // MARK: - Properties
 
     private weak var delegate: DogsAddDogContactViewDelegate?
@@ -86,15 +34,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     private(set) var dogContacts: DogContactManager = .init()
     private(set) var initialContacts: DogContactManager = .init()
 
-    var dogMicrochip: String?
-    var dogNotes: String?
-
-    private var initialDogMicrochip: String?
-    private var initialDogNotes: String?
-
     var didUpdateInitialValues: Bool {
-        if dogMicrochip != initialDogMicrochip { return true }
-        if dogNotes != initialDogNotes { return true }
         if initialContacts.dogContacts.count != dogContacts.dogContacts.count { return true }
         for contact in initialContacts.dogContacts where dogContacts.dogContacts.first(where: { $0.contactUUID == contact.contactUUID && $0 == contact }) == nil {
             return true
@@ -104,18 +44,10 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
 
     // MARK: - Setup
 
-    func setup(delegate: DogsAddDogContactViewDelegate, dog: Dog?) {
+    func setup(delegate: DogsAddDogContactViewDelegate, dogContacts: DogContactManager?) {
         self.delegate = delegate
-        dogContacts = (dog?.dogContacts.copy() as? DogContactManager) ?? DogContactManager()
-        initialContacts = (dog?.dogContacts.copy() as? DogContactManager) ?? DogContactManager()
-        dogMicrochip = dog?.dogMicrochip
-        dogNotes = dog?.dogNotes
-        initialDogMicrochip = dog?.dogMicrochip
-        initialDogNotes = dog?.dogNotes
-
-        microchipTextField.text = dogMicrochip
-        notesTextView.text = dogNotes
-
+        self.dogContacts = (dogContacts?.copy() as? DogContactManager) ?? DogContactManager()
+        initialContacts = (dogContacts?.copy() as? DogContactManager) ?? DogContactManager()
         tableView.reloadData()
     }
 
@@ -137,11 +69,6 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         dogContacts.removeContact(contactUUID: contactUUID)
         tableView.reloadData()
         delegate?.didUpdateContactCount()
-    }
-
-    func updateDogPropertiesFromFields() {
-        dogMicrochip = microchipTextField.text
-        dogNotes = notesTextView.text
     }
 
     // MARK: - Table View Data Source
@@ -183,71 +110,17 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         delegate?.shouldOpenContactType(contactType: type, contacts: contacts)
     }
 
-    // MARK: - UITextFieldDelegate
-
-    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
-        guard let currentText = textField.text, let stringRange = Range(range, in: currentText) else { return true }
-        let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
-        switch textField {
-        case microchipTextField:
-            return updatedText.count <= Constant.Length.Dog.microchipNumber
-        default:
-            return true
-        }
-    }
-
-    // MARK: - UITextViewDelegate
-
-    func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
-        let currentText = textView.text ?? ""
-        guard let stringRange = Range(range, in: currentText) else { return false }
-        let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
-        return updatedText.count <= Constant.Length.Dog.notes
-    }
-
     // MARK: - Setup Elements
 
     override func addSubViews() {
         super.addSubViews()
-        addSubview(microchipStack)
-        addSubview(notesStack)
         addSubview(tableView)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
-
-        microchipStack.snp.makeConstraints { make in
-            make.top.equalToSuperview()
-            make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
-        }
-        
-        microchipTextField.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
-        }
-
         tableView.snp.makeConstraints { make in
-            make.top.equalTo(microchipStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.leading.equalToSuperview()
-            make.trailing.equalToSuperview()
-        }
-
-        notesStack.snp.makeConstraints { make in
-            make.top.equalTo(tableView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.bottom.equalToSuperview()
-        }
-        
-        notesTextView.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
+            make.edges.equalToSuperview()
         }
     }
 }

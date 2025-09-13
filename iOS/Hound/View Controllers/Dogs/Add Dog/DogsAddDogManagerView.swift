@@ -11,7 +11,7 @@ import UIKit
 
 protocol DogsAddDogManagerViewDelegate: AnyObject {
     func didTapDogIcon()
-    func didSelectProfile()
+    func didSelectContacts()
     func didSelectReminders()
     func didSelectAutomations()
 }
@@ -20,29 +20,30 @@ private enum DogsAddDogManagerDropDownType: String, HoundDropDownType {
     case sex
 }
 
-final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate, UIGestureRecognizerDelegate, HoundDropDownDataSource, HoundDropDownManagerDelegate, DatePickerSheetVCDelegate {
+final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate, UITextViewDelegate, UIGestureRecognizerDelegate, HoundDropDownDataSource, HoundDropDownManagerDelegate, DatePickerSheetVCDelegate {
     // MARK: - Sections
 
-    private enum Section: Int, CaseIterable {
-        // Alternative names: contacts, details
-        case profile, reminders, automations
+    private enum Section: CaseIterable {
+        case reminders, automations, contacts
 
         var systemImageName: String {
             switch self {
-            case .profile: return "pawprint"
             case .reminders: return "alarm"
             case .automations: return "sparkles"
+            case .contacts: return "book.closed"
             }
         }
 
         func title(reminderCount: Int, automationCount: Int) -> String {
             switch self {
-            case .profile: return "Profile" // Alternative titles: "Contacts", "Details"
             case .reminders: return "Reminders (\(reminderCount))"
             case .automations: return "Automations (\(automationCount))"
+            case .contacts: return "Contacts"
             }
         }
     }
+
+    private let orderedSections: [Section] = [.reminders, .automations, .contacts]
 
     // MARK: - Elements
 
@@ -67,6 +68,13 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         textField.autocapitalizationType = .words
         textField.textContentType = .name
         return textField
+    }()
+
+    private lazy var dogInfoView: HoundView = {
+        let view = HoundView()
+        view.addSubview(dogIconButton)
+        view.addSubview(dogNameTextField)
+        return view
     }()
 
     private let birthdayHeaderLabel: HoundLabel = {
@@ -132,6 +140,32 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         return stack
     }()
 
+    private let microchipHeaderLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+        label.textColor = .label
+        label.text = "Microchip"
+        return label
+    }()
+
+    private lazy var microchipTextField: HoundTextField = {
+        let textField = HoundTextField()
+        textField.shouldInsetText = true
+        textField.placeholder = "Enter microchip number..."
+        textField.backgroundColor = UIColor.systemBackground
+        textField.applyStyle(.borderThinGray)
+        textField.delegate = self
+        textField.autocapitalizationType = .allCharacters
+        textField.textContentType = .none
+        return textField
+    }()
+
+    private lazy var microchipStack: HoundStackView = {
+        let stack = HoundStackView.inputFieldStack(microchipHeaderLabel)
+        stack.addArrangedSubview(microchipTextField)
+        return stack
+    }()
+
     private lazy var tableView: HoundTableView = {
         let tableView = HoundTableView()
         tableView.dataSource = self
@@ -141,6 +175,32 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         tableView.register(DogsAddDogSectionTVC.self, forCellReuseIdentifier: DogsAddDogSectionTVC.reuseIdentifier)
         return tableView
     }()
+
+    private let notesHeaderLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+        label.textColor = .label
+        label.text = "Notes"
+        return label
+    }()
+
+    private lazy var notesTextView: HoundTextView = {
+        let textView = HoundTextView()
+        textView.delegate = self
+        textView.textColor = UIColor.label
+        textView.applyStyle(.borderThinGray)
+        textView.placeholder = "Enter notes..."
+        textView.autocapitalizationType = .sentences
+        return textView
+    }()
+
+    private lazy var notesStack: HoundStackView = {
+        let stack = HoundStackView.inputFieldStack(notesHeaderLabel)
+       stack.addArrangedSubview(notesTextView)
+        return stack
+    }()
+
+    private lazy var orderedViews: [UIView] = [dogInfoView, detailsStack, microchipStack, tableView, notesStack]
 
     // MARK: - Properties
 
@@ -176,6 +236,8 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     var dogIcon: UIImage? { dogIconButton.image(for: .normal) }
     var dogBirthday: Date?
     var dogSex: String?
+    var dogMicrochip: String?
+    var dogNotes: String?
     private var birthdayWasEdited = false
     private var birthdayBeforeEditing: Date?
     private var birthdayWasEditedBeforeEditing = false
@@ -199,7 +261,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         }
     }
 
-    func setup(delegate: DogsAddDogManagerViewDelegate, dogName: String?, dogIcon: UIImage?, dogBirthday: Date?, dogSex: String?, reminderCount: Int, automationCount: Int) {
+    func setup(delegate: DogsAddDogManagerViewDelegate, dogName: String?, dogIcon: UIImage?, dogBirthday: Date?, dogSex: String?, dogMicrochip: String?, dogNotes: String?, reminderCount: Int, automationCount: Int) {
         self.delegate = delegate
         dogNameTextField.text = dogName
         setDogIcon(dogIcon)
@@ -207,6 +269,8 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         self.automationCount = automationCount
         self.dogBirthday = dogBirthday
         self.dogSex = dogSex
+        self.dogMicrochip = dogMicrochip
+        self.dogNotes = dogNotes
         initialDogBirthday = dogBirthday
         initialDogSex = dogSex
         birthdayWasEdited = dogBirthday != nil
@@ -219,6 +283,8 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
             birthdayTextField.text = nil
         }
         sexLabel.text = dogSex
+        microchipTextField.text = dogMicrochip
+        notesTextView.text = dogNotes
         tableView.reloadData()
     }
 
@@ -231,6 +297,8 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     func updateDogPropertiesFromFields() {
         dogBirthday = birthdayWasEdited ? birthdayDatePickerDate : nil
         dogSex = sexLabel.text
+        dogMicrochip = microchipTextField.text
+        dogNotes = notesTextView.text
     }
 
     // MARK: - Actions
@@ -242,7 +310,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     // MARK: - TableView Data Source
 
     func numberOfSections(in _: UITableView) -> Int {
-        Section.allCases.count
+        orderedSections.count
     }
 
     func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
@@ -250,7 +318,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let section = Section.allCases[indexPath.section]
+        let section = orderedSections[indexPath.section]
         let cell = tableView.dequeueReusableCell(withIdentifier: DogsAddDogSectionTVC.reuseIdentifier, for: indexPath)
         if let casted = cell as? DogsAddDogSectionTVC {
             casted.setup(
@@ -263,24 +331,24 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        let section = Section.allCases[indexPath.section]
+        let section = orderedSections[indexPath.section]
         switch section {
-        case .profile:
-            delegate?.didSelectProfile()
         case .reminders:
             delegate?.didSelectReminders()
         case .automations:
             delegate?.didSelectAutomations()
+        case .contacts:
+            delegate?.didSelectContacts()
         }
     }
 
     func tableView(_: UITableView, heightForFooterInSection section: Int) -> CGFloat {
-        let lastSection = Section.allCases.count - 1
+        let lastSection = orderedSections.count - 1
         return section == lastSection ? 0 : Constant.Constraint.Spacing.contentTallIntraVert
     }
 
     func tableView(_: UITableView, viewForFooterInSection section: Int) -> UIView? {
-        let lastSection = Section.allCases.count - 1
+        let lastSection = orderedSections.count - 1
         guard section != lastSection else { return nil }
         let footer = HoundHeaderFooterView()
         return footer
@@ -324,9 +392,20 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
             return updatedText.count <= Constant.Length.Dog.name
         case birthdayTextField:
             return false
+        case microchipTextField:
+            return updatedText.count <= Constant.Length.Dog.microchipNumber
         default:
             return true
         }
+    }
+
+    // MARK: - UITextViewDelegate
+
+    func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+        let currentText = textView.text ?? ""
+        guard let stringRange = Range(range, in: currentText) else { return false }
+        let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
+        return updatedText.count <= Constant.Length.Dog.notes
     }
 
     // MARK: - Drop Down
@@ -415,19 +494,16 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
 
     override func addSubViews() {
         super.addSubViews()
-        addSubview(dogIconButton)
-        addSubview(dogNameTextField)
-        addSubview(detailsStack)
-        addSubview(tableView)
+        orderedViews.forEach { addSubview($0) }
         addGestureRecognizer(didTapGesture)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
-
         dogIconButton.snp.makeConstraints { make in
-            make.top.equalToSuperview()
-            make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
+            make.top.equalTo(dogInfoView.snp.top).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
+            make.leading.equalTo(dogInfoView.snp.leading).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
+            make.bottom.equalTo(dogInfoView.snp.bottom)
             make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Button.largeHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
             make.width.equalTo(dogIconButton.snp.height)
@@ -435,32 +511,54 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
 
         dogNameTextField.snp.makeConstraints { make in
             make.leading.equalTo(dogIconButton.snp.trailing).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
-            make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(dogInfoView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.centerY.equalTo(dogIconButton.snp.centerY)
             make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
-        
+
         birthdayTextField.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
-        
+
         sexLabel.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
-        detailsStack.snp.makeConstraints { make in
-            make.top.equalTo(dogIconButton.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        microchipTextField.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
-        tableView.snp.makeConstraints { make in
-            make.top.equalTo(detailsStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.leading.equalToSuperview()
-            make.trailing.equalToSuperview()
+        notesTextView.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
+        }
+
+        var previousView: UIView?
+        for view in orderedViews {
+            view.snp.makeConstraints { make in
+                if let previous = previousView {
+                    make.top.equalTo(previous.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+                } else {
+                    make.top.equalToSuperview()
+                }
+                switch view {
+                case dogInfoView:
+                    make.leading.trailing.equalToSuperview()
+                case tableView:
+                    make.leading.trailing.equalToSuperview()
+                default:
+                    make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
+                    make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
+                }
+            }
+            previousView = view
+        }
+
+        notesStack.snp.makeConstraints { make in
             make.bottom.equalToSuperview()
         }
     }

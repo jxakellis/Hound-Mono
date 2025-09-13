@@ -145,19 +145,19 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     }
 
     private enum Section {
-        case profile, reminders, automations
+        case contacts, reminders, automations
 
         var title: String {
             switch self {
-            case .profile: return "Profile" // Alternative titles: "Contacts", "Details"
+            case .contacts: return "Contacts"
             case .reminders: return "Reminders"
             case .automations: return "Automations"
             }
         }
     }
 
-    func didSelectProfile() {
-        presentSection(.profile, view: contactsView)
+    func didSelectContacts() {
+        presentSection(.contacts, view: contactsView)
     }
 
     func didSelectReminders() {
@@ -269,11 +269,10 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         dogToCreateOrUpdate.dogIcon = managerView.dogIcon
         
         managerView.updateDogPropertiesFromFields()
-        contactsView.updateDogPropertiesFromFields()
         dogToCreateOrUpdate.dogBirthday = managerView.dogBirthday
         dogToCreateOrUpdate.dogSex = managerView.dogSex
-        dogToCreateOrUpdate.dogMicrochip = contactsView.dogMicrochip
-        dogToCreateOrUpdate.dogNotes = contactsView.dogNotes
+        dogToCreateOrUpdate.dogMicrochip = managerView.dogMicrochip
+        dogToCreateOrUpdate.dogNotes = managerView.dogNotes
         
         saveDogButton.isLoading = true
         
@@ -622,6 +621,8 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     private var initialDogIcon: UIImage?
     private var initialDogBirthday: Date?
     private var initialDogSex: String?
+    private var initialDogMicrochip: String?
+    private var initialDogNotes: String?
 
     var didUpdateInitialValues: Bool {
         if managerView.dogName != initialDogName {
@@ -634,6 +635,12 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             return true
         }
         if managerView.dogSex != initialDogSex {
+            return true
+        }
+        if managerView.dogMicrochip != initialDogMicrochip {
+            return true
+        }
+        if managerView.dogNotes != initialDogNotes {
             return true
         }
 
@@ -688,7 +695,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         editPageHeaderView.setTitle(dogToUpdate == nil ? "Create Dog" : "Edit Dog")
         editPageHeaderView.isTrailingButtonEnabled = dogToUpdate != nil
 
-        contactsView.setup(delegate: self, dog: dogToUpdate)
+        contactsView.setup(delegate: self, dogContacts: dogToUpdate?.dogContacts)
         remindersView.setup(delegate: self, dogReminders: dogToUpdate?.dogReminders)
         triggersView.setup(delegate: self, dogTriggers: dogToUpdate?.dogTriggers)
 
@@ -698,6 +705,8 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             dogIcon: dogToUpdate?.dogIcon,
             dogBirthday: dogToUpdate?.dogBirthday,
             dogSex: dogToUpdate?.dogSex,
+            dogMicrochip: dogToUpdate?.dogMicrochip,
+            dogNotes: dogToUpdate?.dogNotes,
             reminderCount: remindersView.dogReminders.dogReminders.count,
             automationCount: triggersView.dogTriggers.dogTriggers.count
         )
@@ -706,6 +715,8 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         initialDogIcon = dogToUpdate?.dogIcon
         initialDogBirthday = dogToUpdate?.dogBirthday
         initialDogSex = dogToUpdate?.dogSex
+        initialDogMicrochip = dogToUpdate?.dogMicrochip
+        initialDogNotes = dogToUpdate?.dogNotes
     }
     
     // MARK: - Functions
