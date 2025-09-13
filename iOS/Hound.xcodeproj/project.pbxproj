@@ -452,6 +452,7 @@
 		A26C35C12E751A5E00077448 /* HoundLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundLiveActivity.swift; sourceTree = "<group>"; };
 		A26C35C32E75F25600077448 /* NSCoderExtensionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSCoderExtensionTests.swift; sourceTree = "<group>"; };
 		A26C35C52E75F3FC00077448 /* HoundLiveActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundLiveActivityAttributes.swift; sourceTree = "<group>"; };
+		A26C35C82E75FCB000077448 /* HoundRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HoundRelease.entitlements; sourceTree = "<group>"; };
 		A26D4F4F28B3F84F00D816AE /* ErrorConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorConstant.swift; sourceTree = "<group>"; };
 		A26D4F5128B4053B00D816AE /* HoundError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundError.swift; sourceTree = "<group>"; };
 		A26D4F5328B52B7200D816AE /* HoundAlarmAlertController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundAlarmAlertController.swift; sourceTree = "<group>"; };
@@ -1352,6 +1353,7 @@
 			isa = PBXGroup;
 			children = (
 				A25C075826DC525C00D6E4C2 /* HoundDebug.entitlements */,
+				A26C35C82E75FCB000077448 /* HoundRelease.entitlements */,
 				A2AB6C1D2E0269DE004EE121 /* TODO.md */,
 				A2BAFC332E4C19FF004C3983 /* Info-Debug.plist */,
 				A2BAFC342E4C19FF004C3983 /* Info-Release.plist */,

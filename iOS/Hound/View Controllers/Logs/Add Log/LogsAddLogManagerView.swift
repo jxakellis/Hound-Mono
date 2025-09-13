@@ -383,6 +383,11 @@ final class LogsAddLogManagerView: HoundView,
         let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
         button.setImage(UIImage(systemName: "stopwatch.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .clear))
+        // TODO BUG 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguratio
+        button.contentEdgeInsets = .zero
+        button.contentHorizontalAlignment = .center
+        button.contentVerticalAlignment = .center
+        button.imageView?.contentMode = .scaleAspectFit
         button.addTarget(self, action: #selector(didTouchUpInsideStartLiveActivity), for: .touchUpInside)
         return button
     }()
@@ -636,8 +641,7 @@ final class LogsAddLogManagerView: HoundView,
     
     @objc private func liveActivityDidStop(_ notification: Notification) {
         guard let data = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData else { return }
-        selectedLogStartDate = data.startDate
-        selectedLogEndDate = data.endDate
+        applyLiveActivityData(data)
         toggleLiveActivityUI(isLive: false)
     }
     
@@ -664,11 +668,18 @@ final class LogsAddLogManagerView: HoundView,
             logNumberOfLogUnitsTextField.text = nil
         }
         logNoteTextView.text = data.logNote
-        selectedLogStartDate = data.startDate
+        selectedLogStartDate = convertDateFromDeviceToUserTimeZone(data.startDate)
         if let end = data.endDate {
-            selectedLogEndDate = end
+            selectedLogEndDate = convertDateFromDeviceToUserTimeZone(end)
         }
         updateDynamicUIElements()
+    }
+
+    private func convertDateFromDeviceToUserTimeZone(_ date: Date) -> Date {
+        let deviceOffset = UserConfiguration.deviceTimeZone.secondsFromGMT(for: date)
+        let userOffset = UserConfiguration.timeZone.secondsFromGMT(for: date)
+        let interval = TimeInterval(deviceOffset - userOffset)
+        return date.addingTimeInterval(interval)
     }
     
     private func toggleLiveActivityUI(isLive: Bool) {

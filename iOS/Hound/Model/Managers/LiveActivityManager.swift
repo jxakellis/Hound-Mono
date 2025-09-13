@@ -72,6 +72,7 @@ enum LiveActivityManager {
             let content = HoundLiveActivityAttributes.ContentState(startDate: start)
 
             do {
+                HoundLogger.general.debug("LiveActivityManager.start: requesting activity")
                 activity = try Activity<HoundLiveActivityAttributes>.request(
                     attributes: attributes,
                     contentState: content
@@ -104,6 +105,7 @@ enum LiveActivityManager {
             logNote: logNote
         )
 
+        HoundLogger.general.debug("LiveActivityManager.start: session data stored")
         NotificationCenter.default.post(name: didStartNotification, object: nil)
     }
 
@@ -124,6 +126,7 @@ enum LiveActivityManager {
         data.logAttributeOptionSelections = logAttributeOptionSelections
         data.logNote = logNote
         current = data
+        HoundLogger.general.debug("LiveActivityManager.update: session data updated")
     }
 
     @discardableResult

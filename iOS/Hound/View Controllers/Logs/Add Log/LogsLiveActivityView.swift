@@ -64,6 +64,7 @@ final class LogsLiveActivityView: HoundView {
         let formatter = DateFormatter()
         formatter.dateStyle = .none
         formatter.timeStyle = .short
+        formatter.timeZone = UserConfiguration.timeZone
         startTimeLabel.text = formatter.string(from: startDate)
         startTimer()
     }

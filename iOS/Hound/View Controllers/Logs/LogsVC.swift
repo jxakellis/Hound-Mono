@@ -175,13 +175,14 @@ final class LogsVC: HoundViewController,
         
         let action = UIAction { [weak self] _ in
             guard let self = self else { return }
-            
+
             let vc = LogsAddLogVC()
+            self.logsAddLogViewController = vc
             vc.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
             PresentationManager.enqueueViewController(vc)
         }
         button.addAction(action, for: .touchUpInside)
-        
+
         return button
     }()
     
@@ -191,11 +192,8 @@ final class LogsVC: HoundViewController,
         button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
         button.isHidden = true
         let action = UIAction { [weak self] _ in
-            guard let self = self else { return }
-            let vc = LogsAddLogVC()
-            self.logsAddLogViewController = vc
-            vc.setup(delegate: self, dogManager: self.dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
-            PresentationManager.enqueueViewController(vc)
+            guard self != nil else { return }
+            _ = LiveActivityManager.stop()
         }
         button.addAction(action, for: .touchUpInside)
         return button
