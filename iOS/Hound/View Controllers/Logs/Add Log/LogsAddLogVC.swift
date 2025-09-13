@@ -180,12 +180,14 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         enableSwipeBackToDismiss = true
     }
     override func calculateBaseBottomContentInset() -> CGFloat {
-        let saveButtonTop = saveLogButton.convert(saveLogButton.bounds, to: view).minY
-        let backButtonTop = backButton.convert(backButton.bounds, to: view).minY
+        view.layoutIfNeeded()
+
+        let saveButtonTop = saveLogButton.frame.minY
+        let backButtonTop = backButton.frame.minY
         let buttonTop = min(saveButtonTop, backButtonTop)
-        
+
         let distanceFromBottom = view.bounds.height - buttonTop
-        
+
         return distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
     }
     

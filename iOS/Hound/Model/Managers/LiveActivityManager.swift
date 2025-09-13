@@ -68,12 +68,26 @@ enum LiveActivityManager {
 
         #if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
+            guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+                HoundLogger.general.error("LiveActivityManager.start: activities are disabled")
+                return
+            }
+
             let attributes = HoundLiveActivityAttributes(
                 logActionTypeId: logActionType.logActionTypeId,
                 logActionTypeName: logActionType.readableValue
             )
             let content = HoundLiveActivityAttributes.ContentState(startDate: start)
-            activity = try? Activity<HoundLiveActivityAttributes>.request(attributes: attributes, contentState: content)
+
+            do {
+                activity = try Activity<HoundLiveActivityAttributes>.request(
+                    attributes: attributes,
+                    contentState: content
+                )
+            }
+            catch {
+                HoundLogger.general.error("LiveActivityManager.start: failed to start activity: \(error.localizedDescription)")
+            }
         }
         #endif
 
