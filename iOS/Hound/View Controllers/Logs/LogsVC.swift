@@ -275,12 +275,12 @@ final class LogsVC: HoundViewController,
         super.viewDidLayoutSubviews()
         
         // don't use .maxY because this adds height + safe area inset, but logsTableVC already accounts for safe area inset, so that offsets it too much
-        let topButtonBottom = [sortLogsButton, filterLogsButton, resetFilterAndSortButton]
+        let topButtonBottom = [sortLogsButton, filterLogsButton]
             .filter { !$0.isHidden }
             .map { $0.convert($0.bounds, to: view).height }
             .max() ?? 0.0
 
-        let newTopInset = topButtonBottom + Constant.Constraint.Spacing.absoluteVertInset
+        let newTopInset = topButtonBottom // + Constant.Constraint.Spacing.absoluteVertInset
         let oldTopInset = logsTableViewController.tableView.contentInset.top
         
         if oldTopInset != newTopInset {
