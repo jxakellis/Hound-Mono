@@ -39,7 +39,7 @@ final class AppRefreshManager: HoundManagerProtocol {
     }
     
     func refreshOnMainAppearance() {
-        NotificationPermissionsManager.synchronizeNotificationAuthorization()
+        NotificationPermissionsManager.shared.synchronizeNotificationAuthorization()
     }
 
     func setupOnMainAppearance(dogManager: DogManager) {

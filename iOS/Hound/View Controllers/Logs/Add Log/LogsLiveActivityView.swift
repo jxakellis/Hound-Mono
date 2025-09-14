@@ -48,7 +48,7 @@ final class LogsLiveActivityView: HoundView {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryColorDescLabel
         label.textColor = .secondaryLabel
-        label.text = "Feel free to close this page! Your log will keep running in the background"
+        label.text = "Feel free to close this page! Your log will run in the background"
         label.numberOfLines = 0
         return label
     }()

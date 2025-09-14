@@ -57,8 +57,9 @@ final class NotificationPermissionsManager: HoundManagerProtocol {
             performNotificationAuthorizationRequest()
         }
         
-        let notNowAlertAction = HoundAlertController.Action(title: "Not Now", style: .cancel) { _ in
-            registerForRemoteNotificationsIfAuthorized()
+        let notNowAlertAction = HoundAlertController.Action(title: "Not Now", style: .cancel) { [weak self] _ in
+            guard let self = self else { return }
+            self.registerForRemoteNotificationsIfAuthorized()
             completionHandler?()
         }
         

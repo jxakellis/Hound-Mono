@@ -158,8 +158,9 @@ final class ExportActivityViewManager: HoundManagerProtocol {
             return
         }
 
-        PresentationManager.endFetchingInformationIndicator {
-            exportToActivityViewController(objectToShare: [houndExportedLogsURL], globalPresenter: globalPresenter)
+        PresentationManager.endFetchingInformationIndicator { [weak self] in
+            guard let self = self else { return }
+            self.exportToActivityViewController(objectToShare: [houndExportedLogsURL], globalPresenter: globalPresenter)
         }
     }
 

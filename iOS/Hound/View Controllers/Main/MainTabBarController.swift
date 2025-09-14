@@ -144,7 +144,7 @@ final class MainTabBarController: HoundTabBarController,
         
         MainTabBarController.mainTabBarController = self
         ReminderTimingManager.shared.delegate = self
-        ReminderAlarmManager.delegate = self
+        ReminderAlarmManager.shared.delegate = self
         OfflineModeManager.shared.delegate = self
         
         NotificationCenter.default.addObserver(
@@ -219,7 +219,7 @@ final class MainTabBarController: HoundTabBarController,
                 }
                 else {
                     // Not eligible; request notifications directly
-                    NotificationPermissionsManager.requestNotificationAuthorization(
+                    NotificationPermissionsManager.shared.requestNotificationAuthorization(
                         shouldAdviseUserBeforeRequestingNotifications: true,
                         completionHandler: nil
                     )
