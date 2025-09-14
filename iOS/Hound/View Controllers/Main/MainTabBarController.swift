@@ -179,12 +179,12 @@ final class MainTabBarController: HoundTabBarController,
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
         
-        // Synchronize notifications, time zone, and timers on each appearance
-        NotificationPermissionsManager.shared.synchronizeNotificationAuthorization()
-        ReminderTimingManager.shared.initializeReminderTimers(dogManager: dogManager)
-        
         guard didSetupCustomSubviews == false else { return }
         didSetupCustomSubviews = true
+        
+        // TODO TEST synchronizeNotificationAuthorization and initializeReminderTimers used to be called on EVERY viewIsAppearing, now we just call once
+        // Refresh app data and timers on each appearance
+        AppRefreshManager.shared.refreshOnMainAppearance(dogManager: dogManager)
         
         // Slight delay so tab item frames are valid before drawing underline
         DispatchQueue.main.asyncAfter(deadline: .now()) { [weak self] in
@@ -192,20 +192,6 @@ final class MainTabBarController: HoundTabBarController,
             guard let self else { return }
             self.addTabBarUpperLine(index: self.selectedIndex)
         }
-        
-        if UserInformation.isUserFamilyHead {
-            InAppPurchaseManager.shared.showPriceConsentIfNeeded()
-        }
-        
-        ShowBonusInformationManager.shared.showOutdatedAppVersionBannerIfNeeded()
-        ShowBonusInformationManager.shared.showReleaseNotesBannerIfNeeded()
-        
-        if let token = UserConfiguration.userNotificationToken {
-            let body: JSONRequestBody = [Constant.Key.userNotificationToken.rawValue: .string(token)]
-            UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body) { _, _ in }
-        }
-        TimeZoneManager.shared.updateDeviceTimeZoneOnServer()
-        
     }
     
     deinit {

@@ -38,36 +38,61 @@ final class AppRefreshManager: HoundManagerProtocol {
         attemptFamilyRefresh()
     }
 
+    func refreshOnMainAppearance(dogManager: DogManager) {
+        NotificationPermissionsManager.synchronizeNotificationAuthorization()
+        ReminderTimingManager.initializeReminderTimers(dogManager: dogManager)
+
+        if UserInformation.isUserFamilyHead {
+            InAppPurchaseManager.shared.showPriceConsentIfNeeded()
+        }
+
+        ShowBonusInformationManager.showOutdatedAppVersionBannerIfNeeded()
+        ShowBonusInformationManager.showReleaseNotesBannerIfNeeded()
+
+        if let token = UserConfiguration.userNotificationToken {
+            let body: JSONRequestBody = [Constant.Key.userNotificationToken.rawValue: .string(token)]
+            UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body) { _, _ in }
+        }
+
+        TimeZoneManager.shared.updateDeviceTimeZoneOnServer()
+    }
+
     // MARK: - Private Helpers
 
     private func attemptDogManagerRefresh(mainTabBarController: MainTabBarController? = MainTabBarController.mainTabBarController,
                                           dogManager: DogManager? = MainTabBarController.mainTabBarController?.dogManager) {
-        guard shouldRefreshDogManager else { return }
-        guard let mainTBC = mainTabBarController,
-              let dogManager = dogManager,
-              mainTBC.viewIfLoaded?.window != nil else {
-            return
-        }
-        DogsRequest.get(
-            errorAlert: .automaticallyAlertForNone,
-            dogManager: dogManager
-        ) { fetchedDogManager, _, _ in
-            self.shouldRefreshDogManager = false
-            guard let fetchedDogManager = fetchedDogManager else { return }
-            mainTBC.setDogManager(
-                sender: Sender(source: self, lastLocation: self),
-                dogManager: fetchedDogManager
-            )
+        DispatchQueue.main.async {
+            guard self.shouldRefreshDogManager else { return }
+            guard UIApplication.shared.applicationState != .background else { return }
+            guard let mainTBC = mainTabBarController,
+                  let dogManager = dogManager,
+                  mainTBC.viewIfLoaded?.window != nil else {
+                return
+            }
+            DogsRequest.get(
+                errorAlert: .automaticallyAlertForNone,
+                dogManager: dogManager
+            ) { fetchedDogManager, _, _ in
+                self.shouldRefreshDogManager = false
+                guard let fetchedDogManager = fetchedDogManager else { return }
+                mainTBC.setDogManager(
+                    sender: Sender(source: self, lastLocation: self),
+                    dogManager: fetchedDogManager
+                )
+            }
         }
     }
 
     private func attemptFamilyRefresh() {
-        guard shouldRefreshFamily else { return }
-        guard MainTabBarController.mainTabBarController?.viewIfLoaded?.window != nil else {
-            return
-        }
-        FamilyRequest.get(errorAlert: .automaticallyAlertForNone) { _, _ in
-            self.shouldRefreshFamily = false
+        DispatchQueue.main.async {
+            guard self.shouldRefreshFamily else { return }
+            guard UIApplication.shared.applicationState != .background else { return }
+            guard MainTabBarController.mainTabBarController?.viewIfLoaded?.window != nil else {
+                return
+            }
+            FamilyRequest.get(errorAlert: .automaticallyAlertForNone) { _, _ in
+                self.shouldRefreshFamily = false
+            }
         }
     }
 }

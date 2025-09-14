@@ -144,11 +144,11 @@ final class LiveActivityManager: HoundManagerProtocol {
         }
         
 #if canImport(ActivityKit)
-        if #available(iOS 16.1, *) {
-            let endingActivity = activity
-            // TODO BUG Cannot infer contextual base in reference to member 'immediate'
+        if #available(iOS 16.1, *),
+           let endingActivity = activity as? Activity<HoundLiveActivityAttributes> {
+            // Casting avoids a hard ActivityKit dependency on older iOS versions
             Task {
-                await endingActivity?.end(dismissalPolicy: .immediate)
+                await endingActivity.end(dismissalPolicy: .immediate)
             }
             activity = nil
         }
@@ -169,10 +169,11 @@ final class LiveActivityManager: HoundManagerProtocol {
         data.endDate = Date()
         
 #if canImport(ActivityKit)
-        if #available(iOS 16.1, *) {
-            let endingActivity = activity
+        if #available(iOS 16.1, *),
+           let endingActivity = activity as? Activity<HoundLiveActivityAttributes> {
+            // Casting avoids a hard ActivityKit dependency on older iOS versions
             Task {
-                await endingActivity?.end(dismissalPolicy: .immediate)
+                await endingActivity.end(dismissalPolicy: .immediate)
             }
             activity = nil
         }
