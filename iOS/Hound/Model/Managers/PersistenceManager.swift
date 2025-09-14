@@ -107,12 +107,12 @@ enum PersistenceManager {
 
         // If the app hasn't refreshed the dogManager for a given amount of time, then refresh the data.
         if let previousDogManagerSynchronization = LocalConfiguration.previousDogManagerSynchronization, previousDogManagerSynchronization.distance(to: Date()) >= 1 {
-            MainTabBarController.shouldSilentlyRefreshDogManager = true
-            MainTabBarController.shouldSilentlyRefreshFamily = true
+            AppRefreshManager.shared.requestDogManagerRefresh()
+            AppRefreshManager.shared.requestFamilyRefresh()
         }
         else if LocalConfiguration.previousDogManagerSynchronization == nil {
-            MainTabBarController.shouldSilentlyRefreshDogManager = true
-            MainTabBarController.shouldSilentlyRefreshFamily = true
+            AppRefreshManager.shared.requestDogManagerRefresh()
+            AppRefreshManager.shared.requestFamilyRefresh()
         }
     }
 

@@ -113,14 +113,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
         case .family:
             // family was updated so we should refresh the family
-            MainTabBarController.shouldSilentlyRefreshFamily = true
+            AppRefreshManager.shared.requestFamilyRefresh()
             completionHandler(.newData)
             return
 
         case let .log(logAction):
             // Always refresh the dog manager when we recieve a log notification, as that means another user logged something.
             // If we invoke on 'NOTIFICATION_CATEGORY_REMINDER' as well, then everytime a reminder triggers its alarm and a notification comes thru, it will cause a refresh. This will cause a weird interaction as we will be simultaneously showing an alert in app
-            MainTabBarController.shouldSilentlyRefreshDogManager = true
+            AppRefreshManager.shared.requestDogManagerRefresh()
             if application.applicationState == .active,
                (logAction == .created || logAction == .liked),
                let alert = aps["alert"] {
@@ -154,10 +154,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
                     // Once everything is synced again, the alarm will be shown as expected.
 
                     // Note: we also individually refresh a reminder before immediately constructing its alertController for its alarm. This ensure, even if the user has notifications turned off (meaning this piece of code right here won't be executed), that the reminder they are being show is up to date.
-                    MainTabBarController.shouldSilentlyRefreshDogManager = true
+                    AppRefreshManager.shared.requestDogManagerRefresh()
                 }
                 else if LocalConfiguration.previousDogManagerSynchronization == nil {
-                    MainTabBarController.shouldSilentlyRefreshDogManager = true
+                    AppRefreshManager.shared.requestDogManagerRefresh()
                 }
             }
 

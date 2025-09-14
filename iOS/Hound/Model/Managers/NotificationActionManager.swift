@@ -215,7 +215,7 @@ final class NotificationActionManager: HoundManagerProtocol {
 
                 fetchedLog.setLogLike(true)
                 LogsRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogLogs: [fetchedLog]) { _, _, _ in
-                    MainTabBarController.shouldSilentlyRefreshDogManager = true
+                    AppRefreshManager.shared.requestDogManagerRefresh()
                     completionHandler()
                     if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
                 }

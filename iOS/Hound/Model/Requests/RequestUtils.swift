@@ -475,7 +475,7 @@ enum RequestUtils {
                     houndError.name == Constant.Error.FamilyResponseError.deletedLog(requestId: -1).name ||
                     houndError.name == Constant.Error.FamilyResponseError.deletedReminder(requestId: -1).name ||
                     houndError.name == Constant.Error.FamilyResponseError.deletedTrigger(requestId: -1).name {
-            MainTabBarController.shouldSilentlyRefreshDogManager = true
+            AppRefreshManager.shared.requestDogManagerRefresh()
         }
         else if houndError.name == Constant.Error.GeneralResponseError.rateLimitExceeded(requestId: -1).name {
             DataTaskManager.lastDateRateLimitReceived = Date()

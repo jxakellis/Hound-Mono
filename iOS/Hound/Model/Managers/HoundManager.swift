@@ -24,7 +24,8 @@ final class HoundManager {
             TimeZoneManager.shared,
             NotificationActionManager.shared,
             PresentationManager.shared,
-            LiveActivityManager.shared
+            LiveActivityManager.shared,
+            AppRefreshManager.shared
         ]
     }
 

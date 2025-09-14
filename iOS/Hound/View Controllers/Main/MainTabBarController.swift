@@ -42,7 +42,7 @@ final class MainTabBarController: HoundTabBarController,
     
     // MARK: - Dog Manager
     
-    private var dogManager: DogManager = LocalConfiguration.globalDogManager ?? DogManager()
+    var dogManager: DogManager = LocalConfiguration.globalDogManager ?? DogManager()
     
     /// Sets dog manager; when the value changes, propagate timers and child VCs
     func setDogManager(sender: Sender, dogManager: DogManager) {
@@ -109,43 +109,6 @@ final class MainTabBarController: HoundTabBarController,
         return MainTabBarController.mainTabBarController?.viewIfLoaded?.window != nil
     }
     
-    /// Toggled when a 'reminder' or 'log' notification arrives, indicating a refresh is needed
-    static var shouldSilentlyRefreshDogManager: Bool = false {
-        didSet {
-            guard shouldSilentlyRefreshDogManager == true else { return }
-            guard let mainTBC = MainTabBarController.mainTabBarController,
-                  mainTBC.viewIfLoaded?.window != nil
-            else {
-                // Not visible; refresh when it appears
-                return
-            }
-            DogsRequest.get(
-                errorAlert: .automaticallyAlertForNone,
-                dogManager: mainTBC.dogManager
-            ) { fetchedDogManager, _, _ in
-                MainTabBarController.shouldSilentlyRefreshDogManager = false
-                guard let fetchedDogManager = fetchedDogManager else { return }
-                mainTBC.setDogManager(
-                    sender: Sender(source: self, lastLocation: self),
-                    dogManager: fetchedDogManager
-                )
-            }
-        }
-    }
-    
-    /// Toggled when a 'family' notification arrives, indicating a family‐level refresh
-    static var shouldSilentlyRefreshFamily: Bool = false {
-        didSet {
-            guard shouldSilentlyRefreshFamily == true else { return }
-            guard MainTabBarController.mainTabBarController?.viewIfLoaded?.window != nil else {
-                return
-            }
-            FamilyRequest.get(errorAlert: .automaticallyAlertForNone) { _, _ in
-                MainTabBarController.shouldSilentlyRefreshFamily = false
-            }
-        }
-    }
-    
     // MARK: - Main
     
     convenience init() {
@@ -205,26 +168,10 @@ final class MainTabBarController: HoundTabBarController,
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        
-        if MainTabBarController.shouldSilentlyRefreshDogManager {
-            DogsRequest.get(
-                errorAlert: .automaticallyAlertForNone,
-                dogManager: dogManager
-            ) { fetchedDogManager, _, _ in
-                MainTabBarController.shouldSilentlyRefreshDogManager = false
-                guard let fetchedDogManager = fetchedDogManager else { return }
-                self.setDogManager(
-                    sender: Sender(source: self, lastLocation: self),
-                    dogManager: fetchedDogManager
-                )
-            }
-        }
-        
-        if MainTabBarController.shouldSilentlyRefreshFamily {
-            FamilyRequest.get(errorAlert: .automaticallyAlertForNone) { _, _ in
-                MainTabBarController.shouldSilentlyRefreshFamily = false
-            }
-        }
+        AppRefreshManager.shared.processPendingRefreshes(
+            mainTabBarController: self,
+            dogManager: dogManager
+        )
     }
     
     private var didSetupCustomSubviews: Bool = false
