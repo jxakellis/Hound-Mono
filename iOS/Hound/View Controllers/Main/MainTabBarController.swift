@@ -239,15 +239,15 @@ final class MainTabBarController: HoundTabBarController,
     
     private func updateLogsTabBarBadge() {
         guard let tabBarItems = tabBar.items,
-              tabBarItems.count > MainTabBarControllerIndexes.logs.rawValue else { return }
-        
-        let logsItem = tabBarItems[MainTabBarControllerIndexes.logs.rawValue]
-        // TODO BUG Value of type 'UITabBarItem' has no member 'badgeRatio'
-        logsItem.badgeRatio = ConstantLocal.logsBadgeRatio
-        logsItem.badgeColor = UIColor.systemRed
-        logsItem.badgeValue = LiveActivityManager.shared.isActive ? "" : nil
-        // TODO BUG Value of type 'UITabBarItem' has no member 'badgeVisible'
-        logsItem.badgeVisible = LiveActivityManager.shared.isActive
+              tabBarItems.count > MainTabBarControllerIndexes.logs.rawValue,
+              // UITabBarItem doesn't expose its view publicly; use KVC to access it
+              let logsItemView = tabBarItems[MainTabBarControllerIndexes.logs.rawValue]
+                  .value(forKey: "view") as? UIView else { return }
+
+        logsItemView.badgeRatio = ConstantLocal.logsBadgeRatio
+        logsItemView.badgeColor = UIColor.systemRed
+        logsItemView.badgeValue = nil
+        logsItemView.badgeVisible = LiveActivityManager.shared.isActive
     }
     
     @objc private func liveActivityDidStart(_: Notification) {
