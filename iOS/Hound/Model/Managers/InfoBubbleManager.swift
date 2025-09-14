@@ -275,7 +275,6 @@ final class InfoBubbleManager {
     
     static func reset(_ id: Identifier) {
         LocalConfiguration.localShownInfoBubbleIdentifiers.remove(id.key)
-        let array = Array(LocalConfiguration.localShownInfoBubbleIdentifiers)
-        UserDefaults.standard.set(array, forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
+        LocalConfiguration.persistLocalShownInfoBubbleIdentifiers()
     }
 }
