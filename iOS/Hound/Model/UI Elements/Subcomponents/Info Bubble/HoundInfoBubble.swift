@@ -37,6 +37,12 @@ final class HoundInfoBubble: HoundView {
             borderColor: UIColor.systemBlue
         )
     }
+
+    // MARK: - Constants
+
+    private enum ConstantLocal {
+        static let hideScale: CGFloat = 0.95
+    }
     
     // MARK: - Elements
     
@@ -144,9 +150,16 @@ final class HoundInfoBubble: HoundView {
         let removal: () -> Void = { [weak self] in self?.removeFromSuperview() }
         guard animated else { removal(); return }
 
-        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement,
-                       animations: { [weak self] in self?.alpha = 0 },
-                       completion: { _ in removal() })
+        let animator = UIViewPropertyAnimator(
+            duration: Constant.Visual.Animation.showOrHideSingleElement,
+            curve: .easeIn
+        ) { [weak self] in
+            guard let self else { return }
+            alpha = 0
+            transform = CGAffineTransform(scaleX: ConstantLocal.hideScale, y: ConstantLocal.hideScale)
+        }
+        animator.addCompletion { _ in removal() }
+        animator.startAnimation()
     }
     
     // MARK: - Setup Elements

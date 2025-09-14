@@ -410,14 +410,26 @@ final class DogsAddTriggerManagerView: HoundView,
         
         let customActionNameIsHidden = !(selectedReminderResult.map { ReminderActionType.find(reminderActionTypeId: $0.reminderActionTypeId).allowsCustom } ?? false)
         if reminderCustomActionNameTextField.isHidden != customActionNameIsHidden {
-            reminderCustomActionNameTextField.isHidden = customActionNameIsHidden
+            UIView.transition(
+                with: reminderCustomActionNameTextField,
+                duration: Constant.Visual.Animation.showOrHideSingleElement,
+                options: [.transitionCrossDissolve, .showHideTransitionViews]
+            ) {
+                self.reminderCustomActionNameTextField.isHidden = customActionNameIsHidden
+            }
+
             remakeCustomActionNameConstraints()
         }
-        
-        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
-            self.setNeedsLayout()
-            self.layoutIfNeeded()
-        }
+
+        UIView.animate(
+            withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+            delay: 0,
+            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+            options: .curveEaseInOut,
+            animations: { self.layoutIfNeeded() },
+            completion: nil
+        )
     }
     
     private func updateTriggerTypeDescriptionLabel() {

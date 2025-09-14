@@ -19,6 +19,12 @@ final class InfoBubbleManager: HoundManagerProtocol {
 
     private init() {}
 
+    // MARK: - Constants
+
+    private enum ConstantLocal {
+        static let showScale = 0.95
+    }
+
     enum Identifier: Equatable {
         case logDoubleTapToLike(familyMemberName: String)
         case remindersAddDog
@@ -153,9 +159,15 @@ final class InfoBubbleManager: HoundManagerProtocol {
                      height: height,
                      placement: placement)
 
-        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
+        bubble.transform = CGAffineTransform(scaleX: ConstantLocal.showScale, y: ConstantLocal.showScale)
+        let animator = UIViewPropertyAnimator(
+            duration: Constant.Visual.Animation.showOrHideSingleElement,
+            dampingRatio: Constant.Visual.Animation.defaultSpringDamping
+        ) {
             bubble.alpha = 1.0
+            bubble.transform = .identity
         }
+        animator.startAnimation()
 
         var gesture: UITapGestureRecognizer?
 

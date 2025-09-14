@@ -377,7 +377,19 @@ class LogsFilterVC: HoundScrollViewController,
         let isHidden = filter.timeRangeField == nil
         
         guard timeRangeDateStack.isHidden != isHidden else { return }
-        timeRangeDateStack.isHidden = isHidden
+        if timeRangeDateStack.isHidden != isHidden {
+            UIView.transition(
+                with: timeRangeDateStack,
+                duration: Constant.Visual.Animation.showOrHideSingleElement,
+                options: [.transitionCrossDissolve, .showHideTransitionViews]
+            ) {
+                self.timeRangeDateStack.isHidden = isHidden
+            }
+        }
+        else {
+            timeRangeDateStack.isHidden = isHidden
+        }
+
         remakeTimeRangeDateConstraints()
 
         let duration = isHidden
@@ -389,10 +401,7 @@ class LogsFilterVC: HoundScrollViewController,
             usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
             options: .curveEaseInOut,
-            animations: {
-                self.view.setNeedsLayout()
-                self.view.layoutIfNeeded()
-            },
+            animations: { self.view.layoutIfNeeded() },
             completion: nil
         )
     }

@@ -488,15 +488,27 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             
             if previousLogs[indexPath.section].count > 1, indexPath.row == 0 {
                 let belowLogCell = self.tableView.cellForRow(at: IndexPath(row: indexPath.row + 1, section: indexPath.section)) as? LogTVC
-                UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
-                    belowLogCell?.containerView.roundCorners(addCorners: .top)
+                if let containerView = belowLogCell?.containerView {
+                    UIView.transition(
+                        with: containerView,
+                        duration: Constant.Visual.Animation.showOrHideSingleElement,
+                        options: [.transitionCrossDissolve, .beginFromCurrentState]
+                    ) {
+                        containerView.roundCorners(addCorners: .top)
+                    }
                 }
             }
             
             if previousLogs[indexPath.section].count > 1, indexPath.row == previousLogs[indexPath.section].count - 1 {
                 let aboveLogCell = self.tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? LogTVC
-                UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
-                    aboveLogCell?.containerView.roundCorners(addCorners: .bottom)
+                if let containerView = aboveLogCell?.containerView {
+                    UIView.transition(
+                        with: containerView,
+                        duration: Constant.Visual.Animation.showOrHideSingleElement,
+                        options: [.transitionCrossDissolve, .beginFromCurrentState]
+                    ) {
+                        containerView.roundCorners(addCorners: .bottom)
+                    }
                 }
             }
             
@@ -509,10 +521,14 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             }
             self.tableView.endUpdates()
             
-            UIView.animate(withDuration: Constant.Visual.Animation.moveMultipleElements) {
-                self.view.setNeedsLayout()
+            self.view.setNeedsLayout()
+            let animator = UIViewPropertyAnimator(
+                duration: Constant.Visual.Animation.moveMultipleElements,
+                curve: .easeInOut
+            ) {
                 self.view.layoutIfNeeded()
             }
+            animator.startAnimation()
         }
     }
     
