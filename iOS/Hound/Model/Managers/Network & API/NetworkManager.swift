@@ -9,7 +9,14 @@
 import Foundation
 import Network
 
-final class NetworkManager: NSObject {
+final class NetworkManager: NSObject, HoundManager {
+    
+    // MARK: - HoundManager
+    
+    func initialize() {
+        _ = self
+    }
+    
     @objc static let shared = NetworkManager()
 
     private let queue = DispatchQueue.global()

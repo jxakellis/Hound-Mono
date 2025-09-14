@@ -17,7 +17,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     // MARK: - UIImagePickerControllerDelegate
 
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-        if let dogIcon = DogIconManager.processDogIcon(info: info) {
+        if let dogIcon = DogIconManager.shared.processDogIcon(info: info) {
             managerView.setDogIcon(dogIcon)
         }
 
@@ -147,7 +147,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     // MARK: - DogsAddDogManagerViewDelegate
 
     func didTapDogIcon() {
-        PresentationManager.enqueueViewController(DogIconManager.pickDogIconAlertController)
+        PresentationManager.enqueueViewController(DogIconManager.shared.pickDogIconAlertController)
     }
 
     private enum Section {
@@ -678,7 +678,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
-        DogIconManager.didSelectDogIconController.delegate = self
+        DogIconManager.shared.didSelectDogIconController.delegate = self
     }
 
     override func calculateBaseBottomContentInset() -> CGFloat {

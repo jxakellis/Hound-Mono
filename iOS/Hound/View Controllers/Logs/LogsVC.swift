@@ -78,7 +78,7 @@ final class LogsVC: HoundViewController,
         sortLogsButton.isHidden = (sortLogsButton.alpha == 0.0) || !familyHasAtLeastOneLog
         updateFilterLogsButton()
         updateResetFilterAndSortButton()
-        recordingIndicatorButton.isHidden = (recordingIndicatorButton.alpha == 0.0) || !LiveActivityManager.isActive
+        recordingIndicatorButton.isHidden = (recordingIndicatorButton.alpha == 0.0) || !LiveActivityManager.shared.isActive
     }
     
     func updateFilterLogsButton() {
@@ -98,8 +98,8 @@ final class LogsVC: HoundViewController,
         HoundLogger.general.debug("LogsVC.liveActivityDidStop")
         recordingIndicatorButton.isHidden = true
         let data = (notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData)
-            ?? LiveActivityManager.consumeLastCompletedSession()
-        _ = LiveActivityManager.consumeLastCompletedSession()
+            ?? LiveActivityManager.shared.consumeLastCompletedSession()
+        _ = LiveActivityManager.shared.consumeLastCompletedSession()
         guard let data else {
             HoundLogger.general.debug("LogsVC.liveActivityDidStop: no data")
             return
@@ -200,7 +200,7 @@ final class LogsVC: HoundViewController,
         button.isHidden = true
         let action = UIAction { [weak self] _ in
             guard self != nil else { return }
-            _ = LiveActivityManager.stop()
+            _ = LiveActivityManager.shared.stop()
         }
         button.addAction(action, for: .touchUpInside)
         return button
@@ -322,7 +322,7 @@ final class LogsVC: HoundViewController,
         
         logsTableViewController.setup(delegate: self)
         
-        recordingIndicatorButton.isHidden = !LiveActivityManager.isActive
+        recordingIndicatorButton.isHidden = !LiveActivityManager.shared.isActive
         NotificationCenter.default.addObserver(self, selector: #selector(liveActivityDidStart(_:)), name: LiveActivityManager.didStartNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(liveActivityDidStop(_:)), name: LiveActivityManager.didStopNotification, object: nil)
     }
@@ -352,7 +352,7 @@ final class LogsVC: HoundViewController,
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        if let data = LiveActivityManager.consumeLastCompletedSession() {
+        if let data = LiveActivityManager.shared.consumeLastCompletedSession() {
             handleFinishedLiveActivity(data)
         }
     }

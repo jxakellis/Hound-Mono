@@ -16,7 +16,7 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
     // MARK: - UIImagePickerControllerDelegate
 
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-        if let dogIcon = DogIconManager.processDogIcon(info: info) {
+        if let dogIcon = DogIconManager.shared.processDogIcon(info: info) {
             dogIconButton.setTitle(nil, for: .normal)
             dogIconButton.setImage(dogIcon, for: .normal)
         }
@@ -67,13 +67,13 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
         dogIconButton.isEnabled = true
         finishButton.isEnabled = true
 
-        DogIconManager.didSelectDogIconController.delegate = self
+        DogIconManager.shared.didSelectDogIconController.delegate = self
     }
 
     // MARK: - Functions
 
     @objc private func didTouchUpInsideDogIcon(_: Any) {
-        PresentationManager.enqueueViewController(DogIconManager.pickDogIconAlertController)
+        PresentationManager.enqueueViewController(DogIconManager.shared.pickDogIconAlertController)
     }
 
     @objc private func didTouchUpInsideFinish(_: Any) {

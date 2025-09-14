@@ -184,7 +184,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     func application(_: UIApplication, open url: URL,
                      options _: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
         if url == Constant.Link.stopLiveActivity {
-            _ = LiveActivityManager.stop()
+            _ = LiveActivityManager.shared.stop()
             return true
         }
 

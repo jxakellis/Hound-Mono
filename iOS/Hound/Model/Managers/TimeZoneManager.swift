@@ -9,7 +9,14 @@
 import Foundation
 import UIKit
 
-final class TimeZoneManager {
+final class TimeZoneManager: HoundManager {
+    
+    // MARK: - HoundManager
+    
+    func initialize() {
+        _ = self
+    }
+    
     static let shared = TimeZoneManager()
 
     private var systemObserver: NSObjectProtocol?

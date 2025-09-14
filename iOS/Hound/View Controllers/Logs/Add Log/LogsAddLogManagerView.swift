@@ -419,7 +419,7 @@ final class LogsAddLogManagerView: HoundView,
         view.onStop = { [weak self] in
             guard let self = self else { return }
             self.persistLiveActivityData()
-            _ = LiveActivityManager.stop()
+            _ = LiveActivityManager.shared.stop()
         }
         return view
     }()
@@ -633,7 +633,7 @@ final class LogsAddLogManagerView: HoundView,
             return
         }
         HoundLogger.general.debug("LogsAddLogManagerView.didTouchUpInsideStartLiveActivity: starting live activity for action \(action.logActionTypeId)")
-        LiveActivityManager.start(
+        LiveActivityManager.shared.start(
             logActionType: action,
             dogUUIDs: selectedDogUUIDs,
             logCustomActionName: logCustomActionNameTextField.text,
@@ -657,7 +657,7 @@ final class LogsAddLogManagerView: HoundView,
     }
 
     func configureForLiveActivityIfNeeded() {
-        if let session = LiveActivityManager.session {
+        if let session = LiveActivityManager.shared.session {
             HoundLogger.general.debug("LogsAddLogManagerView.configureForLiveActivityIfNeeded: active session")
             applyLiveActivityData(session)
             toggleLiveActivityUI(isLive: true)
@@ -697,15 +697,15 @@ final class LogsAddLogManagerView: HoundView,
     
     private func toggleLiveActivityUI(isLive: Bool) {
         isLiveActivityActive = isLive
-        if isLive, let session = LiveActivityManager.session {
+        if isLive, let session = LiveActivityManager.shared.session {
             liveActivityView.configure(startDate: session.startDate)
         }
         updateDynamicUIElements()
     }
 
     func persistLiveActivityData() {
-        guard LiveActivityManager.isActive else { return }
-        LiveActivityManager.update(
+        guard LiveActivityManager.shared.isActive else { return }
+        LiveActivityManager.shared.update(
             dogUUIDs: selectedDogUUIDs,
             logCustomActionName: logCustomActionNameTextField.text,
             logUnitType: selectedLogUnitType,

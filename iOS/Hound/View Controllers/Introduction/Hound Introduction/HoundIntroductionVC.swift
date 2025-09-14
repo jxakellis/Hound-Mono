@@ -81,7 +81,7 @@ final class HoundIntroductionVC: HoundViewController,
 
             // Persist the new dog icon locally
             if let icon = existingDog.dogIcon {
-                DogIconManager.addIcon(dogUUID: existingDog.dogUUID, dogIcon: icon)
+                DogIconManager.shared.addIcon(dogUUID: existingDog.dogUUID, dogIcon: icon)
             }
 
             // Manually present MainTabBarController

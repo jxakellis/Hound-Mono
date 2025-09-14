@@ -12,7 +12,11 @@ import UIKit
 import ActivityKit
 #endif
 
-enum LiveActivityManager {
+final class LiveActivityManager {
+    static let shared = LiveActivityManager()
+
+    private init() {}
+
     struct LiveActivityData {
         let logActionType: LogActionType
         let startDate: Date
@@ -28,30 +32,30 @@ enum LiveActivityManager {
     static let didStartNotification = Notification.Name("LiveActivityManagerDidStart")
     static let didStopNotification = Notification.Name("LiveActivityManagerDidStop")
 
-    private static var current: LiveActivityData?
-    private static var lastCompleted: LiveActivityData?
+    private var current: LiveActivityData?
+    private var lastCompleted: LiveActivityData?
 
     #if canImport(ActivityKit)
     @available(iOS 16.1, *)
-    private static var activity: Activity<HoundLiveActivityAttributes>?
+    private var activity: Activity<HoundLiveActivityAttributes>?
     #endif
 
-    static var isActive: Bool { current != nil }
+    var isActive: Bool { current != nil }
 
-    static var session: LiveActivityData? { current }
+    var session: LiveActivityData? { current }
 
-    static func consumeLastCompletedSession() -> LiveActivityData? {
+    func consumeLastCompletedSession() -> LiveActivityData? {
         defer { lastCompleted = nil }
         return lastCompleted
     }
 
-    static func start(logActionType: LogActionType,
-                      dogUUIDs: [UUID],
-                      logCustomActionName: String?,
-                      logUnitType: LogUnitType?,
-                      logNumberOfLogUnits: Double?,
-                      logAttributeOptionSelections: [Int: Int],
-                      logNote: String?) {
+    func start(logActionType: LogActionType,
+               dogUUIDs: [UUID],
+               logCustomActionName: String?,
+               logUnitType: LogUnitType?,
+               logNumberOfLogUnits: Double?,
+               logAttributeOptionSelections: [Int: Int],
+               logNote: String?) {
         guard current == nil else {
             HoundLogger.general.error("LiveActivityManager.start: activity already active")
             return
@@ -106,15 +110,15 @@ enum LiveActivityManager {
         )
 
         HoundLogger.general.debug("LiveActivityManager.start: session data stored")
-        NotificationCenter.default.post(name: didStartNotification, object: nil)
+        NotificationCenter.default.post(name: Self.didStartNotification, object: nil)
     }
 
-    static func update(dogUUIDs: [UUID],
-                       logCustomActionName: String?,
-                       logUnitType: LogUnitType?,
-                       logNumberOfLogUnits: Double?,
-                       logAttributeOptionSelections: [Int: Int],
-                       logNote: String?) {
+    func update(dogUUIDs: [UUID],
+                logCustomActionName: String?,
+                logUnitType: LogUnitType?,
+                logNumberOfLogUnits: Double?,
+                logAttributeOptionSelections: [Int: Int],
+                logNote: String?) {
         guard var data = current else {
             HoundLogger.general.error("LiveActivityManager.update: no active session")
             return
@@ -129,7 +133,7 @@ enum LiveActivityManager {
         HoundLogger.general.debug("LiveActivityManager.update: session data updated")
     }
 
-    static func cancel() {
+    func cancel() {
         guard current != nil else {
             HoundLogger.general.error("LiveActivityManager.cancel: no active session")
             return
@@ -147,12 +151,12 @@ enum LiveActivityManager {
 
         current = nil
         lastCompleted = nil
-        NotificationCenter.default.post(name: didStopNotification, object: nil)
+        NotificationCenter.default.post(name: Self.didStopNotification, object: nil)
         HoundLogger.general.debug("LiveActivityManager.cancel: activity cancelled")
     }
 
     @discardableResult
-    static func stop() -> LiveActivityData? {
+    func stop() -> LiveActivityData? {
         guard var data = current else {
             HoundLogger.general.error("LiveActivityManager.stop: no active session")
             return nil
@@ -171,7 +175,7 @@ enum LiveActivityManager {
 
         current = nil
         lastCompleted = data
-        NotificationCenter.default.post(name: didStopNotification, object: nil, userInfo: ["data": data])
+        NotificationCenter.default.post(name: Self.didStopNotification, object: nil, userInfo: ["data": data])
         HoundLogger.general.debug("LiveActivityManager.stop: activity stopped")
         return data
     }

@@ -71,7 +71,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
     }()
     
     @objc private func didTouchUpInsideBack(_: Any) {
-        if LiveActivityManager.isActive {
+        if LiveActivityManager.shared.isActive {
             logsAddLogManagerView.persistLiveActivityData()
             dismiss(animated: true)
             return
@@ -84,9 +84,9 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
     }
     
     @objc private func didTouchUpInsideSaveLog(_: Any) {
-        if LiveActivityManager.isActive {
+        if LiveActivityManager.shared.isActive {
             logsAddLogManagerView.persistLiveActivityData()
-            if let data = LiveActivityManager.stop() {
+            if let data = LiveActivityManager.shared.stop() {
                 logsAddLogManagerView.applyLiveActivityData(data)
             }
         }
@@ -206,7 +206,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        if LiveActivityManager.isActive {
+        if LiveActivityManager.shared.isActive {
             logsAddLogManagerView.persistLiveActivityData()
         }
     }

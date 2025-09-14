@@ -71,7 +71,7 @@ final class DogManager: NSObject, NSCoding, NSCopying {
             }
 
             guard dogIsDeleted == false else {
-                DogIconManager.removeIcon(dogUUID: dogUUID)
+                DogIconManager.shared.removeIcon(dogUUID: dogUUID)
                 removeDog(dogUUID: dogUUID)
                 continue
             }

@@ -307,7 +307,7 @@ final class MainTabBarController: HoundTabBarController,
         
         let logsButton = tabBarButtons[MainTabBarControllerIndexes.logs.rawValue]
         logsButton.badgeColor = UIColor.systemRed
-        logsButton.badgeVisible = LiveActivityManager.isActive
+        logsButton.badgeVisible = LiveActivityManager.shared.isActive
     }
     
     @objc private func liveActivityDidStart(_: Notification) {

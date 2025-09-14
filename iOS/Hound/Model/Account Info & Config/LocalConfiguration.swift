@@ -329,8 +329,8 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.removeObject(forKey: Constant.Key.previousDogManagerSynchronization.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.dogManager.rawValue)
         
-        if LiveActivityManager.isActive {
-            LiveActivityManager.cancel()
+        if LiveActivityManager.shared.isActive {
+            LiveActivityManager.shared.cancel()
         }
 
         OfflineModeManager.reset()

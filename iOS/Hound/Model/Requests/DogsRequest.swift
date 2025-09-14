@@ -153,7 +153,7 @@ enum DogsRequest {
             }
 
             if let dogIcon = dogToCreate.dogIcon {
-                DogIconManager.addIcon(dogUUID: dogToCreate.dogUUID, dogIcon: dogIcon)
+                DogIconManager.shared.addIcon(dogUUID: dogToCreate.dogUUID, dogIcon: dogIcon)
             }
             
             var bodies: [JSONResponseBody]?
@@ -222,7 +222,7 @@ enum DogsRequest {
             }
 
             if let dogIcon = dogToUpdate.dogIcon {
-                DogIconManager.addIcon(dogUUID: dogToUpdate.dogUUID, dogIcon: dogIcon)
+                DogIconManager.shared.addIcon(dogUUID: dogToUpdate.dogUUID, dogIcon: dogIcon)
             }
             
             var bodies: [JSONResponseBody]?
@@ -292,7 +292,7 @@ enum DogsRequest {
                 return
             }
 
-            DogIconManager.removeIcon(dogUUID: dogUUID)
+            DogIconManager.shared.removeIcon(dogUUID: dogUUID)
 
             completionHandler(result.status, result.houndError)
         }

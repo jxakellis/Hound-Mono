@@ -238,7 +238,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         self.dogSex = dogSex ?? self.dogSex
         self.dogMicrochip = dogMicrochip ?? self.dogMicrochip
         self.dogNotes = dogNotes ?? self.dogNotes
-        dogIcon = DogIconManager.getIcon(dogUUID: dogUUID ?? self.dogUUID)
+        dogIcon = DogIconManager.shared.getIcon(dogUUID: dogUUID ?? self.dogUUID)
         self.dogReminders = dogReminders ?? self.dogReminders
         self.dogLogs = dogLogs ?? self.dogLogs
         self.dogLogs.parentDog = self

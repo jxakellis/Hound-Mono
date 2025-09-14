@@ -9,7 +9,14 @@
 import UIKit
 import UserNotifications
 
-final class NotificationActionManager {
+final class NotificationActionManager: HoundManager {
+    
+    // MARK: - HoundManager
+    
+    func initialize() {
+        configure()
+    }
+    
     static let shared = NotificationActionManager()
 
     private init() {}
