@@ -284,7 +284,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         
         let initialReminders = remindersView.initialReminderManager.dogReminders
         let initialTriggers = triggersView.initialTriggerManager.dogTriggers
-        let initialContacts = contactsView.initialContacts.contactManager
+        let initialContacts = contactsView.initialContactManager.dogContacts
         
         let currentReminders = remindersView.reminderManager.dogReminders
         let currentTriggers = triggersView.triggerManager.dogTriggers
@@ -702,8 +702,8 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         editPageHeaderView.isTrailingButtonEnabled = dogToUpdate != nil
 
         contactsView.setup(delegate: self, contactManager: dogToUpdate?.contactManager)
-        remindersView.setup(delegate: self, dogReminders: dogToUpdate?.reminderManager)
-        triggersView.setup(delegate: self, dogTriggers: dogToUpdate?.triggerManager)
+        remindersView.setup(delegate: self, reminderManager: dogToUpdate?.reminderManager)
+        triggersView.setup(delegate: self, triggerManager: dogToUpdate?.triggerManager)
 
         managerView.setup(
             delegate: self,

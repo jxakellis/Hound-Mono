@@ -35,8 +35,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     private(set) var initialContactManager: DogContactManager = .init()
 
     var didUpdateInitialValues: Bool {
-        if initialContacts.contactManager.count != contactManager.dogContacts.count { return true }
-        for contact in initialContacts.contactManager where contactManager.dogContacts.first(where: { $0.contactUUID == contact.contactUUID && $0 == contact }) == nil {
+        if initialContactManager.dogContacts.count != contactManager.dogContacts.count { return true }
+        for contact in initialContactManager.dogContacts where contactManager.dogContacts.first(where: { $0.contactUUID == contact.contactUUID && $0 == contact }) == nil {
             return true
         }
         return false
@@ -47,7 +47,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     func setup(delegate: DogsAddDogContactViewDelegate, contactManager: DogContactManager?) {
         self.delegate = delegate
         self.contactManager = (contactManager?.copy() as? DogContactManager) ?? DogContactManager()
-        initialContacts = (contactManager?.copy() as? DogContactManager) ?? DogContactManager()
+        initialContactManager = (contactManager?.copy() as? DogContactManager) ?? DogContactManager()
         tableView.reloadData()
     }
 

@@ -6,7 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-#if canImport(WidgetKit) && !canImport(UIKit)
+#if canImport(WidgetKit)
 import SwiftUI
 import WidgetKit
 

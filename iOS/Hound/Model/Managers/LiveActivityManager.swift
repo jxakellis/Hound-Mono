@@ -8,9 +8,8 @@
 
 import UIKit
 
-#if canImport(ActivityKit) && canImport(HoundWidgets)
+#if canImport(ActivityKit)
 import ActivityKit
-import HoundWidgets
 #endif
 
 final class LiveActivityManager: HoundManagerProtocol {
@@ -41,7 +40,7 @@ final class LiveActivityManager: HoundManagerProtocol {
     private var current: LiveActivityData?
     private var lastCompleted: LiveActivityData?
     
-#if canImport(ActivityKit) && canImport(HoundWidgets)
+#if canImport(ActivityKit)
     // Stored as `Any` so manager compiles on iOS versions without ActivityKit
     private var activity: Any?
 #endif
@@ -68,7 +67,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         }
         let start = Date()
         
-#if canImport(ActivityKit) && canImport(HoundWidgets)
+#if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
             if ActivityAuthorizationInfo().areActivitiesEnabled {
                 let attributes = HoundLiveActivityAttributes(
@@ -98,8 +97,6 @@ final class LiveActivityManager: HoundManagerProtocol {
         else {
             HoundLogger.general.error("LiveActivityManager.start: ActivityKit unavailable")
         }
-#else
-        HoundLogger.general.error("LiveActivityManager.start: ActivityKit unavailable")
 #endif
         
         current = LiveActivityData(
@@ -147,7 +144,7 @@ final class LiveActivityManager: HoundManagerProtocol {
             return
         }
         
-#if canImport(ActivityKit) && canImport(HoundWidgets)
+#if canImport(ActivityKit)
         if #available(iOS 16.1, *),
            let endingActivity = activity as? Activity<HoundLiveActivityAttributes> {
             // Casting avoids a hard ActivityKit dependency on older iOS versions
@@ -172,7 +169,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         }
         data.endDate = Date()
         
-#if canImport(ActivityKit) && canImport(HoundWidgets)
+#if canImport(ActivityKit)
         if #available(iOS 16.1, *),
            let endingActivity = activity as? Activity<HoundLiveActivityAttributes> {
             // Casting avoids a hard ActivityKit dependency on older iOS versions
