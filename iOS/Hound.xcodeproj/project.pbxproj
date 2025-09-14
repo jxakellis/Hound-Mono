@@ -987,12 +987,12 @@
 			isa = PBXGroup;
 			children = (
 				A26C35D12E767DA300077448 /* AppRefreshManager.swift */,
-				A26C35CF2E767D2900077448 /* HoundManager.swift */,
 				A2EBFB9D264F6A1A001AAF18 /* AudioManager.swift */,
 				A207F79F280610D6003248E8 /* DogIconManager.swift */,
 				A254337A28CFC7AE00B6C199 /* ExportActivityViewManager.swift */,
 				A27310FD2B200E4300185C8D /* GenerationManager.swift */,
 				A20EEB0B2E305FA000958592 /* HapticsManager.swift */,
+				A26C35CF2E767D2900077448 /* HoundManager.swift */,
 				A2AB7CCB28580BE600851FF2 /* InAppPurchaseManager.swift */,
 				A2EB0F072E66B20500241A3D /* InfoBubbleManager.swift */,
 				A26C35B82E75139300077448 /* LiveActivityManager.swift */,
