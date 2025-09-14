@@ -53,7 +53,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let decodedDogReminders = aDecoder.decodeOptionalObject(of: DogReminderManager.self, forKey: Constant.Key.dogReminders.rawValue)
         let decodedDogLogs = aDecoder.decodeOptionalObject(of: DogLogManager.self, forKey: Constant.Key.dogLogs.rawValue)
         let decodedDogTriggers = aDecoder.decodeOptionalObject(of: DogTriggerManager.self, forKey: Constant.Key.dogTriggers.rawValue)
-        let decodedDogContacts = aDecoder.decodeOptionalObject(of: DogContactManager.self, forKey: Constant.Key.contactManager.rawValue)
+        let decodedDogContacts = aDecoder.decodeOptionalObject(of: DogContactManager.self, forKey: Constant.Key.dogContacts.rawValue)
         let decodedOfflineModeComponents = aDecoder.decodeOptionalObject(of: OfflineModeComponents.self, forKey: Constant.Key.offlineModeComponents.rawValue)
         self.init(
             dogId: decodedDogId,
@@ -67,9 +67,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             dogSex: decodedDogSex,
             dogMicrochip: decodedDogMicrochip,
             dogNotes: decodedDogNotes,
-            dogReminders: decodedDogReminders,
-            dogLogs: decodedDogLogs,
-            dogTriggers: decodedDogTriggers,
+            reminderManager: decodedDogReminders,
+            logManager: decodedDogLogs,
+            triggerManager: decodedDogTriggers,
             contactManager: decodedDogContacts,
             offlineModeComponents: decodedOfflineModeComponents
         )
@@ -103,7 +103,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         if let dogNotes = dogNotes {
             aCoder.encodeRigid(dogNotes, forKey: Constant.Key.dogNotes.rawValue)
         }
-        aCoder.encodeRigid(contactManager, forKey: Constant.Key.contactManager.rawValue)
+        aCoder.encodeRigid(contactManager, forKey: Constant.Key.dogContacts.rawValue)
         aCoder.encodeRigid(reminderManager, forKey: Constant.Key.dogReminders.rawValue)
         aCoder.encodeRigid(logManager, forKey: Constant.Key.dogLogs.rawValue)
         aCoder.encodeRigid(triggerManager, forKey: Constant.Key.dogTriggers.rawValue)
@@ -220,9 +220,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         dogSex: String? = nil,
         dogMicrochip: String? = nil,
         dogNotes: String? = nil,
-        dogReminders: DogReminderManager? = nil,
-        dogLogs: DogLogManager? = nil,
-        dogTriggers: DogTriggerManager? = nil,
+        reminderManager: DogReminderManager? = nil,
+        logManager: DogLogManager? = nil,
+        triggerManager: DogTriggerManager? = nil,
         contactManager: DogContactManager? = nil,
         offlineModeComponents: OfflineModeComponents? = nil
     ) {
@@ -239,10 +239,10 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         self.dogMicrochip = dogMicrochip ?? self.dogMicrochip
         self.dogNotes = dogNotes ?? self.dogNotes
         dogIcon = DogIconManager.shared.getIcon(dogUUID: dogUUID ?? self.dogUUID)
-        self.reminderManager = dogReminders ?? self.reminderManager
-        self.logManager = dogLogs ?? self.logManager
+        self.reminderManager = reminderManager ?? self.reminderManager
+        self.logManager = logManager ?? self.logManager
         self.logManager.parentDog = self
-        self.triggerManager = dogTriggers ?? self.triggerManager
+        self.triggerManager = triggerManager ?? self.triggerManager
         self.contactManager = contactManager ?? self.contactManager
         self.offlineModeComponents = offlineModeComponents ?? self.offlineModeComponents
     }
@@ -275,9 +275,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
                 dogCreatedBy: toOverride.dogCreatedBy,
                 dogLastModified: toOverride.dogLastModified,
                 dogLastModifiedBy: toOverride.dogLastModifiedBy,
-                dogReminders: toOverride.reminderManager,
-                dogLogs: toOverride.logManager,
-                dogTriggers: toOverride.triggerManager,
+                reminderManager: toOverride.reminderManager,
+                logManager: toOverride.logManager,
+                triggerManager: toOverride.triggerManager,
                 offlineModeComponents: toOverride.offlineModeComponents
             )
             return
@@ -293,7 +293,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let dogMicrochip: String? = fromBody[Constant.Key.dogMicrochip.rawValue].decodeAsString() ?? toOverride?.dogMicrochip
         let dogNotes: String? = fromBody[Constant.Key.dogNotes.rawValue].decodeAsString() ?? toOverride?.dogNotes
         
-        let dogReminders: DogReminderManager? = {
+        let reminderManager: DogReminderManager? = {
             guard let reminderBodies = fromBody[Constant.Key.dogReminders.rawValue] as? [JSONResponseBody] else {
                 return nil
             }
@@ -301,7 +301,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             return DogReminderManager(fromBody: reminderBodies, toOverride: toOverride?.reminderManager)
         }() ?? toOverride?.reminderManager
         
-        let dogLogs: DogLogManager? = {
+        let logManager: DogLogManager? = {
             guard let logBodies = fromBody[Constant.Key.dogLogs.rawValue] as? [JSONResponseBody] else {
                 return nil
             }
@@ -310,7 +310,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             return DogLogManager(fromBody: logBodies, toOverride: toOverride?.logManager, parentDog: nil)
         }() ?? toOverride?.logManager
         
-        let dogTriggers: DogTriggerManager? = {
+        let triggerManager: DogTriggerManager? = {
             guard let triggerBodies = fromBody[Constant.Key.dogTriggers.rawValue] as? [JSONResponseBody] else {
                 return nil
             }
@@ -319,7 +319,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         }() ?? toOverride?.triggerManager
         
         let contactManager: DogContactManager? = {
-            guard let contactBodies = fromBody[Constant.Key.contactManager.rawValue] as? [JSONResponseBody] else {
+            guard let contactBodies = fromBody[Constant.Key.dogContacts.rawValue] as? [JSONResponseBody] else {
                 return nil
             }
             return DogContactManager(fromBody: contactBodies, toOverride: toOverride?.contactManager)
@@ -337,9 +337,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             dogSex: dogSex,
             dogMicrochip: dogMicrochip,
             dogNotes: dogNotes,
-            dogReminders: dogReminders,
-            dogLogs: dogLogs,
-            dogTriggers: dogTriggers,
+            reminderManager: reminderManager,
+            logManager: logManager,
+            triggerManager: triggerManager,
             contactManager: contactManager,
             // Verified that the update from the server happened more recently than our local changes, so no need to offline sync anymore
             offlineModeComponents: nil

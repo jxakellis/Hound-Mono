@@ -46,7 +46,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
     }()
 
     @objc func didTouchUpInsideAddTrigger() {
-        guard dogTriggers.dogTriggers.count < Constant.Class.Dog.maximumNumberOfTriggers else {
+        guard triggerManager.dogTriggers.count < Constant.Class.Dog.maximumNumberOfTriggers else {
             PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.noAddMoreTriggersTitle, subtitle: Constant.Visual.BannerText.noAddMoreTriggersSubtitle, style: .warning)
             return
         }
@@ -58,17 +58,17 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
 
     private weak var delegate: DogsAddDogTriggersViewDelegate?
     /// dogTriggers is either a copy of dogToUpdate's triggers or a DogTriggerManager initialized to a default array of triggers. This is purposeful so that either, if you dont have a dogToUpdate, you can still create triggers, and if you do have a dogToUpdate, you don't directly update the dogToUpdate until save is pressed
-    private(set) var dogTriggers: DogTriggerManager = .init(dogTriggers: Constant.Class.Trigger.defaultTriggers)
-    private(set) var initialTriggers: DogTriggerManager = .init(dogTriggers: Constant.Class.Trigger.defaultTriggers)
+    private(set) var triggerManager: DogTriggerManager = .init(dogTriggers: Constant.Class.Trigger.defaultTriggers)
+    private(set) var initialTriggerManager: DogTriggerManager = .init(dogTriggers: Constant.Class.Trigger.defaultTriggers)
 
     var didUpdateInitialValues: Bool {
         // if current triggers has more triggers than initial triggers, the loop below won't catch it, as the loop below just looks to see if each initial trigger is still present in current triggers.
-        if initialTriggers.dogTriggers.count != dogTriggers.dogTriggers.count {
+        if initialTriggerManager.dogTriggers.count != triggerManager.dogTriggers.count {
             return true
         }
         // make sure each initial trigger has a corresponding current trigger, otherwise current triggers have been updated
-        for initialTrigger in initialTriggers.dogTriggers {
-            let currentTrigger = dogTriggers.dogTriggers.first(where: { $0.triggerUUID == initialTrigger.triggerUUID })
+        for initialTrigger in initialTriggerManager.dogTriggers {
+            let currentTrigger = triggerManager.dogTriggers.first(where: { $0.triggerUUID == initialTrigger.triggerUUID })
 
             guard let currentTrigger = currentTrigger else {
                 // no corresponding trigger
@@ -86,11 +86,11 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
 
     // MARK: - Setup
 
-    func setup(delegate: DogsAddDogTriggersViewDelegate, dogTriggers: DogTriggerManager?) {
+    func setup(delegate: DogsAddDogTriggersViewDelegate, triggerManager: DogTriggerManager?) {
         self.delegate = delegate
 
-        self.dogTriggers = (dogTriggers?.copy() as? DogTriggerManager) ?? self.dogTriggers
-        initialTriggers = (dogTriggers?.copy() as? DogTriggerManager) ?? initialTriggers
+        self.triggerManager = (triggerManager?.copy() as? DogTriggerManager) ?? self.triggerManager
+        initialTriggerManager = (triggerManager?.copy() as? DogTriggerManager) ?? initialTriggerManager
 
         tableView.reloadData()
     }
@@ -98,21 +98,21 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
     // MARK: - Functions
 
     func didAddTrigger(trigger: Trigger) {
-        dogTriggers.addTrigger(trigger: trigger)
+        triggerManager.addTrigger(trigger: trigger)
         delegate?.didUpdateTriggerCount()
         // not in view so no animation
         tableView.reloadData()
     }
 
     func didUpdateTrigger(trigger: Trigger) {
-        dogTriggers.addTrigger(trigger: trigger)
+        triggerManager.addTrigger(trigger: trigger)
         delegate?.didUpdateTriggerCount()
         // not in view so no animation
         tableView.reloadData()
     }
 
     func didRemoveTrigger(triggerUUID: UUID) {
-        dogTriggers.removeTrigger(triggerUUID: triggerUUID)
+        triggerManager.removeTrigger(triggerUUID: triggerUUID)
         delegate?.didUpdateTriggerCount()
         // not in view so no animation
         tableView.reloadData()
@@ -121,7 +121,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
     // MARK: - Table View Data Source
 
     func numberOfSections(in _: UITableView) -> Int {
-        return dogTriggers.dogTriggers.count
+        return triggerManager.dogTriggers.count
     }
 
     func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
@@ -130,13 +130,13 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
 
     func tableView(_: UITableView, heightForFooterInSection section: Int) -> CGFloat {
         // Only add spacing if NOT the last section
-        let lastSection = dogTriggers.dogTriggers.count - 1
+        let lastSection = triggerManager.dogTriggers.count - 1
         return section == lastSection ? 0 : Constant.Constraint.Spacing.contentTallIntraVert
     }
 
     func tableView(_: UITableView, viewForFooterInSection section: Int) -> UIView? {
         // Only return a view if not the last section
-        let lastSection = dogTriggers.dogTriggers.count - 1
+        let lastSection = triggerManager.dogTriggers.count - 1
         guard section != lastSection else { return nil }
 
         let footer = HoundHeaderFooterView()
@@ -147,7 +147,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
         let cell = tableView.dequeueReusableCell(withIdentifier: DogsAddDogTriggerTVC.reuseIdentifier, for: indexPath)
 
         if let castedCell = cell as? DogsAddDogTriggerTVC {
-            castedCell.setup(trigger: dogTriggers.dogTriggers[indexPath.section])
+            castedCell.setup(trigger: triggerManager.dogTriggers[indexPath.section])
             castedCell.containerView.roundCorners(setCorners: .all)
         }
 
@@ -155,15 +155,15 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
     }
 
     func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
-        let trigger = dogTriggers.dogTriggers[indexPath.section]
+        let trigger = triggerManager.dogTriggers[indexPath.section]
 
         delegate?.shouldOpenAddTriggerVC(trigger: trigger)
     }
 
     func tableView(_: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
-        guard editingStyle == .delete, dogTriggers.dogTriggers.isEmpty == false else { return }
+        guard editingStyle == .delete, triggerManager.dogTriggers.isEmpty == false else { return }
 
-        let trigger = dogTriggers.dogTriggers[indexPath.section]
+        let trigger = triggerManager.dogTriggers[indexPath.section]
 
         let removeTriggerConfirmation = HoundAlertController(
             title: "Delete Automation",
@@ -171,7 +171,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
         )
 
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-            self.dogTriggers.removeTrigger(triggerUUID: trigger.triggerUUID)
+            self.triggerManager.removeTrigger(triggerUUID: trigger.triggerUUID)
             self.delegate?.didUpdateTriggerCount()
 
             self.tableView.deleteSections([indexPath.section], with: .fade)
@@ -191,14 +191,14 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
     }
 
     func tableView(_: UITableView, canEditRowAt _: IndexPath) -> Bool {
-        return dogTriggers.dogTriggers.isEmpty == false
+        return triggerManager.dogTriggers.isEmpty == false
     }
 
     func tableView(
         _ tableView: UITableView,
         trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
-        guard dogTriggers.dogTriggers.isEmpty == false else { return nil }
+        guard triggerManager.dogTriggers.isEmpty == false else { return nil }
 
         let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completion in
             self?.tableView(tableView, commit: .delete, forRowAt: indexPath)

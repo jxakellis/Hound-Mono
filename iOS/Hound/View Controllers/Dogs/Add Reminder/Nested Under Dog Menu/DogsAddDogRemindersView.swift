@@ -17,7 +17,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
     // MARK: - DogsAddDogReminderTVCDelegate
 
     func didUpdateReminderIsEnabled(sender _: Sender, reminderUUID: UUID, reminderIsEnabled: Bool) {
-        dogReminders.findReminder(reminderUUID: reminderUUID)?.reminderIsEnabled = reminderIsEnabled
+        reminderManager.findReminder(reminderUUID: reminderUUID)?.reminderIsEnabled = reminderIsEnabled
     }
 
     // MARK: - Elements
@@ -51,7 +51,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
     }()
 
     @objc func didTouchUpInsideAddReminder() {
-        let numNonTriggerReminders = dogReminders.dogReminders.count(where: { $0.reminderIsTriggerResult == false })
+        let numNonTriggerReminders = reminderManager.dogReminders.count(where: { $0.reminderIsTriggerResult == false })
 
         guard numNonTriggerReminders < Constant.Class.Dog.maximumNumberOfReminders else {
             PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.noAddMoreRemindersTitle, subtitle: Constant.Visual.BannerText.noAddMoreRemindersSubtitle, style: .warning)
@@ -65,17 +65,17 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
 
     private weak var delegate: DogsAddDogRemindersViewDelegate?
     /// dogReminders is either a copy of dogToUpdate's reminders or a DogReminderManager initialized to a default array of reminders. This is purposeful so that either, if you dont have a dogToUpdate, you can still create reminders, and if you do have a dogToUpdate, you don't directly update the dogToUpdate until save is pressed
-    private(set) var dogReminders: DogReminderManager = .init(reminders: Constant.Class.Reminder.defaultReminders)
-    private(set) var initialReminders: DogReminderManager = .init(reminders: Constant.Class.Reminder.defaultReminders)
+    private(set) var reminderManager: DogReminderManager = .init(reminders: Constant.Class.Reminder.defaultReminders)
+    private(set) var initialReminderManager: DogReminderManager = .init(reminders: Constant.Class.Reminder.defaultReminders)
 
     var didUpdateInitialValues: Bool {
         // if current reminders has more reminders than initial reminders, the loop below won't catch it, as the loop below just looks to see if each initial reminder is still present in current reminders.
-        if initialReminders.dogReminders.count != dogReminders.dogReminders.count {
+        if initialReminderManager.dogReminders.count != reminderManager.dogReminders.count {
             return true
         }
         // make sure each initial reminder has a corresponding current reminder, otherwise current reminders have been updated
-        for initialReminder in initialReminders.dogReminders {
-            let currentReminder = dogReminders.dogReminders.first(where: { $0.reminderUUID == initialReminder.reminderUUID })
+        for initialReminder in initialReminderManager.dogReminders {
+            let currentReminder = reminderManager.dogReminders.first(where: { $0.reminderUUID == initialReminder.reminderUUID })
 
             guard let currentReminder = currentReminder else {
                 // no corresponding reminder
@@ -93,11 +93,11 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
 
     // MARK: - Setup
 
-    func setup(delegate: DogsAddDogRemindersViewDelegate, dogReminders: DogReminderManager?) {
+    func setup(delegate: DogsAddDogRemindersViewDelegate, reminderManager: DogReminderManager?) {
         self.delegate = delegate
 
-        self.dogReminders = (dogReminders?.copy() as? DogReminderManager) ?? self.dogReminders
-        initialReminders = (dogReminders?.copy() as? DogReminderManager) ?? initialReminders
+        self.reminderManager = (reminderManager?.copy() as? DogReminderManager) ?? self.reminderManager
+        initialReminderManager = (reminderManager?.copy() as? DogReminderManager) ?? initialReminderManager
 
         tableView.reloadData()
     }
@@ -105,21 +105,21 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
     // MARK: - Functions
 
     func didAddReminder(reminder: Reminder) {
-        dogReminders.addReminder(reminder: reminder)
+        reminderManager.addReminder(reminder: reminder)
         delegate?.didUpdateReminderCount()
         // not in view so no animation
         tableView.reloadData()
     }
 
     func didUpdateReminder(reminder: Reminder) {
-        dogReminders.addReminder(reminder: reminder)
+        reminderManager.addReminder(reminder: reminder)
         delegate?.didUpdateReminderCount()
         // not in view so no animation
         tableView.reloadData()
     }
 
     func didRemoveReminder(reminderUUID: UUID) {
-        dogReminders.removeReminder(reminderUUID: reminderUUID)
+        reminderManager.removeReminder(reminderUUID: reminderUUID)
         delegate?.didUpdateReminderCount()
         // not in view so no animation
         tableView.reloadData()
@@ -128,7 +128,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
     // MARK: - Table View Data Source
 
     func numberOfSections(in _: UITableView) -> Int {
-        return dogReminders.dogReminders.count
+        return reminderManager.dogReminders.count
     }
 
     func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
@@ -137,13 +137,13 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
 
     func tableView(_: UITableView, heightForFooterInSection section: Int) -> CGFloat {
         // Only add spacing if NOT the last section
-        let lastSection = dogReminders.dogReminders.count - 1
+        let lastSection = reminderManager.dogReminders.count - 1
         return section == lastSection ? 0 : Constant.Constraint.Spacing.contentTallIntraVert
     }
 
     func tableView(_: UITableView, viewForFooterInSection section: Int) -> UIView? {
         // Only return a view if not the last section
-        let lastSection = dogReminders.dogReminders.count - 1
+        let lastSection = reminderManager.dogReminders.count - 1
         guard section != lastSection else { return nil }
 
         let footer = HoundHeaderFooterView()
@@ -154,7 +154,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
         let cell = tableView.dequeueReusableCell(withIdentifier: DogsAddDogReminderTVC.reuseIdentifier, for: indexPath)
 
         if let castedCell = cell as? DogsAddDogReminderTVC {
-            castedCell.setup(delegate: self, reminder: dogReminders.dogReminders[indexPath.section])
+            castedCell.setup(delegate: self, reminder: reminderManager.dogReminders[indexPath.section])
             castedCell.containerView.roundCorners(setCorners: .all)
         }
 
@@ -162,7 +162,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
     }
 
     func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
-        let reminder = dogReminders.dogReminders[indexPath.section]
+        let reminder = reminderManager.dogReminders[indexPath.section]
 
         guard reminder.reminderIsTriggerResult == false else {
             PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.noEditTriggerResultRemindersTitle, subtitle: Constant.Visual.BannerText.noEditTriggerResultRemindersSubtitle, style: .warning)
@@ -173,9 +173,9 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
     }
 
     func tableView(_: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
-        guard editingStyle == .delete, dogReminders.dogReminders.isEmpty == false else { return }
+        guard editingStyle == .delete, reminderManager.dogReminders.isEmpty == false else { return }
 
-        let reminder = dogReminders.dogReminders[indexPath.section]
+        let reminder = reminderManager.dogReminders[indexPath.section]
 
         let removeReminderConfirmation = HoundAlertController(
             title: "Delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))",
@@ -183,7 +183,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
         )
 
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-            self.dogReminders.removeReminder(reminderUUID: reminder.reminderUUID)
+            self.reminderManager.removeReminder(reminderUUID: reminder.reminderUUID)
             self.delegate?.didUpdateReminderCount()
 
             self.tableView.deleteSections([indexPath.section], with: .fade)
@@ -203,14 +203,14 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
     }
 
     func tableView(_: UITableView, canEditRowAt _: IndexPath) -> Bool {
-        return dogReminders.dogReminders.isEmpty == false
+        return reminderManager.dogReminders.isEmpty == false
     }
 
     func tableView(
         _ tableView: UITableView,
         trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
-        guard dogReminders.dogReminders.isEmpty == false else { return nil }
+        guard reminderManager.dogReminders.isEmpty == false else { return nil }
 
         let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completion in
             self?.tableView(tableView, commit: .delete, forRowAt: indexPath)
