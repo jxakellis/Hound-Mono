@@ -94,6 +94,8 @@ final class SettingsGenerationVC: HoundScrollViewController {
 
     @objc private func didTapReplaceWithScreenshot(_: Any) {
         guard let generated = GenerationManager.generateScreenshotDogManager() else { return }
+        LocalConfiguration.resetDogManager()
+        LocalConfiguration.previousDogManagerSynchronization = Date()
         dogManager = generated
         delegate?.didUpdateDogManager(
             sender: Sender(source: self, lastLocation: self),
