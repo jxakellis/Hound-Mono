@@ -68,7 +68,9 @@ final class ReleaseNotesVC: HoundScrollViewController,
     )
 
     private var selectedVersion: AppVersion?
-    private let versions: [AppVersion] = AppVersion.allCases.sorted(by: >)
+    private let versions: [AppVersion] = AppVersion.allCases
+        .filter { !$0.releaseNotes.string.isEmpty }
+        .sorted(by: >)
 
     // MARK: - Main
 
@@ -90,6 +92,10 @@ final class ReleaseNotesVC: HoundScrollViewController,
         didTapScreenGesture.delegate = self
         didTapScreenGesture.cancelsTouchesInView = false
         view.addGestureRecognizer(didTapScreenGesture)
+
+        if selectedVersion == nil {
+            setup(version: AppVersion.current)
+        }
     }
 
     func setup(version: AppVersion) {
