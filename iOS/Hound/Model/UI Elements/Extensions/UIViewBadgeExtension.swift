@@ -14,6 +14,7 @@ import UIKit
 private var badgeLabelKey: UInt8 = 0
 private var badgeValueKey: UInt8 = 1
 private var badgeVisibleKey: UInt8 = 2
+private var badgeColorKey: UInt8 = 3
 
 private final class HoundBadgeLabel: UILabel {
     override func layoutSubviews() {
@@ -45,6 +46,11 @@ extension UIView {
         set { objc_setAssociatedObject(self, &badgeVisibleKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
     }
 
+    private var storedBadgeColor: UIColor? {
+        get { objc_getAssociatedObject(self, &badgeColorKey) as? UIColor }
+        set { objc_setAssociatedObject(self, &badgeColorKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
+    }
+
     /// Controls visibility of badge (text or empty)
     var badgeVisible: Bool {
         get { storedBadgeVisible }
@@ -63,6 +69,15 @@ extension UIView {
         }
     }
 
+    /// Background color for the badge label
+    var badgeColor: UIColor {
+        get { storedBadgeColor ?? UIColor.houndYellow }
+        set {
+            storedBadgeColor = newValue
+            badgeLabel?.backgroundColor = newValue
+        }
+    }
+
     private func ensureBadgeOnTop() {
         guard let badge = badgeLabel else { return }
         bringSubviewToFront(badge)
@@ -75,6 +90,7 @@ extension UIView {
             createBadgeLabelIfNeeded()
             badgeLabel?.isHidden = false
             ensureBadgeOnTop()
+            badgeLabel?.backgroundColor = badgeColor
             if let value = badgeValue {
                 badgeLabel?.text = String(value)
             }
@@ -98,7 +114,7 @@ extension UIView {
         label.adjustsFontSizeToFitWidth = true
         label.isUserInteractionEnabled = false
 
-        label.backgroundColor = UIColor.houndYellow
+        label.backgroundColor = badgeColor
         label.textColor = UIColor.label
 
         addSubview(label)
