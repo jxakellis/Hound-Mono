@@ -788,9 +788,24 @@ final class LogsAddLogManagerView: HoundView,
         }
         let endDateToUse = selectedLogAction.supportsEndDate ? selectedLogEndDate : nil
         log.setLogDate(logStartDate: selectedLogStartDate, logEndDate: endDateToUse)
+
+        let logNumberOfUnits: Double? = {
+            let rawLogUnitString = logNumberOfLogUnitsTextField.text
+            let converted = LogUnitType.convertStringToDouble(logNumberOfLogUnits: rawLogUnitString)
+            if selectedLogUnitType != nil {
+                if let converted = converted {
+                    return converted
+                }
+                if rawLogUnitString?.isEmpty ?? true {
+                    return 0.0
+                }
+                return nil
+            }
+            return converted
+        }()
         log.setLogUnit(
             logUnitTypeId: selectedLogUnitType?.logUnitTypeId,
-            logNumberOfLogUnits: LogUnitType.convertStringToDouble(logNumberOfLogUnits: logNumberOfLogUnitsTextField.text)
+            logNumberOfLogUnits: logNumberOfUnits
         )
         
         let selectedAttributeValues: [LogAttributeValue] = selectedOptionIdByAttributeTypeId
@@ -1190,6 +1205,22 @@ final class LogsAddLogManagerView: HoundView,
         logNumberOfLogUnitsTextField.isEnabled = selectedLogAction != nil
 
         logUnitHeaderLabel.text = {
+            if let unit = selectedLogUnitType {
+                if unit.isUnitMass {
+                    return "How much?"
+                }
+                if unit.isUnitVolume {
+                    return "How much?"
+                }
+                if unit.isUnitLength {
+                    return "How far?"
+                }
+                if unit.isUnitTemperature {
+                    return "What temperature?"
+                }
+                return "How many?"
+            }
+
             guard let units = selectedLogAction?.associatedLogUnitTypes, !units.isEmpty else {
                 return "How many?"
             }
