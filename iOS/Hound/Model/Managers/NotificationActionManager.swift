@@ -123,7 +123,7 @@ final class NotificationActionManager: HoundManagerProtocol {
 
         let reminder = dog.dogReminders.findReminder(reminderUUID: reminderUUID)
 
-        AppReadyManager.performWhenReady(requireActive: false) {
+        AppReadyManager.shared.performWhenReady(requireActive: false) {
             let backgroundTask: UIBackgroundTaskIdentifier =
                 (UIApplication.shared.applicationState != .active)
                 ? UIApplication.shared.beginBackgroundTask(withName: "NotificationAction", expirationHandler: {
@@ -191,7 +191,7 @@ final class NotificationActionManager: HoundManagerProtocol {
             return
         }
 
-        AppReadyManager.performWhenReady(requireActive: false) {
+        AppReadyManager.shared.performWhenReady(requireActive: false) {
             let backgroundTask: UIBackgroundTaskIdentifier =
                 (UIApplication.shared.applicationState != .active)
                 ? UIApplication.shared.beginBackgroundTask(withName: "NotificationAction", expirationHandler: {

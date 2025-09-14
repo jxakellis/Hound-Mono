@@ -463,7 +463,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         closeCreateNewMenu()
-        InfoBubbleManager.hide(.remindersAddDog, animated: animated)
+        InfoBubbleManager.shared.hide(.remindersAddDog, animated: animated)
     }
     
     // MARK: - Setup
@@ -483,7 +483,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         guard dogManager.dogs.isEmpty else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
             guard let self = self else { return }
-            InfoBubbleManager.showIfNeeded(
+            InfoBubbleManager.shared.showIfNeeded(
                 .remindersAddDog,
                 for: self.createNewMenuButton,
                 style: .blue,

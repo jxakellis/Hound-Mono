@@ -56,7 +56,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         
         // If an info bubble is visible, keep it positioned relative to the
         // cell as the table scrolls.
-        InfoBubbleManager.updatePosition(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName))
+        InfoBubbleManager.shared.updatePosition(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName))
     }
     
     // MARK: - Properties
@@ -174,7 +174,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        InfoBubbleManager.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: animated)
+        InfoBubbleManager.shared.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: animated)
     }
     
     // MARK: - Setup
@@ -264,8 +264,8 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     private func showLogDoubleTapToLikeInfoBubbleIfNeeded() {
         guard let userId = UserInformation.userId else { return }
         guard !allLogsGroupedByDate.isEmpty else { return }
-        guard InfoBubbleManager.hasShown(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName)) == false else {
-            //            InfoBubbleManager.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: true)
+        guard InfoBubbleManager.shared.hasShown(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName)) == false else {
+            //            InfoBubbleManager.shared.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: true)
             return
         }
         
@@ -284,7 +284,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                         
                         let indexPath = IndexPath(row: rowIndex, section: sectionIndex)
                         if let cell = tableView.cellForRow(at: indexPath) as? LogTVC {
-                            InfoBubbleManager.showIfNeeded(
+                            InfoBubbleManager.shared.showIfNeeded(
                                 .logDoubleTapToLike(familyMemberName: familyMemberName),
                                 for: cell.containerView,
                                 style: .blue,

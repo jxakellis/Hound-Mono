@@ -31,7 +31,7 @@ final class DogsTableVC: HoundTableViewController {
         let alphaConstant = 100.0
         let alpha: Double = max(1.0 - (adjustedContentOffsetY / alphaConstant), 0.0)
         delegate?.shouldUpdateAlphaForButtons(alpha: alpha)
-        InfoBubbleManager.updatePosition(.dogsAddInfo)
+        InfoBubbleManager.shared.updatePosition(.dogsAddInfo)
     }
     
     // MARK: - Properties
@@ -115,7 +115,7 @@ final class DogsTableVC: HoundTableViewController {
         
         loopTimer?.invalidate()
         loopTimer = nil
-        InfoBubbleManager.hide(.dogsAddInfo, animated: animated)
+        InfoBubbleManager.shared.hide(.dogsAddInfo, animated: animated)
     }
     
     // MARK: - Setup
@@ -169,19 +169,19 @@ final class DogsTableVC: HoundTableViewController {
     
     private func showAddInfoBubbleIfNeeded() {
         guard dogManager.dogs.isEmpty == false else {
-            InfoBubbleManager.hide(.dogsAddInfo, animated: true)
+            InfoBubbleManager.shared.hide(.dogsAddInfo, animated: true)
             return
         }
         
         guard dogManager.dogs.allSatisfy({ $0.hasInfo == false }) else {
-            InfoBubbleManager.hide(.dogsAddInfo, animated: true)
+            InfoBubbleManager.shared.hide(.dogsAddInfo, animated: true)
             return
         }
         
         guard let firstDog = dogManager.dogs.first else { return }
         
         guard Date().timeIntervalSince(firstDog.dogCreated) > Self.dogInfoBubbleGracePeriod else {
-            InfoBubbleManager.hide(.dogsAddInfo, animated: true)
+            InfoBubbleManager.shared.hide(.dogsAddInfo, animated: true)
             return
         }
         
@@ -192,7 +192,7 @@ final class DogsTableVC: HoundTableViewController {
             guard let self = self,
                   let cell = self.tableView.cellForRow(at: indexPath) as? DogTVC
             else { return }
-            InfoBubbleManager.showIfNeeded(
+            InfoBubbleManager.shared.showIfNeeded(
                 .dogsAddInfo,
                 for: cell.containerView,
                 style: .blue,

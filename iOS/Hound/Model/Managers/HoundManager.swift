@@ -21,6 +21,8 @@ final class HoundManager {
         managers = [
             InAppPurchaseManager.shared,
             NetworkManager.shared,
+            AppReadyManager.shared,
+            DataTaskManager.shared,
             TimeZoneManager.shared,
             NotificationActionManager.shared,
             PresentationManager.shared,
@@ -33,7 +35,8 @@ final class HoundManager {
             AppRefreshManager.shared,
             ExportActivityViewManager.shared,
             HapticsManager.shared,
-            ShowBonusInformationManager.shared
+            ShowBonusInformationManager.shared,
+            InfoBubbleManager.shared
         ]
     }
 

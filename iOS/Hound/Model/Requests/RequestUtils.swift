@@ -259,7 +259,7 @@ enum RequestUtils {
                         completion: completion
                     )
                 }
-                DataTaskManager.enqueueTask(dataTask: task)
+                DataTaskManager.shared.enqueueTask(dataTask: task)
                 return task.progress
             }
             
@@ -478,7 +478,7 @@ enum RequestUtils {
             AppRefreshManager.shared.requestDogManagerRefresh()
         }
         else if houndError.name == Constant.Error.GeneralResponseError.rateLimitExceeded(requestId: -1).name {
-            DataTaskManager.lastDateRateLimitReceived = Date()
+            DataTaskManager.shared.lastDateRateLimitReceived = Date()
         }
     }
 }

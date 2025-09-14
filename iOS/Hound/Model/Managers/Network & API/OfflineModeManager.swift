@@ -266,7 +266,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.infoEnteredOfflineModeTitle, subtitle: Constant.Visual.BannerText.infoEnteredOfflineModeSubtitle, style: .info)
         }
         
-        AppReadyManager.performWhenReady {
+        AppReadyManager.shared.performWhenReady {
             // async call & isSyncInProgress could hve changed value
             guard self.isSyncInProgress == false else {
                 return

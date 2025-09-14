@@ -8,69 +8,71 @@
 
 import UIKit
 
-enum DataTaskManager {
+final class DataTaskManager: HoundManagerProtocol {
+
+    // MARK: - HoundManagerProtocol
+
+    func initialize() {}
+
+    static let shared = DataTaskManager()
+
+    private init() {}
+
     // MARK: - Properties
 
     /// Tracks the date at which a certain task made a request to the Hound server in order to make sure the rate limit isn't exceeded.
-    private static var houndServerRequestDates: [Date] = []
+    private var houndServerRequestDates: [Date] = []
 
     /// For a given rateLimitEvaluationTimePeriod, this is the amount of requests that can be performed without triggering a rate limit. Requests per period: The number of requests over the period of time that will trigger the rate limiting rule.
-    private static let numberOfRequestsAllowedInTimePeriod: Int = (50 - 1)
+    private let numberOfRequestsAllowedInTimePeriod: Int = (50 - 1)
 
     /// The time period in which a specified number of requests can be made to the hound server without getting a rate limit from cloudflare. The true value is multiplied by 1.2 to provide extra padding. Period: The period of time to consider (in seconds) when evaluating the rate.
-    private static let rateLimitEvaluationTimePeriod: Double = (10.0 * 1.2)
+    private let rateLimitEvaluationTimePeriod: Double = (10.0 * 1.2)
 
     /// If a rate limit is triggered, this is the time period for how long we are timed out for. The true value is multiplied by 1.2 to provide extra padding
-    private static let rateLimitTimeOutTimePeriod: Double = (10.0 * 1.2)
+    private let rateLimitTimeOutTimePeriod: Double = (10.0 * 1.2)
 
     /// If we receive a rate limit from the Hound server, track this date so we can delay
-    static var lastDateRateLimitReceived: Date?
+    var lastDateRateLimitReceived: Date?
 
     /// The queue of URLSessionDataTask that need to perform their requests to the Hound server. Index 0 is highest priority
-    private static var taskQueue: [URLSessionDataTask] = []
+    private var taskQueue: [URLSessionDataTask] = []
 
     /// If startTask triggered a delay that is a recursive call to itself, waiting a specified amount of time to avoid the rate limit, then this is true
-    private static var isDelayInProgress: Bool = false
+    private var isDelayInProgress: Bool = false
 
     /// If a dataTask hasn't been queued yet
-    static func enqueueTask(dataTask: URLSessionDataTask) {
-        // `taskQueue` is mutated in `startTask` which is always executed on the
-        // main thread via `AppReadyManager`. Ensure all mutations here
-        // also occur on the main thread to avoid concurrent access crashes.
+    func enqueueTask(dataTask: URLSessionDataTask) {
         DispatchQueue.main.async {
-            // Guard against enqueuing the same dataTask twice
-            guard taskQueue.contains(where: { dt in
+            guard self.taskQueue.contains(where: { dt in
                 dt.taskIdentifier == dataTask.taskIdentifier
             }) == false else { return }
 
-            // When dataTasks are created, they start in the suspended state. Don't try to initiate from other states
             guard dataTask.state == .suspended else { return }
 
-            taskQueue.append(dataTask)
+            self.taskQueue.append(dataTask)
 
-            startTask()
+            self.startTask()
         }
     }
 
     /// Attempts to send the dataTask at index 0 of the taskQueue. If the app has sent too many requests in a given time frame, then delays the next requests until
-    private static func startTask() {
-        // Ensure network connectivity is established before starting tasks to avoid pathing errors.
-        AppReadyManager.performWhenReady(requireActive: false) {
-            // startTask already triggered a delay to avoid the rate limit. Wait for that to return
-            guard isDelayInProgress == false else {
+    private func startTask() {
+        AppReadyManager.shared.performWhenReady(requireActive: false) {
+            guard self.isDelayInProgress == false else {
                 return
             }
 
             let delayNeededToAvoidRateLimit: Double = {
-                if let lastDateRateLimitReceived = lastDateRateLimitReceived, lastDateRateLimitReceived.distance(to: Date()) <= rateLimitTimeOutTimePeriod {
                     // E.g. rateLimitTimeOutTimePeriod 10 seconds
                     // lastDateRateLimitReceived 30.0 seconds ago -> 30.0 <= 10.0 -> false -> this code not invoked
                     // lastDateRateLimitReceived 5.0 seconds ago -> 10.0 - 5.0 -> 5.0
-                    return rateLimitTimeOutTimePeriod - lastDateRateLimitReceived.distance(to: Date())
+                if let lastDateRateLimitReceived = self.lastDateRateLimitReceived,
+                   lastDateRateLimitReceived.distance(to: Date()) <= self.rateLimitTimeOutTimePeriod {
+                    return self.rateLimitTimeOutTimePeriod - lastDateRateLimitReceived.distance(to: Date())
                 }
 
-                // Check if enough requests have been performed where we could have exceeded the rate limit
-                guard let oldestRequestAtStartOfTimePeriod = houndServerRequestDates[safe: houndServerRequestDates.count - 1 - numberOfRequestsAllowedInTimePeriod] else {
+                guard let oldestRequestAtStartOfTimePeriod = self.houndServerRequestDates[safe: self.houndServerRequestDates.count - 1 - self.numberOfRequestsAllowedInTimePeriod] else {
                     return 0.0
                 }
 
@@ -78,12 +80,12 @@ enum DataTaskManager {
                 // E.g. rateLimitEvaluationTimePeriod 10 seconds
                 // oldestRequestAtStartOfTimePeriod 30.0 seconds ago -> (10.0 - 30.0) -> -20.0 -> 0.0
                 // oldestRequestAtStartOfTimePeriod 5.0 seconds ago -> (10.0 - 5.0) -> 5.0 -> 5.0
-                return max(0.0, rateLimitEvaluationTimePeriod - oldestRequestAtStartOfTimePeriod.distance(to: Date()))
+                return max(0.0, self.rateLimitEvaluationTimePeriod - oldestRequestAtStartOfTimePeriod.distance(to: Date()))
             }()
 
             guard delayNeededToAvoidRateLimit <= 0.1 else {
-                isDelayInProgress = true
-                HoundLogger.apiRequest.warning("DataTaskManager.startTask: Rate limit triggered, delaying next request by \(delayNeededToAvoidRateLimit) seconds for \(taskQueue.first?.originalRequest?.url?.description ?? "NO URL")")
+                self.isDelayInProgress = true
+                HoundLogger.apiRequest.warning("DataTaskManager.startTask: Rate limit triggered, delaying next request by \(delayNeededToAvoidRateLimit) seconds for \(self.taskQueue.first?.originalRequest?.url?.description ?? "NO URL")")
                 DispatchQueue.main.asyncAfter(deadline: .now() + delayNeededToAvoidRateLimit) {
                     self.isDelayInProgress = false
                     self.startTask()
@@ -91,19 +93,18 @@ enum DataTaskManager {
                 return
             }
 
-            guard let dataTask = taskQueue.first else {
-                // We have no data tasks to send
+            guard let dataTask = self.taskQueue.first else {
                 return
             }
 
             // If we successfully for the first element from taskQueue, we can explictely remove that element without fear of crashing
-            taskQueue.removeFirst()
+            self.taskQueue.removeFirst()
 
-            houndServerRequestDates.append(Date())
+            self.houndServerRequestDates.append(Date())
 
             dataTask.resume()
 
-            startTask()
+            self.startTask()
         }
     }
 }
