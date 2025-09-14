@@ -9,7 +9,8 @@
 import UIKit
 
 /// Manages a collection of logs for a dog and provides efficient sorted access.
-/// Sorted arrays are cached and only rebuilt when the underlying data changes.
+/// Sorted arrays are cached and incrementally updated whenever the underlying
+/// data changes to avoid resorting large collections.
 final class DogLogManager: NSObject, NSCoding, NSCopying {
     // MARK: - NSCopying
     
@@ -51,12 +52,9 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
     
     /// Cache of sorted logs keyed by date type and direction.
     ///
-    /// The old implementation maintained four separate ascending arrays and
-    /// constructed descending orders on demand by reversing. While reversing is
-    /// cheaper than a full sort, doing it repeatedly on a large collection
-    /// (e.g. 100k elements) still has a measurable cost. The dictionary below
-    /// stores both ascending and descending arrays so each combination is only
-    /// computed once per mutation of `dogLogs`.
+    /// Each date type stores an ascending and descending array. When a log is
+    /// added or removed, existing cached arrays are updated in place rather than
+    /// rebuilt to prevent repeated sorting of large collections.
     private var sortedDogLogsCache: [LogsDateType: [LogsSortDirection: [Log]]] = [:]
     
     weak var parentDog: Dog?
@@ -102,8 +100,46 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
         dogLogs.first(where: { $0.logUUID == logUUID })
     }
     
-    private func invalidateSortedCaches() {
-        sortedDogLogsCache.removeAll()
+    /// Inserts a log into all existing sorted caches.
+    private func insertIntoSortedCaches(_ log: Log) {
+        for dateType in Array(sortedDogLogsCache.keys) {
+            var directionMap = sortedDogLogsCache[dateType] ?? [:]
+
+            if var ascending = directionMap[.ascending] {
+                ascending.insertSorted(log) { lhs, rhs in
+                    dateType.compare(lhs: lhs, rhs: rhs) == .orderedAscending
+                }
+                directionMap[.ascending] = ascending
+            }
+
+            if var descending = directionMap[.descending] {
+                descending.insertSorted(log) { lhs, rhs in
+                    dateType.compare(lhs: lhs, rhs: rhs) == .orderedDescending
+                }
+                directionMap[.descending] = descending
+            }
+
+            sortedDogLogsCache[dateType] = directionMap
+        }
+    }
+
+    /// Removes a log from all existing sorted caches.
+    private func removeFromSortedCaches(logUUID: UUID) {
+        for dateType in Array(sortedDogLogsCache.keys) {
+            var directionMap = sortedDogLogsCache[dateType] ?? [:]
+
+            if var ascending = directionMap[.ascending] {
+                ascending.removeAll { $0.logUUID == logUUID }
+                directionMap[.ascending] = ascending
+            }
+
+            if var descending = directionMap[.descending] {
+                descending.removeAll { $0.logUUID == logUUID }
+                directionMap[.descending] = descending
+            }
+
+            sortedDogLogsCache[dateType] = directionMap
+        }
     }
     
     func sortedDogLogs(dateType: LogsDateType, sortDirection: LogsSortDirection) -> [Log] {
@@ -142,14 +178,14 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
         }
     }
     
-    /// Adds a log to the dogLogs array and sorts. If invokeDogTriggers is true, it will the dog to see if any triggers are activated (and if so, generate reminders from them and return those reminders)
+    /// Adds a log and updates caches. If invokeDogTriggers is true, the dog is
+    /// checked for trigger activations (which may create reminders).
     @discardableResult
     func addLog(log: Log, invokeDogTriggers: Bool, currentDate: Date = Date()) -> (reminders: [Reminder], triggers: [Trigger]) {
         removeLog(logUUID: log.logUUID)
-        
-        dogLogs.append(log)
-        invalidateSortedCaches()
-        dogLogs.sort(by: { $0 <= $1 })
+
+        dogLogs.insertSorted(log, using: { $0 < $1 })
+        insertIntoSortedCaches(log)
         
         var generatedReminders: [Reminder] = []
         var activatedTriggers: [Trigger] = []
@@ -174,14 +210,16 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
         return (reminders: generatedReminders, triggers: activatedTriggers)
     }
     
-    /// Adds a log to the dogLogs array and sorts. If invokeDogTriggers is true, it will the dog to see if any triggers are activated (and if so, generate reminders from them and return those reminders)
+    /// Adds logs and updates caches. If invokeDogTriggers is true, the dog is
+    /// checked for trigger activations (which may create reminders).
     @discardableResult
     func addLogs(logs: [Log], invokeDogTriggers: Bool, currentDate: Date = Date()) -> (reminders: [Reminder], triggers: [Trigger]) {
         removeLogs(logUUIDs: logs.map { $0.logUUID })
-        
-        dogLogs.append(contentsOf: logs)
-        invalidateSortedCaches()
-        dogLogs.sort(by: { $0 <= $1 })
+
+        for log in logs {
+            dogLogs.insertSorted(log, using: { $0 < $1 })
+            insertIntoSortedCaches(log)
+        }
         
         var generatedReminders: [Reminder] = []
         var activatedTriggers: [Trigger] = []
@@ -215,13 +253,13 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
             guard log.logUUID == logUUID else {
                 return false
             }
-            
+
             didRemoveObject = true
             return true
         }
-        
+
         if didRemoveObject {
-            invalidateSortedCaches()
+            removeFromSortedCaches(logUUID: logUUID)
         }
         
         return didRemoveObject
@@ -233,7 +271,11 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
         dogLogs.removeAll { logUUIDSet.contains($0.logUUID) }
         
         let didRemoveObject = dogLogs.count != originalCount
-        if didRemoveObject { invalidateSortedCaches() }
+        if didRemoveObject {
+            for logUUID in logUUIDSet {
+                removeFromSortedCaches(logUUID: logUUID)
+            }
+        }
         return didRemoveObject
     }
 }

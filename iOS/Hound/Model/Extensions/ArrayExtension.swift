@@ -35,3 +35,24 @@ extension Array where Element: Comparable {
         return self.sorted() == other.sorted()
     }
 }
+
+extension Array {
+    /// Inserts `newElement` into the array, preserving the order defined by
+    /// `areInIncreasingOrder` using a binary search for the insertion index.
+    mutating func insertSorted(_ newElement: Element, using areInIncreasingOrder: (Element, Element) -> Bool) {
+        var low = startIndex
+        var high = endIndex
+
+        while low < high {
+            let mid = index(low, offsetBy: distance(from: low, to: high) / 2)
+            if areInIncreasingOrder(self[mid], newElement) {
+                low = index(after: mid)
+            }
+            else {
+                high = mid
+            }
+        }
+
+        insert(newElement, at: low)
+    }
+}
