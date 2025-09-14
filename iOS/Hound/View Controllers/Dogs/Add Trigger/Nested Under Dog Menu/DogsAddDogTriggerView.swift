@@ -175,18 +175,14 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
             self.delegate?.didUpdateTriggerCount()
 
             self.tableView.deleteSections([indexPath.section], with: .fade)
-            UIView.animate(
-                withDuration: Constant.Visual.Animation.moveMultipleElements,
-                delay: 0,
-                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                options: .curveEaseInOut,
-                animations: {
-                    self.setNeedsLayout()
-                    self.layoutIfNeeded()
-                },
-                completion: nil
-            )
+            self.setNeedsLayout()
+            let animator = UIViewPropertyAnimator(
+                duration: Constant.Visual.Animation.moveMultipleElements,
+                dampingRatio: Constant.Visual.Animation.defaultSpringDamping
+            ) {
+                self.layoutIfNeeded()
+            }
+            animator.startAnimation()
         }
         let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         removeTriggerConfirmation.addAction(removeAlertAction)

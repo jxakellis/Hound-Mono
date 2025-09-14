@@ -367,14 +367,23 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
             }
 
             let duration = transitionDuration(using: transitionContext)
-            UIView.animate(withDuration: duration) {
+            if isPresenting {
+                view.transform = CGAffineTransform(scaleX: 1.05, y: 1.05)
+            }
+            let animator = UIViewPropertyAnimator(
+                duration: duration,
+                dampingRatio: Constant.Visual.Animation.defaultSpringDamping
+            ) {
                 view.alpha = self.isPresenting ? 1.0 : 0.0
-            } completion: { finished in
+                view.transform = self.isPresenting ? .identity : CGAffineTransform(scaleX: 0.95, y: 0.95)
+            }
+            animator.addCompletion { position in
                 if self.isPresenting == false {
                     view.removeFromSuperview()
                 }
-                transitionContext.completeTransition(finished)
+                transitionContext.completeTransition(position == .end)
             }
+            animator.startAnimation()
         }
     }
 }
