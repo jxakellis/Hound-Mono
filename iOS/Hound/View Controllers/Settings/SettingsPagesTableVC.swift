@@ -13,7 +13,7 @@ protocol SettingsPagesTableVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
-final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDelegate, FamilyUpgradeIntroductionVCDelegate {
+final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDelegate, SettingsGenerationVCDelegate, FamilyUpgradeIntroductionVCDelegate {
     // MARK: - SettingsAccountVCDelegate
     
     func didUpdateDogManager(sender: Sender, dogManager: DogManager) {
@@ -39,8 +39,10 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
     }
     
     // MARK: - Properties
-    
+
     private weak var delegate: SettingsPagesTableVCDelegate?
+
+    private var dogManager: DogManager = .init()
 
     private let devToolsCode = "dev"
 
@@ -108,6 +110,10 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
     
     func setup(delegate: SettingsPagesTableVCDelegate) {
         self.delegate = delegate
+    }
+
+    func setDogManager(sender _: Sender, dogManager: DogManager) {
+        self.dogManager = dogManager
     }
     
     // MARK: - Table View Data Source
@@ -201,6 +207,10 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
             PresentationManager.enqueueViewController(vc)
         case .logs:
             let vc = SettingsLogsVC()
+            PresentationManager.enqueueViewController(vc)
+        case .generation:
+            let vc = SettingsGenerationVC()
+            vc.setup(dogManager: dogManager, delegate: self)
             PresentationManager.enqueueViewController(vc)
         case .exportLogs:
             let vc = LogsExportVC()

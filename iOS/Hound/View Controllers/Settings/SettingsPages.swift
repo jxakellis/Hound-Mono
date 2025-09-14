@@ -32,6 +32,7 @@ enum SettingsPages: String, CaseIterable {
     case privacyPolicy = "Privacy Policy"
     case termsAndConditions = "Terms and Conditions"
     case logs = "Logs"
+    case generation = "Generation"
 
     var section: SettingsSection {
         switch self {
@@ -39,7 +40,7 @@ enum SettingsPages: String, CaseIterable {
             return .preferences
         case .website, .feedback, .support, .exportLogs, .releaseNotes, .eula, .privacyPolicy, .termsAndConditions:
             return .links
-        case .logs:
+        case .logs, .generation:
             return .devTools
         }
     }
@@ -49,7 +50,7 @@ enum SettingsPages: String, CaseIterable {
         case .eula, .termsAndConditions:
             return false
         case .subscription: return UserInformation.isUserFamilyHead
-        case .logs:
+        case .logs, .generation:
             return LocalConfiguration.localDevToolsUnlocked
         case .exportLogs:
             return true
@@ -86,7 +87,7 @@ enum SettingsPages: String, CaseIterable {
             return URL(string: "https://www.houndorganizer.com/privacy")
         case .termsAndConditions:
             return URL(string: "https://www.houndorganizer.com/terms")
-        case .logs:
+        case .logs, .generation:
             return nil
         }
     }
@@ -121,6 +122,8 @@ enum SettingsPages: String, CaseIterable {
             return UIImage(systemName: "text.book.closed")
         case .logs:
             return UIImage(systemName: "terminal")
+        case .generation:
+            return UIImage(systemName: "wand.and.stars")
         }
     }
 

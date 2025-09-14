@@ -67,6 +67,13 @@ final class MainTabBarController: HoundTabBarController,
                 dogManager: dogManager
             )
         }
+        // Propagate to Settings if sender isn't SettingsPagesTableVC
+        if (sender.lastLocation is SettingsPagesTableVC) == false {
+            settingsPagesTableViewController.setDogManager(
+                sender: Sender(source: sender, lastLocation: self),
+                dogManager: dogManager
+            )
+        }
     }
 
     // MARK: - UITabBarControllerDelegate
@@ -170,6 +177,7 @@ final class MainTabBarController: HoundTabBarController,
         dogsViewController.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
 
         settingsPagesTableViewController.setup(delegate: self)
+        settingsPagesTableViewController.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
 
         MainTabBarController.mainTabBarController = self
         ReminderTimingManager.delegate = self
