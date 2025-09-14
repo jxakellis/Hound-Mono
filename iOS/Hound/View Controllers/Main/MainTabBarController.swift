@@ -19,11 +19,6 @@ final class MainTabBarController: HoundTabBarController,
                                   SettingsPagesTableVCDelegate,
                                   OfflineModeManagerDelegate,
                                   UITabBarControllerDelegate {
-    // MARK: - Constants
-    
-    private enum ConstantLocal {
-        static let logsBadgeRatio: CGFloat = 0.275
-    }
     
     // MARK: LogsVCDelegate && DogsVCDelegate
     
@@ -236,18 +231,37 @@ final class MainTabBarController: HoundTabBarController,
             break
         }
     }
-    
-    private func updateLogsTabBarBadge() {
-        guard let tabBarItems = tabBar.items,
-              tabBarItems.count > MainTabBarControllerIndexes.logs.rawValue,
-              // UITabBarItem doesn't expose its view publicly; use KVC to access it
-              let logsItemView = tabBarItems[MainTabBarControllerIndexes.logs.rawValue]
-                  .value(forKey: "view") as? UIView else { return }
 
-        logsItemView.badgeRatio = ConstantLocal.logsBadgeRatio
-        logsItemView.badgeColor = UIColor.systemRed
-        logsItemView.badgeValue = nil
-        logsItemView.badgeVisible = LiveActivityManager.shared.isActive
+    private func findTabBarItemImageView(index: Int) -> UIImageView? {
+        guard let tabBarItems = tabBar.items,
+              tabBarItems.count > index,
+              let itemView = tabBarItems[index].value(forKey: "view") as? UIView else {
+            return nil
+        }
+
+        func recursiveSearch(in view: UIView) -> UIImageView? {
+            if let imageView = view as? UIImageView {
+                return imageView
+            }
+            for subview in view.subviews {
+                if let found = recursiveSearch(in: subview) {
+                    return found
+                }
+            }
+            return nil
+        }
+
+        return recursiveSearch(in: itemView)
+    }
+
+    private func updateLogsTabBarBadge() {
+        guard let logsImageView = findTabBarItemImageView(
+            index: MainTabBarControllerIndexes.logs.rawValue
+        ) else { return }
+
+        logsImageView.badgeColor = UIColor.systemRed
+        logsImageView.badgeValue = nil
+        logsImageView.badgeVisible = LiveActivityManager.shared.isActive
     }
     
     @objc private func liveActivityDidStart(_: Notification) {
