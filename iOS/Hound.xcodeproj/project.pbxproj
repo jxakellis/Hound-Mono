@@ -300,7 +300,6 @@
 		A2FAB4222E20CC6100E85392 /* TriggerLogReaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2FAB4212E20CC5E00E85392 /* TriggerLogReaction.swift */; };
 		A2FAB4242E20D53000E85392 /* TriggerReminderResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2FAB4232E20D52C00E85392 /* TriggerReminderResult.swift */; };
 		A2FBEA292B7DCA6500D564EB /* UserDefaultPersistable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2FBEA282B7DCA6500D564EB /* UserDefaultPersistable.swift */; };
-		A8328A4B0E38060984D66AB6 /* LinkConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35BC2E7519D000077448 /* LinkConstant.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -470,7 +469,7 @@
 		A26AF36D25807887005D5DAB /* DateExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateExtension.swift; sourceTree = "<group>"; };
 		A26C35B82E75139300077448 /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
 		A26C35BA2E75149D00077448 /* LogsLiveActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsLiveActivityView.swift; sourceTree = "<group>"; };
-		A26C35BC2E7519D000077448 /* LinkConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkConstant.swift; sourceTree = "<group>"; };
+		A26C35BC2E7519D000077448 /* LinkConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LinkConstant.swift; path = "HoundWidgets/Live Activity/LinkConstant.swift"; sourceTree = SOURCE_ROOT; };
 		A26C35C32E75F25600077448 /* NSCoderExtensionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSCoderExtensionTests.swift; sourceTree = "<group>"; };
 		A26C35C92E7672D300077448 /* SettingsGenerationVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsGenerationVC.swift; sourceTree = "<group>"; };
 		A26C35CF2E767D2900077448 /* HoundManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundManager.swift; sourceTree = "<group>"; };
@@ -1807,7 +1806,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A8328A4B0E38060984D66AB6 /* LinkConstant.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2156,6 +2154,7 @@
 		A27DDF5A2E77358D0092FCAB /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -2189,6 +2188,7 @@
 		A27DDF5B2E77358D0092FCAB /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";

@@ -1,6 +1,6 @@
 //
 //  LinkConstant.swift
-//  Hound
+//  HoundWidgets
 //
 //  Created by Jonathan Xakellis on 9/12/25.
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
@@ -11,3 +11,4 @@ import Foundation
 public enum LinkConstant {
     public static let stopLiveActivity: URL = URL(string: "hound://live-activity/stop")! // swiftlint:disable:this force_unwrapping
 }
+
