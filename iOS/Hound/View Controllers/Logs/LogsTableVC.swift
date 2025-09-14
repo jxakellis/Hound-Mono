@@ -270,7 +270,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         }
         
         // make it show up after a tiny delay
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
             guard let self = self else { return }
             var inspected = 0
             for (sectionIndex, section) in self.allLogsGroupedByDate.enumerated() {
