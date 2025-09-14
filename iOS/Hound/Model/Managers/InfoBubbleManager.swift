@@ -49,11 +49,11 @@ final class InfoBubbleManager: HoundManagerProtocol {
             case .logDoubleTapToLike(let familyMemberName):
                 return "Double-tap to like and show \(familyMemberName) some love!"
             case .remindersAddDog:
-                return "Add your first dog by tapping here"
+                return "Tap here to add your first dog!"
             case .dogsAddInfo:
                 return "Add your dog's birthday, microchip, contacts, and more here"
             case .liveActivity:
-                return "Track this log live by tapping the stopwatch"
+                return "Tap here to track your log in real time (even when Hound is closed!)"
             }
         }
         
