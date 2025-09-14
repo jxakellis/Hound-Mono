@@ -566,7 +566,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         
         // Fetch the most up-to-date version of the log since the passed-in `log`
         // may be stale if likes were toggled without reloading the table.
-        let currentLog = dog.logManager.dogLogs.first(where: { $0.logUUID == log.logUUID }) ?? log
+        let currentLog = dog.logManager.findLog(logUUID: log.logUUID) ?? log
         
         let alert = HoundAlertController(
             title: "\(currentLog.logActionType.convertToReadableName(customActionName: currentLog.logCustomActionName, includeMatchingEmoji: false)) for \(dog.dogName)",

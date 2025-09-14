@@ -49,10 +49,15 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
     
     private(set) var dogLogs: [Log] = []
     
-    private var sortedDogLogsCreated: [Log]?
-    private var sortedDogLogsModified: [Log]?
-    private var sortedDogLogsStart: [Log]?
-    private var sortedDogLogsEnd: [Log]?
+    /// Cache of sorted logs keyed by date type and direction.
+    ///
+    /// The old implementation maintained four separate ascending arrays and
+    /// constructed descending orders on demand by reversing. While reversing is
+    /// cheaper than a full sort, doing it repeatedly on a large collection
+    /// (e.g. 100k elements) still has a measurable cost. The dictionary below
+    /// stores both ascending and descending arrays so each combination is only
+    /// computed once per mutation of `dogLogs`.
+    private var sortedDogLogsCache: [LogsDateType: [LogsSortDirection: [Log]]] = [:]
     
     weak var parentDog: Dog?
     
@@ -98,38 +103,22 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
     }
     
     private func invalidateSortedCaches() {
-        sortedDogLogsCreated = nil
-        sortedDogLogsModified = nil
-        sortedDogLogsStart = nil
-        sortedDogLogsEnd = nil
+        sortedDogLogsCache.removeAll()
     }
     
     func sortedDogLogs(dateType: LogsDateType, sortDirection: LogsSortDirection) -> [Log] {
-        let ascendingLogs: [Log]
-        switch dateType {
-        case .createdDate:
-            if sortedDogLogsCreated == nil {
-                sortedDogLogsCreated = LogsSort.sort(dogLogs, dateType: .createdDate, sortDirection: .ascending)
-            }
-            ascendingLogs = sortedDogLogsCreated ?? []
-        case .modifiedDate:
-            if sortedDogLogsModified == nil {
-                sortedDogLogsModified = LogsSort.sort(dogLogs, dateType: .modifiedDate, sortDirection: .ascending)
-            }
-            ascendingLogs = sortedDogLogsModified ?? []
-        case .logStartDate:
-            if sortedDogLogsStart == nil {
-                sortedDogLogsStart = LogsSort.sort(dogLogs, dateType: .logStartDate, sortDirection: .ascending)
-            }
-            ascendingLogs = sortedDogLogsStart ?? []
-        case .logEndDate:
-            if sortedDogLogsEnd == nil {
-                sortedDogLogsEnd = LogsSort.sort(dogLogs, dateType: .logEndDate, sortDirection: .ascending)
-            }
-            ascendingLogs = sortedDogLogsEnd ?? []
+        if let cached = sortedDogLogsCache[dateType]?[sortDirection] {
+            return cached
         }
         
-        return sortDirection == .ascending ? ascendingLogs : Array(ascendingLogs.reversed())
+        let ascending = LogsSort.sort(dogLogs, dateType: dateType, sortDirection: .ascending)
+        let descending = Array(ascending.reversed())
+        var map = sortedDogLogsCache[dateType] ?? [:]
+        map[.ascending] = ascending
+        map[.descending] = descending
+        sortedDogLogsCache[dateType] = map
+        
+        return sortDirection == .ascending ? ascending : descending
     }
     
     private static let triggerReminderDuplicateTolerance: TimeInterval = 60 * 5
@@ -242,7 +231,7 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
         let logUUIDSet = Set(logUUIDs)
         let originalCount = dogLogs.count
         dogLogs.removeAll { logUUIDSet.contains($0.logUUID) }
-
+        
         let didRemoveObject = dogLogs.count != originalCount
         if didRemoveObject { invalidateSortedCaches() }
         return didRemoveObject

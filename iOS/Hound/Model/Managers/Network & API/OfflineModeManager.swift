@@ -1051,7 +1051,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
 
         // Find all contacts that need to be synced and order them by oldest initialAttemptedSyncDate (index 0) to newest (index end)
         let syncNeededContacts = globalDogManager.dogs.flatMap { dog -> [(UUID, DogContact)] in
-            return dog.dogContacts.dogContacts
+            return dog.contactManager.dogContacts
                 .filter { $0.offlineModeComponents.needsSyncedWithHoundServer }
                 .map { (dog.dogUUID, $0) }
         }
