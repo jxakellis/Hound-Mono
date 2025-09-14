@@ -8,22 +8,43 @@
 
 import UIKit
 
-enum HapticsManager {
+final class HapticsManager: HoundManagerProtocol {
+
+    // MARK: - HoundManagerProtocol
+
+    func initialize() {}
+
+    static let shared = HapticsManager()
+
+    private init() {}
+
     static func impact(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
+        shared.impact(style)
+    }
+
+    static func selectionChanged() {
+        shared.selectionChanged()
+    }
+
+    static func notification(_ type: UINotificationFeedbackGenerator.FeedbackType) {
+        shared.notification(type)
+    }
+
+    private func impact(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
         guard UserConfiguration.isHapticsEnabled else { return }
         let generator = UIImpactFeedbackGenerator(style: style)
         generator.prepare()
         generator.impactOccurred()
     }
 
-    static func selectionChanged() {
+    private func selectionChanged() {
         guard UserConfiguration.isHapticsEnabled else { return }
         let generator = UISelectionFeedbackGenerator()
         generator.prepare()
         generator.selectionChanged()
     }
 
-    static func notification(_ type: UINotificationFeedbackGenerator.FeedbackType) {
+    private func notification(_ type: UINotificationFeedbackGenerator.FeedbackType) {
         guard UserConfiguration.isHapticsEnabled else { return }
         let generator = UINotificationFeedbackGenerator()
         generator.prepare()

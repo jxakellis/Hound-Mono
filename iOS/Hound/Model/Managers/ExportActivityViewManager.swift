@@ -8,8 +8,25 @@
 
 import UIKit
 
-enum ExportActivityViewManager {
+final class ExportActivityViewManager: HoundManagerProtocol {
+
+    // MARK: - HoundManagerProtocol
+
+    func initialize() {}
+
+    static let shared = ExportActivityViewManager()
+
+    private init() {}
+
     static func shareFamilyCode(familyCode: String) {
+        shared.shareFamilyCode(familyCode: familyCode)
+    }
+
+    static func exportLogs(dogUUIDLogTuples: [(UUID, Log)]) {
+        shared.exportLogs(dogUUIDLogTuples: dogUUIDLogTuples)
+    }
+
+    private func shareFamilyCode(familyCode: String) {
         guard let globalPresenter = PresentationManager.globalPresenter else {
             Constant.Error.ExportError.shareFamilyCode().alert()
             return
@@ -39,7 +56,7 @@ enum ExportActivityViewManager {
         exportToActivityViewController(objectToShare: [shareHoundText], globalPresenter: globalPresenter)
     }
 
-    static func exportLogs(dogUUIDLogTuples: [(UUID, Log)]) {
+    private func exportLogs(dogUUIDLogTuples: [(UUID, Log)]) {
         PresentationManager.beginFetchingInformationIndicator()
 
         guard let globalPresenter = PresentationManager.globalPresenter else {
@@ -147,7 +164,7 @@ enum ExportActivityViewManager {
     }
 
     /// Creates an activityViewController used to share the objects passed. We purposefully pass through globalPresenter here, so if earlier in the flow one of the invoking functions can't resolve a globalPresenter, we are able to present a custom error message then and there
-    private static func exportToActivityViewController(objectToShare: [Any], globalPresenter: UIViewController) {
+    private func exportToActivityViewController(objectToShare: [Any], globalPresenter: UIViewController) {
         let activityViewController = UIActivityViewController(activityItems: objectToShare, applicationActivities: nil)
         // Configure so that iPads won't crash
         activityViewController.popoverPresentationController?.sourceView = globalPresenter.view

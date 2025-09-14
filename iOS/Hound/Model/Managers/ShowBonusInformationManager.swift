@@ -10,9 +10,33 @@ import CallKit
 import StoreKit
 import UIKit
 
-enum ShowBonusInformationManager {
-    /// Displays a banner informing the user that a newer app version is available.
+final class ShowBonusInformationManager: HoundManagerProtocol {
+
+    // MARK: - HoundManagerProtocol
+
+    func initialize() {}
+
+    static let shared = ShowBonusInformationManager()
+
+    private init() {}
+
+    private let dayDurationInSeconds: Double = 24.0 * 60.0 * 60.0
+    private let increasingDaysBetweenSurveyAppExperience = 3.0 + 0.2
+    private let maximumDaysBetweenSurveyAppExperience: Double = 40.0 + 0.2
+
     static func showOutdatedAppVersionBannerIfNeeded() {
+        shared.showOutdatedAppVersionBannerIfNeeded()
+    }
+
+    static func showReleaseNotesBannerIfNeeded() {
+        shared.showReleaseNotesBannerIfNeeded()
+    }
+
+    static func requestSurveyAppExperienceIfNeeded() {
+        shared.requestSurveyAppExperienceIfNeeded()
+    }
+
+    private func showOutdatedAppVersionBannerIfNeeded() {
         guard let latestString = LocalConfiguration.latestAppVersion else { return }
         let latest = AppVersion(from: latestString)
         guard latest > AppVersion.current else { return }
@@ -30,8 +54,7 @@ enum ShowBonusInformationManager {
         LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown.append(latest)
     }
 
-    /// Displays release notes about a new version to the user if they have that setting enabled and the app was updated to that new version
-    static func showReleaseNotesBannerIfNeeded() {
+    private func showReleaseNotesBannerIfNeeded() {
         guard AppVersion.allCases.contains(AppVersion.current) else { return }
         if let previous = AppVersion.previousAppVersion {
             guard AppVersion.current > previous else {
@@ -46,7 +69,11 @@ enum ShowBonusInformationManager {
         // make sure we haven't shown the release notes for this version before
         guard LocalConfiguration.localAppVersionsWithReleaseNotesShown.contains(AppVersion.current) == false else { return }
 
-        PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.houndUpdatedTitle, subtitle: Constant.Visual.BannerText.houndUpdatedSubtitle, style: .info) {
+        PresentationManager.enqueueBanner(
+            title: Constant.Visual.BannerText.houndUpdatedTitle,
+            subtitle: Constant.Visual.BannerText.houndUpdatedSubtitle,
+            style: .info
+        ) {
             let releaseNotesVC = ReleaseNotesVC()
             releaseNotesVC.setup(version: AppVersion.current)
             PresentationManager.enqueueViewController(releaseNotesVC)
@@ -56,21 +83,7 @@ enum ShowBonusInformationManager {
         LocalConfiguration.localAppVersionsWithReleaseNotesShown.append(AppVersion.current)
     }
 
-    /// This is the number of seconds in a day
-    private static let dayDurationInSeconds: Double = 24.0 * 60.0 * 60.0
-
-    /// We want to user to review Hound every increasingDaysBetween * numberOfTimesAskedToAppReviewReview days. Additionally, we offset this value by 0.2 day (4.8 hour) to ask during different times of day.
-    private static let increasingDaysBetweenAppStoreReview: Double = 5.0 + 0.2
-    /// We can only ask a user three time a year to review Hound, therefore, cap the interval to a value slightly over year / 3.
-    private static let maximumDaysBetweenAppStoreReview: Double = 122.0 + 0.2
-
-    /// We want to user to share Hound every increasingDaysBetween * numberOfTimesAskedToSurveyAppExperience days. Additionally, we offset this value by 0.2 day (4.8 hour) to ask during different times of day.
-    private static let increasingDaysBetweenSurveyAppExperience = 3.0 + 0.2
-    /// We begin by asking the user to review Hound with at a minimum frequency. This interval progressively grows, but we don't want the interval to grow too large where we ask too infrequently. This variable caps the interval to ensure a certain frequency.
-    private static let maximumDaysBetweenSurveyAppExperience: Double = 40.0 + 0.2
-
-    /// Displays a view controller that asks for user's rating of hound
-    static func requestSurveyAppExperienceIfNeeded() {
+    private func requestSurveyAppExperienceIfNeeded() {
         // This is the duration, in seconds, that Hound should wait before repeating showing the user the pop up to review the app. Currently, we wait 6 months before asking a user for a survey again
         let durationToWaitBeforeRepeatingSurvey = 180.0 * dayDurationInSeconds
 
