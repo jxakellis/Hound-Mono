@@ -23,6 +23,7 @@ final class HoundManager {
             NetworkManager.shared,
             AppReadyManager.shared,
             DataTaskManager.shared,
+            OfflineModeManager.shared,
             TimeZoneManager.shared,
             NotificationActionManager.shared,
             PresentationManager.shared,

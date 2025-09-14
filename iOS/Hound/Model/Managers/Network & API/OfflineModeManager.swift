@@ -12,9 +12,17 @@ protocol OfflineModeManagerDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
-final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
+final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, HoundManagerProtocol {
+    // MARK: - HoundManagerProtocol
+
+    func initialize() {
+        startMonitoring()
+    }
+
+    static var shared: OfflineModeManager = .init()
+
     // MARK: - UserDefaultPersistable
-    
+
     static func persist() {
         do {
             let dataShared = try NSKeyedArchiver.archivedData(withRootObject: shared, requiringSecureCoding: false)
@@ -24,13 +32,13 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             HoundLogger.general.error("OfflineModeManager.persist: Failed to persist shared with NSKeyedArchiver: \(error)")
         }
     }
-    
+
     static func retrieve() {
         guard let dataShared: Data = UserDefaults.standard.data(forKey: Constant.Key.offlineModeManagerShared.rawValue) else {
             HoundLogger.general.error("OfflineModeManager.retrieve: No data found for shared in UserDefaults")
             return
         }
-        
+
         if let shared = try? NSKeyedUnarchiver.unarchivedObject(ofClass: OfflineModeManager.self, from: dataShared) {
             OfflineModeManager.shared = shared
         }
@@ -51,13 +59,13 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
             }
         }
     }
-    
+
     static func reset() {
         HoundLogger.general.debug("OfflineModeManager.reset: Resetting")
         OfflineModeManager.shared = OfflineModeManager()
         UserDefaults.standard.removeObject(forKey: Constant.Key.offlineModeManagerShared.rawValue)
     }
-    
+
     // MARK: - NSCoding
     
     required init?(coder aDecoder: NSCoder) {
@@ -82,9 +90,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable {
     }
     
     // MARK: - Properties
-    
-    static var shared: OfflineModeManager = .init()
-    
+
     // MARK: Sync-able Variables
     
     /// If true, a updateUser request got no response. The user's local data is updated and needs to be synced with the server. This is set to true if a update request for a user request receives no response from the Hound server
