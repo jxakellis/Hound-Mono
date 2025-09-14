@@ -543,36 +543,52 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     
     private func openCreateNewMenu() {
         guard isViewLoaded else { return }
-        UIView.animate(withDuration: Constant.Visual.Animation.showMultipleElements) { [weak self] in
-            guard let self = self else { return }
-            self.createNewMenuButton.transform = CGAffineTransform(rotationAngle: -.pi / 4)
-            self.createNewMenuButton.tintColor = UIColor.systemRed
-            
-            self.screenDimmer.alpha = 0.5
-            self.tabBarController?.tabBar.alpha = 0.25
-            
-            self.createNewStackOffScreenConstraint.isActive = false
-            self.createNewStackVisibleConstraint.isActive = true
-            
-            self.view.layoutIfNeeded()
-        }
+        UIView.animate(
+            withDuration: Constant.Visual.Animation.showMultipleElements,
+            delay: 0,
+            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+            options: .curveEaseInOut,
+            animations: { [weak self] in
+                guard let self = self else { return }
+                self.createNewMenuButton.transform = CGAffineTransform(rotationAngle: -.pi / 4)
+                self.createNewMenuButton.tintColor = UIColor.systemRed
+
+                self.screenDimmer.alpha = 0.5
+                self.tabBarController?.tabBar.alpha = 0.25
+
+                self.createNewStackOffScreenConstraint.isActive = false
+                self.createNewStackVisibleConstraint.isActive = true
+
+                self.view.layoutIfNeeded()
+            },
+            completion: nil
+        )
     }
     
     @objc private func closeCreateNewMenu() {
         guard isViewLoaded else { return }
-        UIView.animate(withDuration: Constant.Visual.Animation.hideMultipleElements) { [weak self] in
-            guard let self = self else { return }
-            self.createNewMenuButton.transform = .identity
-            self.createNewMenuButton.tintColor = UIColor.systemBlue
-            
-            self.screenDimmer.alpha = 0
-            self.tabBarController?.tabBar.alpha = 1
-            
-            self.createNewStackVisibleConstraint.isActive = false
-            self.createNewStackOffScreenConstraint.isActive = true
-            
-            self.view.layoutIfNeeded()
-        }
+        UIView.animate(
+            withDuration: Constant.Visual.Animation.hideMultipleElements,
+            delay: 0,
+            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+            options: .curveEaseInOut,
+            animations: { [weak self] in
+                guard let self = self else { return }
+                self.createNewMenuButton.transform = .identity
+                self.createNewMenuButton.tintColor = UIColor.systemBlue
+
+                self.screenDimmer.alpha = 0
+                self.tabBarController?.tabBar.alpha = 1
+
+                self.createNewStackVisibleConstraint.isActive = false
+                self.createNewStackOffScreenConstraint.isActive = true
+
+                self.view.layoutIfNeeded()
+            },
+            completion: nil
+        )
     }
     
     // MARK: - Setup Elements

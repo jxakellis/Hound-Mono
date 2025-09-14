@@ -266,72 +266,84 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
     private func updateLoadingState() {
         if isLoading {
             guard loadingIndicator == nil else { return }
-            UIView.animate(withDuration: Constant.Visual.Animation.selectSingleElement) {
-                self.beforeLoadingUserInteractionEnabled = self.isUserInteractionEnabled
-                self.isUserInteractionEnabled = false
-                self.beforeLoadingTintColor = self.tintColor
-                self.tintColor = UIColor.systemGray2
-                if self.backgroundCircleTintColor != nil {
-                    self.beforeLoadingBackgroundCircleTintColor = self.backgroundCircleTintColor
-                    self.backgroundCircleTintColor = UIColor.systemGray2
-                }
-                if self.backgroundColor != nil {
-                    self.beforeLoadingBackgroundColor = self.backgroundColor
-                    self.backgroundColor = UIColor.systemGray2
-                }
-                if self.borderColor != nil {
-                    self.beforeLoadingBorderColor = self.borderColor
-                    self.borderColor = UIColor.systemGray2
-                }
+            UIView.transition(
+                with: self,
+                duration: Constant.Visual.Animation.selectSingleElement,
+                options: .transitionCrossDissolve,
+                animations: {
+                    self.beforeLoadingUserInteractionEnabled = self.isUserInteractionEnabled
+                    self.isUserInteractionEnabled = false
+                    self.beforeLoadingTintColor = self.tintColor
+                    self.tintColor = UIColor.systemGray2
+                    if self.backgroundCircleTintColor != nil {
+                        self.beforeLoadingBackgroundCircleTintColor = self.backgroundCircleTintColor
+                        self.backgroundCircleTintColor = UIColor.systemGray2
+                    }
+                    if self.backgroundColor != nil {
+                        self.beforeLoadingBackgroundColor = self.backgroundColor
+                        self.backgroundColor = UIColor.systemGray2
+                    }
+                    if self.borderColor != nil {
+                        self.beforeLoadingBorderColor = self.borderColor
+                        self.borderColor = UIColor.systemGray2
+                    }
 
-                self.titleLabel?.alpha = 0
-                self.imageView?.alpha = 0
+                    self.titleLabel?.alpha = 0
+                    self.imageView?.alpha = 0
 
-                let indicator = UIActivityIndicatorView(style: .large)
-                indicator.translatesAutoresizingMaskIntoConstraints = false
-                indicator.hidesWhenStopped = true
-                indicator.startAnimating()
-                indicator.color = UIColor.systemBackground
+                    let indicator = UIActivityIndicatorView(style: .large)
+                    indicator.translatesAutoresizingMaskIntoConstraints = false
+                    indicator.hidesWhenStopped = true
+                    indicator.startAnimating()
+                    indicator.color = UIColor.systemBackground
 
-                self.addSubview(indicator)
-                NSLayoutConstraint.activate([
-                    indicator.centerYAnchor.constraint(equalTo: self.centerYAnchor),
-                    indicator.centerXAnchor.constraint(equalTo: self.centerXAnchor)
-                ])
-                self.loadingIndicator = indicator
-            }
+                    self.addSubview(indicator)
+                    NSLayoutConstraint.activate([
+                        indicator.centerYAnchor.constraint(equalTo: self.centerYAnchor),
+                        indicator.centerXAnchor.constraint(equalTo: self.centerXAnchor)
+                    ])
+                    self.loadingIndicator = indicator
+                },
+                completion: nil
+            )
         }
         else {
             guard let indicator = loadingIndicator else { return }
-            UIView.animate(withDuration: Constant.Visual.Animation.selectSingleElement) {
-                indicator.stopAnimating()
-                indicator.removeFromSuperview()
-                self.loadingIndicator = nil
+            UIView.transition(
+                with: self,
+                duration: Constant.Visual.Animation.selectSingleElement,
+                options: .transitionCrossDissolve,
+                animations: {
+                    indicator.stopAnimating()
+                    indicator.removeFromSuperview()
+                    self.loadingIndicator = nil
 
-                self.titleLabel?.alpha = 1
-                self.imageView?.alpha = 1
+                    self.titleLabel?.alpha = 1
+                    self.imageView?.alpha = 1
 
-                if let before = self.beforeLoadingUserInteractionEnabled {
-                    self.isUserInteractionEnabled = before
-                    self.beforeLoadingUserInteractionEnabled = nil
-                }
-                if let before = self.beforeLoadingTintColor {
-                    self.tintColor = before
-                    self.beforeLoadingTintColor = nil
-                }
-                if let before = self.beforeLoadingBackgroundCircleTintColor {
-                    self.backgroundCircleTintColor = before
-                    self.beforeLoadingBackgroundCircleTintColor = nil
-                }
-                if let before = self.beforeLoadingBackgroundColor {
-                    self.backgroundColor = before
-                    self.beforeLoadingBackgroundColor = nil
-                }
-                if let before = self.beforeLoadingBorderColor {
-                    self.borderColor = before
-                    self.beforeLoadingBorderColor = nil
-                }
-            }
+                    if let before = self.beforeLoadingUserInteractionEnabled {
+                        self.isUserInteractionEnabled = before
+                        self.beforeLoadingUserInteractionEnabled = nil
+                    }
+                    if let before = self.beforeLoadingTintColor {
+                        self.tintColor = before
+                        self.beforeLoadingTintColor = nil
+                    }
+                    if let before = self.beforeLoadingBackgroundCircleTintColor {
+                        self.backgroundCircleTintColor = before
+                        self.beforeLoadingBackgroundCircleTintColor = nil
+                    }
+                    if let before = self.beforeLoadingBackgroundColor {
+                        self.backgroundColor = before
+                        self.beforeLoadingBackgroundColor = nil
+                    }
+                    if let before = self.beforeLoadingBorderColor {
+                        self.borderColor = before
+                        self.beforeLoadingBorderColor = nil
+                    }
+                },
+                completion: nil
+            )
         }
     }
 }

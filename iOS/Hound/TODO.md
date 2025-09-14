@@ -9,8 +9,6 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
  DOG INFO FIELDS
  TEMPERATURE
  LIVE ACTIVITIES (similar to Pup-To-Date)
-    - regular stuff
-    - time zones (they start to act funky, but thats maybe only on the simulator device and not real)
 
 # TEST
 
@@ -20,6 +18,8 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
     - .dogsAddInfo
 - LIVE ACTIVITIES
     - inside and outside app
+        - regular stuff
+    - time zones (they start to act funky, but thats maybe only on the simulator device and not real)
 - LOGSADDLOGVC
     - change time zone a few times
         - go to the page and select the NOW/5 MIN AGO/ETC

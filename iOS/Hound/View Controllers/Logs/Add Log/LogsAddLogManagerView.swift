@@ -1253,10 +1253,17 @@ final class LogsAddLogManagerView: HoundView,
             remakeEndDateConstraints()
         }
 
-        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
-            self.setNeedsLayout()
-            self.layoutIfNeeded()
-        }
+        UIView.animate(
+            withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+            delay: 0,
+            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+            options: .curveEaseInOut,
+            animations: {
+                self.layoutIfNeeded()
+            },
+            completion: nil
+        )
     }
     
     private func updateLogStartEndDateErrors() {
