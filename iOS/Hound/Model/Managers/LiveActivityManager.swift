@@ -13,15 +13,15 @@ import ActivityKit
 #endif
 
 final class LiveActivityManager: HoundManagerProtocol {
-
+    
     // MARK: - HoundManagerProtocol
-
+    
     func initialize() {}
-
+    
     static let shared = LiveActivityManager()
-
+    
     private init() {}
-
+    
     struct LiveActivityData {
         let logActionType: LogActionType
         let startDate: Date
@@ -33,27 +33,27 @@ final class LiveActivityManager: HoundManagerProtocol {
         var logAttributeOptionSelections: [Int: Int]
         var logNote: String?
     }
-
+    
     static let didStartNotification = Notification.Name("LiveActivityManagerDidStart")
     static let didStopNotification = Notification.Name("LiveActivityManagerDidStop")
-
+    
     private var current: LiveActivityData?
     private var lastCompleted: LiveActivityData?
-
-    #if canImport(ActivityKit)
-    @available(iOS 16.1, *)
-    private var activity: Activity<HoundLiveActivityAttributes>?
-    #endif
-
+    
+#if canImport(ActivityKit)
+    // Stored as `Any` so manager compiles on iOS versions without ActivityKit
+    private var activity: Any?
+#endif
+    
     var isActive: Bool { current != nil }
-
+    
     var session: LiveActivityData? { current }
-
+    
     func consumeLastCompletedSession() -> LiveActivityData? {
         defer { lastCompleted = nil }
         return lastCompleted
     }
-
+    
     func start(logActionType: LogActionType,
                dogUUIDs: [UUID],
                logCustomActionName: String?,
@@ -66,42 +66,41 @@ final class LiveActivityManager: HoundManagerProtocol {
             return
         }
         let start = Date()
-
-        #if canImport(ActivityKit)
+        
+#if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
-            guard ActivityAuthorizationInfo().areActivitiesEnabled else {
-                HoundLogger.general.error("LiveActivityManager.start: activities are disabled")
-                return
-            }
-
-            let attributes = HoundLiveActivityAttributes(
-                logActionTypeId: logActionType.logActionTypeId,
-                logActionTypeName: logActionType.readableValue
-            )
-            let content = HoundLiveActivityAttributes.ContentState(startDate: start)
-
-            do {
-                HoundLogger.general.debug("LiveActivityManager.start: requesting activity")
-                activity = try Activity<HoundLiveActivityAttributes>.request(
-                    attributes: attributes,
-                    contentState: content
+            if ActivityAuthorizationInfo().areActivitiesEnabled {
+                let attributes = HoundLiveActivityAttributes(
+                    logActionTypeId: logActionType.logActionTypeId,
+                    logActionTypeName: logActionType.readableValue
                 )
-                HoundLogger.general.debug("LiveActivityManager.start: started activity")
+                let content = HoundLiveActivityAttributes.ContentState(startDate: start)
+                
+                do {
+                    HoundLogger.general.debug("LiveActivityManager.start: requesting activity")
+                    activity = try Activity<HoundLiveActivityAttributes>.request(
+                        attributes: attributes,
+                        contentState: content
+                    )
+                    HoundLogger.general.debug("LiveActivityManager.start: started activity")
+                }
+                catch {
+                    HoundLogger.general.error(
+                        "LiveActivityManager.start: failed to start activity: \(error.localizedDescription)"
+                    )
+                }
             }
-            catch {
-                HoundLogger.general.error("LiveActivityManager.start: failed to start activity: \(error.localizedDescription)")
-                return
+            else {
+                HoundLogger.general.error("LiveActivityManager.start: activities are disabled")
             }
         }
         else {
             HoundLogger.general.error("LiveActivityManager.start: ActivityKit unavailable")
-            return
         }
-        #else
+#else
         HoundLogger.general.error("LiveActivityManager.start: ActivityKit unavailable")
-        return
-        #endif
-
+#endif
+        
         current = LiveActivityData(
             logActionType: logActionType,
             startDate: start,
@@ -113,11 +112,11 @@ final class LiveActivityManager: HoundManagerProtocol {
             logAttributeOptionSelections: logAttributeOptionSelections,
             logNote: logNote
         )
-
+        
         HoundLogger.general.debug("LiveActivityManager.start: session data stored")
         NotificationCenter.default.post(name: Self.didStartNotification, object: nil)
     }
-
+    
     func update(dogUUIDs: [UUID],
                 logCustomActionName: String?,
                 logUnitType: LogUnitType?,
@@ -137,29 +136,30 @@ final class LiveActivityManager: HoundManagerProtocol {
         current = data
         HoundLogger.general.debug("LiveActivityManager.update: session data updated")
     }
-
+    
     func cancel() {
         guard current != nil else {
             HoundLogger.general.error("LiveActivityManager.cancel: no active session")
             return
         }
-
-        #if canImport(ActivityKit)
+        
+#if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
             let endingActivity = activity
+            // TODO BUG Cannot infer contextual base in reference to member 'immediate'
             Task {
                 await endingActivity?.end(dismissalPolicy: .immediate)
             }
             activity = nil
         }
-        #endif
-
+#endif
+        
         current = nil
         lastCompleted = nil
         NotificationCenter.default.post(name: Self.didStopNotification, object: nil)
         HoundLogger.general.debug("LiveActivityManager.cancel: activity cancelled")
     }
-
+    
     @discardableResult
     func stop() -> LiveActivityData? {
         guard var data = current else {
@@ -167,8 +167,8 @@ final class LiveActivityManager: HoundManagerProtocol {
             return nil
         }
         data.endDate = Date()
-
-        #if canImport(ActivityKit)
+        
+#if canImport(ActivityKit)
         if #available(iOS 16.1, *) {
             let endingActivity = activity
             Task {
@@ -176,8 +176,8 @@ final class LiveActivityManager: HoundManagerProtocol {
             }
             activity = nil
         }
-        #endif
-
+#endif
+        
         current = nil
         lastCompleted = data
         NotificationCenter.default.post(name: Self.didStopNotification, object: nil, userInfo: ["data": data])
