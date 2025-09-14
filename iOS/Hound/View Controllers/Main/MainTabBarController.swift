@@ -19,6 +19,12 @@ final class MainTabBarController: HoundTabBarController,
                                   SettingsPagesTableVCDelegate,
                                   OfflineModeManagerDelegate,
                                   UITabBarControllerDelegate {
+    // MARK: - Constants
+    
+    private enum ConstantLocal {
+        static let logsBadgeRatio: CGFloat = 0.275
+    }
+    
     // MARK: LogsVCDelegate && DogsVCDelegate
     
     func didUpdateDogManager(sender: Sender, dogManager: DogManager) {
@@ -232,15 +238,16 @@ final class MainTabBarController: HoundTabBarController,
     }
     
     private func updateLogsTabBarBadge() {
-        let tabBarButtons: [UIView] = tabBar.subviews
-            .compactMap { $0 as? UIControl }
-            .sorted { $0.frame.minX < $1.frame.minX }
+        guard let tabBarItems = tabBar.items,
+              tabBarItems.count > MainTabBarControllerIndexes.logs.rawValue else { return }
         
-        guard tabBarButtons.count > MainTabBarControllerIndexes.logs.rawValue else { return }
-        
-        let logsButton = tabBarButtons[MainTabBarControllerIndexes.logs.rawValue]
-        logsButton.badgeColor = UIColor.systemRed
-        logsButton.badgeVisible = LiveActivityManager.shared.isActive
+        let logsItem = tabBarItems[MainTabBarControllerIndexes.logs.rawValue]
+        // TODO BUG Value of type 'UITabBarItem' has no member 'badgeRatio'
+        logsItem.badgeRatio = ConstantLocal.logsBadgeRatio
+        logsItem.badgeColor = UIColor.systemRed
+        logsItem.badgeValue = LiveActivityManager.shared.isActive ? "" : nil
+        // TODO BUG Value of type 'UITabBarItem' has no member 'badgeVisible'
+        logsItem.badgeVisible = LiveActivityManager.shared.isActive
     }
     
     @objc private func liveActivityDidStart(_: Notification) {
@@ -295,7 +302,7 @@ final class MainTabBarController: HoundTabBarController,
             navController.navigationBar.isHidden = true
             navController.tabBarItem = UITabBarItem(
                 title: "Logs",
-                image: UIImage(systemName: "list.bullet.rectangle"),
+                image: UIImage(systemName: "list.bullet"),
                 tag: MainTabBarControllerIndexes.logs.rawValue
             )
             

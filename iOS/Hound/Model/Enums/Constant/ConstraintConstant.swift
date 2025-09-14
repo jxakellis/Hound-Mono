@@ -103,6 +103,11 @@ public enum ConstraintConstant {
         static let maxWidthMultiplier: CGFloat = (screenWidth - (Spacing.absoluteHoriInset * 2)) / screenWidth
     }
 
+    enum Badge {
+        /// Default width/height ratio for a badge relative to its superview.
+        static let defaultRatio: CGFloat = 0.35
+    }
+
     enum InfoBubble {
         static let maxWidthMultiplier: CGFloat = 0.7
         static let aspectRatio: CGFloat = 3.5 / 1.0
