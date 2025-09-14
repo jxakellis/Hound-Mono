@@ -381,14 +381,15 @@ final class LogsAddLogManagerView: HoundView,
     
     private lazy var liveActivityStartButton: HoundButton = {
         let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
-        button.setImage(UIImage(systemName: "stopwatch.fill"), for: .normal)
-        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .clear))
-        var configuration = button.configuration ?? UIButton.Configuration.plain()
+
+        // Configuration must be set before assigning an SF Symbol image so scaling logic in HoundButton can apply the correct
+        // symbol size. Setting configuration afterward overrides the symbol configuration and causes oversized icons.
+        var configuration = UIButton.Configuration.plain()
         configuration.contentInsets = .zero
         button.configuration = configuration
-        button.contentHorizontalAlignment = .center
-        button.contentVerticalAlignment = .center
-        button.imageView?.contentMode = .scaleAspectFit
+
+        button.setImage(UIImage(systemName: "stopwatch"), for: .normal)
+        button.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: .systemBlue))
         button.addTarget(self, action: #selector(didTouchUpInsideStartLiveActivity), for: .touchUpInside)
         return button
     }()
