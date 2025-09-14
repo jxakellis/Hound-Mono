@@ -28,6 +28,7 @@ final class HoundManager {
                         DogIconManager.shared,
                         NotificationPermissionsManager.shared,
                         ReminderAlarmManager.shared,
+                        ReminderTimingManager.shared,
                         AudioManager.shared,
             AppRefreshManager.shared
         ]

@@ -147,7 +147,7 @@ final class NotificationActionManager: HoundManagerProtocol {
                 switch action {
                 case .reminderLogNow:
                     ReminderAlarmManager.shared.userSelectedPrepareToLogAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
-                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+                    ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
 
                     if let dogManager = LocalConfiguration.globalDogManager,
                        let mainTBC = MainTabBarController.mainTabBarController,
@@ -159,10 +159,10 @@ final class NotificationActionManager: HoundManagerProtocol {
                     }
                 case .reminderSnooze:
                     ReminderAlarmManager.shared.userSelectedSnoozeAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
-                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+                    ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
                 case .reminderDismiss:
                     ReminderAlarmManager.shared.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
-                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
+                    ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
                 default:
                     break
                 }

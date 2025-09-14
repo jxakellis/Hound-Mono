@@ -65,12 +65,12 @@ final class ReminderAlarmManager: HoundManagerProtocol {
         RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminderToGet) { [weak self] fetchedReminder, responseStatus, _ in
             guard let self else { return }
             guard responseStatus != .failureResponse else {
-                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderToGet.reminderUUID, type: .alarmTimer)
+                ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: reminderToGet.reminderUUID, type: .alarmTimer)
                 return
             }
 
             guard let fetchedReminder = fetchedReminder else {
-                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: reminderToGet.reminderUUID, type: .alarmTimer)
+                ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: reminderToGet.reminderUUID, type: .alarmTimer)
                 self.delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminderUUID: reminderToGet.reminderUUID)
                 return
             }
@@ -80,7 +80,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
 
                 // MARK: IMPORTANT - Do not try to refresh DogManager as that can (and does) cause an infinite loop. The reminder can exist but for some reason have invalid data leading to a nil executionDate. If we refresh the DogManager, we could retrieve the same invalid reminder data which leads back to this statement (and thus starts the infinite loop)
 
-                ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: fetchedReminder.reminderUUID, type: .alarmTimer)
+                ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: fetchedReminder.reminderUUID, type: .alarmTimer)
                 self.delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: fetchedReminder)
                 return
             }
@@ -109,7 +109,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
                     // all of these should be of the same dog and the same action type/custom name
                     for alarmReminder in ([alertController.originalReminder] + alertController.absorbedReminders) {
                         self.userSelectedPrepareToLogAlarm(dogUUID: dogUUID, reminder: alarmReminder)
-                        ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
+                        ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
                     }
 
                     if let dogManager = LocalConfiguration.globalDogManager,
@@ -137,7 +137,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
 
                 for alarmReminder in ([alertController.originalReminder] + alertController.absorbedReminders) {
                     self.userSelectedSnoozeAlarm(dogUUID: dogUUID, reminder: alarmReminder)
-                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
+                    ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
                 }
 
                 ShowBonusInformationManager.requestSurveyAppExperienceIfNeeded()
@@ -157,7 +157,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
 
                 for alarmReminder in ([alertController.originalReminder] + alertController.absorbedReminders) {
                     self.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: alarmReminder)
-                    ReminderTimingManager.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
+                    ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
                 }
 
                 ShowBonusInformationManager.requestSurveyAppExperienceIfNeeded()

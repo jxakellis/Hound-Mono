@@ -13,7 +13,7 @@ protocol ReminderTimingManagerDelegate: AnyObject {
     func didRemoveReminder(sender: Sender, dogUUID: UUID, reminderUUID: UUID)
 }
 
-final class ReminderTimingManager {
+final class ReminderTimingManager: HoundManagerProtocol {
     enum ReminderTimerTypes {
         /// Represents a Timer that is used for managing a reminder's alarms (which trigger an alert / alarm for when the reminder is scheduled)
         case alarmTimer
@@ -37,16 +37,24 @@ final class ReminderTimingManager {
         }
     }
 
+    // MARK: - HoundManagerProtocol
+
+    func initialize() {}
+
     // MARK: - Properties
 
-    static weak var delegate: ReminderTimingManagerDelegate!
+    static let shared = ReminderTimingManager()
 
-    private static var reminderTimers: [ReminderTimer] = []
+    weak var delegate: ReminderTimingManagerDelegate!
+
+    private var reminderTimers: [ReminderTimer] = []
+
+    private init() {}
 
     // MARK: - Main
 
     /// Initializes all reminder timers
-    static func initializeReminderTimers(dogManager: DogManager) {
+    func initializeReminderTimers(dogManager: DogManager) {
         removeTimersForDeletedReminders(dogManager: dogManager)
 
         for dog in dogManager.dogs {
@@ -73,11 +81,13 @@ final class ReminderTimingManager {
                         repeats: false
                     )
                     reminderTimers.append(
-                        ReminderTimer(timer: alarmTimer,
-                                      type: .alarmTimer,
-                                      dogName: dog.dogName,
-                                      dogUUID: dog.dogUUID,
-                                      reminder: reminder.copy() as? Reminder ?? reminder)
+                        ReminderTimer(
+                            timer: alarmTimer,
+                            type: .alarmTimer,
+                            dogName: dog.dogName,
+                            dogUUID: dog.dogUUID,
+                            reminder: reminder.copy() as? Reminder ?? reminder
+                        )
                     )
                     RunLoop.main.add(alarmTimer, forMode: .common)
                 }
@@ -89,18 +99,22 @@ final class ReminderTimingManager {
                 }
 
                 if disableIsSkippingTimer == nil, let disableIsSkippingDate = reminder.disableIsSkippingDate {
-                    let disableIsSkippingTimer = Timer(fireAt: disableIsSkippingDate,
-                                                       interval: -1,
-                                                       target: self,
-                                                       selector: #selector(didExecuteReminderDisableIsSkippingTimer(sender:)),
-                                                       userInfo: nil,
-                                                       repeats: false)
+                    let disableIsSkippingTimer = Timer(
+                        fireAt: disableIsSkippingDate,
+                        interval: -1,
+                        target: self,
+                        selector: #selector(didExecuteReminderDisableIsSkippingTimer(sender:)),
+                        userInfo: nil,
+                        repeats: false
+                    )
                     reminderTimers.append(
-                        ReminderTimer(timer: disableIsSkippingTimer,
-                                      type: .disableIsSkippingTimer,
-                                      dogName: dog.dogName,
-                                      dogUUID: dog.dogUUID,
-                                      reminder: reminder.copy() as? Reminder ?? reminder)
+                        ReminderTimer(
+                            timer: disableIsSkippingTimer,
+                            type: .disableIsSkippingTimer,
+                            dogName: dog.dogName,
+                            dogUUID: dog.dogUUID,
+                            reminder: reminder.copy() as? Reminder ?? reminder
+                        )
                     )
                     RunLoop.main.add(disableIsSkippingTimer, forMode: .common)
                 }
@@ -110,8 +124,8 @@ final class ReminderTimingManager {
 
     // MARK: - Functions
 
-    /// For a given reminderUUID, find the first occurance in reminderAlarmTimers of a ReminderTimer with the same reminderUUID.
-    private static func findTimer(reminderUUID: UUID, type: ReminderTimerTypes) -> ReminderTimer? {
+    /// For a given reminderUUID, find the first occurance in reminderTimers of a ReminderTimer with the same reminderUUID.
+    private func findTimer(reminderUUID: UUID, type: ReminderTimerTypes) -> ReminderTimer? {
         return reminderTimers.first { reminderTimer in
             guard reminderTimer.type == type else {
                 return false
@@ -121,8 +135,8 @@ final class ReminderTimingManager {
         }
     }
 
-    /// Removes all reminderTimers with the same reminderUUID from reminderAlarmTimers, invalidating their timers in the process
-    private static func removeTimer(reminderUUID: UUID, type: ReminderTimerTypes) {
+    /// Removes all reminderTimers with the same reminderUUID from reminderTimers, invalidating their timers in the process
+    private func removeTimer(reminderUUID: UUID, type: ReminderTimerTypes) {
         reminderTimers.removeAll { rt in
             guard rt.type == type else {
                 return false
@@ -137,7 +151,7 @@ final class ReminderTimingManager {
         }
     }
 
-    private static func removeTimersForDeletedReminders(dogManager: DogManager) {
+    private func removeTimersForDeletedReminders(dogManager: DogManager) {
         for reminderTimer in reminderTimers {
             let dogUUID = reminderTimer.dogUUID
             let reminderUUID = reminderTimer.reminder.reminderUUID
@@ -151,28 +165,29 @@ final class ReminderTimingManager {
     }
 
     /// When a reminderAlarmTimer executes, it invokes ReminderAlarmManager.willCreateAndShowReminderAlarm. This timer stays in the array of timers until the user responds to the alert, otherwise ReminderTimingManager would create more timers which would create more alerts for the user to click through. Therefore, we only remove the timer once the user has responded to the alert.
-    static func didCompleteForReminderTimer(reminderUUID: UUID, type: ReminderTimerTypes) {
+    func didCompleteForReminderTimer(reminderUUID: UUID, type: ReminderTimerTypes) {
         removeTimer(reminderUUID: reminderUUID, type: type)
     }
 
     // MARK: - Timer Actions
 
     /// Used as a selector when constructing timer in initializeReminderTimers. Invoke ReminderAlarmManager to show alart controller for reminder alarm
-    @objc private static func didExecuteReminderAlarmTimer(sender: Timer) {
-        guard let reminderTimer = reminderTimers.first(where: { reminderTimer in
-            reminderTimer.timer == sender
-        }) else { return }
+    @objc private func didExecuteReminderAlarmTimer(sender: Timer) {
+        guard let reminderTimer = reminderTimers.first(where: { $0.timer == sender }) else { return }
 
-        ReminderAlarmManager.shared.willCreateAndShowReminderAlarm(dogName: reminderTimer.dogName, dogUUID: reminderTimer.dogUUID, reminder: reminderTimer.reminder)
+        ReminderAlarmManager.shared.willCreateAndShowReminderAlarm(
+            dogName: reminderTimer.dogName,
+            dogUUID: reminderTimer.dogUUID,
+            reminder: reminderTimer.reminder
+        )
     }
 
     /// Used as a selector when constructing timer in initializeReminderTimers. It triggers when the current date passes the original reminderExecutionDate that was skipped, indicating the reminder should go back into regular, non-skipping mode. If assigning new timer, invalidates the current timer then assigns reminderDisableIsSkippingTimer to new timer.
-    @objc private static func didExecuteReminderDisableIsSkippingTimer(sender: Timer) {
-        guard let reminderTimer = reminderTimers.first(where: { reminderTimer in
-            reminderTimer.timer == sender
-        }) else { return }
+    @objc private func didExecuteReminderDisableIsSkippingTimer(sender: Timer) {
+        guard let reminderTimer = reminderTimers.first(where: { $0.timer == sender }) else { return }
 
-        RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: reminderTimer.dogUUID, reminder: reminderTimer.reminder) { fetchedReminder, responseStatusReminderGet, _ in
+        RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: reminderTimer.dogUUID, reminder: reminderTimer.reminder) { [weak self] fetchedReminder, responseStatusReminderGet, _ in
+            guard let self else { return }
             guard responseStatusReminderGet != .failureResponse else {
                 return
             }
@@ -184,14 +199,14 @@ final class ReminderTimingManager {
             }
 
             fetchedReminder.resetForNextAlarm()
-            didCompleteForReminderTimer(reminderUUID: fetchedReminder.reminderUUID, type: .disableIsSkippingTimer)
+            self.didCompleteForReminderTimer(reminderUUID: fetchedReminder.reminderUUID, type: .disableIsSkippingTimer)
 
             RemindersRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: reminderTimer.dogUUID, dogReminders: [fetchedReminder]) { updatedReminders, responseStatusReminderUpdate, _ in
                 guard responseStatusReminderUpdate != .failureResponse, let updatedReminder = updatedReminders.first else {
                     return
                 }
 
-                delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: reminderTimer.dogUUID, reminder: updatedReminder)
+                self.delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: reminderTimer.dogUUID, reminder: updatedReminder)
             }
         }
     }

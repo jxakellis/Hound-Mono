@@ -51,7 +51,7 @@ final class MainTabBarController: HoundTabBarController,
         
         // If not coming from ServerSyncVC, initialize timers
         if (sender.lastLocation is ServerSyncVC) == false {
-            ReminderTimingManager.initializeReminderTimers(dogManager: dogManager)
+            ReminderTimingManager.shared.initializeReminderTimers(dogManager: dogManager)
         }
         // Propagate to DogsVC if sender isn't DogsVC
         if (sender.lastLocation is DogsVC) == false {
@@ -143,7 +143,7 @@ final class MainTabBarController: HoundTabBarController,
         settingsPagesTableViewController.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
         
         MainTabBarController.mainTabBarController = self
-        ReminderTimingManager.delegate = self
+        ReminderTimingManager.shared.delegate = self
         ReminderAlarmManager.delegate = self
         OfflineModeManager.shared.delegate = self
         
