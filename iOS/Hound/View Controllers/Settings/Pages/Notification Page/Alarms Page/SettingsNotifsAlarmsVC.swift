@@ -178,7 +178,7 @@ final class SettingsNotifsAlarmsVC: HoundViewController,
             AudioManager.shared.stopAudio()
             AudioManager.shared.playAudio(audioPath: "\(selectedSound.rawValue.lowercased())", numberOfLoops: 0)
 
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
 
             guard selectedSound != UserConfiguration.notificationSound else {
                 return

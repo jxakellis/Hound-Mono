@@ -1260,7 +1260,7 @@ final class LogsAddLogManagerView: HoundView,
         }
 
         UIView.animate(
-            withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+            withDuration: Constant.Visual.Animation.moveMultipleElements,
             delay: 0,
             usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
@@ -1580,7 +1580,7 @@ final class LogsAddLogManagerView: HoundView,
                 // Select parent dog
                 selectedDogUUIDs.append(dog.dogUUID)
             }
-            cell.setCustomSelected(!cell.isCustomSelected)
+            cell.setCustomSelected(!cell.isCustomSelected, animated: true)
             
             if beforeCount == 0 {
                 // After first selection, hide parent dropdown and open log action dropdown
@@ -1596,13 +1596,13 @@ final class LogsAddLogManagerView: HoundView,
             
             if cell.isCustomSelected {
                 // Unselect current log action
-                cell.setCustomSelected(false)
+                cell.setCustomSelected(false, animated: true)
                 selectedLogAction = nil
                 // Do not hide dropdown, need selection for valid log
                 return
             }
             
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
             
             let option = availableLogActions[indexPath.row]
             selectedLogAction = option.0
@@ -1624,11 +1624,11 @@ final class LogsAddLogManagerView: HoundView,
             
         case .logUnit:
             if cell.isCustomSelected {
-                cell.setCustomSelected(false)
+                cell.setCustomSelected(false, animated: true)
                 selectedLogUnitType = nil
             }
             else {
-                cell.setCustomSelected(true)
+                cell.setCustomSelected(true, animated: true)
                 selectedLogUnitType = selectedLogAction?.associatedLogUnitTypes[indexPath.row]
             }
             
@@ -1637,7 +1637,7 @@ final class LogsAddLogManagerView: HoundView,
             updateDynamicUIElements()
         case .logStartDate:
             // Time quick select cells should never stay visually selected.
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
             
             let timeIntervalSelected = availableLogStartDateOptions[indexPath.row].valueInSeconds()
             if let interval = timeIntervalSelected {
@@ -1650,7 +1650,7 @@ final class LogsAddLogManagerView: HoundView,
             
             dropDown.hideDropDown(animated: true)
         case .logEndDate:
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
             
             let quickSelectOption = availableLogEndDateOptions[indexPath.row]
             if quickSelectOption == .custom {

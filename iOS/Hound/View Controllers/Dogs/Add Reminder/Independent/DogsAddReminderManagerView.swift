@@ -329,10 +329,21 @@ final class DogsAddReminderManagerView: HoundView,
             
             let customActionNameIsHidden = selectedReminderAction?.allowsCustom != true
             if reminderCustomActionNameTextField.isHidden != customActionNameIsHidden {
-                UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
+                UIView.transition(
+                    with: reminderCustomActionNameTextField,
+                    duration: Constant.Visual.Animation.showOrHideSingleElement,
+                    options: [.transitionCrossDissolve, .showHideTransitionViews]
+                ) {
                     self.reminderCustomActionNameTextField.isHidden = customActionNameIsHidden
-                    self.remakeCustomActionNameConstraints()
                 }
+
+                remakeCustomActionNameConstraints()
+                UIViewPropertyAnimator(
+                    duration: Constant.Visual.Animation.showOrHideSingleElement,
+                    dampingRatio: Constant.Visual.Animation.defaultSpringDamping
+                ) {
+                    self.layoutIfNeeded()
+                }.startAnimation()
             }
         }
     }
@@ -815,17 +826,17 @@ final class DogsAddReminderManagerView: HoundView,
         switch identifier {
         case .reminderAction:
             guard !cell.isCustomSelected else {
-                cell.setCustomSelected(false)
+                cell.setCustomSelected(false, animated: true)
                 selectedReminderAction = nil
                 return
             }
             
             if let previouslySelectedReminderActionIndexPath = selectedReminderActionIndexPath {
                 let previousSelectedCell = dropDown.dropDownTableView?.cellForRow(at: previouslySelectedReminderActionIndexPath) as? HoundDropDownTVC
-                previousSelectedCell?.setCustomSelected(false)
+                previousSelectedCell?.setCustomSelected(false, animated: true)
             }
             
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
             
             let option = availableReminderActions[indexPath.row]
             selectedReminderAction = option.0
@@ -845,7 +856,7 @@ final class DogsAddReminderManagerView: HoundView,
             else {
                 selectedRecipientUserIds.insert(member.userId)
             }
-            cell.setCustomSelected(!cell.isCustomSelected)
+            cell.setCustomSelected(!cell.isCustomSelected, animated: true)
             
             // If no one selected, close
             // If all ppl selected, close dropdown
@@ -864,12 +875,12 @@ final class DogsAddReminderManagerView: HoundView,
                 return
             }
             
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
             selectedReminderType = type
             dropDown.hideDropDown(animated: true)
         case .reminderTimeZone:
             guard !cell.isCustomSelected else {
-                cell.setCustomSelected(false)
+                cell.setCustomSelected(false, animated: true)
                 selectedTimeZone = nil
                 return
             }
@@ -877,10 +888,10 @@ final class DogsAddReminderManagerView: HoundView,
             if let selectedTimeZone = selectedTimeZone,
                let previouslySelectedIndexPath = availableTimeZones.firstIndex(of: selectedTimeZone),
                let previousSelectedCell = dropDown.dropDownTableView?.cellForRow(at: IndexPath(row: previouslySelectedIndexPath, section: 0)) as? HoundDropDownTVC {
-                previousSelectedCell.setCustomSelected(false)
+                previousSelectedCell.setCustomSelected(false, animated: true)
             }
             
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
             
             let timeZone = availableTimeZones[indexPath.row]
             selectedTimeZone = timeZone

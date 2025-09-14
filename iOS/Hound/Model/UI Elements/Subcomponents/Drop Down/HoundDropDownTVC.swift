@@ -36,7 +36,7 @@ class HoundDropDownTVC: HoundTableViewCell {
     // MARK: - Functions
 
     /// isSelected and setSelected are used and modified by the system when a user physically taps on a cell. If we use either of these, this will mess up our own tracking and processes for the selection process
-    func setCustomSelected(_ selected: Bool, animated: Bool = true) {
+    func setCustomSelected(_ selected: Bool, animated: Bool) {
         // DO NOT INVOKE DEFAULT IMPLEMENTATION OF super.setSelected(selected, animated: animated)
         guard selected != isCustomSelected else { return }
 
@@ -50,10 +50,16 @@ class HoundDropDownTVC: HoundTableViewCell {
             return
         }
 
-        UIView.animate(withDuration: Constant.Visual.Animation.selectSingleElement) {
-            self.contentView.backgroundColor = selected ? UIColor.systemBlue : UIColor.systemBackground
-            self.label.textColor = selected ? UIColor.white : UIColor.label
-        }
+        UIView.transition(
+            with: contentView,
+            duration: Constant.Visual.Animation.selectSingleElement,
+            options: .transitionCrossDissolve,
+            animations: {
+                self.contentView.backgroundColor = selected ? UIColor.systemBlue : UIColor.systemBackground
+                self.label.textColor = selected ? UIColor.white : UIColor.label
+            },
+            completion: nil
+        )
     }
 
     override func setupGeneratedViews() {

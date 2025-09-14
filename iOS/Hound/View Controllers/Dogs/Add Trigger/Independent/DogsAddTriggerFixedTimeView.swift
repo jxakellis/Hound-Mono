@@ -215,10 +215,10 @@ final class DogsAddTriggerFixedTimeView: HoundView, HoundDropDownDataSource, Hou
             let previousIndexPath = IndexPath(row: selectedDayOffset, section: 0)
             if previousIndexPath != indexPath {
                 let previousCell = dropDown.dropDownTableView?.cellForRow(at: previousIndexPath) as? HoundDropDownTVC
-                previousCell?.setCustomSelected(false)
+                previousCell?.setCustomSelected(false, animated: true)
             }
 
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
             selectedDayOffset = availableDayOffsets[indexPath.row]
             dayOffsetLabel.text = textForOffset(availableDayOffsets[indexPath.row])
 

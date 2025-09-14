@@ -171,15 +171,16 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
                 // The rating is being set to nil or the new rating is the same as the old rating, so clear all of the stars and the rating
                 storedIndexOfUserStarRating = nil
 
-                UIView.animate(withDuration: Constant.Visual.Animation.selectSingleElement) {
-                    // A star isn't selected so the user can't submit
-                    self.submitButton.isEnabled = false
-                    for starButton in self.orderedStarButtons {
-                        starButton.isUserInteractionEnabled = false
+                submitButton.isEnabled = false
+                for starButton in orderedStarButtons {
+                    starButton.isUserInteractionEnabled = false
+                    UIView.transition(
+                        with: starButton,
+                        duration: Constant.Visual.Animation.selectSingleElement,
+                        options: .transitionCrossDissolve
+                    ) {
                         starButton.setImage(UIImage(systemName: "star"), for: .normal)
-                    }
-                } completion: { _ in
-                    for starButton in self.orderedStarButtons {
+                    } completion: { _ in
                         starButton.isUserInteractionEnabled = true
                     }
                 }
@@ -187,28 +188,34 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
             }
 
             // Find the number of stars the user rated
-            // If the user rated 3 stars, then we want to change stars 1, 2, and 3 to being the selected filled star image, and change stars 4 and 5 to the unfilled star iamge
+            // If the user rated 3 stars, then we want to change stars 1, 2, and 3 to being the selected filled star image, and change stars 4 and 5 to the unfilled star image
             let selectedStarButtons = indexOfUserStarRating >= orderedStarButtons.count ? orderedStarButtons : Array(orderedStarButtons.prefix(through: indexOfUserStarRating))
             let unselectedStarButtons = orderedStarButtons.filter { starButton in
                 selectedStarButtons.contains(starButton) == false
             }
 
-            UIView.animate(withDuration: Constant.Visual.Animation.selectSingleElement) {
-                // A star is selected so the user can now submit
-                self.submitButton.isEnabled = true
-                for selectedStarButton in selectedStarButtons {
-                    selectedStarButton.isUserInteractionEnabled = false
+            submitButton.isEnabled = true
+            for selectedStarButton in selectedStarButtons {
+                selectedStarButton.isUserInteractionEnabled = false
+                UIView.transition(
+                    with: selectedStarButton,
+                    duration: Constant.Visual.Animation.selectSingleElement,
+                    options: .transitionCrossDissolve
+                ) {
                     selectedStarButton.setImage(UIImage(systemName: "star.fill"), for: .normal)
-                }
-                for unselectedStarButton in unselectedStarButtons {
-                    unselectedStarButton.isUserInteractionEnabled = false
-                    unselectedStarButton.setImage(UIImage(systemName: "star"), for: .normal)
-                }
-            } completion: { _ in
-                for selectedStarButton in selectedStarButtons {
+                } completion: { _ in
                     selectedStarButton.isUserInteractionEnabled = true
                 }
-                for unselectedStarButton in unselectedStarButtons {
+            }
+            for unselectedStarButton in unselectedStarButtons {
+                unselectedStarButton.isUserInteractionEnabled = false
+                UIView.transition(
+                    with: unselectedStarButton,
+                    duration: Constant.Visual.Animation.selectSingleElement,
+                    options: .transitionCrossDissolve
+                ) {
+                    unselectedStarButton.setImage(UIImage(systemName: "star"), for: .normal)
+                } completion: { _ in
                     unselectedStarButton.isUserInteractionEnabled = true
                 }
             }

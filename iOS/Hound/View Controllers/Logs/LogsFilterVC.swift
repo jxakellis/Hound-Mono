@@ -563,7 +563,7 @@ class LogsFilterVC: HoundScrollViewController,
         switch type {
         case .filterTimeRange:
             guard !cell.isCustomSelected else {
-                cell.setCustomSelected(false)
+                cell.setCustomSelected(false, animated: true)
                 filter.timeRangeField = nil
                 updateTimeRangeField(animated: true)
                 return
@@ -572,10 +572,10 @@ class LogsFilterVC: HoundScrollViewController,
             if let previouslySelected = filter.timeRangeField, let previouslySelectedIndex = filter.availableTimeRangeFields.firstIndex(of: previouslySelected) {
                 let previouslySelectedIndexPath = IndexPath(row: previouslySelectedIndex, section: 0)
                 let previousSelectedCell = dropDown.dropDownTableView?.cellForRow(at: previouslySelectedIndexPath) as? HoundDropDownTVC
-                previousSelectedCell?.setCustomSelected(false)
+                previousSelectedCell?.setCustomSelected(false, animated: true)
             }
             
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
             
             let type = filter.availableTimeRangeFields[indexPath.row]
             filter.timeRangeField = type
@@ -591,7 +591,7 @@ class LogsFilterVC: HoundScrollViewController,
             else {
                 filter.filteredDogsUUIDs.insert(dogSelected.dogUUID)
             }
-            cell.setCustomSelected(!cell.isCustomSelected)
+            cell.setCustomSelected(!cell.isCustomSelected, animated: true)
             updateFilterDogText()
             
             if beforeSelectNumberOfDogsSelected == 0 || filter.filteredDogsUUIDs.count == filter.availableDogs.count {
@@ -607,7 +607,7 @@ class LogsFilterVC: HoundScrollViewController,
                 filter.filteredLogActionActionTypeIds.insert(selectedLogAction.logActionTypeId)
             }
             
-            cell.setCustomSelected(!cell.isCustomSelected)
+            cell.setCustomSelected(!cell.isCustomSelected, animated: true)
             updateFilterLogActionsText()
             
             if beforeSelectNumberOfLogActionsSelected == 0 || filter.filteredLogActionActionTypeIds.count == filter.availableLogActions.count {
@@ -622,7 +622,7 @@ class LogsFilterVC: HoundScrollViewController,
             else {
                 filter.filteredFamilyMemberUserIds.insert(familyMemberSelected.userId)
             }
-            cell.setCustomSelected(!cell.isCustomSelected)
+            cell.setCustomSelected(!cell.isCustomSelected, animated: true)
             updateFilterFamilyMembersText()
             
             if beforeSelectNumberOfFamilyMembersSelected == 0 || filter.filteredFamilyMemberUserIds.count == filter.availableFamilyMembers.count {

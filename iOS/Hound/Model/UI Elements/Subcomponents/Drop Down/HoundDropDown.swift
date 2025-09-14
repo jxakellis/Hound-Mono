@@ -36,6 +36,13 @@ protocol HoundDropDownDataSource {
     func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath?
 }
 
+private enum HoundDropDownConstant {
+    static let showDuration = 0.7
+    static let hideDuration = 0.5
+    static let showDamping: CGFloat = 0.6
+    static let hideDamping: CGFloat = 0.8
+}
+
 final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate, UITableViewDataSource {
     typealias Identifier = T
 
@@ -238,16 +245,23 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
             dropDownTableView.setContentOffset(CGPoint(x: 0, y: bottomOffset), animated: false)
         }
 
-        UIView.animate(withDuration: animated ? 0.7 : 0.0, delay: 0, usingSpringWithDamping: 0.6, initialSpringVelocity: 0.05, options: .curveLinear, animations: {
+        let duration = animated ? HoundDropDownConstant.showDuration : 0.0
+        let animator = UIViewPropertyAnimator(duration: duration, dampingRatio: HoundDropDownConstant.showDamping) {
             if self.direction == .down {
                 self.frame.size = CGSize(width: self.dropDownViewWidth, height: height)
             }
             else {
-                self.frame = CGRect(x: self.frame.minX, y: viewPositionReference.minY - self.dropDownViewOffset - height, width: self.dropDownViewWidth, height: height)
+                self.frame = CGRect(
+                    x: self.frame.minX,
+                    y: viewPositionReference.minY - self.dropDownViewOffset - height,
+                    width: self.dropDownViewWidth,
+                    height: height
+                )
             }
 
             dropDownTableView.frame.size = CGSize(width: self.dropDownViewWidth, height: height)
-        })
+        }
+        animator.startAnimation()
     }
 
     /// Hides DropDownMenu
@@ -269,12 +283,14 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
             originY = frame.minY
         }
 
-        UIView.animate(withDuration: animated ? 0.5 : 0, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.3, options: .curveLinear, animations: {
+        let duration = animated ? HoundDropDownConstant.hideDuration : 0.0
+        let animator = UIViewPropertyAnimator(duration: duration, dampingRatio: HoundDropDownConstant.hideDamping) {
             if self.direction == .up {
                 self.frame.origin.y = originY
             }
             self.frame.size = CGSize(width: self.dropDownViewWidth, height: 0)
             self.dropDownTableView?.frame.size = CGSize(width: self.dropDownViewWidth, height: 0)
-        })
+        }
+        animator.startAnimation()
     }
 }

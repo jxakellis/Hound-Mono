@@ -152,7 +152,7 @@ final class ReleaseNotesVC: HoundScrollViewController,
 
             guard version != selectedVersion else { return }
 
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
             selectedVersion = version
             dropDown.hideDropDown(animated: true)
             updateUIForSelectedVersion()

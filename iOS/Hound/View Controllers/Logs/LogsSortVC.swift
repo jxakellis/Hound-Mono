@@ -310,7 +310,7 @@ class LogsSortVC: HoundScrollViewController,
                 return
             }
             
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
             sort.dateType = type
             dropDown.hideDropDown(animated: true)
         case .sortDirection:
@@ -321,7 +321,7 @@ class LogsSortVC: HoundScrollViewController,
                 return
             }
             
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
             sort.sortDirection = type
             dropDown.hideDropDown(animated: true)
         }

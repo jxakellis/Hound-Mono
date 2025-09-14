@@ -422,7 +422,7 @@ final class DogsAddTriggerManagerView: HoundView,
         }
 
         UIView.animate(
-            withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+            withDuration: Constant.Visual.Animation.moveMultipleElements,
             delay: 0,
             usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
@@ -620,7 +620,7 @@ final class DogsAddTriggerManagerView: HoundView,
             
             if let index = indexOfReaction(reaction) {
                 // Deselecting reaction
-                cell.setCustomSelected(false)
+                cell.setCustomSelected(false, animated: true)
                 selectedLogReactions.remove(at: index)
                 
                 if reaction.logCustomActionName.hasText() {
@@ -629,7 +629,7 @@ final class DogsAddTriggerManagerView: HoundView,
                        let selectedParentIndex = indexOfReaction(availableLogReactions[parentIndex]) {
                         selectedLogReactions.remove(at: selectedParentIndex)
                         if let parentCell = dropDown.dropDownTableView?.cellForRow(at: IndexPath(row: parentIndex, section: 0)) as? HoundDropDownTVC {
-                            parentCell.setCustomSelected(false)
+                            parentCell.setCustomSelected(false, animated: true)
                         }
                     }
                 }
@@ -640,14 +640,14 @@ final class DogsAddTriggerManagerView: HoundView,
                             selectedLogReactions.remove(at: selectedIdx)
                         }
                         if let childCell = dropDown.dropDownTableView?.cellForRow(at: IndexPath(row: idx, section: 0)) as? HoundDropDownTVC {
-                            childCell.setCustomSelected(false)
+                            childCell.setCustomSelected(false, animated: true)
                         }
                     }
                 }
             }
             else {
                 // Selecting reaction
-                cell.setCustomSelected(true)
+                cell.setCustomSelected(true, animated: true)
                 selectedLogReactions.append(reaction)
                 logReactionsLabel.errorMessage = nil
                 
@@ -658,7 +658,7 @@ final class DogsAddTriggerManagerView: HoundView,
                             selectedLogReactions.append(item)
                         }
                         if let childCell = dropDown.dropDownTableView?.cellForRow(at: IndexPath(row: idx, section: 0)) as? HoundDropDownTVC {
-                            childCell.setCustomSelected(true)
+                            childCell.setCustomSelected(true, animated: true)
                         }
                     }
                 }
@@ -676,7 +676,7 @@ final class DogsAddTriggerManagerView: HoundView,
             let beforeSelection = selectedReminderResult
             
             guard cell.isCustomSelected == false else {
-                cell.setCustomSelected(false)
+                cell.setCustomSelected(false, animated: true)
                 selectedReminderResult = nil
                 updateDynamicUIElements()
                 return
@@ -690,10 +690,10 @@ final class DogsAddTriggerManagerView: HoundView,
             }) {
                 let previouslySelectedIndexPath = IndexPath(row: previousSelected, section: 0)
                 let previousSelectedCell = dropDown.dropDownTableView?.cellForRow(at: previouslySelectedIndexPath) as? HoundDropDownTVC
-                previousSelectedCell?.setCustomSelected(false)
+                previousSelectedCell?.setCustomSelected(false, animated: true)
             }
             
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
             reminderResultLabel.errorMessage = nil
             selectedReminderResult = availableReminderResults[indexPath.row]
             
@@ -717,7 +717,7 @@ final class DogsAddTriggerManagerView: HoundView,
                 return
             }
             
-            cell.setCustomSelected(true)
+            cell.setCustomSelected(true, animated: true)
             selectedTriggerType = type
             dropDown.hideDropDown(animated: true)
         }
