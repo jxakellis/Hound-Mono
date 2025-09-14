@@ -149,6 +149,8 @@ final class DogManager: NSObject, NSCoding, NSCopying {
     /// drastically reduces the amount of work when the total log count is high while keeping the result deterministic and
     /// free of cache invalidation concerns.
     func allLogsGroupedByDate(filter: LogsFilter, sort: LogsSort, limit: Int) -> [[(UUID, Log)]] {
+        guard limit > 0 else { return [] }
+
         // Prepare sequences of sorted logs for all dogs that pass the dog filter
         typealias DogLogSequence = (uuid: UUID, logs: [Log], index: Int)
         var sequences: [DogLogSequence] = []
@@ -158,7 +160,10 @@ final class DogManager: NSObject, NSCoding, NSCopying {
                 continue
             }
 
-            let sortedLogs = dog.logManager.sortedDogLogs(dateType: sort.dateType, sortDirection: sort.sortDirection)
+            var sortedLogs = dog.logManager.sortedDogLogs(dateType: sort.dateType, sortDirection: sort.sortDirection)
+            if sortedLogs.count > limit {
+                sortedLogs = Array(sortedLogs.prefix(limit))
+            }
             sequences.append((uuid: dog.dogUUID, logs: sortedLogs, index: 0))
         }
 

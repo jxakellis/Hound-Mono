@@ -100,21 +100,26 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
         dogLogs.first(where: { $0.logUUID == logUUID })
     }
     
-    /// Inserts a log into all existing sorted caches.
-    private func insertIntoSortedCaches(_ log: Log) {
+    /// Inserts logs into all existing sorted caches.
+    private func insertIntoSortedCaches(_ logs: [Log]) {
+        guard logs.isEmpty == false else { return }
         for dateType in Array(sortedDogLogsCache.keys) {
             var directionMap = sortedDogLogsCache[dateType] ?? [:]
 
             if var ascending = directionMap[.ascending] {
-                ascending.insertSorted(log) { lhs, rhs in
-                    dateType.compare(lhs: lhs, rhs: rhs) == .orderedAscending
+                for log in logs {
+                    ascending.insertSorted(log) { lhs, rhs in
+                        dateType.compare(lhs: lhs, rhs: rhs) == .orderedAscending
+                    }
                 }
                 directionMap[.ascending] = ascending
             }
 
             if var descending = directionMap[.descending] {
-                descending.insertSorted(log) { lhs, rhs in
-                    dateType.compare(lhs: lhs, rhs: rhs) == .orderedDescending
+                for log in logs {
+                    descending.insertSorted(log) { lhs, rhs in
+                        dateType.compare(lhs: lhs, rhs: rhs) == .orderedDescending
+                    }
                 }
                 directionMap[.descending] = descending
             }
@@ -123,23 +128,32 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
         }
     }
 
-    /// Removes a log from all existing sorted caches.
-    private func removeFromSortedCaches(logUUID: UUID) {
+    private func insertIntoSortedCaches(_ log: Log) {
+        insertIntoSortedCaches([log])
+    }
+
+    /// Removes logs from all existing sorted caches.
+    private func removeFromSortedCaches(logUUIDs: Set<UUID>) {
+        guard logUUIDs.isEmpty == false else { return }
         for dateType in Array(sortedDogLogsCache.keys) {
             var directionMap = sortedDogLogsCache[dateType] ?? [:]
 
             if var ascending = directionMap[.ascending] {
-                ascending.removeAll { $0.logUUID == logUUID }
+                ascending.removeAll { logUUIDs.contains($0.logUUID) }
                 directionMap[.ascending] = ascending
             }
 
             if var descending = directionMap[.descending] {
-                descending.removeAll { $0.logUUID == logUUID }
+                descending.removeAll { logUUIDs.contains($0.logUUID) }
                 directionMap[.descending] = descending
             }
 
             sortedDogLogsCache[dateType] = directionMap
         }
+    }
+
+    private func removeFromSortedCaches(logUUID: UUID) {
+        removeFromSortedCaches(logUUIDs: Set([logUUID]))
     }
     
     func sortedDogLogs(dateType: LogsDateType, sortDirection: LogsSortDirection) -> [Log] {
@@ -218,8 +232,8 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
 
         for log in logs {
             dogLogs.insertSorted(log, using: { $0 < $1 })
-            insertIntoSortedCaches(log)
         }
+        insertIntoSortedCaches(logs)
         
         var generatedReminders: [Reminder] = []
         var activatedTriggers: [Trigger] = []
@@ -247,21 +261,12 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
     }
     
     @discardableResult func removeLog(logUUID: UUID) -> Bool {
-        var didRemoveObject = false
-        
-        dogLogs.removeAll { log in
-            guard log.logUUID == logUUID else {
-                return false
-            }
-
-            didRemoveObject = true
-            return true
-        }
-
+        let originalCount = dogLogs.count
+        dogLogs.removeAll { $0.logUUID == logUUID }
+        let didRemoveObject = dogLogs.count != originalCount
         if didRemoveObject {
             removeFromSortedCaches(logUUID: logUUID)
         }
-        
         return didRemoveObject
     }
     
@@ -272,9 +277,7 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
         
         let didRemoveObject = dogLogs.count != originalCount
         if didRemoveObject {
-            for logUUID in logUUIDSet {
-                removeFromSortedCaches(logUUID: logUUID)
-            }
+            removeFromSortedCaches(logUUIDs: logUUIDSet)
         }
         return didRemoveObject
     }
