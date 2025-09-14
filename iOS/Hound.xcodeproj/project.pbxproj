@@ -300,6 +300,7 @@
 		A2FAB4222E20CC6100E85392 /* TriggerLogReaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2FAB4212E20CC5E00E85392 /* TriggerLogReaction.swift */; };
 		A2FAB4242E20D53000E85392 /* TriggerReminderResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2FAB4232E20D52C00E85392 /* TriggerReminderResult.swift */; };
 		A2FBEA292B7DCA6500D564EB /* UserDefaultPersistable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2FBEA282B7DCA6500D564EB /* UserDefaultPersistable.swift */; };
+		DAEE5046A666D9EF67AB518A /* LinkConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35BC2E7519D000077448 /* LinkConstant.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1810,6 +1811,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DAEE5046A666D9EF67AB518A /* LinkConstant.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
