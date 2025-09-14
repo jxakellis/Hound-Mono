@@ -179,12 +179,12 @@ final class MainTabBarController: HoundTabBarController,
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
         
+        AppRefreshManager.shared.refreshOnMainAppearance()
+        
         guard didSetupCustomSubviews == false else { return }
         didSetupCustomSubviews = true
         
-        // TODO TEST synchronizeNotificationAuthorization and initializeReminderTimers used to be called on EVERY viewIsAppearing, now we just call once
-        // Refresh app data and timers on each appearance
-        AppRefreshManager.shared.refreshOnMainAppearance(dogManager: dogManager)
+        AppRefreshManager.shared.setupOnMainAppearance(dogManager: dogManager)
         
         // Slight delay so tab item frames are valid before drawing underline
         DispatchQueue.main.asyncAfter(deadline: .now()) { [weak self] in

@@ -37,11 +37,15 @@ final class AppRefreshManager: HoundManagerProtocol {
                                  dogManager: dogManager)
         attemptFamilyRefresh()
     }
-
-    func refreshOnMainAppearance(dogManager: DogManager) {
+    
+    func refreshOnMainAppearance() {
         NotificationPermissionsManager.synchronizeNotificationAuthorization()
-        ReminderTimingManager.initializeReminderTimers(dogManager: dogManager)
+    }
 
+    func setupOnMainAppearance(dogManager: DogManager) {
+        
+        ReminderTimingManager.initializeReminderTimers(dogManager: dogManager)
+        
         if UserInformation.isUserFamilyHead {
             InAppPurchaseManager.shared.showPriceConsentIfNeeded()
         }
