@@ -43,6 +43,24 @@ final class LogsLiveActivityView: HoundView {
         stack.addArrangedSubview(stopButton)
         return stack
     }()
+
+    private let descriptionLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.secondaryColorDescLabel
+        label.textColor = .secondaryLabel
+        label.text = "Feel free to close this page! Your log will keep running in the background"
+        label.numberOfLines = 0
+        return label
+    }()
+
+    private lazy var contentStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .vertical
+        stack.spacing = Constant.Constraint.Spacing.contentIntraVert
+        stack.addArrangedSubview(infoStack)
+        stack.addArrangedSubview(descriptionLabel)
+        return stack
+    }()
     
     // MARK: - Properties
     
@@ -97,13 +115,13 @@ final class LogsLiveActivityView: HoundView {
     
     override func addSubViews() {
         super.addSubViews()
-        addSubview(infoStack)
+        addSubview(contentStack)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
 
-        infoStack.snp.makeConstraints { make in
+        contentStack.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
 
