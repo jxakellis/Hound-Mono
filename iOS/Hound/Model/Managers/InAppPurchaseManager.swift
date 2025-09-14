@@ -11,9 +11,12 @@ import KeychainSwift
 import Security
 import StoreKit
 
-enum InAppPurchaseManager {
+final class InAppPurchaseManager {
+    static let shared = InAppPurchaseManager()
+
+    private init() {}
     /// Initialized InternalInAppPurchaseManager.shared. This creates the InternalInAppPurchaseManager() object, and this in turn sets that object as a observer for the PaymentQueue and as a observer for the price increase consent
-    static func initialize() {
+    func initialize() {
         _ = InternalInAppPurchaseManager.shared
 
         InternalInAppPurchaseManager.shared.fetchProducts { _ in
@@ -21,12 +24,12 @@ enum InAppPurchaseManager {
     }
 
     /// When you increase the price of a subscription, the system asks your delegate’s function paymentQueueShouldShowPriceConsent() whether to immediately display the price consent sheet, or to delay displaying the sheet until later. For example, you may want to delay showing the sheet if it would interrupt a multistep user interaction, such as setting up a user account. Return false in paymentQueueShouldShowPriceConsent() to prevent the dialog from displaying immediately. To show the price consent sheet after a delay, call showPriceConsentIfNeeded(), which shows the sheet only if the user hasn’t responded to the price increase notifications.
-    static func showPriceConsentIfNeeded() {
+    func showPriceConsentIfNeeded() {
         InternalInAppPurchaseManager.shared.showPriceConsentIfNeeded()
     }
 
     /// Attempts to show the App Store manage subscriptions page. If an error occurs with that, then opens the apple.com manage subscritpions page
-    static func showManageSubscriptions() {
+    func showManageSubscriptions() {
         // iOS gets picky and throws errors if this isn't on the main thread so ensure that it is
         DispatchQueue.main.async {
             guard let windowScene = UIApplication.keyWindow?.windowScene else {
@@ -51,12 +54,12 @@ enum InAppPurchaseManager {
         }
     }
 
-    static var subscriptionProducts: [SKProduct] {
+    var subscriptionProducts: [SKProduct] {
         return InternalInAppPurchaseManager.shared.subscriptionProducts ?? []
     }
 
     /// Query apple servers to purchase a certain product. If successful, then queries Hound servers to have transaction verified and applied. If there is an error, ErrorManager is automatically invoked and nil is returned.
-    static func purchaseProduct(
+    func purchaseProduct(
         product: SKProduct,
         completionHandler: @escaping (String?) -> Void
     ) {
@@ -66,14 +69,14 @@ enum InAppPurchaseManager {
     }
 
     /// Asks the payment queue to restore previously completed purchases. Once they are restored, the receipt is communicated to the Hound server and any missing record is added.
-    static func restorePurchases(completionHandler: @escaping (Bool) -> Void) {
+    func restorePurchases(completionHandler: @escaping (Bool) -> Void) {
         InternalInAppPurchaseManager.shared.restorePurchases { Bool in
             completionHandler(Bool)
         }
     }
 
     /// Displays a sheet that enables users to redeem subscription offer codes that you configure in App Store Connect.
-    static func presentCodeRedemptionSheet() {
+    func presentCodeRedemptionSheet() {
         // Make sure the user has the Hound permissions to perform such a request
         guard UserInformation.isUserFamilyHead else {
             Constant.Error.InAppPurchaseError.purchasePermission().alert()

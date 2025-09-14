@@ -84,7 +84,7 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
                 userCancellationFeedback: self.suggestionTextView.text ?? ""
             ) { _, _ in }
 
-            InAppPurchaseManager.showManageSubscriptions()
+        InAppPurchaseManager.shared.showManageSubscriptions()
             delegate?.didShowManageSubscriptions()
         }
         button.addAction(action, for: .touchUpInside)

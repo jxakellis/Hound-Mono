@@ -22,15 +22,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         // MUST come first, as other things might rely on user defaults
         PersistenceManager.loadAllUserDefaults()
         
-        // Get InAppPurchaseManager to pre-load products
-        InAppPurchaseManager.initialize()
-        // Trigger the initialization of NetworkManager and start monitoring
-        _ = NetworkManager.shared
-        // Monitor changes to the system time zone
-        _ = TimeZoneManager.shared
-        
+        ManagerController.shared.initialize()
+
         UNUserNotificationCenter.current().delegate = self
-        NotificationActionManager.configure()
         
         return true
     }
@@ -180,7 +174,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     }
     
     func userNotificationCenter(_: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
-        NotificationActionManager.handle(response: response, completionHandler: completionHandler)
+        NotificationActionManager.shared.handle(response: response, completionHandler: completionHandler)
     }
     
     func application(_: UIApplication, supportedInterfaceOrientationsFor _: UIWindow?) -> UIInterfaceOrientationMask {

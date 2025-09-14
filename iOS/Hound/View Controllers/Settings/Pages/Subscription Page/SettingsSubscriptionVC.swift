@@ -191,7 +191,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
     }()
 
     @objc private func didTapRedeem(_: Any) {
-        InAppPurchaseManager.presentCodeRedemptionSheet()
+        InAppPurchaseManager.shared.presentCodeRedemptionSheet()
     }
 
     @objc private func didTapRestoreTransactions(_: Any) {
@@ -204,7 +204,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         restoreButton.isEnabled = false
         PresentationManager.beginFetchingInformationIndicator()
 
-        InAppPurchaseManager.restorePurchases { requestWasSuccessful in
+        InAppPurchaseManager.shared.restorePurchases { requestWasSuccessful in
             PresentationManager.endFetchingInformationIndicator {
                 self.restoreButton.isEnabled = true
                 guard requestWasSuccessful else {
@@ -242,7 +242,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
 
         // Attempt to purchase the selected product
         PresentationManager.beginFetchingInformationIndicator()
-        InAppPurchaseManager.purchaseProduct(product: product) { productIdentifier in
+        InAppPurchaseManager.shared.purchaseProduct(product: product) { productIdentifier in
             PresentationManager.endFetchingInformationIndicator {
                 self.continueButton.isEnabled = true
 
@@ -355,7 +355,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
 
     // Make each cell its own section, allows us to easily space the cells
     func numberOfSections(in _: UITableView) -> Int {
-        return InAppPurchaseManager.subscriptionProducts.count
+        return InAppPurchaseManager.shared.subscriptionProducts.count
     }
 
     // Make each cell its own section, allows us to easily space the cells
@@ -365,13 +365,13 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
 
     func tableView(_: UITableView, heightForFooterInSection section: Int) -> CGFloat {
         // Only add spacing if NOT the last section
-        let lastSection = InAppPurchaseManager.subscriptionProducts.count - 1
+        let lastSection = InAppPurchaseManager.shared.subscriptionProducts.count - 1
         return section == lastSection ? 0 : Constant.Constraint.Spacing.contentTallIntraVert
     }
 
     func tableView(_: UITableView, viewForFooterInSection section: Int) -> UIView? {
         // Only return a view if not the last section
-        let lastSection = InAppPurchaseManager.subscriptionProducts.count - 1
+        let lastSection = InAppPurchaseManager.shared.subscriptionProducts.count - 1
         if section == lastSection {
             return nil
         }
@@ -397,11 +397,11 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
             }
             return FamilyInformation.familyActiveSubscription.productId
         }()
-        let activeSubscriptionIsPartOfSubscriptionProducts = InAppPurchaseManager.subscriptionProducts.first { product in
+        let activeSubscriptionIsPartOfSubscriptionProducts = InAppPurchaseManager.shared.subscriptionProducts.first { product in
             activeSubscriptionProductIdentifier == product.productIdentifier
         } != nil
 
-        let cellProduct: SKProduct = InAppPurchaseManager.subscriptionProducts[indexPath.section]
+        let cellProduct: SKProduct = InAppPurchaseManager.shared.subscriptionProducts[indexPath.section]
         let cellIsCustomSelected: Bool = {
             // We do not want to override the lastSelectedCell as this function could be called after a user selceted a cell manually by themselves
             guard lastSelectedCell == nil else {

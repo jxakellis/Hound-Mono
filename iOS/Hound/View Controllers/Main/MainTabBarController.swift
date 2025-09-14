@@ -247,7 +247,7 @@ final class MainTabBarController: HoundTabBarController,
         }
         
         if UserInformation.isUserFamilyHead {
-            InAppPurchaseManager.showPriceConsentIfNeeded()
+            InAppPurchaseManager.shared.showPriceConsentIfNeeded()
         }
         
         ShowBonusInformationManager.showOutdatedAppVersionBannerIfNeeded()

@@ -55,7 +55,7 @@ extension SKProduct {
             // Find the SKProduct in subscriptionProducts with the highest value of monthlySubscriptionPrice
             var maximumMonthlySubscriptionPrice: Double?
 
-            for product in InAppPurchaseManager.subscriptionProducts {
+            for product in InAppPurchaseManager.shared.subscriptionProducts {
                 guard let monthlySubscriptionPrice = product.monthlySubscriptionPrice else {
                     continue
                 }

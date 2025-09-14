@@ -578,7 +578,7 @@ public enum ErrorConstant {
                 description: "You can't delete this family while a subscription is active. Tap this banner to cancel it. \(Constant.Error.contactHoundSupport)",
                 onTap: {
                     // If the user taps the banner, that means they want to cancel their Hound subscription. The only way to cancel a subscription is with Apple's manage subscriptions page.
-                    InAppPurchaseManager.showManageSubscriptions()
+                    InAppPurchaseManager.shared.showManageSubscriptions()
                 },
                 requestId: requestId
             )
