@@ -142,7 +142,7 @@
 		A26C35C42E75F25D00077448 /* NSCoderExtensionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35C32E75F25600077448 /* NSCoderExtensionTests.swift */; };
 		A26C35C62E75F40200077448 /* HoundLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35C52E75F3FC00077448 /* HoundLiveActivityAttributes.swift */; };
 		A26C35CA2E7672D600077448 /* SettingsGenerationVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35C92E7672D300077448 /* SettingsGenerationVC.swift */; };
-		A26C35CE2E767AD300077448 /* ManagerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35CD2E767AD100077448 /* ManagerController.swift */; };
+		A26C35D02E767D2900077448 /* HoundManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35CF2E767D2900077448 /* HoundManager.swift */; };
 		A26D4F5028B3F84F00D816AE /* ErrorConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26D4F4F28B3F84F00D816AE /* ErrorConstant.swift */; };
 		A26D4F5228B4053B00D816AE /* HoundError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26D4F5128B4053B00D816AE /* HoundError.swift */; };
 		A26D4F5428B52B7200D816AE /* HoundAlarmAlertController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26D4F5328B52B7200D816AE /* HoundAlarmAlertController.swift */; };
@@ -456,7 +456,7 @@
 		A26C35C52E75F3FC00077448 /* HoundLiveActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundLiveActivityAttributes.swift; sourceTree = "<group>"; };
 		A26C35C82E75FCB000077448 /* HoundRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HoundRelease.entitlements; sourceTree = "<group>"; };
 		A26C35C92E7672D300077448 /* SettingsGenerationVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsGenerationVC.swift; sourceTree = "<group>"; };
-		A26C35CD2E767AD100077448 /* ManagerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagerController.swift; sourceTree = "<group>"; };
+		A26C35CF2E767D2900077448 /* HoundManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundManager.swift; sourceTree = "<group>"; };
 		A26D4F4F28B3F84F00D816AE /* ErrorConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorConstant.swift; sourceTree = "<group>"; };
 		A26D4F5128B4053B00D816AE /* HoundError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundError.swift; sourceTree = "<group>"; };
 		A26D4F5328B52B7200D816AE /* HoundAlarmAlertController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundAlarmAlertController.swift; sourceTree = "<group>"; };
@@ -984,7 +984,7 @@
 		A258AEED25661530005242E4 /* Managers */ = {
 			isa = PBXGroup;
 			children = (
-				A26C35CD2E767AD100077448 /* ManagerController.swift */,
+				A26C35CF2E767D2900077448 /* HoundManager.swift */,
 				A2EBFB9D264F6A1A001AAF18 /* AudioManager.swift */,
 				A207F79F280610D6003248E8 /* DogIconManager.swift */,
 				A254337A28CFC7AE00B6C199 /* ExportActivityViewManager.swift */,
@@ -1830,7 +1830,6 @@
 				A249619327E3A75E006CFDCC /* DogsAddDogReminderTVC.swift in Sources */,
 				A233519927FC946C00CDF1BF /* FamilyMember.swift in Sources */,
 				A2E66CA125534A880068CCA6 /* DogsVC.swift in Sources */,
-				A26C35CE2E767AD300077448 /* ManagerController.swift in Sources */,
 				A2BAFC0C2E455979004C3983 /* LogLikesTVC.swift in Sources */,
 				A2DF1ABD28865E4A00FE9E3A /* AlertRequest.swift in Sources */,
 				A2101E5A2A68C5C900A65396 /* HoundButton.swift in Sources */,
@@ -1890,6 +1889,7 @@
 				A2EB0F0A2E6781EC00241A3D /* NotificationActionManager.swift in Sources */,
 				A2D7A25E2B672B2C00EB7D10 /* SubscriptionCancellationReason.swift in Sources */,
 				A2BAFC032E444E3F004C3983 /* LogInfoBubbleCVC.swift in Sources */,
+				A26C35D02E767D2900077448 /* HoundManager.swift in Sources */,
 				A20EEB0E2E31A33200958592 /* HoundDropDownManager.swift in Sources */,
 				A233519027FB7BAB00CDF1BF /* ClassConstant.swift in Sources */,
 				A23953322B7805A600098CED /* UUIDExtension.swift in Sources */,

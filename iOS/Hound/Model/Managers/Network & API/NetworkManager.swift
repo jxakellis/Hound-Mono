@@ -9,13 +9,11 @@
 import Foundation
 import Network
 
-final class NetworkManager: NSObject, HoundManager {
-    
-    // MARK: - HoundManager
-    
-    func initialize() {
-        _ = self
-    }
+final class NetworkManager: NSObject, HoundManagerProtocol {
+
+    // MARK: - HoundManagerProtocol
+
+    func initialize() {}
     
     @objc static let shared = NetworkManager()
 

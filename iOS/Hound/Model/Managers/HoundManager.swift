@@ -1,5 +1,5 @@
 //
-//  ManagerController.swift
+//  HoundManager.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/13/25.
@@ -9,24 +9,26 @@
 import Foundation
 
 /// Protocol that all managers should conform to for standardized initialization.
-protocol HoundManager {
+protocol HoundManagerProtocol {
     /// Perform any setup required before the manager is used.
     func initialize()
 }
 
-final class ManagerController {
-    static let shared = ManagerController()
+final class HoundManager {
+    static let shared = HoundManager()
 
     private init() {
         managers = [
             InAppPurchaseManager.shared,
             NetworkManager.shared,
             TimeZoneManager.shared,
-            NotificationActionManager.shared
+            NotificationActionManager.shared,
+            PresentationManager.shared,
+            LiveActivityManager.shared
         ]
     }
 
-    private let managers: [HoundManager]
+    private let managers: [HoundManagerProtocol]
 
     // MARK: - Functions
 

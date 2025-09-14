@@ -194,10 +194,14 @@ private enum BannerFactory {
 
 // MARK: - Public Facade
 
-final class PresentationManager {
-    
+final class PresentationManager: HoundManagerProtocol {
+
+    // MARK: - HoundManagerProtocol
+
+    func initialize() {}
+
     static let shared = PresentationManager()
-    
+
     private(set) var currentPresentedViewController: UIViewController? {
     didSet {
         HoundLogger.general.debug("currentPresentedViewController: \(currentPresentedViewController?.description ?? "none") on \(presenterStack.last?.description ?? "none")")

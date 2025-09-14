@@ -12,7 +12,12 @@ import UIKit
 import ActivityKit
 #endif
 
-final class LiveActivityManager {
+final class LiveActivityManager: HoundManagerProtocol {
+
+    // MARK: - HoundManagerProtocol
+
+    func initialize() {}
+
     static let shared = LiveActivityManager()
 
     private init() {}

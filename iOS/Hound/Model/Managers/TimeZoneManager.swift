@@ -9,13 +9,11 @@
 import Foundation
 import UIKit
 
-final class TimeZoneManager: HoundManager {
-    
-    // MARK: - HoundManager
-    
-    func initialize() {
-        _ = self
-    }
+final class TimeZoneManager: HoundManagerProtocol {
+
+    // MARK: - HoundManagerProtocol
+
+    func initialize() {}
     
     static let shared = TimeZoneManager()
 

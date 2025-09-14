@@ -9,9 +9,9 @@
 import UIKit
 import UserNotifications
 
-final class NotificationActionManager: HoundManager {
-    
-    // MARK: - HoundManager
+final class NotificationActionManager: HoundManagerProtocol {
+
+    // MARK: - HoundManagerProtocol
     
     func initialize() {
         configure()

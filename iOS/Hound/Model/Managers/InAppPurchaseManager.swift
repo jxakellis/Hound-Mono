@@ -11,9 +11,9 @@ import KeychainSwift
 import Security
 import StoreKit
 
-final class InAppPurchaseManager: HoundManager {
+final class InAppPurchaseManager: HoundManagerProtocol {
     
-    // MARK: - HoundManager
+    // MARK: - HoundManagerProtocol
     
     /// Initialized InternalInAppPurchaseManager.shared. This creates the InternalInAppPurchaseManager() object, and this in turn sets that object as a observer for the PaymentQueue and as a observer for the price increase consent
     func initialize() {
@@ -27,7 +27,6 @@ final class InAppPurchaseManager: HoundManager {
 
     private init() {}
     
-
     /// When you increase the price of a subscription, the system asks your delegate’s function paymentQueueShouldShowPriceConsent() whether to immediately display the price consent sheet, or to delay displaying the sheet until later. For example, you may want to delay showing the sheet if it would interrupt a multistep user interaction, such as setting up a user account. Return false in paymentQueueShouldShowPriceConsent() to prevent the dialog from displaying immediately. To show the price consent sheet after a delay, call showPriceConsentIfNeeded(), which shows the sheet only if the user hasn’t responded to the price increase notifications.
     func showPriceConsentIfNeeded() {
         InternalInAppPurchaseManager.shared.showPriceConsentIfNeeded()
