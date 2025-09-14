@@ -140,6 +140,16 @@ final class SettingsGenerationVC: HoundScrollViewController {
             make.top.equalTo(containerView.snp.top)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
         }
+        
+        generateLogsButton.snp.makeConstraints { make in
+            make.height.equalTo(containerView.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
+        
+        replaceWithScreenshotButton.snp.makeConstraints { make in
+            make.height.equalTo(containerView.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
 
         buttonStack.snp.makeConstraints { make in
             make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
