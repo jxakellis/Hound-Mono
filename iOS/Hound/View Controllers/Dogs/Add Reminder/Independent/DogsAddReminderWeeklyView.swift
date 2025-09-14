@@ -94,16 +94,22 @@ final class DogsAddReminderWeeklyView: HoundView {
         guard let senderButton = sender as? HoundButton else { return }
 
         senderButton.isUserInteractionEnabled = false
-        UIView.animate(withDuration: Constant.Visual.Animation.selectSingleElement) {
-            if senderButton.tag == Constant.Visual.ViewTag.weekdayEnabled {
-                self.disableWeekdayButton(senderButton)
+        UIView.transition(
+            with: senderButton,
+            duration: Constant.Visual.Animation.selectSingleElement,
+            options: .transitionCrossDissolve,
+            animations: {
+                if senderButton.tag == Constant.Visual.ViewTag.weekdayEnabled {
+                    self.disableWeekdayButton(senderButton)
+                }
+                else {
+                    self.enabledWeekdayButton(senderButton)
+                }
+            },
+            completion: { _ in
+                senderButton.isUserInteractionEnabled = true
             }
-            else {
-                self.enabledWeekdayButton(senderButton)
-            }
-        } completion: { _ in
-            senderButton.isUserInteractionEnabled = true
-        }
+        )
 
         if !currentWeekdays.isEmpty {
             weekdayStack.errorMessage = nil

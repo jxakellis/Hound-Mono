@@ -70,13 +70,19 @@ final class SettingsSubscriptionCancelReasonTVC: HoundTableViewCell {
 
         delegate?.didSetCustomIsSelected(cell: self, isCustomSelected: isCustomSelected)
 
-        UIView.animate(withDuration: animated ? Constant.Visual.Animation.selectSingleElement : 0.0) {
-            self.checkmarkButton.isHidden = !self.isCustomSelected
+        let duration = animated ? Constant.Visual.Animation.selectSingleElement : 0.0
+        UIView.transition(
+            with: containerView,
+            duration: duration,
+            options: .transitionCrossDissolve,
+            animations: {
+                self.checkmarkButton.isHidden = !self.isCustomSelected
 
-            self.containerView.applyStyle(self.isCustomSelected ? .borderGreenSelection : .borderLabel)
+                self.containerView.applyStyle(self.isCustomSelected ? .borderGreenSelection : .borderLabel)
 
-            self.cancellationReasonLabel.text = self.cancellationReason?.readableValue ?? Constant.Visual.Text.unknownText
-        }
+                self.cancellationReasonLabel.text = self.cancellationReason?.readableValue ?? Constant.Visual.Text.unknownText
+            }
+        )
     }
 
     // MARK: - Setup Elements

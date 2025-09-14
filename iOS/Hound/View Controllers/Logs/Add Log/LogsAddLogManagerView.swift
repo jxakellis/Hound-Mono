@@ -1242,7 +1242,13 @@ final class LogsAddLogManagerView: HoundView,
 
         let logUnitIsHidden = selectedLogAction != nil && (selectedLogAction?.associatedLogUnitTypes.isEmpty ?? true)
         if logUnitStack.isHidden != logUnitIsHidden {
-            logUnitStack.isHidden = logUnitIsHidden
+            UIView.transition(
+                with: logUnitStack,
+                duration: Constant.Visual.Animation.showOrHideSingleElement,
+                options: [.transitionCrossDissolve, .showHideTransitionViews]
+            ) {
+                self.logUnitStack.isHidden = logUnitIsHidden
+            }
             remakeLogUnitConstraints()
         }
 

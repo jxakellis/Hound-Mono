@@ -114,12 +114,18 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
         // this must come first as savePercentLabel.text changes
         setupPriceLabels()
 
-        UIView.animate(withDuration: animated ? Constant.Visual.Animation.selectSingleElement : 0.0) {
-            self.checkmarkImageView.isHidden = !self.isCustomSelected
-            self.savePercentLabel.isHidden = !self.isCustomSelected && self.savePercentLabel.text != nil
+        let duration = animated ? Constant.Visual.Animation.selectSingleElement : 0.0
+        UIView.transition(
+            with: contentView,
+            duration: duration,
+            options: .transitionCrossDissolve,
+            animations: {
+                self.checkmarkImageView.isHidden = !self.isCustomSelected
+                self.savePercentLabel.isHidden = !self.isCustomSelected && self.savePercentLabel.text != nil
 
-            self.containerView.applyStyle(self.isCustomSelected ? .borderGreenSelection : .borderLabel)
-        }
+                self.containerView.applyStyle(self.isCustomSelected ? .borderGreenSelection : .borderLabel)
+            }
+        )
     }
 
     /// Attempts to set the attributedText for totalPriceLabel and monthlyPriceLabel given the current product, productFullPrice, and isCustomSelected

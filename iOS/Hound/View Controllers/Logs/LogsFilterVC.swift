@@ -379,11 +379,22 @@ class LogsFilterVC: HoundScrollViewController,
         guard timeRangeDateStack.isHidden != isHidden else { return }
         timeRangeDateStack.isHidden = isHidden
         remakeTimeRangeDateConstraints()
-        
-        UIView.animate(withDuration: isHidden ? Constant.Visual.Animation.hideMultipleElements : Constant.Visual.Animation.showMultipleElements) {
-            self.view.setNeedsLayout()
-            self.view.layoutIfNeeded()
-        }
+
+        let duration = isHidden
+            ? Constant.Visual.Animation.hideMultipleElements
+            : Constant.Visual.Animation.showMultipleElements
+        UIView.animate(
+            withDuration: duration,
+            delay: 0,
+            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+            options: .curveEaseInOut,
+            animations: {
+                self.view.setNeedsLayout()
+                self.view.layoutIfNeeded()
+            },
+            completion: nil
+        )
     }
     
     private func updateFilterDogText() {

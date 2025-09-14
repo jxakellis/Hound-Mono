@@ -187,10 +187,18 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
             self.delegate?.didUpdateReminderCount()
 
             self.tableView.deleteSections([indexPath.section], with: .fade)
-            UIView.animate(withDuration: Constant.Visual.Animation.moveMultipleElements) {
-                self.setNeedsLayout()
-                self.layoutIfNeeded()
-            }
+            UIView.animate(
+                withDuration: Constant.Visual.Animation.moveMultipleElements,
+                delay: 0,
+                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                options: .curveEaseInOut,
+                animations: {
+                    self.setNeedsLayout()
+                    self.layoutIfNeeded()
+                },
+                completion: nil
+            )
         }
         let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         removeReminderConfirmation.addAction(removeAlertAction)

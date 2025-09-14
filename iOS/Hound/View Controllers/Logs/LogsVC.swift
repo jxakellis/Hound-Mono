@@ -130,30 +130,38 @@ final class LogsVC: HoundViewController,
     /// Pass updated filter to the logs table view controller
     func didUpdateLogsFilter(logsFilter: LogsFilter) {
         logsTableViewController.logsFilter = logsFilter
-        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
-            // Short-lived animation; capturing self strongly is safe
-            self.filterLogsButton.badgeVisible = logsFilter.hasActiveFilter
-            self.filterLogsButton.badgeValue = logsFilter.numActiveFilters
-            self.updateResetFilterAndSortButton()
-        }
+        UIView.transition(
+            with: filterLogsButton,
+            duration: Constant.Visual.Animation.showOrHideSingleElement,
+            options: .transitionCrossDissolve,
+            animations: {
+                self.filterLogsButton.badgeVisible = logsFilter.hasActiveFilter
+                self.filterLogsButton.badgeValue = logsFilter.numActiveFilters
+                self.updateResetFilterAndSortButton()
+            }
+        )
     }
     
     // MARK: - LogsSortDelegate
     
     func didUpdateLogsSort(logsSort: LogsSort) {
         logsTableViewController.logsSort = logsSort
-        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
-            // Short-lived animation; strong capture avoids unnecessary optionals
-            if logsSort.sortDirection == .descending {
-                self.sortLogsButton.imageView?.transform = .identity
+        UIView.transition(
+            with: sortLogsButton,
+            duration: Constant.Visual.Animation.showOrHideSingleElement,
+            options: .transitionCrossDissolve,
+            animations: {
+                if logsSort.sortDirection == .descending {
+                    self.sortLogsButton.imageView?.transform = .identity
+                }
+                else {
+                    self.sortLogsButton.imageView?.transform = CGAffineTransform(rotationAngle: .pi)
+                }
+
+                self.sortLogsButton.badgeVisible = logsSort.hasActiveSort
+                self.updateResetFilterAndSortButton()
             }
-            else {
-                self.sortLogsButton.imageView?.transform = CGAffineTransform(rotationAngle: .pi)
-            }
-            
-            self.sortLogsButton.badgeVisible = logsSort.hasActiveSort
-            self.updateResetFilterAndSortButton()
-        }
+        )
     }
     
     // MARK: - Elements

@@ -239,7 +239,6 @@
 		A2C2952E2E13A869008F1054 /* HoundScrollViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C2952D2E13A865008F1054 /* HoundScrollViewController.swift */; };
 		A2C295302E161CC8008F1054 /* HoundStackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C2952F2E161CC5008F1054 /* HoundStackView.swift */; };
 		A2CCA99728826B3100DB92F0 /* FamilyUpgradeIntroductionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2CCA99628826B3100DB92F0 /* FamilyUpgradeIntroductionVC.swift */; };
-		A2D04C1629731E3C00786061 /* SettingsNotifAlarmsNotificationSoundTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D04C1529731E3C00786061 /* SettingsNotifAlarmsNotificationSoundTVC.swift */; };
 		A2D7A2592B67214E00EB7D10 /* SettingsSubscriptionCancelReasonVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D7A2582B67214E00EB7D10 /* SettingsSubscriptionCancelReasonVC.swift */; };
 		A2D7A25C2B672ADD00EB7D10 /* SettingsSubscriptionCancelReasonTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D7A25B2B672ADD00EB7D10 /* SettingsSubscriptionCancelReasonTVC.swift */; };
 		A2D7A25E2B672B2C00EB7D10 /* SubscriptionCancellationReason.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D7A25D2B672B2C00EB7D10 /* SubscriptionCancellationReason.swift */; };
@@ -556,7 +555,6 @@
 		A2C2952D2E13A865008F1054 /* HoundScrollViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundScrollViewController.swift; sourceTree = "<group>"; };
 		A2C2952F2E161CC5008F1054 /* HoundStackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundStackView.swift; sourceTree = "<group>"; };
 		A2CCA99628826B3100DB92F0 /* FamilyUpgradeIntroductionVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyUpgradeIntroductionVC.swift; sourceTree = "<group>"; };
-		A2D04C1529731E3C00786061 /* SettingsNotifAlarmsNotificationSoundTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifAlarmsNotificationSoundTVC.swift; sourceTree = "<group>"; };
 		A2D7A2582B67214E00EB7D10 /* SettingsSubscriptionCancelReasonVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSubscriptionCancelReasonVC.swift; sourceTree = "<group>"; };
 		A2D7A25B2B672ADD00EB7D10 /* SettingsSubscriptionCancelReasonTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSubscriptionCancelReasonTVC.swift; sourceTree = "<group>"; };
 		A2D7A25D2B672B2C00EB7D10 /* SubscriptionCancellationReason.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionCancellationReason.swift; sourceTree = "<group>"; };
@@ -938,9 +936,9 @@
 			isa = PBXGroup;
 			children = (
 				A2588BA829308AAF00B0ACB2 /* SettingsNotifsAlarmsLoudNotificationsTVC.swift */,
+				A2588BAC29308AD100B0ACB2 /* SettingsNotifsAlarmsNotificationSoundsTVC.swift */,
 				A2588BAA29308AC200B0ACB2 /* SettingsNotifsAlarmsSnoozeLengthTVC.swift */,
 				A2588B9829306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift */,
-				A28E59B62DF381060069E687 /* Notification Sound(s) */,
 			);
 			path = "Alarms Page";
 			sourceTree = "<group>";
@@ -1146,15 +1144,6 @@
 				A2EA864C28E22176009148EC /* Constant */,
 			);
 			path = Enums;
-			sourceTree = "<group>";
-		};
-		A28E59B62DF381060069E687 /* Notification Sound(s) */ = {
-			isa = PBXGroup;
-			children = (
-				A2D04C1529731E3C00786061 /* SettingsNotifAlarmsNotificationSoundTVC.swift */,
-				A2588BAC29308AD100B0ACB2 /* SettingsNotifsAlarmsNotificationSoundsTVC.swift */,
-			);
-			path = "Notification Sound(s)";
 			sourceTree = "<group>";
 		};
 		A29390762608491100879C79 /* Reminder */ = {
@@ -1948,7 +1937,6 @@
 				A29C985427CE724300B9C8E4 /* RemindersRequest.swift in Sources */,
 				A290F38A25D4B10400429C9D /* ShowBonusInformationManager.swift in Sources */,
 				A2588B9729306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift in Sources */,
-				A2D04C1629731E3C00786061 /* SettingsNotifAlarmsNotificationSoundTVC.swift in Sources */,
 				A25820B22E726E7F0019D3C8 /* DogsAddDogContactTVC.swift in Sources */,
 				A207F7A0280610D6003248E8 /* DogIconManager.swift in Sources */,
 				A28E59B32DF37CE40069E687 /* SettingsNotifsCategoriesTVC.swift in Sources */,
