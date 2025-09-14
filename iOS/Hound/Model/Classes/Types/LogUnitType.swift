@@ -9,6 +9,9 @@
 import UIKit
 
 final class LogUnitType: NSObject, Comparable, NSCoding {
+    private enum DisplayConstant {
+        static let minimumDisplayableLogUnits = 0.01
+    }
     // MARK: - Comparable
 
     static func < (lhs: LogUnitType, rhs: LogUnitType) -> Bool {
@@ -162,8 +165,10 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
 
     /// Produces a logNumberOfLogUnits that is more readable to the user. We accomplish this by rounding the double to two decimal places. Additionally, the decimal separator is varied based on locale (e.g. period in U.S.)
     static func readableRoundedNumUnits(logNumberOfLogUnits: Double?) -> String? {
-        guard let logNumberOfLogUnits = logNumberOfLogUnits, logNumberOfLogUnits >= 0.01 else {
-            // If logNumberOfLogUnits isn't greater than 0.01, we have nothing to display, return nil
+        guard let logNumberOfLogUnits = logNumberOfLogUnits,
+              logNumberOfLogUnits == 0.0 ||
+              logNumberOfLogUnits >= DisplayConstant.minimumDisplayableLogUnits else {
+            // Values between zero and the minimum display threshold are too small to show
             return nil
         }
 
@@ -186,10 +191,15 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         formatter.locale = Locale.current
         formatter.minimumFractionDigits = 0
         formatter.maximumFractionDigits = 2
-        let doubleValue = formatter.number(from: logNumberOfLogUnits)?.doubleValue
+        guard let doubleValue = formatter.number(from: logNumberOfLogUnits)?.doubleValue else {
+            return nil
+        }
 
-        // If logNumberOfLogUnits isn't greater than 0.01, we have nothing to display, return nil
-        return (doubleValue ?? 0.0) >= 0.01 ? doubleValue : nil
+        if doubleValue == 0.0 || doubleValue >= DisplayConstant.minimumDisplayableLogUnits {
+            return doubleValue
+        }
+        // Values between zero and the minimum display threshold are considered nil
+        return nil
     }
 
     /// Produces a logUnitType that is more readable to the user. We accomplish this by changing the plurality of a log unit if needed : "cup" -> "cups" (changed needed if numberOfUnits != 1); "g" -> "g" (no change needed ever).
@@ -210,8 +220,9 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         let pluralReadableValueNoNumUnits = convertedLogUnit.pluralReadableValueNoNumUnits(logNumberOfLogUnits: convertedLogNumberOfLogUnits)
         let readableNumUnits = LogUnitType.readableRoundedNumUnits(logNumberOfLogUnits: convertedLogNumberOfLogUnits)
 
-        guard let pluralReadableValueNoNumUnits = pluralReadableValueNoNumUnits, let readableNumUnits = readableNumUnits else {
-            // If we reach this point it likely measure that readableIndividualLogNumberOfLogUnits was < 0.01, which would wouldn't be displayed, so nil was returned
+        guard let pluralReadableValueNoNumUnits = pluralReadableValueNoNumUnits,
+              let readableNumUnits = readableNumUnits else {
+            // If we reach this point readableNumUnits was below the display threshold
             return nil
         }
 
