@@ -310,8 +310,14 @@ final class DogsTableVC: HoundTableViewController {
                     if numReminders > 1 && indexPath.row == numReminders {
                         // there is a reminder above its its the new bottom, so it needs its corners rounded
                         let aboveReminderCell = self.tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
-                        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
-                            aboveReminderCell?.containerView.roundCorners(setCorners: .bottom)
+                        if let aboveReminderCell = aboveReminderCell {
+                            UIView.transition(
+                                with: aboveReminderCell.containerView,
+                                duration: Constant.Visual.Animation.showOrHideSingleElement,
+                                options: [.transitionCrossDissolve, .curveEaseInOut]
+                            ) {
+                                aboveReminderCell.containerView.roundCorners(setCorners: .bottom)
+                            }
                         }
                     }
                     dog.dogReminders.removeReminder(reminderUUID: reminder.reminderUUID)
@@ -481,8 +487,14 @@ final class DogsTableVC: HoundTableViewController {
                     if numReminders > 1, indexPath.row == numReminders {
                         // there is a reminder above its its the new bottom, so it needs its corners rounded
                         let aboveReminderCell = self.tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
-                        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
-                            aboveReminderCell?.containerView.roundCorners(setCorners: .bottom)
+                        if let aboveReminderCell = aboveReminderCell {
+                            UIView.transition(
+                                with: aboveReminderCell.containerView,
+                                duration: Constant.Visual.Animation.showOrHideSingleElement,
+                                options: [.transitionCrossDissolve, .curveEaseInOut]
+                            ) {
+                                aboveReminderCell.containerView.roundCorners(setCorners: .bottom)
+                            }
                         }
                     }
                     self.dogManager.dogs[dogSection].dogReminders.removeReminder(reminderUUID: reminderToUpdate.reminderUUID)
@@ -692,10 +704,18 @@ final class DogsTableVC: HoundTableViewController {
                     self.dogManager.removeDog(dogUUID: dog.dogUUID)
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.tableView.deleteSections([indexPath.section], with: .automatic)
-                    UIView.animate(withDuration: Constant.Visual.Animation.moveMultipleElements) {
-                        self.view.setNeedsLayout()
-                        self.view.layoutIfNeeded()
-                    }
+                    UIView.animate(
+                        withDuration: Constant.Visual.Animation.moveMultipleElements,
+                        delay: 0,
+                        usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                        initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                        options: .curveEaseInOut,
+                        animations: {
+                            self.view.setNeedsLayout()
+                            self.view.layoutIfNeeded()
+                        },
+                        completion: nil
+                    )
                 }
             }
             let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
@@ -719,8 +739,14 @@ final class DogsTableVC: HoundTableViewController {
                     if numReminders > 1 && indexPath.row == numReminders {
                         // there is a reminder above its its the new bottom, so it needs its corners rounded
                         let aboveReminderCell = tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
-                        UIView.animate(withDuration: Constant.Visual.Animation.showOrHideSingleElement) {
-                            aboveReminderCell?.containerView.roundCorners(setCorners: .bottom)
+                        if let aboveReminderCell = aboveReminderCell {
+                            UIView.transition(
+                                with: aboveReminderCell.containerView,
+                                duration: Constant.Visual.Animation.showOrHideSingleElement,
+                                options: [.transitionCrossDissolve, .curveEaseInOut]
+                            ) {
+                                aboveReminderCell.containerView.roundCorners(setCorners: .bottom)
+                            }
                         }
                     }
                     dog.dogReminders.removeReminder(reminderUUID: reminder.reminderUUID)

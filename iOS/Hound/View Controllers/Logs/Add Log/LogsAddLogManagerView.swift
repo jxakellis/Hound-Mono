@@ -1196,15 +1196,40 @@ final class LogsAddLogManagerView: HoundView,
             shouldRemakeEndConstraints = true
         }
 
-        logUnitLabel.text = selectedLogUnitType?.pluralReadableValueNoNumUnits(
+        let newLogUnitText = selectedLogUnitType?.pluralReadableValueNoNumUnits(
             logNumberOfLogUnits: LogUnitType.convertStringToDouble(
                 logNumberOfLogUnits: logNumberOfLogUnitsTextField.text
             )
         )
-        logUnitLabel.isEnabled = selectedLogAction != nil
-        logNumberOfLogUnitsTextField.isEnabled = selectedLogAction != nil
+        if logUnitLabel.text != newLogUnitText {
+            UIView.transition(
+                with: logUnitLabel,
+                duration: Constant.Visual.Animation.selectSingleElement,
+                options: .transitionCrossDissolve
+            ) {
+                self.logUnitLabel.text = newLogUnitText
+            }
+        }
+        else {
+            logUnitLabel.text = newLogUnitText
+        }
 
-        logUnitHeaderLabel.text = {
+        let shouldEnableLogUnits = selectedLogAction != nil
+        if logUnitLabel.isEnabled != shouldEnableLogUnits {
+            UIView.transition(
+                with: logUnitLabel,
+                duration: Constant.Visual.Animation.selectSingleElement,
+                options: .transitionCrossDissolve
+            ) {
+                self.logUnitLabel.isEnabled = shouldEnableLogUnits
+            }
+        }
+        else {
+            logUnitLabel.isEnabled = shouldEnableLogUnits
+        }
+        logNumberOfLogUnitsTextField.isEnabled = shouldEnableLogUnits
+
+        let newLogUnitHeaderText: String = {
             if let unit = selectedLogUnitType {
                 if unit.isUnitMass {
                     return "How much?"
@@ -1239,6 +1264,18 @@ final class LogsAddLogManagerView: HoundView,
             }
             return "How many?"
         }()
+        if logUnitHeaderLabel.text != newLogUnitHeaderText {
+            UIView.transition(
+                with: logUnitHeaderLabel,
+                duration: Constant.Visual.Animation.selectSingleElement,
+                options: .transitionCrossDissolve
+            ) {
+                self.logUnitHeaderLabel.text = newLogUnitHeaderText
+            }
+        }
+        else {
+            logUnitHeaderLabel.text = newLogUnitHeaderText
+        }
 
         let logUnitIsHidden = selectedLogAction != nil && (selectedLogAction?.associatedLogUnitTypes.isEmpty ?? true)
         if logUnitStack.isHidden != logUnitIsHidden {

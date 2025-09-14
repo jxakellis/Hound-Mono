@@ -281,10 +281,18 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
                         self.repeatableSetup()
                         self.familyMembersTableView.deleteRows(at: [indexPath], with: .automatic)
-                        UIView.animate(withDuration: Constant.Visual.Animation.moveMultipleElements) {
-                            self.view.setNeedsLayout()
-                            self.view.layoutIfNeeded()
-                        }
+                        UIView.animate(
+                            withDuration: Constant.Visual.Animation.moveMultipleElements,
+                            delay: 0,
+                            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                            options: .curveEaseInOut,
+                            animations: {
+                                self.view.setNeedsLayout()
+                                self.view.layoutIfNeeded()
+                            },
+                            completion: nil
+                        )
                     }
                 }
             }
