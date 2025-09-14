@@ -30,7 +30,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         copy.logManager = logManager.copy() as? DogLogManager ?? DogLogManager(parentDog: nil)
         copy.logManager.parentDog = copy
         copy.triggerManager = triggerManager.copy() as? DogTriggerManager ?? DogTriggerManager()
-        copy.dogContacts = dogContacts.copy() as? DogContactManager ?? DogContactManager()
+        copy.contactManager = contactManager.copy() as? DogContactManager ?? DogContactManager()
         copy.offlineModeComponents = offlineModeComponents.copy() as? OfflineModeComponents ?? OfflineModeComponents()
         
         return copy
@@ -53,7 +53,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let decodedDogReminders = aDecoder.decodeOptionalObject(of: DogReminderManager.self, forKey: Constant.Key.dogReminders.rawValue)
         let decodedDogLogs = aDecoder.decodeOptionalObject(of: DogLogManager.self, forKey: Constant.Key.dogLogs.rawValue)
         let decodedDogTriggers = aDecoder.decodeOptionalObject(of: DogTriggerManager.self, forKey: Constant.Key.dogTriggers.rawValue)
-        let decodedDogContacts = aDecoder.decodeOptionalObject(of: DogContactManager.self, forKey: Constant.Key.dogContacts.rawValue)
+        let decodedDogContacts = aDecoder.decodeOptionalObject(of: DogContactManager.self, forKey: Constant.Key.contactManager.rawValue)
         let decodedOfflineModeComponents = aDecoder.decodeOptionalObject(of: OfflineModeComponents.self, forKey: Constant.Key.offlineModeComponents.rawValue)
         self.init(
             dogId: decodedDogId,
@@ -70,7 +70,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             dogReminders: decodedDogReminders,
             dogLogs: decodedDogLogs,
             dogTriggers: decodedDogTriggers,
-            dogContacts: decodedDogContacts,
+            contactManager: decodedDogContacts,
             offlineModeComponents: decodedOfflineModeComponents
         )
     }
@@ -103,7 +103,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         if let dogNotes = dogNotes {
             aCoder.encodeRigid(dogNotes, forKey: Constant.Key.dogNotes.rawValue)
         }
-        aCoder.encodeRigid(dogContacts, forKey: Constant.Key.dogContacts.rawValue)
+        aCoder.encodeRigid(contactManager, forKey: Constant.Key.contactManager.rawValue)
         aCoder.encodeRigid(reminderManager, forKey: Constant.Key.dogReminders.rawValue)
         aCoder.encodeRigid(logManager, forKey: Constant.Key.dogLogs.rawValue)
         aCoder.encodeRigid(triggerManager, forKey: Constant.Key.dogTriggers.rawValue)
@@ -128,7 +128,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         if reminderManager != other.reminderManager { return false }
         if logManager != other.logManager { return false }
         if triggerManager != other.triggerManager { return false }
-        if dogContacts != other.dogContacts { return false }
+        if contactManager != other.contactManager { return false }
         if offlineModeComponents != other.offlineModeComponents { return false }
         return true
     }
@@ -187,7 +187,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     private(set) var triggerManager: DogTriggerManager = .init()
     
     /// DogContactManager that handles all the contacts for a dog
-    private(set) var dogContacts: DogContactManager = .init()
+    private(set) var contactManager: DogContactManager = .init()
     
     /// Components that are used to track an object to determine whether it was synced with the Hound server and whether it needs to be when the device comes back online
     private(set) var offlineModeComponents: OfflineModeComponents = .init()
@@ -203,7 +203,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         dogSex != nil ||
         !(dogMicrochip ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
         !(dogNotes ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
-        dogContacts.dogContacts.isEmpty == false
+        contactManager.dogContacts.isEmpty == false
     }
     
     // MARK: - Main
@@ -223,7 +223,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         dogReminders: DogReminderManager? = nil,
         dogLogs: DogLogManager? = nil,
         dogTriggers: DogTriggerManager? = nil,
-        dogContacts: DogContactManager? = nil,
+        contactManager: DogContactManager? = nil,
         offlineModeComponents: OfflineModeComponents? = nil
     ) {
         super.init()
@@ -243,7 +243,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         self.logManager = dogLogs ?? self.logManager
         self.logManager.parentDog = self
         self.triggerManager = dogTriggers ?? self.triggerManager
-        self.dogContacts = dogContacts ?? self.dogContacts
+        self.contactManager = contactManager ?? self.contactManager
         self.offlineModeComponents = offlineModeComponents ?? self.offlineModeComponents
     }
     
@@ -318,12 +318,12 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             return DogTriggerManager(fromBody: triggerBodies, toOverride: toOverride?.triggerManager)
         }() ?? toOverride?.triggerManager
         
-        let dogContacts: DogContactManager? = {
-            guard let contactBodies = fromBody[Constant.Key.dogContacts.rawValue] as? [JSONResponseBody] else {
+        let contactManager: DogContactManager? = {
+            guard let contactBodies = fromBody[Constant.Key.contactManager.rawValue] as? [JSONResponseBody] else {
                 return nil
             }
-            return DogContactManager(fromBody: contactBodies, toOverride: toOverride?.dogContacts)
-        }() ?? toOverride?.dogContacts
+            return DogContactManager(fromBody: contactBodies, toOverride: toOverride?.contactManager)
+        }() ?? toOverride?.contactManager
         
         self.init(
             dogId: dogId,
@@ -340,7 +340,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             dogReminders: dogReminders,
             dogLogs: dogLogs,
             dogTriggers: dogTriggers,
-            dogContacts: dogContacts,
+            contactManager: contactManager,
             // Verified that the update from the server happened more recently than our local changes, so no need to offline sync anymore
             offlineModeComponents: nil
         )

@@ -146,7 +146,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 return true
             }
 
-            for contact in dog.dogContacts.dogContacts where contact.offlineModeComponents.needsSyncedWithHoundServer == true {
+            for contact in dog.contactManager.dogContacts where contact.offlineModeComponents.needsSyncedWithHoundServer == true {
                 return true
             }
 
@@ -595,7 +595,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 if let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     var didUpdate = false
-                    for uuid in contactUUIDs where dog.dogContacts.removeContact(contactUUID: uuid) {
+                    for uuid in contactUUIDs where dog.contactManager.removeContact(contactUUID: uuid) {
                         didUpdate = true
                     }
                     if didUpdate {
@@ -658,8 +658,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                         if createdDog.triggerManager !== existingDog.triggerManager {
                             createdDog.triggerManager.addTriggers(dogTriggers: existingDog.triggerManager.dogTriggers)
                         }
-                        if createdDog.dogContacts !== existingDog.dogContacts {
-                            createdDog.dogContacts.addContacts(contacts: existingDog.dogContacts.dogContacts)
+                        if createdDog.contactManager !== existingDog.contactManager {
+                            createdDog.contactManager.addContacts(contacts: existingDog.contactManager.dogContacts)
                         }
                     }
                     globalDogManager.addDog(dog: createdDog)
@@ -700,8 +700,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     if updatedDog.triggerManager !== existingDog.triggerManager {
                         updatedDog.triggerManager.addTriggers(dogTriggers: existingDog.triggerManager.dogTriggers)
                     }
-                    if updatedDog.dogContacts !== existingDog.dogContacts {
-                        updatedDog.dogContacts.addContacts(contacts: existingDog.dogContacts.dogContacts)
+                    if updatedDog.contactManager !== existingDog.contactManager {
+                        updatedDog.contactManager.addContacts(contacts: existingDog.contactManager.dogContacts)
                     }
                 }
                 globalDogManager.addDog(dog: updatedDog)
@@ -951,7 +951,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 if responseStatus == .successResponse,
                    let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
-                    dog.dogContacts.addContacts(contacts: createdContacts)
+                    dog.contactManager.addContacts(contacts: createdContacts)
                     self.delegate?.didUpdateDogManager(
                         sender: Sender(source: self, lastLocation: self),
                         dogManager: globalDogManager
@@ -980,7 +980,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 if responseStatus == .successResponse,
                    let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
-                    dog.dogContacts.addContacts(contacts: updatedContacts)
+                    dog.contactManager.addContacts(contacts: updatedContacts)
                     self.delegate?.didUpdateDogManager(
                         sender: Sender(source: self, lastLocation: self),
                         dogManager: globalDogManager

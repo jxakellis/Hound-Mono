@@ -35,8 +35,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     private(set) var initialContactManager: DogContactManager = .init()
 
     var didUpdateInitialValues: Bool {
-        if initialContacts.dogContacts.count != dogContacts.dogContacts.count { return true }
-        for contact in initialContacts.dogContacts where dogContacts.dogContacts.first(where: { $0.contactUUID == contact.contactUUID && $0 == contact }) == nil {
+        if initialContacts.contactManager.count != contactManager.dogContacts.count { return true }
+        for contact in initialContacts.contactManager where contactManager.dogContacts.first(where: { $0.contactUUID == contact.contactUUID && $0 == contact }) == nil {
             return true
         }
         return false
@@ -44,29 +44,29 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
 
     // MARK: - Setup
 
-    func setup(delegate: DogsAddDogContactViewDelegate, dogContacts: DogContactManager?) {
+    func setup(delegate: DogsAddDogContactViewDelegate, contactManager: DogContactManager?) {
         self.delegate = delegate
-        self.dogContacts = (dogContacts?.copy() as? DogContactManager) ?? DogContactManager()
-        initialContacts = (dogContacts?.copy() as? DogContactManager) ?? DogContactManager()
+        self.contactManager = (contactManager?.copy() as? DogContactManager) ?? DogContactManager()
+        initialContacts = (contactManager?.copy() as? DogContactManager) ?? DogContactManager()
         tableView.reloadData()
     }
 
     // MARK: - Functions
 
     func didAddContact(contact: DogContact) {
-        dogContacts.addContact(contact: contact)
+        contactManager.addContact(contact: contact)
         tableView.reloadData()
         delegate?.didUpdateContactCount()
     }
 
     func didUpdateContact(contact: DogContact) {
-        dogContacts.addContact(contact: contact)
+        contactManager.addContact(contact: contact)
         tableView.reloadData()
         delegate?.didUpdateContactCount()
     }
 
     func didRemoveContact(contactUUID: UUID) {
-        dogContacts.removeContact(contactUUID: contactUUID)
+        contactManager.removeContact(contactUUID: contactUUID)
         tableView.reloadData()
         delegate?.didUpdateContactCount()
     }
@@ -97,7 +97,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         let cell = tableView.dequeueReusableCell(withIdentifier: DogsAddDogContactTypeTVC.reuseIdentifier, for: indexPath)
         if let casted = cell as? DogsAddDogContactTypeTVC {
             let type = GlobalTypes.shared.dogContactTypes[indexPath.section]
-            let count = dogContacts.dogContacts.count(where: { $0.contactTypeId == type.contactTypeId })
+            let count = contactManager.dogContacts.count(where: { $0.contactTypeId == type.contactTypeId })
             casted.setup(contactType: type, count: count)
             casted.containerView.roundCorners(setCorners: .all)
         }
@@ -106,7 +106,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let type = GlobalTypes.shared.dogContactTypes[indexPath.section]
-        let contacts = dogContacts.dogContacts.filter { $0.contactTypeId == type.contactTypeId }
+        let contacts = contactManager.dogContacts.filter { $0.contactTypeId == type.contactTypeId }
         delegate?.shouldOpenContactType(contactType: type, contacts: contacts)
     }
 

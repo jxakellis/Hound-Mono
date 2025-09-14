@@ -66,6 +66,8 @@
 		A23DB63627CDBE2C00A3F470 /* DogsRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A23DB63527CDBE2C00A3F470 /* DogsRequest.swift */; };
 		A23F6B6B2864B72300D08841 /* TransactionsRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A23F6B6A2864B72300D08841 /* TransactionsRequest.swift */; };
 		A240BCA52884565E00838606 /* DevelopmentConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A240BCA42884565E00838606 /* DevelopmentConstant.swift */; };
+		A24356DD2E774CD000041EDF /* Info-Debug.plist in Resources */ = {isa = PBXBuildFile; fileRef = A24356DB2E774CD000041EDF /* Info-Debug.plist */; };
+		A24356DE2E774CD000041EDF /* Info-Release.plist in Resources */ = {isa = PBXBuildFile; fileRef = A24356DC2E774CD000041EDF /* Info-Release.plist */; };
 		A245FD8C2E5113DD00D98900 /* LatestAppVersionRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A245FD8B2E5113D800D98900 /* LatestAppVersionRequest.swift */; };
 		A245FD8E2E514A4A00D98900 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A245FD8D2E514A4800D98900 /* AuthManager.swift */; };
 		A245FD902E514E1800D98900 /* AuthRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A245FD8F2E514E1500D98900 /* AuthRequest.swift */; };
@@ -402,6 +404,8 @@
 		A240BCA42884565E00838606 /* DevelopmentConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevelopmentConstant.swift; sourceTree = "<group>"; };
 		A24356C12E77401900041EDF /* HoundDebug.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HoundDebug.entitlements; sourceTree = "<group>"; };
 		A24356C22E77401900041EDF /* HoundRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HoundRelease.entitlements; sourceTree = "<group>"; };
+		A24356DB2E774CD000041EDF /* Info-Debug.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-Debug.plist"; sourceTree = "<group>"; };
+		A24356DC2E774CD000041EDF /* Info-Release.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-Release.plist"; sourceTree = "<group>"; };
 		A245FD8B2E5113D800D98900 /* LatestAppVersionRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatestAppVersionRequest.swift; sourceTree = "<group>"; };
 		A245FD8D2E514A4800D98900 /* AuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthManager.swift; sourceTree = "<group>"; };
 		A245FD8F2E514E1500D98900 /* AuthRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRequest.swift; sourceTree = "<group>"; };
@@ -1386,6 +1390,8 @@
 		A2E66C9925534A880068CCA6 /* Hound */ = {
 			isa = PBXGroup;
 			children = (
+				A24356DB2E774CD000041EDF /* Info-Debug.plist */,
+				A24356DC2E774CD000041EDF /* Info-Release.plist */,
 				A24356C12E77401900041EDF /* HoundDebug.entitlements */,
 				A24356C22E77401900041EDF /* HoundRelease.entitlements */,
 				A2AB6C1D2E0269DE004EE121 /* TODO.md */,
@@ -1681,6 +1687,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A24356DD2E774CD000041EDF /* Info-Debug.plist in Resources */,
+				A24356DE2E774CD000041EDF /* Info-Release.plist in Resources */,
 				A245FD9C2E5256C900D98900 /* silk.mp3 in Resources */,
 				A245FD9D2E5256C900D98900 /* stargaze.mp3 in Resources */,
 				A245FD9E2E5256C900D98900 /* twinkle.mp3 in Resources */,
@@ -2384,7 +2392,7 @@
 			baseConfigurationReference = E7B3D19811D2D739602885E4 /* Pods-Hound.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = Hound/HoundDebug.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Hound/HoundRelease.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 42100;
