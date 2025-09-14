@@ -9,8 +9,8 @@
 import Foundation
 import UIKit
 
-final class TimeZoneMonitor {
-    static let shared = TimeZoneMonitor()
+final class TimeZoneManager {
+    static let shared = TimeZoneManager()
 
     private var systemObserver: NSObjectProtocol?
     private var reloadCountdownTimer: Timer?
@@ -80,7 +80,7 @@ final class TimeZoneMonitor {
 
     func updateDeviceTimeZoneOnServer() {
         guard UserInformation.userId != nil, AuthManager.signInMethod != nil else {
-            HoundLogger.general.error("TimeZoneMonitor.updateDeviceTimeZoneOnServer: Unable to send time zone to server")
+            HoundLogger.general.error("TimeZoneManager.updateDeviceTimeZoneOnServer: Unable to send time zone to server")
             return
         }
         // device time zone is a calculated property so it already updated itself locally. just need to send to server

@@ -257,7 +257,7 @@ final class MainTabBarController: HoundTabBarController,
             let body: JSONRequestBody = [Constant.Key.userNotificationToken.rawValue: .string(token)]
             UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body) { _, _ in }
         }
-        TimeZoneMonitor.shared.updateDeviceTimeZoneOnServer()
+        TimeZoneManager.shared.updateDeviceTimeZoneOnServer()
         
     }
     

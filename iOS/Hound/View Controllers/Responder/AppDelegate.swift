@@ -27,7 +27,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         // Trigger the initialization of NetworkManager and start monitoring
         _ = NetworkManager.shared
         // Monitor changes to the system time zone
-        _ = TimeZoneMonitor.shared
+        _ = TimeZoneManager.shared
         
         UNUserNotificationCenter.current().delegate = self
         NotificationActionManager.configure()
