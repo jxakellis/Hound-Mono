@@ -5,6 +5,7 @@ root="$(cd "$(dirname "$0")" && pwd)"
 
 # Directories to scan
 hound_dir="$root/Hound"
+widgets_dir="$root/HoundWidgets"
 tests_dir="$root/HoundTests"
 
 # Ignore these directories
@@ -23,16 +24,19 @@ count_swift_files() {
 }
 
 hound_count=$(count_swift_files "$hound_dir")
+widgets_count=$(count_swift_files "$widgets_dir")
 tests_count=$(count_swift_files "$tests_dir")
-total=$((hound_count + tests_count))
+total=$((hound_count + widgets_count + tests_count))
 
-echo "Swift files in Hound/:      $hound_count"
-echo "Swift files in HoundTests/: $tests_count"
+echo "Swift files in Hound/:        $hound_count"
+echo "Swift files in HoundWidgets/: $widgets_count"
+echo "Swift files in HoundTests/:   $tests_count"
 echo "--------------------------------"
-echo "Total Swift files:           $total"
+echo "Total Swift files:             $total"
 
 # Keep Terminal open
 echo
 echo "Press return to close..."
 read
+
 

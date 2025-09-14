@@ -6,5 +6,11 @@
     <string>development</string>
     <key>com.apple.developer.activitykit</key>
     <true/>
+    <key>com.apple.developer.usernotifications.push-type</key>
+    <array>
+        <string>liveactivity</string>
+    </array>
+    <key>com.apple.developer.usernotifications.time-sensitive</key>
+    <true/>
 </dict>
 </plist>
