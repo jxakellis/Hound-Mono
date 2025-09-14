@@ -11,14 +11,23 @@ import ActivityKit
 import Foundation
 
 @available(iOS 16.1, *)
-struct HoundLiveActivityAttributes: ActivityAttributes {
-    struct ActivityContentState: Codable, Hashable {
-        let startDate: Date
+public struct HoundLiveActivityAttributes: ActivityAttributes {
+    public struct ActivityContentState: Codable, Hashable {
+        public let startDate: Date
+
+        public init(startDate: Date) {
+            self.startDate = startDate
+        }
     }
 
-    typealias ContentState = ActivityContentState
+    public typealias ContentState = ActivityContentState
 
-    let logActionTypeId: Int
-    let logActionTypeName: String
+    public let logActionTypeId: Int
+    public let logActionTypeName: String
+
+    public init(logActionTypeId: Int, logActionTypeName: String) {
+        self.logActionTypeId = logActionTypeId
+        self.logActionTypeName = logActionTypeName
+    }
 }
 #endif
