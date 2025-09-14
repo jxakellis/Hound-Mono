@@ -130,4 +130,20 @@ extension UIView {
             )
         }
     }
+
+    /// Returns true if self or any ancestor stack view is hidden.
+    /// The search stops once a non-stack superview is encountered.
+    func isHiddenInStackHierarchy() -> Bool {
+        if isHidden {
+            return true
+        }
+        var parent = superview
+        while let stack = parent as? UIStackView {
+            if stack.isHidden {
+                return true
+            }
+            parent = stack.superview
+        }
+        return false
+    }
 }
