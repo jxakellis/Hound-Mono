@@ -164,6 +164,8 @@ public enum VisualConstant {
         /// Duration after selecting a ui element. For example: toggling weekday(s) for a weekly reminder or setCustomSelected for a drop down table view cell
         static let selectSingleElement = 0.125
         static let showOrHideSingleElement = 0.15
+        /// Fraction of alert animation used for the initial fade
+        static let alertFadeFraction = 0.3
         /// Default damping ratio for subtle spring animations
         static let defaultSpringDamping = 0.85
         /// Default initial velocity for subtle spring animations

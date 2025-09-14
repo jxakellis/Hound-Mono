@@ -360,30 +360,40 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
                 return
             }
 
+            
             let container = transitionContext.containerView
             if isPresenting {
                 view.alpha = 0.0
+                view.transform = CGAffineTransform(scaleX: 1.1, y: 1.1)
                 container.addSubview(view)
             }
 
             let duration = transitionDuration(using: transitionContext)
-            if isPresenting {
-                view.transform = CGAffineTransform(scaleX: 1.05, y: 1.05)
-            }
-            let animator = UIViewPropertyAnimator(
+
+            let transformAnimator = UIViewPropertyAnimator(
                 duration: duration,
                 dampingRatio: Constant.Visual.Animation.defaultSpringDamping
             ) {
-                view.alpha = self.isPresenting ? 1.0 : 0.0
                 view.transform = self.isPresenting ? .identity : CGAffineTransform(scaleX: 0.95, y: 0.95)
             }
-            animator.addCompletion { position in
+
+            let fadeAnimator = UIViewPropertyAnimator(
+                duration: duration * Constant.Visual.Animation.alertFadeFraction,
+                curve: isPresenting ? .easeOut : .easeIn
+            ) {
+                view.alpha = self.isPresenting ? 1.0 : 0.0
+            }
+
+            transformAnimator.addCompletion { position in
                 if self.isPresenting == false {
                     view.removeFromSuperview()
                 }
                 transitionContext.completeTransition(position == .end)
             }
-            animator.startAnimation()
+
+            transformAnimator.startAnimation()
+            fadeAnimator.startAnimation()
+
         }
     }
 }
