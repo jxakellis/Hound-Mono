@@ -11,4 +11,3 @@ import Foundation
 public enum LinkConstant {
     public static let stopLiveActivity: URL = URL(string: "hound://live-activity/stop")! // swiftlint:disable:this force_unwrapping
 }
-

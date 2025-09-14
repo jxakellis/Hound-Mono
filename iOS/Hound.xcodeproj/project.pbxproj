@@ -399,6 +399,8 @@
 		A23F6B6A2864B72300D08841 /* TransactionsRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsRequest.swift; sourceTree = "<group>"; };
 		A240BCA32883A98700838606 /* Configuration.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Configuration.storekit; sourceTree = "<group>"; };
 		A240BCA42884565E00838606 /* DevelopmentConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevelopmentConstant.swift; sourceTree = "<group>"; };
+		A24356C12E77401900041EDF /* HoundDebug.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HoundDebug.entitlements; sourceTree = "<group>"; };
+		A24356C22E77401900041EDF /* HoundRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HoundRelease.entitlements; sourceTree = "<group>"; };
 		A245FD8B2E5113D800D98900 /* LatestAppVersionRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatestAppVersionRequest.swift; sourceTree = "<group>"; };
 		A245FD8D2E514A4800D98900 /* AuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthManager.swift; sourceTree = "<group>"; };
 		A245FD8F2E514E1500D98900 /* AuthRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthRequest.swift; sourceTree = "<group>"; };
@@ -1383,6 +1385,8 @@
 		A2E66C9925534A880068CCA6 /* Hound */ = {
 			isa = PBXGroup;
 			children = (
+				A24356C12E77401900041EDF /* HoundDebug.entitlements */,
+				A24356C22E77401900041EDF /* HoundRelease.entitlements */,
 				A2AB6C1D2E0269DE004EE121 /* TODO.md */,
 				A240BCA32883A98700838606 /* Configuration.storekit */,
 				A2E66CA525534A8A0068CCA6 /* Assets.xcassets */,

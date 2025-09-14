@@ -360,7 +360,6 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
                 return
             }
 
-            
             let container = transitionContext.containerView
             if isPresenting {
                 view.alpha = 0.0
