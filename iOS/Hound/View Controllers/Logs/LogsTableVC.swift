@@ -136,14 +136,19 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     func setDogManager(sender: Sender, dogManager: DogManager) {
         self.dogManager = dogManager
         logsFilter.dogManagerForDogUUIDs = dogManager
-        
+
         if sender.source is LogsTableVC || sender.source is LogTVC {
             delegate?.didUpdateDogManager(sender: Sender(source: sender, lastLocation: self), dogManager: dogManager)
         }
         if !(sender.lastLocation is LogTVC) {
-            reloadTable()
+            if viewIfLoaded?.window != nil {
+                reloadTable()
+            }
+            else {
+                tableViewDataSourceHasBeenUpdated = true
+            }
         }
-        
+
         delegate?.updateFilterLogsButton()
     }
     
@@ -166,9 +171,6 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         if tableViewDataSourceHasBeenUpdated {
             reloadTable()
             tableViewDataSourceHasBeenUpdated = false
-        }
-        else {
-            reloadTable()
         }
     }
     
