@@ -56,11 +56,11 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.set(versionsRaw, forKey: Constant.Key.localAppVersionsWithReleaseNotesShown.rawValue)
         let outdatedBannerVersionsRaw = LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown.map { $0.rawValue }
         UserDefaults.standard.set(outdatedBannerVersionsRaw, forKey: Constant.Key.localAppVersionsWithOutdatedAppVersionBannerShown.rawValue)
-        UserDefaults.standard.set(Array(LocalConfiguration.localShownInfoBubbleIdentifiers), forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
+        persistLocalShownInfoBubbleIdentifiers()
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedHoundIntroductionViewController, forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedRemindersIntroductionViewController, forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController, forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
-        UserDefaults.standard.set(LocalConfiguration.latestAppVersion, forKey: Constant.Key.latestAppVersion.rawValue)
+        persistLatestAppVersion()
 
         // Don't persist value. This is purposefully reset everytime the app reopens
         LocalConfiguration.localDateWhenAppLastEnteredBackground = Date()
@@ -440,9 +440,17 @@ final class LocalConfiguration: UserDefaultPersistable {
 
     /// Identifiers of info bubbles already shown to the user so they are not repeated
     static var localShownInfoBubbleIdentifiers: Set<String> = []
+    /// Persist shown info bubble identifiers immediately so hints are not repeated if the app exits unexpectedly.
+    static func persistLocalShownInfoBubbleIdentifiers() {
+        UserDefaults.standard.set(Array(LocalConfiguration.localShownInfoBubbleIdentifiers), forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
+    }
 
     /// The latest app version according to the server. Used to determine if the installed app is outdated.
     static var latestAppVersion: String?
+    /// Persist latest app version once retrieved from the server for future comparisons.
+    static func persistLatestAppVersion() {
+        UserDefaults.standard.set(LocalConfiguration.latestAppVersion, forKey: Constant.Key.latestAppVersion.rawValue)
+    }
 
     // MARK: Dev Tools
 

@@ -95,11 +95,10 @@ final class InfoBubbleManager {
     static func hasShown(_ id: Identifier) -> Bool {
         LocalConfiguration.localShownInfoBubbleIdentifiers.contains(id.key)
     }
-    
+
     private static func markShown(_ id: Identifier) {
         LocalConfiguration.localShownInfoBubbleIdentifiers.insert(id.key)
-        let array = Array(LocalConfiguration.localShownInfoBubbleIdentifiers)
-        UserDefaults.standard.set(array, forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
+        LocalConfiguration.persistLocalShownInfoBubbleIdentifiers()
     }
     
     /// Show an info bubble if the identifier has not been displayed before.

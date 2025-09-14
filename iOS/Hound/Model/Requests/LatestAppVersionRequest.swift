@@ -32,7 +32,7 @@ enum LatestAppVersionRequest {
                 if case let .success(_, data)? = result.envelope,
                    let version = data.toJSONResponseBody[Constant.Key.latestAppVersion.rawValue].decodeAsString() {
                     LocalConfiguration.latestAppVersion = version
-                    UserDefaults.standard.set(version, forKey: Constant.Key.latestAppVersion.rawValue)
+                    LocalConfiguration.persistLatestAppVersion()
                 }
                 else {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in LatestAppVersionRequest.get")
