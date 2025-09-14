@@ -89,7 +89,7 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
                     UIApplication.shared.open(url)
                 case .notDetermined:
                     // don't advise the user if they want to turn on notifications. we already know that the user wants to turn on notification because they just toggle a switch to turn them on
-                    NotificationPermissionsManager.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: false) { [weak self] in
+                    NotificationPermissionsManager.shared.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: false) { [weak self] in
                         // the request get notifications is complete
                         self?.synchronizeValues(animated: true)
                         self?.delegate?.didToggleIsNotificationEnabled()

@@ -180,8 +180,8 @@ final class MainTabBarController: HoundTabBarController,
         super.viewIsAppearing(animated)
         
         // Synchronize notifications, time zone, and timers on each appearance
-        NotificationPermissionsManager.synchronizeNotificationAuthorization()
-        ReminderTimingManager.initializeReminderTimers(dogManager: dogManager)
+        NotificationPermissionsManager.shared.synchronizeNotificationAuthorization()
+        ReminderTimingManager.shared.initializeReminderTimers(dogManager: dogManager)
         
         guard didSetupCustomSubviews == false else { return }
         didSetupCustomSubviews = true
@@ -197,8 +197,8 @@ final class MainTabBarController: HoundTabBarController,
             InAppPurchaseManager.shared.showPriceConsentIfNeeded()
         }
         
-        ShowBonusInformationManager.showOutdatedAppVersionBannerIfNeeded()
-        ShowBonusInformationManager.showReleaseNotesBannerIfNeeded()
+        ShowBonusInformationManager.shared.showOutdatedAppVersionBannerIfNeeded()
+        ShowBonusInformationManager.shared.showReleaseNotesBannerIfNeeded()
         
         if let token = UserConfiguration.userNotificationToken {
             let body: JSONRequestBody = [Constant.Key.userNotificationToken.rawValue: .string(token)]

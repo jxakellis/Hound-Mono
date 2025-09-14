@@ -86,7 +86,7 @@ final class RemindersIntroductionVC: HoundViewController {
         setUpRemindersButton.isEnabled = false
         maybeLaterButton.isEnabled = false
 
-        NotificationPermissionsManager.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: true) {
+        NotificationPermissionsManager.shared.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: true) {
             guard let dog = self.dogManager.dogs.first else {
                 self.dismiss(animated: true, completion: nil)
                 return
@@ -149,7 +149,7 @@ final class RemindersIntroductionVC: HoundViewController {
         setUpRemindersButton.isEnabled = false
         maybeLaterButton.isEnabled = false
 
-        NotificationPermissionsManager.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: true) {
+        NotificationPermissionsManager.shared.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: true) {
             self.dismiss(animated: true, completion: nil)
         }
     }

@@ -163,7 +163,7 @@ final class ReminderTimingManager {
             reminderTimer.timer == sender
         }) else { return }
 
-        ReminderAlarmManager.willCreateAndShowReminderAlarm(dogName: reminderTimer.dogName, dogUUID: reminderTimer.dogUUID, reminder: reminderTimer.reminder)
+        ReminderAlarmManager.shared.willCreateAndShowReminderAlarm(dogName: reminderTimer.dogName, dogUUID: reminderTimer.dogUUID, reminder: reminderTimer.reminder)
     }
 
     /// Used as a selector when constructing timer in initializeReminderTimers. It triggers when the current date passes the original reminderExecutionDate that was skipped, indicating the reminder should go back into regular, non-skipping mode. If assigning new timer, invalidates the current timer then assigns reminderDisableIsSkippingTimer to new timer.

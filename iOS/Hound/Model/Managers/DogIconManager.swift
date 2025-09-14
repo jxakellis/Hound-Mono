@@ -8,7 +8,12 @@
 
 import UIKit
 
-final class DogIconManager {
+final class DogIconManager: HoundManagerProtocol {
+
+    // MARK: - HoundManagerProtocol
+
+    func initialize() {}
+
     static let shared = DogIconManager()
 
     final class LocalDogIcon {

@@ -161,7 +161,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
                 }
             }
 
-            AudioManager.playLoudNotification()
+            AudioManager.shared.playLoudNotification()
 
             completionHandler(.newData)
             return

@@ -57,7 +57,7 @@ final class SettingsNotifsAlarmsVC: HoundViewController,
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        AudioManager.stopAudio()
+        AudioManager.shared.stopAudio()
     }
 
     // MARK: - Functions
@@ -175,8 +175,8 @@ final class SettingsNotifsAlarmsVC: HoundViewController,
 
             let selectedSound = NotificationSound.allCases[indexPath.row]
 
-            AudioManager.stopAudio()
-            AudioManager.playAudio(audioPath: "\(selectedSound.rawValue.lowercased())", numberOfLoops: 0)
+            AudioManager.shared.stopAudio()
+            AudioManager.shared.playAudio(audioPath: "\(selectedSound.rawValue.lowercased())", numberOfLoops: 0)
 
             cell.setCustomSelected(true)
 

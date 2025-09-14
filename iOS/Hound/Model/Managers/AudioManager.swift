@@ -11,27 +11,36 @@ import AVFoundation
 import MediaPlayer
 import UIKit
 
-enum AudioManager {
-    private static var sharedPlayer: AVAudioPlayer?
-    private static var shouldVibrate = false
+final class AudioManager: HoundManagerProtocol {
 
-    static var isPlaying: Bool {
+    // MARK: - HoundManagerProtocol
+
+    func initialize() {}
+
+    static let shared = AudioManager()
+
+    private var sharedPlayer: AVAudioPlayer?
+    private var shouldVibrate = false
+
+    private init() {}
+
+    var isPlaying: Bool {
         sharedPlayer?.isPlaying ?? false
     }
 
-    private static func playSound(named name: String, volume: Float, mixWithOthers: Bool, numberOfLoops: Int) {
+    private func playSound(named name: String, volume: Float, mixWithOthers: Bool, numberOfLoops: Int) {
         DispatchQueue.global().async {
             guard let url = Bundle.main.url(forResource: name, withExtension: "mp3") else { return }
             do {
-                stopAudio()
-                sharedPlayer = try AVAudioPlayer(contentsOf: url)
-                sharedPlayer?.numberOfLoops = numberOfLoops
-                sharedPlayer?.volume = volume
+                self.stopAudio()
+                self.sharedPlayer = try AVAudioPlayer(contentsOf: url)
+                self.sharedPlayer?.numberOfLoops = numberOfLoops
+                self.sharedPlayer?.volume = volume
 
                 let options: AVAudioSession.CategoryOptions = mixWithOthers ? [.mixWithOthers] : []
                 try AVAudioSession.sharedInstance().setCategory(.playback, options: options)
                 try AVAudioSession.sharedInstance().setActive(true)
-                sharedPlayer?.play()
+                self.sharedPlayer?.play()
             }
             catch {
                 HoundLogger.general.error("AudioManager.playSound: Encountered an error: \(error.localizedDescription)")
@@ -40,24 +49,24 @@ enum AudioManager {
     }
 
     // MARK: - General Audio
-    static func playAudio(audioPath: String, numberOfLoops: Int) {
+    func playAudio(audioPath: String, numberOfLoops: Int) {
         playSound(named: audioPath, volume: 1.0, mixWithOthers: true, numberOfLoops: numberOfLoops)
     }
 
-    static func stopAudio() {
+    func stopAudio() {
         DispatchQueue.global().async {
-            shouldVibrate = false
-            sharedPlayer?.stop()
+            self.shouldVibrate = false
+            self.sharedPlayer?.stop()
         }
     }
 
     // MARK: - Silent Audio
-    static func playSilenceAudio() {
+    func playSilenceAudio() {
         playSound(named: "silence", volume: 0, mixWithOthers: true, numberOfLoops: -1)
     }
 
     // MARK: - Loud Audio
-    static func playLoudNotification() {
+    func playLoudNotification() {
         guard UserConfiguration.isNotificationEnabled,
               UserConfiguration.isLoudNotificationEnabled,
               UIApplication.shared.applicationState == .background else { return }

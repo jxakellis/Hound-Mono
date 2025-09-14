@@ -8,7 +8,15 @@
 
 import UIKit
 
-enum NotificationPermissionsManager {
+final class NotificationPermissionsManager: HoundManagerProtocol {
+
+    // MARK: - HoundManagerProtocol
+
+    func initialize() {}
+
+    static let shared = NotificationPermissionsManager()
+
+    private init() {}
     /**
      If localIsNotificationAuthorized == true && isNotificationEnabled == true, invokes registerForRemoteNotifications then the completionHandler.
      If shouldAdviseUserBeforeRequestingNotifications == false && localIsNotificationAuthorized == false, invokes registerForRemoteNotifications then the completionHandler.
@@ -17,7 +25,7 @@ enum NotificationPermissionsManager {
      
      performNotificationAuthorizationRequest() uses Apple's requestAuthorization to show the classic "Turn On Notifications" message. If they say yes, then we are able to send the user notifications, if they say no, then we are unable to send the user notifications. Regardless of the result, we update LocalConfiguration and contact the Hound server.
      */
-    static func requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: Bool, completionHandler: (() -> Void)?) {
+    func requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: Bool, completionHandler: (() -> Void)?) {
         guard LocalConfiguration.localIsNotificationAuthorized == false || UserConfiguration.isNotificationEnabled == false else {
             // If localIsNotificationAuthorized == true && isNotificationEnabled == true, there is no purpose in asking the user to request notification authorization. They are already authorized and have notifications enabled. Simply, re-register for remote notifications (repeated re-registering recommended by apple; user could be unregistered for remoteNotifications).
             registerForRemoteNotificationsIfAuthorized()
@@ -65,7 +73,7 @@ enum NotificationPermissionsManager {
             
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge, .carPlay]) { isGranted, _ in
                 LocalConfiguration.localIsNotificationAuthorized = isGranted
-                registerForRemoteNotificationsIfAuthorized()
+                self.registerForRemoteNotificationsIfAuthorized()
                 
                 UserConfiguration.isNotificationEnabled = isGranted
                 UserConfiguration.isLoudNotificationEnabled = isGranted
@@ -92,7 +100,7 @@ enum NotificationPermissionsManager {
         }
     }
     
-    private static func registerForRemoteNotificationsIfAuthorized() {
+    private func registerForRemoteNotificationsIfAuthorized() {
         guard LocalConfiguration.localIsNotificationAuthorized == true else { return }
         
         DispatchQueue.main.async {
@@ -101,7 +109,7 @@ enum NotificationPermissionsManager {
     }
     
     /// Checks to see that the status of localIsNotificationAuthorized matches the status of other notification settings. If there is an imbalance in notification settings or a change has occured, then updates the local settings and server settings to fix the issue
-    static func synchronizeNotificationAuthorization() {
+    func synchronizeNotificationAuthorization() {
         let beforeUpdateIsNotificationEnabled = UserConfiguration.isNotificationEnabled
         let beforeUpdateIsLoudNotificationEnabled = UserConfiguration.isLoudNotificationEnabled
         
@@ -127,7 +135,7 @@ enum NotificationPermissionsManager {
             // Notifications are authorized
             LocalConfiguration.localIsNotificationAuthorized = true
             // Never cache device tokens in your app; instead, get them from the system when you need them. APNs issues a new device token to your app when certain events happen.
-            registerForRemoteNotificationsIfAuthorized()
+            self.registerForRemoteNotificationsIfAuthorized()
         }
         
         /// Disables localIsNotificationAuthorized and checks to make sure that the other notification settings align (making sure there is no imbalance, e.g. isNotificationEnabled == true but localIsNotificationAuthorized == false)
