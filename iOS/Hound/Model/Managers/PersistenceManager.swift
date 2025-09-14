@@ -129,7 +129,7 @@ enum PersistenceManager {
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
     }
 
-    /// Removes values stored in the keychain and UserDefaults for userId. Additionally, invokes clearStorageToRejoinFamily().
+    /// Removes values stored in the keychain and UserDefaults for userId. Ends any active live activity and invokes clearStorageToRejoinFamily().
     static func clearStorageToReloginToAccount() {
         UserInformation.reset()
         UserConfiguration.reset()
@@ -138,7 +138,7 @@ enum PersistenceManager {
         clearStorageToRejoinFamily()
     }
 
-    /// Removes values stored in the keychain and UserDefaults for localHasCompletedHoundIntroductionViewController, localHasCompletedRemindersIntroductionViewController, localHasCompletedFamilyUpgradeIntroductionViewController, previousDogManagerSynchronization, and dogManager.
+    /// Removes values stored in the keychain and UserDefaults for localHasCompletedHoundIntroductionViewController, localHasCompletedRemindersIntroductionViewController, localHasCompletedFamilyUpgradeIntroductionViewController, previousDogManagerSynchronization, and dogManager. Ends any active live activity.
     static func clearStorageToRejoinFamily() {
         FamilyInformation.reset()
         LocalConfiguration.reset()

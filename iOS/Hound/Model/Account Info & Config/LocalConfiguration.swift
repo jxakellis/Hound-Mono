@@ -328,6 +328,10 @@ final class LocalConfiguration: UserDefaultPersistable {
         LocalConfiguration.globalDogManager = nil
         UserDefaults.standard.removeObject(forKey: Constant.Key.previousDogManagerSynchronization.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.dogManager.rawValue)
+        
+        if LiveActivityManager.isActive {
+            LiveActivityManager.cancel()
+        }
 
         OfflineModeManager.reset()
     }

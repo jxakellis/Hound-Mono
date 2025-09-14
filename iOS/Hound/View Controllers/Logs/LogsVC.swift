@@ -101,7 +101,7 @@ final class LogsVC: HoundViewController,
             ?? LiveActivityManager.consumeLastCompletedSession()
         _ = LiveActivityManager.consumeLastCompletedSession()
         guard let data else {
-            HoundLogger.general.error("LogsVC.liveActivityDidStop: missing data")
+            HoundLogger.general.debug("LogsVC.liveActivityDidStop: no data")
             return
         }
         if let vc = logsAddLogViewController, vc.viewIfLoaded?.window != nil {

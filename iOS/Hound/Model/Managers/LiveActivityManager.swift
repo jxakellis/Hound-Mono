@@ -129,6 +129,28 @@ enum LiveActivityManager {
         HoundLogger.general.debug("LiveActivityManager.update: session data updated")
     }
 
+    static func cancel() {
+        guard current != nil else {
+            HoundLogger.general.error("LiveActivityManager.cancel: no active session")
+            return
+        }
+
+        #if canImport(ActivityKit)
+        if #available(iOS 16.1, *) {
+            let endingActivity = activity
+            Task {
+                await endingActivity?.end(dismissalPolicy: .immediate)
+            }
+            activity = nil
+        }
+        #endif
+
+        current = nil
+        lastCompleted = nil
+        NotificationCenter.default.post(name: didStopNotification, object: nil)
+        HoundLogger.general.debug("LiveActivityManager.cancel: activity cancelled")
+    }
+
     @discardableResult
     static func stop() -> LiveActivityData? {
         guard var data = current else {

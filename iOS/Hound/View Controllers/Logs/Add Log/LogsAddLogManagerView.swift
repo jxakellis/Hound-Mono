@@ -647,7 +647,8 @@ final class LogsAddLogManagerView: HoundView,
 
     @objc private func liveActivityDidStop(_ notification: Notification) {
         guard let data = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData else {
-            HoundLogger.general.error("LogsAddLogManagerView.liveActivityDidStop: missing data")
+            HoundLogger.general.debug("LogsAddLogManagerView.liveActivityDidStop: no data")
+            toggleLiveActivityUI(isLive: false)
             return
         }
         HoundLogger.general.debug("LogsAddLogManagerView.liveActivityDidStop: applying live activity data")
