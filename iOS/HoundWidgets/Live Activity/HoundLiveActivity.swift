@@ -11,8 +11,6 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-private let stopLiveActivityURL = URL(string: "hound://live-activity/stop")! // swiftlint:disable:this force_unwrapping
-
 @available(iOS 16.1, *)
 struct HoundLiveActivityLiveActivity: Widget {
     var body: some WidgetConfiguration {
@@ -30,7 +28,7 @@ struct HoundLiveActivityLiveActivity: Widget {
                     .monospacedDigit()
                     .font(.title)
                     .foregroundColor(.red)
-                Link(destination: stopLiveActivityURL) {
+                Link(destination: LinkConstant.stopLiveActivity) {
                     Image(systemName: "stop.fill")
                         .foregroundColor(.red)
                 }
