@@ -6,6 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 private enum ReleaseNotesDropDownTypes: String, HoundDropDownType {
@@ -14,8 +15,7 @@ private enum ReleaseNotesDropDownTypes: String, HoundDropDownType {
 
 final class ReleaseNotesVC: HoundScrollViewController,
                              HoundDropDownDataSource,
-                             HoundDropDownManagerDelegate,
-                             UIGestureRecognizerDelegate {
+                             HoundDropDownManagerDelegate {
     // MARK: - Elements
 
     private let pageHeaderView: HoundPageSheetHeaderView = {
@@ -36,13 +36,6 @@ final class ReleaseNotesVC: HoundScrollViewController,
         return label
     }()
 
-    private let versionHeaderLabel: HoundLabel = {
-        let label = HoundLabel()
-        label.text = "Version"
-        label.font = Constant.Visual.Font.secondaryHeaderLabel
-        return label
-    }()
-
     private lazy var versionLabel: HoundLabel = {
         let label = HoundLabel()
         label.applyStyle(.borderThinGray)
@@ -51,14 +44,8 @@ final class ReleaseNotesVC: HoundScrollViewController,
         label.addGestureRecognizer(
             dropDownManager.showHideDropDownGesture(identifier: .version, delegate: self)
         )
-        dropDownManager.register(identifier: .version, label: label, autoscroll: .always)
+        dropDownManager.register(identifier: .version, label: label, direction: .up, autoscroll: .always)
         return label
-    }()
-
-    private lazy var versionStack: HoundStackView = {
-        let stack = HoundStackView.inputFieldStack(versionHeaderLabel)
-        stack.addArrangedSubview(versionLabel)
-        return stack
     }()
 
     private lazy var dropDownManager = HoundDropDownManager<ReleaseNotesDropDownTypes>(
@@ -185,7 +172,7 @@ final class ReleaseNotesVC: HoundScrollViewController,
 
     // MARK: - UIGestureRecognizerDelegate
 
-    func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
+    override func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
         return true
     }
 
@@ -200,29 +187,29 @@ final class ReleaseNotesVC: HoundScrollViewController,
         super.addSubViews()
         containerView.addSubview(pageHeaderView)
         containerView.addSubview(notesLabel)
-        containerView.addSubview(versionStack)
+        containerView.addSubview(versionLabel)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
 
-        NSLayoutConstraint.activate([
-            pageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor),
-            pageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            pageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
-        ])
-
-        NSLayoutConstraint.activate([
-            notesLabel.topAnchor.constraint(equalTo: pageHeaderView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            notesLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            notesLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
-
-        NSLayoutConstraint.activate([
-            versionStack.topAnchor.constraint(equalTo: notesLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            versionStack.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            versionStack.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            versionStack.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset)
-        ])
+        pageHeaderView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
+        }
+        
+        notesLabel.snp.makeConstraints { make in
+            make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
+        
+        versionLabel.snp.makeConstraints { make in
+            make.top.equalTo(notesLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            
+            make.height.equalTo(containerView.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        }
     }
 }

@@ -6,7 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-#if canImport(ActivityKit) && !canImport(UIKit)
+#if canImport(ActivityKit)
 import ActivityKit
 import Foundation
 
