@@ -453,7 +453,7 @@ final class DogsAddTriggerManagerView: HoundView,
         initialTrigger = triggerToUpdate?.copy() as? Trigger
         
         availableLogReactions = []
-        let logs = dog?.dogLogs.dogLogs ?? []
+        let logs = dog?.logManager.dogLogs ?? []
         for type in GlobalTypes.shared.logActionTypes {
             availableLogReactions.append(
                 TriggerLogReaction(logActionTypeId: type.logActionTypeId)
@@ -476,7 +476,7 @@ final class DogsAddTriggerManagerView: HoundView,
         
         // Build available reminder results
         availableReminderResults = []
-        let reminders = dog?.dogReminders.dogReminders ?? []
+        let reminders = dog?.reminderManager.dogReminders ?? []
         for type in GlobalTypes.shared.reminderActionTypes {
             availableReminderResults.append(
                 TriggerReminderResult(reminderActionTypeId: type.reminderActionTypeId)

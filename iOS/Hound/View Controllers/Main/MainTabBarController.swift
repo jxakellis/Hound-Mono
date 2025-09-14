@@ -29,7 +29,7 @@ final class MainTabBarController: HoundTabBarController,
     // MARK: - ReminderAlarmManagerDelegate
     
     func didRemoveReminder(sender: Sender, dogUUID: UUID, reminderUUID: UUID) {
-        let dogReminders = dogManager.findDog(dogUUID: dogUUID)?.dogReminders
+        let dogReminders = dogManager.findDog(dogUUID: dogUUID)?.reminderManager
         dogReminders?.removeReminder(reminderUUID: reminderUUID)
         setDogManager(sender: sender, dogManager: dogManager)
     }
@@ -37,7 +37,7 @@ final class MainTabBarController: HoundTabBarController,
     // MARK: - ReminderAlarmManagerDelegate && ReminderTimingManagerDelegate
     
     func didAddReminder(sender: Sender, dogUUID: UUID, reminder: Reminder) {
-        dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminder(reminder: reminder)
+        dogManager.findDog(dogUUID: dogUUID)?.reminderManager.addReminder(reminder: reminder)
         setDogManager(sender: sender, dogManager: dogManager)
     }
     

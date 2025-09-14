@@ -21,7 +21,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     
     func didUpdateLogLikes(sender: Sender, dogUUID: UUID, log: Log) {
         if let dog = dogManager.findDog(dogUUID: dogUUID) {
-            dog.dogLogs.addLogs(logs: [log], invokeDogTriggers: false)
+            dog.logManager.addLogs(logs: [log], invokeDogTriggers: false)
         }
         // Ensure our local data source reflects the updated like state so that
         // when cells are reused, they display the correct heart selection.
@@ -408,7 +408,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         let (dogUUID, cachedLog) = allLogsGroupedByDate[indexPath.section][indexPath.row]
         let currentLog = dogManager
             .findDog(dogUUID: dogUUID)?
-            .dogLogs
+            .logManager
             .findLog(logUUID: cachedLog.logUUID) ?? cachedLog
         
         let isLiked: Bool
@@ -476,7 +476,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             }
             
             self.dogManager.findDog(dogUUID: dogUUID)?
-                .dogLogs.removeLog(logUUID: log.logUUID)
+                .logManager.removeLog(logUUID: log.logUUID)
             
             self.allowReloadTable = false
             self.setDogManager(
@@ -547,7 +547,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                 }
                 
                 guard let fetchedLog = fetchedLog else {
-                    self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.removeLog(logUUID: log.logUUID)
+                    self.dogManager.findDog(dogUUID: dogUUID)?.logManager.removeLog(logUUID: log.logUUID)
                     self.setDogManager(
                         sender: Sender(source: self, lastLocation: self),
                         dogManager: self.dogManager
@@ -566,7 +566,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         
         // Fetch the most up-to-date version of the log since the passed-in `log`
         // may be stale if likes were toggled without reloading the table.
-        let currentLog = dog.dogLogs.dogLogs.first(where: { $0.logUUID == log.logUUID }) ?? log
+        let currentLog = dog.logManager.dogLogs.first(where: { $0.logUUID == log.logUUID }) ?? log
         
         let alert = HoundAlertController(
             title: "\(currentLog.logActionType.convertToReadableName(customActionName: currentLog.logCustomActionName, includeMatchingEmoji: false)) for \(dog.dogName)",

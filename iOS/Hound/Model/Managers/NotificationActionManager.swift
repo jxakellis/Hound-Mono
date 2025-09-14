@@ -121,7 +121,7 @@ final class NotificationActionManager: HoundManagerProtocol {
             return
         }
 
-        let reminder = dog.dogReminders.findReminder(reminderUUID: reminderUUID)
+        let reminder = dog.reminderManager.findReminder(reminderUUID: reminderUUID)
 
         AppReadyManager.shared.performWhenReady(requireActive: false) {
             let backgroundTask: UIBackgroundTaskIdentifier =
@@ -141,7 +141,7 @@ final class NotificationActionManager: HoundManagerProtocol {
                 }
 
                 if reminder == nil {
-                    dog.dogReminders.addReminder(reminder: fetchedReminder)
+                    dog.reminderManager.addReminder(reminder: fetchedReminder)
                 }
 
                 switch action {

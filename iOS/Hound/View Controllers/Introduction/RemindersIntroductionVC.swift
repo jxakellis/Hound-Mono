@@ -110,8 +110,8 @@ final class RemindersIntroductionVC: HoundViewController {
                 // do nothing when an individual task completes
             } completedAllTasksCompletionHandler: {
                 PresentationManager.endFetchingInformationIndicator {
-                    dog.dogReminders.addReminders(reminders: createdReminders)
-                    dog.dogTriggers.addTriggers(dogTriggers: createdTriggers)
+                    dog.reminderManager.addReminders(reminders: createdReminders)
+                    dog.triggerManager.addTriggers(dogTriggers: createdTriggers)
                     self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.dismiss(animated: true, completion: nil)
                 }

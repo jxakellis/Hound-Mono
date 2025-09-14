@@ -86,7 +86,7 @@ final class DogManager: NSObject, NSCoding, NSCopying {
 
     /// Returns true if ANY the dogs present has at least 1 CREATED reminder
     var hasCreatedReminder: Bool {
-        for dog in dogs where dog.dogReminders.dogReminders.isEmpty == false {
+        for dog in dogs where dog.reminderManager.dogReminders.isEmpty == false {
             return true
         }
         return false
@@ -158,7 +158,7 @@ final class DogManager: NSObject, NSCoding, NSCopying {
                 continue
             }
 
-            let sortedLogs = dog.dogLogs.sortedDogLogs(dateType: sort.dateType, sortDirection: sort.sortDirection)
+            let sortedLogs = dog.logManager.sortedDogLogs(dateType: sort.dateType, sortDirection: sort.sortDirection)
             sequences.append((uuid: dog.dogUUID, logs: sortedLogs, index: 0))
         }
 

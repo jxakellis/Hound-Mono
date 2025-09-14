@@ -26,10 +26,10 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         copy.dogMicrochip = dogMicrochip
         copy.dogNotes = dogNotes
         copy.dogIcon = dogIcon?.copy() as? UIImage
-        copy.dogReminders = dogReminders.copy() as? DogReminderManager ?? DogReminderManager()
-        copy.dogLogs = dogLogs.copy() as? DogLogManager ?? DogLogManager(parentDog: nil)
-        copy.dogLogs.parentDog = copy
-        copy.dogTriggers = dogTriggers.copy() as? DogTriggerManager ?? DogTriggerManager()
+        copy.reminderManager = reminderManager.copy() as? DogReminderManager ?? DogReminderManager()
+        copy.logManager = logManager.copy() as? DogLogManager ?? DogLogManager(parentDog: nil)
+        copy.logManager.parentDog = copy
+        copy.triggerManager = triggerManager.copy() as? DogTriggerManager ?? DogTriggerManager()
         copy.dogContacts = dogContacts.copy() as? DogContactManager ?? DogContactManager()
         copy.offlineModeComponents = offlineModeComponents.copy() as? OfflineModeComponents ?? OfflineModeComponents()
         
@@ -104,9 +104,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             aCoder.encodeRigid(dogNotes, forKey: Constant.Key.dogNotes.rawValue)
         }
         aCoder.encodeRigid(dogContacts, forKey: Constant.Key.dogContacts.rawValue)
-        aCoder.encodeRigid(dogReminders, forKey: Constant.Key.dogReminders.rawValue)
-        aCoder.encodeRigid(dogLogs, forKey: Constant.Key.dogLogs.rawValue)
-        aCoder.encodeRigid(dogTriggers, forKey: Constant.Key.dogTriggers.rawValue)
+        aCoder.encodeRigid(reminderManager, forKey: Constant.Key.dogReminders.rawValue)
+        aCoder.encodeRigid(logManager, forKey: Constant.Key.dogLogs.rawValue)
+        aCoder.encodeRigid(triggerManager, forKey: Constant.Key.dogTriggers.rawValue)
         aCoder.encodeRigid(offlineModeComponents, forKey: Constant.Key.offlineModeComponents.rawValue)
     }
     
@@ -125,9 +125,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         if dogSex != other.dogSex { return false }
         if dogMicrochip != other.dogMicrochip { return false }
         if dogNotes != other.dogNotes { return false }
-        if dogReminders != other.dogReminders { return false }
-        if dogLogs != other.dogLogs { return false }
-        if dogTriggers != other.dogTriggers { return false }
+        if reminderManager != other.reminderManager { return false }
+        if logManager != other.logManager { return false }
+        if triggerManager != other.triggerManager { return false }
         if dogContacts != other.dogContacts { return false }
         if offlineModeComponents != other.offlineModeComponents { return false }
         return true
@@ -178,13 +178,13 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     private(set) var dogName: String = Constant.Class.Dog.defaultDogName
     
     /// DogReminderManager that handles all specified reminders for a dog, e.g. being taken to the outside every time interval or being fed.
-    private(set) var dogReminders: DogReminderManager = .init()
+    private(set) var reminderManager: DogReminderManager = .init()
     
     /// DogLogManager that handles all the logs for a dog. delegate is set to nil, as it is set in the init method
-    private(set) var dogLogs: DogLogManager = .init(parentDog: nil)
+    private(set) var logManager: DogLogManager = .init(parentDog: nil)
     
     /// DogTriggerManager that handles all the dogTriggers for a dog
-    private(set) var dogTriggers: DogTriggerManager = .init()
+    private(set) var triggerManager: DogTriggerManager = .init()
     
     /// DogContactManager that handles all the contacts for a dog
     private(set) var dogContacts: DogContactManager = .init()
@@ -239,10 +239,10 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         self.dogMicrochip = dogMicrochip ?? self.dogMicrochip
         self.dogNotes = dogNotes ?? self.dogNotes
         dogIcon = DogIconManager.shared.getIcon(dogUUID: dogUUID ?? self.dogUUID)
-        self.dogReminders = dogReminders ?? self.dogReminders
-        self.dogLogs = dogLogs ?? self.dogLogs
-        self.dogLogs.parentDog = self
-        self.dogTriggers = dogTriggers ?? self.dogTriggers
+        self.reminderManager = dogReminders ?? self.reminderManager
+        self.logManager = dogLogs ?? self.logManager
+        self.logManager.parentDog = self
+        self.triggerManager = dogTriggers ?? self.triggerManager
         self.dogContacts = dogContacts ?? self.dogContacts
         self.offlineModeComponents = offlineModeComponents ?? self.offlineModeComponents
     }
@@ -275,9 +275,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
                 dogCreatedBy: toOverride.dogCreatedBy,
                 dogLastModified: toOverride.dogLastModified,
                 dogLastModifiedBy: toOverride.dogLastModifiedBy,
-                dogReminders: toOverride.dogReminders,
-                dogLogs: toOverride.dogLogs,
-                dogTriggers: toOverride.dogTriggers,
+                dogReminders: toOverride.reminderManager,
+                dogLogs: toOverride.logManager,
+                dogTriggers: toOverride.triggerManager,
                 offlineModeComponents: toOverride.offlineModeComponents
             )
             return
@@ -298,8 +298,8 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
                 return nil
             }
             
-            return DogReminderManager(fromBody: reminderBodies, toOverride: toOverride?.dogReminders)
-        }() ?? toOverride?.dogReminders
+            return DogReminderManager(fromBody: reminderBodies, toOverride: toOverride?.reminderManager)
+        }() ?? toOverride?.reminderManager
         
         let dogLogs: DogLogManager? = {
             guard let logBodies = fromBody[Constant.Key.dogLogs.rawValue] as? [JSONResponseBody] else {
@@ -307,16 +307,16 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             }
             
             // delegate is set to nil, as it is set in the init method
-            return DogLogManager(fromBody: logBodies, toOverride: toOverride?.dogLogs, parentDog: nil)
-        }() ?? toOverride?.dogLogs
+            return DogLogManager(fromBody: logBodies, toOverride: toOverride?.logManager, parentDog: nil)
+        }() ?? toOverride?.logManager
         
         let dogTriggers: DogTriggerManager? = {
             guard let triggerBodies = fromBody[Constant.Key.dogTriggers.rawValue] as? [JSONResponseBody] else {
                 return nil
             }
             
-            return DogTriggerManager(fromBody: triggerBodies, toOverride: toOverride?.dogTriggers)
-        }() ?? toOverride?.dogTriggers
+            return DogTriggerManager(fromBody: triggerBodies, toOverride: toOverride?.triggerManager)
+        }() ?? toOverride?.triggerManager
         
         let dogContacts: DogContactManager? = {
             guard let contactBodies = fromBody[Constant.Key.dogContacts.rawValue] as? [JSONResponseBody] else {
@@ -382,7 +382,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             return nil
         }
         
-        let matchingReminders = dogReminders.dogReminders.filter { dogReminder in
+        let matchingReminders = reminderManager.dogReminders.filter { dogReminder in
             guard dogReminder.reminderIsEnabled == true else {
                 // Reminder needs to be enabled to be considered
                 return false

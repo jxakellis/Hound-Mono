@@ -297,7 +297,7 @@ final class FamilyInformation: UserDefaultPersistable {
     private static func updateRemindersForFamilyMemberChanges(addedUserIds: Set<String>, removedUserIds: Set<String>) {
         guard let dogManager = LocalConfiguration.globalDogManager else { return }
         for dog in dogManager.dogs {
-            for reminder in dog.dogReminders.dogReminders {
+            for reminder in dog.reminderManager.dogReminders {
                 var recipients = Set(reminder.reminderRecipientUserIds)
                 recipients.formUnion(addedUserIds)
                 recipients.subtract(removedUserIds)

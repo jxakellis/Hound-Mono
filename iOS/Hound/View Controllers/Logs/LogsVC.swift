@@ -287,7 +287,7 @@ final class LogsVC: HoundViewController,
     
     /// Returns true if at least one dog has at least one log
     private var familyHasAtLeastOneLog: Bool {
-        return dogManager.dogs.contains(where: { !$0.dogLogs.dogLogs.isEmpty })
+        return dogManager.dogs.contains(where: { !$0.logManager.dogLogs.isEmpty })
     }
     
     private var logsAddLogViewController: LogsAddLogVC?

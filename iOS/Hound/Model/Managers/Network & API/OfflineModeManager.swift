@@ -138,11 +138,11 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 return true
             }
             
-            for reminder in dog.dogReminders.dogReminders where reminder.offlineModeComponents.needsSyncedWithHoundServer == true {
+            for reminder in dog.reminderManager.dogReminders where reminder.offlineModeComponents.needsSyncedWithHoundServer == true {
                 return true
             }
             
-            for trigger in dog.dogTriggers.dogTriggers where trigger.offlineModeComponents.needsSyncedWithHoundServer == true {
+            for trigger in dog.triggerManager.dogTriggers where trigger.offlineModeComponents.needsSyncedWithHoundServer == true {
                 return true
             }
 
@@ -150,7 +150,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 return true
             }
 
-            for log in dog.dogLogs.dogLogs where log.offlineModeComponents.needsSyncedWithHoundServer == true {
+            for log in dog.logManager.dogLogs where log.offlineModeComponents.needsSyncedWithHoundServer == true {
                 return true
             }
         }
@@ -463,7 +463,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 if let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     var didUpdate = false
-                    for uuid in reminderUUIDs where dog.dogReminders.removeReminder(reminderUUID: uuid) {
+                    for uuid in reminderUUIDs where dog.reminderManager.removeReminder(reminderUUID: uuid) {
                         didUpdate = true
                     }
                     if didUpdate {
@@ -507,7 +507,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 if let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     var didUpdate = false
-                    for uuid in logUUIDs where dog.dogLogs.removeLog(logUUID: uuid) {
+                    for uuid in logUUIDs where dog.logManager.removeLog(logUUID: uuid) {
                         didUpdate = true
                     }
                     if didUpdate {
@@ -551,7 +551,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 if let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     var didUpdate = false
-                    for uuid in triggerUUIDs where  dog.dogTriggers.removeTrigger(triggerUUID: uuid) {
+                    for uuid in triggerUUIDs where  dog.triggerManager.removeTrigger(triggerUUID: uuid) {
                         didUpdate = true
                     }
                     if didUpdate {
@@ -649,14 +649,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     // these sub-objects back into the dog returned from the server before the
                     // global dog manager is updated.
                     if let existingDog = globalDogManager.findDog(dogUUID: createdDog.dogUUID) {
-                        if createdDog.dogReminders !== existingDog.dogReminders {
-                            createdDog.dogReminders.addReminders(reminders: existingDog.dogReminders.dogReminders)
+                        if createdDog.reminderManager !== existingDog.reminderManager {
+                            createdDog.reminderManager.addReminders(reminders: existingDog.reminderManager.dogReminders)
                         }
-                        if createdDog.dogLogs !== existingDog.dogLogs {
-                            createdDog.dogLogs.addLogs(logs: existingDog.dogLogs.dogLogs, invokeDogTriggers: false)
+                        if createdDog.logManager !== existingDog.logManager {
+                            createdDog.logManager.addLogs(logs: existingDog.logManager.dogLogs, invokeDogTriggers: false)
                         }
-                        if createdDog.dogTriggers !== existingDog.dogTriggers {
-                            createdDog.dogTriggers.addTriggers(dogTriggers: existingDog.dogTriggers.dogTriggers)
+                        if createdDog.triggerManager !== existingDog.triggerManager {
+                            createdDog.triggerManager.addTriggers(dogTriggers: existingDog.triggerManager.dogTriggers)
                         }
                         if createdDog.dogContacts !== existingDog.dogContacts {
                             createdDog.dogContacts.addContacts(contacts: existingDog.dogContacts.dogContacts)
@@ -691,14 +691,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 // these sub-objects back into the dog returned from the server before the
                 // global dog manager is updated.
                 if let existingDog = globalDogManager.findDog(dogUUID: updatedDog.dogUUID) {
-                    if updatedDog.dogReminders !== existingDog.dogReminders {
-                        updatedDog.dogReminders.addReminders(reminders: existingDog.dogReminders.dogReminders)
+                    if updatedDog.reminderManager !== existingDog.reminderManager {
+                        updatedDog.reminderManager.addReminders(reminders: existingDog.reminderManager.dogReminders)
                     }
-                    if updatedDog.dogLogs !== existingDog.dogLogs {
-                        updatedDog.dogLogs.addLogs(logs: existingDog.dogLogs.dogLogs, invokeDogTriggers: false)
+                    if updatedDog.logManager !== existingDog.logManager {
+                        updatedDog.logManager.addLogs(logs: existingDog.logManager.dogLogs, invokeDogTriggers: false)
                     }
-                    if updatedDog.dogTriggers !== existingDog.dogTriggers {
-                        updatedDog.dogTriggers.addTriggers(dogTriggers: existingDog.dogTriggers.dogTriggers)
+                    if updatedDog.triggerManager !== existingDog.triggerManager {
+                        updatedDog.triggerManager.addTriggers(dogTriggers: existingDog.triggerManager.dogTriggers)
                     }
                     if updatedDog.dogContacts !== existingDog.dogContacts {
                         updatedDog.dogContacts.addContacts(contacts: existingDog.dogContacts.dogContacts)
@@ -740,7 +740,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 if responseStatus == .successResponse,
                    let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
-                    dog.dogReminders.addReminders(reminders: createdReminders)
+                    dog.reminderManager.addReminders(reminders: createdReminders)
                     self.delegate?.didUpdateDogManager(
                         sender: Sender(source: self, lastLocation: self),
                         dogManager: globalDogManager
@@ -770,7 +770,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 if responseStatus == .successResponse,
                    let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
-                    dog.dogReminders.addReminders(reminders: updatedReminders)
+                    dog.reminderManager.addReminders(reminders: updatedReminders)
                     self.delegate?.didUpdateDogManager(
                         sender: Sender(source: self, lastLocation: self),
                         dogManager: globalDogManager
@@ -811,7 +811,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 if responseStatus == .successResponse,
                    let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
-                    dog.dogLogs.addLogs(logs: createdLogs, invokeDogTriggers: false)
+                    dog.logManager.addLogs(logs: createdLogs, invokeDogTriggers: false)
                     self.delegate?.didUpdateDogManager(
                         sender: Sender(source: self, lastLocation: self),
                         dogManager: globalDogManager
@@ -840,7 +840,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 if responseStatus == .successResponse,
                    let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
-                    dog.dogLogs.addLogs(logs: updatedLogs, invokeDogTriggers: false)
+                    dog.logManager.addLogs(logs: updatedLogs, invokeDogTriggers: false)
                     self.delegate?.didUpdateDogManager(
                         sender: Sender(source: self, lastLocation: self),
                         dogManager: globalDogManager
@@ -881,7 +881,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 if responseStatus == .successResponse,
                    let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
-                    dog.dogTriggers.addTriggers(dogTriggers: createdTriggers)
+                    dog.triggerManager.addTriggers(dogTriggers: createdTriggers)
                     self.delegate?.didUpdateDogManager(
                         sender: Sender(source: self, lastLocation: self),
                         dogManager: globalDogManager
@@ -910,7 +910,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 if responseStatus == .successResponse,
                    let globalDogManager = LocalConfiguration.globalDogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
-                    dog.dogTriggers.addTriggers(dogTriggers: updatedTriggers)
+                    dog.triggerManager.addTriggers(dogTriggers: updatedTriggers)
                     self.delegate?.didUpdateDogManager(
                         sender: Sender(source: self, lastLocation: self),
                         dogManager: globalDogManager
@@ -1017,7 +1017,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         
         // Find all reminders that need to be synced and order them by oldest initialAttemptedSyncDate (index 0) to newest (index end)
         let syncNeededReminders = globalDogManager.dogs.flatMap { dog -> [(UUID, Reminder)] in
-            return dog.dogReminders.dogReminders
+            return dog.reminderManager.dogReminders
                 .filter { $0.offlineModeComponents.needsSyncedWithHoundServer }
                 .map { (dog.dogUUID, $0) }
         }
@@ -1034,7 +1034,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         
         // Find all triggers that need to be synced and order them by oldest initialAttemptedSyncDate (index 0) to newest (index end)
         let syncNeededTriggers = globalDogManager.dogs.flatMap { dog -> [(UUID, Trigger)] in
-            return dog.dogTriggers.dogTriggers
+            return dog.triggerManager.dogTriggers
                 .filter { $0.offlineModeComponents.needsSyncedWithHoundServer }
                 .map { (dog.dogUUID, $0) }
         }
@@ -1068,7 +1068,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
 
         // Find all logs that need to be synced and order them by oldest initialAttemptedSyncDate (index 0) to newest (index end)
         let syncNeededLogs = globalDogManager.dogs.flatMap { dog -> [(UUID, Log)] in
-            return dog.dogLogs.dogLogs
+            return dog.logManager.dogLogs
                 .filter { $0.offlineModeComponents.needsSyncedWithHoundServer }
                 .map { (dog.dogUUID, $0) } // Create a tuple of dogUUID and reminder
         }

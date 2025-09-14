@@ -727,7 +727,7 @@ final class LogsAddLogManagerView: HoundView,
     private var logCreatedFromReminder: UUID?
     
     private var familyHasAtLeastOneLog: Bool {
-        dogManager.dogs.contains { !$0.dogLogs.dogLogs.isEmpty }
+        dogManager.dogs.contains { !$0.logManager.dogLogs.isEmpty }
     }
     
     func constructLog(showErrorIfFailed: Bool) -> (log: Log, dogUUIDs: [UUID])? {

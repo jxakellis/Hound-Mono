@@ -163,7 +163,7 @@ enum GenerationManager {
                 }
 
                 for createdLog in createdLogs {
-                    dog.dogLogs.addLog(log: createdLog, invokeDogTriggers: false)
+                    dog.logManager.addLog(log: createdLog, invokeDogTriggers: false)
                     completionTracker.completedTask()
                 }
             }
@@ -244,7 +244,7 @@ enum GenerationManager {
                 reminderTimeZone: UserConfiguration.timeZone,
                 countdownComponents: countdown
             )
-            bella.dogReminders.addReminder(reminder: reminder)
+            bella.reminderManager.addReminder(reminder: reminder)
         }
         if let feedId = reminderTypeId("feed") {
             let weekly = WeeklyComponents()
@@ -257,7 +257,7 @@ enum GenerationManager {
                 reminderTimeZone: UserConfiguration.timeZone,
                 weeklyComponents: weekly
             )
-            bella.dogReminders.addReminder(reminder: reminder)
+            bella.reminderManager.addReminder(reminder: reminder)
         }
         if let medicineId = reminderTypeId("medicine") {
             let monthly = MonthlyComponents(zonedDay: 1, zonedHour: 9, zonedMinute: 0, skippedDate: nil)
@@ -267,7 +267,7 @@ enum GenerationManager {
                 reminderTimeZone: UserConfiguration.timeZone,
                 monthlyComponents: monthly
             )
-            bella.dogReminders.addReminder(reminder: reminder)
+            bella.reminderManager.addReminder(reminder: reminder)
         }
 
         // Charlie: Feed (8:00am), Water (12:00pm), Walk (6:00pm) - all days
@@ -282,7 +282,7 @@ enum GenerationManager {
                 reminderTimeZone: UserConfiguration.timeZone,
                 weeklyComponents: weekly
             )
-            charlie.dogReminders.addReminder(reminder: reminder)
+            charlie.reminderManager.addReminder(reminder: reminder)
         }
         if let waterId = reminderTypeId("water") {
             let weekly = WeeklyComponents()
@@ -295,7 +295,7 @@ enum GenerationManager {
                 reminderTimeZone: UserConfiguration.timeZone,
                 weeklyComponents: weekly
             )
-            charlie.dogReminders.addReminder(reminder: reminder)
+            charlie.reminderManager.addReminder(reminder: reminder)
         }
         if let walkId = reminderTypeId("walk") {
             let weekly = WeeklyComponents()
@@ -308,12 +308,12 @@ enum GenerationManager {
                 reminderTimeZone: UserConfiguration.timeZone,
                 weeklyComponents: weekly
             )
-            charlie.dogReminders.addReminder(reminder: reminder)
+            charlie.reminderManager.addReminder(reminder: reminder)
         }
 
         // --- 3. Triggers / Automations ---
-        bella.dogTriggers.addTriggers(dogTriggers: Constant.Class.Trigger.defaultTriggers)
-        charlie.dogTriggers.addTriggers(dogTriggers: Constant.Class.Trigger.defaultTriggers)
+        bella.triggerManager.addTriggers(dogTriggers: Constant.Class.Trigger.defaultTriggers)
+        charlie.triggerManager.addTriggers(dogTriggers: Constant.Class.Trigger.defaultTriggers)
 
         // --- 4. Logs (balanced between aesthetic, realistic, and feature showcase) ---
         func addLog(
@@ -342,7 +342,7 @@ enum GenerationManager {
                 likedByUserIds: likedIds,
                 attributeValues: attributes
             )
-            dog.dogLogs.addLog(log: log, invokeDogTriggers: false)
+            dog.logManager.addLog(log: log, invokeDogTriggers: false)
         }
 
         // Bella (Yesterday and Today)

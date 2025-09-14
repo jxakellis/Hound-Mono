@@ -306,7 +306,7 @@ final class DogsTableVC: HoundTableViewController {
                         return
                     }
                     
-                    let numReminders = self.dogManager.dogs[indexPath.section].dogReminders.dogReminders.count
+                    let numReminders = self.dogManager.dogs[indexPath.section].reminderManager.dogReminders.count
                     if numReminders > 1 && indexPath.row == numReminders {
                         // there is a reminder above its its the new bottom, so it needs its corners rounded
                         let aboveReminderCell = self.tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
@@ -320,7 +320,7 @@ final class DogsTableVC: HoundTableViewController {
                             }
                         }
                     }
-                    dog.dogReminders.removeReminder(reminderUUID: reminder.reminderUUID)
+                    dog.reminderManager.removeReminder(reminderUUID: reminder.reminderUUID)
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.tableView.deleteRows(at: [indexPath], with: .automatic)
                 }
@@ -436,7 +436,7 @@ final class DogsTableVC: HoundTableViewController {
         }
         
         func handleTriggerCreation(createdLog: Log) {
-            let result = self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.addLog(log: createdLog, invokeDogTriggers: true)
+            let result = self.dogManager.findDog(dogUUID: dogUUID)?.logManager.addLog(log: createdLog, invokeDogTriggers: true)
             self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
             self.tableView.reloadData()
             
@@ -455,7 +455,7 @@ final class DogsTableVC: HoundTableViewController {
                     guard responseStatus != .failureResponse else {
                         return
                     }
-                    self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminders(reminders: createdReminders)
+                    self.dogManager.findDog(dogUUID: dogUUID)?.reminderManager.addReminders(reminders: createdReminders)
                     self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.tableView.reloadData()
                 }
@@ -465,7 +465,7 @@ final class DogsTableVC: HoundTableViewController {
                     guard responseStatus != .failureResponse else {
                         return
                     }
-                    self.dogManager.findDog(dogUUID: dogUUID)?.dogTriggers.addTriggers(dogTriggers: updatedTriggers)
+                    self.dogManager.findDog(dogUUID: dogUUID)?.triggerManager.addTriggers(dogTriggers: updatedTriggers)
                     self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.tableView.reloadData()
                 }
@@ -480,10 +480,10 @@ final class DogsTableVC: HoundTableViewController {
                 }
                 
                 if let dogSection = self.dogManager.dogs.firstIndex(where: { $0.dogUUID == dogUUID }),
-                   let reminderIndex = self.dogManager.dogs[dogSection].dogReminders.dogReminders.firstIndex(where: { $0.reminderUUID == reminderToUpdate.reminderUUID }) {
+                   let reminderIndex = self.dogManager.dogs[dogSection].reminderManager.dogReminders.firstIndex(where: { $0.reminderUUID == reminderToUpdate.reminderUUID }) {
                     let indexPath = IndexPath(row: reminderIndex + 1, section: dogSection)
                     
-                    let numReminders = self.dogManager.dogs[indexPath.section].dogReminders.dogReminders.count
+                    let numReminders = self.dogManager.dogs[indexPath.section].reminderManager.dogReminders.count
                     if numReminders > 1, indexPath.row == numReminders {
                         // there is a reminder above its its the new bottom, so it needs its corners rounded
                         let aboveReminderCell = self.tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
@@ -497,12 +497,12 @@ final class DogsTableVC: HoundTableViewController {
                             }
                         }
                     }
-                    self.dogManager.dogs[dogSection].dogReminders.removeReminder(reminderUUID: reminderToUpdate.reminderUUID)
+                    self.dogManager.dogs[dogSection].reminderManager.removeReminder(reminderUUID: reminderToUpdate.reminderUUID)
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.tableView.deleteRows(at: [indexPath], with: .automatic)
                 }
                 else {
-                    self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.removeReminder(reminderUUID: reminderToUpdate.reminderUUID)
+                    self.dogManager.findDog(dogUUID: dogUUID)?.reminderManager.removeReminder(reminderUUID: reminderToUpdate.reminderUUID)
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.tableView.reloadData()
                 }
@@ -519,7 +519,7 @@ final class DogsTableVC: HoundTableViewController {
                     return
                 }
                 
-                self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminder(reminder: updatedReminder)
+                self.dogManager.findDog(dogUUID: dogUUID)?.reminderManager.addReminder(reminder: updatedReminder)
                 self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                 self.tableView.reloadData()
                 
@@ -539,7 +539,7 @@ final class DogsTableVC: HoundTableViewController {
                 return
             }
             
-            self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminder(reminder: updatedReminder)
+            self.dogManager.findDog(dogUUID: dogUUID)?.reminderManager.addReminder(reminder: updatedReminder)
             self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
             self.tableView.reloadData()
         }
@@ -564,7 +564,7 @@ final class DogsTableVC: HoundTableViewController {
         }
         
         // find log that is incredibly close the time where the reminder was skipped, once found, then we delete it.
-        let logToRemove = dog.dogLogs.dogLogs.first(where: { log in
+        let logToRemove = dog.logManager.dogLogs.first(where: { log in
             abs(dateOfLogToRemove.distance(to: log.logStartDate)) < 0.001
         })
         
@@ -583,7 +583,7 @@ final class DogsTableVC: HoundTableViewController {
                 return
             }
             
-            self.dogManager.findDog(dogUUID: dog.dogUUID)?.dogReminders.addReminder(reminder: updatedReminder)
+            self.dogManager.findDog(dogUUID: dog.dogUUID)?.reminderManager.addReminder(reminder: updatedReminder)
             self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
             self.tableView.reloadData()
             
@@ -598,7 +598,7 @@ final class DogsTableVC: HoundTableViewController {
                     return
                 }
                 
-                self.dogManager.findDog(dogUUID: dog.dogUUID)?.dogLogs.removeLog(logUUID: logToRemove.logUUID)
+                self.dogManager.findDog(dogUUID: dog.dogUUID)?.logManager.removeLog(logUUID: logToRemove.logUUID)
                 self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                 self.tableView.reloadData()
             }
@@ -620,7 +620,7 @@ final class DogsTableVC: HoundTableViewController {
             return 0
         }
         
-        return dogManager.dogs[section].dogReminders.dogReminders.count + 1
+        return dogManager.dogs[section].reminderManager.dogReminders.count + 1
     }
     
     override func tableView(_: UITableView, heightForHeaderInSection _: Int) -> CGFloat {
@@ -646,7 +646,7 @@ final class DogsTableVC: HoundTableViewController {
             castedCell.containerView.roundCorners(setCorners: .all)
             castedCell.containerExtraBackgroundView.roundCorners(setCorners: .top)
             
-            if dogManager.dogs[indexPath.section].dogReminders.dogReminders.isEmpty {
+            if dogManager.dogs[indexPath.section].reminderManager.dogReminders.isEmpty {
                 // if there is a reminder cell below this cell, we want to the white background of the reminder cell to "continuously" flow from the reminder cell to under this cell. the only way we can make that happen, is having a white background layer below out blue table view cell (which appears if there is a cell below this)
                 castedCell.containerExtraBackgroundView.isHidden = true
             }
@@ -655,10 +655,10 @@ final class DogsTableVC: HoundTableViewController {
             }
         }
         else if let castedCell = cell as? DogsReminderTVC {
-            castedCell.setup(dogUUID: dogManager.dogs[indexPath.section].dogUUID, reminder: dogManager.dogs[indexPath.section].dogReminders.dogReminders[indexPath.row - 1])
+            castedCell.setup(dogUUID: dogManager.dogs[indexPath.section].dogUUID, reminder: dogManager.dogs[indexPath.section].reminderManager.dogReminders[indexPath.row - 1])
             
             // This cell is a bottom cell
-            if indexPath.row == dogManager.dogs[indexPath.section].dogReminders.dogReminders.count {
+            if indexPath.row == dogManager.dogs[indexPath.section].reminderManager.dogReminders.count {
                 castedCell.containerView.roundCorners(setCorners: .bottom)
             }
             else {
@@ -731,7 +731,7 @@ final class DogsTableVC: HoundTableViewController {
                         return
                     }
                     
-                    let numReminders = self.dogManager.dogs[indexPath.section].dogReminders.dogReminders.count
+                    let numReminders = self.dogManager.dogs[indexPath.section].reminderManager.dogReminders.count
                     if numReminders > 1 && indexPath.row == numReminders {
                         // there is a reminder above its its the new bottom, so it needs its corners rounded
                         let aboveReminderCell = tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
@@ -745,7 +745,7 @@ final class DogsTableVC: HoundTableViewController {
                             }
                         }
                     }
-                    dog.dogReminders.removeReminder(reminderUUID: reminder.reminderUUID)
+                    dog.reminderManager.removeReminder(reminderUUID: reminder.reminderUUID)
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.tableView.deleteRows(at: [indexPath], with: .automatic)
                 }

@@ -127,7 +127,7 @@ final class DogTVC: HoundTableViewCell {
         
         dogNameLabel.text = dog.dogName
         
-        let automationCount = dog.dogTriggers.dogTriggers.count
+        let automationCount = dog.triggerManager.dogTriggers.count
         dogTriggersLabel.attributedText = automationAttributedText(for: automationCount)
         
         let contactCount = dog.dogContacts.dogContacts.count

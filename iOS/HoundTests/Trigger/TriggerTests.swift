@@ -227,15 +227,15 @@ final class TriggerTests: XCTestCase {
                            triggerReminderResult: reminderResult,
                            triggerType: .timeDelay,
                            triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
-        dog.dogTriggers.addTrigger(trigger: trig)
+        dog.triggerManager.addTrigger(trigger: trig)
 
         let log1 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:00:00Z"))
-        let result1 = dog.dogLogs.addLog(log: log1, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let result1 = dog.logManager.addLog(log: log1, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
         XCTAssertEqual(result1.reminders.count, 1)
-        dog.dogReminders.addReminders(reminders: result1.0)
+        dog.reminderManager.addReminders(reminders: result1.0)
 
         let log2 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:00:05Z"))
-        let result2 = dog.dogLogs.addLog(log: log2, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let result2 = dog.logManager.addLog(log: log2, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
         XCTAssertEqual(result2.reminders.count, 0)
     }
 
@@ -247,14 +247,14 @@ final class TriggerTests: XCTestCase {
                            triggerReminderResult: reminderResult,
                            triggerType: .timeDelay,
                            triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
-        dog.dogTriggers.addTrigger(trigger: trig)
+        dog.triggerManager.addTrigger(trigger: trig)
 
         let log1 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:00:00Z"))
-        let res1 = dog.dogLogs.addLog(log: log1, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
-        dog.dogReminders.addReminders(reminders: res1.0)
+        let res1 = dog.logManager.addLog(log: log1, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        dog.reminderManager.addReminders(reminders: res1.0)
 
         let log2 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:06:00Z"))
-        let res2 = dog.dogLogs.addLog(log: log2, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let res2 = dog.logManager.addLog(log: log2, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
         XCTAssertEqual(res2.reminders.count, 1)
     }
 
@@ -266,11 +266,11 @@ final class TriggerTests: XCTestCase {
                            triggerReminderResult: reminderResult,
                            triggerType: .timeDelay,
                            triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
-        dog.dogTriggers.addTrigger(trigger: trig)
+        dog.triggerManager.addTrigger(trigger: trig)
 
         let log1 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:00:00Z"))
         let log2 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:00:05Z"))
-        let result = dog.dogLogs.addLogs(logs: [log1, log2], invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let result = dog.logManager.addLogs(logs: [log1, log2], invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
         XCTAssertEqual(result.reminders.count, 1)
     }
 
@@ -286,11 +286,11 @@ final class TriggerTests: XCTestCase {
                             triggerReminderResult: reminderResult,
                             triggerType: .timeDelay,
                             triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
-        dog.dogTriggers.addTrigger(trigger: trig1)
-        dog.dogTriggers.addTrigger(trigger: trig2)
+        dog.triggerManager.addTrigger(trigger: trig1)
+        dog.triggerManager.addTrigger(trigger: trig2)
 
         let log = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:00:00Z"))
-        let res = dog.dogLogs.addLog(log: log, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let res = dog.logManager.addLog(log: log, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
         XCTAssertEqual(res.reminders.count, 1)
     }
 

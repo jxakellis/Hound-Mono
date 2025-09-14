@@ -58,7 +58,7 @@ final class ReminderTimingManager: HoundManagerProtocol {
         removeTimersForDeletedReminders(dogManager: dogManager)
 
         for dog in dogManager.dogs {
-            for reminder in dog.dogReminders.dogReminders {
+            for reminder in dog.reminderManager.dogReminders {
                 guard reminder.reminderIsEnabled, reminder.reminderExecutionDate != nil else {
                     removeTimer(reminderUUID: reminder.reminderUUID, type: .alarmTimer)
                     removeTimer(reminderUUID: reminder.reminderUUID, type: .disableIsSkippingTimer)
@@ -157,7 +157,7 @@ final class ReminderTimingManager: HoundManagerProtocol {
             let reminderUUID = reminderTimer.reminder.reminderUUID
 
             // If the dog or reminder no longer exists, then we have a timer for nothing. Therefore, we should remove it
-            if dogManager.findDog(dogUUID: dogUUID)?.dogReminders.findReminder(reminderUUID: reminderUUID) == nil {
+            if dogManager.findDog(dogUUID: dogUUID)?.reminderManager.findReminder(reminderUUID: reminderUUID) == nil {
                 removeTimer(reminderUUID: reminderUUID, type: .alarmTimer)
                 removeTimer(reminderUUID: reminderUUID, type: .disableIsSkippingTimer)
             }

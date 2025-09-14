@@ -31,8 +31,8 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
 
     private weak var delegate: DogsAddDogContactViewDelegate?
 
-    private(set) var dogContacts: DogContactManager = .init()
-    private(set) var initialContacts: DogContactManager = .init()
+    private(set) var contactManager: DogContactManager = .init()
+    private(set) var initialContactManager: DogContactManager = .init()
 
     var didUpdateInitialValues: Bool {
         if initialContacts.dogContacts.count != dogContacts.dogContacts.count { return true }

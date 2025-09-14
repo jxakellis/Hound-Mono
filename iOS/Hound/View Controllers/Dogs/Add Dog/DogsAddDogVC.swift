@@ -401,7 +401,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                         guard responseStatusReminderCreate != .failureResponse else {
                             return
                         }
-                        createdDog.dogReminders.addReminders(reminders: createdReminders)
+                        createdDog.reminderManager.addReminders(reminders: createdReminders)
                         completionTracker.completedTask()
                     }
                 }
@@ -410,7 +410,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                         guard responseStatusTriggerCreate != .failureResponse else {
                             return
                         }
-                        createdDog.dogTriggers.addTriggers(dogTriggers: createdTriggers)
+                        createdDog.triggerManager.addTriggers(dogTriggers: createdTriggers)
                         completionTracker.completedTask()
                     }
                 }
@@ -491,7 +491,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                         completionTracker.failedTask()
                         return
                     }
-                    updatedDog.dogReminders.addReminders(reminders: createdReminders)
+                    updatedDog.reminderManager.addReminders(reminders: createdReminders)
                     completionTracker.completedTask()
                 }
             }
@@ -501,7 +501,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                         completionTracker.failedTask()
                         return
                     }
-                    updatedDog.dogTriggers.addTriggers(dogTriggers: createdTriggers)
+                    updatedDog.triggerManager.addTriggers(dogTriggers: createdTriggers)
                     completionTracker.completedTask()
                 }
             }
@@ -522,7 +522,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                         completionTracker.failedTask()
                         return
                     }
-                    updatedDog.dogReminders.addReminders(reminders: updatedReminders)
+                    updatedDog.reminderManager.addReminders(reminders: updatedReminders)
                     completionTracker.completedTask()
                 }
             }
@@ -532,7 +532,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                         completionTracker.failedTask()
                         return
                     }
-                    updatedDog.dogTriggers.addTriggers(dogTriggers: updatedTriggers)
+                    updatedDog.triggerManager.addTriggers(dogTriggers: updatedTriggers)
                     completionTracker.completedTask()
                 }
             }
@@ -560,7 +560,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                         return
                     }
                     for reminderToDelete in remindersToDelete {
-                        updatedDog.dogReminders.removeReminder(reminderUUID: reminderToDelete.reminderUUID)
+                        updatedDog.reminderManager.removeReminder(reminderUUID: reminderToDelete.reminderUUID)
                     }
                     completionTracker.completedTask()
                 }
@@ -578,7 +578,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                         return
                     }
                     for triggerToDelete in triggersToDelete {
-                        updatedDog.dogTriggers.removeTrigger(triggerUUID: triggerToDelete.triggerUUID)
+                        updatedDog.triggerManager.removeTrigger(triggerUUID: triggerToDelete.triggerUUID)
                     }
                     completionTracker.completedTask()
                 }
@@ -702,8 +702,8 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         editPageHeaderView.isTrailingButtonEnabled = dogToUpdate != nil
 
         contactsView.setup(delegate: self, dogContacts: dogToUpdate?.dogContacts)
-        remindersView.setup(delegate: self, dogReminders: dogToUpdate?.dogReminders)
-        triggersView.setup(delegate: self, dogTriggers: dogToUpdate?.dogTriggers)
+        remindersView.setup(delegate: self, dogReminders: dogToUpdate?.reminderManager)
+        triggersView.setup(delegate: self, dogTriggers: dogToUpdate?.triggerManager)
 
         managerView.setup(
             delegate: self,

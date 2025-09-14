@@ -130,7 +130,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 }
                 
                 self.dogManager.findDog(dogUUID: dogUUIDToUpdate)?
-                    .dogLogs.removeLog(logUUID: logToUpdate.logUUID)
+                    .logManager.removeLog(logUUID: logToUpdate.logUUID)
                 self.delegate?.didUpdateDogManager(
                     sender: Sender(source: self, lastLocation: self),
                     dogManager: self.dogManager
@@ -289,7 +289,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                     guard responseStatus != .failureResponse else {
                         return
                     }
-                    dog.dogReminders.addReminders(reminders: createdReminders)
+                    dog.reminderManager.addReminders(reminders: createdReminders)
                     self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                 }
             }
@@ -316,7 +316,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                     completionTracker.failedTask()
                     return
                 }
-                self.dogManager.findDog(dogUUID: dogUUID)?.dogReminders.addReminder(reminder: updatedReminder)
+                self.dogManager.findDog(dogUUID: dogUUID)?.reminderManager.addReminder(reminder: updatedReminder)
                 completionTracker.completedTask()
             }
         }
@@ -342,7 +342,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                     logCustomActionName: createdLog.logCustomActionName
                 )
                 
-                if let result = self.dogManager.findDog(dogUUID: dogUUID)?.dogLogs.addLog(log: createdLog, invokeDogTriggers: true) {
+                if let result = self.dogManager.findDog(dogUUID: dogUUID)?.logManager.addLog(log: createdLog, invokeDogTriggers: true) {
                     let reminders = result.reminders
                     let activatedTriggersToUpdate = result.triggers
                     if !reminders.isEmpty {
@@ -358,7 +358,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                             guard responseStatus != .failureResponse else {
                                 return
                             }
-                            self.dogManager.findDog(dogUUID: dogUUID)?.dogTriggers.addTriggers(dogTriggers: updatedTriggers)
+                            self.dogManager.findDog(dogUUID: dogUUID)?.triggerManager.addTriggers(dogTriggers: updatedTriggers)
                             self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                         }
                     }
@@ -389,7 +389,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             )
             
             self.dogManager.findDog(dogUUID: dogUUID)?
-                .dogLogs.addLog(log: updatedLog, invokeDogTriggers: false)
+                .logManager.addLog(log: updatedLog, invokeDogTriggers: false)
             self.delegate?.didUpdateDogManager(
                 sender: Sender(source: self, lastLocation: self),
                 dogManager: self.dogManager
