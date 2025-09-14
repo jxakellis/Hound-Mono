@@ -359,6 +359,7 @@ public enum KeyConstant: String {
     case localAppVersionsWithReleaseNotesShown
     case localAppVersionsWithOutdatedAppVersionBannerShown
     case localShownInfoBubbleIdentifiers
+    case localHasUsedLiveActivity
 
     case localHasCompletedFirstTimeSetup
     case localHasCompletedHoundIntroductionViewController

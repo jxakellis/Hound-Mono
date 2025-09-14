@@ -381,13 +381,13 @@ final class LogsAddLogManagerView: HoundView,
     
     private lazy var liveActivityStartButton: HoundButton = {
         let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
-
+        
         // Configuration must be set before assigning an SF Symbol image so scaling logic in HoundButton can apply the correct
         // symbol size. Setting configuration afterward overrides the symbol configuration and causes oversized icons.
         var configuration = UIButton.Configuration.plain()
         configuration.contentInsets = .zero
         button.configuration = configuration
-
+        
         button.setImage(UIImage(systemName: "stopwatch"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: .systemBlue))
         button.addTarget(self, action: #selector(didTouchUpInsideStartLiveActivity), for: .touchUpInside)
@@ -644,7 +644,7 @@ final class LogsAddLogManagerView: HoundView,
         )
         configureForLiveActivityIfNeeded()
     }
-
+    
     @objc private func liveActivityDidStop(_ notification: Notification) {
         guard let data = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData else {
             HoundLogger.general.debug("LogsAddLogManagerView.liveActivityDidStop: no data")
@@ -655,7 +655,7 @@ final class LogsAddLogManagerView: HoundView,
         applyLiveActivityData(data)
         toggleLiveActivityUI(isLive: false)
     }
-
+    
     func configureForLiveActivityIfNeeded() {
         if let session = LiveActivityManager.shared.session {
             HoundLogger.general.debug("LogsAddLogManagerView.configureForLiveActivityIfNeeded: active session")
@@ -687,7 +687,7 @@ final class LogsAddLogManagerView: HoundView,
         }
         updateDynamicUIElements()
     }
-
+    
     private func convertDateFromDeviceToUserTimeZone(_ date: Date) -> Date {
         let deviceOffset = UserConfiguration.deviceTimeZone.secondsFromGMT(for: date)
         let userOffset = UserConfiguration.timeZone.secondsFromGMT(for: date)
@@ -702,7 +702,7 @@ final class LogsAddLogManagerView: HoundView,
         }
         updateDynamicUIElements()
     }
-
+    
     func persistLiveActivityData() {
         guard LiveActivityManager.shared.isActive else { return }
         LiveActivityManager.shared.update(
@@ -718,13 +718,17 @@ final class LogsAddLogManagerView: HoundView,
     // MARK: - Properties
     
     private weak var delegate: LogsAddLogManagerViewDelegate?
-
+    
     private var isLiveActivityActive = false
     private var dogManager: DogManager = .init()
     private var logToUpdate: Log?
     private var initialDogUUIDs: [UUID] = []
     private var initialLog: Log?
     private var logCreatedFromReminder: UUID?
+    
+    private var familyHasAtLeastOneLog: Bool {
+        dogManager.dogs.contains { !$0.dogLogs.dogLogs.isEmpty }
+    }
     
     func constructLog(showErrorIfFailed: Bool) -> (log: Log, dogUUIDs: [UUID])? {
         guard let log: Log = logToUpdate != nil ? logToUpdate?.copy() as? Log : Log() else {
@@ -788,7 +792,7 @@ final class LogsAddLogManagerView: HoundView,
         }
         let endDateToUse = selectedLogAction.supportsEndDate ? selectedLogEndDate : nil
         log.setLogDate(logStartDate: selectedLogStartDate, logEndDate: endDateToUse)
-
+        
         let logNumberOfUnits: Double? = {
             let rawLogUnitString = logNumberOfLogUnitsTextField.text
             let converted = LogUnitType.convertStringToDouble(logNumberOfLogUnits: rawLogUnitString)
@@ -1135,34 +1139,34 @@ final class LogsAddLogManagerView: HoundView,
             familyMemberStack.isHidden = familyMemberIsHidden
             remakeFamilyMemberConstraints()
         }
-
+        
         let customActionNameIsHidden = selectedLogAction == nil || !(selectedLogAction?.allowsCustom ?? false)
         if logCustomActionNameStack.isHidden != customActionNameIsHidden {
             logCustomActionNameStack.isHidden = customActionNameIsHidden
             remakeCustomActionNameConstraints()
         }
-
+        
         var shouldRemakeStartConstraints = false
         var shouldRemakeEndConstraints = false
-
+        
         let nestedStartHidden = isLiveActivityActive
         if nestedLogStartDateStack.isHidden != nestedStartHidden {
             nestedLogStartDateStack.isHidden = nestedStartHidden
             shouldRemakeStartConstraints = true
         }
-
+        
         let liveActivityViewHidden = !isLiveActivityActive
         if liveActivityView.isHidden != liveActivityViewHidden {
             liveActivityView.isHidden = liveActivityViewHidden
             shouldRemakeStartConstraints = true
         }
-
+        
         let liveStartButtonHidden = !(selectedLogAction?.supportsEndDate ?? false) || isLiveActivityActive
         if liveActivityStartButton.isHidden != liveStartButtonHidden {
             liveActivityStartButton.isHidden = liveStartButtonHidden
             shouldRemakeStartConstraints = true
         }
-
+        
         if isLiveActivityActive {
             if !logStartDateLabel.isHidden || !logStartDatePicker.isHidden {
                 logStartDateLabel.isHidden = true
@@ -1175,14 +1179,14 @@ final class LogsAddLogManagerView: HoundView,
             logStartDatePicker.isHidden = !isShowingLogStartDatePicker
             shouldRemakeStartConstraints = true
         }
-
+        
         let logEndDateStackHiddenDueToAction = selectedLogAction == nil || !(selectedLogAction?.supportsEndDate ?? false)
         let logEndDateStackHidden = logEndDateStackHiddenDueToAction || isLiveActivityActive
         if logEndDateStack.isHidden != logEndDateStackHidden {
             logEndDateStack.isHidden = logEndDateStackHidden
             shouldRemakeEndConstraints = true
         }
-
+        
         if isLiveActivityActive {
             if !logEndDateLabel.isHidden || !logEndDatePicker.isHidden {
                 logEndDateLabel.isHidden = true
@@ -1195,7 +1199,7 @@ final class LogsAddLogManagerView: HoundView,
             logEndDatePicker.isHidden = !isShowingLogEndDatePicker
             shouldRemakeEndConstraints = true
         }
-
+        
         let newLogUnitText = selectedLogUnitType?.pluralReadableValueNoNumUnits(
             logNumberOfLogUnits: LogUnitType.convertStringToDouble(
                 logNumberOfLogUnits: logNumberOfLogUnitsTextField.text
@@ -1213,7 +1217,7 @@ final class LogsAddLogManagerView: HoundView,
         else {
             logUnitLabel.text = newLogUnitText
         }
-
+        
         let shouldEnableLogUnits = selectedLogAction != nil
         if logUnitLabel.isEnabled != shouldEnableLogUnits {
             UIView.transition(
@@ -1228,7 +1232,7 @@ final class LogsAddLogManagerView: HoundView,
             logUnitLabel.isEnabled = shouldEnableLogUnits
         }
         logNumberOfLogUnitsTextField.isEnabled = shouldEnableLogUnits
-
+        
         let newLogUnitHeaderText: String = {
             if let unit = selectedLogUnitType {
                 if unit.isUnitMass {
@@ -1245,11 +1249,11 @@ final class LogsAddLogManagerView: HoundView,
                 }
                 return "How many?"
             }
-
+            
             guard let units = selectedLogAction?.associatedLogUnitTypes, !units.isEmpty else {
                 return "How many?"
             }
-
+            
             if units.allSatisfy({ $0.isUnitMass }) {
                 return "How much?"
             }
@@ -1276,7 +1280,7 @@ final class LogsAddLogManagerView: HoundView,
         else {
             logUnitHeaderLabel.text = newLogUnitHeaderText
         }
-
+        
         let logUnitIsHidden = selectedLogAction != nil && (selectedLogAction?.associatedLogUnitTypes.isEmpty ?? true)
         if logUnitStack.isHidden != logUnitIsHidden {
             UIView.transition(
@@ -1288,14 +1292,14 @@ final class LogsAddLogManagerView: HoundView,
             }
             remakeLogUnitConstraints()
         }
-
+        
         if shouldRemakeStartConstraints {
             remakeStartDateConstraints()
         }
         if shouldRemakeEndConstraints {
             remakeEndDateConstraints()
         }
-
+        
         setNeedsLayout()
         let animator = UIViewPropertyAnimator(
             duration: Constant.Visual.Animation.moveMultipleElements,
@@ -1304,6 +1308,25 @@ final class LogsAddLogManagerView: HoundView,
             self.layoutIfNeeded()
         }
         animator.startAnimation()
+        
+        showLiveActivityInfoBubbleIfNeeded()
+    }
+    
+    private func showLiveActivityInfoBubbleIfNeeded() {
+        guard familyHasAtLeastOneLog else { return }
+        guard LocalConfiguration.localHasUsedLiveActivity == false else { return }
+        guard liveActivityStartButton.isHiddenInStackHierarchy() == false else { return }
+        
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            InfoBubbleManager.shared.showIfNeeded(
+                .liveActivity,
+                for: self.liveActivityStartButton,
+                style: .blue,
+                dismiss: .tapAnywhere,
+                placement: .above
+            )
+        }
     }
     
     private func updateLogStartEndDateErrors() {
@@ -1816,7 +1839,7 @@ final class LogsAddLogManagerView: HoundView,
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
             }
         }
-
+        
         logEndDatePicker.snp.remakeConstraints { make in
             if !logEndDatePicker.isHiddenInStackHierarchy() {
                 make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.datePickerHeightMultiplier).priority(.high)

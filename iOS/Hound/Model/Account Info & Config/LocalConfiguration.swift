@@ -57,6 +57,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         let outdatedBannerVersionsRaw = LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown.map { $0.rawValue }
         UserDefaults.standard.set(outdatedBannerVersionsRaw, forKey: Constant.Key.localAppVersionsWithOutdatedAppVersionBannerShown.rawValue)
         persistLocalShownInfoBubbleIdentifiers()
+        persistLocalHasUsedLiveActivity()
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedHoundIntroductionViewController, forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedRemindersIntroductionViewController, forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController, forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
@@ -242,6 +243,18 @@ final class LocalConfiguration: UserDefaultPersistable {
             HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localShownInfoBubbleIdentifiers in UserDefaults")
         }
 
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.localHasUsedLiveActivity.rawValue) {
+            if let boolVal = any as? Bool {
+                LocalConfiguration.localHasUsedLiveActivity = boolVal
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: localHasUsedLiveActivity exists but is not a Bool")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localHasUsedLiveActivity in UserDefaults")
+        }
+
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue) {
             if let boolVal = any as? Bool {
                 LocalConfiguration.localHasCompletedHoundIntroductionViewController = boolVal
@@ -302,6 +315,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         LocalConfiguration.localPreviousLogCustomActionNames = []
         LocalConfiguration.localPreviousReminderCustomActionNames = []
         LocalConfiguration.localShownInfoBubbleIdentifiers = []
+        LocalConfiguration.localHasUsedLiveActivity = false
         // these values need to remain persisted through all versions/accounts
 //        LocalConfiguration.localIsNotificationAuthorized
 //        LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested
@@ -319,6 +333,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.localHasUsedLiveActivity.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.latestAppVersion.rawValue)
     }
 
@@ -454,6 +469,13 @@ final class LocalConfiguration: UserDefaultPersistable {
     /// Persist latest app version once retrieved from the server for future comparisons.
     static func persistLatestAppVersion() {
         UserDefaults.standard.set(LocalConfiguration.latestAppVersion, forKey: Constant.Key.latestAppVersion.rawValue)
+    }
+
+    /// Tracks if the user has started a live activity before.
+    static var localHasUsedLiveActivity: Bool = false
+    /// Persist live activity usage immediately to ensure hints respect usage even if the app exits unexpectedly.
+    static func persistLocalHasUsedLiveActivity() {
+        UserDefaults.standard.set(LocalConfiguration.localHasUsedLiveActivity, forKey: Constant.Key.localHasUsedLiveActivity.rawValue)
     }
 
     // MARK: Dev Tools

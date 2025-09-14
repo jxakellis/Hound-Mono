@@ -29,9 +29,8 @@ final class InfoBubbleManager: HoundManagerProtocol {
         case logDoubleTapToLike(familyMemberName: String)
         case remindersAddDog
         case dogsAddInfo
-        
-        // TODO add info bubble for live activity
-       
+        case liveActivity
+
         var key: String {
             switch self {
             case .logDoubleTapToLike:
@@ -40,9 +39,11 @@ final class InfoBubbleManager: HoundManagerProtocol {
                 return "remindersAddDog"
             case .dogsAddInfo:
                 return "dogsAddInfo"
+            case .liveActivity:
+                return "liveActivity"
             }
         }
-        
+
         var text: String {
             switch self {
             case .logDoubleTapToLike(let familyMemberName):
@@ -51,6 +52,8 @@ final class InfoBubbleManager: HoundManagerProtocol {
                 return "Add your first dog by tapping here"
             case .dogsAddInfo:
                 return "Add your dog's birthday, microchip, contacts, and more here"
+            case .liveActivity:
+                return "Track this log live by tapping the stopwatch"
             }
         }
         

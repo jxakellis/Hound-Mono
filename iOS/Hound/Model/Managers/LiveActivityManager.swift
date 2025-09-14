@@ -112,7 +112,10 @@ final class LiveActivityManager: HoundManagerProtocol {
             logAttributeOptionSelections: logAttributeOptionSelections,
             logNote: logNote
         )
-        
+
+        LocalConfiguration.localHasUsedLiveActivity = true
+        LocalConfiguration.persistLocalHasUsedLiveActivity()
+
         HoundLogger.general.debug("LiveActivityManager.start: session data stored")
         NotificationCenter.default.post(name: Self.didStartNotification, object: nil)
     }
