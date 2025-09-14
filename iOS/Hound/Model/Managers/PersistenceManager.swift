@@ -42,7 +42,6 @@ enum PersistenceManager {
         }
 
         UserDefaults.standard.set(AppVersion.current.rawValue, forKey: Constant.Key.localAppVersion.rawValue)
-
         UserDefaults.standard.set(true, forKey: "_UIConstraintBasedLayoutLogUnsatisfiable")
 
         // MARK: Load App Information
