@@ -67,9 +67,27 @@ final class ExportActivityViewManager: HoundManagerProtocol {
         }
 
         let action = log.logActionType.convertToReadableName(customActionName: log.logCustomActionName)
-        // TODO this text should either be Today, Yesterday, Tomorrow or EEEEMMMMd/EEEEMMMMdyyyy (depending upon if the same year or not)
-        let format = HoundDateFormat.template("MMMMdyyyyhma")
-        let start = log.logStartDate.houndFormatted(format, displayTimeZone: UserConfiguration.timeZone)
+
+        let startDate = log.logStartDate
+        let dateText: String = {
+            if Calendar.user.isDateInToday(startDate) {
+                return "Today"
+            }
+            else if Calendar.user.isDateInYesterday(startDate) {
+                return "Yesterday"
+            }
+            else if Calendar.user.isDateInTomorrow(startDate) {
+                return "Tomorrow"
+            }
+            else {
+                let currentYear = Calendar.user.component(.year, from: Date())
+                let startYear = Calendar.user.component(.year, from: startDate)
+                let template = startYear == currentYear ? "EEEEMMMMd" : "EEEEMMMMdyyyy"
+                return startDate.houndFormatted(.template(template), displayTimeZone: UserConfiguration.timeZone)
+            }
+        }()
+        let timeText = startDate.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: UserConfiguration.timeZone)
+        let start = "\(dateText) at \(timeText)"
         var message = "\(dogNames.joined(separator: ", ")): \(action) on \(start)"
 
         if let duration = log.readableDuration, duration.isEmpty == false {
