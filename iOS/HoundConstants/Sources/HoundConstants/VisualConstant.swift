@@ -130,15 +130,14 @@ public enum VisualConstant {
         public static let invalidLockedFamilyShareTitle = "Family Sharing Gate Locked 🔒"
         public static let invalidLockedFamilyShareSubtitle = "Currently, your Hound family is locked, preventing new users from joining. In order to share your family, please unlock it and retry"
 
-        // TODO variations of this text. for each of these 3 live activity banner texts in visual constant, i want 3 variations for each title and each subtitle. it should balance having a slight upbeat Hound tone without forcing it too hard where the message is unreadable. Balance that tone, while being information and helpful
-        public static let liveActivitiesUnsupportedOsTitle = "Live Activities Need a Newer iOS 🕰️"
-        public static let liveActivitiesUnsupportedOsSubtitle = "Update to iOS 16.2 or later to pin your logging timer to the Lock Screen"
+        public static let liveActivitiesUnsupportedOsTitle = "Update iOS to Enable Live Activities"
+        public static let liveActivitiesUnsupportedOsSubtitle = "Install iOS 16.2 or later to see your activity live while Hound is closed"
 
-        public static let liveActivitiesDisabledTitle = "Live Activities Are Snoozing 🔕"
-        public static let liveActivitiesDisabledSubtitle = "Enable Live Activities in Settings -> Face ID & Passcode so your logging timer can appear on the Lock Screen"
+        public static let liveActivitiesDisabledTitle = "Turn On Live Activities"
+        public static let liveActivitiesDisabledSubtitle = "Enable Live Activities in both Apps > Hound & Settings > Face ID & Passcode to see your activity live while Hound is closed"
 
-        public static let liveActivitiesUnavailableTitle = "Live Activity Ran Into a Snag 😕"
-        public static let liveActivitiesUnavailableSubtitle = "We'll keep the log running in Hound. Try starting it again in a moment"
+        public static let liveActivitiesUnavailableTitle = "Live Activity Couldn't Start"
+        public static let liveActivitiesUnavailableSubtitle = "Your activity is live in Hound. Enable Live Activities in both Apps > Hound & Settings > Face ID & Passcode to see your activity live while Hound is closed"
 
         public static let notFamilyHeadInvalidPermissionTitle = "Paws Off! Permission Needed 🚫"
         public static let notFamilyHeadInvalidPermissionSubtitle = "Only the family head can modify your family's subscription. Please contact them to complete this action"
