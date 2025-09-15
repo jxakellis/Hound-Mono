@@ -20,7 +20,7 @@ final class DogsAddReminderCountdownView: HoundView {
         let datePicker = HoundDatePicker(huggingPriority: 240, compressionResistancePriority: 240)
         datePicker.datePickerMode = .countDownTimer
         datePicker.minuteInterval = Constant.Development.minuteInterval
-        datePicker.countDownDuration = Constant.Class.ReminderComponent.defaultCountdownExecutionInterval
+        datePicker.countDownDuration = CountdownComponents.Default.executionInterval
 
         datePicker.addTarget(self, action: #selector(didUpdateCountdown), for: .editingChanged)
         datePicker.addTarget(self, action: #selector(didUpdateCountdown), for: .valueChanged)

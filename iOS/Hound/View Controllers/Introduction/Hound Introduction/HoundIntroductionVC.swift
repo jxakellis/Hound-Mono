@@ -62,7 +62,7 @@ final class HoundIntroductionVC: HoundViewController,
         dogNameInput = dogName
 
         // Configure the dogIconPage for the next step
-        let defaultName = dogManager.dogs.first?.dogName ?? Constant.Class.Dog.defaultDogName
+        let defaultName = dogManager.dogs.first?.dogName ?? Dog.Default.name
         let nameToUse = dogName ?? defaultName
         dogIconPage.setup(delegate: self, dogName: nameToUse)
 
@@ -92,7 +92,7 @@ final class HoundIntroductionVC: HoundViewController,
         }
         else {
             let dogToCreate = Dog()
-            dogToCreate.changeDogName(dogName: dogNameInput ?? Constant.Class.Dog.defaultDogName)
+            dogToCreate.changeDogName(dogName: dogNameInput ?? Dog.Default.name)
             dogToCreate.dogIcon = dogIconInput
 
             PresentationManager.beginFetchingInformationIndicator()

@@ -9,6 +9,10 @@
 import UIKit
 
 final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
+    enum Default {
+        static let contactTypeId = 1
+        static let contactName: String = ""
+    }
     
     // MARK: - NSCopying
     
@@ -63,8 +67,8 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         self.init(
             contactId: decodedContactId,
             contactUUID: decodedContactUUID,
-            contactTypeId: decodedContactTypeId ?? Constant.Class.DogContact.defaultContactTypeId,
-            contactName: decodedContactName ?? Constant.Class.DogContact.defaultContactName,
+            contactTypeId: decodedContactTypeId ?? Default.contactTypeId,
+            contactName: decodedContactName ?? Default.contactName,
             contactPolicyNumber: decodedPolicyNumber,
             contactAddress1: decodedAddress1,
             contactAddress2: decodedAddress2,
@@ -175,14 +179,14 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
     private(set) var contactUUID: UUID = .init()
     
     private(set) var contactCreated: Date = .init()
-    private(set) var contactCreatedBy: String = Constant.Class.Log.defaultUserId
+    private(set) var contactCreatedBy: String = Log.Default.userId
     private(set) var contactLastModified: Date?
     private(set) var contactLastModifiedBy: String?
-    
-    var contactTypeId: Int = Constant.Class.DogContact.defaultContactTypeId
-    var contactName: String = Constant.Class.DogContact.defaultContactName {
+
+    var contactTypeId: Int = Default.contactTypeId
+    var contactName: String = Default.contactName {
         didSet {
-            contactName = clamp(contactName, limit: Constant.Length.DogContact.name) ?? Constant.Class.DogContact.defaultContactName
+            contactName = clamp(contactName, limit: Constant.Length.DogContact.name) ?? Default.contactName
         }
     }
     var contactPolicyNumber: String? {

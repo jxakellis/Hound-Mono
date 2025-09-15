@@ -61,7 +61,7 @@ final class TriggerLogReaction: NSObject, NSCoding, NSCopying, Comparable {
     
     // MARK: - Properties
 
-    private(set) var logActionTypeId: Int = Constant.Class.Log.defaultLogActionTypeId
+    private(set) var logActionTypeId: Int = Log.Default.logActionTypeId
     private(set) var logCustomActionName: String = ""
 
     // MARK: - Main

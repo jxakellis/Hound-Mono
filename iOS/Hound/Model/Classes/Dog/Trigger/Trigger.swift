@@ -31,6 +31,23 @@ enum TriggerType: String, CaseIterable {
 }
 
 final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
+    enum Default {
+        static let triggerType = TriggerType.timeDelay
+        static let triggerManualCondition = true
+        static let triggerAlarmCreatedCondition = true
+        static var triggers: [Trigger] {
+            let logReaction = TriggerLogReaction(logActionTypeId: Log.Default.logActionTypeId, logCustomActionName: nil)
+            let reminderResult = TriggerReminderResult(reminderActionTypeId: Reminder.Default.pottyActionTypeId, reminderCustomActionName: nil)
+            let trigger = Trigger(
+                triggerLogReactions: [logReaction],
+                triggerReminderResult: reminderResult,
+                triggerType: .timeDelay,
+                triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: TriggerTimeDelayComponents.Default.triggerTimeDelay)
+            )
+            return [trigger]
+        }
+    }
+
     // MARK: - NSCopying
     
     func copy(with _: NSZone? = nil) -> Any {
@@ -68,13 +85,13 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         let triggerLastModifiedBy: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.triggerLastModifiedBy.rawValue)
         let triggerLogReactions = aDecoder.decodeOptionalArray(of: TriggerLogReaction.self, forKey: Constant.Key.triggerLogReactions.rawValue)
         let triggerReminderResult = aDecoder.decodeOptionalObject(of: TriggerReminderResult.self, forKey: Constant.Key.triggerReminderResult.rawValue)
-        let triggerType = TriggerType(rawValue: aDecoder.decodeOptionalString(forKey: Constant.Key.triggerType.rawValue) ?? Constant.Class.Trigger.defaultTriggerType.rawValue)
+        let triggerType = TriggerType(rawValue: aDecoder.decodeOptionalString(forKey: Constant.Key.triggerType.rawValue) ?? Default.triggerType.rawValue)
         
         let triggerTimeDelayComponents = aDecoder.decodeOptionalObject(of: TriggerTimeDelayComponents.self, forKey: Constant.Key.triggerTimeDelayComponents.rawValue)
         let triggerFixedTimeComponents = aDecoder.decodeOptionalObject(of: TriggerFixedTimeComponents.self, forKey: Constant.Key.triggerFixedTimeComponents.rawValue)
         
-        let triggerManualCondition = aDecoder.decodeOptionalBool(forKey: Constant.Key.triggerManualCondition.rawValue) ?? Constant.Class.Trigger.defaultTriggerManualCondition
-        let triggerAlarmCreatedCondition = aDecoder.decodeOptionalBool(forKey: Constant.Key.triggerAlarmCreatedCondition.rawValue) ?? Constant.Class.Trigger.defaultTriggerAlarmCreatedCondition
+        let triggerManualCondition = aDecoder.decodeOptionalBool(forKey: Constant.Key.triggerManualCondition.rawValue) ?? Default.triggerManualCondition
+        let triggerAlarmCreatedCondition = aDecoder.decodeOptionalBool(forKey: Constant.Key.triggerAlarmCreatedCondition.rawValue) ?? Default.triggerAlarmCreatedCondition
         let triggerActivations = aDecoder.decodeOptionalArray(of: TriggerActivation.self, forKey: Constant.Key.triggerActivations.rawValue)
         let offlineModeComponents = aDecoder.decodeOptionalObject(of: OfflineModeComponents.self, forKey: Constant.Key.offlineModeComponents.rawValue)
         
@@ -225,7 +242,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
     var triggerUUID: UUID = .init()
     
     private(set) var triggerCreated: Date = .init()
-    private(set) var triggerCreatedBy: String = Constant.Class.Log.defaultUserId
+    private(set) var triggerCreatedBy: String = Log.Default.userId
     private(set) var triggerLastModified: Date?
     private(set) var triggerLastModifiedBy: String?
     
@@ -247,15 +264,15 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
     
     var triggerReminderResult: TriggerReminderResult = .init()
     
-    var triggerType: TriggerType = Constant.Class.Trigger.defaultTriggerType
+    var triggerType: TriggerType = Default.triggerType
     
     private(set) var timeDelayComponents: TriggerTimeDelayComponents = .init()
     private(set) var fixedTimeComponents: TriggerFixedTimeComponents = .init()
     
     /// If true, the trigger will be activated by logs that were manually created by the user (no reminder/alarm)
-    var triggerManualCondition: Bool = Constant.Class.Trigger.defaultTriggerManualCondition
+    var triggerManualCondition: Bool = Default.triggerManualCondition
     /// If true, the trigger will be activated by logs that were automatically created by an alarm
-    var triggerAlarmCreatedCondition: Bool = Constant.Class.Trigger.defaultTriggerAlarmCreatedCondition
+    var triggerAlarmCreatedCondition: Bool = Default.triggerAlarmCreatedCondition
     
     /// Tracks dates when this trigger was last activated
     private(set) var triggerActivations: [TriggerActivation] = [] {
@@ -493,7 +510,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
             reminderType: .oneTime,
             reminderExecutionBasis: Date(),
             reminderIsTriggerResult: true,
-            reminderRecipientUserIds: Constant.Class.Reminder.defaultReminderRecipientUserIds,
+            reminderRecipientUserIds: Reminder.Default.reminderRecipientUserIds,
             oneTimeComponents: OneTimeComponents(oneTimeDate: executionDate)
         )
     }

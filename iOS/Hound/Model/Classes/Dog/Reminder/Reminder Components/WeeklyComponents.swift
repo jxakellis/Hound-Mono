@@ -45,6 +45,10 @@ enum Weekday: Int, CaseIterable, Comparable {
 }
 
 final class WeeklyComponents: NSObject, NSCoding, NSCopying {
+    enum Default {
+        static var zonedHour: Int = 7
+        static var zonedMinute: Int = 0
+    }
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -163,8 +167,8 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         return true
     }
 
-    var zonedHour: Int = Constant.Class.ReminderComponent.defaultZonedHour
-    var zonedMinute: Int = Constant.Class.ReminderComponent.defaultZonedMinute
+    var zonedHour: Int = Default.zonedHour
+    var zonedMinute: Int = Default.zonedMinute
 
     /// The date at which the user changed the isSkipping to true.  If is skipping is true, then a certain log date was appended. If unskipped, then we have to remove that previously added log. Slight caveat: if the skip log was modified (by the user changing its date) we don't remove it.
     var skippedDate: Date?

@@ -10,5 +10,4 @@ import HoundConstants
 
 public extension Constant {
     typealias Error = ErrorConstant
-    typealias Class = ClassConstant
 }

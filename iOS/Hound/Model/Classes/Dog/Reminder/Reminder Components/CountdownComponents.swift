@@ -9,6 +9,9 @@
 import Foundation
 
 final class CountdownComponents: NSObject, NSCoding, NSCopying {
+    enum Default {
+        static let executionInterval: Double = 60 * 60 * 2
+    }
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -48,7 +51,7 @@ final class CountdownComponents: NSObject, NSCoding, NSCopying {
     }
 
     /// Interval at which a countdown should be last for reminder
-    var executionInterval: Double = Constant.Class.ReminderComponent.defaultCountdownExecutionInterval
+    var executionInterval: Double = Default.executionInterval
 
     // MARK: - Main
 

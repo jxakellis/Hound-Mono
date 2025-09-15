@@ -69,7 +69,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         
-        if LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController == false, FamilyInformation.familyActiveSubscription.productId == Constant.Class.Subscription.defaultSubscription.productId {
+        if LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController == false, FamilyInformation.familyActiveSubscription.productId == Subscription.Default.productId {
             let vc = FamilyUpgradeIntroductionVC()
             vc.setup(delegate: self)
             PresentationManager.enqueueViewController(vc)

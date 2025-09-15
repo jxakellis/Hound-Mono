@@ -9,6 +9,9 @@
 import UIKit
 
 final class TriggerTimeDelayComponents: NSObject, NSCoding, NSCopying {
+    enum Default {
+        static let triggerTimeDelay: Double = 60 * 30
+    }
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -44,7 +47,7 @@ final class TriggerTimeDelayComponents: NSObject, NSCoding, NSCopying {
 
     // MARK: - Properties
 
-    private(set) var triggerTimeDelay: Double = Constant.Class.Trigger.defaultTriggerTimeDelay
+    private(set) var triggerTimeDelay: Double = Default.triggerTimeDelay
     func changeTriggerTimeDelay(_ newTimeDelay: Double) -> Bool {
         guard newTimeDelay > 0 else { return false }
         triggerTimeDelay = newTimeDelay

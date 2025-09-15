@@ -251,7 +251,7 @@ final class FamilyInformation: UserDefaultPersistable {
             subscription.isActive
         }
         
-        return potentialSubscription ?? Constant.Class.Subscription.defaultSubscription
+        return potentialSubscription ?? Subscription.Default.subscription
     }
     
     // MARK: - Functions

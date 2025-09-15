@@ -36,6 +36,13 @@ enum TriggerFixedTimeType: String, CaseIterable {
 }
 
 final class TriggerFixedTimeComponents: NSObject, NSCoding, NSCopying {
+    enum Default {
+        static let triggerFixedTimeType = TriggerFixedTimeType.day
+        static let triggerFixedTimeTypeAmount = 1
+        static let triggerFixedTimeHour = 16
+        static let triggerFixedTimeMinute = 5
+    }
+
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -53,7 +60,7 @@ final class TriggerFixedTimeComponents: NSObject, NSCoding, NSCopying {
     // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
-        let triggerFixedTimeType = TriggerFixedTimeType(rawValue: aDecoder.decodeOptionalString(forKey: Constant.Key.triggerFixedTimeType.rawValue) ?? Constant.Class.Trigger.defaultTriggerFixedTimeType.rawValue)
+        let triggerFixedTimeType = TriggerFixedTimeType(rawValue: aDecoder.decodeOptionalString(forKey: Constant.Key.triggerFixedTimeType.rawValue) ?? Default.triggerFixedTimeType.rawValue)
         let triggerFixedTimeTypeAmount = aDecoder.decodeOptionalInteger(forKey: Constant.Key.triggerFixedTimeTypeAmount.rawValue)
         let triggerFixedTimeHour = aDecoder.decodeOptionalInteger(forKey: Constant.Key.triggerFixedTimeHour.rawValue)
         let triggerFixedTimeMinute = aDecoder.decodeOptionalInteger(forKey: Constant.Key.triggerFixedTimeMinute.rawValue)
@@ -89,8 +96,8 @@ final class TriggerFixedTimeComponents: NSObject, NSCoding, NSCopying {
     // MARK: - Properties
 
     /// triggerFixedTimeType isn't used currently. leave as its default of .day
-    private(set) var triggerFixedTimeType: TriggerFixedTimeType = Constant.Class.Trigger.defaultTriggerFixedTimeType
-    private(set) var triggerFixedTimeTypeAmount: Int = Constant.Class.Trigger.defaultTriggerFixedTimeTypeAmount
+    private(set) var triggerFixedTimeType: TriggerFixedTimeType = Default.triggerFixedTimeType
+    private(set) var triggerFixedTimeTypeAmount: Int = Default.triggerFixedTimeTypeAmount
     func changeTriggerFixedTimeTypeAmount(_ newAmount: Int) -> Bool {
         guard newAmount >= 0 else { return false }
         triggerFixedTimeTypeAmount = newAmount
@@ -98,7 +105,7 @@ final class TriggerFixedTimeComponents: NSObject, NSCoding, NSCopying {
     }
 
     /// 0-23
-    private(set) var triggerFixedTimeHour: Int = Constant.Class.Trigger.defaultTriggerFixedTimeHour
+    private(set) var triggerFixedTimeHour: Int = Default.triggerFixedTimeHour
     func changeFixedTimeHour(_ newHour: Int) -> Bool {
         guard (0 ... 23).contains(newHour) else { return false }
         triggerFixedTimeHour = newHour
@@ -106,7 +113,7 @@ final class TriggerFixedTimeComponents: NSObject, NSCoding, NSCopying {
     }
 
     /// 0-59
-    private(set) var triggerFixedTimeMinute: Int = Constant.Class.Trigger.defaultTriggerFixedTimeMinute
+    private(set) var triggerFixedTimeMinute: Int = Default.triggerFixedTimeMinute
     func changeFixedTimeMinute(_ newMinute: Int) -> Bool {
         guard (0 ... 59).contains(newMinute) else { return false }
         triggerFixedTimeMinute = newMinute

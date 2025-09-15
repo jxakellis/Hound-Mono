@@ -507,10 +507,10 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
             if action == .reminder {
                 let numNonTriggerReminders = dog.reminderManager.dogReminders.count(where: { $0.reminderIsTriggerResult == false })
                 
-                guard numNonTriggerReminders < Constant.Class.Dog.maximumNumberOfReminders else {
+                guard numNonTriggerReminders < Dog.Default.maximumNumberOfReminders else {
                     PresentationManager.enqueueBanner(
                         title: Constant.Visual.BannerText.noAddMoreRemindersTitle(
-                            maximumNumberOfReminders: Constant.Class.Dog.maximumNumberOfReminders
+                            maximumNumberOfReminders: Dog.Default.maximumNumberOfReminders
                         ),
                         subtitle: Constant.Visual.BannerText.noAddMoreRemindersSubtitle,
                         style: .warning
@@ -523,10 +523,10 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
             else {
                 let numTriggers = dog.triggerManager.dogTriggers.count
                 
-                guard numTriggers < Constant.Class.Dog.maximumNumberOfTriggers else {
+                guard numTriggers < Dog.Default.maximumNumberOfTriggers else {
                     PresentationManager.enqueueBanner(
                         title: Constant.Visual.BannerText.noAddMoreTriggersTitle(
-                            maximumNumberOfTriggers: Constant.Class.Dog.maximumNumberOfTriggers
+                            maximumNumberOfTriggers: Dog.Default.maximumNumberOfTriggers
                         ),
                         subtitle: Constant.Visual.BannerText.noAddMoreTriggersSubtitle,
                         style: .warning

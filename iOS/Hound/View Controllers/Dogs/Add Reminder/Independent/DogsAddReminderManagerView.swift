@@ -91,7 +91,7 @@ final class DogsAddReminderManagerView: HoundView,
     
     private lazy var reminderIsEnabledSwitch: HoundSwitch = {
         let uiSwitch = HoundSwitch(huggingPriority: 300, compressionResistancePriority: 300)
-        uiSwitch.isOn = Constant.Class.Reminder.defaultReminderIsEnabled
+        uiSwitch.isOn = Reminder.Default.reminderIsEnabled
         uiSwitch.addTarget(self, action: #selector(didToggleIsReminderEnabled), for: .valueChanged)
         return uiSwitch
     }()
@@ -389,7 +389,7 @@ final class DogsAddReminderManagerView: HoundView,
     }
     
     private var selectedRecipientUserIds: Set<String> = []
-    private var selectedReminderType: ReminderType = Constant.Class.Reminder.defaultReminderType {
+    private var selectedReminderType: ReminderType = Reminder.Default.reminderType {
         didSet {
             reminderTypeLabel.text = selectedReminderType.readable
             
@@ -557,7 +557,7 @@ final class DogsAddReminderManagerView: HoundView,
         updateDisclaimerLabel()
         
         // reminderTypeLabel
-        selectedReminderType = reminderToUpdate?.reminderType ?? Constant.Class.Reminder.defaultReminderType
+        selectedReminderType = reminderToUpdate?.reminderType ?? Reminder.Default.reminderType
         
         let timeZone = reminderToUpdate?.reminderTimeZone ?? UserConfiguration.timeZone
         selectedTimeZone = timeZone

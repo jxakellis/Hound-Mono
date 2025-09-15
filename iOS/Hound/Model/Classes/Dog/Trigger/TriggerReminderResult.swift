@@ -47,7 +47,7 @@ final class TriggerReminderResult: NSObject, NSCoding, NSCopying {
 
     // MARK: - Properties
 
-    private(set) var reminderActionTypeId: Int = Constant.Class.Reminder.defaultReminderActionTypeId
+    private(set) var reminderActionTypeId: Int = Reminder.Default.reminderActionTypeId
     private(set) var reminderCustomActionName: String = ""
 
     var readableName: String {

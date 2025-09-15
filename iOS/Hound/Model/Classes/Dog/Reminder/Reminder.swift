@@ -39,6 +39,55 @@ enum ReminderType: String, CaseIterable {
 }
 
 final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
+    enum Default {
+        static let reminderActionTypeId = 1
+        static let reminderType = ReminderType.countdown
+        static var reminderExecutionBasis: Date { Date() }
+        static let reminderIsEnabled = true
+        static var reminderRecipientUserIds: [String] {
+            FamilyInformation.familyMembers.map { $0.userId }
+        }
+        static var reminders: [Reminder] {
+            [defaultReminderOne, defaultReminderTwo, defaultReminderThree, defaultReminderFour]
+        }
+
+        static let pottyActionTypeId = 3
+
+        private static var defaultReminderOne: Reminder {
+            let reminder = Reminder()
+            reminder.reminderActionTypeId = pottyActionTypeId
+            reminder.changeReminderType(.countdown)
+            reminder.countdownComponents.executionInterval = CountdownComponents.Default.executionInterval
+            return reminder
+        }
+
+        private static var defaultReminderTwo: Reminder {
+            let reminder = Reminder()
+            reminder.reminderActionTypeId = reminderActionTypeId
+            reminder.changeReminderType(.weekly)
+            // 7:00 AM local time
+            return reminder
+        }
+
+        private static var defaultReminderThree: Reminder {
+            let reminder = Reminder()
+            reminder.reminderActionTypeId = reminderActionTypeId
+            reminder.changeReminderType(.weekly)
+            // 12:00 PM
+            reminder.weeklyComponents.zonedHour = 11
+            return reminder
+        }
+
+        private static var defaultReminderFour: Reminder {
+            let reminder = Reminder()
+            reminder.reminderActionTypeId = reminderActionTypeId
+            reminder.changeReminderType(.weekly)
+            // 5:00 PM
+            reminder.weeklyComponents.zonedHour = 17
+            return reminder
+        }
+    }
+
     // MARK: - NSCopying
     
     func copy(with _: NSZone? = nil) -> Any {
@@ -76,7 +125,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         
         duplicate.reminderId = nil
         duplicate.reminderUUID = UUID()
-        duplicate.reminderExecutionBasis = Constant.Class.Reminder.defaultReminderExecutionBasis
+        duplicate.reminderExecutionBasis = Default.reminderExecutionBasis
         
         duplicate.resetForNextAlarm()
         
@@ -94,7 +143,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         let decodedReminderLastModifiedBy: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.reminderLastModifiedBy.rawValue)
         let decodedReminderActionTypeId: Int? = aDecoder.decodeOptionalInteger(forKey: Constant.Key.reminderActionTypeId.rawValue)
         let decodedReminderCustomActionName: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.reminderCustomActionName.rawValue)
-        let decodedReminderType: ReminderType? = ReminderType(rawValue: aDecoder.decodeOptionalString(forKey: Constant.Key.reminderType.rawValue) ?? Constant.Class.Reminder.defaultReminderType.rawValue)
+        let decodedReminderType: ReminderType? = ReminderType(rawValue: aDecoder.decodeOptionalString(forKey: Constant.Key.reminderType.rawValue) ?? Default.reminderType.rawValue)
         let decodedReminderExecutionBasis = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.reminderExecutionBasis.rawValue)
         let decodedReminderIsTriggerResult: Bool? = aDecoder.decodeOptionalBool(forKey: Constant.Key.reminderIsTriggerResult.rawValue)
         let decodedReminderIsEnabled: Bool? = aDecoder.decodeOptionalBool(forKey: Constant.Key.reminderIsEnabled.rawValue)
@@ -339,12 +388,12 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
     var reminderUUID: UUID = .init()
     
     private(set) var reminderCreated: Date = .init()
-    private(set) var reminderCreatedBy: String = Constant.Class.Log.defaultUserId
+    private(set) var reminderCreatedBy: String = Log.Default.userId
     private(set) var reminderLastModified: Date?
     private(set) var reminderLastModifiedBy: String?
-    
+
     /// This is a user selected label for the reminder. It dictates the name that is displayed in the UI for this reminder.
-    var reminderActionTypeId: Int = Constant.Class.Reminder.defaultReminderActionTypeId
+    var reminderActionTypeId: Int = Default.reminderActionTypeId
     
     var reminderActionType: ReminderActionType {
         return ReminderActionType.find(reminderActionTypeId: reminderActionTypeId)
@@ -361,7 +410,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
     }
     
     /// Tells the reminder what components to use to make sure its in the correct timing style. Changing this changes between countdown, weekly, monthly, and oneTime mode.
-    private(set) var reminderType: ReminderType = Constant.Class.Reminder.defaultReminderType
+    private(set) var reminderType: ReminderType = Default.reminderType
     /// Changes reminderType invokes resetForNextAlarm if reminderType is different than the current one
     func changeReminderType(_ newReminderType: ReminderType) {
         if newReminderType != reminderType {
@@ -373,11 +422,11 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
     }
     
     /// This is what the reminder should base its timing off it. This is either the last time a user responded to a reminder alarm or the last time a user changed a timing related property of the reminder. For example, 5 minutes into the timer you change the countdown from 30 minutes to 15. To start the timer fresh, having it count down from the moment it was changed, reset reminderExecutionBasis to Date()
-    private(set) var reminderExecutionBasis: Date = Constant.Class.Reminder.defaultReminderExecutionBasis
+    private(set) var reminderExecutionBasis: Date = Default.reminderExecutionBasis
     
     private(set) var reminderIsTriggerResult: Bool = false
     
-    private var storedReminderIsEnabled: Bool = Constant.Class.Reminder.defaultReminderIsEnabled
+    private var storedReminderIsEnabled: Bool = Default.reminderIsEnabled
     /// Whether or not the reminder  is enabled, if disabled all reminders will not fire.
     var reminderIsEnabled: Bool {
         get {
@@ -393,7 +442,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         }
     }
     
-    var reminderRecipientUserIds: [String] = Constant.Class.Reminder.defaultReminderRecipientUserIds
+    var reminderRecipientUserIds: [String] = Default.reminderRecipientUserIds
     
     var reminderTimeZone: TimeZone = UserConfiguration.timeZone
     var usesTimeZone: Bool {

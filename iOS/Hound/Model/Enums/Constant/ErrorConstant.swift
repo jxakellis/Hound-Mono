@@ -326,40 +326,40 @@ public enum ErrorConstant {
             case .limitDogTooLow:
                 let formatter = NumberFormatter()
                 formatter.numberStyle = .spellOut
-                let dogLimitSpelledOut = formatter.string(from: Constant.Class.Dog.maximumNumberOfDogs as NSNumber) ?? "negative one"
+                let dogLimitSpelledOut = formatter.string(from: Dog.Default.maximumNumberOfDogs as NSNumber) ?? "negative one"
                 return HoundServerError(
                     name: "FamilyResponseError.limitDogTooLow",
-                    description: "Your family can only have \(dogLimitSpelledOut) dog\(Constant.Class.Dog.maximumNumberOfDogs == 1 ? "" : "s"). Remove one before adding another.",
+                    description: "Your family can only have \(dogLimitSpelledOut) dog\(Dog.Default.maximumNumberOfDogs == 1 ? "" : "s"). Remove one before adding another.",
                     onTap: nil,
                     requestId: requestId
                 )
             case .limitLogTooLow:
                 let formatter = NumberFormatter()
                 formatter.numberStyle = .spellOut
-                let logLimitSpelledOut = formatter.string(from: Constant.Class.Dog.maximumNumberOfLogs as NSNumber) ?? "negative one"
+                let logLimitSpelledOut = formatter.string(from: Dog.Default.maximumNumberOfLogs as NSNumber) ?? "negative one"
                 return HoundServerError(
                     name: "FamilyResponseError.limitLogTooLow",
-                    description: "Your dog can only have \(logLimitSpelledOut) log\(Constant.Class.Dog.maximumNumberOfLogs == 1 ? "" : "s"). Remove one before adding another.",
+                    description: "Your dog can only have \(logLimitSpelledOut) log\(Dog.Default.maximumNumberOfLogs == 1 ? "" : "s"). Remove one before adding another.",
                     onTap: nil,
                     requestId: requestId
                 )
             case .limitReminderTooLow:
                 let formatter = NumberFormatter()
                 formatter.numberStyle = .spellOut
-                let reminderLimitSpelledOut = formatter.string(from: Constant.Class.Dog.maximumNumberOfReminders as NSNumber) ?? "negative one"
+                let reminderLimitSpelledOut = formatter.string(from: Dog.Default.maximumNumberOfReminders as NSNumber) ?? "negative one"
                 return HoundServerError(
                     name: "FamilyResponseError.limitReminderTooLow",
-                    description: "Your dog can only have \(reminderLimitSpelledOut) reminder\(Constant.Class.Dog.maximumNumberOfReminders == 1 ? "" : "s"). Remove one before adding another.",
+                    description: "Your dog can only have \(reminderLimitSpelledOut) reminder\(Dog.Default.maximumNumberOfReminders == 1 ? "" : "s"). Remove one before adding another.",
                     onTap: nil,
                     requestId: requestId
                 )
             case .limitTriggerTooLow:
                 let formatter = NumberFormatter()
                 formatter.numberStyle = .spellOut
-                let triggerLimitSpelledOut = formatter.string(from: Constant.Class.Dog.maximumNumberOfTriggers as NSNumber) ?? "negative one"
+                let triggerLimitSpelledOut = formatter.string(from: Dog.Default.maximumNumberOfTriggers as NSNumber) ?? "negative one"
                 return HoundServerError(
                     name: "FamilyResponseError.limitTriggerTooLow",
-                    description: "Your dog can only have \(triggerLimitSpelledOut) trigger\(Constant.Class.Dog.maximumNumberOfTriggers == 1 ? "" : "s"). Remove one before adding another.",
+                    description: "Your dog can only have \(triggerLimitSpelledOut) trigger\(Dog.Default.maximumNumberOfTriggers == 1 ? "" : "s"). Remove one before adding another.",
                     onTap: nil,
                     requestId: requestId
                 )

@@ -46,10 +46,10 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
     }()
 
     @objc func didTouchUpInsideAddTrigger() {
-        guard triggerManager.dogTriggers.count < Constant.Class.Dog.maximumNumberOfTriggers else {
+        guard triggerManager.dogTriggers.count < Dog.Default.maximumNumberOfTriggers else {
             PresentationManager.enqueueBanner(
                 title: Constant.Visual.BannerText.noAddMoreTriggersTitle(
-                    maximumNumberOfTriggers: Constant.Class.Dog.maximumNumberOfTriggers
+                    maximumNumberOfTriggers: Dog.Default.maximumNumberOfTriggers
                 ),
                 subtitle: Constant.Visual.BannerText.noAddMoreTriggersSubtitle,
                 style: .warning
@@ -64,8 +64,8 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
 
     private weak var delegate: DogsAddDogTriggersViewDelegate?
     /// dogTriggers is either a copy of dogToUpdate's triggers or a DogTriggerManager initialized to a default array of triggers. This is purposeful so that either, if you dont have a dogToUpdate, you can still create triggers, and if you do have a dogToUpdate, you don't directly update the dogToUpdate until save is pressed
-    private(set) var triggerManager: DogTriggerManager = .init(dogTriggers: Constant.Class.Trigger.defaultTriggers)
-    private(set) var initialTriggerManager: DogTriggerManager = .init(dogTriggers: Constant.Class.Trigger.defaultTriggers)
+    private(set) var triggerManager: DogTriggerManager = .init(dogTriggers: Trigger.Default.triggers)
+    private(set) var initialTriggerManager: DogTriggerManager = .init(dogTriggers: Trigger.Default.triggers)
 
     var didUpdateInitialValues: Bool {
         // if current triggers has more triggers than initial triggers, the loop below won't catch it, as the loop below just looks to see if each initial trigger is still present in current triggers.

@@ -69,9 +69,9 @@ final class DogsAddReminderMonthlyView: HoundView {
     var currentComponent: MonthlyComponents {
         let calendar = Calendar.fromZone(currentTimeZone)
         let comps = calendar.dateComponents(in: currentTimeZone, from: currentTimeOfDay)
-        let day = comps.day ?? Constant.Class.ReminderComponent.defaultZonedDay
-        let hour = comps.hour ?? Constant.Class.ReminderComponent.defaultZonedHour
-        let minute = comps.minute ?? Constant.Class.ReminderComponent.defaultZonedMinute
+        let day = comps.day ?? MonthlyComponents.Default.zonedDay
+        let hour = comps.hour ?? MonthlyComponents.Default.zonedHour
+        let minute = comps.minute ?? MonthlyComponents.Default.zonedMinute
         return MonthlyComponents(zonedDay: day, zonedHour: hour, zonedMinute: minute)
     }
 

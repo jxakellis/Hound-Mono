@@ -21,6 +21,25 @@ enum SubscriptionGroup20965379Product: String, CaseIterable {
 }
 
 final class Subscription: NSObject, NSCoding {
+    enum Default {
+        static var subscription: Subscription {
+            Subscription(
+                transactionId: nil,
+                productId: productId,
+                purchaseDate: nil,
+                expiresDate: nil,
+                numberOfFamilyMembers: numberOfFamilyMembers,
+                isActive: true,
+                autoRenewStatus: true,
+                autoRenewProductId: productId
+            )
+        }
+
+        static let numberOfFamilyMembers = 1
+        static let spelledOutNumberOfFamilyMembers = "one"
+        static let productId = "com.jonathanxakellis.hound.default"
+    }
+
     // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
@@ -125,13 +144,13 @@ final class Subscription: NSObject, NSCoding {
     ) {
         self.init(
             transactionId: internalTransactionId,
-            productId: internalProductId ?? Constant.Class.Subscription.defaultProductId,
+            productId: internalProductId ?? Default.productId,
             purchaseDate: internalPurchaseDate,
             expiresDate: internalExpiresDate,
-            numberOfFamilyMembers: internalNumberOfFamilyMembers ?? Constant.Class.Subscription.defaultSubscriptionNumberOfFamilyMembers,
+            numberOfFamilyMembers: internalNumberOfFamilyMembers ?? Default.numberOfFamilyMembers,
             isActive: internalIsActive ?? false,
             autoRenewStatus: internalAutoRenewStatus ?? true,
-            autoRenewProductId: internalAutoRenewProductId ?? internalProductId ?? Constant.Class.Subscription.defaultProductId
+            autoRenewProductId: internalAutoRenewProductId ?? internalProductId ?? Default.productId
         )
     }
 

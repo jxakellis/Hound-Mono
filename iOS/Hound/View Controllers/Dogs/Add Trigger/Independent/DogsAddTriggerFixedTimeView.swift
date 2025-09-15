@@ -97,8 +97,8 @@ final class DogsAddTriggerFixedTimeView: HoundView, HoundDropDownDataSource, Hou
 
     var currentComponent: TriggerFixedTimeComponents {
         let comps = Calendar.user.dateComponents([.hour, .minute], from: timeOfDayPicker.date)
-        let hour = comps.hour ?? Constant.Class.Trigger.defaultTriggerFixedTimeHour
-        let minute = comps.minute ?? Constant.Class.Trigger.defaultTriggerFixedTimeMinute
+        let hour = comps.hour ?? TriggerFixedTimeComponents.Default.triggerFixedTimeHour
+        let minute = comps.minute ?? TriggerFixedTimeComponents.Default.triggerFixedTimeMinute
         return TriggerFixedTimeComponents(
             triggerFixedTimeType: .day,
             triggerFixedTimeTypeAmount: selectedDayOffset,
@@ -146,8 +146,8 @@ final class DogsAddTriggerFixedTimeView: HoundView, HoundDropDownDataSource, Hou
         }
 
         let comps = Calendar.user.dateComponents([.hour, .minute], from: timeOfDayPicker.date)
-        let hour = comps.hour ?? Constant.Class.Trigger.defaultTriggerFixedTimeHour
-        let minute = comps.minute ?? Constant.Class.Trigger.defaultTriggerFixedTimeMinute
+        let hour = comps.hour ?? TriggerFixedTimeComponents.Default.triggerFixedTimeHour
+        let minute = comps.minute ?? TriggerFixedTimeComponents.Default.triggerFixedTimeMinute
         text += "at \(String.convert(hour: hour, minute: minute))"
 
         return text

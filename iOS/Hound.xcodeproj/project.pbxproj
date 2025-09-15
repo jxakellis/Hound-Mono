@@ -55,7 +55,6 @@
 		A22D33602E65F843004FC6E7 /* FamilyFullVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */; };
 		A22D33622E65FC17004FC6E7 /* SettingsPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D33612E65FC15004FC6E7 /* SettingsPages.swift */; };
 		A22DEAB4298D88AD0036F7B6 /* UIPasteboardExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22DEAB3298D88AD0036F7B6 /* UIPasteboardExtension.swift */; };
-		A233519027FB7BAB00CDF1BF /* ClassConstant.swift in Sources */ = {isa = PBXBuildFile; fileRef = A233518F27FB7BAB00CDF1BF /* ClassConstant.swift */; };
 		A233519527FC92F800CDF1BF /* FamilyInformation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A233519427FC92F800CDF1BF /* FamilyInformation.swift */; };
 		A233519927FC946C00CDF1BF /* FamilyMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = A233519827FC946C00CDF1BF /* FamilyMember.swift */; };
 		A239532E2B76075A00098CED /* OfflineModeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A239532D2B76075A00098CED /* OfflineModeManager.swift */; };
@@ -384,7 +383,6 @@
 		A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyFullVC.swift; sourceTree = "<group>"; };
 		A22D33612E65FC15004FC6E7 /* SettingsPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPages.swift; sourceTree = "<group>"; };
 		A22DEAB3298D88AD0036F7B6 /* UIPasteboardExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIPasteboardExtension.swift; sourceTree = "<group>"; };
-		A233518F27FB7BAB00CDF1BF /* ClassConstant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassConstant.swift; sourceTree = "<group>"; };
 		A233519427FC92F800CDF1BF /* FamilyInformation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyInformation.swift; sourceTree = "<group>"; };
 		A233519827FC946C00CDF1BF /* FamilyMember.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyMember.swift; sourceTree = "<group>"; };
 		A239532D2B76075A00098CED /* OfflineModeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineModeManager.swift; sourceTree = "<group>"; };
@@ -1424,7 +1422,6 @@
 		A2EA864C28E22176009148EC /* Constant */ = {
 			isa = PBXGroup;
 			children = (
-				A233518F27FB7BAB00CDF1BF /* ClassConstant.swift */,
 				A26D4F4F28B3F84F00D816AE /* ErrorConstant.swift */,
 			);
 			path = Constant;
@@ -1972,7 +1969,6 @@
 				A2BAFC032E444E3F004C3983 /* LogInfoBubbleCVC.swift in Sources */,
 				A26C35D02E767D2900077448 /* HoundManager.swift in Sources */,
 				A20EEB0E2E31A33200958592 /* HoundDropDownManager.swift in Sources */,
-				A233519027FB7BAB00CDF1BF /* ClassConstant.swift in Sources */,
 				A23953322B7805A600098CED /* UUIDExtension.swift in Sources */,
 				A2FAB4162E1E121800E85392 /* DogsAddTriggerManagerView.swift in Sources */,
 				A2E66C9B25534A880068CCA6 /* AppDelegate.swift in Sources */,

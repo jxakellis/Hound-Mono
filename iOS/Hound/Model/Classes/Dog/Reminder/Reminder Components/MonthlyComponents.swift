@@ -9,6 +9,11 @@
 import Foundation
 
 final class MonthlyComponents: NSObject, NSCoding, NSCopying {
+    enum Default {
+        static let zonedDay: Int = 1
+        static var zonedHour: Int = 7
+        static var zonedMinute: Int = 0
+    }
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {
@@ -56,11 +61,11 @@ final class MonthlyComponents: NSObject, NSCoding, NSCopying {
 
     /// User-selected day of month in the source time zone (1-31).
     /// If this value exceeds the days in a particular month (e.g. 31 in April), the calculation will roll down to the last day of the month (e.g. April 30).
-    private(set) var zonedDay: Int = Constant.Class.ReminderComponent.defaultZonedDay
+    private(set) var zonedDay: Int = Default.zonedDay
     /// User-selected hour in the source time zone (0-23).
-    private(set) var zonedHour: Int = Constant.Class.ReminderComponent.defaultZonedHour
+    private(set) var zonedHour: Int = Default.zonedHour
     /// User-selected minute in the source time zone (0-59).
-    private(set) var zonedMinute: Int = Constant.Class.ReminderComponent.defaultZonedMinute
+    private(set) var zonedMinute: Int = Default.zonedMinute
 
     /// Set to non-nil if the next scheduled execution should be skipped (e.g. due to a user-initiated skip).
     var skippedDate: Date?

@@ -92,9 +92,9 @@ final class RemindersIntroductionVC: HoundViewController {
                 return
             }
 
-            let remindersToCreate = Constant.Class.Reminder.defaultReminders
+            let remindersToCreate = Reminder.Default.reminders
             var createdReminders: [Reminder] = []
-            let triggersToCreate = Constant.Class.Trigger.defaultTriggers
+            let triggersToCreate = Trigger.Default.triggers
             var createdTriggers: [Trigger] = []
             PresentationManager.beginFetchingInformationIndicator()
 

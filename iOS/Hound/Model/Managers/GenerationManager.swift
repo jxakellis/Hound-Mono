@@ -312,8 +312,8 @@ enum GenerationManager {
         }
 
         // --- 3. Triggers / Automations ---
-        bella.triggerManager.addTriggers(dogTriggers: Constant.Class.Trigger.defaultTriggers)
-        charlie.triggerManager.addTriggers(dogTriggers: Constant.Class.Trigger.defaultTriggers)
+        bella.triggerManager.addTriggers(dogTriggers: Trigger.Default.triggers)
+        charlie.triggerManager.addTriggers(dogTriggers: Trigger.Default.triggers)
 
         // --- 4. Logs (balanced between aesthetic, realistic, and feature showcase) ---
         func addLog(

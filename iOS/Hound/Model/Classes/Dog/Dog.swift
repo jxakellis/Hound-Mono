@@ -9,6 +9,18 @@
 import UIKit
 
 final class Dog: NSObject, NSCoding, NSCopying, Comparable {
+    enum Default {
+        static let name: String = "Bella"
+        // IMPORTANT: If you modify this value, change the value on Hound server's globalConstant LIMIT
+        static let maximumNumberOfDogs = 10
+        // IMPORTANT: If you modify this value, change the value on Hound server's globalConstant LIMIT
+        static let maximumNumberOfLogs = 100_000
+        // IMPORTANT: If you modify this value, change the value on Hound server's globalConstant LIMIT
+        static let maximumNumberOfReminders = 100
+        // IMPORTANT: If you modify this value, change the value on Hound server's globalConstant LIMIT
+        static let maximumNumberOfTriggers = 25
+    }
+
     // MARK: - NSCopying
     
     func copy(with _: NSZone? = nil) -> Any {
@@ -43,7 +55,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let decodedDogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.dogUUID.rawValue))
         let decodedDogName: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.dogName.rawValue)
         let decodedDogCreated: Date? = (aDecoder.decodeOptionalString(forKey: Constant.Key.dogCreated.rawValue)?.formatISO8601IntoDate())
-        let decodedDogCreatedBy: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.dogCreatedBy.rawValue) ?? Constant.Class.Log.defaultUserId
+        let decodedDogCreatedBy: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.dogCreatedBy.rawValue) ?? Log.Default.userId
         let decodedDogLastModified: Date? = (aDecoder.decodeOptionalString(forKey: Constant.Key.dogLastModified.rawValue)?.formatISO8601IntoDate())
         let decodedDogLastModifiedBy: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.dogLastModifiedBy.rawValue)
         let decodedDogBirthday = aDecoder.decodeOptionalObject(of: Date.self, forKey: Constant.Key.dogBirthday.rawValue)
@@ -169,13 +181,13 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     var dogUUID: UUID = .init()
     
     private(set) var dogCreated: Date = .init()
-    private(set) var dogCreatedBy: String = Constant.Class.Log.defaultUserId
+    private(set) var dogCreatedBy: String = Log.Default.userId
     private(set) var dogLastModified: Date?
     private(set) var dogLastModifiedBy: String?
     
     var dogIcon: UIImage?
     
-    private(set) var dogName: String = Constant.Class.Dog.defaultDogName
+    private(set) var dogName: String = Default.name
     
     /// DogReminderManager that handles all specified reminders for a dog, e.g. being taken to the outside every time interval or being fed.
     private(set) var reminderManager: DogReminderManager = .init()

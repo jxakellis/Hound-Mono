@@ -77,7 +77,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
             return nil
         }
         let trimmedText = dogNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return trimmedText.isEmpty ? Constant.Class.Dog.defaultDogName : trimmedText
+        return trimmedText.isEmpty ? Dog.Default.name : trimmedText
     }
 
     private var dogManager: DogManager?
@@ -102,7 +102,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
         else {
             introductionView.pageHeaderLabel.text = "What Is Your Dog’s Name?"
             introductionView.pageDescriptionLabel.text = "We will generate a basic dog for you"
-            dogNameTextField.placeholder = Constant.Class.Dog.defaultDogName
+            dogNameTextField.placeholder = Dog.Default.name
             dismissKeyboardOnTap(delegate: self)
         }
     }

@@ -314,7 +314,7 @@ final class DogsAddTriggerManagerView: HoundView,
     private var availableReminderResults: [TriggerReminderResult] = []
     private var selectedReminderResult: TriggerReminderResult?
     private let availableTriggerTypes: [TriggerType] = TriggerType.allCases
-    private var selectedTriggerType: TriggerType = Constant.Class.Trigger.defaultTriggerType {
+    private var selectedTriggerType: TriggerType = Trigger.Default.triggerType {
         didSet {
             triggerTypeLabel.text = selectedTriggerType.readable
             timeDelayView.isHidden = selectedTriggerType != .timeDelay
@@ -471,8 +471,8 @@ final class DogsAddTriggerManagerView: HoundView,
             }
         }
         
-        manuallyCreatedSwitch.isOn = triggerToUpdate?.triggerManualCondition ?? Constant.Class.Trigger.defaultTriggerManualCondition
-        createdByAlarmSwitch.isOn = triggerToUpdate?.triggerAlarmCreatedCondition ?? Constant.Class.Trigger.defaultTriggerAlarmCreatedCondition
+        manuallyCreatedSwitch.isOn = triggerToUpdate?.triggerManualCondition ?? Trigger.Default.triggerManualCondition
+        createdByAlarmSwitch.isOn = triggerToUpdate?.triggerAlarmCreatedCondition ?? Trigger.Default.triggerAlarmCreatedCondition
         
         // Build available reminder results
         availableReminderResults = []
@@ -500,7 +500,7 @@ final class DogsAddTriggerManagerView: HoundView,
             selectedTriggerType = trigger.triggerType
         }
         else {
-            selectedTriggerType = Constant.Class.Trigger.defaultTriggerType
+            selectedTriggerType = Trigger.Default.triggerType
         }
         
         if triggerToUpdate?.triggerType == .timeDelay {

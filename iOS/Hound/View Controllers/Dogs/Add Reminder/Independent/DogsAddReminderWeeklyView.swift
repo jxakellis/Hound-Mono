@@ -149,8 +149,8 @@ final class DogsAddReminderWeeklyView: HoundView {
         guard !currentWeekdays.isEmpty else { return nil }
         let calendar = Calendar.fromZone(currentTimeZone)
         let comps = calendar.dateComponents([.hour, .minute], from: timeOfDayDatePicker.date)
-        let hour = comps.hour ?? Constant.Class.ReminderComponent.defaultZonedHour
-        let minute = comps.minute ?? Constant.Class.ReminderComponent.defaultZonedMinute
+        let hour = comps.hour ?? WeeklyComponents.Default.zonedHour
+        let minute = comps.minute ?? WeeklyComponents.Default.zonedMinute
 
         let component = WeeklyComponents(zonedHour: hour, zonedMinute: minute)
         _ = component.setZonedWeekdays(currentWeekdays)

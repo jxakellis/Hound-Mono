@@ -53,10 +53,10 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
     @objc func didTouchUpInsideAddReminder() {
         let numNonTriggerReminders = reminderManager.dogReminders.count(where: { $0.reminderIsTriggerResult == false })
 
-        guard numNonTriggerReminders < Constant.Class.Dog.maximumNumberOfReminders else {
+        guard numNonTriggerReminders < Dog.Default.maximumNumberOfReminders else {
             PresentationManager.enqueueBanner(
                 title: Constant.Visual.BannerText.noAddMoreRemindersTitle(
-                    maximumNumberOfReminders: Constant.Class.Dog.maximumNumberOfReminders
+                    maximumNumberOfReminders: Dog.Default.maximumNumberOfReminders
                 ),
                 subtitle: Constant.Visual.BannerText.noAddMoreRemindersSubtitle,
                 style: .warning
@@ -71,8 +71,8 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
 
     private weak var delegate: DogsAddDogRemindersViewDelegate?
     /// dogReminders is either a copy of dogToUpdate's reminders or a DogReminderManager initialized to a default array of reminders. This is purposeful so that either, if you dont have a dogToUpdate, you can still create reminders, and if you do have a dogToUpdate, you don't directly update the dogToUpdate until save is pressed
-    private(set) var reminderManager: DogReminderManager = .init(reminders: Constant.Class.Reminder.defaultReminders)
-    private(set) var initialReminderManager: DogReminderManager = .init(reminders: Constant.Class.Reminder.defaultReminders)
+    private(set) var reminderManager: DogReminderManager = .init(reminders: Reminder.Default.reminders)
+    private(set) var initialReminderManager: DogReminderManager = .init(reminders: Reminder.Default.reminders)
 
     var didUpdateInitialValues: Bool {
         // if current reminders has more reminders than initial reminders, the loop below won't catch it, as the loop below just looks to see if each initial reminder is still present in current reminders.

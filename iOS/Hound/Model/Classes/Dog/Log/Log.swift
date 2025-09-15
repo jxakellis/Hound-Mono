@@ -9,6 +9,14 @@
 import UIKit
 
 final class Log: NSObject, NSCoding, NSCopying, Comparable {
+    enum Default {
+        static var userId: String {
+            UserInformation.userId ?? Constant.Visual.Text.unknownHash
+        }
+        static let logActionTypeId = 1
+        static var logStartDate: Date { Date() }
+    }
+
     // MARK: - NSCopying
     
     func copy(with _: NSZone? = nil) -> Any {
@@ -160,11 +168,11 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     }
     
     private(set) var logCreated: Date = .init()
-    private(set) var logCreatedBy: String = Constant.Class.Log.defaultUserId
+    private(set) var logCreatedBy: String = Default.userId
     private(set) var logLastModified: Date?
     private(set) var logLastModifiedBy: String?
-    
-    private(set) var logActionTypeId: Int = Constant.Class.Log.defaultLogActionTypeId
+
+    private(set) var logActionTypeId: Int = Default.logActionTypeId
     func setLogActionType(_ logActionTypeId: Int) {
         self.logActionTypeId = logActionTypeId
         // Check to see if logUnitTypeId are compatible with the new logActionTypeId
@@ -201,7 +209,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         self.logCustomActionName = String(logCustomActionName.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Constant.Length.Log.customActionName))
     }
     
-    private(set) var logStartDate: Date = Constant.Class.Log.defaultLogStartDate
+    private(set) var logStartDate: Date = Default.logStartDate
     private(set) var logEndDate: Date?
     var readableDuration: String? {
         guard let logEndDate = logEndDate, logActionType.supportsEndDate else {
@@ -269,10 +277,10 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     private(set) var likedByUserIds: Set<String> = []
     func setLogLike(_ liked: Bool) {
         if liked {
-            likedByUserIds.insert(Constant.Class.Log.defaultUserId)
+            likedByUserIds.insert(Default.userId)
         }
         else {
-            likedByUserIds.remove(Constant.Class.Log.defaultUserId)
+            likedByUserIds.remove(Default.userId)
         }
     }
     
