@@ -373,6 +373,7 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
                 duration: duration,
                 dampingRatio: Constant.Visual.Animation.defaultSpringDamping
             ) {
+                // TODO find all CGAffineTransform in Hound that over/under scale things when presenting them. Make them all consistent and pull from a central loation and use a reasonable value
                 view.transform = self.isPresenting ? .identity : CGAffineTransform(scaleX: 0.95, y: 0.95)
             }
 
