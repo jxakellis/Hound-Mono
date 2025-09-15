@@ -875,14 +875,6 @@
 			path = Protocols;
 			sourceTree = "<group>";
 		};
-		A24356F02E776AFC00041EDF /* Recovered References */ = {
-			isa = PBXGroup;
-			children = (
-				BA187111AEB04494934542DA /* HoundLiveActivityAttributes.swift */,
-			);
-			name = "Recovered References";
-			sourceTree = "<group>";
-		};
 		A25820992E72492E0019D3C8 /* Contact */ = {
 			isa = PBXGroup;
 			children = (
@@ -1220,6 +1212,14 @@
 			path = Independent;
 			sourceTree = "<group>";
 		};
+		A2AA71802E77983A00EA6AFC /* References */ = {
+			isa = PBXGroup;
+			children = (
+				BA187111AEB04494934542DA /* HoundLiveActivityAttributes.swift */,
+			);
+			path = References;
+			sourceTree = "<group>";
+		};
 		A2AC89F427D2776400115831 /* Reminder Components */ = {
 			isa = PBXGroup;
 			children = (
@@ -1384,7 +1384,6 @@
 				A2E66C9825534A880068CCA6 /* Products */,
 				51C8E1093F80CB0FA31E38CA /* Pods */,
 				EFBF0ADD5C81646357590C75 /* Frameworks */,
-				A24356F02E776AFC00041EDF /* Recovered References */,
 			);
 			sourceTree = "<group>";
 		};
@@ -1401,6 +1400,7 @@
 		A2E66C9925534A880068CCA6 /* Hound */ = {
 			isa = PBXGroup;
 			children = (
+				A2AA71802E77983A00EA6AFC /* References */,
 				A24356DB2E774CD000041EDF /* Info-Debug.plist */,
 				A24356DC2E774CD000041EDF /* Info-Release.plist */,
 				A24356C12E77401900041EDF /* HoundDebug.entitlements */,
