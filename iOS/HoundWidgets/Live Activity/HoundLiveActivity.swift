@@ -12,15 +12,6 @@ import SwiftUI
 import UIKit
 import WidgetKit
 
-// Helper to force zero-padded HH:mm:ss for the full Live Activity.
-private func paddedElapsed(from start: Date, now: Date = .now) -> String {
-    let total = max(0, Int(now.timeIntervalSince(start)))
-    let h = total / 3600
-    let m = (total % 3600) / 60
-    let s = total % 60
-    return String(format: "%02d:%02d:%02d", h, m, s)
-}
-
 @available(iOS 16.1, *)
 struct HoundLiveActivityLiveActivity: Widget {
     var body: some WidgetConfiguration {
@@ -39,17 +30,14 @@ struct HoundLiveActivityLiveActivity: Widget {
 
                 Spacer(minLength: Constant.Constraint.Spacing.contentIntraHori)
 
-                // RIGHT: padded duration + stop circle (snug, right-aligned)
+                // RIGHT: auto-updating duration + stop circle (snug, right-aligned)
                 HStack(spacing: Constant.Constraint.Spacing.contentIntraHori) {
-                    TimelineView(.periodic(from: context.state.startDate, by: 1)) { t in
-                        Text(paddedElapsed(from: context.state.startDate, now: t.date))
-                            .monospacedDigit()
-                            .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
-                            .foregroundColor(.white)
-                            .lineLimit(1)
-                            // Reserve width for "00:00:00" so it never shifts.
-                            .frame(minWidth: 88, alignment: .trailing)
-                    }
+                    Text(context.state.startDate, style: .timer)
+                        .monospacedDigit()
+                        .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                        .frame(alignment: .trailing)
 
                     Link(destination: Constant.Link.stopLiveActivity) {
                         Image(systemName: "stop.circle")
@@ -65,8 +53,6 @@ struct HoundLiveActivityLiveActivity: Widget {
         } dynamicIsland: { context in
             // ===== Dynamic Island =====
             DynamicIsland {
-                // Expanded region: keep standard .timer (no forced padding),
-                // still hugs RHS next to stop.circle.
                 DynamicIslandExpandedRegion(.center) {
                     HStack(alignment: .center, spacing: Constant.Constraint.Spacing.contentIntraHori) {
                         VStack(alignment: .leading, spacing: Constant.Constraint.Spacing.contentTightIntraVert) {
@@ -101,7 +87,7 @@ struct HoundLiveActivityLiveActivity: Widget {
             } compactLeading: {
                 Text("🐾").foregroundColor(.white)
             } compactTrailing: {
-                // Compact should be standard .timer (unpadded), monospaced to reduce jitter.
+                // Compact: use .timer, monospaced to reduce jitter
                 Text(context.state.startDate, style: .timer)
                     .monospacedDigit()
                     .foregroundColor(.white)
@@ -120,7 +106,8 @@ private struct ActivityStylingModifier: ViewModifier {
             content
                 .activityBackgroundTint(Color(UIColor.systemBlue))
                 .activitySystemActionForegroundColor(.white)
-        } else {
+        }
+        else {
             content
         }
     }
