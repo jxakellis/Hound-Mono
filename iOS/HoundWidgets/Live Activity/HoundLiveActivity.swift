@@ -30,14 +30,22 @@ struct HoundLiveActivityLiveActivity: Widget {
 
                 Spacer(minLength: Constant.Constraint.Spacing.contentIntraHori)
 
-                // RIGHT: auto-updating duration + stop circle (snug, right-aligned)
+                // RIGHT: auto-updating duration + stop circle (timer's RIGHT edge hugs the icon)
                 HStack(spacing: Constant.Constraint.Spacing.contentIntraHori) {
-                    Text(context.state.startDate, style: .timer)
-                        .monospacedDigit()
-                        .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
-                        .foregroundColor(.white)
-                        .lineLimit(1)
-                        .frame(alignment: .trailing)
+                    ZStack(alignment: .trailing) {
+                        // Reserve width for HH:mm:ss so the right edge stays fixed.
+                        Text("00:00:00")
+                            .monospacedDigit()
+                            .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
+                            .hidden()
+
+                        Text(context.state.startDate, style: .timer)
+                            .monospacedDigit()
+                            .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
+                            .foregroundColor(.white)
+                            .lineLimit(1)
+                            .contentTransition(.numericText())
+                    }
 
                     Link(destination: Constant.Link.stopLiveActivity) {
                         Image(systemName: "stop.circle")
@@ -46,7 +54,6 @@ struct HoundLiveActivityLiveActivity: Widget {
                     }
                     .accessibilityLabel("Stop")
                 }
-                .frame(alignment: .trailing)
             }
             .padding()
             .modifier(ActivityStylingModifier())
@@ -66,12 +73,21 @@ struct HoundLiveActivityLiveActivity: Widget {
 
                         Spacer(minLength: Constant.Constraint.Spacing.contentIntraHori)
 
+                        // Same hugging behavior in expanded island
                         HStack(spacing: Constant.Constraint.Spacing.contentIntraHori) {
-                            Text(context.state.startDate, style: .timer)
-                                .monospacedDigit()
-                                .font(Font(Constant.Visual.Font.emphasizedPrimaryRegularLabel))
-                                .foregroundColor(.white)
-                                .lineLimit(1)
+                            ZStack(alignment: .trailing) {
+                                Text("00:00:00")
+                                    .monospacedDigit()
+                                    .font(Font(Constant.Visual.Font.emphasizedPrimaryRegularLabel))
+                                    .hidden()
+
+                                Text(context.state.startDate, style: .timer)
+                                    .monospacedDigit()
+                                    .font(Font(Constant.Visual.Font.emphasizedPrimaryRegularLabel))
+                                    .foregroundColor(.white)
+                                    .lineLimit(1)
+                                    .contentTransition(.numericText())
+                            }
 
                             Link(destination: Constant.Link.stopLiveActivity) {
                                 Image(systemName: "stop.circle")
@@ -80,14 +96,13 @@ struct HoundLiveActivityLiveActivity: Widget {
                             }
                             .accessibilityLabel("Stop")
                         }
-                        .frame(alignment: .trailing)
                     }
                     .padding(.horizontal, Constant.Constraint.Spacing.contentIntraHori)
                 }
             } compactLeading: {
                 Text("🐾").foregroundColor(.white)
             } compactTrailing: {
-                // Compact: use .timer, monospaced to reduce jitter
+                // Compact: standard timer (unpadded), monospaced to reduce jitter
                 Text(context.state.startDate, style: .timer)
                     .monospacedDigit()
                     .foregroundColor(.white)
