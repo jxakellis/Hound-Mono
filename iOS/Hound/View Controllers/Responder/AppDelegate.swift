@@ -19,7 +19,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         // Override point for customization after application launch.
         HoundLogger.lifecycle.debug("Application Did Finish Launching with Options")
         
-        // TODO print out DevelopmentConstant values for the different production things (server/db)
+        // TODO have hound logger print out the different importnat vlaues for development constants to provide some insight
         
         // MUST come first, as other things might rely on user defaults
         PersistenceManager.loadAllUserDefaults()
