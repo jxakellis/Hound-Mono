@@ -39,6 +39,8 @@ struct HoundLiveActivityLiveActivity: Widget {
                 }
             }
             .padding()
+            .activityBackgroundTint(Color(UIColor.systemBlue))
+            .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
@@ -77,8 +79,6 @@ struct HoundLiveActivityLiveActivity: Widget {
                     .foregroundColor(.white)
             }
         }
-        .activityBackgroundTint(Color(UIColor.systemBlue))
-        .activitySystemActionForegroundColor(.white)
     }
 }
 #endif
