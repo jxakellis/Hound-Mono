@@ -54,7 +54,13 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
         let numNonTriggerReminders = reminderManager.dogReminders.count(where: { $0.reminderIsTriggerResult == false })
 
         guard numNonTriggerReminders < Constant.Class.Dog.maximumNumberOfReminders else {
-            PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.noAddMoreRemindersTitle, subtitle: Constant.Visual.BannerText.noAddMoreRemindersSubtitle, style: .warning)
+            PresentationManager.enqueueBanner(
+                title: Constant.Visual.BannerText.noAddMoreRemindersTitle(
+                    maximumNumberOfReminders: Constant.Class.Dog.maximumNumberOfReminders
+                ),
+                subtitle: Constant.Visual.BannerText.noAddMoreRemindersSubtitle,
+                style: .warning
+            )
             return
         }
 

@@ -44,7 +44,9 @@ final class ShowBonusInformationManager: HoundManagerProtocol {
         guard LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown.contains(latest) == false else { return }
         PresentationManager.enqueueBanner(
             title: Constant.Visual.BannerText.outdatedAppVersionTitle,
-            subtitle: Constant.Visual.BannerText.outdatedAppVersionSubtitle,
+            subtitle: Constant.Visual.BannerText.outdatedAppVersionSubtitle(
+                latestAppVersion: latestString
+            ),
             style: .info
         ) {
             guard let url = URL(string: "https://apps.apple.com/app/hound-family-dog-organizer/id1564604025") else { return }
@@ -71,7 +73,9 @@ final class ShowBonusInformationManager: HoundManagerProtocol {
 
         PresentationManager.enqueueBanner(
             title: Constant.Visual.BannerText.houndUpdatedTitle,
-            subtitle: Constant.Visual.BannerText.houndUpdatedSubtitle,
+            subtitle: Constant.Visual.BannerText.houndUpdatedSubtitle(
+                appVersion: AppVersion.current.rawValue
+            ),
             style: .info
         ) {
             let releaseNotesVC = ReleaseNotesVC()

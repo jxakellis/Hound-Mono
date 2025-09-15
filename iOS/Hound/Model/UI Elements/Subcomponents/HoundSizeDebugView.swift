@@ -190,7 +190,7 @@ final class HoundSizeDebugView: UIView {
 
     /// Installs a size debug overlay for the given view, unless overlays are permanently disabled.
     static func install(on view: UIView) {
-        guard Constant.Development.isProduction == false else { return }
+        guard Constant.Development.isProductionEnvironment == false else { return }
         guard permanentlyDisabled == false else { return }
         DispatchQueue.main.async {
             let host = findNonClippingAncestor(of: view) ?? view.superview

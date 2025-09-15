@@ -31,7 +31,7 @@ struct HoundLiveActivityLiveActivity: Widget {
                         .monospacedDigit()
                         .font(Font(Constant.Visual.Font.emphasizedPrimaryRegularLabel))
                         .foregroundColor(.white)
-                    Link(destination: LinkConstant.stopLiveActivity) {
+                    Link(destination: Constant.Link.stopLiveActivity) {
                         Image(systemName: "stop.circle")
                             .font(Font(Constant.Visual.Font.primaryHeaderLabel))
                             .foregroundColor(.white)
@@ -57,7 +57,7 @@ struct HoundLiveActivityLiveActivity: Widget {
                                 .monospacedDigit()
                                 .font(Font(Constant.Visual.Font.emphasizedPrimaryRegularLabel))
                                 .foregroundColor(.white)
-                            Link(destination: LinkConstant.stopLiveActivity) {
+                            Link(destination: Constant.Link.stopLiveActivity) {
                                 Image(systemName: "stop.circle")
                                     .font(Font(Constant.Visual.Font.primaryHeaderLabel))
                                     .foregroundColor(.white)

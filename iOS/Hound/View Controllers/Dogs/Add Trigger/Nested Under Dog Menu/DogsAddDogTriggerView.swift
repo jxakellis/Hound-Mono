@@ -47,7 +47,13 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
 
     @objc func didTouchUpInsideAddTrigger() {
         guard triggerManager.dogTriggers.count < Constant.Class.Dog.maximumNumberOfTriggers else {
-            PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.noAddMoreTriggersTitle, subtitle: Constant.Visual.BannerText.noAddMoreTriggersSubtitle, style: .warning)
+            PresentationManager.enqueueBanner(
+                title: Constant.Visual.BannerText.noAddMoreTriggersTitle(
+                    maximumNumberOfTriggers: Constant.Class.Dog.maximumNumberOfTriggers
+                ),
+                subtitle: Constant.Visual.BannerText.noAddMoreTriggersSubtitle,
+                style: .warning
+            )
             return
         }
 
