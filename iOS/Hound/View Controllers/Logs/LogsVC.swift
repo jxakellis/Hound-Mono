@@ -50,6 +50,7 @@ final class LogsVC: HoundViewController,
     /// Show or hide the “No logs recorded” label, and update its text based on dog count
     func shouldUpdateNoLogsRecorded(isHidden: Bool) {
         noLogsRecordedLabel.isHidden = isHidden
+        updateCreateDogInfoBubbleVisibility()
         guard !dogManager.dogs.isEmpty else {
             noLogsRecordedLabel.text = "No logs created yet!\n\nTry creating a dog and adding some logs to it..."
             return
@@ -88,7 +89,72 @@ final class LogsVC: HoundViewController,
     func updateResetFilterAndSortButton() {
         resetFilterAndSortButton.isHidden = (resetFilterAndSortButton.alpha == 0.0) || !familyHasAtLeastOneLog || (!logsTableViewController.logsFilter.hasActiveFilter && !logsTableViewController.logsSort.hasActiveSort)
     }
-    
+
+    private func updateCreateDogInfoBubbleVisibility() {
+        guard dogManager.dogs.isEmpty else {
+            shouldShowCreateDogInfoBubbleOnAppear = false
+            InfoBubbleManager.shared.hide(.logsCreateDog, animated: true)
+            return
+        }
+
+        guard InfoBubbleManager.shared.hasShown(.logsCreateDog) == false else {
+            shouldShowCreateDogInfoBubbleOnAppear = false
+            return
+        }
+
+        guard viewIfLoaded?.window != nil else {
+            shouldShowCreateDogInfoBubbleOnAppear = true
+            return
+        }
+
+        showCreateDogInfoBubble()
+    }
+
+    private func showCreateDogInfoBubble() {
+        shouldShowCreateDogInfoBubbleOnAppear = false
+
+        guard dogManager.dogs.isEmpty else {
+            InfoBubbleManager.shared.hide(.logsCreateDog, animated: true)
+            return
+        }
+
+        guard InfoBubbleManager.shared.hasShown(.logsCreateDog) == false else { return }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
+            guard let self = self else { return }
+
+            guard self.viewIfLoaded?.window != nil else {
+                self.shouldShowCreateDogInfoBubbleOnAppear = true
+                return
+            }
+
+            guard self.dogManager.dogs.isEmpty else { return }
+            guard InfoBubbleManager.shared.hasShown(.logsCreateDog) == false else { return }
+
+            guard let mainTabBarController = (self.tabBarController as? MainTabBarController)
+                ?? MainTabBarController.mainTabBarController else {
+                self.shouldShowCreateDogInfoBubbleOnAppear = true
+                return
+            }
+
+            guard let dogsTabBarImageView = mainTabBarController.dogsTabBarItemImageView() else {
+                self.shouldShowCreateDogInfoBubbleOnAppear = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
+                    self?.showCreateDogInfoBubble()
+                }
+                return
+            }
+
+            InfoBubbleManager.shared.showIfNeeded(
+                .logsCreateDog,
+                for: dogsTabBarImageView,
+                style: .blue,
+                dismiss: .tapAnywhere,
+                placement: .above
+            )
+        }
+    }
+
     @objc private func liveActivityDidStart(_: Notification) {
         HoundLogger.general.debug("LogsVC.liveActivityDidStart")
         recordingIndicatorButton.isHidden = false
@@ -291,11 +357,13 @@ final class LogsVC: HoundViewController,
     }
     
     private var logsAddLogViewController: LogsAddLogVC?
-    
+
     private var logsFilterViewController: LogsFilterVC?
-    
+
     private weak var delegate: LogsVCDelegate?
-    
+
+    private var shouldShowCreateDogInfoBubbleOnAppear: Bool = false
+
     // MARK: - Dog Manager
     
     private(set) var dogManager: DogManager = .init()
@@ -320,6 +388,8 @@ final class LogsVC: HoundViewController,
                 dogManager: dogManager
             )
         }
+
+        updateCreateDogInfoBubbleVisibility()
     }
     
     // MARK: - Main
@@ -356,6 +426,8 @@ final class LogsVC: HoundViewController,
         if logsTableViewController.tableView.contentInset.bottom != Constant.Constraint.Spacing.absoluteVertInset {
             logsTableViewController.tableView.contentInset.bottom = Constant.Constraint.Spacing.absoluteVertInset
         }
+
+        InfoBubbleManager.shared.updatePosition(.logsCreateDog)
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -363,6 +435,17 @@ final class LogsVC: HoundViewController,
         if let data = LiveActivityManager.shared.consumeLastCompletedSession() {
             handleFinishedLiveActivity(data)
         }
+        if shouldShowCreateDogInfoBubbleOnAppear {
+            showCreateDogInfoBubble()
+        }
+        else {
+            updateCreateDogInfoBubbleVisibility()
+        }
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        InfoBubbleManager.shared.hide(.logsCreateDog, animated: animated)
     }
 
     deinit {

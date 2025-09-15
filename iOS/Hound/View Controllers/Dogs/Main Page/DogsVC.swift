@@ -481,7 +481,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     
     private func showAddDogInfoBubbleIfNeeded() {
         guard dogManager.dogs.isEmpty else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
             guard let self = self else { return }
             InfoBubbleManager.shared.showIfNeeded(
                 .remindersAddDog,

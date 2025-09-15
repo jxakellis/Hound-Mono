@@ -23,6 +23,7 @@ final class InfoBubbleManager: HoundManagerProtocol {
         case logDoubleTapToLike(familyMemberName: String)
         case remindersAddDog
         case dogsAddInfo
+        case logsCreateDog
         case liveActivity
         
         
@@ -36,6 +37,8 @@ final class InfoBubbleManager: HoundManagerProtocol {
                 return "remindersAddDog"
             case .dogsAddInfo:
                 return "dogsAddInfo"
+            case .logsCreateDog:
+                            return "logsCreateDog"
             case .liveActivity:
                 return "liveActivity"
             }
@@ -49,6 +52,8 @@ final class InfoBubbleManager: HoundManagerProtocol {
                 return "Tap here to add your first dog!"
             case .dogsAddInfo:
                 return "Add your dog's birthday, microchip, contacts, and more here"
+            case .logsCreateDog:
+                           return "Tap here to open Dogs and create your first dog!"
             case .liveActivity:
                 return "Tap here to track your log in real time (even when Hound is closed!)"
             }

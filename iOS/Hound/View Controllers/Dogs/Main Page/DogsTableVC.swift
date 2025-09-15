@@ -188,7 +188,7 @@ final class DogsTableVC: HoundTableViewController {
         let indexPath = IndexPath(row: 0, section: 0)
         guard tableView.cellForRow(at: indexPath) is DogTVC else { return }
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
             guard let self = self,
                   let cell = self.tableView.cellForRow(at: indexPath) as? DogTVC
             else { return }

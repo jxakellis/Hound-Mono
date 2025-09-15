@@ -254,6 +254,10 @@ final class MainTabBarController: HoundTabBarController,
         return recursiveSearch(in: itemView)
     }
 
+    func dogsTabBarItemImageView() -> UIImageView? {
+        findTabBarItemImageView(index: MainTabBarControllerIndexes.reminders.rawValue)
+    }
+
     private func updateLogsTabBarBadge() {
         guard let logsImageView = findTabBarItemImageView(
             index: MainTabBarControllerIndexes.logs.rawValue

@@ -170,6 +170,11 @@ public enum VisualConstant {
         public static let unknownHash = "0123456789012345678901234567890123456789012345678901234567890123"
         public static let unknownUUID: UUID = .init(uuidString: "00000000-0000-4000-8000-000000000000")! // swiftlint:disable:this force_unwrapping
     }
+    
+    public enum InfoBubble {
+            /// Delay between presenting an info bubble trigger and showing the bubble.
+            public static let showDelay: TimeInterval = 0.4
+        }
 
     public enum Animation {
         public static let moveMultipleElements = 0.3
