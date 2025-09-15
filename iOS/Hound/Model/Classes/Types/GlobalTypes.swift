@@ -135,116 +135,95 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     // MARK: - Cached Lookups
 
     func findLogActionType(logActionTypeId: Int) -> LogActionType {
-        if let cached = logActionTypeCache[logActionTypeId] {
-            return cached
-        }
-
-        if let matched = logActionTypes.first(where: { $0.logActionTypeId == logActionTypeId }) {
-            logActionTypeCache[logActionTypeId] = matched
-            return matched
-        }
-
-        let fallback = fallbackType(
-            array: logActionTypes,
-            defaultArray: GlobalTypes.defaultGlobalTypes().logActionTypes,
+        return cachedType(
+            id: logActionTypeId,
+            cacheKeyPath: \.logActionTypeCache,
+            arrayKeyPath: \.logActionTypes,
+            elementIdKeyPath: \.logActionTypeId,
+            defaultArray: { GlobalTypes.defaultGlobalTypes().logActionTypes },
             logMessage: "LogActionType.find: No LogActionType found for id \(logActionTypeId). Returning default LogActionType."
         )
-        logActionTypeCache[logActionTypeId] = fallback
-        return fallback
     }
 
     func findReminderActionType(reminderActionTypeId: Int) -> ReminderActionType {
-        if let cached = reminderActionTypeCache[reminderActionTypeId] {
-            return cached
-        }
-
-        if let matched = reminderActionTypes.first(where: { $0.reminderActionTypeId == reminderActionTypeId }) {
-            reminderActionTypeCache[reminderActionTypeId] = matched
-            return matched
-        }
-
-        let fallback = fallbackType(
-            array: reminderActionTypes,
-            defaultArray: GlobalTypes.defaultGlobalTypes().reminderActionTypes,
+        return cachedType(
+            id: reminderActionTypeId,
+            cacheKeyPath: \.reminderActionTypeCache,
+            arrayKeyPath: \.reminderActionTypes,
+            elementIdKeyPath: \.reminderActionTypeId,
+            defaultArray: { GlobalTypes.defaultGlobalTypes().reminderActionTypes },
             logMessage: "ReminderActionType.find: No ReminderActionType found for id \(reminderActionTypeId). Returning default ReminderActionType."
         )
-        reminderActionTypeCache[reminderActionTypeId] = fallback
-        return fallback
     }
 
     func findLogUnitType(logUnitTypeId: Int) -> LogUnitType {
-        if let cached = logUnitTypeCache[logUnitTypeId] {
-            return cached
-        }
-
-        if let matched = logUnitTypes.first(where: { $0.logUnitTypeId == logUnitTypeId }) {
-            logUnitTypeCache[logUnitTypeId] = matched
-            return matched
-        }
-
-        let fallback = fallbackType(
-            array: logUnitTypes,
-            defaultArray: GlobalTypes.defaultGlobalTypes().logUnitTypes,
+        return cachedType(
+            id: logUnitTypeId,
+            cacheKeyPath: \.logUnitTypeCache,
+            arrayKeyPath: \.logUnitTypes,
+            elementIdKeyPath: \.logUnitTypeId,
+            defaultArray: { GlobalTypes.defaultGlobalTypes().logUnitTypes },
             logMessage: "LogUnitType.find: No LogUnitType found for id \(logUnitTypeId). Returning default LogUnitType."
         )
-        logUnitTypeCache[logUnitTypeId] = fallback
-        return fallback
     }
 
     func findLogAttributeType(logAttributeTypeId: Int) -> LogAttributeType {
-        if let cached = logAttributeTypeCache[logAttributeTypeId] {
-            return cached
-        }
-
-        if let matched = logAttributeTypes.first(where: { $0.logAttributeTypeId == logAttributeTypeId }) {
-            logAttributeTypeCache[logAttributeTypeId] = matched
-            return matched
-        }
-
-        let fallback = fallbackType(
-            array: logAttributeTypes,
-            defaultArray: GlobalTypes.defaultGlobalTypes().logAttributeTypes,
+        return cachedType(
+            id: logAttributeTypeId,
+            cacheKeyPath: \.logAttributeTypeCache,
+            arrayKeyPath: \.logAttributeTypes,
+            elementIdKeyPath: \.logAttributeTypeId,
+            defaultArray: { GlobalTypes.defaultGlobalTypes().logAttributeTypes },
             logMessage: "LogAttributeType.find: No LogAttributeType found for id \(logAttributeTypeId). Returning default LogAttributeType."
         )
-        logAttributeTypeCache[logAttributeTypeId] = fallback
-        return fallback
     }
 
     func findLogAttributeOption(logAttributeOptionId: Int) -> LogAttributeOption {
-        if let cached = logAttributeOptionCache[logAttributeOptionId] {
-            return cached
-        }
-
-        if let matched = logAttributeOptions.first(where: { $0.logAttributeOptionId == logAttributeOptionId }) {
-            logAttributeOptionCache[logAttributeOptionId] = matched
-            return matched
-        }
-
-        let fallback = fallbackType(
-            array: logAttributeOptions,
-            defaultArray: GlobalTypes.defaultGlobalTypes().logAttributeOptions,
+        return cachedType(
+            id: logAttributeOptionId,
+            cacheKeyPath: \.logAttributeOptionCache,
+            arrayKeyPath: \.logAttributeOptions,
+            elementIdKeyPath: \.logAttributeOptionId,
+            defaultArray: { GlobalTypes.defaultGlobalTypes().logAttributeOptions },
             logMessage: "LogAttributeOption.find: No LogAttributeOption found for id \(logAttributeOptionId). Returning default LogAttributeOption."
         )
-        logAttributeOptionCache[logAttributeOptionId] = fallback
-        return fallback
     }
 
     func findDogContactType(contactTypeId: Int) -> DogContactType {
-        if let cached = dogContactTypeCache[contactTypeId] {
+        return cachedType(
+            id: contactTypeId,
+            cacheKeyPath: \.dogContactTypeCache,
+            arrayKeyPath: \.dogContactTypes,
+            elementIdKeyPath: \.contactTypeId,
+            defaultArray: { GlobalTypes.defaultGlobalTypes().dogContactTypes },
+            logMessage: "DogContactType.find: No DogContactType found for id \(contactTypeId). Returning default DogContactType."
+        )
+    }
+
+    private func cachedType<Element>(
+        id: Int,
+        cacheKeyPath: ReferenceWritableKeyPath<GlobalTypes, [Int: Element]>,
+        arrayKeyPath: KeyPath<GlobalTypes, [Element]>,
+        elementIdKeyPath: KeyPath<Element, Int>,
+        defaultArray: @escaping () -> [Element],
+        logMessage: String
+    ) -> Element {
+        if let cached = self[keyPath: cacheKeyPath][id] {
             return cached
         }
 
-        if let matched = dogContactTypes.first(where: { $0.contactTypeId == contactTypeId }) {
-            dogContactTypeCache[contactTypeId] = matched
+        let array = self[keyPath: arrayKeyPath]
+        if let matched = array.first(where: { $0[keyPath: elementIdKeyPath] == id }) {
+            self[keyPath: cacheKeyPath][id] = matched
             return matched
         }
 
         let fallback = fallbackType(
-            array: dogContactTypes,
-            defaultArray: GlobalTypes.defaultGlobalTypes().dogContactTypes,
-            logMessage: "DogContactType.find: No DogContactType found for id \(contactTypeId). Returning default DogContactType."
+            array: array,
+            defaultArray: defaultArray,
+            logMessage: logMessage
         )
-        dogContactTypeCache[contactTypeId] = fallback
+        self[keyPath: cacheKeyPath][id] = fallback
         return fallback
     }
 
@@ -378,7 +357,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
 
     private func fallbackType<Element>(
         array: [Element],
-        defaultArray: @autoclosure () -> [Element],
+        defaultArray: () -> [Element],
         logMessage: String
     ) -> Element {
         HoundLogger.general.error(logMessage)
@@ -410,6 +389,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         keyPath: KeyPath<Element, Int>
     ) -> [Int: Element] {
         var lookup: [Int: Element] = [:]
+        lookup.reserveCapacity(array.count)
         for element in array {
             lookup[element[keyPath: keyPath]] = element
         }
