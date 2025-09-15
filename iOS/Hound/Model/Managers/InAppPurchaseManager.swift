@@ -297,7 +297,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
             TransactionsRequest.create(errorAlert: .automaticallyAlertForNone) { responseStatus, error in
                 self.backgroundPurchaseInProgress = false
                 guard responseStatus == .successResponse else {
-                    if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount(requestId: -1).name {
+                    if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount.error(requestId: -1).name {
                         for completedTransaction in completedTransactionsInQueue {
                             SKPaymentQueue.default().finishTransaction(completedTransaction)
                         }
@@ -336,7 +336,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
 
             TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { responseStatus, error in
                 guard responseStatus == .successResponse else {
-                    if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount(requestId: -1).name {
+                    if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount.error(requestId: -1).name {
                         for restoredTransaction in restoredTransactionsInQueue {
                             SKPaymentQueue.default().finishTransaction(restoredTransaction)
                         }
@@ -386,7 +386,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                     TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { [weak self] responseStatus, error in
                         guard let self else { return }
                         guard responseStatus == .successResponse else {
-                            if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount(requestId: -1).name {
+                            if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount.error(requestId: -1).name {
                                 SKPaymentQueue.default().finishTransaction(transaction)
                             }
                             productPurchaseCompletionHandler(nil)
@@ -413,7 +413,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                     TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { [weak self] responseStatus, error in
                         guard let self else { return }
                         guard responseStatus == .successResponse else {
-                            if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount(requestId: -1).name {
+                            if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount.error(requestId: -1).name {
                                 SKPaymentQueue.default().finishTransaction(transaction)
                             }
                             productPurchaseCompletionHandler(nil)

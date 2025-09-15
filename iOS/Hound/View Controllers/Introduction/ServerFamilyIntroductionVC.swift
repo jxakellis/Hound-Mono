@@ -184,7 +184,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         FamilyRequest.create(errorAlert: .automaticallyAlertForNone) { responseStatus, houndError in
             PresentationManager.endFetchingInformationIndicator {
                 // The user is already in a family so can't create a new one
-                if houndError?.name == Constant.Error.FamilyResponseError.joinInFamilyAlready(requestId: -1).name {
+                if houndError?.name == Constant.Error.FamilyResponseError.joinInFamilyAlready.error(requestId: -1).name {
                     self.dismiss(animated: true, completion: nil)
                     return
                 }
@@ -239,11 +239,11 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
                     body: [Constant.Key.familyCode.rawValue: .string(familyCode)]
                 ) { responseStatus, houndError in
                     PresentationManager.endFetchingInformationIndicator {
-                        if houndError?.name == Constant.Error.FamilyResponseError.joinInFamilyAlready(requestId: -1).name {
+                        if houndError?.name == Constant.Error.FamilyResponseError.joinInFamilyAlready.error(requestId: -1).name {
                             self.dismiss(animated: true, completion: nil)
                             return
                         }
-                        if houndError?.name == Constant.Error.FamilyResponseError.limitFamilyMemberTooLow(requestId: -1).name {
+                        if houndError?.name == Constant.Error.FamilyResponseError.limitFamilyMemberTooLow.error(requestId: -1).name {
                             let vc = LimitTooLowViewController()
                             PresentationManager.enqueueViewController(vc)
                             return

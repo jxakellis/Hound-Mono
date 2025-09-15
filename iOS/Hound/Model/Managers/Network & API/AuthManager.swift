@@ -219,7 +219,7 @@ enum AuthManager: UserDefaultPersistable {
         accountCreationAttempted: Bool
     ) {
         let name = error?.name
-        if name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
+        if name == Constant.Error.PermissionResponseError.noUser.error(requestId: -1).name {
             guard accountCreationAttempted == false else {
                 AuthManager.signInMethod = nil
                 completion(.noUser)
@@ -242,12 +242,12 @@ enum AuthManager: UserDefaultPersistable {
                 )
             }
         }
-        else if name == Constant.Error.PermissionResponseError.invalidSignInMethod(requestId: -1).name {
+        else if name == Constant.Error.PermissionResponseError.invalidSignInMethod.error(requestId: -1).name {
             AuthManager.signInMethod = nil
             forceUserToReLogin()
             completion(.invalidSignIn)
         }
-        else if name == Constant.Error.PermissionResponseError.tokenExpired(requestId: -1).name {
+        else if name == Constant.Error.PermissionResponseError.tokenExpired.error(requestId: -1).name {
             AuthManager.signInMethod = nil
             forceUserToReLogin()
             completion(.tokenExpired)
@@ -387,7 +387,7 @@ enum AuthManager: UserDefaultPersistable {
         case .google, .apple:
             ensureAccessTokenValid { valid in
                 guard valid, let token = AuthManager.accessToken else {
-                    let error = Constant.Error.PermissionResponseError.invalidSession(requestId: -1)
+                    let error = Constant.Error.PermissionResponseError.invalidSession.error(requestId: -1)
                     completion(nil, error)
                     return
                 }
@@ -396,7 +396,7 @@ enum AuthManager: UserDefaultPersistable {
                 completion(req, nil)
             }
         case .none:
-            let error = Constant.Error.PermissionResponseError.noUser(requestId: -1)
+            let error = Constant.Error.PermissionResponseError.noUser.error(requestId: -1)
             completion(nil, error)
         }
     }
@@ -411,13 +411,13 @@ enum AuthManager: UserDefaultPersistable {
     
     static func authErrorType(for error: HoundError?) -> AuthErrorType {
         guard let name = error?.name else { return .none }
-        if name == Constant.Error.PermissionResponseError.tokenExpired(requestId: -1).name {
+        if name == Constant.Error.PermissionResponseError.tokenExpired.error(requestId: -1).name {
             return .tokenExpired
         }
-        if name == Constant.Error.PermissionResponseError.invalidSession(requestId: -1).name {
+        if name == Constant.Error.PermissionResponseError.invalidSession.error(requestId: -1).name {
             return .invalidSession
         }
-        if name == Constant.Error.PermissionResponseError.invalidSignInMethod(requestId: -1).name {
+        if name == Constant.Error.PermissionResponseError.invalidSignInMethod.error(requestId: -1).name {
             return .invalidSignInMethod
         }
         return .none

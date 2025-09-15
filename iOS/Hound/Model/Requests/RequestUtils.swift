@@ -267,7 +267,7 @@ enum RequestUtils {
                 AuthManager.applyAuthentication(to: originalRequest) { authedRequest, authError in
                     guard var req = authedRequest else {
                         DispatchQueue.main.async {
-                            let houndError = authError ?? Constant.Error.PermissionResponseError.invalidSession(requestId: -1)
+                            let houndError = authError ?? Constant.Error.PermissionResponseError.invalidSession.error(requestId: -1)
                             completion(ResponseResult(status: .failureResponse, envelope: nil, houndError: houndError))
                         }
                         return
@@ -379,7 +379,7 @@ enum RequestUtils {
             logFailure(request: request, envelope: envelope)
             DispatchQueue.main.async {
                 // App version hard-stop
-                if houndError.name == Constant.Error.GeneralResponseError.appVersionOutdated(requestId: -1).name {
+                if houndError.name == Constant.Error.GeneralResponseError.appVersionOutdated.error(requestId: -1).name {
                     houndError.alert()
                     completion(ResponseResult(status: .failureResponse, envelope: envelope, houndError: houndError))
                     return
@@ -463,21 +463,21 @@ enum RequestUtils {
     }
     
     private static func autoHandleSideEffects(for houndError: HoundError) {
-        if houndError.name == Constant.Error.PermissionResponseError.noUser(requestId: -1).name {
+        if houndError.name == Constant.Error.PermissionResponseError.noUser.error(requestId: -1).name {
             PersistenceManager.clearStorageToReloginToAccount()
             PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
         }
-        else if houndError.name == Constant.Error.PermissionResponseError.noFamily(requestId: -1).name {
+        else if houndError.name == Constant.Error.PermissionResponseError.noFamily.error(requestId: -1).name {
             PersistenceManager.clearStorageToRejoinFamily()
             PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
         }
-        else if houndError.name == Constant.Error.FamilyResponseError.deletedDog(requestId: -1).name ||
-                    houndError.name == Constant.Error.FamilyResponseError.deletedLog(requestId: -1).name ||
-                    houndError.name == Constant.Error.FamilyResponseError.deletedReminder(requestId: -1).name ||
-                    houndError.name == Constant.Error.FamilyResponseError.deletedTrigger(requestId: -1).name {
+        else if houndError.name == Constant.Error.FamilyResponseError.deletedDog.error(requestId: -1).name ||
+                    houndError.name == Constant.Error.FamilyResponseError.deletedLog.error(requestId: -1).name ||
+                    houndError.name == Constant.Error.FamilyResponseError.deletedReminder.error(requestId: -1).name ||
+                    houndError.name == Constant.Error.FamilyResponseError.deletedTrigger.error(requestId: -1).name {
             AppRefreshManager.shared.requestDogManagerRefresh()
         }
-        else if houndError.name == Constant.Error.GeneralResponseError.rateLimitExceeded(requestId: -1).name {
+        else if houndError.name == Constant.Error.GeneralResponseError.rateLimitExceeded.error(requestId: -1).name {
             DataTaskManager.shared.lastDateRateLimitReceived = Date()
         }
     }

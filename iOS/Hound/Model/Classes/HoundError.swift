@@ -59,14 +59,14 @@ class HoundError: Error {
             return
         }
 
-        guard name != Constant.Error.GeneralResponseError.appVersionOutdated(requestId: -1).name else {
+        guard name != Constant.Error.GeneralResponseError.appVersionOutdated.error(requestId: -1).name else {
             guard PresentationManager.isViewControllerEnqueued(AppVersionOutdatedVC.self) == false else { return }
             let vc = AppVersionOutdatedVC()
             PresentationManager.enqueueViewController(vc)
             return
         }
 
-        guard name != Constant.Error.FamilyResponseError.limitFamilyMemberExceeded(requestId: -1).name else {
+        guard name != Constant.Error.FamilyResponseError.limitFamilyMemberExceeded.error(requestId: -1).name else {
             guard PresentationManager.isViewControllerEnqueued(LimitExceededViewController.self) == false else { return }
             let vc = LimitExceededViewController()
             PresentationManager.enqueueViewController(vc)

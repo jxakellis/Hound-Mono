@@ -354,7 +354,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         updateFetchingLabel("Fetching Family...")
         getFamilyProgress = FamilyRequest.get(errorAlert: .automaticallyAlertForNone) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
-                if houndError?.name == Constant.Error.PermissionResponseError.noFamily(requestId: -1).name {
+                if houndError?.name == Constant.Error.PermissionResponseError.noFamily.error(requestId: -1).name {
                     let vc = ServerFamilyIntroductionVC()
                     vc.setup(delegate: self)
                     PresentationManager.enqueueViewController(vc)
