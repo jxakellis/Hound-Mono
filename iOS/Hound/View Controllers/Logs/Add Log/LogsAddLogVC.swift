@@ -13,6 +13,8 @@ protocol LogsAddLogDelegate: AnyObject {
 }
 
 final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelegate {
+    
+    // TODO BUG really laggy when opening and when updating what is visible
     // MARK: - UIGestureRecognizerDelegate
     
     override func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
