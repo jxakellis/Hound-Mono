@@ -32,7 +32,7 @@ final class InfoBubbleManager: HoundManagerProtocol {
         case liveActivity
         
         
-        // TODO add info bubble for if you're on the logs page and have no dogs to tell them to go to the dogs tab to create their first dog
+        // TODO add info bubble for if you're on the logs page and have no dogs to tell them to go to the dogs tab to create their first dog. this should be located above the tab icon for the dogs page so the info bubble appears and shows the suer how to find the tab to create the dog. ALSO, the delay we use in dispatch queue .asyncafter should be standardized in a constant somehwere as we already repeat the same value in a few places now.
 
         var key: String {
             switch self {
