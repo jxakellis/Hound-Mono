@@ -18,16 +18,15 @@ final class RemindersIntroductionVC: HoundViewController {
     private lazy var introductionView: HoundIntroductionView = {
         let view = HoundIntroductionView()
         view.backgroundImageView.image = UIImage(named: "creamBackyardCoupleTeachingDogTrick")
-        view.pageHeaderLabel.text = "Reminders"
-        view.pageDescriptionLabel.text = "We'll create reminders (and automations) that are useful for most dogs. Do you want to use them?"
+        view.pageHeaderLabel.text = "Recommended Setup"
+        view.pageDescriptionLabel.text = "We'll add recommended reminders and automations so your dog starts off strong. Want to use them?"
         return view
     }()
 
     private lazy var setUpRemindersButton: HoundButton = {
         let button = HoundButton(huggingPriority: 270, compressionResistancePriority: 270)
 
-        // TODO i dont like this working for "Reminders" and "Set Up Reminders" as it over looks the fact that we add other defaults as well. we can't say Reminders & Automations as thats too wordy and long, but we need a better wording to indicate this
-        button.setTitle("Set Up Reminders", for: .normal)
+        button.setTitle("Use Recommended Setup", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonDefault)
         button.addTarget(self, action: #selector(didTouchUpInsideSetUpReminders), for: .touchUpInside)
