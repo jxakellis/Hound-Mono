@@ -348,7 +348,7 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
         func transitionDuration(
             using transitionContext: UIViewControllerContextTransitioning?
         ) -> TimeInterval {
-            Constant.Visual.Animation.showOrHideSingleElement
+            Constant.Visual.Animation.showOrHideAlert
         }
 
         func animateTransition(

@@ -13,6 +13,8 @@ protocol LogsAddLogManagerViewDelegate: AnyObject {
     func scrollDescendantViewToVisibleIfNeeded(_ view: UIView)
 }
 
+// TODO TEST that these animations are no longer laggy
+
 enum LogsAddLogDropDownTypes: HoundDropDownType {
     case parentDog
     case logActionType
@@ -1300,14 +1302,17 @@ final class LogsAddLogManagerView: HoundView,
             remakeEndDateConstraints()
         }
         
-        setNeedsLayout()
-        let animator = UIViewPropertyAnimator(
-            duration: Constant.Visual.Animation.moveMultipleElements,
-            dampingRatio: Constant.Visual.Animation.defaultSpringDamping
-        ) {
-            self.layoutIfNeeded()
-        }
-        animator.startAnimation()
+        UIView.animate(
+            withDuration: Constant.Visual.Animation.moveMultipleElements,
+            delay: 0,
+            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+            options: .curveEaseInOut,
+            animations: { [weak self] in
+                self?.layoutIfNeeded()
+            },
+            completion: nil
+        )
         
         showLiveActivityInfoBubbleIfNeeded()
     }
