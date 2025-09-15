@@ -231,14 +231,14 @@ final class MainTabBarController: HoundTabBarController,
             break
         }
     }
-
+    
     private func findTabBarItemImageView(index: Int) -> UIImageView? {
         guard let tabBarItems = tabBar.items,
               tabBarItems.count > index,
               let itemView = tabBarItems[index].value(forKey: "view") as? UIView else {
             return nil
         }
-
+        
         func recursiveSearch(in view: UIView) -> UIImageView? {
             if let imageView = view as? UIImageView {
                 return imageView
@@ -250,19 +250,19 @@ final class MainTabBarController: HoundTabBarController,
             }
             return nil
         }
-
+        
         return recursiveSearch(in: itemView)
     }
-
+    
     func dogsTabBarItemImageView() -> UIImageView? {
         findTabBarItemImageView(index: MainTabBarControllerIndexes.reminders.rawValue)
     }
-
+    
     private func updateLogsTabBarBadge() {
         guard let logsImageView = findTabBarItemImageView(
             index: MainTabBarControllerIndexes.logs.rawValue
         ) else { return }
-
+        
         logsImageView.badgeColor = UIColor.systemRed
         logsImageView.badgeValue = nil
         logsImageView.badgeVisible = LiveActivityManager.shared.isActive
@@ -277,21 +277,21 @@ final class MainTabBarController: HoundTabBarController,
     }
     
     func presentLiveActivityLog(liveActivityData: LiveActivityManager.LiveActivityData,
-                                   isStopping: Bool,
-                                   ignoreUpcomingStopNotification: Bool = false) {
-           HoundLogger.general.debug("MainTabBarController.presentLiveActivityLog: presenting add log (isStopping: \(isStopping))")
-           selectedIndex = MainTabBarControllerIndexes.logs.rawValue
-
-           if let logsNavigationController = viewControllers?[MainTabBarControllerIndexes.logs.rawValue] as? UINavigationController {
-               logsNavigationController.popToRootViewController(animated: false)
-           }
-
-           logsViewController.presentLiveActivityLog(
-               liveActivityData: liveActivityData,
-               isStopping: isStopping,
-               ignoreUpcomingStopNotification: ignoreUpcomingStopNotification
-           )
-       }
+                                isStopping: Bool,
+                                ignoreUpcomingStopNotification: Bool = false) {
+        HoundLogger.general.debug("MainTabBarController.presentLiveActivityLog: presenting add log (isStopping: \(isStopping))")
+        selectedIndex = MainTabBarControllerIndexes.logs.rawValue
+        
+        if let logsNavigationController = viewControllers?[MainTabBarControllerIndexes.logs.rawValue] as? UINavigationController {
+            logsNavigationController.popToRootViewController(animated: false)
+        }
+        
+        logsViewController.presentLiveActivityLog(
+            liveActivityData: liveActivityData,
+            isStopping: isStopping,
+            ignoreUpcomingStopNotification: ignoreUpcomingStopNotification
+        )
+    }
     
     private func addTabBarUpperLine(index: Int) {
         // Underline the selected tab item by accessing its underlying view
