@@ -130,7 +130,7 @@ public enum VisualConstant {
         public static let invalidLockedFamilyShareTitle = "Family Sharing Gate Locked 🔒"
         public static let invalidLockedFamilyShareSubtitle = "Currently, your Hound family is locked, preventing new users from joining. In order to share your family, please unlock it and retry"
 
-        // TODO variations of this text
+        // TODO variations of this text. for each of these 3 live activity banner texts in visual constant, i want 3 variations for each title and each subtitle. it should balance having a slight upbeat Hound tone without forcing it too hard where the message is unreadable. Balance that tone, while being information and helpful
         public static let liveActivitiesUnsupportedOsTitle = "Live Activities Need a Newer iOS 🕰️"
         public static let liveActivitiesUnsupportedOsSubtitle = "Update to iOS 16.2 or later to pin your logging timer to the Lock Screen"
 
