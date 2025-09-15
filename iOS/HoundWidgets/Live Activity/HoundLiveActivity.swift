@@ -158,10 +158,8 @@ private struct LiveActivityPawView: View {
     }
 
     private var pawImage: Image {
-        if let uiImage = UIImage(named: ConstantLocal.pawImageName) {
-            return Image(uiImage: uiImage).renderingMode(.original)
-        }
-        return Image(systemName: "pawprint.fill").renderingMode(.template)
+        return Image(ConstantLocal.pawImageName, bundle: .main)
+            .renderingMode(.original)
     }
 }
 #endif
