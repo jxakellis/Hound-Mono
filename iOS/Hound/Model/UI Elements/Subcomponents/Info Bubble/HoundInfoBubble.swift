@@ -38,12 +38,6 @@ final class HoundInfoBubble: HoundView {
         )
     }
 
-    // MARK: - Constants
-
-    private enum ConstantLocal {
-        static let hideScale: CGFloat = 0.95
-    }
-    
     // MARK: - Elements
     
     private let textLabel: HoundLabel = {
@@ -150,13 +144,15 @@ final class HoundInfoBubble: HoundView {
         let removal: () -> Void = { [weak self] in self?.removeFromSuperview() }
         guard animated else { removal(); return }
 
+        let undershootScale = Constant.Visual.Animation.defaultUndershootScale
+
         let animator = UIViewPropertyAnimator(
             duration: Constant.Visual.Animation.showOrHideSingleElement,
             curve: .easeIn
         ) { [weak self] in
             guard let self else { return }
             alpha = 0
-            transform = CGAffineTransform(scaleX: ConstantLocal.hideScale, y: ConstantLocal.hideScale)
+            transform = CGAffineTransform(scaleX: undershootScale, y: undershootScale)
         }
         animator.addCompletion { _ in removal() }
         animator.startAnimation()

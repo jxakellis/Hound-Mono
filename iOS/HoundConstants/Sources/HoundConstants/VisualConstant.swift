@@ -185,5 +185,9 @@ public enum VisualConstant {
         public static let defaultSpringDamping = 0.85
         /// Default initial velocity for subtle spring animations
         public static let defaultSpringVelocity = 0.0
+        /// Default scale applied to slightly overshoot a view before returning to identity.
+        public static let defaultOvershootScale = 1.05
+        /// Default scale applied to slightly undershoot a view before returning to identity.
+        public static let defaultUndershootScale = 0.95
     }
 }

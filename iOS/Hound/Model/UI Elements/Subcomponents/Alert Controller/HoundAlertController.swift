@@ -361,9 +361,12 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
             }
 
             let container = transitionContext.containerView
+            let overshootScale = Constant.Visual.Animation.defaultOvershootScale
+            let undershootScale = Constant.Visual.Animation.defaultUndershootScale
+
             if isPresenting {
                 view.alpha = 0.0
-                view.transform = CGAffineTransform(scaleX: 1.1, y: 1.1)
+                view.transform = CGAffineTransform(scaleX: overshootScale, y: overshootScale)
                 container.addSubview(view)
             }
 
@@ -373,8 +376,7 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
                 duration: duration,
                 dampingRatio: Constant.Visual.Animation.defaultSpringDamping
             ) {
-                // TODO find all CGAffineTransform in Hound that over/under scale things when presenting them. Make them all consistent and pull from a central loation and use a reasonable value
-                view.transform = self.isPresenting ? .identity : CGAffineTransform(scaleX: 0.95, y: 0.95)
+                view.transform = self.isPresenting ? .identity : CGAffineTransform(scaleX: undershootScale, y: undershootScale)
             }
 
             let fadeAnimator = UIViewPropertyAnimator(
