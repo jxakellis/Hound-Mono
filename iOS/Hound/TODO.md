@@ -37,6 +37,7 @@ DOG INFO BUBBLE
     3b. open app in online mode, check for full syncing
 - RemindersIntroductionVC
     - review new working
+- .logsCreateDog INFO BUBBLE
 
 # WIP
 
