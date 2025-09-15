@@ -18,8 +18,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
         HoundLogger.lifecycle.debug("Application Did Finish Launching with Options")
+        
+        // MARK: Log Launch
+
+        HoundLogger.general.debug("\n-----Device Info-----\n Model: \(UIDevice.current.model) \n Name: \(UIDevice.current.name) \n System Name: \(UIDevice.current.systemName) \n System Version: \(UIDevice.current.systemVersion)")
+        
         // MARK: Log Development Constants
-        HoundLogger.lifecycle.debug(
+        HoundLogger.general.debug(
             "\n-----Development Constants-----" +
                 "\n isProductionEnvironment: \(Constant.Development.isProductionEnvironment)" +
                 "\n isProductionAWSServer: \(Constant.Development.isProductionAWSServer)" +
