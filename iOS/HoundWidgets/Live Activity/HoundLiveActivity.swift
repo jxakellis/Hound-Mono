@@ -32,30 +32,34 @@ struct HoundLiveActivity: Widget {
                         .foregroundColor(.white)
                 }
 
+                // Flexible gap between left content and the right cluster
                 Spacer(minLength: Constant.Constraint.Spacing.contentIntraHori)
 
-                // RIGHT: auto-updating duration + stop circle (timer's RIGHT edge hugs the icon)
-                ZStack(alignment: .trailing) {
-                    // Reserve width for HH:mm:ss so the right edge stays fixed.
-                    Text("00:00:00")
-                        .monospacedDigit()
-                        .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
-                        .hidden()
+                // RIGHT: duration hugs the stop icon; cluster hugs the RHS
+                HStack(spacing: Constant.Constraint.Spacing.contentIntraHori) {
+                    ZStack(alignment: .trailing) {
+                        // Width ruler so the trailing edge stays fixed (HH:mm:ss)
+                        Text("00:00:00")
+                            .monospacedDigit()
+                            .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
+                            .hidden()
 
-                    Text(context.state.startDate, style: .timer)
-                        .monospacedDigit()
-                        .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
-                        .foregroundColor(.white)
-                        .lineLimit(1)
-                        .contentTransition(.numericText())
-                }
+                        Text(context.state.startDate, style: .timer)
+                            .monospacedDigit()
+                            .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
+                            .foregroundColor(.white)
+                            .lineLimit(1)
+                            .contentTransition(.numericText())
+                    }
 
-                Link(destination: Constant.Link.stopLiveActivity) {
-                    Image(systemName: "stop.circle")
-                        .font(Font(Constant.Visual.Font.primaryHeaderLabel))
-                        .foregroundColor(.white)
+                    Link(destination: Constant.Link.stopLiveActivity) {
+                        Image(systemName: "stop.circle")
+                            .font(Font(Constant.Visual.Font.primaryHeaderLabel))
+                            .foregroundColor(.white)
+                    }
+                    .accessibilityLabel("Stop")
                 }
-                .accessibilityLabel("Stop")
+                .frame(maxWidth: .infinity, alignment: .trailing) // make the cluster hug the right edge
             }
             .widgetURL(Constant.Link.openLiveActivity)
             .padding()
@@ -78,29 +82,33 @@ struct HoundLiveActivity: Widget {
                                 .foregroundColor(.white)
                         }
 
+                        // Flexible gap between left content and the right cluster
                         Spacer(minLength: Constant.Constraint.Spacing.contentIntraHori)
 
-                        // Same hugging behavior in expanded island
-                        ZStack(alignment: .trailing) {
-                            Text("00:00:00")
-                                .monospacedDigit()
-                                .font(Font(Constant.Visual.Font.emphasizedPrimaryRegularLabel))
-                                .hidden()
+                        // RIGHT cluster with fixed trailing timer and stop button
+                        HStack(spacing: Constant.Constraint.Spacing.contentIntraHori) {
+                            ZStack(alignment: .trailing) {
+                                Text("00:00:00")
+                                    .monospacedDigit()
+                                    .font(Font(Constant.Visual.Font.emphasizedPrimaryRegularLabel))
+                                    .hidden()
 
-                            Text(context.state.startDate, style: .timer)
-                                .monospacedDigit()
-                                .font(Font(Constant.Visual.Font.emphasizedPrimaryRegularLabel))
-                                .foregroundColor(.white)
-                                .lineLimit(1)
-                                .contentTransition(.numericText())
-                        }
+                                Text(context.state.startDate, style: .timer)
+                                    .monospacedDigit()
+                                    .font(Font(Constant.Visual.Font.emphasizedPrimaryRegularLabel))
+                                    .foregroundColor(.white)
+                                    .lineLimit(1)
+                                    .contentTransition(.numericText())
+                            }
 
-                        Link(destination: Constant.Link.stopLiveActivity) {
-                            Image(systemName: "stop.circle")
-                                .font(Font(Constant.Visual.Font.primaryHeaderLabel))
-                                .foregroundColor(.white)
+                            Link(destination: Constant.Link.stopLiveActivity) {
+                                Image(systemName: "stop.circle")
+                                    .font(Font(Constant.Visual.Font.primaryHeaderLabel))
+                                    .foregroundColor(.white)
+                            }
+                            .accessibilityLabel("Stop")
                         }
-                        .accessibilityLabel("Stop")
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                     }
                     .padding(.horizontal, Constant.Constraint.Spacing.contentIntraHori)
                 }
