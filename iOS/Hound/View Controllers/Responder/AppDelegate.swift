@@ -18,9 +18,18 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
         HoundLogger.lifecycle.debug("Application Did Finish Launching with Options")
-        
-        // TODO have hound logger print out the different importnat vlaues for development constants to provide some insight
-        
+        // MARK: Log Development Constants
+        HoundLogger.lifecycle.debug(
+            "\n-----Development Constants-----" +
+                "\n isProductionEnvironment: \(Constant.Development.isProductionEnvironment)" +
+                "\n isProductionAWSServer: \(Constant.Development.isProductionAWSServer)" +
+                "\n isProductionDatabase: \(Constant.Development.isProductionDatabase)" +
+                "\n url: \(Constant.Development.url)" +
+                "\n minuteInterval: \(Constant.Development.minuteInterval)" +
+                "\n googleClientID: \(Constant.Development.googleClientID)" +
+                "\n googleServerClientID: \(Constant.Development.googleServerClientID)"
+        )
+
         // MUST come first, as other things might rely on user defaults
         PersistenceManager.loadAllUserDefaults()
         
