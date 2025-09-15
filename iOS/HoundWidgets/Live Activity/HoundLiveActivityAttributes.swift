@@ -10,7 +10,7 @@
 import ActivityKit
 import Foundation
 
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 public struct HoundLiveActivityAttributes: ActivityAttributes {
     public struct ActivityContentState: Codable, Hashable {
         public let startDate: Date

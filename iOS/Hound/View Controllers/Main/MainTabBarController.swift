@@ -276,6 +276,23 @@ final class MainTabBarController: HoundTabBarController,
         updateLogsTabBarBadge()
     }
     
+    func presentLiveActivityLog(liveActivityData: LiveActivityManager.LiveActivityData,
+                                   isStopping: Bool,
+                                   ignoreUpcomingStopNotification: Bool = false) {
+           HoundLogger.general.debug("MainTabBarController.presentLiveActivityLog: presenting add log (isStopping: \(isStopping))")
+           selectedIndex = MainTabBarControllerIndexes.logs.rawValue
+
+           if let logsNavigationController = viewControllers?[MainTabBarControllerIndexes.logs.rawValue] as? UINavigationController {
+               logsNavigationController.popToRootViewController(animated: false)
+           }
+
+           logsViewController.presentLiveActivityLog(
+               liveActivityData: liveActivityData,
+               isStopping: isStopping,
+               ignoreUpcomingStopNotification: ignoreUpcomingStopNotification
+           )
+       }
+    
     private func addTabBarUpperLine(index: Int) {
         // Underline the selected tab item by accessing its underlying view
         guard let tabView = tabBar.items?[index].value(forKey: "view") as? UIView else { return }

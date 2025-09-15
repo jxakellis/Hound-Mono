@@ -100,7 +100,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         let start = Date()
         
 #if canImport(ActivityKit)
-        if #available(iOS 16.1, *) {
+        if #available(iOS 16.2, *) {
             if ActivityAuthorizationInfo().areActivitiesEnabled {
                 let attributes = HoundLiveActivityAttributes(
                     logActionTypeId: logActionType.logActionTypeId,
@@ -186,7 +186,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         }
         
 #if canImport(ActivityKit)
-        if #available(iOS 16.1, *),
+        if #available(iOS 16.2, *),
            let endingActivity = activity as? Activity<HoundLiveActivityAttributes> {
             // Casting avoids a hard ActivityKit dependency on older iOS versions
             Task {
@@ -211,7 +211,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         data.endDate = Date()
         
 #if canImport(ActivityKit)
-        if #available(iOS 16.1, *),
+        if #available(iOS 16.2, *),
            let endingActivity = activity as? Activity<HoundLiveActivityAttributes> {
             // Casting avoids a hard ActivityKit dependency on older iOS versions
             Task {

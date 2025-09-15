@@ -2180,7 +2180,7 @@
 				INFOPLIST_FILE = "HoundWidgets/Info-Debug.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = HoundWidgets;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2025 Jonathan Xakellis. All rights reserved.";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -2214,7 +2214,7 @@
 				INFOPLIST_FILE = "HoundWidgets/Info-Release.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = HoundWidgets;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2025 Jonathan Xakellis. All rights reserved.";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

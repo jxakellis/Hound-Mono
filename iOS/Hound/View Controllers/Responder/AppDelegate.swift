@@ -200,7 +200,16 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     func application(_: UIApplication, open url: URL,
                      options _: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
         if url == Constant.Link.stopLiveActivity {
-            _ = LiveActivityManager.shared.stop()
+            AppReadyManager.shared.performWhenReady { [weak self] in
+                self?.handleLiveActivityDeepLink(stopActivity: true)
+            }
+            return true
+        }
+
+        if url == Constant.Link.openLiveActivity {
+            AppReadyManager.shared.performWhenReady { [weak self] in
+                self?.handleLiveActivityDeepLink(stopActivity: false)
+            }
             return true
         }
 
@@ -209,5 +218,41 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             serverClientID: Constant.Development.googleServerClientID
         )
         return GIDSignIn.sharedInstance.handle(url)
+    }
+
+    private func handleLiveActivityDeepLink(stopActivity: Bool) {
+        if stopActivity {
+            guard let data = LiveActivityManager.shared.stop() else {
+                HoundLogger.general.error("AppDelegate.handleLiveActivityDeepLink: no active live activity to stop")
+                return
+            }
+
+            guard let mainTabBarController = MainTabBarController.mainTabBarController else {
+                HoundLogger.general.error("AppDelegate.handleLiveActivityDeepLink: main tab bar controller unavailable for stop action")
+                return
+            }
+
+            mainTabBarController.presentLiveActivityLog(
+                liveActivityData: data,
+                isStopping: true,
+                ignoreUpcomingStopNotification: true
+            )
+            return
+        }
+
+        guard let session = LiveActivityManager.shared.session else {
+            HoundLogger.general.error("AppDelegate.handleLiveActivityDeepLink: no active live activity session to open")
+            return
+        }
+
+        guard let mainTabBarController = MainTabBarController.mainTabBarController else {
+            HoundLogger.general.error("AppDelegate.handleLiveActivityDeepLink: main tab bar controller unavailable for open action")
+            return
+        }
+
+        mainTabBarController.presentLiveActivityLog(
+            liveActivityData: session,
+            isStopping: false
+        )
     }
 }

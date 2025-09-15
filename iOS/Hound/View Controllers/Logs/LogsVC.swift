@@ -89,54 +89,54 @@ final class LogsVC: HoundViewController,
     func updateResetFilterAndSortButton() {
         resetFilterAndSortButton.isHidden = (resetFilterAndSortButton.alpha == 0.0) || !familyHasAtLeastOneLog || (!logsTableViewController.logsFilter.hasActiveFilter && !logsTableViewController.logsSort.hasActiveSort)
     }
-
+    
     private func updateCreateDogInfoBubbleVisibility() {
         guard dogManager.dogs.isEmpty else {
             shouldShowCreateDogInfoBubbleOnAppear = false
             InfoBubbleManager.shared.hide(.logsCreateDog, animated: true)
             return
         }
-
+        
         guard InfoBubbleManager.shared.hasShown(.logsCreateDog) == false else {
             shouldShowCreateDogInfoBubbleOnAppear = false
             return
         }
-
+        
         guard viewIfLoaded?.window != nil else {
             shouldShowCreateDogInfoBubbleOnAppear = true
             return
         }
-
+        
         showCreateDogInfoBubble()
     }
-
+    
     private func showCreateDogInfoBubble() {
         shouldShowCreateDogInfoBubbleOnAppear = false
-
+        
         guard dogManager.dogs.isEmpty else {
             InfoBubbleManager.shared.hide(.logsCreateDog, animated: true)
             return
         }
-
+        
         guard InfoBubbleManager.shared.hasShown(.logsCreateDog) == false else { return }
-
+        
         DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
             guard let self = self else { return }
-
+            
             guard self.viewIfLoaded?.window != nil else {
                 self.shouldShowCreateDogInfoBubbleOnAppear = true
                 return
             }
-
+            
             guard self.dogManager.dogs.isEmpty else { return }
             guard InfoBubbleManager.shared.hasShown(.logsCreateDog) == false else { return }
-
+            
             guard let mainTabBarController = (self.tabBarController as? MainTabBarController)
-                ?? MainTabBarController.mainTabBarController else {
+                    ?? MainTabBarController.mainTabBarController else {
                 self.shouldShowCreateDogInfoBubbleOnAppear = true
                 return
             }
-
+            
             guard let dogsTabBarImageView = mainTabBarController.dogsTabBarItemImageView() else {
                 self.shouldShowCreateDogInfoBubbleOnAppear = true
                 DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
@@ -144,7 +144,7 @@ final class LogsVC: HoundViewController,
                 }
                 return
             }
-
+            
             InfoBubbleManager.shared.showIfNeeded(
                 .logsCreateDog,
                 for: dogsTabBarImageView,
@@ -154,40 +154,66 @@ final class LogsVC: HoundViewController,
             )
         }
     }
-
+    
     @objc private func liveActivityDidStart(_: Notification) {
         HoundLogger.general.debug("LogsVC.liveActivityDidStart")
         recordingIndicatorButton.isHidden = false
     }
-
+    
     @objc private func liveActivityDidStop(_ notification: Notification) {
         HoundLogger.general.debug("LogsVC.liveActivityDidStop")
         recordingIndicatorButton.isHidden = true
-        let data = (notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData)
-            ?? LiveActivityManager.shared.consumeLastCompletedSession()
-        _ = LiveActivityManager.shared.consumeLastCompletedSession()
+        let notificationData = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData
+        let data = notificationData ?? LiveActivityManager.shared.consumeLastCompletedSession()
+        
+        if shouldIgnoreNextLiveActivityStop {
+            shouldIgnoreNextLiveActivityStop = false
+            if notificationData != nil {
+                _ = LiveActivityManager.shared.consumeLastCompletedSession()
+            }
+            HoundLogger.general.debug("LogsVC.liveActivityDidStop: ignoring deep link stop notification")
+            return
+        }
+        
         guard let data else {
             HoundLogger.general.debug("LogsVC.liveActivityDidStop: no data")
             return
         }
-        if let vc = logsAddLogViewController, vc.viewIfLoaded?.window != nil {
-            return
+        if notificationData != nil {
+            _ = LiveActivityManager.shared.consumeLastCompletedSession()
         }
         HoundLogger.general.debug("LogsVC.liveActivityDidStop: handling finished live activity")
         handleFinishedLiveActivity(data)
     }
-
+    
     private func handleFinishedLiveActivity(_ data: LiveActivityManager.LiveActivityData) {
         HoundLogger.general.debug("LogsVC.handleFinishedLiveActivity: presenting add log")
-        if let vc = logsAddLogViewController, vc.viewIfLoaded?.window != nil {
-            vc.prefill(liveActivityData: data)
+        presentLiveActivityLog(liveActivityData: data, isStopping: true)
+    }
+    
+    func presentLiveActivityLog(liveActivityData: LiveActivityManager.LiveActivityData,
+                                isStopping: Bool,
+                                ignoreUpcomingStopNotification: Bool = false) {
+        HoundLogger.general.debug("LogsVC.presentLiveActivityLog: preparing add log (isStopping: \(isStopping))")
+        loadViewIfNeeded()
+        shouldIgnoreNextLiveActivityStop = ignoreUpcomingStopNotification
+        recordingIndicatorButton.isHidden = !LiveActivityManager.shared.isActive
+        
+        if let existingAddLogVC = logsAddLogViewController, existingAddLogVC.viewIfLoaded?.window != nil {
+            HoundLogger.general.debug("LogsVC.presentLiveActivityLog: updating existing add log view controller")
+            existingAddLogVC.prefill(liveActivityData: liveActivityData)
         }
         else {
-            let vc = LogsAddLogVC()
-            logsAddLogViewController = vc
-            vc.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
-            vc.prefill(liveActivityData: data)
-            PresentationManager.enqueueViewController(vc)
+            let addLogVC = LogsAddLogVC()
+            logsAddLogViewController = addLogVC
+            addLogVC.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
+            addLogVC.prefill(liveActivityData: liveActivityData)
+            HoundLogger.general.debug("LogsVC.presentLiveActivityLog: enqueueing add log view controller")
+            PresentationManager.enqueueViewController(addLogVC, forceToFront: true)
+        }
+        
+        if isStopping {
+            _ = LiveActivityManager.shared.consumeLastCompletedSession()
         }
     }
     
@@ -223,7 +249,7 @@ final class LogsVC: HoundViewController,
                 else {
                     self.sortLogsButton.imageView?.transform = CGAffineTransform(rotationAngle: .pi)
                 }
-
+                
                 self.sortLogsButton.badgeVisible = logsSort.hasActiveSort
                 self.updateResetFilterAndSortButton()
             }
@@ -256,14 +282,14 @@ final class LogsVC: HoundViewController,
         
         let action = UIAction { [weak self] _ in
             guard let self = self else { return }
-
+            
             let vc = LogsAddLogVC()
             self.logsAddLogViewController = vc
             vc.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
             PresentationManager.enqueueViewController(vc)
         }
         button.addAction(action, for: .touchUpInside)
-
+        
         return button
     }()
     
@@ -357,13 +383,15 @@ final class LogsVC: HoundViewController,
     }
     
     private var logsAddLogViewController: LogsAddLogVC?
-
+    
+    private var shouldIgnoreNextLiveActivityStop = false
+    
     private var logsFilterViewController: LogsFilterVC?
-
+    
     private weak var delegate: LogsVCDelegate?
-
+    
     private var shouldShowCreateDogInfoBubbleOnAppear: Bool = false
-
+    
     // MARK: - Dog Manager
     
     private(set) var dogManager: DogManager = .init()
@@ -388,7 +416,7 @@ final class LogsVC: HoundViewController,
                 dogManager: dogManager
             )
         }
-
+        
         updateCreateDogInfoBubbleVisibility()
     }
     
@@ -426,10 +454,10 @@ final class LogsVC: HoundViewController,
         if logsTableViewController.tableView.contentInset.bottom != Constant.Constraint.Spacing.absoluteVertInset {
             logsTableViewController.tableView.contentInset.bottom = Constant.Constraint.Spacing.absoluteVertInset
         }
-
+        
         InfoBubbleManager.shared.updatePosition(.logsCreateDog)
     }
-
+    
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         if let data = LiveActivityManager.shared.consumeLastCompletedSession() {
@@ -442,12 +470,12 @@ final class LogsVC: HoundViewController,
             updateCreateDogInfoBubbleVisibility()
         }
     }
-
+    
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         InfoBubbleManager.shared.hide(.logsCreateDog, animated: animated)
     }
-
+    
     deinit {
         NotificationCenter.default.removeObserver(self)
     }

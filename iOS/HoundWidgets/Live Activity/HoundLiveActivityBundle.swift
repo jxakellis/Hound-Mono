@@ -13,7 +13,7 @@ import WidgetKit
 @main
 struct HoundLiveActivityBundle: WidgetBundle {
     var body: some Widget {
-        if #available(iOS 16.1, *) {
+        if #available(iOS 16.2, *) {
             HoundLiveActivity()
         }
     }
