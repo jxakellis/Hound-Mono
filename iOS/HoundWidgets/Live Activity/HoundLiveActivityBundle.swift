@@ -10,12 +10,11 @@
 import SwiftUI
 import WidgetKit
 
+@available(iOS 16.2, *)
 @main
 struct HoundLiveActivityBundle: WidgetBundle {
     var body: some Widget {
-        if #available(iOS 16.2, *) {
-            HoundLiveActivity()
-        }
+        HoundLiveActivity()
     }
 }
 #endif

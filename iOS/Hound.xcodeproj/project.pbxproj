@@ -85,6 +85,8 @@
 		A24BA7A52B7A050F0057E8EB /* OfflineModeDeletedObject.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24BA7A42B7A050F0057E8EB /* OfflineModeDeletedObject.swift */; };
 		A24BAD9F28B5BE9F00EEFD44 /* CalendarExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24BAD9E28B5BE9F00EEFD44 /* CalendarExtension.swift */; };
 		A24F1326264064D70023BB84 /* HoundLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24F1325264064D70023BB84 /* HoundLabel.swift */; };
+		A24FEA382E78D767006F5287 /* HoundConstants in Frameworks */ = {isa = PBXBuildFile; productRef = A24FEA372E78D767006F5287 /* HoundConstants */; };
+		A24FEA3A2E78D76F006F5287 /* HoundConstants in Frameworks */ = {isa = PBXBuildFile; productRef = A24FEA392E78D76F006F5287 /* HoundConstants */; };
 		A25070E326DD9D7E0056CFC4 /* UIViewControllerExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25070E226DD9D7E0056CFC4 /* UIViewControllerExtension.swift */; };
 		A25070EB26DD9DF50056CFC4 /* UIImageExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25070EA26DD9DF50056CFC4 /* UIImageExtension.swift */; };
 		A250FEB52B732045005409FD /* LimitTooLowVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A250FEB42B732045005409FD /* LimitTooLowVC.swift */; };
@@ -187,8 +189,6 @@
 		A2AA5CEF27FE487200FD0134 /* DogTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2AA5CEE27FE487200FD0134 /* DogTVC.swift */; };
 		A2AA71852E77A2C700EA6AFC /* HoundConstantsImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2AA71842E77A2C300EA6AFC /* HoundConstantsImport.swift */; };
 		A2AA71882E77A2EB00EA6AFC /* ConstantExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2AA71872E77A2E400EA6AFC /* ConstantExtension.swift */; };
-		A2AA718A2E77A30000EA6AFC /* HoundConstants in Frameworks */ = {isa = PBXBuildFile; productRef = A2AA71892E77A30000EA6AFC /* HoundConstants */; };
-		A2AA718C2E77A30C00EA6AFC /* HoundConstants in Frameworks */ = {isa = PBXBuildFile; productRef = A2AA718B2E77A30C00EA6AFC /* HoundConstants */; };
 		A2AB6C182E0248CC004EE121 /* NSLayoutConstraintExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2AB6C172E0248C3004EE121 /* NSLayoutConstraintExtension.swift */; };
 		A2AB6C1C2E0254FF004EE121 /* GeneralLayoutConstraint.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2AB6C1B2E0254FC004EE121 /* GeneralLayoutConstraint.swift */; };
 		A2AB6C202E03BC48004EE121 /* UnitExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2AB6C1F2E03BC45004EE121 /* UnitExtension.swift */; };
@@ -663,7 +663,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A24357032E776CBA00041EDF /* ActivityKit.framework in Frameworks */,
-				A2AA718C2E77A30C00EA6AFC /* HoundConstants in Frameworks */,
+				A24FEA3A2E78D76F006F5287 /* HoundConstants in Frameworks */,
 				A27DDF472E77358C0092FCAB /* SwiftUI.framework in Frameworks */,
 				A27DDF452E77358C0092FCAB /* WidgetKit.framework in Frameworks */,
 			);
@@ -674,7 +674,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A2AB7CD0285817AE00851FF2 /* StoreKit.framework in Frameworks */,
-				A2AA718A2E77A30000EA6AFC /* HoundConstants in Frameworks */,
+				A24FEA382E78D767006F5287 /* HoundConstants in Frameworks */,
 				213BEB01BC15BA8E95D699CA /* libPods-Hound.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1605,7 +1605,7 @@
 			);
 			name = HoundWidgetsExtension;
 			packageProductDependencies = (
-				A2AA718B2E77A30C00EA6AFC /* HoundConstants */,
+				A24FEA392E78D76F006F5287 /* HoundConstants */,
 			);
 			productName = HoundWidgetsExtension;
 			productReference = A27DDF432E77358C0092FCAB /* HoundWidgetsExtension.appex */;
@@ -1665,6 +1665,9 @@
 				Base,
 			);
 			mainGroup = A2E66C8E25534A880068CCA6;
+			packageReferences = (
+				A24FEA362E78D75D006F5287 /* XCLocalSwiftPackageReference "HoundConstants" */,
+			);
 			productRefGroup = A2E66C9825534A880068CCA6 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -2128,7 +2131,7 @@
 				DEVELOPMENT_TEAM = 9L3M99FST5;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.Hound.HoundTests;
@@ -2152,7 +2155,7 @@
 				DEVELOPMENT_TEAM = 9L3M99FST5;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.Hound.HoundTests;
@@ -2286,7 +2289,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -2345,7 +2348,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -2368,7 +2371,7 @@
 				INFOPLIST_FILE = "$(SRCROOT)/Hound/Info-Debug.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Hound;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -2399,7 +2402,7 @@
 				INFOPLIST_FILE = "$(SRCROOT)/Hound/Info-Release.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Hound;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -2458,13 +2461,22 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		A24FEA362E78D75D006F5287 /* XCLocalSwiftPackageReference "HoundConstants" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = HoundConstants;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
-		A2AA71892E77A30000EA6AFC /* HoundConstants */ = {
+		A24FEA372E78D767006F5287 /* HoundConstants */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = A24FEA362E78D75D006F5287 /* XCLocalSwiftPackageReference "HoundConstants" */;
 			productName = HoundConstants;
 		};
-		A2AA718B2E77A30C00EA6AFC /* HoundConstants */ = {
+		A24FEA392E78D76F006F5287 /* HoundConstants */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = A24FEA362E78D75D006F5287 /* XCLocalSwiftPackageReference "HoundConstants" */;
 			productName = HoundConstants;
 		};
 /* End XCSwiftPackageProductDependency section */

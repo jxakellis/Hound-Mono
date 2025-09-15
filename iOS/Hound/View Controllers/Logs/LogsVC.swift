@@ -216,7 +216,17 @@ final class LogsVC: HoundViewController,
             _ = LiveActivityManager.shared.consumeLastCompletedSession()
         }
     }
-    
+
+    func prepareForLiveActivityStopDeepLink() {
+        HoundLogger.general.debug("LogsVC.prepareForLiveActivityStopDeepLink")
+        shouldIgnoreNextLiveActivityStop = true
+    }
+
+    func cancelPreparedLiveActivityStopDeepLink() {
+        HoundLogger.general.debug("LogsVC.cancelPreparedLiveActivityStopDeepLink")
+        shouldIgnoreNextLiveActivityStop = false
+    }
+
     // MARK: - LogsFilterDelegate
     
     /// Pass updated filter to the logs table view controller

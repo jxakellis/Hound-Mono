@@ -18,9 +18,7 @@ struct HoundLiveActivity: Widget {
         ActivityConfiguration(for: HoundLiveActivityAttributes.self) { context in
             // ===== Lock Screen / Notification content (full Live Activity) =====
             HStack(alignment: .center, spacing: Constant.Constraint.Spacing.contentIntraHori) {
-                Text("🐾")
-                    .font(Font(Constant.Visual.Font.primaryHeaderLabel))
-                    .foregroundColor(.white)
+                LiveActivityPawView()
 
                 // LEFT: title + start time
                 VStack(alignment: .leading, spacing: Constant.Constraint.Spacing.contentTightIntraVert) {
@@ -69,9 +67,7 @@ struct HoundLiveActivity: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
                     HStack(alignment: .center, spacing: Constant.Constraint.Spacing.contentIntraHori) {
-                        Text("🐾")
-                            .font(Font(Constant.Visual.Font.primaryHeaderLabel))
-                            .foregroundColor(.white)
+                        LiveActivityPawView()
 
                         VStack(alignment: .leading, spacing: Constant.Constraint.Spacing.contentTightIntraVert) {
                             Text(context.attributes.logName)
@@ -113,7 +109,7 @@ struct HoundLiveActivity: Widget {
                     .padding(.horizontal, Constant.Constraint.Spacing.contentIntraHori)
                 }
             } compactLeading: {
-                Text("🐾").foregroundColor(.white)
+                LiveActivityPawView(dimension: ConstantLocal.compactPawDimension)
             } compactTrailing: {
                 // Compact: standard timer (unpadded), monospaced to reduce jitter
                 Text(context.state.startDate, style: .timer)
@@ -121,18 +117,51 @@ struct HoundLiveActivity: Widget {
                     .foregroundColor(.white)
                     .lineLimit(1)
             } minimal: {
-                Text("🐾").foregroundColor(.white)
+                LiveActivityPawView(dimension: ConstantLocal.compactPawDimension)
             }
             .widgetURL(Constant.Link.openLiveActivity)
         }
     }
 }
 
+@available(iOS 16.2, *)
 private struct ActivityStylingModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .activityBackgroundTint(Color(UIColor.systemBlue))
             .activitySystemActionForegroundColor(.white)
+    }
+}
+
+@available(iOS 16.2, *)
+private enum ConstantLocal {
+    static let pawImageName = "whitePaw"
+    static let primaryPawDimension: CGFloat = Constant.Visual.Font.primaryHeaderLabel.pointSize
+    static let compactPawDimension: CGFloat = Constant.Visual.Font.primaryRegularLabel.pointSize
+}
+
+@available(iOS 16.2, *)
+private struct LiveActivityPawView: View {
+    private let dimension: CGFloat
+
+    init(dimension: CGFloat = ConstantLocal.primaryPawDimension) {
+        self.dimension = dimension
+    }
+
+    var body: some View {
+        pawImage
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(width: dimension, height: dimension)
+            .foregroundColor(.white)
+            .accessibilityHidden(true)
+    }
+
+    private var pawImage: Image {
+        if let uiImage = UIImage(named: ConstantLocal.pawImageName) {
+            return Image(uiImage: uiImage).renderingMode(.original)
+        }
+        return Image(systemName: "pawprint.fill").renderingMode(.template)
     }
 }
 #endif

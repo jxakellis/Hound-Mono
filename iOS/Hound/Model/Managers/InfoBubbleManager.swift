@@ -10,15 +10,15 @@ import SnapKit
 import UIKit
 
 final class InfoBubbleManager: HoundManagerProtocol {
-
+    
     // MARK: - HoundManagerProtocol
-
+    
     func initialize() {}
-
+    
     static let shared = InfoBubbleManager()
-
+    
     private init() {}
-
+    
     enum Identifier: Equatable {
         case logDoubleTapToLike(familyMemberName: String)
         case remindersAddDog
@@ -35,12 +35,12 @@ final class InfoBubbleManager: HoundManagerProtocol {
             case .dogsAddInfo:
                 return "dogsAddInfo"
             case .logsCreateDog:
-                            return "logsCreateDog"
+                return "logsCreateDog"
             case .liveActivity:
                 return "liveActivity"
             }
         }
-
+        
         var text: String {
             switch self {
             case .logDoubleTapToLike(let familyMemberName):
@@ -50,7 +50,7 @@ final class InfoBubbleManager: HoundManagerProtocol {
             case .dogsAddInfo:
                 return "Add your dog's birthday, microchip, contacts, and more here"
             case .logsCreateDog:
-                           return "Tap here to open Dogs and create your first dog!"
+                return "Tap here to open Dogs and create your first dog!"
             case .liveActivity:
                 return "Tap here to track your log in real time (even when Hound is closed!)"
             }
@@ -108,40 +108,40 @@ final class InfoBubbleManager: HoundManagerProtocol {
     }
     
     private var current: ActiveBubble?
-
+    
     func hasShown(_ id: Identifier) -> Bool {
         LocalConfiguration.localShownInfoBubbleIdentifiers.contains(id.key)
     }
-
+    
     private func markShown(_ id: Identifier) {
         LocalConfiguration.localShownInfoBubbleIdentifiers.insert(id.key)
         LocalConfiguration.persistLocalShownInfoBubbleIdentifiers()
     }
-
+    
     /// Show an info bubble if the identifier has not been displayed before.
     /// Calling this multiple times for the same identifier will only show once.
     func showIfNeeded(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style, dismiss: DismissBehavior = .tapBubble, placement: Placement = .auto) {
         guard hasShown(id) == false else { return }
         show(id, for: targetView, style: style, dismiss: dismiss, placement: placement)
     }
-
+    
     /// Present an info bubble anchored to the supplied view. If another bubble is
     /// already visible it will be hidden first so only one bubble is onscreen at
     /// a time.
     private func show(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style, dismiss: DismissBehavior, placement: Placement) {
         hide(animated: false)
         guard let rootView = targetView.window ?? UIApplication.keyWindow else { return }
-
+        
         let text = id.text
-
+        
         let anchorFrame = targetView.convert(targetView.bounds, to: rootView)
-
+        
         markShown(id)
-
+        
         let bubble = HoundInfoBubble(text: text, style: style, direction: .up)
         bubble.alpha = 0.0
         rootView.addSubview(bubble)
-
+        
         let maxAllowedWidth = min(
             rootView.bounds.width * Constant.Constraint.InfoBubble.maxWidthMultiplier,
             rootView.bounds.width - Constant.Constraint.Spacing.absoluteHoriInset * 2.0
@@ -153,14 +153,14 @@ final class InfoBubbleManager: HoundManagerProtocol {
         )
         let width  = size.width
         let height = size.height
-
+        
         layoutBubble(bubble,
                      anchorFrame: anchorFrame,
                      rootView: rootView,
                      width: width,
                      height: height,
                      placement: placement)
-
+        
         let undershootScale = Constant.Visual.Animation.defaultUndershootScale
         bubble.transform = CGAffineTransform(scaleX: undershootScale, y: undershootScale)
         let animator = UIViewPropertyAnimator(
@@ -171,9 +171,9 @@ final class InfoBubbleManager: HoundManagerProtocol {
             bubble.transform = .identity
         }
         animator.startAnimation()
-
+        
         var gesture: UITapGestureRecognizer?
-
+        
         switch dismiss {
         case .tapAnywhere:
             let tap = PassthroughTapGestureRecognizer(target: self, action: #selector(didTapBubble))
@@ -186,14 +186,14 @@ final class InfoBubbleManager: HoundManagerProtocol {
         case .none:
             break
         }
-
+        
         current = ActiveBubble(id: id,
                                bubble: bubble,
                                anchor: targetView,
                                gesture: gesture,
                                placement: placement)
     }
-
+    
     /// Update the position of the current info bubble so it stays anchored to
     /// its target view. If the target view is no longer in a window, the bubble
     /// will be hidden.
@@ -208,17 +208,17 @@ final class InfoBubbleManager: HoundManagerProtocol {
             hide(animated: false)
             return
         }
-
+        
         let anchorFrame = anchor.convert(anchor.bounds, to: rootView)
-
+        
         guard rootView.bounds.intersects(anchorFrame) else {
             hide(animated: false)
             return
         }
-
+        
         let width  = current.bubble.bounds.width
         let height = current.bubble.bounds.height
-
+        
         layoutBubble(current.bubble,
                      anchorFrame: anchorFrame,
                      rootView: rootView,
@@ -226,11 +226,11 @@ final class InfoBubbleManager: HoundManagerProtocol {
                      height: height,
                      placement: current.placement)
     }
-
+    
     @objc private func didTapBubble(_ gesture: UITapGestureRecognizer) {
         hide()
     }
-
+    
     /// Hide the currently presented info bubble. If an identifier is supplied,
     /// the bubble will only hide if it matches.
     func hide(_ id: Identifier? = nil, animated: Bool = true) {
@@ -242,9 +242,9 @@ final class InfoBubbleManager: HoundManagerProtocol {
         current.bubble.hide(animated: animated)
         self.current = nil
     }
-
+    
     // MARK: - Helpers
-
+    
     /// Positions the bubble on screen and adjusts the arrow for the anchor view.
     private func layoutBubble(_ bubble: HoundInfoBubble,
                               anchorFrame: CGRect,
@@ -264,13 +264,13 @@ final class InfoBubbleManager: HoundManagerProtocol {
         }
         let finalDirection: HoundInfoBubble.ArrowDirection = willPlaceBelow ? .up : .down
         bubble.setDirection(finalDirection)
-
+        
         let centerX = min(
             max(anchorFrame.midX, width / 2.0 + Constant.Constraint.Spacing.absoluteHoriInset),
             rootView.bounds.width - width / 2.0 - Constant.Constraint.Spacing.absoluteHoriInset
         )
         let bubbleLeft = centerX - width / 2.0
-
+        
         bubble.snp.remakeConstraints { make in
             make.width.equalTo(width)
             make.left.equalToSuperview().offset(bubbleLeft)
@@ -282,16 +282,16 @@ final class InfoBubbleManager: HoundManagerProtocol {
                 make.top.equalToSuperview().offset(top)
             }
         }
-
+        
         rootView.layoutIfNeeded()
-
+        
         let bubbleCenterX = bubble.frame.midX
         let arrowOffset = anchorFrame.midX - bubbleCenterX
         let edgeClearance = Constant.Visual.Layer.defaultCornerRadius + 8.0
         let maxOffset = (width / 2.0) - edgeClearance
         bubble.setArrowOffset(min(max(arrowOffset, -maxOffset), maxOffset))
     }
-
+    
     func reset(_ id: Identifier) {
         LocalConfiguration.localShownInfoBubbleIdentifiers.remove(id.key)
         LocalConfiguration.persistLocalShownInfoBubbleIdentifiers()

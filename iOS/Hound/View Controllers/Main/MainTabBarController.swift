@@ -292,7 +292,17 @@ final class MainTabBarController: HoundTabBarController,
             ignoreUpcomingStopNotification: ignoreUpcomingStopNotification
         )
     }
-    
+
+    func prepareForLiveActivityStopDeepLink() {
+        HoundLogger.general.debug("MainTabBarController.prepareForLiveActivityStopDeepLink")
+        logsViewController.prepareForLiveActivityStopDeepLink()
+    }
+
+    func cancelPreparedLiveActivityStopDeepLink() {
+        HoundLogger.general.debug("MainTabBarController.cancelPreparedLiveActivityStopDeepLink")
+        logsViewController.cancelPreparedLiveActivityStopDeepLink()
+    }
+
     private func addTabBarUpperLine(index: Int) {
         // Underline the selected tab item by accessing its underlying view
         guard let tabView = tabBar.items?[index].value(forKey: "view") as? UIView else { return }
