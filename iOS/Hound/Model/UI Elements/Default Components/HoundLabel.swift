@@ -60,10 +60,10 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
     }
     
     var customTextInsets: UIEdgeInsets = .init(
-        top: ConstraintConstant.Spacing.contentTightIntraVert,
-        left: ConstraintConstant.Spacing.contentIntraHori,
-        bottom: ConstraintConstant.Spacing.contentTightIntraVert,
-        right: ConstraintConstant.Spacing.contentIntraHori
+        top: Constant.Constraint.Spacing.contentTightIntraVert,
+        left: Constant.Constraint.Spacing.contentIntraHori,
+        bottom: Constant.Constraint.Spacing.contentTightIntraVert,
+        right: Constant.Constraint.Spacing.contentIntraHori
     ) {
         didSet {
             textInsets = shouldInsetText ? customTextInsets : .zero

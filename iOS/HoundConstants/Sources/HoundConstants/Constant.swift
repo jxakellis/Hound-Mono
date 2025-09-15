@@ -6,13 +6,4 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-import UIKit
-
-public enum Constant {
-    public typealias Visual = VisualConstant
-    public typealias Constraint = ConstraintConstant
-    public typealias Development = DevelopmentConstant
-    public typealias Key = KeyConstant
-    public typealias Length = LengthConstant
-    public typealias Link = LinkConstant
-}
+public enum Constant {}

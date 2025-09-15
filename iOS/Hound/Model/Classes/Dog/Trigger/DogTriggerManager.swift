@@ -25,7 +25,7 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
     // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
-        guard let dogTriggers = aDecoder.decodeOptionalArray(of: Trigger.self, forKey: KeyConstant.dogTriggers.rawValue) else {
+        guard let dogTriggers = aDecoder.decodeOptionalArray(of: Trigger.self, forKey: Constant.Key.dogTriggers.rawValue) else {
             return nil
         }
 
@@ -36,7 +36,7 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
 
         aCoder.encodeRigid(dogTriggers,
-                           forKey: KeyConstant.dogTriggers.rawValue)
+                           forKey: Constant.Key.dogTriggers.rawValue)
     }
 
     override func isEqual(_ object: Any?) -> Bool {
@@ -71,11 +71,11 @@ final class DogTriggerManager: NSObject, NSCoding, NSCopying {
         )
 
         for fromBody in fromBody {
-            let triggerId = fromBody[KeyConstant.triggerId.rawValue].decodeAsInt()
+            let triggerId = fromBody[Constant.Key.triggerId.rawValue].decodeAsInt()
             let triggerUUID = UUID.fromString(
-                UUIDString: fromBody[KeyConstant.triggerUUID.rawValue].decodeAsString()
+                UUIDString: fromBody[Constant.Key.triggerUUID.rawValue].decodeAsString()
             )
-            let triggerIsDeleted = fromBody[KeyConstant.triggerIsDeleted.rawValue]?.decodeAsBool()
+            let triggerIsDeleted = fromBody[Constant.Key.triggerIsDeleted.rawValue]?.decodeAsBool()
 
             guard triggerId != nil,
                   let triggerUUID = triggerUUID,

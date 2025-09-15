@@ -157,10 +157,10 @@ final class HoundTextView: UITextView, HoundUIProtocol, HoundDynamicBorder, Houn
         contentMode = .scaleToFill
         textAlignment = .natural
         textContainerInset = UIEdgeInsets(
-            top: ConstraintConstant.Spacing.contentIntraVert,
-            left: ConstraintConstant.Spacing.contentTightIntraHori,
-            bottom: ConstraintConstant.Spacing.contentIntraVert,
-            right: ConstraintConstant.Spacing.contentTightIntraHori
+            top: Constant.Constraint.Spacing.contentIntraVert,
+            left: Constant.Constraint.Spacing.contentTightIntraHori,
+            bottom: Constant.Constraint.Spacing.contentIntraVert,
+            right: Constant.Constraint.Spacing.contentTightIntraHori
         )
         font = Constant.Visual.Font.primaryRegularLabel
         isScrollEnabled = false
