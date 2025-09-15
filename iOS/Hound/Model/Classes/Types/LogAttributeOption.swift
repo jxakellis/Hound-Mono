@@ -102,10 +102,6 @@ final class LogAttributeOption: NSObject, Comparable, NSCoding {
     // MARK: - Functions
 
     static func find(logAttributeOptionId: Int) -> LogAttributeOption {
-        guard let found = GlobalTypes.shared.logAttributeOptions.first(where: { $0.logAttributeOptionId == logAttributeOptionId }) else {
-            HoundLogger.general.error("LogAttributeOption.find: No LogAttributeOption found for id \(logAttributeOptionId). Returning default LogAttributeOption.")
-            return GlobalTypes.shared.logAttributeOptions[0]
-        }
-        return found
+        return GlobalTypes.shared.findLogAttributeOption(logAttributeOptionId: logAttributeOptionId)
     }
 }

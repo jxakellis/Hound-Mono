@@ -156,11 +156,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
     // MARK: - Functions
 
     static func find(logUnitTypeId: Int) -> LogUnitType {
-        guard let found = GlobalTypes.shared.logUnitTypes.first(where: { $0.logUnitTypeId == logUnitTypeId }) else {
-            HoundLogger.general.error("LogUnitType.find: No LogUnitType found for id \(logUnitTypeId). Returning default LogUnitType.")
-            return GlobalTypes.shared.logUnitTypes[0]
-        }
-        return found
+        return GlobalTypes.shared.findLogUnitType(logUnitTypeId: logUnitTypeId)
     }
 
     /// Produces a logNumberOfLogUnits that is more readable to the user. We accomplish this by rounding the double to two decimal places. Additionally, the decimal separator is varied based on locale (e.g. period in U.S.)

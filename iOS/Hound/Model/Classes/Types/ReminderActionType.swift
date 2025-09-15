@@ -133,11 +133,7 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
     // MARK: - Readable Conversion
 
     static func find(reminderActionTypeId: Int) -> ReminderActionType {
-        guard let found = GlobalTypes.shared.reminderActionTypes.first(where: { $0.reminderActionTypeId == reminderActionTypeId }) else {
-            HoundLogger.general.error("ReminderActionType.find: No ReminderActionType found for id \(reminderActionTypeId). Returning default ReminderActionType.")
-            return GlobalTypes.shared.reminderActionTypes[0]
-        }
-        return found
+        return GlobalTypes.shared.findReminderActionType(reminderActionTypeId: reminderActionTypeId)
     }
 
     func convertToReadableName(

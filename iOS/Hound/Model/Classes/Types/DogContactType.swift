@@ -157,11 +157,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
     // MARK: - Functions
     
     static func find(contactTypeId: Int) -> DogContactType {
-        guard let found = GlobalTypes.shared.dogContactTypes.first(where: { $0.contactTypeId == contactTypeId }) else {
-            HoundLogger.general.error("DogContactType.find: No DogContactType found for id \(contactTypeId). Returning default DogContactType.")
-            return GlobalTypes.shared.dogContactTypes[0]
-        }
-        return found
+        return GlobalTypes.shared.findDogContactType(contactTypeId: contactTypeId)
     }
-    
+
 }

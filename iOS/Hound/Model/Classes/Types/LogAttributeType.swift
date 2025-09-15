@@ -120,10 +120,6 @@ final class LogAttributeType: NSObject, Comparable, NSCoding {
     // MARK: - Functions
 
     static func find(logAttributeTypeId: Int) -> LogAttributeType {
-        guard let found = GlobalTypes.shared.logAttributeTypes.first(where: { $0.logAttributeTypeId == logAttributeTypeId }) else {
-            HoundLogger.general.error("LogAttributeType.find: No LogAttributeType found for id \(logAttributeTypeId). Returning default LogAttributeType.")
-            return GlobalTypes.shared.logAttributeTypes[0]
-        }
-        return found
+        return GlobalTypes.shared.findLogAttributeType(logAttributeTypeId: logAttributeTypeId)
     }
 }
