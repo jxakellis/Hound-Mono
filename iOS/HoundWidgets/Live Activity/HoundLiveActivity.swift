@@ -32,7 +32,7 @@ struct HoundLiveActivity: Widget {
                 Spacer(minLength: Constant.Constraint.Spacing.contentIntraHori)
 
                 // RIGHT: auto-updating duration + stop circle (timer's RIGHT edge hugs the icon)
-                // TODO the text should be trailing aligned and be "Constant.Constraint.Spacing.contentIntraHori" from the stop.circle
+                // TODO the text should be trailing aligned and be "Constant.Constraint.Spacing.contentIntraHori" from the stop.circle (so from left to right it should be leading edge -> HoundPaw -> VStack of name/start date -> spacing that fills the gap -> duration -> stop circle (each -> represents Constant.Constraint.Spacing.contentIntraHori worth of horizontal space)
                 
                 // TODO the hound paw should be on the LHS / leading edge of the ActivityConfiguration
                 HStack(spacing: Constant.Constraint.Spacing.contentIntraHori) {
@@ -120,7 +120,7 @@ struct HoundLiveActivity: Widget {
 
 /// Wrap iOS 16.2+ Live Activity styling so 16.1 still compiles.
 private struct ActivityStylingModifier: ViewModifier {
-    // TODO get rid of this 16.2 code and just force it for all versions
+    // TODO get rid of this 16.2 code and just force it for all versions. this means either somehow force background tint for 16.1 (if possible) or drop support for 16.1 and all live activities require 16.2+.
     func body(content: Content) -> some View {
         if #available(iOS 16.2, *) {
             content
