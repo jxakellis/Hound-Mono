@@ -9,13 +9,15 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
  DOG INFO FIELDS
  TEMPERATURE
  LIVE ACTIVITIES
+ 
+GENERATION DEV TOOL
+RELEASE NOTES VERSION DROPDOWN SELECTOR
+DOG INFO BUBBLE
 
 # TEST
 
 - DOG FIELDS
     - birthday and diff TZs
-- DOG INFO BUBBLE
-    - .dogsAddInfo
 - LIVE ACTIVITIES
     - inside and outside app
         - regular stuff
@@ -26,14 +28,15 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
         - go to the page and select the NOW/5 MIN AGO/ETC
         - see if it displays right
     - hide and show fields work properly (redid logic)
-- GENERATION DEV TOOL
-- RELEASE NOTES VERSION DROPDOWN SELECTOR
 - NEW ERROR CONSTANT FILE
+    - make sure errors are still parsed correctly from backend
 - OFFLINE MODE MANAGER
     1. save some information offline
     2. terminate app
     3a. open app in offline mode, fully loading it, then go online and check for syncing
     3b. open app in online mode, check for full syncing
+- RemindersIntroductionVC
+    - review new working
 
 # WIP
 
