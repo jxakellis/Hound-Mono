@@ -31,11 +31,13 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
     
     private lazy var editPageHeaderView: HoundEditPageHeaderView = {
         let view = HoundEditPageHeaderView(huggingPriority: 300, compressionResistancePriority: 300)
-        
+
         view.trailingButton.setImage(UIImage(systemName: "trash.circle"), for: .normal)
-        
         view.trailingButton.addTarget(self, action: #selector(didTouchUpInsideRemoveLog), for: .touchUpInside)
-        
+
+        view.leadingButton.setImage(UIImage(systemName: "square.and.arrow.up"), for: .normal)
+        view.leadingButton.addTarget(self, action: #selector(didTouchUpInsideShareLog), for: .touchUpInside)
+
         return view
     }()
     
@@ -153,7 +155,19 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         
         PresentationManager.enqueueViewController(removeLogConfirmation)
     }
-    
+
+    @objc private func didTouchUpInsideShareLog(_: Any) {
+        guard let newLog = logsAddLogManagerView.constructLog(showErrorIfFailed: true) else {
+            return
+        }
+
+        let dogNames = newLog.dogUUIDs.compactMap {
+            dogManager.findDog(dogUUID: $0)?.dogName ?? Constant.Visual.Text.unknownName
+        }
+
+        ExportActivityViewManager.shareLog(dogNames: dogNames, log: newLog.log)
+    }
+
     // MARK: - Properties
     
     private weak var delegate: LogsAddLogDelegate?
@@ -230,7 +244,9 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             editPageHeaderView.setTitle("Create Log")
             editPageHeaderView.isTrailingButtonEnabled = false
         }
-        
+
+        editPageHeaderView.isLeadingButtonEnabled = dogUUIDToUpdate != nil
+
         logsAddLogManagerView.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: dogUUIDToUpdate, logToUpdate: logToUpdate)
         logsAddLogManagerView.configureForLiveActivityIfNeeded()
     }

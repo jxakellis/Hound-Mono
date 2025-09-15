@@ -22,6 +22,10 @@ final class ExportActivityViewManager: HoundManagerProtocol {
         shared.shareFamilyCode(familyCode: familyCode)
     }
 
+    static func shareLog(dogNames: [String], log: Log) {
+        shared.shareLog(dogNames: dogNames, log: log)
+    }
+
     static func exportLogs(dogUUIDLogTuples: [(UUID, Log)]) {
         shared.exportLogs(dogUUIDLogTuples: dogUUIDLogTuples)
     }
@@ -54,6 +58,44 @@ final class ExportActivityViewManager: HoundManagerProtocol {
         let shareHoundText = "Connect our family with Hound! It streamlines our pet care routine with shared logs and timely reminders to look after our dog.\n\nJoin my Hound family today by using the following code: \(familyCode)\n\nhttps://apps.apple.com/app/hound-dog-schedule-organizer/id1564604025"
 
         exportToActivityViewController(objectToShare: [shareHoundText], globalPresenter: globalPresenter)
+    }
+
+    private func shareLog(dogNames: [String], log: Log) {
+        guard let globalPresenter = PresentationManager.globalPresenter else {
+            Constant.Error.ExportError.exportLogs().alert()
+            return
+        }
+
+        let action = log.logActionType.convertToReadableName(customActionName: log.logCustomActionName)
+        let format = HoundDateFormat.template("MMMMdyyyyhma")
+        let start = log.logStartDate.houndFormatted(format, displayTimeZone: UserConfiguration.timeZone)
+        var message = "\(dogNames.joined(separator: ", ")): \(action) on \(start)"
+
+        if let duration = log.readableDuration, duration.isEmpty == false {
+            message.append(" for \(duration)")
+        }
+
+        let unit: String = {
+            guard let typeId = log.logUnitTypeId, let number = log.logNumberOfLogUnits else {
+                return ""
+            }
+            return LogUnitType.find(logUnitTypeId: typeId)
+                .pluralReadableValueWithNumUnits(logNumberOfLogUnits: number) ?? ""
+        }()
+        if unit.isEmpty == false {
+            message.append("\n\(unit)")
+        }
+
+        if log.readableAttributeValues.isEmpty == false {
+            message.append("\n\(log.readableAttributeValues.joined(separator: "\n"))")
+        }
+
+        let note = log.logNote.trimmingCharacters(in: .whitespacesAndNewlines)
+        if note.isEmpty == false {
+            message.append("\n\(note)")
+        }
+
+        exportToActivityViewController(objectToShare: [message], globalPresenter: globalPresenter)
     }
 
     private func exportLogs(dogUUIDLogTuples: [(UUID, Log)]) {
