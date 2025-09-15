@@ -135,43 +135,77 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         mappingLogActionTypeLogAttributeTypes: [MappingLogActionTypeLogAttributeType],
         dogContactTypes: [DogContactType]
     ) {
-        self.logActionTypes = logActionTypes.sorted()
-        self.reminderActionTypes = reminderActionTypes.sorted()
-        self.mappingLogActionTypeReminderActionTypes = mappingLogActionTypeReminderActionTypes.sorted()
-        self.logUnitTypes = logUnitTypes.sorted()
-        self.mappingLogActionTypeLogUnitTypes = mappingLogActionTypeLogUnitTypes.sorted()
-        self.logAttributeTypes = logAttributeTypes.sorted()
-        self.logAttributeOptions = logAttributeOptions.sorted()
-        self.mappingLogActionTypeLogAttributeTypes = mappingLogActionTypeLogAttributeTypes.sorted()
-        self.dogContactTypes = dogContactTypes.sorted()
-        // TODO if any of these are empty. we should instead pull the default array from the default global types initialization, that was the app doesnt crash due to empty arrays for these values (but still keeep the errors and all of that information)
-        if logActionTypes.isEmpty {
+        let sortedLogActionTypes = logActionTypes.sorted()
+        let sortedReminderActionTypes = reminderActionTypes.sorted()
+        let sortedMappingLogActionTypeReminderActionTypes = mappingLogActionTypeReminderActionTypes.sorted()
+        let sortedLogUnitTypes = logUnitTypes.sorted()
+        let sortedMappingLogActionTypeLogUnitTypes = mappingLogActionTypeLogUnitTypes.sorted()
+        let sortedLogAttributeTypes = logAttributeTypes.sorted()
+        let sortedLogAttributeOptions = logAttributeOptions.sorted()
+        let sortedMappingLogActionTypeLogAttributeTypes = mappingLogActionTypeLogAttributeTypes.sorted()
+        let sortedDogContactTypes = dogContactTypes.sorted()
+
+        self.logActionTypes = sortedLogActionTypes
+        self.reminderActionTypes = sortedReminderActionTypes
+        self.mappingLogActionTypeReminderActionTypes = sortedMappingLogActionTypeReminderActionTypes
+        self.logUnitTypes = sortedLogUnitTypes
+        self.mappingLogActionTypeLogUnitTypes = sortedMappingLogActionTypeLogUnitTypes
+        self.logAttributeTypes = sortedLogAttributeTypes
+        self.logAttributeOptions = sortedLogAttributeOptions
+        self.mappingLogActionTypeLogAttributeTypes = sortedMappingLogActionTypeLogAttributeTypes
+        self.dogContactTypes = sortedDogContactTypes
+
+        var fallbackGlobalTypes: GlobalTypes?
+
+        func resolvedFallbackArray<T>(for keyPath: KeyPath<GlobalTypes, [T]>) -> [T] {
+            if let existingFallbackGlobalTypes = fallbackGlobalTypes {
+                return existingFallbackGlobalTypes[keyPath: keyPath]
+            }
+
+            let defaultGlobalTypes = GlobalTypes.defaultGlobalTypes()
+            fallbackGlobalTypes = defaultGlobalTypes
+            return defaultGlobalTypes[keyPath: keyPath]
+        }
+
+        if sortedLogActionTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: logActionTypes is empty for GlobalTypes")
+            self.logActionTypes = resolvedFallbackArray(for: \.logActionTypes)
         }
-        if reminderActionTypes.isEmpty {
+        if sortedReminderActionTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: reminderActionTypes is empty for GlobalTypes")
+            self.reminderActionTypes = resolvedFallbackArray(for: \.reminderActionTypes)
         }
-        if mappingLogActionTypeReminderActionTypes.isEmpty {
+        if sortedMappingLogActionTypeReminderActionTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: mappingLogActionTypeReminderActionTypes is empty for GlobalTypes")
+            self.mappingLogActionTypeReminderActionTypes = resolvedFallbackArray(for: \.mappingLogActionTypeReminderActionTypes)
         }
-        if logUnitTypes.isEmpty {
+        if sortedLogUnitTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: logUnitTypes is empty for GlobalTypes")
+            self.logUnitTypes = resolvedFallbackArray(for: \.logUnitTypes)
         }
-        if mappingLogActionTypeLogUnitTypes.isEmpty {
+        if sortedMappingLogActionTypeLogUnitTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: mappingLogActionTypeLogUnitTypes is empty for GlobalTypes")
+            self.mappingLogActionTypeLogUnitTypes = resolvedFallbackArray(for: \.mappingLogActionTypeLogUnitTypes)
         }
-        if logAttributeTypes.isEmpty {
+        if sortedLogAttributeTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: logAttributeTypes is empty for GlobalTypes")
+            self.logAttributeTypes = resolvedFallbackArray(for: \.logAttributeTypes)
+            self.logAttributeOptions = resolvedFallbackArray(for: \.logAttributeOptions)
         }
-        if logAttributeOptions.isEmpty, !logAttributeTypes.isEmpty {
-            // options can be empty if no option-based attributes exist; still log for visibility
-            HoundLogger.general.error("GlobalTypes.init: logAttributeOptions is empty for GlobalTypes")
+        if sortedLogAttributeOptions.isEmpty {
+            if !sortedLogAttributeTypes.isEmpty {
+                // options can be empty if no option-based attributes exist; still log for visibility
+                HoundLogger.general.error("GlobalTypes.init: logAttributeOptions is empty for GlobalTypes")
+            }
+            self.logAttributeOptions = resolvedFallbackArray(for: \.logAttributeOptions)
         }
-        if mappingLogActionTypeLogAttributeTypes.isEmpty {
+        if sortedMappingLogActionTypeLogAttributeTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: mappingLogActionTypeLogAttributeTypes is empty for GlobalTypes")
+            self.mappingLogActionTypeLogAttributeTypes = resolvedFallbackArray(for: \.mappingLogActionTypeLogAttributeTypes)
         }
-        if dogContactTypes.isEmpty {
+        if sortedDogContactTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: dogContactTypes is empty for GlobalTypes")
+            self.dogContactTypes = resolvedFallbackArray(for: \.dogContactTypes)
         }
         super.init()
     }
