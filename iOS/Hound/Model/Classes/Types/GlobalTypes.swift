@@ -144,6 +144,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         self.logAttributeOptions = logAttributeOptions.sorted()
         self.mappingLogActionTypeLogAttributeTypes = mappingLogActionTypeLogAttributeTypes.sorted()
         self.dogContactTypes = dogContactTypes.sorted()
+        // TODO if any of these are empty. we should instead pull the default array from the default global types initialization, that was the app doesnt crash due to empty arrays for these values (but still keeep the errors and all of that information)
         if logActionTypes.isEmpty {
             HoundLogger.general.error("GlobalTypes.init: logActionTypes is empty for GlobalTypes")
         }

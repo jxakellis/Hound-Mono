@@ -20,6 +20,7 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
     - inside and outside app
         - regular stuff
     - time zones (they start to act funky, but thats maybe only on the simulator device and not real)
+    - if Hound is killed, does the live activity stop? and if it doesn't, does that mean we need to persist the live activity information for when app is launched again?
 - LOGSADDLOGVC
     - change time zone a few times
         - go to the page and select the NOW/5 MIN AGO/ETC
@@ -27,6 +28,12 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
     - hide and show fields work properly (redid logic)
 - GENERATION DEV TOOL
 - RELEASE NOTES VERSION DROPDOWN SELECTOR
+- NEW ERROR CONSTANT FILE
+- OFFLINE MODE MANAGER
+    1. save some information offline
+    2. terminate app
+    3a. open app in offline mode, fully loading it, then go online and check for syncing
+    3b. open app in online mode, check for full syncing
 
 # WIP
 
@@ -102,6 +109,10 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 - VISUAL CHANGES IMMEDIATELY FOR API CALLS
     - on almost all api calls we wait to update the UI (e.g. add/remove element) until call completes
     - ideally we should do that automatically, then, if it fails (aka != success && != no response), we revert the change
+- SIGN IN WITH APPLE SERVER NOTIFIATIONS
+    - can enable through develop apple portal and have backend receieve messages
+- GO THROUGH development.apple.com
+    - find other capabilities or features we can enable or used (e.g. never knew about server notifications for sign in with apple)
 - CODABLE
     - investigate using codable for storing/retrieving local data as well as sending/receiving files from server
 - DYNAMIC ERROR MESSAGES

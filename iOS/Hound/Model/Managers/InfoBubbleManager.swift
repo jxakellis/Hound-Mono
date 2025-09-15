@@ -30,6 +30,9 @@ final class InfoBubbleManager: HoundManagerProtocol {
         case remindersAddDog
         case dogsAddInfo
         case liveActivity
+        
+        
+        // TODO add info bubble for if you're on the logs page and have no dogs to tell them to go to the dogs tab to create their first dog
 
         var key: String {
             switch self {

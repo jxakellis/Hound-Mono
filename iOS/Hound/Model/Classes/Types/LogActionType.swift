@@ -176,6 +176,7 @@ final class LogActionType: NSObject, Comparable, NSCoding {
 
     // MARK: - Readable Conversion
 
+    // TODO for all .find(xxx) methods on all of our different Type files, we should build a caching layer so we don't have to do a linear search every time. this can just be a basic map/dict. i think the caching should live inside GlobalTypes probably? we could also possibly move this find method to globaltypes as well. we should centralize and improve this logic too.
     static func find(logActionTypeId: Int) -> LogActionType {
         guard let found = GlobalTypes.shared.logActionTypes.first(where: { $0.logActionTypeId == logActionTypeId }) else {
             HoundLogger.general.error("LogActionType.find: No LogActionType found for id \(logActionTypeId). Returning default LogActionType.")

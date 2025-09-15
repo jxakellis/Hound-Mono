@@ -14,6 +14,7 @@ import WidgetKit
 
 @available(iOS 16.1, *)
 struct HoundLiveActivity: Widget {
+    // TODO when the widget is clicked, it should open the create log page with the live activity active. when the stop button is clicked, it open the create log page but also stops the activity (if the create log page is already opened for these two cases, then it doesnt need to open it, simply fill info, otherwise needs to open it and fill info)
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: HoundLiveActivityAttributes.self) { context in
             // ===== Lock Screen / Notification content (full Live Activity) =====
@@ -31,6 +32,9 @@ struct HoundLiveActivity: Widget {
                 Spacer(minLength: Constant.Constraint.Spacing.contentIntraHori)
 
                 // RIGHT: auto-updating duration + stop circle (timer's RIGHT edge hugs the icon)
+                // TODO the text should be trailing aligned and be "Constant.Constraint.Spacing.contentIntraHori" from the stop.circle
+                
+                // TODO the hound paw should be on the LHS / leading edge of the ActivityConfiguration
                 HStack(spacing: Constant.Constraint.Spacing.contentIntraHori) {
                     ZStack(alignment: .trailing) {
                         // Reserve width for HH:mm:ss so the right edge stays fixed.
@@ -116,6 +120,7 @@ struct HoundLiveActivity: Widget {
 
 /// Wrap iOS 16.2+ Live Activity styling so 16.1 still compiles.
 private struct ActivityStylingModifier: ViewModifier {
+    // TODO get rid of this 16.2 code and just force it for all versions
     func body(content: Content) -> some View {
         if #available(iOS 16.2, *) {
             content

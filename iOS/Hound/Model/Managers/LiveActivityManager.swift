@@ -14,6 +14,8 @@ import ActivityKit
 
 final class LiveActivityManager: HoundManagerProtocol {
     
+    // TODO if live activity cant appear, have a banner show up that tell the user that the live activity can't show up (there should be different ones, depending upon if their iOS version is too outdated (so cant show it), or because live actities are disabled, or a generic failure message for other stuff, etc...)
+    
     // MARK: - HoundManagerProtocol
     
     func initialize() {}

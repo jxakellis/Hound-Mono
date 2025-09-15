@@ -15,11 +15,18 @@ protocol RemindersIntroductionVCDelegate: AnyObject {
 final class RemindersIntroductionVC: HoundViewController {
     // MARK: - Elements
 
-    private let introductionView = HoundIntroductionView()
+    private lazy var introductionView: HoundIntroductionView = {
+        let view = HoundIntroductionView()
+        view.backgroundImageView.image = UIImage(named: "creamBackyardCoupleTeachingDogTrick")
+        view.pageHeaderLabel.text = "Reminders"
+        view.pageDescriptionLabel.text = "We'll create reminders (and automations) that are useful for most dogs. Do you want to use them?"
+        return view
+    }()
 
     private lazy var setUpRemindersButton: HoundButton = {
         let button = HoundButton(huggingPriority: 270, compressionResistancePriority: 270)
 
+        // TODO i dont like this working for "Reminders" and "Set Up Reminders" as it over looks the fact that we add other defaults as well. we can't say Reminders & Automations as thats too wordy and long, but we need a better wording to indicate this
         button.setTitle("Set Up Reminders", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonDefault)
@@ -62,10 +69,6 @@ final class RemindersIntroductionVC: HoundViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
-
-        introductionView.backgroundImageView.image = UIImage(named: "creamBackyardCoupleTeachingDogTrick")
-        introductionView.pageHeaderLabel.text = "Reminders"
-        introductionView.pageDescriptionLabel.text = "We'll create reminders (and automations) that are useful for most dogs. Do you want to use them?"
     }
 
     override func viewWillDisappear(_ animated: Bool) {
