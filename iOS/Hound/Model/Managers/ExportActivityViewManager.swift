@@ -67,6 +67,7 @@ final class ExportActivityViewManager: HoundManagerProtocol {
         }
 
         let action = log.logActionType.convertToReadableName(customActionName: log.logCustomActionName)
+        // TODO this text should either be Today, Yesterday, Tomorrow or EEEEMMMMd/EEEEMMMMdyyyy (depending upon if the same year or not)
         let format = HoundDateFormat.template("MMMMdyyyyhma")
         let start = log.logStartDate.houndFormatted(format, displayTimeZone: UserConfiguration.timeZone)
         var message = "\(dogNames.joined(separator: ", ")): \(action) on \(start)"
@@ -83,16 +84,16 @@ final class ExportActivityViewManager: HoundManagerProtocol {
                 .pluralReadableValueWithNumUnits(logNumberOfLogUnits: number) ?? ""
         }()
         if unit.isEmpty == false {
-            message.append("\n\(unit)")
+            message.append("\n\n\(unit)")
         }
 
         if log.readableAttributeValues.isEmpty == false {
-            message.append("\n\(log.readableAttributeValues.joined(separator: "\n"))")
+            message.append("\n\n\(log.readableAttributeValues.joined(separator: "\n"))")
         }
 
         let note = log.logNote.trimmingCharacters(in: .whitespacesAndNewlines)
         if note.isEmpty == false {
-            message.append("\n\(note)")
+            message.append("\n\n\(note)")
         }
 
         exportToActivityViewController(objectToShare: [message], globalPresenter: globalPresenter)

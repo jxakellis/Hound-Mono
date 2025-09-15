@@ -9,8 +9,8 @@
 #if canImport(WidgetKit)
 import ActivityKit
 import SwiftUI
-import WidgetKit
 import UIKit
+import WidgetKit
 
 @available(iOS 16.1, *)
 struct HoundLiveActivityLiveActivity: Widget {
@@ -82,4 +82,3 @@ struct HoundLiveActivityLiveActivity: Widget {
     }
 }
 #endif
-
