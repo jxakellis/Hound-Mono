@@ -35,9 +35,10 @@ DOG INFO BUBBLE
     2. terminate app
     3a. open app in offline mode, fully loading it, then go online and check for syncing
     3b. open app in online mode, check for full syncing
-- RemindersIntroductionVC
+- REMINDERSINTRODUCTIONVC NEW TEXT
     - review new working
-- .logsCreateDog INFO BUBBLE
+- LOGSCREATEDOG INFO BUBBLE
+- GLOBAL TYPES CACHING
 
 # WIP
 
