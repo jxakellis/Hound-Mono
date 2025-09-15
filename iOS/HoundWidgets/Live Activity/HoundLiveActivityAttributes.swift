@@ -23,11 +23,11 @@ public struct HoundLiveActivityAttributes: ActivityAttributes {
     public typealias ContentState = ActivityContentState
 
     public let logActionTypeId: Int
-    public let logActionTypeName: String
+    public let logName: String
 
-    public init(logActionTypeId: Int, logActionTypeName: String) {
+    public init(logActionTypeId: Int, logName: String) {
         self.logActionTypeId = logActionTypeId
-        self.logActionTypeName = logActionTypeName
+        self.logName = logName
     }
 }
 #endif

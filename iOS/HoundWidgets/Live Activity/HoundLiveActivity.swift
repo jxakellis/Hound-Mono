@@ -10,54 +10,76 @@
 import ActivityKit
 import SwiftUI
 import WidgetKit
+import UIKit
 
 @available(iOS 16.1, *)
 struct HoundLiveActivityLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: HoundLiveActivityAttributes.self) { context in
-            HStack {
-                VStack(alignment: .leading) {
-                    Text(context.attributes.logActionTypeName)
-                        .font(.headline)
+            HStack(alignment: .center, spacing: Constant.Constraint.Spacing.contentIntraHori) {
+                VStack(alignment: .leading, spacing: Constant.Constraint.Spacing.contentTightIntraVert) {
+                    Text(context.attributes.logName)
+                        .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
+                        .foregroundColor(.white)
                     Text(context.state.startDate, style: .time)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(Font(Constant.Visual.Font.primaryRegularLabel))
+                        .foregroundColor(.white)
                 }
                 Spacer()
-                Text(timerInterval: context.state.startDate...Date(), countsDown: false)
-                    .monospacedDigit()
-                    .font(.title)
-                    .foregroundColor(.red)
-                Link(destination: LinkConstant.stopLiveActivity) {
-                    Image(systemName: "stop.fill")
-                        .foregroundColor(.red)
+                HStack(spacing: Constant.Constraint.Spacing.contentIntraHori) {
+                    Text(context.state.startDate, style: .timer)
+                        .monospacedDigit()
+                        .font(Font(Constant.Visual.Font.emphasizedPrimaryRegularLabel))
+                        .foregroundColor(.white)
+                    Link(destination: LinkConstant.stopLiveActivity) {
+                        Image(systemName: "stop.circle")
+                            .font(Font(Constant.Visual.Font.primaryHeaderLabel))
+                            .foregroundColor(.white)
+                    }
                 }
             }
             .padding()
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(context.attributes.logActionTypeName)
+                    HStack(alignment: .center, spacing: Constant.Constraint.Spacing.contentIntraHori) {
+                        VStack(alignment: .leading, spacing: Constant.Constraint.Spacing.contentTightIntraVert) {
+                            Text(context.attributes.logName)
+                                .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
+                                .foregroundColor(.white)
                             Text(context.state.startDate, style: .time)
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                                .font(Font(Constant.Visual.Font.primaryRegularLabel))
+                                .foregroundColor(.white)
                         }
                         Spacer()
-                        Text(timerInterval: context.state.startDate...Date(), countsDown: false)
-                            .monospacedDigit()
+                        HStack(spacing: Constant.Constraint.Spacing.contentIntraHori) {
+                            Text(context.state.startDate, style: .timer)
+                                .monospacedDigit()
+                                .font(Font(Constant.Visual.Font.emphasizedPrimaryRegularLabel))
+                                .foregroundColor(.white)
+                            Link(destination: LinkConstant.stopLiveActivity) {
+                                Image(systemName: "stop.circle")
+                                    .font(Font(Constant.Visual.Font.primaryHeaderLabel))
+                                    .foregroundColor(.white)
+                            }
+                        }
                     }
                 }
             } compactLeading: {
                 Text("🐾")
+                    .foregroundColor(.white)
             } compactTrailing: {
-                Text(timerInterval: context.state.startDate...Date(), countsDown: false)
+                Text(context.state.startDate, style: .timer)
                     .monospacedDigit()
+                    .foregroundColor(.white)
             } minimal: {
                 Text("🐾")
+                    .foregroundColor(.white)
             }
         }
+        .activityBackgroundTint(Color(UIColor.systemBlue))
+        .activitySystemActionForegroundColor(.white)
     }
 }
 #endif
+

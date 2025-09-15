@@ -531,6 +531,7 @@
 		A2AA5CDA27FE481C00FD0134 /* HoundDropDown.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HoundDropDown.swift; sourceTree = "<group>"; };
 		A2AA5CEC27FE486500FD0134 /* SettingsFamilyVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsFamilyVC.swift; sourceTree = "<group>"; };
 		A2AA5CEE27FE487200FD0134 /* DogTVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DogTVC.swift; sourceTree = "<group>"; };
+		A2AA71812E779F7000EA6AFC /* HoundConstants */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = HoundConstants; sourceTree = "<group>"; };
 		A2AB6C172E0248C3004EE121 /* NSLayoutConstraintExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSLayoutConstraintExtension.swift; sourceTree = "<group>"; };
 		A2AB6C1B2E0254FC004EE121 /* GeneralLayoutConstraint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralLayoutConstraint.swift; sourceTree = "<group>"; };
 		A2AB6C1D2E0269DE004EE121 /* TODO.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TODO.md; sourceTree = "<group>"; };
@@ -1378,6 +1379,7 @@
 		A2E66C8E25534A880068CCA6 = {
 			isa = PBXGroup;
 			children = (
+				A2AA71812E779F7000EA6AFC /* HoundConstants */,
 				A20EEB132E35C74200958592 /* HoundTests */,
 				A2E66C9925534A880068CCA6 /* Hound */,
 				A27DDF482E77358C0092FCAB /* HoundWidgets */,

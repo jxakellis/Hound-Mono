@@ -72,7 +72,10 @@ final class LiveActivityManager: HoundManagerProtocol {
             if ActivityAuthorizationInfo().areActivitiesEnabled {
                 let attributes = HoundLiveActivityAttributes(
                     logActionTypeId: logActionType.logActionTypeId,
-                    logActionTypeName: logActionType.readableValue
+                    logName: logActionType.convertToReadableName(
+                        customActionName: logCustomActionName,
+                        includeMatchingEmoji: true
+                    )
                 )
                 let content = HoundLiveActivityAttributes.ContentState(startDate: start)
                 
