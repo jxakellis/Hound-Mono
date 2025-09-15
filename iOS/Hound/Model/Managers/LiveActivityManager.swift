@@ -13,9 +13,7 @@ import ActivityKit
 #endif
 
 final class LiveActivityManager: HoundManagerProtocol {
-    
-    // TODO if live activity cant appear, have a banner show up that tell the user that the live activity can't show up (there should be different ones, depending upon if their iOS version is too outdated (so cant show it), or because live actities are disabled, or a generic failure message for other stuff, etc...)
-    
+
     // MARK: - HoundManagerProtocol
     
     func initialize() {}
@@ -38,15 +36,47 @@ final class LiveActivityManager: HoundManagerProtocol {
     
     static let didStartNotification = Notification.Name("LiveActivityManagerDidStart")
     static let didStopNotification = Notification.Name("LiveActivityManagerDidStop")
-    
+
     private var current: LiveActivityData?
     private var lastCompleted: LiveActivityData?
-    
+
+    private enum StartFailureReason {
+        case unsupportedOSVersion
+        case activitiesDisabled
+        case generic
+    }
+
+    private static func presentStartFailureBanner(reason: StartFailureReason) {
+        let content: (title: String, subtitle: String?)
+        switch reason {
+        case .unsupportedOSVersion:
+            content = (
+                Constant.Visual.BannerText.liveActivitiesUnsupportedOsTitle,
+                Constant.Visual.BannerText.liveActivitiesUnsupportedOsSubtitle
+            )
+        case .activitiesDisabled:
+            content = (
+                Constant.Visual.BannerText.liveActivitiesDisabledTitle,
+                Constant.Visual.BannerText.liveActivitiesDisabledSubtitle
+            )
+        case .generic:
+            content = (
+                Constant.Visual.BannerText.liveActivitiesUnavailableTitle,
+                Constant.Visual.BannerText.liveActivitiesUnavailableSubtitle
+            )
+        }
+        PresentationManager.enqueueBanner(
+            title: content.title,
+            subtitle: content.subtitle,
+            style: .danger
+        )
+    }
+
 #if canImport(ActivityKit)
     // Stored as `Any` so manager compiles on iOS versions without ActivityKit
     private var activity: Any?
 #endif
-    
+
     var isActive: Bool { current != nil }
     
     var session: LiveActivityData? { current }
@@ -93,17 +123,23 @@ final class LiveActivityManager: HoundManagerProtocol {
                     HoundLogger.general.error(
                         "LiveActivityManager.start: failed to start activity: \(error.localizedDescription)"
                     )
+                    Self.presentStartFailureBanner(reason: .generic)
                 }
             }
             else {
                 HoundLogger.general.error("LiveActivityManager.start: activities are disabled")
+                Self.presentStartFailureBanner(reason: .activitiesDisabled)
             }
         }
         else {
             HoundLogger.general.error("LiveActivityManager.start: ActivityKit unavailable")
+            Self.presentStartFailureBanner(reason: .unsupportedOSVersion)
         }
+#else
+        HoundLogger.general.error("LiveActivityManager.start: ActivityKit framework unavailable")
+        Self.presentStartFailureBanner(reason: .unsupportedOSVersion)
 #endif
-        
+
         current = LiveActivityData(
             logActionType: logActionType,
             startDate: start,
