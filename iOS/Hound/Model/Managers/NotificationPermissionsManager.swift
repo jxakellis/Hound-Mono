@@ -14,7 +14,6 @@ protocol NotificationAuthorizationCenter {
     func getAuthorizationStatus(completionHandler: @escaping (UNAuthorizationStatus) -> Void)
 }
 
-// TODO BUG Sendability of function types in instance method 'requestAuthorization(options:completionHandler:)' does not match req...
 extension UNUserNotificationCenter: NotificationAuthorizationCenter {
     func getAuthorizationStatus(completionHandler: @escaping (UNAuthorizationStatus) -> Void) {
         getNotificationSettings { settings in
@@ -92,12 +91,12 @@ struct NotificationPermissionPrompt: NotificationPermissionPrompting {
     }
 }
 
-protocol MainQueueDispatching {
-    func async(execute work: @escaping () -> Void)
+protocol NotificationPermissionMainQueueDispatching {
+    func execute(_ work: @escaping () -> Void)
 }
 
-struct MainQueueDispatcher: MainQueueDispatching {
-    func async(execute work: @escaping () -> Void) {
+struct NotificationPermissionMainQueueDispatcher: NotificationPermissionMainQueueDispatching {
+    func execute(_ work: @escaping () -> Void) {
         DispatchQueue.main.async(execute: work)
     }
 }
@@ -124,10 +123,10 @@ final class NotificationPermissionsManager: HoundManagerProtocol {
 
     private let authorizationCenter: NotificationAuthorizationCenter
     private let remoteRegistrationHandler: NotificationRemoteRegistrationHandling
-    private let authorizationStorage: NotificationAuthorizationStorage
+    private var authorizationStorage: NotificationAuthorizationStorage
     private let userUpdater: NotificationUserUpdating
     private let permissionPrompt: NotificationPermissionPrompting
-    private let mainQueue: MainQueueDispatching
+    private let mainQueue: NotificationPermissionMainQueueDispatching
     private let settingsNotifier: NotificationSettingsSynchronizationNotifying
 
     init(
@@ -136,8 +135,7 @@ final class NotificationPermissionsManager: HoundManagerProtocol {
         authorizationStorage: NotificationAuthorizationStorage = NotificationAuthorizationStore(),
         userUpdater: NotificationUserUpdating = NotificationUserUpdater(),
         permissionPrompt: NotificationPermissionPrompting = NotificationPermissionPrompt(),
-        // TODO BUG 'MainQueueDispatching' is ambiguous for type lookup in this context
-        mainQueue: MainQueueDispatching = MainQueueDispatcher(),
+        mainQueue: NotificationPermissionMainQueueDispatching = NotificationPermissionMainQueueDispatcher(),
         settingsNotifier: NotificationSettingsSynchronizationNotifying = NotificationSettingsSynchronizationNotifier()
     ) {
         self.authorizationCenter = authorizationCenter
@@ -214,7 +212,7 @@ final class NotificationPermissionsManager: HoundManagerProtocol {
                     return
                 }
 
-                mainQueue.async {
+                mainQueue.execute {
                     completionHandler?()
                 }
             }
@@ -224,7 +222,7 @@ final class NotificationPermissionsManager: HoundManagerProtocol {
     private func registerForRemoteNotificationsIfAuthorized() {
         guard authorizationStorage.localIsNotificationAuthorized == true else { return }
 
-        mainQueue.async { [remoteRegistrationHandler] in
+        mainQueue.execute { [remoteRegistrationHandler] in
             remoteRegistrationHandler.registerForRemoteNotifications()
         }
     }
@@ -241,7 +239,6 @@ final class NotificationPermissionsManager: HoundManagerProtocol {
             case .authorized, .provisional, .ephemeral:
                 authorizeNotifications()
                  
-                // TODO BUG Expected ':' after 'case
             case .denied, .notDetermined, @unknown default:
                 denyNotifications(
                     beforeUpdateIsNotificationEnabled: beforeUpdateIsNotificationEnabled,
@@ -252,7 +249,6 @@ final class NotificationPermissionsManager: HoundManagerProtocol {
     }
 
     private func authorizeNotifications() {
-        // TODO BUG authorizationStorage is a let constant and cant update it
         authorizationStorage.localIsNotificationAuthorized = true
         registerForRemoteNotificationsIfAuthorized()
     }

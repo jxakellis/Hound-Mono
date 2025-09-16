@@ -10,7 +10,6 @@
 import UIKit
 import XCTest
 
-// TODO BUG 'MainQueueDispatching' is ambiguous for type lookup in this context
 private final class MainQueueDispatcherStub: MainQueueDispatching {
     struct ScheduledTask {
         let delay: TimeInterval
@@ -54,7 +53,6 @@ private final class PresentationStackStub: PresentationStacking {
 
 private final class TestPresentationController: UIPresentationController {
     func simulateDismissal() {
-        // TODO BUG Value of optional type '((UIPresentationController) -> Void)?' must be unwrapped to a value of type '(UIPresentationController) -> Void'
         delegate?.presentationControllerDidDismiss(self)
     }
 }
@@ -237,6 +235,66 @@ final class PresentationManagerTests: XCTestCase {
             }
             
             XCTAssertTrue(completionCalled)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 1)
+        }
+    }
+
+    func testEnqueueWithForceToFrontPresentsPriorityNext() {
+        performOnMain {
+            let env = self.makeEnvironment()
+            let first = TestPresentedViewController()
+            let second = TestPresentedViewController()
+            let priority = TestPresentedViewController()
+
+            env.manager.enqueueViewController(first)
+            env.manager.enqueueViewController(second)
+            env.manager.enqueueViewController(priority, forceToFront: true)
+
+            XCTAssertTrue(env.manager.currentPresentedViewController === first)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 1)
+
+            first.simulateDismissal()
+            env.dispatcher.runScheduledTasks()
+
+            XCTAssertTrue(env.manager.currentPresentedViewController === priority)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 2)
+
+            priority.simulateDismissal()
+            env.dispatcher.runScheduledTasks()
+
+            XCTAssertTrue(env.manager.currentPresentedViewController === second)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 3)
+        }
+    }
+
+    func testDismissToViewControllerRespectsBarrier() {
+        performOnMain {
+            let env = self.makeEnvironment()
+
+            final class BarrierViewController: TestPresentedViewController {}
+
+            let barrier = BarrierViewController()
+            env.manager.enqueueViewController(barrier)
+
+            XCTAssertTrue(env.manager.currentPresentedViewController === barrier)
+
+            var completionCalled = false
+            env.manager.dismissToViewControllerIfNotPresentingOrQueued(
+                target: TestPresentedViewController.self,
+                barrier: BarrierViewController.self,
+                animated: true
+            ) {
+                completionCalled = true
+            }
+
+            XCTAssertTrue(completionCalled)
+            XCTAssertTrue(env.manager.currentPresentedViewController === barrier)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 1)
+
+            barrier.simulateDismissal()
+            env.dispatcher.runScheduledTasks()
+
+            XCTAssertNil(env.manager.currentPresentedViewController)
             XCTAssertEqual(env.presenter.presentedControllers.count, 1)
         }
     }

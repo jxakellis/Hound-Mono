@@ -74,16 +74,15 @@ private final class NotificationPermissionPromptStub: NotificationPermissionProm
     }
 }
 
-// TODO BUG 'MainQueueDispatching' is ambiguous for type lookup in this context
-private final class MainQueueDispatcherStub: MainQueueDispatching {
+private final class NotificationPermissionMainQueueDispatcherStub: NotificationPermissionMainQueueDispatching {
     private(set) var enqueuedWork: [() -> Void] = []
     var executesImmediately: Bool
-    
+
     init(executesImmediately: Bool = true) {
         self.executesImmediately = executesImmediately
     }
-    
-    func async(execute work: @escaping () -> Void) {
+
+    func execute(_ work: @escaping () -> Void) {
         enqueuedWork.append(work)
         if executesImmediately {
             work()
@@ -121,7 +120,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let storage = NotificationAuthorizationStorageStub(localIsNotificationAuthorized: true, isNotificationEnabled: true, isLoudNotificationEnabled: true)
         let userUpdater = NotificationUserUpdaterStub()
         let prompt = NotificationPermissionPromptStub()
-        let mainQueue = MainQueueDispatcherStub()
+        let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
         
         let manager = NotificationPermissionsManager(
@@ -155,7 +154,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let storage = NotificationAuthorizationStorageStub(localIsNotificationAuthorized: false, isNotificationEnabled: false, isLoudNotificationEnabled: false)
         let userUpdater = NotificationUserUpdaterStub()
         let prompt = NotificationPermissionPromptStub()
-        let mainQueue = MainQueueDispatcherStub()
+        let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
         
         let manager = NotificationPermissionsManager(
@@ -192,14 +191,60 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         userUpdater.calls[0].completionHandler(.successResponse, nil)
         XCTAssertTrue(completionCalled)
     }
-    
+
+    func testRequestAuthorizationDeniedUpdatesState() {
+        let authorizationCenter = NotificationAuthorizationCenterStub()
+        let remoteHandler = NotificationRemoteRegistrationHandlerStub()
+        let storage = NotificationAuthorizationStorageStub(localIsNotificationAuthorized: true, isNotificationEnabled: true, isLoudNotificationEnabled: true)
+        let userUpdater = NotificationUserUpdaterStub()
+        let prompt = NotificationPermissionPromptStub()
+        let mainQueue = NotificationPermissionMainQueueDispatcherStub()
+        let notifier = NotificationSettingsSynchronizationNotifierStub()
+
+        let manager = NotificationPermissionsManager(
+            authorizationCenter: authorizationCenter,
+            remoteRegistrationHandler: remoteHandler,
+            authorizationStorage: storage,
+            userUpdater: userUpdater,
+            permissionPrompt: prompt,
+            mainQueue: mainQueue,
+            settingsNotifier: notifier
+        )
+
+        var completionCalled = false
+        manager.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: false) {
+            completionCalled = true
+        }
+
+        XCTAssertEqual(authorizationCenter.requestCalls.count, 1)
+        guard let request = authorizationCenter.requestCalls.first else {
+            return XCTFail("Expected request authorization call")
+        }
+
+        request.completionHandler(false, nil)
+
+        XCTAssertFalse(storage.localIsNotificationAuthorized)
+        XCTAssertFalse(storage.isNotificationEnabled)
+        XCTAssertFalse(storage.isLoudNotificationEnabled)
+        XCTAssertEqual(userUpdater.calls.count, 1)
+        XCTAssertEqual(remoteHandler.registerCount, 0)
+
+        let body = userUpdater.calls[0].body
+        assertBody(body, bool: false, for: Constant.Key.userConfigurationIsNotificationEnabled.rawValue)
+        assertBody(body, bool: false, for: Constant.Key.userConfigurationIsLoudNotificationEnabled.rawValue)
+
+        XCTAssertFalse(completionCalled)
+        userUpdater.calls[0].completionHandler(.successResponse, nil)
+        XCTAssertTrue(completionCalled)
+    }
+
     func testRequestAuthorizationRevertsOnUpdateFailure() {
         let authorizationCenter = NotificationAuthorizationCenterStub()
         let remoteHandler = NotificationRemoteRegistrationHandlerStub()
         let storage = NotificationAuthorizationStorageStub(localIsNotificationAuthorized: false, isNotificationEnabled: false, isLoudNotificationEnabled: false)
         let userUpdater = NotificationUserUpdaterStub()
         let prompt = NotificationPermissionPromptStub()
-        let mainQueue = MainQueueDispatcherStub()
+        let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
         
         let manager = NotificationPermissionsManager(
@@ -236,7 +281,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let storage = NotificationAuthorizationStorageStub(localIsNotificationAuthorized: false, isNotificationEnabled: true, isLoudNotificationEnabled: true)
         let userUpdater = NotificationUserUpdaterStub()
         let prompt = NotificationPermissionPromptStub()
-        let mainQueue = MainQueueDispatcherStub()
+        let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
         
         let manager = NotificationPermissionsManager(
@@ -269,7 +314,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let storage = NotificationAuthorizationStorageStub(localIsNotificationAuthorized: false, isNotificationEnabled: false, isLoudNotificationEnabled: false)
         let userUpdater = NotificationUserUpdaterStub()
         let prompt = NotificationPermissionPromptStub()
-        let mainQueue = MainQueueDispatcherStub()
+        let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
         
         let manager = NotificationPermissionsManager(
@@ -281,8 +326,6 @@ final class NotificationPermissionsManagerTests: XCTestCase {
             mainQueue: mainQueue,
             settingsNotifier: notifier
         )
-        // TODO BUG 'nil' requires a contextual type
-        
         manager.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: true, completionHandler: nil)
         
         XCTAssertEqual(prompt.prompts.count, 1)
@@ -296,7 +339,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let storage = NotificationAuthorizationStorageStub(localIsNotificationAuthorized: false, isNotificationEnabled: false, isLoudNotificationEnabled: false)
         let userUpdater = NotificationUserUpdaterStub()
         let prompt = NotificationPermissionPromptStub()
-        let mainQueue = MainQueueDispatcherStub()
+        let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
         
         let manager = NotificationPermissionsManager(
@@ -325,7 +368,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let storage = NotificationAuthorizationStorageStub(localIsNotificationAuthorized: true, isNotificationEnabled: true, isLoudNotificationEnabled: true)
         let userUpdater = NotificationUserUpdaterStub()
         let prompt = NotificationPermissionPromptStub()
-        let mainQueue = MainQueueDispatcherStub()
+        let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
         
         let manager = NotificationPermissionsManager(
@@ -361,7 +404,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let storage = NotificationAuthorizationStorageStub(localIsNotificationAuthorized: true, isNotificationEnabled: false, isLoudNotificationEnabled: false)
         let userUpdater = NotificationUserUpdaterStub()
         let prompt = NotificationPermissionPromptStub()
-        let mainQueue = MainQueueDispatcherStub()
+        let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
         
         let manager = NotificationPermissionsManager(

@@ -243,7 +243,8 @@ final class ReminderAlarmManager: HoundManagerProtocol {
                 return
             }
 
-            guard let reminderExecutionDate = fetchedReminder.reminderExecutionDate, self.dateProvider.currentDate.distance(to: reminderExecutionDate) < 0 else {
+            guard let reminderExecutionDate = fetchedReminder.reminderExecutionDate,
+                  self.dateProvider.currentDate.distance(to: reminderExecutionDate) <= 0 else {
                 // We were able to retrieve the reminder and something was wrong with it. Something was disabled, the reminder was pushed back to the future, or it simply just has invalid timing components.
 
                 // MARK: IMPORTANT - Do not try to refresh DogManager as that can (and does) cause an infinite loop. The reminder can exist but for some reason have invalid data leading to a nil executionDate. If we refresh the DogManager, we could retrieve the same invalid reminder data which leads back to this statement (and thus starts the infinite loop)

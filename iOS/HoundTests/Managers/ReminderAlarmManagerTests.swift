@@ -444,6 +444,51 @@ final class ReminderAlarmManagerTests: XCTestCase {
         XCTAssertTrue(environment.requestPerformer.deleteCalls.isEmpty)
     }
 
+    func testWillCreateReminderPresentsAlarmWhenExecutionDateMatchesCurrentDate() {
+        let executionDate = TestHelper.Time.Date.iso8601("2024-01-03T12:00:00Z")
+        let environment = makeEnvironment(applicationState: .active, currentDate: executionDate)
+        let manager = environment.manager
+        let delegate = ReminderAlarmManagerDelegateStub()
+        manager.delegate = delegate
+
+        let dogUUID = UUID()
+        let dogName = "Atlas"
+        let reminder = TestHelper.Reminder.makeOneTime(
+            basis: executionDate,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: executionDate,
+            uuid: UUID()
+        )
+
+        manager.willCreateAndShowReminderAlarm(dogName: dogName, dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertEqual(environment.requestPerformer.fetchCalls.count, 1)
+        guard let fetchCall = environment.requestPerformer.fetchCalls.first else {
+            return XCTFail("Expected fetch call to be captured")
+        }
+
+        guard let fetchedReminder = reminder.copy() as? Reminder else {
+            return XCTFail("Expected to duplicate reminder for fetch response")
+        }
+
+        fetchCall.completion(fetchedReminder, .successResponse, nil)
+
+        XCTAssertEqual(delegate.added.count, 1)
+        if let added = delegate.added.first {
+            XCTAssertEqual(added.dogUUID, dogUUID)
+            XCTAssertTrue(added.reminder.isEqual(fetchedReminder))
+        }
+
+        XCTAssertEqual(environment.presentation.enqueued.count, 1)
+        if let enqueued = environment.presentation.enqueued.first {
+            XCTAssertTrue(enqueued.viewController is HoundAlarmAlertController)
+        }
+
+        XCTAssertTrue(environment.timing.completions.isEmpty)
+        XCTAssertTrue(environment.requestPerformer.updateCalls.isEmpty)
+        XCTAssertTrue(environment.requestPerformer.deleteCalls.isEmpty)
+    }
+
     func testWillCreateReminderHandlesFailureResponse() {
         let environment = makeEnvironment(applicationState: .active)
         let manager = environment.manager
