@@ -14,7 +14,7 @@ enum AppVersion: Comparable {
     case v4_1_0
     case v4_2_0
     case v4_2_1
-    // TODO AppVersion ADD 4.3.0 AND RELEASE NOTES
+    // TODO AppVersion ADD 4.3.0 AND RELEASE NOTES for DOG INFO FIELDS (birthday, sex, microchip, notes), DOG CONTACTS, temperature log type, and live activities
     case other(String)
     
     // MARK: - Init
@@ -73,7 +73,7 @@ enum AppVersion: Comparable {
     /// Oldest compatible version of the app. Any version older than this should
     /// have its data considered incompatible.
     static var oldestCompatible: AppVersion { .v4_2_0 }
-    // TODO APP VERSION THIS SHOULD BE 4.3.0
+    // TODO APP VERSION oldestCompatible SHOULD BE 4.3.0
     
     static func isCompatible(previous: AppVersion?) -> Bool {
         guard let prev = previous else {
