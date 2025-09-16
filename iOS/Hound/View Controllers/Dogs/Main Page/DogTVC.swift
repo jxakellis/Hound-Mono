@@ -52,6 +52,19 @@ final class DogTVC: HoundTableViewCell {
         return imageView
     }()
     
+    private let dogRemindersLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.backgroundColor = UIColor.systemBackground
+        label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
+        label.textColor = UIColor.label
+        
+        label.shouldInsetText = true
+        label.shouldRoundCorners = true
+        label.staticCornerRadius = nil
+        
+        return label
+    }()
+    
     private let dogTriggersLabel: HoundLabel = {
         let label = HoundLabel()
         label.backgroundColor = UIColor.systemBackground
@@ -61,8 +74,6 @@ final class DogTVC: HoundTableViewCell {
         label.shouldInsetText = true
         label.shouldRoundCorners = true
         label.staticCornerRadius = nil
-        //        label.customTextInsets.top = Constant.Constraint.Spacing.contentIntraVert
-        //        label.customTextInsets.bottom = Constant.Constraint.Spacing.contentIntraVert
         
         return label
     }()
@@ -76,14 +87,13 @@ final class DogTVC: HoundTableViewCell {
         label.shouldInsetText = true
         label.shouldRoundCorners = true
         label.staticCornerRadius = nil
-        //        label.customTextInsets.top = Constant.Constraint.Spacing.contentIntraVert
-        //        label.customTextInsets.bottom = Constant.Constraint.Spacing.contentIntraVert
         
         return label
     }()
     
     private lazy var infoBubbleStack: HoundStackView = {
         let stack = HoundStackView(huggingPriority: 293, compressionResistancePriority: 293)
+        stack.addArrangedSubview(dogRemindersLabel)
         stack.addArrangedSubview(dogTriggersLabel)
         stack.addArrangedSubview(dogContactsLabel)
         stack.axis = .horizontal
@@ -127,11 +137,39 @@ final class DogTVC: HoundTableViewCell {
         
         dogNameLabel.text = dog.dogName
         
+        let reminderCount = dog.reminderManager.dogReminders.count
+        dogRemindersLabel.attributedText = reminderAttributedText(for: reminderCount)
+        
         let automationCount = dog.triggerManager.dogTriggers.count
         dogTriggersLabel.attributedText = automationAttributedText(for: automationCount)
         
         let contactCount = dog.contactManager.dogContacts.count
         dogContactsLabel.attributedText = contactsAttributedText(for: contactCount)
+    }
+    
+    private func reminderAttributedText(for numReminders: Int) -> NSAttributedString {
+        let symbolConfig = UIImage.SymbolConfiguration(font: dogRemindersLabel.font)
+        guard let symbol = UIImage(systemName: "alarm", withConfiguration: symbolConfig)?.withTintColor(
+            UIColor.label,
+            renderingMode: .alwaysOriginal
+        )
+        else {
+            let baseText = numReminders == 0
+            ? "No reminders"
+            : "\(numReminders) reminder\(numReminders > 1 ? "s" : "")"
+            return NSAttributedString(string: baseText)
+        }
+        
+        let attachment = NSTextAttachment()
+        attachment.image = symbol
+        let yOffset = (dogRemindersLabel.font.capHeight - symbol.size.height) / 2.0
+        attachment.bounds = CGRect(x: 0, y: yOffset, width: symbol.size.width, height: symbol.size.height)
+        
+        let attributed = NSMutableAttributedString()
+        attributed.append(NSAttributedString(attachment: attachment))
+        attributed.append(NSAttributedString(string: " "))
+        attributed.append(NSAttributedString(string: "\(numReminders)"))
+        return attributed
     }
     
     private func automationAttributedText(for numAutomations: Int) -> NSAttributedString {
