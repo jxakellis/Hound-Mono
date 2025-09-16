@@ -737,9 +737,9 @@ final class LogsAddLogManagerView: HoundView,
             logNumberOfLogUnitsTextField.text = nil
         }
         logNoteTextView.text = data.logNote
-        selectedLogStartDate = convertDateFromDeviceToUserTimeZone(data.startDate)
+        selectedLogStartDate = data.startDate
         if let end = data.endDate {
-            selectedLogEndDate = convertDateFromDeviceToUserTimeZone(end)
+            selectedLogEndDate = end
         }
         updateDynamicUIElements()
         parentDogLabel.errorMessage = nil
@@ -748,13 +748,6 @@ final class LogsAddLogManagerView: HoundView,
         logStartDatePicker.errorMessage = nil
         logEndDateLabel.errorMessage = nil
         logEndDatePicker.errorMessage = nil
-    }
-    
-    private func convertDateFromDeviceToUserTimeZone(_ date: Date) -> Date {
-        let deviceOffset = UserConfiguration.deviceTimeZone.secondsFromGMT(for: date)
-        let userOffset = UserConfiguration.timeZone.secondsFromGMT(for: date)
-        let interval = TimeInterval(deviceOffset - userOffset)
-        return date.addingTimeInterval(interval)
     }
     
     private func toggleLiveActivityUI(isLive: Bool) {
