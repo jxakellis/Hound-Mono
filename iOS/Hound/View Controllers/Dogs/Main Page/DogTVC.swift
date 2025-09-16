@@ -134,19 +134,26 @@ final class DogTVC: HoundTableViewCell {
             ? UIImage(named: "blackPaw") ?? UIImage()
             : UIImage(named: "whitePaw") ?? UIImage()
         }
-        
+
         dogNameLabel.text = dog.dogName
-        
+
         let reminderCount = dog.reminderManager.dogReminders.count
-        dogRemindersLabel.attributedText = reminderAttributedText(for: reminderCount)
-        
         let automationCount = dog.triggerManager.dogTriggers.count
-        dogTriggersLabel.attributedText = automationAttributedText(for: automationCount)
-        
         let contactCount = dog.contactManager.dogContacts.count
+
+        updateInfoBubbles(
+            reminderCount: reminderCount,
+            automationCount: automationCount,
+            contactCount: contactCount
+        )
+    }
+
+    func updateInfoBubbles(reminderCount: Int, automationCount: Int, contactCount: Int) {
+        dogRemindersLabel.attributedText = reminderAttributedText(for: reminderCount)
+        dogTriggersLabel.attributedText = automationAttributedText(for: automationCount)
         dogContactsLabel.attributedText = contactsAttributedText(for: contactCount)
     }
-    
+
     private func reminderAttributedText(for numReminders: Int) -> NSAttributedString {
         let symbolConfig = UIImage.SymbolConfiguration(font: dogRemindersLabel.font)
         guard let symbol = UIImage(systemName: "alarm", withConfiguration: symbolConfig)?.withTintColor(

@@ -19,6 +19,18 @@ protocol DogsTableVCDelegate: AnyObject {
 final class DogsTableVC: HoundTableViewController {
     /// Wait 24 hours before showing the info bubble to a user that they can add info to their dog (assuming none of their dogs have any info)
     private static let dogInfoBubbleGracePeriod: TimeInterval = 60.0 * 60.0 * 24.0
+
+    private struct DogInfoBubbleSnapshot: Equatable {
+        let reminderCount: Int
+        let automationCount: Int
+        let contactCount: Int
+
+        init(dog: Dog) {
+            reminderCount = dog.reminderManager.dogReminders.count
+            automationCount = dog.triggerManager.dogTriggers.count
+            contactCount = dog.contactManager.dogContacts.count
+        }
+    }
     
     // MARK: - UIScrollViewDelegate
     
@@ -37,9 +49,11 @@ final class DogsTableVC: HoundTableViewController {
     // MARK: - Properties
     
     private weak var delegate: DogsTableVCDelegate?
-    
+
     private var loopTimer: Timer?
-    
+
+    private var dogInfoBubbleSnapshots: [UUID: DogInfoBubbleSnapshot] = [:]
+
     // MARK: - Dog Manager
     
     private(set) var dogManager: DogManager = .init()
@@ -61,7 +75,10 @@ final class DogsTableVC: HoundTableViewController {
         if sender.lastLocation is DogsReminderTVC {
             reloadVisibleCellsNextAlarmLabels()
         }
-        
+
+        let updatedDogUUIDs = updateDogInfoBubbleSnapshots(with: dogManager)
+        refreshDogInfoBubbles(for: updatedDogUUIDs)
+
         // start up loop timer, normally done in view will appear but sometimes view has appeared and doesn't need a loop but then it can get a dogManager update which requires a loop. This happens due to reminder added in DogsIntroduction page.
         if viewIsBeingViewed == true, loopTimer == nil {
             loopTimer = Timer(fireAt: Date(), interval: 1.0, target: self, selector: #selector(reloadVisibleCellsNextAlarmLabels), userInfo: nil, repeats: true)
@@ -647,17 +664,7 @@ final class DogsTableVC: HoundTableViewController {
         : tableView.dequeueReusableCell(withIdentifier: DogsReminderTVC.reuseIdentifier, for: indexPath)
         
         if let castedCell = cell as? DogTVC {
-            castedCell.setup(dog: dogManager.dogs[indexPath.section])
-            castedCell.containerView.roundCorners(setCorners: .all)
-            castedCell.containerExtraBackgroundView.roundCorners(setCorners: .top)
-            
-            if dogManager.dogs[indexPath.section].reminderManager.dogReminders.isEmpty {
-                // if there is a reminder cell below this cell, we want to the white background of the reminder cell to "continuously" flow from the reminder cell to under this cell. the only way we can make that happen, is having a white background layer below out blue table view cell (which appears if there is a cell below this)
-                castedCell.containerExtraBackgroundView.isHidden = true
-            }
-            else {
-                castedCell.containerExtraBackgroundView.isHidden = false
-            }
+            configureDogCell(castedCell, with: dogManager.dogs[indexPath.section])
         }
         else if let castedCell = cell as? DogsReminderTVC {
             castedCell.setup(dogUUID: dogManager.dogs[indexPath.section].dogUUID, reminder: dogManager.dogs[indexPath.section].reminderManager.dogReminders[indexPath.row - 1])
@@ -783,9 +790,64 @@ final class DogsTableVC: HoundTableViewController {
     override func tableView(_: UITableView, canEditRowAt _: IndexPath) -> Bool {
         dogManager.dogs.count >= 1
     }
-    
+
+    // MARK: - Dog Cell Management
+
+    private func updateDogInfoBubbleSnapshots(with dogManager: DogManager) -> Set<UUID> {
+        var updatedDogUUIDs: Set<UUID> = []
+        var newSnapshots: [UUID: DogInfoBubbleSnapshot] = [:]
+
+        for dog in dogManager.dogs {
+            let snapshot = DogInfoBubbleSnapshot(dog: dog)
+            if dogInfoBubbleSnapshots[dog.dogUUID] != snapshot {
+                updatedDogUUIDs.insert(dog.dogUUID)
+            }
+            newSnapshots[dog.dogUUID] = snapshot
+        }
+
+        dogInfoBubbleSnapshots = newSnapshots
+        return updatedDogUUIDs
+    }
+
+    private func refreshDogInfoBubbles(for dogUUIDs: Set<UUID>) {
+        guard dogUUIDs.isEmpty == false else { return }
+        guard isViewLoaded else { return }
+
+        for (sectionIndex, dog) in dogManager.dogs.enumerated() where dogUUIDs.contains(dog.dogUUID) {
+            let indexPath = IndexPath(row: 0, section: sectionIndex)
+            guard let dogCell = tableView.cellForRow(at: indexPath) as? DogTVC else { continue }
+
+            dogCell.updateInfoBubbles(
+                reminderCount: dog.reminderManager.dogReminders.count,
+                automationCount: dog.triggerManager.dogTriggers.count,
+                contactCount: dog.contactManager.dogContacts.count
+            )
+
+            if dog.reminderManager.dogReminders.isEmpty {
+                dogCell.containerExtraBackgroundView.isHidden = true
+            }
+            else {
+                dogCell.containerExtraBackgroundView.isHidden = false
+            }
+        }
+    }
+
+    private func configureDogCell(_ cell: DogTVC, with dog: Dog) {
+        cell.setup(dog: dog)
+        cell.containerView.roundCorners(setCorners: .all)
+        cell.containerExtraBackgroundView.roundCorners(setCorners: .top)
+
+        if dog.reminderManager.dogReminders.isEmpty {
+            // if there is a reminder cell below this cell, we want to the white background of the reminder cell to "continuously" flow from the reminder cell to under this cell. the only way we can make that happen, is having a white background layer below out blue table view cell (which appears if there is a cell below this)
+            cell.containerExtraBackgroundView.isHidden = true
+        }
+        else {
+            cell.containerExtraBackgroundView.isHidden = false
+        }
+    }
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         tableView.backgroundColor = UIColor.secondarySystemBackground
         
