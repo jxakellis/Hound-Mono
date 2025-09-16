@@ -48,7 +48,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
             FamilyInformation.familyMembers.map { $0.userId }
         }
         static var reminders: [Reminder] {
-            [defaultReminderOne, defaultReminderTwo, defaultReminderThree, defaultReminderFour]
+            [defaultReminderOne, defaultReminderTwo, defaultReminderThree]
         }
 
         static let pottyActionTypeId = 3
@@ -65,20 +65,12 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
             let reminder = Reminder()
             reminder.reminderActionTypeId = reminderActionTypeId
             reminder.changeReminderType(.weekly)
-            // 7:00 AM local time
+            // 9:00 AM local time
+            reminder.weeklyComponents.zonedHour = 9
             return reminder
         }
 
         private static var defaultReminderThree: Reminder {
-            let reminder = Reminder()
-            reminder.reminderActionTypeId = reminderActionTypeId
-            reminder.changeReminderType(.weekly)
-            // 12:00 PM
-            reminder.weeklyComponents.zonedHour = 11
-            return reminder
-        }
-
-        private static var defaultReminderFour: Reminder {
             let reminder = Reminder()
             reminder.reminderActionTypeId = reminderActionTypeId
             reminder.changeReminderType(.weekly)
