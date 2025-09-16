@@ -17,6 +17,12 @@ protocol LogsTableVCDelegate: AnyObject {
 }
 
 final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
+    private struct ComputedLogsData {
+        let groupedLogs: [[(UUID, Log)]]
+        let sectionOffsets: [Int]
+        let totalCount: Int
+    }
+
     // MARK: - LogTVCDelegate
     
     func didUpdateLogLikes(sender: Sender, dogUUID: UUID, log: Log) {
@@ -127,6 +133,13 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     private var sectionLogOffsets: [Int] = []
     /// Total number of logs currently materialized in `allLogsGroupedByDate`.
     private var totalLogsCount: Int = 0
+
+    private let reloadComputationQueue = DispatchQueue(
+        label: "com.hound.logs.table.reload",
+        qos: .userInitiated
+    )
+    private var reloadTableWorkItem: DispatchWorkItem?
+    private var reloadTableComputationIdentifier = UUID()
     
     // MARK: - Dog Manager
     
@@ -238,23 +251,87 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         }
     }
     
-    private func reloadTable() {
-        // Avoid recomputation if no logs
-        allLogsGroupedByDate = dogManager.allLogsGroupedByDate(filter: logsFilter, sort: logsSort, limit: logsDisplayedLimit)
-        
-        // Precompute linear offsets so we can translate IndexPaths into a flat index
-        // without repeatedly iterating over every section when determining whether
-        // more logs should be loaded.
-        sectionLogOffsets = []
+    private func reloadTable(completion: (() -> Void)? = nil) {
+        reloadTableWorkItem?.cancel()
+        reloadTableWorkItem = nil
+
+        let identifier = UUID()
+        reloadTableComputationIdentifier = identifier
+
+        let dogManagerSnapshot = dogManager
+        let sortSnapshot = (logsSort.copy() as? LogsSort) ?? logsSort
+        let filterSnapshot: LogsFilter = {
+            if let copy = logsFilter.copy() as? LogsFilter {
+                copy.dogManagerForDogUUIDs = dogManagerSnapshot
+                return copy
+            }
+            logsFilter.dogManagerForDogUUIDs = dogManagerSnapshot
+            return logsFilter
+        }()
+        let limitSnapshot = logsDisplayedLimit
+
+        if allowReloadTable == false {
+            let result = LogsTableVC.computeGroupedLogs(
+                dogManager: dogManagerSnapshot,
+                filter: filterSnapshot,
+                sort: sortSnapshot,
+                limit: limitSnapshot
+            )
+            applyReloadResult(result, shouldReloadTable: false)
+            completion?()
+            return
+        }
+
+        let workCompletion = completion
+        let workItem = DispatchWorkItem { [weak self] in
+            let result = LogsTableVC.computeGroupedLogs(
+                dogManager: dogManagerSnapshot,
+                filter: filterSnapshot,
+                sort: sortSnapshot,
+                limit: limitSnapshot
+            )
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                guard self.reloadTableComputationIdentifier == identifier else { return }
+                self.applyReloadResult(result, shouldReloadTable: true)
+                self.reloadTableWorkItem = nil
+                workCompletion?()
+            }
+        }
+        reloadTableWorkItem = workItem
+        reloadComputationQueue.async(execute: workItem)
+    }
+
+    private static func computeGroupedLogs(
+        dogManager: DogManager,
+        filter: LogsFilter,
+        sort: LogsSort,
+        limit: Int
+    ) -> ComputedLogsData {
+        let groupedLogs = dogManager.allLogsGroupedByDate(filter: filter, sort: sort, limit: limit)
+        var sectionOffsets: [Int] = []
+        sectionOffsets.reserveCapacity(groupedLogs.count)
         var runningOffset = 0
-        for section in allLogsGroupedByDate {
-            sectionLogOffsets.append(runningOffset)
+        for section in groupedLogs {
+            sectionOffsets.append(runningOffset)
             runningOffset += section.count
         }
-        totalLogsCount = runningOffset
-        
-        tableView.isUserInteractionEnabled = !allLogsGroupedByDate.isEmpty
-        guard allowReloadTable else { return }
+
+        return ComputedLogsData(
+            groupedLogs: groupedLogs,
+            sectionOffsets: sectionOffsets,
+            totalCount: runningOffset
+        )
+    }
+
+    private func applyReloadResult(_ result: ComputedLogsData, shouldReloadTable: Bool) {
+        sectionLogOffsets = result.sectionOffsets
+        totalLogsCount = result.totalCount
+        allLogsGroupedByDate = result.groupedLogs
+        tableView.isUserInteractionEnabled = !result.groupedLogs.isEmpty
+
+        guard shouldReloadTable else { return }
+
         tableView.reloadData()
         DispatchQueue.main.async { [self] in
             // Capture self strongly; the refresh should complete even if VC is being dismissed
@@ -660,10 +737,11 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         
         isLoadingMoreLogs = true
         logsDisplayedLimit += logsDisplayedLimitIncrementation
-        
+
         DispatchQueue.main.async { [weak self] in
-            self?.reloadTable()
-            self?.isLoadingMoreLogs = false
+            self?.reloadTable {
+                self?.isLoadingMoreLogs = false
+            }
         }
     }
     
@@ -687,5 +765,9 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     
     override func setupConstraints() {
         super.setupConstraints()
+    }
+
+    deinit {
+        reloadTableWorkItem?.cancel()
     }
 }

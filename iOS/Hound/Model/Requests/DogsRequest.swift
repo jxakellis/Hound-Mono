@@ -61,10 +61,28 @@ enum DogsRequest {
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope,
                    let newDogBody = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
-                    
+
                     // DONT OVERRIDE PREVIOUSDOGMANAGER SYNC BC THIS IS JUST ONE DOG (NOT WHOLE DOG MANAGER)
-                    
-                    completionHandler(Dog(fromBody: newDogBody, toOverride: dog.copy() as? Dog), result.status, result.houndError)
+
+                    let status = result.status
+                    let houndError = result.houndError
+                    DispatchQueue.global(qos: .userInitiated).async {
+                        autoreleasepool {
+                            let parsedDog = Dog(
+                                fromBody: newDogBody,
+                                toOverride: dog.copy() as? Dog
+                            )
+                            DispatchQueue.main.async {
+                                guard let parsedDog else {
+                                    HoundLogger.apiResponse.warning("Failed to create dog from body in DogsRequest.get(dog:)")
+                                    completionHandler(dog, status, houndError)
+                                    return
+                                }
+
+                                completionHandler(parsedDog, status, houndError)
+                            }
+                        }
+                    }
                     return
                 }
                 else {
@@ -116,11 +134,25 @@ enum DogsRequest {
                 if case let .success(_, data)? = result.envelope,
                    let newDogBodies = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
                     LocalConfiguration.previousDogManagerSynchronization = potentialNewDogManagerSync
-                    completionHandler(
-                        DogManager(fromBody: newDogBodies, toOverride: dogManager.copy() as? DogManager),
-                        result.status,
-                        result.houndError
-                    )
+                    let status = result.status
+                    let houndError = result.houndError
+                    DispatchQueue.global(qos: .userInitiated).async {
+                        autoreleasepool {
+                            let parsedDogManager = DogManager(
+                                fromBody: newDogBodies,
+                                toOverride: dogManager.copy() as? DogManager
+                            )
+                            DispatchQueue.main.async {
+                                guard let parsedDogManager else {
+                                    HoundLogger.apiResponse.warning("Failed to create dogManager from bodies in DogsRequest.get(dogManager:)")
+                                    completionHandler(dogManager, status, houndError)
+                                    return
+                                }
+
+                                completionHandler(parsedDogManager, status, houndError)
+                            }
+                        }
+                    }
                     return
                 }
                 else {
