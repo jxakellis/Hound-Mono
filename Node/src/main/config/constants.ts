@@ -25,7 +25,7 @@ const LIMIT = {
   // Additionally, there could be uncaught jobs getting duplicated that won't get noticed with a high limit
   NUMBER_OF_SCHEDULED_JOBS_ALLOWED: 1000000,
   // IMPORTANT: If you modify this value, change the value on Constant.Limit.mutationObjectsPerRequest
-  NUMBER_OF_MUTATION_OBJECTS_PER_REQUEST: 1000,
+  NUMBER_OF_MUTATION_OBJECTS_PER_REQUEST: 500,
   // IMPORTANT: If you modify this value, change the value on Hound app's DogConstant
   NUMBER_OF_LOGS_PER_DOG: 100000,
   // IMPORTANT: If you modify this value, change the value on Hound app's DogConstant
@@ -35,7 +35,7 @@ const LIMIT = {
   // IMPORTANT: If you modify this value, change the value on Hound app's DogConstant
   NUMBER_OF_DOGS_PER_FAMILY: 10,
   // Hard cap on the number of log-related notifications sent in a single request
-  NUMBER_OF_LOG_NOTIFICATIONS_PER_REQUEST: 25,
+  NUMBER_OF_LOG_NOTIFICATIONS_PER_REQUEST: 10,
 };
 
 const NOTIFICATION = {
