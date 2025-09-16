@@ -36,7 +36,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         view.trailingButton.setImage(UIImage(systemName: "trash.circle"), for: .normal)
         view.trailingButton.addTarget(self, action: #selector(didTouchUpInsideRemoveLog), for: .touchUpInside)
 
-        view.leadingButton.setImage(UIImage(systemName: "square.and.arrow.up"), for: .normal)
+        view.leadingButton.setImage(UIImage(systemName: "square.and.arrow.up.circle"), for: .normal)
         view.leadingButton.addTarget(self, action: #selector(didTouchUpInsideShareLog), for: .touchUpInside)
 
         return view
@@ -206,17 +206,25 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         return distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
     }
     
-    private var didAskManagerToOpenInitialDropdown = false
+    private var didEnsureInitialDropDownIsOpen = false
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        ensureInitialDropDownIsOpenIfNeeded()
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        
-        if !didAskManagerToOpenInitialDropdown {
-            view.layoutIfNeeded()
-            logsAddLogManagerView.layoutIfNeeded()
-            
-            logsAddLogManagerView.maybeAutoOpenInitialDropdownIfNeeded()
-            didAskManagerToOpenInitialDropdown = true
-        }
+        ensureInitialDropDownIsOpenIfNeeded()
+    }
+
+    private func ensureInitialDropDownIsOpenIfNeeded() {
+        guard !didEnsureInitialDropDownIsOpen else { return }
+
+        view.layoutIfNeeded()
+        logsAddLogManagerView.layoutIfNeeded()
+
+        didEnsureInitialDropDownIsOpen = logsAddLogManagerView.maybeAutoOpenInitialDropdownIfNeeded()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -236,7 +244,8 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         self.dogManager = dogManager
         self.dogUUIDToUpdate = dogUUIDToUpdate
         self.logToUpdate = logToUpdate
-        
+        didEnsureInitialDropDownIsOpen = false
+
         if dogUUIDToUpdate != nil {
             editPageHeaderView.setTitle("Edit Log")
             editPageHeaderView.isTrailingButtonEnabled = true

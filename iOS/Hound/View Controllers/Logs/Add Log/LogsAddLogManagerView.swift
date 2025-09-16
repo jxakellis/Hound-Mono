@@ -13,8 +13,6 @@ protocol LogsAddLogManagerViewDelegate: AnyObject {
     func scrollDescendantViewToVisibleIfNeeded(_ view: UIView)
 }
 
-// TODO TEST that these animations are no longer laggy
-
 enum LogsAddLogDropDownTypes: HoundDropDownType {
     case parentDog
     case logActionType
@@ -1004,7 +1002,8 @@ final class LogsAddLogManagerView: HoundView,
         self.dogManager = dogManager
         self.logToUpdate = logToUpdate
         initialLog = logToUpdate?.copy() as? Log
-        
+        didAutoOpenInitialDropdown = false
+
         NotificationCenter.default.addObserver(self, selector: #selector(liveActivityDidStop(_:)), name: LiveActivityManager.didStopNotification, object: nil)
         
         if let dogUUIDToUpdate = dogUUIDToUpdate {
@@ -1453,15 +1452,19 @@ final class LogsAddLogManagerView: HoundView,
         logAttributesStack.isHidden = logAttributeUIByTypeId.isEmpty
     }
     
-    func maybeAutoOpenInitialDropdownIfNeeded() {
-        guard window != nil, !didAutoOpenInitialDropdown else { return }
-        // ensure we have correct frames
+    @discardableResult
+    func maybeAutoOpenInitialDropdownIfNeeded() -> Bool {
+        guard !didAutoOpenInitialDropdown else { return true }
+
         superview?.layoutIfNeeded()
         layoutIfNeeded()
-        
+
+        guard bounds.width > .zero, bounds.height > .zero else { return false }
+
         // open without animation to avoid visual jump
         showNextRequiredDropDown(animated: false)
         didAutoOpenInitialDropdown = true
+        return true
     }
     
     // MARK: - Drop Down Handling

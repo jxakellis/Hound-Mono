@@ -88,7 +88,9 @@ final class ExportActivityViewManager: HoundManagerProtocol {
         }()
         let timeText = startDate.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: UserConfiguration.timeZone)
         let start = "\(dateText) at \(timeText)"
-        var message = "\(dogNames.joined(separator: ", ")): \(action) on \(start)"
+        var message = "\(dogNames.joined(separator: ", ")): \(action)"
+        
+        message.append("\n\(start)")
 
         if let duration = log.readableDuration, duration.isEmpty == false {
             message.append(" for \(duration)")
