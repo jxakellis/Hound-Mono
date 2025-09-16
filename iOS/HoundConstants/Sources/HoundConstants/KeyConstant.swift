@@ -117,7 +117,6 @@ extension Constant {
         
         // MARK: Dog
         
-        case dogIcon
         case dogLogs
         case dogReminders
         case dogTriggers
@@ -362,14 +361,11 @@ extension Constant {
         case localShownInfoBubbleIdentifiers
         case localHasUsedLiveActivity
         
-        case localHasCompletedFirstTimeSetup
         case localHasCompletedHoundIntroductionViewController
         case localHasCompletedRemindersIntroductionViewController
         case localHasCompletedFamilyUpgradeIntroductionViewController
-        
+
         case localAppVersion
-        case localHasIncompatibleData
-        
+
     }
 }
-
