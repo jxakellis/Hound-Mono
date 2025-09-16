@@ -186,38 +186,90 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
     var contactTypeId: Int = Default.contactTypeId
     var contactName: String = Default.contactName {
         didSet {
-            contactName = contactName.clamped(toLength: Constant.Length.DogContact.name)
+            let clampedName = contactName.clamped(toLength: Constant.Length.DogContact.name)
+            guard clampedName != contactName else { return }
+            contactName = clampedName
         }
     }
     var contactPolicyNumber: String? {
-        didSet { contactPolicyNumber = contactPolicyNumber?.clamped(toLength: Constant.Length.DogContact.policyNumber) }
+        didSet {
+            guard let contactPolicyNumber else { return }
+            let clampedPolicyNumber = contactPolicyNumber.clamped(toLength: Constant.Length.DogContact.policyNumber)
+            guard clampedPolicyNumber != contactPolicyNumber else { return }
+            self.contactPolicyNumber = clampedPolicyNumber
+        }
     }
     var contactAddress1: String? {
-        didSet { contactAddress1 = contactAddress1?.clamped(toLength: Constant.Length.DogContact.address) }
+        didSet {
+            guard let contactAddress1 else { return }
+            let clampedAddress1 = contactAddress1.clamped(toLength: Constant.Length.DogContact.address)
+            guard clampedAddress1 != contactAddress1 else { return }
+            self.contactAddress1 = clampedAddress1
+        }
     }
     var contactAddress2: String? {
-        didSet { contactAddress2 = contactAddress2?.clamped(toLength: Constant.Length.DogContact.address) }
+        didSet {
+            guard let contactAddress2 else { return }
+            let clampedAddress2 = contactAddress2.clamped(toLength: Constant.Length.DogContact.address)
+            guard clampedAddress2 != contactAddress2 else { return }
+            self.contactAddress2 = clampedAddress2
+        }
     }
     var contactCity: String? {
-        didSet { contactCity = contactCity?.clamped(toLength: Constant.Length.DogContact.city) }
+        didSet {
+            guard let contactCity else { return }
+            let clampedCity = contactCity.clamped(toLength: Constant.Length.DogContact.city)
+            guard clampedCity != contactCity else { return }
+            self.contactCity = clampedCity
+        }
     }
     var contactState: String? {
-        didSet { contactState = contactState?.clamped(toLength: Constant.Length.DogContact.state) }
+        didSet {
+            guard let contactState else { return }
+            let clampedState = contactState.clamped(toLength: Constant.Length.DogContact.state)
+            guard clampedState != contactState else { return }
+            self.contactState = clampedState
+        }
     }
     var contactZip: String? {
-        didSet { contactZip = contactZip?.clamped(toLength: Constant.Length.DogContact.zip) }
+        didSet {
+            guard let contactZip else { return }
+            let clampedZip = contactZip.clamped(toLength: Constant.Length.DogContact.zip)
+            guard clampedZip != contactZip else { return }
+            self.contactZip = clampedZip
+        }
     }
     var contactPhone: String? {
-        didSet { contactPhone = contactPhone?.clamped(toLength: Constant.Length.DogContact.phone) }
+        didSet {
+            guard let contactPhone else { return }
+            let clampedPhone = contactPhone.clamped(toLength: Constant.Length.DogContact.phone)
+            guard clampedPhone != contactPhone else { return }
+            self.contactPhone = clampedPhone
+        }
     }
     var contactEmail: String? {
-        didSet { contactEmail = contactEmail?.clamped(toLength: Constant.Length.DogContact.email) }
+        didSet {
+            guard let contactEmail else { return }
+            let clampedEmail = contactEmail.clamped(toLength: Constant.Length.DogContact.email)
+            guard clampedEmail != contactEmail else { return }
+            self.contactEmail = clampedEmail
+        }
     }
     var contactWebsite: String? {
-        didSet { contactWebsite = contactWebsite?.clamped(toLength: Constant.Length.DogContact.website) }
+        didSet {
+            guard let contactWebsite else { return }
+            let clampedWebsite = contactWebsite.clamped(toLength: Constant.Length.DogContact.website)
+            guard clampedWebsite != contactWebsite else { return }
+            self.contactWebsite = clampedWebsite
+        }
     }
     var contactNotes: String? {
-        didSet { contactNotes = contactNotes?.clamped(toLength: Constant.Length.DogContact.notes) }
+        didSet {
+            guard let contactNotes else { return }
+            let clampedNotes = contactNotes.clamped(toLength: Constant.Length.DogContact.notes)
+            guard clampedNotes != contactNotes else { return }
+            self.contactNotes = clampedNotes
+        }
     }
     
     /// Components that are used to track an object to determine whether it was synced with the Hound server and whether it needs to be when the device comes back online

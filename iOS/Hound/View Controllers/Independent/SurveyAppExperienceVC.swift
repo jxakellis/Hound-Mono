@@ -23,7 +23,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
 
         // make sure the result is under the defined character limit
-        return updatedText.count <= Constant.Length.Feedback.appExperienceSuggestion
+        return updatedText.count <= Constant.Length.Survey.appExperienceFeedback
     }
 
     // MARK: - Elements

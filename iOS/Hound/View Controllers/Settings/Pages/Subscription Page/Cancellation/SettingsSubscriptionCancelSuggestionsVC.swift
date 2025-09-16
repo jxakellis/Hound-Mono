@@ -19,7 +19,7 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
         let currentText = textView.text ?? ""
         guard let stringRange = Range(range, in: currentText) else { return false }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
-        return updatedText.count <= Constant.Length.Feedback.subscriptionCancellationSuggestion
+        return updatedText.count <= Constant.Length.Survey.userCancellationFeedback
     }
 
     // MARK: - Elements

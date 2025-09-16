@@ -23,7 +23,7 @@ enum SurveyFeedbackRequest {
         body[Constant.Key.surveyFeedbackType.rawValue] = .string(SurveyFeedbackType.cancelSubscription.rawValue)
         body[Constant.Key.surveyFeedbackUserCancellationReason.rawValue] = .string(userCancellationReason?.internalValue)
         body[Constant.Key.surveyFeedbackUserCancellationFeedback.rawValue] = .string(
-            userCancellationFeedback.clamped(toLength: Constant.Length.Feedback.subscriptionCancellationSuggestion)
+            userCancellationFeedback.clamped(toLength: Constant.Length.Survey.userCancellationFeedback)
         )
 
         return create(errorAlert: errorAlert, sourceFunction: sourceFunction, body: body, completionHandler: completionHandler)
@@ -40,7 +40,7 @@ enum SurveyFeedbackRequest {
             Constant.Key.surveyFeedbackType.rawValue: .string(SurveyFeedbackType.appExperience.rawValue),
             Constant.Key.surveyFeedbackAppExperienceNumberOfStars.rawValue: .int(numberOfStars),
             Constant.Key.surveyFeedbackAppExperienceFeedback.rawValue: .string(
-                appExperienceFeedback.clamped(toLength: Constant.Length.Feedback.appExperienceSuggestion)
+                appExperienceFeedback.clamped(toLength: Constant.Length.Survey.appExperienceFeedback)
             )
         ]
 

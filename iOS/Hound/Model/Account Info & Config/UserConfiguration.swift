@@ -402,7 +402,14 @@ final class UserConfiguration: UserDefaultPersistable {
 
     // MARK: - iOS Notification Related
 
-    static var userNotificationToken: String?
+    static var userNotificationToken: String? {
+        didSet {
+            guard let userNotificationToken else { return }
+            let clampedToken = userNotificationToken.clamped(toLength: Constant.Length.User.notificationToken)
+            guard clampedToken != userNotificationToken else { return }
+            self.userNotificationToken = clampedToken
+        }
+    }
 
     private static var defaultIsNotificationEnabled: Bool = false
     static var isNotificationEnabled: Bool = defaultIsNotificationEnabled
