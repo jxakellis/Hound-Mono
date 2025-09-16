@@ -1022,6 +1022,9 @@ final class LogsAddLogManagerView: HoundView,
     private var isShowingLogStartDatePicker = false {
         didSet {
             if isShowingLogStartDatePicker {
+                if isShowingLogEndDatePicker {
+                    isShowingLogEndDatePicker = false
+                }
                 logStartDatePicker.date = selectedLogStartDate
                 ?? Date.roundDate(
                     targetDate: Date(),
@@ -1059,6 +1062,9 @@ final class LogsAddLogManagerView: HoundView,
     private var isShowingLogEndDatePicker = false {
         didSet {
             if isShowingLogEndDatePicker {
+                if isShowingLogStartDatePicker {
+                    isShowingLogStartDatePicker = false
+                }
                 logEndDatePicker.date = selectedLogEndDate
                 ?? Date.roundDate(
                     targetDate: Date(),
@@ -1310,7 +1316,9 @@ final class LogsAddLogManagerView: HoundView,
             shouldRemakeStartConstraints = true
         }
         
-        let liveStartButtonHidden = !(selectedLogAction?.supportsEndDate ?? false) || isLiveActivityActive
+        let liveStartButtonHidden = !(selectedLogAction?.supportsEndDate ?? false)
+            || isLiveActivityActive
+            || isShowingLogStartDatePicker
         if liveActivityStartButton.isHidden != liveStartButtonHidden {
             liveActivityStartButton.isHidden = liveStartButtonHidden
             shouldRemakeStartConstraints = true
