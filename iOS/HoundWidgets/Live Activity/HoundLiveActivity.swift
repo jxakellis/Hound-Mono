@@ -23,6 +23,7 @@ struct HoundLiveActivity: Widget {
                 timerFont: Constant.Visual.Font.secondaryHeaderLabel,
                 timerWidth: ConstantLocal.primaryTimerWidth
             )
+            // Taps anywhere (except the Stop link) open the Live Activity
             .widgetURL(Constant.Link.openLiveActivity)
             .padding()
             .modifier(ActivityStylingModifier())
@@ -49,6 +50,7 @@ struct HoundLiveActivity: Widget {
             } minimal: {
                 LiveActivityPawView(dimension: ConstantLocal.compactPawDimension)
             }
+            // Same behavior in the Island: background opens Live Activity
             .widgetURL(Constant.Link.openLiveActivity)
         }
     }
@@ -142,6 +144,7 @@ private struct LiveActivityStopLink: View {
                 .foregroundColor(.white)
         }
         .accessibilityLabel("Stop")
+        .buttonStyle(.plain) // ensure no default gray button styling
     }
 }
 
@@ -154,25 +157,33 @@ private struct LiveActivityRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: Constant.Constraint.Spacing.contentIntraHori) {
-            LiveActivityPawView()
 
-            VStack(alignment: .leading, spacing: Constant.Constraint.Spacing.contentTightIntraVert) {
-                Text(logName)
-                    .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
-                    .foregroundColor(.white)
-                Text(startDate, style: .time)
-                    .font(Font(Constant.Visual.Font.primaryRegularLabel))
-                    .foregroundColor(.white)
+            // Leading tappable area (routes to parent .widgetURL)
+            HStack(alignment: .center, spacing: Constant.Constraint.Spacing.contentIntraHori) {
+                LiveActivityPawView()
+
+                VStack(alignment: .leading, spacing: Constant.Constraint.Spacing.contentTightIntraVert) {
+                    Text(logName)
+                        .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
+                        .foregroundColor(.white)
+                    Text(startDate, style: .time)
+                        .font(Font(Constant.Visual.Font.primaryRegularLabel))
+                        .foregroundColor(.white)
+                }
+
+                Spacer(minLength: Constant.Constraint.Spacing.contentIntraHori)
+
+                LiveActivityDurationView(
+                    startDate: startDate,
+                    font: timerFont,
+                    width: timerWidth
+                )
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle()) // ensure empty gaps route to the parent .widgetURL
+            .accessibilityAddTraits(.isButton)
 
-            Spacer(minLength: Constant.Constraint.Spacing.contentIntraHori)
-
-            LiveActivityDurationView(
-                startDate: startDate,
-                font: timerFont,
-                width: timerWidth
-            )
-
+            // Stop keeps its own deep link; it overrides the container .widgetURL.
             LiveActivityStopLink()
         }
     }
