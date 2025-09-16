@@ -20,7 +20,11 @@ protocol NotificationCenterObserving {
     func post(name: NSNotification.Name, object: Any?)
 }
 
-extension NotificationCenter: NotificationCenterObserving {}
+extension NotificationCenter: NotificationCenterObserving {
+    func removeObserver(_ observer: NSObjectProtocol) {
+        removeObserver(observer, name: nil, object: nil)
+    }
+}
 
 protocol TimeZoneTimer: AnyObject {
     func invalidate()

@@ -216,6 +216,9 @@
 		A2B80F402E792003001B72BD /* NotificationActionManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F3F2E791FFD001B72BD /* NotificationActionManagerTests.swift */; };
 		A2B80F422E7921EA001B72BD /* OfflineModeManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F412E7921EA001B72BD /* OfflineModeManagerTests.swift */; };
 		A2B80F442E792740001B72BD /* TimeZoneManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F432E79273D001B72BD /* TimeZoneManagerTests.swift */; };
+		A2B80F462E792AA4001B72BD /* OfflineModeManagerDeletedObjects.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F452E792A9C001B72BD /* OfflineModeManagerDeletedObjects.swift */; };
+		A2B80F482E792AC8001B72BD /* OfflineModeManagerDogSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F472E792AC3001B72BD /* OfflineModeManagerDogSync.swift */; };
+		A2B80F4A2E792AE6001B72BD /* OfflineModeManagerSyncUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F492E792AE1001B72BD /* OfflineModeManagerSyncUtilities.swift */; };
 		A2B9DAED262B2E0A00A47D57 /* LogsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B9DAEC262B2E0A00A47D57 /* LogsVC.swift */; };
 		A2B9DAF1262B2F2D00A47D57 /* LogsTableVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B9DAF0262B2F2D00A47D57 /* LogsTableVC.swift */; };
 		A2BAA06C27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */; };
@@ -556,6 +559,9 @@
 		A2B80F3F2E791FFD001B72BD /* NotificationActionManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationActionManagerTests.swift; sourceTree = "<group>"; };
 		A2B80F412E7921EA001B72BD /* OfflineModeManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineModeManagerTests.swift; sourceTree = "<group>"; };
 		A2B80F432E79273D001B72BD /* TimeZoneManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeZoneManagerTests.swift; sourceTree = "<group>"; };
+		A2B80F452E792A9C001B72BD /* OfflineModeManagerDeletedObjects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineModeManagerDeletedObjects.swift; sourceTree = "<group>"; };
+		A2B80F472E792AC3001B72BD /* OfflineModeManagerDogSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineModeManagerDogSync.swift; sourceTree = "<group>"; };
+		A2B80F492E792AE1001B72BD /* OfflineModeManagerSyncUtilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineModeManagerSyncUtilities.swift; sourceTree = "<group>"; };
 		A2B9DAEC262B2E0A00A47D57 /* LogsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsVC.swift; sourceTree = "<group>"; };
 		A2B9DAF0262B2F2D00A47D57 /* LogsTableVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsTableVC.swift; sourceTree = "<group>"; };
 		A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerLoginIntroductionVC.swift; sourceTree = "<group>"; };
@@ -1287,6 +1293,9 @@
 			children = (
 				A2B80F372E791CA5001B72BD /* OfflineModeDependencies.swift */,
 				A239532D2B76075A00098CED /* OfflineModeManager.swift */,
+				A2B80F452E792A9C001B72BD /* OfflineModeManagerDeletedObjects.swift */,
+				A2B80F472E792AC3001B72BD /* OfflineModeManagerDogSync.swift */,
+				A2B80F492E792AE1001B72BD /* OfflineModeManagerSyncUtilities.swift */,
 			);
 			path = "Offline Mode";
 			sourceTree = "<group>";
@@ -1920,6 +1929,7 @@
 				A21AAF232DECDAD20077C89D /* GlobalTypes.swift in Sources */,
 				A29E7D322A77191E00F5D857 /* PageSheetHeaderFooterView.swift in Sources */,
 				A2B9DAF1262B2F2D00A47D57 /* LogsTableVC.swift in Sources */,
+				A2B80F482E792AC8001B72BD /* OfflineModeManagerDogSync.swift in Sources */,
 				A2999CFB2DF007FA00D71164 /* HoundIntroductionDogNameView.swift in Sources */,
 				A28E59C72E0123A90069E687 /* HoundSizeDebugView.swift in Sources */,
 				A2AB7CCC28580BE600851FF2 /* InAppPurchaseManager.swift in Sources */,
@@ -1964,6 +1974,7 @@
 				A2588BA32930876300B0ACB2 /* SettingsNotifsCategoriesFamilyTVC.swift in Sources */,
 				A250FEB92B734F93005409FD /* PreviousLogCustomActionName.swift in Sources */,
 				A2D7A2592B67214E00EB7D10 /* SettingsSubscriptionCancelReasonVC.swift in Sources */,
+				A2B80F4A2E792AE6001B72BD /* OfflineModeManagerSyncUtilities.swift in Sources */,
 				A2E525A12E41923500C3D45C /* LogsSortVC.swift in Sources */,
 				A2BAFC102E494B28004C3983 /* LogAttributeType.swift in Sources */,
 				A26AF36E25807887005D5DAB /* DateExtension.swift in Sources */,
@@ -2074,6 +2085,7 @@
 				A2A801112B782B6200CF1BEB /* GeneralProtocols.swift in Sources */,
 				A2AC8A0227D2D9B500115831 /* DogLogManager.swift in Sources */,
 				A2AC8A0027D2782C00115831 /* SnoozeComponents.swift in Sources */,
+				A2B80F462E792AA4001B72BD /* OfflineModeManagerDeletedObjects.swift in Sources */,
 				A254803E2B6B77D9002E3A4C /* AppVersionOutdatedVC.swift in Sources */,
 				A27310FC2B165F1000185C8D /* LogsFilter.swift in Sources */,
 				A2BAA07027D6ED8B0041F3C5 /* UserConfiguration.swift in Sources */,

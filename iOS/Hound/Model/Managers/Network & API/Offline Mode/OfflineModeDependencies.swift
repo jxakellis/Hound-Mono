@@ -118,7 +118,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(responseStatus, error)
         }
     }
-
+    
     func updateUser(body: JSONRequestBody, completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
         UserRequest.update(
             errorAlert: .automaticallyAlertForNone,
@@ -128,7 +128,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(responseStatus, error)
         }
     }
-
+    
     func getFamily(completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
         FamilyRequest.get(
             errorAlert: .automaticallyAlertForNone,
@@ -137,7 +137,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(responseStatus, error)
         }
     }
-
+    
     func getDogManager(
         dogManager: DogManager,
         completion: @escaping (DogManager?, ResponseStatusType, HoundError?) -> Void
@@ -150,7 +150,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(fetchedDogManager, responseStatus, error)
         }
     }
-
+    
     func deleteDog(dogUUID: UUID, completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
         DogsRequest.delete(
             errorAlert: .automaticallyAlertForNone,
@@ -160,7 +160,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(responseStatus, error)
         }
     }
-
+    
     func deleteReminders(
         dogUUID: UUID,
         reminderUUIDs: [UUID],
@@ -175,7 +175,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(responseStatus, error)
         }
     }
-
+    
     func deleteLogs(
         dogUUID: UUID,
         logUUIDs: [UUID],
@@ -190,7 +190,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(responseStatus, error)
         }
     }
-
+    
     func deleteTriggers(
         dogUUID: UUID,
         triggerUUIDs: [UUID],
@@ -205,7 +205,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(responseStatus, error)
         }
     }
-
+    
     func deleteContacts(
         dogUUID: UUID,
         contactUUIDs: [UUID],
@@ -220,7 +220,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(responseStatus, error)
         }
     }
-
+    
     func createDog(
         dog: Dog,
         completion: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
@@ -233,7 +233,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(createdDog, responseStatus, error)
         }
     }
-
+    
     func updateDog(
         dog: Dog,
         completion: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
@@ -246,7 +246,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(updatedDog, responseStatus, error)
         }
     }
-
+    
     func createReminders(
         dogUUID: UUID,
         reminders: [Reminder],
@@ -261,7 +261,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(createdReminders, responseStatus, error)
         }
     }
-
+    
     func updateReminders(
         dogUUID: UUID,
         reminders: [Reminder],
@@ -276,7 +276,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(updatedReminders, responseStatus, error)
         }
     }
-
+    
     func createLogs(
         dogUUID: UUID,
         logs: [Log],
@@ -291,7 +291,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(createdLogs, responseStatus, error)
         }
     }
-
+    
     func updateLogs(
         dogUUID: UUID,
         logs: [Log],
@@ -306,7 +306,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(updatedLogs, responseStatus, error)
         }
     }
-
+    
     func createTriggers(
         dogUUID: UUID,
         triggers: [Trigger],
@@ -321,7 +321,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(createdTriggers, responseStatus, error)
         }
     }
-
+    
     func updateTriggers(
         dogUUID: UUID,
         triggers: [Trigger],
@@ -336,7 +336,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(updatedTriggers, responseStatus, error)
         }
     }
-
+    
     func createContacts(
         dogUUID: UUID,
         contacts: [DogContact],
@@ -351,7 +351,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
             completion(createdContacts, responseStatus, error)
         }
     }
-
+    
     func updateContacts(
         dogUUID: UUID,
         contacts: [DogContact],
@@ -398,11 +398,11 @@ protocol OfflineModeMainQueueScheduling {
 
 struct OfflineModeMainQueueScheduler: OfflineModeMainQueueScheduling {
     var isMainThread: Bool { Thread.isMainThread }
-
+    
     func async(_ block: @escaping () -> Void) {
         DispatchQueue.main.async(execute: block)
     }
-
+    
     func async(after delay: TimeInterval, _ block: @escaping () -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: block)
     }
