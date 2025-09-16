@@ -89,25 +89,32 @@ extension OfflineModeManager {
         
         let remindersToUpdate = currentReminders.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.reminderId != nil }
         
-        guard remindersToUpdate.isEmpty else {
-            networking.updateReminders(dogUUID: dogUUID, reminders: remindersToUpdate) { updatedReminders, responseStatus, _ in
-                guard self.shouldContinueSync(after: responseStatus) else {
-                    return
-                }
-                
-                if responseStatus == .successResponse {
-                    self.updateStoredDog(for: dogUUID) { dog in
-                        dog.reminderManager.addReminders(reminders: updatedReminders)
-                        return updatedReminders.isEmpty == false
-                    }
-                }
-                
-                self.helperSyncReminders(syncNeededReminders: [])
-            }
+        guard remindersToUpdate.isEmpty == false else {
+            helperSyncReminders(syncNeededReminders: [])
             return
         }
         
-        helperSyncReminders(syncNeededReminders: [])
+        let processedReminderUUIDs = Set(remindersToUpdate.compactMap { $0.reminderUUID })
+        
+        networking.updateReminders(dogUUID: dogUUID, reminders: remindersToUpdate) { updatedReminders, responseStatus, _ in
+            guard self.shouldContinueSync(after: responseStatus) else {
+                return
+            }
+            
+            if responseStatus == .successResponse {
+                self.updateStoredDog(for: dogUUID) { dog in
+                    dog.reminderManager.addReminders(reminders: updatedReminders)
+                    return updatedReminders.isEmpty == false
+                }
+            }
+            
+            let remainingReminders = syncNeededReminders.filter { tuple in
+                guard tuple.0 == dogUUID else { return true }
+                return processedReminderUUIDs.contains(tuple.1.reminderUUID) == false
+            }
+            
+            self.helperSyncReminders(syncNeededReminders: remainingReminders)
+        }
     }
     
     func helperSyncLogs(syncNeededLogs: [(UUID, Log)]) {
@@ -147,25 +154,32 @@ extension OfflineModeManager {
         
         let logsToUpdate = currentLogs.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.logId != nil }
         
-        guard logsToUpdate.isEmpty else {
-            networking.updateLogs(dogUUID: dogUUID, logs: logsToUpdate) { updatedLogs, responseStatus, _ in
-                guard self.shouldContinueSync(after: responseStatus) else {
-                    return
-                }
-                
-                if responseStatus == .successResponse {
-                    self.updateStoredDog(for: dogUUID) { dog in
-                        dog.logManager.addLogs(logs: updatedLogs, invokeDogTriggers: false)
-                        return updatedLogs.isEmpty == false
-                    }
-                }
-                
-                self.helperSyncLogs(syncNeededLogs: [])
-            }
+        guard logsToUpdate.isEmpty == false else {
+            helperSyncLogs(syncNeededLogs: [])
             return
         }
         
-        helperSyncLogs(syncNeededLogs: [])
+        let processedLogUUIDs = Set(logsToUpdate.compactMap { $0.logUUID })
+        
+        networking.updateLogs(dogUUID: dogUUID, logs: logsToUpdate) { updatedLogs, responseStatus, _ in
+            guard self.shouldContinueSync(after: responseStatus) else {
+                return
+            }
+            
+            if responseStatus == .successResponse {
+                self.updateStoredDog(for: dogUUID) { dog in
+                    dog.logManager.addLogs(logs: updatedLogs, invokeDogTriggers: false)
+                    return updatedLogs.isEmpty == false
+                }
+            }
+            
+            let remainingLogs = syncNeededLogs.filter { tuple in
+                guard tuple.0 == dogUUID else { return true }
+                return processedLogUUIDs.contains(tuple.1.logUUID) == false
+            }
+            
+            self.helperSyncLogs(syncNeededLogs: remainingLogs)
+        }
     }
     
     func helperSyncTriggers(syncNeededTriggers: [(UUID, Trigger)]) {
@@ -205,25 +219,32 @@ extension OfflineModeManager {
         
         let triggersToUpdate = currentTriggers.filter { $0.triggerId != nil }
         
-        guard triggersToUpdate.isEmpty else {
-            networking.updateTriggers(dogUUID: dogUUID, triggers: triggersToUpdate) { updatedTriggers, responseStatus, _ in
-                guard self.shouldContinueSync(after: responseStatus) else {
-                    return
-                }
-                
-                if responseStatus == .successResponse {
-                    self.updateStoredDog(for: dogUUID) { dog in
-                        dog.triggerManager.addTriggers(dogTriggers: updatedTriggers)
-                        return updatedTriggers.isEmpty == false
-                    }
-                }
-                
-                self.helperSyncTriggers(syncNeededTriggers: [])
-            }
+        guard triggersToUpdate.isEmpty == false else {
+            helperSyncTriggers(syncNeededTriggers: [])
             return
         }
         
-        helperSyncTriggers(syncNeededTriggers: [])
+        let processedTriggerUUIDs = Set(triggersToUpdate.compactMap { $0.triggerUUID })
+        
+        networking.updateTriggers(dogUUID: dogUUID, triggers: triggersToUpdate) { updatedTriggers, responseStatus, _ in
+            guard self.shouldContinueSync(after: responseStatus) else {
+                return
+            }
+            
+            if responseStatus == .successResponse {
+                self.updateStoredDog(for: dogUUID) { dog in
+                    dog.triggerManager.addTriggers(dogTriggers: updatedTriggers)
+                    return updatedTriggers.isEmpty == false
+                }
+            }
+            
+            let remainingTriggers = syncNeededTriggers.filter { tuple in
+                guard tuple.0 == dogUUID else { return true }
+                return processedTriggerUUIDs.contains(tuple.1.triggerUUID) == false
+            }
+            
+            self.helperSyncTriggers(syncNeededTriggers: remainingTriggers)
+        }
     }
     
     func helperSyncContacts(syncNeededContacts: [(UUID, DogContact)]) {
@@ -263,25 +284,32 @@ extension OfflineModeManager {
         
         let contactsToUpdate = currentContacts.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.contactId != nil }
         
-        guard contactsToUpdate.isEmpty else {
-            networking.updateContacts(dogUUID: dogUUID, contacts: contactsToUpdate) { updatedContacts, responseStatus, _ in
-                guard self.shouldContinueSync(after: responseStatus) else {
-                    return
-                }
-                
-                if responseStatus == .successResponse {
-                    self.updateStoredDog(for: dogUUID) { dog in
-                        dog.contactManager.addContacts(contacts: updatedContacts)
-                        return updatedContacts.isEmpty == false
-                    }
-                }
-                
-                self.helperSyncContacts(syncNeededContacts: [])
-            }
+        guard contactsToUpdate.isEmpty == false else {
+            helperSyncContacts(syncNeededContacts: [])
             return
         }
         
-        helperSyncContacts(syncNeededContacts: [])
+        let processedContactUUIDs = Set(contactsToUpdate.compactMap { $0.contactUUID })
+        
+        networking.updateContacts(dogUUID: dogUUID, contacts: contactsToUpdate) { updatedContacts, responseStatus, _ in
+            guard self.shouldContinueSync(after: responseStatus) else {
+                return
+            }
+            
+            if responseStatus == .successResponse {
+                self.updateStoredDog(for: dogUUID) { dog in
+                    dog.contactManager.addContacts(contacts: updatedContacts)
+                    return updatedContacts.isEmpty == false
+                }
+            }
+            
+            let remainingContacts = syncNeededContacts.filter { tuple in
+                guard tuple.0 == dogUUID else { return true }
+                return processedContactUUIDs.contains(tuple.1.contactUUID) == false
+            }
+            
+            self.helperSyncContacts(syncNeededContacts: remainingContacts)
+        }
     }
     
     func helperSyncDogsRemindersLogsTriggers() {

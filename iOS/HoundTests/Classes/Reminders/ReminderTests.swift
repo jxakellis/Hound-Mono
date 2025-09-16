@@ -177,8 +177,8 @@ final class ReminderTests: XCTestCase {
         let reminder = Reminder(
             reminderType: .countdown,
             reminderExecutionBasis: TestHelper.Time.Date.iso8601("2024-05-01T00:00:00Z"),
-            reminderTimeZone: TestHelper.Time.Zone.utc,
             reminderRecipientUserIds: [currentUserId, "someoneElse"],
+            reminderTimeZone: TestHelper.Time.Zone.utc,
             countdownComponents: TestHelper.Reminder.Components.countdown(300)
         )
 

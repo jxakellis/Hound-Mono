@@ -263,10 +263,31 @@ private final class DogManagerStoreStub: OfflineModeDogManagerStoring {
 
 private final class OfflineModeDelegateStub: OfflineModeManagerDelegate {
     private(set) var updates: [DogManager] = []
-    
+
     func didUpdateDogManager(sender _: Sender, dogManager: DogManager) {
         updates.append(dogManager)
     }
+}
+
+private extension Array {
+    mutating func dequeueFirstElement() -> Element? {
+        guard isEmpty == false else { return nil }
+        return remove(at: startIndex)
+    }
+}
+
+@discardableResult
+private func expectDequeue<T>(
+    _ array: inout [T],
+    message: @autoclosure () -> String = "Expected to dequeue an element",
+    file: StaticString = #filePath,
+    line: UInt = #line
+) -> T? {
+    guard let element = array.dequeueFirstElement() else {
+        XCTFail(message(), file: file, line: line)
+        return nil
+    }
+    return element
 }
 
 private struct OfflineModeTestHarness {
@@ -307,19 +328,19 @@ final class OfflineModeManagerTests: XCTestCase {
         harness.manager.startMonitoring()
         
         XCTAssertEqual(harness.network.calls.first, .updateUser)
-        let updateCompletion = harness.network.updateUserCompletions.removeFirst()
+        guard let updateCompletion = expectDequeue(&harness.network.updateUserCompletions) else { return }
         updateCompletion(.successResponse, nil)
-        
+
         XCTAssertEqual(harness.network.calls[1], .getUser)
-        let getUserCompletion = harness.network.getUserCompletions.removeFirst()
+        guard let getUserCompletion = expectDequeue(&harness.network.getUserCompletions) else { return }
         getUserCompletion(.successResponse, nil)
-        
+
         XCTAssertEqual(harness.network.calls[2], .getFamily)
-        let getFamilyCompletion = harness.network.getFamilyCompletions.removeFirst()
+        guard let getFamilyCompletion = expectDequeue(&harness.network.getFamilyCompletions) else { return }
         getFamilyCompletion(.successResponse, nil)
-        
+
         XCTAssertEqual(harness.network.calls[3], .getDogManager)
-        let getDogManagerCompletion = harness.network.getDogManagerCompletions.removeFirst()
+        guard let getDogManagerCompletion = expectDequeue(&harness.network.getDogManagerCompletions) else { return }
         getDogManagerCompletion(DogManager(), .successResponse, nil)
         
         XCTAssertFalse(harness.manager.isSyncInProgress)
@@ -360,7 +381,7 @@ final class OfflineModeManagerTests: XCTestCase {
         harness.manager.startMonitoring()
         XCTAssertEqual(harness.banner.enqueued.count, 1)
         
-        let updateCompletion = harness.network.updateUserCompletions.removeFirst()
+        guard let updateCompletion = expectDequeue(&harness.network.updateUserCompletions) else { return }
         updateCompletion(.successResponse, nil)
         XCTAssertFalse(harness.manager.hasDisplayedOfflineModeBanner)
         
@@ -378,11 +399,11 @@ final class OfflineModeManagerTests: XCTestCase {
         harness.manager.startMonitoring()
         XCTAssertEqual(harness.network.calls, [.updateUser])
         
-        let updateCompletion = harness.network.updateUserCompletions.removeFirst()
+        guard let updateCompletion = expectDequeue(&harness.network.updateUserCompletions) else { return }
         updateCompletion(.noResponse, nil)
-        
+
         XCTAssertEqual(harness.mainQueue.asyncAfterCalls.count, 1)
-        let scheduled = harness.mainQueue.asyncAfterCalls.removeFirst()
+        guard let scheduled = expectDequeue(&harness.mainQueue.asyncAfterCalls) else { return }
         XCTAssertEqual(scheduled.0, 0.2, accuracy: 0.0001)
         XCTAssertTrue(harness.manager.isSyncInProgress)
         
@@ -404,7 +425,7 @@ final class OfflineModeManagerTests: XCTestCase {
         
         harness.mainQueue.isMainThread = true
         harness.mainQueue.autoExecuteAsync = true
-        let execute = harness.mainQueue.asyncBlocks.removeFirst()
+        guard let execute = expectDequeue(&harness.mainQueue.asyncBlocks) else { return }
         execute()
         
         XCTAssertEqual(harness.network.calls.first, .updateUser)
@@ -452,7 +473,7 @@ final class OfflineModeManagerTests: XCTestCase {
         harness.manager.didGetNoResponse(type: .userRequestUpdate)
         harness.manager.startMonitoring()
         
-        let updateCompletion = harness.network.updateUserCompletions.removeFirst()
+        guard let updateCompletion = expectDequeue(&harness.network.updateUserCompletions) else { return }
         updateCompletion(.successResponse, nil)
         
         XCTAssertEqual(delegate.updates.count, 1)
@@ -476,7 +497,7 @@ final class OfflineModeManagerTests: XCTestCase {
         harness.manager.startMonitoring()
         
         XCTAssertEqual(harness.network.calls.first, .getDogManager)
-        let completion = harness.network.getDogManagerCompletions.removeFirst()
+        guard let completion = expectDequeue(&harness.network.getDogManagerCompletions) else { return }
         let fetchedManager = DogManager()
         completion(fetchedManager, .successResponse, nil)
         
@@ -505,10 +526,10 @@ final class OfflineModeManagerTests: XCTestCase {
         harness.manager.startMonitoring()
         XCTAssertEqual(harness.network.calls, [.deleteDog(dogUUID)])
         
-        let deleteCompletion = harness.network.deleteDogCompletions.removeFirst()
+        guard let deleteCompletion = expectDequeue(&harness.network.deleteDogCompletions) else { return }
         deleteCompletion(.successResponse, nil)
-        
-        XCTAssertTrue(harness.network.calls.count == 1)
+
+        XCTAssertEqual(harness.network.calls.count, 1)
         XCTAssertNil(harness.dogStore.dogManager?.findDog(dogUUID: dogUUID))
     }
     
@@ -526,7 +547,7 @@ final class OfflineModeManagerTests: XCTestCase {
         harness.manager.startMonitoring()
         
         XCTAssertEqual(harness.network.calls, [.deleteReminders(dogUUID, [uuidOne, uuidTwo])])
-        let completion = harness.network.deleteRemindersCompletions.removeFirst()
+        guard let completion = expectDequeue(&harness.network.deleteRemindersCompletions) else { return }
         completion(.successResponse, nil)
         harness.manager.startMonitoring()
         XCTAssertEqual(harness.network.calls, [.deleteReminders(dogUUID, [uuidOne, uuidTwo])])
@@ -549,7 +570,7 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertEqual(harness.network.calls.first, .deleteReminders(dogUUID, [reminderUUID]))
         XCTAssertFalse(harness.network.calls.contains(.getDogManager))
         
-        let completion = harness.network.deleteRemindersCompletions.removeFirst()
+        guard let completion = expectDequeue(&harness.network.deleteRemindersCompletions) else { return }
         completion(.successResponse, nil)
     }
     
@@ -586,7 +607,7 @@ final class OfflineModeManagerTests: XCTestCase {
             .deleteLogs(dogUUID, [firstLog.logUUID, secondLog.logUUID])
         )
         
-        let completion = harness.network.deleteLogsCompletions.removeFirst()
+        guard let completion = expectDequeue(&harness.network.deleteLogsCompletions) else { return }
         completion(.successResponse, nil)
         
         XCTAssertTrue(dog.logManager.dogLogs.isEmpty)
@@ -617,7 +638,7 @@ final class OfflineModeManagerTests: XCTestCase {
         
         harness.manager.startMonitoring()
         
-        let updateCompletion = harness.network.updateDogCompletions.removeFirst()
+        guard let updateCompletion = expectDequeue(&harness.network.updateDogCompletions) else { return }
         let serverDog = Dog(dogUUID: dogUUID)
         serverDog.dogId = dog.dogId
         updateCompletion(serverDog, .successResponse, nil)
@@ -673,27 +694,27 @@ final class OfflineModeManagerTests: XCTestCase {
         
         harness.manager.startMonitoring()
         
-        let updateDog = harness.network.updateDogCompletions.removeFirst()
+        guard let updateDog = expectDequeue(&harness.network.updateDogCompletions) else { return }
         updateDog(dog, .successResponse, nil)
-        
-        let createReminders = harness.network.createRemindersCompletions.removeFirst()
+
+        guard let createReminders = expectDequeue(&harness.network.createRemindersCompletions) else { return }
         createReminders([reminderCreate], .successResponse, nil)
-        let updateReminders = harness.network.updateRemindersCompletions.removeFirst()
+        guard let updateReminders = expectDequeue(&harness.network.updateRemindersCompletions) else { return }
         updateReminders([reminderUpdate], .successResponse, nil)
-        
-        let createTriggers = harness.network.createTriggersCompletions.removeFirst()
+
+        guard let createTriggers = expectDequeue(&harness.network.createTriggersCompletions) else { return }
         createTriggers([triggerCreate], .successResponse, nil)
-        let updateTriggers = harness.network.updateTriggersCompletions.removeFirst()
+        guard let updateTriggers = expectDequeue(&harness.network.updateTriggersCompletions) else { return }
         updateTriggers([triggerUpdate], .successResponse, nil)
-        
-        let createContacts = harness.network.createContactsCompletions.removeFirst()
+
+        guard let createContacts = expectDequeue(&harness.network.createContactsCompletions) else { return }
         createContacts([contactCreate], .successResponse, nil)
-        let updateContacts = harness.network.updateContactsCompletions.removeFirst()
+        guard let updateContacts = expectDequeue(&harness.network.updateContactsCompletions) else { return }
         updateContacts([contactUpdate], .successResponse, nil)
-        
-        let createLogs = harness.network.createLogsCompletions.removeFirst()
+
+        guard let createLogs = expectDequeue(&harness.network.createLogsCompletions) else { return }
         createLogs([logCreate], .successResponse, nil)
-        let updateLogs = harness.network.updateLogsCompletions.removeFirst()
+        guard let updateLogs = expectDequeue(&harness.network.updateLogsCompletions) else { return }
         updateLogs([logUpdate], .successResponse, nil)
         
         XCTAssertEqual(
@@ -731,7 +752,7 @@ final class OfflineModeManagerTests: XCTestCase {
 
         XCTAssertEqual(harness.network.calls.first, .createReminders(dog.dogUUID, [reminder.reminderUUID]))
 
-        let completion = harness.network.createRemindersCompletions.removeFirst()
+        guard let completion = expectDequeue(&harness.network.createRemindersCompletions) else { return }
         completion([], .successResponse, nil)
 
         XCTAssertEqual(delegate.updates.count, 0)
@@ -751,7 +772,7 @@ final class OfflineModeManagerTests: XCTestCase {
         harness.dogStore.dogManager = DogManager()
         harness.manager.startMonitoring()
         XCTAssertEqual(harness.network.calls, [.deleteReminders(dogUUID, [reminderUUID])])
-        let completion = harness.network.deleteRemindersCompletions.removeFirst()
+        guard let completion = expectDequeue(&harness.network.deleteRemindersCompletions) else { return }
         completion(.successResponse, nil)
         harness.manager.startMonitoring()
         XCTAssertEqual(harness.network.calls, [.deleteReminders(dogUUID, [reminderUUID])])
@@ -791,19 +812,19 @@ final class OfflineModeManagerTests: XCTestCase {
         
         harness.manager.startMonitoring()
         
-        let deleteDog = harness.network.deleteDogCompletions.removeFirst()
+        guard let deleteDog = expectDequeue(&harness.network.deleteDogCompletions) else { return }
         deleteDog(.successResponse, nil)
-        
-        let deleteReminders = harness.network.deleteRemindersCompletions.removeFirst()
+
+        guard let deleteReminders = expectDequeue(&harness.network.deleteRemindersCompletions) else { return }
         deleteReminders(.successResponse, nil)
-        
-        let deleteLogs = harness.network.deleteLogsCompletions.removeFirst()
+
+        guard let deleteLogs = expectDequeue(&harness.network.deleteLogsCompletions) else { return }
         deleteLogs(.successResponse, nil)
-        
-        let deleteTriggers = harness.network.deleteTriggersCompletions.removeFirst()
+
+        guard let deleteTriggers = expectDequeue(&harness.network.deleteTriggersCompletions) else { return }
         deleteTriggers(.successResponse, nil)
-        
-        let deleteContacts = harness.network.deleteContactsCompletions.removeFirst()
+
+        guard let deleteContacts = expectDequeue(&harness.network.deleteContactsCompletions) else { return }
         deleteContacts(.successResponse, nil)
         
         XCTAssertEqual(
