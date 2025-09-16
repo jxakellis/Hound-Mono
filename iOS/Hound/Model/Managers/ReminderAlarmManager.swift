@@ -13,6 +13,137 @@ protocol ReminderAlarmManagerDelegate: AnyObject {
     func didRemoveReminder(sender: Sender, dogUUID: UUID, reminderUUID: UUID)
 }
 
+protocol ReminderAlarmApplicationProviding {
+    var applicationState: UIApplication.State { get }
+}
+
+extension UIApplication: ReminderAlarmApplicationProviding {}
+
+protocol ReminderAlarmRequestPerforming {
+    typealias FetchCompletion = (Reminder?, ResponseStatusType, HoundError?) -> Void
+    typealias UpdateCompletion = ([Reminder], ResponseStatusType, HoundError?) -> Void
+    typealias DeleteCompletion = (ResponseStatusType, HoundError?) -> Void
+
+    @discardableResult func fetchReminder(
+        dogUUID: UUID,
+        reminder: Reminder,
+        completionHandler: @escaping FetchCompletion
+    ) -> Progress?
+
+    @discardableResult func updateReminders(
+        dogUUID: UUID,
+        reminders: [Reminder],
+        completionHandler: @escaping UpdateCompletion
+    ) -> Progress?
+
+    @discardableResult func deleteReminders(
+        dogUUID: UUID,
+        reminderUUIDs: [UUID],
+        completionHandler: @escaping DeleteCompletion
+    ) -> Progress?
+}
+
+struct ReminderAlarmRequestPerformer: ReminderAlarmRequestPerforming {
+    @discardableResult func fetchReminder(
+        dogUUID: UUID,
+        reminder: Reminder,
+        completionHandler: @escaping FetchCompletion
+    ) -> Progress? {
+        return RemindersRequest.get(
+            errorAlert: .automaticallyAlertForNone,
+            dogUUID: dogUUID,
+            reminder: reminder,
+            completionHandler: completionHandler
+        )
+    }
+
+    @discardableResult func updateReminders(
+        dogUUID: UUID,
+        reminders: [Reminder],
+        completionHandler: @escaping UpdateCompletion
+    ) -> Progress? {
+        return RemindersRequest.update(
+            errorAlert: .automaticallyAlertOnlyForFailure,
+            dogUUID: dogUUID,
+            dogReminders: reminders,
+            completionHandler: completionHandler
+        )
+    }
+
+    @discardableResult func deleteReminders(
+        dogUUID: UUID,
+        reminderUUIDs: [UUID],
+        completionHandler: @escaping DeleteCompletion
+    ) -> Progress? {
+        return RemindersRequest.delete(
+            errorAlert: .automaticallyAlertOnlyForFailure,
+            dogUUID: dogUUID,
+            reminderUUIDs: reminderUUIDs,
+            completionHandler: completionHandler
+        )
+    }
+}
+
+protocol ReminderAlarmPresentationManaging {
+    func enqueue(viewController: UIViewController, forceToFront: Bool)
+}
+
+struct ReminderAlarmPresenter: ReminderAlarmPresentationManaging {
+    func enqueue(viewController: UIViewController, forceToFront: Bool) {
+        PresentationManager.enqueueViewController(viewController, forceToFront: forceToFront)
+    }
+}
+
+protocol ReminderAlarmTimingManaging {
+    func didCompleteForReminderTimer(reminderUUID: UUID, type: ReminderTimingManager.ReminderTimerTypes)
+}
+
+struct ReminderAlarmTimingManagerAdapter: ReminderAlarmTimingManaging {
+    func didCompleteForReminderTimer(reminderUUID: UUID, type: ReminderTimingManager.ReminderTimerTypes) {
+        ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: type)
+    }
+}
+
+protocol ReminderAlarmBonusInforming {
+    func requestSurveyAppExperienceIfNeeded()
+}
+
+struct ReminderAlarmBonusInformationManagerAdapter: ReminderAlarmBonusInforming {
+    func requestSurveyAppExperienceIfNeeded() {
+        ShowBonusInformationManager.requestSurveyAppExperienceIfNeeded()
+    }
+}
+
+protocol ReminderAlarmDateProviding {
+    var currentDate: Date { get }
+}
+
+struct ReminderAlarmDateProvider: ReminderAlarmDateProviding {
+    var currentDate: Date {
+        return Date()
+    }
+}
+
+protocol ReminderAlarmSnoozeProviding {
+    var snoozeLength: Double { get }
+}
+
+struct ReminderAlarmSnoozeProvider: ReminderAlarmSnoozeProviding {
+    var snoozeLength: Double {
+        return UserConfiguration.snoozeLength
+    }
+}
+
+protocol ReminderAlarmMainQueueScheduling {
+    func schedule(after interval: TimeInterval, execute: @escaping () -> Void)
+}
+
+struct ReminderAlarmMainQueueScheduler: ReminderAlarmMainQueueScheduling {
+    func schedule(after interval: TimeInterval, execute: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + interval, execute: execute)
+    }
+}
+
 final class ReminderAlarmManager: HoundManagerProtocol {
     private class AlarmQueueItem {
         private(set) var dogName: String
@@ -37,7 +168,44 @@ final class ReminderAlarmManager: HoundManagerProtocol {
     /// If the globalPresenter is not loaded, indicating that the app is in the background, we store all willCreateAndShowReminderAlarm calls in this alarmQueue. This ensures that once the app is opened, the alarm queue is executed so that it refreshes the most current information from the server.
     private var alarmQueue: [AlarmQueueItem] = []
 
-    private init() {}
+    private let application: ReminderAlarmApplicationProviding
+    private let requestPerformer: ReminderAlarmRequestPerforming
+    private let presentationManager: ReminderAlarmPresentationManaging
+    private let timingManager: ReminderAlarmTimingManaging
+    private let bonusInformationManager: ReminderAlarmBonusInforming
+    private let dateProvider: ReminderAlarmDateProviding
+    private let snoozeProvider: ReminderAlarmSnoozeProviding
+    private let scheduler: ReminderAlarmMainQueueScheduling
+
+    var queuedAlarmCount: Int {
+        return alarmQueue.count
+    }
+
+    func isAlarmQueued(dogUUID: UUID, reminderUUID: UUID) -> Bool {
+        return alarmQueue.contains { item in
+            item.dogUUID == dogUUID && item.reminder.reminderUUID == reminderUUID
+        }
+    }
+
+    init(
+        application: ReminderAlarmApplicationProviding = UIApplication.shared,
+        requestPerformer: ReminderAlarmRequestPerforming = ReminderAlarmRequestPerformer(),
+        presentationManager: ReminderAlarmPresentationManaging = ReminderAlarmPresenter(),
+        timingManager: ReminderAlarmTimingManaging = ReminderAlarmTimingManagerAdapter(),
+        bonusInformationManager: ReminderAlarmBonusInforming = ReminderAlarmBonusInformationManagerAdapter(),
+        dateProvider: ReminderAlarmDateProviding = ReminderAlarmDateProvider(),
+        snoozeProvider: ReminderAlarmSnoozeProviding = ReminderAlarmSnoozeProvider(),
+        scheduler: ReminderAlarmMainQueueScheduling = ReminderAlarmMainQueueScheduler()
+    ) {
+        self.application = application
+        self.requestPerformer = requestPerformer
+        self.presentationManager = presentationManager
+        self.timingManager = timingManager
+        self.bonusInformationManager = bonusInformationManager
+        self.dateProvider = dateProvider
+        self.snoozeProvider = snoozeProvider
+        self.scheduler = scheduler
+    }
 
     /// Removes any queued alarms matching the provided dog and reminder UUIDs.
     ///
@@ -53,7 +221,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
     /// Creates HoundAlarmAlertController to show the user about their alarm going off. We query the server with the information provided first to make sure it is up to date.
     func willCreateAndShowReminderAlarm(dogName: String, dogUUID: UUID, reminder reminderToGet: Reminder) {
         // If the app is in the background, add the willCreateAndShowReminderAlarm to the queue. Once the app is brought to the foreground, executes synchronizeReminderAlarmQueueIfNeeded to attempt to reshow all of these alarms. This ensures that when the alarms are presented, the app is open. Otherwise, we could refresh the information for an alarm and present it, only for it to sit in the background for an hour while the app is closed, making the alarm outdated.
-        guard UIApplication.shared.applicationState != .background else {
+        guard application.applicationState != .background else {
             // make sure we don't have multiple of the same alarm in the alarm queue
             alarmQueue.removeAll { item in
                 item.dogUUID == dogUUID && item.reminder.reminderUUID == reminderToGet.reminderUUID
@@ -62,25 +230,25 @@ final class ReminderAlarmManager: HoundManagerProtocol {
             return
         }
         // before presenting alarm, make sure we are up to date locally
-        RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminderToGet) { [weak self] fetchedReminder, responseStatus, _ in
+        requestPerformer.fetchReminder(dogUUID: dogUUID, reminder: reminderToGet) { [weak self] fetchedReminder, responseStatus, _ in
             guard let self else { return }
             guard responseStatus != .failureResponse else {
-                ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: reminderToGet.reminderUUID, type: .alarmTimer)
+                self.timingManager.didCompleteForReminderTimer(reminderUUID: reminderToGet.reminderUUID, type: .alarmTimer)
                 return
             }
 
             guard let fetchedReminder = fetchedReminder else {
-                ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: reminderToGet.reminderUUID, type: .alarmTimer)
+                self.timingManager.didCompleteForReminderTimer(reminderUUID: reminderToGet.reminderUUID, type: .alarmTimer)
                 self.delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminderUUID: reminderToGet.reminderUUID)
                 return
             }
 
-            guard let reminderExecutionDate = fetchedReminder.reminderExecutionDate, Date().distance(to: reminderExecutionDate) < 0 else {
+            guard let reminderExecutionDate = fetchedReminder.reminderExecutionDate, self.dateProvider.currentDate.distance(to: reminderExecutionDate) < 0 else {
                 // We were able to retrieve the reminder and something was wrong with it. Something was disabled, the reminder was pushed back to the future, or it simply just has invalid timing components.
 
                 // MARK: IMPORTANT - Do not try to refresh DogManager as that can (and does) cause an infinite loop. The reminder can exist but for some reason have invalid data leading to a nil executionDate. If we refresh the DogManager, we could retrieve the same invalid reminder data which leads back to this statement (and thus starts the infinite loop)
 
-                ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: fetchedReminder.reminderUUID, type: .alarmTimer)
+                self.timingManager.didCompleteForReminderTimer(reminderUUID: fetchedReminder.reminderUUID, type: .alarmTimer)
                 self.delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: fetchedReminder)
                 return
             }
@@ -109,7 +277,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
                     // all of these should be of the same dog and the same action type/custom name
                     for alarmReminder in ([alertController.originalReminder] + alertController.absorbedReminders) {
                         self.userSelectedPrepareToLogAlarm(dogUUID: dogUUID, reminder: alarmReminder)
-                        ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
+                        self.timingManager.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
                     }
 
                     if let dogManager = LocalConfiguration.globalDogManager,
@@ -118,13 +286,14 @@ final class ReminderAlarmManager: HoundManagerProtocol {
                         vc.setup(delegate: mainTBC, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
                         // there could be multiple reminders smashed into this alarmAlertController, so just take the first one
                         vc.prefill(reminderUUID: alertController.originalReminder.reminderUUID, dogUUID: dogUUID, logActionType: logActionType, logStartDate: Date())
-                        PresentationManager.enqueueViewController(vc, forceToFront: true)
+                        self.presentationManager.enqueue(viewController: vc, forceToFront: true)
                     }
                 }
             }
 
+            let snoozeLength = snoozeProvider.snoozeLength
             let snoozeAlertAction = HoundAlertController.Action(
-                title: "Snooze for \(UserConfiguration.snoozeLength.readable(capitalizeWords: false, abbreviationLevel: .short))",
+                title: "Snooze for \(snoozeLength.readable(capitalizeWords: false, abbreviationLevel: .short))",
                 style: .default
             ) { _ in
                 var alertController = alarmAlertController
@@ -137,10 +306,10 @@ final class ReminderAlarmManager: HoundManagerProtocol {
 
                 for alarmReminder in ([alertController.originalReminder] + alertController.absorbedReminders) {
                     self.userSelectedSnoozeAlarm(dogUUID: dogUUID, reminder: alarmReminder)
-                    ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
+                    self.timingManager.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
                 }
 
-                ShowBonusInformationManager.requestSurveyAppExperienceIfNeeded()
+                self.bonusInformationManager.requestSurveyAppExperienceIfNeeded()
             }
 
             let dismissAlertAction = HoundAlertController.Action(
@@ -157,10 +326,10 @@ final class ReminderAlarmManager: HoundManagerProtocol {
 
                 for alarmReminder in ([alertController.originalReminder] + alertController.absorbedReminders) {
                     self.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: alarmReminder)
-                    ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
+                    self.timingManager.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
                 }
 
-                ShowBonusInformationManager.requestSurveyAppExperienceIfNeeded()
+                self.bonusInformationManager.requestSurveyAppExperienceIfNeeded()
             }
 
             logAlertActions.forEach { logAlertAction in
@@ -172,14 +341,14 @@ final class ReminderAlarmManager: HoundManagerProtocol {
 
             self.delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: fetchedReminder)
 
-            PresentationManager.enqueueViewController(alarmAlertController)
+            self.presentationManager.enqueue(viewController: alarmAlertController, forceToFront: false)
         }
     }
     
     /// Once the app is brought back into the foreground, meaning the alarms in the alarm queue can be presented, call this function to iterate through and present any alarms in the alarm queue
     func synchronizeReminderAlarmQueueIfNeeded() {
         // Only attempt to show the alarms if the app isn't in the background
-        guard UIApplication.shared.applicationState != .background else { return }
+        guard application.applicationState != .background else { return }
         
         let copiedAlarmQueue = alarmQueue
         alarmQueue = []
@@ -189,7 +358,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
             // First alarm (at front of queue... should come first): execute queries right now
             // Second alarm: execute queries after 25 ms to help ensure it comes second
             // Thirds alarm: execute queries after 50 ms to help ensure it comes third
-            DispatchQueue.main.asyncAfter(deadline: .now() + (0.05 * Double(index))) {
+            scheduler.schedule(after: 0.05 * Double(index)) {
                 self.willCreateAndShowReminderAlarm(dogName: alarmQueueItem.dogName, dogUUID: alarmQueueItem.dogUUID, reminder: alarmQueueItem.reminder)
             }
         }
@@ -199,14 +368,14 @@ final class ReminderAlarmManager: HoundManagerProtocol {
     func userSelectedSnoozeAlarm(dogUUID: UUID, reminder reminderToUpdate: Reminder) {
         removeFromAlarmQueue(dogUUID: dogUUID, reminderUUID: reminderToUpdate.reminderUUID)
         reminderToUpdate.resetForNextAlarm()
-        reminderToUpdate.snoozeComponents.changeExecutionInterval(UserConfiguration.snoozeLength)
-        
+        reminderToUpdate.snoozeComponents.changeExecutionInterval(snoozeProvider.snoozeLength)
+
         // make request to the server, if successful then we persist the data. If there is an error, then we discard to data to keep client and server in sync (as server wasn't able to update)
-        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
+        requestPerformer.updateReminders(dogUUID: dogUUID, reminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
             guard responseStatus != .failureResponse, let updatedReminder = updatedReminders.first else {
                 return
             }
-            
+
             self.delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: updatedReminder)
         }
     }
@@ -217,11 +386,11 @@ final class ReminderAlarmManager: HoundManagerProtocol {
         // special case. Once a oneTime reminder executes, it must be delete. Therefore there are special server queries.
         if reminderToUpdate.reminderType == .oneTime {
             // just make request to delete reminder for oneTime remidner
-            RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminderToUpdate.reminderUUID]) { responseStatus, _ in
+            requestPerformer.deleteReminders(dogUUID: dogUUID, reminderUUIDs: [reminderToUpdate.reminderUUID]) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
                     return
                 }
-                
+
                 self.delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminderUUID: reminderToUpdate.reminderUUID)
             }
         }
@@ -229,13 +398,13 @@ final class ReminderAlarmManager: HoundManagerProtocol {
         else {
             // the reminder just executed an alarm/alert, so we want to reset its stuff
             reminderToUpdate.resetForNextAlarm()
-            
+
             // make request to the server, if successful then we persist the data. If there is an error, then we discard to data to keep client and server in sync (as server wasn't able to update)
-            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
+            requestPerformer.updateReminders(dogUUID: dogUUID, reminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
                 guard responseStatus != .failureResponse, let updatedReminder = updatedReminders.first else {
                     return
                 }
-                
+
                 self.delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: updatedReminder)
             }
         }
@@ -246,21 +415,21 @@ final class ReminderAlarmManager: HoundManagerProtocol {
     func userSelectedPrepareToLogAlarm(dogUUID: UUID, reminder reminderToUpdate: Reminder) {
         removeFromAlarmQueue(dogUUID: dogUUID, reminderUUID: reminderToUpdate.reminderUUID)
         if reminderToUpdate.reminderType == .oneTime {
-            RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminderToUpdate.reminderUUID]) { responseStatus, _ in
+            requestPerformer.deleteReminders(dogUUID: dogUUID, reminderUUIDs: [reminderToUpdate.reminderUUID]) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
                     return
                 }
-                
+
                 self.delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminderUUID: reminderToUpdate.reminderUUID)
             }
         }
         else {
             reminderToUpdate.resetForNextAlarm()
-            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
+            requestPerformer.updateReminders(dogUUID: dogUUID, reminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
                 guard responseStatus != .failureResponse, let updatedReminder = updatedReminders.first else {
                     return
                 }
-                
+
                 self.delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: updatedReminder)
             }
         }
