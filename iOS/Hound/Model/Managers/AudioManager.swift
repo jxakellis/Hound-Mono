@@ -13,6 +13,11 @@ import UIKit
 
 final class AudioManager: HoundManagerProtocol {
 
+    enum Constant {
+        static let workerQueueLabel = "com.hound.audio-manager.worker"
+        static let vibrationRepeatDelay: TimeInterval = 1.0
+    }
+
     // MARK: - HoundManagerProtocol
 
     func initialize() {}
@@ -21,6 +26,7 @@ final class AudioManager: HoundManagerProtocol {
 
     private var sharedPlayer: AVAudioPlayer?
     private var shouldVibrate = false
+    private let workerQueue = DispatchQueue(label: Constant.workerQueueLabel, qos: .userInitiated)
 
     private init() {}
 
@@ -29,10 +35,10 @@ final class AudioManager: HoundManagerProtocol {
     }
 
     private func playSound(named name: String, volume: Float, mixWithOthers: Bool, numberOfLoops: Int) {
-        DispatchQueue.global().async {
+        workerQueue.async {
             guard let url = Bundle.main.url(forResource: name, withExtension: "mp3") else { return }
             do {
-                self.stopAudio()
+                self.stopAudioLocked()
                 self.sharedPlayer = try AVAudioPlayer(contentsOf: url)
                 self.sharedPlayer?.numberOfLoops = numberOfLoops
                 self.sharedPlayer?.volume = volume
@@ -54,10 +60,14 @@ final class AudioManager: HoundManagerProtocol {
     }
 
     func stopAudio() {
-        DispatchQueue.global().async {
-            self.shouldVibrate = false
-            self.sharedPlayer?.stop()
+        workerQueue.async {
+            self.stopAudioLocked()
         }
+    }
+
+    private func stopAudioLocked() {
+        shouldVibrate = false
+        sharedPlayer?.stop()
     }
 
     // MARK: - Silent Audio
@@ -75,7 +85,7 @@ final class AudioManager: HoundManagerProtocol {
         func loopVibrate() {
             guard shouldVibrate else { return }
             AudioServicesPlayAlertSoundWithCompletion(SystemSoundID(kSystemSoundID_Vibrate)) {
-                DispatchQueue.global().asyncAfter(deadline: .now() + 1.0, execute: loopVibrate)
+                workerQueue.asyncAfter(deadline: .now() + Constant.vibrationRepeatDelay, execute: loopVibrate)
             }
         }
         loopVibrate()

@@ -11,13 +11,17 @@ import Network
 
 final class NetworkManager: NSObject, HoundManagerProtocol {
 
+    enum Constant {
+        static let monitorQueueLabel = "com.hound.network-manager.monitor"
+    }
+
     // MARK: - HoundManagerProtocol
 
     func initialize() {}
-    
+
     @objc static let shared = NetworkManager()
 
-    private let queue = DispatchQueue.global()
+    private let monitorQueue = DispatchQueue(label: Constant.monitorQueueLabel, qos: .userInitiated)
     private let monitor: NWPathMonitor
 
     @objc private(set) dynamic var isConnected: Bool = false
@@ -33,6 +37,6 @@ final class NetworkManager: NSObject, HoundManagerProtocol {
             hasDeterminedConnectivity = true
             isConnected = path.status == .satisfied
         }
-        monitor.start(queue: queue)
+        monitor.start(queue: monitorQueue)
     }
 }
