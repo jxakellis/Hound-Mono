@@ -10,6 +10,6 @@ import Foundation
 extension Constant.Visual {
     public enum InfoBubble {
         /// Delay between presenting an info bubble trigger and showing the bubble.
-        public static let showDelay: TimeInterval = 0.4
+        public static let showDelay: TimeInterval = 0.275
     }
 }
