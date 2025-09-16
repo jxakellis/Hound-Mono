@@ -1,11 +1,10 @@
 //
-//  DogIconStorageStub.swift
+//  DogIconManagerTests.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/15/25.
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
-
 
 @testable import Hound
 import UIKit

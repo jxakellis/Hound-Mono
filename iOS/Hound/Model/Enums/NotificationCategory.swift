@@ -1,5 +1,5 @@
 //
-//  Untitled.swift
+//  NotificationCategory.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/2/25.
