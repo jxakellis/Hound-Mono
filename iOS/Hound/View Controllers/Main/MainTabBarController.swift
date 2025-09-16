@@ -8,8 +8,7 @@
 
 import UIKit
 
-// UI VERIFIED 6/24/25
-final class MainTabBarController: HoundTabBarController,
+class MainTabBarController: HoundTabBarController,
                                   ReminderTimingManagerDelegate,
                                   LogsAddLogDelegate,
                                   RemindersIntroductionVCDelegate,

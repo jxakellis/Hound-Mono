@@ -10,6 +10,10 @@ import UIKit
 
 final class AppRefreshManager: HoundManagerProtocol {
 
+    enum Default {
+        static let pendingOfflineRetryDelay: TimeInterval = 1.0
+    }
+
     // MARK: - HoundManagerProtocol
 
     func initialize() {}
@@ -20,6 +24,13 @@ final class AppRefreshManager: HoundManagerProtocol {
 
     private var shouldRefreshDogManager: Bool = false
     private var shouldRefreshFamily: Bool = false
+    private var pendingDogManagerRetry: DispatchWorkItem?
+
+    // MARK: - Test Hooks
+
+    var fetchDogManagerOverride: ((DogManager, @escaping (DogManager?) -> Void) -> Void)?
+    var applicationStateOverride: UIApplication.State?
+    var pendingOfflineRetryDelayOverride: TimeInterval?
 
     func requestDogManagerRefresh() {
         shouldRefreshDogManager = true
@@ -67,16 +78,24 @@ final class AppRefreshManager: HoundManagerProtocol {
                                           dogManager: DogManager? = MainTabBarController.mainTabBarController?.dogManager) {
         DispatchQueue.main.async {
             guard self.shouldRefreshDogManager else { return }
-            guard UIApplication.shared.applicationState != .background else { return }
+
+            let applicationState = self.applicationStateOverride ?? UIApplication.shared.applicationState
+            guard applicationState != .background else { return }
+
             guard let mainTBC = mainTabBarController,
                   let dogManager = dogManager,
                   mainTBC.viewIfLoaded?.window != nil else {
                 return
             }
-            DogsRequest.get(
-                errorAlert: .automaticallyAlertForNone,
-                dogManager: dogManager
-            ) { fetchedDogManager, _, _ in
+
+            guard OfflineModeManager.shared.hasActiveOrPendingSync == false else {
+                self.scheduleDogManagerRetry(mainTabBarController: mainTBC, dogManager: dogManager)
+                return
+            }
+
+            self.fetchDogManager(dogManager: dogManager) { fetchedDogManager in
+                self.pendingDogManagerRetry?.cancel()
+                self.pendingDogManagerRetry = nil
                 self.shouldRefreshDogManager = false
                 guard let fetchedDogManager = fetchedDogManager else { return }
                 mainTBC.setDogManager(
@@ -98,5 +117,40 @@ final class AppRefreshManager: HoundManagerProtocol {
                 self.shouldRefreshFamily = false
             }
         }
+    }
+}
+
+private extension AppRefreshManager {
+    func fetchDogManager(dogManager: DogManager, completion: @escaping (DogManager?) -> Void) {
+        if let override = fetchDogManagerOverride {
+            override(dogManager, completion)
+            return
+        }
+
+        DogsRequest.get(
+            errorAlert: .automaticallyAlertForNone,
+            dogManager: dogManager
+        ) { fetchedDogManager, _, _ in
+            completion(fetchedDogManager)
+        }
+    }
+
+    func scheduleDogManagerRetry(mainTabBarController: MainTabBarController, dogManager: DogManager) {
+        pendingDogManagerRetry?.cancel()
+
+        let delay = pendingOfflineRetryDelayOverride ?? Default.pendingOfflineRetryDelay
+        let workItem = DispatchWorkItem { [weak self, weak mainTabBarController, weak dogManager] in
+            guard let self else { return }
+            guard let mainTabBarController = mainTabBarController,
+                  let dogManager = dogManager else {
+                return
+            }
+            self.attemptDogManagerRefresh(
+                mainTabBarController: mainTabBarController,
+                dogManager: dogManager
+            )
+        }
+        pendingDogManagerRetry = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: workItem)
     }
 }

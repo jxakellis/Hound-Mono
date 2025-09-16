@@ -133,6 +133,11 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     /// Sends updates when OfflineModeManager syncs any dog, reminder, or log objects
     weak var delegate: OfflineModeManagerDelegate?
 
+    /// Returns true when OfflineModeManager either has active sync work or pending work awaiting execution.
+    var hasActiveOrPendingSync: Bool {
+        return isSyncInProgress || isSyncNeeded
+    }
+
     // MARK: - Main
 
     init(

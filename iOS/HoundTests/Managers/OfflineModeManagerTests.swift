@@ -8,6 +8,7 @@
 
 @testable import Hound
 import Foundation
+import UIKit
 import XCTest
 
 private final class OfflineModeNetworkStub: OfflineModeNetworking {
@@ -269,6 +270,15 @@ private final class OfflineModeDelegateStub: OfflineModeManagerDelegate {
     }
 }
 
+private final class MainTabBarControllerStub: MainTabBarController {
+    private(set) var updates: [DogManager] = []
+
+    override func setDogManager(sender _: Sender, dogManager: DogManager) {
+        updates.append(dogManager)
+        self.dogManager = dogManager
+    }
+}
+
 private extension Array {
     mutating func dequeueFirstElement() -> Element? {
         guard isEmpty == false else { return nil }
@@ -451,7 +461,7 @@ final class OfflineModeManagerTests: XCTestCase {
     func testStartMonitoringDoesNotRestartWhileSyncing() {
         let harness = OfflineModeTestHarness()
         harness.dogStore.dogManager = DogManager()
-        
+
         harness.manager.didGetNoResponse(type: .userRequestUpdate)
         harness.manager.startMonitoring()
         
@@ -462,6 +472,133 @@ final class OfflineModeManagerTests: XCTestCase {
         
         XCTAssertEqual(harness.appReady.invocations.count, 1)
         XCTAssertEqual(harness.network.calls, [.updateUser])
+    }
+
+    func testHasActiveOrPendingSyncReflectsState() {
+        let harness = OfflineModeTestHarness()
+        harness.dogStore.dogManager = DogManager()
+
+        XCTAssertFalse(harness.manager.hasActiveOrPendingSync)
+
+        harness.manager.didGetNoResponse(type: .userRequestUpdate)
+        XCTAssertTrue(harness.manager.hasActiveOrPendingSync)
+
+        harness.manager.startMonitoring()
+        guard let updateCompletion = expectDequeue(&harness.network.updateUserCompletions) else { return }
+        updateCompletion(.successResponse, nil)
+
+        XCTAssertFalse(harness.manager.hasActiveOrPendingSync)
+    }
+
+    func testQueuedAppReadySyncProcessesAllObjects() {
+        let harness = OfflineModeTestHarness()
+        harness.appReady.shouldAutoExecute = false
+
+        let dogManager = DogManager()
+        let dog = Dog(dogId: 7)
+        dog.changeDogName(dogName: "Scout")
+        dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
+
+        let contact = DogContact()
+        contact.contactName = "Vet"
+        contact.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
+        dog.contactManager.addContacts(contacts: [contact])
+
+        dogManager.addDog(dog: dog)
+        harness.dogStore.dogManager = dogManager
+
+        harness.manager.didGetNoResponse(type: .userRequestUpdate)
+        harness.manager.startMonitoring()
+
+        XCTAssertEqual(harness.appReady.invocations.count, 1)
+        XCTAssertTrue(harness.network.calls.isEmpty)
+
+        harness.appReady.invocations.first?.task()
+
+        XCTAssertEqual(harness.network.calls.first, .updateUser)
+
+        guard let updateUser = expectDequeue(&harness.network.updateUserCompletions) else { return }
+        updateUser(.successResponse, nil)
+
+        XCTAssertEqual(harness.network.calls[1], .updateDog(dog.dogUUID))
+        guard let updateDog = expectDequeue(&harness.network.updateDogCompletions) else { return }
+        updateDog(dog, .successResponse, nil)
+
+        XCTAssertEqual(harness.network.calls[2], .createContacts(dog.dogUUID, [contact.contactUUID]))
+        guard let createContacts = expectDequeue(&harness.network.createContactsCompletions) else { return }
+        createContacts([contact], .successResponse, nil)
+
+        XCTAssertFalse(dog.offlineModeComponents.needsSyncedWithHoundServer)
+        XCTAssertFalse(contact.offlineModeComponents.needsSyncedWithHoundServer)
+    }
+
+    func testAppRefreshDefersUntilOfflineSyncCompletes() {
+        let harness = OfflineModeTestHarness()
+
+        let dogManager: DogManager
+        if let existing = harness.dogStore.dogManager {
+            dogManager = existing
+        }
+        else {
+            let manager = DogManager()
+            harness.dogStore.dogManager = manager
+            dogManager = manager
+        }
+
+        let dog = Dog(dogId: 42)
+        dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
+        dogManager.addDog(dog: dog)
+
+        let previousShared = OfflineModeManager.shared
+        OfflineModeManager.shared = harness.manager
+
+        let mainTabBarController = MainTabBarControllerStub()
+        mainTabBarController.dogManager = dogManager
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = mainTabBarController
+        window.makeKeyAndVisible()
+
+        let originalController = MainTabBarController.mainTabBarController
+        MainTabBarController.mainTabBarController = mainTabBarController
+
+        let appRefresh = AppRefreshManager.shared
+        appRefresh.fetchDogManagerOverride = { _, _ in
+            XCTFail("Fetch should be deferred while offline sync is pending")
+        }
+        appRefresh.applicationStateOverride = .active
+        appRefresh.pendingOfflineRetryDelayOverride = 0.05
+
+        defer {
+            window.isHidden = true
+            MainTabBarController.mainTabBarController = originalController
+            OfflineModeManager.shared = previousShared
+            appRefresh.fetchDogManagerOverride = nil
+            appRefresh.applicationStateOverride = nil
+            appRefresh.pendingOfflineRetryDelayOverride = nil
+        }
+
+        appRefresh.requestDogManagerRefresh()
+
+        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+        XCTAssertEqual(mainTabBarController.updates.count, 0)
+        XCTAssertTrue(OfflineModeManager.shared.hasActiveOrPendingSync)
+
+        let fetchExpectation = expectation(description: "Fetch executes after offline sync clears")
+        var fetchCount = 0
+        appRefresh.fetchDogManagerOverride = { _, completion in
+            fetchCount += 1
+            completion(DogManager())
+            fetchExpectation.fulfill()
+        }
+
+        dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: nil)
+        XCTAssertFalse(OfflineModeManager.shared.hasActiveOrPendingSync)
+
+        wait(for: [fetchExpectation], timeout: 1.0)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+
+        XCTAssertEqual(fetchCount, 1)
+        XCTAssertEqual(mainTabBarController.updates.count, 1)
     }
     
     func testSyncCompletionNotifiesDelegateWithStoredManager() {
