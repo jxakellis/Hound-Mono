@@ -19,7 +19,7 @@ extension Constant {
         }()
         
         /// True if the server we are contacting is our Ubuntu AWS instance, false if we are local hosting off personal computer
-        public static let isProductionAWSServer: Bool = {
+        public static let isProductionServer: Bool = {
 #if DEBUG
             // Return true to connect to AWS EC2 instance
             // Return false to connect to local
@@ -42,13 +42,13 @@ extension Constant {
         }()
         
         /// All Hound servers, development or producton, support HTTPS only
-        private static let urlScheme: String = isProductionAWSServer ? "https://" : "http://"
+        private static let urlScheme: String = isProductionServer ? "https://" : "http://"
         /// The production server is attached to a real domain name, whereas our development server is off the local network
         private static let urlDomainName: String = {
-            if isProductionAWSServer, isProductionDatabase {
+            if isProductionServer, isProductionDatabase {
                 return "api.houndorganizer.com"
             }
-            else if isProductionAWSServer, !isProductionDatabase {
+            else if isProductionServer, !isProductionDatabase {
                 return "development.houndorganizer.com"
             }
             else {

@@ -22,12 +22,12 @@ HOUND ALERT CONTROLLER ANIMATION
 GLOBAL TYPES DEFAULT ARRAY VALUES AND CACHING
 DEV TOOLS WARNING
 NEW ERROR CONSTANT PARSING
+BUNCH OF NEW TESTS
 
 # TEST
 
 - LIVE ACTIVITIES
     - time zones (they start to act funky, but thats maybe only on the simulator device and not real)
-    - if Hound is killed, does the live activity stop? and if it doesn't, does that mean we need to persist the live activity information for when app is launched again?
     - see if dynamic island works right
 - LOGSADDLOGVC
     - change time zone a few times

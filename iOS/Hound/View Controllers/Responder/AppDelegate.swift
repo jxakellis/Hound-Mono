@@ -27,7 +27,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         HoundLogger.general.debug(
             "\n-----Development Constants-----" +
                 "\n isProductionEnvironment: \(Constant.Development.isProductionEnvironment)" +
-                "\n isProductionAWSServer: \(Constant.Development.isProductionAWSServer)" +
+                "\n isProductionServer: \(Constant.Development.isProductionServer)" +
                 "\n isProductionDatabase: \(Constant.Development.isProductionDatabase)" +
                 "\n url: \(Constant.Development.url)" +
                 "\n minuteInterval: \(Constant.Development.minuteInterval)" +
