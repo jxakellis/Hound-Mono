@@ -28,6 +28,7 @@ struct HoundLiveActivity: Widget {
             .padding()
             .modifier(ActivityStylingModifier())
         } dynamicIsland: { context in
+            // TODO dynamicIsland needs work. the hound paw is too big and gets cut off. I can't see the dogName or start date. I can see the timer but no end button. its really with but with like no content
             // ===== Dynamic Island =====
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {

@@ -52,7 +52,7 @@ final class InfoBubbleManager: HoundManagerProtocol {
             case .logsCreateDog:
                 return "Tap here to open Dogs and create your first dog!"
             case .liveActivity:
-                return "Tap here to track your log in real time (even when Hound is closed!)"
+                return "Tap here to track your log in real time (even when Hound is closed)!"
             }
         }
         
