@@ -40,6 +40,125 @@ private enum InterfaceStyleOption: CaseIterable {
     }
 }
 
+/// Handles tracking of the appearance preferences that require a reload before persisting changes.
+private struct ReloadRequiringSettingsCoordinator {
+    struct Snapshot {
+        var is24Hour: Bool
+        var usesDeviceTimeZone: Bool
+        var userTimeZone: TimeZone?
+    }
+
+    struct FinalState {
+        let is24HourTime: Bool
+        let usesDeviceTimeZone: Bool
+        let userTimeZone: TimeZone
+        let requestBody: JSONRequestBody
+    }
+
+    private var baseline: Snapshot
+    private let deviceTimeZone: TimeZone
+
+    private var pendingIs24Hour: Bool?
+    private var pendingUsesDeviceTimeZone: Bool?
+    private var pendingUserTimeZone: TimeZone?
+
+    init(initialIs24Hour: Bool, initialUsesDeviceTimeZone: Bool, initialUserTimeZone: TimeZone?, deviceTimeZone: TimeZone) {
+        baseline = Snapshot(
+            is24Hour: initialIs24Hour,
+            usesDeviceTimeZone: initialUsesDeviceTimeZone,
+            userTimeZone: initialUserTimeZone
+        )
+        self.deviceTimeZone = deviceTimeZone
+    }
+
+    var hasPendingChanges: Bool {
+        return resolvedIs24Hour != baseline.is24Hour
+            || resolvedUsesDeviceTimeZone != baseline.usesDeviceTimeZone
+            || storedUserTimeZone.identifier != baselineStoredTimeZoneIdentifier
+    }
+
+    var resolvedIs24Hour: Bool {
+        pendingIs24Hour ?? baseline.is24Hour
+    }
+
+    var resolvedUsesDeviceTimeZone: Bool {
+        pendingUsesDeviceTimeZone ?? baseline.usesDeviceTimeZone
+    }
+
+    private var resolvedUserTimeZone: TimeZone? {
+        pendingUserTimeZone ?? baseline.userTimeZone
+    }
+
+    var storedUserTimeZone: TimeZone {
+        resolvedUserTimeZone ?? deviceTimeZone
+    }
+
+    var displayTimeZone: TimeZone {
+        resolvedUsesDeviceTimeZone ? deviceTimeZone : storedUserTimeZone
+    }
+
+    var baselineSnapshot: Snapshot {
+        baseline
+    }
+
+    mutating func updateIs24Hour(_ newValue: Bool) {
+        pendingIs24Hour = (newValue == baseline.is24Hour) ? nil : newValue
+    }
+
+    mutating func updateUsesDeviceTimeZone(_ newValue: Bool) {
+        pendingUsesDeviceTimeZone = (newValue == baseline.usesDeviceTimeZone) ? nil : newValue
+    }
+
+    mutating func updateUserTimeZone(_ newValue: TimeZone) {
+        pendingUserTimeZone = (newValue.identifier == baselineStoredTimeZoneIdentifier) ? nil : newValue
+    }
+
+    mutating func resetPendingChanges() {
+        pendingIs24Hour = nil
+        pendingUsesDeviceTimeZone = nil
+        pendingUserTimeZone = nil
+    }
+
+    mutating func applyCommittedValues() {
+        baseline.is24Hour = resolvedIs24Hour
+        baseline.usesDeviceTimeZone = resolvedUsesDeviceTimeZone
+        baseline.userTimeZone = storedUserTimeZone
+        resetPendingChanges()
+    }
+
+    func makeFinalState() -> FinalState? {
+        guard hasPendingChanges else { return nil }
+
+        var body: JSONRequestBody = [:]
+
+        if resolvedIs24Hour != baseline.is24Hour {
+            body[Constant.Key.userConfigurationIs24HourTime.rawValue] = .bool(resolvedIs24Hour)
+        }
+
+        if resolvedUsesDeviceTimeZone != baseline.usesDeviceTimeZone {
+            body[Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue] = .bool(resolvedUsesDeviceTimeZone)
+            body[Constant.Key.userConfigurationDeviceTimeZone.rawValue] = .string(deviceTimeZone.identifier)
+        }
+
+        if storedUserTimeZone.identifier != baselineStoredTimeZoneIdentifier {
+            body[Constant.Key.userConfigurationUserTimeZone.rawValue] = .string(storedUserTimeZone.identifier)
+        }
+
+        guard body.isEmpty == false else { return nil }
+
+        return FinalState(
+            is24HourTime: resolvedIs24Hour,
+            usesDeviceTimeZone: resolvedUsesDeviceTimeZone,
+            userTimeZone: storedUserTimeZone,
+            requestBody: body
+        )
+    }
+
+    private var baselineStoredTimeZoneIdentifier: String {
+        (baseline.userTimeZone ?? deviceTimeZone).identifier
+    }
+}
+
 enum SettingsAppearanceDropDownTypes: String, HoundDropDownType {
     case timeZone = "DropDownTimeZone"
 }
@@ -55,9 +174,11 @@ final class SettingsAppearanceVC: HoundScrollViewController,
     
     // MARK: - Elements
     
-    private let pageHeaderView: HoundPageSheetHeaderView = {
+    private lazy var pageHeaderView: HoundPageSheetHeaderView = {
         let view = HoundPageSheetHeaderView(huggingPriority: 360, compressionResistancePriority: 360)
         view.pageHeaderLabel.text = "Appearance"
+        view.backButton.shouldDismissParentViewController = false
+        view.backButton.addTarget(self, action: #selector(didTapBackButton(_:)), for: .touchUpInside)
         return view
     }()
     
@@ -169,8 +290,15 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         dropDownManager.register(identifier: .timeZone, label: label, autoscroll: .always)
         return label
     }()
-    
+
     private lazy var dropDownManager = HoundDropDownManager<SettingsAppearanceDropDownTypes>(rootView: containerView, dataSource: self, delegate: self)
+
+    private lazy var reloadCoordinator = ReloadRequiringSettingsCoordinator(
+        initialIs24Hour: UserConfiguration.is24HourTime,
+        initialUsesDeviceTimeZone: UserConfiguration.usesDeviceTimeZone,
+        initialUserTimeZone: UserConfiguration.userTimeZone,
+        deviceTimeZone: UserConfiguration.deviceTimeZone
+    )
     
     @objc private func didUpdateInterfaceStyle(_ sender: Any) {
         guard let sender = sender as? HoundSegmentedControl else { return }
@@ -216,44 +344,15 @@ final class SettingsAppearanceVC: HoundScrollViewController,
     
     @objc private func didUpdateTimeFormat(_ sender: Any) {
         guard let sender = sender as? HoundSegmentedControl else { return }
-        
-        let previousIndex = UserConfiguration.is24HourTime ? 1 : 0
+
         let newIs24Hour = sender.selectedSegmentIndex == 1
-        
-        let alertController = HoundAlertController(
-            title: "Reload Now",
-            message: "Hound must restart to apply changes"
-        )
-        
-        let reloadAction = HoundAlertController.Action(title: "Reload", style: .default) { _ in
-            PresentationManager.beginFetchingInformationIndicator()
-            UserConfiguration.is24HourTime = newIs24Hour
-            let body: JSONRequestBody = [Constant.Key.userConfigurationIs24HourTime.rawValue: .bool(UserConfiguration.is24HourTime)]
-            UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
-                PresentationManager.endFetchingInformationIndicator {
-                    guard responseStatus != .failureResponse else {
-                        UserConfiguration.is24HourTime = previousIndex == 1
-                        sender.selectedSegmentIndex = previousIndex
-                        return
-                    }
-                    PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self)
-                }
-            }
-        }
-        
-        alertController.addAction(reloadAction)
-        
-        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel) { _ in
-            sender.selectedSegmentIndex = previousIndex
-        }
-        alertController.addAction(cancelAction)
-        
-        PresentationManager.enqueueViewController(alertController)
+        reloadCoordinator.updateIs24Hour(newIs24Hour)
+        handleReloadStateMutation(animatedSwitch: false)
     }
-    
+
     @objc private func didToggleHapticsEnabled(_: Any) {
         let beforeUpdate = UserConfiguration.isHapticsEnabled
-        
+
         UserConfiguration.isHapticsEnabled = hapticsEnabledSwitch.isOn
         
         let body: JSONRequestBody = [Constant.Key.userConfigurationIsHapticsEnabled.rawValue: .bool(UserConfiguration.isHapticsEnabled)]
@@ -266,54 +365,10 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             }
         }
     }
-    
+
     @objc private func didToggleUsesDeviceTimeZone(_: Any) {
-        let newUses = usesDeviceTimeZoneSwitch.isOn
-        let beforeUpdateUses = UserConfiguration.usesDeviceTimeZone
-        
-        let newTz = usesDeviceTimeZoneSwitch.isOn ? (UserConfiguration.userTimeZone ?? UserConfiguration.timeZone) : UserConfiguration.userTimeZone
-        let beforeUpdateTz = UserConfiguration.userTimeZone
-        
-        let alertController = HoundAlertController(
-            title: "Reload Now",
-            message: "Hound must restart to apply changes"
-        )
-        
-        let reloadAction = HoundAlertController.Action(title: "Reload", style: .default) { _ in
-            PresentationManager.beginFetchingInformationIndicator()
-            UserConfiguration.usesDeviceTimeZone = newUses
-            // if setting usesDeviceTimeZone to true, then we need a userTimeZone
-            UserConfiguration.userTimeZone = newTz
-            self.synchronizeTimeZoneUI(animated: true)
-            
-            let body: JSONRequestBody = [
-                Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue: .bool(newUses),
-                Constant.Key.userConfigurationUserTimeZone.rawValue: .string(newTz?.identifier),
-                /// userConfigurationDeviceTimeZone is unique in the fact that it is a read-only property that can update, so we must notify server of changes to it. TimeZoneManager should do that, but we send it here as well just in case
-                Constant.Key.userConfigurationDeviceTimeZone.rawValue: .string(UserConfiguration.deviceTimeZone.identifier)
-            ]
-            
-            UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
-                PresentationManager.endFetchingInformationIndicator {
-                    guard responseStatus != .failureResponse else {
-                        UserConfiguration.usesDeviceTimeZone = beforeUpdateUses
-                        UserConfiguration.userTimeZone = beforeUpdateTz
-                        self.synchronizeTimeZoneUI(animated: true)
-                        self.usesDeviceTimeZoneSwitch.setOn(beforeUpdateUses, animated: true)
-                        return
-                    }
-                    PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self)
-                }
-            }
-        }
-        alertController.addAction(reloadAction)
-        
-        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel) { _ in
-            self.usesDeviceTimeZoneSwitch.setOn(beforeUpdateUses, animated: true)
-        }
-        alertController.addAction(cancelAction)
-        
-        PresentationManager.enqueueViewController(alertController)
+        reloadCoordinator.updateUsesDeviceTimeZone(usesDeviceTimeZoneSwitch.isOn)
+        handleReloadStateMutation(animatedSwitch: true)
     }
     
     // MARK: - Main
@@ -331,20 +386,106 @@ final class SettingsAppearanceVC: HoundScrollViewController,
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
-        
-        synchronizeTimeZoneUI(animated: false)
+
+        refreshReloadRequiredControls(animatedSwitch: false)
+        updateDismissalPrevention()
     }
-    
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        presentationController?.delegate = self
+    }
+
     // MARK: - Functions
-    
-    private func synchronizeTimeZoneUI(animated: Bool) {
-        timeZoneLabel.isEnabled = !UserConfiguration.usesDeviceTimeZone
-        // use UserConfiguration.timeZone b/c if no UserConfiguration.userTimeZone, then this defaults to current TZ
-        // don't provide currentTimeZone because that adds on (current) to the end
-        timeZoneLabel.text = UserConfiguration.timeZone.displayName(currentTimeZone: nil)
-        usesDeviceTimeZoneSwitch.setOn(UserConfiguration.usesDeviceTimeZone, animated: animated)
+
+    private func handleReloadStateMutation(animatedSwitch: Bool) {
+        refreshReloadRequiredControls(animatedSwitch: animatedSwitch)
+        updateDismissalPrevention()
     }
-    
+
+    private func refreshReloadRequiredControls(animatedSwitch: Bool) {
+        timeFormatSegmentedControl.selectedSegmentIndex = reloadCoordinator.resolvedIs24Hour ? 1 : 0
+
+        let usesDeviceTimeZone = reloadCoordinator.resolvedUsesDeviceTimeZone
+        usesDeviceTimeZoneSwitch.setOn(usesDeviceTimeZone, animated: animatedSwitch)
+        timeZoneLabel.isEnabled = !usesDeviceTimeZone
+
+        // Don't provide the current time zone so the label text never appends (current) to the end.
+        timeZoneLabel.text = reloadCoordinator.displayTimeZone.displayName(currentTimeZone: nil)
+    }
+
+    private func updateDismissalPrevention() {
+        isModalInPresentation = reloadCoordinator.hasPendingChanges
+    }
+
+    @objc private func didTapBackButton(_: Any) {
+        attemptToDismissAppearanceSettings()
+    }
+
+    private func attemptToDismissAppearanceSettings() {
+        guard reloadCoordinator.hasPendingChanges else {
+            isModalInPresentation = false
+            dismiss(animated: true)
+            return
+        }
+        presentReloadConfirmation()
+    }
+
+    private func presentReloadConfirmation() {
+        let alertController = HoundAlertController(
+            title: "Reload Now",
+            message: "Hound must restart to apply changes"
+        )
+
+        let reloadAction = HoundAlertController.Action(title: "Reload", style: .default) { _ in
+            self.performReloadForPendingChanges()
+        }
+        alertController.addAction(reloadAction)
+
+        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel) { _ in
+            self.reloadCoordinator.resetPendingChanges()
+            self.refreshReloadRequiredControls(animatedSwitch: true)
+            self.updateDismissalPrevention()
+        }
+        alertController.addAction(cancelAction)
+
+        PresentationManager.enqueueViewController(alertController)
+    }
+
+    private func performReloadForPendingChanges() {
+        guard let finalState = reloadCoordinator.makeFinalState() else {
+            isModalInPresentation = false
+            dismiss(animated: true)
+            return
+        }
+
+        let baseline = reloadCoordinator.baselineSnapshot
+
+        PresentationManager.beginFetchingInformationIndicator()
+
+        UserConfiguration.is24HourTime = finalState.is24HourTime
+        UserConfiguration.usesDeviceTimeZone = finalState.usesDeviceTimeZone
+        UserConfiguration.userTimeZone = finalState.userTimeZone
+
+        UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: finalState.requestBody) { responseStatus, _ in
+            PresentationManager.endFetchingInformationIndicator {
+                guard responseStatus != .failureResponse else {
+                    UserConfiguration.is24HourTime = baseline.is24Hour
+                    UserConfiguration.usesDeviceTimeZone = baseline.usesDeviceTimeZone
+                    UserConfiguration.userTimeZone = baseline.userTimeZone
+                    self.reloadCoordinator.resetPendingChanges()
+                    self.refreshReloadRequiredControls(animatedSwitch: true)
+                    self.updateDismissalPrevention()
+                    return
+                }
+
+                self.reloadCoordinator.applyCommittedValues()
+                self.updateDismissalPrevention()
+                PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self)
+            }
+        }
+    }
+
     // MARK: - HoundDropDownManagerDelegate
     
     @objc func didTapScreen(sender: UITapGestureRecognizer) {
@@ -369,11 +510,11 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             let tz = TimeZone.houndTimeZones[indexPath.row]
             // we only want to show (current) if the cell's tz genuinely matches the current device tz (not just the selected one)
             cell.label.text = tz.displayName(currentTimeZone: UserConfiguration.deviceTimeZone)
-            // use UserConfiguration.timeZone b/c if no UserConfiguration.userTimeZone, then this defaults to current TZ
-            cell.setCustomSelected(tz.identifier == UserConfiguration.timeZone.identifier, animated: false)
+            let selectedIdentifier = reloadCoordinator.storedUserTimeZone.identifier
+            cell.setCustomSelected(tz.identifier == selectedIdentifier, animated: false)
         }
     }
-    
+
     func numberOfRows(section _: Int, identifier: any HoundDropDownType) -> Int {
         guard let type = identifier as? SettingsAppearanceDropDownTypes else { return 0 }
         switch type {
@@ -391,43 +532,10 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         guard let dropDown = dropDownManager.dropDown(for: type) else { return }
         switch type {
         case .timeZone:
-            let beforeUpdateTz = UserConfiguration.userTimeZone
             let newTz = TimeZone.houndTimeZones[indexPath.row]
             dropDown.hideDropDown(animated: true)
-            
-            let alertController = HoundAlertController(
-                title: "Reload Now",
-                message: "Hound must restart to apply changes"
-            )
-            
-            let reloadAction = HoundAlertController.Action(title: "Reload", style: .default) { _ in
-                PresentationManager.beginFetchingInformationIndicator()
-                UserConfiguration.userTimeZone = newTz
-                // set currentTimeZone to nil so it doesn't append (current) to the end
-                self.timeZoneLabel.text = newTz.displayName(currentTimeZone: nil)
-                let body: JSONRequestBody = [
-                    Constant.Key.userConfigurationUserTimeZone.rawValue: .string(newTz.identifier)
-                ]
-                
-                UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
-                    PresentationManager.endFetchingInformationIndicator {
-                        guard responseStatus != .failureResponse else {
-                            UserConfiguration.userTimeZone = beforeUpdateTz
-                            self.synchronizeTimeZoneUI(animated: true)
-                            return
-                        }
-                        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self)
-                    }
-                }
-            }
-            alertController.addAction(reloadAction)
-            
-            let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel) { _ in
-                self.synchronizeTimeZoneUI(animated: true)
-            }
-            alertController.addAction(cancelAction)
-            
-            PresentationManager.enqueueViewController(alertController)
+            reloadCoordinator.updateUserTimeZone(newTz)
+            handleReloadStateMutation(animatedSwitch: false)
         }
     }
     
@@ -435,7 +543,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         guard let type = identifier as? SettingsAppearanceDropDownTypes else { return nil }
         switch type {
         case .timeZone:
-            let tz = UserConfiguration.timeZone
+            let tz = reloadCoordinator.storedUserTimeZone
             if let idx = TimeZone.houndTimeZones.firstIndex(of: tz) {
                 return IndexPath(row: idx, section: 0)
             }
@@ -483,7 +591,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
     
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         // pageHeaderView
         NSLayoutConstraint.activate([
             pageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor),
@@ -575,5 +683,16 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             hapticsEnabledSwitch.leadingAnchor.constraint(equalTo: hapticsHeaderLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
             hapticsEnabledSwitch.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
         ])
+    }
+}
+
+extension SettingsAppearanceVC: UIAdaptivePresentationControllerDelegate {
+    func presentationControllerShouldDismiss(_ presentationController: UIPresentationController) -> Bool {
+        return !reloadCoordinator.hasPendingChanges
+    }
+
+    func presentationControllerDidAttemptToDismiss(_ presentationController: UIPresentationController) {
+        guard reloadCoordinator.hasPendingChanges else { return }
+        presentReloadConfirmation()
     }
 }
