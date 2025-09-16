@@ -282,7 +282,6 @@
 		A2EFABC72E36A1A8006AC481 /* ReminderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20EEB162E35C78D00958592 /* ReminderTests.swift */; };
 		A2EFABC82E36A1A8006AC481 /* TimeZoneExtensionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20EEB172E35C7C200958592 /* TimeZoneExtensionTests.swift */; };
 		A2EFABC92E36A1A8006AC481 /* WeeklyComponentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20EEB182E35C7D800958592 /* WeeklyComponentTests.swift */; };
-		A2EFABCB2E36A1D4006AC481 /* SanityTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EFABCA2E36A1CA006AC481 /* SanityTest.swift */; };
 		A2EFABCD2E36A37E006AC481 /* TriggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EFABCC2E36A37A006AC481 /* TriggerTests.swift */; };
 		A2EFABCF2E36A9A1006AC481 /* OneTimeComponentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EFABCE2E36A99D006AC481 /* OneTimeComponentTests.swift */; };
 		A2EFABD12E36A9D7006AC481 /* CountdownComponentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EFABD02E36A9D3006AC481 /* CountdownComponentTests.swift */; };
@@ -627,7 +626,6 @@
 		A2EB7A81285ACEE60063A3B9 /* SettingsSubscriptionVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsSubscriptionVC.swift; sourceTree = "<group>"; };
 		A2EB7A82285ACEE60063A3B9 /* SettingsTierTVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsTierTVC.swift; sourceTree = "<group>"; };
 		A2EBFB9D264F6A1A001AAF18 /* AudioManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioManager.swift; sourceTree = "<group>"; };
-		A2EFABCA2E36A1CA006AC481 /* SanityTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SanityTest.swift; sourceTree = "<group>"; };
 		A2EFABCC2E36A37A006AC481 /* TriggerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriggerTests.swift; sourceTree = "<group>"; };
 		A2EFABCE2E36A99D006AC481 /* OneTimeComponentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneTimeComponentTests.swift; sourceTree = "<group>"; };
 		A2EFABD02E36A9D3006AC481 /* CountdownComponentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownComponentTests.swift; sourceTree = "<group>"; };
@@ -749,7 +747,6 @@
 			isa = PBXGroup;
 			children = (
 				A2BA2B1E2E794F1B007E342C /* CodexTestPrompt.md */,
-				A2EFABCA2E36A1CA006AC481 /* SanityTest.swift */,
 				A2EFABD62E36B403006AC481 /* TestHelper.swift */,
 				A2B80F1F2E791A87001B72BD /* Classes */,
 				A2B80F1E2E791A82001B72BD /* Extensions */,
@@ -1293,8 +1290,7 @@
 		A2B80F1F2E791A87001B72BD /* Classes */ = {
 			isa = PBXGroup;
 			children = (
-				A2EFABD42E36AB3C006AC481 /* Trigger */,
-				A20EEB142E35C74B00958592 /* Reminders */,
+				A2BA2B222E79C6BC007E342C /* Dog */,
 			);
 			path = Classes;
 			sourceTree = "<group>";
@@ -1349,6 +1345,15 @@
 				A2BAFC0A2E455962004C3983 /* Log Likes */,
 			);
 			path = Logs;
+			sourceTree = "<group>";
+		};
+		A2BA2B222E79C6BC007E342C /* Dog */ = {
+			isa = PBXGroup;
+			children = (
+				A20EEB142E35C74B00958592 /* Reminders */,
+				A2EFABD42E36AB3C006AC481 /* Trigger */,
+			);
+			path = Dog;
 			sourceTree = "<group>";
 		};
 		A2BAFC0A2E455962004C3983 /* Log Likes */ = {
@@ -1891,7 +1896,6 @@
 				A2EFABD72E36B40D006AC481 /* TestHelper.swift in Sources */,
 				A2B80F402E792003001B72BD /* NotificationActionManagerTests.swift in Sources */,
 				A2B80F4E2E794437001B72BD /* PresentationManagerTests.swift in Sources */,
-				A2EFABCB2E36A1D4006AC481 /* SanityTest.swift in Sources */,
 				A2B80F3E2E791FBB001B72BD /* DogIconManagerTests.swift in Sources */,
 				A2EFABCF2E36A9A1006AC481 /* OneTimeComponentTests.swift in Sources */,
 				A2BA2B212E795068007E342C /* LiveActivityManagerTests.swift in Sources */,
