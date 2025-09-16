@@ -206,9 +206,30 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     
     // Basic dog info
     var dogBirthday: Date?
-    var dogSex: String?
-    var dogMicrochip: String?
-    var dogNotes: String?
+    var dogSex: String? {
+        didSet {
+            let clampedValue = clampedValue(for: dogSex, limit: Constant.Length.Dog.sex)
+            if dogSex != clampedValue {
+                dogSex = clampedValue
+            }
+        }
+    }
+    var dogMicrochip: String? {
+        didSet {
+            let clampedValue = clampedValue(for: dogMicrochip, limit: Constant.Length.Dog.microchipNumber)
+            if dogMicrochip != clampedValue {
+                dogMicrochip = clampedValue
+            }
+        }
+    }
+    var dogNotes: String? {
+        didSet {
+            let clampedValue = clampedValue(for: dogNotes, limit: Constant.Length.Dog.notes)
+            if dogNotes != clampedValue {
+                dogNotes = clampedValue
+            }
+        }
+    }
     
     var hasInfo: Bool {
         dogBirthday != nil ||
@@ -357,7 +378,15 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             offlineModeComponents: nil
         )
     }
-    
+
+    // MARK: - Helpers
+
+    private func clampedValue(for value: String?, limit: Int) -> String? {
+        guard let value else { return nil }
+        guard value.count > limit else { return value }
+        return String(value.prefix(limit))
+    }
+
     // MARK: - Function
     
     /// Overrides server generated metadata on this dog.

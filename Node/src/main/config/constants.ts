@@ -83,7 +83,7 @@ const DURATION = {
 };
 
 const LENGTH = {
-  // Keep in sync with iOS/Model/Enums/Constant/LengthConstant.swift
+  // Keep in sync with iOS/HoundConstants/Sources/HoundConstants/LengthConstant.swift
   ERROR: {
     SOURCE_FUNCTIONS: 500,
     NAME: 500,
