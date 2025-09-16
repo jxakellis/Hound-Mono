@@ -20,7 +20,7 @@ struct LiveActivityManagerDependencies {
     let userDefaults: LiveActivityUserDefaulting
     let makeEncoder: () -> JSONEncoder
     let makeDecoder: () -> JSONDecoder
-    let localConfiguration: LiveActivityLocalConfigManaging
+    var localConfiguration: LiveActivityLocalConfigManaging
     let logActionTypeResolver: LiveActivityLogActionTypeResolving
     let logUnitTypeResolver: LiveActivityLogUnitTypeResolving
 }
@@ -140,7 +140,7 @@ final class LiveActivityManager: HoundManagerProtocol {
 
     static let shared = LiveActivityManager()
 
-    private let dependencies: LiveActivityManagerDependencies
+    private var dependencies: LiveActivityManagerDependencies
 
     private init() {
         dependencies = .live
@@ -455,6 +455,7 @@ final class LiveActivityManager: HoundManagerProtocol {
             HoundLogger.general.error(
                 "LiveActivityManager.persist: failed to encode \(key.rawValue): \(error.localizedDescription)"
             )
+            dependencies.userDefaults.removeObject(forKey: key.rawValue)
         }
     }
 

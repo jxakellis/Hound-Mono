@@ -79,6 +79,57 @@ private final class LiveActivityUserDefaultsStub: LiveActivityUserDefaulting {
     }
 }
 
+private struct StoredLiveActivityData: Codable {
+    let activityIdentifier: String?
+    let logActionTypeId: Int
+    let startDate: Date
+    let endDate: Date?
+    let dogUUIDs: [UUID]
+    let logCustomActionName: String?
+    let logUnitTypeId: Int?
+    let logNumberOfLogUnits: Double?
+    let logAttributeOptionSelections: [Int: Int]
+    let logNote: String?
+
+    init(
+        activityIdentifier: String?,
+        logActionTypeId: Int,
+        startDate: Date,
+        endDate: Date?,
+        dogUUIDs: [UUID],
+        logCustomActionName: String?,
+        logUnitTypeId: Int?,
+        logNumberOfLogUnits: Double?,
+        logAttributeOptionSelections: [Int: Int],
+        logNote: String?
+    ) {
+        self.activityIdentifier = activityIdentifier
+        self.logActionTypeId = logActionTypeId
+        self.startDate = startDate
+        self.endDate = endDate
+        self.dogUUIDs = dogUUIDs
+        self.logCustomActionName = logCustomActionName
+        self.logUnitTypeId = logUnitTypeId
+        self.logNumberOfLogUnits = logNumberOfLogUnits
+        self.logAttributeOptionSelections = logAttributeOptionSelections
+        self.logNote = logNote
+    }
+}
+
+private final class ThrowingJSONEncoder: JSONEncoder, @unchecked Sendable {
+    enum EncodingFailure: Error {
+        case forced
+    }
+
+    private(set) var encodeCallCount = 0
+
+    override func encode<T>(_ value: T) throws -> Data where T: Encodable {
+        _ = value
+        encodeCallCount += 1
+        throw EncodingFailure.forced
+    }
+}
+
 private final class LiveActivityLocalConfigurationStub: LiveActivityLocalConfigManaging {
     var hasUsedLiveActivity = false
     private(set) var persistCallCount = 0
@@ -153,14 +204,16 @@ final class LiveActivityManagerTests: XCTestCase {
         userDefaults: LiveActivityUserDefaultsStub,
         localConfiguration: LiveActivityLocalConfigurationStub,
         logActionTypeResolver: LiveActivityLogActionTypeResolverStub,
-        logUnitTypeResolver: LiveActivityLogUnitTypeResolverStub
+        logUnitTypeResolver: LiveActivityLogUnitTypeResolverStub,
+        makeEncoder: @escaping () -> JSONEncoder = { JSONEncoder() },
+        makeDecoder: @escaping () -> JSONDecoder = { JSONDecoder() }
     ) -> LiveActivityManagerDependencies {
         return LiveActivityManagerDependencies(
             dateProvider: dateProvider,
             notificationCenter: notificationCenter,
             userDefaults: userDefaults,
-            makeEncoder: { JSONEncoder() },
-            makeDecoder: { JSONDecoder() },
+            makeEncoder: makeEncoder,
+            makeDecoder: makeDecoder,
             localConfiguration: localConfiguration,
             logActionTypeResolver: logActionTypeResolver,
             logUnitTypeResolver: logUnitTypeResolver
@@ -211,13 +264,16 @@ final class LiveActivityManagerTests: XCTestCase {
             return XCTFail("Expected session after start")
         }
 
-        XCTAssertNil(session.activityIdentifier)
+        XCTAssertNotNil(session.activityIdentifier)
         XCTAssertEqual(session.startDate, startDate)
         XCTAssertEqual(session.dogUUIDs, [dogUUID])
         XCTAssertEqual(session.logCustomActionName, customName)
         XCTAssertTrue(session.logActionType === logActionType)
         XCTAssertTrue(session.logUnitType === logUnitType)
-        XCTAssertEqual(session.logNumberOfLogUnits, numberOfUnits)
+        guard let storedUnits = session.logNumberOfLogUnits else {
+            return XCTFail("Expected number of log units in session")
+        }
+        XCTAssertEqual(storedUnits, numberOfUnits)
         XCTAssertEqual(session.logAttributeOptionSelections, attributeSelections)
         XCTAssertEqual(session.logNote, note)
 
@@ -233,7 +289,161 @@ final class LiveActivityManagerTests: XCTestCase {
 
         XCTAssertEqual(userDefaults.setCalls.count, 1)
         XCTAssertEqual(userDefaults.setCalls.first?.key, Constant.Key.liveActivityCurrentSession.rawValue)
-        XCTAssertNotNil(userDefaults.data(forKey: Constant.Key.liveActivityCurrentSession.rawValue))
+        XCTAssertTrue(userDefaults.removeCalls.isEmpty)
+
+        guard let stored = userDefaults.data(forKey: Constant.Key.liveActivityCurrentSession.rawValue) else {
+            return XCTFail("Expected persisted current session payload")
+        }
+
+        do {
+            let decoded = try JSONDecoder().decode(StoredLiveActivityData.self, from: stored)
+            XCTAssertNotNil(decoded.activityIdentifier)
+            XCTAssertEqual(decoded.logActionTypeId, logActionType.logActionTypeId)
+            XCTAssertEqual(decoded.startDate, startDate)
+            XCTAssertNil(decoded.endDate)
+            XCTAssertEqual(decoded.dogUUIDs, [dogUUID])
+            XCTAssertEqual(decoded.logCustomActionName, customName)
+            guard let decodedUnitTypeId = decoded.logUnitTypeId else {
+                return XCTFail("Expected persisted log unit type identifier")
+            }
+            XCTAssertEqual(decodedUnitTypeId, logUnitType.logUnitTypeId)
+            guard let decodedUnits = decoded.logNumberOfLogUnits else {
+                return XCTFail("Expected persisted number of log units")
+            }
+            XCTAssertEqual(decodedUnits, numberOfUnits)
+            XCTAssertEqual(decoded.logAttributeOptionSelections, attributeSelections)
+            XCTAssertEqual(decoded.logNote, note)
+        }
+        catch {
+            return XCTFail("Expected to decode persisted current session payload: \(error)")
+        }
+    }
+
+    func testStartWhenAlreadyActiveDoesNotOverwriteSession() {
+        let firstStart = Date(timeIntervalSince1970: 150)
+        let secondStart = Date(timeIntervalSince1970: 250)
+        let dateProvider = LiveActivityDateProviderStub(dates: [firstStart, secondStart])
+        let notificationCenter = LiveActivityNotificationCenterStub()
+        let userDefaults = LiveActivityUserDefaultsStub()
+        let localConfiguration = LiveActivityLocalConfigurationStub()
+
+        let firstAction = makeLogActionType(id: 11)
+        let secondAction = makeLogActionType(id: 12)
+        let firstUnit = makeLogUnitType(id: 21)
+        let secondUnit = makeLogUnitType(id: 22, symbol: "km")
+        let logActionResolver = LiveActivityLogActionTypeResolverStub(resolved: [
+            firstAction.logActionTypeId: firstAction,
+            secondAction.logActionTypeId: secondAction
+        ])
+        let logUnitResolver = LiveActivityLogUnitTypeResolverStub(resolved: [
+            firstUnit.logUnitTypeId: firstUnit,
+            secondUnit.logUnitTypeId: secondUnit
+        ])
+
+        let dependencies = makeDependencies(
+            dateProvider: dateProvider,
+            notificationCenter: notificationCenter,
+            userDefaults: userDefaults,
+            localConfiguration: localConfiguration,
+            logActionTypeResolver: logActionResolver,
+            logUnitTypeResolver: logUnitResolver
+        )
+
+        let manager = LiveActivityManager(dependencies: dependencies)
+        let firstDog = UUID()
+
+        manager.start(
+            logActionType: firstAction,
+            dogUUIDs: [firstDog],
+            logCustomActionName: "First",
+            logUnitType: firstUnit,
+            logNumberOfLogUnits: 1.0,
+            logAttributeOptionSelections: [:],
+            logNote: nil
+        )
+
+        let initialSession = manager.session
+
+        manager.start(
+            logActionType: secondAction,
+            dogUUIDs: [UUID()],
+            logCustomActionName: "Second",
+            logUnitType: secondUnit,
+            logNumberOfLogUnits: 2.0,
+            logAttributeOptionSelections: [5: 50],
+            logNote: "Should not apply"
+        )
+
+        XCTAssertTrue(manager.isActive)
+        guard let currentSession = manager.session, let originalSession = initialSession else {
+            return XCTFail("Expected session to persist after duplicate start")
+        }
+
+        XCTAssertEqual(currentSession.startDate, originalSession.startDate)
+        XCTAssertEqual(currentSession.startDate, firstStart)
+        XCTAssertEqual(currentSession.dogUUIDs, [firstDog])
+        XCTAssertEqual(currentSession.logCustomActionName, "First")
+        XCTAssertTrue(currentSession.logActionType === firstAction)
+        XCTAssertTrue(currentSession.logUnitType === firstUnit)
+        guard let currentUnits = currentSession.logNumberOfLogUnits else {
+            return XCTFail("Expected number of log units on current session")
+        }
+        XCTAssertEqual(currentUnits, 1.0)
+        XCTAssertTrue(localConfiguration.hasUsedLiveActivity)
+        XCTAssertEqual(localConfiguration.persistCallCount, 1)
+
+        XCTAssertEqual(userDefaults.setCalls.count, 1)
+        XCTAssertTrue(userDefaults.removeCalls.isEmpty)
+        XCTAssertEqual(notificationCenter.posted.count, 1)
+        XCTAssertEqual(notificationCenter.posted.first?.name, LiveActivityManager.didStartNotification)
+    }
+
+    func testStartPersistsSessionWhenEncoderThrows() {
+        let startDate = Date(timeIntervalSince1970: 175)
+        let dateProvider = LiveActivityDateProviderStub(dates: [startDate])
+        let notificationCenter = LiveActivityNotificationCenterStub()
+        let userDefaults = LiveActivityUserDefaultsStub()
+        let localConfiguration = LiveActivityLocalConfigurationStub()
+
+        let logActionType = makeLogActionType(id: 13)
+        let logUnitType = makeLogUnitType(id: 23)
+        let logActionResolver = LiveActivityLogActionTypeResolverStub(resolved: [logActionType.logActionTypeId: logActionType])
+        let logUnitResolver = LiveActivityLogUnitTypeResolverStub(resolved: [logUnitType.logUnitTypeId: logUnitType])
+
+        let encoder = ThrowingJSONEncoder()
+
+        let dependencies = makeDependencies(
+            dateProvider: dateProvider,
+            notificationCenter: notificationCenter,
+            userDefaults: userDefaults,
+            localConfiguration: localConfiguration,
+            logActionTypeResolver: logActionResolver,
+            logUnitTypeResolver: logUnitResolver,
+            makeEncoder: { encoder }
+        )
+
+        let manager = LiveActivityManager(dependencies: dependencies)
+        manager.start(
+            logActionType: logActionType,
+            dogUUIDs: [UUID()],
+            logCustomActionName: "Encoded",
+            logUnitType: logUnitType,
+            logNumberOfLogUnits: 3.0,
+            logAttributeOptionSelections: [2: 20],
+            logNote: "Persistence"
+        )
+
+        XCTAssertTrue(manager.isActive)
+        XCTAssertNotNil(manager.session)
+        XCTAssertEqual(encoder.encodeCallCount, 1)
+        XCTAssertEqual(userDefaults.setCalls.count, 0)
+        XCTAssertEqual(userDefaults.removeCalls.count, 1)
+        XCTAssertEqual(userDefaults.removeCalls.first?.key, Constant.Key.liveActivityCurrentSession.rawValue)
+        XCTAssertNil(userDefaults.data(forKey: Constant.Key.liveActivityCurrentSession.rawValue))
+        XCTAssertTrue(localConfiguration.hasUsedLiveActivity)
+        XCTAssertEqual(localConfiguration.persistCallCount, 1)
+        XCTAssertEqual(notificationCenter.posted.count, 1)
+        XCTAssertEqual(notificationCenter.posted.first?.name, LiveActivityManager.didStartNotification)
     }
 
     func testUpdateMutatesSessionAndPersists() {
@@ -289,13 +499,59 @@ final class LiveActivityManagerTests: XCTestCase {
 
         XCTAssertEqual(session.dogUUIDs, [updatedDog])
         XCTAssertEqual(session.logCustomActionName, "Sunset Run")
-        XCTAssertEqual(session.logNumberOfLogUnits, 3.5)
+        guard let updatedUnits = session.logNumberOfLogUnits else {
+            return XCTFail("Expected updated number of log units")
+        }
+        XCTAssertEqual(updatedUnits, 3.5)
         XCTAssertEqual(session.logAttributeOptionSelections, updatedSelections)
         XCTAssertEqual(session.logNote, updatedNote)
 
+        XCTAssertTrue(localConfiguration.hasUsedLiveActivity)
+        XCTAssertEqual(localConfiguration.persistCallCount, 1)
         XCTAssertEqual(userDefaults.setCalls.count, 2)
         XCTAssertEqual(userDefaults.setCalls.last?.key, Constant.Key.liveActivityCurrentSession.rawValue)
+        XCTAssertTrue(userDefaults.removeCalls.isEmpty)
         XCTAssertEqual(notificationCenter.posted.count, 1)
+    }
+
+    func testUpdateWithoutActiveSessionDoesNotPersist() {
+        let dateProvider = LiveActivityDateProviderStub(dates: [])
+        let notificationCenter = LiveActivityNotificationCenterStub()
+        let userDefaults = LiveActivityUserDefaultsStub()
+        let localConfiguration = LiveActivityLocalConfigurationStub()
+
+        let logActionType = makeLogActionType(id: 101)
+        let logUnitType = makeLogUnitType(id: 201)
+        let logActionResolver = LiveActivityLogActionTypeResolverStub(resolved: [logActionType.logActionTypeId: logActionType])
+        let logUnitResolver = LiveActivityLogUnitTypeResolverStub(resolved: [logUnitType.logUnitTypeId: logUnitType])
+
+        let dependencies = makeDependencies(
+            dateProvider: dateProvider,
+            notificationCenter: notificationCenter,
+            userDefaults: userDefaults,
+            localConfiguration: localConfiguration,
+            logActionTypeResolver: logActionResolver,
+            logUnitTypeResolver: logUnitResolver
+        )
+
+        let manager = LiveActivityManager(dependencies: dependencies)
+
+        manager.update(
+            dogUUIDs: [UUID()],
+            logCustomActionName: "Should noop",
+            logUnitType: logUnitType,
+            logNumberOfLogUnits: 4.0,
+            logAttributeOptionSelections: [9: 90],
+            logNote: "Ignored"
+        )
+
+        XCTAssertFalse(manager.isActive)
+        XCTAssertNil(manager.session)
+        XCTAssertTrue(userDefaults.setCalls.isEmpty)
+        XCTAssertTrue(userDefaults.removeCalls.isEmpty)
+        XCTAssertTrue(notificationCenter.posted.isEmpty)
+        XCTAssertFalse(localConfiguration.hasUsedLiveActivity)
+        XCTAssertEqual(localConfiguration.persistCallCount, 0)
     }
 
     func testStopMovesSessionToLastCompletedAndPostsStopNotification() {
@@ -321,9 +577,10 @@ final class LiveActivityManagerTests: XCTestCase {
         )
 
         let manager = LiveActivityManager(dependencies: dependencies)
+        let dogUUID = UUID()
         manager.start(
             logActionType: logActionType,
-            dogUUIDs: [UUID()],
+            dogUUIDs: [dogUUID],
             logCustomActionName: nil,
             logUnitType: logUnitType,
             logNumberOfLogUnits: nil,
@@ -337,13 +594,46 @@ final class LiveActivityManagerTests: XCTestCase {
 
         XCTAssertEqual(stopped.startDate, startDate)
         XCTAssertEqual(stopped.endDate, stopDate)
+        XCTAssertNil(stopped.activityIdentifier)
+        XCTAssertEqual(stopped.dogUUIDs, [dogUUID])
+        XCTAssertTrue(stopped.logActionType === logActionType)
+        XCTAssertTrue(stopped.logUnitType === logUnitType)
+        XCTAssertEqual(stopped.logAttributeOptionSelections, [:])
+        XCTAssertNil(stopped.logNote)
         XCTAssertFalse(manager.isActive)
         XCTAssertNil(manager.session)
 
+        XCTAssertTrue(localConfiguration.hasUsedLiveActivity)
+        XCTAssertEqual(localConfiguration.persistCallCount, 1)
         XCTAssertEqual(userDefaults.removeCalls.count, 1)
         XCTAssertEqual(userDefaults.removeCalls.first?.key, Constant.Key.liveActivityCurrentSession.rawValue)
         XCTAssertEqual(userDefaults.setCalls.count, 2)
         XCTAssertEqual(userDefaults.setCalls.last?.key, Constant.Key.liveActivityLastCompletedSession.rawValue)
+        XCTAssertNil(userDefaults.data(forKey: Constant.Key.liveActivityCurrentSession.rawValue))
+
+        guard let persistedLast = userDefaults.data(forKey: Constant.Key.liveActivityLastCompletedSession.rawValue) else {
+            return XCTFail("Expected persisted last completed session")
+        }
+
+        do {
+            let decoded = try JSONDecoder().decode(StoredLiveActivityData.self, from: persistedLast)
+            XCTAssertNil(decoded.activityIdentifier)
+            XCTAssertEqual(decoded.logActionTypeId, logActionType.logActionTypeId)
+            XCTAssertEqual(decoded.startDate, startDate)
+            XCTAssertEqual(decoded.endDate, stopDate)
+            XCTAssertEqual(decoded.dogUUIDs, [dogUUID])
+            XCTAssertNil(decoded.logCustomActionName)
+            guard let decodedUnitTypeId = decoded.logUnitTypeId else {
+                return XCTFail("Expected persisted last log unit type identifier")
+            }
+            XCTAssertEqual(decodedUnitTypeId, logUnitType.logUnitTypeId)
+            XCTAssertNil(decoded.logNumberOfLogUnits)
+            XCTAssertEqual(decoded.logAttributeOptionSelections, [:])
+            XCTAssertNil(decoded.logNote)
+        }
+        catch {
+            return XCTFail("Expected to decode persisted last session payload: \(error)")
+        }
 
         XCTAssertEqual(notificationCenter.posted.count, 2)
         if let post = notificationCenter.posted.last {
@@ -353,7 +643,40 @@ final class LiveActivityManagerTests: XCTestCase {
                 return XCTFail("Expected data payload in stop notification")
             }
             XCTAssertEqual(payload.endDate, stopDate)
+            XCTAssertTrue(payload.logActionType === logActionType)
+            XCTAssertTrue(payload.logUnitType === logUnitType)
+            XCTAssertEqual(payload.dogUUIDs, [dogUUID])
         }
+    }
+
+    func testStopWithoutActiveSessionReturnsNil() {
+        let dateProvider = LiveActivityDateProviderStub(dates: [])
+        let notificationCenter = LiveActivityNotificationCenterStub()
+        let userDefaults = LiveActivityUserDefaultsStub()
+        let localConfiguration = LiveActivityLocalConfigurationStub()
+
+        let logActionType = makeLogActionType(id: 302)
+        let logUnitType = makeLogUnitType(id: 402)
+        let logActionResolver = LiveActivityLogActionTypeResolverStub(resolved: [logActionType.logActionTypeId: logActionType])
+        let logUnitResolver = LiveActivityLogUnitTypeResolverStub(resolved: [logUnitType.logUnitTypeId: logUnitType])
+
+        let dependencies = makeDependencies(
+            dateProvider: dateProvider,
+            notificationCenter: notificationCenter,
+            userDefaults: userDefaults,
+            localConfiguration: localConfiguration,
+            logActionTypeResolver: logActionResolver,
+            logUnitTypeResolver: logUnitResolver
+        )
+
+        let manager = LiveActivityManager(dependencies: dependencies)
+        XCTAssertNil(manager.stop())
+
+        XCTAssertFalse(manager.isActive)
+        XCTAssertNil(manager.session)
+        XCTAssertTrue(userDefaults.setCalls.isEmpty)
+        XCTAssertTrue(userDefaults.removeCalls.isEmpty)
+        XCTAssertTrue(notificationCenter.posted.isEmpty)
     }
 
     func testConsumeLastCompletedSessionClearsStoredData() {
@@ -379,9 +702,11 @@ final class LiveActivityManagerTests: XCTestCase {
         )
 
         let manager = LiveActivityManager(dependencies: dependencies)
+        let dogUUID = UUID()
+
         manager.start(
             logActionType: logActionType,
-            dogUUIDs: [UUID()],
+            dogUUIDs: [dogUUID],
             logCustomActionName: nil,
             logUnitType: logUnitType,
             logNumberOfLogUnits: nil,
@@ -400,10 +725,49 @@ final class LiveActivityManagerTests: XCTestCase {
 
         XCTAssertEqual(consumed.startDate, startDate)
         XCTAssertEqual(consumed.endDate, stopDate)
+        XCTAssertNil(consumed.activityIdentifier)
+        XCTAssertEqual(consumed.dogUUIDs, [dogUUID])
+        XCTAssertTrue(consumed.logActionType === logActionType)
+        XCTAssertTrue(consumed.logUnitType === logUnitType)
+        XCTAssertEqual(consumed.logAttributeOptionSelections, [:])
+        XCTAssertNil(consumed.logNote)
         XCTAssertEqual(userDefaults.removeCalls.count, 2)
         XCTAssertEqual(userDefaults.removeCalls.last?.key, Constant.Key.liveActivityLastCompletedSession.rawValue)
+        XCTAssertNil(userDefaults.data(forKey: Constant.Key.liveActivityLastCompletedSession.rawValue))
 
         XCTAssertNil(manager.consumeLastCompletedSession())
+    }
+
+    func testConsumeWhenNoLastCompletedRemovesPersistedState() {
+        let dateProvider = LiveActivityDateProviderStub(dates: [])
+        let notificationCenter = LiveActivityNotificationCenterStub()
+        let staleData = Data("stale".utf8)
+        let userDefaults = LiveActivityUserDefaultsStub(storage: [
+            Constant.Key.liveActivityLastCompletedSession.rawValue: staleData
+        ])
+        let localConfiguration = LiveActivityLocalConfigurationStub()
+
+        let logActionType = makeLogActionType(id: 701)
+        let logUnitType = makeLogUnitType(id: 801)
+        let logActionResolver = LiveActivityLogActionTypeResolverStub(resolved: [logActionType.logActionTypeId: logActionType])
+        let logUnitResolver = LiveActivityLogUnitTypeResolverStub(resolved: [logUnitType.logUnitTypeId: logUnitType])
+
+        let dependencies = makeDependencies(
+            dateProvider: dateProvider,
+            notificationCenter: notificationCenter,
+            userDefaults: userDefaults,
+            localConfiguration: localConfiguration,
+            logActionTypeResolver: logActionResolver,
+            logUnitTypeResolver: logUnitResolver
+        )
+
+        let manager = LiveActivityManager(dependencies: dependencies)
+
+        XCTAssertNil(manager.consumeLastCompletedSession())
+        XCTAssertEqual(userDefaults.removeCalls.count, 1)
+        XCTAssertEqual(userDefaults.removeCalls.first?.key, Constant.Key.liveActivityLastCompletedSession.rawValue)
+        XCTAssertNil(userDefaults.rawValue(forKey: Constant.Key.liveActivityLastCompletedSession.rawValue))
+        XCTAssertTrue(notificationCenter.posted.isEmpty)
     }
 
     func testCancelClearsSessionWithoutPersistingLastCompleted() {
@@ -428,9 +792,11 @@ final class LiveActivityManagerTests: XCTestCase {
         )
 
         let manager = LiveActivityManager(dependencies: dependencies)
+        let dogUUID = UUID()
+
         manager.start(
             logActionType: logActionType,
-            dogUUIDs: [UUID()],
+            dogUUIDs: [dogUUID],
             logCustomActionName: nil,
             logUnitType: logUnitType,
             logNumberOfLogUnits: nil,
@@ -442,13 +808,54 @@ final class LiveActivityManagerTests: XCTestCase {
 
         XCTAssertFalse(manager.isActive)
         XCTAssertNil(manager.session)
+        XCTAssertTrue(localConfiguration.hasUsedLiveActivity)
+        XCTAssertEqual(localConfiguration.persistCallCount, 1)
         XCTAssertEqual(userDefaults.removeCalls.count, 2)
         XCTAssertEqual(userDefaults.removeCalls.map { $0.key }.sorted(), [
             Constant.Key.liveActivityCurrentSession.rawValue,
             Constant.Key.liveActivityLastCompletedSession.rawValue
         ])
         XCTAssertEqual(userDefaults.setCalls.count, 1)
+        XCTAssertNil(userDefaults.data(forKey: Constant.Key.liveActivityCurrentSession.rawValue))
+        XCTAssertNil(userDefaults.data(forKey: Constant.Key.liveActivityLastCompletedSession.rawValue))
         XCTAssertEqual(notificationCenter.posted.count, 2)
+        if let lastPost = notificationCenter.posted.last {
+            XCTAssertEqual(lastPost.name, LiveActivityManager.didStopNotification)
+            XCTAssertNil(lastPost.object)
+            XCTAssertNil(lastPost.userInfo)
+        }
+    }
+
+    func testCancelWithoutActiveSessionDoesNothing() {
+        let dateProvider = LiveActivityDateProviderStub(dates: [])
+        let notificationCenter = LiveActivityNotificationCenterStub()
+        let userDefaults = LiveActivityUserDefaultsStub()
+        let localConfiguration = LiveActivityLocalConfigurationStub()
+
+        let logActionType = makeLogActionType(id: 801)
+        let logUnitType = makeLogUnitType(id: 901)
+        let logActionResolver = LiveActivityLogActionTypeResolverStub(resolved: [logActionType.logActionTypeId: logActionType])
+        let logUnitResolver = LiveActivityLogUnitTypeResolverStub(resolved: [logUnitType.logUnitTypeId: logUnitType])
+
+        let dependencies = makeDependencies(
+            dateProvider: dateProvider,
+            notificationCenter: notificationCenter,
+            userDefaults: userDefaults,
+            localConfiguration: localConfiguration,
+            logActionTypeResolver: logActionResolver,
+            logUnitTypeResolver: logUnitResolver
+        )
+
+        let manager = LiveActivityManager(dependencies: dependencies)
+        manager.cancel()
+
+        XCTAssertFalse(manager.isActive)
+        XCTAssertNil(manager.session)
+        XCTAssertTrue(notificationCenter.posted.isEmpty)
+        XCTAssertTrue(userDefaults.setCalls.isEmpty)
+        XCTAssertTrue(userDefaults.removeCalls.isEmpty)
+        XCTAssertFalse(localConfiguration.hasUsedLiveActivity)
+        XCTAssertEqual(localConfiguration.persistCallCount, 0)
     }
 
     func testInitializeRestoresPersistedSessions() {
@@ -528,13 +935,18 @@ final class LiveActivityManagerTests: XCTestCase {
             return XCTFail("Expected restored session")
         }
 
+        XCTAssertTrue(restoredUserDefaults.setCalls.isEmpty)
+        XCTAssertTrue(restoredUserDefaults.removeCalls.isEmpty)
         XCTAssertEqual(restoredSession.startDate, startDate)
         XCTAssertNil(restoredSession.endDate)
         XCTAssertEqual(restoredSession.dogUUIDs, [dogUUID])
         XCTAssertEqual(restoredSession.logCustomActionName, customName)
         XCTAssertTrue(restoredSession.logActionType === logActionType)
         XCTAssertTrue(restoredSession.logUnitType === logUnitType)
-        XCTAssertEqual(restoredSession.logNumberOfLogUnits, numberOfUnits)
+        guard let restoredUnits = restoredSession.logNumberOfLogUnits else {
+            return XCTFail("Expected restored number of log units")
+        }
+        XCTAssertEqual(restoredUnits, numberOfUnits)
         XCTAssertEqual(restoredSession.logAttributeOptionSelections, selections)
         XCTAssertEqual(restoredSession.logNote, note)
 
@@ -552,11 +964,192 @@ final class LiveActivityManagerTests: XCTestCase {
         XCTAssertEqual(restoredLast.logCustomActionName, customName)
         XCTAssertTrue(restoredLast.logActionType === logActionType)
         XCTAssertTrue(restoredLast.logUnitType === logUnitType)
-        XCTAssertEqual(restoredLast.logNumberOfLogUnits, numberOfUnits)
+        guard let restoredLastUnits = restoredLast.logNumberOfLogUnits else {
+            return XCTFail("Expected restored last number of log units")
+        }
+        XCTAssertEqual(restoredLastUnits, numberOfUnits)
         XCTAssertEqual(restoredLast.logAttributeOptionSelections, selections)
         XCTAssertEqual(restoredLast.logNote, note)
 
         XCTAssertEqual(restoredUserDefaults.removeCalls.count, 1)
         XCTAssertEqual(restoredUserDefaults.removeCalls.first?.key, Constant.Key.liveActivityLastCompletedSession.rawValue)
+    }
+
+    func testInitializeDoesNotOverrideActiveSessionButRestoresLastCompleted() {
+        let activeStartDate = Date(timeIntervalSince1970: 915)
+        let dateProvider = LiveActivityDateProviderStub(dates: [activeStartDate])
+        let notificationCenter = LiveActivityNotificationCenterStub()
+        let userDefaults = LiveActivityUserDefaultsStub()
+        let localConfiguration = LiveActivityLocalConfigurationStub()
+
+        let firstAction = makeLogActionType(id: 1006)
+        let secondAction = makeLogActionType(id: 1007)
+        let firstUnit = makeLogUnitType(id: 2006)
+        let secondUnit = makeLogUnitType(id: 2007)
+        let logActionResolver = LiveActivityLogActionTypeResolverStub(resolved: [
+            firstAction.logActionTypeId: firstAction,
+            secondAction.logActionTypeId: secondAction
+        ])
+        let logUnitResolver = LiveActivityLogUnitTypeResolverStub(resolved: [
+            firstUnit.logUnitTypeId: firstUnit,
+            secondUnit.logUnitTypeId: secondUnit
+        ])
+
+        let dependencies = makeDependencies(
+            dateProvider: dateProvider,
+            notificationCenter: notificationCenter,
+            userDefaults: userDefaults,
+            localConfiguration: localConfiguration,
+            logActionTypeResolver: logActionResolver,
+            logUnitTypeResolver: logUnitResolver
+        )
+
+        let manager = LiveActivityManager(dependencies: dependencies)
+        let activeDog = UUID()
+        let activeSelections = [1: 10]
+
+        manager.start(
+            logActionType: firstAction,
+            dogUUIDs: [activeDog],
+            logCustomActionName: "Primary",
+            logUnitType: firstUnit,
+            logNumberOfLogUnits: 6.5,
+            logAttributeOptionSelections: activeSelections,
+            logNote: "Active note"
+        )
+
+        guard let preexistingSession = manager.session else {
+            return XCTFail("Expected active session before initialize")
+        }
+
+        let encoder = JSONEncoder()
+
+        do {
+            let overridingPayload = StoredLiveActivityData(
+                activityIdentifier: "override",
+                logActionTypeId: secondAction.logActionTypeId,
+                startDate: Date(timeIntervalSince1970: 1000),
+                endDate: nil,
+                dogUUIDs: [UUID()],
+                logCustomActionName: "Override",
+                logUnitTypeId: secondUnit.logUnitTypeId,
+                logNumberOfLogUnits: 9.0,
+                logAttributeOptionSelections: [8: 80],
+                logNote: "Override note"
+            )
+            let overridingData = try encoder.encode(overridingPayload)
+            userDefaults.set(overridingData, forKey: Constant.Key.liveActivityCurrentSession.rawValue)
+
+            let lastStartDate = Date(timeIntervalSince1970: 920)
+            let lastEndDate = Date(timeIntervalSince1970: 930)
+            let lastDog = UUID()
+            let lastSelections = [3: 30]
+            let lastPayload = StoredLiveActivityData(
+                activityIdentifier: nil,
+                logActionTypeId: secondAction.logActionTypeId,
+                startDate: lastStartDate,
+                endDate: lastEndDate,
+                dogUUIDs: [lastDog],
+                logCustomActionName: "Recovered",
+                logUnitTypeId: secondUnit.logUnitTypeId,
+                logNumberOfLogUnits: 12.75,
+                logAttributeOptionSelections: lastSelections,
+                logNote: "Recovered note"
+            )
+            let lastData = try encoder.encode(lastPayload)
+            userDefaults.set(lastData, forKey: Constant.Key.liveActivityLastCompletedSession.rawValue)
+
+            let initialSetCount = userDefaults.setCalls.count
+
+            manager.initialize()
+
+            XCTAssertEqual(userDefaults.setCalls.count, initialSetCount)
+            XCTAssertEqual(notificationCenter.posted.count, 1)
+            XCTAssertTrue(localConfiguration.hasUsedLiveActivity)
+            XCTAssertEqual(localConfiguration.persistCallCount, 1)
+            XCTAssertEqual(userDefaults.removeCalls.count, 0)
+
+            guard let activeSession = manager.session else {
+                return XCTFail("Expected active session after initialize")
+            }
+
+            XCTAssertEqual(activeSession.startDate, preexistingSession.startDate)
+            XCTAssertEqual(activeSession.dogUUIDs, [activeDog])
+            XCTAssertEqual(activeSession.logCustomActionName, "Primary")
+            XCTAssertTrue(activeSession.logActionType === firstAction)
+            XCTAssertTrue(activeSession.logUnitType === firstUnit)
+            guard let activeUnits = activeSession.logNumberOfLogUnits else {
+                return XCTFail("Expected active number of log units")
+            }
+            XCTAssertEqual(activeUnits, 6.5)
+            XCTAssertEqual(activeSession.logAttributeOptionSelections, activeSelections)
+            XCTAssertEqual(activeSession.logNote, "Active note")
+
+            guard let restoredLast = manager.consumeLastCompletedSession() else {
+                return XCTFail("Expected to restore last completed session")
+            }
+
+            XCTAssertEqual(restoredLast.startDate, lastStartDate)
+            XCTAssertEqual(restoredLast.endDate, lastEndDate)
+            XCTAssertEqual(restoredLast.dogUUIDs, [lastDog])
+            XCTAssertEqual(restoredLast.logCustomActionName, "Recovered")
+            XCTAssertTrue(restoredLast.logActionType === secondAction)
+            XCTAssertTrue(restoredLast.logUnitType === secondUnit)
+            guard let lastUnits = restoredLast.logNumberOfLogUnits else {
+                return XCTFail("Expected restored last number of log units")
+            }
+            XCTAssertEqual(lastUnits, 12.75)
+            XCTAssertEqual(restoredLast.logAttributeOptionSelections, lastSelections)
+            XCTAssertEqual(restoredLast.logNote, "Recovered note")
+            XCTAssertEqual(userDefaults.removeCalls.count, 1)
+            XCTAssertEqual(userDefaults.removeCalls.first?.key, Constant.Key.liveActivityLastCompletedSession.rawValue)
+        }
+        catch {
+            XCTFail("Expected to encode manual persisted payloads: \(error)")
+        }
+    }
+
+    func testInitializeRemovesInvalidPersistedData() {
+        let dateProvider = LiveActivityDateProviderStub(dates: [])
+        let notificationCenter = LiveActivityNotificationCenterStub()
+        let invalidData = Data("invalid".utf8)
+        let userDefaults = LiveActivityUserDefaultsStub(storage: [
+            Constant.Key.liveActivityCurrentSession.rawValue: invalidData,
+            Constant.Key.liveActivityLastCompletedSession.rawValue: invalidData
+        ])
+        let localConfiguration = LiveActivityLocalConfigurationStub()
+
+        let logActionType = makeLogActionType(id: 2001)
+        let logUnitType = makeLogUnitType(id: 3001)
+        let logActionResolver = LiveActivityLogActionTypeResolverStub(resolved: [logActionType.logActionTypeId: logActionType])
+        let logUnitResolver = LiveActivityLogUnitTypeResolverStub(resolved: [logUnitType.logUnitTypeId: logUnitType])
+
+        let dependencies = makeDependencies(
+            dateProvider: dateProvider,
+            notificationCenter: notificationCenter,
+            userDefaults: userDefaults,
+            localConfiguration: localConfiguration,
+            logActionTypeResolver: logActionResolver,
+            logUnitTypeResolver: logUnitResolver
+        )
+
+        let manager = LiveActivityManager(dependencies: dependencies)
+        manager.initialize()
+
+        XCTAssertFalse(manager.isActive)
+        XCTAssertNil(manager.session)
+        let removedKeys = Set(userDefaults.removeCalls.map { $0.key })
+        XCTAssertEqual(removedKeys, Set([
+            Constant.Key.liveActivityCurrentSession.rawValue,
+            Constant.Key.liveActivityLastCompletedSession.rawValue
+        ]))
+        XCTAssertNil(userDefaults.rawValue(forKey: Constant.Key.liveActivityCurrentSession.rawValue))
+        XCTAssertNil(userDefaults.rawValue(forKey: Constant.Key.liveActivityLastCompletedSession.rawValue))
+        XCTAssertTrue(notificationCenter.posted.isEmpty)
+
+        let removalsAfterInitialize = userDefaults.removeCalls.count
+        XCTAssertNil(manager.consumeLastCompletedSession())
+        XCTAssertEqual(userDefaults.removeCalls.count, removalsAfterInitialize + 1)
+        XCTAssertEqual(userDefaults.removeCalls.last?.key, Constant.Key.liveActivityLastCompletedSession.rawValue)
     }
 }

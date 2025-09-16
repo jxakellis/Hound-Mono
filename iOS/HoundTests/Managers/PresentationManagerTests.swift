@@ -52,25 +52,33 @@ private final class PresentationStackStub: PresentationStacking {
 }
 
 private final class TestPresentationController: UIPresentationController {
+    var onDidDismiss: (() -> Void)?
+
     func simulateDismissal() {
         delegate?.presentationControllerDidDismiss?(self)
+        onDidDismiss?()
     }
 }
 
 private class TestPresentedViewController: UIViewController {
     private(set) var testPresentationController: TestPresentationController?
-    
+    var onSimulatedDismiss: (() -> Void)?
+
     func prepareForPresentation(by presenter: UIViewController) {
-        testPresentationController = TestPresentationController(
+        let controller = TestPresentationController(
             presentedViewController: self,
             presenting: presenter
         )
+        testPresentationController = controller
+        controller.onDidDismiss = { [weak self] in
+            self?.onSimulatedDismiss?()
+        }
     }
-    
+
     override var presentationController: UIPresentationController? {
         testPresentationController ?? super.presentationController
     }
-    
+
     func simulateDismissal() {
         testPresentationController?.simulateDismissal()
     }
@@ -78,15 +86,54 @@ private class TestPresentedViewController: UIViewController {
 
 private final class TestPresenterViewController: UIViewController {
     private(set) var presentedControllers: [UIViewController] = []
-    
+    private weak var simulatedPresentedController: UIViewController?
+
+    override var presentedViewController: UIViewController? {
+        simulatedPresentedController ?? super.presentedViewController
+    }
+
+    private func setPresentedController(_ viewController: UIViewController?) {
+        guard let viewController else {
+            clearPresentedController(simulatedPresentedController)
+            return
+        }
+        if let current = simulatedPresentedController, current !== viewController {
+            clearPresentedController(current)
+        }
+        simulatedPresentedController = viewController
+    }
+
+    private func clearPresentedController(_ controller: UIViewController?) {
+        guard let controller else { return }
+        if controller.parent === self {
+            controller.willMove(toParent: nil)
+            controller.removeFromParent()
+            controller.didMove(toParent: nil)
+        }
+        if simulatedPresentedController === controller {
+            simulatedPresentedController = nil
+        }
+    }
+
+    func simulatePresenterDismissal() {
+        clearPresentedController(simulatedPresentedController)
+    }
+
     override func present(
         _ viewControllerToPresent: UIViewController,
         animated flag: Bool,
         completion: (() -> Void)? = nil
     ) {
         presentedControllers.append(viewControllerToPresent)
+        addChild(viewControllerToPresent)
+        setPresentedController(viewControllerToPresent)
+        viewControllerToPresent.didMove(toParent: self)
         if let testController = viewControllerToPresent as? TestPresentedViewController {
             testController.prepareForPresentation(by: self)
+            testController.onSimulatedDismiss = { [weak self, weak testController] in
+                guard let self else { return }
+                self.clearPresentedController(testController)
+            }
         }
         completion?()
     }
@@ -157,10 +204,8 @@ final class PresentationManagerTests: XCTestCase {
             
             env.manager.enqueueViewController(first)
             env.manager.enqueueViewController(second)
-            
-            // BUG testQueueAdvancesAfterDismissal(): XCTAssertEqual failed: ("2") is not equal to ("1")
+
             XCTAssertEqual(env.presenter.presentedControllers.count, 1)
-            // BUG testQueueAdvancesAfterDismissal(): XCTAssertTrue failed
             XCTAssertTrue(env.manager.currentPresentedViewController === first)
             
             first.simulateDismissal()
@@ -197,9 +242,10 @@ final class PresentationManagerTests: XCTestCase {
             
             env.manager.enqueueViewController(first)
             env.manager.enqueueViewController(second)
-            
+
+            env.presenter.simulatePresenterDismissal()
             env.manager.notifyDismissal(of: first)
-            
+
             XCTAssertEqual(env.presenter.presentedControllers.count, 2)
             XCTAssertTrue(env.manager.currentPresentedViewController === second)
         }
@@ -252,22 +298,18 @@ final class PresentationManagerTests: XCTestCase {
             env.manager.enqueueViewController(second)
             env.manager.enqueueViewController(priority, forceToFront: true)
 
-            // BUG testEnqueueWithForceToFrontPresentsPriorityNext(): XCTAssertTrue failed
             XCTAssertTrue(env.manager.currentPresentedViewController === first)
-            // BUG testEnqueueWithForceToFrontPresentsPriorityNext(): XCTAssertEqual failed: ("3") is not equal to ("1")
             XCTAssertEqual(env.presenter.presentedControllers.count, 1)
 
             first.simulateDismissal()
             env.dispatcher.runScheduledTasks()
 
             XCTAssertTrue(env.manager.currentPresentedViewController === priority)
-            // BUG testEnqueueWithForceToFrontPresentsPriorityNext(): XCTAssertEqual failed: ("3") is not equal to ("2")
             XCTAssertEqual(env.presenter.presentedControllers.count, 2)
 
             priority.simulateDismissal()
             env.dispatcher.runScheduledTasks()
 
-            // BUG testEnqueueWithForceToFrontPresentsPriorityNext(): XCTAssertTrue failed
             XCTAssertTrue(env.manager.currentPresentedViewController === second)
             XCTAssertEqual(env.presenter.presentedControllers.count, 3)
         }

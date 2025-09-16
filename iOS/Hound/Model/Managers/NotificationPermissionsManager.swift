@@ -10,14 +10,13 @@ import UIKit
 import UserNotifications
 
 protocol NotificationAuthorizationCenter {
-    func requestAuthorization(options: UNAuthorizationOptions, completionHandler: @escaping (Bool, Error?) -> Void)
-    func getAuthorizationStatus(completionHandler: @escaping (UNAuthorizationStatus) -> Void)
+    func requestAuthorization(options: UNAuthorizationOptions, completionHandler: @escaping @Sendable (Bool, Error?) -> Void)
+    func getAuthorizationStatus(completionHandler: @escaping @Sendable (UNAuthorizationStatus) -> Void)
 }
 
 extension UNUserNotificationCenter: NotificationAuthorizationCenter {
-    func getAuthorizationStatus(completionHandler: @escaping (UNAuthorizationStatus) -> Void) {
+    func getAuthorizationStatus(completionHandler: @escaping @Sendable (UNAuthorizationStatus) -> Void) {
         getNotificationSettings { settings in
-            // TODO BUG Sendability of function types in instance method 'requestAuthorization(options:completionHandler:)' does not match requirement in protocol 'NotificationAuthorizationCenter'; this is an error in the Swift 6 language mode
             completionHandler(settings.authorizationStatus)
         }
     }
