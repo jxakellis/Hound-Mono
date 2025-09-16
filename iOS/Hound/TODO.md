@@ -7,17 +7,20 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 # 🚀 Now
 # DONE
  DOG INFO FIELDS
+ DOG CONTACTS
  TEMPERATURE
  LIVE ACTIVITIES
  
 GENERATION DEV TOOL
 RELEASE NOTES VERSION DROPDOWN SELECTOR
 DOG INFO BUBBLE
+LOGSCREATEDOG INFO BUBBLE
+REMINDERSINTRODUCTIONVC NEW TEXT
+HOUND ALERT CONTROLLER ANIMATION
+GLOBAL TYPES DEFAULT ARRAY VALUES AND CACHING
 
 # TEST
 
-- DOG FIELDS
-    - birthday and diff TZs
 - LIVE ACTIVITIES
     - inside and outside app
         - regular stuff
@@ -35,11 +38,6 @@ DOG INFO BUBBLE
     2. terminate app
     3a. open app in offline mode, fully loading it, then go online and check for syncing
     3b. open app in online mode, check for full syncing
-- REMINDERSINTRODUCTIONVC NEW TEXT
-    - review new working
-- LOGSCREATEDOG INFO BUBBLE
-- GLOBAL TYPES DEFAULT ARRAY VALUES AND CACHING
-- HOUND ALERT CONTROLLER ANIMATION
 
 # WIP
 

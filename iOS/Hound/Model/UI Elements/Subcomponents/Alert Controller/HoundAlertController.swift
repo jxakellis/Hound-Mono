@@ -174,9 +174,10 @@ class HoundAlertController: HoundViewController {
         super.setupConstraints()
         
         dimmingView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
+            // we make the dimming view larger than the superview so that when everything is shrunk during the dismissal animation, there is no gap
+            make.edges.equalTo(view).inset(-100)
         }
-        
+    
         alertView.snp.makeConstraints { make in
             make.centerY.equalTo(view.snp.centerY)
             make.centerX.equalTo(view.snp.centerX)

@@ -205,7 +205,7 @@ final class PresentationManager: HoundManagerProtocol {
     private(set) var currentPresentedViewController: UIViewController? {
     didSet {
         HoundLogger.general.debug("currentPresentedViewController: \(currentPresentedViewController?.description ?? "none") on \(presenterStack.last?.description ?? "none")")
-        HoundLogger.general.debug("globalPresenterStack(live): \(presenterStack.live)")
+//        HoundLogger.general.debug("globalPresenterStack(live): \(presenterStack.live)")
     }
 }
     var globalPresenterStackLive: [UIViewController] { presenterStack.live }
@@ -566,7 +566,7 @@ final class PresentationManager: HoundManagerProtocol {
         _ = presenterStack.clean()
         
         guard let next = queue.first else {
-            HoundLogger.general.debug("PresentationManager.presentNext: queue empty \(queue)")
+//            HoundLogger.general.debug("PresentationManager.presentNext: queue empty \(queue)")
             return
         }
         if let current = currentPresentedViewController {
