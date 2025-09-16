@@ -26,10 +26,6 @@ BUNCH OF NEW TESTS
 
 # TEST
 
-- LIVE ACTIVITIES
-    - time zones (they start to act funky, but thats maybe only on the simulator device and not real)
-    - see if dynamic island works right
-
 - OFFLINE MODE MANAGER
     1. save some information offline
     2. terminate app
