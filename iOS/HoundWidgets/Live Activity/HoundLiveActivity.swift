@@ -17,48 +17,12 @@ struct HoundLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: HoundLiveActivityAttributes.self) { context in
             // ===== Lock Screen / Notification content (full Live Activity) =====
-            HStack(alignment: .center, spacing: Constant.Constraint.Spacing.contentIntraHori) {
-                LiveActivityPawView()
-
-                // LEFT: title + start time
-                VStack(alignment: .leading, spacing: Constant.Constraint.Spacing.contentTightIntraVert) {
-                    Text(context.attributes.logName)
-                        .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
-                        .foregroundColor(.white)
-                    Text(context.state.startDate, style: .time)
-                        .font(Font(Constant.Visual.Font.primaryRegularLabel))
-                        .foregroundColor(.white)
-                }
-
-                // Flexible gap between left content and the right cluster
-                Spacer(minLength: Constant.Constraint.Spacing.contentIntraHori)
-
-                // RIGHT: duration hugs the stop icon; cluster hugs the RHS
-                HStack(spacing: Constant.Constraint.Spacing.contentIntraHori) {
-                    ZStack(alignment: .trailing) {
-                        // Width ruler so the trailing edge stays fixed (HH:mm:ss)
-                        Text("00:00:00")
-                            .monospacedDigit()
-                            .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
-                            .hidden()
-
-                        Text(context.state.startDate, style: .timer)
-                            .monospacedDigit()
-                            .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
-                            .foregroundColor(.white)
-                            .lineLimit(1)
-                            .contentTransition(.numericText())
-                    }
-
-                    Link(destination: Constant.Link.stopLiveActivity) {
-                        Image(systemName: "stop.circle")
-                            .font(Font(Constant.Visual.Font.primaryHeaderLabel))
-                            .foregroundColor(.white)
-                    }
-                    .accessibilityLabel("Stop")
-                }
-                .frame(maxWidth: .infinity, alignment: .trailing) // make the cluster hug the right edge
-            }
+            LiveActivityRow(
+                logName: context.attributes.logName,
+                startDate: context.state.startDate,
+                timerFont: Constant.Visual.Font.secondaryHeaderLabel,
+                timerWidth: ConstantLocal.primaryTimerWidth
+            )
             .widgetURL(Constant.Link.openLiveActivity)
             .padding()
             .modifier(ActivityStylingModifier())
@@ -66,46 +30,12 @@ struct HoundLiveActivity: Widget {
             // ===== Dynamic Island =====
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
-                    HStack(alignment: .center, spacing: Constant.Constraint.Spacing.contentIntraHori) {
-                        LiveActivityPawView()
-
-                        VStack(alignment: .leading, spacing: Constant.Constraint.Spacing.contentTightIntraVert) {
-                            Text(context.attributes.logName)
-                                .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
-                                .foregroundColor(.white)
-                            Text(context.state.startDate, style: .time)
-                                .font(Font(Constant.Visual.Font.primaryRegularLabel))
-                                .foregroundColor(.white)
-                        }
-
-                        // Flexible gap between left content and the right cluster
-                        Spacer(minLength: Constant.Constraint.Spacing.contentIntraHori)
-
-                        // RIGHT cluster with fixed trailing timer and stop button
-                        HStack(spacing: Constant.Constraint.Spacing.contentIntraHori) {
-                            ZStack(alignment: .trailing) {
-                                Text("00:00:00")
-                                    .monospacedDigit()
-                                    .font(Font(Constant.Visual.Font.emphasizedPrimaryRegularLabel))
-                                    .hidden()
-
-                                Text(context.state.startDate, style: .timer)
-                                    .monospacedDigit()
-                                    .font(Font(Constant.Visual.Font.emphasizedPrimaryRegularLabel))
-                                    .foregroundColor(.white)
-                                    .lineLimit(1)
-                                    .contentTransition(.numericText())
-                            }
-
-                            Link(destination: Constant.Link.stopLiveActivity) {
-                                Image(systemName: "stop.circle")
-                                    .font(Font(Constant.Visual.Font.primaryHeaderLabel))
-                                    .foregroundColor(.white)
-                            }
-                            .accessibilityLabel("Stop")
-                        }
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                    }
+                    LiveActivityRow(
+                        logName: context.attributes.logName,
+                        startDate: context.state.startDate,
+                        timerFont: Constant.Visual.Font.emphasizedPrimaryRegularLabel,
+                        timerWidth: ConstantLocal.emphasizedTimerWidth
+                    )
                     .padding(.horizontal, Constant.Constraint.Spacing.contentIntraHori)
                 }
             } compactLeading: {
@@ -136,9 +66,23 @@ private struct ActivityStylingModifier: ViewModifier {
 @available(iOS 16.2, *)
 private enum ConstantLocal {
     static let pawImageName = "whitePaw"
+    static let pawFallbackSymbolName = "pawprint.fill"
     static let primaryPawDimension: CGFloat = Constant.Visual.Font.primaryHeaderLabel.pointSize
     static let compactPawDimension: CGFloat = Constant.Visual.Font.primaryRegularLabel.pointSize
+    static let timerMeasurementString = "00:00:00"
+    static let primaryTimerWidth: CGFloat = calculateTimerWidth(font: Constant.Visual.Font.secondaryHeaderLabel)
+    static let emphasizedTimerWidth: CGFloat = calculateTimerWidth(font: Constant.Visual.Font.emphasizedPrimaryRegularLabel)
+    static let widgetBundle: Bundle = Bundle(for: LiveActivityBundleMarker.self)
+
+    private static func calculateTimerWidth(font: UIFont) -> CGFloat {
+        let measurement = timerMeasurementString as NSString
+        let width = measurement.size(withAttributes: [.font: font]).width
+        return ceil(width)
+    }
 }
+
+@available(iOS 16.2, *)
+private final class LiveActivityBundleMarker: NSObject {}
 
 @available(iOS 16.2, *)
 private struct LiveActivityPawView: View {
@@ -158,8 +102,80 @@ private struct LiveActivityPawView: View {
     }
 
     private var pawImage: Image {
-        return Image(ConstantLocal.pawImageName, bundle: .main)
-            .renderingMode(.original)
+        if let uiImage = UIImage(
+            named: ConstantLocal.pawImageName,
+            in: ConstantLocal.widgetBundle,
+            with: nil
+        ) {
+            return Image(uiImage: uiImage).renderingMode(.alwaysOriginal)
+        }
+
+        return Image(systemName: ConstantLocal.pawFallbackSymbolName)
+            .renderingMode(.template)
+    }
+}
+
+@available(iOS 16.2, *)
+private struct LiveActivityDurationView: View {
+    let startDate: Date
+    let font: UIFont
+    let width: CGFloat
+
+    var body: some View {
+        Text(startDate, style: .timer)
+            .monospacedDigit()
+            .font(Font(font))
+            .foregroundColor(.white)
+            .lineLimit(1)
+            .frame(width: width, alignment: .trailing)
+            .contentTransition(.numericText())
+    }
+}
+
+@available(iOS 16.2, *)
+private struct LiveActivityStopLink: View {
+    var body: some View {
+        Link(destination: Constant.Link.stopLiveActivity) {
+            Image(systemName: "stop.circle")
+                .font(Font(Constant.Visual.Font.primaryHeaderLabel))
+                .foregroundColor(.white)
+        }
+        .accessibilityLabel("Stop")
+    }
+}
+
+@available(iOS 16.2, *)
+private struct LiveActivityRow: View {
+    let logName: String
+    let startDate: Date
+    let timerFont: UIFont
+    let timerWidth: CGFloat
+
+    var body: some View {
+        HStack(alignment: .center, spacing: Constant.Constraint.Spacing.contentIntraHori) {
+            LiveActivityPawView()
+
+            VStack(alignment: .leading, spacing: Constant.Constraint.Spacing.contentTightIntraVert) {
+                Text(logName)
+                    .font(Font(Constant.Visual.Font.secondaryHeaderLabel))
+                    .foregroundColor(.white)
+                Text(startDate, style: .time)
+                    .font(Font(Constant.Visual.Font.primaryRegularLabel))
+                    .foregroundColor(.white)
+            }
+
+            Spacer()
+
+            HStack(spacing: Constant.Constraint.Spacing.contentIntraHori) {
+                LiveActivityDurationView(
+                    startDate: startDate,
+                    font: timerFont,
+                    width: timerWidth
+                )
+
+                LiveActivityStopLink()
+            }
+        }
     }
 }
 #endif

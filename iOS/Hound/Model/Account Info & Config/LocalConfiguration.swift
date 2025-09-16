@@ -334,6 +334,8 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasUsedLiveActivity.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.liveActivityCurrentSession.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.liveActivityLastCompletedSession.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.latestAppVersion.rawValue)
     }
 

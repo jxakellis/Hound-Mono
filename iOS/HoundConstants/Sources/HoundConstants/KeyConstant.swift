@@ -361,11 +361,14 @@ extension Constant {
         case localShownInfoBubbleIdentifiers
         case localHasUsedLiveActivity
         
+        case liveActivityCurrentSession
+        case liveActivityLastCompletedSession
+        
         case localHasCompletedHoundIntroductionViewController
         case localHasCompletedRemindersIntroductionViewController
         case localHasCompletedFamilyUpgradeIntroductionViewController
-
+        
         case localAppVersion
-
+        
     }
 }
