@@ -289,6 +289,74 @@ final class ReminderAlarmManagerTests: XCTestCase {
         }
     }
 
+    func testSynchronizeReminderAlarmQueueWhenBackgroundDoesNothing() {
+        let environment = makeEnvironment(applicationState: .background)
+        let manager = environment.manager
+
+        let dogUUID = UUID()
+        let basis = TestHelper.Time.Date.iso8601("2024-01-01T08:30:00Z")
+        let reminder = TestHelper.Reminder.makeOneTime(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: basis,
+            uuid: UUID()
+        )
+
+        manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertEqual(manager.queuedAlarmCount, 1)
+
+        manager.synchronizeReminderAlarmQueueIfNeeded()
+
+        XCTAssertEqual(manager.queuedAlarmCount, 1)
+        XCTAssertTrue(environment.scheduler.scheduled.isEmpty)
+    }
+
+    func testSynchronizeReminderAlarmQueueSchedulesMultipleAlarmsSequentially() {
+        let environment = makeEnvironment(applicationState: .background)
+        let manager = environment.manager
+
+        let dogUUID = UUID()
+        let basis = TestHelper.Time.Date.iso8601("2024-01-01T05:00:00Z")
+
+        let reminderOne = TestHelper.Reminder.makeOneTime(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: basis,
+            uuid: UUID()
+        )
+        let reminderTwo = TestHelper.Reminder.makeOneTime(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: basis,
+            uuid: UUID()
+        )
+        let reminderThree = TestHelper.Reminder.makeOneTime(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: basis,
+            uuid: UUID()
+        )
+
+        manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminderOne)
+        manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminderTwo)
+        manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminderThree)
+
+        environment.application.applicationState = .active
+
+        manager.synchronizeReminderAlarmQueueIfNeeded()
+
+        XCTAssertEqual(manager.queuedAlarmCount, 0)
+        XCTAssertEqual(environment.scheduler.scheduled.count, 3)
+        XCTAssertEqual(environment.scheduler.scheduled[0].interval, 0.0, accuracy: 0.0001)
+        XCTAssertEqual(environment.scheduler.scheduled[1].interval, 0.05, accuracy: 0.0001)
+        XCTAssertEqual(environment.scheduler.scheduled[2].interval, 0.1, accuracy: 0.0001)
+
+        environment.scheduler.runAll()
+
+        XCTAssertEqual(environment.requestPerformer.fetchCalls.count, 3)
+    }
+
     func testWillCreateReminderHandlesMissingReminder() {
         let environment = makeEnvironment(applicationState: .active)
         let manager = environment.manager
@@ -376,6 +444,95 @@ final class ReminderAlarmManagerTests: XCTestCase {
         XCTAssertTrue(environment.requestPerformer.deleteCalls.isEmpty)
     }
 
+    func testWillCreateReminderHandlesFailureResponse() {
+        let environment = makeEnvironment(applicationState: .active)
+        let manager = environment.manager
+        let delegate = ReminderAlarmManagerDelegateStub()
+        manager.delegate = delegate
+
+        let dogUUID = UUID()
+        let basis = TestHelper.Time.Date.iso8601("2024-01-01T13:00:00Z")
+        let reminder = TestHelper.Reminder.makeOneTime(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: basis,
+            uuid: UUID()
+        )
+
+        manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertEqual(environment.requestPerformer.fetchCalls.count, 1)
+        guard let fetchCall = environment.requestPerformer.fetchCalls.first else {
+            return XCTFail("Expected fetch call to be captured")
+        }
+
+        let error = HoundError(name: "Failure", description: "Fetch failed", onTap: nil)
+        fetchCall.completion(nil, .failureResponse, error)
+
+        XCTAssertTrue(delegate.added.isEmpty)
+        XCTAssertTrue(delegate.removed.isEmpty)
+        XCTAssertTrue(environment.presentation.enqueued.isEmpty)
+        XCTAssertTrue(environment.requestPerformer.updateCalls.isEmpty)
+        XCTAssertTrue(environment.requestPerformer.deleteCalls.isEmpty)
+
+        XCTAssertEqual(environment.timing.completions.count, 1)
+        if let completion = environment.timing.completions.first {
+            XCTAssertEqual(completion.reminderUUID, reminder.reminderUUID)
+            XCTAssertEqual(completion.type, .alarmTimer)
+        }
+    }
+
+    func testWillCreateReminderSkipsReminderWithFutureExecutionDate() {
+        let currentDate = TestHelper.Time.Date.iso8601("2024-01-01T00:00:00Z")
+        let environment = makeEnvironment(applicationState: .active, currentDate: currentDate)
+        let manager = environment.manager
+        let delegate = ReminderAlarmManagerDelegateStub()
+        manager.delegate = delegate
+
+        let dogUUID = UUID()
+        let basis = TestHelper.Time.Date.iso8601("2024-01-01T02:00:00Z")
+        let futureFireDate = TestHelper.Time.Date.iso8601("2024-01-01T03:00:00Z")
+        let reminder = TestHelper.Reminder.makeOneTime(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: basis,
+            uuid: UUID()
+        )
+
+        manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertEqual(environment.requestPerformer.fetchCalls.count, 1)
+        guard let fetchCall = environment.requestPerformer.fetchCalls.first else {
+            return XCTFail("Expected fetch call to be captured")
+        }
+
+        guard let fetchedReminder = TestHelper.Reminder.makeOneTime(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: futureFireDate,
+            uuid: reminder.reminderUUID
+        ).copy() as? Reminder else {
+            return XCTFail("Expected to duplicate reminder for fetch response")
+        }
+
+        fetchCall.completion(fetchedReminder, .successResponse, nil)
+
+        XCTAssertEqual(environment.timing.completions.count, 1)
+        if let completion = environment.timing.completions.first {
+            XCTAssertEqual(completion.reminderUUID, reminder.reminderUUID)
+            XCTAssertEqual(completion.type, .alarmTimer)
+        }
+
+        XCTAssertTrue(environment.presentation.enqueued.isEmpty)
+        XCTAssertTrue(environment.requestPerformer.updateCalls.isEmpty)
+        XCTAssertTrue(environment.requestPerformer.deleteCalls.isEmpty)
+
+        XCTAssertEqual(delegate.added.count, 1)
+        if let added = delegate.added.first {
+            XCTAssertTrue(added.reminder.isEqual(fetchedReminder))
+        }
+    }
+
     func testUserSelectedSnoozeAlarmUpdatesReminder() {
         let snoozeLength: TimeInterval = 180.0
         let environment = makeEnvironment(applicationState: .background, snoozeLength: snoozeLength)
@@ -424,6 +581,38 @@ final class ReminderAlarmManagerTests: XCTestCase {
         XCTAssertTrue(environment.requestPerformer.deleteCalls.isEmpty)
     }
 
+    func testUserSelectedSnoozeAlarmDoesNotNotifyDelegateWhenUpdateFails() {
+        let snoozeLength: TimeInterval = 120.0
+        let environment = makeEnvironment(applicationState: .background, snoozeLength: snoozeLength)
+        let manager = environment.manager
+        let delegate = ReminderAlarmManagerDelegateStub()
+        manager.delegate = delegate
+
+        let dogUUID = UUID()
+        let basis = TestHelper.Time.Date.iso8601("2024-01-08T09:00:00Z")
+        let reminder = TestHelper.Reminder.makeWeekly(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            days: [.monday],
+            hour: 9,
+            minute: 0,
+            skipped: nil,
+            uuid: UUID()
+        )
+
+        manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
+
+        manager.userSelectedSnoozeAlarm(dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertEqual(environment.requestPerformer.updateCalls.count, 1)
+        if let updateCall = environment.requestPerformer.updateCalls.first {
+            updateCall.completion([], .failureResponse, HoundError(name: "Failure", description: "Update failed", onTap: nil))
+        }
+
+        XCTAssertTrue(delegate.added.isEmpty)
+        XCTAssertTrue(delegate.removed.isEmpty)
+    }
+
     func testUserSelectedDismissAlarmDeletesOneTimeReminder() {
         let environment = makeEnvironment(applicationState: .background)
         let manager = environment.manager
@@ -457,6 +646,34 @@ final class ReminderAlarmManagerTests: XCTestCase {
         if let removed = delegate.removed.first {
             XCTAssertEqual(removed.reminderUUID, reminder.reminderUUID)
         }
+    }
+
+    func testUserSelectedDismissAlarmDoesNotNotifyDelegateWhenDeleteFails() {
+        let environment = makeEnvironment(applicationState: .background)
+        let manager = environment.manager
+        let delegate = ReminderAlarmManagerDelegateStub()
+        manager.delegate = delegate
+
+        let dogUUID = UUID()
+        let basis = TestHelper.Time.Date.iso8601("2024-01-04T07:30:00Z")
+        let reminder = TestHelper.Reminder.makeOneTime(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: basis,
+            uuid: UUID()
+        )
+
+        manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
+
+        manager.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertEqual(environment.requestPerformer.deleteCalls.count, 1)
+        if let deleteCall = environment.requestPerformer.deleteCalls.first {
+            deleteCall.completion(.failureResponse, HoundError(name: "Failure", description: "Delete failed", onTap: nil))
+        }
+
+        XCTAssertTrue(delegate.added.isEmpty)
+        XCTAssertTrue(delegate.removed.isEmpty)
     }
 
     func testUserSelectedDismissAlarmUpdatesRecurringReminder() {
@@ -499,6 +716,37 @@ final class ReminderAlarmManagerTests: XCTestCase {
         if let added = delegate.added.first, let expectedUpdatedReminder {
             XCTAssertTrue(added.reminder.isEqual(expectedUpdatedReminder))
         }
+    }
+
+    func testUserSelectedDismissAlarmDoesNotNotifyDelegateWhenUpdateFails() {
+        let environment = makeEnvironment(applicationState: .background)
+        let manager = environment.manager
+        let delegate = ReminderAlarmManagerDelegateStub()
+        manager.delegate = delegate
+
+        let dogUUID = UUID()
+        let basis = TestHelper.Time.Date.iso8601("2024-01-05T18:00:00Z")
+        let reminder = TestHelper.Reminder.makeWeekly(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            days: [.friday],
+            hour: 18,
+            minute: 0,
+            skipped: nil,
+            uuid: UUID()
+        )
+
+        manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
+
+        manager.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertEqual(environment.requestPerformer.updateCalls.count, 1)
+        if let updateCall = environment.requestPerformer.updateCalls.first {
+            updateCall.completion([], .failureResponse, HoundError(name: "Failure", description: "Update failed", onTap: nil))
+        }
+
+        XCTAssertTrue(delegate.added.isEmpty)
+        XCTAssertTrue(delegate.removed.isEmpty)
     }
 
     func testUserSelectedPrepareToLogAlarmDeletesOneTimeReminder() {
@@ -572,5 +820,64 @@ final class ReminderAlarmManagerTests: XCTestCase {
         if let added = delegate.added.first, let expectedUpdatedReminder {
             XCTAssertTrue(added.reminder.isEqual(expectedUpdatedReminder))
         }
+    }
+
+    func testUserSelectedPrepareToLogAlarmDoesNotNotifyDelegateWhenDeleteFails() {
+        let environment = makeEnvironment(applicationState: .background)
+        let manager = environment.manager
+        let delegate = ReminderAlarmManagerDelegateStub()
+        manager.delegate = delegate
+
+        let dogUUID = UUID()
+        let basis = TestHelper.Time.Date.iso8601("2024-01-06T20:15:00Z")
+        let reminder = TestHelper.Reminder.makeOneTime(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: basis,
+            uuid: UUID()
+        )
+
+        manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
+
+        manager.userSelectedPrepareToLogAlarm(dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertEqual(environment.requestPerformer.deleteCalls.count, 1)
+        if let deleteCall = environment.requestPerformer.deleteCalls.first {
+            deleteCall.completion(.failureResponse, HoundError(name: "Failure", description: "Delete failed", onTap: nil))
+        }
+
+        XCTAssertTrue(delegate.added.isEmpty)
+        XCTAssertTrue(delegate.removed.isEmpty)
+    }
+
+    func testUserSelectedPrepareToLogAlarmDoesNotNotifyDelegateWhenUpdateFails() {
+        let environment = makeEnvironment(applicationState: .background)
+        let manager = environment.manager
+        let delegate = ReminderAlarmManagerDelegateStub()
+        manager.delegate = delegate
+
+        let dogUUID = UUID()
+        let basis = TestHelper.Time.Date.iso8601("2024-01-07T15:45:00Z")
+        let reminder = TestHelper.Reminder.makeWeekly(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            days: [.sunday],
+            hour: 15,
+            minute: 45,
+            skipped: nil,
+            uuid: UUID()
+        )
+
+        manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
+
+        manager.userSelectedPrepareToLogAlarm(dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertEqual(environment.requestPerformer.updateCalls.count, 1)
+        if let updateCall = environment.requestPerformer.updateCalls.first {
+            updateCall.completion([], .failureResponse, HoundError(name: "Failure", description: "Update failed", onTap: nil))
+        }
+
+        XCTAssertTrue(delegate.added.isEmpty)
+        XCTAssertTrue(delegate.removed.isEmpty)
     }
 }
