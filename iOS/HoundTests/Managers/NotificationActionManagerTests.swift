@@ -135,16 +135,22 @@ final class NotificationActionManagerTests: XCTestCase {
             response: nil
         )
 
+        let reminderActions: [NotificationActionManager.NotificationAction] = [.reminderLogNow, .reminderSnooze, .reminderDismiss]
         var completionCount = 0
-        manager.handle(actionIdentifier: NotificationActionManager.NotificationAction.reminderSnooze.rawValue, context: context) {
-            completionCount += 1
+
+        for action in reminderActions {
+            manager.handle(actionIdentifier: action.rawValue, context: context) {
+                completionCount += 1
+            }
         }
 
-        XCTAssertEqual(actionHandler.handledReminderActions, [.reminderSnooze])
-        XCTAssertEqual(actionHandler.handledReminderUserInfos.count, 1)
-        XCTAssertEqual(actionHandler.handledReminderUserInfos.first?[Constant.Key.dogUUID.rawValue] as? String, TestConstant.sampleDogUUID.uuidString)
-        XCTAssertEqual(actionHandler.handledReminderUserInfos.first?[Constant.Key.reminderUUID.rawValue] as? String, TestConstant.sampleReminderUUID.uuidString)
-        XCTAssertEqual(completionCount, 1)
+        XCTAssertEqual(actionHandler.handledReminderActions, reminderActions)
+        XCTAssertEqual(actionHandler.handledReminderUserInfos.count, reminderActions.count)
+        for userInfo in actionHandler.handledReminderUserInfos {
+            XCTAssertEqual(userInfo[Constant.Key.dogUUID.rawValue] as? String, TestConstant.sampleDogUUID.uuidString)
+            XCTAssertEqual(userInfo[Constant.Key.reminderUUID.rawValue] as? String, TestConstant.sampleReminderUUID.uuidString)
+        }
+        XCTAssertEqual(completionCount, reminderActions.count)
         XCTAssertTrue(actionHandler.handledLikeLogUserInfos.isEmpty)
     }
 
@@ -190,5 +196,23 @@ final class NotificationActionManagerTests: XCTestCase {
         XCTAssertTrue(actionHandler.handledReminderUserInfos.isEmpty)
         XCTAssertTrue(actionHandler.handledLikeLogUserInfos.isEmpty)
         XCTAssertEqual(completionCount, 1)
+    }
+}
+
+final class NotificationCategoryParsingTests: XCTestCase {
+    func testInitializerParsesHierarchicalIdentifiers() {
+        XCTAssertEqual(NotificationCategory(identifier: "log.created"), .log(.created))
+        XCTAssertEqual(NotificationCategory(identifier: "REMINDER.ALARM"), .reminder(.alarm))
+    }
+
+    func testInitializerParsesLegacyReminderIdentifiers() {
+        XCTAssertEqual(NotificationCategory(identifier: "NOTIFICATION_CATEGORY_REMINDER"), .reminder(.alarm))
+        XCTAssertEqual(NotificationCategory(identifier: "NOTIFICATION_CATEGORY_REMINDER_ALARM"), .reminder(.alarm))
+        XCTAssertEqual(NotificationCategory(identifier: "notification_category_reminder"), .reminder(.alarm))
+    }
+
+    func testInitializerReturnsNilForUnknownIdentifiers() {
+        XCTAssertNil(NotificationCategory(identifier: "UNKNOWN"))
+        XCTAssertNil(NotificationCategory(identifier: "notification_category_unknown_value"))
     }
 }

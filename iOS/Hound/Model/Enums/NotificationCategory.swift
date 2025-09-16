@@ -36,51 +36,34 @@ enum NotificationCategory: Equatable {
     
     init?(identifier: String) {
         let lowercased = identifier.lowercased()
+
+        let group: String
+        let actionComponents: [Substring]
+
         if lowercased.contains(".") {
             let parts = lowercased.split(separator: ".")
-            guard parts.count >= 2 else { return nil }
-            let group = String(parts[0])
-            let action = String(parts[1])
-            switch group {
-            case "user":
-                guard let value = User(rawValue: action) else { return nil }
-                self = .user(value)
-            case "family":
-                guard let value = Family(rawValue: action) else { return nil }
-                self = .family(value)
-            case "log":
-                guard let value = Log(rawValue: action) else { return nil }
-                self = .log(value)
-            case "reminder":
-                guard let value = Reminder(rawValue: action) else { return nil }
-                self = .reminder(value)
-            default:
-                return nil
-            }
+            guard let first = parts.first else { return nil }
+            group = String(first)
+            actionComponents = Array(parts.dropFirst())
         }
         else {
-            let trimmed = lowercased.replacingOccurrences(of: "notification_category_", with: "")
+            let legacyPrefix = "notification_category_"
+            let trimmed = lowercased.hasPrefix(legacyPrefix)
+                ? String(lowercased.dropFirst(legacyPrefix.count))
+                : lowercased
             let parts = trimmed.split(separator: "_")
-            guard parts.count >= 2 else { return nil }
-            let group = String(parts[0])
-            let action = String(parts[1])
-            switch group {
-            case "user":
-                guard let value = User(rawValue: action) else { return nil }
-                self = .user(value)
-            case "family":
-                guard let value = Family(rawValue: action) else { return nil }
-                self = .family(value)
-            case "log":
-                guard let value = Log(rawValue: action) else { return nil }
-                self = .log(value)
-            case "reminder":
-                guard let value = Reminder(rawValue: action) else { return nil }
-                self = .reminder(value)
-            default:
-                return nil
-            }
+            guard let first = parts.first else { return nil }
+            group = String(first)
+            actionComponents = Array(parts.dropFirst())
         }
+
+        let action = actionComponents.isEmpty ? nil : actionComponents.joined(separator: "_")
+
+        guard let category = NotificationCategory.makeCategory(group: group, action: action) else {
+            return nil
+        }
+
+        self = category
     }
     
     var group: String {
@@ -136,5 +119,27 @@ enum NotificationCategory: Equatable {
     /// identifier first followed by legacy identifiers.
     var allIdentifiers: [String] {
         [identifier] + legacyIdentifiers
+    }
+
+    private static func makeCategory(group: String, action: String?) -> NotificationCategory? {
+        switch group {
+        case "user":
+            guard let action, let value = User(rawValue: action) else { return nil }
+            return .user(value)
+        case "family":
+            guard let action, let value = Family(rawValue: action) else { return nil }
+            return .family(value)
+        case "log":
+            guard let action, let value = Log(rawValue: action) else { return nil }
+            return .log(value)
+        case "reminder":
+            if let action {
+                guard let value = Reminder(rawValue: action) else { return nil }
+                return .reminder(value)
+            }
+            return .reminder(.alarm)
+        default:
+            return nil
+        }
     }
 }
