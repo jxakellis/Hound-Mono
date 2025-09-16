@@ -42,42 +42,9 @@ private final class NotificationActionHandlerStub: NotificationActionHandling {
     }
 }
 
-private final class NotificationStub: UNNotification {
-    private let stubRequest: UNNotificationRequest
-    private let stubDate: Date
-
-    override var request: UNNotificationRequest { stubRequest }
-    override var date: Date { stubDate }
-
-    init(userInfo: [AnyHashable: Any]) {
-        let content = UNMutableNotificationContent()
-        content.userInfo = userInfo
-        stubRequest = UNNotificationRequest(identifier: "test", content: content, trigger: nil)
-        stubDate = Date()
-        super.init()
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-}
-
-private final class NotificationResponseStub: UNNotificationResponse {
-    private let stubActionIdentifier: String
-    private let stubNotification: UNNotification
-
-    override var actionIdentifier: String { stubActionIdentifier }
-    override var notification: UNNotification { stubNotification }
-
-    init(actionIdentifier: String, userInfo: [AnyHashable: Any]) {
-        self.stubActionIdentifier = actionIdentifier
-        self.stubNotification = NotificationStub(userInfo: userInfo)
-        super.init()
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
+private struct NotificationResponseStub: NotificationResponseLike {
+    let actionIdentifier: String
+    let userInfo: [AnyHashable: Any]
 }
 
 final class NotificationActionManagerTests: XCTestCase {

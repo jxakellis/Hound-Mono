@@ -15,6 +15,15 @@ protocol NotificationCategoryRegistering {
 
 extension UNUserNotificationCenter: NotificationCategoryRegistering {}
 
+protocol NotificationResponseLike {
+    var actionIdentifier: String { get }
+    var userInfo: [AnyHashable: Any] { get }
+}
+
+extension UNNotificationResponse: NotificationResponseLike {
+    var userInfo: [AnyHashable: Any] { notification.request.content.userInfo }
+}
+
 protocol NotificationActionHandling {
     func handleReminder(
         action: NotificationActionManager.NotificationAction,
@@ -46,7 +55,7 @@ final class NotificationActionManager: HoundManagerProtocol {
     }
     struct ActionContext {
         let userInfo: [AnyHashable: Any]
-        let response: UNNotificationResponse?
+        let response: NotificationResponseLike?
     }
     private struct ActionDefinition {
         let action: NotificationAction
@@ -149,8 +158,8 @@ final class NotificationActionManager: HoundManagerProtocol {
         notificationCenter.setNotificationCategories(Set(categories))
     }
 
-    func handle(response: UNNotificationResponse, completionHandler: @escaping () -> Void) {
-        let context = ActionContext(userInfo: response.notification.request.content.userInfo, response: response)
+    func handle(response: NotificationResponseLike, completionHandler: @escaping () -> Void) {
+        let context = ActionContext(userInfo: response.userInfo, response: response)
         handle(actionIdentifier: response.actionIdentifier, context: context, completionHandler: completionHandler)
     }
 
