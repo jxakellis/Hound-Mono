@@ -202,12 +202,8 @@ final class LogsVC: HoundViewController,
         loadViewIfNeeded()
         shouldIgnoreNextLiveActivityStop = ignoreUpcomingStopNotification
         recordingIndicatorButton.isHidden = !LiveActivityManager.shared.isActive
-        
-        if liveActivityAddLogViewController?.viewIfLoaded?.window == nil {
-            liveActivityAddLogViewController = nil
-        }
 
-        if let activeLiveActivityVC = liveActivityAddLogViewController {
+        if let activeLiveActivityVC = resolveLiveActivityAddLogViewController() {
             HoundLogger.general.debug("LogsVC.presentLiveActivityLog: updating live activity add log view controller")
             activeLiveActivityVC.prefill(liveActivityData: liveActivityData, isActiveSession: !isStopping)
         }
@@ -226,7 +222,28 @@ final class LogsVC: HoundViewController,
     }
 
     func persistActiveLiveActivityDataIfNeeded() {
-        liveActivityAddLogViewController?.persistLiveActivityDataIfNeeded()
+        resolveLiveActivityAddLogViewController()?.persistLiveActivityDataIfNeeded()
+    }
+
+    private func resolveLiveActivityAddLogViewController() -> LogsAddLogVC? {
+        if let currentLiveActivityVC = liveActivityAddLogViewController {
+            if currentLiveActivityVC.viewIfLoaded?.window != nil {
+                return currentLiveActivityVC
+            }
+
+            HoundLogger.general.debug("LogsVC.resolveLiveActivityAddLogViewController: clearing stale live activity add log view controller")
+            liveActivityAddLogViewController = nil
+        }
+
+        guard let activeAddLogVC = logsAddLogViewController,
+              activeAddLogVC.viewIfLoaded?.window != nil,
+              activeAddLogVC.isManagingLiveActivitySession else {
+            return nil
+        }
+
+        HoundLogger.general.debug("LogsVC.resolveLiveActivityAddLogViewController: reusing existing add log view controller for live activity session")
+        liveActivityAddLogViewController = activeAddLogVC
+        return activeAddLogVC
     }
 
     func prepareForLiveActivityStopDeepLink() {

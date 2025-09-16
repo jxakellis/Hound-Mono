@@ -175,9 +175,13 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
     }
 
     // MARK: - Properties
-    
+
+    var isManagingLiveActivitySession: Bool {
+        return logsAddLogManagerView.isManagingLiveActivitySession
+    }
+
     private weak var delegate: LogsAddLogDelegate?
-    
+
     private var dogManager: DogManager = .init()
     private var dogUUIDToUpdate: UUID?
     private var logToUpdate: Log?
