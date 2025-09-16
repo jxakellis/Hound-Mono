@@ -206,7 +206,9 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             self.logCustomActionName = ""
             return
         }
-        self.logCustomActionName = String(logCustomActionName.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Constant.Length.Log.customActionName))
+        self.logCustomActionName = logCustomActionName
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .clamped(limit: Constant.Length.Log.customActionName)
     }
     
     private(set) var logStartDate: Date = Default.logStartDate
@@ -237,7 +239,9 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             self.logNote = ""
             return
         }
-        self.logNote = String(logNote.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Constant.Length.Log.note))
+        self.logNote = logNote
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .clamped(limit: Constant.Length.Log.note)
     }
     
     private(set) var logUnitTypeId: Int?

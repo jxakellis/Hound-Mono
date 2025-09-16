@@ -405,7 +405,9 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
             return storedReminderCustomActionName
         }
         set {
-            storedReminderCustomActionName = String((newValue.trimmingCharacters(in: .whitespacesAndNewlines)).prefix(Constant.Length.Reminder.customActionName))
+            storedReminderCustomActionName = newValue
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .clamped(limit: Constant.Length.Reminder.customActionName)
         }
     }
     

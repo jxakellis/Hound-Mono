@@ -87,13 +87,13 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
     init(userId: String, firstName: String?, lastName: String?) {
         self.userId = userId
         if let firstName = firstName {
-            self.firstName = String(firstName.prefix(Constant.Length.User.firstName))
+            self.firstName = firstName.clamped(limit: Constant.Length.User.firstName)
         }
         else {
             self.firstName = nil
         }
         if let lastName = lastName {
-            self.lastName = String(lastName.prefix(Constant.Length.User.lastName))
+            self.lastName = lastName.clamped(limit: Constant.Length.User.lastName)
         }
         else {
             self.lastName = nil

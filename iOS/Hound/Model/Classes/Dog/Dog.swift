@@ -208,7 +208,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     var dogBirthday: Date?
     var dogSex: String? {
         didSet {
-            let clampedValue = clampedValue(for: dogSex, limit: Constant.Length.Dog.sex)
+            let clampedValue = dogSex?.clamped(limit: Constant.Length.Dog.sex)
             if dogSex != clampedValue {
                 dogSex = clampedValue
             }
@@ -216,7 +216,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     }
     var dogMicrochip: String? {
         didSet {
-            let clampedValue = clampedValue(for: dogMicrochip, limit: Constant.Length.Dog.microchipNumber)
+            let clampedValue = dogMicrochip?.clamped(limit: Constant.Length.Dog.microchipNumber)
             if dogMicrochip != clampedValue {
                 dogMicrochip = clampedValue
             }
@@ -224,7 +224,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     }
     var dogNotes: String? {
         didSet {
-            let clampedValue = clampedValue(for: dogNotes, limit: Constant.Length.Dog.notes)
+            let clampedValue = dogNotes?.clamped(limit: Constant.Length.Dog.notes)
             if dogNotes != clampedValue {
                 dogNotes = clampedValue
             }
@@ -379,14 +379,6 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         )
     }
 
-    // MARK: - Helpers
-
-    private func clampedValue(for value: String?, limit: Int) -> String? {
-        guard let value else { return nil }
-        guard value.count > limit else { return value }
-        return String(value.prefix(limit))
-    }
-
     // MARK: - Function
     
     /// Overrides server generated metadata on this dog.
@@ -411,8 +403,8 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         guard let dogName = dogName, dogName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false else {
             return false
         }
-        
-        self.dogName = String(dogName.prefix(Constant.Length.Dog.name))
+
+        self.dogName = dogName.clamped(limit: Constant.Length.Dog.name)
         return true
     }
     
