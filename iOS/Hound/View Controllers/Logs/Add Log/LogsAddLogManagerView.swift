@@ -724,6 +724,7 @@ final class LogsAddLogManagerView: HoundView,
     }
     
     func applyLiveActivityData(_ data: LiveActivityManager.LiveActivityData) {
+        logCreatedFromReminder = nil
         selectedDogUUIDs = data.dogUUIDs
         selectedOptionIdByAttributeTypeId = data.logAttributeOptionSelections
         selectedLogAction = data.logActionType
@@ -741,6 +742,12 @@ final class LogsAddLogManagerView: HoundView,
             selectedLogEndDate = convertDateFromDeviceToUserTimeZone(end)
         }
         updateDynamicUIElements()
+        parentDogLabel.errorMessage = nil
+        logActionLabel.errorMessage = nil
+        logStartDateLabel.errorMessage = nil
+        logStartDatePicker.errorMessage = nil
+        logEndDateLabel.errorMessage = nil
+        logEndDatePicker.errorMessage = nil
     }
     
     private func convertDateFromDeviceToUserTimeZone(_ date: Date) -> Date {
@@ -781,6 +788,7 @@ final class LogsAddLogManagerView: HoundView,
     private var initialDogUUIDs: [UUID] = []
     private var initialLog: Log?
     private var logCreatedFromReminder: UUID?
+    private var hasRegisteredLiveActivityStopObserver = false
     
     private var familyHasAtLeastOneLog: Bool {
         dogManager.dogs.contains { !$0.logManager.dogLogs.isEmpty }
@@ -1060,10 +1068,19 @@ final class LogsAddLogManagerView: HoundView,
         initialLog = logToUpdate?.copy() as? Log
         didAutoOpenInitialDropdown = false
 
+        resetForNewConfiguration()
         setManagingLiveActivitySession(false)
 
-        NotificationCenter.default.addObserver(self, selector: #selector(liveActivityDidStop(_:)), name: LiveActivityManager.didStopNotification, object: nil)
-        
+        if hasRegisteredLiveActivityStopObserver == false {
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(liveActivityDidStop(_:)),
+                name: LiveActivityManager.didStopNotification,
+                object: nil
+            )
+            hasRegisteredLiveActivityStopObserver = true
+        }
+
         if let dogUUIDToUpdate = dogUUIDToUpdate {
             selectedDogUUIDs = [dogUUIDToUpdate]
             initialDogUUIDs = [dogUUIDToUpdate]
@@ -1081,26 +1098,26 @@ final class LogsAddLogManagerView: HoundView,
                 selectedDogUUIDs = []
                 initialDogUUIDs = []
             }
-            
+
             parentDogLabel.isEnabled = dogManager.dogs.count != 1
         }
-        
+
         parentDogHeaderLabel.text = logToUpdate != nil ? "Dog taken care of"
         : dogManager.dogs.count <= 1
         ? "Which dog did you take care of?"
         : "Which dog(s) did you take care of?"
-        
+
         familyMemberLabel.text = FamilyInformation.findFamilyMember(userId: logToUpdate?.logCreatedBy)?.displayFullName
         familyMemberDescriptionLabel.text = {
             guard let logToUpdate = logToUpdate else {
                 return ""
             }
-            
+
             var text = "Logged \(formatDateRelativeToNow(logToUpdate.logCreated, addExtraAtForToday: true))"
-            
+
             let modifiedDate = logToUpdate.logLastModified
             let modifiedBy = FamilyInformation.findFamilyMember(userId: logToUpdate.logLastModifiedBy)?.displayFullName
-            
+
             if modifiedDate != nil || modifiedBy != nil {
                 text += ". Last Modified"
                 if let modifiedDate = modifiedDate {
@@ -1112,7 +1129,7 @@ final class LogsAddLogManagerView: HoundView,
             }
             return text
         }()
-        selectedLogAction = logToUpdate?.logActionType
+
         availableLogActions = {
             var options: [(LogActionType, String?)] = []
             for type in GlobalTypes.shared.logActionTypes {
@@ -1124,23 +1141,26 @@ final class LogsAddLogManagerView: HoundView,
             }
             return options
         }()
-        
+
+        selectedLogAction = logToUpdate?.logActionType
         logCustomActionNameTextField.text = logToUpdate?.logCustomActionName
-        
+
         let convertedLogUnits: (LogUnitType, Double)? = {
             guard let unitType = logToUpdate?.logUnitType,
                   let numberOfUnits = logToUpdate?.logNumberOfLogUnits
             else {
                 return nil
             }
-            return LogUnitTypeConverter.convert(logUnitType: unitType, numberOfLogUnits: numberOfUnits,
-                                                toTargetSystem: UserConfiguration.measurementSystem)
+            return LogUnitTypeConverter.convert(
+                logUnitType: unitType,
+                numberOfLogUnits: numberOfUnits,
+                toTargetSystem: UserConfiguration.measurementSystem
+            )
         }()
-        
+
         selectedLogUnitType = convertedLogUnits?.0
-        
         logNumberOfLogUnitsTextField.text = LogUnitType.readableRoundedNumUnits(logNumberOfLogUnits: convertedLogUnits?.1)
-        
+
         selectedLogStartDate = logToUpdate?.logStartDate
         availableLogStartDateOptions = {
             // If selectedLogEndDate is nil, all options are valid
@@ -1152,7 +1172,7 @@ final class LogsAddLogManagerView: HoundView,
                 occurringOnOrBefore: endDate
             )
         }()
-        
+
         selectedLogEndDate = {
             guard let logToUpdate, logToUpdate.logActionType.supportsEndDate else { return nil }
             return logToUpdate.logEndDate
@@ -1167,17 +1187,55 @@ final class LogsAddLogManagerView: HoundView,
                 occurringOnOrAfter: start
             )
         }()
-        
+
         if let existing = logToUpdate?.attributeValues {
-            for v in existing where v.valueType == .option {
-                selectedOptionIdByAttributeTypeId[v.logAttributeTypeId] = v.logAttributeOptionId
+            for value in existing where value.valueType == .option {
+                selectedOptionIdByAttributeTypeId[value.logAttributeTypeId] = value.logAttributeOptionId
             }
         }
-        
+
         logNoteTextView.text = logToUpdate?.logNote
-        
+
         rebuildLogAttributesUI()
         updateDynamicUIElements()
+    }
+
+    private func resetForNewConfiguration() {
+        dropDownManager.hide(identifier: .parentDog, animated: false)
+        dropDownManager.hide(identifier: .logActionType, animated: false)
+        dropDownManager.hide(identifier: .logStartDate, animated: false)
+        dropDownManager.hide(identifier: .logEndDate, animated: false)
+        dropDownManager.hide(identifier: .logUnit, animated: false)
+
+        logCreatedFromReminder = nil
+        selectedOptionIdByAttributeTypeId = [:]
+        selectedLogUnitType = nil
+        selectedLogStartDate = nil
+        selectedLogEndDate = nil
+        availableLogStartDateOptions = TimeAgoQuickSelect.allCases
+        availableLogEndDateOptions = AfterTimeQuickSelect.allCases
+        let roundedNow = Date.roundDate(
+            targetDate: Date(),
+            roundingInterval: Double(60 * logStartDatePicker.minuteInterval),
+            roundingMethod: .toNearestOrAwayFromZero
+        )
+        logStartDatePicker.date = roundedNow
+        logEndDatePicker.date = roundedNow
+        isShowingLogStartDatePicker = false
+        isShowingLogEndDatePicker = false
+        selectedDogUUIDs = []
+        initialDogUUIDs = []
+        selectedLogAction = nil
+        logCustomActionNameTextField.text = nil
+        logNumberOfLogUnitsTextField.text = nil
+        logNoteTextView.text = nil
+
+        parentDogLabel.errorMessage = nil
+        logActionLabel.errorMessage = nil
+        logStartDateLabel.errorMessage = nil
+        logStartDatePicker.errorMessage = nil
+        logEndDateLabel.errorMessage = nil
+        logEndDatePicker.errorMessage = nil
     }
     
     /// Prefill the view with initial values when creating a log from an alarm.

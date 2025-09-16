@@ -196,7 +196,7 @@ final class LogsVC: HoundViewController,
                                 ignoreUpcomingStopNotification: Bool = false) {
         HoundLogger.general.debug("LogsVC.presentLiveActivityLog: preparing add log (isStopping: \(isStopping))")
         loadViewIfNeeded()
-        shouldIgnoreNextLiveActivityStop = ignoreUpcomingStopNotification && LiveActivityManager.shared.isActive
+        shouldIgnoreNextLiveActivityStop = ignoreUpcomingStopNotification
         recordingIndicatorButton.isHidden = !LiveActivityManager.shared.isActive
         
         if liveActivityAddLogViewController?.viewIfLoaded?.window == nil {
