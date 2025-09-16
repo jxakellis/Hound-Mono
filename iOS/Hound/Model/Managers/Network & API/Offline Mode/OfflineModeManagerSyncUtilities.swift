@@ -70,3 +70,23 @@ private extension OfflineModeManager {
         }
     }
 }
+
+extension OfflineModeManager {
+    func markRequestedObjectsAsSynced<T>(
+        _ requestedObjects: [T],
+        using returnedObjects: [T],
+        identifier: KeyPath<T, UUID>,
+        marker: ([T]) -> Void
+    ) {
+        guard returnedObjects.isEmpty == false else { return }
+
+        let returnedIdentifiers = Set(returnedObjects.map { $0[keyPath: identifier] })
+        let matchingRequestedObjects = requestedObjects.filter { requestedObject in
+            returnedIdentifiers.contains(requestedObject[keyPath: identifier])
+        }
+
+        guard matchingRequestedObjects.isEmpty == false else { return }
+
+        marker(matchingRequestedObjects)
+    }
+}
