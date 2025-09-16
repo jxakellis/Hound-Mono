@@ -141,19 +141,22 @@ final class NotificationPermissionsManager: HoundManagerProtocol {
         
         /// Disables localIsNotificationAuthorized and checks to make sure that the other notification settings align (making sure there is no imbalance, e.g. isNotificationEnabled == true but localIsNotificationAuthorized == false)
         func denyNotifications() {
+            func notifySettingsNotifsViewController() {
+                Task { @MainActor in
+                    SettingsNotifsVC.didSynchronizeNotificationAuthorization()
+                }
+            }
+
             LocalConfiguration.localIsNotificationAuthorized = false
-            
+
             // The user isn't authorized for notifications, therefore all of those settings should be false. If any of those settings aren't false, representing an imbalance, then we should fix this imbalance and update the Hound server
             guard UserConfiguration.isNotificationEnabled == true || UserConfiguration.isLoudNotificationEnabled == true else {
                 return
             }
-            
+
             UserConfiguration.isNotificationEnabled = false
             UserConfiguration.isLoudNotificationEnabled = false
-            DispatchQueue.main.async {
-                // The isNotificationAuthorized, isNotificationEnabled, and isLoudNotificationEnabled have been potentially updated. Additionally, SettingsNotifsVC could be be the last view opened. Therefore, we need to inform SettingsNotifsVC of these changes so that it can update its switches.
-                SettingsNotifsVC.didSynchronizeNotificationAuthorization()
-            }
+            notifySettingsNotifsViewController()
             var body: JSONRequestBody = [:]
             // check for if values were changed, if there were then tell the server
             if UserConfiguration.isNotificationEnabled != beforeUpdateIsNotificationEnabled {
@@ -171,9 +174,9 @@ final class NotificationPermissionsManager: HoundManagerProtocol {
                     // Revert local values to previous state due to an error
                     UserConfiguration.isNotificationEnabled = beforeUpdateIsNotificationEnabled
                     UserConfiguration.isLoudNotificationEnabled = beforeUpdateIsLoudNotificationEnabled
-                    
+
                     // The isNotificationAuthorized, isNotificationEnabled, and isLoudNotificationEnabled have been potentially updated. Additionally, SettingsNotifsVC could be be the last view opened. Therefore, we need to inform SettingsNotifsVC of these changes so that it can update its switches.
-                    SettingsNotifsVC.didSynchronizeNotificationAuthorization()
+                    notifySettingsNotifsViewController()
                     return
                 }
             }
