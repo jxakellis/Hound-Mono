@@ -417,7 +417,7 @@ final class DogsAddReminderManagerView: HoundView,
                 let timeDiff = selectedTimeZone.secondsFromGMT() - UserConfiguration.timeZone.secondsFromGMT()
                 var text = "Your device's time zone is \(UserConfiguration.timeZone.displayName())"
                 if timeDiff != 0 {
-                    text += " which is \(timeDiff.readable(abbreviationLevel: .short, maxComponents: 3, enforceSequentialComponents: true)) \(timeDiff >= 0 ? "behind" : "ahead")."
+                    text += " which is \(timeDiff.readable(abbreviationLevel: .short, maxComponents: 3, enforceSequentialComponents: true)) \(timeDiff >= 0 ? "behind" : "ahead")"
                 }
                 timeZoneDisclaimerLabel.text = text
             }
@@ -662,7 +662,7 @@ final class DogsAddReminderManagerView: HoundView,
                     attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
                 ))
                 message.append(NSAttributedString(
-                    string: ", so no alarms will sound.",
+                    string: ", so no alarms will sound",
                     attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
                 ))
             }
@@ -676,7 +676,7 @@ final class DogsAddReminderManagerView: HoundView,
                     attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
                 ))
                 message.append(NSAttributedString(
-                    string: " a recipient for this reminder, so you won't be notified.",
+                    string: " a recipient for this reminder, so you won't be notified",
                     attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
                 ))
             }
@@ -690,7 +690,7 @@ final class DogsAddReminderManagerView: HoundView,
                     attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
                 ))
                 message.append(NSAttributedString(
-                    string: ", so you won't receive any push notifications (you can change this in Hound's settings).",
+                    string: ", so you won't receive any push notifications (you can change this in Hound's settings)",
                     attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
                 ))
             }
@@ -704,7 +704,7 @@ final class DogsAddReminderManagerView: HoundView,
                     attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
                 ))
                 message.append(NSAttributedString(
-                    string: ", so you won’t get push notifications for reminders (you can change this in Hound's settings).",
+                    string: ", so you won’t get push notifications for reminders (you can change this in Hound's settings)",
                     attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
                 ))
             }

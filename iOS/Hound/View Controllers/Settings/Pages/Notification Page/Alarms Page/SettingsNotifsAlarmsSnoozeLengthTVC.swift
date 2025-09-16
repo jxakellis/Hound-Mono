@@ -33,7 +33,7 @@ final class SettingsNotifsAlarmsSnoozeLengthTVC: HoundTableViewCell {
 
     private let descriptionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 270, compressionResistancePriority: 270)
-        label.text = "If you snooze an alarm, this is the length of time until it sounds again."
+        label.text = "If you snooze an alarm, this is the length of time until it sounds again"
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.adjustsFontSizeToFitWidth = false

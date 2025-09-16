@@ -58,7 +58,7 @@ final class DogsAddTriggerFixedTimeView: HoundView, HoundDropDownDataSource, Hou
         label.textAlignment = .center
         label.textColor = UIColor.secondaryLabel
         label.font = Constant.Visual.Font.secondaryColorDescLabel
-        label.text = "If your family is spread across time zones, the reminder’s time will be based off whichever device handles this automation first."
+        label.text = "If your family is spread across time zones, the reminder’s time will be based off whichever device handles this automation first"
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.adjustsFontSizeToFitWidth = false

@@ -21,7 +21,7 @@ final class SettingsGenerationVC: HoundScrollViewController {
         let view = HoundPageSheetHeaderView()
         view.pageHeaderLabel.text = "Generation"
         view.isDescriptionEnabled = true
-        view.pageDescriptionLabel.text = "Do NOT use Hound's Development Tools unless you are debugging Hound. These actions overwrite local data and can create unstable states."
+        view.pageDescriptionLabel.text = "Do NOT use Hound's Development Tools unless you are debugging Hound. These actions overwrite local data and can create unstable states"
         return view
     }()
     

@@ -676,7 +676,7 @@ final class LogsAddLogManagerView: HoundView,
     private func presentLiveActivityReplacementAlert(confirmHandler: @escaping () -> Void) {
         let alertController = HoundAlertController(
             title: "Replace Live Activity?",
-            message: "You already have another live activity in progress. Starting a new live activity will remove the current one."
+            message: "You already have another live activity in progress. Starting a new live activity will remove the current one"
         )
 
         let replaceAction = HoundAlertController.Action(title: "Replace", style: .destructive) { _ in

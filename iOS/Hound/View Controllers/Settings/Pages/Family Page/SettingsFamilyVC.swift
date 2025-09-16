@@ -33,7 +33,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
         label.attributedText = {
             let message = NSMutableAttributedString(
-                string: "Have a prospective family member input the code above to join your family.",
+                string: "Have a prospective family member input the code above to join your family",
                 attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
             )
 

@@ -185,7 +185,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         })?.displayFullName {
             label.text?.append(" (\(familyHeadFullName))")
         }
-        label.text?.append(". Cancel anytime.")
+        label.text?.append(". Cancel anytime")
 
         return label
     }()

@@ -38,11 +38,11 @@ public enum ErrorConstant {
 
     // MARK: - Text Constants
 
-    private static let contactHoundSupport: String = "If the issue persists, please contact Hound support."
-    private static let restartHoundAndRetry: String = "If the issue persists, please restart and retry."
-    private static let verifyInternetConnection: String = "Please verify that you are connected to the internet and retry."
-    private static let tryShorterOne: String = "Please try a shorter one."
-    private static let enterValidCode: String = "Please enter in a valid code and retry."
+    private static let contactHoundSupport: String = "If the issue persists, please contact Hound support"
+    private static let restartHoundAndRetry: String = "If the issue persists, please restart and retry"
+    private static let verifyInternetConnection: String = "Please verify that you are connected to the internet and retry"
+    private static let tryShorterOne: String = "Please try a shorter one"
+    private static let enterValidCode: String = "Please enter in a valid code and retry"
 
     // MARK: - Helpers
 
@@ -132,7 +132,7 @@ public enum ErrorConstant {
             case .rateLimitExceeded:
                 return makeServerError(
                     name: "GeneralResponseError.rateLimitExceeded",
-                    description: "You have exceeded Hound's rate limit. Please wait 10 seconds before retrying your request.",
+                    description: "You have exceeded Hound's rate limit. Please wait 10 seconds before retrying your request",
                     requestId: requestId
                 )
             }
@@ -266,13 +266,13 @@ public enum ErrorConstant {
             case .invalidSession:
                 return makeServerError(
                     name: "PermissionResponseError.invalidSession",
-                    description: "Your session is invalid. Sign out and back in to keep using Hound.",
+                    description: "Your session is invalid. Sign out and back in to keep using Hound",
                     requestId: requestId
                 )
             case .invalidSignInMethod:
                 return makeServerError(
                     name: "PermissionResponseError.invalidSignInMethod",
-                    description: "Your sign-in method is no longer valid. Sign in again to continue using Hound.",
+                    description: "Your sign-in method is no longer valid. Sign in again to continue using Hound",
                     requestId: requestId
                 )
             case .tokenExpired:
@@ -294,7 +294,7 @@ public enum ErrorConstant {
             case .emailInUse:
                 return makeServerError(
                     name: "UserResponseError.emailInUse",
-                    description: "That email is already associated with another account. Please sign in or use a different email.",
+                    description: "That email is already associated with another account. Please sign in or use a different email",
                     requestId: requestId
                 )
             }
@@ -332,35 +332,35 @@ public enum ErrorConstant {
                 return makeServerError(
                     name: "FamilyResponseError.limitFamilyMemberTooLow",
                     // DON'T MAKE THIS MESSAGE DYNAMIC. User is attempting to join a family but failed, therefore familyActiveSubscription will be inaccurate as user currently has no family.
-                    description: "This family has reached its member limit. Ask the family head to upgrade before joining.",
+                    description: "This family has reached its member limit. Ask the family head to upgrade before joining",
                     requestId: requestId
                 )
             case .limitDogTooLow:
                 let dogLimitSpelledOut = spelledOut(Dog.Default.maximumNumberOfDogs)
                 return makeServerError(
                     name: "FamilyResponseError.limitDogTooLow",
-                    description: "Your family can only have \(dogLimitSpelledOut) dog\(Dog.Default.maximumNumberOfDogs == 1 ? "" : "s"). Remove one before adding another.",
+                    description: "Your family can only have \(dogLimitSpelledOut) dog\(Dog.Default.maximumNumberOfDogs == 1 ? "" : "s"). Remove one before adding another",
                     requestId: requestId
                 )
             case .limitLogTooLow:
                 let logLimitSpelledOut = spelledOut(Dog.Default.maximumNumberOfLogs)
                 return makeServerError(
                     name: "FamilyResponseError.limitLogTooLow",
-                    description: "Your dog can only have \(logLimitSpelledOut) log\(Dog.Default.maximumNumberOfLogs == 1 ? "" : "s"). Remove one before adding another.",
+                    description: "Your dog can only have \(logLimitSpelledOut) log\(Dog.Default.maximumNumberOfLogs == 1 ? "" : "s"). Remove one before adding another",
                     requestId: requestId
                 )
             case .limitReminderTooLow:
                 let reminderLimitSpelledOut = spelledOut(Dog.Default.maximumNumberOfReminders)
                 return makeServerError(
                     name: "FamilyResponseError.limitReminderTooLow",
-                    description: "Your dog can only have \(reminderLimitSpelledOut) reminder\(Dog.Default.maximumNumberOfReminders == 1 ? "" : "s"). Remove one before adding another.",
+                    description: "Your dog can only have \(reminderLimitSpelledOut) reminder\(Dog.Default.maximumNumberOfReminders == 1 ? "" : "s"). Remove one before adding another",
                     requestId: requestId
                 )
             case .limitTriggerTooLow:
                 let triggerLimitSpelledOut = spelledOut(Dog.Default.maximumNumberOfTriggers)
                 return makeServerError(
                     name: "FamilyResponseError.limitTriggerTooLow",
-                    description: "Your dog can only have \(triggerLimitSpelledOut) trigger\(Dog.Default.maximumNumberOfTriggers == 1 ? "" : "s"). Remove one before adding another.",
+                    description: "Your dog can only have \(triggerLimitSpelledOut) trigger\(Dog.Default.maximumNumberOfTriggers == 1 ? "" : "s"). Remove one before adding another",
                     requestId: requestId
                 )
             case .limitFamilyMemberExceeded:
@@ -375,7 +375,7 @@ public enum ErrorConstant {
                 if numberOfExceededFamilyMembers >= 1 {
                     description.append("remove \(numberOfExceededFamilyMembersSpelledOut) member\(numberOfExceededFamilyMembers == 1 ? "" : "s") or ")
                 }
-                description.append("upgrade your subscription.")
+                description.append("upgrade your subscription")
                 return makeServerError(
                     name: "FamilyResponseError.limitFamilyMemberExceeded",
                     description: description,
@@ -414,7 +414,7 @@ public enum ErrorConstant {
             case .joinFamilyLocked:
                 return makeServerError(
                     name: "FamilyResponseError.joinFamilyLocked",
-                    description: "The family you're trying to join is locked. Ask a member to unlock it and try again.",
+                    description: "The family you're trying to join is locked. Ask a member to unlock it and try again",
                     requestId: requestId
                 )
             case .joinInFamilyAlready:
@@ -446,7 +446,7 @@ public enum ErrorConstant {
             case .subscriptionDifferentAccount:
                 return makeServerError(
                     name: "FamilyResponseError.subscriptionDifferentAccount",
-                    description: "We couldn't restore your purchases because this Apple ID's subscription is tied to another Hound account or family.",
+                    description: "We couldn't restore your purchases because this Apple ID's subscription is tied to another Hound account or family",
                     requestId: requestId
                 )
             }
@@ -487,7 +487,7 @@ public enum ErrorConstant {
         static func purchaseRestricted() -> HoundError {
             makeError(
                 name: "InAppPurchaseError.purchaseRestricted",
-                description: "This device is restricted from the App Store and can't make purchases. Remove the restriction before trying again."
+                description: "This device is restricted from the App Store and can't make purchases. Remove the restriction before trying again"
             )
         }
 
@@ -511,7 +511,7 @@ public enum ErrorConstant {
         static func purchaseDeferred() -> HoundError {
             makeError(
                 name: "InAppPurchaseError.purchaseDeferred",
-                description: "Your purchase is waiting on parent approval. Have them approve it within 24 hours to complete it."
+                description: "Your purchase is waiting on parent approval. Have them approve it within 24 hours to complete it"
             )
         }
 
@@ -609,14 +609,14 @@ public enum ErrorConstant {
         static func notSignedIn() -> HoundError {
             makeError(
                 name: "SignInWithAppleError.notSignedIn",
-                description: "The 'Sign In With Apple' page failed because you're not signed in. Create an Apple ID with two-factor authentication and try again."
+                description: "The 'Sign In With Apple' page failed because you're not signed in. Create an Apple ID with two-factor authentication and try again"
             )
         }
 
         static func other() -> HoundError {
             makeError(
                 name: "SignInWithAppleError.other",
-                description: "The 'Sign In With Apple' page failed. Make sure you have an Apple ID with two-factor authentication and try again."
+                description: "The 'Sign In With Apple' page failed. Make sure you have an Apple ID with two-factor authentication and try again"
             )
         }
     }

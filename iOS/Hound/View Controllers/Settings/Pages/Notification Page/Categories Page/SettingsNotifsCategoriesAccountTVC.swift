@@ -40,13 +40,13 @@ final class SettingsNotifsCategoriesAccountTVC: HoundTableViewCell {
             )
 
             message.append(NSAttributedString(
-                string: "This category cannot be turned off.",
+                string: "This category cannot be turned off",
                 attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
             )
             )
 
             message.append(NSAttributedString(
-                string: " Examples include: getting kicked from your Hound family, accidentally terminating Hound while Loud Alarms is enabled.",
+                string: " Examples include: getting kicked from your Hound family, accidentally terminating Hound while Loud Alarms is enabled",
                 attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
             )
             )

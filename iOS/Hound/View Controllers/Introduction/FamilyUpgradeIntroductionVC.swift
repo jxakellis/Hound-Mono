@@ -86,7 +86,7 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
 
             if self.userPurchasedProductFromSubscriptionGroup20965379 == false {
                 message.append(NSAttributedString(
-                    string: "Try it out today with a one week free trial.",
+                    string: "Try it out today with a one week free trial",
                     attributes: [.font: Constant.Visual.Font.primaryRegularLabel]
                 ))
             }

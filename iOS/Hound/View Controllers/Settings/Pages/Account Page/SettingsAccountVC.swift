@@ -114,7 +114,7 @@ final class SettingsAccountVC: HoundScrollViewController {
     
     private let redownloadDataDescriptionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 260, compressionResistancePriority: 260)
-        label.text = "Redownloads dogs, reminders, and logs from the Hound server, ensuring that the data displayed locally reflects the data stored server-side."
+        label.text = "Redownloads dogs, reminders, and logs from the Hound server, ensuring that the data displayed locally reflects the data stored server-side"
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.adjustsFontSizeToFitWidth = false

@@ -107,7 +107,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
 
     private let subDescriptionLabel: HoundLabel = {
         let label = HoundLabel()
-        label.text = "As the head of your own Hound family, you'll manage its members and any in-app purchases."
+        label.text = "As the head of your own Hound family, you'll manage its members and any in-app purchases"
         label.textAlignment = .center
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
@@ -168,7 +168,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
 
         introductionView.pageHeaderLabel.text = "Family"
 
-        introductionView.pageDescriptionLabel.text = "To use Hound, you must create or join a family. Families allow multiple users to collaborate on their dogs' care."
+        introductionView.pageDescriptionLabel.text = "To use Hound, you must create or join a family. Families allow multiple users to collaborate on their dogs' care"
     }
 
     // MARK: - Setup

@@ -95,11 +95,11 @@ extension Constant.Visual {
         public static func noAddMoreRemindersTitle(maximumNumberOfReminders: Int) -> String {
             "Heads up! Maximum of \(maximumNumberOfReminders) reminder\(maximumNumberOfReminders == 1 ? "" : "s") per dog 🛑"
         }
-        public static let noAddMoreRemindersSubtitle: String = "Please remove an existing reminder before trying to add a new one. NOTE: Reminders created by automations do not count towards this limit."
+        public static let noAddMoreRemindersSubtitle: String = "Please remove an existing reminder before trying to add a new one. NOTE: Reminders created by automations do not count towards this limit"
         
         public static func noAddMoreTriggersTitle(maximumNumberOfTriggers: Int) -> String {
             "Heads up! Maximum of \(maximumNumberOfTriggers) automation\(maximumNumberOfTriggers == 1 ? "" : "s") per dog 🛑"
         }
-        public static let noAddMoreTriggersSubtitle: String = "Please remove an existing trigger before trying to add a new one."
+        public static let noAddMoreTriggersSubtitle: String = "Please remove an existing trigger before trying to add a new one"
     }
 }

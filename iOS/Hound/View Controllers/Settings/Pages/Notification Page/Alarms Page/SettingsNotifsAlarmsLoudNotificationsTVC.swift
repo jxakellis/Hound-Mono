@@ -46,7 +46,7 @@ final class SettingsNotifsAlarmsLoudNotificationsTVC: HoundTableViewCell {
             )
 
             message.append(NSAttributedString(
-                string: "If Hound is terminated, Loud Alarms will not work properly.",
+                string: "If Hound is terminated, Loud Alarms will not work properly",
                 attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
             )
             )

@@ -38,7 +38,7 @@ class AppVersionOutdatedVC: BluePawVC {
         let currentVersion = AppVersion.current.rawValue
         let latestVersion = LocalConfiguration.latestAppVersion ?? Constant.Visual.Text.unknownText
         headerLabel.text = "Update Required"
-        descriptionLabel.text = "You're using Hound v\(currentVersion), which is no longer compatible. Update to v\(latestVersion) from the App Store to continue."
+        descriptionLabel.text = "You're using Hound v\(currentVersion), which is no longer compatible. Update to v\(latestVersion) from the App Store to continue"
     }
 
     // MARK: - Setup Elements

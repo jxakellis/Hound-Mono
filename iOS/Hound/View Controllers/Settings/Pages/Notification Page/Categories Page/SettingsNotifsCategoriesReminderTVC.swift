@@ -33,13 +33,13 @@ final class SettingsNotifsCategoriesReminderTVC: HoundTableViewCell {
             )
 
             message.append(NSAttributedString(
-                string: "Notifications are also customizable for each individual reminder.",
+                string: "Notifications are also customizable for each individual reminder",
                 attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
             )
             )
 
             message.append(NSAttributedString(
-                string: " Examples include: a reminder's alarm sounding.",
+                string: " Examples include: a reminder's alarm sounding",
                 attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
             )
             )

@@ -91,7 +91,7 @@ final class DogsAddReminderMonthlyView: HoundView {
         let comps = Calendar.fromZone(currentTimeZone).dateComponents([.day], from: timeOfDayDatePicker.date)
         let day = comps.day ?? 1
 
-        return day > 28 ? "If a month has less than \(day) days, the reminder will occur on the last day of that month." : nil
+        return day > 28 ? "If a month has less than \(day) days, the reminder will occur on the last day of that month" : nil
     }
 
     // MARK: - Setup

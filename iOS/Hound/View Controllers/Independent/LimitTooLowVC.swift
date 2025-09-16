@@ -31,7 +31,7 @@ class LimitTooLowViewController: BluePawVC {
 
         backButton.isHidden = true
         headerLabel.text = "Hound+ Subscription Needed"
-        descriptionLabel.text = "You're trying to join a Hound family with a limited number of family members! Please have the family head upgrade to a Hound+ subscription before attempting to join."
+        descriptionLabel.text = "You're trying to join a Hound family with a limited number of family members! Please have the family head upgrade to a Hound+ subscription before attempting to join"
     }
 
     // MARK: - Setup Elements

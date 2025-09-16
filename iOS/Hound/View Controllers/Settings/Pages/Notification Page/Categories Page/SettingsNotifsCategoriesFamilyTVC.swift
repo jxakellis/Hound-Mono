@@ -40,13 +40,13 @@ final class SettingsNotifsCategoriesFamilyTVC: HoundTableViewCell {
             )
 
             message.append(NSAttributedString(
-                string: "This category cannot be turned off.",
+                string: "This category cannot be turned off",
                 attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
             )
             )
 
             message.append(NSAttributedString(
-                string: " Examples include: a user joining or leaving your family.",
+                string: " Examples include: a user joining or leaving your family",
                 attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
             )
             )

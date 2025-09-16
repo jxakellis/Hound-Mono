@@ -99,7 +99,7 @@ enum AppVersion: Comparable {
             )
             builder.addFeature(
                 title: "Per‑Reminder Notifications",
-                description: "Want to be notified for certain reminders but not others? Now you can choose which reminders send notifications and to who."
+                description: "Want to be notified for certain reminders but not others? Now you can choose which reminders send notifications and to who"
             )
             builder.addFeature(
                 title: "New Log Type",
@@ -107,7 +107,7 @@ enum AppVersion: Comparable {
             )
             builder.addFeature(
                 title: "Skippable Reminders",
-                description: "Easily skip a reminder when playtime runs long."
+                description: "Easily skip a reminder when playtime runs long"
             )
             builder.addFeature(
                 title: "More Filter Options",
@@ -115,73 +115,73 @@ enum AppVersion: Comparable {
             )
             builder.addFeature(
                 title: "Haptics",
-                description: "Give your fingertips a break or feel each tap - flip haptics on or off in Settings."
+                description: "Give your fingertips a break or feel each tap - flip haptics on or off in Settings"
             )
             builder.addFeature(
                 title: "Time Zones",
-                description: "Hound can now adjust to your desired time zone, allowing you to collaborate from anywhere in the world."
+                description: "Hound can now adjust to your desired time zone, allowing you to collaborate from anywhere in the world"
             )
             builder.addFeature(
                 title: "Duplicate-able Reminders",
-                description: "Copy a reminder and tweak the details in seconds."
+                description: "Copy a reminder and tweak the details in seconds"
             )
             builder.addFeature(
                 title: "Release Notes",
-                description: "This page keeps you up to date on every new trick."
+                description: "This page keeps you up to date on every new trick"
             )
             builder.addFeature(
                 title: "Reliable Timing",
-                description: "We tuned up our calculations so reminders pop up right on cue."
+                description: "We tuned up our calculations so reminders pop up right on cue"
             )
             builder.addFeature(
                 title: "New App Icon",
-                description: "Spot Hound faster with our crisp new look."
+                description: "Spot Hound faster with our crisp new look"
             )
             return builder.buildAttributedString()
         case .v4_1_0:
             var builder = ReleaseNotesBuilder()
             builder.addFeature(
                 title: "Log Favoriting",
-                description: "Show some love! Logs can now be liked by family members, and the creator will get a notification when someone taps the heart."
+                description: "Show some love! Logs can now be liked by family members, and the creator will get a notification when someone taps the heart"
             )
             builder.addFeature(
                 title: "Log Sorting",
-                description: "Sort your logs however you like—by start date, end date, when they were created, or when they were last modified."
+                description: "Sort your logs however you like—by start date, end date, when they were created, or when they were last modified"
             )
             builder.addFeature(
                 title: "Log Attributes",
-                description: "Add more detail to your logs with new attributes like Stool Quality, Food Type, Appetite, Vaccine Type, Medicine Name, and Training Outcome."
+                description: "Add more detail to your logs with new attributes like Stool Quality, Food Type, Appetite, Vaccine Type, Medicine Name, and Training Outcome"
             )
             builder.addFeature(
                 title: "Automation History",
-                description: "See when each automation last activated, so you always know the most recent action it took."
+                description: "See when each automation last activated, so you always know the most recent action it took"
             )
             builder.addFeature(
                 title: "Log History Tracking",
-                description: "Each log now keeps track of when it was created, when it was modified, and who made the changes."
+                description: "Each log now keeps track of when it was created, when it was modified, and who made the changes"
             )
             return builder.buildAttributedString()
         case .v4_2_0, .v4_2_1:
             var builder = ReleaseNotesBuilder()
             builder.addFeature(
                 title: "Sign in with Google",
-                description: "Link your Google account and hop into Hound without a password."
+                description: "Link your Google account and hop into Hound without a password"
             )
             builder.addFeature(
                 title: "Notification Actions",
-                description: "Log, snooze, or dismiss reminders straight from the notification, without opening the app."
+                description: "Log, snooze, or dismiss reminders straight from the notification, without opening the app"
             )
             builder.addFeature(
                 title: "24-Hour Time",
-                description: "Prefer 13:00 over 1 PM? Switch Hound to a 24‑hour clock in Settings."
+                description: "Prefer 13:00 over 1 PM? Switch Hound to a 24‑hour clock in Settings"
             )
             builder.addFeature(
                 title: "Swipe & Double-Tap Likes",
-                description: "Show some love faster by double-tapping or swiping right on a log to like."
+                description: "Show some love faster by double-tapping or swiping right on a log to like"
             )
             builder.addFeature(
                 title: "Custom Alerts",
-                description: "Every alert now uses Hound's sleek style for a consistent, polished feel."
+                description: "Every alert now uses Hound's sleek style for a consistent, polished feel"
             )
             return builder.buildAttributedString()
         case .v4_3_0:

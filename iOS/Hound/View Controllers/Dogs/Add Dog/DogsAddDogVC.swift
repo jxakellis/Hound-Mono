@@ -227,7 +227,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
 
         let removeDogConfirmation = HoundAlertController(
             title: "Delete \(managerView.dogName ?? dogToUpdate.dogName)",
-            message: "Are you sure you want to delete \(managerView.dogName ?? dogToUpdate.dogName)? All of its logs, reminders, and automations will also be deleted."
+            message: "Are you sure you want to delete \(managerView.dogName ?? dogToUpdate.dogName)? All of its logs, reminders, and automations will also be deleted"
         )
         
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in

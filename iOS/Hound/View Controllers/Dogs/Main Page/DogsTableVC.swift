@@ -237,7 +237,7 @@ final class DogsTableVC: HoundTableViewController {
             // REMOVE CONFIRMATION
             let removeDogConfirmation = HoundAlertController(
                 title: "Delete \(dog.dogName)",
-                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this dog will also be deleted."
+                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this dog will also be deleted"
             )
             
             let confirmRemoveDogAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
@@ -697,7 +697,7 @@ final class DogsTableVC: HoundTableViewController {
             
             removeConfirmation = HoundAlertController(
                 title: "Delete \(dog.dogName)",
-                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this dog will also be deleted."
+                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this dog will also be deleted"
             )
             
             let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
