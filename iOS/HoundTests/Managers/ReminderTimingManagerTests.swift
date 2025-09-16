@@ -130,23 +130,25 @@ final class ReminderTimingManagerTests: XCTestCase {
         let dogUUID = UUID()
         let dog = Dog(dogUUID: dogUUID)
 
-        let oneTimeDate = TestHelper.Date.iso8601("2024-01-10T10:00:00Z")
-                let oneTimeReminder = TestHelper.Reminder.make(
-                    uuid: UUID(),
-                    type: .oneTime,
-                    basis: oneTimeDate,
-                    oneTimeDate: oneTimeDate
-                )
+        let oneTimeDate = TestHelper.Time.Date.iso8601("2024-01-10T10:00:00Z")
+        let oneTimeReminder = TestHelper.Reminder.makeOneTime(
+            basis: oneTimeDate,
+            timeZone: nil,
+            fireDate: oneTimeDate,
+            uuid: UUID()
+        )
 
-        let weeklyBasis = TestHelper.Date.iso8601("2024-01-02T10:00:00Z")
-                let skippedDate = TestHelper.Date.iso8601("2023-12-26T10:00:00Z")
-                let weeklyReminder = TestHelper.Reminder.make(
-                    uuid: UUID(),
-                    type: .weekly,
-                    basis: weeklyBasis,
-                    timeZone: TestHelper.TimeZone.utc,
-                    weekly: (days: [.tuesday], hour: 10, minute: 0, skipped: skippedDate)
-                )
+        let weeklyBasis = TestHelper.Time.Date.iso8601("2024-01-02T10:00:00Z")
+        let skippedDate = TestHelper.Time.Date.iso8601("2023-12-26T10:00:00Z")
+        let weeklyReminder = TestHelper.Reminder.makeWeekly(
+            basis: weeklyBasis,
+            timeZone: TestHelper.Time.Zone.utc,
+            days: [.tuesday],
+            hour: 10,
+            minute: 0,
+            skipped: skippedDate,
+            uuid: UUID()
+        )
 
         dog.reminderManager.addReminders(reminders: [oneTimeReminder, weeklyReminder])
         let dogManager = DogManager()
@@ -194,15 +196,15 @@ final class ReminderTimingManagerTests: XCTestCase {
         let timerScheduler = ReminderTimerSchedulerStub()
         let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
 
-        let fireDate = TestHelper.Date.iso8601("2024-02-01T08:00:00Z")
+        let fireDate = TestHelper.Time.Date.iso8601("2024-02-01T08:00:00Z")
         let reminderUUID = UUID()
         let dog = Dog(dogUUID: UUID())
-        let reminder = TestHelper.Reminder.make(
-                    uuid: reminderUUID,
-                    type: .oneTime,
-                    basis: fireDate,
-                    oneTimeDate: fireDate
-                )
+        let reminder = TestHelper.Reminder.makeOneTime(
+            basis: fireDate,
+            timeZone: nil,
+            fireDate: fireDate,
+            uuid: reminderUUID
+        )
         dog.reminderManager.addReminder(reminder: reminder)
 
         let dogManager = DogManager()
@@ -229,15 +231,15 @@ final class ReminderTimingManagerTests: XCTestCase {
         let timerScheduler = ReminderTimerSchedulerStub()
         let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
 
-        let initialDate = TestHelper.Date.iso8601("2024-03-01T09:00:00Z")
+        let initialDate = TestHelper.Time.Date.iso8601("2024-03-01T09:00:00Z")
         let reminderUUID = UUID()
         let dog = Dog(dogUUID: UUID())
-        let initialReminder = TestHelper.Reminder.make(
-                    uuid: reminderUUID,
-                    type: .oneTime,
-                    basis: initialDate,
-                    oneTimeDate: initialDate
-                )
+        let initialReminder = TestHelper.Reminder.makeOneTime(
+            basis: initialDate,
+            timeZone: nil,
+            fireDate: initialDate,
+            uuid: reminderUUID
+        )
         dog.reminderManager.addReminder(reminder: initialReminder)
 
         let dogManager = DogManager()
@@ -249,13 +251,13 @@ final class ReminderTimingManagerTests: XCTestCase {
             return XCTFail("Expected original timer to exist")
         }
 
-        let updatedDate = TestHelper.Date.iso8601("2024-03-05T09:00:00Z")
-                let updatedReminder = TestHelper.Reminder.make(
-                    uuid: reminderUUID,
-                    type: .oneTime,
-                    basis: updatedDate,
-                    oneTimeDate: updatedDate
-                )
+        let updatedDate = TestHelper.Time.Date.iso8601("2024-03-05T09:00:00Z")
+        let updatedReminder = TestHelper.Reminder.makeOneTime(
+            basis: updatedDate,
+            timeZone: nil,
+            fireDate: updatedDate,
+            uuid: reminderUUID
+        )
         dog.reminderManager.addReminder(reminder: updatedReminder)
 
         timingManager.initializeReminderTimers(dogManager: dogManager)
@@ -300,13 +302,13 @@ final class ReminderTimingManagerTests: XCTestCase {
         let dogName = "Atlas"
         let dog = Dog(dogUUID: dogUUID, dogName: dogName)
 
-        let fireDate = TestHelper.date("2024-04-01T07:30:00Z")
+        let fireDate = TestHelper.Time.Date.iso8601("2024-04-01T07:30:00Z")
         let reminder = Reminder(
             reminderUUID: UUID(),
             reminderType: .oneTime,
             reminderExecutionBasis: fireDate,
             reminderIsEnabled: true,
-            oneTimeComponents: TestHelper.oneTime(date: fireDate)
+            oneTimeComponents: TestHelper.Reminder.Components.oneTime(date: fireDate)
         )
         dog.reminderManager.addReminder(reminder: reminder)
 
@@ -348,16 +350,16 @@ final class ReminderTimingManagerTests: XCTestCase {
         let dogUUID = UUID()
         let dog = Dog(dogUUID: dogUUID)
 
-        let basis = TestHelper.date("2024-05-07T12:00:00Z")
-        let skipped = TestHelper.date("2024-04-30T12:00:00Z")
+        let basis = TestHelper.Time.Date.iso8601("2024-05-07T12:00:00Z")
+        let skipped = TestHelper.Time.Date.iso8601("2024-04-30T12:00:00Z")
         let reminderUUID = UUID()
         let reminder = Reminder(
             reminderUUID: reminderUUID,
             reminderType: .weekly,
             reminderExecutionBasis: basis,
             reminderIsEnabled: true,
-            reminderTimeZone: TestHelper.utc,
-            weeklyComponents: TestHelper.weekly(days: [.tuesday], hour: 12, minute: 0, skipped: skipped)
+            reminderTimeZone: TestHelper.Time.Zone.utc,
+            weeklyComponents: TestHelper.Reminder.Components.weekly(days: [.tuesday], hour: 12, minute: 0, skipped: skipped)
         )
         dog.reminderManager.addReminder(reminder: reminder)
 
@@ -407,16 +409,16 @@ final class ReminderTimingManagerTests: XCTestCase {
         let dogUUID = UUID()
         let dog = Dog(dogUUID: dogUUID, dogName: "Luna")
 
-        let basis = TestHelper.date("2024-06-01T09:00:00Z")
-        let skipped = TestHelper.date("2024-05-25T09:00:00Z")
+        let basis = TestHelper.Time.Date.iso8601("2024-06-01T09:00:00Z")
+        let skipped = TestHelper.Time.Date.iso8601("2024-05-25T09:00:00Z")
         let reminderUUID = UUID()
         let reminder = Reminder(
             reminderUUID: reminderUUID,
             reminderType: .weekly,
             reminderExecutionBasis: basis,
             reminderIsEnabled: true,
-            reminderTimeZone: TestHelper.utc,
-            weeklyComponents: TestHelper.weekly(days: [.saturday], hour: 9, minute: 0, skipped: skipped)
+            reminderTimeZone: TestHelper.Time.Zone.utc,
+            weeklyComponents: TestHelper.Reminder.Components.weekly(days: [.saturday], hour: 9, minute: 0, skipped: skipped)
         )
         dog.reminderManager.addReminder(reminder: reminder)
 
@@ -483,14 +485,14 @@ final class ReminderTimingManagerTests: XCTestCase {
             let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
 
             let dog = Dog(dogUUID: UUID())
-            let basis = TestHelper.date("2024-02-01T08:00:00Z")
+            let basis = TestHelper.Time.Date.iso8601("2024-02-01T08:00:00Z")
             let reminder = Reminder(
                 reminderUUID: UUID(),
                 reminderType: .weekly,
                 reminderExecutionBasis: basis,
                 reminderIsEnabled: true,
-                reminderTimeZone: TestHelper.utc,
-                weeklyComponents: TestHelper.weekly(days: [.thursday], hour: 8, minute: 0, skipped: basis)
+                reminderTimeZone: TestHelper.Time.Zone.utc,
+                weeklyComponents: TestHelper.Reminder.Components.weekly(days: [.thursday], hour: 8, minute: 0, skipped: basis)
             )
             dog.reminderManager.addReminder(reminder: reminder)
 
@@ -521,15 +523,15 @@ final class ReminderTimingManagerTests: XCTestCase {
             let dogUUID = UUID()
             let dog = Dog(dogUUID: dogUUID)
 
-            let executionBasis = TestHelper.date("2024-06-01T00:00:00Z")
-            let skippedDate = TestHelper.date("2024-06-02T08:00:00Z")
+            let executionBasis = TestHelper.Time.Date.iso8601("2024-06-01T00:00:00Z")
+            let skippedDate = TestHelper.Time.Date.iso8601("2024-06-02T08:00:00Z")
             let reminder = Reminder(
                 reminderUUID: UUID(),
                 reminderType: .weekly,
                 reminderExecutionBasis: executionBasis,
                 reminderIsEnabled: true,
-                reminderTimeZone: TestHelper.utc,
-                weeklyComponents: TestHelper.weekly(days: [.sunday], hour: 8, minute: 0, skipped: skippedDate)
+                reminderTimeZone: TestHelper.Time.Zone.utc,
+                weeklyComponents: TestHelper.Reminder.Components.weekly(days: [.sunday], hour: 8, minute: 0, skipped: skippedDate)
             )
 
             dog.reminderManager.addReminder(reminder: reminder)

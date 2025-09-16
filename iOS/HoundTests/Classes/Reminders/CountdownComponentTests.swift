@@ -11,28 +11,26 @@ import XCTest
 
 final class CountdownComponentsTests: XCTestCase {
     func testReminderIntegrationAcrossDST() {
-        let base = TestHelper.Date.iso8601("2024-03-10T06:30:00Z")
-        let tz = TestHelper.TimeZone.named("America/New_York")
-        let rem = TestHelper.Reminder.make(
-            type: .countdown,
+        let base = TestHelper.Time.Date.iso8601("2024-03-10T06:30:00Z")
+        let tz = TestHelper.Time.Zone.named("America/New_York")
+        let rem = TestHelper.Reminder.makeCountdown(
             basis: base,
             timeZone: tz,
-            countdownInterval: 3600
+            interval: 3600
         )
         // 1 hour countdown crosses DST start -> 2024-03-10T07:30:00Z
-        XCTAssertEqual(rem.reminderExecutionDate, TestHelper.Date.iso8601("2024-03-10T07:30:00Z"))
+        XCTAssertEqual(rem.reminderExecutionDate, TestHelper.Time.Date.iso8601("2024-03-10T07:30:00Z"))
     }
 
     func testReminderIntegrationDifferentTZ() {
-        let base = TestHelper.Date.iso8601("2024-05-01T12:00:00Z")
-        let tz = TestHelper.TimeZone.named("Asia/Tokyo")
-        let rem = TestHelper.Reminder.make(
-            type: .countdown,
+        let base = TestHelper.Time.Date.iso8601("2024-05-01T12:00:00Z")
+        let tz = TestHelper.Time.Zone.named("Asia/Tokyo")
+        let rem = TestHelper.Reminder.makeCountdown(
             basis: base,
             timeZone: tz,
-            countdownInterval: 120
+            interval: 120
         )
         // 2 minute countdown results in 2024-05-01T12:02:00Z
-        XCTAssertEqual(rem.reminderExecutionDate, TestHelper.Date.iso8601("2024-05-01T12:02:00Z"))
+        XCTAssertEqual(rem.reminderExecutionDate, TestHelper.Time.Date.iso8601("2024-05-01T12:02:00Z"))
     }
 }

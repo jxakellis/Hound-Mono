@@ -11,40 +11,37 @@ import XCTest
 
 final class SnoozeComponentsTests: XCTestCase {
     func testSnoozeAcrossDSTSpringForward() {
-        let tz = TestHelper.TimeZone.named("America/New_York")
-        let base = TestHelper.Date.iso8601("2024-03-10T06:30:00Z") // 1:30 EST before jump
-        let rem = TestHelper.Reminder.make(
-            type: .oneTime,
+        let tz = TestHelper.Time.Zone.named("America/New_York")
+        let base = TestHelper.Time.Date.iso8601("2024-03-10T06:30:00Z") // 1:30 EST before jump
+        let rem = TestHelper.Reminder.makeOneTime(
             basis: base,
             timeZone: tz,
-            oneTimeDate: base,
+            fireDate: base,
             snoozeInterval: 3600
         )
         // adding one hour crosses into DST resulting in 2024-03-10T07:30:00Z
-        XCTAssertEqual(rem.reminderExecutionDate, TestHelper.Date.iso8601("2024-03-10T07:30:00Z"))
+        XCTAssertEqual(rem.reminderExecutionDate, TestHelper.Time.Date.iso8601("2024-03-10T07:30:00Z"))
     }
 
     func testSnoozeAcrossDSTFallBack() {
-        let tz = TestHelper.TimeZone.named("America/New_York")
-        let base = TestHelper.Date.iso8601("2024-11-03T04:30:00Z") // 0:30 EDT before fall back
-        let rem = TestHelper.Reminder.make(
-            type: .oneTime,
+        let tz = TestHelper.Time.Zone.named("America/New_York")
+        let base = TestHelper.Time.Date.iso8601("2024-11-03T04:30:00Z") // 0:30 EDT before fall back
+        let rem = TestHelper.Reminder.makeOneTime(
             basis: base,
             timeZone: tz,
-            oneTimeDate: base,
+            fireDate: base,
             snoozeInterval: 7200
         )
         // adding two hours lands in repeated hour at 2024-11-03T06:30:00Z
-        XCTAssertEqual(rem.reminderExecutionDate, TestHelper.Date.iso8601("2024-11-03T06:30:00Z"))
+        XCTAssertEqual(rem.reminderExecutionDate, TestHelper.Time.Date.iso8601("2024-11-03T06:30:00Z"))
     }
 
     func testResetForNextAlarmClearsSnooze() {
-        let base = TestHelper.Date.iso8601("2024-05-01T00:00:00Z")
-        let rem = TestHelper.Reminder.make(
-            type: .countdown,
+        let base = TestHelper.Time.Date.iso8601("2024-05-01T00:00:00Z")
+        let rem = TestHelper.Reminder.makeCountdown(
             basis: base,
-            timeZone: TestHelper.TimeZone.utc,
-            countdownInterval: 60,
+            timeZone: TestHelper.Time.Zone.utc,
+            interval: 60,
             snoozeInterval: 120
         )
         XCTAssertNotNil(rem.snoozeComponents.executionInterval)
