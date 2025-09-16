@@ -13,6 +13,7 @@ import { createMultipleTriggerReminderResults } from './createTriggerReminderRes
 import { createMultipleTriggerLogReactions } from './createTriggerLogReaction.js';
 import { createMultipleTriggerActivations } from './createTriggerActivation.js';
 import { updateDogsLastModified } from '../../../controllers/update/dogs/updateDogs.js';
+import { validateMutationCount } from '../../../main/tools/validate/validateMutationCount.js';
 
 async function createMultipleTriggers(
   databaseConnection: Queryable,
@@ -20,6 +21,7 @@ async function createMultipleTriggers(
   triggers: NotYetCreatedDogTriggersRow[],
 ): Promise<void> {
   if (triggers.length === 0) return;
+  validateMutationCount(triggers.length, createMultipleTriggers);
 
   const dogsInBatch = Array.from(new Set(triggers.map((t) => t.dogUUID)));
   const existingCounts = await getNumberOfTriggersForDogUUIDs(databaseConnection, dogsInBatch);

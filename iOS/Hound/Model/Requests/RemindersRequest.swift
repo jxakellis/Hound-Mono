@@ -95,7 +95,7 @@ enum RemindersRequest {
         }
     }
 
-    @discardableResult static func create(
+    private static func createBatch(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
@@ -185,7 +185,35 @@ enum RemindersRequest {
         }
     }
 
-    @discardableResult static func update(
+    @discardableResult static func create(
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        dogUUID: UUID,
+        dogReminders remindersToCreate: [Reminder],
+        completionHandler: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+    ) -> Progress? {
+        guard remindersToCreate.count >= 1 else {
+            completionHandler([], .successResponse, nil)
+            return nil
+        }
+
+        return RequestBatcher.process(
+            items: remindersToCreate,
+            limit: Constant.Limit.mutationObjectsPerRequest,
+            send: { batch, completion in
+                createBatch(
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    dogUUID: dogUUID,
+                    dogReminders: batch,
+                    completionHandler: completion
+                )
+            },
+            completion: completionHandler
+        )
+    }
+
+    private static func updateBatch(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
@@ -275,7 +303,35 @@ enum RemindersRequest {
         }
     }
 
-    @discardableResult static func delete(
+    @discardableResult static func update(
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        dogUUID: UUID,
+        dogReminders remindersToUpdate: [Reminder],
+        completionHandler: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+    ) -> Progress? {
+        guard remindersToUpdate.count >= 1 else {
+            completionHandler([], .successResponse, nil)
+            return nil
+        }
+
+        return RequestBatcher.process(
+            items: remindersToUpdate,
+            limit: Constant.Limit.mutationObjectsPerRequest,
+            send: { batch, completion in
+                updateBatch(
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    dogUUID: dogUUID,
+                    dogReminders: batch,
+                    completionHandler: completion
+                )
+            },
+            completion: completionHandler
+        )
+    }
+
+    private static func deleteBatch(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
@@ -308,5 +364,33 @@ enum RemindersRequest {
 
             completionHandler(result.status, result.houndError)
         }
+    }
+
+    @discardableResult static func delete(
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        dogUUID: UUID,
+        reminderUUIDs: [UUID],
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+    ) -> Progress? {
+        guard reminderUUIDs.count >= 1 else {
+            completionHandler(.successResponse, nil)
+            return nil
+        }
+
+        return RequestBatcher.processStatuses(
+            items: reminderUUIDs,
+            limit: Constant.Limit.mutationObjectsPerRequest,
+            send: { batch, completion in
+                deleteBatch(
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    dogUUID: dogUUID,
+                    reminderUUIDs: batch,
+                    completionHandler: completion
+                )
+            },
+            completion: completionHandler
+        )
     }
 }

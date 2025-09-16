@@ -1,6 +1,7 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { getDogUUIDsForContactUUIDs } from '../../get/dogContacts/getDogContacts.js';
 import { updateDogsLastModified } from '../../update/dogs/updateDogs.js';
+import { validateMutationCount } from '../../../main/tools/validate/validateMutationCount.js';
 
 async function markDogContactsDeletedForUUIDs(
   databaseConnection: Queryable,
@@ -8,6 +9,7 @@ async function markDogContactsDeletedForUUIDs(
   userId: string,
 ): Promise<void> {
   if (contactUUIDs.length === 0) return;
+  validateMutationCount(contactUUIDs.length, markDogContactsDeletedForUUIDs);
   const dogUUIDs = await getDogUUIDsForContactUUIDs(databaseConnection, contactUUIDs);
 
   await databaseQuery(

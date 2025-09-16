@@ -4,6 +4,7 @@ import { updateSingleTriggerLogReaction } from './updateTriggerLogReaction.js';
 import { updateSingleTriggerReminderResult } from './updateTriggerReminderResult.js';
 import { updateSingleTriggerActivation } from './updateTriggerActivation.js';
 import { updateDogsLastModified } from '../dogs/updateDogs.js';
+import { validateMutationCount } from '../../../main/tools/validate/validateMutationCount.js';
 
 async function updateSingleTrigger(
   databaseConnection: Queryable,
@@ -55,6 +56,7 @@ async function updateMultipleTriggers(
   userId: string,
   triggers: NotYetUpdatedDogTriggersRow[],
 ): Promise<void> {
+  validateMutationCount(triggers.length, updateMultipleTriggers);
   const promises: Promise<void>[] = triggers.map((t) => updateSingleTrigger(databaseConnection, userId, t));
   await Promise.all(promises);
 }

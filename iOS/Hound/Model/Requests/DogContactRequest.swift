@@ -101,7 +101,7 @@ enum DogContactRequest {
         }
     }
     
-    @discardableResult static func create(
+    private static func createBatch(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
@@ -197,8 +197,40 @@ enum DogContactRequest {
             }
         }
     }
+
+    @discardableResult static func create(
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        dogUUID: UUID,
+        dogContacts contactsToCreate: [DogContact],
+        completionHandler: @escaping (
+            [DogContact],
+            ResponseStatusType,
+            HoundError?
+        ) -> Void
+    ) -> Progress? {
+        guard contactsToCreate.count >= 1 else {
+            completionHandler([], .successResponse, nil)
+            return nil
+        }
+
+        return RequestBatcher.process(
+            items: contactsToCreate,
+            limit: Constant.Limit.mutationObjectsPerRequest,
+            send: { batch, completion in
+                createBatch(
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    dogUUID: dogUUID,
+                    dogContacts: batch,
+                    completionHandler: completion
+                )
+            },
+            completion: completionHandler
+        )
+    }
     
-    @discardableResult static func update(
+    private static func updateBatch(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
@@ -294,8 +326,40 @@ enum DogContactRequest {
             }
         }
     }
+
+    @discardableResult static func update(
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        dogUUID: UUID,
+        dogContacts contactsToUpdate: [DogContact],
+        completionHandler: @escaping (
+            [DogContact],
+            ResponseStatusType,
+            HoundError?
+        ) -> Void
+    ) -> Progress? {
+        guard contactsToUpdate.count >= 1 else {
+            completionHandler([], .successResponse, nil)
+            return nil
+        }
+
+        return RequestBatcher.process(
+            items: contactsToUpdate,
+            limit: Constant.Limit.mutationObjectsPerRequest,
+            send: { batch, completion in
+                updateBatch(
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    dogUUID: dogUUID,
+                    dogContacts: batch,
+                    completionHandler: completion
+                )
+            },
+            completion: completionHandler
+        )
+    }
     
-    @discardableResult static func delete(
+    private static func deleteBatch(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
@@ -331,5 +395,36 @@ enum DogContactRequest {
             
             completionHandler(result.status, result.houndError)
         }
+    }
+
+    @discardableResult static func delete(
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        dogUUID: UUID,
+        contactUUIDs: [UUID],
+        completionHandler: @escaping (
+            ResponseStatusType,
+            HoundError?
+        ) -> Void
+    ) -> Progress? {
+        guard contactUUIDs.count >= 1 else {
+            completionHandler(.successResponse, nil)
+            return nil
+        }
+
+        return RequestBatcher.processStatuses(
+            items: contactUUIDs,
+            limit: Constant.Limit.mutationObjectsPerRequest,
+            send: { batch, completion in
+                deleteBatch(
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    dogUUID: dogUUID,
+                    contactUUIDs: batch,
+                    completionHandler: completion
+                )
+            },
+            completion: completionHandler
+        )
     }
 }

@@ -100,7 +100,7 @@ enum LogsRequest {
         }
     }
 
-    @discardableResult static func create(
+    private static func createBatch(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
@@ -191,7 +191,35 @@ enum LogsRequest {
         }
     }
 
-    @discardableResult static func update(
+    @discardableResult static func create(
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        dogUUID: UUID,
+        dogLogs logsToCreate: [Log],
+        completionHandler: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
+    ) -> Progress? {
+        guard !logsToCreate.isEmpty else {
+            completionHandler([], .successResponse, nil)
+            return nil
+        }
+
+        return RequestBatcher.process(
+            items: logsToCreate,
+            limit: Constant.Limit.mutationObjectsPerRequest,
+            send: { batch, completion in
+                createBatch(
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    dogUUID: dogUUID,
+                    dogLogs: batch,
+                    completionHandler: completion
+                )
+            },
+            completion: completionHandler
+        )
+    }
+
+    private static func updateBatch(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
@@ -282,7 +310,35 @@ enum LogsRequest {
         }
     }
 
-    @discardableResult static func delete(
+    @discardableResult static func update(
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        dogUUID: UUID,
+        dogLogs logsToUpdate: [Log],
+        completionHandler: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
+    ) -> Progress? {
+        guard !logsToUpdate.isEmpty else {
+            completionHandler([], .successResponse, nil)
+            return nil
+        }
+
+        return RequestBatcher.process(
+            items: logsToUpdate,
+            limit: Constant.Limit.mutationObjectsPerRequest,
+            send: { batch, completion in
+                updateBatch(
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    dogUUID: dogUUID,
+                    dogLogs: batch,
+                    completionHandler: completion
+                )
+            },
+            completion: completionHandler
+        )
+    }
+
+    private static func deleteBatch(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
@@ -314,5 +370,33 @@ enum LogsRequest {
             }
             completionHandler(result.status, result.houndError)
         }
+    }
+
+    @discardableResult static func delete(
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        dogUUID: UUID,
+        logUUIDs: [UUID],
+        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+    ) -> Progress? {
+        guard logUUIDs.count >= 1 else {
+            completionHandler(.successResponse, nil)
+            return nil
+        }
+
+        return RequestBatcher.processStatuses(
+            items: logUUIDs,
+            limit: Constant.Limit.mutationObjectsPerRequest,
+            send: { batch, completion in
+                deleteBatch(
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    dogUUID: dogUUID,
+                    logUUIDs: batch,
+                    completionHandler: completion
+                )
+            },
+            completion: completionHandler
+        )
     }
 }

@@ -11,6 +11,7 @@ import { updateMultipleLogAttributeValues } from './updateLogAttributeValue.js';
 import { deleteMultipleLogAttributeValues } from '../../../controllers/delete/logs/deleteLogAttributeValue.js';
 import { LENGTH } from '../../../main/config/constants.js';
 import { updateDogsLastModified } from '../dogs/updateDogs.js';
+import { validateMutationCount } from '../../../main/tools/validate/validateMutationCount.js';
 
 async function updateSingleLog(databaseConnection: Queryable, log: NotYetUpdatedDogLogsRow): Promise<void> {
   const userId = log.logLastModifiedBy;
@@ -112,6 +113,7 @@ async function updateSingleLog(databaseConnection: Queryable, log: NotYetUpdated
 }
 
 async function updateMultipleLogs(databaseConnection: Queryable, logs: NotYetUpdatedDogLogsRow[]): Promise<void> {
+  validateMutationCount(logs.length, updateMultipleLogs);
   const promises: Promise<void>[] = [];
   logs.forEach((log) => {
     promises.push(updateSingleLog(databaseConnection, log));

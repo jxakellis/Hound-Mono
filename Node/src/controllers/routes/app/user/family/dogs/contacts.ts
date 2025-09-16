@@ -7,6 +7,7 @@ import { LENGTH } from '../../../../../../main/config/constants.js';
 import { formatDate, formatNumber, formatUnknownString } from '../../../../../../main/format/formatObject.js';
 import type { NotYetCreatedDogContactsRow, NotYetUpdatedDogContactsRow } from '../../../../../../main/types/rows/DogContactsRow.js';
 import { updateDogContact } from '../../../../../update/dogContacts/updateDogContacts.js';
+import { validateMutationCount } from '../../../../../../main/tools/validate/validateMutationCount.js';
 
 async function getContacts(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -68,6 +69,7 @@ async function createContact(req: express.Request, res: express.Response): Promi
     if (unauthContactsDict === undefined || unauthContactsDict === null || unauthContactsDict.length === 0) {
       throw new HoundError('unauthContactsDict missing', createContact, ERROR_CODES.VALUE.MISSING);
     }
+    validateMutationCount(unauthContactsDict.length, createContact);
 
     const toCreateContacts: NotYetCreatedDogContactsRow[] = [];
     unauthContactsDict.forEach((unauthContactDict) => {
@@ -137,6 +139,7 @@ async function updateContact(req: express.Request, res: express.Response): Promi
     if (authContacts === undefined || authContacts === null || authContacts.length === 0) {
       throw new HoundError('authContact missing', updateContact, ERROR_CODES.VALUE.MISSING);
     }
+    validateMutationCount(authContacts.length, updateContact);
 
     const toUpdateContacts: NotYetUpdatedDogContactsRow[] = [];
     authContacts.forEach((authContact) => {
@@ -203,6 +206,7 @@ async function deleteContact(req: express.Request, res: express.Response): Promi
     if (authContacts === undefined || authContacts === null || authContacts.length === 0) {
       throw new HoundError('authContact missing', deleteContact, ERROR_CODES.VALUE.MISSING);
     }
+    validateMutationCount(authContacts.length, deleteContact);
 
     if (authContacts.length === 1) {
       await markDogContactDeletedForUUID(databaseConnection, authContacts[0].authContact.contactUUID, authUserId);

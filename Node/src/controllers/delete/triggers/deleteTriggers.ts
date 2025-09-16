@@ -1,8 +1,10 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { getDogUUIDsForTriggerUUIDs } from '../../get/triggers/getTriggers.js';
 import { updateDogsLastModified } from '../../update/dogs/updateDogs.js';
+import { validateMutationCount } from '../../../main/tools/validate/validateMutationCount.js';
 
 async function markTriggersDeletedForUUIDs(databaseConnection: Queryable, triggerUUIDs: string[], userId: string): Promise<void> {
+  validateMutationCount(triggerUUIDs.length, markTriggersDeletedForUUIDs);
   const dogUUIDs = await getDogUUIDsForTriggerUUIDs(databaseConnection, triggerUUIDs);
 
   await databaseQuery(

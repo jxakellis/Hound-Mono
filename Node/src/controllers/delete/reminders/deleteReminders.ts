@@ -2,6 +2,7 @@ import { type Queryable, databaseQuery } from '../../../main/database/databaseQu
 import { deleteAlarmNotificationsForReminder } from '../../../main/tools/notifications/alarm/deleteAlarmNotification.js';
 import { getAllRemindersForDogUUID, getDogUUIDsForReminderUUIDs } from '../../get/reminders/getReminders.js';
 import { updateDogsLastModified } from '../../update/dogs/updateDogs.js';
+import { validateMutationCount } from '../../../main/tools/validate/validateMutationCount.js';
 
 async function markRemindersDeletedForUUIDs(
   databaseConnection: Queryable,
@@ -9,6 +10,7 @@ async function markRemindersDeletedForUUIDs(
   reminderUUIDs: string[],
   userId: string,
 ): Promise<void> {
+  validateMutationCount(reminderUUIDs.length, markRemindersDeletedForUUIDs);
   const dogUUIDs = await getDogUUIDsForReminderUUIDs(databaseConnection, reminderUUIDs);
 
   await databaseQuery(

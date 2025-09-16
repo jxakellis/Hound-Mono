@@ -9,6 +9,7 @@ import { getNumberOfRemindersForDogUUIDs } from '../../get/reminders/getReminder
 import { createMultipleReminderRecipients } from './createReminderRecipient.js';
 import { formatKnownString } from '../../../main/format/formatObject.js';
 import { updateDogsLastModified } from '../../../controllers/update/dogs/updateDogs.js';
+import { validateMutationCount } from '../../../main/tools/validate/validateMutationCount.js';
 
 async function createMultipleReminders(
   databaseConnection: Queryable,
@@ -16,6 +17,7 @@ async function createMultipleReminders(
   reminders: NotYetCreatedDogRemindersRow[],
 ): Promise<void> {
   if (reminders.length === 0) return;
+  validateMutationCount(reminders.length, createMultipleReminders);
 
   const dogsInBatch = Array.from(new Set(reminders.map((r) => r.dogUUID)));
   const existingCounts = await getNumberOfRemindersForDogUUIDs(databaseConnection, dogsInBatch);

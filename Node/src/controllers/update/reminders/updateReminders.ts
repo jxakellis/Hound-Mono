@@ -5,6 +5,7 @@ import { formatKnownString } from '../../../main/format/formatObject.js';
 import { updateSingleReminderRecipient } from './updateReminderRecipient.js';
 import { LENGTH } from '../../../main/config/constants.js';
 import { updateDogsLastModified } from '../dogs/updateDogs.js';
+import { validateMutationCount } from '../../../main/tools/validate/validateMutationCount.js';
 
 async function updateSingleReminder(
   databaseConnection: Queryable,
@@ -55,6 +56,7 @@ async function updateSingleReminder(
 }
 
 async function updateMultipleReminders(databaseConnection: Queryable, userId: string, reminders: NotYetUpdatedDogRemindersRow[]): Promise<void> {
+  validateMutationCount(reminders.length, updateMultipleReminders);
   const promises: Promise<void>[] = [];
   reminders.forEach((reminder) => promises.push(updateSingleReminder(
     databaseConnection,

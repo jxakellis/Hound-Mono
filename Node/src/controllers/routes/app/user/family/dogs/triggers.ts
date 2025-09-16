@@ -15,6 +15,7 @@ import {
   formatDate, formatDict, formatNumber, formatUnknownString,
 } from '../../../../../../main/format/formatObject.js';
 import { type NotYetCreatedDogTriggersRow, type NotYetUpdatedDogTriggersRow } from '../../../../../../main/types/rows/DogTriggersRow.js';
+import { validateMutationCount } from '../../../../../../main/tools/validate/validateMutationCount.js';
 
 async function getTriggers(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -73,6 +74,7 @@ async function createTrigger(req: express.Request, res: express.Response): Promi
     if (unauthTriggersDict === undefined || unauthTriggersDict === null) {
       throw new HoundError('unauthTriggersDict missing', createTrigger, ERROR_CODES.VALUE.MISSING);
     }
+    validateMutationCount(unauthTriggersDict.length, createTrigger);
 
     const toCreateTriggers: NotYetCreatedDogTriggersRow[] = [];
     unauthTriggersDict.forEach((unauthNewTriggerDict) => {
@@ -207,6 +209,7 @@ async function updateTrigger(req: express.Request, res: express.Response): Promi
     if (authTriggers === undefined || authTriggers === null) {
       throw new HoundError('authTriggers missing', updateTrigger, ERROR_CODES.VALUE.MISSING);
     }
+    validateMutationCount(authTriggers.length, updateTrigger);
 
     const toUpdateTriggers: NotYetUpdatedDogTriggersRow[] = [];
     authTriggers.forEach((authTrigger) => {
@@ -347,6 +350,7 @@ async function deleteTrigger(req: express.Request, res: express.Response): Promi
     if (authTriggers === undefined || authTriggers === null) {
       throw new HoundError('authTriggers missing', deleteTrigger, ERROR_CODES.VALUE.MISSING);
     }
+    validateMutationCount(authTriggers.length, deleteTrigger);
 
     await markTriggersDeletedForUUIDs(
       databaseConnection,

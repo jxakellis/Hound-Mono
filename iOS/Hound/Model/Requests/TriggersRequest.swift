@@ -106,7 +106,7 @@ enum TriggersRequest {
         }
     }
 
-    @discardableResult static func create(
+    private static func createBatch(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
@@ -204,7 +204,39 @@ enum TriggersRequest {
         }
     }
 
-    @discardableResult static func update(
+    @discardableResult static func create(
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        dogUUID: UUID,
+        dogTriggers triggersToCreate: [Trigger],
+        completionHandler: @escaping (
+            [Trigger],
+            ResponseStatusType,
+            HoundError?
+        ) -> Void
+    ) -> Progress? {
+        guard triggersToCreate.count >= 1 else {
+            completionHandler([], .successResponse, nil)
+            return nil
+        }
+
+        return RequestBatcher.process(
+            items: triggersToCreate,
+            limit: Constant.Limit.mutationObjectsPerRequest,
+            send: { batch, completion in
+                createBatch(
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    dogUUID: dogUUID,
+                    dogTriggers: batch,
+                    completionHandler: completion
+                )
+            },
+            completion: completionHandler
+        )
+    }
+
+    private static func updateBatch(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
@@ -302,7 +334,39 @@ enum TriggersRequest {
         }
     }
 
-    @discardableResult static func delete(
+    @discardableResult static func update(
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        dogUUID: UUID,
+        dogTriggers triggersToUpdate: [Trigger],
+        completionHandler: @escaping (
+            [Trigger],
+            ResponseStatusType,
+            HoundError?
+        ) -> Void
+    ) -> Progress? {
+        guard triggersToUpdate.count >= 1 else {
+            completionHandler([], .successResponse, nil)
+            return nil
+        }
+
+        return RequestBatcher.process(
+            items: triggersToUpdate,
+            limit: Constant.Limit.mutationObjectsPerRequest,
+            send: { batch, completion in
+                updateBatch(
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    dogUUID: dogUUID,
+                    dogTriggers: batch,
+                    completionHandler: completion
+                )
+            },
+            completion: completionHandler
+        )
+    }
+
+    private static func deleteBatch(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogUUID: UUID,
@@ -338,5 +402,36 @@ enum TriggersRequest {
 
             completionHandler(result.status, result.houndError)
         }
+    }
+
+    @discardableResult static func delete(
+        errorAlert: ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestSourceFunctionType = .normal,
+        dogUUID: UUID,
+        triggerUUIDs: [UUID],
+        completionHandler: @escaping (
+            ResponseStatusType,
+            HoundError?
+        ) -> Void
+    ) -> Progress? {
+        guard triggerUUIDs.count >= 1 else {
+            completionHandler(.successResponse, nil)
+            return nil
+        }
+
+        return RequestBatcher.processStatuses(
+            items: triggerUUIDs,
+            limit: Constant.Limit.mutationObjectsPerRequest,
+            send: { batch, completion in
+                deleteBatch(
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    dogUUID: dogUUID,
+                    triggerUUIDs: batch,
+                    completionHandler: completion
+                )
+            },
+            completion: completionHandler
+        )
     }
 }

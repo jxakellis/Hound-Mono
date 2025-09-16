@@ -16,6 +16,7 @@ import {
 import { type NotYetCreatedDogRemindersRow, type NotYetUpdatedDogRemindersRow } from '../../../../../../main/types/rows/DogRemindersRow.js';
 import { getFamilyMembersForFamilyId } from '../../../../../../controllers/get/family/getFamily.js';
 import { markRemindersDeletedForUUIDs } from '../../../../../../controllers/delete/reminders/deleteReminders.js';
+import { validateMutationCount } from '../../../../../../main/tools/validate/validateMutationCount.js';
 
 async function getReminders(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -74,6 +75,7 @@ async function createReminder(req: express.Request, res: express.Response): Prom
     if (unauthRemindersDict === undefined || unauthRemindersDict === null) {
       throw new HoundError('unauthRemindersDict missing', createReminder, ERROR_CODES.VALUE.MISSING);
     }
+    validateMutationCount(unauthRemindersDict.length, createReminder);
 
     const toCreateReminders: NotYetCreatedDogRemindersRow[] = [];
     const familyMembers = await getFamilyMembersForFamilyId(databaseConnection, authFamilyId);
@@ -260,6 +262,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
     if (authReminders === undefined || authReminders === null) {
       throw new HoundError('authReminders missing', updateReminder, ERROR_CODES.VALUE.MISSING);
     }
+    validateMutationCount(authReminders.length, updateReminder);
 
     const toUpdateReminders: NotYetUpdatedDogRemindersRow[] = [];
 
@@ -444,6 +447,7 @@ async function deleteReminder(req: express.Request, res: express.Response): Prom
     if (authReminders === undefined || authReminders === null) {
       throw new HoundError('authReminders missing', deleteReminder, ERROR_CODES.VALUE.MISSING);
     }
+    validateMutationCount(authReminders.length, deleteReminder);
 
     await markRemindersDeletedForUUIDs(
       databaseConnection,

@@ -55,4 +55,21 @@ extension Array {
 
         insert(newElement, at: low)
     }
+
+    func chunked(into chunkSize: Int) -> [[Element]] {
+        guard chunkSize > 0 else { return isEmpty ? [] : [self] }
+        guard !isEmpty else { return [] }
+
+        var chunks: [[Element]] = []
+        chunks.reserveCapacity((count + chunkSize - 1) / chunkSize)
+
+        var lowerBound = startIndex
+        while lowerBound < endIndex {
+            let upperBound = index(lowerBound, offsetBy: chunkSize, limitedBy: endIndex) ?? endIndex
+            chunks.append(Array(self[lowerBound ..< upperBound]))
+            lowerBound = upperBound
+        }
+
+        return chunks
+    }
 }

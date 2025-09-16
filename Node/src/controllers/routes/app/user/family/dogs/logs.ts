@@ -16,6 +16,7 @@ import { createLogLikeNotification } from '../../../../../../main/tools/notifica
 import { initNotYetCreatedDogLogAttributeValue } from '../../../../../../main/types/rows/DogLogAttributeValueRow.js';
 import { updateMultipleLogs } from '../../../../../../controllers/update/logs/updateLogs.js';
 import { type NotYetCreatedDogLogsRow, type NotYetUpdatedDogLogsRow } from '../../../../../../main/types/rows/DogLogsRow.js';
+import { validateMutationCount } from '../../../../../../main/tools/validate/validateMutationCount.js';
 
 async function getLogs(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -74,6 +75,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
     if (unauthLogsDict === undefined || unauthLogsDict === null || unauthLogsDict.length === 0) {
       throw new HoundError('unauthLogsDict missing', createLog, ERROR_CODES.VALUE.MISSING);
     }
+    validateMutationCount(unauthLogsDict.length, createLog);
 
     const toCreateLogs: NotYetCreatedDogLogsRow[] = [];
 
@@ -227,6 +229,7 @@ async function updateLog(req: express.Request, res: express.Response): Promise<v
     if (authLogs === undefined || authLogs === null || authLogs.length === 0) {
       throw new HoundError('authLog missing', updateLog, ERROR_CODES.VALUE.MISSING);
     }
+    validateMutationCount(authLogs.length, updateLog);
 
     const toUpdateLogs: NotYetUpdatedDogLogsRow[] = [];
     const notificationPromises: Promise<void>[] = [];
@@ -327,6 +330,7 @@ async function deleteLog(req: express.Request, res: express.Response): Promise<v
     if (authLogs === undefined || authLogs === null || authLogs.length === 0) {
       throw new HoundError('authLog missing', deleteLog, ERROR_CODES.VALUE.MISSING);
     }
+    validateMutationCount(authLogs.length, deleteLog);
 
     if (authLogs.length === 1) {
       await markLogDeletedForUUID(databaseConnection, authLogs[0].authLog.logUUID, authUserId);

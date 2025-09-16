@@ -7,6 +7,7 @@ import { formatKnownString, formatUnknownString } from '../../../main/format/for
 import { createMultipleLogAttributeValues } from './createLogAttributeValue.js';
 import { createMultipleLogLikes } from './createLogLike.js';
 import { updateDogsLastModified } from '../../../controllers/update/dogs/updateDogs.js';
+import { validateMutationCount } from '../../../main/tools/validate/validateMutationCount.js';
 
 async function createMultipleLogs(
   databaseConnection: Queryable,
@@ -14,6 +15,7 @@ async function createMultipleLogs(
   logs: NotYetCreatedDogLogsRow[],
 ): Promise<void> {
   if (logs.length === 0) return;
+  validateMutationCount(logs.length, createMultipleLogs);
 
   const dogsInBatch = Array.from(new Set(logs.map((log) => log.dogUUID)));
   const existingCounts = await getNumberOfLogsForDogUUIDs(databaseConnection, dogsInBatch);
