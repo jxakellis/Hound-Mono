@@ -86,7 +86,7 @@
 		A24BAD9F28B5BE9F00EEFD44 /* CalendarExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24BAD9E28B5BE9F00EEFD44 /* CalendarExtension.swift */; };
 		A24F1326264064D70023BB84 /* HoundLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24F1325264064D70023BB84 /* HoundLabel.swift */; };
 		A24FEA382E78D767006F5287 /* HoundConstants in Frameworks */ = {isa = PBXBuildFile; productRef = A24FEA372E78D767006F5287 /* HoundConstants */; };
-		A24FEA3A2E78D76F006F5287 /* HoundConstants in Frameworks */ = {isa = PBXBuildFile; productRef = A24FEA392E78D76F006F5287 /* HoundConstants */; };
+		A24FEA512E78F4E4006F5287 /* HoundConstants in Frameworks */ = {isa = PBXBuildFile; productRef = A24FEA502E78F4E4006F5287 /* HoundConstants */; };
 		A25070E326DD9D7E0056CFC4 /* UIViewControllerExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25070E226DD9D7E0056CFC4 /* UIViewControllerExtension.swift */; };
 		A25070EB26DD9DF50056CFC4 /* UIImageExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25070EA26DD9DF50056CFC4 /* UIImageExtension.swift */; };
 		A250FEB52B732045005409FD /* LimitTooLowVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A250FEB42B732045005409FD /* LimitTooLowVC.swift */; };
@@ -663,7 +663,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A24357032E776CBA00041EDF /* ActivityKit.framework in Frameworks */,
-				A24FEA3A2E78D76F006F5287 /* HoundConstants in Frameworks */,
+				A24FEA512E78F4E4006F5287 /* HoundConstants in Frameworks */,
 				A27DDF472E77358C0092FCAB /* SwiftUI.framework in Frameworks */,
 				A27DDF452E77358C0092FCAB /* WidgetKit.framework in Frameworks */,
 			);
@@ -1605,7 +1605,7 @@
 			);
 			name = HoundWidgetsExtension;
 			packageProductDependencies = (
-				A24FEA392E78D76F006F5287 /* HoundConstants */,
+				A24FEA502E78F4E4006F5287 /* HoundConstants */,
 			);
 			productName = HoundWidgetsExtension;
 			productReference = A27DDF432E77358C0092FCAB /* HoundWidgetsExtension.appex */;
@@ -1666,7 +1666,7 @@
 			);
 			mainGroup = A2E66C8E25534A880068CCA6;
 			packageReferences = (
-				A24FEA362E78D75D006F5287 /* XCLocalSwiftPackageReference "HoundConstants" */,
+				A24FEA4F2E78F4D9006F5287 /* XCLocalSwiftPackageReference "HoundConstants" */,
 			);
 			productRefGroup = A2E66C9825534A880068CCA6 /* Products */;
 			projectDirPath = "";
@@ -2466,6 +2466,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = HoundConstants;
 		};
+		A24FEA4F2E78F4D9006F5287 /* XCLocalSwiftPackageReference "HoundConstants" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = HoundConstants;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -2474,9 +2478,9 @@
 			package = A24FEA362E78D75D006F5287 /* XCLocalSwiftPackageReference "HoundConstants" */;
 			productName = HoundConstants;
 		};
-		A24FEA392E78D76F006F5287 /* HoundConstants */ = {
+		A24FEA502E78F4E4006F5287 /* HoundConstants */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A24FEA362E78D75D006F5287 /* XCLocalSwiftPackageReference "HoundConstants" */;
+			package = A24FEA4F2E78F4D9006F5287 /* XCLocalSwiftPackageReference "HoundConstants" */;
 			productName = HoundConstants;
 		};
 /* End XCSwiftPackageProductDependency section */

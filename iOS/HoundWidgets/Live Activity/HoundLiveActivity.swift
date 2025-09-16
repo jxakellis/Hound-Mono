@@ -95,25 +95,35 @@ private struct LiveActivityPawView: View {
     }
 
     var body: some View {
-        pawImage
-            .resizable()
-            .aspectRatio(contentMode: .fit)
+        pawView
             .frame(width: dimension, height: dimension)
-            .foregroundColor(.white)
             .accessibilityHidden(true)
     }
 
-    private var pawImage: Image {
-        if let uiImage = UIImage(
+    @ViewBuilder
+    private var pawView: some View {
+        if let uiImage = pawUIImage {
+            Image(uiImage: uiImage)
+                .renderingMode(.original)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+        }
+        else {
+            Image(systemName: ConstantLocal.pawFallbackSymbolName)
+                .renderingMode(.template)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .foregroundColor(.white)
+        }
+    }
+
+    private var pawUIImage: UIImage? {
+        UIImage(
             named: ConstantLocal.pawImageName,
             in: ConstantLocal.widgetBundle,
             with: nil
-        ) ?? UIImage(named: ConstantLocal.pawImageName) {
-            return Image(uiImage: uiImage).renderingMode(.template)
-        }
-
-        return Image(systemName: ConstantLocal.pawFallbackSymbolName)
-            .renderingMode(.template)
+        )
+        ?? UIImage(named: ConstantLocal.pawImageName)
     }
 }
 
