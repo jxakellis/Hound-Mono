@@ -14,7 +14,7 @@ enum AppVersion: Comparable {
     case v4_1_0
     case v4_2_0
     case v4_2_1
-    // TODO AppVersion ADD 4.3.0 AND RELEASE NOTES for DOG INFO FIELDS (birthday, sex, microchip, notes), DOG CONTACTS, temperature log type, and live activities
+    case v4_3_0
     case other(String)
     
     // MARK: - Init
@@ -27,6 +27,7 @@ enum AppVersion: Comparable {
         case "4.1.0": self = .v4_1_0
         case "4.2.0": self = .v4_2_0
         case "4.2.1": self = .v4_2_1
+        case "4.3.0": self = .v4_3_0
         default: self = .other(string)
         }
     }
@@ -40,13 +41,14 @@ enum AppVersion: Comparable {
         case .v4_1_0: return "4.1.0"
         case .v4_2_0: return "4.2.0"
         case .v4_2_1: return "4.2.1"
+        case .v4_3_0: return "4.3.0"
         case let .other(value): return value
         }
     }
     
     // MARK: - CaseIterable replacement
     
-    static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0, .v4_2_0, .v4_2_1] }
+    static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0, .v4_2_0, .v4_2_1, .v4_3_0] }
     
     // MARK: - Comparable
     
@@ -72,8 +74,7 @@ enum AppVersion: Comparable {
     
     /// Oldest compatible version of the app. Any version older than this should
     /// have its data considered incompatible.
-    static var oldestCompatible: AppVersion { .v4_2_0 }
-    // TODO APP VERSION oldestCompatible SHOULD BE 4.3.0
+    static var oldestCompatible: AppVersion { .v4_3_0 }
     
     static func isCompatible(previous: AppVersion?) -> Bool {
         guard let prev = previous else {
@@ -181,6 +182,25 @@ enum AppVersion: Comparable {
             builder.addFeature(
                 title: "Custom Alerts",
                 description: "Every alert now uses Hound's sleek style for a consistent, polished feel."
+            )
+            return builder.buildAttributedString()
+        case .v4_3_0:
+            var builder = ReleaseNotesBuilder()
+            builder.addFeature(
+                title: "Live Activities",
+                description: "Start a Live Activity when logging walks, naps, and more. Watch a live timer from your Lock Screen to follow along even when Hound is closed"
+            )
+            builder.addFeature(
+                title: "Dog Details",
+                description: "Record birthdays, sex, microchip numbers, and personal notes right on each dog's profile so the whole pack stays in sync"
+            )
+            builder.addFeature(
+                title: "Dog Contacts",
+                description: "Keep vets, groomers, walkers, and insurance info in one place. Store phone numbers, addresses, policy numbers, and notes per contact so everyone knows who to call"
+            )
+            builder.addFeature(
+                title: "Temperature Logs",
+                description: "Track your dog's body temperature with the new Temperature log"
             )
             return builder.buildAttributedString()
         case .other:
