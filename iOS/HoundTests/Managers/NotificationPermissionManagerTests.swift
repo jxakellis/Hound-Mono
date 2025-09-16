@@ -216,8 +216,10 @@ final class NotificationPermissionsManagerTests: XCTestCase {
             completionCalled = true
         }
 
+        // BUG XCTAssertEqual failed: ("0") is not equal to ("1")
         XCTAssertEqual(authorizationCenter.requestCalls.count, 1)
         guard let request = authorizationCenter.requestCalls.first else {
+            // BUG failed - Expected request authorization call
             return XCTFail("Expected request authorization call")
         }
 

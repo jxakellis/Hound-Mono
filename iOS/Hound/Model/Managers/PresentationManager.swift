@@ -26,7 +26,7 @@ struct MainQueueDispatcher: MainQueueDispatching {
             DispatchQueue.main.async(execute: work)
         }
     }
-
+    
     func execute(after delay: TimeInterval, _ work: @escaping () -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
@@ -214,30 +214,30 @@ private enum BannerFactory {
 // MARK: - Public Facade
 
 final class PresentationManager: HoundManagerProtocol {
-
+    
     // MARK: - HoundManagerProtocol
-
+    
     func initialize() {}
-
+    
     static let shared = PresentationManager()
-
+    
     private(set) var currentPresentedViewController: UIViewController? {
-    didSet {
-        HoundLogger.general.debug("currentPresentedViewController: \(currentPresentedViewController?.description ?? "none") on \(presenterStack.last?.description ?? "none")")
-//        HoundLogger.general.debug("globalPresenterStack(live): \(presenterStack.live)")
+        didSet {
+            HoundLogger.general.debug("currentPresentedViewController: \(currentPresentedViewController?.description ?? "none") on \(presenterStack.last?.description ?? "none")")
+            //        HoundLogger.general.debug("globalPresenterStack(live): \(presenterStack.live)")
+        }
     }
-}
     var globalPresenterStackLive: [UIViewController] { presenterStack.live }
     var globalPresenter: UIViewController? { presenterStack.last }
     
     // MARK: - State
-
+    
     private let presenterStack: PresentationStacking
     private var queue: [UIViewController]
-
+    
     private let dispatcher: MainQueueDispatching
     private let fetchingInformationAlertController: HoundFetchingAlertController
-
+    
     init(
         presenterStack: PresentationStacking = GlobalPresenterStack(),
         dispatcher: MainQueueDispatching = MainQueueDispatcher(),
@@ -255,15 +255,15 @@ final class PresentationManager: HoundManagerProtocol {
         dispatcher.execute {
             self.presenterStack.clean()
             self.presenterStack.add(vc)
-
+            
             if let current = self.currentPresentedViewController,
-                self.presenterStack.live.contains(where: { $0 === current }) {
+               self.presenterStack.live.contains(where: { $0 === current }) {
                 self.currentPresentedViewController = nil
                 self.presentNext()
             }
         }
     }
-
+    
     func removeGlobalPresenterFromStack(_ vc: UIViewController) {
         dispatcher.execute { self.presenterStack.remove(vc) }
     }
@@ -273,11 +273,11 @@ final class PresentationManager: HoundManagerProtocol {
     func beginFetchingInformationIndicator() {
         dispatcher.execute { self.enqueueViewController(self.fetchingInformationAlertController, forceToFront: false) }
     }
-
+    
     func endFetchingInformationIndicator(completion: (() -> Void)? = nil) {
         dispatcher.execute {
             let alert = self.fetchingInformationAlertController
-
+            
             guard alert.isBeingDismissed == false else {
                 self.dispatcher.execute(after: 0.05) { [weak self] in
                     self?.endFetchingInformationIndicator(completion: completion)
@@ -321,7 +321,7 @@ final class PresentationManager: HoundManagerProtocol {
             if self.currentPresentedViewController is T { return true }
             return self.queue.contains { $0 is T }
         }
-
+        
         var result = false
         DispatchQueue.main.sync {
             if self.currentPresentedViewController is T {
@@ -378,7 +378,7 @@ final class PresentationManager: HoundManagerProtocol {
             var walker: UIViewController? = startVC
             var firstTarget: UIViewController?
             var firstBarrier: UIViewController?
-
+            
             while let cur = walker {
                 // barrier encountered first → stop scanning
                 if firstBarrier == nil, let barrierType = barrierType, cur.isKind(of: barrierType) {
@@ -391,13 +391,13 @@ final class PresentationManager: HoundManagerProtocol {
                 }
                 walker = cur.presentingViewController
             }
-
+            
             // If the barrier is found first → do nothing (do not dismiss it).
             if firstBarrier != nil {
                 completion?()
                 return
             }
-
+            
             // If target found first → dismiss from that ancestor to reveal it.
             if let destAncestor = firstTarget {
                 // If a transition is in-flight, chain after it to avoid racing UIKit.
@@ -419,142 +419,142 @@ final class PresentationManager: HoundManagerProtocol {
     }
     
     // MARK: - Enqueue APIs
-
+    
     func enqueueViewController(_ vc: UIViewController, forceToFront: Bool = false) {
         dispatcher.execute { self.enqueue(vc, forceToFront: forceToFront) }
     }
-
+    
     func enqueueBanner(title: String, subtitle: String?, style: BannerStyle, onTap: (() -> Void)? = nil) {
         dispatcher.execute {
             guard let presenter = self.presenterStack.last else {
                 HoundLogger.general.error("PresentationManager.enqueueBanner: no presenter available")
                 return
             }
-        
-        // Tap handling
-        if let onTap = onTap {
-            // SwiftMessages' FloatingNotificationBanner exposes `onTap`.
-            // Assigning here so consumer can react.
-            // Note: BannerFactory builds the banner and shows it; we can't inject the closure post-build there.
-            // Workaround: temporarily set a static storage or rebuild here; simplest is to call BannerFactory then set.
-            // For cleanliness, just rebuild here inline:
-            let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-            let trimmedSubtitle = subtitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             
-            // De-dupe quickly (same logic as factory).
-            let dup = NotificationBannerQueue.default.banners.contains { (b: BaseNotificationBanner) in
-                let t = b.titleLabel?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                if let f = b as? FloatingNotificationBanner {
-                    let s = f.subtitleLabel?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                    return (t == trimmedTitle && s == trimmedSubtitle)
-                }
-                return (t == trimmedTitle)
-            }
-            guard dup == false else { return }
-            
-            // Build + show with identical rules as BannerFactory (duplicated minimally to inject onTap).
-            let normalized: BannerStyle = {
-                switch style {
-                case .success: return .success
-                case .info:    return .info
-                case .warning: return .warning
-                case .danger:  return .danger
-                default:       return .success
-                }
-            }()
-            let leftImage: UIImage? = {
-                switch normalized {
-                case .success: return UIImage(systemName: "checkmark.circle")
-                case .info:    return UIImage(systemName: "info.circle")
-                case .warning: return UIImage(systemName: "exclamationmark.triangle")
-                case .danger:  return UIImage(systemName: "exclamationmark.triangle")
-                default:       return UIImage(systemName: "exclamationmark.triangle")
-                }
-            }()
-            let leftView = leftImage.map { HoundImageView(image: $0) }
-            leftView?.tintColor = .white
-            
-            let banner = FloatingNotificationBanner(title: title, subtitle: subtitle, leftView: leftView, style: normalized)
-            banner.contentMode = .scaleAspectFit
-            banner.onTap = onTap
-            
-            banner.duration = {
-                let baseSuccess = 1.25
-                var d = baseSuccess
-                switch normalized {
-                case .success: d = baseSuccess
-                case .info:    d = 4.5
-                case .warning: d = 3.0
-                case .danger:  d = 2.25
-                default:       d = baseSuccess
-                }
-                if let s = subtitle, s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
-                    let chars = s.filter { $0.isWhitespace == false }
-                    d += Double(chars.count) * 0.032
-                }
-                return d
-            }()
-            
-            banner.backgroundColor = {
-                switch normalized {
-                case .success: return UIColor.systemGreen
-                case .info:    return UIColor.systemBlue
-                case .warning: return UIColor.houndYellow
-                case .danger:  return UIColor.systemRed
-                default:       return UIColor.systemGreen
-                }
-            }()
-            
-            banner.haptic = !UserConfiguration.isHapticsEnabled ? .none : {
-                switch normalized {
-                case .success: return .light
-                case .info:    return .medium
-                case .warning: return .medium
-                case .danger:  return .heavy
-                default:       return .light
-                }
-            }()
-            
-            let topInset: CGFloat = {
-                let safeTop = UIApplication.keyWindow?.safeAreaInsets.top ?? 0.0
-                let hasDynamicIsland = safeTop > 50.0
-                let hasNotch = safeTop >= 44.0
-                let isPortrait: Bool = {
-                    if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
-                        return scene.interfaceOrientation.isPortrait
+            // Tap handling
+            if let onTap = onTap {
+                // SwiftMessages' FloatingNotificationBanner exposes `onTap`.
+                // Assigning here so consumer can react.
+                // Note: BannerFactory builds the banner and shows it; we can't inject the closure post-build there.
+                // Workaround: temporarily set a static storage or rebuild here; simplest is to call BannerFactory then set.
+                // For cleanliness, just rebuild here inline:
+                let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+                let trimmedSubtitle = subtitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                
+                // De-dupe quickly (same logic as factory).
+                let dup = NotificationBannerQueue.default.banners.contains { (b: BaseNotificationBanner) in
+                    let t = b.titleLabel?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    if let f = b as? FloatingNotificationBanner {
+                        let s = f.subtitleLabel?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                        return (t == trimmedTitle && s == trimmedSubtitle)
                     }
-                    return true
+                    return (t == trimmedTitle)
+                }
+                guard dup == false else { return }
+                
+                // Build + show with identical rules as BannerFactory (duplicated minimally to inject onTap).
+                let normalized: BannerStyle = {
+                    switch style {
+                    case .success: return .success
+                    case .info:    return .info
+                    case .warning: return .warning
+                    case .danger:  return .danger
+                    default:       return .success
+                    }
                 }()
-                let navHidden = presenter.navigationController?.isNavigationBarHidden ?? true
-                if hasDynamicIsland, isPortrait, navHidden { return 44.0 }
-                if hasNotch, isPortrait, navHidden { return 40.0 }
-                if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                    let h = scene.statusBarManager?.statusBarFrame.height { return h }
-                return 20.0
-            }()
+                let leftImage: UIImage? = {
+                    switch normalized {
+                    case .success: return UIImage(systemName: "checkmark.circle")
+                    case .info:    return UIImage(systemName: "info.circle")
+                    case .warning: return UIImage(systemName: "exclamationmark.triangle")
+                    case .danger:  return UIImage(systemName: "exclamationmark.triangle")
+                    default:       return UIImage(systemName: "exclamationmark.triangle")
+                    }
+                }()
+                let leftView = leftImage.map { HoundImageView(image: $0) }
+                leftView?.tintColor = .white
+                
+                let banner = FloatingNotificationBanner(title: title, subtitle: subtitle, leftView: leftView, style: normalized)
+                banner.contentMode = .scaleAspectFit
+                banner.onTap = onTap
+                
+                banner.duration = {
+                    let baseSuccess = 1.25
+                    var d = baseSuccess
+                    switch normalized {
+                    case .success: d = baseSuccess
+                    case .info:    d = 4.5
+                    case .warning: d = 3.0
+                    case .danger:  d = 2.25
+                    default:       d = baseSuccess
+                    }
+                    if let s = subtitle, s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
+                        let chars = s.filter { $0.isWhitespace == false }
+                        d += Double(chars.count) * 0.032
+                    }
+                    return d
+                }()
+                
+                banner.backgroundColor = {
+                    switch normalized {
+                    case .success: return UIColor.systemGreen
+                    case .info:    return UIColor.systemBlue
+                    case .warning: return UIColor.houndYellow
+                    case .danger:  return UIColor.systemRed
+                    default:       return UIColor.systemGreen
+                    }
+                }()
+                
+                banner.haptic = !UserConfiguration.isHapticsEnabled ? .none : {
+                    switch normalized {
+                    case .success: return .light
+                    case .info:    return .medium
+                    case .warning: return .medium
+                    case .danger:  return .heavy
+                    default:       return .light
+                    }
+                }()
+                
+                let topInset: CGFloat = {
+                    let safeTop = UIApplication.keyWindow?.safeAreaInsets.top ?? 0.0
+                    let hasDynamicIsland = safeTop > 50.0
+                    let hasNotch = safeTop >= 44.0
+                    let isPortrait: Bool = {
+                        if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
+                            return scene.interfaceOrientation.isPortrait
+                        }
+                        return true
+                    }()
+                    let navHidden = presenter.navigationController?.isNavigationBarHidden ?? true
+                    if hasDynamicIsland, isPortrait, navHidden { return 44.0 }
+                    if hasNotch, isPortrait, navHidden { return 40.0 }
+                    if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                       let h = scene.statusBarManager?.statusBarFrame.height { return h }
+                    return 20.0
+                }()
+                
+                banner.show(
+                    on: presenter,
+                    edgeInsets: UIEdgeInsets(top: topInset, left: 10, bottom: 10, right: 10),
+                    cornerRadius: Constant.Visual.Layer.defaultCornerRadius,
+                    shadowColor: UIColor.label,
+                    shadowOpacity: 0.5,
+                    shadowBlurRadius: 15,
+                    shadowEdgeInsets: .zero
+                )
+                return
+            }
             
-            banner.show(
+            // No tap—use the factory path.
+            BannerFactory.showBanner(
+                title: title,
+                subtitle: subtitle,
+                style: style,
                 on: presenter,
-                edgeInsets: UIEdgeInsets(top: topInset, left: 10, bottom: 10, right: 10),
-                cornerRadius: Constant.Visual.Layer.defaultCornerRadius,
-                shadowColor: UIColor.label,
-                shadowOpacity: 0.5,
-                shadowBlurRadius: 15,
-                shadowEdgeInsets: .zero
+                hapticsEnabled: UserConfiguration.isHapticsEnabled
             )
-            return
         }
-        
-        // No tap—use the factory path.
-        BannerFactory.showBanner(
-            title: title,
-            subtitle: subtitle,
-            style: style,
-            on: presenter,
-            hapticsEnabled: UserConfiguration.isHapticsEnabled
-        )
     }
-}
     
     // MARK: - Internal Queue
     
@@ -593,7 +593,7 @@ final class PresentationManager: HoundManagerProtocol {
         _ = presenterStack.clean()
         
         guard let next = queue.first else {
-//            HoundLogger.general.debug("PresentationManager.presentNext: queue empty \(queue)")
+            //            HoundLogger.general.debug("PresentationManager.presentNext: queue empty \(queue)")
             return
         }
         if let current = currentPresentedViewController {
@@ -653,7 +653,7 @@ final class PresentationManager: HoundManagerProtocol {
             }
         }
     }
-
+    
     /// Manually notify the presentation manager that a view controller has been
     /// dismissed. This is used for presentation styles that do not provide a
     /// presentation controller delegate callback.
@@ -666,9 +666,9 @@ final class PresentationManager: HoundManagerProtocol {
             self.presentNext()
         }
     }
-
+    
     // MARK: - Dismiss Observers
-
+    
     private func attachDismissObserver(to vc: UIViewController, onDidDismiss: @escaping () -> Void) {
         // UIActivityViewController manages its own dismissal internally and does not
         // reliably trigger `UIPresentationControllerDelegate` callbacks. To ensure
@@ -682,7 +682,7 @@ final class PresentationManager: HoundManagerProtocol {
             }
             return
         }
-
+        
         guard let pc = vc.presentationController else { return }
         let delegate = AdaptiveDismissDelegate(onDidDismiss: onDidDismiss)
         objc_setAssociatedObject(vc, &AssocKeys.presentationDelegateKey, delegate, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
@@ -717,6 +717,6 @@ extension PresentationManager {
     static func enqueueBanner(title: String, subtitle: String?, style: BannerStyle, onTap: (() -> Void)? = nil) {
         shared.enqueueBanner(title: title, subtitle: subtitle, style: style, onTap: onTap)
     }
-
+    
     static func notifyDismissal(of vc: UIViewController) { shared.notifyDismissal(of: vc) }
 }

@@ -53,11 +53,11 @@ private final class PresentationStackStub: PresentationStacking {
 
 private final class TestPresentationController: UIPresentationController {
     func simulateDismissal() {
-        delegate?.presentationControllerDidDismiss(self)
+        delegate?.presentationControllerDidDismiss?(self)
     }
 }
 
-private final class TestPresentedViewController: UIViewController {
+private class TestPresentedViewController: UIViewController {
     private(set) var testPresentationController: TestPresentationController?
     
     func prepareForPresentation(by presenter: UIViewController) {
@@ -158,7 +158,9 @@ final class PresentationManagerTests: XCTestCase {
             env.manager.enqueueViewController(first)
             env.manager.enqueueViewController(second)
             
+            // BUG testQueueAdvancesAfterDismissal(): XCTAssertEqual failed: ("2") is not equal to ("1")
             XCTAssertEqual(env.presenter.presentedControllers.count, 1)
+            // BUG testQueueAdvancesAfterDismissal(): XCTAssertTrue failed
             XCTAssertTrue(env.manager.currentPresentedViewController === first)
             
             first.simulateDismissal()
@@ -250,18 +252,22 @@ final class PresentationManagerTests: XCTestCase {
             env.manager.enqueueViewController(second)
             env.manager.enqueueViewController(priority, forceToFront: true)
 
+            // BUG testEnqueueWithForceToFrontPresentsPriorityNext(): XCTAssertTrue failed
             XCTAssertTrue(env.manager.currentPresentedViewController === first)
+            // BUG testEnqueueWithForceToFrontPresentsPriorityNext(): XCTAssertEqual failed: ("3") is not equal to ("1")
             XCTAssertEqual(env.presenter.presentedControllers.count, 1)
 
             first.simulateDismissal()
             env.dispatcher.runScheduledTasks()
 
             XCTAssertTrue(env.manager.currentPresentedViewController === priority)
+            // BUG testEnqueueWithForceToFrontPresentsPriorityNext(): XCTAssertEqual failed: ("3") is not equal to ("2")
             XCTAssertEqual(env.presenter.presentedControllers.count, 2)
 
             priority.simulateDismissal()
             env.dispatcher.runScheduledTasks()
 
+            // BUG testEnqueueWithForceToFrontPresentsPriorityNext(): XCTAssertTrue failed
             XCTAssertTrue(env.manager.currentPresentedViewController === second)
             XCTAssertEqual(env.presenter.presentedControllers.count, 3)
         }

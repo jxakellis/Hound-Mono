@@ -85,7 +85,7 @@ final class AudioManager: HoundManagerProtocol {
         func loopVibrate() {
             guard shouldVibrate else { return }
             AudioServicesPlayAlertSoundWithCompletion(SystemSoundID(kSystemSoundID_Vibrate)) {
-                workerQueue.asyncAfter(deadline: .now() + Constant.vibrationRepeatDelay, execute: loopVibrate)
+                self.workerQueue.asyncAfter(deadline: .now() + Constant.vibrationRepeatDelay, execute: loopVibrate)
             }
         }
         loopVibrate()
