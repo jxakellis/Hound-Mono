@@ -8,7 +8,79 @@
 
 import UIKit
 
+protocol DogIconStorageCoordinating {
+    func iconURL(dogUUID: UUID) -> URL?
+    func loadIcon(at url: URL) -> UIImage?
+    func save(icon: UIImage, to url: URL) throws
+    func removeIcon(at url: URL) throws
+}
+
+final class DogIconStorageCoordinator: DogIconStorageCoordinating {
+
+    private enum Constant {
+        static let fileNamePrefix = "dog"
+        static let fileExtension = "png"
+    }
+
+    private let fileManager: FileManager
+
+    init(fileManager: FileManager = .default) {
+        self.fileManager = fileManager
+    }
+
+    func iconURL(dogUUID: UUID) -> URL? {
+        let documentsURLs = fileManager.urls(for: .documentDirectory, in: .userDomainMask)
+        guard let documentsURL = documentsURLs.first else {
+            return nil
+        }
+
+        return documentsURL.appendingPathComponent(
+            "\(Constant.fileNamePrefix)\(dogUUID.uuidString).\(Constant.fileExtension)"
+        )
+    }
+
+    func loadIcon(at url: URL) -> UIImage? {
+        UIImage(contentsOfFile: url.path)
+    }
+
+    func save(icon: UIImage, to url: URL) throws {
+        if let data = icon.pngData() {
+            try data.write(to: url)
+        }
+    }
+
+    func removeIcon(at url: URL) throws {
+        try fileManager.removeItem(at: url)
+    }
+}
+
+protocol DogIconCaching {
+    func cachedIcon(dogUUID: UUID) -> UIImage?
+    func cache(icon: UIImage, dogUUID: UUID)
+    func removeIcon(dogUUID: UUID)
+}
+
+final class DogIconCache: DogIconCaching {
+    private var icons: [UUID: UIImage] = [:]
+
+    func cachedIcon(dogUUID: UUID) -> UIImage? {
+        icons[dogUUID]
+    }
+
+    func cache(icon: UIImage, dogUUID: UUID) {
+        icons[dogUUID] = icon
+    }
+
+    func removeIcon(dogUUID: UUID) {
+        icons.removeValue(forKey: dogUUID)
+    }
+}
+
 final class DogIconManager: HoundManagerProtocol {
+
+    private enum LocalConstant {
+        static let scaledIconPointSize: CGFloat = 300.0
+    }
 
     // MARK: - HoundManagerProtocol
 
@@ -16,29 +88,19 @@ final class DogIconManager: HoundManagerProtocol {
 
     static let shared = DogIconManager()
 
-    final class LocalDogIcon {
-
-        // MARK: - Main
-
-        init(dogUUID: UUID, dogIcon: UIImage) {
-            self.dogUUID = dogUUID
-            self.dogIcon = dogIcon
-        }
-
-        // MARK: - Properties
-
-        var dogUUID: UUID
-        var dogIcon: UIImage
-    }
-
     // MARK: - Properties
 
     /// Present `pickDogIconAlertController` to prompt the user with an action sheet asking if they want to open their camera or choose from their gallery for their dog icon. Set `didSelectDogIconController.delegate` to allow you to receive the dog icon that the user selected.
     let didSelectDogIconController: UIImagePickerController
     let pickDogIconAlertController: HoundAlertController
-    private var icons: [LocalDogIcon] = []
 
-    private init() {
+    private let storage: DogIconStorageCoordinating
+    private let cache: DogIconCaching
+
+    init(storage: DogIconStorageCoordinating = DogIconStorageCoordinator(), cache: DogIconCaching = DogIconCache()) {
+        self.storage = storage
+        self.cache = cache
+
         let imagePickerController = UIImagePickerController()
 
         let imagePickMethodAlertController = HoundAlertController(
@@ -74,6 +136,7 @@ final class DogIconManager: HoundManagerProtocol {
         didSelectDogIconController = imagePickerController
         pickDogIconAlertController = imagePickMethodAlertController
     }
+
     // MARK: - Get Dog Icon
 
     /// Processes the information returned by the `UIImagePickerController`, attempts to create an image from it. In the process it scales the image to the point size of the `ScaledUiButton` of the dog icon multiplied by the scale factor of the local screen. For Retina displays, the scale factor may be 3.0 or 2.0 and one point can represented by nine or four pixels, respectively. For standard-resolution displays, the scale factor is 1.0 and one point equals one pixel.
@@ -84,7 +147,7 @@ final class DogIconManager: HoundManagerProtocol {
             return nil
         }
 
-        let scaledSize = 300.0 * UIScreen.main.scale
+        let scaledSize = LocalConstant.scaledIconPointSize * UIScreen.main.scale
         let scaledImageSize = CGSize(width: scaledSize, height: scaledSize)
         let renderer = UIGraphicsImageRenderer(size: scaledImageSize)
         let scaledImage = renderer.image { _ in
@@ -95,74 +158,42 @@ final class DogIconManager: HoundManagerProtocol {
 
     // MARK: - Storage of Icons
 
-    /// Attempts to create a file path url for the given dogUUID
-    private func getIconURL(dogUUID: UUID) -> URL? {
-        // make sure we have a urls to read/write to
-        let documentsURLs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)
-
-        // create URL
-        guard let url = documentsURLs.first?.appendingPathComponent("dog\(dogUUID).png") else {
-            return nil
-        }
-
-        return url
-    }
-
     /// Attempts to retrieve the dogIcon for the provided dogUUID. If no dogIcon is found, then nil is returned
     func getIcon(dogUUID: UUID) -> UIImage? {
-        // Before reading icon from files, see if we have it stored in a reference (meaning we've retrieved it before in this lifecycle). Saves us from needlessly reading from files again
-        if let icon = icons.first(where: { localDogIcon in
-            localDogIcon.dogUUID.uuidString == dogUUID.uuidString
-        }) {
-            return icon.dogIcon
+        if let icon = cache.cachedIcon(dogUUID: dogUUID) {
+            return icon
         }
 
-        // need a url to perform any read/writes to
-        guard let url = getIconURL(dogUUID: dogUUID) else {
+        guard let url = storage.iconURL(dogUUID: dogUUID), let icon = storage.loadIcon(at: url) else {
             return nil
         }
 
-        // attempt to find and return image
-        let icon = UIImage(contentsOfFile: url.path)
-
-        if let icon = icon {
-            // add dog icon to life cycle storage
-            icons.append(LocalDogIcon(dogUUID: dogUUID, dogIcon: icon))
-        }
-
+        cache.cache(icon: icon, dogUUID: dogUUID)
         return icon
     }
 
-    /// Removes all LocalDogIcons stored in LocalConfiguration.dogIcons that match the provided dogUUID, then adds a LocalDogIcon to LocalConfiguration.dogIcons with the provided dogUUID and dogIcon.
+    /// Removes any cached dog icon stored for `dogUUID`, then saves `dogIcon` to persistent storage.
     func addIcon(dogUUID: UUID, dogIcon: UIImage) {
         removeIcon(dogUUID: dogUUID)
 
-        // need a url to perform any read/writes to
-        guard let url = getIconURL(dogUUID: dogUUID) else { return }
+        guard let url = storage.iconURL(dogUUID: dogUUID) else { return }
 
-        // convert dogIcon to data, then attempt to write to url, saving the image
         do {
-            try dogIcon.pngData()?.write(to: url)
-            // add dog icon to life cycle storage
-            icons.append(LocalDogIcon(dogUUID: dogUUID, dogIcon: dogIcon))
+            try storage.save(icon: dogIcon, to: url)
+            cache.cache(icon: dogIcon, dogUUID: dogUUID)
         }
         catch {
             // failed to add dog icon
         }
     }
 
-    /// Removes all LocalDogIcons stored in LocalConfiguration.dogIcons that match the provided dogUUID
+    /// Removes any cached dog icon stored for `dogUUID` and removes the associated file from persistent storage.
     func removeIcon(dogUUID: UUID) {
-        // need a url to perform any read/writes to
-        guard let url = getIconURL(dogUUID: dogUUID) else { return }
+        guard let url = storage.iconURL(dogUUID: dogUUID) else { return }
 
         do {
-            // attempt to remove any image at specified url
-            try FileManager.default.removeItem(at: url)
-            // remove lifecycle storage of dog icon
-            icons.removeAll { icon in
-                icon.dogUUID == dogUUID
-            }
+            try storage.removeIcon(at: url)
+            cache.removeIcon(dogUUID: dogUUID)
         }
         catch {
             // failed to remove dog icon

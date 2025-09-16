@@ -9,6 +9,25 @@
 import UIKit
 import UserNotifications
 
+protocol NotificationCategoryRegistering {
+    func setNotificationCategories(_ categories: Set<UNNotificationCategory>)
+}
+
+extension UNUserNotificationCenter: NotificationCategoryRegistering {}
+
+protocol NotificationActionHandling {
+    func handleReminder(
+        action: NotificationActionManager.NotificationAction,
+        context: NotificationActionManager.ActionContext,
+        completionHandler: @escaping () -> Void
+    )
+
+    func handleLikeLog(
+        context: NotificationActionManager.ActionContext,
+        completionHandler: @escaping () -> Void
+    )
+}
+
 final class NotificationActionManager: HoundManagerProtocol {
 
     // MARK: - HoundManagerProtocol
@@ -19,18 +38,21 @@ final class NotificationActionManager: HoundManagerProtocol {
     
     static let shared = NotificationActionManager()
 
-    private init() {}
-    private enum NotificationAction: String {
+    enum NotificationAction: String {
         case reminderLogNow = "NOTIFICATION_ACTION_REMINDER_LOG_NOW"
         case reminderSnooze = "NOTIFICATION_ACTION_REMINDER_SNOOZE"
         case reminderDismiss = "NOTIFICATION_ACTION_REMINDER_DISMISS"
         case logLike = "NOTIFICATION_ACTION_LOG_LIKE"
     }
+    struct ActionContext {
+        let userInfo: [AnyHashable: Any]
+        let response: UNNotificationResponse?
+    }
     private struct ActionDefinition {
         let action: NotificationAction
         let title: String
         let options: UNNotificationActionOptions
-        let handler: (UNNotificationResponse, @escaping () -> Void) -> Void
+        let handler: (ActionContext, @escaping () -> Void) -> Void
     }
 
     private struct CategoryDefinition {
@@ -42,30 +64,57 @@ final class NotificationActionManager: HoundManagerProtocol {
         let actions: [ActionDefinition]
     }
 
-    private var handlers: [NotificationAction: (UNNotificationResponse, @escaping () -> Void) -> Void] = [:]
+    private let notificationCenter: NotificationCategoryRegistering
+    private let actionHandler: NotificationActionHandling
+
+    private var handlers: [NotificationAction: (ActionContext, @escaping () -> Void) -> Void] = [:]
+
+    init(
+        notificationCenter: NotificationCategoryRegistering = UNUserNotificationCenter.current(),
+        actionHandler: NotificationActionHandling? = nil
+    ) {
+        self.notificationCenter = notificationCenter
+        self.actionHandler = actionHandler ?? NotificationActionHandler()
+    }
 
     private var categoryDefinitions: [CategoryDefinition] {
         [
             CategoryDefinition(
                 category: .reminder(.alarm),
                 actions: [
-                    ActionDefinition(action: .reminderLogNow, title: "Log Now", options: [.foreground]) { [weak self] response, completion in
-                        self?.handleReminderAction(.reminderLogNow, response: response, completionHandler: completion)
+                    ActionDefinition(action: .reminderLogNow, title: "Log Now", options: [.foreground]) { [weak self] context, completion in
+                        guard let self else {
+                            completion()
+                            return
+                        }
+                        self.actionHandler.handleReminder(action: .reminderLogNow, context: context, completionHandler: completion)
                     },
-                    ActionDefinition(action: .reminderSnooze, title: "Snooze", options: []) { [weak self] response, completion in
-                        self?.handleReminderAction(.reminderSnooze, response: response, completionHandler: completion)
+                    ActionDefinition(action: .reminderSnooze, title: "Snooze", options: []) { [weak self] context, completion in
+                        guard let self else {
+                            completion()
+                            return
+                        }
+                        self.actionHandler.handleReminder(action: .reminderSnooze, context: context, completionHandler: completion)
                     },
-                    ActionDefinition(action: .reminderDismiss, title: "Dismiss", options: [.destructive]) { [weak self] response, completion in
-                        self?.handleReminderAction(.reminderDismiss, response: response, completionHandler: completion)
+                    ActionDefinition(action: .reminderDismiss, title: "Dismiss", options: [.destructive]) { [weak self] context, completion in
+                        guard let self else {
+                            completion()
+                            return
+                        }
+                        self.actionHandler.handleReminder(action: .reminderDismiss, context: context, completionHandler: completion)
                     }
                 ]
             ),
             CategoryDefinition(
                 category: .log(.created),
                 actions: [
-                    ActionDefinition(action: .logLike, title: "Like ❤️", options: [], handler: { [weak self] response, completion in
-                        self?.handleLikeLog(response: response, completionHandler: completion)
-                    })
+                    ActionDefinition(action: .logLike, title: "Like ❤️", options: []) { [weak self] context, completion in
+                        guard let self else {
+                            completion()
+                            return
+                        }
+                        self.actionHandler.handleLikeLog(context: context, completionHandler: completion)
+                    }
                 ]
             )
         ]
@@ -97,26 +146,37 @@ final class NotificationActionManager: HoundManagerProtocol {
             }
         }
 
-        UNUserNotificationCenter.current().setNotificationCategories(Set(categories))
+        notificationCenter.setNotificationCategories(Set(categories))
     }
 
     func handle(response: UNNotificationResponse, completionHandler: @escaping () -> Void) {
-        guard let action = NotificationAction(rawValue: response.actionIdentifier), let handler = handlers[action] else {
+        let context = ActionContext(userInfo: response.notification.request.content.userInfo, response: response)
+        handle(actionIdentifier: response.actionIdentifier, context: context, completionHandler: completionHandler)
+    }
+
+    func handle(actionIdentifier: String, context: ActionContext, completionHandler: @escaping () -> Void) {
+        guard let action = NotificationAction(rawValue: actionIdentifier), let handler = handlers[action] else {
             completionHandler()
             return
         }
-        handler(response, completionHandler)
+        handler(context, completionHandler)
     }
+}
 
-    private func handleReminderAction(_ action: NotificationAction, response: UNNotificationResponse, completionHandler: @escaping () -> Void) {
-        let userInfo = response.notification.request.content.userInfo
+struct NotificationActionHandler: NotificationActionHandling {
+    func handleReminder(
+        action: NotificationActionManager.NotificationAction,
+        context: NotificationActionManager.ActionContext,
+        completionHandler: @escaping () -> Void
+    ) {
+        let userInfo = context.userInfo
 
         guard let dogUUIDString = userInfo[Constant.Key.dogUUID.rawValue].decodeAsString(),
               let reminderUUIDString = userInfo[Constant.Key.reminderUUID.rawValue].decodeAsString(),
               let dogUUID = UUID(uuidString: dogUUIDString),
               let reminderUUID = UUID(uuidString: reminderUUIDString),
               let dog = LocalConfiguration.globalDogManager?.findDog(dogUUID: dogUUID) else {
-            HoundLogger.general.error("NotificationActionManager.handleReminderAction: Unable to process notification action due to missing or invalid dogUUID \(userInfo[Constant.Key.dogUUID.rawValue] ?? Constant.Visual.Text.unknownText) or reminderUUID \(userInfo[Constant.Key.reminderUUID.rawValue] ?? Constant.Visual.Text.unknownText)")
+            HoundLogger.general.error("NotificationActionHandler.handleReminder: Unable to process notification action due to missing or invalid dogUUID \(userInfo[Constant.Key.dogUUID.rawValue] ?? Constant.Visual.Text.unknownText) or reminderUUID \(userInfo[Constant.Key.reminderUUID.rawValue] ?? Constant.Visual.Text.unknownText)")
             completionHandler()
             return
         }
@@ -127,7 +187,7 @@ final class NotificationActionManager: HoundManagerProtocol {
             let backgroundTask: UIBackgroundTaskIdentifier =
                 (UIApplication.shared.applicationState != .active)
                 ? UIApplication.shared.beginBackgroundTask(withName: "NotificationAction", expirationHandler: {
-                    HoundLogger.general.error("NotificationActionManager.handleReminderAction: Background task expired before completion")
+                    HoundLogger.general.error("NotificationActionHandler.handleReminder: Background task expired before completion")
                 })
                 : .invalid
 
@@ -163,13 +223,10 @@ final class NotificationActionManager: HoundManagerProtocol {
                 case .reminderDismiss:
                     ReminderAlarmManager.shared.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: fetchedReminder)
                     ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: .alarmTimer)
-                default:
+                case .logLike:
                     break
                 }
-                
-                // If the app remains in the background after this action, persist any
-                // changes made to models (e.g. dogManager) so they are not lost when
-                // the process is suspended by the system
+
                 if UIApplication.shared.applicationState != .active {
                     PersistenceManager.persistAllUserDefaults()
                 }
@@ -180,13 +237,16 @@ final class NotificationActionManager: HoundManagerProtocol {
         }
     }
 
-    private func handleLikeLog(response: UNNotificationResponse, completionHandler: @escaping () -> Void) {
-        let userInfo = response.notification.request.content.userInfo
+    func handleLikeLog(
+        context: NotificationActionManager.ActionContext,
+        completionHandler: @escaping () -> Void
+    ) {
+        let userInfo = context.userInfo
         guard let dogUUIDString = userInfo[Constant.Key.dogUUID.rawValue].decodeAsString(),
               let logUUIDString = userInfo[Constant.Key.logUUID.rawValue].decodeAsString(),
               let dogUUID = UUID(uuidString: dogUUIDString),
               let logUUID = UUID(uuidString: logUUIDString) else {
-            HoundLogger.general.error("NotificationActionManager.handleLikeLog: Unable to process notification action due to missing or invalid dogUUID \(userInfo[Constant.Key.dogUUID.rawValue] ?? Constant.Visual.Text.unknownText) or logUUID \(userInfo[Constant.Key.logUUID.rawValue] ?? Constant.Visual.Text.unknownText)")
+            HoundLogger.general.error("NotificationActionHandler.handleLikeLog: Unable to process notification action due to missing or invalid dogUUID \(userInfo[Constant.Key.dogUUID.rawValue] ?? Constant.Visual.Text.unknownText) or logUUID \(userInfo[Constant.Key.logUUID.rawValue] ?? Constant.Visual.Text.unknownText)")
             completionHandler()
             return
         }
@@ -195,7 +255,7 @@ final class NotificationActionManager: HoundManagerProtocol {
             let backgroundTask: UIBackgroundTaskIdentifier =
                 (UIApplication.shared.applicationState != .active)
                 ? UIApplication.shared.beginBackgroundTask(withName: "NotificationAction", expirationHandler: {
-                    HoundLogger.general.error("NotificationActionManager.handleLikeLog: Background task expired before completion")
+                    HoundLogger.general.error("NotificationActionHandler.handleLikeLog: Background task expired before completion")
                 })
                 : .invalid
 
@@ -206,7 +266,7 @@ final class NotificationActionManager: HoundManagerProtocol {
                     if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
                     return
                 }
-                
+
                 guard !fetchedLog.likedByUserIds.contains(userId) else {
                     completionHandler()
                     if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }

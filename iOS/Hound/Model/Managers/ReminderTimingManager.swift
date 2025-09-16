@@ -35,6 +35,62 @@ struct ReminderTimerScheduler: ReminderTimerScheduling {
     }
 }
 
+protocol ReminderAlarmManaging {
+    func willCreateAndShowReminderAlarm(dogName: String, dogUUID: UUID, reminder: Reminder)
+}
+
+struct ReminderAlarmManagerAdapter: ReminderAlarmManaging {
+    func willCreateAndShowReminderAlarm(dogName: String, dogUUID: UUID, reminder: Reminder) {
+        ReminderAlarmManager.shared.willCreateAndShowReminderAlarm(
+            dogName: dogName,
+            dogUUID: dogUUID,
+            reminder: reminder
+        )
+    }
+}
+
+protocol ReminderRequestPerforming {
+    @discardableResult func fetchReminder(
+        dogUUID: UUID,
+        reminder: Reminder,
+        completionHandler: @escaping (Reminder?, ResponseStatusType, HoundError?) -> Void
+    ) -> Progress?
+
+    @discardableResult func updateReminders(
+        dogUUID: UUID,
+        reminders: [Reminder],
+        completionHandler: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+    ) -> Progress?
+}
+
+struct ReminderRequestPerformer: ReminderRequestPerforming {
+    @discardableResult func fetchReminder(
+        dogUUID: UUID,
+        reminder: Reminder,
+        completionHandler: @escaping (Reminder?, ResponseStatusType, HoundError?) -> Void
+    ) -> Progress? {
+        return RemindersRequest.get(
+            errorAlert: .automaticallyAlertForNone,
+            dogUUID: dogUUID,
+            reminder: reminder,
+            completionHandler: completionHandler
+        )
+    }
+
+    @discardableResult func updateReminders(
+        dogUUID: UUID,
+        reminders: [Reminder],
+        completionHandler: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+    ) -> Progress? {
+        return RemindersRequest.update(
+            errorAlert: .automaticallyAlertForNone,
+            dogUUID: dogUUID,
+            dogReminders: reminders,
+            completionHandler: completionHandler
+        )
+    }
+}
+
 protocol ReminderTimingManagerDelegate: AnyObject {
     func didAddReminder(sender: Sender, dogUUID: UUID, reminder: Reminder)
     func didRemoveReminder(sender: Sender, dogUUID: UUID, reminderUUID: UUID)
@@ -76,9 +132,17 @@ final class ReminderTimingManager: HoundManagerProtocol {
 
     private(set) var reminderTimers: [ReminderTimer] = []
     private let timerScheduler: ReminderTimerScheduling
+    private let reminderRequestPerformer: ReminderRequestPerforming
+    private let reminderAlarmManager: ReminderAlarmManaging
 
-    init(timerScheduler: ReminderTimerScheduling = ReminderTimerScheduler()) {
+    init(
+        timerScheduler: ReminderTimerScheduling = ReminderTimerScheduler(),
+        reminderRequestPerformer: ReminderRequestPerforming = ReminderRequestPerformer(),
+        reminderAlarmManager: ReminderAlarmManaging = ReminderAlarmManagerAdapter()
+    ) {
         self.timerScheduler = timerScheduler
+        self.reminderRequestPerformer = reminderRequestPerformer
+        self.reminderAlarmManager = reminderAlarmManager
     }
 
     // MARK: - Main
@@ -199,7 +263,7 @@ final class ReminderTimingManager: HoundManagerProtocol {
     @objc private func didExecuteReminderAlarmTimer(sender: Timer) {
         guard let reminderTimer = reminderTimers.first(where: { $0.timer == sender }) else { return }
 
-        ReminderAlarmManager.shared.willCreateAndShowReminderAlarm(
+        reminderAlarmManager.willCreateAndShowReminderAlarm(
             dogName: reminderTimer.dogName,
             dogUUID: reminderTimer.dogUUID,
             reminder: reminderTimer.reminder
@@ -210,7 +274,7 @@ final class ReminderTimingManager: HoundManagerProtocol {
     @objc private func didExecuteReminderDisableIsSkippingTimer(sender: Timer) {
         guard let reminderTimer = reminderTimers.first(where: { $0.timer == sender }) else { return }
 
-        RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: reminderTimer.dogUUID, reminder: reminderTimer.reminder) { [weak self] fetchedReminder, responseStatusReminderGet, _ in
+        reminderRequestPerformer.fetchReminder(dogUUID: reminderTimer.dogUUID, reminder: reminderTimer.reminder) { [weak self] fetchedReminder, responseStatusReminderGet, _ in
             guard let self else { return }
             guard responseStatusReminderGet != .failureResponse else {
                 return
@@ -225,7 +289,7 @@ final class ReminderTimingManager: HoundManagerProtocol {
             fetchedReminder.resetForNextAlarm()
             self.didCompleteForReminderTimer(reminderUUID: fetchedReminder.reminderUUID, type: .disableIsSkippingTimer)
 
-            RemindersRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: reminderTimer.dogUUID, dogReminders: [fetchedReminder]) { updatedReminders, responseStatusReminderUpdate, _ in
+            self.reminderRequestPerformer.updateReminders(dogUUID: reminderTimer.dogUUID, reminders: [fetchedReminder]) { updatedReminders, responseStatusReminderUpdate, _ in
                 guard responseStatusReminderUpdate != .failureResponse, let updatedReminder = updatedReminders.first else {
                     return
                 }

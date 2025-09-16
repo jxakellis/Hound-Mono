@@ -45,6 +45,83 @@ private final class ReminderTimerSchedulerStub: ReminderTimerScheduling {
     }
 }
 
+private final class ReminderAlarmManagerStub: ReminderAlarmManaging {
+    struct AlarmInvocation {
+        let dogName: String
+        let dogUUID: UUID
+        let reminder: Reminder
+    }
+
+    private(set) var invocations: [AlarmInvocation] = []
+
+    func willCreateAndShowReminderAlarm(dogName: String, dogUUID: UUID, reminder: Reminder) {
+        invocations.append(AlarmInvocation(dogName: dogName, dogUUID: dogUUID, reminder: reminder))
+    }
+}
+
+private final class ReminderRequestPerformerStub: ReminderRequestPerforming {
+    typealias FetchCompletion = (Reminder?, ResponseStatusType, HoundError?) -> Void
+    typealias UpdateCompletion = ([Reminder], ResponseStatusType, HoundError?) -> Void
+
+    struct FetchCall {
+        let dogUUID: UUID
+        let reminder: Reminder
+        let completionHandler: FetchCompletion
+    }
+
+    struct UpdateCall {
+        let dogUUID: UUID
+        let reminders: [Reminder]
+        let completionHandler: UpdateCompletion
+    }
+
+    private(set) var fetchCalls: [FetchCall] = []
+    private(set) var updateCalls: [UpdateCall] = []
+
+    @discardableResult func fetchReminder(
+        dogUUID: UUID,
+        reminder: Reminder,
+        completionHandler: @escaping FetchCompletion
+    ) -> Progress? {
+        fetchCalls.append(FetchCall(dogUUID: dogUUID, reminder: reminder, completionHandler: completionHandler))
+        return nil
+    }
+
+    @discardableResult func updateReminders(
+        dogUUID: UUID,
+        reminders: [Reminder],
+        completionHandler: @escaping UpdateCompletion
+    ) -> Progress? {
+        updateCalls.append(UpdateCall(dogUUID: dogUUID, reminders: reminders, completionHandler: completionHandler))
+        return nil
+    }
+}
+
+private final class ReminderTimingManagerDelegateStub: ReminderTimingManagerDelegate {
+    struct Added {
+        let sender: Sender
+        let dogUUID: UUID
+        let reminder: Reminder
+    }
+
+    struct Removed {
+        let sender: Sender
+        let dogUUID: UUID
+        let reminderUUID: UUID
+    }
+
+    private(set) var added: [Added] = []
+    private(set) var removed: [Removed] = []
+
+    func didAddReminder(sender: Sender, dogUUID: UUID, reminder: Reminder) {
+        added.append(Added(sender: sender, dogUUID: dogUUID, reminder: reminder))
+    }
+
+    func didRemoveReminder(sender: Sender, dogUUID: UUID, reminderUUID: UUID) {
+        removed.append(Removed(sender: sender, dogUUID: dogUUID, reminderUUID: reminderUUID))
+    }
+}
+
 final class ReminderTimingManagerTests: XCTestCase {
     func testInitializeReminderTimersSchedulesAlarmAndDisableTimers() {
         let timerScheduler = ReminderTimerSchedulerStub()
@@ -212,5 +289,197 @@ final class ReminderTimingManagerTests: XCTestCase {
 
         XCTAssertEqual(created.fireDate, rebuiltFireDate)
         XCTAssertTrue(created.timer === rebuiltTimer)
+    }
+
+    func testDidExecuteReminderAlarmTimerNotifiesAlarmManager() {
+        let timerScheduler = ReminderTimerSchedulerStub()
+        let requestPerformer = ReminderRequestPerformerStub()
+        let alarmManager = ReminderAlarmManagerStub()
+        let timingManager = ReminderTimingManager(
+            timerScheduler: timerScheduler,
+            reminderRequestPerformer: requestPerformer,
+            reminderAlarmManager: alarmManager
+        )
+
+        let dogUUID = UUID()
+        let dogName = "Atlas"
+        let dog = Dog(dogUUID: dogUUID, dogName: dogName)
+
+        let fireDate = TestHelper.date("2024-04-01T07:30:00Z")
+        let reminder = Reminder(
+            reminderUUID: UUID(),
+            reminderType: .oneTime,
+            reminderExecutionBasis: fireDate,
+            reminderIsEnabled: true,
+            oneTimeComponents: TestHelper.oneTime(date: fireDate)
+        )
+        dog.reminderManager.addReminder(reminder: reminder)
+
+        let dogManager = DogManager()
+        dogManager.addDog(dog: dog)
+
+        timingManager.initializeReminderTimers(dogManager: dogManager)
+
+        guard let alarmTimer = timingManager.reminderTimers.first(where: { $0.type == .alarmTimer }) else {
+            return XCTFail("Expected alarm timer to be scheduled")
+        }
+
+        alarmTimer.timer.fire()
+
+        XCTAssertEqual(alarmManager.invocations.count, 1)
+        guard let invocation = alarmManager.invocations.first else {
+            return XCTFail("Expected alarm manager invocation")
+        }
+
+        XCTAssertEqual(invocation.dogUUID, dogUUID)
+        XCTAssertEqual(invocation.dogName, dogName)
+        XCTAssertTrue(invocation.reminder.isEqual(reminder))
+        XCTAssertTrue(requestPerformer.fetchCalls.isEmpty)
+        XCTAssertTrue(requestPerformer.updateCalls.isEmpty)
+    }
+
+    func testDisableIsSkippingTimerHandlesMissingReminder() {
+        let timerScheduler = ReminderTimerSchedulerStub()
+        let requestPerformer = ReminderRequestPerformerStub()
+        let alarmManager = ReminderAlarmManagerStub()
+        let delegate = ReminderTimingManagerDelegateStub()
+        let timingManager = ReminderTimingManager(
+            timerScheduler: timerScheduler,
+            reminderRequestPerformer: requestPerformer,
+            reminderAlarmManager: alarmManager
+        )
+        timingManager.delegate = delegate
+
+        let dogUUID = UUID()
+        let dog = Dog(dogUUID: dogUUID)
+
+        let basis = TestHelper.date("2024-05-07T12:00:00Z")
+        let skipped = TestHelper.date("2024-04-30T12:00:00Z")
+        let reminderUUID = UUID()
+        let reminder = Reminder(
+            reminderUUID: reminderUUID,
+            reminderType: .weekly,
+            reminderExecutionBasis: basis,
+            reminderIsEnabled: true,
+            reminderTimeZone: TestHelper.utc,
+            weeklyComponents: TestHelper.weekly(days: [.tuesday], hour: 12, minute: 0, skipped: skipped)
+        )
+        dog.reminderManager.addReminder(reminder: reminder)
+
+        let dogManager = DogManager()
+        dogManager.addDog(dog: dog)
+
+        timingManager.initializeReminderTimers(dogManager: dogManager)
+
+        guard let disableTimer = timingManager.reminderTimers.first(where: { $0.type == .disableIsSkippingTimer }) else {
+            return XCTFail("Expected disable skip timer to be scheduled")
+        }
+
+        disableTimer.timer.fire()
+
+        XCTAssertEqual(requestPerformer.fetchCalls.count, 1)
+        guard let fetchCall = requestPerformer.fetchCalls.first else {
+            return XCTFail("Expected fetch to be enqueued")
+        }
+
+        fetchCall.completionHandler(nil, .successResponse, nil)
+
+        XCTAssertEqual(delegate.removed.count, 1)
+        guard let removed = delegate.removed.first else {
+            return XCTFail("Expected delegate to be notified of removal")
+        }
+
+        XCTAssertEqual(removed.dogUUID, dogUUID)
+        XCTAssertEqual(removed.reminderUUID, reminderUUID)
+        XCTAssertTrue(delegate.added.isEmpty)
+        XCTAssertTrue(requestPerformer.updateCalls.isEmpty)
+        XCTAssertTrue(alarmManager.invocations.isEmpty)
+        XCTAssertTrue(timerScheduler.invalidated.isEmpty)
+    }
+
+    func testDisableIsSkippingTimerUpdatesReminder() {
+        let timerScheduler = ReminderTimerSchedulerStub()
+        let requestPerformer = ReminderRequestPerformerStub()
+        let alarmManager = ReminderAlarmManagerStub()
+        let delegate = ReminderTimingManagerDelegateStub()
+        let timingManager = ReminderTimingManager(
+            timerScheduler: timerScheduler,
+            reminderRequestPerformer: requestPerformer,
+            reminderAlarmManager: alarmManager
+        )
+        timingManager.delegate = delegate
+
+        let dogUUID = UUID()
+        let dog = Dog(dogUUID: dogUUID, dogName: "Luna")
+
+        let basis = TestHelper.date("2024-06-01T09:00:00Z")
+        let skipped = TestHelper.date("2024-05-25T09:00:00Z")
+        let reminderUUID = UUID()
+        let reminder = Reminder(
+            reminderUUID: reminderUUID,
+            reminderType: .weekly,
+            reminderExecutionBasis: basis,
+            reminderIsEnabled: true,
+            reminderTimeZone: TestHelper.utc,
+            weeklyComponents: TestHelper.weekly(days: [.saturday], hour: 9, minute: 0, skipped: skipped)
+        )
+        dog.reminderManager.addReminder(reminder: reminder)
+
+        let dogManager = DogManager()
+        dogManager.addDog(dog: dog)
+
+        timingManager.initializeReminderTimers(dogManager: dogManager)
+
+        guard let disableTimer = timingManager.reminderTimers.first(where: { $0.type == .disableIsSkippingTimer }) else {
+            return XCTFail("Expected disable skip timer to be scheduled")
+        }
+
+        disableTimer.timer.fire()
+
+        XCTAssertEqual(requestPerformer.fetchCalls.count, 1)
+        guard let fetchCall = requestPerformer.fetchCalls.first else {
+            return XCTFail("Expected fetch to be enqueued")
+        }
+
+        guard let fetchedReminder = reminder.copy() as? Reminder else {
+            return XCTFail("Expected to duplicate reminder for fetch response")
+        }
+
+        fetchCall.completionHandler(fetchedReminder, .successResponse, nil)
+
+        XCTAssertEqual(requestPerformer.updateCalls.count, 1)
+        guard let updateCall = requestPerformer.updateCalls.first else {
+            return XCTFail("Expected update to be enqueued")
+        }
+
+        XCTAssertEqual(updateCall.dogUUID, dogUUID)
+        XCTAssertEqual(updateCall.reminders.count, 1)
+        if let reminderPassed = updateCall.reminders.first {
+            XCTAssertTrue(reminderPassed === fetchedReminder)
+            XCTAssertNil(reminderPassed.weeklyComponents.skippedDate)
+        }
+        else {
+            XCTFail("Expected reminder to be passed through update call")
+        }
+
+        XCTAssertFalse(timingManager.reminderTimers.contains(where: { $0.type == .disableIsSkippingTimer }))
+        XCTAssertEqual(timerScheduler.invalidated.count, 1)
+
+        guard let updatedReminder = fetchedReminder.copy() as? Reminder else {
+            return XCTFail("Expected to prepare updated reminder payload")
+        }
+        updatedReminder.reminderCustomActionName = "Updated"
+
+        updateCall.completionHandler([updatedReminder], .successResponse, nil)
+
+        XCTAssertEqual(delegate.added.count, 1)
+        guard let added = delegate.added.first else {
+            return XCTFail("Expected delegate to be notified of addition")
+        }
+
+        XCTAssertEqual(added.dogUUID, dogUUID)
+        XCTAssertTrue(added.reminder.isEqual(updatedReminder))
+        XCTAssertTrue(delegate.removed.isEmpty)
+        XCTAssertTrue(alarmManager.invocations.isEmpty)
     }
 }
