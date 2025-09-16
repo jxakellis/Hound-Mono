@@ -10,11 +10,13 @@ import UIKit
 
 protocol AppReadyApplicationHandling: AnyObject {
     var applicationState: UIApplication.State { get }
-    func beginBackgroundTask(withName taskName: String?, expirationHandler handler: (() -> Void)?) -> UIBackgroundTaskIdentifier
+    func beginBackgroundTask(
+        withName taskName: String?,
+        expirationHandler handler: (@Sendable () -> Void)?
+    ) -> UIBackgroundTaskIdentifier
     func endBackgroundTask(_ identifier: UIBackgroundTaskIdentifier)
 }
 
-// BUG Sendability of function types in instance method 'beginBackgroundTask(withName:expirationHandler:)' does not match requirement in protocol 'AppReadyApplicationHandling'; this is an error in the Swift 6 language mode
 extension UIApplication: AppReadyApplicationHandling {}
 
 protocol AppReadyNotificationObserving: AnyObject {

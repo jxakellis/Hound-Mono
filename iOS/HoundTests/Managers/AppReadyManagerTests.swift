@@ -33,8 +33,9 @@ private final class AppReadyDispatchQueueStub: AppReadyDispatching {
 
 private final class AppReadyApplicationStub: AppReadyApplicationHandling {
     struct BackgroundTask {
+        let name: String?
         let identifier: UIBackgroundTaskIdentifier
-        let expirationHandler: (() -> Void)?
+        let expirationHandler: (@Sendable () -> Void)?
     }
 
     var applicationState: UIApplication.State
@@ -44,17 +45,28 @@ private final class AppReadyApplicationStub: AppReadyApplicationHandling {
     private(set) var beganBackgroundTasks: [BackgroundTask] = []
     private(set) var endedBackgroundTaskIdentifiers: [UIBackgroundTaskIdentifier] = []
 
+    var shouldReturnInvalidIdentifier = false
     private var nextIdentifierValue: Int = 1
 
     init(applicationState: UIApplication.State) {
         self.applicationState = applicationState
     }
 
-    func beginBackgroundTask(withName taskName: String?, expirationHandler handler: (() -> Void)?) -> UIBackgroundTaskIdentifier {
+    func beginBackgroundTask(
+        withName taskName: String?,
+        expirationHandler handler: (@Sendable () -> Void)?
+    ) -> UIBackgroundTaskIdentifier {
         beginBackgroundTaskCallCount += 1
-        let identifier = UIBackgroundTaskIdentifier(rawValue: nextIdentifierValue)
-        nextIdentifierValue += 1
-        beganBackgroundTasks.append(BackgroundTask(identifier: identifier, expirationHandler: handler))
+        let identifier: UIBackgroundTaskIdentifier
+        if shouldReturnInvalidIdentifier {
+            identifier = .invalid
+        }
+        else {
+            identifier = UIBackgroundTaskIdentifier(rawValue: nextIdentifierValue)
+            nextIdentifierValue += 1
+        }
+        let backgroundTask = BackgroundTask(name: taskName, identifier: identifier, expirationHandler: handler)
+        beganBackgroundTasks.append(backgroundTask)
         return identifier
     }
 
@@ -163,8 +175,7 @@ private final class AppReadyNotificationCenterStub: AppReadyNotificationObservin
     func post(name: NSNotification.Name) {
         observers = observers.filter { $0.observer != nil }
         for record in observers where record.name == nil || record.name == name {
-            // BUG Result of call to function returning 'Unmanaged<AnyObject>?' is unuse
-            record.observer?.perform(record.selector)
+            _ = record.observer?.perform(record.selector)
         }
     }
 }
@@ -337,5 +348,114 @@ final class AppReadyManagerTests: XCTestCase {
         XCTAssertEqual(harness.notificationCenter.removeObserverCallCount, 1)
         XCTAssertEqual(harness.network.observationCounts.connectivityInvalidations, 1)
         XCTAssertEqual(harness.network.observationCounts.determinationInvalidations, 1)
+    }
+
+    func testConnectivityChangeExecutesQueuedTasks() {
+        let harness = AppReadyTestHarness(
+            isConnected: false,
+            hasDeterminedConnectivity: true
+        )
+
+        var executions = 0
+        harness.manager.performWhenReady {
+            executions += 1
+        }
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executions, 0)
+        XCTAssertEqual(harness.notificationCenter.addObserverCallCount, 1)
+        XCTAssertEqual(harness.network.observeIsConnectedCallCount, 1)
+        XCTAssertEqual(harness.network.observeHasDeterminedConnectivityCallCount, 1)
+
+        harness.network.isConnected = true
+        harness.network.notifyConnectivityChange()
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executions, 1)
+        XCTAssertEqual(harness.notificationCenter.removeObserverCallCount, 1)
+        XCTAssertEqual(harness.network.observationCounts.connectivityInvalidations, 1)
+        XCTAssertEqual(harness.network.observationCounts.determinationInvalidations, 1)
+    }
+
+    func testConnectivityChangeIgnoredUntilNetworkDetermined() {
+        let harness = AppReadyTestHarness(
+            isConnected: true,
+            hasDeterminedConnectivity: false
+        )
+
+        var executions = 0
+        harness.manager.performWhenReady {
+            executions += 1
+        }
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executions, 0)
+
+        harness.network.notifyConnectivityChange()
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executions, 0)
+        XCTAssertEqual(harness.notificationCenter.removeObserverCallCount, 0)
+
+        harness.network.hasDeterminedConnectivity = true
+        harness.network.notifyDeterminationChange()
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executions, 1)
+        XCTAssertEqual(harness.notificationCenter.removeObserverCallCount, 1)
+        XCTAssertEqual(harness.network.observationCounts.connectivityInvalidations, 1)
+        XCTAssertEqual(harness.network.observationCounts.determinationInvalidations, 1)
+    }
+
+    func testBackgroundOnlyTasksCleanUpObserversAfterExecution() {
+        let harness = AppReadyTestHarness(
+            applicationState: .background,
+            isConnected: false,
+            hasDeterminedConnectivity: false
+        )
+
+        var executionCount = 0
+        harness.manager.performWhenReady(requireActive: false) {
+            executionCount += 1
+        }
+        harness.manager.performWhenReady(requireActive: false) {
+            executionCount += 1
+        }
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executionCount, 0)
+
+        harness.network.hasDeterminedConnectivity = true
+        harness.network.notifyDeterminationChange()
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executionCount, 2)
+        XCTAssertEqual(harness.application.beginBackgroundTaskCallCount, 2)
+        XCTAssertEqual(harness.application.endBackgroundTaskCallCount, 2)
+        XCTAssertTrue(harness.application.beganBackgroundTasks.allSatisfy { $0.name == AppReadyManager.Constant.backgroundTaskName })
+        XCTAssertEqual(harness.notificationCenter.removeObserverCallCount, 1)
+        XCTAssertEqual(harness.network.observationCounts.connectivityInvalidations, 1)
+        XCTAssertEqual(harness.network.observationCounts.determinationInvalidations, 1)
+    }
+
+    func testBackgroundTaskWithInvalidIdentifierDoesNotEndTask() {
+        let harness = AppReadyTestHarness(
+            applicationState: .background
+        )
+        harness.application.shouldReturnInvalidIdentifier = true
+
+        var executions = 0
+        harness.manager.performWhenReady(requireActive: false) {
+            executions += 1
+        }
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executions, 1)
+        XCTAssertEqual(harness.notificationCenter.addObserverCallCount, 0)
+        XCTAssertEqual(harness.application.beginBackgroundTaskCallCount, 1)
+        XCTAssertEqual(harness.application.endBackgroundTaskCallCount, 0)
+        XCTAssertEqual(harness.application.endedBackgroundTaskIdentifiers.count, 0)
+        XCTAssertEqual(harness.application.beganBackgroundTasks.first?.identifier, .invalid)
+        XCTAssertEqual(harness.application.beganBackgroundTasks.first?.name, AppReadyManager.Constant.backgroundTaskName)
     }
 }
