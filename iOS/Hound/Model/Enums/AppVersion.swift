@@ -73,6 +73,7 @@ enum AppVersion: Comparable {
     /// Oldest compatible version of the app. Any version older than this should
     /// have its data considered incompatible.
     static var oldestCompatible: AppVersion { .v4_2_0 }
+    // TODO APP VERSION THIS SHOULD BE 4.3.0
     
     static func isCompatible(previous: AppVersion?) -> Bool {
         guard let prev = previous else {
