@@ -9,19 +9,151 @@
 import Foundation
 import UIKit
 
+protocol NotificationCenterObserving {
+    func addObserver(
+        forName name: NSNotification.Name?,
+        object obj: Any?,
+        queue: OperationQueue?,
+        using block: @escaping (Notification) -> Void
+    ) -> NSObjectProtocol
+    func removeObserver(_ observer: NSObjectProtocol)
+    func post(name: NSNotification.Name, object: Any?)
+}
+
+extension NotificationCenter: NotificationCenterObserving {}
+
+protocol TimeZoneTimer: AnyObject {
+    func invalidate()
+}
+
+extension Timer: TimeZoneTimer {}
+
+protocol TimeZoneTimerScheduling {
+    func makeRepeatingTimer(interval: TimeInterval, handler: @escaping (TimeZoneTimer) -> Void) -> TimeZoneTimer
+    func addToRunLoop(timer: TimeZoneTimer)
+}
+
+struct TimeZoneTimerScheduler: TimeZoneTimerScheduling {
+    func makeRepeatingTimer(interval: TimeInterval, handler: @escaping (TimeZoneTimer) -> Void) -> TimeZoneTimer {
+        Timer(timeInterval: interval, repeats: true) { timer in
+            handler(timer)
+        }
+    }
+
+    func addToRunLoop(timer: TimeZoneTimer) {
+        guard let timer = timer as? Timer else { return }
+        RunLoop.main.add(timer, forMode: .common)
+    }
+}
+
+protocol TimeZonePresentationManaging {
+    var isMainInterfaceLoaded: Bool { get }
+    func enqueue(viewController: UIViewController)
+    func dismissToServerSync()
+}
+
+struct TimeZonePresentationManagerAdapter: TimeZonePresentationManaging {
+    var isMainInterfaceLoaded: Bool {
+        PresentationManager.shared.globalPresenterStackLive.contains { $0 is MainTabBarController }
+    }
+
+    func enqueue(viewController: UIViewController) {
+        PresentationManager.enqueueViewController(viewController)
+    }
+
+    func dismissToServerSync() {
+        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self)
+    }
+}
+
+protocol DeviceTimeZoneSyncing {
+    func updateDeviceTimeZoneOnServer()
+}
+
+struct DeviceTimeZoneSyncService: DeviceTimeZoneSyncing {
+    func updateDeviceTimeZoneOnServer() {
+        guard UserInformation.userId != nil, AuthManager.signInMethod != nil else {
+            HoundLogger.general.error("TimeZoneManager.updateDeviceTimeZoneOnServer: Unable to send time zone to server")
+            return
+        }
+
+        let body: JSONRequestBody = [
+            Constant.Key.userConfigurationDeviceTimeZone.rawValue: .string(UserConfiguration.deviceTimeZone.identifier)
+        ]
+        UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body) { _, _ in }
+    }
+}
+
+protocol TimeZoneReloadMessageDisplaying: AnyObject {
+    var text: String? { get set }
+}
+
+extension HoundLabel: TimeZoneReloadMessageDisplaying {}
+
+struct TimeZoneReloadAlert {
+    let viewController: UIViewController
+    let messageLabel: TimeZoneReloadMessageDisplaying
+}
+
+protocol TimeZoneReloadAlertCreating {
+    func makeReloadAlert(initialCountdown: Int) -> TimeZoneReloadAlert
+}
+
+struct TimeZoneReloadAlertFactory: TimeZoneReloadAlertCreating {
+    func makeReloadAlert(initialCountdown: Int) -> TimeZoneReloadAlert {
+        let alertController = HoundAlertController(title: TimeZoneManager.Constant.reloadAlertTitle, message: nil)
+
+        let messageLabel = HoundLabel()
+        messageLabel.font = Constant.Visual.Font.primaryRegularLabel
+        messageLabel.textAlignment = .center
+        messageLabel.numberOfLines = 0
+        messageLabel.text = String(format: TimeZoneManager.Constant.reloadCountdownFormat, initialCountdown)
+        alertController.addView(messageLabel)
+
+        return TimeZoneReloadAlert(viewController: alertController, messageLabel: messageLabel)
+    }
+}
+
 final class TimeZoneManager: HoundManagerProtocol {
+
+    enum Constant {
+        static let reloadCountdownInterval: TimeInterval = 1.0
+        static let reloadCountdownStart = 5
+        static let reloadAlertTitle = "New Time Zone Detected"
+        static let reloadCountdownFormat = "Reloading Hound in %d..."
+    }
 
     // MARK: - HoundManagerProtocol
 
     func initialize() {}
-    
+
     static let shared = TimeZoneManager()
 
     private var systemObserver: NSObjectProtocol?
-    private var reloadCountdownTimer: Timer?
+    private var reloadCountdownTimer: TimeZoneTimer?
+    private var reloadCountdownRemaining: Int?
+    private var reloadMessageLabel: TimeZoneReloadMessageDisplaying?
 
-    private init() {
-        systemObserver = NotificationCenter.default.addObserver(
+    private let notificationCenter: NotificationCenterObserving
+    private let deviceTimeZoneSyncService: DeviceTimeZoneSyncing
+    private let presentationManager: TimeZonePresentationManaging
+    private let timerScheduler: TimeZoneTimerScheduling
+    private let reloadAlertFactory: TimeZoneReloadAlertCreating
+
+    init(
+        notificationCenter: NotificationCenterObserving = NotificationCenter.default,
+        deviceTimeZoneSyncService: DeviceTimeZoneSyncing = DeviceTimeZoneSyncService(),
+        presentationManager: TimeZonePresentationManaging = TimeZonePresentationManagerAdapter(),
+        timerScheduler: TimeZoneTimerScheduling = TimeZoneTimerScheduler(),
+        reloadAlertFactory: TimeZoneReloadAlertCreating = TimeZoneReloadAlertFactory()
+    ) {
+        self.notificationCenter = notificationCenter
+        self.deviceTimeZoneSyncService = deviceTimeZoneSyncService
+        self.presentationManager = presentationManager
+        self.timerScheduler = timerScheduler
+        self.reloadAlertFactory = reloadAlertFactory
+
+        systemObserver = notificationCenter.addObserver(
             forName: .NSSystemTimeZoneDidChange,
             object: nil,
             queue: .main
@@ -29,69 +161,65 @@ final class TimeZoneManager: HoundManagerProtocol {
             self?.systemTimeZoneDidChange()
         }
 
-        updateDeviceTimeZoneOnServer()
+        deviceTimeZoneSyncService.updateDeviceTimeZoneOnServer()
     }
 
     deinit {
         if let systemObserver {
-            NotificationCenter.default.removeObserver(systemObserver)
+            notificationCenter.removeObserver(systemObserver)
         }
+        reloadCountdownTimer?.invalidate()
     }
-    
+
     // MARK: - Functions
 
-    private func systemTimeZoneDidChange() {
-        updateDeviceTimeZoneOnServer()
-        NotificationCenter.default.post(name: .didUpdateUserTimeZone, object: nil)
+    func systemTimeZoneDidChange() {
+        deviceTimeZoneSyncService.updateDeviceTimeZoneOnServer()
+        notificationCenter.post(name: .didUpdateUserTimeZone, object: nil)
         showReloadAlertIfNeeded()
     }
 
     private func showReloadAlertIfNeeded() {
         guard reloadCountdownTimer == nil else { return }
-        let isAppLoaded = PresentationManager.shared.globalPresenterStackLive.contains { $0 is MainTabBarController }
-        guard isAppLoaded else { return }
+        guard presentationManager.isMainInterfaceLoaded else { return }
 
-        var countdown = 5
-        let alertController = HoundAlertController(title: "New Time Zone Detected", message: nil)
+        reloadCountdownRemaining = Constant.reloadCountdownStart
 
-        let messageLabel = HoundLabel()
-        messageLabel.font = Constant.Visual.Font.primaryRegularLabel
-        messageLabel.textAlignment = .center
-        messageLabel.numberOfLines = 0
-        messageLabel.text = "Reloading Hound in \(countdown)..."
-        alertController.addView(messageLabel)
+        let alert = reloadAlertFactory.makeReloadAlert(initialCountdown: Constant.reloadCountdownStart)
+        reloadMessageLabel = alert.messageLabel
+        presentationManager.enqueue(viewController: alert.viewController)
 
-        PresentationManager.enqueueViewController(alertController)
-
-        reloadCountdownTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
-            guard let self = self else {
-                timer.invalidate()
-                return
-            }
-            countdown -= 1
-            if countdown > 0 {
-                messageLabel.text = "Reloading Hound in \(countdown)..."
-            }
-            else {
-                timer.invalidate()
-                self.reloadCountdownTimer = nil
-                PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self)
-            }
+        let timer = timerScheduler.makeRepeatingTimer(interval: Constant.reloadCountdownInterval) { [weak self] timer in
+            self?.handleReloadCountdownTick(timer: timer)
         }
-        if let timer = reloadCountdownTimer {
-            RunLoop.main.add(timer, forMode: .common)
+
+        reloadCountdownTimer = timer
+        timerScheduler.addToRunLoop(timer: timer)
+    }
+
+    private func handleReloadCountdownTick(timer: TimeZoneTimer) {
+        guard var remainingCountdown = reloadCountdownRemaining else {
+            timer.invalidate()
+            reloadCountdownTimer = nil
+            return
         }
+
+        remainingCountdown -= 1
+
+        guard remainingCountdown > 0 else {
+            timer.invalidate()
+            reloadCountdownTimer = nil
+            reloadCountdownRemaining = nil
+            reloadMessageLabel = nil
+            presentationManager.dismissToServerSync()
+            return
+        }
+
+        reloadCountdownRemaining = remainingCountdown
+        reloadMessageLabel?.text = String(format: Constant.reloadCountdownFormat, remainingCountdown)
     }
 
     func updateDeviceTimeZoneOnServer() {
-        guard UserInformation.userId != nil, AuthManager.signInMethod != nil else {
-            HoundLogger.general.error("TimeZoneManager.updateDeviceTimeZoneOnServer: Unable to send time zone to server")
-            return
-        }
-        // device time zone is a calculated property so it already updated itself locally. just need to send to server
-        let body: JSONRequestBody = [
-            Constant.Key.userConfigurationDeviceTimeZone.rawValue: .string(UserConfiguration.deviceTimeZone.identifier)
-        ]
-        UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body) { _, _ in }
+        deviceTimeZoneSyncService.updateDeviceTimeZoneOnServer()
     }
 }
