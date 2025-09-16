@@ -48,7 +48,15 @@ final class TriggerReminderResult: NSObject, NSCoding, NSCopying {
     // MARK: - Properties
 
     private(set) var reminderActionTypeId: Int = Reminder.Default.reminderActionTypeId
-    private(set) var reminderCustomActionName: String = ""
+    private(set) var reminderCustomActionName: String = "" {
+        didSet {
+            let sanitizedName = reminderCustomActionName
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .clamped(toLength: Constant.Length.Reminder.customActionName)
+            guard sanitizedName != reminderCustomActionName else { return }
+            reminderCustomActionName = sanitizedName
+        }
+    }
 
     var readableName: String {
         return ReminderActionType.find(reminderActionTypeId: reminderActionTypeId).convertToReadableName(customActionName: reminderCustomActionName, includeMatchingEmoji: true)
@@ -58,7 +66,10 @@ final class TriggerReminderResult: NSObject, NSCoding, NSCopying {
 
     init(reminderActionTypeId: Int? = nil, reminderCustomActionName: String? = nil) {
         self.reminderActionTypeId = reminderActionTypeId ?? self.reminderActionTypeId
-        self.reminderCustomActionName = reminderCustomActionName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? self.reminderCustomActionName
+        let sanitizedCustomActionName = reminderCustomActionName?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .clamped(toLength: Constant.Length.Reminder.customActionName)
+        self.reminderCustomActionName = sanitizedCustomActionName ?? self.reminderCustomActionName
         super.init()
     }
 

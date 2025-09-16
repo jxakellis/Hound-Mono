@@ -66,10 +66,19 @@ enum SurveyFeedbackRequest {
         completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         var bodyWithDeviceMetrics = body
-        bodyWithDeviceMetrics[Constant.Key.surveyFeedbackDeviceMetricModel.rawValue] = .string(UIDevice.current.model)
-        bodyWithDeviceMetrics[Constant.Key.surveyFeedbackDeviceMetricSystemVersion.rawValue] = .string(UIDevice.current.systemVersion)
-        bodyWithDeviceMetrics[Constant.Key.surveyFeedbackDeviceMetricAppVersion.rawValue] = .string(AppVersion.current.rawValue)
-        bodyWithDeviceMetrics[Constant.Key.surveyFeedbackDeviceMetricLocale.rawValue] = .string(Locale.current.identifier)
+        let device = UIDevice.current
+        bodyWithDeviceMetrics[Constant.Key.surveyFeedbackDeviceMetricModel.rawValue] = .string(
+            device.model.clamped(toLength: Constant.Length.Survey.deviceModel)
+        )
+        bodyWithDeviceMetrics[Constant.Key.surveyFeedbackDeviceMetricSystemVersion.rawValue] = .string(
+            device.systemVersion.clamped(toLength: Constant.Length.Survey.deviceSystemVersion)
+        )
+        bodyWithDeviceMetrics[Constant.Key.surveyFeedbackDeviceMetricAppVersion.rawValue] = .string(
+            AppVersion.current.rawValue.clamped(toLength: Constant.Length.Survey.deviceAppVersion)
+        )
+        bodyWithDeviceMetrics[Constant.Key.surveyFeedbackDeviceMetricLocale.rawValue] = .string(
+            Locale.current.identifier.clamped(toLength: Constant.Length.Survey.deviceLocale)
+        )
 
         // All of the previous body should be encapsulated inside a surveyFeedback body
         var body: JSONRequestBody = [:]

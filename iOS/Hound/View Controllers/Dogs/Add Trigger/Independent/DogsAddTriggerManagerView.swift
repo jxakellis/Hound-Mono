@@ -33,7 +33,20 @@ final class DogsAddTriggerManagerView: HoundView,
         dismissKeyboard()
         return false
     }
-    
+
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        guard textField.isEqual(reminderCustomActionNameTextField) else {
+            return true
+        }
+
+        guard let currentText = textField.text, let stringRange = Range(range, in: currentText) else {
+            return true
+        }
+
+        let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+        return updatedText.count <= Constant.Length.Reminder.customActionName
+    }
+
     // MARK: - Delegate Methods
     
     func willDismissKeyboard() {

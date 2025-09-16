@@ -62,13 +62,24 @@ final class TriggerLogReaction: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - Properties
 
     private(set) var logActionTypeId: Int = Log.Default.logActionTypeId
-    private(set) var logCustomActionName: String = ""
+    private(set) var logCustomActionName: String = "" {
+        didSet {
+            let sanitizedName = logCustomActionName
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .clamped(toLength: Constant.Length.Log.customActionName)
+            guard sanitizedName != logCustomActionName else { return }
+            logCustomActionName = sanitizedName
+        }
+    }
 
     // MARK: - Main
 
     init(logActionTypeId: Int? = nil, logCustomActionName: String? = nil) {
         self.logActionTypeId = logActionTypeId ?? self.logActionTypeId
-        self.logCustomActionName = logCustomActionName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? self.logCustomActionName
+        let sanitizedCustomActionName = logCustomActionName?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .clamped(toLength: Constant.Length.Log.customActionName)
+        self.logCustomActionName = sanitizedCustomActionName ?? self.logCustomActionName
         super.init()
     }
 

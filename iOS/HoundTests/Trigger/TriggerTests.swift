@@ -10,6 +10,20 @@
 import XCTest
 
 final class TriggerTests: XCTestCase {
+    func testTriggerReactionsClampCustomNames() {
+        let overlongLogName = String(repeating: "l", count: Constant.Length.Log.customActionName + 10)
+        let reaction = TriggerLogReaction(logActionTypeId: 1, logCustomActionName: "  \(overlongLogName)  ")
+        XCTAssertEqual(reaction.logCustomActionName.count, Constant.Length.Log.customActionName)
+        XCTAssertFalse(reaction.logCustomActionName.hasPrefix(" "))
+        XCTAssertFalse(reaction.logCustomActionName.hasSuffix(" "))
+
+        let overlongReminderName = String(repeating: "r", count: Constant.Length.Reminder.customActionName + 12)
+        let reminderResult = TriggerReminderResult(reminderActionTypeId: 2, reminderCustomActionName: "\(overlongReminderName)   ")
+        XCTAssertEqual(reminderResult.reminderCustomActionName.count, Constant.Length.Reminder.customActionName)
+        XCTAssertFalse(reminderResult.reminderCustomActionName.hasPrefix(" "))
+        XCTAssertFalse(reminderResult.reminderCustomActionName.hasSuffix(" "))
+    }
+
     func testTimeDelayInitializationAndChanges() {
         let reaction = TriggerLogReaction(logActionTypeId: 2, logCustomActionName: "walk")
         let reminderResult = TriggerReminderResult(reminderActionTypeId: 4, reminderCustomActionName: nil)
