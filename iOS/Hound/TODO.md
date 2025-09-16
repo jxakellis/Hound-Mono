@@ -30,9 +30,7 @@ BUNCH OF NEW TESTS
     - time zones (they start to act funky, but thats maybe only on the simulator device and not real)
     - see if dynamic island works right
 - LOGSADDLOGVC
-    - change time zone a few times
-        - go to the page and select the NOW/5 MIN AGO/ETC
-        - see if it displays right
+
 - OFFLINE MODE MANAGER
     1. save some information offline
     2. terminate app

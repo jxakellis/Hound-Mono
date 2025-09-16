@@ -239,7 +239,9 @@ extension OfflineModeManager {
         let dogUUID = first.0
         let currentTriggers = syncNeededTriggers.filter { $0.0 == dogUUID }.map { $0.1 }
         
-        let triggersToCreate = currentTriggers.filter { $0.triggerId == nil }
+        let triggersToCreate = currentTriggers.filter {
+            $0.offlineModeComponents.needsSyncedWithHoundServer && $0.triggerId == nil
+        }
         
         guard triggersToCreate.isEmpty else {
             networking.createTriggers(dogUUID: dogUUID, triggers: triggersToCreate) { createdTriggers, responseStatus, _ in
@@ -273,7 +275,9 @@ extension OfflineModeManager {
             return
         }
         
-        let triggersToUpdate = currentTriggers.filter { $0.triggerId != nil }
+        let triggersToUpdate = currentTriggers.filter {
+            $0.offlineModeComponents.needsSyncedWithHoundServer && $0.triggerId != nil
+        }
         
         guard triggersToUpdate.isEmpty == false else {
             helperSyncTriggers(syncNeededTriggers: [])
