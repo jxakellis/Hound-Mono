@@ -13,8 +13,8 @@ import XCTest
 private final class NotificationCenterStub: NotificationCenterObserving {
     
     private final class ObserverToken: NSObject {
-        let handler: (Notification) -> Void
-        init(handler: @escaping (Notification) -> Void) { self.handler = handler }
+        let handler: @Sendable (Notification) -> Void
+        init(handler: @escaping @Sendable (Notification) -> Void) { self.handler = handler }
     }
     
     private(set) var postedNames: [NSNotification.Name] = []
@@ -24,7 +24,7 @@ private final class NotificationCenterStub: NotificationCenterObserving {
         forName name: NSNotification.Name?,
         object obj: Any?,
         queue: OperationQueue?,
-        using block: @escaping (Notification) -> Void
+        using block: @escaping @Sendable (Notification) -> Void
     ) -> NSObjectProtocol {
         let token = ObserverToken(handler: block)
         observers.append(token)
