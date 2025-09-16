@@ -31,27 +31,10 @@ extension Constant {
             public static let contentSectionVert: CGFloat = 45.0
         }
         
-        public enum Text {
-            // MARK: Header Label & Spacing
-            
-            public static let megaHeaderLabelHeightMultipler: CGFloat = Self.primaryHeaderLabelHeightMultipler * (Constant.Visual.Font.megaHeaderLabel.pointSize / Constant.Visual.Font.primaryHeaderLabel.pointSize)
-            public static let megaHeaderLabelMaxHeight: CGFloat = Self.primaryHeaderLabelMaxHeight * (Constant.Visual.Font.megaHeaderLabel.pointSize / Constant.Visual.Font.primaryHeaderLabel.pointSize)
-            
-            public static let primaryHeaderLabelHeightMultipler: CGFloat = 40.0 / screenWidth
-            public static let primaryHeaderLabelMaxHeight: CGFloat = Self.primaryHeaderLabelHeightMultipler * screenWidth * maxScaleFactor
-            
-            // MARK: Section Label & Spacing
-            
-            public static let sectionLabelHeightMultipler: CGFloat = 25.0 / screenWidth
-            public static let sectionLabelMaxHeight: CGFloat = Self.sectionLabelHeightMultipler * screenWidth * maxScaleFactor
-            
-            // MARK: Paw With Hands
-            
-            public static let pawHeightMultiplier: CGFloat = 145.0 / screenWidth
-            public static let pawMaxHeight: CGFloat = Self.pawHeightMultiplier * screenWidth * maxScaleFactor
-        }
-        
         public enum Button {
+            public static let megaHeightMultiplier: CGFloat = 145.0 / screenWidth
+            public static let megaMaxHeight: CGFloat = Self.megaHeightMultiplier * screenWidth * maxScaleFactor
+            
             public static let largeHeightMultiplier: CGFloat = 100.0 / screenWidth
             public static let largeMaxHeight: CGFloat = Self.largeHeightMultiplier * screenWidth * maxScaleFactor
             

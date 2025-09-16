@@ -100,8 +100,8 @@ class BluePawVC: HoundViewController {
         NSLayoutConstraint.activate([
             houndPaw.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
             houndPaw.createSquareAspectRatio(),
-            houndPaw.createHeightMultiplier(Constant.Constraint.Text.pawHeightMultiplier, relativeToWidthOf: view),
-            houndPaw.createMaxHeight(Constant.Constraint.Text.pawMaxHeight)
+            houndPaw.createHeightMultiplier(Constant.Constraint.Button.megaHeightMultiplier, relativeToWidthOf: view),
+            houndPaw.createMaxHeight(Constant.Constraint.Button.megaMaxHeight)
         ])
 
         // headerLabel

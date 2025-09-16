@@ -485,8 +485,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         houndPaw.snp.makeConstraints { make in
             make.centerX.equalTo(view.safeAreaLayoutGuide.snp.centerX)
             make.centerY.equalTo(view.snp.centerY)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Text.pawHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Text.pawMaxHeight)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.megaHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.megaMaxHeight)
             make.width.equalTo(houndPaw.snp.height)
         }
         

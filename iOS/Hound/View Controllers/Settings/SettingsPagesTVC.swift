@@ -98,9 +98,7 @@ final class SettingsPagesTVC: HoundTableViewCell {
         NSLayoutConstraint.activate([
             headerLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
             headerLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
-            headerLabel.leadingAnchor.constraint(equalTo: pageImageView.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
-            headerLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight),
-            headerLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: contentView)
+            headerLabel.leadingAnchor.constraint(equalTo: pageImageView.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori)
         ])
 
         // chevronImageView

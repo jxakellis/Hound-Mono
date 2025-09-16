@@ -254,8 +254,8 @@ final class DogTVC: HoundTableViewCell {
         }
         
         dogNameLabel.snp.makeConstraints { make in
-            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Text.megaHeaderLabelHeightMultipler).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Text.megaHeaderLabelMaxHeight)
+            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.megaHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.megaMaxHeight)
         }
         
         labelStack.snp.makeConstraints { make in

@@ -729,10 +729,6 @@ class LogsFilterVC: HoundScrollViewController,
             make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.trailing.equalTo(containerView).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-        timeRangeSectionLabel.snp.makeConstraints { make in
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Text.sectionLabelHeightMultipler).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Text.sectionLabelMaxHeight)
-        }
         timeRangeFieldLabel.snp.makeConstraints { make in
             make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
@@ -744,9 +740,7 @@ class LogsFilterVC: HoundScrollViewController,
         NSLayoutConstraint.activate([
             onlyShowMyLikesSectionLabel.topAnchor.constraint(equalTo: timeRangeStack.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
             onlyShowMyLikesSectionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            onlyShowMyLikesSectionLabel.trailingAnchor.constraint(lessThanOrEqualTo: onlyShowMyLikesSwitch.leadingAnchor, constant: -Constant.Constraint.Spacing.contentIntraHori),
-            onlyShowMyLikesSectionLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: view),
-            onlyShowMyLikesSectionLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight)
+            onlyShowMyLikesSectionLabel.trailingAnchor.constraint(lessThanOrEqualTo: onlyShowMyLikesSwitch.leadingAnchor, constant: -Constant.Constraint.Spacing.contentIntraHori)
         ])
         
         // onlyShowMyLikesSwitch
@@ -759,9 +753,7 @@ class LogsFilterVC: HoundScrollViewController,
         NSLayoutConstraint.activate([
             searchSectionLabel.topAnchor.constraint(equalTo: onlyShowMyLikesSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
             searchSectionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            searchSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            searchSectionLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: view),
-            searchSectionLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight)
+            searchSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
         ])
         
         // searchTextField
@@ -777,9 +769,7 @@ class LogsFilterVC: HoundScrollViewController,
         NSLayoutConstraint.activate([
             dogsSectionLabel.topAnchor.constraint(equalTo: searchTextField.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
             dogsSectionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            dogsSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            dogsSectionLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight),
-            dogsSectionLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: view)
+            dogsSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
         ])
         
         // filterDogsLabel
@@ -795,9 +785,7 @@ class LogsFilterVC: HoundScrollViewController,
         NSLayoutConstraint.activate([
             logActionsSectionLabel.topAnchor.constraint(equalTo: filterDogsLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
             logActionsSectionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            logActionsSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            logActionsSectionLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight),
-            logActionsSectionLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: view)
+            logActionsSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
         ])
         
         // filterLogActionsSectionLabel
@@ -814,9 +802,7 @@ class LogsFilterVC: HoundScrollViewController,
         NSLayoutConstraint.activate([
             familyMembersSectionLabel.topAnchor.constraint(equalTo: filterLogActionsSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
             familyMembersSectionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            familyMembersSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            familyMembersSectionLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight),
-            familyMembersSectionLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: view)
+            familyMembersSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
             
         ])
         

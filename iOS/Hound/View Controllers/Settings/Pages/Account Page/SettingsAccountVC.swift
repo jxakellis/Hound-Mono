@@ -325,9 +325,7 @@ final class SettingsAccountVC: HoundScrollViewController {
         NSLayoutConstraint.activate([
             userNameHeaderLabel.topAnchor.constraint(equalTo: pageHeaderView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
             userNameHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            userNameHeaderLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            userNameHeaderLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight),
-            userNameHeaderLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: view)
+            userNameHeaderLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
         ])
         
         // userNameLabel
@@ -340,9 +338,7 @@ final class SettingsAccountVC: HoundScrollViewController {
         // userEmailHeaderLabel
         NSLayoutConstraint.activate([
             userEmailHeaderLabel.topAnchor.constraint(equalTo: userNameLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            userEmailHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            userEmailHeaderLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight),
-            userEmailHeaderLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: view)
+            userEmailHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset)
         ])
         
         // copyUserEmailButton
@@ -350,7 +346,8 @@ final class SettingsAccountVC: HoundScrollViewController {
             copyUserEmailButton.centerYAnchor.constraint(equalTo: userEmailHeaderLabel.centerYAnchor),
             copyUserEmailButton.leadingAnchor.constraint(equalTo: userEmailHeaderLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
             copyUserEmailButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -2.0 * Constant.Constraint.Spacing.absoluteHoriInset),
-            copyUserEmailButton.heightAnchor.constraint(equalTo: userEmailHeaderLabel.heightAnchor, multiplier: 1.5),
+            copyUserEmailButton.createHeightMultiplier(Constant.Constraint.Button.miniHeightMultiplier, relativeToWidthOf: view),
+            copyUserEmailButton.createMaxHeight(Constant.Constraint.Button.miniMaxHeight),
             copyUserEmailButton.createSquareAspectRatio()
         ])
         
@@ -364,9 +361,7 @@ final class SettingsAccountVC: HoundScrollViewController {
         // userIdHeaderLabel
         NSLayoutConstraint.activate([
             userIdHeaderLabel.topAnchor.constraint(equalTo: userEmailLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            userIdHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            userIdHeaderLabel.createMaxHeight(Constant.Constraint.Text.sectionLabelMaxHeight),
-            userIdHeaderLabel.createHeightMultiplier(Constant.Constraint.Text.sectionLabelHeightMultipler, relativeToWidthOf: view)
+            userIdHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset)
         ])
         
         // copyUserIdButton
@@ -374,7 +369,8 @@ final class SettingsAccountVC: HoundScrollViewController {
             copyUserIdButton.centerYAnchor.constraint(equalTo: userIdHeaderLabel.centerYAnchor),
             copyUserIdButton.leadingAnchor.constraint(equalTo: userIdHeaderLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
             copyUserIdButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -2.0 * Constant.Constraint.Spacing.absoluteHoriInset),
-            copyUserIdButton.heightAnchor.constraint(equalTo: userIdHeaderLabel.heightAnchor, multiplier: 1.5),
+            copyUserIdButton.createHeightMultiplier(Constant.Constraint.Button.miniHeightMultiplier, relativeToWidthOf: view),
+            copyUserIdButton.createMaxHeight(Constant.Constraint.Button.miniMaxHeight),
             copyUserIdButton.createSquareAspectRatio()
         ])
         

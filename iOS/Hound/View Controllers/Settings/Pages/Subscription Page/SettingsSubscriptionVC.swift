@@ -491,8 +491,8 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         NSLayoutConstraint.activate([
             houndPaw.topAnchor.constraint(equalTo: headerLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
             houndPaw.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
-            houndPaw.createHeightMultiplier(Constant.Constraint.Text.pawHeightMultiplier, relativeToWidthOf: view),
-            houndPaw.createMaxHeight(Constant.Constraint.Text.pawMaxHeight),
+            houndPaw.createHeightMultiplier(Constant.Constraint.Button.megaHeightMultiplier, relativeToWidthOf: view),
+            houndPaw.createMaxHeight(Constant.Constraint.Button.megaMaxHeight),
             houndPaw.createSquareAspectRatio()
         ])
 
