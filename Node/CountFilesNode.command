@@ -14,35 +14,25 @@ format_decimal() {
   LC_NUMERIC=C printf "%.*f" "$DECIMAL_PLACES" "$value"
 }
 
-average_pair() {
-  local first_value="$1"
-  local second_value="$2"
-  awk -v a="$first_value" -v b="$second_value" -v scale="$DECIMAL_PLACES" -v divisor="$HALF_DIVISOR" \
-    'BEGIN { printf "%.*f", scale, (a + b) / divisor }'
-}
-
 gather_line_stats() {
   local directory="$1"
   local extension="$2"
-  local -n count_ref="$3"
-  local -n total_lines_ref="$4"
-  local -n aggregate_lines_ref="$5"
-  local -n ignored_names_ref="$6"
-
-  count_ref=0
-  total_lines_ref=0
+  local file_count=0
+  local total_lines=0
 
   if [ ! -d "$directory" ]; then
+    line_stats_file_count=$file_count
+    line_stats_line_total=$total_lines
     return
   fi
 
   local find_command=(find "$directory")
 
-  if [ "${#ignored_names_ref[@]}" -gt 0 ]; then
+  if [ "${#IGNORE_DIRECTORY_NAMES[@]}" -gt 0 ]; then
     find_command+=("(" "-type" "d" "(")
-    for idx in "${!ignored_names_ref[@]}"; do
-      find_command+=("-name" "${ignored_names_ref[$idx]}")
-      if [ "$idx" -lt $(( ${#ignored_names_ref[@]} - 1 )) ]; then
+    for idx in "${!IGNORE_DIRECTORY_NAMES[@]}"; do
+      find_command+=("-name" "${IGNORE_DIRECTORY_NAMES[$idx]}")
+      if [ "$idx" -lt $(( ${#IGNORE_DIRECTORY_NAMES[@]} - 1 )) ]; then
         find_command+=("-o")
       fi
     done
@@ -54,10 +44,13 @@ gather_line_stats() {
   while IFS= read -r -d '' file_path; do
     local line_count
     line_count=$(wc -l < "$file_path")
-    aggregate_lines_ref+=("$line_count")
-    total_lines_ref=$((total_lines_ref + line_count))
-    count_ref=$((count_ref + 1))
+    ts_line_counts+=("$line_count")
+    total_lines=$((total_lines + line_count))
+    file_count=$((file_count + 1))
   done < <("${find_command[@]}")
+
+  line_stats_file_count=$file_count
+  line_stats_line_total=$total_lines
 }
 
 calculate_mean() {
@@ -74,26 +67,28 @@ calculate_mean() {
 }
 
 calculate_median() {
-  local -n all_lines_ref="$1"
-  local count="${#all_lines_ref[@]}"
-
-  if [ "$count" -eq 0 ]; then
+  if [ "$#" -eq 0 ]; then
     format_decimal 0
     return
   fi
 
-  local IFS=$'\n'
-  local sorted_lines=($(printf '%s\n' "${all_lines_ref[@]}" | sort -n))
-  unset IFS
-
-  local midpoint=$((count / HALF_DIVISOR))
-
-  if (( count % HALF_DIVISOR == 1 )); then
-    format_decimal "${sorted_lines[$midpoint]}"
-    return
-  fi
-
-  average_pair "${sorted_lines[$((midpoint - 1))]}" "${sorted_lines[$midpoint]}"
+  printf '%s\n' "$@" | sort -n | awk \
+    -v count="$#" \
+    -v scale="$DECIMAL_PLACES" \
+    -v half="$HALF_DIVISOR" \
+    'BEGIN { idx = 0 }
+     { values[NR] = $1 }
+     END {
+       if (count == 0) {
+         printf "%.*f", scale, 0
+       } else if (count % half == 1) {
+         idx = int(count / half) + 1
+         printf "%.*f", scale, values[idx]
+       } else {
+         idx = int(count / half)
+         printf "%.*f", scale, (values[idx] + values[idx + 1]) / half
+       }
+     }'
 }
 
 scan_root="$DEFAULT_SCAN_DIR"
@@ -107,10 +102,14 @@ fi
 
 declare -a ts_line_counts=()
 
+line_stats_file_count=0
+line_stats_line_total=0
 ts_file_count=0
 ts_line_total=0
 
-gather_line_stats "$scan_root" "$TYPESCRIPT_EXTENSION" ts_file_count ts_line_total ts_line_counts IGNORE_DIRECTORY_NAMES
+gather_line_stats "$scan_root" "$TYPESCRIPT_EXTENSION"
+ts_file_count=$line_stats_file_count
+ts_line_total=$line_stats_line_total
 
 scan_label="$(basename "$scan_root")/"
 printf "%-${LABEL_WIDTH}s %6d (lines: %d)\n" "TypeScript files in ${scan_label}:" "$ts_file_count" "$ts_line_total"
@@ -119,7 +118,7 @@ echo "$SEPARATOR"
 printf "%-${LABEL_WIDTH}s %6d\n" "Total TypeScript files:" "$ts_file_count"
 printf "%-${LABEL_WIDTH}s %6d\n" "Total TypeScript lines:" "$ts_line_total"
 printf "%-${LABEL_WIDTH}s %6s\n" "Mean lines per TypeScript file:" "$(calculate_mean "$ts_line_total" "$ts_file_count")"
-printf "%-${LABEL_WIDTH}s %6s\n" "Median lines per TypeScript file:" "$(calculate_median ts_line_counts)"
+printf "%-${LABEL_WIDTH}s %6s\n" "Median lines per TypeScript file:" "$(calculate_median "${ts_line_counts[@]}")"
 
 echo
 printf "%s\n" "Press return to close..."
