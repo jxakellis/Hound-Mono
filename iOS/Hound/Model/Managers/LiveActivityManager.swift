@@ -12,6 +12,116 @@ import UIKit
 import ActivityKit
 #endif
 
+// MARK: - Manager Dependencies
+
+struct LiveActivityManagerDependencies {
+    let dateProvider: LiveActivityDateProviding
+    let notificationCenter: LiveActivityNotificationPosting
+    let userDefaults: LiveActivityUserDefaulting
+    let makeEncoder: () -> JSONEncoder
+    let makeDecoder: () -> JSONDecoder
+    let localConfiguration: LiveActivityLocalConfigManaging
+    let logActionTypeResolver: LiveActivityLogActionTypeResolving
+    let logUnitTypeResolver: LiveActivityLogUnitTypeResolving
+}
+
+extension LiveActivityManagerDependencies {
+    static let live = LiveActivityManagerDependencies(
+        dateProvider: LiveActivityDateProvider(),
+        notificationCenter: LiveActivityNotificationCenterAdapter(),
+        userDefaults: LiveActivityUserDefaultsAdapter(),
+        makeEncoder: { JSONEncoder() },
+        makeDecoder: { JSONDecoder() },
+        localConfiguration: LiveActivityLocalConfigurationAdapter(),
+        logActionTypeResolver: LiveActivityLogActionTypeResolver(),
+        logUnitTypeResolver: LiveActivityLogUnitTypeResolver()
+    )
+}
+
+// MARK: - Dependency Protocols
+
+protocol LiveActivityDateProviding {
+    func now() -> Date
+}
+
+struct LiveActivityDateProvider: LiveActivityDateProviding {
+    func now() -> Date {
+        return Date()
+    }
+}
+
+protocol LiveActivityNotificationPosting {
+    func post(name: Notification.Name, object: Any?, userInfo: [AnyHashable: Any]?)
+}
+
+struct LiveActivityNotificationCenterAdapter: LiveActivityNotificationPosting {
+    func post(name: Notification.Name, object: Any?, userInfo: [AnyHashable: Any]?) {
+        NotificationCenter.default.post(name: name, object: object, userInfo: userInfo)
+    }
+}
+
+protocol LiveActivityUserDefaulting {
+    func set(_ value: Any?, forKey: String)
+    func data(forKey: String) -> Data?
+    func removeObject(forKey: String)
+}
+
+struct LiveActivityUserDefaultsAdapter: LiveActivityUserDefaulting {
+    private let userDefaults: UserDefaults
+
+    init(userDefaults: UserDefaults = .standard) {
+        self.userDefaults = userDefaults
+    }
+
+    func set(_ value: Any?, forKey key: String) {
+        userDefaults.set(value, forKey: key)
+    }
+
+    func data(forKey key: String) -> Data? {
+        return userDefaults.data(forKey: key)
+    }
+
+    func removeObject(forKey key: String) {
+        userDefaults.removeObject(forKey: key)
+    }
+}
+
+protocol LiveActivityLocalConfigManaging {
+    var hasUsedLiveActivity: Bool { get set }
+    func persistHasUsedLiveActivity()
+}
+
+struct LiveActivityLocalConfigurationAdapter: LiveActivityLocalConfigManaging {
+    var hasUsedLiveActivity: Bool {
+        get { LocalConfiguration.localHasUsedLiveActivity }
+        set { LocalConfiguration.localHasUsedLiveActivity = newValue }
+    }
+
+    func persistHasUsedLiveActivity() {
+        LocalConfiguration.persistLocalHasUsedLiveActivity()
+    }
+}
+
+protocol LiveActivityLogActionTypeResolving {
+    func find(logActionTypeId: Int) -> LogActionType
+}
+
+struct LiveActivityLogActionTypeResolver: LiveActivityLogActionTypeResolving {
+    func find(logActionTypeId: Int) -> LogActionType {
+        return GlobalTypes.shared.findLogActionType(logActionTypeId: logActionTypeId)
+    }
+}
+
+protocol LiveActivityLogUnitTypeResolving {
+    func find(logUnitTypeId: Int) -> LogUnitType
+}
+
+struct LiveActivityLogUnitTypeResolver: LiveActivityLogUnitTypeResolving {
+    func find(logUnitTypeId: Int) -> LogUnitType {
+        return GlobalTypes.shared.findLogUnitType(logUnitTypeId: logUnitTypeId)
+    }
+}
+
 final class LiveActivityManager: HoundManagerProtocol {
 
     // MARK: - HoundManagerProtocol
@@ -26,10 +136,20 @@ final class LiveActivityManager: HoundManagerProtocol {
 #endif
     }
     
+    // MARK: - Initialization
+
     static let shared = LiveActivityManager()
-    
-    private init() {}
-    
+
+    private let dependencies: LiveActivityManagerDependencies
+
+    private init() {
+        dependencies = .live
+    }
+
+    init(dependencies: LiveActivityManagerDependencies) {
+        self.dependencies = dependencies
+    }
+
     struct LiveActivityData {
         var activityIdentifier: String?
         let logActionType: LogActionType
@@ -68,9 +188,12 @@ final class LiveActivityManager: HoundManagerProtocol {
             logNote = data.logNote
         }
 
-        func convertToLiveActivityData() -> LiveActivityData {
-            let logActionType = LogActionType.find(logActionTypeId: logActionTypeId)
-            let logUnitType = logUnitTypeId.map { LogUnitType.find(logUnitTypeId: $0) }
+        func convertToLiveActivityData(
+            logActionTypeResolver: LiveActivityLogActionTypeResolving,
+            logUnitTypeResolver: LiveActivityLogUnitTypeResolving
+        ) -> LiveActivityData {
+            let logActionType = logActionTypeResolver.find(logActionTypeId: logActionTypeId)
+            let logUnitType = logUnitTypeId.map { logUnitTypeResolver.find(logUnitTypeId: $0) }
             return LiveActivityData(
                 activityIdentifier: activityIdentifier,
                 logActionType: logActionType,
@@ -86,12 +209,6 @@ final class LiveActivityManager: HoundManagerProtocol {
         }
     }
 
-    private enum ConstantLocal {
-        static func encoder() -> JSONEncoder { JSONEncoder() }
-        static func decoder() -> JSONDecoder { JSONDecoder() }
-        static let userDefaults = UserDefaults.standard
-    }
-    
     static let didStartNotification = Notification.Name("LiveActivityManagerDidStart")
     static let didStopNotification = Notification.Name("LiveActivityManagerDidStop")
 
@@ -158,7 +275,7 @@ final class LiveActivityManager: HoundManagerProtocol {
             HoundLogger.general.error("LiveActivityManager.start: activity already active")
             return
         }
-        let start = Date()
+        let start = dependencies.dateProvider.now()
         var liveActivityIdentifier: String?
 
 #if canImport(ActivityKit)
@@ -219,11 +336,11 @@ final class LiveActivityManager: HoundManagerProtocol {
 
         persistCurrentSession()
 
-        LocalConfiguration.localHasUsedLiveActivity = true
-        LocalConfiguration.persistLocalHasUsedLiveActivity()
+        dependencies.localConfiguration.hasUsedLiveActivity = true
+        dependencies.localConfiguration.persistHasUsedLiveActivity()
 
         HoundLogger.general.debug("LiveActivityManager.start: session data stored")
-        NotificationCenter.default.post(name: Self.didStartNotification, object: nil)
+        dependencies.notificationCenter.post(name: Self.didStartNotification, object: nil, userInfo: nil)
     }
     
     func update(dogUUIDs: [UUID],
@@ -265,10 +382,10 @@ final class LiveActivityManager: HoundManagerProtocol {
         lastCompleted = nil
         persistCurrentSession()
         persistLastCompletedSession()
-        NotificationCenter.default.post(name: Self.didStopNotification, object: nil)
+        dependencies.notificationCenter.post(name: Self.didStopNotification, object: nil, userInfo: nil)
         HoundLogger.general.debug("LiveActivityManager.cancel: activity cancelled")
     }
-    
+
     @discardableResult
     func stop() -> LiveActivityData? {
         guard var data = current else {
@@ -276,7 +393,7 @@ final class LiveActivityManager: HoundManagerProtocol {
             return nil
         }
         let identifier = data.activityIdentifier
-        data.endDate = Date()
+        data.endDate = dependencies.dateProvider.now()
 
 #if canImport(ActivityKit)
         if #available(iOS 16.2, *) {
@@ -289,7 +406,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         persistCurrentSession()
         lastCompleted = data
         persistLastCompletedSession()
-        NotificationCenter.default.post(name: Self.didStopNotification, object: nil, userInfo: ["data": data])
+        dependencies.notificationCenter.post(name: Self.didStopNotification, object: nil, userInfo: ["data": data])
         HoundLogger.general.debug("LiveActivityManager.stop: activity stopped")
         return data
     }
@@ -299,11 +416,17 @@ final class LiveActivityManager: HoundManagerProtocol {
     private func restorePersistedSessions() {
         if current == nil,
            let persistedCurrent = decodePersistedData(for: .liveActivityCurrentSession) {
-            current = persistedCurrent.convertToLiveActivityData()
+            current = persistedCurrent.convertToLiveActivityData(
+                logActionTypeResolver: dependencies.logActionTypeResolver,
+                logUnitTypeResolver: dependencies.logUnitTypeResolver
+            )
         }
 
         if let persistedLastCompleted = decodePersistedData(for: .liveActivityLastCompletedSession) {
-            lastCompleted = persistedLastCompleted.convertToLiveActivityData()
+            lastCompleted = persistedLastCompleted.convertToLiveActivityData(
+                logActionTypeResolver: dependencies.logActionTypeResolver,
+                logUnitTypeResolver: dependencies.logUnitTypeResolver
+            )
         }
     }
 
@@ -317,15 +440,16 @@ final class LiveActivityManager: HoundManagerProtocol {
 
     private func persist(data: LiveActivityData?, key: Constant.Key) {
         guard let data = data else {
-            ConstantLocal.userDefaults.removeObject(forKey: key.rawValue)
+            dependencies.userDefaults.removeObject(forKey: key.rawValue)
             return
         }
 
         let persistedData = PersistedLiveActivityData(data: data)
 
         do {
-            let encoded = try ConstantLocal.encoder().encode(persistedData)
-            ConstantLocal.userDefaults.set(encoded, forKey: key.rawValue)
+            let encoder = dependencies.makeEncoder()
+            let encoded = try encoder.encode(persistedData)
+            dependencies.userDefaults.set(encoded, forKey: key.rawValue)
         }
         catch {
             HoundLogger.general.error(
@@ -335,16 +459,17 @@ final class LiveActivityManager: HoundManagerProtocol {
     }
 
     private func decodePersistedData(for key: Constant.Key) -> PersistedLiveActivityData? {
-        guard let storedData = ConstantLocal.userDefaults.data(forKey: key.rawValue) else { return nil }
+        guard let storedData = dependencies.userDefaults.data(forKey: key.rawValue) else { return nil }
 
         do {
-            return try ConstantLocal.decoder().decode(PersistedLiveActivityData.self, from: storedData)
+            let decoder = dependencies.makeDecoder()
+            return try decoder.decode(PersistedLiveActivityData.self, from: storedData)
         }
         catch {
             HoundLogger.general.error(
                 "LiveActivityManager.decodePersistedData: failed to decode \(key.rawValue): \(error.localizedDescription)"
             )
-            ConstantLocal.userDefaults.removeObject(forKey: key.rawValue)
+            dependencies.userDefaults.removeObject(forKey: key.rawValue)
             return nil
         }
     }
