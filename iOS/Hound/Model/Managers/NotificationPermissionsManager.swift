@@ -14,6 +14,7 @@ protocol NotificationAuthorizationCenter {
     func getAuthorizationStatus(completionHandler: @escaping (UNAuthorizationStatus) -> Void)
 }
 
+// TODO BUG Sendability of function types in instance method 'requestAuthorization(options:completionHandler:)' does not match req...
 extension UNUserNotificationCenter: NotificationAuthorizationCenter {
     func getAuthorizationStatus(completionHandler: @escaping (UNAuthorizationStatus) -> Void) {
         getNotificationSettings { settings in
@@ -135,6 +136,7 @@ final class NotificationPermissionsManager: HoundManagerProtocol {
         authorizationStorage: NotificationAuthorizationStorage = NotificationAuthorizationStore(),
         userUpdater: NotificationUserUpdating = NotificationUserUpdater(),
         permissionPrompt: NotificationPermissionPrompting = NotificationPermissionPrompt(),
+        // TODO BUG 'MainQueueDispatching' is ambiguous for type lookup in this context
         mainQueue: MainQueueDispatching = MainQueueDispatcher(),
         settingsNotifier: NotificationSettingsSynchronizationNotifying = NotificationSettingsSynchronizationNotifier()
     ) {
@@ -238,6 +240,8 @@ final class NotificationPermissionsManager: HoundManagerProtocol {
             switch status {
             case .authorized, .provisional, .ephemeral:
                 authorizeNotifications()
+                 
+                // TODO BUG Expected ':' after 'case
             case .denied, .notDetermined, @unknown default:
                 denyNotifications(
                     beforeUpdateIsNotificationEnabled: beforeUpdateIsNotificationEnabled,
@@ -248,6 +252,7 @@ final class NotificationPermissionsManager: HoundManagerProtocol {
     }
 
     private func authorizeNotifications() {
+        // TODO BUG authorizationStorage is a let constant and cant update it
         authorizationStorage.localIsNotificationAuthorized = true
         registerForRemoteNotificationsIfAuthorized()
     }
