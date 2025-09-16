@@ -204,7 +204,13 @@ final class LogsAddLogManagerView: HoundView,
     func textViewDidBeginEditing(_ textView: UITextView) {
         delegate?.scrollDescendantViewToVisibleIfNeeded(textView)
     }
-    
+
+    func textViewDidChange(_ textView: UITextView) {
+        if textView.isEqual(logNoteTextView) {
+            persistLiveActivityDataIfNeeded()
+        }
+    }
+
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
         let currentText = textView.text ?? ""
         guard let stringRange = Range(range, in: currentText) else { return false }
@@ -334,6 +340,7 @@ final class LogsAddLogManagerView: HoundView,
         textField.shouldInsetText = true
         textField.autocapitalizationType = .words
         textField.textContentType = .none
+        textField.addTarget(self, action: #selector(didUpdateLogCustomActionName), for: .editingChanged)
         return textField
     }()
     
@@ -625,6 +632,11 @@ final class LogsAddLogManagerView: HoundView,
         // (e.g. no number but "pills" then the user enters 1 so "pills" should become "pill").
         // So by setting logUnitTypeSelected it updates logUnitLabel.
         updateDynamicUIElements()
+        persistLiveActivityDataIfNeeded()
+    }
+
+    @objc private func didUpdateLogCustomActionName(_: Any) {
+        persistLiveActivityDataIfNeeded()
     }
     
     @objc private func didTouchUpInsideStartLiveActivity(_: Any) {
@@ -724,6 +736,10 @@ final class LogsAddLogManagerView: HoundView,
     }
     
     func applyLiveActivityData(_ data: LiveActivityManager.LiveActivityData) {
+        isApplyingLiveActivityData = true
+        defer {
+            isApplyingLiveActivityData = false
+        }
         logCreatedFromReminder = nil
         selectedDogUUIDs = data.dogUUIDs
         selectedOptionIdByAttributeTypeId = data.logAttributeOptionSelections
@@ -738,9 +754,7 @@ final class LogsAddLogManagerView: HoundView,
         }
         logNoteTextView.text = data.logNote
         selectedLogStartDate = data.startDate
-        if let end = data.endDate {
-            selectedLogEndDate = end
-        }
+        selectedLogEndDate = data.endDate
         updateDynamicUIElements()
         parentDogLabel.errorMessage = nil
         logActionLabel.errorMessage = nil
@@ -769,9 +783,14 @@ final class LogsAddLogManagerView: HoundView,
             logNote: logNoteTextView.text
         )
     }
-    
+
+    private func persistLiveActivityDataIfNeeded() {
+        guard isApplyingLiveActivityData == false else { return }
+        persistLiveActivityData()
+    }
+
     // MARK: - Properties
-    
+
     private weak var delegate: LogsAddLogManagerViewDelegate?
 
     private(set) var isManagingLiveActivitySession = false
@@ -782,6 +801,7 @@ final class LogsAddLogManagerView: HoundView,
     private var initialLog: Log?
     private var logCreatedFromReminder: UUID?
     private var hasRegisteredLiveActivityStopObserver = false
+    private var isApplyingLiveActivityData = false
     
     private var familyHasAtLeastOneLog: Bool {
         dogManager.dogs.contains { !$0.logManager.dogLogs.isEmpty }
@@ -928,9 +948,10 @@ final class LogsAddLogManagerView: HoundView,
                 else if selectedDogUUIDs.count == dogManager.dogs.count {
                     return "All"
                 }
-                
+
                 return nil
             }()
+            persistLiveActivityDataIfNeeded()
         }
     }
     
@@ -960,17 +981,25 @@ final class LogsAddLogManagerView: HoundView,
                 selectedLogEndDate = nil
                 isShowingLogEndDatePicker = false
             }
-            
+
             rebuildLogAttributesUI()
             updateDynamicUIElements()
+            persistLiveActivityDataIfNeeded()
         }
     }
-    
-    private var selectedLogUnitType: LogUnitType?
+
+    private var selectedLogUnitType: LogUnitType? {
+        didSet {
+            persistLiveActivityDataIfNeeded()
+        }
+    }
     
     private var availableLogStartDateOptions: [TimeAgoQuickSelect] = []
     private var selectedLogStartDate: Date? {
         didSet {
+            defer {
+                persistLiveActivityDataIfNeeded()
+            }
             // If start date is after end date, update end date and clear errors
             if let start = selectedLogStartDate, let end = selectedLogEndDate, start > end {
                 selectedLogEndDate = start
@@ -1006,6 +1035,9 @@ final class LogsAddLogManagerView: HoundView,
     private var availableLogEndDateOptions: [AfterTimeQuickSelect] = []
     private var selectedLogEndDate: Date? {
         didSet {
+            defer {
+                persistLiveActivityDataIfNeeded()
+            }
             // Ensure end date is not before start date
             if let end = selectedLogEndDate, let start = selectedLogStartDate, end < start {
                 selectedLogStartDate = end
@@ -1037,7 +1069,11 @@ final class LogsAddLogManagerView: HoundView,
         }
     }
     
-    private var selectedOptionIdByAttributeTypeId: [Int: Int] = [:]
+    private var selectedOptionIdByAttributeTypeId: [Int: Int] = [:] {
+        didSet {
+            persistLiveActivityDataIfNeeded()
+        }
+    }
     
     private var didAutoOpenInitialDropdown = false
     
@@ -1784,6 +1820,7 @@ final class LogsAddLogManagerView: HoundView,
             selectedLogAction = option.0
             if let custom = option.1 {
                 logCustomActionNameTextField.text = custom
+                persistLiveActivityDataIfNeeded()
                 //            else if selectedLogAction?.allowsCustom == true {
                 //                // If custom log action is allowed, begin editing textField
                 //                logCustomActionNameTextField.becomeFirstResponder()

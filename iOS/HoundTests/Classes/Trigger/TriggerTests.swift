@@ -187,7 +187,82 @@ final class TriggerTests: XCTestCase {
         XCTAssertEqual(m2.map { $0.triggerUUID }, [trig2.triggerUUID])
         XCTAssertTrue(manager.matchingActivatedTriggers(log: Log(logActionTypeId: 3)).isEmpty)
     }
-    
+
+    func testDogTriggerManagerAddFindAndReplace() {
+        let shortDelay: TimeInterval = 60
+        let longDelay: TimeInterval = 300
+        let shortUUID = UUID()
+        let longUUID = UUID()
+
+        let shortTrigger = Trigger(triggerUUID: shortUUID,
+                                   triggerType: .timeDelay,
+                                   triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: shortDelay))
+        let longTrigger = Trigger(triggerUUID: longUUID,
+                                  triggerType: .timeDelay,
+                                  triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: longDelay))
+        let manager = DogTriggerManager()
+
+        manager.addTrigger(trigger: longTrigger)
+        manager.addTrigger(trigger: shortTrigger)
+
+        XCTAssertEqual(manager.dogTriggers.map { $0.triggerUUID }, [shortUUID, longUUID])
+        XCTAssertTrue(manager.findTrigger(triggerUUID: longUUID) === longTrigger)
+
+        let replacement = Trigger(triggerUUID: longUUID,
+                                  triggerType: .fixedTime,
+                                  triggerFixedTimeComponents: TriggerFixedTimeComponents(
+                                      triggerFixedTimeTypeAmount: 0,
+                                      triggerFixedTimeHour: 8,
+                                      triggerFixedTimeMinute: 30
+                                  ))
+
+        manager.addTrigger(trigger: replacement)
+
+        XCTAssertEqual(manager.dogTriggers.count, 2)
+        XCTAssertEqual(manager.dogTriggers.map { $0.triggerUUID }, [shortUUID, longUUID])
+        let updated = manager.findTrigger(triggerUUID: longUUID)
+        XCTAssertTrue(updated === replacement)
+        XCTAssertEqual(updated?.triggerType, .fixedTime)
+    }
+
+    func testDogTriggerManagerBulkAddSortsAndRemove() {
+        let shortDelay: TimeInterval = 90
+        let replacementDelayMultiplier: Double = 1.5
+        let mediumDelay: TimeInterval = 180
+        let shortUUID = UUID()
+        let mediumUUID = UUID()
+        let fixedUUID = UUID()
+
+        let initialShort = Trigger(triggerUUID: shortUUID,
+                                   triggerType: .timeDelay,
+                                   triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: shortDelay))
+        let replacementShort = Trigger(triggerUUID: shortUUID,
+                                       triggerType: .timeDelay,
+                                       triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: shortDelay * replacementDelayMultiplier))
+        let mediumTrigger = Trigger(triggerUUID: mediumUUID,
+                                    triggerType: .timeDelay,
+                                    triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: mediumDelay))
+        let fixedTrigger = Trigger(triggerUUID: fixedUUID,
+                                   triggerType: .fixedTime,
+                                   triggerFixedTimeComponents: TriggerFixedTimeComponents(
+                                       triggerFixedTimeTypeAmount: 1,
+                                       triggerFixedTimeHour: 7,
+                                       triggerFixedTimeMinute: 15
+                                   ))
+
+        let manager = DogTriggerManager()
+        manager.addTriggers(dogTriggers: [fixedTrigger, initialShort, replacementShort, mediumTrigger])
+
+        XCTAssertEqual(manager.dogTriggers.count, 3)
+        XCTAssertEqual(manager.dogTriggers.map { $0.triggerUUID }, [shortUUID, mediumUUID, fixedUUID])
+        XCTAssertEqual(manager.findTrigger(triggerUUID: shortUUID)?.timeDelayComponents.triggerTimeDelay, shortDelay * replacementDelayMultiplier)
+
+        XCTAssertTrue(manager.removeTrigger(triggerUUID: mediumUUID))
+        XCTAssertNil(manager.findTrigger(triggerUUID: mediumUUID))
+        XCTAssertEqual(manager.dogTriggers.map { $0.triggerUUID }, [shortUUID, fixedUUID])
+        XCTAssertFalse(manager.removeTrigger(triggerUUID: mediumUUID))
+    }
+
     func testTriggerComparisonSorting() {
         let t1 = Trigger(triggerType: .timeDelay,
                          triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 30))
@@ -205,7 +280,31 @@ final class TriggerTests: XCTestCase {
         XCTAssertEqual(arr[1].timeDelayComponents.triggerTimeDelay, 60)
         XCTAssertEqual(arr[2].triggerType, .fixedTime)
     }
-    
+
+    func testRecordActivationDeduplicatesAndSorts() {
+        let trigger = Trigger(triggerType: .timeDelay,
+                              triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 90))
+        let initialActivation = TestHelper.Time.Date.iso8601("2024-05-01T10:00:00Z")
+        let withinToleranceOffset: TimeInterval = 0.5
+        let subsequentActivationOffset: TimeInterval = 2
+        let laterActivationOffset: TimeInterval = 5
+
+        trigger.recordActivation(on: initialActivation)
+        trigger.recordActivation(on: initialActivation.addingTimeInterval(withinToleranceOffset))
+        trigger.recordActivation(on: initialActivation.addingTimeInterval(laterActivationOffset))
+        trigger.recordActivation(on: initialActivation.addingTimeInterval(subsequentActivationOffset))
+
+        XCTAssertEqual(trigger.triggerActivations.count, 3)
+        XCTAssertFalse(trigger.triggerActivations.contains { activation in
+            activation.activationDate == initialActivation.addingTimeInterval(withinToleranceOffset)
+        })
+
+        let activationDates = trigger.triggerActivations.map(\.activationDate)
+        XCTAssertEqual(activationDates[0], initialActivation)
+        XCTAssertEqual(activationDates[1], initialActivation.addingTimeInterval(subsequentActivationOffset))
+        XCTAssertEqual(activationDates[2], initialActivation.addingTimeInterval(laterActivationOffset))
+    }
+
     func testCreateTriggerResultReminderFixedTime() {
         let trig = Trigger(triggerType: .fixedTime,
                            triggerFixedTimeComponents: TriggerFixedTimeComponents(

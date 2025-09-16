@@ -42,6 +42,44 @@ private final class NotificationActionHandlerStub: NotificationActionHandling {
     }
 }
 
+private final class NotificationStub: UNNotification {
+    private let stubRequest: UNNotificationRequest
+    private let stubDate: Date
+
+    override var request: UNNotificationRequest { stubRequest }
+    override var date: Date { stubDate }
+
+    init(userInfo: [AnyHashable: Any]) {
+        let content = UNMutableNotificationContent()
+        content.userInfo = userInfo
+        stubRequest = UNNotificationRequest(identifier: "test", content: content, trigger: nil)
+        stubDate = Date()
+        super.init()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+private final class NotificationResponseStub: UNNotificationResponse {
+    private let stubActionIdentifier: String
+    private let stubNotification: UNNotification
+
+    override var actionIdentifier: String { stubActionIdentifier }
+    override var notification: UNNotification { stubNotification }
+
+    init(actionIdentifier: String, userInfo: [AnyHashable: Any]) {
+        self.stubActionIdentifier = actionIdentifier
+        self.stubNotification = NotificationStub(userInfo: userInfo)
+        super.init()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
 final class NotificationActionManagerTests: XCTestCase {
     private enum TestConstant {
         static let sampleDogUUID = UUID()
@@ -195,6 +233,35 @@ final class NotificationActionManagerTests: XCTestCase {
         XCTAssertTrue(actionHandler.handledReminderActions.isEmpty)
         XCTAssertTrue(actionHandler.handledReminderUserInfos.isEmpty)
         XCTAssertTrue(actionHandler.handledLikeLogUserInfos.isEmpty)
+        XCTAssertEqual(completionCount, 1)
+    }
+
+    func testHandleResponseRoutesThroughHandle() {
+        let notificationCenter = NotificationCenterStub()
+        let actionHandler = NotificationActionHandlerStub()
+        let manager = NotificationActionManager(notificationCenter: notificationCenter, actionHandler: actionHandler)
+        manager.configure()
+
+        let userInfo: [AnyHashable: Any] = [
+            Constant.Key.dogUUID.rawValue: TestConstant.sampleDogUUID.uuidString,
+            Constant.Key.reminderUUID.rawValue: TestConstant.sampleReminderUUID.uuidString,
+        ]
+        let response = NotificationResponseStub(
+            actionIdentifier: NotificationActionManager.NotificationAction.reminderLogNow.rawValue,
+            userInfo: userInfo
+        )
+
+        var completionCount = 0
+        manager.handle(response: response) {
+            completionCount += 1
+        }
+
+        XCTAssertEqual(actionHandler.handledReminderActions, [.reminderLogNow])
+        XCTAssertEqual(actionHandler.handledReminderUserInfos.count, 1)
+        XCTAssertEqual(
+            actionHandler.handledReminderUserInfos.first?[Constant.Key.dogUUID.rawValue] as? String,
+            TestConstant.sampleDogUUID.uuidString
+        )
         XCTAssertEqual(completionCount, 1)
     }
 }

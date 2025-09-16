@@ -89,12 +89,58 @@ final class DogIconManagerTests: XCTestCase {
     
     private enum Constant {
         static let testImageSize = CGSize(width: 6.0, height: 6.0)
+        static let scaledIconPointSize: CGFloat = 300.0
     }
-    
+
+    func testProcessDogIconPrefersEditedImageWhenAvailable() {
+        let manager = DogIconManager()
+        let editedImage = makeTestImage(color: .blue)
+        let originalImage = makeTestImage(color: .green)
+
+        guard let expectedImage = manager.processDogIcon(info: [.editedImage: editedImage]) else {
+            return XCTFail("Expected edited image to be processed")
+        }
+
+        guard let processedImage = manager.processDogIcon(
+            info: [
+                .editedImage: editedImage,
+                .originalImage: originalImage,
+            ]
+        ) else {
+            return XCTFail("Expected processed image when edited image present")
+        }
+
+        XCTAssertEqual(processedImage.pngData(), expectedImage.pngData())
+
+        let expectedDimension = Constant.scaledIconPointSize * UIScreen.main.scale
+        XCTAssertEqual(Double(processedImage.size.width), Double(expectedDimension), accuracy: 0.5)
+        XCTAssertEqual(Double(processedImage.size.height), Double(expectedDimension), accuracy: 0.5)
+        XCTAssertEqual(processedImage.scale, UIScreen.main.scale)
+    }
+
+    func testProcessDogIconFallsBackToOriginalImageWhenEditedMissing() {
+        let manager = DogIconManager()
+        let originalImage = makeTestImage(color: .red)
+
+        guard let processedImage = manager.processDogIcon(info: [.originalImage: originalImage]) else {
+            return XCTFail("Expected processed image when original image present")
+        }
+
+        let expectedDimension = Constant.scaledIconPointSize * UIScreen.main.scale
+        XCTAssertEqual(Double(processedImage.size.width), Double(expectedDimension), accuracy: 0.5)
+        XCTAssertEqual(Double(processedImage.size.height), Double(expectedDimension), accuracy: 0.5)
+        XCTAssertEqual(processedImage.scale, UIScreen.main.scale)
+    }
+
+    func testProcessDogIconReturnsNilWhenNoImagesProvided() {
+        let manager = DogIconManager()
+        XCTAssertNil(manager.processDogIcon(info: [:]))
+    }
+
     func testGetIconReturnsCachedIconWhenAvailable() {
         let dogUUID = UUID()
         let cachedImage = makeTestImage(color: .blue)
-        
+
         let storage = DogIconStorageStub()
         let cache = DogIconCacheStub()
         cache.cached[dogUUID] = cachedImage
@@ -128,7 +174,7 @@ final class DogIconManagerTests: XCTestCase {
     
     func testGetIconReturnsNilWhenStorageURLUnavailable() {
         let dogUUID = UUID()
-        
+
         let storage = DogIconStorageStub()
         storage.shouldReturnURL = false
         let cache = DogIconCacheStub()
@@ -142,6 +188,20 @@ final class DogIconManagerTests: XCTestCase {
         XCTAssertTrue(storage.loadRequests.isEmpty)
         XCTAssertTrue(cache.storeCalls.isEmpty)
         XCTAssertTrue(cache.cached.isEmpty)
+    }
+
+    func testGetIconReturnsNilWhenStorageLoadFails() {
+        let dogUUID = UUID()
+
+        let storage = DogIconStorageStub()
+        let cache = DogIconCacheStub()
+
+        let manager = DogIconManager(storage: storage, cache: cache)
+        let icon = manager.getIcon(dogUUID: dogUUID)
+
+        XCTAssertNil(icon)
+        XCTAssertEqual(storage.loadRequests, [dogUUID])
+        XCTAssertTrue(cache.storeCalls.isEmpty)
     }
     
     func testAddIconSavesToStorageAndCachesResult() {

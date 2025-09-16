@@ -167,6 +167,8 @@ final class TimeZoneManagerTests: XCTestCase {
         XCTAssertEqual(presentationManager.enqueuedViewControllers.count, 1)
         XCTAssertEqual(timerScheduler.createdTimers.count, 1)
         XCTAssertEqual(timerScheduler.scheduledIntervals, [TimeZoneManager.Constant.reloadCountdownInterval])
+        XCTAssertEqual(timerScheduler.addedTimers.count, 1)
+        XCTAssertTrue(timerScheduler.addedTimers.elementsEqual(timerScheduler.createdTimers, by: { $0 === $1 }))
         
         guard let timer = timerScheduler.createdTimers.first,
               let label = alertFactory.lastLabel else {
@@ -209,6 +211,7 @@ final class TimeZoneManagerTests: XCTestCase {
         XCTAssertTrue(alertFactory.createdAlerts.isEmpty)
         XCTAssertTrue(presentationManager.enqueuedViewControllers.isEmpty)
         XCTAssertTrue(timerScheduler.createdTimers.isEmpty)
+        XCTAssertTrue(timerScheduler.addedTimers.isEmpty)
     }
     
     func testSystemTimeZoneChangeDoesNotDuplicateActiveCountdown() {
@@ -226,6 +229,8 @@ final class TimeZoneManagerTests: XCTestCase {
         XCTAssertEqual(notificationCenter.postedNames, [.didUpdateUserTimeZone, .didUpdateUserTimeZone])
         XCTAssertEqual(alertFactory.createdAlerts.count, 1)
         XCTAssertEqual(timerScheduler.createdTimers.count, 1)
+        XCTAssertEqual(timerScheduler.addedTimers.count, 1)
+        XCTAssertTrue(timerScheduler.addedTimers.elementsEqual(timerScheduler.createdTimers, by: { $0 === $1 }))
     }
     
     func testSystemTimeZoneChangeSchedulesNewCountdownAfterCompletion() {
@@ -247,9 +252,10 @@ final class TimeZoneManagerTests: XCTestCase {
         }
         
         manager.systemTimeZoneDidChange()
-        
+
         XCTAssertEqual(alertFactory.createdAlerts.count, 2)
         XCTAssertEqual(timerScheduler.createdTimers.count, 2)
+        XCTAssertEqual(timerScheduler.addedTimers.count, 2)
         XCTAssertEqual(deviceSyncService.updateCallCount, 2)
     }
     

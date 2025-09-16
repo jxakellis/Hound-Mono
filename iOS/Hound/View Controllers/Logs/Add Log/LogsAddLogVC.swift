@@ -273,6 +273,11 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         logsAddLogManagerView.applyLiveActivityData(liveActivityData)
         logsAddLogManagerView.setManagingLiveActivitySession(isActiveSession)
     }
+
+    func persistLiveActivityDataIfNeeded() {
+        guard isViewLoaded else { return }
+        logsAddLogManagerView.persistLiveActivityData()
+    }
     
     // MARK: - Drop Down Handling
     

@@ -221,8 +221,13 @@ final class LogsVC: HoundViewController,
         }
     }
 
+    func persistActiveLiveActivityDataIfNeeded() {
+        liveActivityAddLogViewController?.persistLiveActivityDataIfNeeded()
+    }
+
     func prepareForLiveActivityStopDeepLink() {
         HoundLogger.general.debug("LogsVC.prepareForLiveActivityStopDeepLink")
+        persistActiveLiveActivityDataIfNeeded()
         shouldIgnoreNextLiveActivityStop = true
     }
 
@@ -315,6 +320,7 @@ final class LogsVC: HoundViewController,
         let action = UIAction { [weak self] _ in
             guard let self = self else { return }
             self.shouldIgnoreNextLiveActivityStop = true
+            self.persistActiveLiveActivityDataIfNeeded()
             guard let data = LiveActivityManager.shared.stop() else {
                 self.shouldIgnoreNextLiveActivityStop = false
                 HoundLogger.general.error("LogsVC.recordingIndicatorButton: no active live activity to stop")

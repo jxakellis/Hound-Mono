@@ -158,7 +158,48 @@ final class ReminderTests: XCTestCase {
         )
         XCTAssertEqual(rem.disableIsSkippingDate, TestHelper.Time.Date.iso8601("2024-05-15T10:00:00Z"))
     }
-    
+
+    func testWillReceiveAlarmPushNotificationsReflectsSettings() {
+        let previousUserId = UserInformation.userId
+        let previousNotificationEnabled = UserConfiguration.isNotificationEnabled
+        let previousReminderEnabled = UserConfiguration.isReminderNotificationEnabled
+        defer {
+            UserInformation.userId = previousUserId
+            UserConfiguration.isNotificationEnabled = previousNotificationEnabled
+            UserConfiguration.isReminderNotificationEnabled = previousReminderEnabled
+        }
+
+        let currentUserId = "reminder-owner"
+        UserInformation.userId = currentUserId
+        UserConfiguration.isNotificationEnabled = true
+        UserConfiguration.isReminderNotificationEnabled = true
+
+        let reminder = Reminder(
+            reminderType: .countdown,
+            reminderExecutionBasis: TestHelper.Time.Date.iso8601("2024-05-01T00:00:00Z"),
+            reminderTimeZone: TestHelper.Time.Zone.utc,
+            reminderRecipientUserIds: [currentUserId, "someoneElse"],
+            countdownComponents: TestHelper.Reminder.Components.countdown(300)
+        )
+
+        XCTAssertTrue(reminder.willReceiveAlarmPushNotifications)
+
+        UserConfiguration.isNotificationEnabled = false
+        XCTAssertFalse(reminder.willReceiveAlarmPushNotifications)
+
+        UserConfiguration.isNotificationEnabled = true
+        UserConfiguration.isReminderNotificationEnabled = false
+        XCTAssertFalse(reminder.willReceiveAlarmPushNotifications)
+
+        UserConfiguration.isReminderNotificationEnabled = true
+        reminder.reminderRecipientUserIds = ["someoneElse"]
+        XCTAssertFalse(reminder.willReceiveAlarmPushNotifications)
+
+        reminder.reminderRecipientUserIds = [currentUserId]
+        reminder.reminderIsEnabled = false
+        XCTAssertFalse(reminder.willReceiveAlarmPushNotifications)
+    }
+
     func makeFullReminder(type: ReminderType) -> Reminder {
         let basis = TestHelper.Time.Date.iso8601("2024-01-01T00:00:00Z")
         let tz = TestHelper.Time.Zone.named("America/Los_Angeles")
