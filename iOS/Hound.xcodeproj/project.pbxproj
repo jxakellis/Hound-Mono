@@ -228,6 +228,7 @@
 		A2BA2B212E795068007E342C /* LiveActivityManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B202E795063007E342C /* LiveActivityManagerTests.swift */; };
 		A2BA2B262E79CE7A007E342C /* AppVersionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B252E79CE76007E342C /* AppVersionTests.swift */; };
 		A2BA2B282E7A21F7007E342C /* RequestBatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B272E7A21F5007E342C /* RequestBatcher.swift */; };
+		A2BA2B2B2E7A277D007E342C /* AppRefreshManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B2A2E7A2779007E342C /* AppRefreshManagerTests.swift */; };
 		A2BAA06C27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */; };
 		A2BAA06E27D6ED720041F3C5 /* UserInformation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06D27D6ED720041F3C5 /* UserInformation.swift */; };
 		A2BAA07027D6ED8B0041F3C5 /* UserConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06F27D6ED8B0041F3C5 /* UserConfiguration.swift */; };
@@ -577,6 +578,7 @@
 		A2BA2B202E795063007E342C /* LiveActivityManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManagerTests.swift; sourceTree = "<group>"; };
 		A2BA2B252E79CE76007E342C /* AppVersionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersionTests.swift; sourceTree = "<group>"; };
 		A2BA2B272E7A21F5007E342C /* RequestBatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestBatcher.swift; sourceTree = "<group>"; };
+		A2BA2B2A2E7A2779007E342C /* AppRefreshManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRefreshManagerTests.swift; sourceTree = "<group>"; };
 		A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerLoginIntroductionVC.swift; sourceTree = "<group>"; };
 		A2BAA06D27D6ED720041F3C5 /* UserInformation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserInformation.swift; sourceTree = "<group>"; };
 		A2BAA06F27D6ED8B0041F3C5 /* UserConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserConfiguration.swift; sourceTree = "<group>"; };
@@ -1315,6 +1317,7 @@
 		A2B80F3C2E791FB4001B72BD /* Managers */ = {
 			isa = PBXGroup;
 			children = (
+				A2BA2B2A2E7A2779007E342C /* AppRefreshManagerTests.swift */,
 				A2B80F3D2E791FBB001B72BD /* DogIconManagerTests.swift */,
 				A2BA2B202E795063007E342C /* LiveActivityManagerTests.swift */,
 				A2B80F3F2E791FFD001B72BD /* NotificationActionManagerTests.swift */,
@@ -1929,6 +1932,7 @@
 				A2EFABC62E36A1A8006AC481 /* MonthlyComponentTests.swift in Sources */,
 				A2B80F422E7921EA001B72BD /* OfflineModeManagerTests.swift in Sources */,
 				A2B80F542E7944A4001B72BD /* NotificationPermissionManagerTests.swift in Sources */,
+				A2BA2B2B2E7A277D007E342C /* AppRefreshManagerTests.swift in Sources */,
 				A2EFABC72E36A1A8006AC481 /* ReminderTests.swift in Sources */,
 				A2B80F212E791AB6001B72BD /* CompletionTrackerTests.swift in Sources */,
 				A2EFABC82E36A1A8006AC481 /* TimeZoneExtensionTests.swift in Sources */,

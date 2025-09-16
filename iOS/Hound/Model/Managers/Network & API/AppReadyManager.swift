@@ -8,7 +8,106 @@
 
 import UIKit
 
+protocol AppReadyApplicationHandling: AnyObject {
+    var applicationState: UIApplication.State { get }
+    func beginBackgroundTask(withName taskName: String?, expirationHandler handler: (() -> Void)?) -> UIBackgroundTaskIdentifier
+    func endBackgroundTask(_ identifier: UIBackgroundTaskIdentifier)
+}
+
+// BUG Sendability of function types in instance method 'beginBackgroundTask(withName:expirationHandler:)' does not match requirement in protocol 'AppReadyApplicationHandling'; this is an error in the Swift 6 language mode
+extension UIApplication: AppReadyApplicationHandling {}
+
+protocol AppReadyNotificationObserving: AnyObject {
+    func addObserver(_ observer: Any, selector aSelector: Selector, name aName: NSNotification.Name?, object anObject: Any?)
+    func removeObserver(_ observer: Any, name aName: NSNotification.Name?, object anObject: Any?)
+}
+
+extension NotificationCenter: AppReadyNotificationObserving {}
+
+protocol AppReadyDispatching {
+    func async(_ work: @escaping () -> Void)
+}
+
+struct AppReadyMainQueueDispatcher: AppReadyDispatching {
+    func async(_ work: @escaping () -> Void) {
+        DispatchQueue.main.async(execute: work)
+    }
+}
+
+protocol AppReadyNetworkObservation: AnyObject {
+    func invalidate()
+}
+
+private final class AppReadyNetworkObservationWrapper: AppReadyNetworkObservation {
+    private var observation: NSKeyValueObservation?
+
+    init(observation: NSKeyValueObservation) {
+        self.observation = observation
+    }
+
+    func invalidate() {
+        observation?.invalidate()
+        observation = nil
+    }
+}
+
+protocol AppReadyNetworkManaging: AnyObject {
+    var isConnected: Bool { get }
+    var hasDeterminedConnectivity: Bool { get }
+    func observeIsConnected(_ handler: @escaping () -> Void) -> AppReadyNetworkObservation
+    func observeHasDeterminedConnectivity(_ handler: @escaping () -> Void) -> AppReadyNetworkObservation
+}
+
+private final class AppReadyNetworkManagerAdapter: AppReadyNetworkManaging {
+    private let networkManager: NetworkManager
+
+    init(networkManager: NetworkManager = .shared) {
+        self.networkManager = networkManager
+    }
+
+    var isConnected: Bool {
+        networkManager.isConnected
+    }
+
+    var hasDeterminedConnectivity: Bool {
+        networkManager.hasDeterminedConnectivity
+    }
+
+    func observeIsConnected(_ handler: @escaping () -> Void) -> AppReadyNetworkObservation {
+        let observation = networkManager.observe(\.isConnected, options: [.new]) { _, _ in
+            handler()
+        }
+        return AppReadyNetworkObservationWrapper(observation: observation)
+    }
+
+    func observeHasDeterminedConnectivity(_ handler: @escaping () -> Void) -> AppReadyNetworkObservation {
+        let observation = networkManager.observe(\.hasDeterminedConnectivity, options: [.new]) { _, _ in
+            handler()
+        }
+        return AppReadyNetworkObservationWrapper(observation: observation)
+    }
+}
+
+struct AppReadyManagerDependencies {
+    let application: AppReadyApplicationHandling
+    let networkManager: AppReadyNetworkManaging
+    let notificationCenter: AppReadyNotificationObserving
+    let mainQueue: AppReadyDispatching
+}
+
+extension AppReadyManagerDependencies {
+    static let live = AppReadyManagerDependencies(
+        application: UIApplication.shared,
+        networkManager: AppReadyNetworkManagerAdapter(),
+        notificationCenter: NotificationCenter.default,
+        mainQueue: AppReadyMainQueueDispatcher()
+    )
+}
+
 final class AppReadyManager: HoundManagerProtocol {
+    enum Constant {
+        static let backgroundTaskName = "AppReadyTask"
+    }
 
     // MARK: - HoundManagerProtocol
 
@@ -16,7 +115,10 @@ final class AppReadyManager: HoundManagerProtocol {
 
     static let shared = AppReadyManager()
 
-    private init() {}
+    private let application: AppReadyApplicationHandling
+    private let networkManager: AppReadyNetworkManaging
+    private let notificationCenter: AppReadyNotificationObserving
+    private let mainQueue: AppReadyDispatching
 
     private struct QueuedTask {
         let requireActive: Bool
@@ -25,11 +127,18 @@ final class AppReadyManager: HoundManagerProtocol {
 
     private var tasks: [QueuedTask] = []
     private var isObservingAppActive = false
-    private var connectivityObservation: NSKeyValueObservation?
-    private var determinationObservation: NSKeyValueObservation?
+    private var connectivityObservation: AppReadyNetworkObservation?
+    private var determinationObservation: AppReadyNetworkObservation?
+
+    init(dependencies: AppReadyManagerDependencies = .live) {
+        application = dependencies.application
+        networkManager = dependencies.networkManager
+        notificationCenter = dependencies.notificationCenter
+        mainQueue = dependencies.mainQueue
+    }
 
     func performWhenReady(requireActive: Bool = true, _ task: @escaping () -> Void) {
-        DispatchQueue.main.async {
+        mainQueue.async {
             guard self.isReady(requireActive: requireActive) else {
                 HoundLogger.apiRequest.warning("AppReadyTaskQueue.performWhenReady: App not ready, queuing task")
                 self.tasks.append(QueuedTask(requireActive: requireActive, task: task))
@@ -42,42 +151,42 @@ final class AppReadyManager: HoundManagerProtocol {
 
     private func isReady(requireActive: Bool) -> Bool {
         if requireActive {
-            return UIApplication.shared.applicationState == .active &&
-            NetworkManager.shared.hasDeterminedConnectivity &&
-            NetworkManager.shared.isConnected
+            return application.applicationState == .active &&
+            networkManager.hasDeterminedConnectivity &&
+            networkManager.isConnected
         }
-        return NetworkManager.shared.hasDeterminedConnectivity
+        return networkManager.hasDeterminedConnectivity
     }
 
     private func startObserving() {
         if isObservingAppActive == false {
             isObservingAppActive = true
-            NotificationCenter.default.addObserver(self,
-                                                   selector: #selector(handleStateOrConnectivityChange),
-                                                   name: UIApplication.didBecomeActiveNotification,
-                                                   object: nil)
+            notificationCenter.addObserver(self,
+                                           selector: #selector(handleStateOrConnectivityChange),
+                                           name: UIApplication.didBecomeActiveNotification,
+                                           object: nil)
         }
         if connectivityObservation == nil {
-            connectivityObservation = NetworkManager.shared.observe(\.isConnected, options: [.new]) { [weak self] _, _ in
+            connectivityObservation = networkManager.observeIsConnected { [weak self] in
                 self?.handleStateOrConnectivityChange()
             }
         }
         if determinationObservation == nil {
-            determinationObservation = NetworkManager.shared.observe(\.hasDeterminedConnectivity, options: [.new]) { [weak self] _, _ in
+            determinationObservation = networkManager.observeHasDeterminedConnectivity { [weak self] in
                 self?.handleStateOrConnectivityChange()
             }
         }
     }
 
     @objc private func handleStateOrConnectivityChange() {
-        DispatchQueue.main.async {
-            guard NetworkManager.shared.hasDeterminedConnectivity else { return }
+        mainQueue.async {
+            guard self.networkManager.hasDeterminedConnectivity else { return }
 
             var remaining: [QueuedTask] = []
             var executing: [QueuedTask] = []
 
             for task in self.tasks {
-                if task.requireActive && UIApplication.shared.applicationState != .active {
+                if task.requireActive && self.application.applicationState != .active {
                     remaining.append(task)
                 }
                 else {
@@ -92,7 +201,7 @@ final class AppReadyManager: HoundManagerProtocol {
             self.tasks = remaining
 
             if self.tasks.isEmpty {
-                NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+                self.notificationCenter.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
                 self.connectivityObservation?.invalidate()
                 self.determinationObservation?.invalidate()
                 self.connectivityObservation = nil
@@ -103,15 +212,15 @@ final class AppReadyManager: HoundManagerProtocol {
     }
 
     private func execute(task: @escaping () -> Void, requireActive: Bool) {
-        if requireActive == false && UIApplication.shared.applicationState != .active {
+        if requireActive == false && application.applicationState != .active {
             let backgroundTask: UIBackgroundTaskIdentifier =
-                UIApplication.shared.beginBackgroundTask(withName: "AppReadyTask") {
+                application.beginBackgroundTask(withName: Constant.backgroundTaskName) {
                     HoundLogger.apiRequest.error("AppReadyManager.execute: Background task expired")
                 }
 
             defer {
                 if backgroundTask != .invalid {
-                    UIApplication.shared.endBackgroundTask(backgroundTask)
+                    application.endBackgroundTask(backgroundTask)
                 }
             }
 
