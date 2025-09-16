@@ -1,22 +1,9 @@
 #!/bin/bash
 
 readonly SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-readonly HOUND_DIR="$SCRIPT_DIR/Hound"
-readonly HOUND_WIDGETS_DIR="$SCRIPT_DIR/HoundWidgets"
-readonly HOUND_TESTS_DIR="$SCRIPT_DIR/HoundTests"
-
-readonly -a SWIFT_DIRECTORIES=(
-  "$HOUND_DIR"
-  "$HOUND_WIDGETS_DIR"
-  "$HOUND_TESTS_DIR"
-)
-readonly -a SWIFT_LABELS=(
-  "Hound/"
-  "HoundWidgets/"
-  "HoundTests/"
-)
-readonly -a IGNORE_DIRECTORY_NAMES=("Pods")
-readonly SWIFT_EXTENSION="swift"
+readonly DEFAULT_SCAN_DIR="$SCRIPT_DIR"
+readonly TYPESCRIPT_EXTENSION="ts"
+readonly -a IGNORE_DIRECTORY_NAMES=("node_modules" "build")
 readonly DECIMAL_PLACES=2
 readonly HALF_DIVISOR=2
 readonly LABEL_WIDTH=32
@@ -57,7 +44,7 @@ gather_line_stats() {
   while IFS= read -r -d '' file_path; do
     local line_count
     line_count=$(wc -l < "$file_path")
-    swift_line_counts+=("$line_count")
+    ts_line_counts+=("$line_count")
     total_lines=$((total_lines + line_count))
     file_count=$((file_count + 1))
   done < <("${find_command[@]}")
@@ -104,37 +91,35 @@ calculate_median() {
      }'
 }
 
-declare -a swift_line_counts=()
+scan_root="$DEFAULT_SCAN_DIR"
+if [ -n "${1:-}" ]; then
+  if [ -d "$1" ]; then
+    scan_root="$(cd "$1" && pwd)"
+  else
+    printf "%s\n" "⚠️  Provided directory '$1' does not exist. Falling back to: $scan_root"
+  fi
+fi
+
+declare -a ts_line_counts=()
 
 line_stats_file_count=0
 line_stats_line_total=0
-hound_total_files=0
-hound_total_lines=0
+ts_file_count=0
+ts_line_total=0
 
-for index in "${!SWIFT_DIRECTORIES[@]}"; do
-  directory="${SWIFT_DIRECTORIES[$index]}"
-  label="${SWIFT_LABELS[$index]}"
+gather_line_stats "$scan_root" "$TYPESCRIPT_EXTENSION"
+ts_file_count=$line_stats_file_count
+ts_line_total=$line_stats_line_total
 
-  directory_file_count=0
-  directory_line_total=0
-
-  gather_line_stats "$directory" "$SWIFT_EXTENSION"
-  directory_file_count=$line_stats_file_count
-  directory_line_total=$line_stats_line_total
-
-  hound_total_files=$((hound_total_files + directory_file_count))
-  hound_total_lines=$((hound_total_lines + directory_line_total))
-
-  printf "%-${LABEL_WIDTH}s %6d (lines: %d)\n" "Swift files in ${label}:" "$directory_file_count" "$directory_line_total"
-done
+scan_label="$(basename "$scan_root")/"
+printf "%-${LABEL_WIDTH}s %6d (lines: %d)\n" "TypeScript files in ${scan_label}:" "$ts_file_count" "$ts_line_total"
 
 echo "$SEPARATOR"
-printf "%-${LABEL_WIDTH}s %6d\n" "Total Swift files:" "$hound_total_files"
-printf "%-${LABEL_WIDTH}s %6d\n" "Total Swift lines:" "$hound_total_lines"
-printf "%-${LABEL_WIDTH}s %6s\n" "Mean lines per Swift file:" "$(calculate_mean "$hound_total_lines" "$hound_total_files")"
-printf "%-${LABEL_WIDTH}s %6s\n" "Median lines per Swift file:" "$(calculate_median "${swift_line_counts[@]}")"
+printf "%-${LABEL_WIDTH}s %6d\n" "Total TypeScript files:" "$ts_file_count"
+printf "%-${LABEL_WIDTH}s %6d\n" "Total TypeScript lines:" "$ts_line_total"
+printf "%-${LABEL_WIDTH}s %6s\n" "Mean lines per TypeScript file:" "$(calculate_mean "$ts_line_total" "$ts_file_count")"
+printf "%-${LABEL_WIDTH}s %6s\n" "Median lines per TypeScript file:" "$(calculate_median "${ts_line_counts[@]}")"
 
 echo
 printf "%s\n" "Press return to close..."
 read
-
