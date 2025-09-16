@@ -29,25 +29,31 @@ extension OfflineModeManager {
                 guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
-                
+
                 if responseStatus == .successResponse, let createdDog {
+                    self.markDogAsSynced(syncNeededDog)
+                    self.markDogAsSynced(createdDog)
                     self.applySyncedDog(createdDog)
                 }
-                
+
                 self.helperSyncDogs(syncNeededDogs: remainingDogs)
             }
             return
         }
-        
+
         networking.updateDog(dog: syncNeededDog) { updatedDog, responseStatus, _ in
             guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
-            
-            if responseStatus == .successResponse, let updatedDog {
-                self.applySyncedDog(updatedDog)
+
+            if responseStatus == .successResponse {
+                self.markDogAsSynced(syncNeededDog)
+                if let updatedDog {
+                    self.markDogAsSynced(updatedDog)
+                    self.applySyncedDog(updatedDog)
+                }
             }
-            
+
             self.helperSyncDogs(syncNeededDogs: remainingDogs)
         }
     }
@@ -68,14 +74,19 @@ extension OfflineModeManager {
                 guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
-                
+
                 if responseStatus == .successResponse {
+                    if createdReminders.isEmpty == false {
+                        self.markRemindersAsSynced(remindersToCreate)
+                        self.markRemindersAsSynced(createdReminders)
+                    }
+
                     self.updateStoredDog(for: dogUUID) { dog in
                         dog.reminderManager.addReminders(reminders: createdReminders)
                         return createdReminders.isEmpty == false
                     }
                 }
-                
+
                 let processedReminderUUIDs = Set(remindersToCreate.compactMap { $0.reminderUUID })
                 let remainingReminders = syncNeededReminders.filter { tuple in
                     guard tuple.0 == dogUUID else { return true }
@@ -100,14 +111,19 @@ extension OfflineModeManager {
             guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
-            
+
             if responseStatus == .successResponse {
+                if updatedReminders.isEmpty == false {
+                    self.markRemindersAsSynced(remindersToUpdate)
+                    self.markRemindersAsSynced(updatedReminders)
+                }
+
                 self.updateStoredDog(for: dogUUID) { dog in
                     dog.reminderManager.addReminders(reminders: updatedReminders)
                     return updatedReminders.isEmpty == false
                 }
             }
-            
+
             let remainingReminders = syncNeededReminders.filter { tuple in
                 guard tuple.0 == dogUUID else { return true }
                 return processedReminderUUIDs.contains(tuple.1.reminderUUID) == false
@@ -133,14 +149,19 @@ extension OfflineModeManager {
                 guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
-                
+
                 if responseStatus == .successResponse {
+                    if createdLogs.isEmpty == false {
+                        self.markLogsAsSynced(logsToCreate)
+                        self.markLogsAsSynced(createdLogs)
+                    }
+
                     self.updateStoredDog(for: dogUUID) { dog in
                         dog.logManager.addLogs(logs: createdLogs, invokeDogTriggers: false)
                         return createdLogs.isEmpty == false
                     }
                 }
-                
+
                 let processedLogUUIDs = Set(logsToCreate.compactMap { $0.logUUID })
                 let remainingLogs = syncNeededLogs.filter { tuple in
                     guard tuple.0 == dogUUID else { return true }
@@ -165,14 +186,19 @@ extension OfflineModeManager {
             guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
-            
+
             if responseStatus == .successResponse {
+                if updatedLogs.isEmpty == false {
+                    self.markLogsAsSynced(logsToUpdate)
+                    self.markLogsAsSynced(updatedLogs)
+                }
+
                 self.updateStoredDog(for: dogUUID) { dog in
                     dog.logManager.addLogs(logs: updatedLogs, invokeDogTriggers: false)
                     return updatedLogs.isEmpty == false
                 }
             }
-            
+
             let remainingLogs = syncNeededLogs.filter { tuple in
                 guard tuple.0 == dogUUID else { return true }
                 return processedLogUUIDs.contains(tuple.1.logUUID) == false
@@ -198,14 +224,19 @@ extension OfflineModeManager {
                 guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
-                
+
                 if responseStatus == .successResponse {
+                    if createdTriggers.isEmpty == false {
+                        self.markTriggersAsSynced(triggersToCreate)
+                        self.markTriggersAsSynced(createdTriggers)
+                    }
+
                     self.updateStoredDog(for: dogUUID) { dog in
                         dog.triggerManager.addTriggers(dogTriggers: createdTriggers)
                         return createdTriggers.isEmpty == false
                     }
                 }
-                
+
                 let processedTriggerUUIDs = Set(triggersToCreate.compactMap { $0.triggerUUID })
                 let remainingTriggers = syncNeededTriggers.filter { tuple in
                     guard tuple.0 == dogUUID else { return true }
@@ -230,14 +261,19 @@ extension OfflineModeManager {
             guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
-            
+
             if responseStatus == .successResponse {
+                if updatedTriggers.isEmpty == false {
+                    self.markTriggersAsSynced(triggersToUpdate)
+                    self.markTriggersAsSynced(updatedTriggers)
+                }
+
                 self.updateStoredDog(for: dogUUID) { dog in
                     dog.triggerManager.addTriggers(dogTriggers: updatedTriggers)
                     return updatedTriggers.isEmpty == false
                 }
             }
-            
+
             let remainingTriggers = syncNeededTriggers.filter { tuple in
                 guard tuple.0 == dogUUID else { return true }
                 return processedTriggerUUIDs.contains(tuple.1.triggerUUID) == false
@@ -263,14 +299,19 @@ extension OfflineModeManager {
                 guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
-                
+
                 if responseStatus == .successResponse {
+                    if createdContacts.isEmpty == false {
+                        self.markContactsAsSynced(contactsToCreate)
+                        self.markContactsAsSynced(createdContacts)
+                    }
+
                     self.updateStoredDog(for: dogUUID) { dog in
                         dog.contactManager.addContacts(contacts: createdContacts)
                         return createdContacts.isEmpty == false
                     }
                 }
-                
+
                 let processedContactUUIDs = Set(contactsToCreate.compactMap { $0.contactUUID })
                 let remainingContacts = syncNeededContacts.filter { tuple in
                     guard tuple.0 == dogUUID else { return true }
@@ -295,8 +336,13 @@ extension OfflineModeManager {
             guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
-            
+
             if responseStatus == .successResponse {
+                if updatedContacts.isEmpty == false {
+                    self.markContactsAsSynced(contactsToUpdate)
+                    self.markContactsAsSynced(updatedContacts)
+                }
+
                 self.updateStoredDog(for: dogUUID) { dog in
                     dog.contactManager.addContacts(contacts: updatedContacts)
                     return updatedContacts.isEmpty == false
