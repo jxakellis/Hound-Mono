@@ -187,7 +187,13 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     
     var dogIcon: UIImage?
     
-    private(set) var dogName: String = Default.name
+    private(set) var dogName: String = Default.name {
+        didSet {
+            let clampedName = dogName.clamped(toLength: Constant.Length.Dog.name)
+            guard clampedName != dogName else { return }
+            dogName = clampedName
+        }
+    }
     
     /// DogReminderManager that handles all specified reminders for a dog, e.g. being taken to the outside every time interval or being fed.
     private(set) var reminderManager: DogReminderManager = .init()
@@ -208,26 +214,26 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     var dogBirthday: Date?
     var dogSex: String? {
         didSet {
-            let clampedValue = dogSex?.clamped(limit: Constant.Length.Dog.sex)
-            if dogSex != clampedValue {
-                dogSex = clampedValue
-            }
+            guard let dogSex else { return }
+            let clampedSex = dogSex.clamped(toLength: Constant.Length.Dog.sex)
+            guard clampedSex != dogSex else { return }
+            self.dogSex = clampedSex
         }
     }
     var dogMicrochip: String? {
         didSet {
-            let clampedValue = dogMicrochip?.clamped(limit: Constant.Length.Dog.microchipNumber)
-            if dogMicrochip != clampedValue {
-                dogMicrochip = clampedValue
-            }
+            guard let dogMicrochip else { return }
+            let clampedMicrochip = dogMicrochip.clamped(toLength: Constant.Length.Dog.microchipNumber)
+            guard clampedMicrochip != dogMicrochip else { return }
+            self.dogMicrochip = clampedMicrochip
         }
     }
     var dogNotes: String? {
         didSet {
-            let clampedValue = dogNotes?.clamped(limit: Constant.Length.Dog.notes)
-            if dogNotes != clampedValue {
-                dogNotes = clampedValue
-            }
+            guard let dogNotes else { return }
+            let clampedNotes = dogNotes.clamped(toLength: Constant.Length.Dog.notes)
+            guard clampedNotes != dogNotes else { return }
+            self.dogNotes = clampedNotes
         }
     }
     
@@ -404,7 +410,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             return false
         }
 
-        self.dogName = dogName.clamped(limit: Constant.Length.Dog.name)
+        self.dogName = dogName.clamped(toLength: Constant.Length.Dog.name)
         return true
     }
     

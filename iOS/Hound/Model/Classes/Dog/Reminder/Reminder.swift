@@ -407,7 +407,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         set {
             storedReminderCustomActionName = newValue
                 .trimmingCharacters(in: .whitespacesAndNewlines)
-                .clamped(limit: Constant.Length.Reminder.customActionName)
+                .clamped(toLength: Constant.Length.Reminder.customActionName)
         }
     }
     

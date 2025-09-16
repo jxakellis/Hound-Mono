@@ -22,7 +22,9 @@ enum SurveyFeedbackRequest {
         var body: JSONRequestBody = [:]
         body[Constant.Key.surveyFeedbackType.rawValue] = .string(SurveyFeedbackType.cancelSubscription.rawValue)
         body[Constant.Key.surveyFeedbackUserCancellationReason.rawValue] = .string(userCancellationReason?.internalValue)
-        body[Constant.Key.surveyFeedbackUserCancellationFeedback.rawValue] = .string(userCancellationFeedback)
+        body[Constant.Key.surveyFeedbackUserCancellationFeedback.rawValue] = .string(
+            userCancellationFeedback.clamped(toLength: Constant.Length.Feedback.subscriptionCancellationSuggestion)
+        )
 
         return create(errorAlert: errorAlert, sourceFunction: sourceFunction, body: body, completionHandler: completionHandler)
     }
@@ -37,7 +39,9 @@ enum SurveyFeedbackRequest {
         let body: JSONRequestBody = [
             Constant.Key.surveyFeedbackType.rawValue: .string(SurveyFeedbackType.appExperience.rawValue),
             Constant.Key.surveyFeedbackAppExperienceNumberOfStars.rawValue: .int(numberOfStars),
-            Constant.Key.surveyFeedbackAppExperienceFeedback.rawValue: .string(appExperienceFeedback)
+            Constant.Key.surveyFeedbackAppExperienceFeedback.rawValue: .string(
+                appExperienceFeedback.clamped(toLength: Constant.Length.Feedback.appExperienceSuggestion)
+            )
         ]
 
         return create(errorAlert: errorAlert, sourceFunction: sourceFunction, body: body) { responseStatus, houndError in

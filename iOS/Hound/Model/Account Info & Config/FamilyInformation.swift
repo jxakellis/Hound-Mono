@@ -82,7 +82,7 @@ final class FamilyInformation: UserDefaultPersistable {
 
         let familyCodeValue = UserDefaults.standard.value(forKey: Constant.Key.familyCode.rawValue)
         if let familyCode = familyCodeValue.decodeAsString() {
-            FamilyInformation.familyCode = familyCode.clamped(limit: Constant.Length.Family.code)
+            FamilyInformation.familyCode = familyCode.clamped(toLength: Constant.Length.Family.code)
         }
         else if familyCodeValue != nil {
             HoundLogger.general.error("FamilyInformation.retrieve: Failed to decode familyCode from UserDefaults")
@@ -172,7 +172,14 @@ final class FamilyInformation: UserDefaultPersistable {
     
     private(set) static var familyId: String?
     private(set) static var familyHeadUserId: String?
-    private(set) static var familyCode: String?
+    private(set) static var familyCode: String? {
+        didSet {
+            guard let familyCode else { return }
+            let clampedFamilyCode = familyCode.clamped(toLength: Constant.Length.Family.code)
+            guard clampedFamilyCode != familyCode else { return }
+            FamilyInformation.familyCode = clampedFamilyCode
+        }
+    }
     private(set) static var previousFamilyMembers: [FamilyMember] = []
     private(set) static var familyMembers: [FamilyMember] = []
     
@@ -210,7 +217,7 @@ final class FamilyInformation: UserDefaultPersistable {
             self.familyHeadUserId = familyHeadUserId
         }
         if let familyCode = fromBody[Constant.Key.familyCode.rawValue].decodeAsString() {
-            self.familyCode = familyCode.clamped(limit: Constant.Length.Family.code)
+            self.familyCode = familyCode.clamped(toLength: Constant.Length.Family.code)
         }
         if let familyMembersBody = fromBody[Constant.Key.familyMembers.rawValue] as? [JSONResponseBody] {
             familyMembers.removeAll()

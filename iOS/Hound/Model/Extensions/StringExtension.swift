@@ -110,10 +110,10 @@ extension String {
         replacingOccurrences(of: "\u{202F}", with: " ").replacingOccurrences(of: "\u{00A0}", with: " ")
     }
 
-    /// Returns the string truncated to `limit` characters if it exceeds that length.
-    func clamped(limit: Int) -> String {
-        guard limit >= 0 else { return self }
-        guard count > limit else { return self }
-        return String(prefix(limit))
+    /// Returns the string truncated to `length` characters if it exceeds that length.
+    func clamped(toLength length: Int) -> String {
+        guard length >= 0 else { return self }
+        guard count > length else { return self }
+        return String(prefix(length))
     }
 }

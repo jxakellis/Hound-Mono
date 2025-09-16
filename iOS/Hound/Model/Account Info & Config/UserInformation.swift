@@ -41,7 +41,7 @@ final class UserInformation: UserDefaultPersistable {
         }
 
         if let firstName = UserInformation.userFirstName {
-            if keychain.set(firstName.clamped(limit: Constant.Length.User.firstName), forKey: Constant.Key.userFirstName.rawValue) == false {
+            if keychain.set(firstName.clamped(toLength: Constant.Length.User.firstName), forKey: Constant.Key.userFirstName.rawValue) == false {
                 HoundLogger.general.error("UserInformation.persist: Failed to set userFirstName in keychain")
             }
         }
@@ -50,7 +50,7 @@ final class UserInformation: UserDefaultPersistable {
         }
 
         if let lastName = UserInformation.userLastName {
-            if keychain.set(lastName.clamped(limit: Constant.Length.User.lastName), forKey: Constant.Key.userLastName.rawValue) == false {
+            if keychain.set(lastName.clamped(toLength: Constant.Length.User.lastName), forKey: Constant.Key.userLastName.rawValue) == false {
                 HoundLogger.general.error("UserInformation.persist: Failed to set userLastName in keychain")
             }
         }
@@ -95,7 +95,7 @@ final class UserInformation: UserDefaultPersistable {
         }
 
         if let firstName = keychain.get(Constant.Key.userFirstName.rawValue) {
-            UserInformation.userFirstName = firstName.clamped(limit: Constant.Length.User.firstName)
+            UserInformation.userFirstName = firstName.clamped(toLength: Constant.Length.User.firstName)
         }
         else if keychain.lastResultCode == errSecItemNotFound {
             HoundLogger.general.error("UserInformation.retrieve: No userFirstName found in keychain")
@@ -105,7 +105,7 @@ final class UserInformation: UserDefaultPersistable {
         }
 
         if let lastName = keychain.get(Constant.Key.userLastName.rawValue) {
-            UserInformation.userLastName = lastName.clamped(limit: Constant.Length.User.lastName)
+            UserInformation.userLastName = lastName.clamped(toLength: Constant.Length.User.lastName)
         }
         else if keychain.lastResultCode == errSecItemNotFound {
             HoundLogger.general.error("UserInformation.retrieve: No userLastName found in keychain")
@@ -134,8 +134,22 @@ final class UserInformation: UserDefaultPersistable {
     static var userId: String?
     static var userAppAccountToken: String?
     static var userEmail: String?
-    static var userFirstName: String?
-    static var userLastName: String?
+    static var userFirstName: String? {
+        didSet {
+            guard let userFirstName else { return }
+            let clampedFirstName = userFirstName.clamped(toLength: Constant.Length.User.firstName)
+            guard clampedFirstName != userFirstName else { return }
+            self.userFirstName = clampedFirstName
+        }
+    }
+    static var userLastName: String? {
+        didSet {
+            guard let userLastName else { return }
+            let clampedLastName = userLastName.clamped(toLength: Constant.Length.User.lastName)
+            guard clampedLastName != userLastName else { return }
+            self.userLastName = clampedLastName
+        }
+    }
     
     static var hasRequiredInformation: Bool {
         guard let id = userId?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -162,10 +176,10 @@ final class UserInformation: UserDefaultPersistable {
             self.userEmail = userEmail
         }
         if let userFirstName = body[Constant.Key.userFirstName.rawValue].decodeAsString() {
-            self.userFirstName = userFirstName.clamped(limit: Constant.Length.User.firstName)
+            self.userFirstName = userFirstName.clamped(toLength: Constant.Length.User.firstName)
         }
         if let userLastName = body[Constant.Key.userLastName.rawValue].decodeAsString() {
-            self.userLastName = userLastName.clamped(limit: Constant.Length.User.lastName)
+            self.userLastName = userLastName.clamped(toLength: Constant.Length.User.lastName)
         }
     }
     
