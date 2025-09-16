@@ -1294,11 +1294,11 @@
 		A2B80F3C2E791FB4001B72BD /* Managers */ = {
 			isa = PBXGroup;
 			children = (
-				A2B80F432E79273D001B72BD /* TimeZoneManagerTests.swift */,
 				A2B80F3D2E791FBB001B72BD /* DogIconManagerTests.swift */,
 				A2B80F3F2E791FFD001B72BD /* NotificationActionManagerTests.swift */,
 				A2B80F412E7921EA001B72BD /* OfflineModeManagerTests.swift */,
 				A2B80F222E791BEC001B72BD /* ReminderTimingManagerTests.swift */,
+				A2B80F432E79273D001B72BD /* TimeZoneManagerTests.swift */,
 			);
 			path = Managers;
 			sourceTree = "<group>";
