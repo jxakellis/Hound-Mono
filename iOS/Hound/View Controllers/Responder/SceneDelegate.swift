@@ -11,7 +11,7 @@ import UIKit
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
-    func scene(_ scene: UIScene, willConnectTo _: UISceneSession, options _: UIScene.ConnectionOptions) {
+    func scene(_ scene: UIScene, willConnectTo _: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         HoundLogger.lifecycle.debug("Scene Will Connect To Session")
         // Use this function to optionally configure and attach the UIWindow `window` to the provided UIWindowScene `scene`.
         // If using a storyboard, the `window` property will automatically be initialized and attached to the scene.
@@ -30,6 +30,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.rootViewController = vc
         window.makeKeyAndVisible()
         self.window = window
+
+        handle(urlContexts: connectionOptions.urlContexts)
+    }
+
+    func scene(_: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        handle(urlContexts: URLContexts)
     }
 
     @objc private func didUpdateUserInterfaceStyle() {
@@ -70,6 +76,24 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func sceneWillEnterForeground(_: UIScene) {
         HoundLogger.lifecycle.debug("Scene Will Enter Foreground")
         PersistenceManager.willEnterForeground()
+    }
+
+    private func handle(urlContexts: Set<UIOpenURLContext>) {
+        guard urlContexts.isEmpty == false else { return }
+
+        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
+            if let url = urlContexts.first?.url {
+                HoundLogger.general.error("SceneDelegate.handle(urlContexts:): AppDelegate unavailable for url \(url.absoluteString)")
+            }
+            else {
+                HoundLogger.general.error("SceneDelegate.handle(urlContexts:): AppDelegate unavailable for url contexts")
+            }
+            return
+        }
+
+        urlContexts.forEach { context in
+            appDelegate.handle(url: context.url)
+        }
     }
 
     deinit {

@@ -106,8 +106,8 @@ private struct LiveActivityPawView: View {
             named: ConstantLocal.pawImageName,
             in: ConstantLocal.widgetBundle,
             with: nil
-        ) {
-            return Image(uiImage: uiImage).renderingMode(.alwaysOriginal)
+        ) ?? UIImage(named: ConstantLocal.pawImageName) {
+            return Image(uiImage: uiImage).renderingMode(.template)
         }
 
         return Image(systemName: ConstantLocal.pawFallbackSymbolName)
@@ -127,6 +127,7 @@ private struct LiveActivityDurationView: View {
             .font(Font(font))
             .foregroundColor(.white)
             .lineLimit(1)
+            .multilineTextAlignment(.trailing)
             .frame(width: width, alignment: .trailing)
             .contentTransition(.numericText())
     }
@@ -164,17 +165,15 @@ private struct LiveActivityRow: View {
                     .foregroundColor(.white)
             }
 
-            Spacer()
+            Spacer(minLength: Constant.Constraint.Spacing.contentIntraHori)
 
-            HStack(spacing: Constant.Constraint.Spacing.contentIntraHori) {
-                LiveActivityDurationView(
-                    startDate: startDate,
-                    font: timerFont,
-                    width: timerWidth
-                )
+            LiveActivityDurationView(
+                startDate: startDate,
+                font: timerFont,
+                width: timerWidth
+            )
 
-                LiveActivityStopLink()
-            }
+            LiveActivityStopLink()
         }
     }
 }

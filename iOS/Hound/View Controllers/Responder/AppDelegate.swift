@@ -199,6 +199,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     
     func application(_: UIApplication, open url: URL,
                      options _: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        return handle(url: url)
+    }
+
+    @discardableResult
+    func handle(url: URL) -> Bool {
         if url == Constant.Link.stopLiveActivity {
             AppReadyManager.shared.performWhenReady { [weak self] in
                 self?.handleLiveActivityDeepLink(stopActivity: true)
