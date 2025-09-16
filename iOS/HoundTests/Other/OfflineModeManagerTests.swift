@@ -279,12 +279,15 @@ private struct OfflineModeTestHarness {
 
     init(retryDelay: TimeInterval = 0.01) {
         mainQueue.autoExecuteAsync = true
-        manager = OfflineModeManager(
+        let dependencies = OfflineModeManagerDependencies(
             networking: network,
             appReadyHandler: appReady,
             bannerQueue: banner,
             mainQueue: mainQueue,
-            dogManagerStore: dogStore,
+            dogManagerStore: dogStore
+        )
+        manager = OfflineModeManager(
+            dependencies: dependencies,
             delayBeforeAttemptingToSyncAgain: retryDelay
         )
     }
@@ -413,6 +416,42 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertEqual(harness.network.calls.first, .updateUser)
     }
 
+    func testStartMonitoringDoesNotRestartWhileSyncing() {
+        var harness = OfflineModeTestHarness()
+        harness.dogStore.dogManager = DogManager()
+
+        harness.manager.didGetNoResponse(type: .userRequestUpdate)
+        harness.manager.startMonitoring()
+
+        XCTAssertEqual(harness.appReady.invocations.count, 1)
+        XCTAssertEqual(harness.network.calls, [.updateUser])
+
+        harness.manager.startMonitoring()
+
+        XCTAssertEqual(harness.appReady.invocations.count, 1)
+        XCTAssertEqual(harness.network.calls, [.updateUser])
+    }
+
+    func testSyncCompletionNotifiesDelegateWithStoredManager() {
+        var harness = OfflineModeTestHarness()
+        harness.dogStore.dogManager = DogManager()
+        let delegate = OfflineModeDelegateStub()
+        harness.manager.delegate = delegate
+
+        harness.manager.didGetNoResponse(type: .userRequestUpdate)
+        harness.manager.startMonitoring()
+
+        let updateCompletion = harness.network.updateUserCompletions.removeFirst()
+        updateCompletion(.successResponse, nil)
+
+        XCTAssertEqual(delegate.updates.count, 1)
+        guard let updatedManager = delegate.updates.first else {
+            XCTFail("Expected delegate to receive updated manager")
+            return
+        }
+        XCTAssertTrue(updatedManager === harness.dogStore.dogManager)
+    }
+
     func testDeletedDogRemovesAssociatedObjects() {
         var harness = OfflineModeTestHarness()
         let dogUUID = UUID()
@@ -516,6 +555,48 @@ final class OfflineModeManagerTests: XCTestCase {
         completion(.successResponse, nil)
 
         XCTAssertTrue(dog.logManager.dogLogs.isEmpty)
+    }
+
+    func testUpdateDogMergesExistingSubManagers() {
+        var harness = OfflineModeTestHarness()
+        let dogUUID = UUID()
+        let dog = Dog(dogUUID: dogUUID)
+        dog.dogId = 7
+        dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
+
+        let reminder = Reminder(reminderId: nil)
+        dog.reminderManager.addReminders(reminders: [reminder])
+
+        let trigger = Trigger(triggerType: .timeDelay)
+        dog.triggerManager.addTriggers(dogTriggers: [trigger])
+
+        let contact = DogContact()
+        dog.contactManager.addContacts(contacts: [contact])
+
+        let log = Log(logId: nil, logActionTypeId: 1)
+        dog.logManager.addLogs(logs: [log], invokeDogTriggers: false)
+
+        let manager = DogManager()
+        manager.addDog(dog: dog)
+        harness.dogStore.dogManager = manager
+
+        harness.manager.startMonitoring()
+
+        let updateCompletion = harness.network.updateDogCompletions.removeFirst()
+        let serverDog = Dog(dogUUID: dogUUID)
+        serverDog.dogId = dog.dogId
+        updateCompletion(serverDog, .successResponse, nil)
+
+        guard let storedDog = harness.dogStore.dogManager?.findDog(dogUUID: dogUUID) else {
+            XCTFail("Expected dog to persist in store")
+            return
+        }
+
+        XCTAssertEqual(storedDog.reminderManager.dogReminders.map { $0.reminderUUID }, [reminder.reminderUUID])
+        XCTAssertEqual(storedDog.triggerManager.dogTriggers.map { $0.triggerUUID }, [trigger.triggerUUID])
+        XCTAssertEqual(storedDog.contactManager.dogContacts.map { $0.contactUUID }, [contact.contactUUID])
+        XCTAssertEqual(storedDog.logManager.dogLogs.map { $0.logUUID }, [log.logUUID])
+        XCTAssertEqual(harness.network.calls, [.updateDog(dogUUID)])
     }
 
     func testSyncProcessesDogsThroughLogs() {

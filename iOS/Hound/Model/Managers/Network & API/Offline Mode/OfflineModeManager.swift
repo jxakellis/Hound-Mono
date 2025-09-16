@@ -136,30 +136,20 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     // MARK: - Main
 
     init(
-        networking: OfflineModeNetworking,
-        appReadyHandler: OfflineModeAppReadyHandling,
-        bannerQueue: OfflineModeBannerQueueing,
-        mainQueue: OfflineModeMainQueueScheduling,
-        dogManagerStore: OfflineModeDogManagerStoring,
+        dependencies: OfflineModeManagerDependencies,
         delayBeforeAttemptingToSyncAgain: TimeInterval = OfflineModeManager.Default.delayBeforeAttemptingToSyncAgain
     ) {
-        self.networking = networking
-        self.appReadyHandler = appReadyHandler
-        self.bannerQueue = bannerQueue
-        self.mainQueue = mainQueue
-        self.dogManagerStore = dogManagerStore
+        networking = dependencies.networking
+        appReadyHandler = dependencies.appReadyHandler
+        bannerQueue = dependencies.bannerQueue
+        mainQueue = dependencies.mainQueue
+        dogManagerStore = dependencies.dogManagerStore
         self.delayBeforeAttemptingToSyncAgain = delayBeforeAttemptingToSyncAgain
         super.init()
     }
 
     override convenience init() {
-        self.init(
-            networking: OfflineModeNetworkingLive(),
-            appReadyHandler: AppReadyManager.shared,
-            bannerQueue: PresentationManager.shared,
-            mainQueue: OfflineModeMainQueueScheduler(),
-            dogManagerStore: OfflineModeDogManagerStore()
-        )
+        self.init(dependencies: .live)
     }
     
     // MARK: - Computed Properties
@@ -216,7 +206,70 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     }
     
     // MARK: - Functions
-    
+
+    // MARK: Helpers
+
+    private enum DeletedObjectCategory: Int {
+        case dog
+        case reminder
+        case log
+        case trigger
+        case contact
+        case unknown
+    }
+
+    private func deletedObjectCategory(for object: OfflineModeDeletedObject) -> DeletedObjectCategory {
+        switch object {
+        case is OfflineModeDeletedDog:
+            return .dog
+        case is OfflineModeDeletedReminder:
+            return .reminder
+        case is OfflineModeDeletedLog:
+            return .log
+        case is OfflineModeDeletedTrigger:
+            return .trigger
+        case is OfflineModeDeletedDogContact:
+            return .contact
+        default:
+            return .unknown
+        }
+    }
+
+    private func shouldContinueSync(after status: ResponseStatusType) -> Bool {
+        guard status != .noResponse else {
+            noResponseForSync()
+            return false
+        }
+        return true
+    }
+
+    private func notifyDogManagerUpdate(using dogManager: DogManager? = nil) {
+        let sender = Sender(source: self, lastLocation: self)
+
+        if let dogManager {
+            delegate?.didUpdateDogManager(sender: sender, dogManager: dogManager)
+            return
+        }
+
+        guard let dogManager = dogManagerStore.dogManager else { return }
+        delegate?.didUpdateDogManager(sender: sender, dogManager: dogManager)
+    }
+
+    private func mergeSubManagers(from existingDog: Dog, into targetDog: Dog) {
+        if targetDog.reminderManager !== existingDog.reminderManager {
+            targetDog.reminderManager.addReminders(reminders: existingDog.reminderManager.dogReminders)
+        }
+        if targetDog.logManager !== existingDog.logManager {
+            targetDog.logManager.addLogs(logs: existingDog.logManager.dogLogs, invokeDogTriggers: false)
+        }
+        if targetDog.triggerManager !== existingDog.triggerManager {
+            targetDog.triggerManager.addTriggers(dogTriggers: existingDog.triggerManager.dogTriggers)
+        }
+        if targetDog.contactManager !== existingDog.contactManager {
+            targetDog.contactManager.addContacts(contacts: existingDog.contactManager.dogContacts)
+        }
+    }
+
     // MARK: Sync Queue Management
     
     enum OfflineModeGetNoResponseTypes {
@@ -250,33 +303,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         offlineModeDeletedObjects.append(object)
         
         offlineModeDeletedObjects.sort { objectOne, objectTwo in
-            // If both objects are the same type, compare by deletedDate
-            if type(of: objectOne) == type(of: objectTwo) {
-                return objectOne.deletedDate <= objectTwo.deletedDate
+            let categoryOne = deletedObjectCategory(for: objectOne)
+            let categoryTwo = deletedObjectCategory(for: objectTwo)
+
+            if categoryOne != categoryTwo {
+                return categoryOne.rawValue < categoryTwo.rawValue
             }
-            
-            // OfflineModeDeletedDog always comes first
-            if objectOne is OfflineModeDeletedDog { return true }
-            if objectTwo is OfflineModeDeletedDog { return false }
-            
-            // OfflineModeDeletedReminder comes next
-            if objectOne is OfflineModeDeletedReminder { return true }
-            if objectTwo is OfflineModeDeletedReminder { return false }
-            
-            // OfflineModeDeletedLog comes next
-            if objectOne is OfflineModeDeletedLog { return true }
-            if objectTwo is OfflineModeDeletedLog { return false }
-            
-            // OfflineModeDeletedTrigger comes next
-            if objectOne is OfflineModeDeletedTrigger { return true }
-            if objectTwo is OfflineModeDeletedTrigger { return false }
 
-            // OfflineModeDeletedDogContact comes next
-            if objectOne is OfflineModeDeletedDogContact { return true }
-            if objectTwo is OfflineModeDeletedDogContact { return false }
-
-            // Remaining case
-            return true
+            return objectOne.deletedDate <= objectTwo.deletedDate
         }
     }
     
@@ -284,7 +318,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     
     /// Invoke this function when there is an indication of lost connectivity to either the internet as a whole or the Hound server. OfflineModeManager will attempt to start syncing its data with the Hound server once connection is re-established.
     func startMonitoring() {
-        if mainQueue.isMainThread == false {
+        guard mainQueue.isMainThread else {
             mainQueue.async { [weak self] in
                 self?.startMonitoring()
             }
@@ -295,7 +329,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         guard isSyncInProgress == false else {
             return
         }
-        
+
         // Perform the isSyncNeeded check second as it is slightly resource intensive. If we can avert it by checking isSyncInProgress first, then that is good.
         guard isSyncNeeded == true else { return }
 
@@ -305,7 +339,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         }
 
         appReadyHandler.performWhenReady(requireActive: true) {
-            // async call & isSyncInProgress could hve changed value
+            // async call & isSyncInProgress could have changed value
             guard self.isSyncInProgress == false else {
                 return
             }
@@ -327,8 +361,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     /// Helper function for sync. Attempts to sync getUser. Invokes sync or noResponseForSync depending upon its result when it completes.
     private func helperSyncGetUser() {
         networking.getUser { responseStatus, _ in
-            guard responseStatus != .noResponse else {
-                self.noResponseForSync()
+            guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
             // If we got a response for this request, set this flag to false as we no longer need to perform the request. If the request failed, then we ignore it as it will most likely fail again.
@@ -342,8 +375,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     /// Helper function for sync. Attempts to sync updateUser. Invokes sync or noResponseForSync depending upon its result when it completes.
     private func helperSyncUpdateUser() {
         networking.updateUser(body: UserConfiguration.createBody(addingOntoBody: [:])) { responseStatus, _ in
-            guard responseStatus != .noResponse else {
-                self.noResponseForSync()
+            guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
             // If we got a response for this request, set this flag to false as we no longer need to perform the request. If the request failed, then we ignore it as it will most likely fail again.
@@ -357,8 +389,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     /// Helper function for sync. Attempts to sync getFamily. Invokes sync or noResponseForSync depending upon its result when it completes.
     private func helperSyncGetFamily() {
         networking.getFamily { responseStatus, _ in
-            guard responseStatus != .noResponse else {
-                self.noResponseForSync()
+            guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
             // If we got a response for this request, set this flag to false as we no longer need to perform the request. If the request failed, then we ignore it as it will most likely fail again.
@@ -379,15 +410,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         }
         
         networking.getDogManager(dogManager: globalDogManager) { fetchedDogManager, responseStatus, _ in
-            guard responseStatus != .noResponse else {
-                self.noResponseForSync()
+            guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
             // If we got a response for this request, set this flag to false as we no longer need to perform the request. If the request failed, then we ignore it as it will most likely fail again.
             self.shouldGetDogManager = false
             
             if let fetchedDogManager = fetchedDogManager {
-                self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: fetchedDogManager)
+                self.notifyDogManagerUpdate(using: fetchedDogManager)
             }
             
             self.syncNextObject()
@@ -409,8 +439,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         // Attempt to cast offlineModeDeletedObject as the three possible different objects. If the cast is successful, then try to sync that object
         if let deletedDog = offlineModeDeletedObject as? OfflineModeDeletedDog {
             networking.deleteDog(dogUUID: deletedDog.dogUUID) { responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
                 
@@ -438,7 +467,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 // If the dog got added back into the dogManager, remove it again and then push the change to everything else
                 if let globalDogManager = dogManagerStore.dogManager,
                    globalDogManager.removeDog(dogUUID: deletedDog.dogUUID) == true {
-                    self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
+                    self.notifyDogManagerUpdate(using: globalDogManager)
                 }
                 
                 self.syncNextObject()
@@ -457,8 +486,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             }
 
             networking.deleteReminders(dogUUID: dogUUID, reminderUUIDs: reminderUUIDs) { responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
                 
@@ -476,7 +504,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                         didUpdate = true
                     }
                     if didUpdate {
-                        self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
+                        self.notifyDogManagerUpdate(using: globalDogManager)
                     }
                 }
                 
@@ -496,8 +524,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             }
 
             networking.deleteLogs(dogUUID: dogUUID, logUUIDs: logUUIDs) { responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
                 
@@ -515,7 +542,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                         didUpdate = true
                     }
                     if didUpdate {
-                        self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
+                        self.notifyDogManagerUpdate(using: globalDogManager)
                     }
                 }
                 
@@ -535,8 +562,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             }
 
             networking.deleteTriggers(dogUUID: dogUUID, triggerUUIDs: triggerUUIDs) { responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
                 
@@ -554,7 +580,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                         didUpdate = true
                     }
                     if didUpdate {
-                        self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
+                        self.notifyDogManagerUpdate(using: globalDogManager)
                     }
                 }
                 
@@ -574,8 +600,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             }
 
             networking.deleteContacts(dogUUID: dogUUID, contactUUIDs: contactUUIDs) { responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
 
@@ -593,7 +618,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                         didUpdate = true
                     }
                     if didUpdate {
-                        self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
+                        self.notifyDogManagerUpdate(using: globalDogManager)
                     }
                 }
 
@@ -626,8 +651,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         
         guard syncNeededDog.dogId != nil else {
             networking.createDog(dog: syncNeededDog) { createdDog, responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
 
@@ -639,24 +663,10 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     // these sub-objects back into the dog returned from the server before the
                     // global dog manager is updated.
                     if let existingDog = globalDogManager.findDog(dogUUID: createdDog.dogUUID) {
-                        if createdDog.reminderManager !== existingDog.reminderManager {
-                            createdDog.reminderManager.addReminders(reminders: existingDog.reminderManager.dogReminders)
-                        }
-                        if createdDog.logManager !== existingDog.logManager {
-                            createdDog.logManager.addLogs(logs: existingDog.logManager.dogLogs, invokeDogTriggers: false)
-                        }
-                        if createdDog.triggerManager !== existingDog.triggerManager {
-                            createdDog.triggerManager.addTriggers(dogTriggers: existingDog.triggerManager.dogTriggers)
-                        }
-                        if createdDog.contactManager !== existingDog.contactManager {
-                            createdDog.contactManager.addContacts(contacts: existingDog.contactManager.dogContacts)
-                        }
+                        self.mergeSubManagers(from: existingDog, into: createdDog)
                     }
                     globalDogManager.addDog(dog: createdDog)
-                    self.delegate?.didUpdateDogManager(
-                        sender: Sender(source: self, lastLocation: self),
-                        dogManager: globalDogManager
-                    )
+                    self.notifyDogManagerUpdate(using: globalDogManager)
                 }
                 
                 self.helperSyncDogs(syncNeededDogs: syncNeededDogs)
@@ -665,8 +675,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         }
         
         networking.updateDog(dog: syncNeededDog) { updatedDog, responseStatus, _ in
-            guard responseStatus != .noResponse else {
-                self.noResponseForSync()
+            guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
             if responseStatus == .successResponse,
@@ -677,24 +686,10 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 // these sub-objects back into the dog returned from the server before the
                 // global dog manager is updated.
                 if let existingDog = globalDogManager.findDog(dogUUID: updatedDog.dogUUID) {
-                    if updatedDog.reminderManager !== existingDog.reminderManager {
-                        updatedDog.reminderManager.addReminders(reminders: existingDog.reminderManager.dogReminders)
-                    }
-                    if updatedDog.logManager !== existingDog.logManager {
-                        updatedDog.logManager.addLogs(logs: existingDog.logManager.dogLogs, invokeDogTriggers: false)
-                    }
-                    if updatedDog.triggerManager !== existingDog.triggerManager {
-                        updatedDog.triggerManager.addTriggers(dogTriggers: existingDog.triggerManager.dogTriggers)
-                    }
-                    if updatedDog.contactManager !== existingDog.contactManager {
-                        updatedDog.contactManager.addContacts(contacts: existingDog.contactManager.dogContacts)
-                    }
+                    self.mergeSubManagers(from: existingDog, into: updatedDog)
                 }
                 globalDogManager.addDog(dog: updatedDog)
-                self.delegate?.didUpdateDogManager(
-                    sender: Sender(source: self, lastLocation: self),
-                    dogManager: globalDogManager
-                )
+                self.notifyDogManagerUpdate(using: globalDogManager)
             }
             self.helperSyncDogs(syncNeededDogs: syncNeededDogs)
         }
@@ -714,18 +709,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         
         guard remindersToCreate.isEmpty else {
             networking.createReminders(dogUUID: dogUUID, reminders: remindersToCreate) { createdReminders, responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
                 if responseStatus == .successResponse,
                    let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.reminderManager.addReminders(reminders: createdReminders)
-                    self.delegate?.didUpdateDogManager(
-                        sender: Sender(source: self, lastLocation: self),
-                        dogManager: globalDogManager
-                    )
+                    self.notifyDogManagerUpdate(using: globalDogManager)
                 }
                 
                 let createdReminderUUIDs = remindersToCreate.compactMap { $0.reminderUUID }
@@ -738,8 +729,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         
         guard remindersToUpdate.isEmpty else {
             networking.updateReminders(dogUUID: dogUUID, reminders: remindersToUpdate) { updatedReminders, responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
 
@@ -747,10 +737,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                    let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.reminderManager.addReminders(reminders: updatedReminders)
-                    self.delegate?.didUpdateDogManager(
-                        sender: Sender(source: self, lastLocation: self),
-                        dogManager: globalDogManager
-                    )
+                    self.notifyDogManagerUpdate(using: globalDogManager)
                 }
                 
                 self.helperSyncReminders(syncNeededReminders: [])
@@ -775,18 +762,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         
         guard logsToCreate.isEmpty else {
             networking.createLogs(dogUUID: dogUUID, logs: logsToCreate) { createdLogs, responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
                 if responseStatus == .successResponse,
                    let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.logManager.addLogs(logs: createdLogs, invokeDogTriggers: false)
-                    self.delegate?.didUpdateDogManager(
-                        sender: Sender(source: self, lastLocation: self),
-                        dogManager: globalDogManager
-                    )
+                    self.notifyDogManagerUpdate(using: globalDogManager)
                 }
                 
                 let createdLogUUIDs = logsToCreate.compactMap { $0.logUUID }
@@ -799,18 +782,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         
         guard logsToUpdate.isEmpty else {
             networking.updateLogs(dogUUID: dogUUID, logs: logsToUpdate) { updatedLogs, responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
                 if responseStatus == .successResponse,
                    let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.logManager.addLogs(logs: updatedLogs, invokeDogTriggers: false)
-                    self.delegate?.didUpdateDogManager(
-                        sender: Sender(source: self, lastLocation: self),
-                        dogManager: globalDogManager
-                    )
+                    self.notifyDogManagerUpdate(using: globalDogManager)
                 }
                 
                 self.helperSyncLogs(syncNeededLogs: [])
@@ -835,18 +814,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         
         guard triggersToCreate.isEmpty else {
             networking.createTriggers(dogUUID: dogUUID, triggers: triggersToCreate) { createdTriggers, responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
                 if responseStatus == .successResponse,
                    let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.triggerManager.addTriggers(dogTriggers: createdTriggers)
-                    self.delegate?.didUpdateDogManager(
-                        sender: Sender(source: self, lastLocation: self),
-                        dogManager: globalDogManager
-                    )
+                    self.notifyDogManagerUpdate(using: globalDogManager)
                 }
                 
                 let createdTriggerUUIDs = triggersToCreate.compactMap { $0.triggerUUID }
@@ -859,18 +834,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         
         guard triggersToUpdate.isEmpty else {
             networking.updateTriggers(dogUUID: dogUUID, triggers: triggersToUpdate) { updatedTriggers, responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
                 if responseStatus == .successResponse,
                    let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.triggerManager.addTriggers(dogTriggers: updatedTriggers)
-                    self.delegate?.didUpdateDogManager(
-                        sender: Sender(source: self, lastLocation: self),
-                        dogManager: globalDogManager
-                    )
+                    self.notifyDogManagerUpdate(using: globalDogManager)
                 }
                 
                 self.helperSyncTriggers(syncNeededTriggers: [])
@@ -895,18 +866,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
 
         guard contactsToCreate.isEmpty else {
             networking.createContacts(dogUUID: dogUUID, contacts: contactsToCreate) { createdContacts, responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
                 if responseStatus == .successResponse,
                    let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.contactManager.addContacts(contacts: createdContacts)
-                    self.delegate?.didUpdateDogManager(
-                        sender: Sender(source: self, lastLocation: self),
-                        dogManager: globalDogManager
-                    )
+                    self.notifyDogManagerUpdate(using: globalDogManager)
                 }
 
                 let createdContactUUIDs = contactsToCreate.compactMap { $0.contactUUID }
@@ -919,18 +886,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
 
         guard contactsToUpdate.isEmpty else {
             networking.updateContacts(dogUUID: dogUUID, contacts: contactsToUpdate) { updatedContacts, responseStatus, _ in
-                guard responseStatus != .noResponse else {
-                    self.noResponseForSync()
+                guard self.shouldContinueSync(after: responseStatus) else {
                     return
                 }
                 if responseStatus == .successResponse,
                    let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.contactManager.addContacts(contacts: updatedContacts)
-                    self.delegate?.didUpdateDogManager(
-                        sender: Sender(source: self, lastLocation: self),
-                        dogManager: globalDogManager
-                    )
+                    self.notifyDogManagerUpdate(using: globalDogManager)
                 }
 
                 self.helperSyncContacts(syncNeededContacts: [])
@@ -1068,9 +1031,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         }
         
         // We have finished syncing everything. Push an update to the MainTabBarVC with the update dogManager
-        if let globalDogManager = dogManagerStore.dogManager {
-            delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
-        }
+        notifyDogManagerUpdate()
         
         isSyncInProgress = false
     }
