@@ -40,7 +40,7 @@ struct HoundLiveActivity: Widget {
                     .padding(.horizontal, Constant.Constraint.Spacing.contentIntraHori)
                 }
             } compactLeading: {
-                LiveActivityPawView(dimension: ConstantLocal.compactPawDimension)
+                LiveActivityPawView(dimension: ConstantLocal.minimalCompactPawSide)
             } compactTrailing: {
                 // Compact: standard timer (unpadded), monospaced to reduce jitter
                 Text(context.state.startDate, style: .timer)
@@ -48,7 +48,7 @@ struct HoundLiveActivity: Widget {
                     .foregroundColor(.white)
                     .lineLimit(1)
             } minimal: {
-                LiveActivityPawView(dimension: ConstantLocal.compactPawDimension)
+                LiveActivityPawView(dimension: ConstantLocal.minimalCompactPawSide)
             }
             // Same behavior in the Island: background opens Live Activity
             .widgetURL(Constant.Link.openLiveActivity)
@@ -67,13 +67,20 @@ private struct ActivityStylingModifier: ViewModifier {
 
 @available(iOS 16.2, *)
 private enum ConstantLocal {
-    static let pawImageName = "whitePaw"
+    static let pawImageName = "downscaledWhitePaw"
     static let pawFallbackSymbolName = "pawprint.fill"
-    static let primaryPawDimension: CGFloat = Constant.Visual.Font.primaryHeaderLabel.pointSize
-    static let compactPawDimension: CGFloat = Constant.Visual.Font.primaryRegularLabel.pointSize
+
+    // HIG minimal/compact height: ~36.67 pt (exact @3x = 110 px).
+    static let minimalCompactPawSide: CGFloat = 36.67
+
+    // If you want a larger paw in expanded, you can adjust this separately.
+    static let primaryPawDimension: CGFloat = minimalCompactPawSide
+
     static let timerMeasurementString = "00:00:00"
     static let primaryTimerWidth: CGFloat = calculateTimerWidth(font: Constant.Visual.Font.secondaryHeaderLabel)
     static let emphasizedTimerWidth: CGFloat = calculateTimerWidth(font: Constant.Visual.Font.emphasizedPrimaryRegularLabel)
+
+    // Use a marker class to reliably resolve the widget extension bundle.
     static let widgetBundle: Bundle = Bundle(for: LiveActivityBundleMarker.self)
 
     private static func calculateTimerWidth(font: UIFont) -> CGFloat {
@@ -98,15 +105,17 @@ private struct LiveActivityPawView: View {
         pawView
             .frame(width: dimension, height: dimension)
             .accessibilityHidden(true)
+            .allowsHitTesting(false) // ensure taps fall through to container .widgetURL
     }
 
     @ViewBuilder
     private var pawView: some View {
         if let uiImage = pawUIImage {
             Image(uiImage: uiImage)
-                .renderingMode(.original)
+                .renderingMode(.template)            // use template so we can tint
                 .resizable()
                 .aspectRatio(contentMode: .fit)
+                .foregroundColor(.white)             // consistent white in all modes
         }
         else {
             Image(systemName: ConstantLocal.pawFallbackSymbolName)
@@ -118,11 +127,8 @@ private struct LiveActivityPawView: View {
     }
 
     private var pawUIImage: UIImage? {
-        UIImage(
-            named: ConstantLocal.pawImageName,
-            in: ConstantLocal.widgetBundle,
-            with: nil
-        )
+        // Prefer the widget extension’s bundle; fall back to the app bundle if duplicated.
+        UIImage(named: ConstantLocal.pawImageName, in: ConstantLocal.widgetBundle, with: nil)
         ?? UIImage(named: ConstantLocal.pawImageName)
     }
 }
@@ -170,7 +176,7 @@ private struct LiveActivityRow: View {
 
             // Leading tappable area (routes to parent .widgetURL)
             HStack(alignment: .center, spacing: Constant.Constraint.Spacing.contentIntraHori) {
-                LiveActivityPawView()
+                LiveActivityPawView(dimension: ConstantLocal.primaryPawDimension)
 
                 VStack(alignment: .leading, spacing: Constant.Constraint.Spacing.contentTightIntraVert) {
                     Text(logName)

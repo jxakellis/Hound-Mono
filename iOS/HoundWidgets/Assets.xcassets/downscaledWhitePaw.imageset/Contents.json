@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "whitePaw.png",
+      "filename" : "downscaledWhitePaw36x36.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "whitePaw 1.png",
+      "filename" : "downscaledWhitePaw74x74.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "whitePaw 2.png",
+      "filename" : "downscaledWhitePaw110x110.png",
       "idiom" : "universal",
       "scale" : "3x"
     }
@@ -21,6 +21,6 @@
     "version" : 1
   },
   "properties" : {
-    "template-rendering-intent" : "original"
+    "template-rendering-intent" : "template"
   }
 }
