@@ -10,6 +10,7 @@
 import UIKit
 import XCTest
 
+// TODO BUG 'MainQueueDispatching' is ambiguous for type lookup in this context
 private final class MainQueueDispatcherStub: MainQueueDispatching {
     struct ScheduledTask {
         let delay: TimeInterval
@@ -53,6 +54,7 @@ private final class PresentationStackStub: PresentationStacking {
 
 private final class TestPresentationController: UIPresentationController {
     func simulateDismissal() {
+        // TODO BUG Value of optional type '((UIPresentationController) -> Void)?' must be unwrapped to a value of type '(UIPresentationController) -> Void'
         delegate?.presentationControllerDidDismiss(self)
     }
 }

@@ -74,6 +74,7 @@ private final class NotificationPermissionPromptStub: NotificationPermissionProm
     }
 }
 
+// TODO BUG 'MainQueueDispatching' is ambiguous for type lookup in this context
 private final class MainQueueDispatcherStub: MainQueueDispatching {
     private(set) var enqueuedWork: [() -> Void] = []
     var executesImmediately: Bool
@@ -280,6 +281,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
             mainQueue: mainQueue,
             settingsNotifier: notifier
         )
+        // TODO BUG 'nil' requires a contextual type
         
         manager.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: true, completionHandler: nil)
         
