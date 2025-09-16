@@ -20,6 +20,7 @@ LOGSCREATEDOG INFO BUBBLE
 REMINDERSINTRODUCTIONVC NEW TEXT
 HOUND ALERT CONTROLLER ANIMATION
 GLOBAL TYPES DEFAULT ARRAY VALUES AND CACHING
+DEV TOOLS WARNING
 
 # TEST
 
@@ -32,7 +33,6 @@ GLOBAL TYPES DEFAULT ARRAY VALUES AND CACHING
     - change time zone a few times
         - go to the page and select the NOW/5 MIN AGO/ETC
         - see if it displays right
-    - hide and show fields work properly (redid logic)
 - NEW ERROR CONSTANT FILE
     - make sure errors are still parsed correctly from backend
 - OFFLINE MODE MANAGER

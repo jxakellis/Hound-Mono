@@ -45,6 +45,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
     private var dogManager: DogManager = .init()
 
     private let devToolsCode = "dev"
+    private let devToolsWarningMessage = "Do NOT use Hound's Development Tools unless you are debugging Hound. These tools can change or delete data and may cause the app to misbehave."
 
     private lazy var secretTapGesture: UITapGestureRecognizer = {
         let gesture = UITapGestureRecognizer(target: self, action: #selector(promptForDevTools))
@@ -82,7 +83,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         }
         
         var codeTextField: HoundTextField?
-        let alert = HoundAlertController(title: "Dev Tools", message: nil)
+        let alert = HoundAlertController(title: "Dev Tools", message: devToolsWarningMessage)
         alert.addTextField { textField in
             textField.placeholder = "Enter code..."
             textField.autocapitalizationType = .none

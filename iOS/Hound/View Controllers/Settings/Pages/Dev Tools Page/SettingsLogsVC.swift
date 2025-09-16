@@ -11,13 +11,15 @@ import UIKit
 
 final class SettingsLogsVC: HoundViewController {
     // MARK: - Elements
-
+    
     private let pageHeaderView: HoundPageSheetHeaderView = {
         let view = HoundPageSheetHeaderView()
         view.pageHeaderLabel.text = "Logs"
+        view.isDescriptionEnabled = true
+        view.pageDescriptionLabel.text = "Do NOT use Hound's Development Tools unless you are debugging Hound. These actions overwrite local data and can create unstable states."
         return view
     }()
-
+    
     private let logsTextView: HoundTextView = {
         let textView = HoundTextView()
         textView.isEditable = false
@@ -27,55 +29,55 @@ final class SettingsLogsVC: HoundViewController {
         textView.applyStyle(.borderThinGray)
         return textView
     }()
-
+    
     // MARK: - Main
-
+    
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
         modalPresentationStyle = .pageSheet
     }
-
+    
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("NIB/Storyboard is not supported")
     }
-
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
         logsTextView.text = HoundLogger.logs.joined(separator: "\n")
         NotificationCenter.default.addObserver(self, selector: #selector(didAddLog(_:)), name: .didAddHoundLog, object: nil)
     }
-
+    
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
-
+    
     @objc private func didAddLog(_: Notification) {
         logsTextView.text = HoundLogger.logs.joined(separator: "\n")
     }
-
+    
     // MARK: - Setup Elements
-
+    
     override func setupGeneratedViews() {
         view.backgroundColor = UIColor.systemBackground
         super.setupGeneratedViews()
     }
-
+    
     override func addSubViews() {
         super.addSubViews()
         view.addSubview(pageHeaderView)
         view.addSubview(logsTextView)
     }
-
+    
     override func setupConstraints() {
         super.setupConstraints()
-
+        
         pageHeaderView.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges)
         }
-
+        
         logsTextView.snp.makeConstraints { make in
             make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
