@@ -53,6 +53,8 @@ enum LogsAddLogDropDownTypes: HoundDropDownType {
     }
 }
 
+// TODO BUG if you hit stop timer from within this view, it still opens another create log menu ontop of this one
+
 final class LogsAddLogManagerView: HoundView,
                                    UIGestureRecognizerDelegate,
                                    UITextFieldDelegate,

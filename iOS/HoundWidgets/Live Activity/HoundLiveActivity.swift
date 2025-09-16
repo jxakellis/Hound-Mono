@@ -28,28 +28,31 @@ struct HoundLiveActivity: Widget {
             .padding()
             .modifier(ActivityStylingModifier())
         } dynamicIsland: { context in
-            // TODO dynamicIsland needs work. the hound paw is too big and gets cut off. I can't see the dogName or start date. I can see the timer but no end button. its really with but with like no content
-            // ===== Dynamic Island =====
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
-                    LiveActivityRow(
+                    LiveActivityIslandRow(
                         logName: context.attributes.logName,
-                        startDate: context.state.startDate,
-                        timerFont: Constant.Visual.Font.emphasizedPrimaryRegularLabel,
-                        timerWidth: ConstantLocal.emphasizedTimerWidth
+                        startDate: context.state.startDate
                     )
                     .padding(.horizontal, Constant.Constraint.Spacing.contentIntraHori)
                 }
             } compactLeading: {
-                LiveActivityPawView(dimension: ConstantLocal.minimalCompactPawSide)
+                LiveActivityIslandLogNameView(
+                    logName: context.attributes.logName,
+                    font: ConstantLocal.islandCompactLogNameFont
+                )
+                .frame(maxWidth: .infinity, alignment: .leading)
             } compactTrailing: {
-                // Compact: standard timer (unpadded), monospaced to reduce jitter
-                Text(context.state.startDate, style: .timer)
-                    .monospacedDigit()
-                    .foregroundColor(.white)
-                    .lineLimit(1)
+                LiveActivityDurationView(
+                    startDate: context.state.startDate,
+                    font: ConstantLocal.islandCompactTimerFont,
+                    width: ConstantLocal.islandCompactTimerWidth
+                )
             } minimal: {
-                LiveActivityPawView(dimension: ConstantLocal.minimalCompactPawSide)
+                LiveActivityDurationView(
+                    startDate: context.state.startDate,
+                    font: ConstantLocal.islandMinimalTimerFont
+                )
             }
             // Same behavior in the Island: background opens Live Activity
             .widgetURL(Constant.Link.openLiveActivity)
@@ -74,12 +77,17 @@ private enum ConstantLocal {
     // HIG minimal/compact height: ~36.67 pt (exact @3x = 110 px).
     static let minimalCompactPawSide: CGFloat = 36.67
 
-    // If you want a larger paw in expanded, you can adjust this separately.
     static let primaryPawDimension: CGFloat = minimalCompactPawSide
+
+    static let islandExpandedLogNameFont = Constant.Visual.Font.emphasizedSecondaryHeaderLabel
+    static let islandCompactLogNameFont = Constant.Visual.Font.emphasizedTertiaryRegularLabel
 
     static let timerMeasurementString = "00:00:00"
     static let primaryTimerWidth: CGFloat = calculateTimerWidth(font: Constant.Visual.Font.secondaryHeaderLabel)
     static let emphasizedTimerWidth: CGFloat = calculateTimerWidth(font: Constant.Visual.Font.emphasizedPrimaryRegularLabel)
+    static let islandCompactTimerFont = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+    static let islandCompactTimerWidth: CGFloat = calculateTimerWidth(font: islandCompactTimerFont)
+    static let islandMinimalTimerFont = Constant.Visual.Font.emphasizedTertiaryRegularLabel
 
     // Use a marker class to reliably resolve the widget extension bundle.
     static let widgetBundle: Bundle = Bundle(for: LiveActivityBundleMarker.self)
@@ -135,10 +143,35 @@ private struct LiveActivityPawView: View {
 }
 
 @available(iOS 16.2, *)
+private struct LiveActivityIslandLogNameView: View {
+    let logName: String
+    let font: UIFont
+
+    init(logName: String, font: UIFont = ConstantLocal.islandExpandedLogNameFont) {
+        self.logName = logName
+        self.font = font
+    }
+
+    var body: some View {
+        Text(logName)
+            .font(Font(font))
+            .foregroundColor(.white)
+            .lineLimit(1)
+            .truncationMode(.tail)
+    }
+}
+
+@available(iOS 16.2, *)
 private struct LiveActivityDurationView: View {
     let startDate: Date
     let font: UIFont
-    let width: CGFloat
+    let width: CGFloat?
+
+    init(startDate: Date, font: UIFont, width: CGFloat? = nil) {
+        self.startDate = startDate
+        self.font = font
+        self.width = width
+    }
 
     var body: some View {
         Text(startDate, style: .timer)
@@ -149,6 +182,28 @@ private struct LiveActivityDurationView: View {
             .multilineTextAlignment(.trailing)
             .frame(width: width, alignment: .trailing)
             .contentTransition(.numericText())
+    }
+}
+
+@available(iOS 16.2, *)
+private struct LiveActivityIslandRow: View {
+    let logName: String
+    let startDate: Date
+
+    var body: some View {
+        HStack(alignment: .center, spacing: Constant.Constraint.Spacing.contentIntraHori) {
+            LiveActivityIslandLogNameView(logName: logName)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            LiveActivityDurationView(
+                startDate: startDate,
+                font: Constant.Visual.Font.emphasizedPrimaryRegularLabel,
+                width: ConstantLocal.emphasizedTimerWidth
+            )
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityAddTraits(.isButton)
     }
 }
 
