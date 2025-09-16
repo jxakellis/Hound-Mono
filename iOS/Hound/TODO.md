@@ -29,7 +29,6 @@ BUNCH OF NEW TESTS
 - LIVE ACTIVITIES
     - time zones (they start to act funky, but thats maybe only on the simulator device and not real)
     - see if dynamic island works right
-- LOGSADDLOGVC
 
 - OFFLINE MODE MANAGER
     1. save some information offline
