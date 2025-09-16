@@ -21,20 +21,18 @@ REMINDERSINTRODUCTIONVC NEW TEXT
 HOUND ALERT CONTROLLER ANIMATION
 GLOBAL TYPES DEFAULT ARRAY VALUES AND CACHING
 DEV TOOLS WARNING
+NEW ERROR CONSTANT PARSING
 
 # TEST
 
 - LIVE ACTIVITIES
-    - inside and outside app
-        - regular stuff
     - time zones (they start to act funky, but thats maybe only on the simulator device and not real)
     - if Hound is killed, does the live activity stop? and if it doesn't, does that mean we need to persist the live activity information for when app is launched again?
+    - see if dynamic island works right
 - LOGSADDLOGVC
     - change time zone a few times
         - go to the page and select the NOW/5 MIN AGO/ETC
         - see if it displays right
-- NEW ERROR CONSTANT FILE
-    - make sure errors are still parsed correctly from backend
 - OFFLINE MODE MANAGER
     1. save some information offline
     2. terminate app
