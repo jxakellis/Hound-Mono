@@ -224,6 +224,7 @@
 		A2B80F542E7944A4001B72BD /* NotificationPermissionManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F532E79449E001B72BD /* NotificationPermissionManagerTests.swift */; };
 		A2B9DAED262B2E0A00A47D57 /* LogsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B9DAEC262B2E0A00A47D57 /* LogsVC.swift */; };
 		A2B9DAF1262B2F2D00A47D57 /* LogsTableVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B9DAF0262B2F2D00A47D57 /* LogsTableVC.swift */; };
+		A2BA2B1F2E794F25007E342C /* CodexTestPrompt.md in Resources */ = {isa = PBXBuildFile; fileRef = A2BA2B1E2E794F1B007E342C /* CodexTestPrompt.md */; };
 		A2BAA06C27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */; };
 		A2BAA06E27D6ED720041F3C5 /* UserInformation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06D27D6ED720041F3C5 /* UserInformation.swift */; };
 		A2BAA07027D6ED8B0041F3C5 /* UserConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06F27D6ED8B0041F3C5 /* UserConfiguration.swift */; };
@@ -570,6 +571,7 @@
 		A2B80F532E79449E001B72BD /* NotificationPermissionManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermissionManagerTests.swift; sourceTree = "<group>"; };
 		A2B9DAEC262B2E0A00A47D57 /* LogsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsVC.swift; sourceTree = "<group>"; };
 		A2B9DAF0262B2F2D00A47D57 /* LogsTableVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsTableVC.swift; sourceTree = "<group>"; };
+		A2BA2B1E2E794F1B007E342C /* CodexTestPrompt.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CodexTestPrompt.md; sourceTree = "<group>"; };
 		A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerLoginIntroductionVC.swift; sourceTree = "<group>"; };
 		A2BAA06D27D6ED720041F3C5 /* UserInformation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserInformation.swift; sourceTree = "<group>"; };
 		A2BAA06F27D6ED8B0041F3C5 /* UserConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserConfiguration.swift; sourceTree = "<group>"; };
@@ -744,6 +746,7 @@
 		A20EEB132E35C74200958592 /* HoundTests */ = {
 			isa = PBXGroup;
 			children = (
+				A2BA2B1E2E794F1B007E342C /* CodexTestPrompt.md */,
 				A2EFABCA2E36A1CA006AC481 /* SanityTest.swift */,
 				A2EFABD62E36B403006AC481 /* TestHelper.swift */,
 				A2B80F1F2E791A87001B72BD /* Classes */,
@@ -1755,6 +1758,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A2BA2B1F2E794F25007E342C /* CodexTestPrompt.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

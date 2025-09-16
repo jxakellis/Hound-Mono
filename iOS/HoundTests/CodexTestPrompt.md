@@ -1,0 +1,21 @@
+
+# CODEX
+
+# REVIEW FOR TEST
+
+Your task:
+- Review, fix, and improve the following class: xxx
+- You need to ensure that all the existing test cases written correctly
+- You need to ensure that all the existing test cases tests for valid things
+- You need to ensure that all the test cases test and catch the edge cases
+- You need to add test cases to check more scenarios if important ones are missing
+- You need to verify the underlying class / enum / data strucutre / etc. that the test are actually testing. For reference, in order to add these tests files, i had to rework the underlying files to make them more testable. this could have broken stuff. review all of the underlying code to make sure it is good and well. If it isn't or there are logical shortfalls, fix them
+- find any BUGs (normally labeled with a specific // BUG comment) and fix them
+
+HERE IS THE ORIGINAL PROMPT. USE THIS AS CONTEXT FOR WHAT YOUR GOAL IS TO ACHIEVE
+- Hound's frontend swift code lacks tests for a lot of intrastructure and the infrastructure itself isn't very testable'
+- Write isolated tests and decoupled tests
+- This means that the given component needs to be able to be tested on its own in an isolated way (for example, in offline mode amanger, we hook into the api calls, networking, etc... to make it NOOP so we can purely test offline mode manager itself and nothing else)
+- This means you need to not only write isolated tests, but also possible change existing code and split it up into different parts so that the underlying class or code can actually be tested (plenty of code is tightly coupled and unable to be tested at all)
+
+ANY CODE YOUR WRITE MUST FOLLOW STANDARD HOUND CODE CONVENTIONS. THIS MEANS YOU MUST WRITE CODE IN HOUNDS STYLE, TONE, AND FORMATTING. IF YOU ADD COMMENTS, THEY SHOULD BE EITHER TO EXPLAIN NICHE/CONFUSING CONCEPTS TO ADD GENUINE VALUE (NO SURFACE LEVEL COMMENTS THAT ARENT HELPFUL TO A DEVELOPER) OR FOLLOW STANDARD HOUND STYLE CONVETION (E.G. IN SWIFT CODE THERE ARE STANDARD MARKs TO USE). DONT USE MAGIC NUMBERS, USE CONSTANTS. REMEMBER, LOOK AT OTHER HOUND FILES IN ORDER TO FOLLOW STANDARD CONVENTIONS.
