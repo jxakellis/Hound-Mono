@@ -1,7 +1,7 @@
 
 # CODEX
 
-# REVIEW FOR TEST
+## REVIEW FOR EXISTING TESTS
 
 Your task:
 - Review, fix, and improve the following class: xxx
@@ -19,3 +19,15 @@ HERE IS THE ORIGINAL PROMPT. USE THIS AS CONTEXT FOR WHAT YOUR GOAL IS TO ACHIEV
 - This means you need to not only write isolated tests, but also possible change existing code and split it up into different parts so that the underlying class or code can actually be tested (plenty of code is tightly coupled and unable to be tested at all)
 
 ANY CODE YOUR WRITE MUST FOLLOW STANDARD HOUND CODE CONVENTIONS. THIS MEANS YOU MUST WRITE CODE IN HOUNDS STYLE, TONE, AND FORMATTING. IF YOU ADD COMMENTS, THEY SHOULD BE EITHER TO EXPLAIN NICHE/CONFUSING CONCEPTS TO ADD GENUINE VALUE (NO SURFACE LEVEL COMMENTS THAT ARENT HELPFUL TO A DEVELOPER) OR FOLLOW STANDARD HOUND STYLE CONVETION (E.G. IN SWIFT CODE THERE ARE STANDARD MARKs TO USE). DONT USE MAGIC NUMBERS, USE CONSTANTS. REMEMBER, LOOK AT OTHER HOUND FILES IN ORDER TO FOLLOW STANDARD CONVENTIONS.
+
+
+## WRITE NEW TESTS
+
+Your task:
+- Hound’s frontend Swift code currently lacks automated tests for much of its critical infrastructure. At the moment, many components are only validated through manual testing, which is insufficient. We need deterministic, automated test coverage.
+- Identify areas of the codebase that implement critical functionality, especially those prone to edge cases or logical errors
+- Write isolated, decoupled tests for these components. Each test should validate a single class/manager/extension/component in isolation. For example, in OfflineModeManager, network calls are mocked as NOOP so the manager can be tested independently of external systems.
+- Refactor existing code when necessary to enable proper testability. Some code may be tightly coupled and will need to be split into smaller, testable units.
+- Focus in-depth on one component at a time rather than spreading effort thinly across the codebase. The goal is to ensure correctness and resilience for each chosen area before moving on.
+
+DO ALL OF THESE TASKS. ANY CODE YOUR WRITE MUST FOLLOW STANDARD HOUND CODE CONVENTIONS. THIS MEANS YOU MUST WRITE CODE IN HOUNDS STYLE, TONE, AND FORMATTING. IF YOU ADD COMMENTS, THEY SHOULD BE EITHER TO EXPLAIN NICHE/CONFUSING CONCEPTS TO ADD GENUINE VALUE (NO SURFACE LEVEL COMMENTS THAT ARENT HELPFUL TO A DEVELOPER) OR FOLLOW STANDARD HOUND STYLE CONVETION (E.G. IN SWIFT CODE THERE ARE STANDARD MARKs TO USE). DONT USE MAGIC NUMBERS, USE CONSTANTS. REMEMBER, LOOK AT OTHER HOUND FILES IN ORDER TO FOLLOW STANDARD CONVENTIONS.
