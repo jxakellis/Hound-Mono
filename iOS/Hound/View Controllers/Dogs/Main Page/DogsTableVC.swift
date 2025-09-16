@@ -189,9 +189,14 @@ final class DogsTableVC: HoundTableViewController {
         guard tableView.cellForRow(at: indexPath) is DogTVC else { return }
         
         DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
-            guard let self = self,
-                  let cell = self.tableView.cellForRow(at: indexPath) as? DogTVC
-            else { return }
+            guard let self = self else { return }
+            guard MainTabBarController.isDisplayingTab(.reminders) else { return }
+            guard self.viewIfLoaded?.window != nil else { return }
+            guard self.dogManager.dogs.isEmpty == false else { return }
+            guard self.dogManager.dogs.allSatisfy({ $0.hasInfo == false }) else { return }
+            guard let firstDog = self.dogManager.dogs.first else { return }
+            guard Date().timeIntervalSince(firstDog.dogCreated) > Self.dogInfoBubbleGracePeriod else { return }
+            guard let cell = self.tableView.cellForRow(at: indexPath) as? DogTVC else { return }
             InfoBubbleManager.shared.showIfNeeded(
                 .dogsAddInfo,
                 for: cell.containerView,

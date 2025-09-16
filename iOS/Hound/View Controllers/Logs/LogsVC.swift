@@ -122,15 +122,20 @@ final class LogsVC: HoundViewController,
         
         DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
             guard let self = self else { return }
-            
+
             guard self.viewIfLoaded?.window != nil else {
                 self.shouldShowCreateDogInfoBubbleOnAppear = true
                 return
             }
-            
+
+            guard MainTabBarController.isDisplayingTab(.logs) else {
+                self.shouldShowCreateDogInfoBubbleOnAppear = true
+                return
+            }
+
             guard self.dogManager.dogs.isEmpty else { return }
             guard InfoBubbleManager.shared.hasShown(.logsCreateDog) == false else { return }
-            
+
             guard let mainTabBarController = (self.tabBarController as? MainTabBarController)
                     ?? MainTabBarController.mainTabBarController else {
                 self.shouldShowCreateDogInfoBubbleOnAppear = true

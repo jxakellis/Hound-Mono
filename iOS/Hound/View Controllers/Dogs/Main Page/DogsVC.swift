@@ -483,6 +483,9 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         guard dogManager.dogs.isEmpty else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
             guard let self = self else { return }
+            guard MainTabBarController.isDisplayingTab(.reminders) else { return }
+            guard self.viewIfLoaded?.window != nil else { return }
+            guard self.dogManager.dogs.isEmpty else { return }
             InfoBubbleManager.shared.showIfNeeded(
                 .remindersAddDog,
                 for: self.createNewMenuButton,

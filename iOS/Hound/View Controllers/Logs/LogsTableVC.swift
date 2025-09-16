@@ -264,7 +264,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     }
     
     private func showLogDoubleTapToLikeInfoBubbleIfNeeded() {
-        guard let userId = UserInformation.userId else { return }
+        guard UserInformation.userId != nil else { return }
         guard !allLogsGroupedByDate.isEmpty else { return }
         guard InfoBubbleManager.shared.hasShown(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName)) == false else {
             //            InfoBubbleManager.shared.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: true)
@@ -274,6 +274,11 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         // make it show up after a tiny delay
         DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
             guard let self = self else { return }
+            guard MainTabBarController.isDisplayingTab(.logs) else { return }
+            guard self.viewIfLoaded?.window != nil else { return }
+            guard let userId = UserInformation.userId else { return }
+            guard InfoBubbleManager.shared.hasShown(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName)) == false else { return }
+            guard self.allLogsGroupedByDate.isEmpty == false else { return }
             var inspected = 0
             for (sectionIndex, section) in self.allLogsGroupedByDate.enumerated() {
                 for (rowIndex, element) in section.enumerated() {

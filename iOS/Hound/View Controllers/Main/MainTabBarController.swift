@@ -109,6 +109,13 @@ final class MainTabBarController: HoundTabBarController,
     static var isInViewHierarchy: Bool {
         return MainTabBarController.mainTabBarController?.viewIfLoaded?.window != nil
     }
+
+    static func isDisplayingTab(_ index: MainTabBarControllerIndexes) -> Bool {
+        guard let mainTabBarController = MainTabBarController.mainTabBarController else { return false }
+        guard mainTabBarController.viewIfLoaded?.window != nil else { return false }
+        guard mainTabBarController.presentedViewController == nil else { return false }
+        return mainTabBarController.selectedIndex == index.rawValue
+    }
     
     // MARK: - Main
     

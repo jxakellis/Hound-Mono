@@ -1469,9 +1469,14 @@ final class LogsAddLogManagerView: HoundView,
         guard logToUpdate == nil else { return }
         guard LocalConfiguration.localHasUsedLiveActivity == false else { return }
         guard liveActivityStartButton.isHiddenInStackHierarchy() == false else { return }
-        
+
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
+            guard self.window != nil else { return }
+            guard self.familyHasAtLeastOneLog else { return }
+            guard self.logToUpdate == nil else { return }
+            guard LocalConfiguration.localHasUsedLiveActivity == false else { return }
+            guard self.liveActivityStartButton.isHiddenInStackHierarchy() == false else { return }
             InfoBubbleManager.shared.showIfNeeded(
                 .liveActivity,
                 for: self.liveActivityStartButton,

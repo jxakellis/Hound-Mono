@@ -130,14 +130,16 @@ final class InfoBubbleManager: HoundManagerProtocol {
     /// a time.
     private func show(_ id: Identifier, for targetView: UIView, style: HoundInfoBubble.Style, dismiss: DismissBehavior, placement: Placement) {
         hide(animated: false)
-        guard let rootView = targetView.window ?? UIApplication.keyWindow else { return }
-        
-        let text = id.text
-        
+        guard isEligibleForPresentation(anchor: targetView) else { return }
+        guard let rootView = targetView.window else { return }
+
         let anchorFrame = targetView.convert(targetView.bounds, to: rootView)
-        
+        guard rootView.bounds.intersects(anchorFrame) else { return }
+
+        let text = id.text
+
         markShown(id)
-        
+
         let bubble = HoundInfoBubble(text: text, style: style, direction: .up)
         bubble.alpha = 0.0
         rootView.addSubview(bubble)
@@ -204,21 +206,26 @@ final class InfoBubbleManager: HoundManagerProtocol {
             hide(animated: false)
             return
         }
-        guard let rootView = anchor.window ?? UIApplication.keyWindow else {
+        guard isEligibleForPresentation(anchor: anchor) else {
             hide(animated: false)
             return
         }
-        
+
+        guard let rootView = anchor.window else {
+            hide(animated: false)
+            return
+        }
+
         let anchorFrame = anchor.convert(anchor.bounds, to: rootView)
-        
+
         guard rootView.bounds.intersects(anchorFrame) else {
             hide(animated: false)
             return
         }
-        
+
         let width  = current.bubble.bounds.width
         let height = current.bubble.bounds.height
-        
+
         layoutBubble(current.bubble,
                      anchorFrame: anchorFrame,
                      rootView: rootView,
@@ -291,7 +298,26 @@ final class InfoBubbleManager: HoundManagerProtocol {
         let maxOffset = (width / 2.0) - edgeClearance
         bubble.setArrowOffset(min(max(arrowOffset, -maxOffset), maxOffset))
     }
-    
+
+    private func isEligibleForPresentation(anchor: UIView) -> Bool {
+        guard anchor.window != nil else { return false }
+        guard anchor.bounds.isEmpty == false else { return false }
+        guard anchor.alpha > .leastNonzeroMagnitude else { return false }
+
+        var view: UIView? = anchor
+        while let currentView = view {
+            if currentView.isHidden {
+                return false
+            }
+            if currentView.alpha <= .leastNonzeroMagnitude {
+                return false
+            }
+            view = currentView.superview
+        }
+
+        return true
+    }
+
     func reset(_ id: Identifier) {
         LocalConfiguration.localShownInfoBubbleIdentifiers.remove(id.key)
         LocalConfiguration.persistLocalShownInfoBubbleIdentifiers()
