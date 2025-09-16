@@ -1,9 +1,12 @@
 #!/bin/bash
+set -euo pipefail
 
-readonly SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-readonly HOUND_DIR="$SCRIPT_DIR/Hound"
-readonly HOUND_WIDGETS_DIR="$SCRIPT_DIR/HoundWidgets"
-readonly HOUND_TESTS_DIR="$SCRIPT_DIR/HoundTests"
+readonly COMMANDS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly REPO_ROOT="$(cd "$COMMANDS_DIR/.." && pwd)"
+readonly IOS_DIR="$REPO_ROOT/iOS"
+readonly HOUND_DIR="$IOS_DIR/Hound"
+readonly HOUND_WIDGETS_DIR="$IOS_DIR/HoundWidgets"
+readonly HOUND_TESTS_DIR="$IOS_DIR/HoundTests"
 
 readonly -a SWIFT_DIRECTORIES=(
   "$HOUND_DIR"

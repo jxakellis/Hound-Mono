@@ -1,7 +1,9 @@
 #!/bin/bash
+set -euo pipefail
 
-readonly SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-readonly DEFAULT_SCAN_DIR="$SCRIPT_DIR"
+readonly COMMANDS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly REPO_ROOT="$(cd "$COMMANDS_DIR/.." && pwd)"
+readonly DEFAULT_SCAN_DIR="$REPO_ROOT/Node"
 readonly TYPESCRIPT_EXTENSION="ts"
 readonly -a IGNORE_DIRECTORY_NAMES=("node_modules" "build")
 readonly DECIMAL_PLACES=2
