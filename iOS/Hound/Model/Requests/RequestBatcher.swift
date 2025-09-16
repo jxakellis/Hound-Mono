@@ -9,52 +9,89 @@
 import Foundation
 
 enum RequestBatcher {
+    struct PartialFailureContext<T> {
+        let attemptedItems: [T]
+        let succeededItems: [T]
+    }
+
+    private enum Constant {
+        static let minimumBatchLimit = 1
+    }
+
     @discardableResult static func process<T>(
         items: [T],
         limit: Int,
         send: @escaping ([T], @escaping ([T], ResponseStatusType, HoundError?) -> Void) -> Progress?,
-        completion: @escaping ([T], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([T], ResponseStatusType, HoundError?) -> Void,
+        onPartialFailure: (([PartialFailureContext<T>]) -> Void)? = nil
     ) -> Progress? {
-        guard !items.isEmpty else {
+        guard items.isEmpty == false else {
             completion([], .successResponse, nil)
             return nil
         }
-        guard items.count > limit else {
-            return send(items, completion)
+
+        let safeLimit = max(limit, Constant.minimumBatchLimit)
+
+        guard items.count > safeLimit else {
+            return send(items) { results, status, error in
+                if status == .failureResponse {
+                    let context = PartialFailureContext(attemptedItems: items, succeededItems: results)
+                    onPartialFailure?([context])
+                }
+                completion(results, status, error)
+            }
         }
 
-        let batches = items.chunked(into: limit)
+        let batches = items.chunked(into: safeLimit)
+        let aggregatedProgress = Progress(totalUnitCount: Int64(items.count))
+        let progressLock = NSLock()
+        var completedCount: Int64 = 0
+
+        func advanceProgress(by amount: Int) {
+            guard amount > 0 else { return }
+            progressLock.lock()
+            completedCount += Int64(amount)
+            aggregatedProgress.completedUnitCount = min(aggregatedProgress.totalUnitCount, completedCount)
+            progressLock.unlock()
+        }
+
         var aggregated: [T] = []
         var aggregatedStatus: ResponseStatusType = .successResponse
         var aggregatedError: HoundError?
-        var aggregatedProgress: Progress?
-        var didFail = false
+        var failureContexts: [PartialFailureContext<T>] = []
 
         func processBatch(at index: Int) {
-            let progress = send(batches[index]) { results, status, error in
-                if didFail { return }
+            let batch = batches[index]
+            send(batch) { results, status, error in
                 if aggregatedError == nil, let error = error {
                     aggregatedError = error
                 }
-                if status == .failureResponse {
-                    didFail = true
-                    aggregatedStatus = .failureResponse
+
+                switch status {
+                case .successResponse:
                     aggregated.append(contentsOf: results)
-                    completion(aggregated, aggregatedStatus, aggregatedError)
-                    return
+                case .noResponse:
+                    if aggregatedStatus != .failureResponse {
+                        aggregatedStatus = .noResponse
+                    }
+                    aggregated.append(contentsOf: results)
+                case .failureResponse:
+                    aggregatedStatus = .failureResponse
+                    failureContexts.append(PartialFailureContext(attemptedItems: batch, succeededItems: results))
+                    aggregated.append(contentsOf: results)
                 }
-                if status == .noResponse {
-                    aggregatedStatus = .noResponse
-                }
-                aggregated.append(contentsOf: results)
+
+                advanceProgress(by: batch.count)
+
                 if index == batches.count - 1 {
+                    if failureContexts.isEmpty == false {
+                        onPartialFailure?(failureContexts)
+                    }
                     completion(aggregated, aggregatedStatus, aggregatedError)
                     return
                 }
+
                 processBatch(at: index + 1)
-            }
-            if index == 0 {
-                aggregatedProgress = progress
             }
         }
 
@@ -66,45 +103,73 @@ enum RequestBatcher {
         items: [T],
         limit: Int,
         send: @escaping ([T], @escaping (ResponseStatusType, HoundError?) -> Void) -> Progress?,
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (ResponseStatusType, HoundError?) -> Void,
+        onPartialFailure: (([PartialFailureContext<T>]) -> Void)? = nil
     ) -> Progress? {
-        guard !items.isEmpty else {
+        guard items.isEmpty == false else {
             completion(.successResponse, nil)
             return nil
         }
-        guard items.count > limit else {
-            return send(items, completion)
+
+        let safeLimit = max(limit, Constant.minimumBatchLimit)
+
+        guard items.count > safeLimit else {
+            return send(items) { status, error in
+                if status == .failureResponse {
+                    let context = PartialFailureContext(attemptedItems: items, succeededItems: [])
+                    onPartialFailure?([context])
+                }
+                completion(status, error)
+            }
         }
 
-        let batches = items.chunked(into: limit)
+        let batches = items.chunked(into: safeLimit)
+        let aggregatedProgress = Progress(totalUnitCount: Int64(items.count))
+        let progressLock = NSLock()
+        var completedCount: Int64 = 0
+
+        func advanceProgress(by amount: Int) {
+            guard amount > 0 else { return }
+            progressLock.lock()
+            completedCount += Int64(amount)
+            aggregatedProgress.completedUnitCount = min(aggregatedProgress.totalUnitCount, completedCount)
+            progressLock.unlock()
+        }
+
         var aggregatedStatus: ResponseStatusType = .successResponse
         var aggregatedError: HoundError?
-        var aggregatedProgress: Progress?
-        var didFail = false
+        var failureContexts: [PartialFailureContext<T>] = []
 
         func processBatch(at index: Int) {
-            let progress = send(batches[index]) { status, error in
-                if didFail { return }
+            let batch = batches[index]
+            send(batch) { status, error in
                 if aggregatedError == nil, let error = error {
                     aggregatedError = error
                 }
-                if status == .failureResponse {
-                    didFail = true
+
+                switch status {
+                case .successResponse:
+                    break
+                case .noResponse:
+                    if aggregatedStatus != .failureResponse {
+                        aggregatedStatus = .noResponse
+                    }
+                case .failureResponse:
                     aggregatedStatus = .failureResponse
-                    completion(aggregatedStatus, aggregatedError)
-                    return
+                    failureContexts.append(PartialFailureContext(attemptedItems: batch, succeededItems: []))
                 }
-                if status == .noResponse {
-                    aggregatedStatus = .noResponse
-                }
+
+                advanceProgress(by: batch.count)
+
                 if index == batches.count - 1 {
+                    if failureContexts.isEmpty == false {
+                        onPartialFailure?(failureContexts)
+                    }
                     completion(aggregatedStatus, aggregatedError)
                     return
                 }
+
                 processBatch(at: index + 1)
-            }
-            if index == 0 {
-                aggregatedProgress = progress
             }
         }
 
