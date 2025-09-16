@@ -8,6 +8,33 @@
 
 import UIKit
 
+protocol ReminderTimerScheduling {
+    func makeTimer(fireAt fireDate: Date, target: AnyObject, selector: Selector) -> Timer
+    func schedule(timer: Timer)
+    func invalidate(timer: Timer)
+}
+
+struct ReminderTimerScheduler: ReminderTimerScheduling {
+    func makeTimer(fireAt fireDate: Date, target: AnyObject, selector: Selector) -> Timer {
+        return Timer(
+            fireAt: fireDate,
+            interval: -1,
+            target: target,
+            selector: selector,
+            userInfo: nil,
+            repeats: false
+        )
+    }
+
+    func schedule(timer: Timer) {
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    func invalidate(timer: Timer) {
+        timer.invalidate()
+    }
+}
+
 protocol ReminderTimingManagerDelegate: AnyObject {
     func didAddReminder(sender: Sender, dogUUID: UUID, reminder: Reminder)
     func didRemoveReminder(sender: Sender, dogUUID: UUID, reminderUUID: UUID)
@@ -47,9 +74,12 @@ final class ReminderTimingManager: HoundManagerProtocol {
 
     weak var delegate: ReminderTimingManagerDelegate!
 
-    private var reminderTimers: [ReminderTimer] = []
+    private(set) var reminderTimers: [ReminderTimer] = []
+    private let timerScheduler: ReminderTimerScheduling
 
-    private init() {}
+    init(timerScheduler: ReminderTimerScheduling = ReminderTimerScheduler()) {
+        self.timerScheduler = timerScheduler
+    }
 
     // MARK: - Main
 
@@ -72,13 +102,10 @@ final class ReminderTimingManager: HoundManagerProtocol {
                 }
 
                 if alarmTimer == nil, let reminderExecutionDate = reminder.reminderExecutionDate {
-                    let alarmTimer = Timer(
+                    let alarmTimer = timerScheduler.makeTimer(
                         fireAt: reminderExecutionDate,
-                        interval: -1,
                         target: self,
-                        selector: #selector(didExecuteReminderAlarmTimer(sender:)),
-                        userInfo: nil,
-                        repeats: false
+                        selector: #selector(didExecuteReminderAlarmTimer(sender:))
                     )
                     reminderTimers.append(
                         ReminderTimer(
@@ -89,7 +116,7 @@ final class ReminderTimingManager: HoundManagerProtocol {
                             reminder: reminder.copy() as? Reminder ?? reminder
                         )
                     )
-                    RunLoop.main.add(alarmTimer, forMode: .common)
+                    timerScheduler.schedule(timer: alarmTimer)
                 }
 
                 var disableIsSkippingTimer = findTimer(reminderUUID: reminder.reminderUUID, type: .disableIsSkippingTimer)
@@ -99,13 +126,10 @@ final class ReminderTimingManager: HoundManagerProtocol {
                 }
 
                 if disableIsSkippingTimer == nil, let disableIsSkippingDate = reminder.disableIsSkippingDate {
-                    let disableIsSkippingTimer = Timer(
+                    let disableIsSkippingTimer = timerScheduler.makeTimer(
                         fireAt: disableIsSkippingDate,
-                        interval: -1,
                         target: self,
-                        selector: #selector(didExecuteReminderDisableIsSkippingTimer(sender:)),
-                        userInfo: nil,
-                        repeats: false
+                        selector: #selector(didExecuteReminderDisableIsSkippingTimer(sender:))
                     )
                     reminderTimers.append(
                         ReminderTimer(
@@ -116,7 +140,7 @@ final class ReminderTimingManager: HoundManagerProtocol {
                             reminder: reminder.copy() as? Reminder ?? reminder
                         )
                     )
-                    RunLoop.main.add(disableIsSkippingTimer, forMode: .common)
+                    timerScheduler.schedule(timer: disableIsSkippingTimer)
                 }
             }
         }
@@ -146,7 +170,7 @@ final class ReminderTimingManager: HoundManagerProtocol {
                 return false
             }
 
-            rt.timer.invalidate()
+            timerScheduler.invalidate(timer: rt.timer)
             return true
         }
     }
