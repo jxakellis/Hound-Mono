@@ -11,6 +11,7 @@ import UIKit
 
 protocol LogsAddLogManagerViewDelegate: AnyObject {
     func scrollDescendantViewToVisibleIfNeeded(_ view: UIView)
+    func prepareForLiveActivityStop()
 }
 
 enum LogsAddLogDropDownTypes: HoundDropDownType {
@@ -427,6 +428,7 @@ final class LogsAddLogManagerView: HoundView,
         view.isHidden = true
         view.onStop = { [weak self] in
             guard let self = self else { return }
+            self.delegate?.prepareForLiveActivityStop()
             self.persistLiveActivityData()
             _ = LiveActivityManager.shared.stop()
         }

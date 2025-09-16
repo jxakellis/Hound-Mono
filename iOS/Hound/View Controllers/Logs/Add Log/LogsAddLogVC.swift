@@ -21,9 +21,13 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
     }
     
     // MARK: - LogsAddLogManagerViewDelegate
-    
+
     func scrollDescendantViewToVisibleIfNeeded(_ view: UIView) {
         super.scrollDescendantViewToVisibleIfNeeded(view)
+    }
+
+    func prepareForLiveActivityStop() {
+        MainTabBarController.mainTabBarController?.prepareForLiveActivityStopDeepLink()
     }
     
     // MARK: - Elements
