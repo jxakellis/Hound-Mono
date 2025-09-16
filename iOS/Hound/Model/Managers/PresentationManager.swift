@@ -353,21 +353,7 @@ final class PresentationManager: HoundManagerProtocol {
             // Pick a stable anchor to start the upward walk:
             // - If an alert is on top, use its presenter (alerts can report nil presenters during transitions).
             // - If current is being dismissed, fall back to the last known presenter.
-            let anchor: UIViewController? = {
-                if let current = self.currentPresentedViewController {
-                    if let alert = current as? HoundAlertController {
-                        return alert.presentingViewController ?? self.presenterStack.last
-                    }
-                    if current === self.fetchingInformationAlertController {
-                        return self.fetchingInformationAlertController.presentingViewController ?? self.presenterStack.last
-                    }
-                    if current.isBeingDismissed { return self.presenterStack.last }
-                    return current
-                }
-                return self.presenterStack.last
-            }()
-            
-            guard let startVC = anchor else {
+            guard let startVC = self.resolveAnchor(for: self.currentPresentedViewController) else {
                 // No visible stack—just ensure the target exists.
                 self.enqueue(Target.init(), forceToFront: true)
                 completion?()
@@ -391,15 +377,19 @@ final class PresentationManager: HoundManagerProtocol {
                 }
                 walker = cur.presentingViewController
             }
-            
+
             // If the barrier is found first → do nothing (do not dismiss it).
             if firstBarrier != nil {
                 completion?()
                 return
             }
-            
+
             // If target found first → dismiss from that ancestor to reveal it.
             if let destAncestor = firstTarget {
+                if destAncestor === startVC {
+                    completion?()
+                    return
+                }
                 // If a transition is in-flight, chain after it to avoid racing UIKit.
                 if let coord = startVC.transitionCoordinator {
                     coord.animate(alongsideTransition: nil) { [weak destAncestor] _ in
@@ -417,7 +407,38 @@ final class PresentationManager: HoundManagerProtocol {
             completion?()
         }
     }
-    
+
+    // MARK: - Helpers
+
+    private func resolveAnchor(for current: UIViewController?) -> UIViewController? {
+        if let current {
+            if let alert = current as? HoundAlertController {
+                return alert.presentingViewController ?? resolveTopPresenter()
+            }
+            if current === fetchingInformationAlertController {
+                return fetchingInformationAlertController.presentingViewController ?? resolveTopPresenter()
+            }
+            if current.isBeingDismissed {
+                return resolveTopPresenter()
+            }
+            return current
+        }
+        return resolveTopPresenter()
+    }
+
+    private func resolveTopPresenter() -> UIViewController? {
+        guard let root = presenterStack.last else { return nil }
+        var visited = Set<ObjectIdentifier>()
+        var candidate: UIViewController? = root
+        while let presented = candidate?.presentedViewController,
+              presented.isBeingDismissed == false {
+            let identifier = ObjectIdentifier(presented)
+            guard visited.insert(identifier).inserted else { break }
+            candidate = presented
+        }
+        return candidate
+    }
+
     // MARK: - Enqueue APIs
     
     func enqueueViewController(_ vc: UIViewController, forceToFront: Bool = false) {
