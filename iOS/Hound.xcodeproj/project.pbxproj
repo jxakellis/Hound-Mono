@@ -730,11 +730,11 @@
 		A20EEB132E35C74200958592 /* HoundTests */ = {
 			isa = PBXGroup;
 			children = (
-				A2B80F3C2E791FB4001B72BD /* Managers */,
 				A2EFABCA2E36A1CA006AC481 /* SanityTest.swift */,
 				A2EFABD62E36B403006AC481 /* TestHelper.swift */,
 				A2B80F1F2E791A87001B72BD /* Classes */,
 				A2B80F1E2E791A82001B72BD /* Extensions */,
+				A2B80F3C2E791FB4001B72BD /* Managers */,
 				A2EFABD52E36AB48006AC481 /* Other */,
 			);
 			path = HoundTests;
@@ -1293,8 +1293,8 @@
 		A2B80F3C2E791FB4001B72BD /* Managers */ = {
 			isa = PBXGroup;
 			children = (
-				A2B80F3F2E791FFD001B72BD /* NotificationActionManagerTests.swift */,
 				A2B80F3D2E791FBB001B72BD /* DogIconManagerTests.swift */,
+				A2B80F3F2E791FFD001B72BD /* NotificationActionManagerTests.swift */,
 			);
 			path = Managers;
 			sourceTree = "<group>";

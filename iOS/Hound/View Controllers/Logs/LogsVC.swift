@@ -196,19 +196,23 @@ final class LogsVC: HoundViewController,
                                 ignoreUpcomingStopNotification: Bool = false) {
         HoundLogger.general.debug("LogsVC.presentLiveActivityLog: preparing add log (isStopping: \(isStopping))")
         loadViewIfNeeded()
-        shouldIgnoreNextLiveActivityStop = ignoreUpcomingStopNotification
+        shouldIgnoreNextLiveActivityStop = ignoreUpcomingStopNotification && LiveActivityManager.shared.isActive
         recordingIndicatorButton.isHidden = !LiveActivityManager.shared.isActive
         
-        if let existingAddLogVC = logsAddLogViewController, existingAddLogVC.viewIfLoaded?.window != nil {
-            HoundLogger.general.debug("LogsVC.presentLiveActivityLog: updating existing add log view controller")
-            existingAddLogVC.prefill(liveActivityData: liveActivityData, isActiveSession: !isStopping)
+        if liveActivityAddLogViewController?.viewIfLoaded?.window == nil {
+            liveActivityAddLogViewController = nil
+        }
+
+        if let activeLiveActivityVC = liveActivityAddLogViewController {
+            HoundLogger.general.debug("LogsVC.presentLiveActivityLog: updating live activity add log view controller")
+            activeLiveActivityVC.prefill(liveActivityData: liveActivityData, isActiveSession: !isStopping)
         }
         else {
             let addLogVC = LogsAddLogVC()
-            logsAddLogViewController = addLogVC
+            liveActivityAddLogViewController = addLogVC
             addLogVC.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
             addLogVC.prefill(liveActivityData: liveActivityData, isActiveSession: !isStopping)
-            HoundLogger.general.debug("LogsVC.presentLiveActivityLog: enqueueing add log view controller")
+            HoundLogger.general.debug("LogsVC.presentLiveActivityLog: presenting live activity add log view controller")
             PresentationManager.enqueueViewController(addLogVC, forceToFront: true)
         }
         
@@ -310,7 +314,9 @@ final class LogsVC: HoundViewController,
         button.isHidden = true
         let action = UIAction { [weak self] _ in
             guard let self = self else { return }
+            self.shouldIgnoreNextLiveActivityStop = true
             guard let data = LiveActivityManager.shared.stop() else {
+                self.shouldIgnoreNextLiveActivityStop = false
                 HoundLogger.general.error("LogsVC.recordingIndicatorButton: no active live activity to stop")
                 return
             }
@@ -401,6 +407,7 @@ final class LogsVC: HoundViewController,
     }
     
     private var logsAddLogViewController: LogsAddLogVC?
+    private var liveActivityAddLogViewController: LogsAddLogVC?
     
     private var shouldIgnoreNextLiveActivityStop = false
     
