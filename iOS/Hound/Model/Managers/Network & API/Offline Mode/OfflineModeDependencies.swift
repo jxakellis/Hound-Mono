@@ -8,6 +8,26 @@
 
 import UIKit
 
+// MARK: - Manager Dependencies
+
+struct OfflineModeManagerDependencies {
+    let networking: OfflineModeNetworking
+    let appReadyHandler: OfflineModeAppReadyHandling
+    let bannerQueue: OfflineModeBannerQueueing
+    let mainQueue: OfflineModeMainQueueScheduling
+    let dogManagerStore: OfflineModeDogManagerStoring
+}
+
+extension OfflineModeManagerDependencies {
+    static let live = OfflineModeManagerDependencies(
+        networking: OfflineModeNetworkingLive(),
+        appReadyHandler: AppReadyManager.shared,
+        bannerQueue: PresentationManager.shared,
+        mainQueue: OfflineModeMainQueueScheduler(),
+        dogManagerStore: OfflineModeDogManagerStore()
+    )
+}
+
 // MARK: - Networking
 
 protocol OfflineModeNetworking {

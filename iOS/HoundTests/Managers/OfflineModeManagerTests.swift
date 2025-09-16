@@ -337,6 +337,17 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertTrue(harness.appReady.invocations.isEmpty)
     }
     
+    func testDogManagerSyncSkipsWhenStoreMissing() {
+        var harness = OfflineModeTestHarness()
+        
+        harness.manager.didGetNoResponse(type: .dogManagerGet)
+        harness.manager.startMonitoring()
+        
+        XCTAssertTrue(harness.network.calls.isEmpty)
+        XCTAssertFalse(harness.manager.isSyncInProgress)
+        XCTAssertEqual(harness.banner.enqueued.count, 1)
+    }
+    
     func testBannerDisplayedOncePerSyncCycle() {
         var harness = OfflineModeTestHarness()
         harness.dogStore.dogManager = DogManager()
