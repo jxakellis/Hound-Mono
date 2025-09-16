@@ -21,14 +21,15 @@ enum AppVersion: Comparable {
     
     /// Creates an AppVersion from a raw value. Unknown values are stored in the `.other` case.
     init(from string: String) {
-        switch string {
+        let normalized = string.trimmingCharacters(in: .whitespacesAndNewlines)
+        switch normalized {
         case "4.0.0": self = .v4_0_0
         case "4.0.1": self = .v4_0_1
         case "4.1.0": self = .v4_1_0
         case "4.2.0": self = .v4_2_0
         case "4.2.1": self = .v4_2_1
         case "4.3.0": self = .v4_3_0
-        default: self = .other(string)
+        default: self = .other(normalized)
         }
     }
     
@@ -53,20 +54,19 @@ enum AppVersion: Comparable {
     // MARK: - Comparable
     
     static func < (lhs: AppVersion, rhs: AppVersion) -> Bool {
-        let lhsComponents = lhs.rawValue.split(separator: ".").compactMap { Int($0) }
-        let rhsComponents = rhs.rawValue.split(separator: ".").compactMap { Int($0) }
+        let lhsComponents = lhs.semanticVersionComponents
+        let rhsComponents = rhs.semanticVersionComponents
         let count = max(lhsComponents.count, rhsComponents.count)
-        var lhsPadded = lhsComponents
-        var rhsPadded = rhsComponents
-        if lhsPadded.count < count {
-            lhsPadded.append(contentsOf: Array(repeating: -1, count: count - lhsPadded.count))
+
+        for index in 0..<count {
+            let lhsComponent = index < lhsComponents.count ? lhsComponents[index] : .empty
+            let rhsComponent = index < rhsComponents.count ? rhsComponents[index] : .empty
+
+            if let result = lhsComponent.isLessThanComparingSuffixAware(rhsComponent) {
+                return result
+            }
         }
-        if rhsPadded.count < count {
-            rhsPadded.append(contentsOf: Array(repeating: -1, count: count - rhsPadded.count))
-        }
-        for (l, r) in zip(lhsPadded, rhsPadded) where l != r {
-            return l < r
-        }
+
         return false
     }
     
@@ -216,6 +216,115 @@ enum AppVersion: Comparable {
         }
         return AppVersion(from: version)
     }
-    
+
     static var previousAppVersion: AppVersion?
+}
+
+// MARK: - Comparable Helpers
+
+private extension AppVersion {
+    var semanticVersionComponents: [SemanticVersionComponent] {
+        rawValue.split(separator: ".", omittingEmptySubsequences: false).map { SemanticVersionComponent(segment: $0) }
+    }
+}
+
+private enum SemanticVersionComponent: Equatable {
+    case numeric(value: Int, suffix: SemanticVersionSuffix?)
+    case text(SemanticVersionText)
+    case empty
+
+    init(segment: Substring) {
+        let trimmed = segment.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.isEmpty == false else {
+            self = .empty
+            return
+        }
+
+        let string = String(trimmed)
+        let numericPrefix = string.prefix { $0.isNumber }
+
+        if numericPrefix.isEmpty == false, let value = Int(numericPrefix) {
+            let suffixStartIndex = string.index(string.startIndex, offsetBy: numericPrefix.count)
+            let suffixRaw = String(string[suffixStartIndex...])
+            self = .numeric(value: value, suffix: SemanticVersionSuffix(rawValue: suffixRaw))
+        }
+        else {
+            self = .text(SemanticVersionText(rawValue: string))
+        }
+    }
+
+    func isLessThanComparingSuffixAware(_ other: SemanticVersionComponent) -> Bool? {
+        switch (self, other) {
+        case let (.numeric(lhsValue, lhsSuffix), .numeric(rhsValue, rhsSuffix)):
+            if lhsValue != rhsValue {
+                return lhsValue < rhsValue
+            }
+
+            switch (lhsSuffix, rhsSuffix) {
+            case (.none, .none):
+                return nil
+            case (.some, .none):
+                return true
+            case (.none, .some):
+                return false
+            case let (.some(lhs), .some(rhs)):
+                if lhs.normalized != rhs.normalized {
+                    return lhs.normalized < rhs.normalized
+                }
+
+                if lhs.raw != rhs.raw {
+                    return lhs.raw < rhs.raw
+                }
+
+                return nil
+            }
+
+        case (.numeric, .text), (.numeric, .empty):
+            return false
+        case (.text, .numeric), (.empty, .numeric):
+            return true
+        case let (.text(lhsText), .text(rhsText)):
+            if lhsText.normalized != rhsText.normalized {
+                return lhsText.normalized < rhsText.normalized
+            }
+
+            if lhsText.raw != rhsText.raw {
+                return lhsText.raw < rhsText.raw
+            }
+
+            return nil
+        case (.text, .empty):
+            return false
+        case (.empty, .text):
+            return true
+        case (.empty, .empty):
+            return nil
+        }
+    }
+}
+
+private struct SemanticVersionSuffix: Equatable {
+    let raw: String
+    let normalized: String
+
+    init?(rawValue: String) {
+        guard rawValue.isEmpty == false else { return nil }
+
+        raw = rawValue
+        let trimmed = rawValue.trimmingCharacters(in: Self.trimCharacters)
+        let candidate = trimmed.isEmpty ? rawValue : trimmed
+        normalized = candidate.lowercased()
+    }
+
+    private static let trimCharacters = CharacterSet(charactersIn: "-_")
+}
+
+private struct SemanticVersionText: Equatable {
+    let raw: String
+    let normalized: String
+
+    init(rawValue: String) {
+        raw = rawValue
+        normalized = rawValue.lowercased()
+    }
 }

@@ -19,6 +19,7 @@ final class AppVersionTests: XCTestCase {
             ("4.2.0", .v4_2_0),
             ("4.2.1", .v4_2_1),
             ("4.3.0", .v4_3_0),
+            (" 4.3.0 ", .v4_3_0),
         ]
 
         for mapping in mappings {
@@ -27,20 +28,21 @@ final class AppVersionTests: XCTestCase {
     }
 
     func testInitWithUnknownVersionStringsStoresOtherCase() {
-        let unknownVersions = [
-            "5.0.0",
-            "2024.1",
-            "beta",
-            "4.0.0-beta",
+        let unknownVersions: [(input: String, expectedStored: String)] = [
+            ("5.0.0", "5.0.0"),
+            (" 5.0.0 ", "5.0.0"),
+            ("2024.1", "2024.1"),
+            ("beta", "beta"),
+            ("4.0.0-beta", "4.0.0-beta"),
         ]
 
         for version in unknownVersions {
-            let resolved = AppVersion(from: version)
+            let resolved = AppVersion(from: version.input)
             guard case let .other(value) = resolved else {
-                XCTFail("Expected other case for version \(version)")
+                XCTFail("Expected other case for version \(version.input)")
                 continue
             }
-            XCTAssertEqual(value, version)
+            XCTAssertEqual(value, version.expectedStored)
         }
     }
 
@@ -76,6 +78,38 @@ final class AppVersionTests: XCTestCase {
         XCTAssertFalse(AppVersion.isCompatible(previous: unknown))
     }
 
+    func testComparableOrdersTextualOtherValuesDeterministically() {
+        let alpha = AppVersion(from: "alpha")
+        let beta = AppVersion(from: "beta")
+        let uppercaseBeta = AppVersion(from: "BETA")
+
+        XCTAssertLessThan(alpha, beta)
+        XCTAssertLessThan(uppercaseBeta, beta)
+        XCTAssertGreaterThan(beta, alpha)
+    }
+
+    func testComparableHandlesPreReleaseSuffixes() {
+        let alpha = AppVersion(from: "4.0.0-alpha")
+        let beta = AppVersion(from: "4.0.0-beta")
+        let releaseCandidate = AppVersion(from: "4.0.0-rc1")
+
+        XCTAssertLessThan(alpha, beta)
+        XCTAssertLessThan(beta, releaseCandidate)
+        XCTAssertLessThan(releaseCandidate, .v4_0_0)
+        XCTAssertFalse(AppVersion.isCompatible(previous: alpha))
+        XCTAssertFalse(AppVersion.isCompatible(previous: releaseCandidate))
+    }
+
+    func testComparableHandlesDifferentComponentCounts() {
+        let shorter = AppVersion(from: "4.3")
+        let equal = AppVersion(from: "4.3.0")
+        let longer = AppVersion(from: "4.3.0.1")
+
+        XCTAssertLessThan(shorter, .v4_3_0)
+        XCTAssertEqual(equal, .v4_3_0)
+        XCTAssertGreaterThan(longer, .v4_3_0)
+    }
+
     func testCompatibilityRequiresOldestCompatibleVersionOrNewer() {
         XCTAssertFalse(AppVersion.isCompatible(previous: nil))
         XCTAssertFalse(AppVersion.isCompatible(previous: .v4_0_0))
@@ -86,5 +120,12 @@ final class AppVersionTests: XCTestCase {
     func testReleaseNotesForOtherVersionIsEmpty() {
         let releaseNotes = AppVersion.other("5.0.0").releaseNotes.string
         XCTAssertTrue(releaseNotes.isEmpty)
+    }
+
+    func testReleaseNotesArePresentForKnownVersions() {
+        for version in AppVersion.allCases {
+            let notes = version.releaseNotes.string.trimmingCharacters(in: .whitespacesAndNewlines)
+            XCTAssertFalse(notes.isEmpty, "Expected release notes for \(version.rawValue)")
+        }
     }
 }
