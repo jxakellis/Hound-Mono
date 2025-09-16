@@ -8,380 +8,6 @@
 
 import UIKit
 
-// MARK: - Dependencies
-
-protocol OfflineModeNetworking {
-    func getUser(completion: @escaping (ResponseStatusType, HoundError?) -> Void)
-    func updateUser(body: JSONRequestBody, completion: @escaping (ResponseStatusType, HoundError?) -> Void)
-    func getFamily(completion: @escaping (ResponseStatusType, HoundError?) -> Void)
-    func getDogManager(
-        dogManager: DogManager,
-        completion: @escaping (DogManager?, ResponseStatusType, HoundError?) -> Void
-    )
-    func deleteDog(dogUUID: UUID, completion: @escaping (ResponseStatusType, HoundError?) -> Void)
-    func deleteReminders(
-        dogUUID: UUID,
-        reminderUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
-    )
-    func deleteLogs(
-        dogUUID: UUID,
-        logUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
-    )
-    func deleteTriggers(
-        dogUUID: UUID,
-        triggerUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
-    )
-    func deleteContacts(
-        dogUUID: UUID,
-        contactUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
-    )
-    func createDog(
-        dog: Dog,
-        completion: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
-    )
-    func updateDog(
-        dog: Dog,
-        completion: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
-    )
-    func createReminders(
-        dogUUID: UUID,
-        reminders: [Reminder],
-        completion: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
-    )
-    func updateReminders(
-        dogUUID: UUID,
-        reminders: [Reminder],
-        completion: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
-    )
-    func createLogs(
-        dogUUID: UUID,
-        logs: [Log],
-        completion: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
-    )
-    func updateLogs(
-        dogUUID: UUID,
-        logs: [Log],
-        completion: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
-    )
-    func createTriggers(
-        dogUUID: UUID,
-        triggers: [Trigger],
-        completion: @escaping ([Trigger], ResponseStatusType, HoundError?) -> Void
-    )
-    func updateTriggers(
-        dogUUID: UUID,
-        triggers: [Trigger],
-        completion: @escaping ([Trigger], ResponseStatusType, HoundError?) -> Void
-    )
-    func createContacts(
-        dogUUID: UUID,
-        contacts: [DogContact],
-        completion: @escaping ([DogContact], ResponseStatusType, HoundError?) -> Void
-    )
-    func updateContacts(
-        dogUUID: UUID,
-        contacts: [DogContact],
-        completion: @escaping ([DogContact], ResponseStatusType, HoundError?) -> Void
-    )
-}
-
-struct OfflineModeNetworkingLive: OfflineModeNetworking {
-    func getUser(completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
-        UserRequest.get(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager
-        ) { responseStatus, error in
-            completion(responseStatus, error)
-        }
-    }
-
-    func updateUser(body: JSONRequestBody, completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
-        UserRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            body: body
-        ) { responseStatus, error in
-            completion(responseStatus, error)
-        }
-    }
-
-    func getFamily(completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
-        FamilyRequest.get(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager
-        ) { responseStatus, error in
-            completion(responseStatus, error)
-        }
-    }
-
-    func getDogManager(
-        dogManager: DogManager,
-        completion: @escaping (DogManager?, ResponseStatusType, HoundError?) -> Void
-    ) {
-        DogsRequest.get(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogManager: dogManager
-        ) { fetchedDogManager, responseStatus, error in
-            completion(fetchedDogManager, responseStatus, error)
-        }
-    }
-
-    func deleteDog(dogUUID: UUID, completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
-        DogsRequest.delete(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID
-        ) { responseStatus, error in
-            completion(responseStatus, error)
-        }
-    }
-
-    func deleteReminders(
-        dogUUID: UUID,
-        reminderUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
-    ) {
-        RemindersRequest.delete(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID,
-            reminderUUIDs: reminderUUIDs
-        ) { responseStatus, error in
-            completion(responseStatus, error)
-        }
-    }
-
-    func deleteLogs(
-        dogUUID: UUID,
-        logUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
-    ) {
-        LogsRequest.delete(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID,
-            logUUIDs: logUUIDs
-        ) { responseStatus, error in
-            completion(responseStatus, error)
-        }
-    }
-
-    func deleteTriggers(
-        dogUUID: UUID,
-        triggerUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
-    ) {
-        TriggersRequest.delete(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID,
-            triggerUUIDs: triggerUUIDs
-        ) { responseStatus, error in
-            completion(responseStatus, error)
-        }
-    }
-
-    func deleteContacts(
-        dogUUID: UUID,
-        contactUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
-    ) {
-        DogContactRequest.delete(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID,
-            contactUUIDs: contactUUIDs
-        ) { responseStatus, error in
-            completion(responseStatus, error)
-        }
-    }
-
-    func createDog(
-        dog: Dog,
-        completion: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
-    ) {
-        DogsRequest.create(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dog: dog
-        ) { createdDog, responseStatus, error in
-            completion(createdDog, responseStatus, error)
-        }
-    }
-
-    func updateDog(
-        dog: Dog,
-        completion: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
-    ) {
-        DogsRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dog: dog
-        ) { updatedDog, responseStatus, error in
-            completion(updatedDog, responseStatus, error)
-        }
-    }
-
-    func createReminders(
-        dogUUID: UUID,
-        reminders: [Reminder],
-        completion: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
-    ) {
-        RemindersRequest.create(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID,
-            dogReminders: reminders
-        ) { createdReminders, responseStatus, error in
-            completion(createdReminders, responseStatus, error)
-        }
-    }
-
-    func updateReminders(
-        dogUUID: UUID,
-        reminders: [Reminder],
-        completion: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
-    ) {
-        RemindersRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID,
-            dogReminders: reminders
-        ) { updatedReminders, responseStatus, error in
-            completion(updatedReminders, responseStatus, error)
-        }
-    }
-
-    func createLogs(
-        dogUUID: UUID,
-        logs: [Log],
-        completion: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
-    ) {
-        LogsRequest.create(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID,
-            dogLogs: logs
-        ) { createdLogs, responseStatus, error in
-            completion(createdLogs, responseStatus, error)
-        }
-    }
-
-    func updateLogs(
-        dogUUID: UUID,
-        logs: [Log],
-        completion: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
-    ) {
-        LogsRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID,
-            dogLogs: logs
-        ) { updatedLogs, responseStatus, error in
-            completion(updatedLogs, responseStatus, error)
-        }
-    }
-
-    func createTriggers(
-        dogUUID: UUID,
-        triggers: [Trigger],
-        completion: @escaping ([Trigger], ResponseStatusType, HoundError?) -> Void
-    ) {
-        TriggersRequest.create(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID,
-            dogTriggers: triggers
-        ) { createdTriggers, responseStatus, error in
-            completion(createdTriggers, responseStatus, error)
-        }
-    }
-
-    func updateTriggers(
-        dogUUID: UUID,
-        triggers: [Trigger],
-        completion: @escaping ([Trigger], ResponseStatusType, HoundError?) -> Void
-    ) {
-        TriggersRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID,
-            dogTriggers: triggers
-        ) { updatedTriggers, responseStatus, error in
-            completion(updatedTriggers, responseStatus, error)
-        }
-    }
-
-    func createContacts(
-        dogUUID: UUID,
-        contacts: [DogContact],
-        completion: @escaping ([DogContact], ResponseStatusType, HoundError?) -> Void
-    ) {
-        DogContactRequest.create(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID,
-            dogContacts: contacts
-        ) { createdContacts, responseStatus, error in
-            completion(createdContacts, responseStatus, error)
-        }
-    }
-
-    func updateContacts(
-        dogUUID: UUID,
-        contacts: [DogContact],
-        completion: @escaping ([DogContact], ResponseStatusType, HoundError?) -> Void
-    ) {
-        DogContactRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID,
-            dogContacts: contacts
-        ) { updatedContacts, responseStatus, error in
-            completion(updatedContacts, responseStatus, error)
-        }
-    }
-}
-
-protocol OfflineModeAppReadyHandling {
-    func performWhenReady(requireActive: Bool, _ task: @escaping () -> Void)
-}
-
-extension AppReadyManager: OfflineModeAppReadyHandling {}
-
-protocol OfflineModeBannerQueueing {
-    func enqueueOfflineModeBanner(title: String, subtitle: String?)
-}
-
-extension PresentationManager: OfflineModeBannerQueueing {
-    func enqueueOfflineModeBanner(title: String, subtitle: String?) {
-        PresentationManager.enqueueBanner(title: title, subtitle: subtitle, style: .info)
-    }
-}
-
-protocol OfflineModeMainQueueScheduling {
-    var isMainThread: Bool { get }
-    func async(_ block: @escaping () -> Void)
-    func async(after delay: TimeInterval, _ block: @escaping () -> Void)
-}
-
-struct OfflineModeMainQueueScheduler: OfflineModeMainQueueScheduling {
-    var isMainThread: Bool { Thread.isMainThread }
-
-    func async(_ block: @escaping () -> Void) {
-        DispatchQueue.main.async(execute: block)
-    }
-
-    func async(after delay: TimeInterval, _ block: @escaping () -> Void) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: block)
-    }
-}
-
 protocol OfflineModeManagerDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
@@ -403,6 +29,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     private let appReadyHandler: OfflineModeAppReadyHandling
     private let bannerQueue: OfflineModeBannerQueueing
     private let mainQueue: OfflineModeMainQueueScheduling
+    private let dogManagerStore: OfflineModeDogManagerStoring
     private let delayBeforeAttemptingToSyncAgain: TimeInterval
 
     // MARK: - UserDefaultPersistable
@@ -504,7 +131,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     /// When Hound first enters offline mode, display a banner that it has done so.
     private(set) var hasDisplayedOfflineModeBanner: Bool = false
     /// Sends updates when OfflineModeManager syncs any dog, reminder, or log objects
-    weak var delegate: OfflineModeManagerDelegate!
+    weak var delegate: OfflineModeManagerDelegate?
 
     // MARK: - Main
 
@@ -513,12 +140,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         appReadyHandler: OfflineModeAppReadyHandling,
         bannerQueue: OfflineModeBannerQueueing,
         mainQueue: OfflineModeMainQueueScheduling,
+        dogManagerStore: OfflineModeDogManagerStoring,
         delayBeforeAttemptingToSyncAgain: TimeInterval = OfflineModeManager.Default.delayBeforeAttemptingToSyncAgain
     ) {
         self.networking = networking
         self.appReadyHandler = appReadyHandler
         self.bannerQueue = bannerQueue
         self.mainQueue = mainQueue
+        self.dogManagerStore = dogManagerStore
         self.delayBeforeAttemptingToSyncAgain = delayBeforeAttemptingToSyncAgain
         super.init()
     }
@@ -528,7 +157,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             networking: OfflineModeNetworkingLive(),
             appReadyHandler: AppReadyManager.shared,
             bannerQueue: PresentationManager.shared,
-            mainQueue: OfflineModeMainQueueScheduler()
+            mainQueue: OfflineModeMainQueueScheduler(),
+            dogManagerStore: OfflineModeDogManagerStore()
         )
     }
     
@@ -536,7 +166,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     
     /// Returns true upon finding the first dog, reminder, or log which has needsSyncedWithHoundServer set to true. Returns false if no dog, reminder, or log needs synced.
     private var isDogManagerSyncNeeded: Bool {
-        for dog in LocalConfiguration.globalDogManager?.dogs ?? [] {
+        for dog in dogManagerStore.dogManager?.dogs ?? [] {
             if dog.offlineModeComponents.needsSyncedWithHoundServer == true {
                 return true
             }
@@ -741,7 +371,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     
     /// Helper function for sync. Attempts to sync getDogManager. Invokes sync or noResponseForSync depending upon its result when it completes.
     private func helperSyncGetDogManager() {
-        guard let globalDogManager = LocalConfiguration.globalDogManager else {
+        guard let globalDogManager = dogManagerStore.dogManager else {
             // Unable to retrieve a dogManager to use to sync from.
             shouldGetDogManager = false
             syncNextObject()
@@ -806,7 +436,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 }
                 
                 // If the dog got added back into the dogManager, remove it again and then push the change to everything else
-                if let globalDogManager = LocalConfiguration.globalDogManager,
+                if let globalDogManager = dogManagerStore.dogManager,
                    globalDogManager.removeDog(dogUUID: deletedDog.dogUUID) == true {
                     self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
                 }
@@ -839,7 +469,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     return false
                 }
                 
-                if let globalDogManager = LocalConfiguration.globalDogManager,
+                if let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     var didUpdate = false
                     for uuid in reminderUUIDs where dog.reminderManager.removeReminder(reminderUUID: uuid) {
@@ -878,7 +508,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     return false
                 }
                 
-                if let globalDogManager = LocalConfiguration.globalDogManager,
+                if let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     var didUpdate = false
                     for uuid in logUUIDs where dog.logManager.removeLog(logUUID: uuid) {
@@ -917,10 +547,10 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     return false
                 }
                 
-                if let globalDogManager = LocalConfiguration.globalDogManager,
+                if let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     var didUpdate = false
-                    for uuid in triggerUUIDs where  dog.triggerManager.removeTrigger(triggerUUID: uuid) {
+                    for uuid in triggerUUIDs where dog.triggerManager.removeTrigger(triggerUUID: uuid) {
                         didUpdate = true
                     }
                     if didUpdate {
@@ -956,7 +586,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     return false
                 }
 
-                if let globalDogManager = LocalConfiguration.globalDogManager,
+                if let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     var didUpdate = false
                     for uuid in contactUUIDs where dog.contactManager.removeContact(contactUUID: uuid) {
@@ -1003,7 +633,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
 
                 if responseStatus == .successResponse,
                    let createdDog = createdDog,
-                   let globalDogManager = LocalConfiguration.globalDogManager {
+                   let globalDogManager = dogManagerStore.dogManager {
                     // Ensure that dogs synced after offline changes retain any local reminders,
                     // logs, and triggers that still need to be synchronized. The sync helpers merge
                     // these sub-objects back into the dog returned from the server before the
@@ -1041,7 +671,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             }
             if responseStatus == .successResponse,
                let updatedDog = updatedDog,
-               let globalDogManager = LocalConfiguration.globalDogManager {
+               let globalDogManager = dogManagerStore.dogManager {
                 // Ensure that dogs synced after offline changes retain any local reminders,
                 // logs, and triggers that still need to be synchronized. The sync helpers merge
                 // these sub-objects back into the dog returned from the server before the
@@ -1089,7 +719,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     return
                 }
                 if responseStatus == .successResponse,
-                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.reminderManager.addReminders(reminders: createdReminders)
                     self.delegate?.didUpdateDogManager(
@@ -1114,7 +744,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 }
 
                 if responseStatus == .successResponse,
-                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.reminderManager.addReminders(reminders: updatedReminders)
                     self.delegate?.didUpdateDogManager(
@@ -1150,7 +780,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     return
                 }
                 if responseStatus == .successResponse,
-                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.logManager.addLogs(logs: createdLogs, invokeDogTriggers: false)
                     self.delegate?.didUpdateDogManager(
@@ -1174,7 +804,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     return
                 }
                 if responseStatus == .successResponse,
-                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.logManager.addLogs(logs: updatedLogs, invokeDogTriggers: false)
                     self.delegate?.didUpdateDogManager(
@@ -1210,7 +840,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     return
                 }
                 if responseStatus == .successResponse,
-                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.triggerManager.addTriggers(dogTriggers: createdTriggers)
                     self.delegate?.didUpdateDogManager(
@@ -1234,7 +864,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     return
                 }
                 if responseStatus == .successResponse,
-                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.triggerManager.addTriggers(dogTriggers: updatedTriggers)
                     self.delegate?.didUpdateDogManager(
@@ -1270,7 +900,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     return
                 }
                 if responseStatus == .successResponse,
-                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.contactManager.addContacts(contacts: createdContacts)
                     self.delegate?.didUpdateDogManager(
@@ -1294,7 +924,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     return
                 }
                 if responseStatus == .successResponse,
-                   let globalDogManager = LocalConfiguration.globalDogManager,
+                   let globalDogManager = dogManagerStore.dogManager,
                    let dog = globalDogManager.findDog(dogUUID: dogUUID) {
                     dog.contactManager.addContacts(contacts: updatedContacts)
                     self.delegate?.didUpdateDogManager(
@@ -1313,7 +943,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     
     /// Helper function for sync. Attempts to sync, in order of priority, unsynced dogs, reminders, triggers, contacts, and logs. Invokes sync or noResponseForSync depending upon its result when it completes.
     private func helperSyncDogsRemindersLogsTriggers() {
-        guard let globalDogManager = LocalConfiguration.globalDogManager else {
+        guard let globalDogManager = dogManagerStore.dogManager else {
             syncNextObject()
             return
         }
@@ -1438,7 +1068,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         }
         
         // We have finished syncing everything. Push an update to the MainTabBarVC with the update dogManager
-        if let globalDogManager = LocalConfiguration.globalDogManager {
+        if let globalDogManager = dogManagerStore.dogManager {
             delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: globalDogManager)
         }
         

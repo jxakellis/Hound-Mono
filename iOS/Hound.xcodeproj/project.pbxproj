@@ -212,6 +212,7 @@
 		A2B80F1D2E7916BB001B72BD /* OfflineModeManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F1C2E7916B6001B72BD /* OfflineModeManagerTests.swift */; };
 		A2B80F212E791AB6001B72BD /* CompletionTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F202E791AB2001B72BD /* CompletionTrackerTests.swift */; };
 		A2B80F232E791BF4001B72BD /* ReminderTimingManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F222E791BEC001B72BD /* ReminderTimingManagerTests.swift */; };
+		A2B80F382E791CAD001B72BD /* OfflineModeDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F372E791CA5001B72BD /* OfflineModeDependencies.swift */; };
 		A2B9DAED262B2E0A00A47D57 /* LogsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B9DAEC262B2E0A00A47D57 /* LogsVC.swift */; };
 		A2B9DAF1262B2F2D00A47D57 /* LogsTableVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B9DAF0262B2F2D00A47D57 /* LogsTableVC.swift */; };
 		A2BAA06C27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */; };
@@ -548,6 +549,7 @@
 		A2B80F1C2E7916B6001B72BD /* OfflineModeManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineModeManagerTests.swift; sourceTree = "<group>"; };
 		A2B80F202E791AB2001B72BD /* CompletionTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletionTrackerTests.swift; sourceTree = "<group>"; };
 		A2B80F222E791BEC001B72BD /* ReminderTimingManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderTimingManagerTests.swift; sourceTree = "<group>"; };
+		A2B80F372E791CA5001B72BD /* OfflineModeDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineModeDependencies.swift; sourceTree = "<group>"; };
 		A2B9DAEC262B2E0A00A47D57 /* LogsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsVC.swift; sourceTree = "<group>"; };
 		A2B9DAF0262B2F2D00A47D57 /* LogsTableVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsTableVC.swift; sourceTree = "<group>"; };
 		A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerLoginIntroductionVC.swift; sourceTree = "<group>"; };
@@ -800,7 +802,7 @@
 				A245FD8D2E514A4800D98900 /* AuthManager.swift */,
 				A22D1AB32B82098B003E3DDE /* DataTaskManager.swift */,
 				A2A29D4A287A893A00770993 /* NetworkManager.swift */,
-				A239532D2B76075A00098CED /* OfflineModeManager.swift */,
+				A2B80F3B2E791CF2001B72BD /* Offline Mode */,
 			);
 			path = "Network & API";
 			sourceTree = "<group>";
@@ -1272,6 +1274,15 @@
 				A20EEB142E35C74B00958592 /* Reminders */,
 			);
 			path = Classes;
+			sourceTree = "<group>";
+		};
+		A2B80F3B2E791CF2001B72BD /* Offline Mode */ = {
+			isa = PBXGroup;
+			children = (
+				A2B80F372E791CA5001B72BD /* OfflineModeDependencies.swift */,
+				A239532D2B76075A00098CED /* OfflineModeManager.swift */,
+			);
+			path = "Offline Mode";
 			sourceTree = "<group>";
 		};
 		A2B9A92526291A6000626FAE /* Sound Effects */ = {
@@ -1943,6 +1954,7 @@
 				A2BAFC0C2E455979004C3983 /* LogLikesTVC.swift in Sources */,
 				A2DF1ABD28865E4A00FE9E3A /* AlertRequest.swift in Sources */,
 				A2101E5A2A68C5C900A65396 /* HoundButton.swift in Sources */,
+				A2B80F382E791CAD001B72BD /* OfflineModeDependencies.swift in Sources */,
 				A20C8E422E389278000837DA /* TimeZoneManager.swift in Sources */,
 				A23F6B6B2864B72300D08841 /* TransactionsRequest.swift in Sources */,
 				A2C1FEB928D55CC9005C21D3 /* CompletionTracker.swift in Sources */,

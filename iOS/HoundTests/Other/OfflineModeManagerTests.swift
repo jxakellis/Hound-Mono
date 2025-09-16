@@ -257,6 +257,10 @@ private final class MainQueueStub: OfflineModeMainQueueScheduling {
     }
 }
 
+private final class DogManagerStoreStub: OfflineModeDogManagerStoring {
+    var dogManager: DogManager?
+}
+
 private final class OfflineModeDelegateStub: OfflineModeManagerDelegate {
     private(set) var updates: [DogManager] = []
 
@@ -270,6 +274,7 @@ private struct OfflineModeTestHarness {
     let appReady = AppReadyStub()
     let banner = BannerQueueStub()
     let mainQueue = MainQueueStub()
+    let dogStore = DogManagerStoreStub()
     let manager: OfflineModeManager
 
     init(retryDelay: TimeInterval = 0.01) {
@@ -279,20 +284,17 @@ private struct OfflineModeTestHarness {
             appReadyHandler: appReady,
             bannerQueue: banner,
             mainQueue: mainQueue,
+            dogManagerStore: dogStore,
             delayBeforeAttemptingToSyncAgain: retryDelay
         )
     }
 }
 
 final class OfflineModeManagerTests: XCTestCase {
-    override func tearDown() {
-        LocalConfiguration.globalDogManager = nil
-        super.tearDown()
-    }
 
     func testStartMonitoringSyncsFlagsInOrder() {
         var harness = OfflineModeTestHarness()
-        LocalConfiguration.globalDogManager = DogManager()
+        harness.dogStore.dogManager = DogManager()
 
         harness.manager.didGetNoResponse(type: .userRequestUpdate)
         harness.manager.didGetNoResponse(type: .userRequestGet)
@@ -334,7 +336,7 @@ final class OfflineModeManagerTests: XCTestCase {
 
     func testBannerDisplayedOncePerSyncCycle() {
         var harness = OfflineModeTestHarness()
-        LocalConfiguration.globalDogManager = DogManager()
+        harness.dogStore.dogManager = DogManager()
 
         harness.manager.didGetNoResponse(type: .userRequestUpdate)
         harness.manager.startMonitoring()
@@ -355,7 +357,7 @@ final class OfflineModeManagerTests: XCTestCase {
 
     func testNoResponseSchedulesRetry() {
         var harness = OfflineModeTestHarness(retryDelay: 0.2)
-        LocalConfiguration.globalDogManager = DogManager()
+        harness.dogStore.dogManager = DogManager()
         harness.mainQueue.autoExecuteAfter = false
 
         harness.manager.didGetNoResponse(type: .userRequestUpdate)
@@ -378,7 +380,7 @@ final class OfflineModeManagerTests: XCTestCase {
         var harness = OfflineModeTestHarness()
         harness.mainQueue.isMainThread = false
         harness.mainQueue.autoExecuteAsync = false
-        LocalConfiguration.globalDogManager = DogManager()
+        harness.dogStore.dogManager = DogManager()
 
         harness.manager.didGetNoResponse(type: .userRequestUpdate)
         harness.manager.startMonitoring()
@@ -390,6 +392,23 @@ final class OfflineModeManagerTests: XCTestCase {
         harness.mainQueue.autoExecuteAsync = true
         let execute = harness.mainQueue.asyncBlocks.removeFirst()
         execute()
+
+        XCTAssertEqual(harness.network.calls.first, .updateUser)
+    }
+
+    func testStartMonitoringWaitsForAppReadyExecution() {
+        var harness = OfflineModeTestHarness()
+        harness.appReady.shouldAutoExecute = false
+        harness.dogStore.dogManager = DogManager()
+
+        harness.manager.didGetNoResponse(type: .userRequestUpdate)
+        harness.manager.startMonitoring()
+
+        XCTAssertTrue(harness.network.calls.isEmpty)
+        XCTAssertEqual(harness.appReady.invocations.count, 1)
+        XCTAssertTrue(harness.appReady.invocations.first?.requireActive ?? false)
+
+        harness.appReady.invocations.first?.task()
 
         XCTAssertEqual(harness.network.calls.first, .updateUser)
     }
@@ -407,7 +426,7 @@ final class OfflineModeManagerTests: XCTestCase {
         let dogManager = DogManager()
         let dog = Dog(dogUUID: dogUUID)
         dogManager.addDog(dog: dog)
-        LocalConfiguration.globalDogManager = dogManager
+        harness.dogStore.dogManager = dogManager
 
         harness.manager.startMonitoring()
         XCTAssertEqual(harness.network.calls, [.deleteDog(dogUUID)])
@@ -416,7 +435,7 @@ final class OfflineModeManagerTests: XCTestCase {
         deleteCompletion(.successResponse, nil)
 
         XCTAssertTrue(harness.network.calls.count == 1)
-        XCTAssertNil(LocalConfiguration.globalDogManager?.findDog(dogUUID: dogUUID))
+        XCTAssertNil(harness.dogStore.dogManager?.findDog(dogUUID: dogUUID))
     }
 
     func testDeletedRemindersBatchPerDog() {
@@ -429,7 +448,7 @@ final class OfflineModeManagerTests: XCTestCase {
         harness.manager.addDeletedObjectToQueue(object: second)
         harness.manager.addDeletedObjectToQueue(object: first)
 
-        LocalConfiguration.globalDogManager = DogManager()
+        harness.dogStore.dogManager = DogManager()
         harness.manager.startMonitoring()
 
         XCTAssertEqual(harness.network.calls, [.deleteReminders(dogUUID, [uuidOne, uuidTwo])])
@@ -437,6 +456,66 @@ final class OfflineModeManagerTests: XCTestCase {
         completion(.successResponse, nil)
         harness.manager.startMonitoring()
         XCTAssertEqual(harness.network.calls, [.deleteReminders(dogUUID, [uuidOne, uuidTwo])])
+    }
+
+    func testGetDogManagerSkipsWhenNoLocalData() {
+        var harness = OfflineModeTestHarness()
+        harness.dogStore.dogManager = nil
+        let dogUUID = UUID()
+        let reminderUUID = UUID()
+
+        harness.manager.didGetNoResponse(type: .dogManagerGet)
+        harness.manager.addDeletedObjectToQueue(
+            object: OfflineModeDeletedReminder(dogUUID: dogUUID, reminderUUID: reminderUUID, deletedDate: Date())
+        )
+
+        harness.manager.startMonitoring()
+
+        XCTAssertEqual(harness.network.calls.count, 1)
+        XCTAssertEqual(harness.network.calls.first, .deleteReminders(dogUUID, [reminderUUID]))
+        XCTAssertFalse(harness.network.calls.contains(.getDogManager))
+
+        let completion = harness.network.deleteRemindersCompletions.removeFirst()
+        completion(.successResponse, nil)
+    }
+
+    func testDeletedLogsRemoveFromDog() {
+        var harness = OfflineModeTestHarness()
+        let dogUUID = UUID()
+        let firstLog = Log(logId: nil, logActionTypeId: 1)
+        let secondLog = Log(logId: nil, logActionTypeId: 2)
+        let dog = Dog(dogUUID: dogUUID)
+        dog.logManager.addLogs(logs: [firstLog, secondLog], invokeDogTriggers: false)
+
+        let manager = DogManager()
+        manager.addDog(dog: dog)
+        harness.dogStore.dogManager = manager
+
+        let deletionOne = OfflineModeDeletedLog(
+            dogUUID: dogUUID,
+            logUUID: firstLog.logUUID,
+            deletedDate: Date(timeIntervalSince1970: 1)
+        )
+        let deletionTwo = OfflineModeDeletedLog(
+            dogUUID: dogUUID,
+            logUUID: secondLog.logUUID,
+            deletedDate: Date(timeIntervalSince1970: 2)
+        )
+
+        harness.manager.addDeletedObjectToQueue(object: deletionTwo)
+        harness.manager.addDeletedObjectToQueue(object: deletionOne)
+
+        harness.manager.startMonitoring()
+
+        XCTAssertEqual(
+            harness.network.calls.first,
+            .deleteLogs(dogUUID, [firstLog.logUUID, secondLog.logUUID])
+        )
+
+        let completion = harness.network.deleteLogsCompletions.removeFirst()
+        completion(.successResponse, nil)
+
+        XCTAssertTrue(dog.logManager.dogLogs.isEmpty)
     }
 
     func testSyncProcessesDogsThroughLogs() {
@@ -474,7 +553,7 @@ final class OfflineModeManagerTests: XCTestCase {
         dog.logManager.addLogs(logs: [logCreate, logUpdate], invokeDogTriggers: false)
 
         manager.addDog(dog: dog)
-        LocalConfiguration.globalDogManager = manager
+        harness.dogStore.dogManager = manager
 
         harness.manager.startMonitoring()
 
@@ -525,12 +604,73 @@ final class OfflineModeManagerTests: XCTestCase {
         harness.manager.addDeletedObjectToQueue(object: deletion)
         harness.manager.addDeletedObjectToQueue(object: deletion)
 
-        LocalConfiguration.globalDogManager = DogManager()
+        harness.dogStore.dogManager = DogManager()
         harness.manager.startMonitoring()
         XCTAssertEqual(harness.network.calls, [.deleteReminders(dogUUID, [reminderUUID])])
         let completion = harness.network.deleteRemindersCompletions.removeFirst()
         completion(.successResponse, nil)
         harness.manager.startMonitoring()
         XCTAssertEqual(harness.network.calls, [.deleteReminders(dogUUID, [reminderUUID])])
+    }
+
+    func testDeletedObjectsProcessInTypeOrder() {
+        var harness = OfflineModeTestHarness()
+        harness.dogStore.dogManager = DogManager()
+
+        let dogDeletion = OfflineModeDeletedDog(dogUUID: UUID(), deletedDate: Date(timeIntervalSince1970: 5))
+        let reminderDeletion = OfflineModeDeletedReminder(
+            dogUUID: UUID(),
+            reminderUUID: UUID(),
+            deletedDate: Date(timeIntervalSince1970: 4)
+        )
+        let logDeletion = OfflineModeDeletedLog(
+            dogUUID: UUID(),
+            logUUID: UUID(),
+            deletedDate: Date(timeIntervalSince1970: 3)
+        )
+        let triggerDeletion = OfflineModeDeletedTrigger(
+            dogUUID: UUID(),
+            triggerUUID: UUID(),
+            deletedDate: Date(timeIntervalSince1970: 2)
+        )
+        let contactDeletion = OfflineModeDeletedDogContact(
+            dogUUID: UUID(),
+            contactUUID: UUID(),
+            deletedDate: Date(timeIntervalSince1970: 1)
+        )
+
+        harness.manager.addDeletedObjectToQueue(object: contactDeletion)
+        harness.manager.addDeletedObjectToQueue(object: triggerDeletion)
+        harness.manager.addDeletedObjectToQueue(object: logDeletion)
+        harness.manager.addDeletedObjectToQueue(object: reminderDeletion)
+        harness.manager.addDeletedObjectToQueue(object: dogDeletion)
+
+        harness.manager.startMonitoring()
+
+        let deleteDog = harness.network.deleteDogCompletions.removeFirst()
+        deleteDog(.successResponse, nil)
+
+        let deleteReminders = harness.network.deleteRemindersCompletions.removeFirst()
+        deleteReminders(.successResponse, nil)
+
+        let deleteLogs = harness.network.deleteLogsCompletions.removeFirst()
+        deleteLogs(.successResponse, nil)
+
+        let deleteTriggers = harness.network.deleteTriggersCompletions.removeFirst()
+        deleteTriggers(.successResponse, nil)
+
+        let deleteContacts = harness.network.deleteContactsCompletions.removeFirst()
+        deleteContacts(.successResponse, nil)
+
+        XCTAssertEqual(
+            harness.network.calls,
+            [
+                .deleteDog(dogDeletion.dogUUID),
+                .deleteReminders(reminderDeletion.dogUUID, [reminderDeletion.reminderUUID]),
+                .deleteLogs(logDeletion.dogUUID, [logDeletion.logUUID]),
+                .deleteTriggers(triggerDeletion.dogUUID, [triggerDeletion.triggerUUID]),
+                .deleteContacts(contactDeletion.dogUUID, [contactDeletion.contactUUID])
+            ]
+        )
     }
 }
