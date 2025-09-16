@@ -210,6 +210,7 @@
 		A2B57EEF2A74CE6500013A1B /* HoundTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B57EEE2A74CE6500013A1B /* HoundTableView.swift */; };
 		A2B678E527D13AD100424FB0 /* ServerSyncVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B678E427D13AD100424FB0 /* ServerSyncVC.swift */; };
 		A2B80F1D2E7916BB001B72BD /* OfflineModeManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F1C2E7916B6001B72BD /* OfflineModeManagerTests.swift */; };
+		A2B80F212E791AB6001B72BD /* CompletionTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F202E791AB2001B72BD /* CompletionTrackerTests.swift */; };
 		A2B9DAED262B2E0A00A47D57 /* LogsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B9DAEC262B2E0A00A47D57 /* LogsVC.swift */; };
 		A2B9DAF1262B2F2D00A47D57 /* LogsTableVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B9DAF0262B2F2D00A47D57 /* LogsTableVC.swift */; };
 		A2BAA06C27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */; };
@@ -544,6 +545,7 @@
 		A2B57EEE2A74CE6500013A1B /* HoundTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundTableView.swift; sourceTree = "<group>"; };
 		A2B678E427D13AD100424FB0 /* ServerSyncVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSyncVC.swift; sourceTree = "<group>"; };
 		A2B80F1C2E7916B6001B72BD /* OfflineModeManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineModeManagerTests.swift; sourceTree = "<group>"; };
+		A2B80F202E791AB2001B72BD /* CompletionTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletionTrackerTests.swift; sourceTree = "<group>"; };
 		A2B9DAEC262B2E0A00A47D57 /* LogsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsVC.swift; sourceTree = "<group>"; };
 		A2B9DAF0262B2F2D00A47D57 /* LogsTableVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsTableVC.swift; sourceTree = "<group>"; };
 		A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerLoginIntroductionVC.swift; sourceTree = "<group>"; };
@@ -720,10 +722,10 @@
 		A20EEB132E35C74200958592 /* HoundTests */ = {
 			isa = PBXGroup;
 			children = (
-				A2EFABD62E36B403006AC481 /* TestHelper.swift */,
 				A2EFABCA2E36A1CA006AC481 /* SanityTest.swift */,
-				A2EFABD42E36AB3C006AC481 /* Trigger */,
-				A20EEB142E35C74B00958592 /* Reminders */,
+				A2EFABD62E36B403006AC481 /* TestHelper.swift */,
+				A2B80F1F2E791A87001B72BD /* Classes */,
+				A2B80F1E2E791A82001B72BD /* Extensions */,
 				A2EFABD52E36AB48006AC481 /* Other */,
 			);
 			path = HoundTests;
@@ -1251,6 +1253,24 @@
 			path = "Appearance Page";
 			sourceTree = "<group>";
 		};
+		A2B80F1E2E791A82001B72BD /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				A26C35C32E75F25600077448 /* NSCoderExtensionTests.swift */,
+				A20EEB172E35C7C200958592 /* TimeZoneExtensionTests.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		A2B80F1F2E791A87001B72BD /* Classes */ = {
+			isa = PBXGroup;
+			children = (
+				A2EFABD42E36AB3C006AC481 /* Trigger */,
+				A20EEB142E35C74B00958592 /* Reminders */,
+			);
+			path = Classes;
+			sourceTree = "<group>";
+		};
 		A2B9A92526291A6000626FAE /* Sound Effects */ = {
 			isa = PBXGroup;
 			children = (
@@ -1500,9 +1520,8 @@
 		A2EFABD52E36AB48006AC481 /* Other */ = {
 			isa = PBXGroup;
 			children = (
+				A2B80F202E791AB2001B72BD /* CompletionTrackerTests.swift */,
 				A2B80F1C2E7916B6001B72BD /* OfflineModeManagerTests.swift */,
-				A26C35C32E75F25600077448 /* NSCoderExtensionTests.swift */,
-				A20EEB172E35C7C200958592 /* TimeZoneExtensionTests.swift */,
 			);
 			path = Other;
 			sourceTree = "<group>";
@@ -1820,6 +1839,7 @@
 				A2EFABC62E36A1A8006AC481 /* MonthlyComponentTests.swift in Sources */,
 				A2B80F1D2E7916BB001B72BD /* OfflineModeManagerTests.swift in Sources */,
 				A2EFABC72E36A1A8006AC481 /* ReminderTests.swift in Sources */,
+				A2B80F212E791AB6001B72BD /* CompletionTrackerTests.swift in Sources */,
 				A2EFABC82E36A1A8006AC481 /* TimeZoneExtensionTests.swift in Sources */,
 				A26C35C42E75F25D00077448 /* NSCoderExtensionTests.swift in Sources */,
 				A2EFABC92E36A1A8006AC481 /* WeeklyComponentTests.swift in Sources */,
