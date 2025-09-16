@@ -74,7 +74,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
     }()
     
     @objc private func didTouchUpInsideBack(_: Any) {
-        if LiveActivityManager.shared.isActive {
+        if logsAddLogManagerView.isManagingLiveActivitySession {
             logsAddLogManagerView.persistLiveActivityData()
             dismiss(animated: true)
             return
@@ -87,14 +87,15 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
     }
     
     @objc private func didTouchUpInsideSaveLog(_: Any) {
-        if LiveActivityManager.shared.isActive {
+        if logsAddLogManagerView.isManagingLiveActivitySession {
             logsAddLogManagerView.persistLiveActivityData()
-            if let data = LiveActivityManager.shared.stop() {
+            if LiveActivityManager.shared.isActive,
+               let data = LiveActivityManager.shared.stop() {
                 logsAddLogManagerView.applyLiveActivityData(data)
             }
         }
         let newLog = logsAddLogManagerView.constructLog(showErrorIfFailed: true)
-        
+
         guard let newLog = newLog else {
             return
         }
@@ -229,7 +230,8 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        if LiveActivityManager.shared.isActive {
+        if logsAddLogManagerView.isManagingLiveActivitySession,
+           LiveActivityManager.shared.isActive {
             logsAddLogManagerView.persistLiveActivityData()
         }
     }
@@ -258,7 +260,6 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         editPageHeaderView.isLeadingButtonEnabled = dogUUIDToUpdate != nil
 
         logsAddLogManagerView.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: dogUUIDToUpdate, logToUpdate: logToUpdate)
-        logsAddLogManagerView.configureForLiveActivityIfNeeded()
     }
     
     /// Prefill the add log view controller with initial values when logging from an alarm.
@@ -267,10 +268,10 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         logsAddLogManagerView.prefill(reminderUUID: reminderUUID, dogUUID: dogUUID, logActionType: logActionType, logStartDate: logStartDate)
     }
     
-    func prefill(liveActivityData: LiveActivityManager.LiveActivityData) {
+    func prefill(liveActivityData: LiveActivityManager.LiveActivityData, isActiveSession: Bool) {
         loadViewIfNeeded()
         logsAddLogManagerView.applyLiveActivityData(liveActivityData)
-        logsAddLogManagerView.configureForLiveActivityIfNeeded()
+        logsAddLogManagerView.setManagingLiveActivitySession(isActiveSession)
     }
     
     // MARK: - Drop Down Handling

@@ -201,13 +201,13 @@ final class LogsVC: HoundViewController,
         
         if let existingAddLogVC = logsAddLogViewController, existingAddLogVC.viewIfLoaded?.window != nil {
             HoundLogger.general.debug("LogsVC.presentLiveActivityLog: updating existing add log view controller")
-            existingAddLogVC.prefill(liveActivityData: liveActivityData)
+            existingAddLogVC.prefill(liveActivityData: liveActivityData, isActiveSession: !isStopping)
         }
         else {
             let addLogVC = LogsAddLogVC()
             logsAddLogViewController = addLogVC
             addLogVC.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
-            addLogVC.prefill(liveActivityData: liveActivityData)
+            addLogVC.prefill(liveActivityData: liveActivityData, isActiveSession: !isStopping)
             HoundLogger.general.debug("LogsVC.presentLiveActivityLog: enqueueing add log view controller")
             PresentationManager.enqueueViewController(addLogVC, forceToFront: true)
         }
@@ -309,8 +309,16 @@ final class LogsVC: HoundViewController,
         button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
         button.isHidden = true
         let action = UIAction { [weak self] _ in
-            guard self != nil else { return }
-            _ = LiveActivityManager.shared.stop()
+            guard let self = self else { return }
+            guard let data = LiveActivityManager.shared.stop() else {
+                HoundLogger.general.error("LogsVC.recordingIndicatorButton: no active live activity to stop")
+                return
+            }
+            self.presentLiveActivityLog(
+                liveActivityData: data,
+                isStopping: true,
+                ignoreUpcomingStopNotification: true
+            )
         }
         button.addAction(action, for: .touchUpInside)
         return button

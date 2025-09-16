@@ -632,7 +632,21 @@ final class LogsAddLogManagerView: HoundView,
             HoundLogger.general.error("LogsAddLogManagerView.didTouchUpInsideStartLiveActivity: log action missing or does not support end date")
             return
         }
-        HoundLogger.general.debug("LogsAddLogManagerView.didTouchUpInsideStartLiveActivity: starting live activity for action \(action.logActionTypeId)")
+        let startLiveActivity = { [weak self] in
+            guard let self = self else { return }
+            self.beginLiveActivity(for: action)
+        }
+
+        if LiveActivityManager.shared.isActive {
+            presentLiveActivityReplacementAlert(confirmHandler: startLiveActivity)
+            return
+        }
+
+        startLiveActivity()
+    }
+
+    private func beginLiveActivity(for action: LogActionType) {
+        HoundLogger.general.debug("LogsAddLogManagerView.beginLiveActivity: starting live activity for action \(action.logActionTypeId)")
         LiveActivityManager.shared.start(
             logActionType: action,
             dogUUIDs: selectedDogUUIDs,
@@ -642,21 +656,62 @@ final class LogsAddLogManagerView: HoundView,
             logAttributeOptionSelections: selectedOptionIdByAttributeTypeId,
             logNote: logNoteTextView.text
         )
-        configureForLiveActivityIfNeeded()
+        setManagingLiveActivitySession(LiveActivityManager.shared.isActive)
+    }
+
+    private func presentLiveActivityReplacementAlert(confirmHandler: @escaping () -> Void) {
+        let alertController = HoundAlertController(
+            title: "Replace Live Activity?",
+            message: "You already have another live activity in progress. Starting a new live activity will remove the current one."
+        )
+
+        let replaceAction = HoundAlertController.Action(title: "Replace", style: .destructive) { _ in
+            LiveActivityManager.shared.cancel()
+            confirmHandler()
+        }
+        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
+
+        alertController.addAction(replaceAction)
+        alertController.addAction(cancelAction)
+
+        PresentationManager.enqueueViewController(alertController)
     }
     
     @objc private func liveActivityDidStop(_ notification: Notification) {
+        guard isManagingLiveActivitySession else {
+            HoundLogger.general.debug("LogsAddLogManagerView.liveActivityDidStop: ignoring stop, not managing live activity session")
+            return
+        }
+
         guard let data = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData else {
             HoundLogger.general.debug("LogsAddLogManagerView.liveActivityDidStop: no data")
-            toggleLiveActivityUI(isLive: false)
+            setManagingLiveActivitySession(false)
             return
         }
         HoundLogger.general.debug("LogsAddLogManagerView.liveActivityDidStop: applying live activity data")
         applyLiveActivityData(data)
-        toggleLiveActivityUI(isLive: false)
+        setManagingLiveActivitySession(false)
     }
-    
+
+    func setManagingLiveActivitySession(_ isManaging: Bool) {
+        isManagingLiveActivitySession = isManaging
+        if isManaging {
+            HoundLogger.general.debug("LogsAddLogManagerView.setManagingLiveActivitySession: binding to live activity session")
+            configureForLiveActivityIfNeeded()
+        }
+        else {
+            HoundLogger.general.debug("LogsAddLogManagerView.setManagingLiveActivitySession: unbinding from live activity session")
+            toggleLiveActivityUI(isLive: false)
+        }
+    }
+
     func configureForLiveActivityIfNeeded() {
+        guard isManagingLiveActivitySession else {
+            HoundLogger.general.debug("LogsAddLogManagerView.configureForLiveActivityIfNeeded: not managing live activity session")
+            toggleLiveActivityUI(isLive: false)
+            return
+        }
+
         if let session = LiveActivityManager.shared.session {
             HoundLogger.general.debug("LogsAddLogManagerView.configureForLiveActivityIfNeeded: active session")
             applyLiveActivityData(session)
@@ -704,7 +759,7 @@ final class LogsAddLogManagerView: HoundView,
     }
     
     func persistLiveActivityData() {
-        guard LiveActivityManager.shared.isActive else { return }
+        guard isManagingLiveActivitySession, LiveActivityManager.shared.isActive else { return }
         LiveActivityManager.shared.update(
             dogUUIDs: selectedDogUUIDs,
             logCustomActionName: logCustomActionNameTextField.text,
@@ -718,7 +773,8 @@ final class LogsAddLogManagerView: HoundView,
     // MARK: - Properties
     
     private weak var delegate: LogsAddLogManagerViewDelegate?
-    
+
+    private(set) var isManagingLiveActivitySession = false
     private var isLiveActivityActive = false
     private var dogManager: DogManager = .init()
     private var logToUpdate: Log?
@@ -1004,6 +1060,8 @@ final class LogsAddLogManagerView: HoundView,
         initialLog = logToUpdate?.copy() as? Log
         didAutoOpenInitialDropdown = false
 
+        setManagingLiveActivitySession(false)
+
         NotificationCenter.default.addObserver(self, selector: #selector(liveActivityDidStop(_:)), name: LiveActivityManager.didStopNotification, object: nil)
         
         if let dogUUIDToUpdate = dogUUIDToUpdate {
@@ -1124,6 +1182,7 @@ final class LogsAddLogManagerView: HoundView,
     
     /// Prefill the view with initial values when creating a log from an alarm.
     func prefill(reminderUUID: UUID, dogUUID: UUID, logActionType: LogActionType, logStartDate: Date) {
+        setManagingLiveActivitySession(false)
         logCreatedFromReminder = reminderUUID
         selectedDogUUIDs = [dogUUID]
         initialDogUUIDs = [dogUUID]
