@@ -114,7 +114,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         guard let triggerToCreateOrUpdate = managerView.constructTrigger(showErrorIfFailed: true) else { return }
 
         if shouldPersistChangesToServer, dog == nil {
-            HoundLogger.general.error("DogsAddTriggerVC.didTouchUpInsideSaveTrigger: Dog must be set when persisting changes to server.")
+            HoundLogger.general.error("DogsAddTriggerVC.didTouchUpInsideSaveTrigger: Dog must be set when persisting changes to server")
         }
 
         guard shouldPersistChangesToServer, let dog = dog else {
@@ -164,7 +164,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         guard let duplicateTriggerToCreate = managerView.constructTrigger(showErrorIfFailed: true)?.copy() as? Trigger else { return }
 
         if shouldPersistChangesToServer, dog == nil {
-            HoundLogger.general.error("DogsAddTriggerVC.didTouchUpInsideDuplicateTrigger: Dog must be set when persisting changes to server.")
+            HoundLogger.general.error("DogsAddTriggerVC.didTouchUpInsideDuplicateTrigger: Dog must be set when persisting changes to server")
         }
 
         guard shouldPersistChangesToServer, let dog = dog else {
@@ -194,7 +194,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         guard let triggerToUpdate = triggerToUpdate else { return }
 
         if shouldPersistChangesToServer, dog == nil {
-            HoundLogger.general.error("DogsAddTriggerVC.didTouchUpInsideRemoveTrigger: Dog must be set when persisting changes to server.")
+            HoundLogger.general.error("DogsAddTriggerVC.didTouchUpInsideRemoveTrigger: Dog must be set when persisting changes to server")
         }
 
         guard shouldPersistChangesToServer, let dog = dog else {

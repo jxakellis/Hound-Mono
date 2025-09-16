@@ -154,7 +154,12 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
 
             if UserConfiguration.isNotificationEnabled == false {
                 message.append(NSMutableAttributedString(
-                    string: ". You can't modify the settings below until you enable notifications",
+                    string: ". ",
+                    attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
+                )
+                )
+                message.append(NSMutableAttributedString(
+                    string: "You can't modify the settings below until you enable notifications",
                     attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
                 )
                 )

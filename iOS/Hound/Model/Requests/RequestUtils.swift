@@ -99,11 +99,11 @@ struct ResponseResult<T: Decodable> {
                 HoundLogger.apiResponse.warning("Success status but envelope is nil")
             }
             if case .failure = adjustedEnvelope {
-                HoundLogger.apiResponse.warning("Success status but error envelope received. Dropping error block.")
+                HoundLogger.apiResponse.warning("Success status but error envelope received. Dropping error block")
                 adjustedEnvelope = nil
             }
             if adjustedHoundError != nil {
-                HoundLogger.apiResponse.warning("Success status should not have HoundError. Ignoring error.")
+                HoundLogger.apiResponse.warning("Success status should not have HoundError. Ignoring error")
                 adjustedHoundError = nil
             }
         case .failureResponse:
@@ -111,7 +111,7 @@ struct ResponseResult<T: Decodable> {
                 HoundLogger.apiResponse.warning("Failure status but envelope is nil")
             }
             if case .success = adjustedEnvelope {
-                HoundLogger.apiResponse.warning("Failure status but success envelope received. Dropping data block.")
+                HoundLogger.apiResponse.warning("Failure status but success envelope received. Dropping data block")
                 adjustedEnvelope = nil
             }
             if adjustedHoundError == nil {
@@ -119,7 +119,7 @@ struct ResponseResult<T: Decodable> {
             }
         case .noResponse:
             if adjustedEnvelope != nil {
-                HoundLogger.apiResponse.warning("No response should not have an envelope. Ignoring envelope.")
+                HoundLogger.apiResponse.warning("No response should not have an envelope. Ignoring envelope")
                 adjustedEnvelope = nil
             }
         }

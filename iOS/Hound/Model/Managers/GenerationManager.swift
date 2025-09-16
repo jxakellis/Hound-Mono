@@ -34,9 +34,6 @@ enum GenerationManager {
         if let first = sentence.first {
             sentence.replaceSubrange(sentence.startIndex ... sentence.startIndex, with: String(first).capitalized)
         }
-        if Bool.random() {
-            sentence.append(".")
-        }
         return sentence
     }
 

@@ -141,7 +141,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             arrayKeyPath: \.logActionTypes,
             elementIdKeyPath: \.logActionTypeId,
             defaultArray: { GlobalTypes.defaultGlobalTypes().logActionTypes },
-            logMessage: "LogActionType.find: No LogActionType found for id \(logActionTypeId). Returning default LogActionType."
+            logMessage: "LogActionType.find: No LogActionType found for id \(logActionTypeId). Returning default LogActionType"
         )
     }
 
@@ -152,7 +152,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             arrayKeyPath: \.reminderActionTypes,
             elementIdKeyPath: \.reminderActionTypeId,
             defaultArray: { GlobalTypes.defaultGlobalTypes().reminderActionTypes },
-            logMessage: "ReminderActionType.find: No ReminderActionType found for id \(reminderActionTypeId). Returning default ReminderActionType."
+            logMessage: "ReminderActionType.find: No ReminderActionType found for id \(reminderActionTypeId). Returning default ReminderActionType"
         )
     }
 
@@ -163,7 +163,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             arrayKeyPath: \.logUnitTypes,
             elementIdKeyPath: \.logUnitTypeId,
             defaultArray: { GlobalTypes.defaultGlobalTypes().logUnitTypes },
-            logMessage: "LogUnitType.find: No LogUnitType found for id \(logUnitTypeId). Returning default LogUnitType."
+            logMessage: "LogUnitType.find: No LogUnitType found for id \(logUnitTypeId). Returning default LogUnitType"
         )
     }
 
@@ -174,7 +174,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             arrayKeyPath: \.logAttributeTypes,
             elementIdKeyPath: \.logAttributeTypeId,
             defaultArray: { GlobalTypes.defaultGlobalTypes().logAttributeTypes },
-            logMessage: "LogAttributeType.find: No LogAttributeType found for id \(logAttributeTypeId). Returning default LogAttributeType."
+            logMessage: "LogAttributeType.find: No LogAttributeType found for id \(logAttributeTypeId). Returning default LogAttributeType"
         )
     }
 
@@ -185,7 +185,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             arrayKeyPath: \.logAttributeOptions,
             elementIdKeyPath: \.logAttributeOptionId,
             defaultArray: { GlobalTypes.defaultGlobalTypes().logAttributeOptions },
-            logMessage: "LogAttributeOption.find: No LogAttributeOption found for id \(logAttributeOptionId). Returning default LogAttributeOption."
+            logMessage: "LogAttributeOption.find: No LogAttributeOption found for id \(logAttributeOptionId). Returning default LogAttributeOption"
         )
     }
 
@@ -196,7 +196,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             arrayKeyPath: \.dogContactTypes,
             elementIdKeyPath: \.contactTypeId,
             defaultArray: { GlobalTypes.defaultGlobalTypes().dogContactTypes },
-            logMessage: "DogContactType.find: No DogContactType found for id \(contactTypeId). Returning default DogContactType."
+            logMessage: "DogContactType.find: No DogContactType found for id \(contactTypeId). Returning default DogContactType"
         )
     }
 
@@ -366,7 +366,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             return fallback
         }
 
-        HoundLogger.general.error("GlobalTypes.fallbackType: Primary array missing for context '\(logMessage)'. Using defaultGlobalTypes fallback.")
+        HoundLogger.general.error("GlobalTypes.fallbackType: Primary array missing for context '\(logMessage)'. Using defaultGlobalTypes fallback")
         let defaults = defaultArray()
         if let fallback = defaults[safe: CacheConstant.fallbackIndex] {
             return fallback

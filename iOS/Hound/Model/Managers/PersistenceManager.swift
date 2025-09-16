@@ -30,7 +30,7 @@ enum PersistenceManager {
 
         // If the previousAppVersion is less than the oldestCompatibleAppVersion, the user's data is no longer compatible and therefore should be redownloaded.
         if !AppVersion.isCompatible(previous: AppVersion.previousAppVersion) {
-            HoundLogger.general.debug("App version \(AppVersion.previousAppVersion?.rawValue ?? "nil") is no longer compatible with this version of Hound (\(AppVersion.current.rawValue)). Clearing storage to re-download data.")
+            HoundLogger.general.debug("App Version \(AppVersion.previousAppVersion?.rawValue ?? "nil") is no longer compatible with this version of Hound (\(AppVersion.current.rawValue)). Clearing storage to re-download data")
             if (AppVersion.previousAppVersion ?? .v4_1_0) < AppVersion.v4_2_0 {
                 // account based changes in 4.2.0
                 clearStorageToReloginToAccount()

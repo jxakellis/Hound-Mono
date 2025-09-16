@@ -41,7 +41,13 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
             if FamilyInformation.familyActiveSubscription.numberOfFamilyMembers <= 1 {
                 message.append(
                     NSAttributedString(
-                        string: " Currently, your Hound plan is for individual use only. To add family members, try out a free trial of Hound+!",
+                        string: ". ",
+                        attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
+                    )
+                )
+                message.append(
+                    NSAttributedString(
+                        string: "Currently, your Hound plan is for individual use only. To add family members, try out a free trial of Hound+!",
                         attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
                     )
                 )
