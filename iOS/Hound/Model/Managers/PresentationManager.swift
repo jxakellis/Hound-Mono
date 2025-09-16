@@ -12,13 +12,32 @@ import UIKit
 
 // MARK: - Internal Utilities
 
-private func onMain(_ work: @escaping () -> Void) {
-    if Thread.isMainThread {
-        work()
+protocol MainQueueDispatching {
+    func execute(_ work: @escaping () -> Void)
+    func execute(after delay: TimeInterval, _ work: @escaping () -> Void)
+}
+
+struct MainQueueDispatcher: MainQueueDispatching {
+    func execute(_ work: @escaping () -> Void) {
+        if Thread.isMainThread {
+            work()
+        }
+        else {
+            DispatchQueue.main.async(execute: work)
+        }
     }
-    else {
-        DispatchQueue.main.async(execute: work)
+
+    func execute(after delay: TimeInterval, _ work: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
+}
+
+protocol PresentationStacking: AnyObject {
+    var live: [UIViewController] { get }
+    var last: UIViewController? { get }
+    func add(_ vc: UIViewController)
+    func remove(_ vc: UIViewController)
+    @discardableResult func clean() -> Int
 }
 
 private struct WeakBox<T: AnyObject> {
@@ -41,7 +60,7 @@ private final class AdaptiveDismissDelegate: NSObject, UIAdaptivePresentationCon
 }
 
 // Manages the weak stack of global presenters.
-private final class GlobalPresenterStack {
+private final class GlobalPresenterStack: PresentationStacking {
     private var boxes: [WeakBox<UIViewController>] = []
     
     var live: [UIViewController] { boxes.compactMap { $0.value } }
@@ -212,80 +231,88 @@ final class PresentationManager: HoundManagerProtocol {
     var globalPresenter: UIViewController? { presenterStack.last }
     
     // MARK: - State
-    
-    private let presenterStack = GlobalPresenterStack()
-    private var queue: [UIViewController] = []
-    
-    private let fetchingInformationAlertController = HoundFetchingAlertController()
-    
-    private init() {}
+
+    private let presenterStack: PresentationStacking
+    private var queue: [UIViewController]
+
+    private let dispatcher: MainQueueDispatching
+    private let fetchingInformationAlertController: HoundFetchingAlertController
+
+    init(
+        presenterStack: PresentationStacking = GlobalPresenterStack(),
+        dispatcher: MainQueueDispatching = MainQueueDispatcher(),
+        fetchingAlertController: HoundFetchingAlertController = HoundFetchingAlertController()
+    ) {
+        self.presenterStack = presenterStack
+        self.dispatcher = dispatcher
+        fetchingInformationAlertController = fetchingAlertController
+        queue = []
+    }
     
     // MARK: - Global Presenter Management
     
     func addGlobalPresenterToStack(_ vc: UIViewController) {
-    onMain {
-        self.presenterStack.clean()
-        self.presenterStack.add(vc)
-        
-        if let current = self.currentPresentedViewController,
-            self.presenterStack.live.contains(where: { $0 === current }) {
-            self.currentPresentedViewController = nil
-            self.presentNext()
+        dispatcher.execute {
+            self.presenterStack.clean()
+            self.presenterStack.add(vc)
+
+            if let current = self.currentPresentedViewController,
+                self.presenterStack.live.contains(where: { $0 === current }) {
+                self.currentPresentedViewController = nil
+                self.presentNext()
+            }
         }
     }
-}
-    
+
     func removeGlobalPresenterFromStack(_ vc: UIViewController) {
-    onMain { self.presenterStack.remove(vc) }
-}
+        dispatcher.execute { self.presenterStack.remove(vc) }
+    }
     
     // MARK: - Fetching Indicator (Public)
     
     func beginFetchingInformationIndicator() {
-    onMain { self.enqueueViewController(self.fetchingInformationAlertController, forceToFront: false) }
-}
-    
+        dispatcher.execute { self.enqueueViewController(self.fetchingInformationAlertController, forceToFront: false) }
+    }
+
     func endFetchingInformationIndicator(completion: (() -> Void)? = nil) {
-    onMain {
-        let alert = self.fetchingInformationAlertController
-        
-        guard alert.isBeingDismissed == false else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
-                // Avoid retaining the manager while waiting to retry
-                self?.endFetchingInformationIndicator(completion: completion)
+        dispatcher.execute {
+            let alert = self.fetchingInformationAlertController
+
+            guard alert.isBeingDismissed == false else {
+                self.dispatcher.execute(after: 0.05) { [weak self] in
+                    self?.endFetchingInformationIndicator(completion: completion)
+                }
+                return
             }
-            return
-        }
-        guard alert.isBeingPresented == false else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
-                // Avoid retaining the manager while waiting to retry
-                self?.endFetchingInformationIndicator(completion: completion)
+            guard alert.isBeingPresented == false else {
+                self.dispatcher.execute(after: 0.05) { [weak self] in
+                    self?.endFetchingInformationIndicator(completion: completion)
+                }
+                return
             }
-            return
-        }
-        guard alert.presentingViewController != nil else {
-            self.queue.removeAll { $0 === alert }
-            if self.currentPresentedViewController === alert {
-                self.currentPresentedViewController = nil
-            }
-            self.presentNext()
-            completion?()
-            return
-        }
-        alert.dismiss(animated: true) { [weak self] in
-            guard let self = self else {
+            guard alert.presentingViewController != nil else {
+                self.queue.removeAll { $0 === alert }
+                if self.currentPresentedViewController === alert {
+                    self.currentPresentedViewController = nil
+                }
+                self.presentNext()
                 completion?()
                 return
             }
-            self.queue.removeAll { $0 === alert }
-            if self.currentPresentedViewController === alert {
-                self.currentPresentedViewController = nil
+            alert.dismiss(animated: true) { [weak self] in
+                guard let self = self else {
+                    completion?()
+                    return
+                }
+                self.queue.removeAll { $0 === alert }
+                if self.currentPresentedViewController === alert {
+                    self.currentPresentedViewController = nil
+                }
+                self.presentNext()
+                completion?()
             }
-            self.presentNext()
-            completion?()
         }
     }
-}
     
     func isViewControllerEnqueued<T: UIViewController>(_: T.Type) -> Bool {
         // Ensure the check happens on the main thread so the result is accurate
@@ -316,7 +343,7 @@ final class PresentationManager: HoundManagerProtocol {
         animated: Bool = true,
         completion: (() -> Void)? = nil
     ) {
-        onMain {
+        dispatcher.execute {
             _ = self.presenterStack.clean()
             
             // Fast-path: if the target is already being shown or queued, we're done.
@@ -394,15 +421,15 @@ final class PresentationManager: HoundManagerProtocol {
     // MARK: - Enqueue APIs
 
     func enqueueViewController(_ vc: UIViewController, forceToFront: Bool = false) {
-        onMain { self.enqueue(vc, forceToFront: forceToFront) }
+        dispatcher.execute { self.enqueue(vc, forceToFront: forceToFront) }
     }
-    
+
     func enqueueBanner(title: String, subtitle: String?, style: BannerStyle, onTap: (() -> Void)? = nil) {
-    onMain {
-        guard let presenter = self.presenterStack.last else {
-            HoundLogger.general.error("PresentationManager.enqueueBanner: no presenter available")
-            return
-        }
+        dispatcher.execute {
+            guard let presenter = self.presenterStack.last else {
+                HoundLogger.general.error("PresentationManager.enqueueBanner: no presenter available")
+                return
+            }
         
         // Tap handling
         if let onTap = onTap {
@@ -603,7 +630,7 @@ final class PresentationManager: HoundManagerProtocol {
             HoundLogger.general.debug("\tisBeingDismissed \(presenterStack.last?.isBeingDismissed == true)")
             HoundLogger.general.debug("\tpresentedViewController \(presenterStack.last?.presentedViewController.debugDescription ?? "")")
             HoundLogger.general.debug("\twindow \(presenterStack.last?.viewIfLoaded?.window.debugDescription ?? "")\n")
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+            dispatcher.execute(after: 0.05) { [weak self] in
                 self?.presentNext()
             }
             return
@@ -616,7 +643,7 @@ final class PresentationManager: HoundManagerProtocol {
         presenter.present(next, animated: true) {
             self.attachDismissObserver(to: next) { [weak self, weak next] in
                 guard let self = self, let next = next else { return }
-                onMain {
+                self.dispatcher.execute {
                     self.queue.removeAll { $0 === next }
                     if self.currentPresentedViewController === next {
                         self.currentPresentedViewController = nil
@@ -631,7 +658,7 @@ final class PresentationManager: HoundManagerProtocol {
     /// dismissed. This is used for presentation styles that do not provide a
     /// presentation controller delegate callback.
     func notifyDismissal(of vc: UIViewController) {
-        onMain {
+        dispatcher.execute {
             self.queue.removeAll { $0 === vc }
             if self.currentPresentedViewController === vc {
                 self.currentPresentedViewController = nil
