@@ -94,8 +94,8 @@ final class TriggerTests: XCTestCase {
     func testNextReminderDateTimeDelay() {
         let trig = Trigger(triggerType: .timeDelay,
                            triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
-        let basis = TestHelper.date("2024-01-01T00:00:00Z")
-        let next = trig.nextReminderDate(afterDate: basis, in: TestHelper.utc)
+        let basis = TestHelper.Date.iso8601("2024-01-01T00:00:00Z")
+        let next = trig.nextReminderDate(afterDate: basis, in: TestHelper.TimeZone.utc)
         XCTAssertEqual(next, basis.addingTimeInterval(60))
     }
 
@@ -106,8 +106,8 @@ final class TriggerTests: XCTestCase {
                                triggerFixedTimeHour: 15,
                                triggerFixedTimeMinute: 0
                            ))
-        let basis = TestHelper.date("2024-05-10T14:00:00Z")
-        let tz = TimeZone(identifier: "UTC")!
+        let basis = TestHelper.Date.iso8601("2024-05-10T14:00:00Z")
+        let tz = TestHelper.TimeZone.utc
         let next = trig.nextReminderDate(afterDate: basis, in: tz)!
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
@@ -118,7 +118,7 @@ final class TriggerTests: XCTestCase {
         let expected = cal.date(from: comps)!
         XCTAssertEqual(next, expected)
         // when past time, roll over next day
-        let pastBasis = TestHelper.date("2024-05-10T16:00:00Z")
+        let pastBasis = TestHelper.Date.iso8601("2024-05-10T16:00:00Z")
         let rollover = trig.nextReminderDate(afterDate: pastBasis, in: tz)!
         let expectedRoll = cal.date(byAdding: .day, value: 1, to: expected)!
         XCTAssertEqual(rollover, expectedRoll)
@@ -128,7 +128,7 @@ final class TriggerTests: XCTestCase {
         let trig = Trigger(triggerType: .timeDelay,
                            triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
         let log = Log(logActionTypeId: 1)
-        guard let rem = trig.createTriggerResultReminder(afterLog: log, in: TestHelper.utc) else { return XCTFail("nil") }
+        guard let rem = trig.createTriggerResultReminder(afterLog: log, in: TestHelper.TimeZone.utc) else { return XCTFail("nil") }
         XCTAssertEqual(rem.reminderActionTypeId, trig.triggerReminderResult.reminderActionTypeId)
         XCTAssertTrue(rem.reminderIsTriggerResult)
         XCTAssertEqual(rem.oneTimeComponents.oneTimeDate, log.logStartDate.addingTimeInterval(60))
@@ -166,10 +166,10 @@ final class TriggerTests: XCTestCase {
     func testNextReminderDateTimeDelayUsesEndDate() {
         let trig = Trigger(triggerType: .timeDelay,
                            triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 120))
-        let start = TestHelper.date("2024-01-01T10:00:00Z")
-        let end = TestHelper.date("2024-01-01T11:00:00Z")
+        let start = TestHelper.Date.iso8601("2024-01-01T10:00:00Z")
+        let end = TestHelper.Date.iso8601("2024-01-01T11:00:00Z")
         let log = Log(logActionTypeId: 1, logStartDate: start, logEndDate: end)
-        let next = trig.nextReminderDate(afterLog: log, in: TestHelper.utc)
+        let next = trig.nextReminderDate(afterLog: log, in: TestHelper.TimeZone.utc)
         XCTAssertEqual(next, end.addingTimeInterval(120))
     }
 
@@ -213,11 +213,11 @@ final class TriggerTests: XCTestCase {
                                triggerFixedTimeHour: 6,
                                triggerFixedTimeMinute: 0
                            ))
-        let log = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-01T00:00:00Z"))
-        let rem = trig.createTriggerResultReminder(afterLog: log, in: TestHelper.utc, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let log = Log(logActionTypeId: 1, logStartDate: TestHelper.Date.iso8601("2024-05-01T00:00:00Z"))
+        let rem = trig.createTriggerResultReminder(afterLog: log, in: TestHelper.TimeZone.utc, currentDate: TestHelper.Date.iso8601("2024-05-01T00:00:00Z"))
         XCTAssertNotNil(rem)
         guard let rem = rem else { return }
-        let expected = trig.fixedTimeComponents.nextReminderDate(afterDate: log.logStartDate, in: TestHelper.utc)!
+        let expected = trig.fixedTimeComponents.nextReminderDate(afterDate: log.logStartDate, in: TestHelper.TimeZone.utc)!
         XCTAssertEqual(rem.oneTimeComponents.oneTimeDate, expected)
     }
 
@@ -228,8 +228,8 @@ final class TriggerTests: XCTestCase {
                                triggerFixedTimeHour: 6,
                                triggerFixedTimeMinute: 0
                            ))
-        let log = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-01T00:00:00Z"))
-        let rem = trig.createTriggerResultReminder(afterLog: log, in: TestHelper.utc, currentDate: TestHelper.date("2024-05-04T00:00:00Z"))
+        let log = Log(logActionTypeId: 1, logStartDate: TestHelper.Date.iso8601("2024-05-01T00:00:00Z"))
+        let rem = trig.createTriggerResultReminder(afterLog: log, in: TestHelper.TimeZone.utc, currentDate: TestHelper.Date.iso8601("2024-05-04T00:00:00Z"))
         XCTAssertNil(rem)
     }
 
@@ -243,13 +243,13 @@ final class TriggerTests: XCTestCase {
                            triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
         dog.triggerManager.addTrigger(trigger: trig)
 
-        let log1 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:00:00Z"))
-        let result1 = dog.logManager.addLog(log: log1, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let log1 = Log(logActionTypeId: 1, logStartDate: TestHelper.Date.iso8601("2024-05-02T00:00:00Z"))
+        let result1 = dog.logManager.addLog(log: log1, invokeDogTriggers: true, currentDate: TestHelper.Date.iso8601("2024-05-01T00:00:00Z"))
         XCTAssertEqual(result1.reminders.count, 1)
         dog.reminderManager.addReminders(reminders: result1.0)
 
-        let log2 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:00:05Z"))
-        let result2 = dog.logManager.addLog(log: log2, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let log2 = Log(logActionTypeId: 1, logStartDate: TestHelper.Date.iso8601("2024-05-02T00:00:05Z"))
+        let result2 = dog.logManager.addLog(log: log2, invokeDogTriggers: true, currentDate: TestHelper.Date.iso8601("2024-05-01T00:00:00Z"))
         XCTAssertEqual(result2.reminders.count, 0)
     }
 
@@ -263,12 +263,12 @@ final class TriggerTests: XCTestCase {
                            triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
         dog.triggerManager.addTrigger(trigger: trig)
 
-        let log1 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:00:00Z"))
-        let res1 = dog.logManager.addLog(log: log1, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let log1 = Log(logActionTypeId: 1, logStartDate: TestHelper.Date.iso8601("2024-05-02T00:00:00Z"))
+        let res1 = dog.logManager.addLog(log: log1, invokeDogTriggers: true, currentDate: TestHelper.Date.iso8601("2024-05-01T00:00:00Z"))
         dog.reminderManager.addReminders(reminders: res1.0)
 
-        let log2 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:06:00Z"))
-        let res2 = dog.logManager.addLog(log: log2, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let log2 = Log(logActionTypeId: 1, logStartDate: TestHelper.Date.iso8601("2024-05-02T00:06:00Z"))
+        let res2 = dog.logManager.addLog(log: log2, invokeDogTriggers: true, currentDate: TestHelper.Date.iso8601("2024-05-01T00:00:00Z"))
         XCTAssertEqual(res2.reminders.count, 1)
     }
 
@@ -282,9 +282,9 @@ final class TriggerTests: XCTestCase {
                            triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 60))
         dog.triggerManager.addTrigger(trigger: trig)
 
-        let log1 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:00:00Z"))
-        let log2 = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:00:05Z"))
-        let result = dog.logManager.addLogs(logs: [log1, log2], invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let log1 = Log(logActionTypeId: 1, logStartDate: TestHelper.Date.iso8601("2024-05-02T00:00:00Z"))
+        let log2 = Log(logActionTypeId: 1, logStartDate: TestHelper.Date.iso8601("2024-05-02T00:00:05Z"))
+        let result = dog.logManager.addLogs(logs: [log1, log2], invokeDogTriggers: true, currentDate: TestHelper.Date.iso8601("2024-05-01T00:00:00Z"))
         XCTAssertEqual(result.reminders.count, 1)
     }
 
@@ -303,22 +303,22 @@ final class TriggerTests: XCTestCase {
         dog.triggerManager.addTrigger(trigger: trig1)
         dog.triggerManager.addTrigger(trigger: trig2)
 
-        let log = Log(logActionTypeId: 1, logStartDate: TestHelper.date("2024-05-02T00:00:00Z"))
-        let res = dog.logManager.addLog(log: log, invokeDogTriggers: true, currentDate: TestHelper.date("2024-05-01T00:00:00Z"))
+        let log = Log(logActionTypeId: 1, logStartDate: TestHelper.Date.iso8601("2024-05-02T00:00:00Z"))
+        let res = dog.logManager.addLog(log: log, invokeDogTriggers: true, currentDate: TestHelper.Date.iso8601("2024-05-01T00:00:00Z"))
         XCTAssertEqual(res.reminders.count, 1)
     }
 
     func testReadableTimeOutputs() {
         let td = Trigger(triggerType: .timeDelay,
                          triggerTimeDelayComponents: TriggerTimeDelayComponents(triggerTimeDelay: 3600))
-        XCTAssertEqual(td.readableTime(displayTimeZone: TestHelper.utc), "1h later")
-        XCTAssertEqual(td.timeDelayComponents.readableTime(displayTimeZone: TestHelper.utc), "1h later")
+        XCTAssertEqual(td.readableTime(displayTimeZone: TestHelper.TimeZone.utc), "1h later")
+        XCTAssertEqual(td.timeDelayComponents.readableTime(displayTimeZone: TestHelper.TimeZone.utc), "1h later")
         let ft = Trigger(triggerType: .fixedTime,
                          triggerFixedTimeComponents: TriggerFixedTimeComponents(
                              triggerFixedTimeTypeAmount: 1,
                              triggerFixedTimeHour: 7,
                              triggerFixedTimeMinute: 30
                          ))
-        XCTAssertEqual(ft.readableTime(displayTimeZone: TestHelper.utc).normalizeSpaces(), "next day @ 7:30 AM")
+        XCTAssertEqual(ft.readableTime(displayTimeZone: TestHelper.TimeZone.utc).normalizeSpaces(), "next day @ 7:30 AM")
     }
 }

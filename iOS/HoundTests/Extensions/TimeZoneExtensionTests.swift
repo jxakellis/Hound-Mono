@@ -11,9 +11,9 @@ import XCTest
 
 final class TimeZoneExtensionTests: XCTestCase {
     func testHourMinuteConversion() {
-        let est = TimeZone(identifier: "America/New_York")!
-        let pst = TimeZone(identifier: "America/Los_Angeles")!
-        let ref = TestHelper.date("2024-06-15T00:00:00Z")
+        let est = TestHelper.TimeZone.named("America/New_York")
+        let pst = TestHelper.TimeZone.named("America/Los_Angeles")
+        let ref = TestHelper.Date.iso8601("2024-06-15T00:00:00Z")
         let result = est.convert(hour: 23, minute: 30, to: pst, referenceDate: ref)
         let calendar = Calendar(identifier: .gregorian)
         var comps = calendar.dateComponents(in: est, from: ref)
@@ -29,10 +29,10 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testWeekdayConversion() {
-        let gmt = TimeZone(identifier: "GMT")!
-        let tokyo = TimeZone(identifier: "Asia/Tokyo")!
+        let gmt = TestHelper.TimeZone.named("GMT")
+        let tokyo = TestHelper.TimeZone.named("Asia/Tokyo")
         let weekdays: [Weekday] = [.sunday, .tuesday]
-        let ref = TestHelper.date("2024-06-15T00:00:00Z")
+        let ref = TestHelper.Date.iso8601("2024-06-15T00:00:00Z")
         let result = gmt.convert(weekdays: weekdays, hour: 23, minute: 0, to: tokyo, referenceDate: ref)
         var expected = Set<Weekday>()
         let calendar = Calendar(identifier: .gregorian)
@@ -51,9 +51,9 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testDayHourMinuteConversion() {
-        let est = TimeZone(identifier: "America/New_York")!
-        let berlin = TimeZone(identifier: "Europe/Berlin")!
-        let reference = TestHelper.date("2024-03-30T00:00:00Z")
+        let est = TestHelper.TimeZone.named("America/New_York")
+        let berlin = TestHelper.TimeZone.named("Europe/Berlin")
+        let reference = TestHelper.Date.iso8601("2024-03-30T00:00:00Z")
         let (d, h, m) = est.convert(day: 31, hour: 1, minute: 45, to: berlin, referenceDate: reference)
         let cal = Calendar(identifier: .gregorian)
         var comps = cal.dateComponents(in: est, from: reference)
@@ -72,9 +72,9 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testHalfHourOffsetConversion() {
-        let ist = TimeZone(identifier: "Asia/Kolkata")! // GMT+5:30
-        let gmt = TimeZone(identifier: "GMT")!
-        let ref = TestHelper.date("2024-06-15T00:00:00Z")
+        let ist = TestHelper.TimeZone.named("Asia/Kolkata") // GMT+5:30
+        let gmt = TestHelper.TimeZone.named("GMT")
+        let ref = TestHelper.Date.iso8601("2024-06-15T00:00:00Z")
         let result = ist.convert(hour: 9, minute: 0, to: gmt, referenceDate: ref)
         var comps = Calendar(identifier: .gregorian).dateComponents(in: ist, from: ref)
         comps.day = comps.day ?? 1
@@ -90,34 +90,34 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testHourMinuteCrossMidnight() {
-        let tokyo = TimeZone(identifier: "Asia/Tokyo")!
-        let pst = TimeZone(identifier: "America/Los_Angeles")!
-        let ref = TestHelper.date("2024-06-15T00:00:00Z")
+        let tokyo = TestHelper.TimeZone.named("Asia/Tokyo")
+        let pst = TestHelper.TimeZone.named("America/Los_Angeles")
+        let ref = TestHelper.Date.iso8601("2024-06-15T00:00:00Z")
         let result = tokyo.convert(hour: 0, minute: 30, to: pst, referenceDate: ref)
         XCTAssertEqual(result.hour, 8)
         XCTAssertEqual(result.minute, 30)
     }
 
     func testWeekdayNextDayConversion() {
-        let pst = TimeZone(identifier: "America/Los_Angeles")!
-        let utc = TestHelper.utc
-        let ref = TestHelper.date("2024-06-15T00:00:00Z")
+        let pst = TestHelper.TimeZone.named("America/Los_Angeles")
+        let utc = TestHelper.TimeZone.utc
+        let ref = TestHelper.Date.iso8601("2024-06-15T00:00:00Z")
         let out = pst.convert(weekdays: [.saturday], hour: 23, minute: 0, to: utc, referenceDate: ref)
         XCTAssertEqual(out, [.sunday])
     }
 
     func testWeekdayPreviousDayConversion() {
-        let tokyo = TimeZone(identifier: "Asia/Tokyo")!
-        let pst = TimeZone(identifier: "America/Los_Angeles")!
-        let ref = TestHelper.date("2024-06-15T00:00:00Z")
+        let tokyo = TestHelper.TimeZone.named("Asia/Tokyo")
+        let pst = TestHelper.TimeZone.named("America/Los_Angeles")
+        let ref = TestHelper.Date.iso8601("2024-06-15T00:00:00Z")
         let out = tokyo.convert(weekdays: [.monday], hour: 0, minute: 30, to: pst, referenceDate: ref)
         XCTAssertEqual(out, [.sunday])
     }
 
     func testDayHourMinuteDSTSpringForward() {
-        let est = TimeZone(identifier: "America/New_York")!
-        let utc = TestHelper.utc
-        let ref = TestHelper.date("2024-03-01T00:00:00Z")
+        let est = TestHelper.TimeZone.named("America/New_York")
+        let utc = TestHelper.TimeZone.utc
+        let ref = TestHelper.Date.iso8601("2024-03-01T00:00:00Z")
         let result = est.convert(day: 10, hour: 2, minute: 30, to: utc, referenceDate: ref)
         XCTAssertEqual(result.day, 10)
         XCTAssertEqual(result.hour, 7)
@@ -125,9 +125,9 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testDayHourMinuteDSTFallBack() {
-        let est = TimeZone(identifier: "America/New_York")!
-        let utc = TestHelper.utc
-        let ref = TestHelper.date("2024-11-01T00:00:00Z")
+        let est = TestHelper.TimeZone.named("America/New_York")
+        let utc = TestHelper.TimeZone.utc
+        let ref = TestHelper.Date.iso8601("2024-11-01T00:00:00Z")
         let result = est.convert(day: 3, hour: 1, minute: 30, to: utc, referenceDate: ref)
         XCTAssertEqual(result.day, 3)
         XCTAssertEqual(result.hour, 5)
@@ -135,9 +135,9 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testDayOverflowConversion() {
-        let pst = TimeZone(identifier: "America/Los_Angeles")!
-        let utc = TestHelper.utc
-        let ref = TestHelper.date("2024-04-15T00:00:00Z")
+        let pst = TestHelper.TimeZone.named("America/Los_Angeles")
+        let utc = TestHelper.TimeZone.utc
+        let ref = TestHelper.Date.iso8601("2024-04-15T00:00:00Z")
         let result = pst.convert(day: 31, hour: 0, minute: 0, to: utc, referenceDate: ref)
         // april 31st doesnt exist, so we roll under to num days in ref month
         XCTAssertEqual(result.day, 30)
@@ -146,9 +146,9 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testDayNoOverflowConversion() {
-        let pst = TimeZone(identifier: "America/Los_Angeles")!
-        let utc = TestHelper.utc
-        let ref = TestHelper.date("2024-05-15T00:00:00Z")
+        let pst = TestHelper.TimeZone.named("America/Los_Angeles")
+        let utc = TestHelper.TimeZone.utc
+        let ref = TestHelper.Date.iso8601("2024-05-15T00:00:00Z")
         let result = pst.convert(day: 31, hour: 0, minute: 0, to: utc, referenceDate: ref)
         // may 31st does exist, so no roll under
         XCTAssertEqual(result.day, 31)
@@ -157,28 +157,28 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testHourMinuteConversionCrossDayForward() {
-        let pst = TimeZone(identifier: "America/Los_Angeles")!
-        let tokyo = TimeZone(identifier: "Asia/Tokyo")!
-        let ref = TestHelper.date("2024-01-15T00:00:00Z")
+        let pst = TestHelper.TimeZone.named("America/Los_Angeles")
+        let tokyo = TestHelper.TimeZone.named("Asia/Tokyo")
+        let ref = TestHelper.Date.iso8601("2024-01-15T00:00:00Z")
         let result = pst.convert(hour: 18, minute: 45, to: tokyo, referenceDate: ref)
         XCTAssertEqual(result.hour, 11)
         XCTAssertEqual(result.minute, 45)
     }
 
     func testHourMinuteConversionCrossDayBackward() {
-        let ist = TimeZone(identifier: "Asia/Kolkata")!
-        let est = TimeZone(identifier: "America/New_York")!
-        let ref = TestHelper.date("2024-01-15T00:00:00Z")
+        let ist = TestHelper.TimeZone.named("Asia/Kolkata")
+        let est = TestHelper.TimeZone.named("America/New_York")
+        let ref = TestHelper.Date.iso8601("2024-01-15T00:00:00Z")
         let result = ist.convert(hour: 5, minute: 15, to: est, referenceDate: ref)
         XCTAssertEqual(result.hour, 18)
         XCTAssertEqual(result.minute, 45)
     }
 
     func testReferenceDateAffectsHourMinuteConversion() {
-        let ny = TimeZone(identifier: "America/New_York")!
-        let syd = TimeZone(identifier: "Australia/Sydney")!
-        let winter = TestHelper.date("2024-01-15T00:00:00Z")
-        let summer = TestHelper.date("2024-07-15T00:00:00Z")
+        let ny = TestHelper.TimeZone.named("America/New_York")
+        let syd = TestHelper.TimeZone.named("Australia/Sydney")
+        let winter = TestHelper.Date.iso8601("2024-01-15T00:00:00Z")
+        let summer = TestHelper.Date.iso8601("2024-07-15T00:00:00Z")
         let w = ny.convert(hour: 20, minute: 0, to: syd, referenceDate: winter)
         let s = ny.convert(hour: 20, minute: 0, to: syd, referenceDate: summer)
         XCTAssertEqual(w.hour, 12)
@@ -187,10 +187,10 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testReferenceDateAffectsWeekdayConversion() {
-        let la = TimeZone(identifier: "America/Los_Angeles")!
-        let syd = TimeZone(identifier: "Australia/Sydney")!
-        let winter = TestHelper.date("2024-01-15T00:00:00Z")
-        let summer = TestHelper.date("2024-07-15T00:00:00Z")
+        let la = TestHelper.TimeZone.named("America/Los_Angeles")
+        let syd = TestHelper.TimeZone.named("Australia/Sydney")
+        let winter = TestHelper.Date.iso8601("2024-01-15T00:00:00Z")
+        let summer = TestHelper.Date.iso8601("2024-07-15T00:00:00Z")
         let w = la.convert(weekdays: [.monday], hour: 6, minute: 0, to: syd, referenceDate: winter)
         let s = la.convert(weekdays: [.monday], hour: 6, minute: 0, to: syd, referenceDate: summer)
         XCTAssertEqual(w, [.tuesday])
@@ -198,25 +198,25 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testWeekdayConversionCrossMidnightForward() {
-        let pst = TimeZone(identifier: "America/Los_Angeles")!
-        let utc = TimeZone(identifier: "UTC")!
-        let ref = TestHelper.date("2024-06-15T00:00:00Z")
+        let pst = TestHelper.TimeZone.named("America/Los_Angeles")
+        let utc = TestHelper.TimeZone.utc
+        let ref = TestHelper.Date.iso8601("2024-06-15T00:00:00Z")
         let result = pst.convert(weekdays: [.saturday], hour: 23, minute: 30, to: utc, referenceDate: ref)
         XCTAssertEqual(result, [.sunday])
     }
 
     func testWeekdayConversionCrossMidnightBackward() {
-        let tokyo = TimeZone(identifier: "Asia/Tokyo")!
-        let pst = TimeZone(identifier: "America/Los_Angeles")!
-        let ref = TestHelper.date("2024-06-15T00:00:00Z")
+        let tokyo = TestHelper.TimeZone.named("Asia/Tokyo")
+        let pst = TestHelper.TimeZone.named("America/Los_Angeles")
+        let ref = TestHelper.Date.iso8601("2024-06-15T00:00:00Z")
         let result = tokyo.convert(weekdays: [.monday, .wednesday], hour: 2, minute: 0, to: pst, referenceDate: ref)
         XCTAssertEqual(Set(result), Set([.sunday, .tuesday]))
     }
 
     func testDayHourMinuteConversionNextMonth() {
-        let pst = TimeZone(identifier: "America/Los_Angeles")!
-        let tokyo = TimeZone(identifier: "Asia/Tokyo")!
-        let reference = TestHelper.date("2024-02-01T00:00:00Z")
+        let pst = TestHelper.TimeZone.named("America/Los_Angeles")
+        let tokyo = TestHelper.TimeZone.named("Asia/Tokyo")
+        let reference = TestHelper.Date.iso8601("2024-02-01T00:00:00Z")
         let (d, h, m) = pst.convert(day: 31, hour: 18, minute: 0, to: tokyo, referenceDate: reference)
         XCTAssertEqual(d, 1)
         XCTAssertEqual(h, 11)
@@ -224,9 +224,9 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testDayHourMinuteConversionPreviousMonth() {
-        let berlin = TimeZone(identifier: "Europe/Berlin")!
-        let est = TimeZone(identifier: "America/New_York")!
-        let reference = TestHelper.date("2024-03-01T00:00:00Z")
+        let berlin = TestHelper.TimeZone.named("Europe/Berlin")
+        let est = TestHelper.TimeZone.named("America/New_York")
+        let reference = TestHelper.Date.iso8601("2024-03-01T00:00:00Z")
         let (d, h, m) = berlin.convert(day: 1, hour: 0, minute: 30, to: est, referenceDate: reference)
         XCTAssertEqual(d, 29)
         XCTAssertEqual(h, 18)
@@ -234,9 +234,9 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testDayHourMinuteConversionDSTSpringForward() {
-        let est = TimeZone(identifier: "America/New_York")!
-        let utc = TimeZone(identifier: "UTC")!
-        let reference = TestHelper.date("2024-03-01T12:00:00Z")
+        let est = TestHelper.TimeZone.named("America/New_York")
+        let utc = TestHelper.TimeZone.utc
+        let reference = TestHelper.Date.iso8601("2024-03-01T12:00:00Z")
         let (d, h, m) = est.convert(day: 10, hour: 2, minute: 30, to: utc, referenceDate: reference)
         XCTAssertEqual(d, 10)
         XCTAssertEqual(h, 7)
@@ -244,9 +244,9 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testDayHourMinuteConversionDSTFallBack() {
-        let est = TimeZone(identifier: "America/New_York")!
-        let utc = TimeZone(identifier: "UTC")!
-        let reference = TestHelper.date("2024-11-01T12:00:00Z")
+        let est = TestHelper.TimeZone.named("America/New_York")
+        let utc = TestHelper.TimeZone.utc
+        let reference = TestHelper.Date.iso8601("2024-11-01T12:00:00Z")
         let (d, h, m) = est.convert(day: 3, hour: 1, minute: 30, to: utc, referenceDate: reference)
         XCTAssertEqual(d, 3)
         XCTAssertEqual(h, 5)
@@ -254,10 +254,10 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testHourMinuteReferenceDateDSTDifference() {
-        let ny = TimeZone(identifier: "America/New_York")!
-        let utc = TestHelper.utc
-        let winter = TestHelper.date("2024-01-15T00:00:00Z")
-        let summer = TestHelper.date("2024-07-15T00:00:00Z")
+        let ny = TestHelper.TimeZone.named("America/New_York")
+        let utc = TestHelper.TimeZone.utc
+        let winter = TestHelper.Date.iso8601("2024-01-15T00:00:00Z")
+        let summer = TestHelper.Date.iso8601("2024-07-15T00:00:00Z")
         let winterResult = ny.convert(hour: 9, minute: 0, to: utc, referenceDate: winter)
         let summerResult = ny.convert(hour: 9, minute: 0, to: utc, referenceDate: summer)
         XCTAssertEqual(winterResult.hour, 14)
@@ -266,10 +266,10 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testDayHourMinuteReferenceDateDSTDifference() {
-        let ny = TimeZone(identifier: "America/New_York")!
-        let utc = TestHelper.utc
-        let winter = TestHelper.date("2024-01-15T00:00:00Z")
-        let summer = TestHelper.date("2024-07-15T00:00:00Z")
+        let ny = TestHelper.TimeZone.named("America/New_York")
+        let utc = TestHelper.TimeZone.utc
+        let winter = TestHelper.Date.iso8601("2024-01-15T00:00:00Z")
+        let summer = TestHelper.Date.iso8601("2024-07-15T00:00:00Z")
         let winterResult = ny.convert(day: 10, hour: 2, minute: 30, to: utc, referenceDate: winter)
         let summerResult = ny.convert(day: 10, hour: 2, minute: 30, to: utc, referenceDate: summer)
         XCTAssertEqual(winterResult.hour, 7)
@@ -278,10 +278,10 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testReferenceDateAdjustsHourMinute() {
-        let ny = TimeZone(identifier: "America/New_York")!
-        let berlin = TimeZone(identifier: "Europe/Berlin")!
-        let march = TestHelper.date("2024-03-15T00:00:00Z") // NY DST, Berlin not
-        let april = TestHelper.date("2024-04-15T00:00:00Z") // Both DST
+        let ny = TestHelper.TimeZone.named("America/New_York")
+        let berlin = TestHelper.TimeZone.named("Europe/Berlin")
+        let march = TestHelper.Date.iso8601("2024-03-15T00:00:00Z") // NY DST, Berlin not
+        let april = TestHelper.Date.iso8601("2024-04-15T00:00:00Z") // Both DST
 
         let marchResult = ny.convert(hour: 12, minute: 0, to: berlin, referenceDate: march)
         let aprilResult = ny.convert(hour: 12, minute: 0, to: berlin, referenceDate: april)

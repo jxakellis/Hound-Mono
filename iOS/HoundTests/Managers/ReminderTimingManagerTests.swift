@@ -130,25 +130,23 @@ final class ReminderTimingManagerTests: XCTestCase {
         let dogUUID = UUID()
         let dog = Dog(dogUUID: dogUUID)
 
-        let oneTimeDate = TestHelper.date("2024-01-10T10:00:00Z")
-        let oneTimeReminder = Reminder(
-            reminderUUID: UUID(),
-            reminderType: .oneTime,
-            reminderExecutionBasis: oneTimeDate,
-            reminderIsEnabled: true,
-            oneTimeComponents: TestHelper.oneTime(date: oneTimeDate)
-        )
+        let oneTimeDate = TestHelper.Date.iso8601("2024-01-10T10:00:00Z")
+                let oneTimeReminder = TestHelper.Reminder.make(
+                    uuid: UUID(),
+                    type: .oneTime,
+                    basis: oneTimeDate,
+                    oneTimeDate: oneTimeDate
+                )
 
-        let weeklyBasis = TestHelper.date("2024-01-02T10:00:00Z")
-        let skippedDate = TestHelper.date("2023-12-26T10:00:00Z")
-        let weeklyReminder = Reminder(
-            reminderUUID: UUID(),
-            reminderType: .weekly,
-            reminderExecutionBasis: weeklyBasis,
-            reminderIsEnabled: true,
-            reminderTimeZone: TestHelper.utc,
-            weeklyComponents: TestHelper.weekly(days: [.tuesday], hour: 10, minute: 0, skipped: skippedDate)
-        )
+        let weeklyBasis = TestHelper.Date.iso8601("2024-01-02T10:00:00Z")
+                let skippedDate = TestHelper.Date.iso8601("2023-12-26T10:00:00Z")
+                let weeklyReminder = TestHelper.Reminder.make(
+                    uuid: UUID(),
+                    type: .weekly,
+                    basis: weeklyBasis,
+                    timeZone: TestHelper.TimeZone.utc,
+                    weekly: (days: [.tuesday], hour: 10, minute: 0, skipped: skippedDate)
+                )
 
         dog.reminderManager.addReminders(reminders: [oneTimeReminder, weeklyReminder])
         let dogManager = DogManager()
@@ -196,16 +194,15 @@ final class ReminderTimingManagerTests: XCTestCase {
         let timerScheduler = ReminderTimerSchedulerStub()
         let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
 
-        let fireDate = TestHelper.date("2024-02-01T08:00:00Z")
+        let fireDate = TestHelper.Date.iso8601("2024-02-01T08:00:00Z")
         let reminderUUID = UUID()
         let dog = Dog(dogUUID: UUID())
-        let reminder = Reminder(
-            reminderUUID: reminderUUID,
-            reminderType: .oneTime,
-            reminderExecutionBasis: fireDate,
-            reminderIsEnabled: true,
-            oneTimeComponents: TestHelper.oneTime(date: fireDate)
-        )
+        let reminder = TestHelper.Reminder.make(
+                    uuid: reminderUUID,
+                    type: .oneTime,
+                    basis: fireDate,
+                    oneTimeDate: fireDate
+                )
         dog.reminderManager.addReminder(reminder: reminder)
 
         let dogManager = DogManager()
@@ -232,16 +229,15 @@ final class ReminderTimingManagerTests: XCTestCase {
         let timerScheduler = ReminderTimerSchedulerStub()
         let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
 
-        let initialDate = TestHelper.date("2024-03-01T09:00:00Z")
+        let initialDate = TestHelper.Date.iso8601("2024-03-01T09:00:00Z")
         let reminderUUID = UUID()
         let dog = Dog(dogUUID: UUID())
-        let initialReminder = Reminder(
-            reminderUUID: reminderUUID,
-            reminderType: .oneTime,
-            reminderExecutionBasis: initialDate,
-            reminderIsEnabled: true,
-            oneTimeComponents: TestHelper.oneTime(date: initialDate)
-        )
+        let initialReminder = TestHelper.Reminder.make(
+                    uuid: reminderUUID,
+                    type: .oneTime,
+                    basis: initialDate,
+                    oneTimeDate: initialDate
+                )
         dog.reminderManager.addReminder(reminder: initialReminder)
 
         let dogManager = DogManager()
@@ -253,14 +249,13 @@ final class ReminderTimingManagerTests: XCTestCase {
             return XCTFail("Expected original timer to exist")
         }
 
-        let updatedDate = TestHelper.date("2024-03-05T09:00:00Z")
-        let updatedReminder = Reminder(
-            reminderUUID: reminderUUID,
-            reminderType: .oneTime,
-            reminderExecutionBasis: updatedDate,
-            reminderIsEnabled: true,
-            oneTimeComponents: TestHelper.oneTime(date: updatedDate)
-        )
+        let updatedDate = TestHelper.Date.iso8601("2024-03-05T09:00:00Z")
+                let updatedReminder = TestHelper.Reminder.make(
+                    uuid: reminderUUID,
+                    type: .oneTime,
+                    basis: updatedDate,
+                    oneTimeDate: updatedDate
+                )
         dog.reminderManager.addReminder(reminder: updatedReminder)
 
         timingManager.initializeReminderTimers(dogManager: dogManager)
@@ -482,4 +477,83 @@ final class ReminderTimingManagerTests: XCTestCase {
         XCTAssertTrue(delegate.removed.isEmpty)
         XCTAssertTrue(alarmManager.invocations.isEmpty)
     }
+    
+    func testInitializeReminderTimersRemovesTimersForMissingDog() {
+            let timerScheduler = ReminderTimerSchedulerStub()
+            let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
+
+            let dog = Dog(dogUUID: UUID())
+            let basis = TestHelper.date("2024-02-01T08:00:00Z")
+            let reminder = Reminder(
+                reminderUUID: UUID(),
+                reminderType: .weekly,
+                reminderExecutionBasis: basis,
+                reminderIsEnabled: true,
+                reminderTimeZone: TestHelper.utc,
+                weeklyComponents: TestHelper.weekly(days: [.thursday], hour: 8, minute: 0, skipped: basis)
+            )
+            dog.reminderManager.addReminder(reminder: reminder)
+
+            let dogManager = DogManager()
+            dogManager.addDog(dog: dog)
+
+            timingManager.initializeReminderTimers(dogManager: dogManager)
+            XCTAssertEqual(timingManager.reminderTimers.count, 2)
+            XCTAssertEqual(timerScheduler.created.count, 2)
+            XCTAssertTrue(timerScheduler.invalidated.isEmpty)
+
+            let existingTimers = timingManager.reminderTimers.map { $0.timer }
+            XCTAssertTrue(dogManager.removeDog(dogUUID: dog.dogUUID))
+
+            timingManager.initializeReminderTimers(dogManager: dogManager)
+
+            XCTAssertTrue(timingManager.reminderTimers.isEmpty)
+            XCTAssertEqual(timerScheduler.invalidated.count, existingTimers.count)
+            for timer in existingTimers {
+                XCTAssertTrue(timerScheduler.invalidated.contains { $0 === timer })
+            }
+        }
+    
+    func testInitializeReminderTimersRemovesTimersWhenReminderDeleted() {
+            let timerScheduler = ReminderTimerSchedulerStub()
+            let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
+
+            let dogUUID = UUID()
+            let dog = Dog(dogUUID: dogUUID)
+
+            let executionBasis = TestHelper.date("2024-06-01T00:00:00Z")
+            let skippedDate = TestHelper.date("2024-06-02T08:00:00Z")
+            let reminder = Reminder(
+                reminderUUID: UUID(),
+                reminderType: .weekly,
+                reminderExecutionBasis: executionBasis,
+                reminderIsEnabled: true,
+                reminderTimeZone: TestHelper.utc,
+                weeklyComponents: TestHelper.weekly(days: [.sunday], hour: 8, minute: 0, skipped: skippedDate)
+            )
+
+            dog.reminderManager.addReminder(reminder: reminder)
+
+            let dogManager = DogManager()
+            dogManager.addDog(dog: dog)
+
+            timingManager.initializeReminderTimers(dogManager: dogManager)
+
+            XCTAssertEqual(timingManager.reminderTimers.count, 2)
+            XCTAssertEqual(timerScheduler.created.count, 2)
+
+            let createdTimers = timerScheduler.created.map { $0.timer }
+
+            dog.reminderManager.removeReminder(reminderUUID: reminder.reminderUUID)
+
+            timingManager.initializeReminderTimers(dogManager: dogManager)
+
+            XCTAssertTrue(timingManager.reminderTimers.isEmpty)
+            XCTAssertEqual(timerScheduler.invalidated.count, 2)
+            XCTAssertEqual(timerScheduler.created.count, 2)
+
+            for invalidatedTimer in timerScheduler.invalidated {
+                XCTAssertTrue(createdTimers.contains { $0 === invalidatedTimer })
+            }
+        }
 }

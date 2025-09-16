@@ -747,7 +747,6 @@
 				A20EEB152E35C75100958592 /* MonthlyComponentTests.swift */,
 				A2EFABCE2E36A99D006AC481 /* OneTimeComponentTests.swift */,
 				A20EEB162E35C78D00958592 /* ReminderTests.swift */,
-				A2B80F222E791BEC001B72BD /* ReminderTimingManagerTests.swift */,
 				A2EFABD22E36AA1E006AC481 /* SnoozeComponentTests.swift */,
 				A20EEB182E35C7D800958592 /* WeeklyComponentTests.swift */,
 			);
@@ -1296,6 +1295,7 @@
 				A2B80F3D2E791FBB001B72BD /* DogIconManagerTests.swift */,
 				A2B80F3F2E791FFD001B72BD /* NotificationActionManagerTests.swift */,
 				A2B80F412E7921EA001B72BD /* OfflineModeManagerTests.swift */,
+				A2B80F222E791BEC001B72BD /* ReminderTimingManagerTests.swift */,
 			);
 			path = Managers;
 			sourceTree = "<group>";

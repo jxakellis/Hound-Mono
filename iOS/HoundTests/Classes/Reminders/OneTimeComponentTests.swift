@@ -23,37 +23,37 @@ final class OneTimeComponentsTests: XCTestCase {
     }
 
     func testReadablePropertiesVariousDates() throws {
-        let sameYear = TestHelper.date("2025-01-02T05:06:07Z")
-        let diffYear = TestHelper.date("2024-12-31T23:59:59Z")
+        let sameYear = TestHelper.Date.iso8601("2025-01-02T05:06:07Z")
+        let diffYear = TestHelper.Date.iso8601("2024-12-31T23:59:59Z")
         let compSame = OneTimeComponents(oneTimeDate: sameYear)
         let compDiff = OneTimeComponents(oneTimeDate: diffYear)
         XCTAssertEqual(
-            compSame.readableDayOfYear(displayTimeZone: TestHelper.utc),
+            compSame.readableDayOfYear(displayTimeZone: TestHelper.TimeZone.utc),
             sameYear.houndFormatted(
                 .template("MMMMd"),
-                displayTimeZone: TestHelper.utc
+                displayTimeZone: TestHelper.TimeZone.utc
             )
         )
         XCTAssertEqual(
-            compDiff.readableDayOfYear(displayTimeZone: TestHelper.utc),
+            compDiff.readableDayOfYear(displayTimeZone: TestHelper.TimeZone.utc),
             diffYear.houndFormatted(
                 .template("MMMMdyyyy"),
-                displayTimeZone: TestHelper.utc
+                displayTimeZone: TestHelper.TimeZone.utc
             )
         )
         XCTAssertEqual(
-            compSame.readableTimeOfDay(displayTimeZone: TestHelper.utc),
+            compSame.readableTimeOfDay(displayTimeZone: TestHelper.TimeZone.utc),
             sameYear.houndFormatted(
                 .template("hma"),
-                displayTimeZone: TestHelper.utc
+                displayTimeZone: TestHelper.TimeZone.utc
             )
         )
     }
 
     func testDSTBoundaryHandling() throws {
-        let newYork = TimeZone(identifier: "America/New_York")!
-        let beforeDST = TestHelper.date("2024-03-10T06:59:00Z") // 1:59 AM EST
-        let afterDST = TestHelper.date("2024-03-10T07:01:00Z") // 3:01 AM EDT
+        let newYork = TestHelper.TimeZone.named("America/New_York")
+        let beforeDST = TestHelper.Date.iso8601("2024-03-10T06:59:00Z") // 1:59 AM EST
+        let afterDST = TestHelper.Date.iso8601("2024-03-10T07:01:00Z") // 3:01 AM EDT
 
         let compBefore = OneTimeComponents(oneTimeDate: beforeDST)
         let compAfter = OneTimeComponents(oneTimeDate: afterDST)
@@ -67,8 +67,8 @@ final class OneTimeComponentsTests: XCTestCase {
     func testExtremeDateValues() throws {
         let early = Date.distantPast
         let late = Date.distantFuture
-        let midnight = TestHelper.date("2024-01-01T00:00:00Z")
-        let almostMidnight = TestHelper.date("2024-01-01T23:59:59Z")
+        let midnight = TestHelper.Date.iso8601("2024-01-01T00:00:00Z")
+        let almostMidnight = TestHelper.Date.iso8601("2024-01-01T23:59:59Z")
 
         let comps = [OneTimeComponents(oneTimeDate: early),
                      OneTimeComponents(oneTimeDate: late),
