@@ -426,6 +426,7 @@ final class AppReadyManagerTests: XCTestCase {
         XCTAssertEqual(executionCount, 0)
 
         harness.network.hasDeterminedConnectivity = true
+        harness.network.isConnected = true
         harness.network.notifyDeterminationChange()
         harness.queue.executeAll()
 
@@ -433,6 +434,72 @@ final class AppReadyManagerTests: XCTestCase {
         XCTAssertEqual(harness.application.beginBackgroundTaskCallCount, 2)
         XCTAssertEqual(harness.application.endBackgroundTaskCallCount, 2)
         XCTAssertTrue(harness.application.beganBackgroundTasks.allSatisfy { $0.name == AppReadyManager.Constant.backgroundTaskName })
+        XCTAssertEqual(harness.notificationCenter.removeObserverCallCount, 1)
+        XCTAssertEqual(harness.network.observationCounts.connectivityInvalidations, 1)
+        XCTAssertEqual(harness.network.observationCounts.determinationInvalidations, 1)
+    }
+
+    func testBackgroundOnlyTasksWaitForConnectivityBeforeExecuting() {
+        let harness = AppReadyTestHarness(
+            applicationState: .background,
+            isConnected: false,
+            hasDeterminedConnectivity: false
+        )
+
+        var executionCount = 0
+        harness.manager.performWhenReady(requireActive: false) {
+            executionCount += 1
+        }
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executionCount, 0)
+        XCTAssertEqual(harness.notificationCenter.addObserverCallCount, 1)
+
+        harness.network.hasDeterminedConnectivity = true
+        harness.network.notifyDeterminationChange()
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executionCount, 0)
+        XCTAssertEqual(harness.notificationCenter.removeObserverCallCount, 0)
+        XCTAssertEqual(harness.application.beginBackgroundTaskCallCount, 0)
+        XCTAssertEqual(harness.application.endBackgroundTaskCallCount, 0)
+
+        harness.network.isConnected = true
+        harness.network.notifyConnectivityChange()
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executionCount, 1)
+        XCTAssertEqual(harness.application.beginBackgroundTaskCallCount, 1)
+        XCTAssertEqual(harness.application.endBackgroundTaskCallCount, 1)
+        XCTAssertEqual(harness.notificationCenter.removeObserverCallCount, 1)
+        XCTAssertEqual(harness.network.observationCounts.connectivityInvalidations, 1)
+        XCTAssertEqual(harness.network.observationCounts.determinationInvalidations, 1)
+    }
+
+    func testTasksWithoutConnectivityRequirementExecuteWhileOffline() {
+        let harness = AppReadyTestHarness(
+            applicationState: .background,
+            isConnected: false,
+            hasDeterminedConnectivity: false
+        )
+
+        var executionCount = 0
+        harness.manager.performWhenReady(requireActive: true, requireConnectivity: false) {
+            executionCount += 1
+        }
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executionCount, 0)
+        XCTAssertEqual(harness.notificationCenter.addObserverCallCount, 1)
+
+        harness.application.applicationState = .active
+        harness.network.hasDeterminedConnectivity = true
+        harness.network.notifyDeterminationChange()
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executionCount, 1)
+        XCTAssertEqual(harness.application.beginBackgroundTaskCallCount, 0)
+        XCTAssertEqual(harness.application.endBackgroundTaskCallCount, 0)
         XCTAssertEqual(harness.notificationCenter.removeObserverCallCount, 1)
         XCTAssertEqual(harness.network.observationCounts.connectivityInvalidations, 1)
         XCTAssertEqual(harness.network.observationCounts.determinationInvalidations, 1)

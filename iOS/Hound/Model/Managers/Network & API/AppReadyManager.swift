@@ -124,6 +124,7 @@ final class AppReadyManager: HoundManagerProtocol {
 
     private struct QueuedTask {
         let requireActive: Bool
+        let requireConnectivity: Bool
         let task: () -> Void
     }
 
@@ -139,11 +140,21 @@ final class AppReadyManager: HoundManagerProtocol {
         mainQueue = dependencies.mainQueue
     }
 
-    func performWhenReady(requireActive: Bool = true, _ task: @escaping () -> Void) {
+    func performWhenReady(
+        requireActive: Bool = true,
+        requireConnectivity: Bool = true,
+        _ task: @escaping () -> Void
+    ) {
         mainQueue.async {
-            guard self.isReady(requireActive: requireActive) else {
+            guard self.isReady(requireActive: requireActive, requireConnectivity: requireConnectivity) else {
                 HoundLogger.apiRequest.warning("AppReadyTaskQueue.performWhenReady: App not ready, queuing task")
-                self.tasks.append(QueuedTask(requireActive: requireActive, task: task))
+                self.tasks.append(
+                    QueuedTask(
+                        requireActive: requireActive,
+                        requireConnectivity: requireConnectivity,
+                        task: task
+                    )
+                )
                 self.startObserving()
                 return
             }
@@ -151,13 +162,18 @@ final class AppReadyManager: HoundManagerProtocol {
         }
     }
 
-    private func isReady(requireActive: Bool) -> Bool {
-        if requireActive {
-            return application.applicationState == .active &&
-            networkManager.hasDeterminedConnectivity &&
-            networkManager.isConnected
+    private func isReady(requireActive: Bool, requireConnectivity: Bool) -> Bool {
+        guard networkManager.hasDeterminedConnectivity else { return false }
+
+        if requireConnectivity && networkManager.isConnected == false {
+            return false
         }
-        return networkManager.hasDeterminedConnectivity
+
+        if requireActive {
+            return application.applicationState == .active
+        }
+
+        return true
     }
 
     private func startObserving() {
@@ -188,12 +204,17 @@ final class AppReadyManager: HoundManagerProtocol {
             var executing: [QueuedTask] = []
 
             for task in self.tasks {
+                if task.requireConnectivity && self.networkManager.isConnected == false {
+                    remaining.append(task)
+                    continue
+                }
+
                 if task.requireActive && self.application.applicationState != .active {
                     remaining.append(task)
+                    continue
                 }
-                else {
-                    executing.append(task)
-                }
+
+                executing.append(task)
             }
 
             guard executing.isEmpty == false else { return }
