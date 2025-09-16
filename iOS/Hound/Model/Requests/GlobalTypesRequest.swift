@@ -23,26 +23,44 @@ enum GlobalTypesRequest {
             body: [:],
             requiresAuth: false
         ) { (result: ResponseResult<JSONResponseData>) in
-            guard result.status != .failureResponse else {
-                completionHandler(result.status, result.houndError)
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: () -> Void = {
+                if GlobalTypes.shared == nil {
+                    HoundLogger.apiResponse.error("GlobalTypesRequest.get: GlobalTypes.shared is nil. The app should not load otherwise it will crash")
+                }
+                completionHandler(status, houndError)
+            }
+
+            guard status != .failureResponse else {
+                DispatchQueue.main.async {
+                    completeOnMain()
+                }
                 return
             }
 
-            if result.status == .successResponse {
+            if status == .successResponse {
                 if case let .success(_, data)? = result.envelope,
                    let body = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? JSONResponseBody {
-                    GlobalTypes.shared = GlobalTypes(fromBody: body)
+                    DispatchQueue.global(qos: .userInitiated).async {
+                        autoreleasepool {
+                            let parsedGlobalTypes = GlobalTypes(fromBody: body)
+                            DispatchQueue.main.async {
+                                GlobalTypes.shared = parsedGlobalTypes
+                                completeOnMain()
+                            }
+                        }
+                    }
+                    return
                 }
                 else {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in GlobalTypesRequest.get")
                 }
             }
 
-            if GlobalTypes.shared == nil {
-                HoundLogger.apiResponse.error("GlobalTypesRequest.get: GlobalTypes.shared is nil. The app should not load otherwise it will crash")
+            DispatchQueue.main.async {
+                completeOnMain()
             }
-
-            completionHandler(result.status, result.houndError)
         }
     }
 }

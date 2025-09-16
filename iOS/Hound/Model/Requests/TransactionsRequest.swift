@@ -22,20 +22,37 @@ enum TransactionsRequest {
             url: baseURLWithoutParams,
             body: [:]
         ) { (result: ResponseResult<JSONResponseData>) in
-            if result.status == .successResponse {
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: () -> Void = {
+                completionHandler(status, houndError)
+            }
+
+            if status == .successResponse {
                 if case let .success(_, data)? = result.envelope,
                    let resultArr = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? [JSONResponseBody] {
-                    FamilyInformation.clearAllFamilySubscriptions()
-                    for subscription in resultArr {
-                        FamilyInformation.addFamilySubscription(subscription: Subscription(fromBody: subscription))
+                    DispatchQueue.global(qos: .userInitiated).async {
+                        autoreleasepool {
+                            let subscriptions = resultArr.map { Subscription(fromBody: $0) }
+                            DispatchQueue.main.async {
+                                FamilyInformation.clearAllFamilySubscriptions()
+                                for subscription in subscriptions {
+                                    FamilyInformation.addFamilySubscription(subscription: subscription)
+                                }
+                                completeOnMain()
+                            }
+                        }
                     }
+                    return
                 }
                 else {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in TransactionsRequest.get")
                 }
             }
 
-            completionHandler(result.status, result.houndError)
+            DispatchQueue.main.async {
+                completeOnMain()
+            }
         }
     }
 
@@ -67,18 +84,34 @@ enum TransactionsRequest {
             url: baseURLWithoutParams,
             body: body
         ) { (result: ResponseResult<JSONResponseData>) in
-            if result.status == .successResponse {
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: () -> Void = {
+                completionHandler(status, houndError)
+            }
+
+            if status == .successResponse {
                 if case let .success(_, data)? = result.envelope,
                    let row = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
-                    let familyActiveSubscription = Subscription(fromBody: row)
-                    FamilyInformation.addFamilySubscription(subscription: familyActiveSubscription)
+                    DispatchQueue.global(qos: .userInitiated).async {
+                        autoreleasepool {
+                            let familyActiveSubscription = Subscription(fromBody: row)
+                            DispatchQueue.main.async {
+                                FamilyInformation.addFamilySubscription(subscription: familyActiveSubscription)
+                                completeOnMain()
+                            }
+                        }
+                    }
+                    return
                 }
                 else {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in TransactionsRequest.create")
                 }
             }
 
-            completionHandler(result.status, result.houndError)
+            DispatchQueue.main.async {
+                completeOnMain()
+            }
         }
     }
 }

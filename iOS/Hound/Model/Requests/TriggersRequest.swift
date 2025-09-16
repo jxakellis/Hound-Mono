@@ -58,8 +58,16 @@ enum TriggersRequest {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
             }
 
-            guard result.status != .failureResponse else {
-                completionHandler(nil, result.status, result.houndError)
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: (Trigger?) -> Void = { parsedTrigger in
+                completionHandler(parsedTrigger, status, houndError)
+            }
+
+            guard status != .failureResponse else {
+                DispatchQueue.main.async {
+                    completeOnMain(nil)
+                }
                 return
             }
 
@@ -80,16 +88,21 @@ enum TriggersRequest {
             }
 
             if let triggerBody = triggersBody?.first {
-                completionHandler(
-                    Trigger(fromBody: triggerBody, toOverride: trigger.copy() as? Trigger),
-                    result.status,
-                    result.houndError
-                )
+                DispatchQueue.global(qos: .userInitiated).async {
+                    autoreleasepool {
+                        let parsedTrigger = Trigger(fromBody: triggerBody, toOverride: trigger.copy() as? Trigger)
+                        DispatchQueue.main.async {
+                            completeOnMain(parsedTrigger)
+                        }
+                    }
+                }
                 return
             }
 
             // we have a success or no response, so possibly in offline mode. return original object so caller can still proceed. offline manager will solve things later
-            completionHandler(trigger, result.status, result.houndError)
+            DispatchQueue.main.async {
+                completeOnMain(trigger)
+            }
         }
     }
 
@@ -119,8 +132,16 @@ enum TriggersRequest {
                 triggerToCreate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
-            guard result.status != .failureResponse else {
-                completionHandler([], result.status, result.houndError)
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: ([Trigger]) -> Void = { parsedTriggers in
+                completionHandler(parsedTriggers, status, houndError)
+            }
+
+            guard status != .failureResponse else {
+                DispatchQueue.main.async {
+                    completeOnMain([])
+                }
                 return
             }
 
@@ -141,41 +162,45 @@ enum TriggersRequest {
             }
 
             if let bodies = bodies {
-                var createdTriggers: [Trigger] = []
-                for body in bodies {
-                    guard let createdTrigger = Trigger(fromBody: body, toOverride: nil) else { continue }
-                    if let original = triggersToCreate.first(where: { $0.triggerUUID == createdTrigger.triggerUUID }) {
-                        original.overrideWithServerMeta(
-                            triggerId: createdTrigger.triggerId,
-                            triggerCreated: createdTrigger.triggerCreated,
-                            triggerCreatedBy: createdTrigger.triggerCreatedBy,
-                            triggerLastModified: createdTrigger.triggerLastModified,
-                            triggerLastModifiedBy: createdTrigger.triggerLastModifiedBy,
-                            offlineModeComponents: createdTrigger.offlineModeComponents
-                        )
-                        if original != createdTrigger {
-                            HoundLogger.apiResponse.warning(
-                                "Created trigger does not match original in TriggersRequest.create\nOriginal:\n\(HoundLogger.describe(original))\nCreated:\n\(HoundLogger.describe(createdTrigger))"
-                            )
+                DispatchQueue.global(qos: .userInitiated).async {
+                    autoreleasepool {
+                        var createdTriggers: [Trigger] = []
+                        for body in bodies {
+                            guard let createdTrigger = Trigger(fromBody: body, toOverride: nil) else { continue }
+                            if let original = triggersToCreate.first(where: { $0.triggerUUID == createdTrigger.triggerUUID }) {
+                                original.overrideWithServerMeta(
+                                    triggerId: createdTrigger.triggerId,
+                                    triggerCreated: createdTrigger.triggerCreated,
+                                    triggerCreatedBy: createdTrigger.triggerCreatedBy,
+                                    triggerLastModified: createdTrigger.triggerLastModified,
+                                    triggerLastModifiedBy: createdTrigger.triggerLastModifiedBy,
+                                    offlineModeComponents: createdTrigger.offlineModeComponents
+                                )
+                                if original != createdTrigger {
+                                    HoundLogger.apiResponse.warning(
+                                        "Created trigger does not match original in TriggersRequest.create\nOriginal:\n\(HoundLogger.describe(original))\nCreated:\n\(HoundLogger.describe(createdTrigger))"
+                                    )
+                                }
+                            }
+                            else {
+                                HoundLogger.apiResponse.warning(
+                                    "Failed to find matching trigger for created trigger in TriggersRequest.create\nCreated:\n\(HoundLogger.describe(createdTrigger))"
+                                )
+                            }
+                            createdTriggers.append(createdTrigger)
+                        }
+                        DispatchQueue.main.async {
+                            completeOnMain(createdTriggers)
                         }
                     }
-                    else {
-                        HoundLogger.apiResponse.warning(
-                            "Failed to find matching trigger for created trigger in TriggersRequest.create\nCreated:\n\(HoundLogger.describe(createdTrigger))"
-                        )
-                    }
-                    createdTriggers.append(createdTrigger)
                 }
-                completionHandler(
-                    createdTriggers,
-                    result.status,
-                    result.houndError
-                )
                 return
             }
 
             // pass back for offline mode
-            completionHandler(triggersToCreate, result.status, result.houndError)
+            DispatchQueue.main.async {
+                completeOnMain(triggersToCreate)
+            }
         }
     }
 
@@ -205,11 +230,19 @@ enum TriggersRequest {
                 triggerToUpdate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
-            guard result.status != .failureResponse else {
-                completionHandler([], result.status, result.houndError)
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: ([Trigger]) -> Void = { parsedTriggers in
+                completionHandler(parsedTriggers, status, houndError)
+            }
+
+            guard status != .failureResponse else {
+                DispatchQueue.main.async {
+                    completeOnMain([])
+                }
                 return
             }
-            
+
             var bodies: [JSONResponseBody]?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
@@ -227,41 +260,45 @@ enum TriggersRequest {
             }
 
             if let bodies = bodies {
-                var updatedTriggers: [Trigger] = []
-                for body in bodies {
-                    guard let updatedTrigger = Trigger(fromBody: body, toOverride: nil) else { continue }
-                    if let original = triggersToUpdate.first(where: { $0.triggerUUID == updatedTrigger.triggerUUID }) {
-                        original.overrideWithServerMeta(
-                            triggerId: updatedTrigger.triggerId,
-                            triggerCreated: updatedTrigger.triggerCreated,
-                            triggerCreatedBy: updatedTrigger.triggerCreatedBy,
-                            triggerLastModified: updatedTrigger.triggerLastModified,
-                            triggerLastModifiedBy: updatedTrigger.triggerLastModifiedBy,
-                            offlineModeComponents: updatedTrigger.offlineModeComponents
-                        )
-                        if original != updatedTrigger {
-                            HoundLogger.apiResponse.warning(
-                                "Updated trigger does not match original in TriggersRequest.update\nOriginal:\n\(HoundLogger.describe(original))\nUpdated:\n\(HoundLogger.describe(updatedTrigger))"
-                            )
+                DispatchQueue.global(qos: .userInitiated).async {
+                    autoreleasepool {
+                        var updatedTriggers: [Trigger] = []
+                        for body in bodies {
+                            guard let updatedTrigger = Trigger(fromBody: body, toOverride: nil) else { continue }
+                            if let original = triggersToUpdate.first(where: { $0.triggerUUID == updatedTrigger.triggerUUID }) {
+                                original.overrideWithServerMeta(
+                                    triggerId: updatedTrigger.triggerId,
+                                    triggerCreated: updatedTrigger.triggerCreated,
+                                    triggerCreatedBy: updatedTrigger.triggerCreatedBy,
+                                    triggerLastModified: updatedTrigger.triggerLastModified,
+                                    triggerLastModifiedBy: updatedTrigger.triggerLastModifiedBy,
+                                    offlineModeComponents: updatedTrigger.offlineModeComponents
+                                )
+                                if original != updatedTrigger {
+                                    HoundLogger.apiResponse.warning(
+                                        "Updated trigger does not match original in TriggersRequest.update\nOriginal:\n\(HoundLogger.describe(original))\nUpdated:\n\(HoundLogger.describe(updatedTrigger))"
+                                    )
+                                }
+                            }
+                            else {
+                                HoundLogger.apiResponse.warning(
+                                    "Failed to find matching trigger for updated trigger in TriggersRequest.update\nUpdated:\n\(HoundLogger.describe(updatedTrigger))"
+                                )
+                            }
+                            updatedTriggers.append(updatedTrigger)
+                        }
+                        DispatchQueue.main.async {
+                            completeOnMain(updatedTriggers)
                         }
                     }
-                    else {
-                        HoundLogger.apiResponse.warning(
-                            "Failed to find matching trigger for updated trigger in TriggersRequest.update\nUpdated:\n\(HoundLogger.describe(updatedTrigger))"
-                        )
-                    }
-                    updatedTriggers.append(updatedTrigger)
                 }
-                completionHandler(
-                    updatedTriggers,
-                    result.status,
-                    result.houndError
-                )
                 return
             }
 
             // pass back for offline mode
-            completionHandler(triggersToUpdate, result.status, result.houndError)
+            DispatchQueue.main.async {
+                completeOnMain(triggersToUpdate)
+            }
         }
     }
 

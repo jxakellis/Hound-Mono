@@ -51,8 +51,16 @@ enum RemindersRequest {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
             }
 
-            guard result.status != .failureResponse else {
-                completionHandler(nil, result.status, result.houndError)
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: (Reminder?) -> Void = { parsedReminder in
+                completionHandler(parsedReminder, status, houndError)
+            }
+
+            guard status != .failureResponse else {
+                DispatchQueue.main.async {
+                    completeOnMain(nil)
+                }
                 return
             }
 
@@ -69,12 +77,21 @@ enum RemindersRequest {
             }
 
             if let body = bodies?.first {
-                completionHandler(Reminder(fromBody: body, toOverride: reminder.copy() as? Reminder), result.status, result.houndError)
+                DispatchQueue.global(qos: .userInitiated).async {
+                    autoreleasepool {
+                        let parsedReminder = Reminder(fromBody: body, toOverride: reminder.copy() as? Reminder)
+                        DispatchQueue.main.async {
+                            completeOnMain(parsedReminder)
+                        }
+                    }
+                }
                 return
             }
 
             // we have a success or no response, so possibly in offline mode. return original object so caller can still proceed. offline manager will solve things later
-            completionHandler(reminder, result.status, result.houndError)
+            DispatchQueue.main.async {
+                completeOnMain(reminder)
+            }
         }
     }
 
@@ -100,8 +117,16 @@ enum RemindersRequest {
                 reminderToCreate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
-            guard result.status != .failureResponse else {
-                completionHandler([], result.status, result.houndError)
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: ([Reminder]) -> Void = { parsedReminders in
+                completionHandler(parsedReminders, status, houndError)
+            }
+
+            guard status != .failureResponse else {
+                DispatchQueue.main.async {
+                    completeOnMain([])
+                }
                 return
             }
 
@@ -118,41 +143,45 @@ enum RemindersRequest {
             }
 
             if let bodies = bodies {
-                var createdReminders: [Reminder] = []
-                for body in bodies {
-                    guard let createdReminder = Reminder(fromBody: body, toOverride: nil) else { continue }
-                    if let original = remindersToCreate.first(where: { $0.reminderUUID == createdReminder.reminderUUID }) {
-                        original.overrideWithServerMeta(
-                            reminderId: createdReminder.reminderId,
-                            reminderCreated: createdReminder.reminderCreated,
-                            reminderCreatedBy: createdReminder.reminderCreatedBy,
-                            reminderLastModified: createdReminder.reminderLastModified,
-                            reminderLastModifiedBy: createdReminder.reminderLastModifiedBy,
-                            offlineModeComponents: createdReminder.offlineModeComponents
-                        )
-                        if original != createdReminder {
-                            HoundLogger.apiResponse.warning(
-                                "Created reminder does not match original in RemindersRequest.create\nOriginal:\n\(HoundLogger.describe(original))\nCreated:\n\(HoundLogger.describe(createdReminder))"
-                            )
+                DispatchQueue.global(qos: .userInitiated).async {
+                    autoreleasepool {
+                        var createdReminders: [Reminder] = []
+                        for body in bodies {
+                            guard let createdReminder = Reminder(fromBody: body, toOverride: nil) else { continue }
+                            if let original = remindersToCreate.first(where: { $0.reminderUUID == createdReminder.reminderUUID }) {
+                                original.overrideWithServerMeta(
+                                    reminderId: createdReminder.reminderId,
+                                    reminderCreated: createdReminder.reminderCreated,
+                                    reminderCreatedBy: createdReminder.reminderCreatedBy,
+                                    reminderLastModified: createdReminder.reminderLastModified,
+                                    reminderLastModifiedBy: createdReminder.reminderLastModifiedBy,
+                                    offlineModeComponents: createdReminder.offlineModeComponents
+                                )
+                                if original != createdReminder {
+                                    HoundLogger.apiResponse.warning(
+                                        "Created reminder does not match original in RemindersRequest.create\nOriginal:\n\(HoundLogger.describe(original))\nCreated:\n\(HoundLogger.describe(createdReminder))"
+                                    )
+                                }
+                            }
+                            else {
+                                HoundLogger.apiResponse.warning(
+                                    "Failed to find matching reminder for created reminder in RemindersRequest.create\nCreated:\n\(HoundLogger.describe(createdReminder))"
+                                )
+                            }
+                            createdReminders.append(createdReminder)
+                        }
+                        DispatchQueue.main.async {
+                            completeOnMain(createdReminders)
                         }
                     }
-                    else {
-                        HoundLogger.apiResponse.warning(
-                            "Failed to find matching reminder for created reminder in RemindersRequest.create\nCreated:\n\(HoundLogger.describe(createdReminder))"
-                        )
-                    }
-                    createdReminders.append(createdReminder)
                 }
-                completionHandler(
-                    createdReminders,
-                    result.status,
-                    result.houndError
-                )
                 return
             }
 
             // pass back for offline mode
-            completionHandler(remindersToCreate, result.status, result.houndError)
+            DispatchQueue.main.async {
+                completeOnMain(remindersToCreate)
+            }
         }
     }
 
@@ -178,8 +207,16 @@ enum RemindersRequest {
                 reminderToUpdate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
-            guard result.status != .failureResponse else {
-                completionHandler([], result.status, result.houndError)
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: ([Reminder]) -> Void = { parsedReminders in
+                completionHandler(parsedReminders, status, houndError)
+            }
+
+            guard status != .failureResponse else {
+                DispatchQueue.main.async {
+                    completeOnMain([])
+                }
                 return
             }
 
@@ -196,41 +233,45 @@ enum RemindersRequest {
             }
 
             if let bodies = bodies {
-                var updatedReminders: [Reminder] = []
-                for body in bodies {
-                    guard let updatedReminder = Reminder(fromBody: body, toOverride: nil) else { continue }
-                    if let original = remindersToUpdate.first(where: { $0.reminderUUID == updatedReminder.reminderUUID }) {
-                        original.overrideWithServerMeta(
-                            reminderId: updatedReminder.reminderId,
-                            reminderCreated: updatedReminder.reminderCreated,
-                            reminderCreatedBy: updatedReminder.reminderCreatedBy,
-                            reminderLastModified: updatedReminder.reminderLastModified,
-                            reminderLastModifiedBy: updatedReminder.reminderLastModifiedBy,
-                            offlineModeComponents: updatedReminder.offlineModeComponents
-                        )
-                        if original != updatedReminder {
-                            HoundLogger.apiResponse.warning(
-                                "Updated reminder does not match original in RemindersRequest.update\nOriginal:\n\(HoundLogger.describe(original))\nUpdated:\n\(HoundLogger.describe(updatedReminder))"
-                            )
+                DispatchQueue.global(qos: .userInitiated).async {
+                    autoreleasepool {
+                        var updatedReminders: [Reminder] = []
+                        for body in bodies {
+                            guard let updatedReminder = Reminder(fromBody: body, toOverride: nil) else { continue }
+                            if let original = remindersToUpdate.first(where: { $0.reminderUUID == updatedReminder.reminderUUID }) {
+                                original.overrideWithServerMeta(
+                                    reminderId: updatedReminder.reminderId,
+                                    reminderCreated: updatedReminder.reminderCreated,
+                                    reminderCreatedBy: updatedReminder.reminderCreatedBy,
+                                    reminderLastModified: updatedReminder.reminderLastModified,
+                                    reminderLastModifiedBy: updatedReminder.reminderLastModifiedBy,
+                                    offlineModeComponents: updatedReminder.offlineModeComponents
+                                )
+                                if original != updatedReminder {
+                                    HoundLogger.apiResponse.warning(
+                                        "Updated reminder does not match original in RemindersRequest.update\nOriginal:\n\(HoundLogger.describe(original))\nUpdated:\n\(HoundLogger.describe(updatedReminder))"
+                                    )
+                                }
+                            }
+                            else {
+                                HoundLogger.apiResponse.warning(
+                                    "Failed to find matching reminder for updated reminder in RemindersRequest.update\nUpdated:\n\(HoundLogger.describe(updatedReminder))"
+                                )
+                            }
+                            updatedReminders.append(updatedReminder)
+                        }
+                        DispatchQueue.main.async {
+                            completeOnMain(updatedReminders)
                         }
                     }
-                    else {
-                        HoundLogger.apiResponse.warning(
-                            "Failed to find matching reminder for updated reminder in RemindersRequest.update\nUpdated:\n\(HoundLogger.describe(updatedReminder))"
-                        )
-                    }
-                    updatedReminders.append(updatedReminder)
                 }
-                completionHandler(
-                    updatedReminders,
-                    result.status,
-                    result.houndError
-                )
                 return
             }
 
             // pass back for offline mode
-            completionHandler(remindersToUpdate, result.status, result.houndError)
+            DispatchQueue.main.async {
+                completeOnMain(remindersToUpdate)
+            }
         }
     }
 

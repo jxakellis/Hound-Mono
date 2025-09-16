@@ -52,8 +52,16 @@ enum LogsRequest {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
             }
 
-            guard result.status != .failureResponse else {
-                completionHandler(nil, result.status, result.houndError)
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: (Log?) -> Void = { parsedLog in
+                completionHandler(parsedLog, status, houndError)
+            }
+
+            guard status != .failureResponse else {
+                DispatchQueue.main.async {
+                    completeOnMain(nil)
+                }
                 return
             }
 
@@ -74,12 +82,21 @@ enum LogsRequest {
             }
 
             if let body = bodies?.first {
-                completionHandler(Log(fromBody: body, toOverride: log.copy() as? Log), result.status, result.houndError)
+                DispatchQueue.global(qos: .userInitiated).async {
+                    autoreleasepool {
+                        let parsedLog = Log(fromBody: body, toOverride: log.copy() as? Log)
+                        DispatchQueue.main.async {
+                            completeOnMain(parsedLog)
+                        }
+                    }
+                }
                 return
             }
 
             // we have a success or no response, so possibly in offline mode. return original object so caller can still proceed. offline manager will solve things later
-            completionHandler(log, result.status, result.houndError)
+            DispatchQueue.main.async {
+                completeOnMain(log)
+            }
         }
     }
 
@@ -105,8 +122,16 @@ enum LogsRequest {
                 logToCreate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
-            guard result.status != .failureResponse else {
-                completionHandler([], result.status, result.houndError)
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: ([Log]) -> Void = { parsedLogs in
+                completionHandler(parsedLogs, status, houndError)
+            }
+
+            guard status != .failureResponse else {
+                DispatchQueue.main.async {
+                    completeOnMain([])
+                }
                 return
             }
 
@@ -123,42 +148,46 @@ enum LogsRequest {
             }
 
             if let bodies = bodies {
-                var createdLogs: [Log] = []
-                for body in bodies {
-                    guard let createdLog = Log(fromBody: body, toOverride: nil) else { continue }
-                    if let original = logsToCreate.first(where: { $0.logUUID == createdLog.logUUID }) {
-                        original.overrideWithServerMeta(
-                            logId: createdLog.logId,
-                            logCreated: createdLog.logCreated,
-                            logCreatedBy: createdLog.logCreatedBy,
-                            logLastModified: createdLog.logLastModified,
-                            logLastModifiedBy: createdLog.logLastModifiedBy,
-                            attributeValues: createdLog.attributeValues,
-                            offlineModeComponents: createdLog.offlineModeComponents
-                        )
-                        if original != createdLog {
-                            HoundLogger.apiResponse.warning(
-                                "Created log does not match original in LogsRequest.create\nOriginal:\n\(HoundLogger.describe(original))\nCreated:\n\(HoundLogger.describe(createdLog))"
-                            )
+                DispatchQueue.global(qos: .userInitiated).async {
+                    autoreleasepool {
+                        var createdLogs: [Log] = []
+                        for body in bodies {
+                            guard let createdLog = Log(fromBody: body, toOverride: nil) else { continue }
+                            if let original = logsToCreate.first(where: { $0.logUUID == createdLog.logUUID }) {
+                                original.overrideWithServerMeta(
+                                    logId: createdLog.logId,
+                                    logCreated: createdLog.logCreated,
+                                    logCreatedBy: createdLog.logCreatedBy,
+                                    logLastModified: createdLog.logLastModified,
+                                    logLastModifiedBy: createdLog.logLastModifiedBy,
+                                    attributeValues: createdLog.attributeValues,
+                                    offlineModeComponents: createdLog.offlineModeComponents
+                                )
+                                if original != createdLog {
+                                    HoundLogger.apiResponse.warning(
+                                        "Created log does not match original in LogsRequest.create\nOriginal:\n\(HoundLogger.describe(original))\nCreated:\n\(HoundLogger.describe(createdLog))"
+                                    )
+                                }
+                            }
+                            else {
+                                HoundLogger.apiResponse.warning(
+                                    "Failed to find matching log for created log in LogsRequest.create\nCreated:\n\(HoundLogger.describe(createdLog))"
+                                )
+                            }
+                            createdLogs.append(createdLog)
+                        }
+                        DispatchQueue.main.async {
+                            completeOnMain(createdLogs)
                         }
                     }
-                    else {
-                        HoundLogger.apiResponse.warning(
-                            "Failed to find matching log for created log in LogsRequest.create\nCreated:\n\(HoundLogger.describe(createdLog))"
-                        )
-                    }
-                    createdLogs.append(createdLog)
                 }
-                completionHandler(
-                    createdLogs,
-                    result.status,
-                    result.houndError
-                )
                 return
             }
 
             // pass back for offline mode
-            completionHandler(logsToCreate, result.status, result.houndError)
+            DispatchQueue.main.async {
+                completeOnMain(logsToCreate)
+            }
         }
     }
 
@@ -184,11 +213,19 @@ enum LogsRequest {
                 logToUpdate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
 
-            guard result.status != .failureResponse else {
-                completionHandler([], result.status, result.houndError)
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: ([Log]) -> Void = { parsedLogs in
+                completionHandler(parsedLogs, status, houndError)
+            }
+
+            guard status != .failureResponse else {
+                DispatchQueue.main.async {
+                    completeOnMain([])
+                }
                 return
             }
-            
+
             var bodies: [JSONResponseBody]?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
@@ -202,42 +239,46 @@ enum LogsRequest {
             }
 
             if let bodies = bodies {
-                var updatedLogs: [Log] = []
-                for body in bodies {
-                    guard let updatedLog = Log(fromBody: body, toOverride: nil) else { continue }
-                    if let original = logsToUpdate.first(where: { $0.logUUID == updatedLog.logUUID }) {
-                        original.overrideWithServerMeta(
-                            logId: updatedLog.logId,
-                            logCreated: updatedLog.logCreated,
-                            logCreatedBy: updatedLog.logCreatedBy,
-                            logLastModified: updatedLog.logLastModified,
-                            logLastModifiedBy: updatedLog.logLastModifiedBy,
-                            attributeValues: updatedLog.attributeValues,
-                            offlineModeComponents: updatedLog.offlineModeComponents
-                        )
-                        if original != updatedLog {
-                            HoundLogger.apiResponse.warning(
-                                "Updated log does not match original in LogsRequest.update\nOriginal:\n\(HoundLogger.describe(original))\nUpdated:\n\(HoundLogger.describe(updatedLog))"
-                            )
+                DispatchQueue.global(qos: .userInitiated).async {
+                    autoreleasepool {
+                        var updatedLogs: [Log] = []
+                        for body in bodies {
+                            guard let updatedLog = Log(fromBody: body, toOverride: nil) else { continue }
+                            if let original = logsToUpdate.first(where: { $0.logUUID == updatedLog.logUUID }) {
+                                original.overrideWithServerMeta(
+                                    logId: updatedLog.logId,
+                                    logCreated: updatedLog.logCreated,
+                                    logCreatedBy: updatedLog.logCreatedBy,
+                                    logLastModified: updatedLog.logLastModified,
+                                    logLastModifiedBy: updatedLog.logLastModifiedBy,
+                                    attributeValues: updatedLog.attributeValues,
+                                    offlineModeComponents: updatedLog.offlineModeComponents
+                                )
+                                if original != updatedLog {
+                                    HoundLogger.apiResponse.warning(
+                                        "Updated log does not match original in LogsRequest.update\nOriginal:\n\(HoundLogger.describe(original))\nUpdated:\n\(HoundLogger.describe(updatedLog))"
+                                    )
+                                }
+                            }
+                            else {
+                                HoundLogger.apiResponse.warning(
+                                    "Failed to find matching log for updated log in LogsRequest.update\nUpdated:\n\(HoundLogger.describe(updatedLog))"
+                                )
+                            }
+                            updatedLogs.append(updatedLog)
+                        }
+                        DispatchQueue.main.async {
+                            completeOnMain(updatedLogs)
                         }
                     }
-                    else {
-                        HoundLogger.apiResponse.warning(
-                            "Failed to find matching log for updated log in LogsRequest.update\nUpdated:\n\(HoundLogger.describe(updatedLog))"
-                        )
-                    }
-                    updatedLogs.append(updatedLog)
                 }
-                completionHandler(
-                    updatedLogs,
-                    result.status,
-                    result.houndError
-                )
                 return
             }
 
             // pass back for offline mode
-            completionHandler(logsToUpdate, result.status, result.houndError)
+            DispatchQueue.main.async {
+                completeOnMain(logsToUpdate)
+            }
         }
     }
 

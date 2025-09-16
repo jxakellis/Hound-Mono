@@ -53,12 +53,20 @@ enum DogContactRequest {
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
             }
-            
-            guard result.status != .failureResponse else {
-                completionHandler(nil, result.status, result.houndError)
+
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: (DogContact?) -> Void = { parsedContact in
+                completionHandler(parsedContact, status, houndError)
+            }
+
+            guard status != .failureResponse else {
+                DispatchQueue.main.async {
+                    completeOnMain(nil)
+                }
                 return
             }
-            
+
             var contactsBody: [JSONResponseBody]?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
@@ -74,17 +82,22 @@ enum DogContactRequest {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in DogContactRequest.get")
                 }
             }
-            
+
             if let contactBody = contactsBody?.first {
-                completionHandler(
-                    DogContact(fromBody: contactBody, toOverride: contact.copy() as? DogContact),
-                    result.status,
-                    result.houndError
-                )
+                DispatchQueue.global(qos: .userInitiated).async {
+                    autoreleasepool {
+                        let parsedContact = DogContact(fromBody: contactBody, toOverride: contact.copy() as? DogContact)
+                        DispatchQueue.main.async {
+                            completeOnMain(parsedContact)
+                        }
+                    }
+                }
                 return
             }
-            
-            completionHandler(contact, result.status, result.houndError)
+
+            DispatchQueue.main.async {
+                completeOnMain(contact)
+            }
         }
     }
     
@@ -113,12 +126,20 @@ enum DogContactRequest {
             for contact in contactsToCreate {
                 contact.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
-            
-            guard result.status != .failureResponse else {
-                completionHandler([], result.status, result.houndError)
+
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: ([DogContact]) -> Void = { parsedContacts in
+                completionHandler(parsedContacts, status, houndError)
+            }
+
+            guard status != .failureResponse else {
+                DispatchQueue.main.async {
+                    completeOnMain([])
+                }
                 return
             }
-            
+
             var bodies: [JSONResponseBody]?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
@@ -134,42 +155,46 @@ enum DogContactRequest {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in DogContactRequest.create")
                 }
             }
-            
+
             if let bodies = bodies {
-                var createdContacts: [DogContact] = []
-                for body in bodies {
-                    guard let createdContact = DogContact(fromBody: body, toOverride: nil) else { continue }
-                    if let original = contactsToCreate.first(where: { $0.contactUUID == createdContact.contactUUID }) {
-                        original.overrideWithServerMeta(
-                            contactId: createdContact.contactId,
-                            contactCreated: createdContact.contactCreated,
-                            contactCreatedBy: createdContact.contactCreatedBy,
-                            contactLastModified: createdContact.contactLastModified,
-                            contactLastModifiedBy: createdContact.contactLastModifiedBy,
-                            offlineModeComponents: createdContact.offlineModeComponents
-                        )
-                        if original != createdContact {
-                            HoundLogger.apiResponse.warning(
-                                "Created contact does not match original in DogContactRequest.create\nOriginal:\n\(HoundLogger.describe(original))\nCreated:\n\(HoundLogger.describe(createdContact))"
-                            )
+                DispatchQueue.global(qos: .userInitiated).async {
+                    autoreleasepool {
+                        var createdContacts: [DogContact] = []
+                        for body in bodies {
+                            guard let createdContact = DogContact(fromBody: body, toOverride: nil) else { continue }
+                            if let original = contactsToCreate.first(where: { $0.contactUUID == createdContact.contactUUID }) {
+                                original.overrideWithServerMeta(
+                                    contactId: createdContact.contactId,
+                                    contactCreated: createdContact.contactCreated,
+                                    contactCreatedBy: createdContact.contactCreatedBy,
+                                    contactLastModified: createdContact.contactLastModified,
+                                    contactLastModifiedBy: createdContact.contactLastModifiedBy,
+                                    offlineModeComponents: createdContact.offlineModeComponents
+                                )
+                                if original != createdContact {
+                                    HoundLogger.apiResponse.warning(
+                                        "Created contact does not match original in DogContactRequest.create\nOriginal:\n\(HoundLogger.describe(original))\nCreated:\n\(HoundLogger.describe(createdContact))"
+                                    )
+                                }
+                            }
+                            else {
+                                HoundLogger.apiResponse.warning(
+                                    "Failed to find matching contact for created contact in DogContactRequest.create\nCreated:\n\(HoundLogger.describe(createdContact))"
+                                )
+                            }
+                            createdContacts.append(createdContact)
+                        }
+                        DispatchQueue.main.async {
+                            completeOnMain(createdContacts)
                         }
                     }
-                    else {
-                        HoundLogger.apiResponse.warning(
-                            "Failed to find matching contact for created contact in DogContactRequest.create\nCreated:\n\(HoundLogger.describe(createdContact))"
-                        )
-                    }
-                    createdContacts.append(createdContact)
                 }
-                completionHandler(
-                    createdContacts,
-                    result.status,
-                    result.houndError
-                )
                 return
             }
-            
-            completionHandler(contactsToCreate, result.status, result.houndError)
+
+            DispatchQueue.main.async {
+                completeOnMain(contactsToCreate)
+            }
         }
     }
     
@@ -198,12 +223,20 @@ enum DogContactRequest {
             for contact in contactsToUpdate {
                 contact.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
-            
-            guard result.status != .failureResponse else {
-                completionHandler([], result.status, result.houndError)
+
+            let status = result.status
+            let houndError = result.houndError
+            let completeOnMain: ([DogContact]) -> Void = { parsedContacts in
+                completionHandler(parsedContacts, status, houndError)
+            }
+
+            guard status != .failureResponse else {
+                DispatchQueue.main.async {
+                    completeOnMain([])
+                }
                 return
             }
-            
+
             var bodies: [JSONResponseBody]?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
@@ -219,42 +252,46 @@ enum DogContactRequest {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in DogContactRequest.update")
                 }
             }
-            
+
             if let bodies = bodies {
-                var updatedContacts: [DogContact] = []
-                for body in bodies {
-                    guard let updatedContact = DogContact(fromBody: body, toOverride: nil) else { continue }
-                    if let original = contactsToUpdate.first(where: { $0.contactUUID == updatedContact.contactUUID }) {
-                        original.overrideWithServerMeta(
-                            contactId: updatedContact.contactId,
-                            contactCreated: updatedContact.contactCreated,
-                            contactCreatedBy: updatedContact.contactCreatedBy,
-                            contactLastModified: updatedContact.contactLastModified,
-                            contactLastModifiedBy: updatedContact.contactLastModifiedBy,
-                            offlineModeComponents: updatedContact.offlineModeComponents
-                        )
-                        if original != updatedContact {
-                            HoundLogger.apiResponse.warning(
-                                "Updated contact does not match original in DogContactRequest.update\nOriginal:\n\(HoundLogger.describe(original))\nUpdated:\n\(HoundLogger.describe(updatedContact))"
-                            )
+                DispatchQueue.global(qos: .userInitiated).async {
+                    autoreleasepool {
+                        var updatedContacts: [DogContact] = []
+                        for body in bodies {
+                            guard let updatedContact = DogContact(fromBody: body, toOverride: nil) else { continue }
+                            if let original = contactsToUpdate.first(where: { $0.contactUUID == updatedContact.contactUUID }) {
+                                original.overrideWithServerMeta(
+                                    contactId: updatedContact.contactId,
+                                    contactCreated: updatedContact.contactCreated,
+                                    contactCreatedBy: updatedContact.contactCreatedBy,
+                                    contactLastModified: updatedContact.contactLastModified,
+                                    contactLastModifiedBy: updatedContact.contactLastModifiedBy,
+                                    offlineModeComponents: updatedContact.offlineModeComponents
+                                )
+                                if original != updatedContact {
+                                    HoundLogger.apiResponse.warning(
+                                        "Updated contact does not match original in DogContactRequest.update\nOriginal:\n\(HoundLogger.describe(original))\nUpdated:\n\(HoundLogger.describe(updatedContact))"
+                                    )
+                                }
+                            }
+                            else {
+                                HoundLogger.apiResponse.warning(
+                                    "Failed to find matching contact for updated contact in DogContactRequest.update\nUpdated:\n\(HoundLogger.describe(updatedContact))"
+                                )
+                            }
+                            updatedContacts.append(updatedContact)
+                        }
+                        DispatchQueue.main.async {
+                            completeOnMain(updatedContacts)
                         }
                     }
-                    else {
-                        HoundLogger.apiResponse.warning(
-                            "Failed to find matching contact for updated contact in DogContactRequest.update\nUpdated:\n\(HoundLogger.describe(updatedContact))"
-                        )
-                    }
-                    updatedContacts.append(updatedContact)
                 }
-                completionHandler(
-                    updatedContacts,
-                    result.status,
-                    result.houndError
-                )
                 return
             }
-            
-            completionHandler(contactsToUpdate, result.status, result.houndError)
+
+            DispatchQueue.main.async {
+                completeOnMain(contactsToUpdate)
+            }
         }
     }
     
