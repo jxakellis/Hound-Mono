@@ -70,30 +70,30 @@ enum AppReadyConnectivityBehavior {
     case waitForActiveConnection
 }
 
-private final class AppReadyNetworkManagerAdapter: AppReadyNetworkManaging {
-    private let networkManager: NetworkManager
+private final class AppReadyNetworkConnectivityManagerAdapter: AppReadyNetworkManaging {
+    private let networkConnectivityManager: NetworkConnectivityManager
 
-    init(networkManager: NetworkManager = .shared) {
-        self.networkManager = networkManager
+    init(networkConnectivityManager: NetworkConnectivityManager = .shared) {
+        self.networkConnectivityManager = networkConnectivityManager
     }
 
     var isConnected: Bool {
-        networkManager.isConnected
+        networkConnectivityManager.isConnected
     }
 
     var hasDeterminedConnectivity: Bool {
-        networkManager.hasDeterminedConnectivity
+        networkConnectivityManager.hasDeterminedConnectivity
     }
 
     func observeIsConnected(_ handler: @escaping () -> Void) -> AppReadyNetworkObservation {
-        let observation = networkManager.observe(\.isConnected, options: [.new]) { _, _ in
+        let observation = networkConnectivityManager.observe(\.isConnected, options: [.new]) { _, _ in
             handler()
         }
         return AppReadyNetworkObservationWrapper(observation: observation)
     }
 
     func observeHasDeterminedConnectivity(_ handler: @escaping () -> Void) -> AppReadyNetworkObservation {
-        let observation = networkManager.observe(\.hasDeterminedConnectivity, options: [.new]) { _, _ in
+        let observation = networkConnectivityManager.observe(\.hasDeterminedConnectivity, options: [.new]) { _, _ in
             handler()
         }
         return AppReadyNetworkObservationWrapper(observation: observation)
@@ -102,7 +102,7 @@ private final class AppReadyNetworkManagerAdapter: AppReadyNetworkManaging {
 
 struct AppReadyManagerDependencies {
     let application: AppReadyApplicationHandling
-    let networkManager: AppReadyNetworkManaging
+    let networkConnectivityManager: AppReadyNetworkManaging
     let notificationCenter: AppReadyNotificationObserving
     let mainQueue: AppReadyDispatching
 }
@@ -110,7 +110,7 @@ struct AppReadyManagerDependencies {
 extension AppReadyManagerDependencies {
     static let live = AppReadyManagerDependencies(
         application: UIApplication.shared,
-        networkManager: AppReadyNetworkManagerAdapter(),
+        networkConnectivityManager: AppReadyNetworkConnectivityManagerAdapter(),
         notificationCenter: NotificationCenter.default,
         mainQueue: AppReadyMainQueueDispatcher()
     )
@@ -128,7 +128,7 @@ final class AppReadyManager: HoundManagerProtocol {
     static let shared = AppReadyManager()
 
     private let application: AppReadyApplicationHandling
-    private let networkManager: AppReadyNetworkManaging
+    private let networkConnectivityManager: AppReadyNetworkManaging
     private let notificationCenter: AppReadyNotificationObserving
     private let mainQueue: AppReadyDispatching
 
@@ -145,7 +145,7 @@ final class AppReadyManager: HoundManagerProtocol {
 
     init(dependencies: AppReadyManagerDependencies = .live) {
         application = dependencies.application
-        networkManager = dependencies.networkManager
+        networkConnectivityManager = dependencies.networkConnectivityManager
         notificationCenter = dependencies.notificationCenter
         mainQueue = dependencies.mainQueue
     }
@@ -160,7 +160,7 @@ final class AppReadyManager: HoundManagerProtocol {
                 appReadyBehavior: appReadyBehavior,
                 connectivityBehavior: connectivityBehavior
             ) else {
-                HoundLogger.apiRequest.warning("AppReadyTaskQueue.performOnceDeterminedConnectivity: Not ready for \(appReadyBehavior) & \(connectivityBehavior), queuing task (current state is: hasDeterminedConnectivity \(self.networkManager.hasDeterminedConnectivity) isConnected \(self.networkManager.isConnected) applicationState \(self.application.applicationState))")
+                HoundLogger.apiRequest.warning("AppReadyTaskQueue.performOnceDeterminedConnectivity: Not ready for \(appReadyBehavior) & \(connectivityBehavior), queuing task (current state is: hasDeterminedConnectivity \(self.networkConnectivityManager.hasDeterminedConnectivity) isConnected \(self.networkConnectivityManager.isConnected) applicationState \(self.application.applicationState.description))")
                 self.tasks.append(
                     QueuedTask(
                         appReadyBehavior: appReadyBehavior,
@@ -179,11 +179,11 @@ final class AppReadyManager: HoundManagerProtocol {
         appReadyBehavior: AppReadyBehavior,
         connectivityBehavior: AppReadyConnectivityBehavior
     ) -> Bool {
-        if networkManager.hasDeterminedConnectivity == false {
+        if networkConnectivityManager.hasDeterminedConnectivity == false {
             return false
         }
 
-        if connectivityBehavior == .waitForActiveConnection && networkManager.isConnected == false {
+        if connectivityBehavior == .waitForActiveConnection && networkConnectivityManager.isConnected == false {
             return false
         }
 
@@ -203,12 +203,12 @@ final class AppReadyManager: HoundManagerProtocol {
                                            object: nil)
         }
         if connectivityObservation == nil {
-            connectivityObservation = networkManager.observeIsConnected { [weak self] in
+            connectivityObservation = networkConnectivityManager.observeIsConnected { [weak self] in
                 self?.handleStateOrConnectivityChange()
             }
         }
         if determinationObservation == nil {
-            determinationObservation = networkManager.observeHasDeterminedConnectivity { [weak self] in
+            determinationObservation = networkConnectivityManager.observeHasDeterminedConnectivity { [weak self] in
                 self?.handleStateOrConnectivityChange()
             }
         }
@@ -216,14 +216,14 @@ final class AppReadyManager: HoundManagerProtocol {
 
     @objc private func handleStateOrConnectivityChange() {
         mainQueue.async {
-            guard self.networkManager.hasDeterminedConnectivity else { return }
+            guard self.networkConnectivityManager.hasDeterminedConnectivity else { return }
 
             var remaining: [QueuedTask] = []
             var executing: [QueuedTask] = []
 
             for task in self.tasks {
                 if task.connectivityBehavior == .waitForActiveConnection &&
-                    self.networkManager.isConnected == false {
+                    self.networkConnectivityManager.isConnected == false {
                     remaining.append(task)
                     continue
                 }

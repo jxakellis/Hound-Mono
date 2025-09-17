@@ -1,5 +1,5 @@
 //
-//  NetworkManager.swift
+//  NetworkConnectivityManager.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 7/9/22.
@@ -9,7 +9,7 @@
 import Foundation
 import Network
 
-final class NetworkManager: NSObject, HoundManagerProtocol {
+final class NetworkConnectivityManager: NSObject, HoundManagerProtocol {
 
     enum Constant {
         static let monitorQueueLabel = "com.hound.network-manager.monitor"
@@ -19,7 +19,7 @@ final class NetworkManager: NSObject, HoundManagerProtocol {
 
     func initialize() {}
 
-    @objc static let shared = NetworkManager()
+    @objc static let shared = NetworkConnectivityManager()
 
     private let monitorQueue = DispatchQueue(label: Constant.monitorQueueLabel, qos: .userInitiated)
     private let monitor: NWPathMonitor
@@ -33,7 +33,7 @@ final class NetworkManager: NSObject, HoundManagerProtocol {
         super.init()
         isConnected = monitor.currentPath.status == .satisfied
         monitor.pathUpdateHandler = { [unowned self] path in
-            // NetworkManager is a long-lived singleton; capture unowned to avoid retain cycle
+            // NetworkConnectivityManager is a long-lived singleton; capture unowned to avoid retain cycle
             hasDeterminedConnectivity = true
             isConnected = path.status == .satisfied
         }

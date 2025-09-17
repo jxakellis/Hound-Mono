@@ -20,7 +20,7 @@ final class HoundManager {
     private init() {
         managers = [
             InAppPurchaseManager.shared,
-            NetworkManager.shared,
+            NetworkConnectivityManager.shared,
             AppReadyManager.shared,
             RateLimitManager.shared,
             OfflineModeManager.shared,

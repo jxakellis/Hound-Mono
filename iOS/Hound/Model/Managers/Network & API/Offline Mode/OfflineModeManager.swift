@@ -130,6 +130,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     
     /// When Hound first enters offline mode, display a banner that it has done so.
     private(set) var hasDisplayedOfflineModeBanner: Bool = false
+    /// True when startMonitoring has enqueued work with AppReadyManager and is awaiting readiness callbacks.
+    private var isWaitingForReadiness: Bool = false
     /// Sends updates when OfflineModeManager syncs any dog, reminder, or log objects
     weak var delegate: OfflineModeManagerDelegate?
 
@@ -291,17 +293,28 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         // Perform the isSyncNeeded check second as it is slightly resource intensive. If we can avert it by checking isSyncInProgress first, then that is good.
         guard isSyncNeeded == true else { return }
 
+        guard isWaitingForReadiness == false else {
+            HoundLogger.apiRequest.debug("OfflineModeManager.startMonitoring: Already waiting for readiness, skipping requeue")
+            return
+        }
+
         if hasDisplayedOfflineModeBanner == false {
             hasDisplayedOfflineModeBanner = true
             bannerQueue.enqueueOfflineModeBanner(title: Constant.Visual.BannerText.infoEnteredOfflineModeTitle, subtitle: Constant.Visual.BannerText.infoEnteredOfflineModeSubtitle)
         }
 
+        isWaitingForReadiness = true
         appReadyHandler.performOnceDeterminedConnectivity(
             appReadyBehavior: .requireAppActive,
             connectivityBehavior: .waitForActiveConnection
-        ) {
+        ) { [weak self] in
+            guard let self else { return }
+            self.isWaitingForReadiness = false
             // async call & isSyncInProgress could have changed value
             guard self.isSyncInProgress == false else {
+                return
+            }
+            guard self.isSyncNeeded == true else {
                 return
             }
             self.isSyncInProgress = true

@@ -90,7 +90,7 @@ private final class AppReadyNetworkObservationStub: AppReadyNetworkObservation {
     }
 }
 
-private final class AppReadyNetworkManagerStub: AppReadyNetworkManaging {
+private final class AppReadyNetworkConnectivityManagerStub: AppReadyNetworkManaging {
     struct ObservationCounts {
         var connectivityInvalidations = 0
         var determinationInvalidations = 0
@@ -183,7 +183,7 @@ private final class AppReadyNotificationCenterStub: AppReadyNotificationObservin
 private struct AppReadyTestHarness {
     let queue: AppReadyDispatchQueueStub
     let application: AppReadyApplicationStub
-    let network: AppReadyNetworkManagerStub
+    let network: AppReadyNetworkConnectivityManagerStub
     let notificationCenter: AppReadyNotificationCenterStub
     let manager: AppReadyManager
     
@@ -194,11 +194,11 @@ private struct AppReadyTestHarness {
     ) {
         queue = AppReadyDispatchQueueStub()
         application = AppReadyApplicationStub(applicationState: applicationState)
-        network = AppReadyNetworkManagerStub(isConnected: isConnected, hasDeterminedConnectivity: hasDeterminedConnectivity)
+        network = AppReadyNetworkConnectivityManagerStub(isConnected: isConnected, hasDeterminedConnectivity: hasDeterminedConnectivity)
         notificationCenter = AppReadyNotificationCenterStub()
         let dependencies = AppReadyManagerDependencies(
             application: application,
-            networkManager: network,
+            networkConnectivityManager: network,
             notificationCenter: notificationCenter,
             mainQueue: queue
         )

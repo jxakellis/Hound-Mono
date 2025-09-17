@@ -130,11 +130,11 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     private var logAttributeOptionCache: [Int: LogAttributeOption] = [:]
     private var dogContactTypeCache: [Int: DogContactType] = [:]
 
-    private lazy var reminderActionTypeByLogActionTypeId: [Int: ReminderActionType] = buildReminderActionTypeByLogActionTypeId()
-    private lazy var logActionTypesByReminderActionTypeId: [Int: [LogActionType]] = buildLogActionTypesByReminderActionTypeId()
-    private lazy var logUnitTypesByLogActionTypeId: [Int: [LogUnitType]] = buildLogUnitTypesByLogActionTypeId()
-    private lazy var logAttributeTypesByLogActionTypeId: [Int: [LogAttributeType]] = buildLogAttributeTypesByLogActionTypeId()
-    private lazy var logAttributeOptionsByAttributeTypeId: [Int: [LogAttributeOption]] = buildLogAttributeOptionsByAttributeTypeId()
+    private var reminderActionTypeByLogActionTypeId: [Int: ReminderActionType] = [:]
+    private var logActionTypesByReminderActionTypeId: [Int: [LogActionType]] = [:]
+    private var logUnitTypesByLogActionTypeId: [Int: [LogUnitType]] = [:]
+    private var logAttributeTypesByLogActionTypeId: [Int: [LogAttributeType]] = [:]
+    private var logAttributeOptionsByAttributeTypeId: [Int: [LogAttributeOption]] = [:]
     private var measurementFilteredLogUnitCache: [MeasurementSystem: [Int: [LogUnitType]]] = [:]
 
     static var shared: GlobalTypes!
@@ -439,6 +439,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         }
         super.init()
         rebuildLookupCaches()
+        rebuildAssociationCaches()
     }
 
     convenience init?(fromBody: JSONResponseBody) {
@@ -507,6 +508,15 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         logAttributeTypeCache = GlobalTypes.buildLookupDictionary(from: logAttributeTypes, keyPath: \.logAttributeTypeId)
         logAttributeOptionCache = GlobalTypes.buildLookupDictionary(from: logAttributeOptions, keyPath: \.logAttributeOptionId)
         dogContactTypeCache = GlobalTypes.buildLookupDictionary(from: dogContactTypes, keyPath: \.contactTypeId)
+    }
+
+    private func rebuildAssociationCaches() {
+        reminderActionTypeByLogActionTypeId = buildReminderActionTypeByLogActionTypeId()
+        logActionTypesByReminderActionTypeId = buildLogActionTypesByReminderActionTypeId()
+        logUnitTypesByLogActionTypeId = buildLogUnitTypesByLogActionTypeId()
+        logAttributeTypesByLogActionTypeId = buildLogAttributeTypesByLogActionTypeId()
+        logAttributeOptionsByAttributeTypeId = buildLogAttributeOptionsByAttributeTypeId()
+        measurementFilteredLogUnitCache.removeAll(keepingCapacity: true)
     }
 
     private static func buildLookupDictionary<Element>(

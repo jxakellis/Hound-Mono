@@ -215,8 +215,8 @@ enum RequestUtils {
         isRetry: Bool = false,
         completion: @escaping (ResponseResult<T>) -> Void
     ) -> Progress? {
-        // If NetworkManager has determined that there is no internet connection, return noResponse and invoke OfflineModeManager to start attempting to re-sync data once a connection is restored
-        if NetworkManager.shared.hasDeterminedConnectivity && NetworkManager.shared.isConnected == false {
+        // If NetworkConnectivityManager has determined that there is no internet connection, return noResponse and invoke OfflineModeManager to start attempting to re-sync data once a connection is restored
+        if NetworkConnectivityManager.shared.hasDeterminedConnectivity && NetworkConnectivityManager.shared.isConnected == false {
             DispatchQueue.main.async {
                 let houndError = Constant.Error.GeneralRequestError.noInternetConnection()
                 if errorAlert == .automaticallyAlertForAll {
