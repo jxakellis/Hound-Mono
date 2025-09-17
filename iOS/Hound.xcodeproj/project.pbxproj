@@ -49,7 +49,7 @@
 		A21D41BC2E5D5C1600F70C99 /* JSONRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21D41BB2E5D5C1500F70C99 /* JSONRequest.swift */; };
 		A21D41BE2E5D5C4A00F70C99 /* JSONDecode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21D41BD2E5D5C4100F70C99 /* JSONDecode.swift */; };
 		A226736225CDC36800904032 /* StringExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A226736125CDC36800904032 /* StringExtension.swift */; };
-		A22D1AB42B82098B003E3DDE /* DataTaskManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D1AB32B82098B003E3DDE /* DataTaskManager.swift */; };
+		A22D1AB42B82098B003E3DDE /* RateLimitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D1AB32B82098B003E3DDE /* RateLimitManager.swift */; };
 		A22D335B2E653847004FC6E7 /* AppReadyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335A2E653844004FC6E7 /* AppReadyManager.swift */; };
 		A22D335E2E65F6F8004FC6E7 /* SettingsLogsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335D2E65F6F6004FC6E7 /* SettingsLogsVC.swift */; };
 		A22D33602E65F843004FC6E7 /* FamilyFullVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */; };
@@ -230,7 +230,7 @@
 		A2BA2B282E7A21F7007E342C /* RequestBatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B272E7A21F5007E342C /* RequestBatcher.swift */; };
 		A2BA2B2B2E7A277D007E342C /* AppReadyManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B2A2E7A2779007E342C /* AppReadyManagerTests.swift */; };
 		A2BA2B2D2E7A2B11007E342C /* RequestBatcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B2C2E7A2B0E007E342C /* RequestBatcherTests.swift */; };
-		A2BA2B2F2E7A3065007E342C /* DataTaskManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B2E2E7A3059007E342C /* DataTaskManagerTests.swift */; };
+		A2BA2B2F2E7A3065007E342C /* RateLimitManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B2E2E7A3059007E342C /* RateLimitManagerTests.swift */; };
 		A2BAA06C27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */; };
 		A2BAA06E27D6ED720041F3C5 /* UserInformation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06D27D6ED720041F3C5 /* UserInformation.swift */; };
 		A2BAA07027D6ED8B0041F3C5 /* UserConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06F27D6ED8B0041F3C5 /* UserConfiguration.swift */; };
@@ -396,7 +396,7 @@
 		A21D41BB2E5D5C1500F70C99 /* JSONRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONRequest.swift; sourceTree = "<group>"; };
 		A21D41BD2E5D5C4100F70C99 /* JSONDecode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONDecode.swift; sourceTree = "<group>"; };
 		A226736125CDC36800904032 /* StringExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringExtension.swift; sourceTree = "<group>"; };
-		A22D1AB32B82098B003E3DDE /* DataTaskManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataTaskManager.swift; sourceTree = "<group>"; };
+		A22D1AB32B82098B003E3DDE /* RateLimitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateLimitManager.swift; sourceTree = "<group>"; };
 		A22D335A2E653844004FC6E7 /* AppReadyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReadyManager.swift; sourceTree = "<group>"; };
 		A22D335D2E65F6F6004FC6E7 /* SettingsLogsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsLogsVC.swift; sourceTree = "<group>"; };
 		A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyFullVC.swift; sourceTree = "<group>"; };
@@ -582,7 +582,7 @@
 		A2BA2B272E7A21F5007E342C /* RequestBatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestBatcher.swift; sourceTree = "<group>"; };
 		A2BA2B2A2E7A2779007E342C /* AppReadyManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReadyManagerTests.swift; sourceTree = "<group>"; };
 		A2BA2B2C2E7A2B0E007E342C /* RequestBatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestBatcherTests.swift; sourceTree = "<group>"; };
-		A2BA2B2E2E7A3059007E342C /* DataTaskManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataTaskManagerTests.swift; sourceTree = "<group>"; };
+		A2BA2B2E2E7A3059007E342C /* RateLimitManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateLimitManagerTests.swift; sourceTree = "<group>"; };
 		A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerLoginIntroductionVC.swift; sourceTree = "<group>"; };
 		A2BAA06D27D6ED720041F3C5 /* UserInformation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserInformation.swift; sourceTree = "<group>"; };
 		A2BAA06F27D6ED8B0041F3C5 /* UserConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserConfiguration.swift; sourceTree = "<group>"; };
@@ -831,7 +831,7 @@
 			children = (
 				A22D335A2E653844004FC6E7 /* AppReadyManager.swift */,
 				A245FD8D2E514A4800D98900 /* AuthManager.swift */,
-				A22D1AB32B82098B003E3DDE /* DataTaskManager.swift */,
+				A22D1AB32B82098B003E3DDE /* RateLimitManager.swift */,
 				A2A29D4A287A893A00770993 /* NetworkManager.swift */,
 				A2B80F3B2E791CF2001B72BD /* Offline Mode */,
 			);
@@ -1322,7 +1322,7 @@
 			isa = PBXGroup;
 			children = (
 				A2BA2B2A2E7A2779007E342C /* AppReadyManagerTests.swift */,
-				A2BA2B2E2E7A3059007E342C /* DataTaskManagerTests.swift */,
+				A2BA2B2E2E7A3059007E342C /* RateLimitManagerTests.swift */,
 				A2B80F3D2E791FBB001B72BD /* DogIconManagerTests.swift */,
 				A2BA2B202E795063007E342C /* LiveActivityManagerTests.swift */,
 				A2B80F3F2E791FFD001B72BD /* NotificationActionManagerTests.swift */,
@@ -1387,6 +1387,35 @@
 			path = Assets;
 			sourceTree = "<group>";
 		};
+		A2BA2B302E7A6487007E342C /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				A2BA2B272E7A21F5007E342C /* RequestBatcher.swift */,
+				A2AA5CBE27FE421B00FD0134 /* RequestUtils.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		A2BA2B312E7A6497007E342C /* Individual Requests */ = {
+			isa = PBXGroup;
+			children = (
+				A2DF1ABC28865E4A00FE9E3A /* AlertRequest.swift */,
+				A245FD8F2E514E1500D98900 /* AuthRequest.swift */,
+				A25820A22E725FC60019D3C8 /* DogContactRequest.swift */,
+				A23DB63527CDBE2C00A3F470 /* DogsRequest.swift */,
+				A2B00F9D27FA3C2D00C6126E /* FamilyRequest.swift */,
+				A21AAF242DECDC870077C89D /* GlobalTypesRequest.swift */,
+				A245FD8B2E5113D800D98900 /* LatestAppVersionRequest.swift */,
+				A29C985127CE6D8E00B9C8E4 /* LogsRequest.swift */,
+				A29C985327CE724300B9C8E4 /* RemindersRequest.swift */,
+				A25480382B6B2874002E3A4C /* SurveyFeedbackRequest.swift */,
+				A23F6B6A2864B72300D08841 /* TransactionsRequest.swift */,
+				A2DAC4512DD585530053EB09 /* TriggersRequest.swift */,
+				A23DB63327CDBDDB00A3F470 /* UserRequest.swift */,
+			);
+			path = "Individual Requests";
+			sourceTree = "<group>";
+		};
 		A2BAFC0A2E455962004C3983 /* Log Likes */ = {
 			isa = PBXGroup;
 			children = (
@@ -1422,21 +1451,8 @@
 		A2C4091F27C9D72100073420 /* Requests */ = {
 			isa = PBXGroup;
 			children = (
-				A2DF1ABC28865E4A00FE9E3A /* AlertRequest.swift */,
-				A245FD8F2E514E1500D98900 /* AuthRequest.swift */,
-				A25820A22E725FC60019D3C8 /* DogContactRequest.swift */,
-				A23DB63527CDBE2C00A3F470 /* DogsRequest.swift */,
-				A2B00F9D27FA3C2D00C6126E /* FamilyRequest.swift */,
-				A21AAF242DECDC870077C89D /* GlobalTypesRequest.swift */,
-				A245FD8B2E5113D800D98900 /* LatestAppVersionRequest.swift */,
-				A29C985127CE6D8E00B9C8E4 /* LogsRequest.swift */,
-				A29C985327CE724300B9C8E4 /* RemindersRequest.swift */,
-				A2BA2B272E7A21F5007E342C /* RequestBatcher.swift */,
-				A2AA5CBE27FE421B00FD0134 /* RequestUtils.swift */,
-				A25480382B6B2874002E3A4C /* SurveyFeedbackRequest.swift */,
-				A23F6B6A2864B72300D08841 /* TransactionsRequest.swift */,
-				A2DAC4512DD585530053EB09 /* TriggersRequest.swift */,
-				A23DB63327CDBDDB00A3F470 /* UserRequest.swift */,
+				A2BA2B302E7A6487007E342C /* Core */,
+				A2BA2B312E7A6497007E342C /* Individual Requests */,
 			);
 			path = Requests;
 			sourceTree = "<group>";
@@ -1931,7 +1947,7 @@
 				A2B80F3E2E791FBB001B72BD /* DogIconManagerTests.swift in Sources */,
 				A2EFABCF2E36A9A1006AC481 /* OneTimeComponentTests.swift in Sources */,
 				A2BA2B212E795068007E342C /* LiveActivityManagerTests.swift in Sources */,
-				A2BA2B2F2E7A3065007E342C /* DataTaskManagerTests.swift in Sources */,
+				A2BA2B2F2E7A3065007E342C /* RateLimitManagerTests.swift in Sources */,
 				A2B80F232E791BF4001B72BD /* ReminderTimingManagerTests.swift in Sources */,
 				A2B80F442E792740001B72BD /* TimeZoneManagerTests.swift in Sources */,
 				A2EFABD32E36AA22006AC481 /* SnoozeComponentTests.swift in Sources */,
@@ -2012,7 +2028,7 @@
 				A26D4F5428B52B7200D816AE /* HoundAlarmAlertController.swift in Sources */,
 				A21D41BA2E5D5BFC00F70C99 /* JSONResponse.swift in Sources */,
 				A26C35CA2E7672D600077448 /* SettingsGenerationVC.swift in Sources */,
-				A22D1AB42B82098B003E3DDE /* DataTaskManager.swift in Sources */,
+				A22D1AB42B82098B003E3DDE /* RateLimitManager.swift in Sources */,
 				A25820B92E729AF70019D3C8 /* HoundSheetDetent.swift in Sources */,
 				A29390732608480800879C79 /* DogManager.swift in Sources */,
 				A25820B02E726C4A0019D3C8 /* DogsAddDogContactView.swift in Sources */,

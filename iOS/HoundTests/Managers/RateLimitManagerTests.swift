@@ -1,5 +1,5 @@
 //
-//  DataTaskManagerTests.swift
+//  RateLimitManagerTests.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/16/25.
@@ -48,8 +48,9 @@ private final class AppReadyHandlerStub: DataTaskAppReadyHandling {
     struct Invocation {
         let requireActive: Bool
         let requireConnectivity: Bool
+        let connectivityBehavior: AppReadyConnectivityBehavior
     }
-    
+
     private(set) var performCalls: [Invocation] = []
     private var queuedTasks: [() -> Void] = []
     var isReady: Bool
@@ -60,8 +61,19 @@ private final class AppReadyHandlerStub: DataTaskAppReadyHandling {
         self.executionQueue = executionQueue
     }
     
-    func performWhenReady(requireActive: Bool, requireConnectivity: Bool, _ task: @escaping () -> Void) {
-        performCalls.append(Invocation(requireActive: requireActive, requireConnectivity: requireConnectivity))
+    func perform(
+        requireActive: Bool,
+        requireConnectivity: Bool,
+        connectivityBehavior: AppReadyConnectivityBehavior,
+        _ task: @escaping () -> Void
+    ) {
+        performCalls.append(
+            Invocation(
+                requireActive: requireActive,
+                requireConnectivity: requireConnectivity,
+                connectivityBehavior: connectivityBehavior
+            )
+        )
         if isReady {
             executionQueue.async(task)
         }
@@ -117,7 +129,7 @@ private final class DataTaskStub: DataTaskPerforming {
     }
 }
 
-final class DataTaskManagerTests: XCTestCase {
+final class RateLimitManagerTests: XCTestCase {
     private enum TestConstant {
         static let baseDate = Date(timeIntervalSince1970: 1_700_000_000)
         static let evaluationPeriod: TimeInterval = 5.0
@@ -127,13 +139,13 @@ final class DataTaskManagerTests: XCTestCase {
     }
     
     private func makeManager(
-        configuration: DataTaskManagerConfiguration,
+        configuration: RateLimitManagerConfiguration,
         mainQueue: DataTaskMainQueueStub,
         dateProvider: DateProviderStub,
         appReady: AppReadyHandlerStub
-    ) -> DataTaskManager {
-        return DataTaskManager(
-            dependencies: DataTaskManagerDependencies(
+    ) -> RateLimitManager {
+        return RateLimitManager(
+            dependencies: RateLimitManagerDependencies(
                 appReadyHandler: appReady,
                 mainQueue: mainQueue,
                 dateProvider: dateProvider
@@ -146,8 +158,8 @@ final class DataTaskManagerTests: XCTestCase {
         requestsPerTimePeriod: Int = TestConstant.requestsPerPeriod,
         rateLimitEvaluationTimePeriod: TimeInterval = TestConstant.evaluationPeriod,
         rateLimitTimeOutTimePeriod: TimeInterval = TestConstant.timeoutPeriod
-    ) -> DataTaskManagerConfiguration {
-        return DataTaskManagerConfiguration(
+    ) -> RateLimitManagerConfiguration {
+        return RateLimitManagerConfiguration(
             requestsPerTimePeriod: requestsPerTimePeriod,
             rateLimitEvaluationTimePeriod: rateLimitEvaluationTimePeriod,
             rateLimitTimeOutTimePeriod: rateLimitTimeOutTimePeriod
@@ -161,7 +173,9 @@ final class DataTaskManagerTests: XCTestCase {
     ) {
         XCTAssertTrue(
             invocations.allSatisfy { invocation in
-                invocation.requireActive == false && invocation.requireConnectivity == true
+                invocation.requireActive == false &&
+                    invocation.requireConnectivity == true &&
+                    invocation.connectivityBehavior == .proceedWhenOffline
             },
             file: file,
             line: line
@@ -522,7 +536,7 @@ final class DataTaskManagerTests: XCTestCase {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
         let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
-        let immediateThreshold = DataTaskManager.Constant.immediateResumeDelayThreshold
+        let immediateThreshold = RateLimitManager.Constant.immediateResumeDelayThreshold
         let desiredDelay = immediateThreshold / 2.0
         let evaluationPeriod = desiredDelay * 1.5
         let elapsedInterval = evaluationPeriod - desiredDelay
@@ -559,7 +573,7 @@ final class DataTaskManagerTests: XCTestCase {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
         let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
-        let immediateThreshold = DataTaskManager.Constant.immediateResumeDelayThreshold
+        let immediateThreshold = RateLimitManager.Constant.immediateResumeDelayThreshold
         let margin: TimeInterval = 0.05
         let configuration = makeConfiguration(
             requestsPerTimePeriod: 1,
@@ -591,8 +605,8 @@ final class DataTaskManagerTests: XCTestCase {
     }
 
     func testDelayAtOrWithinToleranceDoesNotScheduleInvocation() {
-        let immediateThreshold = DataTaskManager.Constant.immediateResumeDelayThreshold
-        let tolerance = DataTaskManager.Constant.delayComparisonTolerance
+        let immediateThreshold = RateLimitManager.Constant.immediateResumeDelayThreshold
+        let tolerance = RateLimitManager.Constant.delayComparisonTolerance
         let evaluationPeriods = [
             immediateThreshold + (tolerance / 2.0),
             immediateThreshold + tolerance
@@ -607,8 +621,8 @@ final class DataTaskManagerTests: XCTestCase {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
         let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
-        let immediateThreshold = DataTaskManager.Constant.immediateResumeDelayThreshold
-        let tolerance = DataTaskManager.Constant.delayComparisonTolerance
+        let immediateThreshold = RateLimitManager.Constant.immediateResumeDelayThreshold
+        let tolerance = RateLimitManager.Constant.delayComparisonTolerance
         let additionalDelay = tolerance * 2.0
         let evaluationPeriod = immediateThreshold + additionalDelay
         let configuration = makeConfiguration(
@@ -1012,7 +1026,7 @@ final class DataTaskManagerTests: XCTestCase {
         
         manager.lastDateRateLimitReceived = TestConstant.baseDate
         
-        let cooldownRemainder = DataTaskManager.Constant.immediateResumeDelayThreshold / 2.0
+        let cooldownRemainder = RateLimitManager.Constant.immediateResumeDelayThreshold / 2.0
         let advanceInterval = TestConstant.timeoutPeriod - cooldownRemainder
         dateProvider.advance(by: advanceInterval)
         

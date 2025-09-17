@@ -60,6 +60,16 @@ protocol AppReadyNetworkManaging: AnyObject {
     func observeHasDeterminedConnectivity(_ handler: @escaping () -> Void) -> AppReadyNetworkObservation
 }
 
+enum AppReadyBehavior {
+    case requireAppActive
+    case anyAppState
+}
+
+enum AppReadyConnectivityBehavior {
+    case proceedWhenOffline
+    case waitForActiveConnection
+}
+
 private final class AppReadyNetworkManagerAdapter: AppReadyNetworkManaging {
     private let networkManager: NetworkManager
 
@@ -123,8 +133,8 @@ final class AppReadyManager: HoundManagerProtocol {
     private let mainQueue: AppReadyDispatching
 
     private struct QueuedTask {
-        let requireActive: Bool
-        let requireConnectivity: Bool
+        let appReadyBehavior: AppReadyBehavior
+        let connectivityBehavior: AppReadyConnectivityBehavior
         let task: () -> Void
     }
 
@@ -140,36 +150,44 @@ final class AppReadyManager: HoundManagerProtocol {
         mainQueue = dependencies.mainQueue
     }
 
-    func performWhenReady(
-        requireActive: Bool = true,
-        requireConnectivity: Bool = true,
+    func performOnceDeterminedConnectivity(
+        appReadyBehavior: AppReadyBehavior,
+        connectivityBehavior: AppReadyConnectivityBehavior,
         _ task: @escaping () -> Void
     ) {
         mainQueue.async {
-            guard self.isReady(requireActive: requireActive, requireConnectivity: requireConnectivity) else {
-                HoundLogger.apiRequest.warning("AppReadyTaskQueue.performWhenReady: App not ready, queuing task")
+            guard self.isReady(
+                appReadyBehavior: appReadyBehavior,
+                connectivityBehavior: connectivityBehavior
+            ) else {
+                HoundLogger.apiRequest.warning("AppReadyTaskQueue.performOnceDeterminedConnectivity: Not ready for \(appReadyBehavior) & \(connectivityBehavior), queuing task (current state is: hasDeterminedConnectivity \(self.networkManager.hasDeterminedConnectivity) isConnected \(self.networkManager.isConnected) applicationState \(self.application.applicationState))")
                 self.tasks.append(
                     QueuedTask(
-                        requireActive: requireActive,
-                        requireConnectivity: requireConnectivity,
+                        appReadyBehavior: appReadyBehavior,
+                        connectivityBehavior: connectivityBehavior,
                         task: task
                     )
                 )
                 self.startObserving()
                 return
             }
-            self.execute(task: task, requireActive: requireActive)
+            self.execute(task: task, appReadyBehavior: appReadyBehavior)
         }
     }
 
-    private func isReady(requireActive: Bool, requireConnectivity: Bool) -> Bool {
-        guard networkManager.hasDeterminedConnectivity else { return false }
-
-        if requireConnectivity && networkManager.isConnected == false {
+    private func isReady(
+        appReadyBehavior: AppReadyBehavior,
+        connectivityBehavior: AppReadyConnectivityBehavior
+    ) -> Bool {
+        if networkManager.hasDeterminedConnectivity == false {
             return false
         }
 
-        if requireActive {
+        if connectivityBehavior == .waitForActiveConnection && networkManager.isConnected == false {
+            return false
+        }
+
+        if appReadyBehavior == .requireAppActive {
             return application.applicationState == .active
         }
 
@@ -204,12 +222,13 @@ final class AppReadyManager: HoundManagerProtocol {
             var executing: [QueuedTask] = []
 
             for task in self.tasks {
-                if task.requireConnectivity && self.networkManager.isConnected == false {
+                if task.connectivityBehavior == .waitForActiveConnection &&
+                    self.networkManager.isConnected == false {
                     remaining.append(task)
                     continue
                 }
 
-                if task.requireActive && self.application.applicationState != .active {
+                if task.appReadyBehavior == .requireAppActive && self.application.applicationState != .active {
                     remaining.append(task)
                     continue
                 }
@@ -220,7 +239,7 @@ final class AppReadyManager: HoundManagerProtocol {
             guard executing.isEmpty == false else { return }
 
             HoundLogger.apiRequest.warning("AppReadyTaskQueue.handleStateOrConnectivityChange: App/network ready, executing \(executing.count) tasks immediately")
-            executing.forEach { self.execute(task: $0.task, requireActive: $0.requireActive) }
+            executing.forEach { self.execute(task: $0.task, appReadyBehavior: $0.appReadyBehavior) }
             self.tasks = remaining
 
             if self.tasks.isEmpty {
@@ -234,8 +253,8 @@ final class AppReadyManager: HoundManagerProtocol {
         }
     }
 
-    private func execute(task: @escaping () -> Void, requireActive: Bool) {
-        if requireActive == false && application.applicationState != .active {
+    private func execute(task: @escaping () -> Void, appReadyBehavior: AppReadyBehavior) {
+        if appReadyBehavior != .requireAppActive && application.applicationState != .active {
             let backgroundTask: UIBackgroundTaskIdentifier =
                 application.beginBackgroundTask(withName: Constant.backgroundTaskName) {
                     HoundLogger.apiRequest.error("AppReadyManager.execute: Background task expired")

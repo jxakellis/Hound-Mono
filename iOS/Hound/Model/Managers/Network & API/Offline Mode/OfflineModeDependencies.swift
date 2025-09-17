@@ -371,7 +371,11 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
 // MARK: - App Ready
 
 protocol OfflineModeAppReadyHandling {
-    func performWhenReady(requireActive: Bool, requireConnectivity: Bool, _ task: @escaping () -> Void)
+    func performOnceDeterminedConnectivity(
+        appReadyBehavior: AppReadyBehavior,
+        connectivityBehavior: AppReadyConnectivityBehavior,
+        _ task: @escaping () -> Void
+    )
 }
 
 extension AppReadyManager: OfflineModeAppReadyHandling {}

@@ -22,7 +22,7 @@ final class HoundManager {
             InAppPurchaseManager.shared,
             NetworkManager.shared,
             AppReadyManager.shared,
-            DataTaskManager.shared,
+            RateLimitManager.shared,
             OfflineModeManager.shared,
             TimeZoneManager.shared,
             NotificationActionManager.shared,

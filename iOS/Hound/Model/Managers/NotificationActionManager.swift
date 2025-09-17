@@ -192,7 +192,7 @@ struct NotificationActionHandler: NotificationActionHandling {
 
         let reminder = dog.reminderManager.findReminder(reminderUUID: reminderUUID)
 
-        AppReadyManager.shared.performWhenReady(requireActive: false) {
+        AppReadyManager.shared.performOnceDeterminedConnectivity(appReadyBehavior: .anyAppState, connectivityBehavior: .waitForActiveConnection) {
             let backgroundTask: UIBackgroundTaskIdentifier =
                 (UIApplication.shared.applicationState != .active)
                 ? UIApplication.shared.beginBackgroundTask(withName: "NotificationAction", expirationHandler: {
@@ -260,7 +260,7 @@ struct NotificationActionHandler: NotificationActionHandling {
             return
         }
 
-        AppReadyManager.shared.performWhenReady(requireActive: false) {
+        AppReadyManager.shared.performOnceDeterminedConnectivity(appReadyBehavior: .anyAppState, connectivityBehavior: .waitForActiveConnection) {
             let backgroundTask: UIBackgroundTaskIdentifier =
                 (UIApplication.shared.applicationState != .active)
                 ? UIApplication.shared.beginBackgroundTask(withName: "NotificationAction", expirationHandler: {

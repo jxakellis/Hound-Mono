@@ -1,5 +1,5 @@
 //
-//  DataTaskManager.swift
+//  RateLimitManager.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 2/18/24.
@@ -11,7 +11,11 @@ import UIKit
 // MARK: - Dependencies
 
 protocol DataTaskAppReadyHandling: AnyObject {
-    func performWhenReady(requireActive: Bool, requireConnectivity: Bool, _ task: @escaping () -> Void)
+    func performOnceDeterminedConnectivity(
+        appReadyBehavior: AppReadyBehavior,
+        connectivityBehavior: AppReadyConnectivityBehavior,
+        _ task: @escaping () -> Void
+    )
 }
 
 private final class DataTaskAppReadyHandlerAdapter: DataTaskAppReadyHandling {
@@ -21,10 +25,14 @@ private final class DataTaskAppReadyHandlerAdapter: DataTaskAppReadyHandling {
         self.appReadyManager = appReadyManager
     }
 
-    func performWhenReady(requireActive: Bool, requireConnectivity: Bool, _ task: @escaping () -> Void) {
-        appReadyManager.performWhenReady(
-            requireActive: requireActive,
-            requireConnectivity: requireConnectivity,
+    func performOnceDeterminedConnectivity(
+        appReadyBehavior: AppReadyBehavior,
+        connectivityBehavior: AppReadyConnectivityBehavior,
+        _ task: @escaping () -> Void
+    ) {
+        appReadyManager.performOnceDeterminedConnectivity(
+            appReadyBehavior: appReadyBehavior,
+            connectivityBehavior: connectivityBehavior,
             task
         )
     }
@@ -62,35 +70,35 @@ protocol DataTaskPerforming: AnyObject {
 
 extension URLSessionDataTask: DataTaskPerforming {}
 
-struct DataTaskManagerDependencies {
+struct RateLimitManagerDependencies {
     let appReadyHandler: DataTaskAppReadyHandling
     let mainQueue: DataTaskMainQueueScheduling
     let dateProvider: DataTaskDateProviding
 }
 
-extension DataTaskManagerDependencies {
-    static let live = DataTaskManagerDependencies(
+extension RateLimitManagerDependencies {
+    static let live = RateLimitManagerDependencies(
         appReadyHandler: DataTaskAppReadyHandlerAdapter(),
         mainQueue: DataTaskMainQueueScheduler(),
         dateProvider: DataTaskDateProvider()
     )
 }
 
-struct DataTaskManagerConfiguration {
+struct RateLimitManagerConfiguration {
     let requestsPerTimePeriod: Int
     let rateLimitEvaluationTimePeriod: TimeInterval
     let rateLimitTimeOutTimePeriod: TimeInterval
 }
 
-extension DataTaskManagerConfiguration {
-    static let live = DataTaskManagerConfiguration(
+extension RateLimitManagerConfiguration {
+    static let live = RateLimitManagerConfiguration(
         requestsPerTimePeriod: 50,
         rateLimitEvaluationTimePeriod: (10.0 * 1.2),
         rateLimitTimeOutTimePeriod: (10.0 * 1.2)
     )
 }
 
-final class DataTaskManager: HoundManagerProtocol {
+final class RateLimitManager: HoundManagerProtocol {
     enum Constant {
         static let immediateResumeDelayThreshold: TimeInterval = 0.1
         static let delayComparisonTolerance: TimeInterval = 0.000_001
@@ -100,12 +108,12 @@ final class DataTaskManager: HoundManagerProtocol {
 
     func initialize() {}
 
-    static let shared = DataTaskManager()
+    static let shared = RateLimitManager()
 
     private let appReadyHandler: DataTaskAppReadyHandling
     private let mainQueue: DataTaskMainQueueScheduling
     private let dateProvider: DataTaskDateProviding
-    private let configuration: DataTaskManagerConfiguration
+    private let configuration: RateLimitManagerConfiguration
 
     // MARK: - Properties
 
@@ -118,12 +126,12 @@ final class DataTaskManager: HoundManagerProtocol {
     /// The queue of tasks that need to perform their requests to the Hound server. Index 0 is highest priority
     private(set) var taskQueue: [DataTaskPerforming] = []
 
-    /// If startTask triggered a delay that is a recursive call to itself, waiting a specified amount of time to avoid the rate limit, then this is true
-    private var isDelayInProgress: Bool = false
+    /// If attemptToStartTaskIfNotLimited triggered a delay that is a recursive call to itself, waiting a specified amount of time to avoid the rate limit, then this is true
+    private var isRateLimitDelayInProgress: Bool = false
 
     init(
-        dependencies: DataTaskManagerDependencies = .live,
-        configuration: DataTaskManagerConfiguration = .live
+        dependencies: RateLimitManagerDependencies = .live,
+        configuration: RateLimitManagerConfiguration = .live
     ) {
         appReadyHandler = dependencies.appReadyHandler
         mainQueue = dependencies.mainQueue
@@ -133,7 +141,9 @@ final class DataTaskManager: HoundManagerProtocol {
 
     /// If a dataTask hasn't been queued yet
     func enqueueTask(dataTask: DataTaskPerforming) {
-        // TODO only request utils uses enqueueTask. should startTask actually wait for requireConnectivity? request utils has some logic for rejecting calls immediatley if there is no connectivity (and the app has had long enough to process to know there is no connectivity). appReadyHandler.performWhenReady could possibly get funky with hanging tasks forever. we want a little bit of hang possibly. idk evaluate it all
+        // RequestUtils is the only entry point for network work and it applies connectivity checks before enqueueing.
+        // AppReadyManager is configured to proceed while offline so that requests surface a noResponse immediately instead of
+        // sitting in this queue until connectivity returns.
         mainQueue.async {
             guard self.taskQueue.contains(where: { dt in
                 dt.taskIdentifier == dataTask.taskIdentifier
@@ -143,14 +153,17 @@ final class DataTaskManager: HoundManagerProtocol {
 
             self.taskQueue.append(dataTask)
 
-            self.startTask()
+            self.attemptToStartTaskIfNotLimited()
         }
     }
 
     /// Attempts to send the dataTask at index 0 of the taskQueue. If the app has sent too many requests in a given time frame, then delays the next requests until
-    private func startTask() {
-        appReadyHandler.performWhenReady(requireActive: false, requireConnectivity: true) {
-            guard self.isDelayInProgress == false else {
+    private func attemptToStartTaskIfNotLimited() {
+        appReadyHandler.performOnceDeterminedConnectivity(
+            appReadyBehavior: .anyAppState,
+            connectivityBehavior: .proceedWhenOffline
+        ) {
+            guard self.isRateLimitDelayInProgress == false else {
                 return
             }
 
@@ -163,11 +176,11 @@ final class DataTaskManager: HoundManagerProtocol {
             let shouldDelay = delayNeededToAvoidRateLimit > (Constant.immediateResumeDelayThreshold + Constant.delayComparisonTolerance)
 
             guard shouldDelay == false else {
-                self.isDelayInProgress = true
-                HoundLogger.apiRequest.warning("DataTaskManager.startTask: Rate limit triggered, delaying next request by \(delayNeededToAvoidRateLimit) seconds for \(dataTask.originalRequest?.url?.description ?? "NO URL")")
+                self.isRateLimitDelayInProgress = true
+                HoundLogger.apiRequest.warning("RateLimitManager.attemptToStartTaskIfNotLimited: Rate limit triggered, delaying next request by \(delayNeededToAvoidRateLimit) seconds for \(dataTask.originalRequest?.url?.description ?? "NO URL")")
                 self.mainQueue.async(after: delayNeededToAvoidRateLimit) {
-                    self.isDelayInProgress = false
-                    self.startTask()
+                    self.isRateLimitDelayInProgress = false
+                    self.attemptToStartTaskIfNotLimited()
                 }
                 return
             }
@@ -179,7 +192,7 @@ final class DataTaskManager: HoundManagerProtocol {
 
             dataTask.resume()
 
-            self.startTask()
+            self.attemptToStartTaskIfNotLimited()
         }
     }
 

@@ -211,7 +211,7 @@ final class AppReadyManagerTests: XCTestCase {
         let harness = AppReadyTestHarness()
         
         var executions = 0
-        harness.manager.performWhenReady {
+        harness.manager.perform(connectivityBehavior: .waitForActiveConnection) {
             executions += 1
         }
         harness.queue.executeAll()
@@ -232,7 +232,7 @@ final class AppReadyManagerTests: XCTestCase {
         )
         
         var executions = 0
-        harness.manager.performWhenReady(requireActive: false) {
+        harness.manager.perform(requireActive: false) {
             executions += 1
         }
         harness.queue.executeAll()
@@ -251,7 +251,7 @@ final class AppReadyManagerTests: XCTestCase {
         let harness = AppReadyTestHarness()
         
         var executions = 0
-        harness.manager.performWhenReady(requireActive: false) {
+        harness.manager.perform(requireActive: false) {
             executions += 1
         }
         harness.queue.executeAll()
@@ -269,7 +269,7 @@ final class AppReadyManagerTests: XCTestCase {
         )
         
         var executions = 0
-        harness.manager.performWhenReady {
+        harness.manager.perform(connectivityBehavior: .waitForActiveConnection) {
             executions += 1
         }
         harness.queue.executeAll()
@@ -289,6 +289,24 @@ final class AppReadyManagerTests: XCTestCase {
         XCTAssertEqual(harness.network.observationCounts.connectivityInvalidations, 1)
         XCTAssertEqual(harness.network.observationCounts.determinationInvalidations, 1)
     }
+
+    func testConnectivityDependentTasksProceedOfflineWhenConfiguredToDoSo() {
+        let harness = AppReadyTestHarness(
+            isConnected: false,
+            hasDeterminedConnectivity: true
+        )
+
+        var executions = 0
+        harness.manager.perform {
+            executions += 1
+        }
+        harness.queue.executeAll()
+
+        XCTAssertEqual(executions, 1)
+        XCTAssertEqual(harness.notificationCenter.addObserverCallCount, 0)
+        XCTAssertEqual(harness.network.observeIsConnectedCallCount, 0)
+        XCTAssertEqual(harness.network.observeHasDeterminedConnectivityCallCount, 0)
+    }
     
     func testPerformWhenReadyWaitsForActiveStateWhenRequired() {
         let harness = AppReadyTestHarness(
@@ -296,7 +314,7 @@ final class AppReadyManagerTests: XCTestCase {
         )
         
         var executions = 0
-        harness.manager.performWhenReady {
+        harness.manager.perform(connectivityBehavior: .waitForActiveConnection) {
             executions += 1
         }
         harness.queue.executeAll()
@@ -326,10 +344,10 @@ final class AppReadyManagerTests: XCTestCase {
         var backgroundExecutionCount = 0
         var activeExecutionCount = 0
         
-        harness.manager.performWhenReady(requireActive: false) {
+        harness.manager.perform(requireActive: false) {
             backgroundExecutionCount += 1
         }
-        harness.manager.performWhenReady(requireActive: true) {
+        harness.manager.perform(requireActive: true) {
             activeExecutionCount += 1
         }
         harness.queue.executeAll()
@@ -370,7 +388,7 @@ final class AppReadyManagerTests: XCTestCase {
         )
         
         var executionCount = 0
-        harness.manager.performWhenReady(requireActive: false) {
+        harness.manager.perform(requireActive: false, connectivityBehavior: .waitForActiveConnection) {
             executionCount += 1
         }
         harness.queue.executeAll()
@@ -391,12 +409,12 @@ final class AppReadyManagerTests: XCTestCase {
         
         var executionOrder: [Int] = []
         
-        harness.manager.performWhenReady {
+        harness.manager.perform {
             executionOrder.append(1)
         }
         harness.queue.executeAll()
         
-        harness.manager.performWhenReady {
+        harness.manager.perform {
             executionOrder.append(2)
         }
         harness.queue.executeAll()
@@ -423,7 +441,7 @@ final class AppReadyManagerTests: XCTestCase {
         )
         
         var firstExecutionCount = 0
-        harness.manager.performWhenReady {
+        harness.manager.perform {
             firstExecutionCount += 1
         }
         harness.queue.executeAll()
@@ -445,7 +463,7 @@ final class AppReadyManagerTests: XCTestCase {
         
         var secondExecutionCount = 0
         harness.network.isConnected = false
-        harness.manager.performWhenReady {
+        harness.manager.perform {
             secondExecutionCount += 1
         }
         harness.queue.executeAll()
@@ -472,7 +490,7 @@ final class AppReadyManagerTests: XCTestCase {
         )
         
         var executions = 0
-        harness.manager.performWhenReady {
+        harness.manager.perform(connectivityBehavior: .waitForActiveConnection) {
             executions += 1
         }
         harness.queue.executeAll()
@@ -499,7 +517,7 @@ final class AppReadyManagerTests: XCTestCase {
         )
         
         var executions = 0
-        harness.manager.performWhenReady {
+        harness.manager.perform {
             executions += 1
         }
         harness.queue.executeAll()
@@ -530,10 +548,10 @@ final class AppReadyManagerTests: XCTestCase {
         )
         
         var executionCount = 0
-        harness.manager.performWhenReady(requireActive: false) {
+        harness.manager.perform(requireActive: false, connectivityBehavior: .waitForActiveConnection) {
             executionCount += 1
         }
-        harness.manager.performWhenReady(requireActive: false) {
+        harness.manager.perform(requireActive: false) {
             executionCount += 1
         }
         harness.queue.executeAll()
@@ -562,7 +580,7 @@ final class AppReadyManagerTests: XCTestCase {
         )
         
         var executionCount = 0
-        harness.manager.performWhenReady(requireActive: false) {
+        harness.manager.perform(requireActive: false) {
             executionCount += 1
         }
         harness.queue.executeAll()
@@ -599,7 +617,7 @@ final class AppReadyManagerTests: XCTestCase {
         )
         
         var executionCount = 0
-        harness.manager.performWhenReady(requireActive: true, requireConnectivity: false) {
+        harness.manager.perform(requireActive: true, requireConnectivity: false) {
             executionCount += 1
         }
         harness.queue.executeAll()
@@ -628,7 +646,7 @@ final class AppReadyManagerTests: XCTestCase {
         )
         
         var executionCount = 0
-        harness.manager.performWhenReady(requireActive: false, requireConnectivity: false) {
+        harness.manager.perform(requireActive: false, requireConnectivity: false) {
             executionCount += 1
         }
         harness.queue.executeAll()
@@ -658,7 +676,7 @@ final class AppReadyManagerTests: XCTestCase {
         harness.application.shouldReturnInvalidIdentifier = true
         
         var executions = 0
-        harness.manager.performWhenReady(requireActive: false) {
+        harness.manager.perform(requireActive: false) {
             executions += 1
         }
         harness.queue.executeAll()
@@ -679,7 +697,7 @@ final class AppReadyManagerTests: XCTestCase {
         let harness = AppReadyTestHarness()
         
         var executions = 0
-        harness.manager.performWhenReady(requireActive: false) {
+        harness.manager.perform(requireActive: false) {
             executions += 1
         }
         harness.queue.executeAll()
@@ -701,10 +719,10 @@ final class AppReadyManagerTests: XCTestCase {
         
         var executionOrder: [String] = []
         
-        harness.manager.performWhenReady(requireConnectivity: false) {
+        harness.manager.perform(requireConnectivity: false) {
             executionOrder.append("offline")
         }
-        harness.manager.performWhenReady {
+        harness.manager.perform(connectivityBehavior: .waitForActiveConnection) {
             executionOrder.append("online")
         }
         harness.queue.executeAll()
@@ -743,7 +761,7 @@ final class AppReadyManagerTests: XCTestCase {
         )
         
         var executions = 0
-        harness.manager.performWhenReady {
+        harness.manager.perform {
             executions += 1
         }
         harness.queue.executeAll()
@@ -767,7 +785,7 @@ final class AppReadyManagerTests: XCTestCase {
         harness.network.hasDeterminedConnectivity = false
         harness.network.isConnected = false
         
-        harness.manager.performWhenReady {
+        harness.manager.perform {
             executions += 1
         }
         harness.queue.executeAll()
@@ -797,7 +815,7 @@ final class AppReadyManagerTests: XCTestCase {
         )
         
         var executionCount = 0
-        harness.manager.performWhenReady(requireActive: false) {
+        harness.manager.perform(requireActive: false) {
             executionCount += 1
         }
         harness.queue.executeAll()

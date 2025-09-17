@@ -209,14 +209,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     @discardableResult
     func handle(url: URL) -> Bool {
         if url == Constant.Link.stopLiveActivity {
-            AppReadyManager.shared.performWhenReady(requireActive: true, requireConnectivity: false) { [weak self] in
+            AppReadyManager.shared.performOnceDeterminedConnectivity(appReadyBehavior: .requireAppActive, connectivityBehavior: .proceedWhenOffline) { [weak self] in
                 self?.handleLiveActivityDeepLink(stopActivity: true)
             }
             return true
         }
 
         if url == Constant.Link.openLiveActivity {
-            AppReadyManager.shared.performWhenReady(requireActive: true, requireConnectivity: false) { [weak self] in
+            AppReadyManager.shared.performOnceDeterminedConnectivity(appReadyBehavior: .requireAppActive, connectivityBehavior: .proceedWhenOffline) { [weak self] in
                 self?.handleLiveActivityDeepLink(stopActivity: false)
             }
             return true
