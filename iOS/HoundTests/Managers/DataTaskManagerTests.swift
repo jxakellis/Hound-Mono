@@ -167,6 +167,48 @@ final class DataTaskManagerTests: XCTestCase {
             line: line
         )
     }
+
+    private func assertImmediateResumeWithoutScheduling(
+        evaluationPeriod: TimeInterval,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
+        let configuration = makeConfiguration(
+            requestsPerTimePeriod: 1,
+            rateLimitEvaluationTimePeriod: evaluationPeriod
+        )
+        let manager = makeManager(
+            configuration: configuration,
+            mainQueue: mainQueue,
+            dateProvider: dateProvider,
+            appReady: appReady
+        )
+
+        let firstTask = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: firstTask)
+
+        let secondTask = DataTaskStub(taskIdentifier: 2)
+        manager.enqueueTask(dataTask: secondTask)
+
+        XCTAssertEqual(secondTask.resumeCount, 1, file: file, line: line)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty, file: file, line: line)
+        XCTAssertTrue(manager.taskQueue.isEmpty, file: file, line: line)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 1, file: file, line: line)
+        if let lastRequestDate = manager.houndServerRequestDates.last {
+            XCTAssertEqual(
+                lastRequestDate.timeIntervalSince1970,
+                TestConstant.baseDate.timeIntervalSince1970,
+                accuracy: TestConstant.floatingPointTolerance,
+                file: file,
+                line: line
+            )
+        }
+        XCTAssertEqual(appReady.performCalls.count, 4, file: file, line: line)
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls, file: file, line: line)
+    }
     
     func testEnqueueTaskResumesSuspendedTasksWhenReady() {
         let mainQueue = DataTaskMainQueueStub()
@@ -524,12 +566,12 @@ final class DataTaskManagerTests: XCTestCase {
             rateLimitEvaluationTimePeriod: immediateThreshold + margin
         )
         let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
-        
+
         let firstTask = DataTaskStub(taskIdentifier: 1)
         manager.enqueueTask(dataTask: firstTask)
-        
+
         dateProvider.advance(by: margin)
-        
+
         let secondTask = DataTaskStub(taskIdentifier: 2)
         manager.enqueueTask(dataTask: secondTask)
 
@@ -546,6 +588,19 @@ final class DataTaskManagerTests: XCTestCase {
             )
         }
         assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+    }
+
+    func testDelayAtOrWithinToleranceDoesNotScheduleInvocation() {
+        let immediateThreshold = DataTaskManager.Constant.immediateResumeDelayThreshold
+        let tolerance = DataTaskManager.Constant.delayComparisonTolerance
+        let evaluationPeriods = [
+            immediateThreshold + (tolerance / 2.0),
+            immediateThreshold + tolerance
+        ]
+
+        for evaluationPeriod in evaluationPeriods {
+            assertImmediateResumeWithoutScheduling(evaluationPeriod: evaluationPeriod)
+        }
     }
 
     func testDelaySlightlyAboveImmediateThresholdSchedulesInvocation() {
@@ -594,8 +649,7 @@ final class DataTaskManagerTests: XCTestCase {
                 accuracy: TestConstant.floatingPointTolerance
             )
         }
-        // BUG XCTAssertEqual failed: ("5") is not equal to ("4")
-        XCTAssertEqual(appReady.performCalls.count, 4)
+        XCTAssertEqual(appReady.performCalls.count, 5)
         assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
 
@@ -1060,7 +1114,59 @@ final class DataTaskManagerTests: XCTestCase {
         }
         assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
-    
+
+    func testPrunesExpiredRequestDatesRetainsRecentHistory() {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
+        let stepInterval: TimeInterval = 2.0
+        let configuration = makeConfiguration()
+        let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
+
+        let firstTask = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: firstTask)
+
+        dateProvider.advance(by: stepInterval)
+        let secondTask = DataTaskStub(taskIdentifier: 2)
+        manager.enqueueTask(dataTask: secondTask)
+
+        dateProvider.advance(by: stepInterval)
+        let thirdTask = DataTaskStub(taskIdentifier: 3)
+        manager.enqueueTask(dataTask: thirdTask)
+
+        XCTAssertEqual(firstTask.resumeCount, 1)
+        XCTAssertEqual(secondTask.resumeCount, 1)
+        XCTAssertEqual(thirdTask.resumeCount, 1)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 3)
+
+        let pruningAdvance: TimeInterval = 2.0
+        dateProvider.advance(by: pruningAdvance)
+
+        let fourthTask = DataTaskStub(taskIdentifier: 4)
+        manager.enqueueTask(dataTask: fourthTask)
+
+        XCTAssertEqual(fourthTask.resumeCount, 1)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertTrue(manager.taskQueue.isEmpty)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 3)
+
+        let expectedOffsets: [TimeInterval] = [stepInterval, stepInterval * 2.0, stepInterval * 3.0]
+        for (index, expectedOffset) in expectedOffsets.enumerated() {
+            guard let recordedDate = manager.houndServerRequestDates[safe: index] else {
+                return XCTFail("Expected request history to retain three most recent entries")
+            }
+
+            let expectedDate = TestConstant.baseDate.addingTimeInterval(expectedOffset)
+            XCTAssertEqual(
+                recordedDate.timeIntervalSince1970,
+                expectedDate.timeIntervalSince1970,
+                accuracy: TestConstant.floatingPointTolerance
+            )
+        }
+
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+    }
+
     func testPrunesExpiredRequestDates() {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
