@@ -6,10 +6,21 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
-import SnapKit
 import UIKit
 
 class HoundDropDownTVC: HoundTableViewCell {
+    private enum LayoutConstant {
+        static let verticalInset = Constant.Constraint.Spacing.absoluteVertInset * 1.125
+        static let horizontalInset = Constant.Constraint.Spacing.contentIntraHori
+    }
+
+    private enum Appearance {
+        static let selectedBackgroundColor = UIColor.systemBlue
+        static let deselectedBackgroundColor = UIColor.systemBackground
+        static let selectedLabelColor = UIColor.white
+        static let deselectedLabelColor = UIColor.label
+    }
+
     // MARK: - Elements
 
     let label: HoundLabel = {
@@ -22,12 +33,9 @@ class HoundDropDownTVC: HoundTableViewCell {
         return label
     }()
 
-    private var leading: NSLayoutConstraint!
-    private var trailing: NSLayoutConstraint!
-
     // MARK: - Properties
 
-    static let singleLineHeight = (Constant.Constraint.Spacing.absoluteVertInset * 1.125) + Constant.Visual.Font.primaryRegularLabel.lineHeight + (Constant.Constraint.Spacing.absoluteVertInset * 1.125)
+    static let singleLineHeight = LayoutConstant.verticalInset + Constant.Visual.Font.primaryRegularLabel.lineHeight + LayoutConstant.verticalInset
     static let reuseIdentifier = "HoundDropDownTVC"
 
     /// isSelected and setSelected are used and modified by the system when a user physically taps on a cell. If we use either of these, this will mess up our own tracking and processes for the selection process
@@ -44,8 +52,7 @@ class HoundDropDownTVC: HoundTableViewCell {
 
         guard animated else {
             UIView.performWithoutAnimation {
-                self.contentView.backgroundColor = selected ? UIColor.systemBlue : UIColor.systemBackground
-                self.label.textColor = selected ? UIColor.white : UIColor.label
+                self.applySelectionAppearance(selected)
             }
             return
         }
@@ -55,8 +62,7 @@ class HoundDropDownTVC: HoundTableViewCell {
             duration: Constant.Visual.Animation.selectSingleElement,
             options: .transitionCrossDissolve,
             animations: {
-                self.contentView.backgroundColor = selected ? UIColor.systemBlue : UIColor.systemBackground
-                self.label.textColor = selected ? UIColor.white : UIColor.label
+                self.applySelectionAppearance(selected)
             },
             completion: nil
         )
@@ -68,16 +74,25 @@ class HoundDropDownTVC: HoundTableViewCell {
 
     override func addSubViews() {
         super.addSubViews()
+        label.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(label)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
-        label.snp.makeConstraints { make in
-            make.top.equalTo(contentView.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset * 1.125)
-            // Use .high priority to avoid breaking during table view height estimation
-            make.bottom.equalTo(contentView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset * 1.125).priority(.high)
-            make.horizontalEdges.equalTo(contentView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.contentIntraHori)
-        }
+        let bottomConstraint = label.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -LayoutConstant.verticalInset)
+        bottomConstraint.priority = .defaultHigh
+
+        NSLayoutConstraint.activate([
+            label.topAnchor.constraint(equalTo: contentView.topAnchor, constant: LayoutConstant.verticalInset),
+            bottomConstraint,
+            label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: LayoutConstant.horizontalInset),
+            label.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -LayoutConstant.horizontalInset)
+        ])
+    }
+
+    private func applySelectionAppearance(_ selected: Bool) {
+        contentView.backgroundColor = selected ? Appearance.selectedBackgroundColor : Appearance.deselectedBackgroundColor
+        label.textColor = selected ? Appearance.selectedLabelColor : Appearance.deselectedLabelColor
     }
 }
