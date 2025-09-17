@@ -604,10 +604,13 @@ final class OfflineModeManagerTests: XCTestCase {
         dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: nil)
         XCTAssertFalse(OfflineModeManager.shared.hasActiveOrPendingSync)
         
+        // BUG Asynchronous wait failed: Exceeded timeout of 1 seconds, with unfulfilled expectations: "Fetch executes after offline sync clears".
         wait(for: [fetchExpectation], timeout: 1.0)
         RunLoop.main.run(until: Date().addingTimeInterval(0.02))
         
+        // BUG XCTAssertEqual failed: ("0") is not equal to ("1"
         XCTAssertEqual(fetchCount, 1)
+        // BUG XCTAssertEqual failed: ("2") is not equal to ("1")
         XCTAssertEqual(mainTabBarController.updates.count, 1)
     }
     
