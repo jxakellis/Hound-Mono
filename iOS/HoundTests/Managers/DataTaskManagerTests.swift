@@ -137,15 +137,23 @@ final class DataTaskManagerTests: XCTestCase {
         )
     }
 
+    private func makeConfiguration(
+        requestsPerTimePeriod: Int = TestConstant.requestsPerPeriod,
+        rateLimitEvaluationTimePeriod: TimeInterval = TestConstant.evaluationPeriod,
+        rateLimitTimeOutTimePeriod: TimeInterval = TestConstant.timeoutPeriod
+    ) -> DataTaskManagerConfiguration {
+        return DataTaskManagerConfiguration(
+            requestsPerTimePeriod: requestsPerTimePeriod,
+            rateLimitEvaluationTimePeriod: rateLimitEvaluationTimePeriod,
+            rateLimitTimeOutTimePeriod: rateLimitTimeOutTimePeriod
+        )
+    }
+
     func testEnqueueTaskResumesSuspendedTasksWhenReady() {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
         let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
-        let configuration = DataTaskManagerConfiguration(
-            requestsPerTimePeriod: TestConstant.requestsPerPeriod,
-            rateLimitEvaluationTimePeriod: TestConstant.evaluationPeriod,
-            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
-        )
+        let configuration = makeConfiguration()
         let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
 
         let firstTask = DataTaskStub(taskIdentifier: 1)
@@ -172,11 +180,7 @@ final class DataTaskManagerTests: XCTestCase {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
         let appReady = AppReadyHandlerStub(isReady: false, executionQueue: mainQueue)
-        let configuration = DataTaskManagerConfiguration(
-            requestsPerTimePeriod: TestConstant.requestsPerPeriod,
-            rateLimitEvaluationTimePeriod: TestConstant.evaluationPeriod,
-            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
-        )
+        let configuration = makeConfiguration()
         let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
 
         let firstTask = DataTaskStub(taskIdentifier: 1)
@@ -207,11 +211,7 @@ final class DataTaskManagerTests: XCTestCase {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
         let appReady = AppReadyHandlerStub(isReady: false, executionQueue: mainQueue)
-        let configuration = DataTaskManagerConfiguration(
-            requestsPerTimePeriod: TestConstant.requestsPerPeriod,
-            rateLimitEvaluationTimePeriod: TestConstant.evaluationPeriod,
-            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
-        )
+        let configuration = makeConfiguration()
         let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
 
         let suspendedTask = DataTaskStub(taskIdentifier: 1)
@@ -241,6 +241,73 @@ final class DataTaskManagerTests: XCTestCase {
         XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
     }
 
+    func testZeroRequestsPerPeriodResumesTasksImmediately() {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
+        let configuration = makeConfiguration(requestsPerTimePeriod: 0)
+        let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
+
+        let firstTask = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: firstTask)
+
+        XCTAssertEqual(firstTask.resumeCount, 1)
+        XCTAssertTrue(manager.taskQueue.isEmpty)
+        XCTAssertTrue(manager.houndServerRequestDates.isEmpty)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+
+        dateProvider.advance(by: 1.0)
+
+        let secondTask = DataTaskStub(taskIdentifier: 2)
+        manager.enqueueTask(dataTask: secondTask)
+
+        XCTAssertEqual(secondTask.resumeCount, 1)
+        XCTAssertTrue(manager.taskQueue.isEmpty)
+        XCTAssertTrue(manager.houndServerRequestDates.isEmpty)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+    }
+
+    func testZeroEvaluationPeriodAllowsImmediateResumption() {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
+        let configuration = makeConfiguration(rateLimitEvaluationTimePeriod: 0.0)
+        let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
+
+        let firstTask = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: firstTask)
+
+        XCTAssertEqual(firstTask.resumeCount, 1)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 1)
+        if let firstRequestDate = manager.houndServerRequestDates.first {
+            XCTAssertEqual(
+                firstRequestDate.timeIntervalSince1970,
+                TestConstant.baseDate.timeIntervalSince1970,
+                accuracy: TestConstant.floatingPointTolerance
+            )
+        }
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+
+        dateProvider.advance(by: 1.0)
+
+        let secondTask = DataTaskStub(taskIdentifier: 2)
+        manager.enqueueTask(dataTask: secondTask)
+
+        XCTAssertEqual(secondTask.resumeCount, 1)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 1)
+        if let lastRequestDate = manager.houndServerRequestDates.last {
+            let expectedDate = TestConstant.baseDate.addingTimeInterval(1.0)
+            XCTAssertEqual(
+                lastRequestDate.timeIntervalSince1970,
+                expectedDate.timeIntervalSince1970,
+                accuracy: TestConstant.floatingPointTolerance
+            )
+        }
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+    }
+
     func testImmediateResumeWhenDelayBelowThreshold() {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
@@ -249,10 +316,9 @@ final class DataTaskManagerTests: XCTestCase {
         let desiredDelay = immediateThreshold / 2.0
         let evaluationPeriod = desiredDelay * 1.5
         let elapsedInterval = evaluationPeriod - desiredDelay
-        let configuration = DataTaskManagerConfiguration(
+        let configuration = makeConfiguration(
             requestsPerTimePeriod: 1,
-            rateLimitEvaluationTimePeriod: evaluationPeriod,
-            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
+            rateLimitEvaluationTimePeriod: evaluationPeriod
         )
         let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
 
@@ -284,10 +350,9 @@ final class DataTaskManagerTests: XCTestCase {
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
         let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
         let delayInterval: TimeInterval = 4.0
-        let configuration = DataTaskManagerConfiguration(
+        let configuration = makeConfiguration(
             requestsPerTimePeriod: 1,
-            rateLimitEvaluationTimePeriod: delayInterval,
-            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
+            rateLimitEvaluationTimePeriod: delayInterval
         )
         let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
 
@@ -348,10 +413,8 @@ final class DataTaskManagerTests: XCTestCase {
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
         let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
         let expectedDelay: TimeInterval = 3.0
-        let configuration = DataTaskManagerConfiguration(
-            requestsPerTimePeriod: 2,
-            rateLimitEvaluationTimePeriod: TestConstant.evaluationPeriod,
-            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
+        let configuration = makeConfiguration(
+            requestsPerTimePeriod: 2
         )
         let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
 
@@ -399,11 +462,7 @@ final class DataTaskManagerTests: XCTestCase {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
         let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
-        let configuration = DataTaskManagerConfiguration(
-            requestsPerTimePeriod: TestConstant.requestsPerPeriod,
-            rateLimitEvaluationTimePeriod: TestConstant.evaluationPeriod,
-            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
-        )
+        let configuration = makeConfiguration()
         let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
 
         manager.lastDateRateLimitReceived = TestConstant.baseDate.addingTimeInterval(-(TestConstant.timeoutPeriod + 1.0))
@@ -423,11 +482,7 @@ final class DataTaskManagerTests: XCTestCase {
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
         let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
         let cooldownOffset: TimeInterval = 4.0
-        let configuration = DataTaskManagerConfiguration(
-            requestsPerTimePeriod: TestConstant.requestsPerPeriod,
-            rateLimitEvaluationTimePeriod: TestConstant.evaluationPeriod,
-            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
-        )
+        let configuration = makeConfiguration()
         let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
 
         manager.lastDateRateLimitReceived = TestConstant.baseDate.addingTimeInterval(-cooldownOffset)
@@ -456,16 +511,90 @@ final class DataTaskManagerTests: XCTestCase {
         XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
     }
 
+    func testCooldownDelayFollowedByRateLimitDelayProcessesSequentially() {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
+        let cooldownDuration: TimeInterval = 4.0
+        let initialElapsed: TimeInterval = 1.0
+        let expectedCooldownRemainder = cooldownDuration - initialElapsed
+        let expectedRateLimitDelay = TestConstant.evaluationPeriod - cooldownDuration
+        let configuration = makeConfiguration(
+            requestsPerTimePeriod: 1,
+            rateLimitTimeOutTimePeriod: cooldownDuration
+        )
+        let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
+
+        XCTAssertGreaterThan(expectedCooldownRemainder, 0.0)
+        XCTAssertGreaterThan(expectedRateLimitDelay, 0.0)
+
+        let initialTask = DataTaskStub(taskIdentifier: 0)
+        manager.enqueueTask(dataTask: initialTask)
+
+        XCTAssertEqual(initialTask.resumeCount, 1)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 1)
+
+        manager.lastDateRateLimitReceived = TestConstant.baseDate
+
+        dateProvider.advance(by: initialElapsed)
+
+        let delayedTask = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: delayedTask)
+
+        XCTAssertEqual(delayedTask.resumeCount, 0)
+        XCTAssertEqual(manager.taskQueue.count, 1)
+        XCTAssertEqual(mainQueue.scheduledInvocations.count, 1)
+
+        guard let cooldownInvocation = mainQueue.scheduledInvocations.first else {
+            return XCTFail("Expected scheduled invocation for cooldown delay")
+        }
+        XCTAssertEqual(cooldownInvocation.delay, expectedCooldownRemainder, accuracy: TestConstant.floatingPointTolerance)
+
+        dateProvider.advance(by: expectedCooldownRemainder)
+        mainQueue.runScheduledInvocation()
+
+        XCTAssertEqual(delayedTask.resumeCount, 0)
+        XCTAssertEqual(manager.taskQueue.count, 1)
+        XCTAssertEqual(mainQueue.scheduledInvocations.count, 1)
+        XCTAssertNil(manager.lastDateRateLimitReceived)
+
+        guard let rateLimitInvocation = mainQueue.scheduledInvocations.first else {
+            return XCTFail("Expected second scheduled invocation after cooldown finishes")
+        }
+        XCTAssertEqual(rateLimitInvocation.delay, expectedRateLimitDelay, accuracy: TestConstant.floatingPointTolerance)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 1)
+        if let storedDate = manager.houndServerRequestDates.first {
+            XCTAssertEqual(
+                storedDate.timeIntervalSince1970,
+                TestConstant.baseDate.timeIntervalSince1970,
+                accuracy: TestConstant.floatingPointTolerance
+            )
+        }
+
+        dateProvider.advance(by: expectedRateLimitDelay)
+        mainQueue.runScheduledInvocation()
+
+        XCTAssertEqual(delayedTask.resumeCount, 1)
+        XCTAssertTrue(manager.taskQueue.isEmpty)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 1)
+        if let lastRequestDate = manager.houndServerRequestDates.last {
+            let expectedDate = TestConstant.baseDate.addingTimeInterval(TestConstant.evaluationPeriod)
+            XCTAssertEqual(
+                lastRequestDate.timeIntervalSince1970,
+                expectedDate.timeIntervalSince1970,
+                accuracy: TestConstant.floatingPointTolerance
+            )
+        }
+        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+    }
+
     func testPrunesExpiredRequestDates() {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
         let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
         let stepInterval: TimeInterval = 1.0
-        let configuration = DataTaskManagerConfiguration(
-            requestsPerTimePeriod: TestConstant.requestsPerPeriod,
-            rateLimitEvaluationTimePeriod: TestConstant.evaluationPeriod,
-            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
-        )
+        let configuration = makeConfiguration()
         let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
 
         let firstTask = DataTaskStub(taskIdentifier: 1)

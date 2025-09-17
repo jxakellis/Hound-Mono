@@ -8,8 +8,6 @@
 
 import UIKit
 
-// TODO FUTURE change error message from ER_FOO_BAR_BUZ TO ER.FOO_BAR.BUZ to indicate heirarchial messages
-
 private protocol ServerErrorType: CaseIterable, RawRepresentable where RawValue == String {
     func error(requestId: Int) -> HoundServerError
 }

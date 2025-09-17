@@ -14,7 +14,22 @@ protocol DataTaskAppReadyHandling: AnyObject {
     func performWhenReady(requireActive: Bool, _ task: @escaping () -> Void)
 }
 
-extension AppReadyManager: DataTaskAppReadyHandling {}
+private final class DataTaskAppReadyHandlerAdapter: DataTaskAppReadyHandling {
+    private let appReadyManager: AppReadyManager
+
+    init(appReadyManager: AppReadyManager = .shared) {
+        self.appReadyManager = appReadyManager
+    }
+
+    func performWhenReady(requireActive: Bool, _ task: @escaping () -> Void) {
+        appReadyManager.performWhenReady(
+            requireActive: requireActive,
+            // TODO should this be T or F?
+            requireConnectivity: false,
+            task
+        )
+    }
+}
 
 protocol DataTaskMainQueueScheduling {
     func async(_ block: @escaping () -> Void)
@@ -56,7 +71,7 @@ struct DataTaskManagerDependencies {
 
 extension DataTaskManagerDependencies {
     static let live = DataTaskManagerDependencies(
-        appReadyHandler: AppReadyManager.shared,
+        appReadyHandler: DataTaskAppReadyHandlerAdapter(),
         mainQueue: DataTaskMainQueueScheduler(),
         dateProvider: DataTaskDateProvider()
     )
@@ -147,7 +162,7 @@ final class DataTaskManager: HoundManagerProtocol {
 
             guard delayNeededToAvoidRateLimit <= Constant.immediateResumeDelayThreshold else {
                 self.isDelayInProgress = true
-                HoundLogger.apiRequest.warning("DataTaskManager.startTask: Rate limit triggered, delaying next request by \(delayNeededToAvoidRateLimit) seconds for \(dataTask.originalRequest?.url?.description ?? \"NO URL\")")
+                HoundLogger.apiRequest.warning("DataTaskManager.startTask: Rate limit triggered, delaying next request by \(delayNeededToAvoidRateLimit) seconds for \(dataTask.originalRequest?.url?.description ?? "NO URL")")
                 self.mainQueue.async(after: delayNeededToAvoidRateLimit) {
                     self.isDelayInProgress = false
                     self.startTask()
