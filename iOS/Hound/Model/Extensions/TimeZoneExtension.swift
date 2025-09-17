@@ -92,7 +92,7 @@ extension TimeZone {
                 let hours = absSeconds / 3600
                 let minutes = (absSeconds % 3600) / 60
                 let sign = seconds >= 0 ? "+" : "-"
-                return String(format:  "%@%02d:%02d", locale: offsetLocale, sign, hours, minutes)
+                return String(format: locale: offsetLocale, "%@%02d:%02d", sign, hours, minutes)
             }
 
             static func fallbackDisplayName(for timeZone: TimeZone, locale: Locale) -> String {
