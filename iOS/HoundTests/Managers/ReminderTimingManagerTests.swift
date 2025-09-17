@@ -230,7 +230,7 @@ final class ReminderTimingManagerTests: XCTestCase {
     func testInitializeReminderTimersRebuildsTimersWhenReminderChanges() {
         let timerScheduler = ReminderTimerSchedulerStub()
         let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
-        
+
         let initialDate = TestHelper.Time.Date.iso8601("2024-03-01T09:00:00Z")
         let reminderUUID = UUID()
         let dog = Dog(dogUUID: UUID())
@@ -287,7 +287,60 @@ final class ReminderTimingManagerTests: XCTestCase {
         XCTAssertEqual(created.fireDate, rebuiltFireDate)
         XCTAssertTrue(created.timer === rebuiltTimer)
     }
-    
+
+    func testInitializeReminderTimersUpdatesExistingTimerMetadata() {
+        let timerScheduler = ReminderTimerSchedulerStub()
+        let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
+
+        let basis = TestHelper.Time.Date.iso8601("2024-06-01T08:00:00Z")
+        let reminderUUID = UUID()
+        let dogUUID = UUID()
+        let dog = Dog(dogUUID: dogUUID, dogName: "Atlas")
+
+        let reminder = TestHelper.Reminder.makeOneTime(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: basis,
+            uuid: reminderUUID
+        )
+        dog.reminderManager.addReminder(reminder: reminder)
+
+        let dogManager = DogManager()
+        dogManager.addDog(dog: dog)
+
+        timingManager.initializeReminderTimers(dogManager: dogManager)
+
+        guard let originalTimer = timingManager.reminderTimers.first(where: { $0.type == .alarmTimer }) else {
+            return XCTFail("Expected alarm timer to be scheduled")
+        }
+
+        XCTAssertEqual(originalTimer.dogName, "Atlas")
+
+        let updatedName = "Nova"
+        dog.changeDogName(dogName: updatedName)
+
+        let previousLastModified = reminder.reminderLastModified ?? reminder.reminderCreated
+        let updatedLastModified = previousLastModified.addingTimeInterval(0.5)
+        reminder.overrideWithServerMeta(
+            reminderId: reminder.reminderId,
+            reminderCreated: reminder.reminderCreated,
+            reminderCreatedBy: reminder.reminderCreatedBy,
+            reminderLastModified: updatedLastModified,
+            reminderLastModifiedBy: reminder.reminderLastModifiedBy,
+            offlineModeComponents: reminder.offlineModeComponents
+        )
+
+        timingManager.initializeReminderTimers(dogManager: dogManager)
+
+        guard let updatedTimer = timingManager.reminderTimers.first(where: { $0.type == .alarmTimer }) else {
+            return XCTFail("Expected alarm timer to remain scheduled")
+        }
+
+        XCTAssertTrue(updatedTimer === originalTimer)
+        XCTAssertEqual(updatedTimer.dogName, updatedName)
+        XCTAssertEqual(updatedTimer.reminder.reminderLastModified, updatedLastModified)
+    }
+
     func testDidExecuteReminderAlarmTimerNotifiesAlarmManager() {
         let timerScheduler = ReminderTimerSchedulerStub()
         let requestPerformer = ReminderRequestPerformerStub()

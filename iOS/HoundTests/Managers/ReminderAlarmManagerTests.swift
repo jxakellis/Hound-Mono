@@ -489,6 +489,46 @@ final class ReminderAlarmManagerTests: XCTestCase {
         XCTAssertTrue(environment.requestPerformer.deleteCalls.isEmpty)
     }
 
+    func testWillCreateReminderAllowsSlightFutureExecutionDate() {
+        let currentDate = TestHelper.Time.Date.iso8601("2024-01-01T00:00:00Z")
+        let environment = makeEnvironment(applicationState: .active, currentDate: currentDate)
+        let manager = environment.manager
+        let delegate = ReminderAlarmManagerDelegateStub()
+        manager.delegate = delegate
+
+        let dogUUID = UUID()
+        let dogName = "Atlas"
+        let reminder = TestHelper.Reminder.makeOneTime(
+            basis: currentDate,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: currentDate,
+            uuid: UUID()
+        )
+
+        manager.willCreateAndShowReminderAlarm(dogName: dogName, dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertEqual(environment.requestPerformer.fetchCalls.count, 1)
+        guard let fetchCall = environment.requestPerformer.fetchCalls.first else {
+            return XCTFail("Expected fetch call to be captured")
+        }
+
+        let nearFutureDate = currentDate.addingTimeInterval(1.0)
+        guard let fetchedReminder = TestHelper.Reminder.makeOneTime(
+            basis: nearFutureDate,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: nearFutureDate,
+            uuid: reminder.reminderUUID
+        ).copy() as? Reminder else {
+            return XCTFail("Expected to duplicate reminder for fetch response")
+        }
+
+        fetchCall.completion(fetchedReminder, .successResponse, nil)
+
+        XCTAssertEqual(delegate.added.count, 1)
+        XCTAssertEqual(environment.presentation.enqueued.count, 1)
+        XCTAssertTrue(environment.timing.completions.isEmpty)
+    }
+
     func testWillCreateReminderHandlesFailureResponse() {
         let environment = makeEnvironment(applicationState: .active)
         let manager = environment.manager

@@ -160,9 +160,16 @@ final class ReminderTimingManager: HoundManagerProtocol {
                 }
 
                 var alarmTimer = findTimer(reminderUUID: reminder.reminderUUID, type: .alarmTimer)
-                if let t = alarmTimer, t.reminder != reminder {
-                    removeTimer(reminderUUID: reminder.reminderUUID, type: .alarmTimer)
-                    alarmTimer = nil
+                if let timer = alarmTimer {
+                    if timer.reminder != reminder {
+                        removeTimer(reminderUUID: reminder.reminderUUID, type: .alarmTimer)
+                        alarmTimer = nil
+                    }
+                    else {
+                        timer.dogName = dog.dogName
+                        timer.dogUUID = dog.dogUUID
+                        timer.reminder = reminder.copy() as? Reminder ?? reminder
+                    }
                 }
 
                 if alarmTimer == nil, let reminderExecutionDate = reminder.reminderExecutionDate {
@@ -184,9 +191,16 @@ final class ReminderTimingManager: HoundManagerProtocol {
                 }
 
                 var disableIsSkippingTimer = findTimer(reminderUUID: reminder.reminderUUID, type: .disableIsSkippingTimer)
-                if let t = disableIsSkippingTimer, t.reminder != reminder {
-                    removeTimer(reminderUUID: reminder.reminderUUID, type: .disableIsSkippingTimer)
-                    disableIsSkippingTimer = nil
+                if let timer = disableIsSkippingTimer {
+                    if timer.reminder != reminder {
+                        removeTimer(reminderUUID: reminder.reminderUUID, type: .disableIsSkippingTimer)
+                        disableIsSkippingTimer = nil
+                    }
+                    else {
+                        timer.dogName = dog.dogName
+                        timer.dogUUID = dog.dogUUID
+                        timer.reminder = reminder.copy() as? Reminder ?? reminder
+                    }
                 }
 
                 if disableIsSkippingTimer == nil, let disableIsSkippingDate = reminder.disableIsSkippingDate {
