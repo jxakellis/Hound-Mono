@@ -93,6 +93,7 @@ extension DataTaskManagerConfiguration {
 final class DataTaskManager: HoundManagerProtocol {
     enum Constant {
         static let immediateResumeDelayThreshold: TimeInterval = 0.1
+        static let delayComparisonTolerance: TimeInterval = 0.000_001
     }
 
     // MARK: - HoundManagerProtocol
@@ -159,8 +160,9 @@ final class DataTaskManager: HoundManagerProtocol {
 
             let currentDate = self.dateProvider.now
             let delayNeededToAvoidRateLimit = self.delayNeededToAvoidRateLimit(currentDate: currentDate)
+            let shouldDelay = delayNeededToAvoidRateLimit > (Constant.immediateResumeDelayThreshold + Constant.delayComparisonTolerance)
 
-            guard delayNeededToAvoidRateLimit <= Constant.immediateResumeDelayThreshold else {
+            guard shouldDelay == false else {
                 self.isDelayInProgress = true
                 HoundLogger.apiRequest.warning("DataTaskManager.startTask: Rate limit triggered, delaying next request by \(delayNeededToAvoidRateLimit) seconds for \(dataTask.originalRequest?.url?.description ?? "NO URL")")
                 self.mainQueue.async(after: delayNeededToAvoidRateLimit) {

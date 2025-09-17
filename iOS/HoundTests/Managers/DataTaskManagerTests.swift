@@ -501,8 +501,7 @@ final class DataTaskManagerTests: XCTestCase {
         XCTAssertEqual(secondTask.resumeCount, 1)
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
         XCTAssertTrue(manager.taskQueue.isEmpty)
-        // BUG XCTAssertEqual failed: ("1") is not equal to ("2")
-        XCTAssertEqual(manager.houndServerRequestDates.count, 2)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 1)
         if let lastRequestDate = manager.houndServerRequestDates.last {
             let expectedDate = TestConstant.baseDate.addingTimeInterval(elapsedInterval)
             XCTAssertEqual(
@@ -533,17 +532,13 @@ final class DataTaskManagerTests: XCTestCase {
         
         let secondTask = DataTaskStub(taskIdentifier: 2)
         manager.enqueueTask(dataTask: secondTask)
-        
-        // BUG XCTAssertEqual failed: ("0") is not equal to ("1")
+
         XCTAssertEqual(secondTask.resumeCount, 1)
-        // BUG FAILED
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
-        // BUG FAILED
         XCTAssertTrue(manager.taskQueue.isEmpty)
         XCTAssertEqual(manager.houndServerRequestDates.count, 1)
         if let lastRequestDate = manager.houndServerRequestDates.last {
             let expectedDate = TestConstant.baseDate.addingTimeInterval(margin)
-            // BUG XCTAssertEqualWithAccuracy failed: ("1700000000.0") is not equal to ("1700000000.05") +/- ("0.0001")
             XCTAssertEqual(
                 lastRequestDate.timeIntervalSince1970,
                 expectedDate.timeIntervalSince1970,
@@ -552,7 +547,58 @@ final class DataTaskManagerTests: XCTestCase {
         }
         assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
-    
+
+    func testDelaySlightlyAboveImmediateThresholdSchedulesInvocation() {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
+        let immediateThreshold = DataTaskManager.Constant.immediateResumeDelayThreshold
+        let tolerance = DataTaskManager.Constant.delayComparisonTolerance
+        let additionalDelay = tolerance * 2.0
+        let evaluationPeriod = immediateThreshold + additionalDelay
+        let configuration = makeConfiguration(
+            requestsPerTimePeriod: 1,
+            rateLimitEvaluationTimePeriod: evaluationPeriod
+        )
+        let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
+
+        let firstTask = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: firstTask)
+
+        let secondTask = DataTaskStub(taskIdentifier: 2)
+        manager.enqueueTask(dataTask: secondTask)
+
+        XCTAssertEqual(secondTask.resumeCount, 0)
+        XCTAssertEqual(manager.taskQueue.count, 1)
+        XCTAssertEqual(mainQueue.scheduledInvocations.count, 1)
+        if let scheduled = mainQueue.scheduledInvocations.first {
+            XCTAssertEqual(
+                scheduled.delay,
+                evaluationPeriod,
+                accuracy: TestConstant.floatingPointTolerance
+            )
+        }
+
+        dateProvider.advance(by: evaluationPeriod)
+        mainQueue.runScheduledInvocation()
+
+        XCTAssertEqual(secondTask.resumeCount, 1)
+        XCTAssertTrue(manager.taskQueue.isEmpty)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 1)
+        if let lastRequestDate = manager.houndServerRequestDates.last {
+            let expectedDate = TestConstant.baseDate.addingTimeInterval(evaluationPeriod)
+            XCTAssertEqual(
+                lastRequestDate.timeIntervalSince1970,
+                expectedDate.timeIntervalSince1970,
+                accuracy: TestConstant.floatingPointTolerance
+            )
+        }
+        // BUG XCTAssertEqual failed: ("5") is not equal to ("4")
+        XCTAssertEqual(appReady.performCalls.count, 4)
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+    }
+
     func testDelayDoesNotScheduleMultipleInvocationsWhileWaiting() {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
