@@ -406,12 +406,14 @@ final class PresentationManagerTests: XCTestCase {
     func testIsViewControllerEnqueuedHandlesCurrentAndQueuedControllers() {
         let backgroundExpectation = expectation(description: "Background enqueue lookup")
 
+        final class CurrentViewController: TestPresentedViewController {}
+        final class QueuedViewController: TestPresentedViewController {}
+        final class MissingViewController: TestPresentedViewController {}
+
+        var environment: PresentationTestEnvironment?
+
         performOnMain {
             let env = self.makeEnvironment()
-
-            final class CurrentViewController: TestPresentedViewController {}
-            final class QueuedViewController: TestPresentedViewController {}
-            final class MissingViewController: TestPresentedViewController {}
 
             let current = CurrentViewController()
             env.manager.enqueueViewController(current)
@@ -419,13 +421,21 @@ final class PresentationManagerTests: XCTestCase {
             let queued = QueuedViewController()
             env.manager.enqueueViewController(queued)
 
-            DispatchQueue.global().async {
-                // BUG Capture of 'env' with non-Sendable type 'PresentationTestEnvironment' in a '@Sendable' closure
-                XCTAssertTrue(env.manager.isViewControllerEnqueued(CurrentViewController.self))
-                XCTAssertTrue(env.manager.isViewControllerEnqueued(QueuedViewController.self))
-                XCTAssertFalse(env.manager.isViewControllerEnqueued(MissingViewController.self))
-                backgroundExpectation.fulfill()
-            }
+            environment = env
+        }
+
+        guard let environment else {
+            XCTFail("Failed to create presentation test environment")
+            return
+        }
+
+        let manager = environment.manager
+
+        DispatchQueue.global().async {
+            XCTAssertTrue(manager.isViewControllerEnqueued(CurrentViewController.self))
+            XCTAssertTrue(manager.isViewControllerEnqueued(QueuedViewController.self))
+            XCTAssertFalse(manager.isViewControllerEnqueued(MissingViewController.self))
+            backgroundExpectation.fulfill()
         }
 
         wait(for: [backgroundExpectation], timeout: 1.0)

@@ -132,6 +132,7 @@ final class DataTaskManager: HoundManagerProtocol {
 
     /// If a dataTask hasn't been queued yet
     func enqueueTask(dataTask: DataTaskPerforming) {
+        // TODO only request utils uses enqueueTask. should startTask actually wait for requireConnectivity? request utils has some logic for rejecting calls immediatley if there is no connectivity (and the app has had long enough to process to know there is no connectivity). appReadyHandler.performWhenReady could possibly get funky with hanging tasks forever. we want a little bit of hang possibly. idk evaluate it all
         mainQueue.async {
             guard self.taskQueue.contains(where: { dt in
                 dt.taskIdentifier == dataTask.taskIdentifier
