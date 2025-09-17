@@ -567,6 +567,9 @@ final class OfflineModeManagerTests: XCTestCase {
         let window = UIWindow(frame: UIScreen.main.bounds)
         window.rootViewController = mainTabBarController
         window.makeKeyAndVisible()
+        mainTabBarController.loadViewIfNeeded()
+        let retryDelay: TimeInterval = 0.01
+        RunLoop.main.run(until: Date().addingTimeInterval(retryDelay))
         
         let originalController = MainTabBarController.mainTabBarController
         MainTabBarController.mainTabBarController = mainTabBarController
@@ -576,7 +579,7 @@ final class OfflineModeManagerTests: XCTestCase {
             XCTFail("Fetch should be deferred while offline sync is pending")
         }
         appRefresh.applicationStateOverride = .active
-        appRefresh.pendingOfflineRetryDelayOverride = 0.05
+        appRefresh.pendingOfflineRetryDelayOverride = retryDelay
         
         defer {
             window.isHidden = true
@@ -588,29 +591,28 @@ final class OfflineModeManagerTests: XCTestCase {
         }
         
         appRefresh.requestDogManagerRefresh()
-        
-        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+
+        RunLoop.main.run(until: Date().addingTimeInterval(retryDelay * 5))
         XCTAssertEqual(mainTabBarController.updates.count, 0)
         XCTAssertTrue(OfflineModeManager.shared.hasActiveOrPendingSync)
-        
+
         let fetchExpectation = expectation(description: "Fetch executes after offline sync clears")
         var fetchCount = 0
         appRefresh.fetchDogManagerOverride = { _, completion in
             fetchCount += 1
             completion(DogManager())
-            fetchExpectation.fulfill()
+            if fetchCount == 1 {
+                fetchExpectation.fulfill()
+            }
         }
-        
+
         dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: nil)
         XCTAssertFalse(OfflineModeManager.shared.hasActiveOrPendingSync)
-        
-        // BUG Asynchronous wait failed: Exceeded timeout of 1 seconds, with unfulfilled expectations: "Fetch executes after offline sync clears".
+
         wait(for: [fetchExpectation], timeout: 1.0)
-        RunLoop.main.run(until: Date().addingTimeInterval(0.02))
-        
-        // BUG XCTAssertEqual failed: ("0") is not equal to ("1"
+        RunLoop.main.run(until: Date().addingTimeInterval(retryDelay * 5))
+
         XCTAssertEqual(fetchCount, 1)
-        // BUG XCTAssertEqual failed: ("2") is not equal to ("1")
         XCTAssertEqual(mainTabBarController.updates.count, 1)
     }
     
