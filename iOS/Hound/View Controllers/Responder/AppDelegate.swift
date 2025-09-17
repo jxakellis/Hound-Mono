@@ -37,11 +37,15 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
         // MUST come first, as other things might rely on user defaults
         PersistenceManager.loadAllUserDefaults()
-        
+
         HoundManager.shared.initialize()
 
         UNUserNotificationCenter.current().delegate = self
-        
+
+        DispatchQueue.main.async {
+            HoundDatePicker.prewarmWheelPickersIfNeeded()
+        }
+
         return true
     }
     

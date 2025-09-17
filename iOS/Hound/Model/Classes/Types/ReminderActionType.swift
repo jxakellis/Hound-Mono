@@ -70,22 +70,10 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
     private(set) var allowsCustom: Bool
 
     var associatedLogActionTypes: [LogActionType] {
-        let matchingMappings = GlobalTypes.shared.mappingLogActionTypeReminderActionTypes.filter {
-            $0.reminderActionTypeId == self.reminderActionTypeId
-        }
-
-        let logIds = matchingMappings.map { $0.logActionTypeId }
-
-        let results = GlobalTypes.shared.logActionTypes.filter {
-            logIds.contains($0.logActionTypeId)
-        }
-
-        // all reminder actions should map to at least one log action type
-        if results.count < 1 {
+        let results = GlobalTypes.shared.associatedLogActionTypes(reminderActionTypeId: reminderActionTypeId)
+        if results.isEmpty {
             HoundLogger.general.warning("associatedLogActionTypes: Expected to find >= 1 LogActionType for ReminderActionType \(reminderActionTypeId), but found \(results.count)")
-            return []
         }
-
         return results
     }
 

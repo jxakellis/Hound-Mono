@@ -74,59 +74,18 @@ final class LogActionType: NSObject, Comparable, NSCoding {
     private(set) var supportsEndDate: Bool
 
     var associatedReminderActionType: ReminderActionType? {
-        let matchingMappings = GlobalTypes.shared.mappingLogActionTypeReminderActionTypes.filter {
-            $0.logActionTypeId == self.logActionTypeId
-        }
-
-        let reminderIds = matchingMappings.map { $0.reminderActionTypeId }
-
-        let reminderActionTypes = GlobalTypes.shared.reminderActionTypes.filter {
-            reminderIds.contains($0.reminderActionTypeId)
-        }
-
-        // should only be 1 reverse mapping
-        // not all log actions have an associated reminder action type
-
-        return reminderActionTypes.first
+        return GlobalTypes.shared.associatedReminderActionType(logActionTypeId: logActionTypeId)
     }
 
     var associatedLogUnitTypes: [LogUnitType] {
-        let matchingMappings = GlobalTypes.shared.mappingLogActionTypeLogUnitTypes.filter {
-            $0.logActionTypeId == self.logActionTypeId
-        }
-
-        let unitIds = matchingMappings.map { $0.logUnitTypeId }
-
-        var logUnitTypes = GlobalTypes.shared.logUnitTypes.filter {
-            unitIds.contains($0.logUnitTypeId)
-        }
-
-        logUnitTypes = logUnitTypes.filter { logUnitType in
-            switch UserConfiguration.measurementSystem {
-            case .imperial:
-                return logUnitType.isImperial
-            case .metric:
-                return logUnitType.isMetric
-            case .both:
-                return logUnitType.isMetric || logUnitType.isImperial
-            }
-        }
-
-        return logUnitTypes.sorted()
+        return GlobalTypes.shared.associatedLogUnitTypes(
+            logActionTypeId: logActionTypeId,
+            measurementSystem: UserConfiguration.measurementSystem
+        )
     }
 
     var associatedLogAttributeTypes: [LogAttributeType] {
-        let matchingMappings = GlobalTypes.shared.mappingLogActionTypeLogAttributeTypes.filter {
-            $0.logActionTypeId == self.logActionTypeId
-        }
-
-        let attributeIds = matchingMappings.map { $0.logAttributeTypeId }
-
-        let logAttributeTypes = GlobalTypes.shared.logAttributeTypes.filter {
-            attributeIds.contains($0.logAttributeTypeId)
-        }
-
-        return logAttributeTypes.sorted()
+        return GlobalTypes.shared.associatedLogAttributeTypes(logActionTypeId: logActionTypeId)
     }
 
     // MARK: - Initialization

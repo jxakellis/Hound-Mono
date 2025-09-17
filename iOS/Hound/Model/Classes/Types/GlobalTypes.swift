@@ -130,6 +130,13 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     private var logAttributeOptionCache: [Int: LogAttributeOption] = [:]
     private var dogContactTypeCache: [Int: DogContactType] = [:]
 
+    private lazy var reminderActionTypeByLogActionTypeId: [Int: ReminderActionType] = buildReminderActionTypeByLogActionTypeId()
+    private lazy var logActionTypesByReminderActionTypeId: [Int: [LogActionType]] = buildLogActionTypesByReminderActionTypeId()
+    private lazy var logUnitTypesByLogActionTypeId: [Int: [LogUnitType]] = buildLogUnitTypesByLogActionTypeId()
+    private lazy var logAttributeTypesByLogActionTypeId: [Int: [LogAttributeType]] = buildLogAttributeTypesByLogActionTypeId()
+    private lazy var logAttributeOptionsByAttributeTypeId: [Int: [LogAttributeOption]] = buildLogAttributeOptionsByAttributeTypeId()
+    private var measurementFilteredLogUnitCache: [MeasurementSystem: [Int: [LogUnitType]]] = [:]
+
     static var shared: GlobalTypes!
 
     // MARK: - Cached Lookups
@@ -198,6 +205,124 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             defaultArray: { GlobalTypes.defaultGlobalTypes().dogContactTypes },
             logMessage: "DogContactType.find: No DogContactType found for id \(contactTypeId). Returning default DogContactType"
         )
+    }
+
+    // MARK: - Associated Lookups
+
+    func associatedReminderActionType(logActionTypeId: Int) -> ReminderActionType? {
+        return reminderActionTypeByLogActionTypeId[logActionTypeId]
+    }
+
+    func associatedLogActionTypes(reminderActionTypeId: Int) -> [LogActionType] {
+        return logActionTypesByReminderActionTypeId[reminderActionTypeId] ?? []
+    }
+
+    func associatedLogUnitTypes(logActionTypeId: Int, measurementSystem: MeasurementSystem) -> [LogUnitType] {
+        if let cached = measurementFilteredLogUnitCache[measurementSystem]?[logActionTypeId] {
+            return cached
+        }
+
+        let baseUnits = logUnitTypesByLogActionTypeId[logActionTypeId] ?? []
+        let filteredUnits = filterLogUnitTypes(baseUnits, for: measurementSystem)
+
+        var measurementCache = measurementFilteredLogUnitCache[measurementSystem] ?? [:]
+        measurementCache[logActionTypeId] = filteredUnits
+        measurementFilteredLogUnitCache[measurementSystem] = measurementCache
+
+        return filteredUnits
+    }
+
+    func associatedLogAttributeTypes(logActionTypeId: Int) -> [LogAttributeType] {
+        return logAttributeTypesByLogActionTypeId[logActionTypeId] ?? []
+    }
+
+    func associatedLogAttributeOptions(logAttributeTypeId: Int) -> [LogAttributeOption] {
+        return logAttributeOptionsByAttributeTypeId[logAttributeTypeId] ?? []
+    }
+
+    private func filterLogUnitTypes(_ units: [LogUnitType], for measurementSystem: MeasurementSystem) -> [LogUnitType] {
+        switch measurementSystem {
+        case .imperial:
+            return units.filter { $0.isImperial }
+        case .metric:
+            return units.filter { $0.isMetric }
+        case .both:
+            return units
+        }
+    }
+
+    private func buildReminderActionTypeByLogActionTypeId() -> [Int: ReminderActionType] {
+        var associations: [Int: ReminderActionType] = [:]
+        associations.reserveCapacity(mappingLogActionTypeReminderActionTypes.count)
+
+        for mapping in mappingLogActionTypeReminderActionTypes {
+            associations[mapping.logActionTypeId] = findReminderActionType(reminderActionTypeId: mapping.reminderActionTypeId)
+        }
+
+        return associations
+    }
+
+    private func buildLogActionTypesByReminderActionTypeId() -> [Int: [LogActionType]] {
+        var associations: [Int: [LogActionType]] = [:]
+        associations.reserveCapacity(mappingLogActionTypeReminderActionTypes.count)
+
+        for mapping in mappingLogActionTypeReminderActionTypes {
+            let logActionType = findLogActionType(logActionTypeId: mapping.logActionTypeId)
+            associations[mapping.reminderActionTypeId, default: []].append(logActionType)
+        }
+
+        for key in associations.keys {
+            associations[key]?.sort()
+        }
+
+        return associations
+    }
+
+    private func buildLogUnitTypesByLogActionTypeId() -> [Int: [LogUnitType]] {
+        var associations: [Int: [LogUnitType]] = [:]
+        associations.reserveCapacity(mappingLogActionTypeLogUnitTypes.count)
+
+        for mapping in mappingLogActionTypeLogUnitTypes {
+            let unitType = findLogUnitType(logUnitTypeId: mapping.logUnitTypeId)
+            associations[mapping.logActionTypeId, default: []].append(unitType)
+        }
+
+        for key in associations.keys {
+            associations[key]?.sort()
+        }
+
+        return associations
+    }
+
+    private func buildLogAttributeTypesByLogActionTypeId() -> [Int: [LogAttributeType]] {
+        var associations: [Int: [LogAttributeType]] = [:]
+        associations.reserveCapacity(mappingLogActionTypeLogAttributeTypes.count)
+
+        for mapping in mappingLogActionTypeLogAttributeTypes {
+            let attributeType = findLogAttributeType(logAttributeTypeId: mapping.logAttributeTypeId)
+            associations[mapping.logActionTypeId, default: []].append(attributeType)
+        }
+
+        for key in associations.keys {
+            associations[key]?.sort()
+        }
+
+        return associations
+    }
+
+    private func buildLogAttributeOptionsByAttributeTypeId() -> [Int: [LogAttributeOption]] {
+        var associations: [Int: [LogAttributeOption]] = [:]
+        associations.reserveCapacity(logAttributeOptions.count)
+
+        for option in logAttributeOptions {
+            associations[option.logAttributeTypeId, default: []].append(option)
+        }
+
+        for key in associations.keys {
+            associations[key]?.sort()
+        }
+
+        return associations
     }
 
     private func cachedType<Element>(

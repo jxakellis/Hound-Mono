@@ -74,9 +74,7 @@ final class LogAttributeType: NSObject, Comparable, NSCoding {
     var isOptionBased: Bool { valueType == .option }
 
     var associatedOptions: [LogAttributeOption] {
-        return GlobalTypes.shared.logAttributeOptions
-            .filter { $0.logAttributeTypeId == self.logAttributeTypeId }
-            .sorted()
+        return GlobalTypes.shared.associatedLogAttributeOptions(logAttributeTypeId: logAttributeTypeId)
     }
 
     // MARK: - Main
