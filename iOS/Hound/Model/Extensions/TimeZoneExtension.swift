@@ -17,16 +17,23 @@ extension TimeZone {
 
         struct LocaleCache {
             private static let offsetLocale = Locale(identifier: "en_US_POSIX")
+
             struct TimeZoneInfo {
                 let timeZone: TimeZone
                 let identifier: String
                 let genericName: String
                 let cityName: String
-                let offsetSeconds: Int
             }
 
+            struct DisplayInfo {
+                let genericName: String
+                let cityName: String
+                let includeCity: Bool
+            }
+
+            let locale: Locale
             let timeZones: [TimeZone]
-            let baseDisplayNames: [String: String]
+            let displayInfos: [String: DisplayInfo]
 
             static func build(locale: Locale) -> LocaleCache {
                 let knownIdentifiers = TimeZone.knownTimeZoneIdentifiers
@@ -46,44 +53,89 @@ extension TimeZone {
                         timeZone: timeZone,
                         identifier: identifier,
                         genericName: genericName,
-                        cityName: cityName,
-                        offsetSeconds: timeZone.secondsFromGMT()
+                        cityName: cityName
                     )
                     infos.append(info)
                     genericCounts[genericName, default: 0] += 1
                 }
 
-                var baseDisplayNames: [String: String] = [:]
-                baseDisplayNames.reserveCapacity(infos.count)
+                var displayInfos: [String: DisplayInfo] = [:]
+                displayInfos.reserveCapacity(infos.count)
+
                 for info in infos {
                     let needsCity = (genericCounts[info.genericName] ?? 0) > 1
-                    baseDisplayNames[info.identifier] = makeDisplayName(for: info, includeCity: needsCity)
-                }
-
-                let sortedInfos = infos.sorted { lhs, rhs in
-                    if lhs.offsetSeconds != rhs.offsetSeconds {
-                        return lhs.offsetSeconds < rhs.offsetSeconds
-                    }
-
-                    let lhsName = baseDisplayNames[lhs.identifier] ?? lhs.genericName
-                    let rhsName = baseDisplayNames[rhs.identifier] ?? rhs.genericName
-                    return lhsName.localizedCaseInsensitiveCompare(rhsName) == .orderedAscending
+                    displayInfos[info.identifier] = DisplayInfo(
+                        genericName: info.genericName,
+                        cityName: info.cityName,
+                        includeCity: needsCity
+                    )
                 }
 
                 return LocaleCache(
-                    timeZones: sortedInfos.map(\.timeZone),
-                    baseDisplayNames: baseDisplayNames
+                    locale: locale,
+                    timeZones: infos.map(\.timeZone),
+                    displayInfos: displayInfos
                 )
             }
 
-            static func makeDisplayName(for info: TimeZoneInfo, includeCity: Bool) -> String {
-                let offsetString = offsetString(for: info.offsetSeconds)
+            func sortedTimeZones(referenceDate: Date) -> [TimeZone] {
+                guard timeZones.isEmpty == false else { return [] }
+
+                var offsets: [String: Int] = [:]
+                offsets.reserveCapacity(timeZones.count)
+                var names: [String: String] = [:]
+                names.reserveCapacity(timeZones.count)
+
+                for timeZone in timeZones {
+                    let offsetSeconds = timeZone.secondsFromGMT(for: referenceDate)
+                    offsets[timeZone.identifier] = offsetSeconds
+                    names[timeZone.identifier] = displayName(for: timeZone, offsetSeconds: offsetSeconds)
+                }
+
+                return timeZones.sorted { lhs, rhs in
+                    let lhsOffset = offsets[lhs.identifier] ?? 0
+                    let rhsOffset = offsets[rhs.identifier] ?? 0
+
+                    if lhsOffset != rhsOffset {
+                        return lhsOffset < rhsOffset
+                    }
+
+                    let lhsName = names[lhs.identifier] ?? lhs.identifier
+                    let rhsName = names[rhs.identifier] ?? rhs.identifier
+                    return lhsName.localizedCaseInsensitiveCompare(rhsName) == .orderedAscending
+                }
+            }
+
+            func displayName(for timeZone: TimeZone, referenceDate: Date) -> String {
+                let offsetSeconds = timeZone.secondsFromGMT(for: referenceDate)
+                return displayName(for: timeZone, offsetSeconds: offsetSeconds)
+            }
+
+            private func displayName(for timeZone: TimeZone, offsetSeconds: Int) -> String {
+                if let info = displayInfos[timeZone.identifier] {
+                    return LocaleCache.makeDisplayName(
+                        genericName: info.genericName,
+                        cityName: info.cityName,
+                        includeCity: info.includeCity,
+                        offsetSeconds: offsetSeconds
+                    )
+                }
+
+                return LocaleCache.fallbackDisplayName(
+                    for: timeZone,
+                    locale: locale,
+                    offsetSeconds: offsetSeconds
+                )
+            }
+
+            static func makeDisplayName(genericName: String, cityName: String, includeCity: Bool, offsetSeconds: Int) -> String {
+                let offsetString = offsetString(for: offsetSeconds)
 
                 if includeCity {
-                    return "\(info.genericName) (\(info.cityName)) \(offsetString)"
+                    return "\(genericName) (\(cityName)) \(offsetString)"
                 }
                 else {
-                    return "\(info.genericName) \(offsetString)"
+                    return "\(genericName) \(offsetString)"
                 }
             }
 
@@ -95,21 +147,19 @@ extension TimeZone {
                 return String(format: locale: offsetLocale, "%@%02d:%02d", sign, hours, minutes)
             }
 
-            static func fallbackDisplayName(for timeZone: TimeZone, locale: Locale) -> String {
+            static func fallbackDisplayName(for timeZone: TimeZone, locale: Locale, offsetSeconds: Int) -> String {
                 let genericName = timeZone.localizedName(for: .generic, locale: locale) ?? timeZone.identifier
                 let cityName = timeZone.identifier
                     .components(separatedBy: "/")
                     .last?
                     .replacingOccurrences(of: "_", with: " ") ?? timeZone.identifier
-                let info = TimeZoneInfo(
-                    timeZone: timeZone,
-                    identifier: timeZone.identifier,
+
+                return makeDisplayName(
                     genericName: genericName,
                     cityName: cityName,
-                    offsetSeconds: timeZone.secondsFromGMT()
+                    includeCity: true,
+                    offsetSeconds: offsetSeconds
                 )
-                // When we cannot determine uniqueness, prefer including the city name for clarity.
-                return makeDisplayName(for: info, includeCity: true)
             }
         }
 
@@ -138,17 +188,38 @@ extension TimeZone {
             return builtCache
         }
 
-        static func baseDisplayName(for timeZone: TimeZone, locale: Locale) -> String {
-            let cache = cache(for: locale)
-            if let cached = cache.baseDisplayNames[timeZone.identifier] {
-                return cached
-            }
-            return LocaleCache.fallbackDisplayName(for: timeZone, locale: locale)
+        static func baseDisplayName(for timeZone: TimeZone, locale: Locale, referenceDate: Date) -> String {
+            cache(for: locale).displayName(for: timeZone, referenceDate: referenceDate)
         }
+
+        static func sortedTimeZones(for locale: Locale, referenceDate: Date) -> [TimeZone] {
+            cache(for: locale).sortedTimeZones(referenceDate: referenceDate)
+        }
+
+        static func isCachePrepared(for locale: Locale) -> Bool {
+            let key = LocaleCacheKey(localeIdentifier: locale.identifier)
+
+            cacheLock.lock()
+            defer { cacheLock.unlock() }
+
+            return localeCaches[key] != nil
+        }
+
+        #if DEBUG
+            static func clearCaches() {
+                cacheLock.lock()
+                localeCaches.removeAll()
+                cacheLock.unlock()
+            }
+        #endif
     }
 
     static var houndTimeZones: [TimeZone] {
-        Cache.cache(for: Locale.autoupdatingCurrent).timeZones
+        houndTimeZones(locale: .autoupdatingCurrent)
+    }
+
+    static func houndTimeZones(locale: Locale, referenceDate: Date = Date()) -> [TimeZone] {
+        Cache.sortedTimeZones(for: locale, referenceDate: referenceDate)
     }
 
     /// A stable GMT/UTC timezone without force unwrapping.
@@ -157,16 +228,34 @@ extension TimeZone {
     }
 
     func displayName(currentTimeZone: TimeZone? = nil) -> String {
-        let locale = Locale.autoupdatingCurrent
-        let baseName = Cache.baseDisplayName(for: self, locale: locale)
+        displayName(
+            locale: .autoupdatingCurrent,
+            currentTimeZone: currentTimeZone,
+            referenceDate: Date()
+        )
+    }
+
+    func displayName(locale: Locale, currentTimeZone: TimeZone? = nil, referenceDate: Date) -> String {
+        let baseName = Cache.baseDisplayName(for: self, locale: locale, referenceDate: referenceDate)
         let currentSuffix = (identifier == currentTimeZone?.identifier) ? " (Current)" : ""
         return baseName + currentSuffix
     }
 
     /// Precomputes the localized caches used by `houndTimeZones` and `displayName` on a background thread.
-    static func prewarmHoundCaches(for locale: Locale = .autoupdatingCurrent) {
-        _ = Cache.cache(for: locale)
+    static func prewarmHoundCaches(for locale: Locale = .autoupdatingCurrent, referenceDate: Date = Date()) {
+        let cache = Cache.cache(for: locale)
+        _ = cache.sortedTimeZones(referenceDate: referenceDate)
     }
+
+    static func isHoundCachePrewarmed(for locale: Locale) -> Bool {
+        Cache.isCachePrepared(for: locale)
+    }
+
+    #if DEBUG
+        static func clearHoundCachesForTesting() {
+            Cache.clearCaches()
+        }
+    #endif
 
     // MARK: - Time Zone Constructions
 

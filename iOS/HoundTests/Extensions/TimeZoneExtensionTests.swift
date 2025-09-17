@@ -196,6 +196,57 @@ final class TimeZoneExtensionTests: XCTestCase {
         XCTAssertEqual(w, [.tuesday])
         XCTAssertEqual(s, [.monday])
     }
+
+    func testHoundTimeZonesSortedByOffset() {
+        #if DEBUG
+            TimeZone.clearHoundCachesForTesting()
+        #endif
+        let locale = Locale(identifier: "en_US_POSIX")
+        let referenceDate = TestHelper.Time.Date.iso8601("2024-03-10T00:00:00Z")
+        TimeZone.prewarmHoundCaches(for: locale, referenceDate: referenceDate)
+        let zones = TimeZone.houndTimeZones(locale: locale, referenceDate: referenceDate)
+        XCTAssertFalse(zones.isEmpty)
+
+        var previousOffset: Int?
+        var previousName: String?
+        for zone in zones {
+            let offset = zone.secondsFromGMT(for: referenceDate)
+            let name = zone.displayName(locale: locale, referenceDate: referenceDate)
+            if let lastOffset = previousOffset {
+                XCTAssertGreaterThanOrEqual(offset, lastOffset)
+                if offset == lastOffset, let lastName = previousName {
+                    XCTAssertNotEqual(lastName.localizedCaseInsensitiveCompare(name), .orderedDescending)
+                }
+            }
+            previousOffset = offset
+            previousName = name
+        }
+    }
+
+    func testDisplayNameUpdatesOffsetWithReferenceDate() {
+        let locale = Locale(identifier: "en_US_POSIX")
+        let summer = TestHelper.Time.Date.iso8601("2024-07-01T00:00:00Z")
+        let winter = TestHelper.Time.Date.iso8601("2024-01-01T00:00:00Z")
+        let newYork = TestHelper.Time.Zone.named("America/New_York")
+        let summerName = newYork.displayName(locale: locale, referenceDate: summer)
+        let winterName = newYork.displayName(locale: locale, referenceDate: winter)
+        XCTAssertNotEqual(summerName, winterName)
+        XCTAssertTrue(summerName.contains("-04:00"))
+        XCTAssertTrue(winterName.contains("-05:00"))
+    }
+
+    func testPrewarmHoundCachesMarksLocaleAsWarm() {
+        #if DEBUG
+            TimeZone.clearHoundCachesForTesting()
+        #endif
+        let locale = Locale(identifier: "en_US_POSIX")
+        let referenceDate = TestHelper.Time.Date.iso8601("2024-01-01T00:00:00Z")
+        XCTAssertFalse(TimeZone.isHoundCachePrewarmed(for: locale))
+        TimeZone.prewarmHoundCaches(for: locale, referenceDate: referenceDate)
+        XCTAssertTrue(TimeZone.isHoundCachePrewarmed(for: locale))
+        let zones = TimeZone.houndTimeZones(locale: locale, referenceDate: referenceDate)
+        XCTAssertFalse(zones.isEmpty)
+    }
     
     func testWeekdayConversionCrossMidnightForward() {
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
