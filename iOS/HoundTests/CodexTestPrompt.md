@@ -31,3 +31,19 @@ Your task:
 - Focus in-depth on one component at a time rather than spreading effort thinly across the codebase. The goal is to ensure correctness and resilience for each chosen area before moving on.
 
 DO ALL OF THESE TASKS. ANY CODE YOUR WRITE MUST FOLLOW STANDARD HOUND CODE CONVENTIONS. THIS MEANS YOU MUST WRITE CODE IN HOUNDS STYLE, TONE, AND FORMATTING. IF YOU ADD COMMENTS, THEY SHOULD BE EITHER TO EXPLAIN NICHE/CONFUSING CONCEPTS TO ADD GENUINE VALUE (NO SURFACE LEVEL COMMENTS THAT ARENT HELPFUL TO A DEVELOPER) OR FOLLOW STANDARD HOUND STYLE CONVETION (E.G. IN SWIFT CODE THERE ARE STANDARD MARKs TO USE). DONT USE MAGIC NUMBERS, USE CONSTANTS. REMEMBER, LOOK AT OTHER HOUND FILES IN ORDER TO FOLLOW STANDARD CONVENTIONS.
+
+## EVALUATE CURRENT TESTS
+
+Your task:
+- Review, fix, and improve the following class: xxx
+- You first need to understand this class. What is its ultimate objective and what its trying to accomplish (not simply what the code says). What is its purpose
+- After that, you ned to validate all of the existing test cases. Do they check for logical things? Explore and verify the underlying source that the our tests are testing. 
+- You need to ensure the tests expecting the right outcome (e.g. expecting nil/not nil, a true/false value, the correct number value). If there is an assert statement, ensure what we are checking for actually makes sense and the assert isnt checking for something that is illogical
+- Are the values they checking for make logical sense?
+- You need to ensure that all the test cases written correctly
+- You need to ensure that all the test cases tests for valid things
+- You need to ensure that all the test cases test and catch the edge cases
+- You need to add test cases to check more scenarios if important ones are missing
+
+
+ANY CODE YOUR WRITE MUST FOLLOW STANDARD HOUND CODE CONVENTIONS. THIS MEANS YOU MUST WRITE CODE IN HOUNDS STYLE, TONE, AND FORMATTING. IF YOU ADD COMMENTS, THEY SHOULD BE EITHER TO EXPLAIN NICHE/CONFUSING CONCEPTS TO ADD GENUINE VALUE (NO SURFACE LEVEL COMMENTS THAT ARENT HELPFUL TO A DEVELOPER) OR FOLLOW STANDARD HOUND STYLE CONVETION (E.G. IN SWIFT CODE THERE ARE STANDARD MARKs TO USE). DONT USE MAGIC NUMBERS, USE CONSTANTS. REMEMBER, LOOK AT OTHER HOUND FILES IN ORDER TO FOLLOW STANDARD CONVENTIONS.
