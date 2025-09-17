@@ -294,6 +294,9 @@ extension TimeZone {
         guard self != destinationTimeZone else {
             return weekdays // No conversion needed
         }
+        guard weekdays.isEmpty == false else {
+            return []
+        }
         var targetWeekdays = Set<Weekday>()
         let sourceCalendar = Calendar.fromZone(self)
         let destCalendar = Calendar.fromZone(destinationTimeZone)
@@ -348,7 +351,7 @@ extension TimeZone {
 
         // Clamp day to last valid day in zoned (source) time zone for month of referenceDate
         let daysInMonthSource = sourceCalendar.range(of: .day, in: .month, for: referenceDate, in: self)?.count ?? day
-        let clampedDay = min(day, daysInMonthSource)
+        let clampedDay = max(1, min(day, daysInMonthSource))
 
         // Build the source (zoned) date
         var components = sourceCalendar.dateComponents([.year, .month], from: referenceDate)
@@ -370,7 +373,7 @@ extension TimeZone {
         // Clamp day to last day of month in dest time zone
         let daysInDestMonth = destinationCalendar.range(of: .day, in: .month, for: sourceDate)?.count ?? (destComponents.day ?? clampedDay)
 
-        let destDay = min(destComponents.day ?? clampedDay, daysInDestMonth)
+        let destDay = max(1, min(destComponents.day ?? clampedDay, daysInDestMonth))
         let destHour = destComponents.hour ?? hour
         let destMinute = destComponents.minute ?? minute
         return (destDay, destHour, destMinute)

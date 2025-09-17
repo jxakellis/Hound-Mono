@@ -109,10 +109,15 @@ final class HoundDropDownManager<T: HoundDropDownType> {
 
     /// Remove and re-add drop downs so they appear stacked using registration order
     private func reorderDropDowns() {
-        let dropDowns = order.compactMap { entries[$0]?.dropDown }
-        dropDowns.forEach { $0.removeFromSuperview() }
-        for dropDown in dropDowns.reversed() {
-            rootView.addSubview(dropDown)
+        for identifier in order.reversed() {
+            guard let dropDown = entries[identifier]?.dropDown else { continue }
+
+            if dropDown.superview !== rootView {
+                dropDown.removeFromSuperview()
+                rootView.addSubview(dropDown)
+            }
+
+            rootView.bringSubviewToFront(dropDown)
         }
     }
 
