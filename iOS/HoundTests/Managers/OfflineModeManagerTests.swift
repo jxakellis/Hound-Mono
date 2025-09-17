@@ -219,7 +219,7 @@ private final class AppReadyStub: OfflineModeAppReadyHandling {
     private(set) var invocations: [Invocation] = []
     var shouldAutoExecute = true
     
-    func performWhenReady(requireActive: Bool, _ task: @escaping () -> Void) {
+    func performWhenReady(requireActive: Bool, requireConnectivity: Bool, _ task: @escaping () -> Void) {
         invocations.append(Invocation(requireActive: requireActive, task: task))
         if shouldAutoExecute {
             task()

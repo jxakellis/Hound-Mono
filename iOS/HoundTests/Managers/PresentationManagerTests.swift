@@ -420,6 +420,7 @@ final class PresentationManagerTests: XCTestCase {
             env.manager.enqueueViewController(queued)
 
             DispatchQueue.global().async {
+                // BUG Capture of 'env' with non-Sendable type 'PresentationTestEnvironment' in a '@Sendable' closure
                 XCTAssertTrue(env.manager.isViewControllerEnqueued(CurrentViewController.self))
                 XCTAssertTrue(env.manager.isViewControllerEnqueued(QueuedViewController.self))
                 XCTAssertFalse(env.manager.isViewControllerEnqueued(MissingViewController.self))

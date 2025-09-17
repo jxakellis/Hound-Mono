@@ -11,7 +11,7 @@ import UIKit
 // MARK: - Dependencies
 
 protocol DataTaskAppReadyHandling: AnyObject {
-    func performWhenReady(requireActive: Bool, _ task: @escaping () -> Void)
+    func performWhenReady(requireActive: Bool, requireConnectivity: Bool, _ task: @escaping () -> Void)
 }
 
 private final class DataTaskAppReadyHandlerAdapter: DataTaskAppReadyHandling {
@@ -21,11 +21,10 @@ private final class DataTaskAppReadyHandlerAdapter: DataTaskAppReadyHandling {
         self.appReadyManager = appReadyManager
     }
 
-    func performWhenReady(requireActive: Bool, _ task: @escaping () -> Void) {
+    func performWhenReady(requireActive: Bool, requireConnectivity: Bool, _ task: @escaping () -> Void) {
         appReadyManager.performWhenReady(
             requireActive: requireActive,
-            // TODO should this be T or F?
-            requireConnectivity: false,
+            requireConnectivity: requireConnectivity,
             task
         )
     }
@@ -148,7 +147,7 @@ final class DataTaskManager: HoundManagerProtocol {
 
     /// Attempts to send the dataTask at index 0 of the taskQueue. If the app has sent too many requests in a given time frame, then delays the next requests until
     private func startTask() {
-        appReadyHandler.performWhenReady(requireActive: false) {
+        appReadyHandler.performWhenReady(requireActive: false, requireConnectivity: true) {
             guard self.isDelayInProgress == false else {
                 return
             }

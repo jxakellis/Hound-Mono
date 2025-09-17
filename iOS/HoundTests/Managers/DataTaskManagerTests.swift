@@ -45,7 +45,12 @@ private final class DataTaskMainQueueStub: DataTaskMainQueueScheduling {
 }
 
 private final class AppReadyHandlerStub: DataTaskAppReadyHandling {
-    private(set) var performCalls: [Bool] = []
+    struct Invocation {
+        let requireActive: Bool
+        let requireConnectivity: Bool
+    }
+
+    private(set) var performCalls: [Invocation] = []
     private var queuedTasks: [() -> Void] = []
     var isReady: Bool
     private let executionQueue: DataTaskMainQueueScheduling
@@ -55,8 +60,8 @@ private final class AppReadyHandlerStub: DataTaskAppReadyHandling {
         self.executionQueue = executionQueue
     }
 
-    func performWhenReady(requireActive: Bool, _ task: @escaping () -> Void) {
-        performCalls.append(requireActive)
+    func performWhenReady(requireActive: Bool, requireConnectivity: Bool, _ task: @escaping () -> Void) {
+        performCalls.append(Invocation(requireActive: requireActive, requireConnectivity: requireConnectivity))
         if isReady {
             executionQueue.async(task)
         }
@@ -149,6 +154,20 @@ final class DataTaskManagerTests: XCTestCase {
         )
     }
 
+    private func assertAppReadyCallsRequireConnectivity(
+        _ invocations: [AppReadyHandlerStub.Invocation],
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertTrue(
+            invocations.allSatisfy { invocation in
+                invocation.requireActive == false && invocation.requireConnectivity == true
+            },
+            file: file,
+            line: line
+        )
+    }
+
     func testEnqueueTaskResumesSuspendedTasksWhenReady() {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
@@ -173,7 +192,7 @@ final class DataTaskManagerTests: XCTestCase {
         XCTAssertTrue(manager.taskQueue.isEmpty)
 
         XCTAssertEqual(appReady.performCalls.count, 4)
-        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
 
     func testEnqueueTaskWaitsUntilAppReadyBeforeResuming() {
@@ -204,7 +223,7 @@ final class DataTaskManagerTests: XCTestCase {
         XCTAssertEqual(secondTask.resumeCount, 1)
         XCTAssertEqual(manager.houndServerRequestDates.count, 2)
         XCTAssertEqual(appReady.performCalls.count, 4)
-        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
 
     func testEnqueueTaskRequiresSuspendedStateAndAvoidsDuplicates() {
@@ -238,7 +257,7 @@ final class DataTaskManagerTests: XCTestCase {
         XCTAssertEqual(duplicateTask.resumeCount, 0)
         XCTAssertEqual(runningTask.resumeCount, 0)
         XCTAssertEqual(manager.houndServerRequestDates.count, 1)
-        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
 
     func testZeroRequestsPerPeriodResumesTasksImmediately() {
@@ -265,7 +284,41 @@ final class DataTaskManagerTests: XCTestCase {
         XCTAssertTrue(manager.taskQueue.isEmpty)
         XCTAssertTrue(manager.houndServerRequestDates.isEmpty)
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
-        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+    }
+
+    func testCooldownDelayRespectedWhenRequestsPerPeriodZero() {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
+        let configuration = makeConfiguration(requestsPerTimePeriod: 0)
+        let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
+
+        manager.lastDateRateLimitReceived = TestConstant.baseDate
+
+        let task = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: task)
+
+        XCTAssertEqual(task.resumeCount, 0)
+        XCTAssertEqual(manager.taskQueue.count, 1)
+        XCTAssertEqual(appReady.performCalls.count, 1)
+        XCTAssertEqual(mainQueue.scheduledInvocations.count, 1)
+        guard let scheduled = mainQueue.scheduledInvocations.first else {
+            return XCTFail("Expected scheduled invocation for cooldown delay when rate limit active")
+        }
+        XCTAssertEqual(scheduled.delay, TestConstant.timeoutPeriod, accuracy: TestConstant.floatingPointTolerance)
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+
+        dateProvider.advance(by: TestConstant.timeoutPeriod)
+        mainQueue.runScheduledInvocation()
+
+        XCTAssertEqual(task.resumeCount, 1)
+        XCTAssertTrue(manager.taskQueue.isEmpty)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertTrue(manager.houndServerRequestDates.isEmpty)
+        XCTAssertNil(manager.lastDateRateLimitReceived)
+        XCTAssertEqual(appReady.performCalls.count, 3)
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
 
     func testZeroEvaluationPeriodAllowsImmediateResumption() {
@@ -305,7 +358,7 @@ final class DataTaskManagerTests: XCTestCase {
             )
         }
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
-        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
 
     func testImmediateResumeWhenDelayBelowThreshold() {
@@ -342,7 +395,42 @@ final class DataTaskManagerTests: XCTestCase {
                 accuracy: TestConstant.floatingPointTolerance
             )
         }
-        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+    }
+
+    func testImmediateResumeWhenDelayEqualsThreshold() {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
+        let immediateThreshold = DataTaskManager.Constant.immediateResumeDelayThreshold
+        let margin: TimeInterval = 0.05
+        let configuration = makeConfiguration(
+            requestsPerTimePeriod: 1,
+            rateLimitEvaluationTimePeriod: immediateThreshold + margin
+        )
+        let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
+
+        let firstTask = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: firstTask)
+
+        dateProvider.advance(by: margin)
+
+        let secondTask = DataTaskStub(taskIdentifier: 2)
+        manager.enqueueTask(dataTask: secondTask)
+
+        XCTAssertEqual(secondTask.resumeCount, 1)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertTrue(manager.taskQueue.isEmpty)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 1)
+        if let lastRequestDate = manager.houndServerRequestDates.last {
+            let expectedDate = TestConstant.baseDate.addingTimeInterval(margin)
+            XCTAssertEqual(
+                lastRequestDate.timeIntervalSince1970,
+                expectedDate.timeIntervalSince1970,
+                accuracy: TestConstant.floatingPointTolerance
+            )
+        }
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
 
     func testDelayDoesNotScheduleMultipleInvocationsWhileWaiting() {
@@ -405,7 +493,7 @@ final class DataTaskManagerTests: XCTestCase {
                 accuracy: TestConstant.floatingPointTolerance
             )
         }
-        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
 
     func testStartTaskDelaysWhenRequestVolumeExceedsLimit() {
@@ -455,7 +543,7 @@ final class DataTaskManagerTests: XCTestCase {
             ]
         )
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
-        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
 
     func testCooldownExpiryClearsStoredRateLimitDate() {
@@ -474,7 +562,7 @@ final class DataTaskManagerTests: XCTestCase {
         XCTAssertNil(manager.lastDateRateLimitReceived)
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
         XCTAssertTrue(manager.taskQueue.isEmpty)
-        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
 
     func testStartTaskDelaysWhenCooldownPeriodActive() {
@@ -508,7 +596,57 @@ final class DataTaskManagerTests: XCTestCase {
         XCTAssertEqual(manager.houndServerRequestDates.count, 1)
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
         XCTAssertNil(manager.lastDateRateLimitReceived)
-        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+    }
+
+    func testEnqueueWaitsForAppReadyBeforeSchedulingCooldown() {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(isReady: false, executionQueue: mainQueue)
+        let configuration = makeConfiguration()
+        let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
+
+        manager.lastDateRateLimitReceived = TestConstant.baseDate
+
+        let task = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: task)
+
+        XCTAssertEqual(manager.taskQueue.count, 1)
+        XCTAssertEqual(task.resumeCount, 0)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertEqual(appReady.performCalls.count, 1)
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+
+        appReady.markReady()
+
+        XCTAssertEqual(mainQueue.scheduledInvocations.count, 1)
+        guard let scheduled = mainQueue.scheduledInvocations.first else {
+            return XCTFail("Expected scheduled invocation to be queued after app becomes ready")
+        }
+        XCTAssertEqual(scheduled.delay, TestConstant.timeoutPeriod, accuracy: TestConstant.floatingPointTolerance)
+        XCTAssertEqual(manager.taskQueue.count, 1)
+        XCTAssertEqual(task.resumeCount, 0)
+        XCTAssertEqual(appReady.performCalls.count, 1)
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+
+        dateProvider.advance(by: TestConstant.timeoutPeriod)
+        mainQueue.runScheduledInvocation()
+
+        XCTAssertEqual(task.resumeCount, 1)
+        XCTAssertTrue(manager.taskQueue.isEmpty)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 1)
+        if let recordedDate = manager.houndServerRequestDates.last {
+            let expectedDate = TestConstant.baseDate.addingTimeInterval(TestConstant.timeoutPeriod)
+            XCTAssertEqual(
+                recordedDate.timeIntervalSince1970,
+                expectedDate.timeIntervalSince1970,
+                accuracy: TestConstant.floatingPointTolerance
+            )
+        }
+        XCTAssertNil(manager.lastDateRateLimitReceived)
+        XCTAssertEqual(appReady.performCalls.count, 3)
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
 
     func testCooldownDelayFollowedByRateLimitDelayProcessesSequentially() {
@@ -586,7 +724,7 @@ final class DataTaskManagerTests: XCTestCase {
                 accuracy: TestConstant.floatingPointTolerance
             )
         }
-        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
 
     func testPrunesExpiredRequestDates() {
@@ -631,6 +769,6 @@ final class DataTaskManagerTests: XCTestCase {
                 accuracy: TestConstant.floatingPointTolerance
             )
         }
-        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
     }
 }

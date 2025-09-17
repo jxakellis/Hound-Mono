@@ -1321,8 +1321,8 @@
 		A2B80F3C2E791FB4001B72BD /* Managers */ = {
 			isa = PBXGroup;
 			children = (
-				A2BA2B2E2E7A3059007E342C /* DataTaskManagerTests.swift */,
 				A2BA2B2A2E7A2779007E342C /* AppReadyManagerTests.swift */,
+				A2BA2B2E2E7A3059007E342C /* DataTaskManagerTests.swift */,
 				A2B80F3D2E791FBB001B72BD /* DogIconManagerTests.swift */,
 				A2BA2B202E795063007E342C /* LiveActivityManagerTests.swift */,
 				A2B80F3F2E791FFD001B72BD /* NotificationActionManagerTests.swift */,
@@ -1372,8 +1372,8 @@
 		A2BA2B242E79CE73007E342C /* Enums */ = {
 			isa = PBXGroup;
 			children = (
-				A2BA2B2C2E7A2B0E007E342C /* RequestBatcherTests.swift */,
 				A2BA2B252E79CE76007E342C /* AppVersionTests.swift */,
+				A2BA2B2C2E7A2B0E007E342C /* RequestBatcherTests.swift */,
 			);
 			path = Enums;
 			sourceTree = "<group>";

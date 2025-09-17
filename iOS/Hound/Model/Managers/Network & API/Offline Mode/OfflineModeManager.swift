@@ -296,7 +296,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             bannerQueue.enqueueOfflineModeBanner(title: Constant.Visual.BannerText.infoEnteredOfflineModeTitle, subtitle: Constant.Visual.BannerText.infoEnteredOfflineModeSubtitle)
         }
 
-        appReadyHandler.performWhenReady(requireActive: true) {
+        appReadyHandler.performWhenReady(requireActive: true, requireConnectivity: true) {
             // async call & isSyncInProgress could have changed value
             guard self.isSyncInProgress == false else {
                 return
