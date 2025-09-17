@@ -1002,7 +1002,7 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertFalse(harness.manager.hasActiveOrPendingSync)
     }
     
-    func testDogCreateRetriesUntilServerReturnsDog() {
+    func testDogCreateDoesntRetriesIfServerDoesntReturnDog() {
         let harness = OfflineModeTestHarness()
         let dogUUID = UUID()
         let dog = Dog(dogUUID: dogUUID)
@@ -1020,21 +1020,10 @@ final class OfflineModeManagerTests: XCTestCase {
         
         firstCompletion(nil, .successResponse, nil)
         
-        XCTAssertEqual(harness.network.calls.count, 2)
+        XCTAssertEqual(harness.network.calls.count, 1)
         XCTAssertEqual(harness.network.calls.last, .createDog(dogUUID))
-        XCTAssertTrue(dog.offlineModeComponents.needsSyncedWithHoundServer)
-        XCTAssertEqual(harness.network.createDogCompletions.count, 1)
-        
-        guard let secondCompletion = expectDequeue(&harness.network.createDogCompletions) else { return }
-        let serverDog = Dog(dogUUID: dogUUID)
-        serverDog.dogId = 87
-        secondCompletion(serverDog, .successResponse, nil)
-        
-        XCTAssertEqual(harness.network.calls, [.createDog(dogUUID), .createDog(dogUUID)])
         XCTAssertFalse(dog.offlineModeComponents.needsSyncedWithHoundServer)
-        XCTAssertFalse(harness.manager.hasActiveOrPendingSync)
-        XCTAssertTrue(harness.dogStore.dogManager?.findDog(dogUUID: dogUUID) === serverDog)
-        XCTAssertTrue(harness.network.createDogCompletions.isEmpty)
+        XCTAssertEqual(harness.network.createDogCompletions.count, 0)
     }
     
     func testDogSyncProcessesMultipleDogsInOrder() {
