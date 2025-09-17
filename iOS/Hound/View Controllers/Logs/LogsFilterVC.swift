@@ -396,13 +396,17 @@ class LogsFilterVC: HoundScrollViewController,
             ? Constant.Visual.Animation.hideMultipleElements
             : Constant.Visual.Animation.showMultipleElements
         view.setNeedsLayout()
-        let animator = UIViewPropertyAnimator(
-            duration: duration,
-            dampingRatio: Constant.Visual.Animation.defaultSpringDamping
-        ) {
-            self.view.layoutIfNeeded()
-        }
-        animator.startAnimation()
+        UIView.animate(
+            withDuration: duration,
+            delay: 0,
+            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+            options: [.curveEaseInOut, .beginFromCurrentState],
+            animations: { [weak self] in
+                self?.view.layoutIfNeeded()
+            },
+            completion: nil
+        )
     }
     
     private func updateFilterDogText() {

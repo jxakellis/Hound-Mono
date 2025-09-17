@@ -165,14 +165,18 @@ final class InfoBubbleManager: HoundManagerProtocol {
         
         let undershootScale = Constant.Visual.Animation.defaultUndershootScale
         bubble.transform = CGAffineTransform(scaleX: undershootScale, y: undershootScale)
-        let animator = UIViewPropertyAnimator(
-            duration: Constant.Visual.Animation.showOrHideSingleElement,
-            dampingRatio: Constant.Visual.Animation.defaultSpringDamping
-        ) {
-            bubble.alpha = 1.0
-            bubble.transform = .identity
-        }
-        animator.startAnimation()
+        UIView.animate(
+            withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+            delay: 0,
+            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+            options: [.curveEaseInOut, .beginFromCurrentState],
+            animations: {
+                bubble.alpha = 1.0
+                bubble.transform = .identity
+            },
+            completion: nil
+        )
         
         var gesture: UITapGestureRecognizer?
         

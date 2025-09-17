@@ -338,12 +338,17 @@ final class DogsAddReminderManagerView: HoundView,
                 }
 
                 remakeCustomActionNameConstraints()
-                UIViewPropertyAnimator(
-                    duration: Constant.Visual.Animation.showOrHideSingleElement,
-                    dampingRatio: Constant.Visual.Animation.defaultSpringDamping
-                ) {
-                    self.layoutIfNeeded()
-                }.startAnimation()
+                UIView.animate(
+                    withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+                    delay: 0,
+                    usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                    initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                    options: [.curveEaseInOut, .beginFromCurrentState],
+                    animations: { [weak self] in
+                        self?.layoutIfNeeded()
+                    },
+                    completion: nil
+                )
             }
         }
     }

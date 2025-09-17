@@ -717,13 +717,17 @@ final class DogsTableVC: HoundTableViewController {
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.tableView.deleteSections([indexPath.section], with: .automatic)
                     self.view.setNeedsLayout()
-                    let animator = UIViewPropertyAnimator(
-                        duration: Constant.Visual.Animation.moveMultipleElements,
-                        dampingRatio: Constant.Visual.Animation.defaultSpringDamping
-                    ) {
-                        self.view.layoutIfNeeded()
-                    }
-                    animator.startAnimation()
+                    UIView.animate(
+                        withDuration: Constant.Visual.Animation.moveMultipleElements,
+                        delay: 0,
+                        usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                        initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                        options: [.curveEaseInOut, .beginFromCurrentState],
+                        animations: { [weak self] in
+                            self?.view.layoutIfNeeded()
+                        },
+                        completion: nil
+                    )
                 }
             }
             let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)

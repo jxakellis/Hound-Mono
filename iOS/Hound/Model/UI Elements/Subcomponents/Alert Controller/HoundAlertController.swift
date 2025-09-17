@@ -373,29 +373,34 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
 
             let duration = transitionDuration(using: transitionContext)
 
-            let transformAnimator = UIViewPropertyAnimator(
-                duration: duration,
-                dampingRatio: Constant.Visual.Animation.defaultSpringDamping
-            ) {
-                view.transform = self.isPresenting ? .identity : CGAffineTransform(scaleX: undershootScale, y: undershootScale)
-            }
+            UIView.animate(
+                withDuration: duration * Constant.Visual.Animation.alertFadeFraction,
+                delay: 0,
+                options: [self.isPresenting ? .curveEaseOut : .curveEaseIn, .beginFromCurrentState],
+                animations: {
+                    view.alpha = self.isPresenting ? 1.0 : 0.0
+                },
+                completion: nil
+            )
 
-            let fadeAnimator = UIViewPropertyAnimator(
-                duration: duration * Constant.Visual.Animation.alertFadeFraction,
-                curve: isPresenting ? .easeOut : .easeIn
-            ) {
-                view.alpha = self.isPresenting ? 1.0 : 0.0
-            }
-
-            transformAnimator.addCompletion { position in
-                if self.isPresenting == false {
-                    view.removeFromSuperview()
+            UIView.animate(
+                withDuration: duration,
+                delay: 0,
+                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                options: [.curveEaseInOut, .beginFromCurrentState],
+                animations: {
+                    view.transform = self.isPresenting
+                        ? .identity
+                        : CGAffineTransform(scaleX: undershootScale, y: undershootScale)
+                },
+                completion: { finished in
+                    if self.isPresenting == false {
+                        view.removeFromSuperview()
+                    }
+                    transitionContext.completeTransition(finished)
                 }
-                transitionContext.completeTransition(position == .end)
-            }
-
-            transformAnimator.startAnimation()
-            fadeAnimator.startAnimation()
+            )
 
         }
     }

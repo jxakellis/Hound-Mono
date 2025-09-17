@@ -146,16 +146,19 @@ final class HoundInfoBubble: HoundView {
 
         let undershootScale = Constant.Visual.Animation.defaultUndershootScale
 
-        let animator = UIViewPropertyAnimator(
-            duration: Constant.Visual.Animation.showOrHideSingleElement,
-            curve: .easeIn
-        ) { [weak self] in
-            guard let self else { return }
-            alpha = 0
-            transform = CGAffineTransform(scaleX: undershootScale, y: undershootScale)
-        }
-        animator.addCompletion { _ in removal() }
-        animator.startAnimation()
+        UIView.animate(
+            withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+            delay: 0,
+            options: [.curveEaseIn, .beginFromCurrentState],
+            animations: { [weak self] in
+                guard let self = self else { return }
+                self.alpha = 0
+                self.transform = CGAffineTransform(scaleX: undershootScale, y: undershootScale)
+            },
+            completion: { _ in
+                removal()
+            }
+        )
     }
     
     // MARK: - Setup Elements

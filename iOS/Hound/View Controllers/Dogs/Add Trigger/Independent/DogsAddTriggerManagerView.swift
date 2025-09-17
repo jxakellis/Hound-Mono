@@ -435,13 +435,17 @@ final class DogsAddTriggerManagerView: HoundView,
         }
 
         setNeedsLayout()
-        let animator = UIViewPropertyAnimator(
-            duration: Constant.Visual.Animation.moveMultipleElements,
-            dampingRatio: Constant.Visual.Animation.defaultSpringDamping
-        ) {
-            self.layoutIfNeeded()
-        }
-        animator.startAnimation()
+        UIView.animate(
+            withDuration: Constant.Visual.Animation.moveMultipleElements,
+            delay: 0,
+            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+            options: [.curveEaseInOut, .beginFromCurrentState],
+            animations: { [weak self] in
+                self?.layoutIfNeeded()
+            },
+            completion: nil
+        )
     }
     
     private func updateTriggerTypeDescriptionLabel() {
