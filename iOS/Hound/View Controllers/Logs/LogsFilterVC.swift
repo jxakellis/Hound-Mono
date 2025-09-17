@@ -395,7 +395,6 @@ class LogsFilterVC: HoundScrollViewController,
         let duration = isHidden
             ? Constant.Visual.Animation.hideMultipleElements
             : Constant.Visual.Animation.showMultipleElements
-        view.setNeedsLayout()
         UIView.animate(
             withDuration: duration,
             delay: 0,

@@ -181,7 +181,6 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
             self.delegate?.didUpdateTriggerCount()
 
             self.tableView.deleteSections([indexPath.section], with: .fade)
-            self.setNeedsLayout()
             UIView.animate(
                 withDuration: Constant.Visual.Animation.moveMultipleElements,
                 delay: 0,

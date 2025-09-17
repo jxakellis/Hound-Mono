@@ -94,7 +94,6 @@ class HoundTableViewCell: UITableViewCell, HoundUIProtocol, HoundUIKitProtocol {
 
     /// Recalculates the cell's height within its containing table view.
     func findParentTableViewAndRelayoutCells() {
-        setNeedsLayout()
         layoutIfNeeded()
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }

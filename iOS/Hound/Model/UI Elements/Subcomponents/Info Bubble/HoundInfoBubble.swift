@@ -135,7 +135,6 @@ final class HoundInfoBubble: HoundView {
         direction = newDirection
         arrowView.direction = newDirection
         applyArrowConstraints(for: newDirection)
-        setNeedsLayout()
         layoutIfNeeded()
     }
     

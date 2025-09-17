@@ -716,7 +716,6 @@ final class DogsTableVC: HoundTableViewController {
                     self.dogManager.removeDog(dogUUID: dog.dogUUID)
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.tableView.deleteSections([indexPath.section], with: .automatic)
-                    self.view.setNeedsLayout()
                     UIView.animate(
                         withDuration: Constant.Visual.Animation.moveMultipleElements,
                         delay: 0,

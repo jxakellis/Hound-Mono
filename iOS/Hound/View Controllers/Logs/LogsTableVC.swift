@@ -605,7 +605,6 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             }
             self.tableView.endUpdates()
 
-            self.view.setNeedsLayout()
             UIView.animate(
                 withDuration: Constant.Visual.Animation.moveMultipleElements,
                 delay: 0,

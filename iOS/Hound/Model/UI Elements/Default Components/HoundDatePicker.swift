@@ -83,7 +83,6 @@ extension HoundDatePicker {
             dateAndTimePicker.datePickerMode = .dateAndTime
             dateAndTimePicker.frame = CGRect(origin: .zero, size: PrewarmConstant.wheelPrewarmSize)
             dateAndTimePicker.isHidden = true
-            dateAndTimePicker.setNeedsLayout()
             dateAndTimePicker.layoutIfNeeded()
 
             let datePicker = HoundDatePicker()
@@ -91,7 +90,6 @@ extension HoundDatePicker {
             datePicker.datePickerMode = .date
             datePicker.frame = CGRect(origin: .zero, size: PrewarmConstant.wheelPrewarmSize)
             datePicker.isHidden = true
-            datePicker.setNeedsLayout()
             datePicker.layoutIfNeeded()
 
             PrewarmConstant.cachedWheelPickers = [dateAndTimePicker, datePicker]

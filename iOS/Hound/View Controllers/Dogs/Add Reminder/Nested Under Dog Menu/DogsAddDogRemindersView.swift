@@ -193,7 +193,6 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
             self.delegate?.didUpdateReminderCount()
 
             self.tableView.deleteSections([indexPath.section], with: .fade)
-            self.setNeedsLayout()
             UIView.animate(
                 withDuration: Constant.Visual.Animation.moveMultipleElements,
                 delay: 0,

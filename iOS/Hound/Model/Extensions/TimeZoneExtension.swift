@@ -11,33 +11,144 @@ import Foundation
 extension TimeZone {
     // Prevent repetitive recalculation of these static properties by caching them
     private enum Cache {
-        static let houndTimeZones: [TimeZone] = TimeZone.knownTimeZoneIdentifiers
-            .compactMap { TimeZone(identifier: $0) }
-            .sorted {
-                let gmtA = $0.secondsFromGMT()
-                let gmtB = $1.secondsFromGMT()
-                if gmtA != gmtB {
-                    return gmtA < gmtB
+        struct LocaleCacheKey: Hashable {
+            let localeIdentifier: String
+        }
+
+        struct LocaleCache {
+            private static let offsetLocale = Locale(identifier: "en_US_POSIX")
+            struct TimeZoneInfo {
+                let timeZone: TimeZone
+                let identifier: String
+                let genericName: String
+                let cityName: String
+                let offsetSeconds: Int
+            }
+
+            let timeZones: [TimeZone]
+            let baseDisplayNames: [String: String]
+
+            static func build(locale: Locale) -> LocaleCache {
+                let knownIdentifiers = TimeZone.knownTimeZoneIdentifiers
+                var infos: [TimeZoneInfo] = []
+                infos.reserveCapacity(knownIdentifiers.count)
+                var genericCounts: [String: Int] = [:]
+
+                for identifier in knownIdentifiers {
+                    guard let timeZone = TimeZone(identifier: identifier) else { continue }
+
+                    let genericName = timeZone.localizedName(for: .generic, locale: locale) ?? identifier
+                    let cityName = identifier
+                        .components(separatedBy: "/")
+                        .last?
+                        .replacingOccurrences(of: "_", with: " ") ?? identifier
+                    let info = TimeZoneInfo(
+                        timeZone: timeZone,
+                        identifier: identifier,
+                        genericName: genericName,
+                        cityName: cityName,
+                        offsetSeconds: timeZone.secondsFromGMT()
+                    )
+                    infos.append(info)
+                    genericCounts[genericName, default: 0] += 1
+                }
+
+                var baseDisplayNames: [String: String] = [:]
+                baseDisplayNames.reserveCapacity(infos.count)
+                for info in infos {
+                    let needsCity = (genericCounts[info.genericName] ?? 0) > 1
+                    baseDisplayNames[info.identifier] = makeDisplayName(for: info, includeCity: needsCity)
+                }
+
+                let sortedInfos = infos.sorted { lhs, rhs in
+                    if lhs.offsetSeconds != rhs.offsetSeconds {
+                        return lhs.offsetSeconds < rhs.offsetSeconds
+                    }
+
+                    let lhsName = baseDisplayNames[lhs.identifier] ?? lhs.genericName
+                    let rhsName = baseDisplayNames[rhs.identifier] ?? rhs.genericName
+                    return lhsName.localizedCaseInsensitiveCompare(rhsName) == .orderedAscending
+                }
+
+                return LocaleCache(
+                    timeZones: sortedInfos.map(\.timeZone),
+                    baseDisplayNames: baseDisplayNames
+                )
+            }
+
+            static func makeDisplayName(for info: TimeZoneInfo, includeCity: Bool) -> String {
+                let offsetString = offsetString(for: info.offsetSeconds)
+
+                if includeCity {
+                    return "\(info.genericName) (\(info.cityName)) \(offsetString)"
                 }
                 else {
-                    return $0.displayName().localizedCaseInsensitiveCompare($1.displayName()) == .orderedAscending
+                    return "\(info.genericName) \(offsetString)"
                 }
             }
 
-        static let genericNameCounts: [String: Int] = {
-            var counts = [String: Int]()
-            for id in TimeZone.knownTimeZoneIdentifiers {
-                if let tz = TimeZone(identifier: id) {
-                    let name = tz.localizedName(for: .generic, locale: .current) ?? tz.identifier
-                    counts[name, default: 0] += 1
-                }
+            private static func offsetString(for seconds: Int) -> String {
+                let absSeconds = abs(seconds)
+                let hours = absSeconds / 3600
+                let minutes = (absSeconds % 3600) / 60
+                let sign = seconds >= 0 ? "+" : "-"
+                return String(format: locale: offsetLocale, "%@%02d:%02d", sign, hours, minutes)
             }
-            return counts
-        }()
+
+            static func fallbackDisplayName(for timeZone: TimeZone, locale: Locale) -> String {
+                let genericName = timeZone.localizedName(for: .generic, locale: locale) ?? timeZone.identifier
+                let cityName = timeZone.identifier
+                    .components(separatedBy: "/")
+                    .last?
+                    .replacingOccurrences(of: "_", with: " ") ?? timeZone.identifier
+                let info = TimeZoneInfo(
+                    timeZone: timeZone,
+                    identifier: timeZone.identifier,
+                    genericName: genericName,
+                    cityName: cityName,
+                    offsetSeconds: timeZone.secondsFromGMT()
+                )
+                // When we cannot determine uniqueness, prefer including the city name for clarity.
+                return makeDisplayName(for: info, includeCity: true)
+            }
+        }
+
+        private static var localeCaches: [LocaleCacheKey: LocaleCache] = [:]
+        private static let cacheLock = NSLock()
+
+        static func cache(for locale: Locale) -> LocaleCache {
+            let key = LocaleCacheKey(localeIdentifier: locale.identifier)
+
+            cacheLock.lock()
+            if let cached = localeCaches[key] {
+                cacheLock.unlock()
+                return cached
+            }
+            cacheLock.unlock()
+
+            let builtCache = LocaleCache.build(locale: locale)
+
+            cacheLock.lock()
+            if let cached = localeCaches[key] {
+                cacheLock.unlock()
+                return cached
+            }
+            localeCaches[key] = builtCache
+            cacheLock.unlock()
+            return builtCache
+        }
+
+        static func baseDisplayName(for timeZone: TimeZone, locale: Locale) -> String {
+            let cache = cache(for: locale)
+            if let cached = cache.baseDisplayNames[timeZone.identifier] {
+                return cached
+            }
+            return LocaleCache.fallbackDisplayName(for: timeZone, locale: locale)
+        }
     }
 
     static var houndTimeZones: [TimeZone] {
-        return Cache.houndTimeZones
+        Cache.cache(for: Locale.autoupdatingCurrent).timeZones
     }
 
     /// A stable GMT/UTC timezone without force unwrapping.
@@ -46,26 +157,15 @@ extension TimeZone {
     }
 
     func displayName(currentTimeZone: TimeZone? = nil) -> String {
-        let genericName = localizedName(for: .generic, locale: .current) ?? ""
-        let cityName = identifier.components(separatedBy: "/").last?.replacingOccurrences(of: "_", with: " ") ?? identifier
-
-        let seconds = secondsFromGMT()
-        let hours = abs(seconds) / 3600
-        let minutes = (abs(seconds) % 3600) / 60
-        let sign = seconds >= 0 ? "+" : "-"
-        let offsetString = String(format: "%@%02d:%02d", sign, hours, minutes)
-
+        let locale = Locale.autoupdatingCurrent
+        let baseName = Cache.baseDisplayName(for: self, locale: locale)
         let currentSuffix = (identifier == currentTimeZone?.identifier) ? " (Current)" : ""
-        // Example: "Pacific Time (Los Angeles) -08:00"
-        // Only show city if genericName is not unique
-        let needsCity = (Cache.genericNameCounts[genericName] ?? 0) > 1
+        return baseName + currentSuffix
+    }
 
-        if needsCity {
-            return "\(genericName) (\(cityName)) \(offsetString)\(currentSuffix)"
-        }
-        else {
-            return "\(genericName) \(offsetString)\(currentSuffix)"
-        }
+    /// Precomputes the localized caches used by `houndTimeZones` and `displayName` on a background thread.
+    static func prewarmHoundCaches(for locale: Locale = .autoupdatingCurrent) {
+        _ = Cache.cache(for: locale)
     }
 
     // MARK: - Time Zone Constructions

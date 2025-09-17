@@ -434,7 +434,6 @@ final class DogsAddTriggerManagerView: HoundView,
             remakeCustomActionNameConstraints()
         }
 
-        setNeedsLayout()
         UIView.animate(
             withDuration: Constant.Visual.Animation.moveMultipleElements,
             delay: 0,

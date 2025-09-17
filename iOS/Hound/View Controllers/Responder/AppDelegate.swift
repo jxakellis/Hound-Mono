@@ -42,6 +42,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
         UNUserNotificationCenter.current().delegate = self
 
+        DispatchQueue.global(qos: .userInitiated).async {
+            TimeZone.prewarmHoundCaches()
+        }
+
         DispatchQueue.main.async {
             HoundDatePicker.prewarmWheelPickersIfNeeded()
         }
