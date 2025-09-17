@@ -116,10 +116,6 @@ final class DataTaskManager: HoundManagerProtocol {
         self.configuration = configuration
     }
 
-    private var requestThresholdIndex: Int {
-        return max(0, configuration.requestsPerTimePeriod - 1)
-    }
-
     /// If a dataTask hasn't been queued yet
     func enqueueTask(dataTask: DataTaskPerforming) {
         mainQueue.async {
@@ -142,36 +138,16 @@ final class DataTaskManager: HoundManagerProtocol {
                 return
             }
 
-            let delayNeededToAvoidRateLimit: TimeInterval = {
-                let currentDate = self.dateProvider.now
+            guard let dataTask = self.taskQueue.first else {
+                return
+            }
 
-                // E.g. rateLimitTimeOutTimePeriod 10 seconds
-                // lastDateRateLimitReceived 30.0 seconds ago -> 30.0 <= 10.0 -> false -> this code not invoked
-                // lastDateRateLimitReceived 5.0 seconds ago -> 10.0 - 5.0 -> 5.0
-                if let lastDateRateLimitReceived = self.lastDateRateLimitReceived {
-                    let elapsedSinceRateLimit = lastDateRateLimitReceived.distance(to: currentDate)
-                    if elapsedSinceRateLimit <= self.configuration.rateLimitTimeOutTimePeriod {
-                        return self.configuration.rateLimitTimeOutTimePeriod - elapsedSinceRateLimit
-                    }
-                }
-
-                let thresholdIndex = self.houndServerRequestDates.count - 1 - self.requestThresholdIndex
-                guard thresholdIndex >= 0,
-                      let oldestRequestAtStartOfTimePeriod = self.houndServerRequestDates[safe: thresholdIndex] else {
-                    return 0.0
-                }
-
-                // Find the delay in which we wait long enough to perform the next request, so the tail end of the rate limit requests is older than the rate limit period. This ensures that, for examples, we have a 10 second rate limit period where CloudFlare won't allow more than 20 requests, we wait long enough so that 20th request is older than 10 seconds. Ensuring CloudFlare is ready to accept a new request.
-                // E.g. rateLimitEvaluationTimePeriod 10 seconds
-                // oldestRequestAtStartOfTimePeriod 30.0 seconds ago -> (10.0 - 30.0) -> -20.0 -> 0.0
-                // oldestRequestAtStartOfTimePeriod 5.0 seconds ago -> (10.0 - 5.0) -> 5.0 -> 5.0
-                let elapsedSinceOldestRequest = oldestRequestAtStartOfTimePeriod.distance(to: currentDate)
-                return max(0.0, self.configuration.rateLimitEvaluationTimePeriod - elapsedSinceOldestRequest)
-            }()
+            let currentDate = self.dateProvider.now
+            let delayNeededToAvoidRateLimit = self.delayNeededToAvoidRateLimit(currentDate: currentDate)
 
             guard delayNeededToAvoidRateLimit <= Constant.immediateResumeDelayThreshold else {
                 self.isDelayInProgress = true
-                HoundLogger.apiRequest.warning("DataTaskManager.startTask: Rate limit triggered, delaying next request by \(delayNeededToAvoidRateLimit) seconds for \(self.taskQueue.first?.originalRequest?.url?.description ?? \"NO URL\")")
+                HoundLogger.apiRequest.warning("DataTaskManager.startTask: Rate limit triggered, delaying next request by \(delayNeededToAvoidRateLimit) seconds for \(dataTask.originalRequest?.url?.description ?? \"NO URL\")")
                 self.mainQueue.async(after: delayNeededToAvoidRateLimit) {
                     self.isDelayInProgress = false
                     self.startTask()
@@ -179,18 +155,89 @@ final class DataTaskManager: HoundManagerProtocol {
                 return
             }
 
-            guard let dataTask = self.taskQueue.first else {
-                return
-            }
-
-            // If we successfully for the first element from taskQueue, we can explictely remove that element without fear of crashing
             self.taskQueue.removeFirst()
 
-            self.houndServerRequestDates.append(self.dateProvider.now)
+            self.houndServerRequestDates.append(currentDate)
+            self.trimRequestDatesToCapacity()
 
             dataTask.resume()
 
             self.startTask()
         }
+    }
+
+    private func delayNeededToAvoidRateLimit(currentDate: Date) -> TimeInterval {
+        let cooldownDelay = cooldownDelayIfNeeded(currentDate: currentDate)
+        guard cooldownDelay <= 0.0 else {
+            return cooldownDelay
+        }
+
+        guard configuration.requestsPerTimePeriod > 0 else {
+            houndServerRequestDates.removeAll()
+            return 0.0
+        }
+
+        guard configuration.rateLimitEvaluationTimePeriod > 0 else {
+            houndServerRequestDates.removeAll()
+            return 0.0
+        }
+
+        pruneExpiredRequestDates(currentDate: currentDate)
+
+        let thresholdIndex = houndServerRequestDates.count - configuration.requestsPerTimePeriod
+        guard thresholdIndex >= 0,
+              let oldestRequestAtStartOfTimePeriod = houndServerRequestDates[safe: thresholdIndex] else {
+            return 0.0
+        }
+
+        // Find the delay in which we wait long enough to perform the next request, so the tail end of the rate limit requests is older than the rate limit period. This ensures that, for examples, we have a 10 second rate limit period where CloudFlare won't allow more than 20 requests, we wait long enough so that 20th request is older than 10 seconds. Ensuring CloudFlare is ready to accept a new request.
+        // E.g. rateLimitEvaluationTimePeriod 10 seconds
+        // oldestRequestAtStartOfTimePeriod 30.0 seconds ago -> (10.0 - 30.0) -> -20.0 -> 0.0
+        // oldestRequestAtStartOfTimePeriod 5.0 seconds ago -> (10.0 - 5.0) -> 5.0 -> 5.0
+        let elapsedSinceOldestRequest = oldestRequestAtStartOfTimePeriod.distance(to: currentDate)
+        return max(0.0, configuration.rateLimitEvaluationTimePeriod - elapsedSinceOldestRequest)
+    }
+
+    private func cooldownDelayIfNeeded(currentDate: Date) -> TimeInterval {
+        guard let lastDateRateLimitReceived else {
+            return 0.0
+        }
+
+        let elapsedSinceRateLimit = lastDateRateLimitReceived.distance(to: currentDate)
+        let remainingCooldown = configuration.rateLimitTimeOutTimePeriod - elapsedSinceRateLimit
+
+        guard remainingCooldown > 0.0 else {
+            self.lastDateRateLimitReceived = nil
+            return 0.0
+        }
+
+        return remainingCooldown
+    }
+
+    private func pruneExpiredRequestDates(currentDate: Date) {
+        let cutoffDate = currentDate.addingTimeInterval(-configuration.rateLimitEvaluationTimePeriod)
+
+        if let firstValidIndex = houndServerRequestDates.firstIndex(where: { $0 >= cutoffDate }) {
+            if firstValidIndex > 0 {
+                houndServerRequestDates.removeSubrange(0 ..< firstValidIndex)
+            }
+        }
+        else {
+            houndServerRequestDates.removeAll()
+        }
+    }
+
+    private func trimRequestDatesToCapacity() {
+        guard configuration.requestsPerTimePeriod > 0 else {
+            houndServerRequestDates.removeAll()
+            return
+        }
+
+        guard houndServerRequestDates.count > configuration.requestsPerTimePeriod else {
+            return
+        }
+
+        let overflowCount = houndServerRequestDates.count - configuration.requestsPerTimePeriod
+        houndServerRequestDates.removeFirst(overflowCount)
     }
 }

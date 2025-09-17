@@ -118,6 +118,7 @@ final class DataTaskManagerTests: XCTestCase {
         static let evaluationPeriod: TimeInterval = 5.0
         static let timeoutPeriod: TimeInterval = 8.0
         static let requestsPerPeriod = 3
+        static let floatingPointTolerance: TimeInterval = 0.0001
     }
 
     private func makeManager(
@@ -162,6 +163,9 @@ final class DataTaskManagerTests: XCTestCase {
         manager.enqueueTask(dataTask: firstTask)
         XCTAssertEqual(firstTask.resumeCount, 1)
         XCTAssertTrue(manager.taskQueue.isEmpty)
+
+        XCTAssertEqual(appReady.performCalls.count, 4)
+        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
     }
 
     func testEnqueueTaskWaitsUntilAppReadyBeforeResuming() {
@@ -195,12 +199,155 @@ final class DataTaskManagerTests: XCTestCase {
         XCTAssertEqual(firstTask.resumeCount, 1)
         XCTAssertEqual(secondTask.resumeCount, 1)
         XCTAssertEqual(manager.houndServerRequestDates.count, 2)
+        XCTAssertEqual(appReady.performCalls.count, 4)
+        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+    }
+
+    func testEnqueueTaskRequiresSuspendedStateAndAvoidsDuplicates() {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(isReady: false, executionQueue: mainQueue)
+        let configuration = DataTaskManagerConfiguration(
+            requestsPerTimePeriod: TestConstant.requestsPerPeriod,
+            rateLimitEvaluationTimePeriod: TestConstant.evaluationPeriod,
+            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
+        )
+        let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
+
+        let suspendedTask = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: suspendedTask)
+        XCTAssertEqual(manager.taskQueue.count, 1)
+
+        manager.enqueueTask(dataTask: suspendedTask)
+        XCTAssertEqual(manager.taskQueue.count, 1)
+
+        let duplicateTask = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: duplicateTask)
+        XCTAssertEqual(manager.taskQueue.count, 1)
+        XCTAssertTrue(manager.taskQueue.first === suspendedTask)
+
+        let runningTask = DataTaskStub(taskIdentifier: 2, initialState: .running)
+        manager.enqueueTask(dataTask: runningTask)
+        XCTAssertEqual(manager.taskQueue.count, 1)
+        XCTAssertEqual(runningTask.resumeCount, 0)
+
+        appReady.markReady()
+
+        XCTAssertTrue(manager.taskQueue.isEmpty)
+        XCTAssertEqual(suspendedTask.resumeCount, 1)
+        XCTAssertEqual(duplicateTask.resumeCount, 0)
+        XCTAssertEqual(runningTask.resumeCount, 0)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 1)
+        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+    }
+
+    func testImmediateResumeWhenDelayBelowThreshold() {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
+        let immediateThreshold = DataTaskManager.Constant.immediateResumeDelayThreshold
+        let desiredDelay = immediateThreshold / 2.0
+        let evaluationPeriod = desiredDelay * 1.5
+        let elapsedInterval = evaluationPeriod - desiredDelay
+        let configuration = DataTaskManagerConfiguration(
+            requestsPerTimePeriod: 1,
+            rateLimitEvaluationTimePeriod: evaluationPeriod,
+            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
+        )
+        let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
+
+        let firstTask = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: firstTask)
+
+        dateProvider.advance(by: elapsedInterval)
+
+        let secondTask = DataTaskStub(taskIdentifier: 2)
+        manager.enqueueTask(dataTask: secondTask)
+
+        XCTAssertEqual(secondTask.resumeCount, 1)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertTrue(manager.taskQueue.isEmpty)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 2)
+        if let lastRequestDate = manager.houndServerRequestDates.last {
+            let expectedDate = TestConstant.baseDate.addingTimeInterval(elapsedInterval)
+            XCTAssertEqual(
+                lastRequestDate.timeIntervalSince1970,
+                expectedDate.timeIntervalSince1970,
+                accuracy: TestConstant.floatingPointTolerance
+            )
+        }
+        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+    }
+
+    func testDelayDoesNotScheduleMultipleInvocationsWhileWaiting() {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
+        let delayInterval: TimeInterval = 4.0
+        let configuration = DataTaskManagerConfiguration(
+            requestsPerTimePeriod: 1,
+            rateLimitEvaluationTimePeriod: delayInterval,
+            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
+        )
+        let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
+
+        let firstTask = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: firstTask)
+        XCTAssertEqual(firstTask.resumeCount, 1)
+
+        let secondTask = DataTaskStub(taskIdentifier: 2)
+        manager.enqueueTask(dataTask: secondTask)
+
+        XCTAssertEqual(secondTask.resumeCount, 0)
+        XCTAssertEqual(manager.taskQueue.count, 1)
+        XCTAssertEqual(mainQueue.scheduledInvocations.count, 1)
+
+        let thirdTask = DataTaskStub(taskIdentifier: 3)
+        manager.enqueueTask(dataTask: thirdTask)
+
+        XCTAssertEqual(manager.taskQueue.count, 2)
+        XCTAssertEqual(mainQueue.scheduledInvocations.count, 1)
+
+        guard let scheduled = mainQueue.scheduledInvocations.first else {
+            return XCTFail("Expected scheduled invocation to be queued")
+        }
+        XCTAssertEqual(scheduled.delay, delayInterval, accuracy: TestConstant.floatingPointTolerance)
+
+        dateProvider.advance(by: delayInterval)
+        mainQueue.runScheduledInvocation()
+
+        XCTAssertEqual(secondTask.resumeCount, 1)
+        XCTAssertEqual(manager.taskQueue.count, 1)
+        XCTAssertEqual(mainQueue.scheduledInvocations.count, 1)
+
+        guard let nextScheduled = mainQueue.scheduledInvocations.first else {
+            return XCTFail("Expected second scheduled invocation after processing queued tasks")
+        }
+        XCTAssertEqual(nextScheduled.delay, delayInterval, accuracy: TestConstant.floatingPointTolerance)
+
+        dateProvider.advance(by: delayInterval)
+        mainQueue.runScheduledInvocation()
+
+        XCTAssertEqual(thirdTask.resumeCount, 1)
+        XCTAssertTrue(manager.taskQueue.isEmpty)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 1)
+        if let lastRequestDate = manager.houndServerRequestDates.last {
+            let expectedDate = TestConstant.baseDate.addingTimeInterval(delayInterval * 2.0)
+            XCTAssertEqual(
+                lastRequestDate.timeIntervalSince1970,
+                expectedDate.timeIntervalSince1970,
+                accuracy: TestConstant.floatingPointTolerance
+            )
+        }
+        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
     }
 
     func testStartTaskDelaysWhenRequestVolumeExceedsLimit() {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
         let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
+        let expectedDelay: TimeInterval = 3.0
         let configuration = DataTaskManagerConfiguration(
             requestsPerTimePeriod: 2,
             rateLimitEvaluationTimePeriod: TestConstant.evaluationPeriod,
@@ -229,19 +376,26 @@ final class DataTaskManagerTests: XCTestCase {
         guard let scheduled = mainQueue.scheduledInvocations.first else {
             return XCTFail("Expected scheduled invocation for rate limit delay")
         }
-        XCTAssertEqual(scheduled.delay, 3.0, accuracy: 0.0001)
+        XCTAssertEqual(scheduled.delay, expectedDelay, accuracy: TestConstant.floatingPointTolerance)
         XCTAssertEqual(manager.houndServerRequestDates.count, 2)
 
-        dateProvider.advance(by: 3.0)
+        dateProvider.advance(by: expectedDelay)
         mainQueue.runScheduledInvocation()
 
         XCTAssertEqual(thirdTask.resumeCount, 1)
         XCTAssertTrue(manager.taskQueue.isEmpty)
-        XCTAssertEqual(manager.houndServerRequestDates.count, 3)
+        XCTAssertEqual(
+            manager.houndServerRequestDates,
+            [
+                TestConstant.baseDate.addingTimeInterval(1.0),
+                TestConstant.baseDate.addingTimeInterval(1.0 + 1.0 + expectedDelay)
+            ]
+        )
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
     }
 
-    func testStartTaskDelaysWhenCooldownPeriodActive() {
+    func testCooldownExpiryClearsStoredRateLimitDate() {
         let mainQueue = DataTaskMainQueueStub()
         let dateProvider = DateProviderStub(now: TestConstant.baseDate)
         let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
@@ -252,7 +406,31 @@ final class DataTaskManagerTests: XCTestCase {
         )
         let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
 
-        manager.lastDateRateLimitReceived = TestConstant.baseDate.addingTimeInterval(-4.0)
+        manager.lastDateRateLimitReceived = TestConstant.baseDate.addingTimeInterval(-(TestConstant.timeoutPeriod + 1.0))
+
+        let task = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: task)
+
+        XCTAssertEqual(task.resumeCount, 1)
+        XCTAssertNil(manager.lastDateRateLimitReceived)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertTrue(manager.taskQueue.isEmpty)
+        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+    }
+
+    func testStartTaskDelaysWhenCooldownPeriodActive() {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
+        let cooldownOffset: TimeInterval = 4.0
+        let configuration = DataTaskManagerConfiguration(
+            requestsPerTimePeriod: TestConstant.requestsPerPeriod,
+            rateLimitEvaluationTimePeriod: TestConstant.evaluationPeriod,
+            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
+        )
+        let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
+
+        manager.lastDateRateLimitReceived = TestConstant.baseDate.addingTimeInterval(-cooldownOffset)
 
         let task = DataTaskStub(taskIdentifier: 1)
         manager.enqueueTask(dataTask: task)
@@ -265,14 +443,65 @@ final class DataTaskManagerTests: XCTestCase {
         guard let scheduled = mainQueue.scheduledInvocations.first else {
             return XCTFail("Expected scheduled invocation for cooldown delay")
         }
-        XCTAssertEqual(scheduled.delay, 4.0, accuracy: 0.0001)
+        XCTAssertEqual(scheduled.delay, cooldownOffset, accuracy: TestConstant.floatingPointTolerance)
 
-        dateProvider.advance(by: 5.0)
+        dateProvider.advance(by: cooldownOffset + 1.0)
         mainQueue.runScheduledInvocation()
 
         XCTAssertEqual(task.resumeCount, 1)
         XCTAssertTrue(manager.taskQueue.isEmpty)
         XCTAssertEqual(manager.houndServerRequestDates.count, 1)
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertNil(manager.lastDateRateLimitReceived)
+        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
+    }
+
+    func testPrunesExpiredRequestDates() {
+        let mainQueue = DataTaskMainQueueStub()
+        let dateProvider = DateProviderStub(now: TestConstant.baseDate)
+        let appReady = AppReadyHandlerStub(executionQueue: mainQueue)
+        let stepInterval: TimeInterval = 1.0
+        let configuration = DataTaskManagerConfiguration(
+            requestsPerTimePeriod: TestConstant.requestsPerPeriod,
+            rateLimitEvaluationTimePeriod: TestConstant.evaluationPeriod,
+            rateLimitTimeOutTimePeriod: TestConstant.timeoutPeriod
+        )
+        let manager = makeManager(configuration: configuration, mainQueue: mainQueue, dateProvider: dateProvider, appReady: appReady)
+
+        let firstTask = DataTaskStub(taskIdentifier: 1)
+        manager.enqueueTask(dataTask: firstTask)
+
+        dateProvider.advance(by: stepInterval)
+        let secondTask = DataTaskStub(taskIdentifier: 2)
+        manager.enqueueTask(dataTask: secondTask)
+
+        dateProvider.advance(by: stepInterval)
+        let thirdTask = DataTaskStub(taskIdentifier: 3)
+        manager.enqueueTask(dataTask: thirdTask)
+
+        XCTAssertEqual(firstTask.resumeCount, 1)
+        XCTAssertEqual(secondTask.resumeCount, 1)
+        XCTAssertEqual(thirdTask.resumeCount, 1)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 3)
+
+        dateProvider.advance(by: TestConstant.evaluationPeriod + stepInterval)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 3)
+
+        let fourthTask = DataTaskStub(taskIdentifier: 4)
+        manager.enqueueTask(dataTask: fourthTask)
+
+        XCTAssertEqual(fourthTask.resumeCount, 1)
+        XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
+        XCTAssertTrue(manager.taskQueue.isEmpty)
+        XCTAssertEqual(manager.houndServerRequestDates.count, 1)
+        if let lastRequestDate = manager.houndServerRequestDates.last {
+            let expectedDate = TestConstant.baseDate.addingTimeInterval(TestConstant.evaluationPeriod + (stepInterval * 3.0))
+            XCTAssertEqual(
+                lastRequestDate.timeIntervalSince1970,
+                expectedDate.timeIntervalSince1970,
+                accuracy: TestConstant.floatingPointTolerance
+            )
+        }
+        XCTAssertTrue(appReady.performCalls.allSatisfy { $0 == false })
     }
 }
