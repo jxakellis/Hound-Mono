@@ -46,8 +46,7 @@ private final class DataTaskMainQueueStub: DataTaskMainQueueScheduling {
 
 private final class AppReadyHandlerStub: DataTaskAppReadyHandling {
     struct Invocation {
-        let requireActive: Bool
-        let requireConnectivity: Bool
+        let appReadyBehavior: AppReadyBehavior
         let connectivityBehavior: AppReadyConnectivityBehavior
     }
 
@@ -61,16 +60,14 @@ private final class AppReadyHandlerStub: DataTaskAppReadyHandling {
         self.executionQueue = executionQueue
     }
     
-    func perform(
-        requireActive: Bool,
-        requireConnectivity: Bool,
+    func performOnceDeterminedConnectivity(
+        appReadyBehavior: AppReadyBehavior,
         connectivityBehavior: AppReadyConnectivityBehavior,
         _ task: @escaping () -> Void
     ) {
         performCalls.append(
             Invocation(
-                requireActive: requireActive,
-                requireConnectivity: requireConnectivity,
+                appReadyBehavior: appReadyBehavior,
                 connectivityBehavior: connectivityBehavior
             )
         )
@@ -166,15 +163,14 @@ final class RateLimitManagerTests: XCTestCase {
         )
     }
     
-    private func assertAppReadyCallsRequireConnectivity(
+    private func assertAppReadyCallsProceedWhileOffline(
         _ invocations: [AppReadyHandlerStub.Invocation],
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
         XCTAssertTrue(
             invocations.allSatisfy { invocation in
-                invocation.requireActive == false &&
-                    invocation.requireConnectivity == true &&
+                invocation.appReadyBehavior == .anyAppState &&
                     invocation.connectivityBehavior == .proceedWhenOffline
             },
             file: file,
@@ -221,7 +217,7 @@ final class RateLimitManagerTests: XCTestCase {
             )
         }
         XCTAssertEqual(appReady.performCalls.count, 4, file: file, line: line)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls, file: file, line: line)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls, file: file, line: line)
     }
     
     func testEnqueueTaskResumesSuspendedTasksWhenReady() {
@@ -248,7 +244,7 @@ final class RateLimitManagerTests: XCTestCase {
         XCTAssertTrue(manager.taskQueue.isEmpty)
         
         XCTAssertEqual(appReady.performCalls.count, 4)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testEnqueueTaskWaitsUntilAppReadyBeforeResuming() {
@@ -279,7 +275,7 @@ final class RateLimitManagerTests: XCTestCase {
         XCTAssertEqual(secondTask.resumeCount, 1)
         XCTAssertEqual(manager.houndServerRequestDates.count, 2)
         XCTAssertEqual(appReady.performCalls.count, 4)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testAppReadinessDelayClearsRateLimitWindowBeforeResuming() {
@@ -333,7 +329,7 @@ final class RateLimitManagerTests: XCTestCase {
         }
         
         XCTAssertEqual(appReady.performCalls.count, 4)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testEnqueueTaskRequiresSuspendedStateAndAvoidsDuplicates() {
@@ -367,7 +363,7 @@ final class RateLimitManagerTests: XCTestCase {
         XCTAssertEqual(duplicateTask.resumeCount, 0)
         XCTAssertEqual(runningTask.resumeCount, 0)
         XCTAssertEqual(manager.houndServerRequestDates.count, 1)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testEnqueueTaskIgnoresCancelingAndCompletedStatesUntilSuspended() {
@@ -428,7 +424,7 @@ final class RateLimitManagerTests: XCTestCase {
             )
         }
         
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testZeroRequestsPerPeriodResumesTasksImmediately() {
@@ -455,7 +451,7 @@ final class RateLimitManagerTests: XCTestCase {
         XCTAssertTrue(manager.taskQueue.isEmpty)
         XCTAssertTrue(manager.houndServerRequestDates.isEmpty)
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testCooldownDelayRespectedWhenRequestsPerPeriodZero() {
@@ -478,7 +474,7 @@ final class RateLimitManagerTests: XCTestCase {
             return XCTFail("Expected scheduled invocation for cooldown delay when rate limit active")
         }
         XCTAssertEqual(scheduled.delay, TestConstant.timeoutPeriod, accuracy: TestConstant.floatingPointTolerance)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
         
         dateProvider.advance(by: TestConstant.timeoutPeriod)
         mainQueue.runScheduledInvocation()
@@ -489,7 +485,7 @@ final class RateLimitManagerTests: XCTestCase {
         XCTAssertTrue(manager.houndServerRequestDates.isEmpty)
         XCTAssertNil(manager.lastDateRateLimitReceived)
         XCTAssertEqual(appReady.performCalls.count, 3)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testZeroEvaluationPeriodAllowsImmediateResumption() {
@@ -529,7 +525,7 @@ final class RateLimitManagerTests: XCTestCase {
             )
         }
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testImmediateResumeWhenDelayBelowThreshold() {
@@ -566,7 +562,7 @@ final class RateLimitManagerTests: XCTestCase {
                 accuracy: TestConstant.floatingPointTolerance
             )
         }
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testImmediateResumeWhenDelayEqualsThreshold() {
@@ -601,7 +597,7 @@ final class RateLimitManagerTests: XCTestCase {
                 accuracy: TestConstant.floatingPointTolerance
             )
         }
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
 
     func testDelayAtOrWithinToleranceDoesNotScheduleInvocation() {
@@ -664,7 +660,7 @@ final class RateLimitManagerTests: XCTestCase {
             )
         }
         XCTAssertEqual(appReady.performCalls.count, 5)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
 
     func testDelayDoesNotScheduleMultipleInvocationsWhileWaiting() {
@@ -727,7 +723,7 @@ final class RateLimitManagerTests: XCTestCase {
                 accuracy: TestConstant.floatingPointTolerance
             )
         }
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testRateLimitReceivedDuringPendingDelaySchedulesCooldown() {
@@ -819,7 +815,7 @@ final class RateLimitManagerTests: XCTestCase {
             )
         }
         
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testStartTaskDelaysWhenRequestVolumeExceedsLimit() {
@@ -869,7 +865,7 @@ final class RateLimitManagerTests: XCTestCase {
             ]
         )
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testCooldownExpiryClearsStoredRateLimitDate() {
@@ -888,7 +884,7 @@ final class RateLimitManagerTests: XCTestCase {
         XCTAssertNil(manager.lastDateRateLimitReceived)
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
         XCTAssertTrue(manager.taskQueue.isEmpty)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testStartTaskDelaysWhenCooldownPeriodActive() {
@@ -922,7 +918,7 @@ final class RateLimitManagerTests: XCTestCase {
         XCTAssertEqual(manager.houndServerRequestDates.count, 1)
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
         XCTAssertNil(manager.lastDateRateLimitReceived)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testEnqueueWaitsForAppReadyBeforeSchedulingCooldown() {
@@ -941,7 +937,7 @@ final class RateLimitManagerTests: XCTestCase {
         XCTAssertEqual(task.resumeCount, 0)
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
         XCTAssertEqual(appReady.performCalls.count, 1)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
         
         appReady.markReady()
         
@@ -953,7 +949,7 @@ final class RateLimitManagerTests: XCTestCase {
         XCTAssertEqual(manager.taskQueue.count, 1)
         XCTAssertEqual(task.resumeCount, 0)
         XCTAssertEqual(appReady.performCalls.count, 1)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
         
         dateProvider.advance(by: TestConstant.timeoutPeriod)
         mainQueue.runScheduledInvocation()
@@ -972,7 +968,7 @@ final class RateLimitManagerTests: XCTestCase {
         }
         XCTAssertNil(manager.lastDateRateLimitReceived)
         XCTAssertEqual(appReady.performCalls.count, 3)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testCooldownExpiresBeforeAppBecomesReadyResumesImmediately() {
@@ -991,7 +987,7 @@ final class RateLimitManagerTests: XCTestCase {
         XCTAssertEqual(task.resumeCount, 0)
         XCTAssertTrue(mainQueue.scheduledInvocations.isEmpty)
         XCTAssertEqual(appReady.performCalls.count, 1)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
         
         let readinessBuffer: TimeInterval = 1.0
         let readinessDelay = TestConstant.timeoutPeriod + readinessBuffer
@@ -1014,7 +1010,7 @@ final class RateLimitManagerTests: XCTestCase {
         }
         
         XCTAssertEqual(appReady.performCalls.count, 2)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     func testCooldownRemainingBelowImmediateThresholdDoesNotScheduleDelay() {
@@ -1047,7 +1043,7 @@ final class RateLimitManagerTests: XCTestCase {
         }
         
         XCTAssertEqual(appReady.performCalls.count, 2)
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
     
     
@@ -1126,7 +1122,7 @@ final class RateLimitManagerTests: XCTestCase {
                 accuracy: TestConstant.floatingPointTolerance
             )
         }
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
 
     func testPrunesExpiredRequestDatesRetainsRecentHistory() {
@@ -1178,7 +1174,7 @@ final class RateLimitManagerTests: XCTestCase {
             )
         }
 
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
 
     func testPrunesExpiredRequestDates() {
@@ -1223,6 +1219,6 @@ final class RateLimitManagerTests: XCTestCase {
                 accuracy: TestConstant.floatingPointTolerance
             )
         }
-        assertAppReadyCallsRequireConnectivity(appReady.performCalls)
+        assertAppReadyCallsProceedWhileOffline(appReady.performCalls)
     }
 }

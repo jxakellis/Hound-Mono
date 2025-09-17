@@ -212,8 +212,7 @@ private final class OfflineModeNetworkStub: OfflineModeNetworking {
 
 private final class AppReadyStub: OfflineModeAppReadyHandling {
     struct Invocation {
-        let requireActive: Bool
-        let requireConnectivity: Bool
+        let appReadyBehavior: AppReadyBehavior
         let connectivityBehavior: AppReadyConnectivityBehavior
         let task: () -> Void
     }
@@ -221,16 +220,14 @@ private final class AppReadyStub: OfflineModeAppReadyHandling {
     private(set) var invocations: [Invocation] = []
     var shouldAutoExecute = true
 
-    func perform(
-        requireActive: Bool,
-        requireConnectivity: Bool,
+    func performOnceDeterminedConnectivity(
+        appReadyBehavior: AppReadyBehavior,
         connectivityBehavior: AppReadyConnectivityBehavior,
         _ task: @escaping () -> Void
     ) {
         invocations.append(
             Invocation(
-                requireActive: requireActive,
-                requireConnectivity: requireConnectivity,
+                appReadyBehavior: appReadyBehavior,
                 connectivityBehavior: connectivityBehavior,
                 task: task
             )
@@ -475,8 +472,7 @@ final class OfflineModeManagerTests: XCTestCase {
 
         XCTAssertTrue(harness.network.calls.isEmpty)
         XCTAssertEqual(harness.appReady.invocations.count, 1)
-        XCTAssertTrue(harness.appReady.invocations.first?.requireActive ?? false)
-        XCTAssertTrue(harness.appReady.invocations.first?.requireConnectivity ?? false)
+        XCTAssertEqual(harness.appReady.invocations.first?.appReadyBehavior, .requireAppActive)
         XCTAssertEqual(harness.appReady.invocations.first?.connectivityBehavior, .waitForActiveConnection)
 
         harness.appReady.invocations.first?.task()
