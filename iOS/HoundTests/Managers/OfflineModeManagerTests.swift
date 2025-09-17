@@ -653,6 +653,7 @@ final class OfflineModeManagerTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(retryDelay * 5))
 
         XCTAssertEqual(fetchCount, 1)
+        // TODO BUG why is main tab bar not receiving the updates? XCTAssertEqual failed: ("0") is not equal to ("1")
         XCTAssertEqual(mainTabBarController.updates.count, 1)
     }
     
