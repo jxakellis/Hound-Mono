@@ -724,6 +724,31 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertEqual(harness.network.calls, [.deleteReminders(dogUUID, [uuidOne, uuidTwo])])
     }
     
+    func testAddDeletedObjectToQueueSkipsDuplicates() {
+        let harness = OfflineModeTestHarness()
+        let dogUUID = UUID()
+        let reminderUUID = UUID()
+        let deletedDate = Date(timeIntervalSince1970: 3)
+        
+        let deletion = OfflineModeDeletedReminder(
+            dogUUID: dogUUID,
+            reminderUUID: reminderUUID,
+            deletedDate: deletedDate
+        )
+        
+        harness.manager.addDeletedObjectToQueue(object: deletion)
+        harness.manager.addDeletedObjectToQueue(
+            object: OfflineModeDeletedReminder(
+                dogUUID: dogUUID,
+                reminderUUID: reminderUUID,
+                deletedDate: deletedDate
+            )
+        )
+        
+        XCTAssertEqual(harness.manager.offlineModeDeletedObjects.count, 1)
+        XCTAssertTrue(harness.manager.offlineModeDeletedObjects.first === deletion)
+    }
+    
     func testGetDogManagerSkipsWhenNoLocalData() {
         let harness = OfflineModeTestHarness()
         harness.dogStore.dogManager = nil
@@ -955,6 +980,63 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertFalse(harness.manager.hasActiveOrPendingSync)
     }
     
+    func testDogCreateSuccessWithNilResponseMarksLocalDogSynced() {
+        let harness = OfflineModeTestHarness()
+        let dogUUID = UUID()
+        let dog = Dog(dogUUID: dogUUID)
+        dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
+        
+        let manager = DogManager()
+        manager.addDog(dog: dog)
+        harness.dogStore.dogManager = manager
+        
+        harness.manager.startMonitoring()
+        
+        XCTAssertEqual(harness.network.calls.first, .createDog(dogUUID))
+        guard let createCompletion = expectDequeue(&harness.network.createDogCompletions) else { return }
+        createCompletion(nil, .successResponse, nil)
+        
+        XCTAssertEqual(harness.network.calls, [.createDog(dogUUID)])
+        XCTAssertFalse(dog.offlineModeComponents.needsSyncedWithHoundServer)
+        XCTAssertTrue(harness.dogStore.dogManager?.findDog(dogUUID: dogUUID) === dog)
+        XCTAssertFalse(harness.manager.hasActiveOrPendingSync)
+    }
+    
+    func testDogCreateRetriesUntilServerReturnsDog() {
+        let harness = OfflineModeTestHarness()
+        let dogUUID = UUID()
+        let dog = Dog(dogUUID: dogUUID)
+        dog.changeDogName(dogName: "Offline Pup")
+        dog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
+        
+        let manager = DogManager()
+        manager.addDog(dog: dog)
+        harness.dogStore.dogManager = manager
+        
+        harness.manager.startMonitoring()
+        
+        XCTAssertEqual(harness.network.calls.first, .createDog(dogUUID))
+        guard let firstCompletion = expectDequeue(&harness.network.createDogCompletions) else { return }
+        
+        firstCompletion(nil, .successResponse, nil)
+        
+        XCTAssertEqual(harness.network.calls.count, 2)
+        XCTAssertEqual(harness.network.calls.last, .createDog(dogUUID))
+        XCTAssertTrue(dog.offlineModeComponents.needsSyncedWithHoundServer)
+        XCTAssertEqual(harness.network.createDogCompletions.count, 1)
+        
+        guard let secondCompletion = expectDequeue(&harness.network.createDogCompletions) else { return }
+        let serverDog = Dog(dogUUID: dogUUID)
+        serverDog.dogId = 87
+        secondCompletion(serverDog, .successResponse, nil)
+        
+        XCTAssertEqual(harness.network.calls, [.createDog(dogUUID), .createDog(dogUUID)])
+        XCTAssertFalse(dog.offlineModeComponents.needsSyncedWithHoundServer)
+        XCTAssertFalse(harness.manager.hasActiveOrPendingSync)
+        XCTAssertTrue(harness.dogStore.dogManager?.findDog(dogUUID: dogUUID) === serverDog)
+        XCTAssertTrue(harness.network.createDogCompletions.isEmpty)
+    }
+    
     func testDogSyncProcessesMultipleDogsInOrder() {
         let harness = OfflineModeTestHarness()
         
@@ -1153,6 +1235,54 @@ final class OfflineModeManagerTests: XCTestCase {
                 .updateLogs(dog.dogUUID, [logUpdate.logUUID])
             ]
         )
+    }
+    
+    func testReminderSyncPrioritizesOldestAttemptAcrossDogs() {
+        let harness = OfflineModeTestHarness()
+        let dogManager = DogManager()
+        
+        let firstDog = Dog(dogId: 101)
+        let laterReminder = Reminder(reminderId: nil)
+        laterReminder.offlineModeComponents.updateInitialAttemptedSyncDate(
+            initialAttemptedSyncDate: Date(timeIntervalSince1970: 2)
+        )
+        firstDog.reminderManager.addReminders(reminders: [laterReminder])
+        
+        let secondDog = Dog(dogId: 202)
+        let earlierReminder = Reminder(reminderId: nil)
+        earlierReminder.offlineModeComponents.updateInitialAttemptedSyncDate(
+            initialAttemptedSyncDate: Date(timeIntervalSince1970: 1)
+        )
+        secondDog.reminderManager.addReminders(reminders: [earlierReminder])
+        
+        dogManager.addDog(dog: firstDog)
+        dogManager.addDog(dog: secondDog)
+        harness.dogStore.dogManager = dogManager
+        
+        harness.manager.startMonitoring()
+        
+        XCTAssertEqual(
+            harness.network.calls.first,
+            .createReminders(secondDog.dogUUID, [earlierReminder.reminderUUID])
+        )
+        
+        guard let firstCompletion = expectDequeue(&harness.network.createRemindersCompletions) else { return }
+        let serverEarlierReminder = Reminder(reminderId: 501, reminderUUID: earlierReminder.reminderUUID)
+        firstCompletion([serverEarlierReminder], .successResponse, nil)
+        
+        XCTAssertEqual(
+            harness.network.calls[1],
+            .createReminders(firstDog.dogUUID, [laterReminder.reminderUUID])
+        )
+        
+        guard let secondCompletion = expectDequeue(&harness.network.createRemindersCompletions) else { return }
+        let serverLaterReminder = Reminder(reminderId: 502, reminderUUID: laterReminder.reminderUUID)
+        secondCompletion([serverLaterReminder], .successResponse, nil)
+        
+        XCTAssertEqual(harness.network.calls.count, 2)
+        XCTAssertFalse(earlierReminder.offlineModeComponents.needsSyncedWithHoundServer)
+        XCTAssertFalse(laterReminder.offlineModeComponents.needsSyncedWithHoundServer)
+        XCTAssertTrue(harness.network.createRemindersCompletions.isEmpty)
     }
     
     func testReminderCreateWithEmptyResponseSkipsUnneededUpdate() {
@@ -1369,6 +1499,57 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertTrue(harness.network.updateRemindersCompletions.isEmpty)
         XCTAssertFalse(reminder.offlineModeComponents.needsSyncedWithHoundServer)
         XCTAssertFalse(harness.manager.isSyncInProgress)
+    }
+    
+    func testLogCreateRetriesUnmatchedResults() {
+        let harness = OfflineModeTestHarness()
+        let dogManager = DogManager()
+        let dog = Dog(dogId: 44)
+        
+        let firstLog = Log(logId: nil, logActionTypeId: 1)
+        firstLog.offlineModeComponents.updateInitialAttemptedSyncDate(
+            initialAttemptedSyncDate: Date(timeIntervalSince1970: 1)
+        )
+        let secondLog = Log(logId: nil, logActionTypeId: 2)
+        secondLog.offlineModeComponents.updateInitialAttemptedSyncDate(
+            initialAttemptedSyncDate: Date(timeIntervalSince1970: 2)
+        )
+        dog.logManager.addLogs(logs: [firstLog, secondLog], invokeDogTriggers: false)
+        
+        dogManager.addDog(dog: dog)
+        harness.dogStore.dogManager = dogManager
+        
+        harness.manager.startMonitoring()
+        
+        XCTAssertEqual(
+            harness.network.calls.first,
+            .createLogs(dog.dogUUID, [firstLog.logUUID, secondLog.logUUID])
+        )
+        
+        guard let firstCompletion = expectDequeue(&harness.network.createLogsCompletions) else { return }
+        let serverFirstLog = Log(logId: 301, logUUID: firstLog.logUUID)
+        firstCompletion([serverFirstLog], .successResponse, nil)
+        
+        XCTAssertFalse(firstLog.offlineModeComponents.needsSyncedWithHoundServer)
+        XCTAssertTrue(secondLog.offlineModeComponents.needsSyncedWithHoundServer)
+        XCTAssertEqual(harness.network.calls.count, 2)
+        XCTAssertEqual(harness.network.calls[1], .createLogs(dog.dogUUID, [secondLog.logUUID]))
+        XCTAssertEqual(harness.network.createLogsCompletions.count, 1)
+        
+        guard let secondCompletion = expectDequeue(&harness.network.createLogsCompletions) else { return }
+        let serverSecondLog = Log(logId: 302, logUUID: secondLog.logUUID)
+        secondCompletion([serverSecondLog], .successResponse, nil)
+        
+        XCTAssertFalse(secondLog.offlineModeComponents.needsSyncedWithHoundServer)
+        XCTAssertEqual(
+            harness.network.calls,
+            [
+                .createLogs(dog.dogUUID, [firstLog.logUUID, secondLog.logUUID]),
+                .createLogs(dog.dogUUID, [secondLog.logUUID])
+            ]
+        )
+        XCTAssertTrue(harness.network.createLogsCompletions.isEmpty)
+        XCTAssertFalse(harness.manager.hasActiveOrPendingSync)
     }
     
     func testLogUpdateWithEmptyResponseMarksSynced() {
@@ -1601,11 +1782,11 @@ final class OfflineModeManagerTests: XCTestCase {
     
     func testUnknownDeletedObjectSkipsDuringSync() {
         let harness = OfflineModeTestHarness()
-
+        
         harness.manager.addDeletedObjectToQueue(object: UnknownDeletedObject(deletedDate: Date()))
-
+        
         harness.manager.startMonitoring()
-
+        
         XCTAssertTrue(harness.network.calls.isEmpty)
         XCTAssertTrue(harness.manager.offlineModeDeletedObjects.isEmpty)
         XCTAssertFalse(harness.manager.hasActiveOrPendingSync)
@@ -1613,41 +1794,41 @@ final class OfflineModeManagerTests: XCTestCase {
 }
 
 final class OfflineModeManagerSyncUtilitiesTests: XCTestCase {
-
+    
     func testApplySyncedDogMergesExistingSubManagers() {
         let harness = OfflineModeTestHarness()
         let storedManager = DogManager()
         harness.dogStore.dogManager = storedManager
-
+        
         let delegate = OfflineModeDelegateStub()
         harness.manager.delegate = delegate
-
+        
         let dogUUID = UUID()
         let existingDogId = 7
         let existingDogName = "Existing Scout"
         let existingDog = Dog(dogUUID: dogUUID)
         existingDog.dogId = existingDogId
         _ = existingDog.changeDogName(dogName: existingDogName)
-
+        
         let initialSyncTimestamp: TimeInterval = 100
         let initialSyncDate = Date(timeIntervalSince1970: initialSyncTimestamp)
-
+        
         let existingReminderUUID = UUID()
         let existingReminder = Reminder(reminderUUID: existingReminderUUID)
         existingReminder.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: initialSyncDate)
         existingDog.reminderManager.addReminders(reminders: [existingReminder])
-
+        
         let existingLogUUID = UUID()
         let existingLogActionTypeId = 2
         let existingLog = Log(logUUID: existingLogUUID, logActionTypeId: existingLogActionTypeId)
         existingLog.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: initialSyncDate)
         existingDog.logManager.addLogs(logs: [existingLog], invokeDogTriggers: false)
-
+        
         let existingTriggerUUID = UUID()
         let existingTrigger = Trigger(triggerUUID: existingTriggerUUID)
         existingTrigger.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: initialSyncDate)
         existingDog.triggerManager.addTriggers(dogTriggers: [existingTrigger])
-
+        
         let existingContactUUID = UUID()
         let existingContactName = "Emergency Vet"
         let existingContact = DogContact(
@@ -1673,28 +1854,28 @@ final class OfflineModeManagerSyncUtilitiesTests: XCTestCase {
         )
         existingContact.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: initialSyncDate)
         existingDog.contactManager.addContacts(contacts: [existingContact])
-
+        
         storedManager.addDog(dog: existingDog)
-
+        
         let syncedDogName = "Synced Scout"
         let syncedDogId = 8
         let syncedDog = Dog(dogUUID: dogUUID)
         syncedDog.dogId = syncedDogId
         _ = syncedDog.changeDogName(dogName: syncedDogName)
-
+        
         let syncedReminderUUID = UUID()
         let syncedReminder = Reminder(reminderUUID: syncedReminderUUID)
         syncedDog.reminderManager.addReminders(reminders: [syncedReminder])
-
+        
         let syncedLogUUID = UUID()
         let syncedLogActionTypeId = 4
         let syncedLog = Log(logUUID: syncedLogUUID, logActionTypeId: syncedLogActionTypeId)
         syncedDog.logManager.addLogs(logs: [syncedLog], invokeDogTriggers: false)
-
+        
         let syncedTriggerUUID = UUID()
         let syncedTrigger = Trigger(triggerUUID: syncedTriggerUUID)
         syncedDog.triggerManager.addTriggers(dogTriggers: [syncedTrigger])
-
+        
         let syncedContactUUID = UUID()
         let syncedContactName = "Primary Vet"
         let syncedContact = DogContact(
@@ -1719,159 +1900,159 @@ final class OfflineModeManagerSyncUtilitiesTests: XCTestCase {
             offlineModeComponents: nil
         )
         syncedDog.contactManager.addContacts(contacts: [syncedContact])
-
+        
         harness.manager.applySyncedDog(syncedDog)
-
+        
         XCTAssertEqual(delegate.updates.count, 1)
         XCTAssertTrue(delegate.updates.first === storedManager)
-
+        
         guard let storedDog = storedManager.findDog(dogUUID: dogUUID) else {
             XCTFail("Expected merged dog to exist in store")
             return
         }
-
+        
         XCTAssertTrue(storedDog === syncedDog)
         XCTAssertEqual(storedManager.dogs.count, 1)
-
+        
         let reminderUUIDs = Set(storedDog.reminderManager.dogReminders.map(\.reminderUUID))
         XCTAssertTrue(reminderUUIDs.contains(existingReminderUUID))
         XCTAssertTrue(reminderUUIDs.contains(syncedReminderUUID))
         XCTAssertTrue(storedDog.reminderManager.dogReminders.contains { $0 === existingReminder })
         XCTAssertTrue(existingReminder.offlineModeComponents.needsSyncedWithHoundServer)
-
+        
         let logUUIDs = Set(storedDog.logManager.dogLogs.map(\.logUUID))
         XCTAssertTrue(logUUIDs.contains(existingLogUUID))
         XCTAssertTrue(logUUIDs.contains(syncedLogUUID))
         XCTAssertTrue(storedDog.logManager.dogLogs.contains { $0 === existingLog })
         XCTAssertTrue(existingLog.offlineModeComponents.needsSyncedWithHoundServer)
-
+        
         let triggerUUIDs = Set(storedDog.triggerManager.dogTriggers.map(\.triggerUUID))
         XCTAssertTrue(triggerUUIDs.contains(existingTriggerUUID))
         XCTAssertTrue(triggerUUIDs.contains(syncedTriggerUUID))
         XCTAssertTrue(storedDog.triggerManager.dogTriggers.contains { $0 === existingTrigger })
         XCTAssertTrue(existingTrigger.offlineModeComponents.needsSyncedWithHoundServer)
-
+        
         let contactUUIDs = Set(storedDog.contactManager.dogContacts.map(\.contactUUID))
         XCTAssertTrue(contactUUIDs.contains(existingContactUUID))
         XCTAssertTrue(contactUUIDs.contains(syncedContactUUID))
         XCTAssertTrue(storedDog.contactManager.dogContacts.contains { $0 === existingContact })
         XCTAssertTrue(existingContact.offlineModeComponents.needsSyncedWithHoundServer)
     }
-
+    
     func testUpdateStoredDogAppliesChangeAndNotifies() {
         let harness = OfflineModeTestHarness()
         let storedManager = DogManager()
         harness.dogStore.dogManager = storedManager
-
+        
         let delegate = OfflineModeDelegateStub()
         harness.manager.delegate = delegate
-
+        
         let dogUUID = UUID()
         let originalDogName = "Ranger"
         let updatedDogName = "Updated Ranger"
         let dog = Dog(dogUUID: dogUUID)
         _ = dog.changeDogName(dogName: originalDogName)
         storedManager.addDog(dog: dog)
-
+        
         harness.manager.updateStoredDog(for: dogUUID) { storedDog in
             return storedDog.changeDogName(dogName: updatedDogName)
         }
-
+        
         XCTAssertEqual(delegate.updates.count, 1)
         XCTAssertTrue(delegate.updates.first === storedManager)
         XCTAssertEqual(storedManager.findDog(dogUUID: dogUUID)?.dogName, updatedDogName)
     }
-
+    
     func testUpdateStoredDogNoopSkipsNotification() {
         let harness = OfflineModeTestHarness()
         let storedManager = DogManager()
         harness.dogStore.dogManager = storedManager
-
+        
         let delegate = OfflineModeDelegateStub()
         harness.manager.delegate = delegate
-
+        
         let dogUUID = UUID()
         let dog = Dog(dogUUID: dogUUID)
         storedManager.addDog(dog: dog)
-
+        
         harness.manager.updateStoredDog(for: dogUUID) { _ in
             return false
         }
-
+        
         XCTAssertTrue(delegate.updates.isEmpty)
     }
-
+    
     func testUpdateStoredDogMissingDogDoesNothing() {
         let harness = OfflineModeTestHarness()
         harness.dogStore.dogManager = DogManager()
-
+        
         let delegate = OfflineModeDelegateStub()
         harness.manager.delegate = delegate
-
+        
         harness.manager.updateStoredDog(for: UUID()) { _ in
             XCTFail("Closure should not be invoked when dog is missing")
             return true
         }
-
+        
         XCTAssertTrue(delegate.updates.isEmpty)
     }
-
+    
     func testRemoveDogFromStoreRemovesAndNotifies() {
         let harness = OfflineModeTestHarness()
         let storedManager = DogManager()
         harness.dogStore.dogManager = storedManager
-
+        
         let delegate = OfflineModeDelegateStub()
         harness.manager.delegate = delegate
-
+        
         let dogUUID = UUID()
         let dog = Dog(dogUUID: dogUUID)
         storedManager.addDog(dog: dog)
-
+        
         harness.manager.removeDogFromStore(dogUUID: dogUUID)
-
+        
         XCTAssertTrue(storedManager.dogs.isEmpty)
         XCTAssertEqual(delegate.updates.count, 1)
         XCTAssertTrue(delegate.updates.first === storedManager)
     }
-
+    
     func testRemoveDogFromStoreSkipsWhenMissing() {
         let harness = OfflineModeTestHarness()
         harness.dogStore.dogManager = DogManager()
-
+        
         let delegate = OfflineModeDelegateStub()
         harness.manager.delegate = delegate
-
+        
         harness.manager.removeDogFromStore(dogUUID: UUID())
-
+        
         XCTAssertTrue(delegate.updates.isEmpty)
     }
-
+    
     func testMarkRequestedObjectsAsSyncedMarksMatches() {
         let harness = OfflineModeTestHarness()
-
+        
         let markMatchesTimestamp: TimeInterval = 200
         let syncDate = Date(timeIntervalSince1970: markMatchesTimestamp)
-
+        
         let firstReminderUUID = UUID()
         let secondReminderUUID = UUID()
         let thirdReminderUUID = UUID()
-
+        
         let firstRequested = Reminder(reminderUUID: firstReminderUUID)
         firstRequested.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: syncDate)
         let secondRequested = Reminder(reminderUUID: secondReminderUUID)
         secondRequested.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: syncDate)
         let thirdRequested = Reminder(reminderUUID: thirdReminderUUID)
         thirdRequested.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: syncDate)
-
+        
         let requestedReminders = [firstRequested, secondRequested, thirdRequested]
-
+        
         let returnedFirst = Reminder(reminderUUID: firstReminderUUID)
         let returnedThird = Reminder(reminderUUID: thirdReminderUUID)
         let returnedReminders = [returnedFirst, returnedThird]
-
+        
         var markedReminders: [Reminder] = []
-
+        
         harness.manager.markRequestedObjectsAsSynced(
             requestedReminders,
             using: returnedReminders,
@@ -1881,30 +2062,30 @@ final class OfflineModeManagerSyncUtilitiesTests: XCTestCase {
                 self.markRemindersAsSyncedForTest(reminders)
             }
         )
-
+        
         XCTAssertEqual(markedReminders.count, 2)
         XCTAssertTrue(markedReminders.contains(where: { $0 === firstRequested }))
         XCTAssertTrue(markedReminders.contains(where: { $0 === thirdRequested }))
         XCTAssertFalse(markedReminders.contains(where: { $0 === secondRequested }))
-
+        
         XCTAssertFalse(firstRequested.offlineModeComponents.needsSyncedWithHoundServer)
         XCTAssertTrue(secondRequested.offlineModeComponents.needsSyncedWithHoundServer)
         XCTAssertFalse(thirdRequested.offlineModeComponents.needsSyncedWithHoundServer)
     }
-
+    
     func testMarkRequestedObjectsAsSyncedSkipsWithoutMatches() {
         let harness = OfflineModeTestHarness()
-
+        
         let skipMatchesTimestamp: TimeInterval = 300
         let syncDate = Date(timeIntervalSince1970: skipMatchesTimestamp)
-
+        
         let requestedReminder = Reminder(reminderUUID: UUID())
         requestedReminder.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: syncDate)
-
+        
         let returnedReminder = Reminder(reminderUUID: UUID())
-
+        
         var markerInvocations = 0
-
+        
         harness.manager.markRequestedObjectsAsSynced(
             [requestedReminder],
             using: [returnedReminder],
@@ -1913,11 +2094,11 @@ final class OfflineModeManagerSyncUtilitiesTests: XCTestCase {
                 markerInvocations += 1
             }
         )
-
+        
         XCTAssertEqual(markerInvocations, 0)
         XCTAssertTrue(requestedReminder.offlineModeComponents.needsSyncedWithHoundServer)
     }
-
+    
     private func markRemindersAsSyncedForTest(_ reminders: [Reminder]) {
         for reminder in reminders {
             reminder.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: nil)

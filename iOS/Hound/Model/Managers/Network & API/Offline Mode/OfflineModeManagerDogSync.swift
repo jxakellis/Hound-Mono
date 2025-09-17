@@ -30,10 +30,12 @@ extension OfflineModeManager {
                     return
                 }
 
-                if responseStatus == .successResponse, let createdDog {
+                if responseStatus == .successResponse {
                     self.markDogAsSynced(syncNeededDog)
-                    self.markDogAsSynced(createdDog)
-                    self.applySyncedDog(createdDog)
+                    if let createdDog {
+                        self.markDogAsSynced(createdDog)
+                        self.applySyncedDog(createdDog)
+                    }
                 }
 
                 self.helperSyncDogs(syncNeededDogs: remainingDogs)
