@@ -49,10 +49,9 @@ final class TimeZoneExtensionTests: XCTestCase {
         let utc = TestHelper.Time.Zone.utc
 
         let result = india.convert(hour: 9, minute: 0, to: utc, referenceDate: LocalConstant.baseline)
-        let expected = expectedHourMinuteConversion(from: india, to: utc, hour: 9, minute: 0, reference: LocalConstant.baseline)
 
-        XCTAssertEqual(result.hour, expected.hour)
-        XCTAssertEqual(result.minute, expected.minute)
+        XCTAssertEqual(result.hour, 3)
+        XCTAssertEqual(result.minute, 30)
     }
 
     func testConvertHourMinuteCrossesDayForward() {
@@ -60,10 +59,9 @@ final class TimeZoneExtensionTests: XCTestCase {
         let tokyo = TestHelper.Time.Zone.named("Asia/Tokyo")
 
         let result = pst.convert(hour: 18, minute: 45, to: tokyo, referenceDate: LocalConstant.baseline)
-        let expected = expectedHourMinuteConversion(from: pst, to: tokyo, hour: 18, minute: 45, reference: LocalConstant.baseline)
 
-        XCTAssertEqual(result.hour, expected.hour)
-        XCTAssertEqual(result.minute, expected.minute)
+        XCTAssertEqual(result.hour, 10)
+        XCTAssertEqual(result.minute, 45)
     }
 
     func testConvertHourMinuteCrossesDayBackward() {
@@ -71,10 +69,9 @@ final class TimeZoneExtensionTests: XCTestCase {
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
 
         let result = tokyo.convert(hour: 5, minute: 15, to: pst, referenceDate: LocalConstant.baseline)
-        let expected = expectedHourMinuteConversion(from: tokyo, to: pst, hour: 5, minute: 15, reference: LocalConstant.baseline)
 
-        XCTAssertEqual(result.hour, expected.hour)
-        XCTAssertEqual(result.minute, expected.minute)
+        XCTAssertEqual(result.hour, 13)
+        XCTAssertEqual(result.minute, 15)
     }
 
     func testConvertHourMinuteUsesReferenceDateForDST() {
@@ -83,11 +80,11 @@ final class TimeZoneExtensionTests: XCTestCase {
 
         let winter = newYork.convert(hour: 20, minute: 0, to: sydney, referenceDate: LocalConstant.winter)
         let summer = newYork.convert(hour: 20, minute: 0, to: sydney, referenceDate: LocalConstant.summer)
-        let expectedWinter = expectedHourMinuteConversion(from: newYork, to: sydney, hour: 20, minute: 0, reference: LocalConstant.winter)
-        let expectedSummer = expectedHourMinuteConversion(from: newYork, to: sydney, hour: 20, minute: 0, reference: LocalConstant.summer)
 
-        XCTAssertEqual(winter.hour, expectedWinter.hour)
-        XCTAssertEqual(summer.hour, expectedSummer.hour)
+        XCTAssertEqual(winter.hour, 12)
+        XCTAssertEqual(winter.minute, 0)
+        XCTAssertEqual(summer.hour, 10)
+        XCTAssertEqual(summer.minute, 0)
         XCTAssertNotEqual(winter.hour, summer.hour)
     }
 
@@ -97,16 +94,8 @@ final class TimeZoneExtensionTests: XCTestCase {
 
         let result = newYork.convert(hour: 2, minute: 30, to: utc, referenceDate: LocalConstant.dstSpringTransition)
 
-        let expected = expectedHourMinuteConversion(
-            from: newYork,
-            to: utc,
-            hour: 2,
-            minute: 30,
-            reference: LocalConstant.dstSpringTransition
-        )
-
-        XCTAssertEqual(result.hour, expected.hour)
-        XCTAssertEqual(result.minute, expected.minute)
+        XCTAssertEqual(result.hour, 7)
+        XCTAssertEqual(result.minute, 30)
         XCTAssertNotEqual(result.hour, 2)
     }
 
@@ -135,9 +124,8 @@ final class TimeZoneExtensionTests: XCTestCase {
         let utc = TestHelper.Time.Zone.utc
 
         let result = pst.convert(weekdays: [.saturday], hour: 23, minute: 30, to: utc, referenceDate: LocalConstant.baseline)
-        let expected = expectedWeekdayConversion(from: pst, to: utc, weekdays: [.saturday], hour: 23, minute: 30, reference: LocalConstant.baseline)
 
-        XCTAssertEqual(result, expected)
+        XCTAssertEqual(result, [.sunday])
     }
 
     func testConvertWeekdaysCrossesMidnightBackward() {
@@ -145,9 +133,8 @@ final class TimeZoneExtensionTests: XCTestCase {
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
 
         let result = tokyo.convert(weekdays: [.monday, .wednesday], hour: 2, minute: 0, to: pst, referenceDate: LocalConstant.baseline)
-        let expected = expectedWeekdayConversion(from: tokyo, to: pst, weekdays: [.monday, .wednesday], hour: 2, minute: 0, reference: LocalConstant.baseline)
 
-        XCTAssertEqual(result, expected)
+        XCTAssertEqual(result, [.sunday, .tuesday])
     }
 
     func testConvertWeekdaysDeduplicatesAndSortsResults() {
@@ -156,9 +143,8 @@ final class TimeZoneExtensionTests: XCTestCase {
         let weekdays: [Weekday] = [.monday, .monday, .sunday]
 
         let result = gmt.convert(weekdays: weekdays, hour: 9, minute: 0, to: tokyo, referenceDate: LocalConstant.baseline)
-        let expected = expectedWeekdayConversion(from: gmt, to: tokyo, weekdays: weekdays, hour: 9, minute: 0, reference: LocalConstant.baseline)
 
-        XCTAssertEqual(result, expected)
+        XCTAssertEqual(result, [.sunday, .monday])
         XCTAssertEqual(result, result.sorted())
         XCTAssertEqual(Set(result).count, result.count)
     }
@@ -180,11 +166,10 @@ final class TimeZoneExtensionTests: XCTestCase {
         let utc = TestHelper.Time.Zone.utc
 
         let result = pst.convert(day: 31, hour: 0, minute: 0, to: utc, referenceDate: LocalConstant.aprilReference)
-        let expected = expectedDayHourMinuteConversion(from: pst, to: utc, day: 31, hour: 0, minute: 0, reference: LocalConstant.aprilReference)
 
-        XCTAssertEqual(result.day, expected.day)
-        XCTAssertEqual(result.hour, expected.hour)
-        XCTAssertEqual(result.minute, expected.minute)
+        XCTAssertEqual(result.day, 30)
+        XCTAssertEqual(result.hour, 7)
+        XCTAssertEqual(result.minute, 0)
     }
 
     func testConvertDayHourMinuteClampsToFirstDayWhenProvidedDayIsZero() {
@@ -192,11 +177,10 @@ final class TimeZoneExtensionTests: XCTestCase {
         let utc = TestHelper.Time.Zone.named("Etc/UTC")
 
         let result = pst.convert(day: 0, hour: 8, minute: 15, to: utc, referenceDate: LocalConstant.aprilReference)
-        let expected = expectedDayHourMinuteConversion(from: pst, to: utc, day: 0, hour: 8, minute: 15, reference: LocalConstant.aprilReference)
 
-        XCTAssertEqual(result.day, expected.day)
-        XCTAssertEqual(result.hour, expected.hour)
-        XCTAssertEqual(result.minute, expected.minute)
+        XCTAssertEqual(result.day, 1)
+        XCTAssertEqual(result.hour, 15)
+        XCTAssertEqual(result.minute, 15)
     }
 
     func testConvertDayHourMinuteCrossesIntoNextMonth() {
@@ -204,11 +188,10 @@ final class TimeZoneExtensionTests: XCTestCase {
         let tokyo = TestHelper.Time.Zone.named("Asia/Tokyo")
 
         let result = pst.convert(day: 31, hour: 18, minute: 0, to: tokyo, referenceDate: LocalConstant.februaryReference)
-        let expected = expectedDayHourMinuteConversion(from: pst, to: tokyo, day: 31, hour: 18, minute: 0, reference: LocalConstant.februaryReference)
 
-        XCTAssertEqual(result.day, expected.day)
-        XCTAssertEqual(result.hour, expected.hour)
-        XCTAssertEqual(result.minute, expected.minute)
+        XCTAssertEqual(result.day, 1)
+        XCTAssertEqual(result.hour, 11)
+        XCTAssertEqual(result.minute, 0)
     }
 
     func testConvertDayHourMinuteCrossesIntoPreviousMonth() {
@@ -216,11 +199,10 @@ final class TimeZoneExtensionTests: XCTestCase {
         let newYork = TestHelper.Time.Zone.named("America/New_York")
 
         let result = berlin.convert(day: 1, hour: 0, minute: 30, to: newYork, referenceDate: LocalConstant.marchReference)
-        let expected = expectedDayHourMinuteConversion(from: berlin, to: newYork, day: 1, hour: 0, minute: 30, reference: LocalConstant.marchReference)
 
-        XCTAssertEqual(result.day, expected.day)
-        XCTAssertEqual(result.hour, expected.hour)
-        XCTAssertEqual(result.minute, expected.minute)
+        XCTAssertEqual(result.day, 29)
+        XCTAssertEqual(result.hour, 18)
+        XCTAssertEqual(result.minute, 30)
     }
 
     func testConvertDayHourMinuteHandlesDSTSpringForward() {
@@ -228,11 +210,10 @@ final class TimeZoneExtensionTests: XCTestCase {
         let utc = TestHelper.Time.Zone.utc
 
         let result = newYork.convert(day: 10, hour: 2, minute: 30, to: utc, referenceDate: LocalConstant.dstSpringReference)
-        let expected = expectedDayHourMinuteConversion(from: newYork, to: utc, day: 10, hour: 2, minute: 30, reference: LocalConstant.dstSpringReference)
 
-        XCTAssertEqual(result.day, expected.day)
-        XCTAssertEqual(result.hour, expected.hour)
-        XCTAssertEqual(result.minute, expected.minute)
+        XCTAssertEqual(result.day, 10)
+        XCTAssertEqual(result.hour, 7)
+        XCTAssertEqual(result.minute, 30)
     }
 
     func testConvertDayHourMinuteHandlesDSTFallBack() {
@@ -240,11 +221,21 @@ final class TimeZoneExtensionTests: XCTestCase {
         let utc = TestHelper.Time.Zone.named("Etc/UTC")
 
         let result = newYork.convert(day: 3, hour: 1, minute: 30, to: utc, referenceDate: LocalConstant.dstFallReference)
-        let expected = expectedDayHourMinuteConversion(from: newYork, to: utc, day: 3, hour: 1, minute: 30, reference: LocalConstant.dstFallReference)
 
-        XCTAssertEqual(result.day, expected.day)
-        XCTAssertEqual(result.hour, expected.hour)
-        XCTAssertEqual(result.minute, expected.minute)
+        XCTAssertEqual(result.day, 3)
+        XCTAssertEqual(result.hour, 5)
+        XCTAssertEqual(result.minute, 30)
+    }
+
+    func testConvertDayHourMinuteClampsNegativeDayToFirstDay() {
+        let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
+        let utc = TestHelper.Time.Zone.utc
+
+        let result = pst.convert(day: -5, hour: 9, minute: 45, to: utc, referenceDate: LocalConstant.aprilReference)
+
+        XCTAssertEqual(result.day, 1)
+        XCTAssertEqual(result.hour, 16)
+        XCTAssertEqual(result.minute, 45)
     }
 
     // MARK: - Display Names and Caching
@@ -422,102 +413,4 @@ final class TimeZoneExtensionTests: XCTestCase {
         Locale(identifier: "en_US_POSIX@tests=\(UUID().uuidString)")
     }
 
-    private func expectedHourMinuteConversion(from source: TimeZone, to destination: TimeZone, hour: Int, minute: Int, reference: Date) -> (hour: Int, minute: Int) {
-        guard source != destination else {
-            return (hour, minute)
-        }
-
-        let sourceCalendar = Calendar.fromZone(source)
-        var components = sourceCalendar.dateComponents([.year, .month, .day], from: reference)
-        components.hour = hour
-        components.minute = minute
-        components.second = 0
-
-        guard let date = sourceCalendar.date(from: components) else {
-            XCTFail("Failed to build source date for conversion")
-            return (hour, minute)
-        }
-
-        let destinationCalendar = Calendar.fromZone(destination)
-        let destinationComponents = destinationCalendar.dateComponents([.hour, .minute], from: date)
-
-        return (
-            destinationComponents.hour ?? hour,
-            destinationComponents.minute ?? minute
-        )
-    }
-
-    private func expectedWeekdayConversion(from source: TimeZone, to destination: TimeZone, weekdays: [Weekday], hour: Int, minute: Int, reference: Date) -> [Weekday] {
-        guard source != destination else {
-            return weekdays
-        }
-        guard weekdays.isEmpty == false else {
-            return []
-        }
-
-        var results = Set<Weekday>()
-        let sourceCalendar = Calendar.fromZone(source)
-        let destinationCalendar = Calendar.fromZone(destination)
-        let referenceSunday = sourceCalendar.nextDate(
-            after: reference,
-            matching: DateComponents(weekday: 1),
-            matchingPolicy: .nextTime,
-            direction: .backward
-        ) ?? reference
-
-        for weekday in weekdays {
-            let offset = weekday.rawValue - 1
-            guard let baseDate = sourceCalendar.date(byAdding: .day, value: offset, to: referenceSunday) else {
-                continue
-            }
-
-            var components = sourceCalendar.dateComponents([.year, .month, .day], from: baseDate)
-            components.hour = hour
-            components.minute = minute
-            components.second = 0
-
-            guard let sourceDate = sourceCalendar.date(from: components) else {
-                continue
-            }
-
-            let destinationComponents = destinationCalendar.dateComponents([.weekday], from: sourceDate)
-            if let resolvedWeekday = destinationComponents.weekday, let mapped = Weekday(rawValue: resolvedWeekday) {
-                results.insert(mapped)
-            }
-        }
-
-        return Array(results).sorted()
-    }
-
-    private func expectedDayHourMinuteConversion(from source: TimeZone, to destination: TimeZone, day: Int, hour: Int, minute: Int, reference: Date) -> (day: Int, hour: Int, minute: Int) {
-        guard source != destination else {
-            return (day, hour, minute)
-        }
-
-        let sourceCalendar = Calendar.fromZone(source)
-        let daysInMonth = sourceCalendar.range(of: .day, in: .month, for: reference, in: source)?.count ?? day
-        let clampedDay = max(1, min(day, daysInMonth))
-
-        var components = sourceCalendar.dateComponents([.year, .month], from: reference)
-        components.day = clampedDay
-        components.hour = hour
-        components.minute = minute
-        components.second = 0
-
-        guard let sourceDate = sourceCalendar.date(from: components) else {
-            XCTFail("Failed to build source date for day conversion")
-            return (clampedDay, hour, minute)
-        }
-
-        let destinationCalendar = Calendar.fromZone(destination)
-        let destinationComponents = destinationCalendar.dateComponents([.day, .hour, .minute], from: sourceDate)
-        let daysInDestinationMonth = destinationCalendar.range(of: .day, in: .month, for: sourceDate)?.count ?? (destinationComponents.day ?? clampedDay)
-        let resolvedDay = max(1, min(destinationComponents.day ?? clampedDay, daysInDestinationMonth))
-
-        return (
-            resolvedDay,
-            destinationComponents.hour ?? hour,
-            destinationComponents.minute ?? minute
-        )
-    }
 }
