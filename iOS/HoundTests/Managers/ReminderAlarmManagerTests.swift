@@ -686,6 +686,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
             skipped: nil,
             uuid: UUID()
         )
+        let reminderCopy = reminder.copy() as? Reminder
 
         manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
         XCTAssertEqual(manager.queuedAlarmCount, 1)
@@ -698,9 +699,9 @@ final class ReminderAlarmManagerTests: XCTestCase {
         if let updateCall = environment.requestPerformer.updateCalls.first {
             XCTAssertEqual(updateCall.dogUUID, dogUUID)
             XCTAssertEqual(updateCall.reminders.count, 1)
-            XCTAssertFalse(updateCall.reminders.first === reminder)
+            XCTAssertTrue(updateCall.reminders.first === reminder)
+            XCTAssertFalse(updateCall.reminders.first === reminderCopy)
             XCTAssertEqual(updateCall.reminders.first?.snoozeComponents.executionInterval, snoozeLength)
-            XCTAssertEqual(reminder.snoozeComponents.executionInterval, .zero)
 
             guard let updatedReminder = reminder.copy() as? Reminder else {
                 return XCTFail("Expected to duplicate reminder for update response")
@@ -735,6 +736,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
             skipped: nil,
             uuid: UUID()
         )
+        let reminderCopy = reminder.copy() as? Reminder
 
         manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
 
@@ -743,11 +745,14 @@ final class ReminderAlarmManagerTests: XCTestCase {
         XCTAssertEqual(environment.requestPerformer.updateCalls.count, 1)
         if let updateCall = environment.requestPerformer.updateCalls.first {
             updateCall.completion([], .failureResponse, HoundError(code: ReminderAlarmManagerTestError.failure, description: "Update failed", onTap: nil))
+            
+            XCTAssertTrue(updateCall.reminders.first === reminder)
+            XCTAssertFalse(updateCall.reminders.first === reminderCopy)
+            XCTAssertEqual(updateCall.reminders.first?.snoozeComponents.executionInterval, snoozeLength)
         }
 
         XCTAssertTrue(delegate.added.isEmpty)
         XCTAssertTrue(delegate.removed.isEmpty)
-        XCTAssertEqual(reminder.snoozeComponents.executionInterval, .zero)
     }
 
     func testUserSelectedDismissAlarmDeletesOneTimeReminder() {
@@ -830,6 +835,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
             skipped: nil,
             uuid: UUID()
         )
+        let reminderCopy = reminder.copy() as? Reminder
 
         manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
         XCTAssertEqual(manager.queuedAlarmCount, 1)
@@ -842,7 +848,8 @@ final class ReminderAlarmManagerTests: XCTestCase {
         var expectedUpdatedReminder: Reminder?
         if let updateCall = environment.requestPerformer.updateCalls.first {
             XCTAssertEqual(updateCall.dogUUID, dogUUID)
-            XCTAssertFalse(updateCall.reminders.first === reminder)
+            XCTAssertTrue(updateCall.reminders.first === reminder)
+            XCTAssertFalse(updateCall.reminders.first === reminderCopy)
             guard let updatedReminder = reminder.copy() as? Reminder else {
                 return XCTFail("Expected to duplicate reminder for update response")
             }
@@ -935,6 +942,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
             skipped: nil,
             uuid: UUID()
         )
+        let reminderCopy = reminder.copy() as? Reminder
 
         manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
         XCTAssertEqual(manager.queuedAlarmCount, 1)
@@ -947,7 +955,8 @@ final class ReminderAlarmManagerTests: XCTestCase {
         var expectedUpdatedReminder: Reminder?
         if let updateCall = environment.requestPerformer.updateCalls.first {
             XCTAssertEqual(updateCall.dogUUID, dogUUID)
-            XCTAssertFalse(updateCall.reminders.first === reminder)
+            XCTAssertTrue(updateCall.reminders.first === reminder)
+            XCTAssertFalse(updateCall.reminders.first === reminderCopy)
             guard let updatedReminder = reminder.copy() as? Reminder else {
                 return XCTFail("Expected to duplicate reminder for update response")
             }

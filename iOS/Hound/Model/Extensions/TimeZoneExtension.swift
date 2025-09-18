@@ -8,8 +8,6 @@
 
 import Foundation
 
-// TODO WRITE TESTS FOR TZ CACHING
-
 extension TimeZone {
     // Prevent repetitive recalculation of these static properties by caching them
     private enum Cache {
