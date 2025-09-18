@@ -110,7 +110,7 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
 
     @objc private func didTouchUpInsideUpgrade(_: Any) {
         guard UserInformation.isUserFamilyHead else {
-            Constant.Error.InAppPurchaseError.purchasePermission().alert()
+            Constant.Error.InAppPurchaseError.purchasePermission.error().alert()
             return
         }
         dismiss(animated: true) {

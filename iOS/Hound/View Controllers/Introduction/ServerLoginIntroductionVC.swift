@@ -26,7 +26,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
     
     func authorizationController(controller _: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
         guard let appleIDCredential = authorization.credential as? ASAuthorizationAppleIDCredential else {
-            Constant.Error.SignInWithAppleError.other().alert()
+            Constant.Error.SignInWithAppleError.other.error().alert()
             return
         }
         
@@ -39,7 +39,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         guard let tokenData = appleIDCredential.identityToken,
               let idToken = String(data: tokenData, encoding: .utf8)
         else {
-            Constant.Error.SignInWithAppleError.notSignedIn().alert()
+            Constant.Error.SignInWithAppleError.notSignedIn.error().alert()
             return
         }
         
@@ -54,9 +54,9 @@ final class ServerLoginIntroductionVC: HoundViewController,
             // The user cancelled Apple sign–in; no alert needed
             break
         case .unknown:
-            Constant.Error.SignInWithAppleError.notSignedIn().alert()
+            Constant.Error.SignInWithAppleError.notSignedIn.error().alert()
         default:
-            Constant.Error.SignInWithAppleError.other().alert()
+            Constant.Error.SignInWithAppleError.other.error().alert()
         }
     }
     
@@ -96,7 +96,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         )
         GIDSignIn.sharedInstance.signIn(withPresenting: self) { result, error in
             guard error == nil, let user = result?.user, let idToken = user.idToken?.tokenString else {
-                Constant.Error.GeneralResponseError.getNoResponse().alert()
+                Constant.Error.APIGeneralResponse.Failure.getFailureResponse.error(requestId: -1).alert()
                 return
             }
             
@@ -173,11 +173,11 @@ final class ServerLoginIntroductionVC: HoundViewController,
                 self.finishLogin()
             case .noInternet:
                 PresentationManager.endFetchingInformationIndicator {
-                    Constant.Error.GeneralRequestError.noInternetConnection().alert()
+                    Constant.Error.APIGeneralRequest.noInternetConnection.error().alert()
                 }
             case .failure:
                 PresentationManager.endFetchingInformationIndicator {
-                    Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                    Constant.Error.APIGeneralResponse.Failure.postFailureResponse.error(requestId: -1).alert()
                 }
             }
         }
@@ -191,7 +191,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
                     guard responseStatus == .successResponse else {
                         PresentationManager.endFetchingInformationIndicator {
                             if houndError == nil {
-                                Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                                Constant.Error.APIGeneralResponse.Failure.postFailureResponse.error(requestId: -1).alert()
                             }
                         }
                         return
@@ -206,11 +206,11 @@ final class ServerLoginIntroductionVC: HoundViewController,
                 }
             case .noInternet:
                 PresentationManager.endFetchingInformationIndicator {
-                    Constant.Error.GeneralRequestError.noInternetConnection().alert()
+                    Constant.Error.APIGeneralRequest.noInternetConnection.error().alert()
                 }
             default:
                 PresentationManager.endFetchingInformationIndicator {
-                    Constant.Error.GeneralResponseError.postFailureResponse(requestId: -1).alert()
+                    Constant.Error.APIGeneralResponse.Failure.postFailureResponse.error(requestId: -1).alert()
                 }
             }
         }
@@ -223,12 +223,11 @@ final class ServerLoginIntroductionVC: HoundViewController,
         }
     }
     
-    
     private func finishLogin() {
         UserRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
             PresentationManager.endFetchingInformationIndicator {
                 guard responseStatus == .successResponse else {
-                    (houndError ?? Constant.Error.GeneralResponseError.getFailureResponse(requestId: -1)).alert()
+                    (houndError ?? Constant.Error.APIGeneralResponse.Failure.getFailureResponse.error(requestId: -1)).alert()
                     return
                 }
                 self.dismiss(animated: true, completion: nil)

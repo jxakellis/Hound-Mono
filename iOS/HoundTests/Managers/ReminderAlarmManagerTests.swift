@@ -11,6 +11,10 @@ import Foundation
 import UIKit
 import XCTest
 
+private enum ReminderAlarmManagerTestError: String, HoundErrorType {
+    case failure = "ER_TEST_REMINDER_ALARM_FAILURE"
+}
+
 private final class ReminderAlarmApplicationStub: ReminderAlarmApplicationProviding {
     var applicationState: UIApplication.State
 
@@ -597,7 +601,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
             return XCTFail("Expected fetch call to be captured")
         }
 
-        let error = HoundError(name: "Failure", description: "Fetch failed", onTap: nil)
+        let error = HoundError(code: ReminderAlarmManagerTestError.failure, description: "Fetch failed", onTap: nil)
         fetchCall.completion(nil, .failureResponse, error)
 
         XCTAssertTrue(delegate.added.isEmpty)
@@ -738,7 +742,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
 
         XCTAssertEqual(environment.requestPerformer.updateCalls.count, 1)
         if let updateCall = environment.requestPerformer.updateCalls.first {
-            updateCall.completion([], .failureResponse, HoundError(name: "Failure", description: "Update failed", onTap: nil))
+            updateCall.completion([], .failureResponse, HoundError(code: ReminderAlarmManagerTestError.failure, description: "Update failed", onTap: nil))
         }
 
         XCTAssertTrue(delegate.added.isEmpty)
@@ -802,7 +806,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
 
         XCTAssertEqual(environment.requestPerformer.deleteCalls.count, 1)
         if let deleteCall = environment.requestPerformer.deleteCalls.first {
-            deleteCall.completion(.failureResponse, HoundError(name: "Failure", description: "Delete failed", onTap: nil))
+            deleteCall.completion(.failureResponse, HoundError(code: ReminderAlarmManagerTestError.failure, description: "Delete failed", onTap: nil))
         }
 
         XCTAssertTrue(delegate.added.isEmpty)
@@ -876,7 +880,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
 
         XCTAssertEqual(environment.requestPerformer.updateCalls.count, 1)
         if let updateCall = environment.requestPerformer.updateCalls.first {
-            updateCall.completion([], .failureResponse, HoundError(name: "Failure", description: "Update failed", onTap: nil))
+            updateCall.completion([], .failureResponse, HoundError(code: ReminderAlarmManagerTestError.failure, description: "Update failed", onTap: nil))
         }
 
         XCTAssertTrue(delegate.added.isEmpty)
@@ -978,7 +982,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
 
         XCTAssertEqual(environment.requestPerformer.deleteCalls.count, 1)
         if let deleteCall = environment.requestPerformer.deleteCalls.first {
-            deleteCall.completion(.failureResponse, HoundError(name: "Failure", description: "Delete failed", onTap: nil))
+            deleteCall.completion(.failureResponse, HoundError(code: ReminderAlarmManagerTestError.failure, description: "Delete failed", onTap: nil))
         }
 
         XCTAssertTrue(delegate.added.isEmpty)
@@ -1009,7 +1013,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
 
         XCTAssertEqual(environment.requestPerformer.updateCalls.count, 1)
         if let updateCall = environment.requestPerformer.updateCalls.first {
-            updateCall.completion([], .failureResponse, HoundError(name: "Failure", description: "Update failed", onTap: nil))
+            updateCall.completion([], .failureResponse, HoundError(code: ReminderAlarmManagerTestError.failure, description: "Update failed", onTap: nil))
         }
 
         XCTAssertTrue(delegate.added.isEmpty)

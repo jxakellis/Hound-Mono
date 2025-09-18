@@ -8,20 +8,25 @@
 
 import UIKit
 
-private protocol ServerErrorType: CaseIterable, RawRepresentable where RawValue == String {
+private protocol ServerErrorType: CaseIterable, RawRepresentable, HoundErrorType where RawValue == String {
     func error(requestId: Int) -> HoundServerError
 }
 
 public enum ErrorConstant {
-    private static let serverErrorLookup: [String: (Int) -> HoundServerError] = {
-        let categories: [[any ServerErrorType]] = [
-            GeneralResponseError.allCases,
-            PermissionResponseError.allCases,
-            UserResponseError.allCases,
-            FamilyResponseError.allCases
+    // TODO FIX
+    private static let errorLookup: [String: (Int) -> HoundError] = {
+        let categories: [[any HoundErrorType]] = [
+            APIGeneralRequest.allCases,
+            APIFamilyRequest.allCases,
+            APIGeneralResponse.allCases,
+            APIGeneralResponse.Failure.allCases,
+            APIGeneralResponse.NoResponse.allCases,
+            APIPermissionResponse.allCases,
+            APIUserResponse.allCases,
+            APIFamilyReponse.allCases
         ]
 
-        var lookup: [String: (Int) -> HoundServerError] = [:]
+        var lookup: [String: (Int) -> HoundError] = [:]
         categories.flatMap { $0 }.forEach { error in
             lookup[error.rawValue] = { requestId in
                 error.error(requestId: requestId)
@@ -30,8 +35,8 @@ public enum ErrorConstant {
         return lookup
     }()
 
-    static func serverError(errorCode: String, requestId: Int) -> HoundServerError? {
-        serverErrorLookup[errorCode]?(requestId)
+    static func error(errorCode: String, requestId: Int?) -> HoundError? {
+        errorLookup[errorCode]?(requestId)
     }
 
     // MARK: - Text Constants
@@ -45,22 +50,22 @@ public enum ErrorConstant {
     // MARK: - Helpers
 
     private static func makeError(
-        name: String,
+        code: any HoundErrorType,
         description: String,
         onTap: (() -> Void)? = nil
     ) -> HoundError {
-        HoundError(name: name, description: description, onTap: onTap)
+        HoundError(code: code, description: description, onTap: onTap)
     }
 
     private static func makeServerError(
-        name: String,
+        code: any HoundErrorType,
         description: String,
         requestId: Int,
         onTap: (() -> Void)? = nil,
         canAlert: Bool = true
     ) -> HoundServerError {
         HoundServerError(
-            name: name,
+            code: code,
             description: description,
             onTap: onTap,
             canAlert: canAlert,
@@ -80,134 +85,141 @@ public enum ErrorConstant {
 
     // MARK: - API Request
 
-    enum GeneralRequestError {
-        static func noInternetConnection() -> HoundError {
-            makeError(
-                name: "GeneralRequestError.noInternetConnection",
-                description: "Your device doesn't appear to be connected to the internet. \(Constant.Error.verifyInternetConnection)"
-            )
+    enum APIGeneralRequest: String, CaseIterable, HoundErrorType {
+        case noInternetConnection = "ER_GENERAL_REQUEST_NO_INTERNET_CONNECTION"
+
+        func error() -> HoundError {
+            switch self {
+            case .noInternetConnection:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Your device doesn't appear to be connected to the internet. \(Constant.Error.verifyInternetConnection)"
+                )
+            }
         }
     }
 
-    enum FamilyRequestError {
-        static func familyCodeBlank() -> HoundError {
-            makeError(
-                name: "FamilyRequestError.familyCodeBlank",
-                description: "Your family code is blank! \(Constant.Error.enterValidCode)"
-            )
-        }
+    enum APIFamilyRequest: String, CaseIterable, HoundErrorType {
+        case familyCodeBlank = "ER_FAMILY_REQUEST_FAMILY_CODE_BLANK"
+        case familyCodeInvalid = "ER_FAMILY_REQUEST_FAMILY_CODE_INVALID"
 
-        static func familyCodeInvalid() -> HoundError {
-            makeError(
-                name: "FamilyRequestError.familyCodeInvalid",
-                description: "Your family code's format is invalid! \(Constant.Error.enterValidCode)"
-            )
+        func error() -> HoundError {
+            switch self {
+            case .familyCodeBlank:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Your family code is blank! \(Constant.Error.enterValidCode)"
+                )
+            case .familyCodeInvalid:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Your family code's format is invalid! \(Constant.Error.enterValidCode)"
+                )
+            }
         }
     }
 
     // MARK: - API Response
 
-    enum GeneralResponseError: String, CaseIterable, ServerErrorType {
+    enum APIGeneralResponse: String, CaseIterable, ServerErrorType {
         /// The app version that the user is using is out dated
         case appVersionOutdated = "ER_GENERAL_APP_VERSION_OUTDATED"
         case appleServerFailed = "ER_GENERAL_APPLE_SERVER_FAILED"
         case rateLimitExceeded = "ER_RATE_LIMIT_EXCEEDED"
-        
-        // TODO remove all "name" make every single thing some sort of "ER_xxx" message
 
         func error(requestId: Int) -> HoundServerError {
             switch self {
             case .appVersionOutdated:
                 return makeServerError(
-                    name: "GeneralResponseError.appVersionOutdated",
+                    code: self,
                     description: "It looks like you're using an outdated version of Hound. Update now for the latest features and improvements!",
                     requestId: requestId
                 )
             case .appleServerFailed:
                 return makeServerError(
-                    name: "GeneralResponseError.appleServerFailed",
+                    code: self,
                     description: "Hound couldn't reach Apple's iTunes server. \(Constant.Error.restartHoundAndRetry)",
                     requestId: requestId
                 )
             case .rateLimitExceeded:
                 return makeServerError(
-                    name: "GeneralResponseError.rateLimitExceeded",
+                    code: self,
                     description: "You have exceeded Hound's rate limit. Please wait 10 seconds before retrying your request",
                     requestId: requestId
                 )
             }
         }
 
-        /// GET: != 200...299, e.g. 400, 404, 500
-        static func getFailureResponse(requestId: Int) -> HoundServerError {
-            makeServerError(
-                name: "GeneralResponseError.getFailureResponse",
-                description: "We had trouble getting your data from Hound's server. \(Constant.Error.restartHoundAndRetry)",
-                requestId: requestId
-            )
+        enum Failure: String, CaseIterable, ServerErrorType {
+            case getFailureResponse = "ER_GENERAL_RESPONSE_GET_FAILURE"
+            case postFailureResponse = "ER_GENERAL_RESPONSE_POST_FAILURE"
+            case putFailureResponse = "ER_GENERAL_RESPONSE_PUT_FAILURE"
+            case deleteFailureResponse = "ER_GENERAL_RESPONSE_DELETE_FAILURE"
+            
+            func error(requestId: Int) -> HoundServerError {
+                switch self {
+                case .getFailureResponse:
+                    return makeServerError(
+                        code: Failure.getFailureResponse,
+                        description: "We had trouble getting your data from Hound's server. \(Constant.Error.restartHoundAndRetry)",
+                        requestId: requestId
+                    )
+                case .postFailureResponse:
+                    return makeServerError(
+                        code: Failure.postFailureResponse,
+                        description: "Hound couldn't save your data. \(Constant.Error.restartHoundAndRetry)",
+                        requestId: requestId
+                    )
+                case .putFailureResponse:
+                    return makeServerError(
+                        code: Failure.putFailureResponse,
+                        description: "Hound couldn't update your data. \(Constant.Error.restartHoundAndRetry)",
+                        requestId: requestId
+                    )
+                case  .deleteFailureResponse:
+                    return makeServerError(
+                        code: Failure.deleteFailureResponse,
+                        description: "Hound couldn't delete your data. \(Constant.Error.restartHoundAndRetry)",
+                        requestId: requestId
+                    )
+                }
+            }
         }
 
-        /// GET: Request couldn't be constructed, request wasn't sent, request didn't go through, server was down, response was lost, or some other error
-        static func getNoResponse() -> HoundError {
-            makeError(
-                name: "GeneralResponseError.getNoResponse",
-                description: "We couldn't reach Hound's server to fetch your data. \(Constant.Error.verifyInternetConnection)"
-            )
-        }
-
-        /// CREATE/POST:  != 200...299, e.g. 400, 404, 500
-        static func postFailureResponse(requestId: Int) -> HoundServerError {
-            makeServerError(
-                name: "GeneralResponseError.postFailureResponse",
-                description: "Hound couldn't save your data. \(Constant.Error.restartHoundAndRetry)",
-                requestId: requestId
-            )
-        }
-
-        /// CREATE/POST: Request couldn't be constructed, request wasn't sent, request didn't go through, server was down, response was lost, or some other error
-        static func postNoResponse() -> HoundError {
-            makeError(
-                name: "GeneralResponseError.postNoResponse",
-                description: "We couldn't reach Hound's server to save your data. \(Constant.Error.verifyInternetConnection)"
-            )
-        }
-
-        /// UPDATE/PUT:  != 200...299, e.g. 400, 404, 500
-        static func putFailureResponse(requestId: Int) -> HoundServerError {
-            makeServerError(
-                name: "GeneralResponseError.putFailureResponse",
-                description: "Hound couldn't update your data. \(Constant.Error.restartHoundAndRetry)",
-                requestId: requestId
-            )
-        }
-
-        /// UPDATE/PUT: Request couldn't be constructed, request wasn't sent, request didn't go through, server was down, response was lost, or some other error
-        static func putNoResponse() -> HoundError {
-            makeError(
-                name: "GeneralResponseError.putNoResponse",
-                description: "We couldn't reach Hound's server to update your data. \(Constant.Error.verifyInternetConnection)"
-            )
-        }
-
-        /// DELETE:  != 200...299, e.g. 400, 404, 500
-        static func deleteFailureResponse(requestId: Int) -> HoundServerError {
-            makeServerError(
-                name: "GeneralResponseError.deleteFailureResponse",
-                description: "Hound couldn't delete your data. \(Constant.Error.restartHoundAndRetry)",
-                requestId: requestId
-            )
-        }
-
-        /// DELETE: Request couldn't be constructed, request wasn't sent, request didn't go through, server was down, response was lost, or some other error
-        static func deleteNoResponse() -> HoundError {
-            makeError(
-                name: "GeneralResponseError.deleteNoResponse",
-                description: "We couldn't reach Hound's server to delete your data. \(Constant.Error.verifyInternetConnection)"
-            )
+        enum NoResponse: String, CaseIterable, HoundErrorType {
+            case getNoResponse = "ER_GENERAL_RESPONSE_GET_NO_RESPONSE"
+            case postNoResponse = "ER_GENERAL_RESPONSE_POST_NO_RESPONSE"
+            case putNoResponse = "ER_GENERAL_RESPONSE_PUT_NO_RESPONSE"
+            case deleteNoResponse = "ER_GENERAL_RESPONSE_DELETE_NO_RESPONSE"
+            
+            func error() -> HoundError {
+                switch self {
+                case .getNoResponse:
+                    return makeError(
+                        code: NoResponse.getNoResponse,
+                        description: "We couldn't reach Hound's server to fetch your data. \(Constant.Error.verifyInternetConnection)"
+                    )
+                case .postNoResponse:
+                    return makeError(
+                        code: NoResponse.postNoResponse,
+                        description: "We couldn't reach Hound's server to save your data. \(Constant.Error.verifyInternetConnection)"
+                    )
+                case .putNoResponse:
+                    return makeError(
+                        code: NoResponse.putNoResponse,
+                        description: "We couldn't reach Hound's server to update your data. \(Constant.Error.verifyInternetConnection)"
+                    )
+                case  .deleteNoResponse:
+                    return makeError(
+                        code: NoResponse.deleteNoResponse,
+                        description: "We couldn't reach Hound's server to delete your data. \(Constant.Error.verifyInternetConnection)"
+                    )
+                }
+            }
         }
     }
 
-    enum PermissionResponseError: String, CaseIterable, ServerErrorType {
+    enum APIPermissionResponse: String, CaseIterable, ServerErrorType {
         case noUser = "ER_PERMISSION_NO_USER"
         case noFamily = "ER_PERMISSION_NO_FAMILY"
         case noDog = "ER_PERMISSION_NO_DOG"
@@ -223,61 +235,61 @@ public enum ErrorConstant {
             switch self {
             case .noUser:
                 return makeServerError(
-                    name: "PermissionResponseError.noUser",
+                    code: self,
                     description: "That user doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
                     requestId: requestId
                 )
             case .noFamily:
                 return makeServerError(
-                    name: "PermissionResponseError.noFamily",
+                    code: self,
                     description: "That family doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
                     requestId: requestId
                 )
             case .noDog:
                 return makeServerError(
-                    name: "PermissionResponseError.noDog",
+                    code: self,
                     description: "That dog doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
                     requestId: requestId
                 )
             case .noLog:
                 return makeServerError(
-                    name: "PermissionResponseError.noLog",
+                    code: self,
                     description: "That log doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
                     requestId: requestId
                 )
             case .noReminder:
                 return makeServerError(
-                    name: "PermissionResponseError.noReminder",
+                    code: self,
                     description: "That reminder doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
                     requestId: requestId
                 )
             case .noTrigger:
                 return makeServerError(
-                    name: "PermissionResponseError.noTrigger",
+                    code: self,
                     description: "That trigger doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
                     requestId: requestId
                 )
             case .invalidFamily:
                 return makeServerError(
-                    name: "PermissionResponseError.invalidFamily",
+                    code: self,
                     description: "Only the family head can do this. Ask them to finish it. \(Constant.Error.contactHoundSupport)",
                     requestId: requestId
                 )
             case .invalidSession:
                 return makeServerError(
-                    name: "PermissionResponseError.invalidSession",
+                    code: self,
                     description: "Your session is invalid. Sign out and back in to keep using Hound",
                     requestId: requestId
                 )
             case .invalidSignInMethod:
                 return makeServerError(
-                    name: "PermissionResponseError.invalidSignInMethod",
+                    code: self,
                     description: "Your sign-in method is no longer valid. Sign in again to continue using Hound",
                     requestId: requestId
                 )
             case .tokenExpired:
                 return makeServerError(
-                    name: "PermissionResponseError.tokenExpired",
+                    code: self,
                     description: "Your authentication token expired. Refreshing…",
                     requestId: requestId,
                     canAlert: false
@@ -286,14 +298,14 @@ public enum ErrorConstant {
         }
     }
 
-    enum UserResponseError: String, CaseIterable, ServerErrorType {
+    enum APIUserResponse: String, CaseIterable, ServerErrorType {
         case emailInUse = "ER_USER_EMAIL_IN_USE"
 
         func error(requestId: Int) -> HoundServerError {
             switch self {
             case .emailInUse:
                 return makeServerError(
-                    name: "UserResponseError.emailInUse",
+                    code: self,
                     description: "That email is already associated with another account. Please sign in or use a different email",
                     requestId: requestId
                 )
@@ -301,7 +313,7 @@ public enum ErrorConstant {
         }
     }
 
-    enum FamilyResponseError: String, CaseIterable, ServerErrorType {
+    enum APIFamilyReponse: String, CaseIterable, ServerErrorType {
         // MARK: Limit
         case limitFamilyMemberTooLow = "ER_FAMILY_LIMIT_FAMILY_MEMBER_TOO_LOW"
         case limitDogTooLow = "ER_FAMILY_LIMIT_DOG_TOO_LOW"
@@ -330,7 +342,7 @@ public enum ErrorConstant {
             switch self {
             case .limitFamilyMemberTooLow:
                 return makeServerError(
-                    name: "FamilyResponseError.limitFamilyMemberTooLow",
+                    code: self,
                     // DON'T MAKE THIS MESSAGE DYNAMIC. User is attempting to join a family but failed, therefore familyActiveSubscription will be inaccurate as user currently has no family.
                     description: "This family has reached its member limit. Ask the family head to upgrade before joining",
                     requestId: requestId
@@ -338,28 +350,28 @@ public enum ErrorConstant {
             case .limitDogTooLow:
                 let dogLimitSpelledOut = spelledOut(Dog.Default.maximumNumberOfDogs)
                 return makeServerError(
-                    name: "FamilyResponseError.limitDogTooLow",
+                    code: self,
                     description: "Your family can only have \(dogLimitSpelledOut) dog\(Dog.Default.maximumNumberOfDogs == 1 ? "" : "s"). Remove one before adding another",
                     requestId: requestId
                 )
             case .limitLogTooLow:
                 let logLimitSpelledOut = spelledOut(Dog.Default.maximumNumberOfLogs)
                 return makeServerError(
-                    name: "FamilyResponseError.limitLogTooLow",
+                    code: self,
                     description: "Your dog can only have \(logLimitSpelledOut) log\(Dog.Default.maximumNumberOfLogs == 1 ? "" : "s"). Remove one before adding another",
                     requestId: requestId
                 )
             case .limitReminderTooLow:
                 let reminderLimitSpelledOut = spelledOut(Dog.Default.maximumNumberOfReminders)
                 return makeServerError(
-                    name: "FamilyResponseError.limitReminderTooLow",
+                    code: self,
                     description: "Your dog can only have \(reminderLimitSpelledOut) reminder\(Dog.Default.maximumNumberOfReminders == 1 ? "" : "s"). Remove one before adding another",
                     requestId: requestId
                 )
             case .limitTriggerTooLow:
                 let triggerLimitSpelledOut = spelledOut(Dog.Default.maximumNumberOfTriggers)
                 return makeServerError(
-                    name: "FamilyResponseError.limitTriggerTooLow",
+                    code: self,
                     description: "Your dog can only have \(triggerLimitSpelledOut) trigger\(Dog.Default.maximumNumberOfTriggers == 1 ? "" : "s"). Remove one before adding another",
                     requestId: requestId
                 )
@@ -377,55 +389,55 @@ public enum ErrorConstant {
                 }
                 description.append("upgrade your subscription")
                 return makeServerError(
-                    name: "FamilyResponseError.limitFamilyMemberExceeded",
+                    code: self,
                     description: description,
                     requestId: requestId
                 )
             case .deletedDog:
                 return makeServerError(
-                    name: "FamilyResponseError.deletedDog",
+                    code: self,
                     description: "That dog was deleted. Refreshing your data...",
                     requestId: requestId
                 )
             case .deletedLog:
                 return makeServerError(
-                    name: "FamilyResponseError.deletedLog",
+                    code: self,
                     description: "That log was deleted. Refreshing your data...",
                     requestId: requestId
                 )
             case .deletedReminder:
                 return makeServerError(
-                    name: "FamilyResponseError.deletedReminder",
+                    code: self,
                     description: "That reminder was deleted. Refreshing your data...",
                     requestId: requestId
                 )
             case .deletedTrigger:
                 return makeServerError(
-                    name: "FamilyResponseError.deletedTrigger",
+                    code: self,
                     description: "That trigger was deleted. Refreshing your data...",
                     requestId: requestId
                 )
             case .joinFamilyCodeInvalid:
                 return makeServerError(
-                    name: "FamilyResponseError.joinFamilyCodeInvalid",
+                    code: self,
                     description: "The family code you input isn't linked to any family. \(Constant.Error.enterValidCode)",
                     requestId: requestId
                 )
             case .joinFamilyLocked:
                 return makeServerError(
-                    name: "FamilyResponseError.joinFamilyLocked",
+                    code: self,
                     description: "The family you're trying to join is locked. Ask a member to unlock it and try again",
                     requestId: requestId
                 )
             case .joinInFamilyAlready:
                 return makeServerError(
-                    name: "FamilyResponseError.joinInFamilyAlready",
+                    code: self,
                     description: "You're already in a family. Leave it before joining another. \(Constant.Error.contactHoundSupport)",
                     requestId: requestId
                 )
             case .leaveSubscriptionActive:
                 return makeServerError(
-                    name: "FamilyResponseError.leaveSubscriptionActive",
+                    code: self,
                     description: "You can't delete this family while a subscription is active. Tap this banner to cancel it. \(Constant.Error.contactHoundSupport)",
                     requestId: requestId,
                     onTap: {
@@ -439,13 +451,13 @@ public enum ErrorConstant {
                 }
                 description.append("\(Constant.Error.contactHoundSupport)")
                 return makeServerError(
-                    name: "FamilyResponseError.leaveStillFamilyMembers",
+                    code: self,
                     description: description,
                     requestId: requestId
                 )
             case .subscriptionDifferentAccount:
                 return makeServerError(
-                    name: "FamilyResponseError.subscriptionDifferentAccount",
+                    code: self,
                     description: "We couldn't restore your purchases because this Apple ID's subscription is tied to another Hound account or family",
                     requestId: requestId
                 )
@@ -455,114 +467,99 @@ public enum ErrorConstant {
 
     // MARK: - Class
 
-    enum InAppPurchaseError {
-        // MARK: Product Request Of Available In-App Purchases
-
-        static func productRequestInProgress() -> HoundError {
-            makeError(
-                name: "InAppPurchaseError.productRequestInProgress",
-                description: "An in-app purchase product request is already in progress. Wait for it to finish before trying again. \(Constant.Error.restartHoundAndRetry)"
-            )
-        }
-
+    enum InAppPurchaseError: String, CaseIterable, HoundErrorType {
+        case productRequestInProgress = "ER_IAP_PRODUCT_REQUEST_IN_PROGRESS"
         /// The app cannot request App Store about available IAP products for some reason.
-        static func productRequestFailed() -> HoundError {
-            makeError(
-                name: "InAppPurchaseError.productRequestFailed",
-                description: "Your in-app purchase product request failed. \(Constant.Error.restartHoundAndRetry)"
-            )
-        }
-
+        case productRequestFailed = "ER_IAP_PRODUCT_REQUEST_FAILED"
         /// No in-app purchase products were returned by the App Store because none was found.
-        static func productRequestNotFound() -> HoundError {
-            makeError(
-                name: "InAppPurchaseError.productRequestNotFound",
-                description: "No in-app purchase products were found. \(Constant.Error.restartHoundAndRetry)"
-            )
-        }
-
-        // MARK: User Attempting To Make An In-App Purchase
-
+        case productRequestNotFound = "ER_IAP_PRODUCT_REQUEST_NOT_FOUND"
         /// User can't make any in-app purchase because SKPaymentQueue.canMakePayment() == false
-        static func purchaseRestricted() -> HoundError {
-            makeError(
-                name: "InAppPurchaseError.purchaseRestricted",
-                description: "This device is restricted from the App Store and can't make purchases. Remove the restriction before trying again"
-            )
-        }
-
+        case purchaseRestricted = "ER_IAP_PURCHASE_RESTRICTED"
         /// User can't make any in-app purchase because they are not the family head
-        static func purchasePermission() -> HoundError {
-            makeError(
-                name: "InAppPurchaseError.purchasePermission",
-                description: "Only the family head can do this. Ask them to complete the action. \(Constant.Error.contactHoundSupport)"
-            )
-        }
-
+        case purchasePermission = "ER_IAP_PURCHASE_PERMISSION_DENIED"
         /// There is a in-app purchases in progress, so a new one cannot be initiated currentProductPurchase != nil || productPurchaseCompletionHandler != nil
-        static func purchaseInProgress() -> HoundError {
-            makeError(
-                name: "InAppPurchaseError.purchaseInProgress",
-                description: "An in-app purchase is already in progress. Wait for it to finish. \(Constant.Error.restartHoundAndRetry)"
-            )
-        }
-
+        case purchaseInProgress = "ER_IAP_PURCHASE_IN_PROGRESS"
         /// Deferred. Most likely due to pending parent approval from Ask to Buy
-        static func purchaseDeferred() -> HoundError {
-            makeError(
-                name: "InAppPurchaseError.purchaseDeferred",
-                description: "Your purchase is waiting on parent approval. Have them approve it within 24 hours to complete it"
-            )
-        }
-
+        case purchaseDeferred = "ER_IAP_PURCHASE_DEFERRED"
         /// The in app purchase failed and was not completed
-        static func purchaseFailed() -> HoundError {
-            makeError(
-                name: "InAppPurchaseError.purchaseFailed",
-                description: "Your in-app purchase failed. \(Constant.Error.restartHoundAndRetry)"
-            )
-        }
-
+        case purchaseFailed = "ER_IAP_PURCHASE_FAILED"
         /// Unknown error
-        static func purchaseUnknown() -> HoundError {
-            makeError(
-                name: "InAppPurchaseError.purchaseUnknown",
-                description: "Your in-app purchase hit an unknown error. \(Constant.Error.restartHoundAndRetry)"
-            )
-        }
-
-        // MARK: User Attempting To Restore An In-App Purchase
-
+        case purchaseUnknown = "ER_IAP_PURCHASE_UNKNOWN"
         /// User can't make any in-app purchase restoration because they are not the family head
-        static func restorePermission() -> HoundError {
-            makeError(
-                name: "InAppPurchaseError.restorePermission",
-                description: "Only the family head can do this. Ask them to finish it. \(Constant.Error.contactHoundSupport)"
-            )
-        }
-
+        case restorePermission = "ER_IAP_RESTORE_PERMISSION_DENIED"
         /// There is a in-app purchases restoration in progress, so a new one cannot be initiated
-        static func restoreInProgress() -> HoundError {
-            makeError(
-                name: "InAppPurchaseError.restoreInProgress",
-                description: "An in-app purchase restoration is already in progress. Wait for it to finish. \(Constant.Error.restartHoundAndRetry)"
-            )
-        }
+        case restoreInProgress = "ER_IAP_RESTORE_IN_PROGRESS"
+        case restoreFailed = "ER_IAP_RESTORE_FAILED"
+        case backgroundPurchaseInProgress = "ER_IAP_BACKGROUND_PURCHASE_IN_PROGRESS"
 
-        static func restoreFailed() -> HoundError {
-            makeError(
-                name: "InAppPurchaseError.restoreFailed",
-                description: "Your in-app purchase restoration failed. \(Constant.Error.restartHoundAndRetry)"
-            )
-        }
-
-        // MARK: System Is Processing Transaction In The Background
-
-        static func backgroundPurchaseInProgress() -> HoundError {
-            makeError(
-                name: "InAppPurchaseError.backgroundPurchaseInProgress",
-                description: "A transaction is processing in the background, likely a subscription renewal. Please wait. \(Constant.Error.restartHoundAndRetry)"
-            )
+        func error() -> HoundError {
+            switch self {
+            case .productRequestInProgress:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "An in-app purchase product request is already in progress. Wait for it to finish before trying again. \(Constant.Error.restartHoundAndRetry)"
+                )
+            case .productRequestFailed:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Your in-app purchase product request failed. \(Constant.Error.restartHoundAndRetry)"
+                )
+            case .productRequestNotFound:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "No in-app purchase products were found. \(Constant.Error.restartHoundAndRetry)"
+                )
+            case .purchaseRestricted:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "This device is restricted from the App Store and can't make purchases. Remove the restriction before trying again"
+                )
+            case .purchasePermission:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Only the family head can do this. Ask them to complete the action. \(Constant.Error.contactHoundSupport)"
+                )
+            case .purchaseInProgress:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "An in-app purchase is already in progress. Wait for it to finish. \(Constant.Error.restartHoundAndRetry)"
+                )
+            case .purchaseDeferred:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Your purchase is waiting on parent approval. Have them approve it within 24 hours to complete it"
+                )
+            case .purchaseFailed:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Your in-app purchase failed. \(Constant.Error.restartHoundAndRetry)"
+                )
+            case .purchaseUnknown:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Your in-app purchase hit an unknown error. \(Constant.Error.restartHoundAndRetry)"
+                )
+            case .restorePermission:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Only the family head can do this. Ask them to finish it. \(Constant.Error.contactHoundSupport)"
+                )
+            case .restoreInProgress:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "An in-app purchase restoration is already in progress. Wait for it to finish. \(Constant.Error.restartHoundAndRetry)"
+                )
+            case .restoreFailed:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Your in-app purchase restoration failed. \(Constant.Error.restartHoundAndRetry)"
+                )
+            case .backgroundPurchaseInProgress:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "A transaction is processing in the background, likely a subscription renewal. Please wait. \(Constant.Error.restartHoundAndRetry)"
+                )
+            }
         }
     }
 
@@ -598,35 +595,43 @@ public enum ErrorConstant {
         static let fixedTimeTypeAmountInvalid = "Choose a valid amount of fixed time"
     }
 
-    enum SignInWithAppleError {
-        static func canceled() -> HoundError {
-            makeError(
-                name: "SignInWithAppleError.canceled",
-                description: "The 'Sign In With Apple' page was canceled early. \(Constant.Error.restartHoundAndRetry)"
-            )
-        }
+    enum SignInWithAppleError: String, CaseIterable, HoundErrorType {
+        case canceled = "ER_SIGN_IN_WITH_APPLE_CANCELED"
+        case notSignedIn = "ER_SIGN_IN_WITH_APPLE_NOT_SIGNED_IN"
+        case other = "ER_SIGN_IN_WITH_APPLE_OTHER"
 
-        static func notSignedIn() -> HoundError {
-            makeError(
-                name: "SignInWithAppleError.notSignedIn",
-                description: "The 'Sign In With Apple' page failed because you're not signed in. Create an Apple ID with two-factor authentication and try again"
-            )
-        }
-
-        static func other() -> HoundError {
-            makeError(
-                name: "SignInWithAppleError.other",
-                description: "The 'Sign In With Apple' page failed. Make sure you have an Apple ID with two-factor authentication and try again"
-            )
+        func error() -> HoundError {
+            switch self {
+            case .canceled:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "The 'Sign In With Apple' page was canceled early. \(Constant.Error.restartHoundAndRetry)"
+                )
+            case .notSignedIn:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "The 'Sign In With Apple' page failed because you're not signed in. Create an Apple ID with two-factor authentication and try again"
+                )
+            case .other:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "The 'Sign In With Apple' page failed. Make sure you have an Apple ID with two-factor authentication and try again"
+                )
+            }
         }
     }
 
-    enum UnknownError {
-        static func unknown() -> HoundError {
-            makeError(
-                name: "UnknownError.unknown",
-                description: "Hound ran into an unknown error. \(Constant.Error.contactHoundSupport)"
-            )
+    enum UnknownError: String, CaseIterable, HoundErrorType {
+        case unknown = "ER_UNKNOWN_GENERAL"
+
+        func error() -> HoundError {
+            switch self {
+            case .unknown:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Hound ran into an unknown error. \(Constant.Error.contactHoundSupport)"
+                )
+            }
         }
     }
 
@@ -634,26 +639,29 @@ public enum ErrorConstant {
         static let weekdaysInvalid = "Choose at least one day of week"
     }
 
-    enum ExportError {
-        static func shareHound() -> HoundError {
-            makeError(
-                name: "ExportError.shareHound",
-                description: "Unable to present menu to share Hound"
-            )
-        }
+    enum ExportError: String, CaseIterable, HoundErrorType {
+        case shareHound = "ER_EXPORT_SHARE_HOUND"
+        case shareFamilyCode = "ER_EXPORT_SHARE_FAMILY_CODE"
+        case exportLogs = "ER_EXPORT_LOGS"
 
-        static func shareFamilyCode() -> HoundError {
-            makeError(
-                name: "ExportError.shareHound",
-                description: "Unable to present menu to share family code"
-            )
-        }
-
-        static func exportLogs() -> HoundError {
-            makeError(
-                name: "ExportError.shareHound",
-                description: "Unable to display the export logs menu"
-            )
+        func error() -> HoundError {
+            switch self {
+            case .shareHound:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Unable to present menu to share Hound"
+                )
+            case .shareFamilyCode:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Unable to present menu to share family code"
+                )
+            case .exportLogs:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "Unable to display the export logs menu"
+                )
+            }
         }
     }
 }

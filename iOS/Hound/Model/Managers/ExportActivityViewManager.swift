@@ -32,7 +32,7 @@ final class ExportActivityViewManager: HoundManagerProtocol {
 
     private func shareFamilyCode(familyCode: String) {
         guard let globalPresenter = PresentationManager.globalPresenter else {
-            Constant.Error.ExportError.shareFamilyCode().alert()
+            Constant.Error.ExportError.shareFamilyCode.error().alert()
             return
         }
 
@@ -62,7 +62,7 @@ final class ExportActivityViewManager: HoundManagerProtocol {
 
     private func shareLog(dogNames: [String], log: Log) {
         guard let globalPresenter = PresentationManager.globalPresenter else {
-            Constant.Error.ExportError.exportLogs().alert()
+            Constant.Error.ExportError.exportLogs.error().alert()
             return
         }
 
@@ -124,7 +124,7 @@ final class ExportActivityViewManager: HoundManagerProtocol {
 
         guard let globalPresenter = PresentationManager.globalPresenter else {
             PresentationManager.endFetchingInformationIndicator {
-                Constant.Error.ExportError.exportLogs().alert()
+                Constant.Error.ExportError.exportLogs.error().alert()
             }
             return
         }
@@ -132,7 +132,7 @@ final class ExportActivityViewManager: HoundManagerProtocol {
         // Attempt to get a url to the user's document directory
         guard let documentsDirectoryURL = try? FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true) else {
             PresentationManager.endFetchingInformationIndicator {
-                Constant.Error.ExportError.exportLogs().alert()
+                Constant.Error.ExportError.exportLogs.error().alert()
             }
             return
         }
@@ -216,7 +216,7 @@ final class ExportActivityViewManager: HoundManagerProtocol {
 
         guard (try? logsString.write(to: houndExportedLogsURL, atomically: true, encoding: .utf8)) != nil else {
             PresentationManager.endFetchingInformationIndicator {
-                Constant.Error.ExportError.exportLogs().alert()
+                Constant.Error.ExportError.exportLogs.error().alert()
             }
             return
         }

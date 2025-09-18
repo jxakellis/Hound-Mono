@@ -221,7 +221,7 @@ enum RequestUtils {
                 HoundLogger.apiResponse.debug(
                     "No Internet Connection for \(originalRequest.url?.description ?? Constant.Visual.Text.unknownText); Providing .noResponse w/o Performing API Call"
                 )
-                let houndError = Constant.Error.GeneralRequestError.noInternetConnection()
+                let houndError = Constant.Error.APIGeneralRequest.noInternetConnection.error()
                 if errorAlert == .automaticallyAlertForAll {
                     houndError.alert()
                 }
@@ -237,7 +237,7 @@ enum RequestUtils {
                 HoundLogger.apiResponse.debug(
                     "Offline Mode Manager Sync in Progress for \(originalRequest.url?.description ?? Constant.Visual.Text.unknownText); Providing .noResponse w/o Performing API Call"
                 )
-                let houndError = Constant.Error.GeneralRequestError.noInternetConnection()
+                let houndError = Constant.Error.APIGeneralRequest.noInternetConnection.error()
                 if errorAlert == .automaticallyAlertForAll {
                     houndError.alert()
                 }
@@ -273,7 +273,7 @@ enum RequestUtils {
                 AuthManager.applyAuthentication(to: originalRequest) { authedRequest, authError in
                     guard var req = authedRequest else {
                         DispatchQueue.main.async {
-                            let houndError = authError ?? Constant.Error.PermissionResponseError.invalidSession.error(requestId: -1)
+                            let houndError = authError ?? Constant.Error.APIPermissionResponse.invalidSession.error(requestId: -1)
                             completion(ResponseResult(status: .failureResponse, envelope: nil, houndError: houndError))
                         }
                         return
@@ -351,7 +351,7 @@ enum RequestUtils {
                                 )
                             case .noInternet:
                                 DispatchQueue.main.async {
-                                    let offlineError = Constant.Error.GeneralRequestError.noInternetConnection()
+                                    let offlineError = Constant.Error.APIGeneralRequest.noInternetConnection.error()
                                     if errorAlert == .automaticallyAlertForAll { offlineError.alert() }
                                     completion(ResponseResult(status: .noResponse, envelope: nil, houndError: offlineError))
                                     OfflineModeManager.shared.startMonitoring()
@@ -391,7 +391,7 @@ enum RequestUtils {
             logFailure(request: request, envelope: envelope)
             DispatchQueue.main.async {
                 // App version hard-stop
-                if houndError.name == Constant.Error.GeneralResponseError.appVersionOutdated.error(requestId: -1).name {
+                if houndError.code == Constant.Error.APIGeneralResponse.appVersionOutdated.error(requestId: -1).code {
                     houndError.alert()
                     completion(ResponseResult(status: .failureResponse, envelope: envelope, houndError: houndError))
                     return
@@ -441,11 +441,11 @@ enum RequestUtils {
     
     private static func defaultNoResponseError(forHTTPMethod method: String?) -> HoundError {
         switch method {
-        case "PATCH": return Constant.Error.GeneralResponseError.getNoResponse()
-        case "POST": return Constant.Error.GeneralResponseError.postNoResponse()
-        case "PUT": return Constant.Error.GeneralResponseError.putNoResponse()
-        case "DELETE": return Constant.Error.GeneralResponseError.deleteNoResponse()
-        default: return Constant.Error.GeneralResponseError.getNoResponse()
+        case "PATCH": return Constant.Error.APIGeneralResponse.NoResponse.getNoResponse.error()
+        case "POST": return Constant.Error.APIGeneralResponse.NoResponse.postNoResponse.error()
+        case "PUT": return Constant.Error.APIGeneralResponse.NoResponse.putNoResponse.error()
+        case "DELETE": return Constant.Error.APIGeneralResponse.NoResponse.deleteNoResponse.error()
+        default: return Constant.Error.APIGeneralResponse.NoResponse.getNoResponse.error()
         }
     }
     
@@ -454,11 +454,11 @@ enum RequestUtils {
             return e
         }
         switch method {
-        case "PATCH": return Constant.Error.GeneralResponseError.getFailureResponse(requestId: requestId)
-        case "POST": return Constant.Error.GeneralResponseError.postFailureResponse(requestId: requestId)
-        case "PUT": return Constant.Error.GeneralResponseError.putFailureResponse(requestId: requestId)
-        case "DELETE": return Constant.Error.GeneralResponseError.deleteFailureResponse(requestId: requestId)
-        default: return Constant.Error.GeneralResponseError.getFailureResponse(requestId: requestId)
+        case "PATCH": return Constant.Error.APIGeneralResponse.Failure.getFailureResponse.error(requestId: requestId)
+        case "POST": return Constant.Error.APIGeneralResponse.Failure.postFailureResponse.error(requestId: requestId)
+        case "PUT": return Constant.Error.APIGeneralResponse.Failure.putFailureResponse.error(requestId: requestId)
+        case "DELETE": return Constant.Error.APIGeneralResponse.Failure.deleteFailureResponse.error(requestId: requestId)
+        default: return Constant.Error.APIGeneralResponse.Failure.getFailureResponse.error(requestId: requestId)
         }
     }
     
@@ -475,21 +475,21 @@ enum RequestUtils {
     }
     
     private static func autoHandleSideEffects(for houndError: HoundError) {
-        if houndError.name == Constant.Error.PermissionResponseError.noUser.error(requestId: -1).name {
+        if houndError.code == Constant.Error.APIPermissionResponse.noUser.error(requestId: -1).code {
             PersistenceManager.clearStorageToReloginToAccount()
             PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
         }
-        else if houndError.name == Constant.Error.PermissionResponseError.noFamily.error(requestId: -1).name {
+        else if houndError.code == Constant.Error.APIPermissionResponse.noFamily.error(requestId: -1).code {
             PersistenceManager.clearStorageToRejoinFamily()
             PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
         }
-        else if houndError.name == Constant.Error.FamilyResponseError.deletedDog.error(requestId: -1).name ||
-                    houndError.name == Constant.Error.FamilyResponseError.deletedLog.error(requestId: -1).name ||
-                    houndError.name == Constant.Error.FamilyResponseError.deletedReminder.error(requestId: -1).name ||
-                    houndError.name == Constant.Error.FamilyResponseError.deletedTrigger.error(requestId: -1).name {
+        else if houndError.code == Constant.Error.APIFamilyReponse.deletedDog.error(requestId: -1).code ||
+                    houndError.code == Constant.Error.APIFamilyReponse.deletedLog.error(requestId: -1).code ||
+                    houndError.code == Constant.Error.APIFamilyReponse.deletedReminder.error(requestId: -1).code ||
+                    houndError.code == Constant.Error.APIFamilyReponse.deletedTrigger.error(requestId: -1).code {
             AppRefreshManager.shared.requestDogManagerRefresh()
         }
-        else if houndError.name == Constant.Error.GeneralResponseError.rateLimitExceeded.error(requestId: -1).name {
+        else if houndError.code == Constant.Error.APIGeneralResponse.rateLimitExceeded.error(requestId: -1).code {
             RateLimitQueueManager.shared.lastDateRateLimitReceived = Date()
         }
     }

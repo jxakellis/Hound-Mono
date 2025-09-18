@@ -14,8 +14,16 @@ private enum Constant {
     static let expectationTimeout: TimeInterval = 0.1
 }
 
+private struct RequestBatcherTestError: HoundErrorType {
+    let code: String
+
+    init(_ code: String) {
+        self.code = code
+    }
+}
+
 private func makeError(name: String) -> HoundError {
-    HoundError(name: name, description: name, onTap: nil)
+    HoundError(code: RequestBatcherTestError(name), description: name, onTap: nil)
 }
 
 final class RequestBatcherTests: XCTestCase {

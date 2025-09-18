@@ -326,7 +326,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
 
     static func fetchProductsThenGetViewController(completionHandler: @escaping ((SettingsSubscriptionVC?) -> Void)) {
         guard UserInformation.isUserFamilyHead else {
-            Constant.Error.InAppPurchaseError.purchasePermission().alert()
+            Constant.Error.InAppPurchaseError.purchasePermission.error().alert()
             completionHandler(nil)
             return
         }

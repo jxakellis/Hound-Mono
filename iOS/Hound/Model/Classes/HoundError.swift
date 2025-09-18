@@ -8,11 +8,19 @@
 
 import UIKit
 
+protocol HoundErrorType {
+    var code: String { get }
+}
+
+extension HoundErrorType where Self: RawRepresentable, RawValue == String {
+    var code: String { rawValue }
+}
+
 class HoundError: Error {
     // MARK: - Properties
 
-    /// Constant name of error. When HoundErrors are accessed from the Error Constant enum, they calculated properties. That means each time a HoundError is accessed, it's description might have changed. However, it's name and type will always be the same.
-    private(set) var name: String
+    /// Constant code of error. When HoundErrors are accessed from the Error Constant enum, they calculated properties. That means each time a HoundError is accessed, it's description might have changed. However, it's code and type will always be the same.
+    private(set) var code: String
     /// Dynamic descripton of error. When HoundErrors are accessed from the Error Constant enum, they calculated properties. That means each time a HoundError is accessed, it's description might have changed. However, it's name and type will always be the same.
     private(set) var description: String
 
@@ -22,15 +30,16 @@ class HoundError: Error {
 
     // MARK: - Main
 
-    init(name: String, description: String, onTap: (() -> Void)?, canAlert: Bool = true) {
-        self.name = name
+    init(code: any HoundErrorType, description: String, onTap: (() -> Void)?, canAlert: Bool = true) {
+        let codeValue = code.code
+        self.code = codeValue
         self.description = description
         let userId = UserInformation.userId
         self.canAlert = canAlert
 
         /// If onTap isn't specified, this is the default action to take.
         let defaultOnTap: (() -> Void) = {
-            var message = "Name: \(name)\nDescription: \(description)"
+            var message = "Code: \(codeValue)\nDescription: \(description)"
             if let userId = userId {
                 message.append("\nSupport ID: \(userId)")
             }
@@ -52,21 +61,21 @@ class HoundError: Error {
 
     /// Alerts the user to this error. If the error is an appVersionOutdated error, presents a undismissable alert to update the app (bricking Hound until they update). Otherwise, presents a banner about the error
     func alert() {
-        HoundLogger.general.error("HoundError.alert(): Alerting user for error: \(description)")
+        HoundLogger.general.error("HoundError.error().alert(): Alerting user for error: \(description)")
         
         guard canAlert else {
-            HoundLogger.general.debug("HoundError.alert(): Not alerting user because canAlert is false")
+            HoundLogger.general.debug("HoundError.error().alert(): Not alerting user because canAlert is false")
             return
         }
 
-        guard name != Constant.Error.GeneralResponseError.appVersionOutdated.error(requestId: -1).name else {
+        guard code != Constant.Error.APIGeneralResponse.appVersionOutdated.error(requestId: -1).code else {
             guard PresentationManager.isViewControllerEnqueued(AppVersionOutdatedVC.self) == false else { return }
             let vc = AppVersionOutdatedVC()
             PresentationManager.enqueueViewController(vc)
             return
         }
 
-        guard name != Constant.Error.FamilyResponseError.limitFamilyMemberExceeded.error(requestId: -1).name else {
+        guard code != Constant.Error.APIFamilyReponse.limitFamilyMemberExceeded.error(requestId: -1).code else {
             guard PresentationManager.isViewControllerEnqueued(LimitExceededViewController.self) == false else { return }
             let vc = LimitExceededViewController()
             PresentationManager.enqueueViewController(vc)
@@ -87,13 +96,14 @@ final class HoundServerError: HoundError {
 
     // MARK: - Main
 
-    init(name: String, description: String, onTap: (() -> Void)?, canAlert: Bool = true, requestId: Int) {
+    init(code: any HoundErrorType, description: String, onTap: (() -> Void)?, canAlert: Bool = true, requestId: Int) {
         self.requestId = requestId
         let userId = UserInformation.userId
+        let codeValue = code.code
 
         /// If onTap isn't specified, this is the default action to take.
         let defaultOnTap: (() -> Void) = {
-            var message = "Name: \(name)\nDescription: \(description)\nRequest ID: \(requestId)"
+            var message = "Code: \(codeValue)\nDescription: \(description)\nRequest ID: \(requestId)"
             if let userId = userId {
                 message.append("\nSupport ID: \(userId)")
             }
@@ -108,6 +118,6 @@ final class HoundServerError: HoundError {
             PresentationManager.enqueueViewController(errorInformationAlertController)
         }
 
-        super.init(name: name, description: description, onTap: onTap ?? defaultOnTap, canAlert: canAlert)
+        super.init(code: code, description: description, onTap: onTap ?? defaultOnTap, canAlert: canAlert)
     }
 }

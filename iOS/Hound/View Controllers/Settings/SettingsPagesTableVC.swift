@@ -24,7 +24,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
     
     func didTouchUpInsideUpgrade() {
         guard UserInformation.isUserFamilyHead else {
-            Constant.Error.InAppPurchaseError.purchasePermission().alert()
+            Constant.Error.InAppPurchaseError.purchasePermission.error().alert()
             return
         }
         
@@ -188,7 +188,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
             PresentationManager.enqueueViewController(vc)
         case .subscription:
             guard UserInformation.isUserFamilyHead else {
-                Constant.Error.InAppPurchaseError.purchasePermission().alert()
+                Constant.Error.InAppPurchaseError.purchasePermission.error().alert()
                 return
             }
             

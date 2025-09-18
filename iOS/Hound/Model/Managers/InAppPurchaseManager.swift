@@ -83,7 +83,7 @@ final class InAppPurchaseManager: HoundManagerProtocol {
     func presentCodeRedemptionSheet() {
         // Make sure the user has the Hound permissions to perform such a request
         guard UserInformation.isUserFamilyHead else {
-            Constant.Error.InAppPurchaseError.purchasePermission().alert()
+            Constant.Error.InAppPurchaseError.purchasePermission.error().alert()
             return
         }
 
@@ -143,7 +143,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
 
         guard productsRequestCompletionHandler == nil else {
             // If another request is initated while there is currently an on going request, we want to reject that request
-            completionHandler(Constant.Error.InAppPurchaseError.productRequestInProgress())
+            completionHandler(Constant.Error.InAppPurchaseError.productRequestInProgress.error())
             return
         }
 
@@ -191,7 +191,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
             // Capture weak self to avoid retaining the manager if the request outlives it
             guard let self else { return }
             guard products.count >= 1 else {
-                self.productsRequestCompletionHandler?(Constant.Error.InAppPurchaseError.productRequestNotFound())
+                self.productsRequestCompletionHandler?(Constant.Error.InAppPurchaseError.productRequestNotFound.error())
                 self.productsRequestCompletionHandler = nil
                 return
             }
@@ -209,7 +209,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
         // return to completion handler then reset for next products request
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            self.productsRequestCompletionHandler?(Constant.Error.InAppPurchaseError.productRequestFailed())
+            self.productsRequestCompletionHandler?(Constant.Error.InAppPurchaseError.productRequestFailed.error())
             self.productsRequestCompletionHandler = nil
         }
     }
@@ -225,35 +225,35 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
     ) {
         // Make sure the user has the Hound permissions to perform such a request
         guard UserInformation.isUserFamilyHead else {
-            Constant.Error.InAppPurchaseError.purchasePermission().alert()
+            Constant.Error.InAppPurchaseError.purchasePermission.error().alert()
             completionHandler(nil)
             return
         }
 
         // Make sure that the user has the correct Apple permissions to perform such a request
         guard SKPaymentQueue.canMakePayments() else {
-            Constant.Error.InAppPurchaseError.purchaseRestricted().alert()
+            Constant.Error.InAppPurchaseError.purchaseRestricted.error().alert()
             completionHandler(nil)
             return
         }
 
         // Make sure there isn't a purchase transaction in process
         guard productPurchaseCompletionHandler == nil else {
-            Constant.Error.InAppPurchaseError.purchaseInProgress().alert()
+            Constant.Error.InAppPurchaseError.purchaseInProgress.error().alert()
             completionHandler(nil)
             return
         }
 
         // Make sure there isn't a restore request in process
         guard InternalInAppPurchaseManager.shared.productRestoreCompletionHandler == nil else {
-            Constant.Error.InAppPurchaseError.restoreInProgress().alert()
+            Constant.Error.InAppPurchaseError.restoreInProgress.error().alert()
             completionHandler(nil)
             return
         }
 
         // Make sure the system isn't doing anything async in the background
         guard backgroundPurchaseInProgress == false else {
-            Constant.Error.InAppPurchaseError.backgroundPurchaseInProgress().alert()
+            Constant.Error.InAppPurchaseError.backgroundPurchaseInProgress.error().alert()
             completionHandler(nil)
             return
         }
@@ -297,7 +297,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
             TransactionsRequest.create(errorAlert: .automaticallyAlertForNone) { responseStatus, error in
                 self.backgroundPurchaseInProgress = false
                 guard responseStatus == .successResponse else {
-                    if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount.error(requestId: -1).name {
+                    if error?.code == Constant.Error.APIFamilyReponse.subscriptionDifferentAccount.error(requestId: -1).code {
                         for completedTransaction in completedTransactionsInQueue {
                             SKPaymentQueue.default().finishTransaction(completedTransaction)
                         }
@@ -336,7 +336,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
 
             TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { responseStatus, error in
                 guard responseStatus == .successResponse else {
-                    if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount.error(requestId: -1).name {
+                    if error?.code == Constant.Error.APIFamilyReponse.subscriptionDifferentAccount.error(requestId: -1).code {
                         for restoredTransaction in restoredTransactionsInQueue {
                             SKPaymentQueue.default().finishTransaction(restoredTransaction)
                         }
@@ -386,7 +386,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                     TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { [weak self] responseStatus, error in
                         guard let self else { return }
                         guard responseStatus == .successResponse else {
-                            if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount.error(requestId: -1).name {
+                            if error?.code == Constant.Error.APIFamilyReponse.subscriptionDifferentAccount.error(requestId: -1).code {
                                 SKPaymentQueue.default().finishTransaction(transaction)
                             }
                             productPurchaseCompletionHandler(nil)
@@ -401,7 +401,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                 case .failed:
                     // A failed transaction.
                     // Check the error property to determine what happened.
-                    Constant.Error.InAppPurchaseError.purchaseFailed().alert()
+                    Constant.Error.InAppPurchaseError.purchaseFailed.error().alert()
                     productPurchaseCompletionHandler(nil)
                     self.productPurchaseCompletionHandler = nil
                     SKPaymentQueue.default().finishTransaction(transaction)
@@ -413,7 +413,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                     TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { [weak self] responseStatus, error in
                         guard let self else { return }
                         guard responseStatus == .successResponse else {
-                            if error?.name == Constant.Error.FamilyResponseError.subscriptionDifferentAccount.error(requestId: -1).name {
+                            if error?.code == Constant.Error.APIFamilyReponse.subscriptionDifferentAccount.error(requestId: -1).code {
                                 SKPaymentQueue.default().finishTransaction(transaction)
                             }
                             productPurchaseCompletionHandler(nil)
@@ -429,12 +429,12 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                     // A transaction that is in the queue, but its final status is pending external action such as Ask to Buy
                     // Update your UI to show the deferred state, and wait for another callback that indicates the final status.
 
-                    Constant.Error.InAppPurchaseError.purchaseDeferred().alert()
+                    Constant.Error.InAppPurchaseError.purchaseDeferred.error().alert()
                     productPurchaseCompletionHandler(nil)
                     self.productPurchaseCompletionHandler = nil
                 //  Don't finish transaction, it is still in a processing state
                 @unknown default:
-                    Constant.Error.InAppPurchaseError.purchaseUnknown().alert()
+                    Constant.Error.InAppPurchaseError.purchaseUnknown.error().alert()
                     productPurchaseCompletionHandler(nil)
                     self.productPurchaseCompletionHandler = nil
                     // Don't finish transaction, we can't confirm if it succeeded or failed
@@ -457,7 +457,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
     func restorePurchases(completionHandler: @escaping (Bool) -> Void) {
         // Make sure the user has the permissions to perform such a request
         guard UserInformation.isUserFamilyHead else {
-            Constant.Error.InAppPurchaseError.restorePermission().alert()
+            Constant.Error.InAppPurchaseError.restorePermission.error().alert()
             completionHandler(false)
             return
         }
@@ -466,21 +466,21 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
 
         // Make sure there isn't a restore request in process
         guard InternalInAppPurchaseManager.shared.productRestoreCompletionHandler == nil else {
-            Constant.Error.InAppPurchaseError.restoreInProgress().alert()
+            Constant.Error.InAppPurchaseError.restoreInProgress.error().alert()
             completionHandler(false)
             return
         }
 
         // Make sure there is no purchase request ongoing
         guard productPurchaseCompletionHandler == nil else {
-            Constant.Error.InAppPurchaseError.purchaseInProgress().alert()
+            Constant.Error.InAppPurchaseError.purchaseInProgress.error().alert()
             completionHandler(false)
             return
         }
 
         // Make sure the system isn't doing anything async in the background
         guard backgroundPurchaseInProgress == false else {
-            Constant.Error.InAppPurchaseError.backgroundPurchaseInProgress().alert()
+            Constant.Error.InAppPurchaseError.backgroundPurchaseInProgress.error().alert()
             completionHandler(false)
             return
         }
@@ -516,7 +516,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             if self.productRestoreCompletionHandler != nil {
-                Constant.Error.InAppPurchaseError.restoreFailed().alert()
+                Constant.Error.InAppPurchaseError.restoreFailed.error().alert()
             }
 
             self.productRestoreCompletionHandler?(false)

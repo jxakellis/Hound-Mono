@@ -65,7 +65,7 @@ class LimitExceededViewController: BluePawVC {
     
     @objc private func didTapPurchaseSubscription(_: Any) {
         guard UserInformation.isUserFamilyHead else {
-            Constant.Error.InAppPurchaseError.purchasePermission().alert()
+            Constant.Error.InAppPurchaseError.purchasePermission.error().alert()
             return
         }
 
@@ -125,7 +125,7 @@ class LimitExceededViewController: BluePawVC {
             wideBackButton.isHidden = false
         }
         
-        descriptionLabel.text = Constant.Error.FamilyResponseError.limitFamilyMemberExceeded.error(requestId: -1).description
+        descriptionLabel.text = Constant.Error.APIFamilyReponse.limitFamilyMemberExceeded.error(requestId: -1).description
         
         let leaveFamilyAlertController = HoundAlertController(
             title: "Leave Family",

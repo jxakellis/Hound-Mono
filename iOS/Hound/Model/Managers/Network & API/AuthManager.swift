@@ -25,13 +25,8 @@ enum AuthManager: UserDefaultPersistable {
     
     private static let keychain = KeychainSwift()
     private static let tokenRefreshLeeway: TimeInterval = 30
-    private static let offlineErrorNames: Set<String> = {
-        let requestNoInternet = Constant.Error.GeneralRequestError.noInternetConnection().name
-        let getNoResponse = Constant.Error.GeneralResponseError.getNoResponse().name
-        let postNoResponse = Constant.Error.GeneralResponseError.postNoResponse().name
-        let putNoResponse = Constant.Error.GeneralResponseError.putNoResponse().name
-        let deleteNoResponse = Constant.Error.GeneralResponseError.deleteNoResponse().name
-        return [requestNoInternet, getNoResponse, postNoResponse, putNoResponse, deleteNoResponse]
+    private static let offlineErrorCodes: Set<String> = {
+        return Set([Constant.Error.APIGeneralRequest.noInternetConnection.code] + Constant.Error.APIGeneralResponse.NoResponse.allCases.map({ $0.code }))
     }()
     
     enum AuthResult {
@@ -51,29 +46,29 @@ enum AuthManager: UserDefaultPersistable {
         case tokenExpired
         
         static func from(houndError: HoundError?) -> AuthFailureResult? {
-            guard let name = houndError?.name else { return nil }
-            if name == Constant.Error.PermissionResponseError.tokenExpired.error(requestId: -1).name {
+            guard let code = houndError?.code else { return nil }
+            if code == Constant.Error.APIPermissionResponse.tokenExpired.error(requestId: -1).code {
                 return .tokenExpired
             }
-            if name == Constant.Error.PermissionResponseError.invalidSession.error(requestId: -1).name {
+            if code == Constant.Error.APIPermissionResponse.invalidSession.error(requestId: -1).code {
                 return .invalidSession
             }
-            if name == Constant.Error.PermissionResponseError.invalidSignInMethod.error(requestId: -1).name {
+            if code == Constant.Error.APIPermissionResponse.invalidSignInMethod.error(requestId: -1).code {
                 return .invalidSignInMethod
             }
             return nil
         }
         
-        var houndError: Constant.Error.PermissionResponseError {
+        var houndError: Constant.Error.APIPermissionResponse {
             switch self {
             case .noUser:
-                Constant.Error.PermissionResponseError.noUser
+                Constant.Error.APIPermissionResponse.noUser
             case .invalidSignInMethod:
-                Constant.Error.PermissionResponseError.invalidSignInMethod
+                Constant.Error.APIPermissionResponse.invalidSignInMethod
             case .invalidSession:
-                Constant.Error.PermissionResponseError.invalidSession
+                Constant.Error.APIPermissionResponse.invalidSession
             case .tokenExpired:
-                Constant.Error.PermissionResponseError.tokenExpired
+                Constant.Error.APIPermissionResponse.tokenExpired
             }
         }
     }
@@ -101,7 +96,7 @@ enum AuthManager: UserDefaultPersistable {
     
     private static func isHoundErrorDueToNoInternet(status: ResponseStatusType, error: HoundError?) -> Bool {
         if status == .noResponse { return true }
-        if let name = error?.name, offlineErrorNames.contains(name) { return true }
+        if let code = error?.code, offlineErrorCodes.contains(code) { return true }
         return false
     }
     
@@ -298,19 +293,19 @@ enum AuthManager: UserDefaultPersistable {
             return
         }
         
-        let name = error?.name
-        
-        switch name {
-        case Constant.Error.PermissionResponseError.noUser.error(requestId: -1).name:
+        let code = error?.code
+
+        switch code {
+        case Constant.Error.APIPermissionResponse.noUser.error(requestId: -1).code:
             // do NOT invoke forceUserToReLogin(). we need to keep this info to allow an account creation to be attempted
             completion(.failure(type: .noUser))
-        case Constant.Error.PermissionResponseError.invalidSignInMethod.error(requestId: -1).name:
+        case Constant.Error.APIPermissionResponse.invalidSignInMethod.error(requestId: -1).code:
             forceUserToReLogin()
             completion(.failure(type: .invalidSignInMethod))
-        case Constant.Error.PermissionResponseError.tokenExpired.error(requestId: -1).name:
+        case Constant.Error.APIPermissionResponse.tokenExpired.error(requestId: -1).code:
             forceUserToReLogin()
             completion(.failure(type: .tokenExpired))
-        case Constant.Error.PermissionResponseError.invalidSession.error(requestId: -1).name:
+        case Constant.Error.APIPermissionResponse.invalidSession.error(requestId: -1).code:
             forceUserToReLogin()
             completion(.failure(type: .invalidSession))
         default:
@@ -505,7 +500,7 @@ enum AuthManager: UserDefaultPersistable {
                 switch result {
                 case .success:
                     guard let token = AuthManager.accessToken else {
-                        let error = Constant.Error.PermissionResponseError.invalidSession.error(requestId: -1)
+                        let error = Constant.Error.APIPermissionResponse.invalidSession.error(requestId: -1)
                         completion(nil, error)
                         return
                     }
@@ -513,16 +508,16 @@ enum AuthManager: UserDefaultPersistable {
                     req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
                     completion(req, nil)
                 case .noInternet:
-                    let error = Constant.Error.GeneralRequestError.noInternetConnection()
+                    let error = Constant.Error.APIGeneralRequest.noInternetConnection.error()
                     OfflineModeManager.shared.startMonitoring()
                     completion(nil, error)
                 case .failure:
-                    let error = Constant.Error.PermissionResponseError.invalidSession.error(requestId: -1)
+                    let error = Constant.Error.APIPermissionResponse.invalidSession.error(requestId: -1)
                     completion(nil, error)
                 }
             }
         case .none:
-            let error = Constant.Error.PermissionResponseError.noUser.error(requestId: -1)
+            let error = Constant.Error.APIPermissionResponse.noUser.error(requestId: -1)
             completion(nil, error)
         }
     }
