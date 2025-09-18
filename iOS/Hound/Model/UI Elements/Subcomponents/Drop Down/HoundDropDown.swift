@@ -36,7 +36,17 @@ protocol HoundDropDownDataSource {
     func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath?
 }
 
+private enum LocalConstant {
+    static let showDuration = 0.7
+    static let hideDuration = 0.5
+    static let showDamping: CGFloat = 0.6
+    static let hideDamping: CGFloat = 0.8
+    static let showInitialVelocity: CGFloat = 0.05
+    static let hideInitialVelocity: CGFloat = 0.3
+}
+
 final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate, UITableViewDataSource {
+    
     typealias Identifier = T
     
     // MARK: - UITableViewDelegate & UITableViewDataSource
@@ -238,12 +248,11 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
             dropDownTableView.setContentOffset(CGPoint(x: 0, y: bottomOffset), animated: false)
         }
         
-        let duration = animated ? Constant.Visual.Animation.showMultipleElements : 0.0
         UIView.animate(
-            withDuration: duration,
+            withDuration: animated ? LocalConstant.showDuration : 0.0,
             delay: 0,
-            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+            usingSpringWithDamping: LocalConstant.showDamping,
+            initialSpringVelocity: LocalConstant.showInitialVelocity,
             options: [.curveEaseInOut, .beginFromCurrentState],
             animations: { [weak self] in
                 guard let self else { return }
@@ -285,13 +294,12 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
             originY = frame.minY
         }
         
-        let duration = animated ? Constant.Visual.Animation.hideMultipleElements : 0.0
         UIView.animate(
-            withDuration: duration,
+            withDuration: animated ? LocalConstant.hideDuration : 0.0,
             delay: 0,
-            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-            options: [.curveEaseInOut, .beginFromCurrentState],
+            usingSpringWithDamping: LocalConstant.hideDamping,
+            initialSpringVelocity: LocalConstant.hideInitialVelocity,
+            options: [.curveLinear],
             animations: { [weak self] in
                 guard let self else { return }
 
