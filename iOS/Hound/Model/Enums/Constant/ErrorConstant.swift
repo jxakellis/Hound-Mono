@@ -12,31 +12,63 @@ private protocol ServerErrorType: CaseIterable, RawRepresentable, HoundErrorType
     func error(requestId: Int) -> HoundServerError
 }
 
-public enum ErrorConstant {
-    // TODO FIX
-    private static let errorLookup: [String: (Int) -> HoundError] = {
-        let categories: [[any HoundErrorType]] = [
-            APIGeneralRequest.allCases,
-            APIFamilyRequest.allCases,
-            APIGeneralResponse.allCases,
-            APIGeneralResponse.Failure.allCases,
-            APIGeneralResponse.NoResponse.allCases,
-            APIPermissionResponse.allCases,
-            APIUserResponse.allCases,
-            APIFamilyReponse.allCases
-        ]
+private protocol NonServerErrorType {
+    func error() -> HoundError
+}
 
-        var lookup: [String: (Int) -> HoundError] = [:]
-        categories.flatMap { $0 }.forEach { error in
-            lookup[error.rawValue] = { requestId in
-                error.error(requestId: requestId)
-            }
-        }
+public enum ErrorConstant {
+    // MARK: - Lookup
+
+    private typealias ErrorFactory = (Int?) -> HoundError?
+
+    private static let defaultServerRequestId: Int = -1
+
+    private static let errorLookup: [String: ErrorFactory] = {
+        var lookup: [String: ErrorFactory] = [:]
+        register(APIGeneralRequest.self, in: &lookup)
+        register(APIFamilyRequest.self, in: &lookup)
+        register(APIGeneralResponse.self, in: &lookup)
+        register(APIGeneralResponse.Failure.self, in: &lookup)
+        register(APIGeneralResponse.NoResponse.self, in: &lookup)
+        register(APIPermissionResponse.self, in: &lookup)
+        register(APIUserResponse.self, in: &lookup)
+        register(APIFamilyReponse.self, in: &lookup)
+        register(InAppPurchaseError.self, in: &lookup)
+        register(SignInWithAppleError.self, in: &lookup)
+        register(UnknownError.self, in: &lookup)
+        register(ExportError.self, in: &lookup)
         return lookup
     }()
 
     static func error(errorCode: String, requestId: Int?) -> HoundError? {
         errorLookup[errorCode]?(requestId)
+    }
+
+    private static func register<ErrorEnum>(
+        _ type: ErrorEnum.Type,
+        in lookup: inout [String: ErrorFactory]
+    ) where ErrorEnum: CaseIterable, ErrorEnum: HoundErrorType {
+        ErrorEnum.allCases.forEach { errorCase in
+            register(errorCase, in: &lookup)
+        }
+    }
+
+    private static func register(
+        _ errorCase: any HoundErrorType,
+        in lookup: inout [String: ErrorFactory]
+    ) {
+        lookup[errorCase.code] = { requestId in
+            if let serverErrorCase = errorCase as? any ServerErrorType {
+                let resolvedRequestId = requestId ?? defaultServerRequestId
+                return serverErrorCase.error(requestId: resolvedRequestId)
+            }
+
+            guard let nonServerErrorCase = errorCase as? any NonServerErrorType else {
+                return nil
+            }
+
+            return nonServerErrorCase.error()
+        }
     }
 
     // MARK: - Text Constants
@@ -85,7 +117,7 @@ public enum ErrorConstant {
 
     // MARK: - API Request
 
-    enum APIGeneralRequest: String, CaseIterable, HoundErrorType {
+    enum APIGeneralRequest: String, CaseIterable, HoundErrorType, NonServerErrorType {
         case noInternetConnection = "ER_GENERAL_REQUEST_NO_INTERNET_CONNECTION"
 
         func error() -> HoundError {
@@ -99,7 +131,7 @@ public enum ErrorConstant {
         }
     }
 
-    enum APIFamilyRequest: String, CaseIterable, HoundErrorType {
+    enum APIFamilyRequest: String, CaseIterable, HoundErrorType, NonServerErrorType {
         case familyCodeBlank = "ER_FAMILY_REQUEST_FAMILY_CODE_BLANK"
         case familyCodeInvalid = "ER_FAMILY_REQUEST_FAMILY_CODE_INVALID"
 
@@ -186,7 +218,7 @@ public enum ErrorConstant {
             }
         }
 
-        enum NoResponse: String, CaseIterable, HoundErrorType {
+        enum NoResponse: String, CaseIterable, HoundErrorType, NonServerErrorType {
             case getNoResponse = "ER_GENERAL_RESPONSE_GET_NO_RESPONSE"
             case postNoResponse = "ER_GENERAL_RESPONSE_POST_NO_RESPONSE"
             case putNoResponse = "ER_GENERAL_RESPONSE_PUT_NO_RESPONSE"
@@ -467,7 +499,7 @@ public enum ErrorConstant {
 
     // MARK: - Class
 
-    enum InAppPurchaseError: String, CaseIterable, HoundErrorType {
+    enum InAppPurchaseError: String, CaseIterable, HoundErrorType, NonServerErrorType {
         case productRequestInProgress = "ER_IAP_PRODUCT_REQUEST_IN_PROGRESS"
         /// The app cannot request App Store about available IAP products for some reason.
         case productRequestFailed = "ER_IAP_PRODUCT_REQUEST_FAILED"
@@ -595,7 +627,7 @@ public enum ErrorConstant {
         static let fixedTimeTypeAmountInvalid = "Choose a valid amount of fixed time"
     }
 
-    enum SignInWithAppleError: String, CaseIterable, HoundErrorType {
+    enum SignInWithAppleError: String, CaseIterable, HoundErrorType, NonServerErrorType {
         case canceled = "ER_SIGN_IN_WITH_APPLE_CANCELED"
         case notSignedIn = "ER_SIGN_IN_WITH_APPLE_NOT_SIGNED_IN"
         case other = "ER_SIGN_IN_WITH_APPLE_OTHER"
@@ -621,7 +653,7 @@ public enum ErrorConstant {
         }
     }
 
-    enum UnknownError: String, CaseIterable, HoundErrorType {
+    enum UnknownError: String, CaseIterable, HoundErrorType, NonServerErrorType {
         case unknown = "ER_UNKNOWN_GENERAL"
 
         func error() -> HoundError {
@@ -639,7 +671,7 @@ public enum ErrorConstant {
         static let weekdaysInvalid = "Choose at least one day of week"
     }
 
-    enum ExportError: String, CaseIterable, HoundErrorType {
+    enum ExportError: String, CaseIterable, HoundErrorType, NonServerErrorType {
         case shareHound = "ER_EXPORT_SHARE_HOUND"
         case shareFamilyCode = "ER_EXPORT_SHARE_FAMILY_CODE"
         case exportLogs = "ER_EXPORT_LOGS"
