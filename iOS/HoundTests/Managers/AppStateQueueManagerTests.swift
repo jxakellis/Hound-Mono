@@ -64,9 +64,7 @@ private final class AppStateQueueNotificationCenterStub: AppStateQueueNotificati
         name aName: NSNotification.Name?,
         object anObject: Any?
     ) {
-        guard let observerObject = observer as? AnyObject else {
-            return
-        }
+        let observerObject = observer as AnyObject
 
         let addedObserver = AddedObserver(
             observer: observerObject,
@@ -83,9 +81,7 @@ private final class AppStateQueueNotificationCenterStub: AppStateQueueNotificati
         name aName: NSNotification.Name?,
         object anObject: Any?
     ) {
-        guard let observerObject = observer as? AnyObject else {
-            return
-        }
+        let observerObject = observer as AnyObject
 
         removedObservers.append(
             RemovedObserver(
@@ -136,6 +132,20 @@ final class AppStateQueueManagerTests: XCTestCase {
 
         XCTAssertEqual(executionCount, 1)
         XCTAssertTrue(notificationCenter.addedObservers.isEmpty)
+        XCTAssertEqual(mainQueue.asyncCallCount, 1)
+    }
+
+    func testEnqueueAnyAppStateExecutesImmediatelyRegardlessOfApplicationState() {
+        let (manager, _, notificationCenter, mainQueue) = makeManager(applicationState: .background)
+
+        var executionCount = 0
+        manager.enqueue(behavior: .anyAppState) {
+            executionCount += 1
+        }
+
+        XCTAssertEqual(executionCount, 1)
+        XCTAssertTrue(notificationCenter.addedObservers.isEmpty)
+        XCTAssertEqual(notificationCenter.removedObservers.count, 0)
         XCTAssertEqual(mainQueue.asyncCallCount, 1)
     }
 
@@ -204,6 +214,45 @@ final class AppStateQueueManagerTests: XCTestCase {
         XCTAssertEqual(notificationCenter.removedObservers.count, 1)
     }
 
+    func testEnqueueWhileAppBecomesReadyFlushesExistingQueuedTasks() {
+        let (manager, application, notificationCenter, mainQueue) = makeManager(applicationState: .background)
+
+        var executionOrder: [String] = []
+        manager.enqueue(behavior: .requireAppActive) {
+            executionOrder.append("first")
+        }
+
+        application.applicationState = .active
+
+        manager.enqueue(behavior: .requireAppActive) {
+            executionOrder.append("second")
+        }
+
+        XCTAssertEqual(executionOrder, ["first", "second"])
+        XCTAssertEqual(mainQueue.asyncCallCount, 2)
+        XCTAssertEqual(notificationCenter.addedObservers.count, 1)
+        XCTAssertEqual(notificationCenter.removedObservers.count, 1)
+    }
+    
+    func testEnqueueFlushesQueuedTasksWhenApplicationBecomesReadyBeforeNotification() {
+            let (manager, application, notificationCenter, _) = makeManager(applicationState: .background)
+
+            var executionOrder: [String] = []
+            manager.enqueue(behavior: .requireAppActive) {
+                executionOrder.append("first")
+            }
+
+            application.applicationState = .active
+
+            manager.enqueue(behavior: .requireAppActive) {
+                executionOrder.append("second")
+            }
+
+            XCTAssertEqual(executionOrder, ["first", "second"])
+            XCTAssertEqual(notificationCenter.addedObservers.count, 1)
+            XCTAssertEqual(notificationCenter.removedObservers.count, 1)
+        }
+
     func testFlushWhileNotReadyKeepsObserverActive() {
         let (manager, application, notificationCenter, mainQueue) = makeManager(applicationState: .inactive)
 
@@ -223,4 +272,58 @@ final class AppStateQueueManagerTests: XCTestCase {
         XCTAssertEqual(mainQueue.asyncCallCount, 2)
         XCTAssertEqual(notificationCenter.removedObservers.count, 0)
     }
+
+    func testReenqueuingAfterTasksCompleteRestartsApplicationObserver() {
+        let (manager, application, notificationCenter, mainQueue) = makeManager(applicationState: .background)
+
+        var executionCount = 0
+        manager.enqueue(behavior: .requireAppActive) {
+            executionCount += 1
+        }
+
+        XCTAssertEqual(notificationCenter.addedObservers.count, 1)
+        XCTAssertEqual(notificationCenter.removedObservers.count, 0)
+        XCTAssertEqual(mainQueue.asyncCallCount, 1)
+
+        application.applicationState = .active
+        notificationCenter.send(name: UIApplication.didBecomeActiveNotification)
+
+        XCTAssertEqual(executionCount, 1)
+        XCTAssertEqual(notificationCenter.removedObservers.count, 1)
+        XCTAssertEqual(mainQueue.asyncCallCount, 2)
+
+        application.applicationState = .background
+
+        manager.enqueue(behavior: .requireAppActive) {
+            executionCount += 1
+        }
+
+        XCTAssertEqual(executionCount, 1)
+        XCTAssertEqual(notificationCenter.addedObservers.count, 2)
+        XCTAssertEqual(notificationCenter.removedObservers.count, 1)
+        XCTAssertEqual(mainQueue.asyncCallCount, 3)
+    }
+    
+    func testObserverReAddedWhenNewTaskQueuedAfterQueueEmpties() {
+            let (manager, application, notificationCenter, _) = makeManager(applicationState: .background)
+
+            manager.enqueue(behavior: .requireAppActive) {}
+
+            application.applicationState = .active
+            notificationCenter.send(name: UIApplication.didBecomeActiveNotification)
+
+            XCTAssertEqual(notificationCenter.addedObservers.count, 1)
+            XCTAssertEqual(notificationCenter.removedObservers.count, 1)
+
+            application.applicationState = .background
+
+            var secondTaskExecuted = false
+            manager.enqueue(behavior: .requireAppActive) {
+                secondTaskExecuted = true
+            }
+
+            XCTAssertFalse(secondTaskExecuted)
+            XCTAssertEqual(notificationCenter.addedObservers.count, 2)
+            XCTAssertEqual(notificationCenter.removedObservers.count, 1)
+        }
 }
