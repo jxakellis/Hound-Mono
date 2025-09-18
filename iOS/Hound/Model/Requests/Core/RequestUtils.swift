@@ -227,7 +227,7 @@ enum RequestUtils {
                 }
                 completion(ResponseResult(status: .noResponse, envelope: nil, houndError: houndError))
                 // This has to be after completionHandler, otherwise there will be nothing to sync so OfflineModeManager won't monitor anything
-                OfflineModeManager.shared.startMonitoring()
+                OfflineModeManager.shared.checkForSync(behavior: .waitForSyncCompletion)
             }
             return nil
         }
@@ -242,7 +242,7 @@ enum RequestUtils {
                     houndError.alert()
                 }
                 completion(ResponseResult(status: .noResponse, envelope: nil, houndError: houndError))
-                OfflineModeManager.shared.startMonitoring()
+                OfflineModeManager.shared.checkForSync(behavior: .waitForSyncCompletion)
             }
             return nil
         }
@@ -313,7 +313,7 @@ enum RequestUtils {
             DispatchQueue.main.async {
                 if errorAlert == .automaticallyAlertForAll { houndError.alert() }
                 completion(ResponseResult(status: .noResponse, envelope: nil, houndError: houndError))
-                OfflineModeManager.shared.startMonitoring()
+                OfflineModeManager.shared.checkForSync(behavior: .waitForSyncCompletion)
             }
             return
         }
@@ -354,7 +354,7 @@ enum RequestUtils {
                                     let offlineError = Constant.Error.APIGeneralRequest.noInternetConnection.error()
                                     if errorAlert == .automaticallyAlertForAll { offlineError.alert() }
                                     completion(ResponseResult(status: .noResponse, envelope: nil, houndError: offlineError))
-                                    OfflineModeManager.shared.startMonitoring()
+                                    OfflineModeManager.shared.checkForSync(behavior: .waitForSyncCompletion)
                                 }
                             case .failure:
                                 let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)

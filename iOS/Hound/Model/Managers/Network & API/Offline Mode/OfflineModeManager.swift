@@ -17,10 +17,50 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         static let delayBeforeAttemptingToSyncAgain: TimeInterval = 15.0
     }
 
+    enum OfflineModeCheckEvent: Hashable {
+        case syncCompleted
+        case syncNotNeeded
+        case connectivityUnavailable
+        case syncAlreadyInProgress
+    }
+
+    typealias OfflineModeCheckCompletion = (OfflineModeCheckEvent) -> Void
+
+    enum OfflineModeCheckBehavior: Equatable {
+        case waitForFirstMatch(of: Set<OfflineModeCheckEvent>)
+
+        static var waitForSyncCompletion: OfflineModeCheckBehavior {
+            return .waitForFirstMatch(of: [.syncCompleted])
+        }
+
+        static var waitForSyncCompletionOrSyncNotNeeded: OfflineModeCheckBehavior {
+            return .waitForFirstMatch(of: [.syncCompleted, .syncNotNeeded])
+        }
+
+        static var waitForSyncCompletionOrConnectivityUnavailable: OfflineModeCheckBehavior {
+            return .waitForFirstMatch(of: [.syncCompleted, .connectivityUnavailable])
+        }
+
+        static var waitForSyncCompletionOrSyncNotNeededOrConnectivityUnavailable: OfflineModeCheckBehavior {
+            return .waitForFirstMatch(of: [.syncCompleted, .syncNotNeeded, .connectivityUnavailable])
+        }
+
+        static var waitForSyncCompletionOrAlreadyInProgress: OfflineModeCheckBehavior {
+            return .waitForFirstMatch(of: [.syncCompleted, .syncAlreadyInProgress])
+        }
+
+        func shouldResolve(for event: OfflineModeCheckEvent) -> Bool {
+            switch self {
+            case let .waitForFirstMatch(conditions):
+                return conditions.contains(event)
+            }
+        }
+    }
+
     // MARK: - HoundManagerProtocol
 
     func initialize() {
-       // startMonitoring should NOT be called on initialize. only by server sync (when app starts) or when no response is found
+       // checkForSync should NOT be called on initialize. only by server sync (when app starts) or when no response is found
     }
 
     static var shared: OfflineModeManager = .init()
@@ -31,6 +71,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     let bannerQueue: OfflineModeBannerQueueing
     let mainQueue: OfflineModeMainQueueScheduling
     let dogManagerStore: OfflineModeDogManagerStoring
+    let queueManager: OfflineModeQueueHandling
+    let connectivityStatusProvider: OfflineModeConnectivityStatusProviding
     let delayBeforeAttemptingToSyncAgain: TimeInterval
 
     // MARK: - UserDefaultPersistable
@@ -87,7 +129,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         shouldGetFamily = aDecoder.decodeOptionalBool(forKey: Constant.Key.offlineModeManagerShouldGetFamily.rawValue) ?? shouldGetFamily
         shouldGetDogManager = aDecoder.decodeOptionalBool(forKey: Constant.Key.offlineModeManagerShouldGetDogManager.rawValue) ?? shouldGetDogManager
         offlineModeDeletedObjects = aDecoder.decodeOptionalArray(of: OfflineModeDeletedObject.self, forKey: Constant.Key.offlineModeManagerOfflineModeDeletedObjects.rawValue) ?? offlineModeDeletedObjects
-        // isSyncInProgress is false when the object is created; changed when startMonitoring is invoked
+        // isSyncInProgress is false when the object is created; changed when checkForSync is invoked
         // hasDisplayedOfflineModeBanner is false when the object is created; changed when we enter offline mode
     }
     
@@ -99,7 +141,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         aCoder.encodeRigid(shouldGetFamily, forKey: Constant.Key.offlineModeManagerShouldGetFamily.rawValue)
         aCoder.encodeRigid(shouldGetDogManager, forKey: Constant.Key.offlineModeManagerShouldGetDogManager.rawValue)
         aCoder.encodeRigid(offlineModeDeletedObjects, forKey: Constant.Key.offlineModeManagerOfflineModeDeletedObjects.rawValue)
-        // isSyncInProgress is false when the object is created; changed when startMonitoring is invoked
+        // isSyncInProgress is false when the object is created; changed when checkForSync is invoked
     }
     
     // MARK: - Properties
@@ -112,7 +154,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     private var shouldGetUser: Bool = false
     /// If true, a getFamily request got no response. The user's family data is outdated and needs to be fetched from the server. This is set to true if a get request for a family request receives no response from the Hound server
     private var shouldGetFamily: Bool = false
-    /// If true, the first invocation of sync from startMonitoring requires that the dogManager be synced. This is set to true if a get request for a dog manager, dog, reminder, or log request receives no response from the Hound server
+    /// If true, the first invocation of sync from checkForSync requires that the dogManager be synced. This is set to true if a get request for a dog manager, dog, reminder, or log request receives no response from the Hound server
     private var shouldGetDogManager: Bool = false
     /// Dogs, reminders, or logs that were deleted in offline mode and need their deletion synced with the Hound server
     var offlineModeDeletedObjects: [OfflineModeDeletedObject] = []
@@ -151,6 +193,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         bannerQueue = dependencies.bannerQueue
         mainQueue = dependencies.mainQueue
         dogManagerStore = dependencies.dogManagerStore
+        queueManager = dependencies.queueManager
+        connectivityStatusProvider = dependencies.connectivityStatusProvider
         self.delayBeforeAttemptingToSyncAgain = delayBeforeAttemptingToSyncAgain
         super.init()
     }
@@ -276,29 +320,21 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     
     // MARK: Monitoring and Syncing
     
-    // TODO this should take a callback as a parameter, where the callback only returns which every single object has successfully sync'd
-    /// Invoke this function when there is an indication of lost connectivity to either the internet as a whole or the Hound server. OfflineModeManager will attempt to start syncing its data with the Hound server once connection is re-established.
-    func startMonitoring() {
-        guard mainQueue.isMainThread else {
-            mainQueue.async { [weak self] in
-                self?.startMonitoring()
-            }
-            return
-        }
+    private func beginMonitoringIfNecessary() {
         guard isSyncInProgress == false else { return }
         guard isSyncNeeded == true else { return }
-        
-        HoundLogger.apiRequest.debug("OfflineModeManager.startMonitoring: needs to sync and queued to do so")
-        
+
+        HoundLogger.apiRequest.debug("OfflineModeManager.checkForSync: needs to sync and queued to do so")
+
         if hasDisplayedOfflineModeBanner == false {
             hasDisplayedOfflineModeBanner = true
             bannerQueue.enqueueOfflineModeBanner(title: Constant.Visual.BannerText.infoEnteredOfflineModeTitle, subtitle: Constant.Visual.BannerText.infoEnteredOfflineModeSubtitle)
         }
-        
+
         isSyncInProgress = true
-        
+
         appStateQueue.enqueue(behavior: .requireAppActive) { [weak self] in
-            guard let self = self else { return }
+            guard let self else { return }
             self.connectivityQueue.enqueue(connectivityBehavior: .waitForConnected, timeout: nil) {
                 guard self.isSyncNeeded == true else { return }
                 self.syncNextObject()
@@ -306,13 +342,59 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         }
     }
 
+    /// Call to ensure OfflineModeManager attempts to sync and optionally wait for specific lifecycle events before invoking completion.
+    func checkForSync(
+        behavior: OfflineModeCheckBehavior,
+        completion: OfflineModeCheckCompletion? = nil
+    ) {
+        guard mainQueue.isMainThread else {
+            mainQueue.async { [weak self] in
+                self?.checkForSync(behavior: behavior, completion: completion)
+            }
+            return
+        }
+
+        guard isSyncNeeded == true else {
+            queueManager.fulfill(with: .syncNotNeeded)
+            completion?(.syncNotNeeded)
+            return
+        }
+
+        if isSyncInProgress == true {
+            if behavior.shouldResolve(for: .syncAlreadyInProgress) {
+                queueManager.fulfill(with: .syncAlreadyInProgress)
+                completion?(.syncAlreadyInProgress)
+                return
+            }
+
+            if let completion {
+                queueManager.enqueue(behavior: behavior, completion: completion)
+            }
+            return
+        }
+
+        if behavior.shouldResolve(for: .connectivityUnavailable),
+           connectivityStatusProvider.connectivityStatus == .notConnected {
+            queueManager.fulfill(with: .connectivityUnavailable)
+            completion?(.connectivityUnavailable)
+            beginMonitoringIfNecessary()
+            return
+        }
+
+        if let completion {
+            queueManager.enqueue(behavior: behavior, completion: completion)
+        }
+
+        beginMonitoringIfNecessary()
+    }
+
     /// Invoke if an OfflineModeManager request to the Hound server from syncNextObject() received no response. This invoke a delay before the client will restart the syncing process.
     private func noResponseForSync() {
-        // Stop all syncing and wait for a delay until we try again to sync. This should begin again from startMonitoring so it goes through the same network checks to see if the user still has connection.
+        // Stop all syncing and wait for a delay until we try again to sync. This should begin again from checkForSync so it goes through the same network checks to see if the user still has connection.
         mainQueue.async(after: delayBeforeAttemptingToSyncAgain) { [weak self] in
             guard let self else { return }
             self.isSyncInProgress = false
-            self.startMonitoring()
+            self.checkForSync(behavior: .waitForSyncCompletion)
         }
     }
 
@@ -417,7 +499,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         
         // We have finished syncing everything. Push an update to the MainTabBarVC with the update dogManager
         notifyDogManagerUpdate()
-        
+
         isSyncInProgress = false
+        queueManager.fulfill(with: .syncCompleted)
     }
 }

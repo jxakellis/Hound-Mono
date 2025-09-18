@@ -17,6 +17,8 @@ struct OfflineModeManagerDependencies {
     let bannerQueue: OfflineModeBannerQueueing
     let mainQueue: OfflineModeMainQueueScheduling
     let dogManagerStore: OfflineModeDogManagerStoring
+    let queueManager: OfflineModeQueueHandling
+    let connectivityStatusProvider: OfflineModeConnectivityStatusProviding
 }
 
 extension OfflineModeManagerDependencies {
@@ -26,7 +28,9 @@ extension OfflineModeManagerDependencies {
         connectivityQueue: ConnectivityQueueManager.shared,
         bannerQueue: PresentationManager.shared,
         mainQueue: OfflineModeMainQueueScheduler(),
-        dogManagerStore: OfflineModeDogManagerStore()
+        dogManagerStore: OfflineModeDogManagerStore(),
+        queueManager: OfflineModeQueueManager(),
+        connectivityStatusProvider: ConnectivityManager.shared
     )
 }
 
@@ -392,6 +396,24 @@ protocol OfflineModeConnectivityQueueHandling {
 }
 
 extension ConnectivityQueueManager: OfflineModeConnectivityQueueHandling {}
+
+// MARK: - Queue Handling
+
+protocol OfflineModeQueueHandling: AnyObject {
+    func enqueue(
+        behavior: OfflineModeManager.OfflineModeCheckBehavior,
+        completion: @escaping OfflineModeManager.OfflineModeCheckCompletion
+    )
+    func fulfill(with event: OfflineModeManager.OfflineModeCheckEvent)
+}
+
+// MARK: - Connectivity Status
+
+protocol OfflineModeConnectivityStatusProviding: AnyObject {
+    var connectivityStatus: ConnectivityStatus { get }
+}
+
+extension ConnectivityManager: OfflineModeConnectivityStatusProviding {}
 
 // MARK: - Banner Queue
 

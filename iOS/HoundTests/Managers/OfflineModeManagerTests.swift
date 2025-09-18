@@ -474,6 +474,46 @@ private final class OfflineModeMainQueueMock: OfflineModeMainQueueScheduling {
     }
 }
 
+private final class OfflineModeQueueMock: OfflineModeQueueHandling {
+    private(set) var enqueuedBehaviors: [OfflineModeManager.OfflineModeCheckBehavior] = []
+    private var queuedRequests: [(OfflineModeManager.OfflineModeCheckBehavior, OfflineModeManager.OfflineModeCheckCompletion)] = []
+    private(set) var fulfilledEvents: [OfflineModeManager.OfflineModeCheckEvent] = []
+
+    func enqueue(
+        behavior: OfflineModeManager.OfflineModeCheckBehavior,
+        completion: @escaping OfflineModeManager.OfflineModeCheckCompletion
+    ) {
+        enqueuedBehaviors.append(behavior)
+        queuedRequests.append((behavior, completion))
+    }
+
+    func fulfill(with event: OfflineModeManager.OfflineModeCheckEvent) {
+        fulfilledEvents.append(event)
+
+        guard queuedRequests.isEmpty == false else { return }
+
+        var remainingRequests: [(OfflineModeManager.OfflineModeCheckBehavior, OfflineModeManager.OfflineModeCheckCompletion)] = []
+        var completionsToExecute: [OfflineModeManager.OfflineModeCheckCompletion] = []
+
+        for (behavior, completion) in queuedRequests {
+            if behavior.shouldResolve(for: event) {
+                completionsToExecute.append(completion)
+            }
+            else {
+                remainingRequests.append((behavior, completion))
+            }
+        }
+
+        queuedRequests = remainingRequests
+
+        completionsToExecute.forEach { $0(event) }
+    }
+}
+
+private final class OfflineModeConnectivityStatusProviderMock: OfflineModeConnectivityStatusProviding {
+    var connectivityStatus: ConnectivityStatus = .connected
+}
+
 private final class OfflineModeDogManagerStoreMock: OfflineModeDogManagerStoring {
     var dogManager: DogManager?
 }
@@ -501,6 +541,8 @@ private struct OfflineModeManagerTestEnvironment {
     let bannerQueue = OfflineModeBannerQueueMock()
     let mainQueue = OfflineModeMainQueueMock()
     let dogManagerStore = OfflineModeDogManagerStoreMock()
+    let queueManager = OfflineModeQueueMock()
+    let connectivityStatusProvider = OfflineModeConnectivityStatusProviderMock()
 
     func makeManager(delay: TimeInterval = OfflineModeManager.Default.delayBeforeAttemptingToSyncAgain) -> OfflineModeManager {
         return OfflineModeManager(
@@ -510,7 +552,9 @@ private struct OfflineModeManagerTestEnvironment {
                 connectivityQueue: connectivityQueue,
                 bannerQueue: bannerQueue,
                 mainQueue: mainQueue,
-                dogManagerStore: dogManagerStore
+                dogManagerStore: dogManagerStore,
+                queueManager: queueManager,
+                connectivityStatusProvider: connectivityStatusProvider
             ),
             delayBeforeAttemptingToSyncAgain: delay
         )
@@ -529,12 +573,15 @@ final class OfflineModeManagerTests: XCTestCase {
         static let createdDogName = "Created Pup"
     }
 
-    func testStartMonitoringDoesNothingWhenSyncNotNeeded() {
+    func testCheckForSyncDoesNothingWhenSyncNotNeeded() {
         let environment = OfflineModeManagerTestEnvironment()
         environment.mainQueue.isMainThread = true
         let manager = environment.makeManager()
 
-        manager.startMonitoring()
+        var receivedEvents: [OfflineModeManager.OfflineModeCheckEvent] = []
+        manager.checkForSync(behavior: .waitForSyncCompletionOrSyncNotNeeded) { event in
+            receivedEvents.append(event)
+        }
 
         XCTAssertFalse(manager.hasActiveOrPendingSync)
         XCTAssertTrue(environment.appStateQueue.enqueuedBehaviors.isEmpty)
@@ -542,9 +589,11 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertTrue(environment.bannerQueue.messages.isEmpty)
         XCTAssertEqual(environment.networking.getUserCalls, 0)
         XCTAssertFalse(manager.hasDisplayedOfflineModeBanner)
+        XCTAssertEqual(receivedEvents, [.syncNotNeeded])
+        XCTAssertEqual(environment.queueManager.fulfilledEvents, [.syncNotNeeded])
     }
 
-    func testStartMonitoringQueuesWorkAndCompletesSync() {
+    func testCheckForSyncQueuesWorkAndCompletesSync() {
         let environment = OfflineModeManagerTestEnvironment()
         environment.mainQueue.isMainThread = true
         let manager = environment.makeManager()
@@ -556,7 +605,10 @@ final class OfflineModeManagerTests: XCTestCase {
         manager.didGetNoResponse(type: .userRequestGet)
         XCTAssertTrue(manager.hasActiveOrPendingSync)
 
-        manager.startMonitoring()
+        var receivedEvents: [OfflineModeManager.OfflineModeCheckEvent] = []
+        manager.checkForSync(behavior: .waitForSyncCompletion) { event in
+            receivedEvents.append(event)
+        }
 
         XCTAssertTrue(manager.hasActiveOrPendingSync)
         XCTAssertEqual(environment.bannerQueue.messages.count, 1)
@@ -564,6 +616,8 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertEqual(environment.appStateQueue.enqueuedBehaviors, [.requireAppActive])
         XCTAssertEqual(environment.connectivityQueue.enqueuedBehaviors, [.waitForConnected])
         XCTAssertEqual(environment.networking.getUserCalls, 1)
+        XCTAssertEqual(environment.queueManager.enqueuedBehaviors, [.waitForSyncCompletion])
+        XCTAssertTrue(receivedEvents.isEmpty)
 
         environment.networking.completeGetUser(status: .successResponse)
 
@@ -571,15 +625,17 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertEqual(environment.networking.getUserCalls, 1)
         XCTAssertEqual(delegate.receivedDogManagers.count, 1)
         XCTAssertTrue(delegate.receivedDogManagers.first === environment.dogManagerStore.dogManager)
+        XCTAssertEqual(receivedEvents, [.syncCompleted])
+        XCTAssertEqual(environment.queueManager.fulfilledEvents.last, .syncCompleted)
     }
 
-    func testStartMonitoringDoesNotQueueWhileAlreadySyncing() {
+    func testCheckForSyncDoesNotQueueWhileAlreadySyncing() {
         let environment = OfflineModeManagerTestEnvironment()
         environment.mainQueue.isMainThread = true
         let manager = environment.makeManager()
 
         manager.didGetNoResponse(type: .userRequestGet)
-        manager.startMonitoring()
+        manager.checkForSync(behavior: .waitForSyncCompletion)
 
         XCTAssertEqual(environment.bannerQueue.messages.count, 1)
         XCTAssertEqual(environment.appStateQueue.enqueuedBehaviors.count, 1)
@@ -587,7 +643,7 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertEqual(environment.networking.getUserCalls, 1)
         XCTAssertTrue(manager.hasDisplayedOfflineModeBanner)
 
-        manager.startMonitoring()
+        manager.checkForSync(behavior: .waitForSyncCompletion)
 
         XCTAssertEqual(environment.bannerQueue.messages.count, 1)
         XCTAssertEqual(environment.appStateQueue.enqueuedBehaviors.count, 1)
@@ -595,7 +651,7 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertEqual(environment.networking.getUserCalls, 1)
     }
 
-    func testStartMonitoringDispatchesWhenNotOnMainThread() {
+    func testCheckForSyncDispatchesWhenNotOnMainThread() {
         let environment = OfflineModeManagerTestEnvironment()
         environment.mainQueue.isMainThread = false
         environment.mainQueue.shouldExecuteAsyncImmediately = false
@@ -603,7 +659,7 @@ final class OfflineModeManagerTests: XCTestCase {
         let manager = environment.makeManager()
 
         manager.didGetNoResponse(type: .userRequestGet)
-        manager.startMonitoring()
+        manager.checkForSync(behavior: .waitForSyncCompletion)
 
         XCTAssertEqual(environment.mainQueue.asyncBlocks.count, 1)
         XCTAssertTrue(environment.appStateQueue.enqueuedBehaviors.isEmpty)
@@ -612,6 +668,77 @@ final class OfflineModeManagerTests: XCTestCase {
         environment.mainQueue.executeAsync()
 
         XCTAssertEqual(environment.appStateQueue.enqueuedBehaviors, [.requireAppActive])
+    }
+
+    func testCheckForSyncReturnsConnectivityUnavailableImmediately() {
+        let environment = OfflineModeManagerTestEnvironment()
+        environment.mainQueue.isMainThread = true
+        environment.connectivityQueue.shouldExecuteImmediately = false
+        environment.connectivityStatusProvider.connectivityStatus = .notConnected
+        environment.dogManagerStore.dogManager = DogManager()
+        let manager = environment.makeManager()
+
+        manager.didGetNoResponse(type: .userRequestGet)
+
+        var receivedEvents: [OfflineModeManager.OfflineModeCheckEvent] = []
+        manager.checkForSync(behavior: .waitForSyncCompletionOrConnectivityUnavailable) { event in
+            receivedEvents.append(event)
+        }
+
+        XCTAssertEqual(receivedEvents, [.connectivityUnavailable])
+        XCTAssertTrue(environment.queueManager.enqueuedBehaviors.isEmpty)
+        XCTAssertTrue(manager.hasActiveOrPendingSync)
+        XCTAssertEqual(environment.connectivityQueue.enqueuedBehaviors, [.waitForConnected])
+        XCTAssertEqual(environment.queueManager.fulfilledEvents, [.connectivityUnavailable])
+    }
+
+    func testCheckForSyncReturnsAlreadyInProgressEvent() {
+        let environment = OfflineModeManagerTestEnvironment()
+        environment.mainQueue.isMainThread = true
+        environment.connectivityQueue.shouldExecuteImmediately = false
+        let manager = environment.makeManager()
+
+        manager.didGetNoResponse(type: .userRequestGet)
+        manager.checkForSync(behavior: .waitForSyncCompletion)
+
+        var receivedEvents: [OfflineModeManager.OfflineModeCheckEvent] = []
+        manager.checkForSync(behavior: .waitForSyncCompletionOrAlreadyInProgress) { event in
+            receivedEvents.append(event)
+        }
+
+        XCTAssertEqual(receivedEvents, [.syncAlreadyInProgress])
+        XCTAssertEqual(environment.queueManager.enqueuedBehaviors, [.waitForSyncCompletion])
+        XCTAssertTrue(manager.hasActiveOrPendingSync)
+        XCTAssertEqual(environment.queueManager.fulfilledEvents, [.syncAlreadyInProgress])
+    }
+
+    func testCheckForSyncDeliversCompletionsInFIFOOrder() {
+        let environment = OfflineModeManagerTestEnvironment()
+        environment.mainQueue.isMainThread = true
+        environment.dogManagerStore.dogManager = DogManager()
+        let manager = environment.makeManager()
+
+        manager.didGetNoResponse(type: .userRequestGet)
+
+        var firstEvents: [OfflineModeManager.OfflineModeCheckEvent] = []
+        manager.checkForSync(behavior: .waitForSyncCompletion) { event in
+            firstEvents.append(event)
+        }
+
+        var secondEvents: [OfflineModeManager.OfflineModeCheckEvent] = []
+        manager.checkForSync(behavior: .waitForSyncCompletion) { event in
+            secondEvents.append(event)
+        }
+
+        XCTAssertEqual(environment.queueManager.enqueuedBehaviors, [.waitForSyncCompletion, .waitForSyncCompletion])
+        XCTAssertTrue(firstEvents.isEmpty)
+        XCTAssertTrue(secondEvents.isEmpty)
+
+        environment.networking.completeGetUser(status: .successResponse)
+
+        XCTAssertEqual(firstEvents, [.syncCompleted])
+        XCTAssertEqual(secondEvents, [.syncCompleted])
+        XCTAssertEqual(environment.queueManager.fulfilledEvents.last, .syncCompleted)
     }
 
     func testShouldContinueSyncNoResponseSchedulesRetry() {
@@ -623,7 +750,7 @@ final class OfflineModeManagerTests: XCTestCase {
 
         let manager = environment.makeManager(delay: TestConstant.retryDelay)
         manager.didGetNoResponse(type: .userRequestGet)
-        manager.startMonitoring()
+        manager.checkForSync(behavior: .waitForSyncCompletion)
 
         environment.networking.completeGetUser(status: .noResponse)
 
@@ -639,14 +766,14 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertTrue(manager.hasActiveOrPendingSync)
     }
 
-    func testStartMonitoringResetsBannerAfterSyncCompletes() {
+    func testCheckForSyncResetsBannerAfterSyncCompletes() {
         let environment = OfflineModeManagerTestEnvironment()
         environment.mainQueue.isMainThread = true
         environment.dogManagerStore.dogManager = DogManager()
         let manager = environment.makeManager()
 
         manager.didGetNoResponse(type: .userRequestGet)
-        manager.startMonitoring()
+        manager.checkForSync(behavior: .waitForSyncCompletion)
 
         XCTAssertTrue(manager.hasDisplayedOfflineModeBanner)
 

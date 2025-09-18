@@ -509,7 +509,7 @@ enum AuthManager: UserDefaultPersistable {
                     completion(req, nil)
                 case .noInternet:
                     let error = Constant.Error.APIGeneralRequest.noInternetConnection.error()
-                    OfflineModeManager.shared.startMonitoring()
+                    OfflineModeManager.shared.checkForSync(behavior: .waitForSyncCompletion)
                     completion(nil, error)
                 case .failure:
                     let error = Constant.Error.APIPermissionResponse.invalidSession.error(requestId: -1)

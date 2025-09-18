@@ -166,6 +166,7 @@
 		A29400AB2652DA2100725F1C /* SettingsPagesTableVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29400AA2652DA2100725F1C /* SettingsPagesTableVC.swift */; };
 		A29504992E7BC54C00124366 /* ConnectivityManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29504982E7BC54800124366 /* ConnectivityManagerTests.swift */; };
 		A295049B2E7BC55F00124366 /* ConnectivityQueueManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A295049A2E7BC55A00124366 /* ConnectivityQueueManagerTests.swift */; };
+		A295049E2E7C6FD200124366 /* OfflineModeQueueManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A295049D2E7C6FCD00124366 /* OfflineModeQueueManager.swift */; };
 		A2999CFB2DF007FA00D71164 /* HoundIntroductionDogNameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2999CFA2DF007F500D71164 /* HoundIntroductionDogNameView.swift */; };
 		A299EAA027E2C4E60042F8F4 /* SettingsAccountVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A299EA9F27E2C4E50042F8F4 /* SettingsAccountVC.swift */; };
 		A299EAA427E2C5050042F8F4 /* SettingsAppearanceVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A299EAA327E2C5050042F8F4 /* SettingsAppearanceVC.swift */; };
@@ -520,6 +521,7 @@
 		A29504982E7BC54800124366 /* ConnectivityManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectivityManagerTests.swift; sourceTree = "<group>"; };
 		A295049A2E7BC55A00124366 /* ConnectivityQueueManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectivityQueueManagerTests.swift; sourceTree = "<group>"; };
 		A295049C2E7C6D7000124366 /* HoundTests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = HoundTests.xctestplan; sourceTree = "<group>"; };
+		A295049D2E7C6FCD00124366 /* OfflineModeQueueManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineModeQueueManager.swift; sourceTree = "<group>"; };
 		A2999CFA2DF007F500D71164 /* HoundIntroductionDogNameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundIntroductionDogNameView.swift; sourceTree = "<group>"; };
 		A299EA9F27E2C4E50042F8F4 /* SettingsAccountVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAccountVC.swift; sourceTree = "<group>"; };
 		A299EAA327E2C5050042F8F4 /* SettingsAppearanceVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAppearanceVC.swift; sourceTree = "<group>"; };
@@ -1323,6 +1325,7 @@
 				A2B80F452E792A9C001B72BD /* OfflineModeManagerDeletedObjects.swift */,
 				A2B80F472E792AC3001B72BD /* OfflineModeManagerDogSync.swift */,
 				A2B80F492E792AE1001B72BD /* OfflineModeManagerSyncUtilities.swift */,
+				A295049D2E7C6FCD00124366 /* OfflineModeQueueManager.swift */,
 			);
 			path = "Offline Mode";
 			sourceTree = "<group>";
@@ -2136,6 +2139,7 @@
 				A20EEB0E2E31A33200958592 /* HoundDropDownManager.swift in Sources */,
 				A23953322B7805A600098CED /* UUIDExtension.swift in Sources */,
 				A2FAB4162E1E121800E85392 /* DogsAddTriggerManagerView.swift in Sources */,
+				A295049E2E7C6FD200124366 /* OfflineModeQueueManager.swift in Sources */,
 				A2E66C9B25534A880068CCA6 /* AppDelegate.swift in Sources */,
 				A2536B54260843E900E2FF6A /* Reminder.swift in Sources */,
 				A25820C52E7322DE0019D3C8 /* DogsAddDogSectionVC.swift in Sources */,
