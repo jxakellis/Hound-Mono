@@ -91,22 +91,23 @@ final class TimeZoneExtensionTests: XCTestCase {
         XCTAssertNotEqual(winter.hour, summer.hour)
     }
 
-    func testConvertHourMinuteReturnsInputForNonexistentSourceTime() {
+    func testConvertHourMinuteNormalizesNonexistentSourceTime() {
         let newYork = TestHelper.Time.Zone.named("America/New_York")
         let utc = TestHelper.Time.Zone.utc
 
         let result = newYork.convert(hour: 2, minute: 30, to: utc, referenceDate: LocalConstant.dstSpringTransition)
 
-        XCTAssertEqual(result.hour, 2)
-        XCTAssertEqual(result.minute, 30)
+        let expected = expectedHourMinuteConversion(
+            from: newYork,
+            to: utc,
+            hour: 2,
+            minute: 30,
+            reference: LocalConstant.dstSpringTransition
+        )
 
-        let calendar = Calendar.fromZone(newYork)
-        var components = calendar.dateComponents([.year, .month, .day], from: LocalConstant.dstSpringTransition)
-        components.hour = 2
-        components.minute = 30
-        components.second = 0
-
-        XCTAssertNil(calendar.date(from: components))
+        XCTAssertEqual(result.hour, expected.hour)
+        XCTAssertEqual(result.minute, expected.minute)
+        XCTAssertNotEqual(result.hour, 2)
     }
 
     // MARK: - Weekday Conversion
@@ -401,6 +402,18 @@ final class TimeZoneExtensionTests: XCTestCase {
 
         XCTAssertEqual(afterPrewarm, expectedBaseline)
         XCTAssertEqual(afterPrewarmName, expectedBaselineName)
+    }
+
+    func testClearHoundCachesResetsPreparedState() {
+        let uniqueLocale = makeUniqueLocale()
+
+        TimeZone.prewarmHoundCaches(for: uniqueLocale, referenceDate: LocalConstant.winter)
+
+        XCTAssertTrue(TimeZone.isHoundCachePrewarmed(for: uniqueLocale))
+
+        TimeZone.clearHoundCachesForTesting()
+
+        XCTAssertFalse(TimeZone.isHoundCachePrewarmed(for: uniqueLocale))
     }
 
     // MARK: - Helpers
