@@ -34,27 +34,10 @@ enum RequestBatcher {
         let safeLimit = max(limit, LocalConstant.minimumBatchLimit)
 
         guard items.count > safeLimit else {
-            HoundLogger.apiRequest.debug(
-                "RequestBatcher.process: Processing single batch with \(items.count) items (limit: \(safeLimit))"
-            )
             return send(items) { results, status, error in
                 if status == .failureResponse {
                     let context = PartialFailureContext(attemptedItems: items, succeededItems: results)
                     onPartialFailure?([context])
-                }
-                switch status {
-                case .successResponse:
-                    HoundLogger.apiRequest.debug(
-                        "RequestBatcher.process: Completed single batch successfully with \(results.count) results"
-                    )
-                case .noResponse:
-                    HoundLogger.apiRequest.warning(
-                        "RequestBatcher.process: Single batch completed with no response for \(items.count) items"
-                    )
-                case .failureResponse:
-                    HoundLogger.apiRequest.error(
-                        "RequestBatcher.process: Single batch failed for \(items.count) items"
-                    )
                 }
                 completion(results, status, error)
             }
@@ -154,25 +137,10 @@ enum RequestBatcher {
         let safeLimit = max(limit, LocalConstant.minimumBatchLimit)
 
         guard items.count > safeLimit else {
-            HoundLogger.apiRequest.debug(
-                "RequestBatcher.processStatuses: Processing single batch with \(items.count) items (limit: \(safeLimit))"
-            )
             return send(items) { status, error in
                 if status == .failureResponse {
                     let context = PartialFailureContext(attemptedItems: items, succeededItems: [])
                     onPartialFailure?([context])
-                }
-                switch status {
-                case .successResponse:
-                    HoundLogger.apiRequest.debug("RequestBatcher.processStatuses: Completed single batch successfully")
-                case .noResponse:
-                    HoundLogger.apiRequest.warning(
-                        "RequestBatcher.processStatuses: Single batch completed with no response for \(items.count) items"
-                    )
-                case .failureResponse:
-                    HoundLogger.apiRequest.error(
-                        "RequestBatcher.processStatuses: Single batch failed for \(items.count) items"
-                    )
                 }
                 completion(status, error)
             }

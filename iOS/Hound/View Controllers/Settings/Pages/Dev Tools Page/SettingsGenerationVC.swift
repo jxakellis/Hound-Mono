@@ -114,8 +114,8 @@ final class SettingsGenerationVC: HoundScrollViewController {
                 LocalConfiguration.previousDogManagerSynchronization = Date()
                 PersistenceManager.persistAllUserDefaults()
 
-                dogManager = generated
-                delegate?.didUpdateDogManager(
+                self.dogManager = generated
+                self.delegate?.didUpdateDogManager(
                     sender: Sender(source: self, lastLocation: self),
                     dogManager: generated
                 )
