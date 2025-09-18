@@ -11,7 +11,7 @@ import Foundation
 import XCTest
 
 private final class ReminderTimerSchedulerStub: ReminderTimerScheduling {
-    private enum LocalConstant {
+    private enum TestConstant {
         static let stubInterval: TimeInterval = 600.0
     }
     
@@ -27,7 +27,7 @@ private final class ReminderTimerSchedulerStub: ReminderTimerScheduling {
     func makeTimer(fireAt fireDate: Date, target: AnyObject, selector: Selector) -> Timer {
         let timer = Timer(
             fireAt: fireDate,
-            interval: LocalConstant.stubInterval,
+            interval: TestConstant.stubInterval,
             target: target,
             selector: selector,
             userInfo: nil,

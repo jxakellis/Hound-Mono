@@ -11,7 +11,7 @@ import Foundation
 import XCTest
 
 final class TimeZoneExtensionTests: XCTestCase {
-    private enum LocalConstant {
+    private enum TestConstant {
         static let baseline = TestHelper.Time.Date.iso8601("2024-06-15T00:00:00Z")
         static let winter = TestHelper.Time.Date.iso8601("2024-01-15T00:00:00Z")
         static let summer = TestHelper.Time.Date.iso8601("2024-07-15T00:00:00Z")
@@ -40,7 +40,7 @@ final class TimeZoneExtensionTests: XCTestCase {
 
     func testConvertHourMinuteReturnsOriginalWhenTimeZonesMatch() {
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
-        let result = pst.convert(hour: 9, minute: 45, to: pst, referenceDate: LocalConstant.baseline)
+        let result = pst.convert(hour: 9, minute: 45, to: pst, referenceDate: TestConstant.baseline)
 
         XCTAssertEqual(result.hour, 9)
         XCTAssertEqual(result.minute, 45)
@@ -50,7 +50,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let india = TestHelper.Time.Zone.named("Asia/Kolkata")
         let utc = TestHelper.Time.Zone.utc
 
-        let result = india.convert(hour: 9, minute: 0, to: utc, referenceDate: LocalConstant.baseline)
+        let result = india.convert(hour: 9, minute: 0, to: utc, referenceDate: TestConstant.baseline)
 
         XCTAssertEqual(result.hour, 3)
         XCTAssertEqual(result.minute, 30)
@@ -60,7 +60,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
         let tokyo = TestHelper.Time.Zone.named("Asia/Tokyo")
 
-        let result = pst.convert(hour: 18, minute: 45, to: tokyo, referenceDate: LocalConstant.baseline)
+        let result = pst.convert(hour: 18, minute: 45, to: tokyo, referenceDate: TestConstant.baseline)
 
         XCTAssertEqual(result.hour, 10)
         XCTAssertEqual(result.minute, 45)
@@ -70,7 +70,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let tokyo = TestHelper.Time.Zone.named("Asia/Tokyo")
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
 
-        let result = tokyo.convert(hour: 5, minute: 15, to: pst, referenceDate: LocalConstant.baseline)
+        let result = tokyo.convert(hour: 5, minute: 15, to: pst, referenceDate: TestConstant.baseline)
 
         XCTAssertEqual(result.hour, 13)
         XCTAssertEqual(result.minute, 15)
@@ -80,8 +80,8 @@ final class TimeZoneExtensionTests: XCTestCase {
         let newYork = TestHelper.Time.Zone.named("America/New_York")
         let sydney = TestHelper.Time.Zone.named("Australia/Sydney")
 
-        let winter = newYork.convert(hour: 20, minute: 0, to: sydney, referenceDate: LocalConstant.winter)
-        let summer = newYork.convert(hour: 20, minute: 0, to: sydney, referenceDate: LocalConstant.summer)
+        let winter = newYork.convert(hour: 20, minute: 0, to: sydney, referenceDate: TestConstant.winter)
+        let summer = newYork.convert(hour: 20, minute: 0, to: sydney, referenceDate: TestConstant.summer)
 
         XCTAssertEqual(winter.hour, 12)
         XCTAssertEqual(winter.minute, 0)
@@ -94,7 +94,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let newYork = TestHelper.Time.Zone.named("America/New_York")
         let utc = TestHelper.Time.Zone.utc
 
-        let result = newYork.convert(hour: 2, minute: 30, to: utc, referenceDate: LocalConstant.dstSpringTransition)
+        let result = newYork.convert(hour: 2, minute: 30, to: utc, referenceDate: TestConstant.dstSpringTransition)
 
         XCTAssertEqual(result.hour, 7)
         XCTAssertEqual(result.minute, 30)
@@ -107,7 +107,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
         let weekdays: [Weekday] = [.wednesday, .monday, .sunday]
 
-        let result = pst.convert(weekdays: weekdays, hour: 9, minute: 0, to: pst, referenceDate: LocalConstant.baseline)
+        let result = pst.convert(weekdays: weekdays, hour: 9, minute: 0, to: pst, referenceDate: TestConstant.baseline)
 
         XCTAssertEqual(result, weekdays)
     }
@@ -116,7 +116,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
         let utc = TestHelper.Time.Zone.utc
 
-        let result = pst.convert(weekdays: [], hour: 12, minute: 0, to: utc, referenceDate: LocalConstant.baseline)
+        let result = pst.convert(weekdays: [], hour: 12, minute: 0, to: utc, referenceDate: TestConstant.baseline)
 
         XCTAssertTrue(result.isEmpty)
     }
@@ -125,7 +125,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
         let utc = TestHelper.Time.Zone.utc
 
-        let result = pst.convert(weekdays: [.saturday], hour: 23, minute: 30, to: utc, referenceDate: LocalConstant.baseline)
+        let result = pst.convert(weekdays: [.saturday], hour: 23, minute: 30, to: utc, referenceDate: TestConstant.baseline)
 
         XCTAssertEqual(result, [.sunday])
     }
@@ -134,7 +134,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let tokyo = TestHelper.Time.Zone.named("Asia/Tokyo")
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
 
-        let result = tokyo.convert(weekdays: [.monday, .wednesday], hour: 2, minute: 0, to: pst, referenceDate: LocalConstant.baseline)
+        let result = tokyo.convert(weekdays: [.monday, .wednesday], hour: 2, minute: 0, to: pst, referenceDate: TestConstant.baseline)
 
         XCTAssertEqual(result, [.sunday, .tuesday])
     }
@@ -148,7 +148,7 @@ final class TimeZoneExtensionTests: XCTestCase {
             hour: 2,
             minute: 30,
             to: utc,
-            referenceDate: LocalConstant.marchReference
+            referenceDate: TestConstant.marchReference
         )
 
         XCTAssertEqual(result, [.sunday])
@@ -163,7 +163,7 @@ final class TimeZoneExtensionTests: XCTestCase {
             hour: 1,
             minute: 30,
             to: losAngeles,
-            referenceDate: LocalConstant.dstFallWeekReference
+            referenceDate: TestConstant.dstFallWeekReference
         )
 
         XCTAssertEqual(result, [.saturday])
@@ -174,7 +174,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let tokyo = TestHelper.Time.Zone.named("Asia/Tokyo")
         let weekdays: [Weekday] = [.monday, .monday, .sunday]
 
-        let result = gmt.convert(weekdays: weekdays, hour: 9, minute: 0, to: tokyo, referenceDate: LocalConstant.baseline)
+        let result = gmt.convert(weekdays: weekdays, hour: 9, minute: 0, to: tokyo, referenceDate: TestConstant.baseline)
 
         XCTAssertEqual(result, [.sunday, .monday])
         XCTAssertEqual(result, result.sorted())
@@ -191,7 +191,7 @@ final class TimeZoneExtensionTests: XCTestCase {
                 hour: 2,
                 minute: 30,
                 to: utc,
-                referenceDate: LocalConstant.dstSpringTransition
+                referenceDate: TestConstant.dstSpringTransition
             )
 
             XCTAssertEqual(result, [.sunday])
@@ -207,7 +207,7 @@ final class TimeZoneExtensionTests: XCTestCase {
                 hour: 1,
                 minute: 30,
                 to: utc,
-                referenceDate: LocalConstant.dstFallTransition
+                referenceDate: TestConstant.dstFallTransition
             )
 
             XCTAssertEqual(result, [.sunday])
@@ -219,7 +219,7 @@ final class TimeZoneExtensionTests: XCTestCase {
     func testConvertDayHourMinuteReturnsOriginalWhenTimeZonesMatch() {
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
 
-        let result = pst.convert(day: 12, hour: 9, minute: 30, to: pst, referenceDate: LocalConstant.baseline)
+        let result = pst.convert(day: 12, hour: 9, minute: 30, to: pst, referenceDate: TestConstant.baseline)
 
         XCTAssertEqual(result.day, 12)
         XCTAssertEqual(result.hour, 9)
@@ -230,7 +230,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
         let utc = TestHelper.Time.Zone.utc
 
-        let result = pst.convert(day: 31, hour: 0, minute: 0, to: utc, referenceDate: LocalConstant.aprilReference)
+        let result = pst.convert(day: 31, hour: 0, minute: 0, to: utc, referenceDate: TestConstant.aprilReference)
 
         XCTAssertEqual(result.day, 30)
         XCTAssertEqual(result.hour, 7)
@@ -241,7 +241,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
         let utc = TestHelper.Time.Zone.named("Etc/UTC")
 
-        let result = pst.convert(day: 0, hour: 8, minute: 15, to: utc, referenceDate: LocalConstant.aprilReference)
+        let result = pst.convert(day: 0, hour: 8, minute: 15, to: utc, referenceDate: TestConstant.aprilReference)
 
         XCTAssertEqual(result.day, 1)
         XCTAssertEqual(result.hour, 15)
@@ -252,7 +252,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
         let tokyo = TestHelper.Time.Zone.named("Asia/Tokyo")
 
-        let result = pst.convert(day: 31, hour: 18, minute: 0, to: tokyo, referenceDate: LocalConstant.februaryReference)
+        let result = pst.convert(day: 31, hour: 18, minute: 0, to: tokyo, referenceDate: TestConstant.februaryReference)
 
         XCTAssertEqual(result.day, 1)
         XCTAssertEqual(result.hour, 11)
@@ -263,7 +263,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let berlin = TestHelper.Time.Zone.named("Europe/Berlin")
         let newYork = TestHelper.Time.Zone.named("America/New_York")
 
-        let result = berlin.convert(day: 1, hour: 0, minute: 30, to: newYork, referenceDate: LocalConstant.marchReference)
+        let result = berlin.convert(day: 1, hour: 0, minute: 30, to: newYork, referenceDate: TestConstant.marchReference)
 
         XCTAssertEqual(result.day, 29)
         XCTAssertEqual(result.hour, 18)
@@ -274,7 +274,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let newYork = TestHelper.Time.Zone.named("America/New_York")
         let utc = TestHelper.Time.Zone.utc
 
-        let result = newYork.convert(day: 10, hour: 2, minute: 30, to: utc, referenceDate: LocalConstant.dstSpringReference)
+        let result = newYork.convert(day: 10, hour: 2, minute: 30, to: utc, referenceDate: TestConstant.dstSpringReference)
 
         XCTAssertEqual(result.day, 10)
         XCTAssertEqual(result.hour, 7)
@@ -285,7 +285,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let newYork = TestHelper.Time.Zone.named("America/New_York")
         let utc = TestHelper.Time.Zone.named("Etc/UTC")
 
-        let result = newYork.convert(day: 3, hour: 1, minute: 30, to: utc, referenceDate: LocalConstant.dstFallReference)
+        let result = newYork.convert(day: 3, hour: 1, minute: 30, to: utc, referenceDate: TestConstant.dstFallReference)
 
         XCTAssertEqual(result.day, 3)
         XCTAssertEqual(result.hour, 5)
@@ -296,7 +296,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
         let utc = TestHelper.Time.Zone.utc
 
-        let result = pst.convert(day: -5, hour: 9, minute: 45, to: utc, referenceDate: LocalConstant.aprilReference)
+        let result = pst.convert(day: -5, hour: 9, minute: 45, to: utc, referenceDate: TestConstant.aprilReference)
 
         XCTAssertEqual(result.day, 1)
         XCTAssertEqual(result.hour, 16)
@@ -308,8 +308,8 @@ final class TimeZoneExtensionTests: XCTestCase {
     func testDisplayNameAppendsCurrentSuffix() {
         let losAngeles = TestHelper.Time.Zone.named("America/Los_Angeles")
 
-        let current = losAngeles.displayName(locale: LocalConstant.posixLocale, currentTimeZone: losAngeles, referenceDate: LocalConstant.summer)
-        let other = losAngeles.displayName(locale: LocalConstant.posixLocale, currentTimeZone: TestHelper.Time.Zone.named("Asia/Tokyo"), referenceDate: LocalConstant.summer)
+        let current = losAngeles.displayName(locale: TestConstant.posixLocale, currentTimeZone: losAngeles, referenceDate: TestConstant.summer)
+        let other = losAngeles.displayName(locale: TestConstant.posixLocale, currentTimeZone: TestHelper.Time.Zone.named("Asia/Tokyo"), referenceDate: TestConstant.summer)
 
         XCTAssertTrue(current.hasSuffix(" (Current)"))
         XCTAssertFalse(other.hasSuffix(" (Current)"))
@@ -318,7 +318,7 @@ final class TimeZoneExtensionTests: XCTestCase {
     func testDisplayNameIncludesCityWhenGenericNameIsNotUnique() {
         let losAngeles = TestHelper.Time.Zone.named("America/Los_Angeles")
 
-        let name = losAngeles.displayName(locale: LocalConstant.posixLocale, referenceDate: LocalConstant.summer)
+        let name = losAngeles.displayName(locale: TestConstant.posixLocale, referenceDate: TestConstant.summer)
 
         XCTAssertTrue(name.contains("Los Angeles"))
         XCTAssertTrue(name.contains("-07:00"))
@@ -327,8 +327,8 @@ final class TimeZoneExtensionTests: XCTestCase {
     func testDisplayNameReflectsReferenceDateOffsetChanges() {
         let losAngeles = TestHelper.Time.Zone.named("America/Los_Angeles")
 
-        let winterName = losAngeles.displayName(locale: LocalConstant.posixLocale, referenceDate: LocalConstant.winter)
-        let summerName = losAngeles.displayName(locale: LocalConstant.posixLocale, referenceDate: LocalConstant.summer)
+        let winterName = losAngeles.displayName(locale: TestConstant.posixLocale, referenceDate: TestConstant.winter)
+        let summerName = losAngeles.displayName(locale: TestConstant.posixLocale, referenceDate: TestConstant.summer)
 
         XCTAssertNotEqual(winterName, summerName)
         XCTAssertTrue(winterName.contains("-08:00"))
@@ -338,7 +338,7 @@ final class TimeZoneExtensionTests: XCTestCase {
     func testDisplayNameOmitsCityWhenGenericNameIsUnique() {
         let bogota = TestHelper.Time.Zone.named("America/Bogota")
 
-        let name = bogota.displayName(locale: LocalConstant.posixLocale, referenceDate: LocalConstant.summer)
+        let name = bogota.displayName(locale: TestConstant.posixLocale, referenceDate: TestConstant.summer)
 
         XCTAssertTrue(name.contains("Colombia Standard Time"))
         XCTAssertFalse(name.contains("("))
@@ -351,7 +351,7 @@ final class TimeZoneExtensionTests: XCTestCase {
             return
         }
 
-        let name = fixed.displayName(locale: LocalConstant.posixLocale, referenceDate: LocalConstant.summer)
+        let name = fixed.displayName(locale: TestConstant.posixLocale, referenceDate: TestConstant.summer)
 
         XCTAssertTrue(name.contains("GMT"))
         XCTAssertTrue(name.contains("("))
@@ -362,7 +362,7 @@ final class TimeZoneExtensionTests: XCTestCase {
         let utc = TimeZone.houndUTC
 
         XCTAssertEqual(utc.secondsFromGMT(), 0)
-        XCTAssertEqual(utc.secondsFromGMT(for: LocalConstant.summer), 0)
+        XCTAssertEqual(utc.secondsFromGMT(for: TestConstant.summer), 0)
     }
 
     func testTimeZoneFromReturnsNilForInvalidIdentifier() {
@@ -378,8 +378,8 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testHoundTimeZonesSortedByOffsetThenName() {
-        let referenceDate = LocalConstant.dstSpringReference
-        let locale = LocalConstant.posixLocale
+        let referenceDate = TestConstant.dstSpringReference
+        let locale = TestConstant.posixLocale
 
         let zones = TimeZone.houndTimeZones(locale: locale, referenceDate: referenceDate)
 
@@ -415,10 +415,10 @@ final class TimeZoneExtensionTests: XCTestCase {
 
         XCTAssertFalse(TimeZone.isHoundCachePrewarmed(for: uniqueLocale))
 
-        TimeZone.prewarmHoundCaches(for: uniqueLocale, referenceDate: LocalConstant.winter)
+        TimeZone.prewarmHoundCaches(for: uniqueLocale, referenceDate: TestConstant.winter)
 
         XCTAssertTrue(TimeZone.isHoundCachePrewarmed(for: uniqueLocale))
-        XCTAssertFalse(TimeZone.houndTimeZones(locale: uniqueLocale, referenceDate: LocalConstant.winter).isEmpty)
+        XCTAssertFalse(TimeZone.houndTimeZones(locale: uniqueLocale, referenceDate: TestConstant.winter).isEmpty)
     }
 
     func testHoundTimeZonesCallPreparesCaches() {
@@ -426,7 +426,7 @@ final class TimeZoneExtensionTests: XCTestCase {
 
         XCTAssertFalse(TimeZone.isHoundCachePrewarmed(for: uniqueLocale))
 
-        _ = TimeZone.houndTimeZones(locale: uniqueLocale, referenceDate: LocalConstant.summer)
+        _ = TimeZone.houndTimeZones(locale: uniqueLocale, referenceDate: TestConstant.summer)
 
         XCTAssertTrue(TimeZone.isHoundCachePrewarmed(for: uniqueLocale))
     }
@@ -434,23 +434,23 @@ final class TimeZoneExtensionTests: XCTestCase {
     func testPrewarmHoundCachesUpdatesDefaultReferenceDateForAutoupdatingLocale() {
         let autoupdatingLocale = Locale.autoupdatingCurrent
 
-        TimeZone.prewarmHoundCaches(for: autoupdatingLocale, referenceDate: LocalConstant.winter)
+        TimeZone.prewarmHoundCaches(for: autoupdatingLocale, referenceDate: TestConstant.winter)
 
         let winterDefault = TimeZone.houndTimeZones(locale: autoupdatingLocale)
-        let winterExplicit = TimeZone.houndTimeZones(locale: autoupdatingLocale, referenceDate: LocalConstant.winter)
+        let winterExplicit = TimeZone.houndTimeZones(locale: autoupdatingLocale, referenceDate: TestConstant.winter)
         let newYork = TestHelper.Time.Zone.named("America/New_York")
         let winterDefaultName = newYork.displayName(locale: autoupdatingLocale)
-        let winterExplicitName = newYork.displayName(locale: autoupdatingLocale, referenceDate: LocalConstant.winter)
+        let winterExplicitName = newYork.displayName(locale: autoupdatingLocale, referenceDate: TestConstant.winter)
 
         XCTAssertEqual(winterDefault, winterExplicit)
         XCTAssertEqual(winterDefaultName, winterExplicitName)
 
-        TimeZone.prewarmHoundCaches(for: autoupdatingLocale, referenceDate: LocalConstant.summer)
+        TimeZone.prewarmHoundCaches(for: autoupdatingLocale, referenceDate: TestConstant.summer)
 
         let summerDefault = TimeZone.houndTimeZones(locale: autoupdatingLocale)
-        let summerExplicit = TimeZone.houndTimeZones(locale: autoupdatingLocale, referenceDate: LocalConstant.summer)
+        let summerExplicit = TimeZone.houndTimeZones(locale: autoupdatingLocale, referenceDate: TestConstant.summer)
         let summerDefaultName = newYork.displayName(locale: autoupdatingLocale)
-        let summerExplicitName = newYork.displayName(locale: autoupdatingLocale, referenceDate: LocalConstant.summer)
+        let summerExplicitName = newYork.displayName(locale: autoupdatingLocale, referenceDate: TestConstant.summer)
 
         XCTAssertEqual(summerDefault, summerExplicit)
         XCTAssertEqual(summerDefaultName, summerExplicitName)
@@ -460,20 +460,20 @@ final class TimeZoneExtensionTests: XCTestCase {
     func testPrewarmingDifferentLocaleDoesNotChangeAutoupdatingDefaultReferenceDate() {
         let autoupdatingLocale = Locale.autoupdatingCurrent
 
-        TimeZone.prewarmHoundCaches(for: autoupdatingLocale, referenceDate: LocalConstant.winter)
+        TimeZone.prewarmHoundCaches(for: autoupdatingLocale, referenceDate: TestConstant.winter)
 
         let baseline = TimeZone.houndTimeZones(locale: autoupdatingLocale)
-        let expectedBaseline = TimeZone.houndTimeZones(locale: autoupdatingLocale, referenceDate: LocalConstant.winter)
+        let expectedBaseline = TimeZone.houndTimeZones(locale: autoupdatingLocale, referenceDate: TestConstant.winter)
         let losAngeles = TestHelper.Time.Zone.named("America/Los_Angeles")
         let baselineName = losAngeles.displayName(locale: autoupdatingLocale)
-        let expectedBaselineName = losAngeles.displayName(locale: autoupdatingLocale, referenceDate: LocalConstant.winter)
+        let expectedBaselineName = losAngeles.displayName(locale: autoupdatingLocale, referenceDate: TestConstant.winter)
 
         XCTAssertEqual(baseline, expectedBaseline)
         XCTAssertEqual(baselineName, expectedBaselineName)
 
         let uniqueLocale = makeUniqueLocale()
 
-        TimeZone.prewarmHoundCaches(for: uniqueLocale, referenceDate: LocalConstant.summer)
+        TimeZone.prewarmHoundCaches(for: uniqueLocale, referenceDate: TestConstant.summer)
 
         let afterPrewarm = TimeZone.houndTimeZones(locale: autoupdatingLocale)
         let afterPrewarmName = losAngeles.displayName(locale: autoupdatingLocale)
@@ -486,12 +486,12 @@ final class TimeZoneExtensionTests: XCTestCase {
             let uniqueLocale = makeUniqueLocale()
             let newYork = TestHelper.Time.Zone.named("America/New_York")
 
-            TimeZone.prewarmHoundCaches(for: uniqueLocale, referenceDate: LocalConstant.winter)
-            let winterName = newYork.displayName(locale: uniqueLocale, referenceDate: LocalConstant.winter)
+            TimeZone.prewarmHoundCaches(for: uniqueLocale, referenceDate: TestConstant.winter)
+            let winterName = newYork.displayName(locale: uniqueLocale, referenceDate: TestConstant.winter)
 
-            TimeZone.prewarmHoundCaches(for: uniqueLocale, referenceDate: LocalConstant.summer)
-            let summerName = newYork.displayName(locale: uniqueLocale, referenceDate: LocalConstant.summer)
-            let winterNameAfterSummerPrewarm = newYork.displayName(locale: uniqueLocale, referenceDate: LocalConstant.winter)
+            TimeZone.prewarmHoundCaches(for: uniqueLocale, referenceDate: TestConstant.summer)
+            let summerName = newYork.displayName(locale: uniqueLocale, referenceDate: TestConstant.summer)
+            let winterNameAfterSummerPrewarm = newYork.displayName(locale: uniqueLocale, referenceDate: TestConstant.winter)
 
             XCTAssertEqual(winterName, winterNameAfterSummerPrewarm)
             XCTAssertNotEqual(winterName, summerName)
@@ -502,7 +502,7 @@ final class TimeZoneExtensionTests: XCTestCase {
     func testClearHoundCachesResetsPreparedState() {
         let uniqueLocale = makeUniqueLocale()
 
-        TimeZone.prewarmHoundCaches(for: uniqueLocale, referenceDate: LocalConstant.winter)
+        TimeZone.prewarmHoundCaches(for: uniqueLocale, referenceDate: TestConstant.winter)
 
         XCTAssertTrue(TimeZone.isHoundCachePrewarmed(for: uniqueLocale))
 

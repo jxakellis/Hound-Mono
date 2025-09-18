@@ -10,7 +10,7 @@
 import Foundation
 import XCTest
 
-private enum LocalConstant {
+private enum TestConstant {
     static let expectationTimeout: TimeInterval = 0.1
 }
 
@@ -57,7 +57,7 @@ final class RequestBatcherTests: XCTestCase {
             }
         )
         
-        wait(for: [completionExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [completionExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertNil(progress)
         XCTAssertFalse(sendCalled)
@@ -106,7 +106,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertTrue(progress === progressStub)
         XCTAssertEqual(sendCount, 1)
         
-        wait(for: [completionExpectation, partialExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [completionExpectation, partialExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertFalse(partialCalled)
         XCTAssertEqual(completionResults, items)
@@ -156,7 +156,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertTrue(progress === progressStub)
         XCTAssertEqual(sendCount, 1)
         
-        wait(for: [partialExpectation, completionExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [partialExpectation, completionExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(callbackOrder, ["partial", "completion"])
         XCTAssertEqual(partialContexts?.count, 1)
@@ -229,7 +229,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertEqual(progress?.completedUnitCount, Int64(6))
         XCTAssertTrue(pendingCompletions.isEmpty)
         
-        wait(for: [partialExpectation, completionExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [partialExpectation, completionExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(callbackOrder, ["partial", "completion"])
         XCTAssertEqual(aggregatedResults, [1, 3, 4, 5])
@@ -290,7 +290,7 @@ final class RequestBatcherTests: XCTestCase {
         secondCompletion([3, 4], .successResponse, nil)
         XCTAssertTrue(pendingCompletions.isEmpty)
         
-        wait(for: [completionExpectation, partialExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [completionExpectation, partialExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(aggregatedResults, items)
         XCTAssertEqual(aggregatedStatus, .successResponse)
@@ -351,7 +351,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertEqual(progress?.completedUnitCount, Int64(4))
         XCTAssertTrue(pendingCompletions.isEmpty)
         
-        wait(for: [partialExpectation, completionExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [partialExpectation, completionExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(aggregatedResults, [1, 3])
         XCTAssertEqual(aggregatedStatus, .failureResponse)
@@ -416,7 +416,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertEqual(progress?.completedUnitCount, Int64(4))
         XCTAssertTrue(pendingCompletions.isEmpty)
         
-        wait(for: [partialExpectation, completionExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [partialExpectation, completionExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(callbackOrder, ["partial", "completion"])
         XCTAssertEqual(aggregatedResults, [1, 3])
@@ -479,7 +479,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertEqual(progress?.completedUnitCount, Int64(2))
         XCTAssertTrue(pendingCompletions.isEmpty)
         
-        wait(for: [completionExpectation, partialExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [completionExpectation, partialExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(aggregatedResults, [10, 20])
         XCTAssertEqual(aggregatedStatus, .noResponse)
@@ -548,7 +548,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertEqual(progress?.completedUnitCount, Int64(3))
         XCTAssertTrue(pendingCompletions.isEmpty)
         
-        wait(for: [partialExpectation, completionExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [partialExpectation, completionExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(partialCallCount, 1)
         XCTAssertEqual(aggregatedResults, [1, 3])
@@ -589,7 +589,7 @@ final class RequestBatcherTests: XCTestCase {
             }
         )
         
-        wait(for: [completionExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [completionExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertNil(progress)
         XCTAssertFalse(sendCalled)
@@ -638,7 +638,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertTrue(progress === progressStub)
         XCTAssertEqual(sendCount, 1)
         
-        wait(for: [partialExpectation, completionExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [partialExpectation, completionExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(callbackOrder, ["partial", "completion"])
         XCTAssertEqual(partialContexts?.count, 1)
@@ -685,7 +685,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertTrue(progress === progressStub)
         XCTAssertEqual(sendCount, 1)
         
-        wait(for: [completionExpectation, partialExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [completionExpectation, partialExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertFalse(partialCalled)
         XCTAssertEqual(completionStatus, .successResponse)
@@ -746,7 +746,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertEqual(progress?.completedUnitCount, Int64(4))
         XCTAssertTrue(pendingCompletions.isEmpty)
         
-        wait(for: [partialExpectation, completionExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [partialExpectation, completionExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(callbackOrder, ["partial", "completion"])
         XCTAssertEqual(aggregatedStatus, .failureResponse)
@@ -804,7 +804,7 @@ final class RequestBatcherTests: XCTestCase {
         secondCompletion(.successResponse, nil)
         XCTAssertTrue(pendingCompletions.isEmpty)
         
-        wait(for: [completionExpectation, partialExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [completionExpectation, partialExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(aggregatedStatus, .successResponse)
         XCTAssertNil(aggregatedError)
@@ -862,7 +862,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertEqual(progress?.completedUnitCount, Int64(4))
         XCTAssertTrue(pendingCompletions.isEmpty)
         
-        wait(for: [partialExpectation, completionExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [partialExpectation, completionExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(aggregatedStatus, .failureResponse)
         XCTAssertTrue(aggregatedError === laterError)
@@ -930,7 +930,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertEqual(progress?.completedUnitCount, Int64(3))
         XCTAssertTrue(pendingCompletions.isEmpty)
         
-        wait(for: [partialExpectation, completionExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [partialExpectation, completionExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(callbackOrder, ["partial", "completion"])
         XCTAssertEqual(aggregatedStatus, .failureResponse)
@@ -992,7 +992,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertEqual(progress?.completedUnitCount, Int64(3))
         XCTAssertTrue(pendingCompletions.isEmpty)
         
-        wait(for: [completionExpectation, partialExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [completionExpectation, partialExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(aggregatedStatus, .noResponse)
         XCTAssertTrue(aggregatedError === noResponseError)
@@ -1059,7 +1059,7 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertEqual(progress?.completedUnitCount, Int64(3))
         XCTAssertTrue(pendingCompletions.isEmpty)
         
-        wait(for: [partialExpectation, completionExpectation], timeout: LocalConstant.expectationTimeout)
+        wait(for: [partialExpectation, completionExpectation], timeout: TestConstant.expectationTimeout)
         
         XCTAssertEqual(partialCallCount, 1)
         XCTAssertEqual(aggregatedStatus, .failureResponse)
