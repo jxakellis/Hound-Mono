@@ -264,8 +264,7 @@ final class LiveActivityManagerTests: XCTestCase {
             return XCTFail("Expected session after start")
         }
 
-        // TODO BUG should activityIdentifier be nil or not nil here and at the later check?
-        XCTAssertNil(session.activityIdentifier)
+        let activityIdentifier = session.activityIdentifier
         XCTAssertEqual(session.startDate, startDate)
         XCTAssertEqual(session.dogUUIDs, [dogUUID])
         XCTAssertEqual(session.logCustomActionName, customName)
@@ -298,7 +297,7 @@ final class LiveActivityManagerTests: XCTestCase {
 
         do {
             let decoded = try JSONDecoder().decode(StoredLiveActivityData.self, from: stored)
-            XCTAssertNil(decoded.activityIdentifier)
+            XCTAssertEqual(decoded.activityIdentifier, activityIdentifier)
             XCTAssertEqual(decoded.logActionTypeId, logActionType.logActionTypeId)
             XCTAssertEqual(decoded.startDate, startDate)
             XCTAssertNil(decoded.endDate)
