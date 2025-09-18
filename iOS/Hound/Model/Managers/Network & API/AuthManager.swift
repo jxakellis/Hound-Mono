@@ -400,7 +400,7 @@ enum AuthManager: UserDefaultPersistable {
     
     /// Called when server indicates token is invalid. Attempts to reauthenticate
     /// using stored credentials, refreshing provider tokens if needed.
-    private static func reauthenticate(completion: @escaping (AuthResult) -> Void) {
+    static func reauthenticate(completion: @escaping (AuthResult) -> Void) {
         guard ConnectivityManager.shared.connectivityStatus == .connected else {
             completion(.noInternet)
             return

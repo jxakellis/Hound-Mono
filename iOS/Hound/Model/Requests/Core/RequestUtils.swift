@@ -226,7 +226,6 @@ enum RequestUtils {
                     houndError.alert()
                 }
                 completion(ResponseResult(status: .noResponse, envelope: nil, houndError: houndError))
-                // TODO switch to new offline mode stuff
                 // This has to be after completionHandler, otherwise there will be nothing to sync so OfflineModeManager won't monitor anything
                 OfflineModeManager.shared.startMonitoring()
             }
@@ -334,7 +333,7 @@ enum RequestUtils {
             // Auth handling (only once and only for requests that actually require authentication)
             if requiresAuth && !isRetry {
                 let serverError = codeStr.flatMap { Constant.Error.serverError(errorCode: $0, requestId: requestId) }
-                let authError = AuthManager.authErrorType(for: serverError)
+                let authError = AuthManager.AuthFailureResult.from(houndError: serverError)
                 
                 if let authError = authError {
                     switch authError {

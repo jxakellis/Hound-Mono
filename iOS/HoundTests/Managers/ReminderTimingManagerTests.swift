@@ -379,7 +379,6 @@ final class ReminderTimingManagerTests: XCTestCase {
             return XCTFail("Expected alarm timer to remain scheduled")
         }
 
-        // TODO BUG XCTAssertTrue failed
         XCTAssertTrue(updatedTimer === originalTimer)
         XCTAssertEqual(updatedTimer.dogName, updatedName)
         XCTAssertEqual(updatedTimer.reminder.reminderLastModified, updatedLastModified)

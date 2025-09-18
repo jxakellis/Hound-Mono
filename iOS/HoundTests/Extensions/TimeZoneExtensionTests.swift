@@ -243,7 +243,6 @@ final class TimeZoneExtensionTests: XCTestCase {
 
         let name = kolkata.displayName(locale: Constant.posixLocale, referenceDate: Constant.summer)
 
-        // TODO BUG XCTAssertFalse failed
         XCTAssertFalse(name.contains("("))
         XCTAssertTrue(name.contains("+05:30"))
     }
