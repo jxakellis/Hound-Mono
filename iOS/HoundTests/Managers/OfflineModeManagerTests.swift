@@ -880,18 +880,18 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertFalse(manager.hasActiveOrPendingSync)
     }
 
-//    func testNotifyDogManagerUpdateUsesProvidedDog() {
-//        let environment = OfflineModeManagerTestEnvironment()
-//        let manager = environment.makeManager()
-//        let delegate = OfflineModeManagerDelegateMock()
-//        manager.delegate = delegate
-//
-//        let providedDog = makeDog(dogId: 9, needsSync: false)
-//        manager.notifyDogManagerUpdate(using: providedDog)
-//
-//        XCTAssertEqual(delegate.receivedDogManagers.count, 1)
-//        XCTAssertTrue(delegate.receivedDogManagers.first === providedDog)
-//    }
+    func testNotifyDogManagerUpdateUsesProvidedDog() {
+        let environment = OfflineModeManagerTestEnvironment()
+        let manager = environment.makeManager()
+        let delegate = OfflineModeManagerDelegateMock()
+        manager.delegate = delegate
+
+        let providedDog = makeDog(dogId: 9, needsSync: false)
+        manager.notifyDogManagerUpdate(using: providedDog)
+
+        XCTAssertEqual(delegate.receivedDogManagers.count, 1)
+        XCTAssertTrue(delegate.receivedDogManagers.first === providedDog)
+    }
 
     private func makeDog(dogId: Int? = nil, needsSync: Bool) -> Dog {
         let dog = Dog(
