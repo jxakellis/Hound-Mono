@@ -1,0 +1,30 @@
+{
+  "configurations" : [
+    {
+      "id" : "D5D01A41-6BCD-4B7B-98A7-7C8D45B361E1",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "performanceAntipatternCheckerEnabled" : true,
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:Hound.xcodeproj",
+      "identifier" : "A2E66C9625534A880068CCA6",
+      "name" : "Hound"
+    }
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Hound.xcodeproj",
+        "identifier" : "A20EEB1C2E35C84200958592",
+        "name" : "HoundTests"
+      }
+    }
+  ],
+  "version" : 1
+}

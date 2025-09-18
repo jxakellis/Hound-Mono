@@ -519,6 +519,7 @@
 		A29400AA2652DA2100725F1C /* SettingsPagesTableVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsPagesTableVC.swift; sourceTree = "<group>"; };
 		A29504982E7BC54800124366 /* ConnectivityManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectivityManagerTests.swift; sourceTree = "<group>"; };
 		A295049A2E7BC55A00124366 /* ConnectivityQueueManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectivityQueueManagerTests.swift; sourceTree = "<group>"; };
+		A295049C2E7C6D7000124366 /* HoundTests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = HoundTests.xctestplan; sourceTree = "<group>"; };
 		A2999CFA2DF007F500D71164 /* HoundIntroductionDogNameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundIntroductionDogNameView.swift; sourceTree = "<group>"; };
 		A299EA9F27E2C4E50042F8F4 /* SettingsAccountVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAccountVC.swift; sourceTree = "<group>"; };
 		A299EAA327E2C5050042F8F4 /* SettingsAppearanceVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAppearanceVC.swift; sourceTree = "<group>"; };
@@ -762,6 +763,7 @@
 		A20EEB132E35C74200958592 /* HoundTests */ = {
 			isa = PBXGroup;
 			children = (
+				A295049C2E7C6D7000124366 /* HoundTests.xctestplan */,
 				A2BA2B1E2E794F1B007E342C /* CodexTestPrompt.md */,
 				A2EFABD62E36B403006AC481 /* TestHelper.swift */,
 				A2B80F1F2E791A87001B72BD /* Classes */,

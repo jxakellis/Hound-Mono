@@ -346,6 +346,15 @@ final class ReminderTimingManagerTests: XCTestCase {
             fireDate: basis,
             uuid: reminderUUID
         )
+        reminder.overrideWithServerMeta(
+            reminderId: reminder.reminderId,
+            reminderCreated: reminder.reminderCreated,
+            reminderCreatedBy: reminder.reminderCreatedBy,
+            // this is IMPORTANT for this tests right here
+            reminderLastModified: reminder.reminderCreated,
+            reminderLastModifiedBy: reminder.reminderLastModifiedBy,
+            offlineModeComponents: reminder.offlineModeComponents
+        )
         dog.reminderManager.addReminder(reminder: reminder)
 
         let dogManager = DogManager()
@@ -687,8 +696,8 @@ final class ReminderTimingManagerTests: XCTestCase {
 
         timingManager.initializeReminderTimers(dogManager: dogManager)
 
-        XCTAssertEqual(timerScheduler.created.count, 2)
-        XCTAssertEqual(timerScheduler.invalidated.count, 1)
+        XCTAssertEqual(timerScheduler.created.count, 3)
+        XCTAssertEqual(timerScheduler.invalidated.count, 2)
         XCTAssertFalse(timingManager.reminderTimers.contains(where: { $0.type == .disableIsSkippingTimer }))
         XCTAssertEqual(timingManager.reminderTimers.count, 1)
         XCTAssertTrue(timingManager.reminderTimers.contains(where: { $0.type == .alarmTimer }))

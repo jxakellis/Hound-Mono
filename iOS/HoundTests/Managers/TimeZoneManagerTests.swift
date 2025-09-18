@@ -114,7 +114,7 @@ private final class ReloadAlertFactoryStub: TimeZoneReloadAlertCreating {
     
     func makeReloadAlert(initialCountdown: Int) -> TimeZoneReloadAlert {
         let label = ReloadLabelStub()
-        label.text = String(format: TimeZoneManager.Constant.reloadCountdownFormat, initialCountdown)
+        label.text = String(format: TimeZoneManager.LocalConstant.reloadCountdownFormat, initialCountdown)
         lastLabel = label
         
         let controller = UIViewController()
@@ -166,7 +166,7 @@ final class TimeZoneManagerTests: XCTestCase {
         XCTAssertEqual(alertFactory.createdAlerts.count, 1)
         XCTAssertEqual(presentationManager.enqueuedViewControllers.count, 1)
         XCTAssertEqual(timerScheduler.createdTimers.count, 1)
-        XCTAssertEqual(timerScheduler.scheduledIntervals, [TimeZoneManager.Constant.reloadCountdownInterval])
+        XCTAssertEqual(timerScheduler.scheduledIntervals, [TimeZoneManager.LocalConstant.reloadCountdownInterval])
         XCTAssertEqual(timerScheduler.addedTimers.count, 1)
         XCTAssertTrue(timerScheduler.addedTimers.elementsEqual(timerScheduler.createdTimers, by: { $0 === $1 }))
         
@@ -177,14 +177,14 @@ final class TimeZoneManagerTests: XCTestCase {
         }
         
         XCTAssertEqual(label.recordedTexts, [
-            String(format: TimeZoneManager.Constant.reloadCountdownFormat, TimeZoneManager.Constant.reloadCountdownStart)
+            String(format: TimeZoneManager.LocalConstant.reloadCountdownFormat, TimeZoneManager.LocalConstant.reloadCountdownStart)
         ])
         
-        for expectedCountdown in stride(from: TimeZoneManager.Constant.reloadCountdownStart - 1, through: 1, by: -1) {
+        for expectedCountdown in stride(from: TimeZoneManager.LocalConstant.reloadCountdownStart - 1, through: 1, by: -1) {
             timer.fire()
             XCTAssertEqual(
                 label.recordedTexts.last ?? "",
-                String(format: TimeZoneManager.Constant.reloadCountdownFormat, expectedCountdown)
+                String(format: TimeZoneManager.LocalConstant.reloadCountdownFormat, expectedCountdown)
             )
         }
         
@@ -192,11 +192,11 @@ final class TimeZoneManagerTests: XCTestCase {
         XCTAssertEqual(timer.invalidateCallCount, 1)
         XCTAssertEqual(presentationManager.dismissCallCount, 1)
         let expectedCountdowns = stride(
-            from: TimeZoneManager.Constant.reloadCountdownStart,
+            from: TimeZoneManager.LocalConstant.reloadCountdownStart,
             through: 1,
             by: -1
         ).map { countdown -> String in
-            String(format: TimeZoneManager.Constant.reloadCountdownFormat, countdown)
+            String(format: TimeZoneManager.LocalConstant.reloadCountdownFormat, countdown)
         }
         XCTAssertEqual(label.recordedTexts, expectedCountdowns)
     }
@@ -247,7 +247,7 @@ final class TimeZoneManagerTests: XCTestCase {
             return
         }
         
-        for _ in 0 ..< TimeZoneManager.Constant.reloadCountdownStart {
+        for _ in 0 ..< TimeZoneManager.LocalConstant.reloadCountdownStart {
             firstTimer.fire()
         }
         
