@@ -24,6 +24,59 @@ enum AuthManager: UserDefaultPersistable {
     // MARK: - Stored Properties
     
     private static let keychain = KeychainSwift()
+    private static let tokenRefreshLeeway: TimeInterval = 30
+    private static let offlineErrorNames: Set<String> = {
+        let requestNoInternet = Constant.Error.GeneralRequestError.noInternetConnection().name
+        let getNoResponse = Constant.Error.GeneralResponseError.getNoResponse().name
+        let postNoResponse = Constant.Error.GeneralResponseError.postNoResponse().name
+        let putNoResponse = Constant.Error.GeneralResponseError.putNoResponse().name
+        let deleteNoResponse = Constant.Error.GeneralResponseError.deleteNoResponse().name
+        return [requestNoInternet, getNoResponse, postNoResponse, putNoResponse, deleteNoResponse]
+    }()
+    
+    enum AuthResult {
+        case success
+        case noInternet
+        case failure(type: AuthFailureResult)
+    }
+    
+    enum AuthFailureResult {
+        /// Unable to authenticate because no user exists for the provided credentials
+        case noUserr
+        /// Failed to authenticate Apple/Google/etc sign in method
+        case invalidSignInMethod
+        /// Refresh token for the current Hound session doesnt exist or is revoked
+        case invalidSession
+        /// Hound token/refresh token is expired or Apple/Google/etc sign in method is expired
+        case tokenExpired
+        
+        static func from(houndError: HoundError?) -> AuthFailureResult? {
+            guard let name = houndError?.name else { return nil }
+            if name == Constant.Error.PermissionResponseError.tokenExpired.error(requestId: -1).name {
+                return .tokenExpired
+            }
+            if name == Constant.Error.PermissionResponseError.invalidSession.error(requestId: -1).name {
+                return .invalidSession
+            }
+            if name == Constant.Error.PermissionResponseError.invalidSignInMethod.error(requestId: -1).name {
+                return .invalidSignInMethod
+            }
+            return nil
+        }
+        
+        var houndError: Constant.Error.PermissionResponseError {
+            switch self {
+            case .noUserr:
+                Constant.Error.PermissionResponseError.noUser
+            case .invalidSignInMethod:
+                Constant.Error.PermissionResponseError.invalidSignInMethod
+            case .invalidSession:
+                Constant.Error.PermissionResponseError.invalidSession
+            case .tokenExpired:
+                Constant.Error.PermissionResponseError.tokenExpired
+            }
+        }
+    }
     
     private(set) static var signInMethod: SignInMethod?
     private(set) static var idToken: String?
@@ -37,6 +90,29 @@ enum AuthManager: UserDefaultPersistable {
         return true
     }
     
+    // MARK: - Connectivity Helpers
+    
+    private static func isGoogleErrorDueToNoInternet(error: Error?) -> Bool {
+        guard let error else { return false }
+        let nsError = error as NSError
+        guard nsError.domain == NSURLErrorDomain else { return false }
+        return nsError.code == NSURLErrorNotConnectedToInternet || nsError.code == NSURLErrorNetworkConnectionLost
+    }
+    
+    private static func isHoundErrorDueToNoInternet(status: ResponseStatusType, error: HoundError?) -> Bool {
+        if status == .noResponse { return true }
+        if let name = error?.name, offlineErrorNames.contains(name) { return true }
+        return false
+    }
+    
+    private static func resolveRefresh(result: AuthResult, completion: @escaping (AuthResult) -> Void) {
+        let waiters = refreshWaiters
+        refreshWaiters.removeAll()
+        refreshInProgress = false
+        waiters.forEach { $0(result) }
+        completion(result)
+    }
+    
     // MARK: - Persistence
     
     static func persist() {
@@ -46,7 +122,7 @@ enum AuthManager: UserDefaultPersistable {
         else {
             HoundLogger.general.error("AuthManager.persist: signInMethod is nil, cannot persist to UserDefaults")
         }
-
+        
         if let idToken = idToken {
             if keychain.set(idToken, forKey: Constant.Key.idToken.rawValue) == false {
                 HoundLogger.general.error("AuthManager.persist: Failed to set idToken in keychain")
@@ -55,7 +131,7 @@ enum AuthManager: UserDefaultPersistable {
         else {
             HoundLogger.general.error("AuthManager.persist: idToken is nil, cannot persist to keychain")
         }
-
+        
         if let accessToken = accessToken {
             if keychain.set(accessToken, forKey: Constant.Key.accessToken.rawValue) == false {
                 HoundLogger.general.error("AuthManager.persist: Failed to set accessToken in keychain")
@@ -64,7 +140,7 @@ enum AuthManager: UserDefaultPersistable {
         else {
             HoundLogger.general.error("AuthManager.persist: accessToken is nil, cannot persist to keychain")
         }
-
+        
         if let refreshToken = refreshToken {
             if keychain.set(refreshToken, forKey: Constant.Key.refreshToken.rawValue) == false {
                 HoundLogger.general.error("AuthManager.persist: Failed to set refreshToken in keychain")
@@ -73,7 +149,7 @@ enum AuthManager: UserDefaultPersistable {
         else {
             HoundLogger.general.error("AuthManager.persist: refreshToken is nil, cannot persist to keychain")
         }
-
+        
         if let accessTokenExpiration = accessTokenExpiration {
             UserDefaults.standard.set(accessTokenExpiration.timeIntervalSince1970, forKey: Constant.Key.accessTokenExpiration.rawValue)
         }
@@ -94,7 +170,7 @@ enum AuthManager: UserDefaultPersistable {
         else {
             HoundLogger.general.error("AuthManager.retrieve: No data found for signInMethod in UserDefaults")
         }
-
+        
         if let token = keychain.get(Constant.Key.idToken.rawValue) {
             idToken = token
         }
@@ -104,7 +180,7 @@ enum AuthManager: UserDefaultPersistable {
         else {
             HoundLogger.general.error("AuthManager.retrieve: Failed to get idToken from keychain: \(keychain.lastResultCode)")
         }
-
+        
         if let token = keychain.get(Constant.Key.accessToken.rawValue) {
             accessToken = token
         }
@@ -114,7 +190,7 @@ enum AuthManager: UserDefaultPersistable {
         else {
             HoundLogger.general.error("AuthManager.retrieve: Failed to get accessToken from keychain: \(keychain.lastResultCode)")
         }
-
+        
         if let token = keychain.get(Constant.Key.refreshToken.rawValue) {
             refreshToken = token
         }
@@ -124,7 +200,7 @@ enum AuthManager: UserDefaultPersistable {
         else {
             HoundLogger.general.error("AuthManager.retrieve: Failed to get refreshToken from keychain: \(keychain.lastResultCode)")
         }
-
+        
         if let expIntervalAny = UserDefaults.standard.object(forKey: Constant.Key.accessTokenExpiration.rawValue) {
             if let expInterval = expIntervalAny as? TimeInterval {
                 accessTokenExpiration = Date(timeIntervalSince1970: expInterval)
@@ -153,21 +229,13 @@ enum AuthManager: UserDefaultPersistable {
         UserDefaults.standard.removeObject(forKey: Constant.Key.accessTokenExpiration.rawValue)
     }
     
-    // MARK: - Login & Refresh
+    // MARK: - Login
     
-    enum LoginResult {
-        case success
-        case noUser
-        case invalidSignIn
-        case tokenExpired
-        case failure
-    }
-    
-    static func loginWithGoogle(idToken: String, completion: @escaping (LoginResult) -> Void) {
+    static func loginWithGoogle(idToken: String, completion: @escaping (AuthResult) -> Void) {
         login(idToken: idToken, method: .google, request: AuthRequest.postGoogle, completion: completion)
     }
     
-    static func loginWithApple(idToken: String, completion: @escaping (LoginResult) -> Void) {
+    static func loginWithApple(idToken: String, completion: @escaping (AuthResult) -> Void) {
         login(idToken: idToken, method: .apple, request: AuthRequest.postApple, completion: completion)
     }
     
@@ -176,20 +244,27 @@ enum AuthManager: UserDefaultPersistable {
     private static func login(
         idToken: String,
         method: SignInMethod,
-        request: @escaping (String, ResponseAutomaticErrorAlertType, RequestSourceFunctionType, @escaping (String?, String?, ResponseStatusType, HoundError?) -> Void) -> Progress?,
-        completion: @escaping (LoginResult) -> Void,
-        accountCreationAttempted: Bool = false
+        request: @escaping LoginRequestFunction,
+        completion: @escaping (AuthResult) -> Void
     ) {
+        guard ConnectivityManager.shared.connectivityStatus == .connected else {
+            completion(.noInternet)
+            return
+        }
         AuthManager.signInMethod = method
         _ = request(idToken, .automaticallyAlertForNone, .normal) { access, refresh, status, error in
             guard status == .successResponse, let access = access, let refresh = refresh else {
+                guard !isHoundErrorDueToNoInternet(status: status, error: error) else {
+                    completion(.noInternet)
+                    return
+                }
                 handleLoginFailure(
                     idToken: idToken,
                     method: method,
                     request: request,
+                    status: status,
                     error: error,
-                    completion: completion,
-                    accountCreationAttempted: accountCreationAttempted
+                    completion: completion
                 )
                 return
             }
@@ -213,67 +288,62 @@ enum AuthManager: UserDefaultPersistable {
     private static func handleLoginFailure(
         idToken: String,
         method: SignInMethod,
-        request: @escaping (String, ResponseAutomaticErrorAlertType, RequestSourceFunctionType, @escaping (String?, String?, ResponseStatusType, HoundError?) -> Void) -> Progress?,
+        request: @escaping LoginRequestFunction,
+        status: ResponseStatusType,
         error: HoundError?,
-        completion: @escaping (LoginResult) -> Void,
-        accountCreationAttempted: Bool
+        completion: @escaping (AuthResult) -> Void
     ) {
+        guard !isHoundErrorDueToNoInternet(status: status, error: error) else {
+            completion(.noInternet)
+            return
+        }
+        
         let name = error?.name
-        if name == Constant.Error.PermissionResponseError.noUser.error(requestId: -1).name {
-            guard accountCreationAttempted == false else {
-                AuthManager.signInMethod = nil
-                completion(.noUser)
-                return
-            }
-            
-            let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
-            UserRequest.create(errorAlert: .automaticallyAlertForNone, additionalBody: body) { createStatus, _ in
-                guard createStatus == .successResponse else {
-                    AuthManager.signInMethod = nil
-                    completion(.noUser)
-                    return
-                }
-                login(
-                    idToken: idToken,
-                    method: method,
-                    request: request,
-                    completion: completion,
-                    accountCreationAttempted: true
-                )
-            }
-        }
-        else if name == Constant.Error.PermissionResponseError.invalidSignInMethod.error(requestId: -1).name {
-            AuthManager.signInMethod = nil
+        
+        switch name {
+        case Constant.Error.PermissionResponseError.noUser.error(requestId: -1).name:
+            // do NOT invoke forceUserToReLogin(). we need to keep this info to allow an account creation to be attempted
+            completion(.failure(type: .noUserr))
+        case Constant.Error.PermissionResponseError.invalidSignInMethod.error(requestId: -1).name:
             forceUserToReLogin()
-            completion(.invalidSignIn)
-        }
-        else if name == Constant.Error.PermissionResponseError.tokenExpired.error(requestId: -1).name {
-            AuthManager.signInMethod = nil
+            completion(.failure(type: .invalidSignInMethod))
+        case Constant.Error.PermissionResponseError.tokenExpired.error(requestId: -1).name:
             forceUserToReLogin()
-            completion(.tokenExpired)
-        }
-        else {
-            AuthManager.signInMethod = nil
+            completion(.failure(type: .tokenExpired))
+        case Constant.Error.PermissionResponseError.invalidSession.error(requestId: -1).name:
             forceUserToReLogin()
-            completion(.failure)
+            completion(.failure(type: .invalidSession))
+        default:
+            forceUserToReLogin()
+            completion(.failure(type: .invalidSignInMethod))
         }
     }
     
-    private static func refreshTokens(completion: @escaping (Bool) -> Void) {
+    // MARK: - Refresh
+    
+    private static func refreshTokens(completion: @escaping (AuthResult) -> Void) {
+        guard ConnectivityManager.shared.connectivityStatus == .connected else {
+            completion(.noInternet)
+            return
+        }
         guard let refresh = AuthManager.refreshToken else {
-            completion(false)
+            completion(.failure(type: .invalidSignInMethod))
             return
         }
         AuthRequest.postRefresh(
             refreshToken: refresh,
             errorAlert: .automaticallyAlertForNone,
             sourceFunction: .normal
-        ) { access, newRefresh, status, _ in
+        ) { access, newRefresh, status, houndError in
             guard status == .successResponse,
                   let access = access,
                   let newRefresh = newRefresh
             else {
-                completion(false)
+                guard !isHoundErrorDueToNoInternet(status: status, error: houndError) else {
+                    completion(.noInternet)
+                    return
+                }
+                completion(.failure(type: .invalidSignInMethod))
                 return
             }
             AuthManager.accessToken = access
@@ -284,22 +354,21 @@ enum AuthManager: UserDefaultPersistable {
             // Save refreshed tokens right away to avoid using outdated values
             // if the app terminates before a later persistence cycle.
             AuthManager.persist()
-            completion(true)
+            completion(.success)
         }
     }
     
     private static var refreshInProgress = false
-    private static var refreshWaiters: [(Bool) -> Void] = []
+    private static var refreshWaiters: [(AuthResult) -> Void] = []
     
     /// Ensures that the current access token exists and is not expired. This
-    /// check subtracts 30 seconds from the server-provided expiration to
+    /// check subtracts a small buffer from the server-provided expiration to
     /// account for potential clock skew and proactively refresh the token.
-    /// Returns true in the completion handler if a valid token is available.
-    static func ensureAccessTokenValid(completion: @escaping (Bool) -> Void) {
+    private static func ensureAccessTokenValidOrRefresh(completion: @escaping (AuthResult) -> Void) {
         if AuthManager.accessToken != nil,
            let exp = AuthManager.accessTokenExpiration,
-           exp > Date().addingTimeInterval(30) {
-            completion(true)
+           exp > Date().addingTimeInterval(tokenRefreshLeeway) {
+            completion(.success)
             return
         }
         if refreshInProgress {
@@ -307,31 +376,35 @@ enum AuthManager: UserDefaultPersistable {
             return
         }
         refreshInProgress = true
-        refreshTokens { refreshed in
-            if refreshed == false {
-                reauthenticate { success in
-                    if success == false { PersistenceManager.clearStorageToReloginToAccount() }
-                    // release waiters
-                    let waiters = refreshWaiters
-                    refreshWaiters.removeAll()
-                    refreshInProgress = false
-                    waiters.forEach { $0(success) }
-                    completion(success)
+        refreshTokens { refreshResult in
+            switch refreshResult {
+            case .success:
+                resolveRefresh(result: .success, completion: completion)
+            case .noInternet:
+                resolveRefresh(result: .noInternet, completion: completion)
+            case .failure:
+                reauthenticate { reauthResult in
+                    switch reauthResult {
+                    case .success:
+                        resolveRefresh(result: reauthResult, completion: completion)
+                    case .noInternet:
+                        resolveRefresh(result: reauthResult, completion: completion)
+                    case .failure:
+                        PersistenceManager.clearStorageToReloginToAccount()
+                        resolveRefresh(result: reauthResult, completion: completion)
+                    }
                 }
-                return
             }
-            let waiters = refreshWaiters
-            refreshWaiters.removeAll()
-            refreshInProgress = false
-            waiters.forEach { $0(true) }
-            completion(true)
         }
     }
     
     /// Called when server indicates token is invalid. Attempts to reauthenticate
-    /// using stored credentials, refreshing provider tokens if needed. Returns
-    /// true on success.
-    static func reauthenticate(completion: @escaping (Bool) -> Void) {
+    /// using stored credentials, refreshing provider tokens if needed.
+    private static func reauthenticate(completion: @escaping (AuthResult) -> Void) {
+        guard ConnectivityManager.shared.connectivityStatus == .connected else {
+            completion(.noInternet)
+            return
+        }
         switch AuthManager.signInMethod {
         case .google:
             GIDSignIn.sharedInstance.configuration = GIDConfiguration(
@@ -339,88 +412,119 @@ enum AuthManager: UserDefaultPersistable {
                 serverClientID: Constant.Development.googleServerClientID
             )
             GIDSignIn.sharedInstance.restorePreviousSignIn { user, error in
+                guard !isGoogleErrorDueToNoInternet(error: error) else {
+                    completion(.noInternet)
+                    return
+                }
                 guard error == nil, let user = user else {
-                    completion(false)
+                    forceUserToReLogin()
+                    completion(.failure(type: .invalidSignInMethod))
+                    return
+                }
+                guard ConnectivityManager.shared.connectivityStatus == .connected else {
+                    completion(.noInternet)
                     return
                 }
                 user.refreshTokensIfNeeded { refreshedUser, refreshError in
+                    guard !isGoogleErrorDueToNoInternet(error: refreshError) else {
+                        completion(.noInternet)
+                        return
+                    }
                     guard refreshError == nil,
                           let refreshedUser = refreshedUser,
                           let idToken = refreshedUser.idToken?.tokenString
                     else {
                         forceUserToReLogin()
-                        completion(false)
+                        completion(.failure(type: .invalidSignInMethod))
                         return
                     }
                     AuthManager.accessToken = nil
                     AuthManager.refreshToken = nil
                     AuthManager.accessTokenExpiration = nil
-                    loginWithGoogle(idToken: idToken) { result in
-                        completion(result == .success)
-                    }
+                    login(
+                        idToken: idToken,
+                        method: .google,
+                        request: AuthRequest.postGoogle,
+                        completion: { result in
+                            switch result {
+                            case .success:
+                                completion(result)
+                            case .noInternet:
+                                completion(result)
+                            case .failure:
+                                forceUserToReLogin()
+                                completion(result)
+                            }
+                        }
+                    )
                 }
             }
         case .apple:
             guard let idToken = AuthManager.idToken else {
                 forceUserToReLogin()
-                completion(false)
+                completion(.failure(type: .invalidSignInMethod))
+                return
+            }
+            guard ConnectivityManager.shared.connectivityStatus == .connected else {
+                completion(.noInternet)
                 return
             }
             AuthManager.accessToken = nil
             AuthManager.refreshToken = nil
             AuthManager.accessTokenExpiration = nil
-            loginWithApple(idToken: idToken) { result in
-                completion(result == .success)
-            }
-        case .none:
+            login(
+                idToken: idToken,
+                method: .apple,
+                request: AuthRequest.postApple,
+                completion: { result in
+                    switch result {
+                    case .success:
+                        completion(result)
+                    case .noInternet:
+                        completion(result)
+                    case .failure:
+                        forceUserToReLogin()
+                        completion(result)
+                    }
+                }
+            )
+        case nil:
             forceUserToReLogin()
-            completion(false)
+            completion(.failure(type: .invalidSignInMethod))
         }
     }
     
-    // MARK: - Request Helpers
+    // MARK: - Request
     
     /// Adds the appropriate authentication headers to a request. Completion
     /// handler returns the updated request or an authentication error.
     static func applyAuthentication(to request: URLRequest, completion: @escaping (URLRequest?, HoundError?) -> Void) {
         switch AuthManager.signInMethod {
         case .google, .apple:
-            ensureAccessTokenValid { valid in
-                guard valid, let token = AuthManager.accessToken else {
+            ensureAccessTokenValidOrRefresh { result in
+                switch result {
+                case .success:
+                    guard let token = AuthManager.accessToken else {
+                        let error = Constant.Error.PermissionResponseError.invalidSession.error(requestId: -1)
+                        completion(nil, error)
+                        return
+                    }
+                    var req = request
+                    req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+                    completion(req, nil)
+                case .noInternet:
+                    let error = Constant.Error.GeneralRequestError.noInternetConnection()
+                    OfflineModeManager.shared.startMonitoring()
+                    completion(nil, error)
+                case .failure:
                     let error = Constant.Error.PermissionResponseError.invalidSession.error(requestId: -1)
                     completion(nil, error)
-                    return
                 }
-                var req = request
-                req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-                completion(req, nil)
             }
         case .none:
             let error = Constant.Error.PermissionResponseError.noUser.error(requestId: -1)
             completion(nil, error)
         }
-    }
-    
-    // Determines the type of auth-related error returned by the server.
-    enum AuthErrorType {
-        case tokenExpired
-        case invalidSession
-        case invalidSignInMethod
-        case none
-    }
-    
-    static func authErrorType(for error: HoundError?) -> AuthErrorType {
-        guard let name = error?.name else { return .none }
-        if name == Constant.Error.PermissionResponseError.tokenExpired.error(requestId: -1).name {
-            return .tokenExpired
-        }
-        if name == Constant.Error.PermissionResponseError.invalidSession.error(requestId: -1).name {
-            return .invalidSession
-        }
-        if name == Constant.Error.PermissionResponseError.invalidSignInMethod.error(requestId: -1).name {
-            return .invalidSignInMethod
-        }
-        return .none
     }
     
     // MARK: - Helpers

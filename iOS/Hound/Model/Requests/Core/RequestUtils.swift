@@ -216,21 +216,28 @@ enum RequestUtils {
         completion: @escaping (ResponseResult<T>) -> Void
     ) -> Progress? {
         // If NetworkConnectivityManager has determined that there is no internet connection, return noResponse and invoke OfflineModeManager to start attempting to re-sync data once a connection is restored
-        if NetworkConnectivityManager.shared.hasDeterminedConnectivity && NetworkConnectivityManager.shared.isConnected == false {
+        guard ConnectivityManager.shared.connectivityStatus == .notDetermined || ConnectivityManager.shared.connectivityStatus == .connected else {
             DispatchQueue.main.async {
+                HoundLogger.apiResponse.debug(
+                    "No Internet Connection for \(originalRequest.url?.description ?? Constant.Visual.Text.unknownText); Providing .noResponse w/o Performing API Call"
+                )
                 let houndError = Constant.Error.GeneralRequestError.noInternetConnection()
                 if errorAlert == .automaticallyAlertForAll {
                     houndError.alert()
                 }
                 completion(ResponseResult(status: .noResponse, envelope: nil, houndError: houndError))
+                // TODO switch to new offline mode stuff
                 // This has to be after completionHandler, otherwise there will be nothing to sync so OfflineModeManager won't monitor anything
                 OfflineModeManager.shared.startMonitoring()
             }
             return nil
         }
         // If sourceFunction is normal and OfflineModeManager is actively syncing, return noResponse as we want OfflineModeManager to finish syncing before trying to perform any more requests
-        guard sourceFunction != .normal || OfflineModeManager.shared.isSyncInProgress == false else {
+        guard (sourceFunction == .normal && OfflineModeManager.shared.isSyncInProgress) == false else {
             DispatchQueue.main.async {
+                HoundLogger.apiResponse.debug(
+                    "Offline Mode Manager Sync in Progress for \(originalRequest.url?.description ?? Constant.Visual.Text.unknownText); Providing .noResponse w/o Performing API Call"
+                )
                 let houndError = Constant.Error.GeneralRequestError.noInternetConnection()
                 if errorAlert == .automaticallyAlertForAll {
                     houndError.alert()
@@ -259,7 +266,7 @@ enum RequestUtils {
                         completion: completion
                     )
                 }
-                RateLimitManager.shared.enqueueTask(dataTask: task)
+                RateLimitQueueManager.shared.enqueue(dataTask: task)
                 return task.progress
             }
             
@@ -327,51 +334,57 @@ enum RequestUtils {
             // Auth handling (only once and only for requests that actually require authentication)
             if requiresAuth && !isRetry {
                 let serverError = codeStr.flatMap { Constant.Error.serverError(errorCode: $0, requestId: requestId) }
-                switch AuthManager.authErrorType(for: serverError) {
-                case .tokenExpired, .invalidSession:
-                    AuthManager.reauthenticate { success in
-                        if success {
-                            _ = genericRequest(
-                                request: originalRequest,
-                                errorAlert: errorAlert,
-                                sourceFunction: sourceFunction,
-                                requiresAuth: requiresAuth,
-                                isRetry: true,
-                                completion: completion
-                            )
-                        }
-                        else {
-                            PersistenceManager.clearStorageToReloginToAccount()
-                            PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
-                            
-                            let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
-                            logFailure(request: request, envelope: envelope)
-                            DispatchQueue.main.async {
-                                autoHandleSideEffects(for: houndError)
-                                if errorAlert == .automaticallyAlertForAll || errorAlert == .automaticallyAlertOnlyForFailure {
-                                    houndError.alert()
+                let authError = AuthManager.authErrorType(for: serverError)
+                
+                if let authError = authError {
+                    switch authError {
+                    case .tokenExpired, .invalidSession:
+                        AuthManager.reauthenticate { authResult in
+                            switch authResult {
+                            case .success:
+                                _ = genericRequest(
+                                    request: originalRequest,
+                                    errorAlert: errorAlert,
+                                    sourceFunction: sourceFunction,
+                                    requiresAuth: requiresAuth,
+                                    isRetry: true,
+                                    completion: completion
+                                )
+                            case .noInternet:
+                                DispatchQueue.main.async {
+                                    let offlineError = Constant.Error.GeneralRequestError.noInternetConnection()
+                                    if errorAlert == .automaticallyAlertForAll { offlineError.alert() }
+                                    completion(ResponseResult(status: .noResponse, envelope: nil, houndError: offlineError))
+                                    OfflineModeManager.shared.startMonitoring()
                                 }
-                                completion(ResponseResult(status: .failureResponse, envelope: envelope, houndError: houndError))
+                            case .failure:
+                                let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
+                                logFailure(request: request, envelope: envelope)
+                                DispatchQueue.main.async {
+                                    autoHandleSideEffects(for: houndError)
+                                    if errorAlert == .automaticallyAlertForAll || errorAlert == .automaticallyAlertOnlyForFailure {
+                                        houndError.alert()
+                                    }
+                                    completion(ResponseResult(status: .failureResponse, envelope: envelope, houndError: houndError))
+                                }
                             }
                         }
-                    }
-                    return
-                case .invalidSignInMethod:
-                    PersistenceManager.clearStorageToReloginToAccount()
-                    PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
-                    
-                    let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
-                    logFailure(request: request, envelope: envelope)
-                    DispatchQueue.main.async {
-                        autoHandleSideEffects(for: houndError)
-                        if errorAlert == .automaticallyAlertForAll || errorAlert == .automaticallyAlertOnlyForFailure {
-                            houndError.alert()
+                        return
+                    case .invalidSignInMethod, .noUser:
+                        PersistenceManager.clearStorageToReloginToAccount()
+                        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
+                        
+                        let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
+                        logFailure(request: request, envelope: envelope)
+                        DispatchQueue.main.async {
+                            autoHandleSideEffects(for: houndError)
+                            if errorAlert == .automaticallyAlertForAll || errorAlert == .automaticallyAlertOnlyForFailure {
+                                houndError.alert()
+                            }
+                            completion(ResponseResult(status: .failureResponse, envelope: envelope, houndError: houndError))
                         }
-                        completion(ResponseResult(status: .failureResponse, envelope: envelope, houndError: houndError))
+                        return
                     }
-                    return
-                case .none:
-                    break
                 }
             }
             
@@ -478,7 +491,7 @@ enum RequestUtils {
             AppRefreshManager.shared.requestDogManagerRefresh()
         }
         else if houndError.name == Constant.Error.GeneralResponseError.rateLimitExceeded.error(requestId: -1).name {
-            RateLimitManager.shared.lastDateRateLimitReceived = Date()
+            RateLimitQueueManager.shared.lastDateRateLimitReceived = Date()
         }
     }
 }
