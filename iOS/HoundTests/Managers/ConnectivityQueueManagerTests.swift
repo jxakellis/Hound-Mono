@@ -1,5 +1,5 @@
 //
-//  ConnectivityManagerQueueTests.swift
+//  ConnectivityQueueManagerTests.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/17/25.
@@ -25,7 +25,7 @@ private final class ConnectivityQueueCancellableStub: ConnectivityQueueCancellab
 
 private final class ConnectivityQueueDispatcherStub: ConnectivityQueueDispatching {
 
-    private struct ScheduledTask {
+    struct ScheduledTask {
         let deadline: DispatchTime
         let work: () -> Void
         let token: ConnectivityQueueCancellableStub
@@ -134,7 +134,7 @@ private final class ConnectivityDateProviderStub: ConnectivityDateProviding {
     }
 }
 
-final class ConnectivityManagerQueueTests: XCTestCase {
+final class ConnectivityQueueManagerTests: XCTestCase {
 
     private enum Constant {
         static let timeout: TimeInterval = 5
@@ -188,6 +188,19 @@ final class ConnectivityManagerQueueTests: XCTestCase {
         XCTAssertEqual(connectivityManager.observeCallCount, 0)
     }
 
+    func testImmediateExecutionWhenStatusAlreadyNotConnected() {
+        let (manager, connectivityManager, dispatcher, _) = makeManager(status: .notConnected)
+
+        var callCount = 0
+        manager.enqueue(connectivityBehavior: .waitForNotConnected) {
+            callCount += 1
+        }
+
+        XCTAssertEqual(callCount, 1)
+        XCTAssertEqual(dispatcher.asyncCallCount, 0)
+        XCTAssertEqual(connectivityManager.observeCallCount, 0)
+    }
+
     func testQueuedTaskExecutesWhenConnectivityBecomesAvailable() {
         let dispatcher = ConnectivityQueueDispatcherStub()
         let (manager, connectivityManager, _, _) = makeManager(status: .notConnected, dispatcher: dispatcher)
@@ -206,6 +219,31 @@ final class ConnectivityManagerQueueTests: XCTestCase {
         XCTAssertTrue(connectivityManager.isObserving)
 
         connectivityManager.updateStatus(.connected)
+        XCTAssertEqual(dispatcher.asyncCallCount, 2)
+
+        dispatcher.runAll()
+        XCTAssertEqual(callCount, 1)
+        XCTAssertEqual(connectivityManager.invalidateCallCount, 1)
+        XCTAssertFalse(connectivityManager.isObserving)
+    }
+
+    func testQueuedTaskExecutesWhenConnectivityBecomesUnavailable() {
+        let dispatcher = ConnectivityQueueDispatcherStub()
+        let (manager, connectivityManager, _, _) = makeManager(status: .connected, dispatcher: dispatcher)
+
+        var callCount = 0
+        manager.enqueue(connectivityBehavior: .waitForNotConnected) {
+            callCount += 1
+        }
+
+        XCTAssertEqual(callCount, 0)
+        XCTAssertEqual(dispatcher.asyncCallCount, 1)
+
+        dispatcher.runAll()
+        XCTAssertEqual(connectivityManager.observeCallCount, 1)
+        XCTAssertTrue(connectivityManager.isObserving)
+
+        connectivityManager.updateStatus(.notConnected)
         XCTAssertEqual(dispatcher.asyncCallCount, 2)
 
         dispatcher.runAll()
@@ -276,6 +314,27 @@ final class ConnectivityManagerQueueTests: XCTestCase {
         XCTAssertTrue(dispatcher.scheduledTaskTokens.isEmpty)
         XCTAssertEqual(connectivityManager.invalidateCallCount, 1)
     }
+    
+    func testImmediateExecutionWhenStatusBecomesSatisfiedBeforeQueueProcesses() {
+            let dispatcher = ConnectivityQueueDispatcherStub()
+            let (manager, connectivityManager, _, _) = makeManager(status: .notConnected, dispatcher: dispatcher)
+
+            var callCount = 0
+            manager.enqueue(connectivityBehavior: .waitForConnected) {
+                callCount += 1
+            }
+
+            connectivityManager.updateStatus(.connected)
+            XCTAssertEqual(callCount, 0)
+
+            dispatcher.runAll()
+
+            XCTAssertEqual(callCount, 1)
+            XCTAssertEqual(dispatcher.asyncCallCount, 1)
+            XCTAssertEqual(dispatcher.asyncAfterCallCount, 0)
+            XCTAssertEqual(connectivityManager.observeCallCount, 0)
+            XCTAssertTrue(dispatcher.scheduledTaskTokens.isEmpty)
+        }
 
     func testMultipleQueuedTasksExecuteInOrder() {
         let dispatcher = ConnectivityQueueDispatcherStub()
@@ -324,6 +383,30 @@ final class ConnectivityManagerQueueTests: XCTestCase {
         XCTAssertEqual(connectivityManager.invalidateCallCount, 1)
     }
 
+    func testQueuedTaskExecutesImmediatelyWhenStatusChangesBeforeProcessing() {
+        let dispatcher = ConnectivityQueueDispatcherStub()
+        let (manager, connectivityManager, _, _) = makeManager(status: .notConnected, dispatcher: dispatcher)
+
+        var callCount = 0
+        manager.enqueue(connectivityBehavior: .waitForConnected) {
+            callCount += 1
+        }
+
+        connectivityManager.updateStatus(.connected)
+
+        XCTAssertEqual(callCount, 0)
+        XCTAssertEqual(dispatcher.asyncCallCount, 1)
+        XCTAssertEqual(connectivityManager.observeCallCount, 0)
+
+        dispatcher.runAll()
+
+        XCTAssertEqual(callCount, 1)
+        XCTAssertEqual(dispatcher.asyncCallCount, 1)
+        XCTAssertEqual(connectivityManager.observeCallCount, 0)
+        XCTAssertEqual(connectivityManager.invalidateCallCount, 0)
+        XCTAssertTrue(dispatcher.scheduledTaskTokens.isEmpty)
+    }
+
     func testObservationStartsOnceForMultipleEnqueues() {
         let dispatcher = ConnectivityQueueDispatcherStub()
         let (manager, connectivityManager, _, _) = makeManager(status: .notDetermined, dispatcher: dispatcher)
@@ -338,6 +421,39 @@ final class ConnectivityManagerQueueTests: XCTestCase {
         connectivityManager.updateStatus(.connected)
         dispatcher.runAll()
         XCTAssertEqual(connectivityManager.invalidateCallCount, 1)
+        XCTAssertTrue(dispatcher.scheduledTaskTokens.isEmpty)
+    }
+
+    func testTimeoutDoesNotStopObservationWhenOtherTasksRemainQueued() {
+        let dispatcher = ConnectivityQueueDispatcherStub()
+        let (manager, connectivityManager, _, _) = makeManager(status: .notConnected, dispatcher: dispatcher)
+
+        var executionOrder: [Int] = []
+        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: Constant.timeout) {
+            executionOrder.append(1)
+        }
+        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: Constant.timeout) {
+            executionOrder.append(2)
+        }
+
+        dispatcher.runAll()
+        XCTAssertEqual(connectivityManager.observeCallCount, 1)
+        XCTAssertEqual(dispatcher.scheduledTaskTokens.count, 2)
+
+        dispatcher.fireScheduledWork(at: 0)
+        dispatcher.runAll()
+
+        XCTAssertEqual(executionOrder, [1])
+        XCTAssertEqual(connectivityManager.invalidateCallCount, 0)
+        XCTAssertEqual(dispatcher.scheduledTaskTokens.count, 1)
+        XCTAssertTrue(connectivityManager.isObserving)
+
+        connectivityManager.updateStatus(.connected)
+        dispatcher.runAll()
+
+        XCTAssertEqual(executionOrder, [1, 2])
+        XCTAssertEqual(connectivityManager.invalidateCallCount, 1)
+        XCTAssertFalse(connectivityManager.isObserving)
         XCTAssertTrue(dispatcher.scheduledTaskTokens.isEmpty)
     }
 }
