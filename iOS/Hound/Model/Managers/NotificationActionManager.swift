@@ -192,7 +192,9 @@ struct NotificationActionHandler: NotificationActionHandling {
 
         let reminder = dog.reminderManager.findReminder(reminderUUID: reminderUUID)
 
-        AppReadyManager.shared.performOnceDeterminedConnectivity(appReadyBehavior: .anyAppState, connectivityBehavior: .waitForActiveConnection) {
+        // TODO what is the default time out for notification actions and BG stuff? find all connectivity queue stuff and pass through a timeout / expiration
+        // TODO should these BG tasks be hoisted to this context?
+        ConnectivityQueueManager.shared.enqueue(connectivityBehavior: .waitForConnected) {
             let backgroundTask: UIBackgroundTaskIdentifier =
                 (UIApplication.shared.applicationState != .active)
                 ? UIApplication.shared.beginBackgroundTask(withName: "NotificationAction", expirationHandler: {
@@ -260,7 +262,9 @@ struct NotificationActionHandler: NotificationActionHandling {
             return
         }
 
-        AppReadyManager.shared.performOnceDeterminedConnectivity(appReadyBehavior: .anyAppState, connectivityBehavior: .waitForActiveConnection) {
+        // TODO what is the default time out for notification actions and BG stuff? find all connectivity queue stuff and pass through a timeout / expiration
+        // TODO should these BG tasks be hoisted to this context?
+        ConnectivityQueueManager.shared.enqueue(connectivityBehavior: .waitForConnected) {
             let backgroundTask: UIBackgroundTaskIdentifier =
                 (UIApplication.shared.applicationState != .active)
                 ? UIApplication.shared.beginBackgroundTask(withName: "NotificationAction", expirationHandler: {
