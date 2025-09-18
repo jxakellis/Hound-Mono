@@ -9,6 +9,8 @@
 import SnapKit
 import UIKit
 
+// TODO final api call should be callback for offline mode manager to
+
 final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegate {
     // MARK: - ServerFamilyIntroductionVCDelegate
     

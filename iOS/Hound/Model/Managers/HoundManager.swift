@@ -16,13 +16,14 @@ protocol HoundManagerProtocol {
 
 final class HoundManager {
     static let shared = HoundManager()
-
+    
     private init() {
         managers = [
             InAppPurchaseManager.shared,
-            NetworkConnectivityManager.shared,
-            AppReadyManager.shared,
-            RateLimitManager.shared,
+            ConnectivityManager.shared,
+            ConnectivityQueueManager.shared,
+            AppStateQueueManager.shared,
+            RateLimitQueueManager.shared,
             OfflineModeManager.shared,
             TimeZoneManager.shared,
             NotificationActionManager.shared,
@@ -40,11 +41,11 @@ final class HoundManager {
             InfoBubbleManager.shared
         ]
     }
-
+    
     private let managers: [HoundManagerProtocol]
-
+    
     // MARK: - Functions
-
+    
     /// Calls initialize on all registered managers to ensure consistent startup behavior.
     func initialize() {
         managers.forEach { $0.initialize() }

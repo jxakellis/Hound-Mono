@@ -20,7 +20,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     // MARK: - HoundManagerProtocol
 
     func initialize() {
-        startMonitoring()
+       // startMonitoring should NOT be called on initialize. only by server sync (when app starts) or when no response is found
     }
 
     static var shared: OfflineModeManager = .init()
@@ -130,8 +130,6 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     
     /// When Hound first enters offline mode, display a banner that it has done so.
     private(set) var hasDisplayedOfflineModeBanner: Bool = false
-    /// True when startMonitoring has enqueued work with AppReadyManager and is awaiting readiness callbacks.
-    private var isWaitingForReadiness: Bool = false
     /// Sends updates when OfflineModeManager syncs any dog, reminder, or log objects
     weak var delegate: OfflineModeManagerDelegate?
 
@@ -276,6 +274,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     
     // MARK: Monitoring and Syncing
     
+    // TODO this should take a callback as a parameter, where the callback only returns which every single object has successfully sync'd
     /// Invoke this function when there is an indication of lost connectivity to either the internet as a whole or the Hound server. OfflineModeManager will attempt to start syncing its data with the Hound server once connection is re-established.
     func startMonitoring() {
         guard mainQueue.isMainThread else {
@@ -292,18 +291,18 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
 
         // Perform the isSyncNeeded check second as it is slightly resource intensive. If we can avert it by checking isSyncInProgress first, then that is good.
         guard isSyncNeeded == true else { return }
-
-        guard isWaitingForReadiness == false else {
-            HoundLogger.apiRequest.debug("OfflineModeManager.startMonitoring: Already waiting for readiness, skipping requeue")
-            return
-        }
-
+        
+        HoundLogger.apiRequest.debug("OfflineModeManager.startMonitoring: needs to sync and queued to do so")
+        
         if hasDisplayedOfflineModeBanner == false {
             hasDisplayedOfflineModeBanner = true
             bannerQueue.enqueueOfflineModeBanner(title: Constant.Visual.BannerText.infoEnteredOfflineModeTitle, subtitle: Constant.Visual.BannerText.infoEnteredOfflineModeSubtitle)
         }
+        
+        isSyncInProgress = true
+        
+        // TODO this should instead be an app ready wrapped with a network connectivity inside (appreadyhandler and performOnceDeterminedConnectivity no longer exist)
 
-        isWaitingForReadiness = true
         appReadyHandler.performOnceDeterminedConnectivity(
             appReadyBehavior: .requireAppActive,
             connectivityBehavior: .waitForActiveConnection
