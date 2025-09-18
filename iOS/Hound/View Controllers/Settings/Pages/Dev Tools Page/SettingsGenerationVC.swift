@@ -38,7 +38,7 @@ final class SettingsGenerationVC: HoundScrollViewController {
         let button = HoundButton()
         button.setTitle("Replace with Screenshot", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
-        button.applyStyle(.buttonCancel)
+        button.applyStyle(.buttonDestructive)
         button.addTarget(self, action: #selector(didTapReplaceWithScreenshot), for: .touchUpInside)
         return button
     }()
@@ -96,14 +96,31 @@ final class SettingsGenerationVC: HoundScrollViewController {
     }
     
     @objc private func didTapReplaceWithScreenshot(_: Any) {
-        guard let generated = GenerationManager.generateScreenshotDogManager() else { return }
-        LocalConfiguration.resetDogManager()
-        LocalConfiguration.previousDogManagerSynchronization = Date()
-        dogManager = generated
-        delegate?.didUpdateDogManager(
-            sender: Sender(source: self, lastLocation: self),
-            dogManager: generated
-        )
+        PresentationManager.beginFetchingInformationIndicator()
+        GenerationManager.generateScreenshotDogManager(currentDogManager: dogManager) { [weak self] generated in
+            PresentationManager.endFetchingInformationIndicator {
+                guard let self else { return }
+                guard let generated else {
+                    let alert = HoundAlertController(
+                        title: "Generation Failed",
+                        message: "Hound could not replace your dogs with the screenshot demo. Please try again."
+                    )
+                    alert.addAction(HoundAlertController.Action(title: "OK", style: .cancel, handler: nil))
+                    PresentationManager.enqueueViewController(alert)
+                    return
+                }
+
+                LocalConfiguration.globalDogManager = generated
+                LocalConfiguration.previousDogManagerSynchronization = Date()
+                PersistenceManager.persistAllUserDefaults()
+
+                dogManager = generated
+                delegate?.didUpdateDogManager(
+                    sender: Sender(source: self, lastLocation: self),
+                    dogManager: generated
+                )
+            }
+        }
     }
     
     // MARK: - Main

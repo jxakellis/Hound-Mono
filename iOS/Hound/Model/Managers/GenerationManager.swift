@@ -172,7 +172,216 @@ enum GenerationManager {
     /// Both dogs have routines that show clear, real-world use of Hound across today/yesterday.
     /// Generates a default, screenshot-friendly DogManager with two realistic dogs, reminders, logs, and triggers.
     /// All dates are relative to today/yesterday and the user's time zone.
-    static func generateScreenshotDogManager() -> DogManager? {
+    static func generateScreenshotDogManager(
+        currentDogManager: DogManager,
+        completionHandler: @escaping (DogManager?) -> Void
+    ) {
+        let completeOnMain: (DogManager?) -> Void = { manager in
+            if Thread.isMainThread {
+                completionHandler(manager)
+            }
+            else {
+                DispatchQueue.main.async {
+                    completionHandler(manager)
+                }
+            }
+        }
+
+        deleteExistingDogs(using: currentDogManager) { didDelete in
+            guard didDelete else {
+                completeOnMain(nil)
+                return
+            }
+
+            guard let screenshotManager = makeScreenshotDogManager() else {
+                HoundLogger.general.error(
+                    "GenerationManager.generateScreenshotDogManager: Failed to build screenshot dog manager"
+                )
+                completeOnMain(nil)
+                return
+            }
+
+            persistScreenshotDogs(from: screenshotManager) { persistedManager in
+                completeOnMain(persistedManager)
+            }
+        }
+    }
+
+    private static func deleteExistingDogs(
+        using dogManager: DogManager,
+        completionHandler: @escaping (Bool) -> Void
+    ) {
+        let existingDogs = dogManager.dogs
+        guard existingDogs.isEmpty == false else {
+            completionHandler(true)
+            return
+        }
+
+        let tracker = CompletionTracker(
+            numberOfTasks: existingDogs.count,
+            completedTaskCompletionHandler: {},
+            completedAllTasksCompletionHandler: {
+                completionHandler(true)
+            },
+            failedTaskCompletionHandler: {
+                completionHandler(false)
+            }
+        )
+
+        for dog in existingDogs {
+            DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID) { status, _ in
+                guard status != .failureResponse else {
+                    HoundLogger.general.error(
+                        "GenerationManager.deleteExistingDogs: Failed to delete dog \(dog.dogUUID.uuidString)"
+                    )
+                    tracker.failedTask()
+                    return
+                }
+
+                _ = dogManager.removeDog(dogUUID: dog.dogUUID)
+                tracker.completedTask()
+            }
+        }
+    }
+
+    private static func persistScreenshotDogs(
+        from dogManager: DogManager,
+        completionHandler: @escaping (DogManager?) -> Void
+    ) {
+        let dogsToCreate = dogManager.dogs
+        guard dogsToCreate.isEmpty == false else {
+            HoundLogger.general.error(
+                "GenerationManager.persistScreenshotDogs: No dogs generated for screenshot manager"
+            )
+            completionHandler(nil)
+            return
+        }
+
+        let resultManager = DogManager()
+        let tracker = CompletionTracker(
+            numberOfTasks: dogsToCreate.count,
+            completedTaskCompletionHandler: {},
+            completedAllTasksCompletionHandler: {
+                completionHandler(resultManager)
+            },
+            failedTaskCompletionHandler: {
+                completionHandler(nil)
+            }
+        )
+
+        for dog in dogsToCreate {
+            DogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dog: dog) { createdDog, status, _ in
+                guard status != .failureResponse, createdDog != nil else {
+                    HoundLogger.general.error(
+                        "GenerationManager.persistScreenshotDogs: Failed to create dog \(dog.dogUUID.uuidString)"
+                    )
+                    tracker.failedTask()
+                    return
+                }
+
+                persistDogComponents(for: dog) { didPersist in
+                    guard didPersist else {
+                        tracker.failedTask()
+                        return
+                    }
+
+                    resultManager.addDog(dog: dog)
+                    tracker.completedTask()
+                }
+            }
+        }
+    }
+
+    private static func persistDogComponents(
+        for dog: Dog,
+        completionHandler: @escaping (Bool) -> Void
+    ) {
+        let reminders = dog.reminderManager.dogReminders
+        let triggers = dog.triggerManager.dogTriggers
+        let logs = dog.logManager.dogLogs
+
+        var numberOfTasks = 0
+        if reminders.isEmpty == false { numberOfTasks += 1 }
+        if triggers.isEmpty == false { numberOfTasks += 1 }
+        if logs.isEmpty == false { numberOfTasks += 1 }
+
+        guard numberOfTasks > 0 else {
+            completionHandler(true)
+            return
+        }
+
+        let tracker = CompletionTracker(
+            numberOfTasks: numberOfTasks,
+            completedTaskCompletionHandler: {},
+            completedAllTasksCompletionHandler: {
+                completionHandler(true)
+            },
+            failedTaskCompletionHandler: {
+                completionHandler(false)
+            }
+        )
+
+        if reminders.isEmpty == false {
+            RemindersRequest.create(
+                errorAlert: .automaticallyAlertOnlyForFailure,
+                dogUUID: dog.dogUUID,
+                dogReminders: reminders
+            ) { _, status, _ in
+                guard status != .failureResponse else {
+                    HoundLogger.general.error(
+                        "GenerationManager.persistDogComponents: Failed to create reminders for dog \(dog.dogUUID.uuidString)"
+                    )
+                    tracker.failedTask()
+                    return
+                }
+
+                tracker.completedTask()
+            }
+        }
+
+        if triggers.isEmpty == false {
+            TriggersRequest.create(
+                errorAlert: .automaticallyAlertOnlyForFailure,
+                dogUUID: dog.dogUUID,
+                dogTriggers: triggers
+            ) { _, status, _ in
+                guard status != .failureResponse else {
+                    HoundLogger.general.error(
+                        "GenerationManager.persistDogComponents: Failed to create triggers for dog \(dog.dogUUID.uuidString)"
+                    )
+                    tracker.failedTask()
+                    return
+                }
+
+                tracker.completedTask()
+            }
+        }
+
+        if logs.isEmpty == false {
+            LogsRequest.create(
+                errorAlert: .automaticallyAlertOnlyForFailure,
+                dogUUID: dog.dogUUID,
+                dogLogs: logs
+            ) { _, status, _ in
+                guard status != .failureResponse else {
+                    HoundLogger.general.error(
+                        "GenerationManager.persistDogComponents: Failed to create logs for dog \(dog.dogUUID.uuidString)"
+                    )
+                    tracker.failedTask()
+                    return
+                }
+
+                tracker.completedTask()
+            }
+        }
+    }
+
+    /// Generates a representative set of two dogs with realistic reminders, logs, and automations
+    /// for use in App Store screenshots. Data is relative to the user's current time zone.
+    /// Both dogs have routines that show clear, real-world use of Hound across today/yesterday.
+    /// Generates a default, screenshot-friendly DogManager with two realistic dogs, reminders, logs, and triggers.
+    /// All dates are relative to today/yesterday and the user's time zone.
+    private static func makeScreenshotDogManager() -> DogManager? {
         func logType(_ internalValue: String) -> LogActionType? {
             GlobalTypes.shared.logActionTypes.first { $0.internalValue == internalValue }
         }
