@@ -237,16 +237,18 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         offlineSyncProgress = nil
         offlineSyncProgressObserver = nil
         
-        if UIApplication.shared.applicationState != .active {
+        guard UIApplication.shared.applicationState == .active else {
             updateFetchingLabel("Waiting...")
+            // Before fetching user or any other information, retrieve the latest app version then types from the server
+            AppStateQueueManager.shared.enqueue(behavior: .requireAppActive) { [weak self] in
+                guard let self else { return }
+
+                self.getLatestAppVersion()
+            }
+            return
         }
 
-        // Before fetching user or any other information, retrieve the latest app version then types from the server
-        AppStateQueueManager.shared.enqueue(behavior: .requireAppActive) { [weak self] in
-            guard let self else { return }
-
-            self.getLatestAppVersion()
-        }
+        self.getLatestAppVersion()
     }
     
     /// If we recieved a failure response from a request, redirect the user to the login page in an attempt to recover

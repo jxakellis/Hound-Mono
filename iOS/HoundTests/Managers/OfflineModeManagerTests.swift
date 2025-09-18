@@ -600,6 +600,7 @@ final class OfflineModeManagerTests: XCTestCase {
     func testCheckForSyncQueuesWorkAndCompletesSync() {
         let environment = OfflineModeManagerTestEnvironment()
         environment.mainQueue.isMainThread = true
+        environment.connectivityStatusProvider.connectivityStatus = .notConnected
         let manager = environment.makeManager()
         let delegate = OfflineModeManagerDelegateMock()
         manager.delegate = delegate
@@ -636,6 +637,7 @@ final class OfflineModeManagerTests: XCTestCase {
     func testCheckForSyncDoesNotQueueWhileAlreadySyncing() {
         let environment = OfflineModeManagerTestEnvironment()
         environment.mainQueue.isMainThread = true
+        environment.connectivityStatusProvider.connectivityStatus = .notConnected
         let manager = environment.makeManager()
 
         manager.didGetNoResponse(type: .userRequestGet)
@@ -807,6 +809,7 @@ final class OfflineModeManagerTests: XCTestCase {
         let environment = OfflineModeManagerTestEnvironment()
         environment.mainQueue.isMainThread = true
         environment.dogManagerStore.dogManager = DogManager()
+        environment.connectivityStatusProvider.connectivityStatus = .notConnected
         let manager = environment.makeManager()
 
         manager.didGetNoResponse(type: .userRequestGet)

@@ -322,7 +322,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         HoundLogger.apiRequest.debug("OfflineModeManager.checkForSync: needs to sync and queued to do so")
 
         // TODO this banner shouldn't always appear. sometimes we could be online (e.g. during the server sync flow) and syncing everything. therefore the app is NOT offline. this banner should only happen if hasDisplayedOfflineModeBanner AND there is no internet
-        if hasDisplayedOfflineModeBanner == false {
+        if hasDisplayedOfflineModeBanner == false, connectivityStatusProvider.connectivityStatus == .notConnected {
             hasDisplayedOfflineModeBanner = true
             bannerQueue.enqueueOfflineModeBanner(title: Constant.Visual.BannerText.infoEnteredOfflineModeTitle, subtitle: Constant.Visual.BannerText.infoEnteredOfflineModeSubtitle)
         }
