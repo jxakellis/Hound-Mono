@@ -26,15 +26,11 @@ BUNCH OF NEW TESTS
 
 # TEST
 
-- OFFLINE MODE MANAGER
+- OFFLINE MODE MANAGER & SERVER SYNC FLOW
     1. save some information offline
     2. terminate app
     3a. open app in offline mode, fully loading it, then go online and check for syncing
     3b. open app in online mode, check for full syncing
-- SERVER SYNC FLOW
-    - 
-- REMINDER ALARM MANAGER
-    - for some reason alarm is just sitting on more more time left
 - AUTH MANAGER
     - does refreshing still work
     - does creating an account from scratch work

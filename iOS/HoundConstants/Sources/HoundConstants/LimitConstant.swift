@@ -12,6 +12,6 @@ import Foundation
 extension Constant {
     public enum Limit {
         // Keep in sync with Node/src/main/config/constants.ts LIMIT.NUMBER_OF_MUTATION_OBJECTS_PER_REQUEST.
-        public static let mutationObjectsPerRequest = 500
+        public static let mutationObjectsPerRequest = 100
     }
 }

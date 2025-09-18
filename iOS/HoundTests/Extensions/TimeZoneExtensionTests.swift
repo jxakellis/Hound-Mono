@@ -336,13 +336,13 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testDisplayNameOmitsCityWhenGenericNameIsUnique() {
-        let kolkata = TestHelper.Time.Zone.named("Asia/Kolkata")
+        let bogota = TestHelper.Time.Zone.named("America/Bogota")
 
-        let name = kolkata.displayName(locale: LocalConstant.posixLocale, referenceDate: LocalConstant.summer)
+        let name = bogota.displayName(locale: LocalConstant.posixLocale, referenceDate: LocalConstant.summer)
 
-        // BUG "XCTAssertFalse(name.contains("("))" fails. 
+        XCTAssertTrue(name.contains("Colombia Standard Time"))
         XCTAssertFalse(name.contains("("))
-        XCTAssertTrue(name.contains("+05:30"))
+        XCTAssertTrue(name.contains("-05:00"))
     }
 
     func testDisplayNameUsesFallbackForGMTOffsetZones() {
