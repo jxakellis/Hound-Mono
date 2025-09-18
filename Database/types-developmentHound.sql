@@ -44,28 +44,27 @@ CREATE TABLE `logActionType` (
 LOCK TABLES `logActionType` WRITE;
 /*!40000 ALTER TABLE `logActionType` DISABLE KEYS */;
 INSERT INTO `logActionType` VALUES
-(1,'feed','Feed','🍗',5,0,0),
-(2,'water','Fresh Water','🚰',10,0,0),
-(3,'treat','Treat','🦴',15,0,0),
-(4,'pee','Pee','💦',20,0,0),
-(5,'poo','Poo','💩',25,0,0),
-(6,'both','Pee & Poo','🧻',30,0,0),
-(7,'neither','Didn\'t Go Potty','🚫',35,0,0),
-(8,'accident','Accident','🚨',40,0,0),
-(9,'walk','Walk','🦮',45,0,1),
-(10,'brush','Brush','💈',50,0,0),
-(11,'bathe','Bathe','🛁',55,0,0),
+(1,'feed','Feed','🍗',30,0,0),
+(2,'water','Fresh Water','🚰',40,0,0),
+(3,'treat','Treat','🦴',45,0,0),
+(4,'pee','Pee','💦',5,0,0),
+(5,'poo','Poo','💩',10,0,0),
+(6,'both','Pee & Poo','🧻',15,0,0),
+(7,'neither','Didn\'t Go Potty','🚫',20,0,0),
+(8,'accident','Accident','🚨',25,0,0),
+(9,'walk','Walk','🦮',55,0,1),
+(10,'brush','Brush','💈',85,0,0),
+(11,'bathe','Bathe','🛁',90,0,0),
 (12,'medicine','Medicine','💊',60,1,0),
-(13,'vaccine','Vaccine','💉',65,1,1),
-(14,'weight','Weight','⚖️',70,0,1),
+(13,'vaccine','Vaccine','💉',62,1,1),
+(14,'weight','Weight','⚖️',95,0,1),
 (15,'wakeUp','Wake Up','☀️',75,0,0),
-(16,'sleep','Sleep','💤',80,0,1),
-(17,'crate','Crate','🏡',85,0,1),
-(18,'trainingSession','Training Session','🎓',90,1,1),
-(19,'doctor','Doctor Visit','🩺',95,1,1),
-(20,'custom','Custom','📝',100,1,1),
-(21,'didNotEat','Didn\'t Eat','🍽️',7,0,0),
-(22,'temperature','Temperature','🌡️',72,0,0);
+(16,'sleep','Sleep','💤',70,0,1),
+(17,'crate','Crate','🏡',66,0,1),
+(18,'trainingSession','Training Session','🎓',80,1,1),
+(19,'doctor','Doctor Visit','🩺',64,1,1),
+(20,'custom','Custom','📝',105,1,1),
+(22,'temperature','Temperature','🌡️',100,0,0);
 /*!40000 ALTER TABLE `logActionType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -273,8 +272,7 @@ INSERT INTO `mappingLogActionTypeLogAttributeType` VALUES
 (7,18,3),
 (8,18,7),
 (9,19,4),
-(10,19,5),
-(11,21,6);
+(10,19,5);
 /*!40000 ALTER TABLE `mappingLogActionTypeLogAttributeType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -318,8 +316,7 @@ INSERT INTO `mappingLogActionTypeReminderActionType` VALUES
 (13,16,8),
 (14,18,9),
 (11,19,10),
-(10,20,11),
-(16,21,1);
+(10,20,11);
 /*!40000 ALTER TABLE `mappingLogActionTypeReminderActionType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -432,12 +429,12 @@ INSERT INTO `logAttributeOption` VALUES
 (78,6,'ateMost','Ate most (~75%)',20),
 (79,6,'ateSome','Ate some (25–50%)',30),
 (80,6,'pickedAt','Picked at (<25%)',40),
-(81,6,'refused','Refused',50),
+(81,6,'refused','Didn\'t Eat',50),
 (82,7,'great','Great',10),
 (83,7,'good','Good',20),
 (84,7,'someProgress','Some progress',30),
 (85,7,'struggled','Struggled',40),
-(86,7,'refused','Refused',50);
+(86,7,'refused','Didn\'t Eat',50);
 /*!40000 ALTER TABLE `logAttributeOption` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -527,4 +524,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-13 12:38:51
+-- Dump completed on 2025-09-18 11:51:36
