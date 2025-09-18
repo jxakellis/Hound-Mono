@@ -9,6 +9,28 @@
 import Foundation
 import Network
 
+enum ConnectivityPathStatus {
+    case satisfied
+    case unsatisfied
+    case requiresConnection
+    case unknown
+}
+
+extension ConnectivityPathStatus {
+    init(status: NWPath.Status) {
+        switch status {
+        case .satisfied:
+            self = .satisfied
+        case .unsatisfied:
+            self = .unsatisfied
+        case .requiresConnection:
+            self = .requiresConnection
+        @unknown default:
+            self = .unknown
+        }
+    }
+}
+
 @objc enum ConnectivityStatus: Int {
     case notDetermined
     case connected
@@ -16,7 +38,7 @@ import Network
 }
 
 protocol ConnectivityPathMonitoring: AnyObject {
-    func setPathUpdateHandler(_ handler: @escaping @Sendable (NWPath) -> Void)
+    func setPathUpdateHandler(_ handler: @escaping @Sendable (ConnectivityPathStatus) -> Void)
     func start(queue: DispatchQueue)
 }
 
@@ -27,8 +49,8 @@ final class ConnectivityPathMonitor: ConnectivityPathMonitoring {
         self.monitor = monitor
     }
     
-    func setPathUpdateHandler(_ handler: @escaping @Sendable (NWPath) -> Void) {
-        monitor.pathUpdateHandler = handler
+    func setPathUpdateHandler(_ handler: @escaping @Sendable (ConnectivityPathStatus) -> Void) {
+        monitor.pathUpdateHandler = { handler(ConnectivityPathStatus(status: $0.status)) }
     }
     
     func start(queue: DispatchQueue) {
@@ -103,20 +125,18 @@ final class ConnectivityManager: NSObject, HoundManagerProtocol {
     }
     
     private func setUpMonitor() {
-        pathMonitor.setPathUpdateHandler { [weak self] path in
-            self?.handlePathStatus(path.status)
+        pathMonitor.setPathUpdateHandler { [weak self] status in
+            self?.handlePathStatus(status)
         }
         pathMonitor.start(queue: monitorQueue)
     }
-    
-    private func handlePathStatus(_ status: NWPath.Status) {
+
+    private func handlePathStatus(_ status: ConnectivityPathStatus) {
         let newStatus: ConnectivityStatus
         switch status {
         case .satisfied:
             newStatus = .connected
-        case .unsatisfied, .requiresConnection:
-            newStatus = .notConnected
-        @unknown default:
+        case .unsatisfied, .requiresConnection, .unknown:
             newStatus = .notConnected
         }
         connectivityStatus = newStatus
