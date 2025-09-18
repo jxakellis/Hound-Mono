@@ -21,7 +21,6 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         case syncCompleted
         case syncNotNeeded
         case connectivityUnavailable
-        case syncAlreadyInProgress
     }
 
     typealias OfflineModeCheckCompletion = (OfflineModeCheckEvent) -> Void
@@ -43,10 +42,6 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
 
         static var waitForSyncCompletionOrSyncNotNeededOrConnectivityUnavailable: OfflineModeCheckBehavior {
             return .waitForFirstMatch(of: [.syncCompleted, .syncNotNeeded, .connectivityUnavailable])
-        }
-
-        static var waitForSyncCompletionOrAlreadyInProgress: OfflineModeCheckBehavior {
-            return .waitForFirstMatch(of: [.syncCompleted, .syncAlreadyInProgress])
         }
 
         func shouldResolve(for event: OfflineModeCheckEvent) -> Bool {
@@ -361,12 +356,6 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         }
 
         if isSyncInProgress == true {
-            if behavior.shouldResolve(for: .syncAlreadyInProgress) {
-                queueManager.fulfill(with: .syncAlreadyInProgress)
-                completion?(.syncAlreadyInProgress)
-                return
-            }
-
             if let completion {
                 queueManager.enqueue(behavior: behavior, completion: completion)
             }
