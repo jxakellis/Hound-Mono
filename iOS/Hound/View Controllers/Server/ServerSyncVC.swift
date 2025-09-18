@@ -16,7 +16,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         static let dogRequestWeightMultiplier: Double = 4.0
         static let finalSyncWeightMultiplier: Double = 2.0
         static let offlineSyncTotalUnitCount: Int64 = 1
-        static let finalSyncFetchingLabel = "Finalizing Offline Changes..."
+        static let finalSyncFetchingLabel = "Syncing Offline Changes..."
     }
 
     // MARK: - ServerFamilyIntroductionVCDelegate

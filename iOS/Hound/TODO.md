@@ -35,10 +35,6 @@ BUNCH OF NEW TESTS
     - does refreshing still work
     - does creating an account from scratch work
     - does resigning into existng account work
-- NOTIFICATION ACTIONS
-    - test all (we did work on app active and connectivite so esnure it works)
-    - reminder (log, snooze, dismiss)
-    - log like
 
 # WIP
 
@@ -50,6 +46,12 @@ BUNCH OF NEW TESTS
     
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll
+
+- DISMISS ALARM ADDITIONAL CHECK
+    - two users get alarm at same time. one decides to snooze and other decides to dismiss
+    - the last user to do the action overwrites the first user
+    - there should be some sort of system, when dismissing, that basically fetches the reminder again
+    - we want to allow overwriting of certain types (e.g. snooze, or if they are logging it), but somehow prevent others from overwriting
 
 ---
 

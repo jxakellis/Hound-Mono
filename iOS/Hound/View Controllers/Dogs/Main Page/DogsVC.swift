@@ -13,6 +13,10 @@ protocol DogsVCDelegate: AnyObject {
 }
 
 final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelegate, DogsAddReminderVCDelegate, DogsAddTriggerVCDelegate {
+    
+    private enum LocalConstant {
+        static let animationDurationMultiplier = 1.5
+    }
     // MARK: - UIGestureRecognizerDelegate
     
     override func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
@@ -559,7 +563,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     private func openCreateNewMenu() {
         guard isViewLoaded else { return }
         UIView.animate(
-            withDuration: Constant.Visual.Animation.showMultipleElements,
+            withDuration: Constant.Visual.Animation.showMultipleElements * LocalConstant.animationDurationMultiplier,
             delay: 0,
             usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
@@ -584,7 +588,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     @objc private func closeCreateNewMenu() {
         guard isViewLoaded else { return }
         UIView.animate(
-            withDuration: Constant.Visual.Animation.hideMultipleElements,
+            withDuration: Constant.Visual.Animation.hideMultipleElements * LocalConstant.animationDurationMultiplier,
             delay: 0,
             usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
