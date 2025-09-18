@@ -34,6 +34,13 @@ BUNCH OF NEW TESTS
 - REMINDER ALARM MANAGER
     - for some reason alarm is just sitting on more more time left
 - AUTH MANAGER
+    - does refreshing still work
+    - does creating an account from scratch work
+    - does resigning into existng account work
+- NOTIFICATION ACTIONS
+    - test all (we did work on app active and connectivite so esnure it works)
+    - reminder (log, snooze, dismiss)
+    - log like
 
 # WIP
 
