@@ -160,6 +160,8 @@ final class ReminderAlarmManager: HoundManagerProtocol {
     private enum Constant {
         /// Accounts for clock drift and fetch delays when validating reminder execution dates.
         static let reminderExecutionGracePeriod: TimeInterval = 5.0
+        /// Delay applied between queued alarms to preserve ordering when reprocessing.
+        static let alarmQueueProcessingInterval: TimeInterval = 0.05
     }
     
     // MARK: - HoundManagerProtocol
@@ -375,7 +377,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
             // First alarm (at front of queue... should come first): execute queries right now
             // Second alarm: execute queries after 25 ms to help ensure it comes second
             // Thirds alarm: execute queries after 50 ms to help ensure it comes third
-            scheduler.schedule(after: 0.05 * Double(index)) {
+            scheduler.schedule(after: Constant.alarmQueueProcessingInterval * Double(index)) {
                 self.willCreateAndShowReminderAlarm(dogName: alarmQueueItem.dogName, dogUUID: alarmQueueItem.dogUUID, reminder: alarmQueueItem.reminder)
             }
         }

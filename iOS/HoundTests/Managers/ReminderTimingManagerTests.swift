@@ -23,10 +23,11 @@ private final class ReminderTimerSchedulerStub: ReminderTimerScheduling {
     private(set) var created: [CreatedTimer] = []
     private(set) var scheduled: [Timer] = []
     private(set) var invalidated: [Timer] = []
-    
+
     func makeTimer(fireAt fireDate: Date, target: AnyObject, selector: Selector) -> Timer {
         let timer = Timer(
-            timeInterval: Constant.stubInterval,
+            fireAt: fireDate,
+            interval: Constant.stubInterval,
             target: target,
             selector: selector,
             userInfo: nil,
@@ -195,7 +196,7 @@ final class ReminderTimingManagerTests: XCTestCase {
     func testInitializeReminderTimersRemovesTimersWhenReminderDisabled() {
         let timerScheduler = ReminderTimerSchedulerStub()
         let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
-        
+
         let fireDate = TestHelper.Time.Date.iso8601("2024-02-01T08:00:00Z")
         let reminderUUID = UUID()
         let dog = Dog(dogUUID: UUID())
@@ -226,7 +227,49 @@ final class ReminderTimingManagerTests: XCTestCase {
             XCTFail("Expected timer invalidation metadata")
         }
     }
-    
+
+    func testInitializeReminderTimersDoesNotRecreateTimersWhenReminderUnchanged() {
+        let timerScheduler = ReminderTimerSchedulerStub()
+        let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
+
+        let fireDate = TestHelper.Time.Date.iso8601("2024-02-01T08:00:00Z")
+        let reminderUUID = UUID()
+        let dog = Dog(dogUUID: UUID())
+        let reminder = TestHelper.Reminder.makeOneTime(
+            basis: fireDate,
+            timeZone: nil,
+            fireDate: fireDate,
+            uuid: reminderUUID
+        )
+        dog.reminderManager.addReminder(reminder: reminder)
+
+        let dogManager = DogManager()
+        dogManager.addDog(dog: dog)
+
+        timingManager.initializeReminderTimers(dogManager: dogManager)
+
+        XCTAssertEqual(timerScheduler.created.count, 1)
+        XCTAssertEqual(timingManager.reminderTimers.count, 1)
+
+        guard let originalTimer = timingManager.reminderTimers.first else {
+            return XCTFail("Expected timer to exist after initialization")
+        }
+
+        timingManager.initializeReminderTimers(dogManager: dogManager)
+
+        XCTAssertEqual(timerScheduler.created.count, 1)
+        XCTAssertTrue(timerScheduler.invalidated.isEmpty)
+        XCTAssertEqual(timingManager.reminderTimers.count, 1)
+
+        guard let retainedTimer = timingManager.reminderTimers.first else {
+            return XCTFail("Expected timer to remain after reinitialization")
+        }
+
+        XCTAssertTrue(retainedTimer === originalTimer)
+        XCTAssertEqual(retainedTimer.dogUUID, dog.dogUUID)
+        XCTAssertTrue(retainedTimer.reminder.isEqual(reminder))
+    }
+
     func testInitializeReminderTimersRebuildsTimersWhenReminderChanges() {
         let timerScheduler = ReminderTimerSchedulerStub()
         let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
@@ -336,6 +379,7 @@ final class ReminderTimingManagerTests: XCTestCase {
             return XCTFail("Expected alarm timer to remain scheduled")
         }
 
+        // TODO BUG XCTAssertTrue failed
         XCTAssertTrue(updatedTimer === originalTimer)
         XCTAssertEqual(updatedTimer.dogName, updatedName)
         XCTAssertEqual(updatedTimer.reminder.reminderLastModified, updatedLastModified)
@@ -532,7 +576,7 @@ final class ReminderTimingManagerTests: XCTestCase {
         XCTAssertTrue(delegate.removed.isEmpty)
         XCTAssertTrue(alarmManager.invocations.isEmpty)
     }
-    
+
     func testInitializeReminderTimersRemovesTimersForMissingDog() {
         let timerScheduler = ReminderTimerSchedulerStub()
         let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
@@ -606,9 +650,49 @@ final class ReminderTimingManagerTests: XCTestCase {
         XCTAssertTrue(timingManager.reminderTimers.isEmpty)
         XCTAssertEqual(timerScheduler.invalidated.count, 2)
         XCTAssertEqual(timerScheduler.created.count, 2)
-        
+
         for invalidatedTimer in timerScheduler.invalidated {
             XCTAssertTrue(createdTimers.contains { $0 === invalidatedTimer })
         }
+    }
+
+    func testInitializeReminderTimersRemovesDisableTimerWhenSkipCleared() {
+        let timerScheduler = ReminderTimerSchedulerStub()
+        let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
+
+        let dog = Dog(dogUUID: UUID())
+        let executionBasis = TestHelper.Time.Date.iso8601("2024-06-01T00:00:00Z")
+        let skippedDate = TestHelper.Time.Date.iso8601("2024-06-02T08:00:00Z")
+        let reminder = Reminder(
+            reminderUUID: UUID(),
+            reminderType: .weekly,
+            reminderExecutionBasis: executionBasis,
+            reminderIsEnabled: true,
+            reminderTimeZone: TestHelper.Time.Zone.utc,
+            weeklyComponents: TestHelper.Reminder.Components.weekly(days: [.sunday], hour: 8, minute: 0, skipped: skippedDate)
+        )
+
+        dog.reminderManager.addReminder(reminder: reminder)
+
+        let dogManager = DogManager()
+        dogManager.addDog(dog: dog)
+
+        timingManager.initializeReminderTimers(dogManager: dogManager)
+
+        XCTAssertEqual(timerScheduler.created.count, 2)
+        guard let disableTimer = timingManager.reminderTimers.first(where: { $0.type == .disableIsSkippingTimer }) else {
+            return XCTFail("Expected disable skip timer to be scheduled")
+        }
+
+        reminder.weeklyComponents.skippedDate = nil
+
+        timingManager.initializeReminderTimers(dogManager: dogManager)
+
+        XCTAssertEqual(timerScheduler.created.count, 2)
+        XCTAssertEqual(timerScheduler.invalidated.count, 1)
+        XCTAssertFalse(timingManager.reminderTimers.contains(where: { $0.type == .disableIsSkippingTimer }))
+        XCTAssertEqual(timingManager.reminderTimers.count, 1)
+        XCTAssertTrue(timingManager.reminderTimers.contains(where: { $0.type == .alarmTimer }))
+        XCTAssertTrue(timerScheduler.invalidated.contains { $0 === disableTimer.timer })
     }
 }

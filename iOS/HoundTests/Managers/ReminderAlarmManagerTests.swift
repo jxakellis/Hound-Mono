@@ -398,6 +398,52 @@ final class ReminderAlarmManagerTests: XCTestCase {
         XCTAssertTrue(environment.requestPerformer.deleteCalls.isEmpty)
     }
 
+    func testWillCreateReminderHandlesReminderWithoutExecutionDate() {
+        let environment = makeEnvironment(applicationState: .active)
+        let manager = environment.manager
+        let delegate = ReminderAlarmManagerDelegateStub()
+        manager.delegate = delegate
+
+        let dogUUID = UUID()
+        let basis = TestHelper.Time.Date.iso8601("2024-01-01T12:00:00Z")
+        let reminder = TestHelper.Reminder.makeOneTime(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: basis,
+            uuid: UUID()
+        )
+
+        manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertEqual(environment.requestPerformer.fetchCalls.count, 1)
+        guard let fetchCall = environment.requestPerformer.fetchCalls.first else {
+            return XCTFail("Expected fetch call to be captured")
+        }
+
+        guard let fetchedReminder = reminder.copy() as? Reminder else {
+            return XCTFail("Expected to duplicate reminder for fetch response")
+        }
+
+        fetchedReminder.reminderIsEnabled = false
+
+        fetchCall.completion(fetchedReminder, .successResponse, nil)
+
+        XCTAssertEqual(environment.timing.completions.count, 1)
+        if let completion = environment.timing.completions.first {
+            XCTAssertEqual(completion.reminderUUID, reminder.reminderUUID)
+            XCTAssertEqual(completion.type, .alarmTimer)
+        }
+
+        XCTAssertEqual(delegate.added.count, 1)
+        if let added = delegate.added.first {
+            XCTAssertTrue(added.reminder.isEqual(fetchedReminder))
+        }
+
+        XCTAssertTrue(environment.presentation.enqueued.isEmpty)
+        XCTAssertTrue(environment.requestPerformer.updateCalls.isEmpty)
+        XCTAssertTrue(environment.requestPerformer.deleteCalls.isEmpty)
+    }
+
     func testWillCreateReminderPresentsAlarm() {
         let currentDate = TestHelper.Time.Date.iso8601("2024-01-02T00:00:00Z")
         let environment = makeEnvironment(applicationState: .active, currentDate: currentDate)
@@ -648,8 +694,9 @@ final class ReminderAlarmManagerTests: XCTestCase {
         if let updateCall = environment.requestPerformer.updateCalls.first {
             XCTAssertEqual(updateCall.dogUUID, dogUUID)
             XCTAssertEqual(updateCall.reminders.count, 1)
-            XCTAssertTrue(updateCall.reminders.first === reminder)
-            XCTAssertEqual(reminder.snoozeComponents.executionInterval, snoozeLength)
+            XCTAssertFalse(updateCall.reminders.first === reminder)
+            XCTAssertEqual(updateCall.reminders.first?.snoozeComponents.executionInterval, snoozeLength)
+            XCTAssertEqual(reminder.snoozeComponents.executionInterval, .zero)
 
             guard let updatedReminder = reminder.copy() as? Reminder else {
                 return XCTFail("Expected to duplicate reminder for update response")
@@ -696,6 +743,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
 
         XCTAssertTrue(delegate.added.isEmpty)
         XCTAssertTrue(delegate.removed.isEmpty)
+        XCTAssertEqual(reminder.snoozeComponents.executionInterval, .zero)
     }
 
     func testUserSelectedDismissAlarmDeletesOneTimeReminder() {
@@ -790,6 +838,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
         var expectedUpdatedReminder: Reminder?
         if let updateCall = environment.requestPerformer.updateCalls.first {
             XCTAssertEqual(updateCall.dogUUID, dogUUID)
+            XCTAssertFalse(updateCall.reminders.first === reminder)
             guard let updatedReminder = reminder.copy() as? Reminder else {
                 return XCTFail("Expected to duplicate reminder for update response")
             }
@@ -894,6 +943,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
         var expectedUpdatedReminder: Reminder?
         if let updateCall = environment.requestPerformer.updateCalls.first {
             XCTAssertEqual(updateCall.dogUUID, dogUUID)
+            XCTAssertFalse(updateCall.reminders.first === reminder)
             guard let updatedReminder = reminder.copy() as? Reminder else {
                 return XCTFail("Expected to duplicate reminder for update response")
             }
