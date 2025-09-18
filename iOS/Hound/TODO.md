@@ -120,6 +120,8 @@ BUNCH OF NEW TESTS
     - find other capabilities or features we can enable or used (e.g. never knew about server notifications for sign in with apple)
 - CODABLE
     - investigate using codable for storing/retrieving local data as well as sending/receiving files from server
+- LIMIT and LENGTH CONSTANT SYNC W SERVER
+    - add api enpoint which pulls these values from server on launch. devault to ones from houndconstant but attempt to pull if possible
 - DYNAMIC ERROR MESSAGES
     - if an error cannot be matched to one defined in Constant.Error / ErrorConstant, then create a custom one. This should pull all available info from the error returned by the server.
 - MEDIA SYNC

@@ -6,8 +6,6 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-// TODO FUTURE this should be pulled from the backend on the globalTypes call (but we keep default values here)
-
 import Foundation
 
 extension Constant {
