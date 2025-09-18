@@ -276,7 +276,6 @@ extension TimeZone {
         }
     }
 
-        #if DEBUG
             static func clearCaches() {
                 cacheLock.lock()
                 localeCaches.removeAll()
@@ -284,7 +283,6 @@ extension TimeZone {
                 defaultReferenceDateStorage = Date()
                 cacheLock.unlock()
             }
-        #endif
     }
 
     static var houndTimeZones: [TimeZone] {
@@ -324,11 +322,9 @@ extension TimeZone {
         Cache.isCachePrepared(for: locale)
     }
 
-    #if DEBUG
         static func clearHoundCachesForTesting() {
             Cache.clearCaches()
         }
-    #endif
 
     // MARK: - Time Zone Constructions
 

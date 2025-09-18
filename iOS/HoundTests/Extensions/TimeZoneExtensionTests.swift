@@ -17,10 +17,21 @@ final class TimeZoneExtensionTests: XCTestCase {
         static let summer = TestHelper.Time.Date.iso8601("2024-07-15T00:00:00Z")
         static let dstSpringReference = TestHelper.Time.Date.iso8601("2024-03-01T00:00:00Z")
         static let dstFallReference = TestHelper.Time.Date.iso8601("2024-11-01T00:00:00Z")
+        static let dstSpringTransition = TestHelper.Time.Date.iso8601("2024-03-10T12:00:00Z")
         static let februaryReference = TestHelper.Time.Date.iso8601("2024-02-01T00:00:00Z")
         static let marchReference = TestHelper.Time.Date.iso8601("2024-03-15T00:00:00Z")
         static let aprilReference = TestHelper.Time.Date.iso8601("2024-04-15T00:00:00Z")
         static let posixLocale = Locale(identifier: "en_US_POSIX")
+    }
+
+    override func setUp() {
+        super.setUp()
+        TimeZone.clearHoundCachesForTesting()
+    }
+
+    override func tearDown() {
+        TimeZone.clearHoundCachesForTesting()
+        super.tearDown()
     }
 
     // MARK: - Hour/Minute Conversion
@@ -78,6 +89,24 @@ final class TimeZoneExtensionTests: XCTestCase {
         XCTAssertEqual(winter.hour, expectedWinter.hour)
         XCTAssertEqual(summer.hour, expectedSummer.hour)
         XCTAssertNotEqual(winter.hour, summer.hour)
+    }
+
+    func testConvertHourMinuteReturnsInputForNonexistentSourceTime() {
+        let newYork = TestHelper.Time.Zone.named("America/New_York")
+        let utc = TestHelper.Time.Zone.utc
+
+        let result = newYork.convert(hour: 2, minute: 30, to: utc, referenceDate: LocalConstant.dstSpringTransition)
+
+        XCTAssertEqual(result.hour, 2)
+        XCTAssertEqual(result.minute, 30)
+
+        let calendar = Calendar.fromZone(newYork)
+        var components = calendar.dateComponents([.year, .month, .day], from: LocalConstant.dstSpringTransition)
+        components.hour = 2
+        components.minute = 30
+        components.second = 0
+
+        XCTAssertNil(calendar.date(from: components))
     }
 
     // MARK: - Weekday Conversion
@@ -307,13 +336,13 @@ final class TimeZoneExtensionTests: XCTestCase {
     }
 
     func testIsHoundCachePrewarmedFalseForUnknownLocale() {
-        let locale = Locale(identifier: "en_US_POSIX@tests=\(UUID().uuidString)")
+        let locale = makeUniqueLocale()
 
         XCTAssertFalse(TimeZone.isHoundCachePrewarmed(for: locale))
     }
 
     func testPrewarmHoundCachesMarksLocaleAsPrepared() {
-        let uniqueLocale = Locale(identifier: "en_US_POSIX@tests=\(UUID().uuidString)")
+        let uniqueLocale = makeUniqueLocale()
 
         XCTAssertFalse(TimeZone.isHoundCachePrewarmed(for: uniqueLocale))
 
@@ -323,7 +352,62 @@ final class TimeZoneExtensionTests: XCTestCase {
         XCTAssertFalse(TimeZone.houndTimeZones(locale: uniqueLocale, referenceDate: LocalConstant.winter).isEmpty)
     }
 
+    func testPrewarmHoundCachesUpdatesDefaultReferenceDateForAutoupdatingLocale() {
+        let autoupdatingLocale = Locale.autoupdatingCurrent
+
+        TimeZone.prewarmHoundCaches(for: autoupdatingLocale, referenceDate: LocalConstant.winter)
+
+        let winterDefault = TimeZone.houndTimeZones(locale: autoupdatingLocale)
+        let winterExplicit = TimeZone.houndTimeZones(locale: autoupdatingLocale, referenceDate: LocalConstant.winter)
+        let newYork = TestHelper.Time.Zone.named("America/New_York")
+        let winterDefaultName = newYork.displayName(locale: autoupdatingLocale)
+        let winterExplicitName = newYork.displayName(locale: autoupdatingLocale, referenceDate: LocalConstant.winter)
+
+        XCTAssertEqual(winterDefault, winterExplicit)
+        XCTAssertEqual(winterDefaultName, winterExplicitName)
+
+        TimeZone.prewarmHoundCaches(for: autoupdatingLocale, referenceDate: LocalConstant.summer)
+
+        let summerDefault = TimeZone.houndTimeZones(locale: autoupdatingLocale)
+        let summerExplicit = TimeZone.houndTimeZones(locale: autoupdatingLocale, referenceDate: LocalConstant.summer)
+        let summerDefaultName = newYork.displayName(locale: autoupdatingLocale)
+        let summerExplicitName = newYork.displayName(locale: autoupdatingLocale, referenceDate: LocalConstant.summer)
+
+        XCTAssertEqual(summerDefault, summerExplicit)
+        XCTAssertEqual(summerDefaultName, summerExplicitName)
+        XCTAssertNotEqual(summerDefaultName, winterExplicitName)
+    }
+
+    func testPrewarmingDifferentLocaleDoesNotChangeAutoupdatingDefaultReferenceDate() {
+        let autoupdatingLocale = Locale.autoupdatingCurrent
+
+        TimeZone.prewarmHoundCaches(for: autoupdatingLocale, referenceDate: LocalConstant.winter)
+
+        let baseline = TimeZone.houndTimeZones(locale: autoupdatingLocale)
+        let expectedBaseline = TimeZone.houndTimeZones(locale: autoupdatingLocale, referenceDate: LocalConstant.winter)
+        let losAngeles = TestHelper.Time.Zone.named("America/Los_Angeles")
+        let baselineName = losAngeles.displayName(locale: autoupdatingLocale)
+        let expectedBaselineName = losAngeles.displayName(locale: autoupdatingLocale, referenceDate: LocalConstant.winter)
+
+        XCTAssertEqual(baseline, expectedBaseline)
+        XCTAssertEqual(baselineName, expectedBaselineName)
+
+        let uniqueLocale = makeUniqueLocale()
+
+        TimeZone.prewarmHoundCaches(for: uniqueLocale, referenceDate: LocalConstant.summer)
+
+        let afterPrewarm = TimeZone.houndTimeZones(locale: autoupdatingLocale)
+        let afterPrewarmName = losAngeles.displayName(locale: autoupdatingLocale)
+
+        XCTAssertEqual(afterPrewarm, expectedBaseline)
+        XCTAssertEqual(afterPrewarmName, expectedBaselineName)
+    }
+
     // MARK: - Helpers
+
+    private func makeUniqueLocale() -> Locale {
+        Locale(identifier: "en_US_POSIX@tests=\(UUID().uuidString)")
+    }
 
     private func expectedHourMinuteConversion(from source: TimeZone, to destination: TimeZone, hour: Int, minute: Int, reference: Date) -> (hour: Int, minute: Int) {
         guard source != destination else {
