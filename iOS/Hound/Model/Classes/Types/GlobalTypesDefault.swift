@@ -33,28 +33,27 @@ import UIKit
 extension GlobalTypes {
     static func defaultGlobalTypes() -> GlobalTypes {
         let logActionTypes = [
-            LogActionType(logActionTypeId: 1, internalValue: "feed", readableValue: "Feed", emoji: "🍗", sortOrder: 5, allowsCustom: false, supportsEndDate: false),
-            LogActionType(logActionTypeId: 2, internalValue: "water", readableValue: "Fresh Water", emoji: "🚰", sortOrder: 10, allowsCustom: false, supportsEndDate: false),
-            LogActionType(logActionTypeId: 3, internalValue: "treat", readableValue: "Treat", emoji: "🦴", sortOrder: 15, allowsCustom: false, supportsEndDate: false),
-            LogActionType(logActionTypeId: 4, internalValue: "pee", readableValue: "Pee", emoji: "💦", sortOrder: 20, allowsCustom: false, supportsEndDate: false),
-            LogActionType(logActionTypeId: 5, internalValue: "poo", readableValue: "Poo", emoji: "💩", sortOrder: 25, allowsCustom: false, supportsEndDate: false),
-            LogActionType(logActionTypeId: 6, internalValue: "both", readableValue: "Pee & Poo", emoji: "🧻", sortOrder: 30, allowsCustom: false, supportsEndDate: false),
-            LogActionType(logActionTypeId: 7, internalValue: "neither", readableValue: "Didn't Go Potty", emoji: "🚫", sortOrder: 35, allowsCustom: false, supportsEndDate: false),
-            LogActionType(logActionTypeId: 8, internalValue: "accident", readableValue: "Accident", emoji: "🚨", sortOrder: 40, allowsCustom: false, supportsEndDate: false),
-            LogActionType(logActionTypeId: 9, internalValue: "walk", readableValue: "Walk", emoji: "🦮", sortOrder: 45, allowsCustom: false, supportsEndDate: true),
-            LogActionType(logActionTypeId: 10, internalValue: "brush", readableValue: "Brush", emoji: "💈", sortOrder: 50, allowsCustom: false, supportsEndDate: false),
-            LogActionType(logActionTypeId: 11, internalValue: "bathe", readableValue: "Bathe", emoji: "🛁", sortOrder: 55, allowsCustom: false, supportsEndDate: false),
+            LogActionType(logActionTypeId: 1, internalValue: "feed", readableValue: "Feed", emoji: "🍗", sortOrder: 30, allowsCustom: false, supportsEndDate: false),
+            LogActionType(logActionTypeId: 2, internalValue: "water", readableValue: "Fresh Water", emoji: "🚰", sortOrder: 40, allowsCustom: false, supportsEndDate: false),
+            LogActionType(logActionTypeId: 3, internalValue: "treat", readableValue: "Treat", emoji: "🦴", sortOrder: 45, allowsCustom: false, supportsEndDate: false),
+            LogActionType(logActionTypeId: 4, internalValue: "pee", readableValue: "Pee", emoji: "💦", sortOrder: 5, allowsCustom: false, supportsEndDate: false),
+            LogActionType(logActionTypeId: 5, internalValue: "poo", readableValue: "Poo", emoji: "💩", sortOrder: 10, allowsCustom: false, supportsEndDate: false),
+            LogActionType(logActionTypeId: 6, internalValue: "both", readableValue: "Pee & Poo", emoji: "🧻", sortOrder: 15, allowsCustom: false, supportsEndDate: false),
+            LogActionType(logActionTypeId: 7, internalValue: "neither", readableValue: "Didn't Go Potty", emoji: "🚫", sortOrder: 20, allowsCustom: false, supportsEndDate: false),
+            LogActionType(logActionTypeId: 8, internalValue: "accident", readableValue: "Accident", emoji: "🚨", sortOrder: 25, allowsCustom: false, supportsEndDate: false),
+            LogActionType(logActionTypeId: 9, internalValue: "walk", readableValue: "Walk", emoji: "🦮", sortOrder: 55, allowsCustom: false, supportsEndDate: true),
+            LogActionType(logActionTypeId: 10, internalValue: "brush", readableValue: "Brush", emoji: "💈", sortOrder: 85, allowsCustom: false, supportsEndDate: false),
+            LogActionType(logActionTypeId: 11, internalValue: "bathe", readableValue: "Bathe", emoji: "🛁", sortOrder: 90, allowsCustom: false, supportsEndDate: false),
             LogActionType(logActionTypeId: 12, internalValue: "medicine", readableValue: "Medicine", emoji: "💊", sortOrder: 60, allowsCustom: true, supportsEndDate: false),
-            LogActionType(logActionTypeId: 13, internalValue: "vaccine", readableValue: "Vaccine", emoji: "💉", sortOrder: 65, allowsCustom: true, supportsEndDate: true),
-            LogActionType(logActionTypeId: 14, internalValue: "weight", readableValue: "Weight", emoji: "⚖️", sortOrder: 70, allowsCustom: false, supportsEndDate: true),
+            LogActionType(logActionTypeId: 13, internalValue: "vaccine", readableValue: "Vaccine", emoji: "💉", sortOrder: 62, allowsCustom: true, supportsEndDate: true),
+            LogActionType(logActionTypeId: 14, internalValue: "weight", readableValue: "Weight", emoji: "⚖️", sortOrder: 95, allowsCustom: false, supportsEndDate: true),
             LogActionType(logActionTypeId: 15, internalValue: "wakeUp", readableValue: "Wake Up", emoji: "☀️", sortOrder: 75, allowsCustom: false, supportsEndDate: false),
-            LogActionType(logActionTypeId: 16, internalValue: "sleep", readableValue: "Sleep", emoji: "💤", sortOrder: 80, allowsCustom: false, supportsEndDate: true),
-            LogActionType(logActionTypeId: 17, internalValue: "crate", readableValue: "Crate", emoji: "🏡", sortOrder: 85, allowsCustom: false, supportsEndDate: true),
-            LogActionType(logActionTypeId: 18, internalValue: "trainingSession", readableValue: "Training Session", emoji: "🎓", sortOrder: 90, allowsCustom: true, supportsEndDate: true),
-            LogActionType(logActionTypeId: 19, internalValue: "doctor", readableValue: "Doctor Visit", emoji: "🩺", sortOrder: 95, allowsCustom: true, supportsEndDate: true),
-            LogActionType(logActionTypeId: 20, internalValue: "custom", readableValue: "Custom", emoji: "📝", sortOrder: 100, allowsCustom: true, supportsEndDate: true),
-            LogActionType(logActionTypeId: 21, internalValue: "didNotEat", readableValue: "Didn't Eat", emoji: "🍽️", sortOrder: 7, allowsCustom: false, supportsEndDate: false),
-            LogActionType(logActionTypeId: 22, internalValue: "temperature", readableValue: "Temperature", emoji: "🌡️", sortOrder: 72, allowsCustom: false, supportsEndDate: false)
+            LogActionType(logActionTypeId: 16, internalValue: "sleep", readableValue: "Sleep", emoji: "💤", sortOrder: 70, allowsCustom: false, supportsEndDate: true),
+            LogActionType(logActionTypeId: 17, internalValue: "crate", readableValue: "Crate", emoji: "🏡", sortOrder: 66, allowsCustom: false, supportsEndDate: true),
+            LogActionType(logActionTypeId: 18, internalValue: "trainingSession", readableValue: "Training Session", emoji: "🎓", sortOrder: 80, allowsCustom: true, supportsEndDate: true),
+            LogActionType(logActionTypeId: 19, internalValue: "doctor", readableValue: "Doctor Visit", emoji: "🩺", sortOrder: 64, allowsCustom: true, supportsEndDate: true),
+            LogActionType(logActionTypeId: 20, internalValue: "custom", readableValue: "Custom", emoji: "📝", sortOrder: 105, allowsCustom: true, supportsEndDate: true),
+            LogActionType(logActionTypeId: 22, internalValue: "temperature", readableValue: "Temperature", emoji: "🌡️", sortOrder: 100, allowsCustom: false, supportsEndDate: false)
         ]
         let logUnitTypes = [
             LogUnitType(logUnitTypeId: 1, unitSymbol: "mg", readableValue: "milligram", isImperial: false, isMetric: true, isUnitMass: true, isUnitVolume: false, isUnitLength: false, isUnitTemperature: false, sortOrder: 1, supportsPlural: true),
@@ -144,8 +143,7 @@ extension GlobalTypes {
             MappingLogActionTypeLogAttributeType(mappingId: 7, logActionTypeId: 18, logAttributeTypeId: 3),
             MappingLogActionTypeLogAttributeType(mappingId: 8, logActionTypeId: 18, logAttributeTypeId: 7),
             MappingLogActionTypeLogAttributeType(mappingId: 9, logActionTypeId: 19, logAttributeTypeId: 4),
-            MappingLogActionTypeLogAttributeType(mappingId: 10, logActionTypeId: 19, logAttributeTypeId: 5),
-            MappingLogActionTypeLogAttributeType(mappingId: 11, logActionTypeId: 21, logAttributeTypeId: 6)
+            MappingLogActionTypeLogAttributeType(mappingId: 10, logActionTypeId: 19, logAttributeTypeId: 5)
         ]
         let mappingLogActionTypeReminderActionTypes = [
             MappingLogActionTypeReminderActionType(mappingId: 1, logActionTypeId: 1, reminderActionTypeId: 1),
@@ -162,8 +160,7 @@ extension GlobalTypes {
             MappingLogActionTypeReminderActionType(mappingId: 13, logActionTypeId: 16, reminderActionTypeId: 8),
             MappingLogActionTypeReminderActionType(mappingId: 14, logActionTypeId: 18, reminderActionTypeId: 9),
             MappingLogActionTypeReminderActionType(mappingId: 11, logActionTypeId: 19, reminderActionTypeId: 10),
-            MappingLogActionTypeReminderActionType(mappingId: 10, logActionTypeId: 20, reminderActionTypeId: 11),
-            MappingLogActionTypeReminderActionType(mappingId: 16, logActionTypeId: 21, reminderActionTypeId: 1)
+            MappingLogActionTypeReminderActionType(mappingId: 10, logActionTypeId: 20, reminderActionTypeId: 11)
         ]
         let logAttributeOptions = [
             LogAttributeOption(logAttributeOptionId: 1, logAttributeTypeId: 1, internalValue: "watery", readableValue: "Watery", sortOrder: 10),
@@ -251,7 +248,7 @@ extension GlobalTypes {
             LogAttributeOption(logAttributeOptionId: 83, logAttributeTypeId: 7, internalValue: "good", readableValue: "Good", sortOrder: 20),
             LogAttributeOption(logAttributeOptionId: 84, logAttributeTypeId: 7, internalValue: "someProgress", readableValue: "Some progress", sortOrder: 30),
             LogAttributeOption(logAttributeOptionId: 85, logAttributeTypeId: 7, internalValue: "struggled", readableValue: "Struggled", sortOrder: 40),
-            LogAttributeOption(logAttributeOptionId: 86, logAttributeTypeId: 7, internalValue: "refused", readableValue: "Refused", sortOrder: 50)
+            LogAttributeOption(logAttributeOptionId: 86, logAttributeTypeId: 7, internalValue: "refused", readableValue: "Didn't Eat", sortOrder: 50)
         ]
         let logAttributeTypes = [
             LogAttributeType(logAttributeTypeId: 1, internalValue: "stoolQuality", readableValue: "Stool Quality", valueType: .option, sortOrder: 10),
