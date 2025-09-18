@@ -54,7 +54,6 @@ final class AppRefreshManager: HoundManagerProtocol {
     }
 
     func setupOnMainAppearance(dogManager: DogManager) {
-        
         ReminderTimingManager.shared.initializeReminderTimers(dogManager: dogManager)
         
         if UserInformation.isUserFamilyHead {

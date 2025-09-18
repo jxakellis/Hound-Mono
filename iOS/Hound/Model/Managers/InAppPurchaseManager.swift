@@ -10,6 +10,7 @@ import Foundation
 import KeychainSwift
 import Security
 import StoreKit
+import UIKit
 
 final class InAppPurchaseManager: HoundManagerProtocol {
     
@@ -111,13 +112,24 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
     // MARK: - Consent To Subscription Price Increase
 
     func paymentQueueShouldShowPriceConsent(_: SKPaymentQueue) -> Bool {
-        // Check to make sure that mainTabBarController exists and is loaded.
-        guard MainTabBarController.isInViewHierarchy else {
-            // The mainTabBarController doesn't exist yet and/or isn't loaded. Therefore we should defer until its loaded. mainTabBarController will call showPriceConsentIfNeeded once it loads and take care of the deferrment
+        guard UserInformation.isUserFamilyHead else {
             return false
         }
 
-        // mainTabBarController exists and is loaded, so lets show the price consent
+        guard UIApplication.shared.applicationState == .active else {
+            return false
+        }
+
+        guard MainTabBarController.isInViewHierarchy,
+              let mainTabBarController = MainTabBarController.mainTabBarController else {
+            // The main tab bar controller either doesn't exist yet or isn't visible, so defer until the UI finishes loading. AppRefreshManager.setupOnMainAppearance will call showPriceConsentIfNeeded once the controller is ready.
+            return false
+        }
+
+        guard PresentationManager.shared.globalPresenter === mainTabBarController else {
+            return false
+        }
+
         return true
     }
 

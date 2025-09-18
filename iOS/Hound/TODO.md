@@ -33,8 +33,6 @@ BUNCH OF NEW TESTS
     3b. open app in online mode, check for full syncing
 - AUTH MANAGER
     - does refreshing still work
-    - does creating an account from scratch work
-    - does resigning into existng account work
 
 # WIP
 

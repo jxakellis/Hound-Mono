@@ -24,7 +24,7 @@ enum AuthManager: UserDefaultPersistable {
     // MARK: - Stored Properties
     
     private static let keychain = KeychainSwift()
-    private static let tokenRefreshLeeway: TimeInterval = 30
+    private static let tokenRefreshLeeway: TimeInterval = 5 * 60
     private static let offlineErrorCodes: Set<String> = {
         return Set([Constant.Error.APIGeneralRequest.noInternetConnection.code] + Constant.Error.APIGeneralResponse.NoResponse.allCases.map({ $0.code }))
     }()
