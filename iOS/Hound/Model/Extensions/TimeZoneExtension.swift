@@ -8,9 +8,16 @@
 
 import Foundation
 
+// TODO WRITE TESTS FOR TZ CACHING
+
 extension TimeZone {
     // Prevent repetitive recalculation of these static properties by caching them
     private enum Cache {
+        struct SortedCache {
+            let timeZones: [TimeZone]
+            let displayNames: [String: String]
+        }
+
         struct LocaleCacheKey: Hashable {
             let localeIdentifier: String
         }
@@ -78,8 +85,10 @@ extension TimeZone {
                 )
             }
 
-            func sortedTimeZones(referenceDate: Date) -> [TimeZone] {
-                guard timeZones.isEmpty == false else { return [] }
+            func buildSortedCache(referenceDate: Date) -> SortedCache {
+                guard timeZones.isEmpty == false else {
+                    return SortedCache(timeZones: [], displayNames: [:])
+                }
 
                 var offsets: [String: Int] = [:]
                 offsets.reserveCapacity(timeZones.count)
@@ -92,7 +101,7 @@ extension TimeZone {
                     names[timeZone.identifier] = displayName(for: timeZone, offsetSeconds: offsetSeconds)
                 }
 
-                return timeZones.sorted { lhs, rhs in
+                let sortedZones = timeZones.sorted { lhs, rhs in
                     let lhsOffset = offsets[lhs.identifier] ?? 0
                     let rhsOffset = offsets[rhs.identifier] ?? 0
 
@@ -104,6 +113,11 @@ extension TimeZone {
                     let rhsName = names[rhs.identifier] ?? rhs.identifier
                     return lhsName.localizedCaseInsensitiveCompare(rhsName) == .orderedAscending
                 }
+
+                return SortedCache(
+                    timeZones: sortedZones,
+                    displayNames: names
+                )
             }
 
             func displayName(for timeZone: TimeZone, referenceDate: Date) -> String {
@@ -164,7 +178,9 @@ extension TimeZone {
         }
 
         private static var localeCaches: [LocaleCacheKey: LocaleCache] = [:]
+        private static var sortedTimeZoneCaches: [LocaleCacheKey: [Date: SortedCache]] = [:]
         private static let cacheLock = NSLock()
+        private static var defaultReferenceDateStorage = Date()
 
         static func cache(for locale: Locale) -> LocaleCache {
             let key = LocaleCacheKey(localeIdentifier: locale.identifier)
@@ -189,11 +205,41 @@ extension TimeZone {
         }
 
         static func baseDisplayName(for timeZone: TimeZone, locale: Locale, referenceDate: Date) -> String {
-            cache(for: locale).displayName(for: timeZone, referenceDate: referenceDate)
+            let localeKey = LocaleCacheKey(localeIdentifier: locale.identifier)
+            let sortedCache = sortedCache(for: locale, localeKey: localeKey, referenceDate: referenceDate)
+            if let cachedName = sortedCache.displayNames[timeZone.identifier] {
+                return cachedName
+            }
+
+            return cache(for: locale).displayName(for: timeZone, referenceDate: referenceDate)
         }
 
         static func sortedTimeZones(for locale: Locale, referenceDate: Date) -> [TimeZone] {
-            cache(for: locale).sortedTimeZones(referenceDate: referenceDate)
+            let localeKey = LocaleCacheKey(localeIdentifier: locale.identifier)
+            return sortedCache(for: locale, localeKey: localeKey, referenceDate: referenceDate).timeZones
+        }
+
+        private static func sortedCache(for locale: Locale, localeKey: LocaleCacheKey, referenceDate: Date) -> SortedCache {
+            cacheLock.lock()
+            if let cached = sortedTimeZoneCaches[localeKey]?[referenceDate] {
+                cacheLock.unlock()
+                return cached
+            }
+            cacheLock.unlock()
+
+            let localeCache = cache(for: locale)
+            let builtCache = localeCache.buildSortedCache(referenceDate: referenceDate)
+
+            cacheLock.lock()
+            var localeSortedCaches = sortedTimeZoneCaches[localeKey] ?? [:]
+            if let cached = localeSortedCaches[referenceDate] {
+                cacheLock.unlock()
+                return cached
+            }
+            localeSortedCaches[referenceDate] = builtCache
+            sortedTimeZoneCaches[localeKey] = localeSortedCaches
+            cacheLock.unlock()
+            return builtCache
         }
 
         static func isCachePrepared(for locale: Locale) -> Bool {
@@ -202,13 +248,40 @@ extension TimeZone {
             cacheLock.lock()
             defer { cacheLock.unlock() }
 
-            return localeCaches[key] != nil
+            guard localeCaches[key] != nil else {
+                return false
+            }
+
+            guard let sortedCaches = sortedTimeZoneCaches[key] else {
+                return false
+            }
+
+            return sortedCaches.values.contains { cached in
+                cached.timeZones.isEmpty == false
+            }
         }
+
+        static var defaultReferenceDate: Date {
+            cacheLock.lock()
+            let referenceDate = defaultReferenceDateStorage
+            cacheLock.unlock()
+            return referenceDate
+        }
+
+        static func updateDefaultReferenceDate(_ referenceDate: Date, locale: Locale) {
+        if locale.identifier == Locale.autoupdatingCurrent.identifier {
+            cacheLock.lock()
+            defaultReferenceDateStorage = referenceDate
+            cacheLock.unlock()
+        }
+    }
 
         #if DEBUG
             static func clearCaches() {
                 cacheLock.lock()
                 localeCaches.removeAll()
+                sortedTimeZoneCaches.removeAll()
+                defaultReferenceDateStorage = Date()
                 cacheLock.unlock()
             }
         #endif
@@ -218,7 +291,7 @@ extension TimeZone {
         houndTimeZones(locale: .autoupdatingCurrent)
     }
 
-    static func houndTimeZones(locale: Locale, referenceDate: Date = Date()) -> [TimeZone] {
+    static func houndTimeZones(locale: Locale, referenceDate: Date = Cache.defaultReferenceDate) -> [TimeZone] {
         Cache.sortedTimeZones(for: locale, referenceDate: referenceDate)
     }
 
@@ -231,11 +304,11 @@ extension TimeZone {
         displayName(
             locale: .autoupdatingCurrent,
             currentTimeZone: currentTimeZone,
-            referenceDate: Date()
+            referenceDate: Cache.defaultReferenceDate
         )
     }
 
-    func displayName(locale: Locale, currentTimeZone: TimeZone? = nil, referenceDate: Date) -> String {
+    func displayName(locale: Locale, currentTimeZone: TimeZone? = nil, referenceDate: Date = Cache.defaultReferenceDate) -> String {
         let baseName = Cache.baseDisplayName(for: self, locale: locale, referenceDate: referenceDate)
         let currentSuffix = (identifier == currentTimeZone?.identifier) ? " (Current)" : ""
         return baseName + currentSuffix
@@ -243,8 +316,8 @@ extension TimeZone {
 
     /// Precomputes the localized caches used by `houndTimeZones` and `displayName` on a background thread.
     static func prewarmHoundCaches(for locale: Locale = .autoupdatingCurrent, referenceDate: Date = Date()) {
-        let cache = Cache.cache(for: locale)
-        _ = cache.sortedTimeZones(referenceDate: referenceDate)
+        Cache.updateDefaultReferenceDate(referenceDate, locale: locale)
+        _ = Cache.sortedTimeZones(for: locale, referenceDate: referenceDate)
     }
 
     static func isHoundCachePrewarmed(for locale: Locale) -> Bool {
