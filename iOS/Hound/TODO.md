@@ -33,6 +33,7 @@ BUNCH OF NEW TESTS
     3b. open app in online mode, check for full syncing
 - REMINDER ALARM MANAGER
     - for some reason alarm is just sitting on more more time left
+- AUTH MANAGER
 
 # WIP
 

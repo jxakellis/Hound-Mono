@@ -26,7 +26,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     static var shared: OfflineModeManager = .init()
 
     let networking: OfflineModeNetworking
-    let appReadyHandler: OfflineModeAppReadyHandling
+    let appStateQueue: OfflineModeAppStateQueueHandling
+    let connectivityQueue: OfflineModeConnectivityQueueHandling
     let bannerQueue: OfflineModeBannerQueueing
     let mainQueue: OfflineModeMainQueueScheduling
     let dogManagerStore: OfflineModeDogManagerStoring
@@ -145,7 +146,8 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         delayBeforeAttemptingToSyncAgain: TimeInterval = OfflineModeManager.Default.delayBeforeAttemptingToSyncAgain
     ) {
         networking = dependencies.networking
-        appReadyHandler = dependencies.appReadyHandler
+        appStateQueue = dependencies.appStateQueue
+        connectivityQueue = dependencies.connectivityQueue
         bannerQueue = dependencies.bannerQueue
         mainQueue = dependencies.mainQueue
         dogManagerStore = dependencies.dogManagerStore
@@ -283,13 +285,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             }
             return
         }
-
-        // Avoid invoking the code below unless a sync is not in progress
-        guard isSyncInProgress == false else {
-            return
-        }
-
-        // Perform the isSyncNeeded check second as it is slightly resource intensive. If we can avert it by checking isSyncInProgress first, then that is good.
+        guard isSyncInProgress == false else { return }
         guard isSyncNeeded == true else { return }
         
         HoundLogger.apiRequest.debug("OfflineModeManager.startMonitoring: needs to sync and queued to do so")
@@ -301,23 +297,12 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         
         isSyncInProgress = true
         
-        // TODO this should instead be an app ready wrapped with a network connectivity inside (appreadyhandler and performOnceDeterminedConnectivity no longer exist)
-
-        appReadyHandler.performOnceDeterminedConnectivity(
-            appReadyBehavior: .requireAppActive,
-            connectivityBehavior: .waitForActiveConnection
-        ) { [weak self] in
-            guard let self else { return }
-            self.isWaitingForReadiness = false
-            // async call & isSyncInProgress could have changed value
-            guard self.isSyncInProgress == false else {
-                return
+        appStateQueue.enqueue(behavior: .requireAppActive) { [weak self] in
+            guard let self = self else { return }
+            self.connectivityQueue.enqueue(connectivityBehavior: .waitForConnected, timeout: nil) {
+                guard self.isSyncNeeded == true else { return }
+                self.syncNextObject()
             }
-            guard self.isSyncNeeded == true else {
-                return
-            }
-            self.isSyncInProgress = true
-            self.syncNextObject()
         }
     }
 

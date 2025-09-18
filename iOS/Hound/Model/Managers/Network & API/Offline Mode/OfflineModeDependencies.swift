@@ -12,7 +12,8 @@ import UIKit
 
 struct OfflineModeManagerDependencies {
     let networking: OfflineModeNetworking
-    let appReadyHandler: OfflineModeAppReadyHandling
+    let appStateQueue: OfflineModeAppStateQueueHandling
+    let connectivityQueue: OfflineModeConnectivityQueueHandling
     let bannerQueue: OfflineModeBannerQueueing
     let mainQueue: OfflineModeMainQueueScheduling
     let dogManagerStore: OfflineModeDogManagerStoring
@@ -21,7 +22,8 @@ struct OfflineModeManagerDependencies {
 extension OfflineModeManagerDependencies {
     static let live = OfflineModeManagerDependencies(
         networking: OfflineModeNetworkingLive(),
-        appReadyHandler: AppReadyManager.shared,
+        appStateQueue: AppStateQueueManager.shared,
+        connectivityQueue: ConnectivityQueueManager.shared,
         bannerQueue: PresentationManager.shared,
         mainQueue: OfflineModeMainQueueScheduler(),
         dogManagerStore: OfflineModeDogManagerStore()
@@ -368,17 +370,28 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     }
 }
 
-// MARK: - App Ready
+// MARK: - App State
 
-protocol OfflineModeAppReadyHandling {
-    func performOnceDeterminedConnectivity(
-        appReadyBehavior: AppReadyBehavior,
-        connectivityBehavior: AppReadyConnectivityBehavior,
+protocol OfflineModeAppStateQueueHandling {
+    func enqueue(
+        behavior: AppReadyBehavior,
         _ task: @escaping () -> Void
     )
 }
 
-extension AppReadyManager: OfflineModeAppReadyHandling {}
+extension AppStateQueueManager: OfflineModeAppStateQueueHandling {}
+
+// MARK: - Connectivity
+
+protocol OfflineModeConnectivityQueueHandling {
+    func enqueue(
+        connectivityBehavior: ConnectivityQueueBehavior,
+        timeout: TimeInterval?,
+        _ task: @escaping () -> Void
+    )
+}
+
+extension ConnectivityQueueManager: OfflineModeConnectivityQueueHandling {}
 
 // MARK: - Banner Queue
 

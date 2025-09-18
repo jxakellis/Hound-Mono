@@ -42,7 +42,7 @@ enum AuthManager: UserDefaultPersistable {
     
     enum AuthFailureResult {
         /// Unable to authenticate because no user exists for the provided credentials
-        case noUserr
+        case noUser
         /// Failed to authenticate Apple/Google/etc sign in method
         case invalidSignInMethod
         /// Refresh token for the current Hound session doesnt exist or is revoked
@@ -66,7 +66,7 @@ enum AuthManager: UserDefaultPersistable {
         
         var houndError: Constant.Error.PermissionResponseError {
             switch self {
-            case .noUserr:
+            case .noUser:
                 Constant.Error.PermissionResponseError.noUser
             case .invalidSignInMethod:
                 Constant.Error.PermissionResponseError.invalidSignInMethod
@@ -303,7 +303,7 @@ enum AuthManager: UserDefaultPersistable {
         switch name {
         case Constant.Error.PermissionResponseError.noUser.error(requestId: -1).name:
             // do NOT invoke forceUserToReLogin(). we need to keep this info to allow an account creation to be attempted
-            completion(.failure(type: .noUserr))
+            completion(.failure(type: .noUser))
         case Constant.Error.PermissionResponseError.invalidSignInMethod.error(requestId: -1).name:
             forceUserToReLogin()
             completion(.failure(type: .invalidSignInMethod))
