@@ -9,9 +9,16 @@
 import SnapKit
 import UIKit
 
-// TODO final api call should be callback for offline mode manager to
-
 final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegate {
+    private enum LocalConstant {
+        static let progressUnit: Double = 1.0 / 10.0
+        static let preSyncRequestWeightMultiplier: Double = 1.0
+        static let dogRequestWeightMultiplier: Double = 4.0
+        static let finalSyncWeightMultiplier: Double = 2.0
+        static let offlineSyncTotalUnitCount: Int64 = 1
+        static let finalSyncFetchingLabel = "Finalizing Offline Changes..."
+    }
+
     // MARK: - ServerFamilyIntroductionVCDelegate
     
     func didCreateOrJoinFamily() {
@@ -125,29 +132,40 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     // MARK: - Properties
     
     /// What fraction of the loading/progress bar the latest app version request is worth when completed
-    private var getLatestAppVersionProgressFractionOfWhole = (0.5 / 4.0)
+    private var getLatestAppVersionProgressFractionOfWhole =
+        LocalConstant.progressUnit * LocalConstant.preSyncRequestWeightMultiplier
     @objc private dynamic var getLatestAppVersionProgress: Progress?
     private var getLatestAppVersionProgressObserver: NSKeyValueObservation?
-    
+
     /// What fraction of the loading/progress bar the types request is worth when completed
-    private var getGlobalTypesProgressFractionOfWhole = (0.5 / 4.0)
+    private var getGlobalTypesProgressFractionOfWhole =
+        LocalConstant.progressUnit * LocalConstant.preSyncRequestWeightMultiplier
     @objc private dynamic var getGlobalTypesProgress: Progress?
     private var getGlobalTypesProgressObserver: NSKeyValueObservation?
-    
+
     /// What fraction of the loading/progress bar the user request is worth when completed
-    private var getUserProgressFractionOfWhole = (0.5 / 4.0)
+    private var getUserProgressFractionOfWhole =
+        LocalConstant.progressUnit * LocalConstant.preSyncRequestWeightMultiplier
     @objc private dynamic var getUserProgress: Progress?
     private var getUserProgressObserver: NSKeyValueObservation?
-    
+
     /// What fraction of the loading/progress bar the family request is worth when completed
-    private var getFamilyProgressFractionOfWhole = (0.5 / 4.0)
+    private var getFamilyProgressFractionOfWhole =
+        LocalConstant.progressUnit * LocalConstant.preSyncRequestWeightMultiplier
     @objc private dynamic var getFamilyProgress: Progress?
     private var getFamilyProgressObserver: NSKeyValueObservation?
-    
+
     /// What fraction of the loading/progress bar the dogs request is worth when completed
-    private var getDogsProgressFractionOfWhole = 0.5
+    private var getDogsProgressFractionOfWhole =
+        LocalConstant.progressUnit * LocalConstant.dogRequestWeightMultiplier
     @objc private dynamic var getDogsProgress: Progress?
     private var getDogsProgressObserver: NSKeyValueObservation?
+
+    /// What fraction of the loading/progress bar the offline sync step is worth when completed
+    private var offlineSyncProgressFractionOfWhole =
+        LocalConstant.progressUnit * LocalConstant.finalSyncWeightMultiplier
+    @objc private dynamic var offlineSyncProgress: Progress?
+    private var offlineSyncProgressObserver: NSKeyValueObservation?
     
     // MARK: - Main
     
@@ -186,6 +204,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         getFamilyProgressObserver = nil
         getDogsProgressObserver?.invalidate()
         getDogsProgressObserver = nil
+        offlineSyncProgressObserver?.invalidate()
+        offlineSyncProgressObserver = nil
     }
     
     // MARK: - Functions
@@ -214,7 +234,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         getFamilyProgressObserver = nil
         getDogsProgress = nil
         getDogsProgressObserver = nil
-        
+        offlineSyncProgress = nil
+        offlineSyncProgressObserver = nil
+
         // Before fetching user or any other information, retrieve the latest app version then types from the server
         getLatestAppVersion()
     }
@@ -406,32 +428,87 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
             
             LocalConfiguration.globalDogManager = fetchedDogManager
-            
-            // hasn't shown configuration to create/update dog
-            if LocalConfiguration.localHasCompletedHoundIntroductionViewController == false {
-                // Created family, no dogs present
-                // OR joined family, no dogs present
-                // OR joined family, dogs already present
-                let vc = HoundIntroductionVC()
-                PresentationManager.enqueueViewController(vc)
-            }
-            // has shown configuration before
-            else {
-                let vc = MainTabBarController()
-                PresentationManager.enqueueViewController(vc)
-            }
+
+            self.performFinalOfflineSyncStep()
         }
-        
+
         if getDogsProgress != nil {
             // We can't use if let getDogsProgress = getDogsProgress here. We need to observe the actual getDogsProgress (not an if let "copy" of it) variable that is defined in this class for the KeyValueObservation to work.
             getDogsProgressObserver = observe(\.getDogsProgress?.fractionCompleted, options: [.new]) { _, change in
                 self.didObserveProgressChange()
-                
+
                 // If the get request progress is complete (indicated by the fractionCompleted being 1.0), then we can invalidate the observer as it is no longer needed
                 if let optionalNewValue = change.newValue, let newValue = optionalNewValue, newValue == 1.0 {
                     self.getDogsProgressObserver?.invalidate()
                 }
             }
+        }
+    }
+
+    // MARK: - Final Sync
+
+    private func performFinalOfflineSyncStep() {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in
+                self?.performFinalOfflineSyncStep()
+            }
+            return
+        }
+
+        let shouldDisplayFinalSyncLabel =
+            OfflineModeManager.shared.hasActiveOrPendingSync ||
+            ConnectivityManager.shared.connectivityStatus != .connected
+
+        if shouldDisplayFinalSyncLabel {
+            updateFetchingLabel(LocalConstant.finalSyncFetchingLabel)
+        }
+
+        offlineSyncProgressObserver?.invalidate()
+        offlineSyncProgressObserver = nil
+        offlineSyncProgress = Progress(totalUnitCount: LocalConstant.offlineSyncTotalUnitCount)
+
+        if offlineSyncProgress != nil {
+            offlineSyncProgressObserver = observe(\.offlineSyncProgress?.fractionCompleted, options: [.new]) { _, change in
+                self.didObserveProgressChange()
+
+                if let optionalNewValue = change.newValue,
+                   let newValue = optionalNewValue,
+                   newValue == 1.0 {
+                    self.offlineSyncProgressObserver?.invalidate()
+                }
+            }
+        }
+
+        didObserveProgressChange()
+
+        OfflineModeManager.shared.checkForSync(
+            behavior: .waitForSyncCompletionOrSyncNotNeededOrConnectivityUnavailable
+        ) { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self else { return }
+
+                self.offlineSyncProgress?.completedUnitCount = LocalConstant.offlineSyncTotalUnitCount
+                self.didObserveProgressChange()
+                self.offlineSyncProgressObserver?.invalidate()
+                self.offlineSyncProgressObserver = nil
+                self.presentNextViewController()
+            }
+        }
+    }
+
+    private func presentNextViewController() {
+        // hasn't shown configuration to create/update dog
+        if LocalConfiguration.localHasCompletedHoundIntroductionViewController == false {
+            // Created family, no dogs present
+            // OR joined family, no dogs present
+            // OR joined family, dogs already present
+            let vc = HoundIntroductionVC()
+            PresentationManager.enqueueViewController(vc)
+        }
+        // has shown configuration before
+        else {
+            let vc = MainTabBarController()
+            PresentationManager.enqueueViewController(vc)
         }
     }
     
@@ -452,7 +529,10 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             let dogsProgress =
             (self.getDogsProgress?.fractionCompleted ?? 0.0) * self.getDogsProgressFractionOfWhole
 
-            self.getRequestsProgressView.setProgress(Float(latestVersionProgress + globalTypesProgress + userProgress + familyProgress + dogsProgress), animated: true)
+            let offlineSyncProgress =
+            (self.offlineSyncProgress?.fractionCompleted ?? 0.0) * self.offlineSyncProgressFractionOfWhole
+
+            self.getRequestsProgressView.setProgress(Float(latestVersionProgress + globalTypesProgress + userProgress + familyProgress + dogsProgress + offlineSyncProgress), animated: true)
         }
     }
     
