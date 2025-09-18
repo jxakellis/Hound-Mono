@@ -11,7 +11,7 @@ import XCTest
 
 final class ConnectivityManagerTests: XCTestCase {
 
-    private enum Constant {
+    private enum LocalConstant {
         static let monitorQueueLabel = "com.hound.tests.connectivity-manager.monitor-queue"
     }
 
@@ -22,7 +22,7 @@ final class ConnectivityManagerTests: XCTestCase {
     override func setUpWithError() throws {
         try super.setUpWithError()
         pathMonitor = MockConnectivityPathMonitor()
-        monitorQueue = DispatchQueue(label: Constant.monitorQueueLabel)
+        monitorQueue = DispatchQueue(label: LocalConstant.monitorQueueLabel)
         let dependencies = ConnectivityManagerDependencies(pathMonitor: pathMonitor, monitorQueue: monitorQueue)
         connectivityManager = ConnectivityManager(dependencies: dependencies)
     }

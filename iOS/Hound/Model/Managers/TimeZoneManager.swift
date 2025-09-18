@@ -105,13 +105,13 @@ protocol TimeZoneReloadAlertCreating {
 
 struct TimeZoneReloadAlertFactory: TimeZoneReloadAlertCreating {
     func makeReloadAlert(initialCountdown: Int) -> TimeZoneReloadAlert {
-        let alertController = HoundAlertController(title: TimeZoneManager.Constant.reloadAlertTitle, message: nil)
+        let alertController = HoundAlertController(title: TimeZoneManager.LocalConstant.reloadAlertTitle, message: nil)
 
         let messageLabel = HoundLabel()
         messageLabel.font = Constant.Visual.Font.primaryRegularLabel
         messageLabel.textAlignment = .center
         messageLabel.numberOfLines = 0
-        messageLabel.text = String(format: TimeZoneManager.Constant.reloadCountdownFormat, initialCountdown)
+        messageLabel.text = String(format: TimeZoneManager.LocalConstant.reloadCountdownFormat, initialCountdown)
         alertController.addView(messageLabel)
 
         return TimeZoneReloadAlert(viewController: alertController, messageLabel: messageLabel)
@@ -120,7 +120,7 @@ struct TimeZoneReloadAlertFactory: TimeZoneReloadAlertCreating {
 
 final class TimeZoneManager: HoundManagerProtocol {
 
-    enum Constant {
+    enum LocalConstant {
         static let reloadCountdownInterval: TimeInterval = 1.0
         static let reloadCountdownStart = 5
         static let reloadAlertTitle = "New Time Zone Detected"
@@ -187,13 +187,13 @@ final class TimeZoneManager: HoundManagerProtocol {
         guard reloadCountdownTimer == nil else { return }
         guard presentationManager.isMainInterfaceLoaded else { return }
 
-        reloadCountdownRemaining = Constant.reloadCountdownStart
+        reloadCountdownRemaining = LocalConstant.reloadCountdownStart
 
-        let alert = reloadAlertFactory.makeReloadAlert(initialCountdown: Constant.reloadCountdownStart)
+        let alert = reloadAlertFactory.makeReloadAlert(initialCountdown: LocalConstant.reloadCountdownStart)
         reloadMessageLabel = alert.messageLabel
         presentationManager.enqueue(viewController: alert.viewController)
 
-        let timer = timerScheduler.makeRepeatingTimer(interval: Constant.reloadCountdownInterval) { [weak self] timer in
+        let timer = timerScheduler.makeRepeatingTimer(interval: LocalConstant.reloadCountdownInterval) { [weak self] timer in
             self?.handleReloadCountdownTick(timer: timer)
         }
 
@@ -220,7 +220,7 @@ final class TimeZoneManager: HoundManagerProtocol {
         }
 
         reloadCountdownRemaining = remainingCountdown
-        reloadMessageLabel?.text = String(format: Constant.reloadCountdownFormat, remainingCountdown)
+        reloadMessageLabel?.text = String(format: LocalConstant.reloadCountdownFormat, remainingCountdown)
     }
 
     func updateDeviceTimeZoneOnServer() {

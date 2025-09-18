@@ -87,7 +87,7 @@ private final class DogIconCacheStub: DogIconCaching {
 
 final class DogIconManagerTests: XCTestCase {
     
-    private enum Constant {
+    private enum LocalConstant {
         static let testImageSize = CGSize(width: 6.0, height: 6.0)
         static let scaledIconPointSize: CGFloat = 300.0
     }
@@ -112,7 +112,7 @@ final class DogIconManagerTests: XCTestCase {
 
         XCTAssertEqual(processedImage.pngData(), expectedImage.pngData())
 
-        let expectedDimension = Constant.scaledIconPointSize * UIScreen.main.scale
+        let expectedDimension = LocalConstant.scaledIconPointSize * UIScreen.main.scale
         XCTAssertEqual(Double(processedImage.size.width), Double(expectedDimension), accuracy: 0.5)
         XCTAssertEqual(Double(processedImage.size.height), Double(expectedDimension), accuracy: 0.5)
         XCTAssertEqual(processedImage.scale, UIScreen.main.scale)
@@ -126,7 +126,7 @@ final class DogIconManagerTests: XCTestCase {
             return XCTFail("Expected processed image when original image present")
         }
 
-        let expectedDimension = Constant.scaledIconPointSize * UIScreen.main.scale
+        let expectedDimension = LocalConstant.scaledIconPointSize * UIScreen.main.scale
         XCTAssertEqual(Double(processedImage.size.width), Double(expectedDimension), accuracy: 0.5)
         XCTAssertEqual(Double(processedImage.size.height), Double(expectedDimension), accuracy: 0.5)
         XCTAssertEqual(processedImage.scale, UIScreen.main.scale)
@@ -323,10 +323,10 @@ final class DogIconManagerTests: XCTestCase {
     }
     
     private func makeTestImage(color: UIColor) -> UIImage {
-        let renderer = UIGraphicsImageRenderer(size: Constant.testImageSize)
+        let renderer = UIGraphicsImageRenderer(size: LocalConstant.testImageSize)
         return renderer.image { context in
             color.setFill()
-            context.fill(CGRect(origin: .zero, size: Constant.testImageSize))
+            context.fill(CGRect(origin: .zero, size: LocalConstant.testImageSize))
         }
     }
 }

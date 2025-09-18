@@ -13,7 +13,7 @@ final class LogsExportVC: HoundViewController {
     
     // MARK: - Constants
 
-    private enum ConstantLocal {
+    private enum LocalConstant {
         static let exportLimit = 100
     }
 
@@ -90,7 +90,7 @@ final class LogsExportVC: HoundViewController {
         let grouped = dogManager.allLogsGroupedByDate(
             filter: filter,
             sort: sort,
-            limit: ConstantLocal.exportLimit
+            limit: LocalConstant.exportLimit
         )
         dogUUIDLogTuples = grouped.flatMap { $0 }
         let numLogs = dogUUIDLogTuples.count
@@ -100,7 +100,7 @@ final class LogsExportVC: HoundViewController {
 
         var parts: [String] = []
         
-        parts.append("Up to \(ConstantLocal.exportLimit) logs can be exported")
+        parts.append("Up to \(LocalConstant.exportLimit) logs can be exported")
         
         parts.append("Only logs matching your active filter and sort settings are exported")
 

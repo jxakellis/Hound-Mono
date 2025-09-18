@@ -79,14 +79,14 @@ struct ConnectivityQueueManagerDependencies {
 extension ConnectivityQueueManagerDependencies {
     static let live = ConnectivityQueueManagerDependencies(
         connectivityManager: ConnectivityManager.shared,
-        dispatcher: ConnectivityQueueDispatcher(queue: DispatchQueue(label: ConnectivityQueueManager.Constant.queueLabel, qos: .userInitiated)),
+        dispatcher: ConnectivityQueueDispatcher(queue: DispatchQueue(label: ConnectivityQueueManager.LocalConstant.queueLabel, qos: .userInitiated)),
         dateProvider: ConnectivityDateProvider()
     )
 }
 
 final class ConnectivityQueueManager: HoundManagerProtocol {
     
-    enum Constant {
+    enum LocalConstant {
         static let queueLabel = "com.hound.connectivity-queue-manager.queue"
     }
     

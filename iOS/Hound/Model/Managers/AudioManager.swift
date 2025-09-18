@@ -13,7 +13,7 @@ import UIKit
 
 final class AudioManager: HoundManagerProtocol {
 
-    enum Constant {
+    private enum LocalConstant {
         static let workerQueueLabel = "com.hound.audio-manager.worker"
         static let vibrationRepeatDelay: TimeInterval = 1.0
     }
@@ -26,7 +26,7 @@ final class AudioManager: HoundManagerProtocol {
 
     private var sharedPlayer: AVAudioPlayer?
     private var shouldVibrate = false
-    private let workerQueue = DispatchQueue(label: Constant.workerQueueLabel, qos: .userInitiated)
+    private let workerQueue = DispatchQueue(label: LocalConstant.workerQueueLabel, qos: .userInitiated)
 
     private init() {}
 
@@ -85,7 +85,7 @@ final class AudioManager: HoundManagerProtocol {
         func loopVibrate() {
             guard shouldVibrate else { return }
             AudioServicesPlayAlertSoundWithCompletion(SystemSoundID(kSystemSoundID_Vibrate)) {
-                self.workerQueue.asyncAfter(deadline: .now() + Constant.vibrationRepeatDelay, execute: loopVibrate)
+                self.workerQueue.asyncAfter(deadline: .now() + LocalConstant.vibrationRepeatDelay, execute: loopVibrate)
             }
         }
         loopVibrate()

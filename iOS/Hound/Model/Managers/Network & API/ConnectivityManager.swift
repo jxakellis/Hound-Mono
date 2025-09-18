@@ -88,13 +88,13 @@ struct ConnectivityManagerDependencies {
 extension ConnectivityManagerDependencies {
     static let live = ConnectivityManagerDependencies(
         pathMonitor: ConnectivityPathMonitor(),
-        monitorQueue: DispatchQueue(label: ConnectivityManager.Constant.monitorQueueLabel, qos: .userInitiated)
+        monitorQueue: DispatchQueue(label: ConnectivityManager.LocalConstant.monitorQueueLabel, qos: .userInitiated)
     )
 }
 
 final class ConnectivityManager: NSObject, HoundManagerProtocol {
     
-    enum Constant {
+    enum LocalConstant {
         static let monitorQueueLabel = "com.hound.network-manager.monitor"
     }
     

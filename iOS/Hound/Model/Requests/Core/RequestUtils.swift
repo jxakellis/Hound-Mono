@@ -332,7 +332,7 @@ enum RequestUtils {
             
             // Auth handling (only once and only for requests that actually require authentication)
             if requiresAuth && !isRetry {
-                let serverError = codeStr.flatMap { Constant.Error.serverError(errorCode: $0, requestId: requestId) }
+                let serverError = codeStr.flatMap { Constant.Error.error(errorCode: $0, requestId: requestId) }
                 let authError = AuthManager.AuthFailureResult.from(houndError: serverError)
                 
                 if let authError = authError {
@@ -450,7 +450,7 @@ enum RequestUtils {
     }
     
     private static func mapFailureHoundError(httpMethod method: String?, codeStr: String?, requestId: Int) -> HoundError {
-        if let code = codeStr, let e = Constant.Error.serverError(errorCode: code, requestId: requestId) {
+        if let code = codeStr, let e = Constant.Error.error(errorCode: code, requestId: requestId) {
             return e
         }
         switch method {

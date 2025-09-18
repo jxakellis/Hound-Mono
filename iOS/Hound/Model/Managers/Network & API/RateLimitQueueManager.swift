@@ -69,7 +69,7 @@ extension RateLimitQueueManagerConfiguration {
 }
 
 final class RateLimitQueueManager: HoundManagerProtocol {
-    enum Constant {
+    private enum LocalConstant {
         static let immediateResumeDelayThreshold: TimeInterval = 0.1
         static let delayComparisonTolerance: TimeInterval = 0.000_001
     }
@@ -134,7 +134,7 @@ final class RateLimitQueueManager: HoundManagerProtocol {
 
         let currentDate = dateProvider.now
         let delayNeededToAvoidRateLimit = delayNeededToAvoidRateLimit(currentDate: currentDate)
-        let shouldDelay = delayNeededToAvoidRateLimit > (Constant.immediateResumeDelayThreshold + Constant.delayComparisonTolerance)
+        let shouldDelay = delayNeededToAvoidRateLimit > (LocalConstant.immediateResumeDelayThreshold + LocalConstant.delayComparisonTolerance)
 
         guard shouldDelay == false else {
             isRateLimitDelayInProgress = true

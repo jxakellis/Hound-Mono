@@ -17,7 +17,7 @@ protocol DogIconStorageCoordinating {
 
 final class DogIconStorageCoordinator: DogIconStorageCoordinating {
 
-    private enum Constant {
+    private enum LocalConstant {
         static let fileNamePrefix = "dog"
         static let fileExtension = "png"
     }
@@ -35,7 +35,7 @@ final class DogIconStorageCoordinator: DogIconStorageCoordinating {
         }
 
         return documentsURL.appendingPathComponent(
-            "\(Constant.fileNamePrefix)\(dogUUID.uuidString).\(Constant.fileExtension)"
+            "\(LocalConstant.fileNamePrefix)\(dogUUID.uuidString).\(LocalConstant.fileExtension)"
         )
     }
 

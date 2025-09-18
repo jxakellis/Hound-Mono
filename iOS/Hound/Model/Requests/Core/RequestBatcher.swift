@@ -14,7 +14,7 @@ enum RequestBatcher {
         let succeededItems: [T]
     }
 
-    private enum Constant {
+    private enum LocalConstant {
         static let minimumBatchLimit = 1
     }
 
@@ -30,7 +30,7 @@ enum RequestBatcher {
             return nil
         }
 
-        let safeLimit = max(limit, Constant.minimumBatchLimit)
+        let safeLimit = max(limit, LocalConstant.minimumBatchLimit)
 
         guard items.count > safeLimit else {
             return send(items) { results, status, error in
@@ -111,7 +111,7 @@ enum RequestBatcher {
             return nil
         }
 
-        let safeLimit = max(limit, Constant.minimumBatchLimit)
+        let safeLimit = max(limit, LocalConstant.minimumBatchLimit)
 
         guard items.count > safeLimit else {
             return send(items) { status, error in

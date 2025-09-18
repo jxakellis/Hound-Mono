@@ -136,7 +136,7 @@ private final class ConnectivityDateProviderStub: ConnectivityDateProviding {
 
 final class ConnectivityQueueManagerTests: XCTestCase {
 
-    private enum Constant {
+    private enum LocalConstant {
         static let timeout: TimeInterval = 5
     }
 
@@ -275,7 +275,7 @@ final class ConnectivityQueueManagerTests: XCTestCase {
         let (manager, connectivityManager, _, _) = makeManager(status: .notConnected, dispatcher: dispatcher)
 
         var callCount = 0
-        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: Constant.timeout) {
+        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: LocalConstant.timeout) {
             callCount += 1
         }
 
@@ -295,7 +295,7 @@ final class ConnectivityQueueManagerTests: XCTestCase {
         let (manager, connectivityManager, _, _) = makeManager(status: .notConnected, dispatcher: dispatcher)
 
         var callOrder: [Int] = []
-        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: Constant.timeout) {
+        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: LocalConstant.timeout) {
             callOrder.append(1)
         }
 
@@ -411,8 +411,8 @@ final class ConnectivityQueueManagerTests: XCTestCase {
         let dispatcher = ConnectivityQueueDispatcherStub()
         let (manager, connectivityManager, _, _) = makeManager(status: .notDetermined, dispatcher: dispatcher)
 
-        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: Constant.timeout) {}
-        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: Constant.timeout) {}
+        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: LocalConstant.timeout) {}
+        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: LocalConstant.timeout) {}
 
         dispatcher.runAll()
         XCTAssertEqual(connectivityManager.observeCallCount, 1)
@@ -429,10 +429,10 @@ final class ConnectivityQueueManagerTests: XCTestCase {
         let (manager, connectivityManager, _, _) = makeManager(status: .notConnected, dispatcher: dispatcher)
 
         var executionOrder: [Int] = []
-        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: Constant.timeout) {
+        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: LocalConstant.timeout) {
             executionOrder.append(1)
         }
-        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: Constant.timeout) {
+        manager.enqueue(connectivityBehavior: .waitForConnected, timeout: LocalConstant.timeout) {
             executionOrder.append(2)
         }
 

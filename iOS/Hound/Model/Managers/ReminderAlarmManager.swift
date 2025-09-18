@@ -157,7 +157,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
         }
     }
     
-    private enum Constant {
+    private enum LocalConstant {
         /// Accounts for clock drift and fetch delays when validating reminder execution dates.
         static let reminderExecutionGracePeriod: TimeInterval = 5.0
         /// Delay applied between queued alarms to preserve ordering when reprocessing.
@@ -262,7 +262,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
             }
             
             let timeUntilExecution = self.dateProvider.currentDate.distance(to: reminderExecutionDate)
-            guard timeUntilExecution <= Constant.reminderExecutionGracePeriod else {
+            guard timeUntilExecution <= LocalConstant.reminderExecutionGracePeriod else {
                 // We were able to retrieve the reminder and something was wrong with it. Something was disabled, the reminder was pushed back to the future, or it simply just has invalid timing components.
                 
                 // MARK: IMPORTANT - Do not try to refresh DogManager as that can (and does) cause an infinite loop. The reminder can exist but for some reason have invalid data leading to a nil executionDate. If we refresh the DogManager, we could retrieve the same invalid reminder data which leads back to this statement (and thus starts the infinite loop)
@@ -377,7 +377,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
             // First alarm (at front of queue... should come first): execute queries right now
             // Second alarm: execute queries after 25 ms to help ensure it comes second
             // Thirds alarm: execute queries after 50 ms to help ensure it comes third
-            scheduler.schedule(after: Constant.alarmQueueProcessingInterval * Double(index)) {
+            scheduler.schedule(after: LocalConstant.alarmQueueProcessingInterval * Double(index)) {
                 self.willCreateAndShowReminderAlarm(dogName: alarmQueueItem.dogName, dogUUID: alarmQueueItem.dogUUID, reminder: alarmQueueItem.reminder)
             }
         }

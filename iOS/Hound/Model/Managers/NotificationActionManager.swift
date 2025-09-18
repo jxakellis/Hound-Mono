@@ -174,7 +174,7 @@ final class NotificationActionManager: HoundManagerProtocol {
 
 struct NotificationActionHandler: NotificationActionHandling {
 
-    private enum Constant {
+    private enum LocalConstant {
         static let backgroundTaskName = "NotificationAction"
         /// Notification responses processed while the app is backgrounded receive roughly thirty seconds
         /// of execution time. We stop waiting for connectivity slightly earlier so the system still has time
@@ -184,7 +184,7 @@ struct NotificationActionHandler: NotificationActionHandling {
 
     private static func beginBackgroundTaskIfNeeded(expirationLogContext: String) -> UIBackgroundTaskIdentifier {
         guard UIApplication.shared.applicationState != .active else { return .invalid }
-        return UIApplication.shared.beginBackgroundTask(withName: Constant.backgroundTaskName) {
+        return UIApplication.shared.beginBackgroundTask(withName: LocalConstant.backgroundTaskName) {
             HoundLogger.general.error("\(expirationLogContext): Background task expired before completion")
         }
     }
@@ -215,7 +215,7 @@ struct NotificationActionHandler: NotificationActionHandling {
 
         ConnectivityQueueManager.shared.enqueue(
             connectivityBehavior: .waitForConnected,
-            timeout: Constant.connectivityQueueTimeout
+            timeout: LocalConstant.connectivityQueueTimeout
         ) {
             // Start the background task only once we are ready to execute work so that we do not begin the
             // expiration countdown while still waiting for connectivity to return.
@@ -285,7 +285,7 @@ struct NotificationActionHandler: NotificationActionHandling {
 
         ConnectivityQueueManager.shared.enqueue(
             connectivityBehavior: .waitForConnected,
-            timeout: Constant.connectivityQueueTimeout
+            timeout: LocalConstant.connectivityQueueTimeout
         ) {
             let backgroundTask: UIBackgroundTaskIdentifier = Self.beginBackgroundTaskIfNeeded(
                 expirationLogContext: "NotificationActionHandler.handleLikeLog"

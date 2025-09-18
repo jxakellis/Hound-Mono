@@ -21,7 +21,7 @@ struct HoundLiveActivity: Widget {
                 logName: context.attributes.logName,
                 startDate: context.state.startDate,
                 timerFont: Constant.Visual.Font.secondaryHeaderLabel,
-                timerWidth: ConstantLocal.primaryTimerWidth
+                timerWidth: LocalConstant.primaryTimerWidth
             )
             // Taps anywhere (except the Stop link) open the Live Activity
             .widgetURL(Constant.Link.openLiveActivity)
@@ -39,19 +39,19 @@ struct HoundLiveActivity: Widget {
             } compactLeading: {
                 LiveActivityIslandLogNameView(
                     logName: context.attributes.logName,
-                    font: ConstantLocal.islandCompactLogNameFont
+                    font: LocalConstant.islandCompactLogNameFont
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
             } compactTrailing: {
                 LiveActivityDurationView(
                     startDate: context.state.startDate,
-                    font: ConstantLocal.islandCompactTimerFont,
-                    width: ConstantLocal.islandCompactTimerWidth
+                    font: LocalConstant.islandCompactTimerFont,
+                    width: LocalConstant.islandCompactTimerWidth
                 )
             } minimal: {
                 LiveActivityDurationView(
                     startDate: context.state.startDate,
-                    font: ConstantLocal.islandMinimalTimerFont
+                    font: LocalConstant.islandMinimalTimerFont
                 )
             }
             // Same behavior in the Island: background opens Live Activity
@@ -70,7 +70,7 @@ private struct ActivityStylingModifier: ViewModifier {
 }
 
 @available(iOS 16.2, *)
-private enum ConstantLocal {
+private enum LocalConstant {
     static let pawImageName = "downscaledWhitePaw"
     static let pawFallbackSymbolName = "pawprint.fill"
 
@@ -106,7 +106,7 @@ private final class LiveActivityBundleMarker: NSObject {}
 private struct LiveActivityPawView: View {
     private let dimension: CGFloat
 
-    init(dimension: CGFloat = ConstantLocal.primaryPawDimension) {
+    init(dimension: CGFloat = LocalConstant.primaryPawDimension) {
         self.dimension = dimension
     }
 
@@ -127,7 +127,7 @@ private struct LiveActivityPawView: View {
                 .foregroundColor(.white)             // consistent white in all modes
         }
         else {
-            Image(systemName: ConstantLocal.pawFallbackSymbolName)
+            Image(systemName: LocalConstant.pawFallbackSymbolName)
                 .renderingMode(.template)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
@@ -137,8 +137,8 @@ private struct LiveActivityPawView: View {
 
     private var pawUIImage: UIImage? {
         // Prefer the widget extension’s bundle; fall back to the app bundle if duplicated.
-        UIImage(named: ConstantLocal.pawImageName, in: ConstantLocal.widgetBundle, with: nil)
-        ?? UIImage(named: ConstantLocal.pawImageName)
+        UIImage(named: LocalConstant.pawImageName, in: LocalConstant.widgetBundle, with: nil)
+        ?? UIImage(named: LocalConstant.pawImageName)
     }
 }
 
@@ -147,7 +147,7 @@ private struct LiveActivityIslandLogNameView: View {
     let logName: String
     let font: UIFont
 
-    init(logName: String, font: UIFont = ConstantLocal.islandExpandedLogNameFont) {
+    init(logName: String, font: UIFont = LocalConstant.islandExpandedLogNameFont) {
         self.logName = logName
         self.font = font
     }
@@ -198,7 +198,7 @@ private struct LiveActivityIslandRow: View {
             LiveActivityDurationView(
                 startDate: startDate,
                 font: Constant.Visual.Font.emphasizedPrimaryRegularLabel,
-                width: ConstantLocal.emphasizedTimerWidth
+                width: LocalConstant.emphasizedTimerWidth
             )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -232,7 +232,7 @@ private struct LiveActivityRow: View {
 
             // Leading tappable area (routes to parent .widgetURL)
             HStack(alignment: .center, spacing: Constant.Constraint.Spacing.contentIntraHori) {
-                LiveActivityPawView(dimension: ConstantLocal.primaryPawDimension)
+                LiveActivityPawView(dimension: LocalConstant.primaryPawDimension)
 
                 VStack(alignment: .leading, spacing: Constant.Constraint.Spacing.contentTightIntraVert) {
                     Text(logName)
