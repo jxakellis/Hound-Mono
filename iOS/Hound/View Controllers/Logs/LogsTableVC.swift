@@ -51,7 +51,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     // MARK: - UIScrollViewDelegate
     
     override func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        guard let referenceContentOffsetY = referenceContentOffsetY else { return }
+        guard let referenceContentOffsetY else { return }
         
         // Sometimes the default contentOffset.y isn't 0.0; adjust it to 0.0
         let adjustedContentOffsetY = scrollView.contentOffset.y - referenceContentOffsetY
@@ -211,7 +211,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                 // End refresh animation first to avoid visual glitch
                 self.tableView.refreshControl?.endRefreshing()
                 
-                guard responseStatus != .failureResponse, let fetchedDogManager = fetchedDogManager else {
+                guard responseStatus != .failureResponse, let fetchedDogManager else {
                     return
                 }
                 
@@ -350,7 +350,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         
         // make it show up after a tiny delay
         DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
-            guard let self = self else { return }
+            guard let self else { return }
             guard MainTabBarController.isDisplayingTab(.logs) else { return }
             guard self.viewIfLoaded?.window != nil else { return }
             guard let userId = UserInformation.userId else { return }
@@ -385,7 +385,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     }
     
     func scrollToTop(animated: Bool) {
-        guard let referenceContentOffsetY = referenceContentOffsetY else { return }
+        guard let referenceContentOffsetY else { return }
         tableView.setContentOffset(CGPoint(x: 0, y: referenceContentOffsetY), animated: animated)
     }
     
@@ -629,7 +629,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                     return
                 }
                 
-                guard let fetchedLog = fetchedLog else {
+                guard let fetchedLog else {
                     self.dogManager.findDog(dogUUID: dogUUID)?.logManager.removeLog(logUUID: log.logUUID)
                     self.setDogManager(
                         sender: Sender(source: self, lastLocation: self),

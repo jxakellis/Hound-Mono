@@ -40,7 +40,7 @@ class HoundError: Error {
         /// If onTap isn't specified, this is the default action to take.
         let defaultOnTap: (() -> Void) = {
             var message = "Code: \(codeValue)\nDescription: \(description)"
-            if let userId = userId {
+            if let userId {
                 message.append("\nSupport ID: \(userId)")
             }
 
@@ -104,7 +104,7 @@ final class HoundServerError: HoundError {
         /// If onTap isn't specified, this is the default action to take.
         let defaultOnTap: (() -> Void) = {
             var message = "Code: \(codeValue)\nDescription: \(description)\nRequest ID: \(requestId)"
-            if let userId = userId {
+            if let userId {
                 message.append("\nSupport ID: \(userId)")
             }
 

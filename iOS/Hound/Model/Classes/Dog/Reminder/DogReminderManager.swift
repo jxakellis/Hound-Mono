@@ -68,7 +68,7 @@ final class DogReminderManager: NSObject, NSCoding, NSCopying {
             let reminderUUID = UUID.fromString(UUIDString: fromBody[Constant.Key.reminderUUID.rawValue].decodeAsString())
             let reminderIsDeleted = fromBody[Constant.Key.reminderIsDeleted.rawValue]?.decodeAsBool()
 
-            guard reminderId != nil, let reminderUUID = reminderUUID, let reminderIsDeleted = reminderIsDeleted else {
+            guard reminderId != nil, let reminderUUID, let reminderIsDeleted else {
                 // couldn't construct essential components to intrepret reminder
                 continue
             }

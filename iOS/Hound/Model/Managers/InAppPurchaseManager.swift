@@ -167,12 +167,12 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
             }
 
             // at least one of them isn't nil
-            guard let product1 = product1 else {
+            guard let product1 else {
                 // since product1 isn't known and therefore product2 is known, product2 should come first
                 return false
             }
 
-            guard let product2 = product2 else {
+            guard let product2 else {
                 // since product1 is known and product2 isn't, product1 should come first
                 return true
             }
@@ -317,9 +317,9 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
         }
 
         // Check if the user is attempting to purchase a product
-        guard let productPurchaseCompletionHandler = productPurchaseCompletionHandler else {
+        guard let productPurchaseCompletionHandler else {
             // User is restoring a transaction
-            guard let productRestoreCompletionHandler = productRestoreCompletionHandler else {
+            guard let productRestoreCompletionHandler else {
                 return
             }
 

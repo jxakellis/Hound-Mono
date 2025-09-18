@@ -147,7 +147,7 @@ enum LogsRequest {
                 }
             }
 
-            if let bodies = bodies {
+            if let bodies {
                 DispatchQueue.global(qos: .userInitiated).async {
                     autoreleasepool {
                         var createdLogs: [Log] = []
@@ -266,7 +266,7 @@ enum LogsRequest {
                 }
             }
 
-            if let bodies = bodies {
+            if let bodies {
                 DispatchQueue.global(qos: .userInitiated).async {
                     autoreleasepool {
                         var updatedLogs: [Log] = []

@@ -58,20 +58,20 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
 
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        if let attributeValueId = attributeValueId {
+        if let attributeValueId {
             aCoder.encodeRigid(attributeValueId, forKey: Constant.Key.attributeValueId.rawValue)
         }
         aCoder.encodeRigid(logAttributeTypeId, forKey: Constant.Key.logAttributeTypeId.rawValue)
         aCoder.encodeRigid(valueType.rawValue, forKey: Constant.Key.valueType.rawValue)
-        if let logAttributeOptionId = logAttributeOptionId {
+        if let logAttributeOptionId {
             aCoder.encodeRigid(logAttributeOptionId, forKey: Constant.Key.logAttributeOptionId.rawValue)
         }
-        if let valueText = valueText {
+        if let valueText {
             aCoder.encodeRigid(valueText, forKey: Constant.Key.valueText.rawValue)
         }
-        if let valueNumber = valueNumber { aCoder.encodeRigid(valueNumber, forKey: Constant.Key.valueNumber.rawValue) }
-        if let valueBoolean = valueBoolean { aCoder.encodeRigid(valueBoolean, forKey: Constant.Key.valueBoolean.rawValue) }
-        if let valueDateTime = valueDateTime { aCoder.encodeRigid(valueDateTime.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.valueDateTime.rawValue) }
+        if let valueNumber { aCoder.encodeRigid(valueNumber, forKey: Constant.Key.valueNumber.rawValue) }
+        if let valueBoolean { aCoder.encodeRigid(valueBoolean, forKey: Constant.Key.valueBoolean.rawValue) }
+        if let valueDateTime { aCoder.encodeRigid(valueDateTime.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.valueDateTime.rawValue) }
     }
 
     override func isEqual(_ object: Any?) -> Bool {
@@ -91,7 +91,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
     
     func equalsIgnoringId(_ other: LogAttributeValue) -> Bool {
         let copy = self.copy() as? LogAttributeValue
-        guard let copy = copy else {
+        guard let copy else {
             return false
         }
         copy.attributeValueId = other.attributeValueId

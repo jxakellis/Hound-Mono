@@ -88,32 +88,32 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
         
-        if let logId = logId {
+        if let logId {
             aCoder.encodeRigid(logId, forKey: Constant.Key.logId.rawValue)
         }
         aCoder.encodeRigid(logUUID.uuidString, forKey: Constant.Key.logUUID.rawValue)
         aCoder.encodeRigid(logCreated.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.logCreated.rawValue)
         aCoder.encodeRigid(logCreatedBy, forKey: Constant.Key.logCreatedBy.rawValue)
-        if let logLastModified = logLastModified {
+        if let logLastModified {
             aCoder.encodeRigid(logLastModified.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.logLastModified.rawValue)
         }
-        if let logLastModifiedBy = logLastModifiedBy {
+        if let logLastModifiedBy {
             aCoder.encodeRigid(logLastModifiedBy, forKey: Constant.Key.logLastModifiedBy.rawValue)
         }
         aCoder.encodeRigid(logActionTypeId, forKey: Constant.Key.logActionTypeId.rawValue)
         aCoder.encodeRigid(logCustomActionName, forKey: Constant.Key.logCustomActionName.rawValue)
         aCoder.encodeRigid(logStartDate, forKey: Constant.Key.logStartDate.rawValue)
-        if let logEndDate = logEndDate {
+        if let logEndDate {
             aCoder.encodeRigid(logEndDate, forKey: Constant.Key.logEndDate.rawValue)
         }
         aCoder.encodeRigid(logNote, forKey: Constant.Key.logNote.rawValue)
-        if let logUnitTypeId = logUnitTypeId {
+        if let logUnitTypeId {
             aCoder.encodeRigid(logUnitTypeId, forKey: Constant.Key.logUnitTypeId.rawValue)
         }
-        if let logNumberOfLogUnits = logNumberOfLogUnits {
+        if let logNumberOfLogUnits {
             aCoder.encodeRigid(logNumberOfLogUnits, forKey: Constant.Key.logNumberOfLogUnits.rawValue)
         }
-        if let logCreatedByReminderUUID = logCreatedByReminderUUID {
+        if let logCreatedByReminderUUID {
             aCoder.encodeRigid(logCreatedByReminderUUID.uuidString, forKey: Constant.Key.logCreatedByReminderUUID.rawValue)
         }
         aCoder.encodeRigid(Array(likedByUserIds), forKey: Constant.Key.logLikedByUserIds.rawValue)
@@ -178,7 +178,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         // Check to see if logUnitTypeId are compatible with the new logActionTypeId
         let logUnitTypeIds = LogActionType.find(logActionTypeId: logActionTypeId).associatedLogUnitTypes.map { $0.logUnitTypeId }
         
-        if let logUnitTypeId = logUnitTypeId {
+        if let logUnitTypeId {
             if !logUnitTypeIds.contains(logUnitTypeId) {
                 logNumberOfLogUnits = nil
                 self.logUnitTypeId = nil
@@ -202,7 +202,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     
     private(set) var logCustomActionName: String = ""
     func setLogCustomActionName(_ logCustomActionName: String?) {
-        guard let logCustomActionName = logCustomActionName else {
+        guard let logCustomActionName else {
             self.logCustomActionName = ""
             return
         }
@@ -214,7 +214,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     private(set) var logStartDate: Date = Default.logStartDate
     private(set) var logEndDate: Date?
     var readableDuration: String? {
-        guard let logEndDate = logEndDate, logActionType.supportsEndDate else {
+        guard let logEndDate, logActionType.supportsEndDate else {
             return nil
         }
         return logStartDate.distance(to: logEndDate).readable(capitalizeWords: false, abbreviationLevel: .short, maxComponents: 2, enforceSequentialComponents: true)
@@ -224,7 +224,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     func setLogDate(logStartDate: Date, logEndDate: Date?) {
         self.logStartDate = logStartDate
         
-        if let logEndDate = logEndDate {
+        if let logEndDate {
             // If logStartDate is after logEndDate, that is incorrect. Therefore, disregard it
             self.logEndDate = logStartDate >= logEndDate ? nil : logEndDate
         }
@@ -235,7 +235,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     
     private(set) var logNote: String = ""
     func setLogNote(_ logNote: String?) {
-        guard let logNote = logNote else {
+        guard let logNote else {
             self.logNote = ""
             return
         }
@@ -247,7 +247,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     private(set) var logUnitTypeId: Int?
     
     var logUnitType: LogUnitType? {
-        guard let logUnitTypeId = logUnitTypeId else {
+        guard let logUnitTypeId else {
             return nil
         }
         return LogUnitType.find(logUnitTypeId: logUnitTypeId)
@@ -256,7 +256,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     private(set) var logNumberOfLogUnits: Double?
     /// If numberOfUnits or logUnitTypeId is nil, both are set to nil. The logUnitTypeId provided must be in the array of LogUnitTypes that are valid for this log's logActionTypeId.
     func setLogUnit(logUnitTypeId: Int?, logNumberOfLogUnits: Double?) {
-        guard let logUnitTypeId = logUnitTypeId, let logNumberOfLogUnits = logNumberOfLogUnits else {
+        guard let logUnitTypeId, let logNumberOfLogUnits else {
             self.logNumberOfLogUnits = nil
             self.logUnitTypeId = nil
             return
@@ -372,7 +372,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         let logCreated: Date? = (fromBody[Constant.Key.logCreated.rawValue].decodeAsString())?.formatISO8601IntoDate()
         let logIsDeleted: Bool? = fromBody[Constant.Key.logIsDeleted.rawValue]?.decodeAsBool()
         
-        guard let logId = logId, let logUUID = logUUID, let logCreated = logCreated, let logIsDeleted = logIsDeleted else {
+        guard let logId, let logUUID, let logCreated, let logIsDeleted else {
             return nil
         }
         
@@ -383,7 +383,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         let logLastModified: Date? = (fromBody[Constant.Key.logLastModified.rawValue].decodeAsString())?.formatISO8601IntoDate()
         
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer server update takes precedence over our offline update
-        if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= logLastModified ?? logCreated {
+        if let toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= logLastModified ?? logCreated {
             self.init(
                 logId: toOverride.logId,
                 logUUID: toOverride.logUUID,
@@ -532,7 +532,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         
         if logNote.lowercased().contains(trimmed) { return true }
         
-        if let logUnitType = logUnitType, let num = logNumberOfLogUnits {
+        if let logUnitType, let num = logNumberOfLogUnits {
             if logUnitType.pluralReadableValueWithNumUnits(logNumberOfLogUnits: num)?.lowercased().contains(trimmed) ?? false { return true }
         }
         

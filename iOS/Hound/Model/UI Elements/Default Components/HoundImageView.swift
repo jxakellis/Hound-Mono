@@ -42,7 +42,7 @@ class HoundImageView: UIImageView, HoundUIProtocol, HoundDynamicCorners {
 
     var shouldAutoAdjustAlpha = false {
         didSet {
-            guard let preAdjustmentAlpha = preAdjustmentAlpha else {
+            guard let preAdjustmentAlpha else {
                 return
             }
 
@@ -131,7 +131,7 @@ class HoundImageView: UIImageView, HoundUIProtocol, HoundDynamicCorners {
 
     /// If there is a current, symbol image, scales its point size to the smallest dimension of bounds
     private func updateScaleImagePointSize() {
-        guard let image = image, image.isSymbolImage == true else { return }
+        guard let image, image.isSymbolImage == true else { return }
 
         let smallestDimension = bounds.height <= bounds.width ? bounds.height : bounds.width
 

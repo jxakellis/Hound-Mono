@@ -96,7 +96,7 @@ class HoundTableViewCell: UITableViewCell, HoundUIProtocol, HoundUIKitProtocol {
     func findParentTableViewAndRelayoutCells() {
         layoutIfNeeded()
         DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
+            guard let self else { return }
             guard let tableView = self.closestTableView, self.window != nil else { return }
 
             UIView.performWithoutAnimation {

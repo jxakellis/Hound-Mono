@@ -71,7 +71,7 @@ enum TransactionsRequest {
             return receiptData.base64EncodedString(options: [])
         }()
 
-        guard let base64EncodedReceiptString = base64EncodedReceiptString else {
+        guard let base64EncodedReceiptString else {
             completionHandler(.failureResponse, nil)
             return nil
         }

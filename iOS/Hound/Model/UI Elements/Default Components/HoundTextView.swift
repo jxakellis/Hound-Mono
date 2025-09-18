@@ -199,7 +199,7 @@ final class HoundTextView: UITextView, HoundUIProtocol, HoundDynamicBorder, Houn
             placeholderLabel = label
         }
 
-        guard let placeholderLabel = placeholderLabel else {
+        guard let placeholderLabel else {
             return
         }
 
@@ -234,7 +234,7 @@ final class HoundTextView: UITextView, HoundUIProtocol, HoundDynamicBorder, Houn
     // `preferredMaxLayoutWidth` to the available width inside the text view.
     // Without this, UILabel will not wrap and the placeholder will be clipped.
     private func updatePlaceholderPreferredWidth() {
-        guard let placeholderLabel = placeholderLabel else { return }
+        guard let placeholderLabel else { return }
 
         let leftInset = textContainerInset.left + textContainer.lineFragmentPadding
         let rightInset = textContainerInset.right + textContainer.lineFragmentPadding

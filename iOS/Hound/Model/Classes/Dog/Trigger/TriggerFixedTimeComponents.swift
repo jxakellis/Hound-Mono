@@ -191,7 +191,7 @@ final class TriggerFixedTimeComponents: NSObject, NSCoding, NSCopying {
             direction: .forward
         )
 
-        if let executionDate = executionDate, executionDate > date {
+        if let executionDate, executionDate > date {
             return executionDate
         }
 

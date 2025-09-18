@@ -217,7 +217,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         }
         
         let likeAction = UIAction { [weak self] _ in
-            guard let self = self else { return }
+            guard let self else { return }
             guard let dogUUID = self.dogUUID, let logToUpdate = self.log else { return }
             guard let userId = UserInformation.userId else { return }
             
@@ -248,8 +248,8 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         }
         
         let showLikesAction = UIAction { [weak self] _ in
-            guard let self = self else { return }
-            guard let log = log else { return }
+            guard let self else { return }
+            guard let log else { return }
             
             HapticsManager.selectionChanged()
             
@@ -294,7 +294,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
     
     @objc private func handleLikeButtonLongPress(_ gesture: UILongPressGestureRecognizer) {
         guard gesture.state == .began else { return } // Only trigger once per long-press
-        guard let log = log else { return }
+        guard let log else { return }
         HapticsManager.selectionChanged()
         delegate?.shouldShowLogLikes(log: log)
     }

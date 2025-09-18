@@ -78,7 +78,7 @@ final class LogLikesVC: HoundScrollViewController, UITableViewDelegate, UITableV
     // MARK: - Functions
 
     private func updateLikedDisplayNames() {
-        guard let log = log else {
+        guard let log else {
             likedDisplayNames = []
             return
         }

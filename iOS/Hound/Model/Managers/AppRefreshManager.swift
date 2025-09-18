@@ -83,7 +83,7 @@ final class AppRefreshManager: HoundManagerProtocol {
             guard applicationState != .background else { return }
 
             guard let mainTBC = mainTabBarController,
-                  let dogManager = dogManager,
+                  let dogManager,
                   mainTBC.viewIfLoaded?.window != nil else {
                 return
             }
@@ -97,7 +97,7 @@ final class AppRefreshManager: HoundManagerProtocol {
                 self.pendingDogManagerRetry?.cancel()
                 self.pendingDogManagerRetry = nil
                 self.shouldRefreshDogManager = false
-                guard let fetchedDogManager = fetchedDogManager else { return }
+                guard let fetchedDogManager else { return }
                 mainTBC.setDogManager(
                     sender: Sender(source: self, lastLocation: self),
                     dogManager: fetchedDogManager
@@ -141,8 +141,8 @@ private extension AppRefreshManager {
         let delay = pendingOfflineRetryDelayOverride ?? Default.pendingOfflineRetryDelay
         let workItem = DispatchWorkItem { [weak self, weak mainTabBarController, weak dogManager] in
             guard let self else { return }
-            guard let mainTabBarController = mainTabBarController,
-                  let dogManager = dogManager else {
+            guard let mainTabBarController,
+                  let dogManager else {
                 return
             }
             self.attemptDogManagerRefresh(

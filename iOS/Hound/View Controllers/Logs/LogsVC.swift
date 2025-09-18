@@ -120,7 +120,7 @@ final class LogsVC: HoundViewController,
         guard InfoBubbleManager.shared.hasShown(.logsCreateDog) == false else { return }
         
         DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
-            guard let self = self else { return }
+            guard let self else { return }
 
             guard self.viewIfLoaded?.window != nil else {
                 self.shouldShowCreateDogInfoBubbleOnAppear = true
@@ -321,7 +321,7 @@ final class LogsVC: HoundViewController,
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
         
         let action = UIAction { [weak self] _ in
-            guard let self = self else { return }
+            guard let self else { return }
             
             let vc = LogsAddLogVC()
             self.logsAddLogViewController = vc
@@ -339,7 +339,7 @@ final class LogsVC: HoundViewController,
         button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
         button.isHidden = true
         let action = UIAction { [weak self] _ in
-            guard let self = self else { return }
+            guard let self else { return }
             self.shouldIgnoreNextLiveActivityStop = true
             self.persistActiveLiveActivityDataIfNeeded()
             guard let data = LiveActivityManager.shared.stop() else {
@@ -369,7 +369,7 @@ final class LogsVC: HoundViewController,
         button.isHidden = true
         
         let action = UIAction { [weak self] _ in
-            guard let self = self else { return }
+            guard let self else { return }
             
             let filter = logsTableViewController.logsFilter
             filter.reset()
@@ -394,7 +394,7 @@ final class LogsVC: HoundViewController,
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
         
         let action = UIAction { [weak self] _ in
-            guard let self = self else { return }
+            guard let self else { return }
             
             let vc = LogsFilterVC()
             vc.setup(delegate: self, filter: logsTableViewController.logsFilter)
@@ -415,7 +415,7 @@ final class LogsVC: HoundViewController,
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
         
         let action = UIAction { [weak self] _ in
-            guard let self = self else { return }
+            guard let self else { return }
             
             let vc = LogsSortVC()
             vc.setup(delegate: self, sort: logsTableViewController.logsSort)

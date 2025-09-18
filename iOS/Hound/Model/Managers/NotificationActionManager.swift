@@ -226,7 +226,7 @@ struct NotificationActionHandler: NotificationActionHandling {
             let reminderToGet = reminder ?? Reminder(reminderUUID: reminderUUID)
 
             RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminderToGet) { fetchedReminder, responseStatus, _ in
-                guard responseStatus != .failureResponse, let fetchedReminder = fetchedReminder else {
+                guard responseStatus != .failureResponse, let fetchedReminder else {
                     completionHandler()
                     Self.endBackgroundTaskIfNeeded(backgroundTask)
                     return
@@ -293,7 +293,7 @@ struct NotificationActionHandler: NotificationActionHandling {
 
             let tempLog = Log(logUUID: logUUID)
             LogsRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, log: tempLog) { fetchedLog, responseStatus, _ in
-                guard responseStatus != .failureResponse, let fetchedLog = fetchedLog, let userId = UserInformation.userId else {
+                guard responseStatus != .failureResponse, let fetchedLog, let userId = UserInformation.userId else {
                     completionHandler()
                     Self.endBackgroundTaskIfNeeded(backgroundTask)
                     return

@@ -117,16 +117,16 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
         
-        if let triggerId = triggerId {
+        if let triggerId {
             aCoder.encodeRigid(triggerId, forKey: Constant.Key.triggerId.rawValue)
         }
         aCoder.encodeRigid(triggerUUID.uuidString, forKey: Constant.Key.triggerUUID.rawValue)
         aCoder.encodeRigid(triggerCreated.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.triggerCreated.rawValue)
         aCoder.encodeRigid(triggerCreatedBy, forKey: Constant.Key.triggerCreatedBy.rawValue)
-        if let triggerLastModified = triggerLastModified {
+        if let triggerLastModified {
             aCoder.encodeRigid(triggerLastModified.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.triggerLastModified.rawValue)
         }
-        if let triggerLastModifiedBy = triggerLastModifiedBy {
+        if let triggerLastModifiedBy {
             aCoder.encodeRigid(triggerLastModifiedBy, forKey: Constant.Key.triggerLastModifiedBy.rawValue)
         }
         aCoder.encodeRigid(triggerLogReactions, forKey: Constant.Key.triggerLogReactions.rawValue)
@@ -329,7 +329,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         let triggerCreated = (fromBody[Constant.Key.triggerCreated.rawValue].decodeAsString())?.formatISO8601IntoDate()
         let triggerIsDeleted = fromBody[Constant.Key.triggerIsDeleted.rawValue]?.decodeAsBool()
         
-        guard let triggerId = triggerId, let triggerUUID = triggerUUID, let triggerCreated = triggerCreated, let triggerIsDeleted = triggerIsDeleted else {
+        guard let triggerId, let triggerUUID, let triggerCreated, let triggerIsDeleted else {
             return nil
         }
         
@@ -340,7 +340,7 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         let triggerLastModified = (fromBody[Constant.Key.triggerLastModified.rawValue].decodeAsString())?.formatISO8601IntoDate()
         
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer server update takes precedence over our offline update
-        if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= triggerLastModified ?? triggerCreated {
+        if let toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= triggerLastModified ?? triggerCreated {
             self.init(
                 triggerId: toOverride.triggerId,
                 triggerUUID: toOverride.triggerUUID,

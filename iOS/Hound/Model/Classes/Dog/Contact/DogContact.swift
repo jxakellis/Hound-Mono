@@ -90,48 +90,48 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
         
-        if let contactId = contactId {
+        if let contactId {
             aCoder.encodeRigid(contactId, forKey: Constant.Key.contactId.rawValue)
         }
         aCoder.encodeRigid(contactUUID.uuidString, forKey: Constant.Key.contactUUID.rawValue)
         aCoder.encodeRigid(contactTypeId, forKey: Constant.Key.contactTypeId.rawValue)
         aCoder.encodeRigid(contactName, forKey: Constant.Key.contactName.rawValue)
-        if let contactPolicyNumber = contactPolicyNumber {
+        if let contactPolicyNumber {
             aCoder.encodeRigid(contactPolicyNumber, forKey: Constant.Key.contactPolicyNumber.rawValue)
         }
-        if let contactAddress1 = contactAddress1 {
+        if let contactAddress1 {
             aCoder.encodeRigid(contactAddress1, forKey: Constant.Key.contactAddress1.rawValue)
         }
-        if let contactAddress2 = contactAddress2 {
+        if let contactAddress2 {
             aCoder.encodeRigid(contactAddress2, forKey: Constant.Key.contactAddress2.rawValue)
         }
-        if let contactCity = contactCity {
+        if let contactCity {
             aCoder.encodeRigid(contactCity, forKey: Constant.Key.contactCity.rawValue)
         }
-        if let contactState = contactState {
+        if let contactState {
             aCoder.encodeRigid(contactState, forKey: Constant.Key.contactState.rawValue)
         }
-        if let contactZip = contactZip {
+        if let contactZip {
             aCoder.encodeRigid(contactZip, forKey: Constant.Key.contactZip.rawValue)
         }
-        if let contactPhone = contactPhone {
+        if let contactPhone {
             aCoder.encodeRigid(contactPhone, forKey: Constant.Key.contactPhone.rawValue)
         }
-        if let contactEmail = contactEmail {
+        if let contactEmail {
             aCoder.encodeRigid(contactEmail, forKey: Constant.Key.contactEmail.rawValue)
         }
-        if let contactWebsite = contactWebsite {
+        if let contactWebsite {
             aCoder.encodeRigid(contactWebsite, forKey: Constant.Key.contactWebsite.rawValue)
         }
-        if let contactNotes = contactNotes {
+        if let contactNotes {
             aCoder.encodeRigid(contactNotes, forKey: Constant.Key.contactNotes.rawValue)
         }
         aCoder.encodeRigid(contactCreated.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.contactCreated.rawValue)
         aCoder.encodeRigid(contactCreatedBy, forKey: Constant.Key.contactCreatedBy.rawValue)
-        if let contactLastModified = contactLastModified {
+        if let contactLastModified {
             aCoder.encodeRigid(contactLastModified.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.contactLastModified.rawValue)
         }
-        if let contactLastModifiedBy = contactLastModifiedBy {
+        if let contactLastModifiedBy {
             aCoder.encodeRigid(contactLastModifiedBy, forKey: Constant.Key.contactLastModifiedBy.rawValue)
         }
         aCoder.encodeRigid(offlineModeComponents, forKey: Constant.Key.offlineModeComponents.rawValue)
@@ -332,7 +332,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         let contactCreated: Date? = fromBody[Constant.Key.contactCreated.rawValue].decodeAsString()?.formatISO8601IntoDate()
         let contactIsDeleted: Bool? = fromBody[Constant.Key.contactIsDeleted.rawValue]?.decodeAsBool()
         
-        guard let contactId = contactId, let contactUUID = contactUUID, let contactCreated = contactCreated, let contactIsDeleted = contactIsDeleted else {
+        guard let contactId, let contactUUID, let contactCreated, let contactIsDeleted else {
             return nil
         }
         
@@ -343,7 +343,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         let contactLastModified: Date? = fromBody[Constant.Key.contactLastModified.rawValue].decodeAsString()?.formatISO8601IntoDate()
         
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer update takes precedence over our update
-        if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= contactLastModified ?? contactCreated {
+        if let toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= contactLastModified ?? contactCreated {
             self.init(
                 contactId: toOverride.contactId,
                 contactUUID: toOverride.contactUUID,
@@ -385,7 +385,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         let contactWebsite: String? = fromBody[Constant.Key.contactWebsite.rawValue].decodeAsString() ?? toOverride?.contactWebsite
         let contactNotes: String? = fromBody[Constant.Key.contactNotes.rawValue].decodeAsString() ?? toOverride?.contactNotes
         
-        guard let contactTypeId = contactTypeId, let contactName = contactName else {
+        guard let contactTypeId, let contactName else {
             return nil
         }
         

@@ -90,29 +90,29 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
         
-        if let dogId = dogId {
+        if let dogId {
             aCoder.encodeRigid(dogId, forKey: Constant.Key.dogId.rawValue)
         }
         aCoder.encodeRigid(dogUUID.uuidString, forKey: Constant.Key.dogUUID.rawValue)
         aCoder.encodeRigid(dogCreated.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.dogCreated.rawValue)
         aCoder.encodeRigid(dogCreatedBy, forKey: Constant.Key.dogCreatedBy.rawValue)
-        if let dogLastModified = dogLastModified {
+        if let dogLastModified {
             aCoder.encodeRigid(dogLastModified.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.dogLastModified.rawValue)
         }
-        if let dogLastModifiedBy = dogLastModifiedBy {
+        if let dogLastModifiedBy {
             aCoder.encodeRigid(dogLastModifiedBy, forKey: Constant.Key.dogLastModifiedBy.rawValue)
         }
         aCoder.encodeRigid(dogName, forKey: Constant.Key.dogName.rawValue)
-        if let dogBirthday = dogBirthday {
+        if let dogBirthday {
             aCoder.encodeRigid(dogBirthday, forKey: Constant.Key.dogBirthday.rawValue)
         }
-        if let dogSex = dogSex {
+        if let dogSex {
             aCoder.encodeRigid(dogSex, forKey: Constant.Key.dogSex.rawValue)
         }
-        if let dogMicrochip = dogMicrochip {
+        if let dogMicrochip {
             aCoder.encodeRigid(dogMicrochip, forKey: Constant.Key.dogMicrochip.rawValue)
         }
-        if let dogNotes = dogNotes {
+        if let dogNotes {
             aCoder.encodeRigid(dogNotes, forKey: Constant.Key.dogNotes.rawValue)
         }
         aCoder.encodeRigid(contactManager, forKey: Constant.Key.dogContacts.rawValue)
@@ -294,7 +294,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let dogCreated: Date? = (fromBody[Constant.Key.dogCreated.rawValue].decodeAsString())?.formatISO8601IntoDate()
         let dogIsDeleted: Bool? = fromBody[Constant.Key.dogIsDeleted.rawValue]?.decodeAsBool()
         
-        guard let dogId = dogId, let dogUUID = dogUUID, let dogCreated = dogCreated, let dogIsDeleted = dogIsDeleted else {
+        guard let dogId, let dogUUID, let dogCreated, let dogIsDeleted else {
             return nil
         }
         
@@ -305,7 +305,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let dogLastModified: Date? = (fromBody[Constant.Key.dogLastModified.rawValue].decodeAsString())?.formatISO8601IntoDate()
         
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer update takes precedence over our update
-        if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= dogLastModified ?? dogCreated {
+        if let toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= dogLastModified ?? dogCreated {
             self.init(
                 dogId: toOverride.dogId,
                 dogUUID: toOverride.dogUUID,
@@ -406,7 +406,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     
     @discardableResult
     func changeDogName(dogName: String?) -> Bool {
-        guard let dogName = dogName, dogName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false else {
+        guard let dogName, dogName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false else {
             return false
         }
 

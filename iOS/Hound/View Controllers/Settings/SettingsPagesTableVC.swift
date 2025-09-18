@@ -29,7 +29,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         }
         
         SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
-            guard let vc = vc else {
+            guard let vc else {
                 // Error message automatically handled
                 return
             }
@@ -93,7 +93,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         }
 
         let unlockAction = HoundAlertController.Action(title: "Unlock", style: .default) { [weak self] _ in
-            guard let self = self else { return }
+            guard let self else { return }
             if codeTextField?.text?.lowercased() == self.devToolsCode.lowercased() {
                 LocalConfiguration.localDevToolsUnlocked = true
                 self.tableView.reloadData()
@@ -152,7 +152,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         
         let settingsPagesTableViewCell = tableView.dequeueReusableCell(withIdentifier: SettingsPagesTVC.reuseIdentifier, for: indexPath) as? SettingsPagesTVC
         
-        guard let settingsPagesTableViewCell = settingsPagesTableViewCell else {
+        guard let settingsPagesTableViewCell else {
             return HoundTableViewCell()
         }
         
@@ -193,7 +193,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
             }
             
             SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
-                guard let vc = vc else {
+                guard let vc else {
                     // Error message automatically handled
                     return
                 }

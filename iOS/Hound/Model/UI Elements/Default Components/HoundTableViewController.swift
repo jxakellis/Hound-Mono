@@ -101,7 +101,7 @@ class HoundTableViewController: UITableViewController, HoundUIProtocol, HoundUIK
     }
     
     deinit {
-        if let timeZoneObserver = timeZoneObserver {
+        if let timeZoneObserver {
             NotificationCenter.default.removeObserver(timeZoneObserver)
         }
     }

@@ -10,7 +10,7 @@ import Foundation
 
 extension UUID {
     static func fromString(UUIDString: String?) -> UUID? {
-        guard let UUIDString = UUIDString else {
+        guard let UUIDString else {
             return nil
         }
 

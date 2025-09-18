@@ -40,7 +40,7 @@ final class ExportActivityViewManager: HoundManagerProtocol {
         guard FamilyInformation.familyMembers.count < FamilyInformation.familyActiveSubscription.numberOfFamilyMembers else {
             if UserInformation.isUserFamilyHead {
                 SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
-                    guard let vc = vc else {
+                    guard let vc else {
                         // Error message automatically handled
                         return
                     }
@@ -168,7 +168,7 @@ final class ExportActivityViewManager: HoundManagerProtocol {
             }
 
             // neither should be nil as in the odd case we can't locate either, we just put in Constant.Visual.Text.unknownName in its place
-            guard let dogName = dogName, let familyMemberFullName = familyMemberFullName else {
+            guard let dogName, let familyMemberFullName else {
                 continue
             }
 
@@ -222,7 +222,7 @@ final class ExportActivityViewManager: HoundManagerProtocol {
         }
 
         PresentationManager.endFetchingInformationIndicator { [weak self] in
-            guard let self = self else { return }
+            guard let self else { return }
             self.exportToActivityViewController(objectToShare: [houndExportedLogsURL], globalPresenter: globalPresenter)
         }
     }

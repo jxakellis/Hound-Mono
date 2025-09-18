@@ -409,7 +409,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
             }
 
             if activeSubscriptionIsPartOfSubscriptionProducts,
-               let activeSubscriptionProductIdentifier = activeSubscriptionProductIdentifier {
+               let activeSubscriptionProductIdentifier {
                 // One of the cells we are going to display is the active subscription, and this cell is that active subscription cell
                 return cellProduct.productIdentifier == activeSubscriptionProductIdentifier
             }
@@ -434,7 +434,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         guard let selectedCell = tableView.cellForRow(at: indexPath) as? SettingsSubscriptionTierTVC else { return }
 
         // Check if lastSelectedCell and selectedCells are actually different cells
-        if let lastSelectedCell = lastSelectedCell, lastSelectedCell != selectedCell {
+        if let lastSelectedCell, lastSelectedCell != selectedCell {
             // If they are different cells, then that must mean a new cell is being selected to transition into the selected state. Unselect the old cell and select the new one
             lastSelectedCell.setCustomSelected(false, animated: true)
             selectedCell.setCustomSelected(true, animated: true)

@@ -83,7 +83,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
         for initialReminder in initialReminderManager.dogReminders {
             let currentReminder = reminderManager.dogReminders.first(where: { $0.reminderUUID == initialReminder.reminderUUID })
 
-            guard let currentReminder = currentReminder else {
+            guard let currentReminder else {
                 // no corresponding reminder
                 return true
             }

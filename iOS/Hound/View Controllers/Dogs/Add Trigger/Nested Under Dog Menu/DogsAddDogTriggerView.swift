@@ -76,7 +76,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
         for initialTrigger in initialTriggerManager.dogTriggers {
             let currentTrigger = triggerManager.dogTriggers.first(where: { $0.triggerUUID == initialTrigger.triggerUUID })
 
-            guard let currentTrigger = currentTrigger else {
+            guard let currentTrigger else {
                 // no corresponding trigger
                 return true
             }

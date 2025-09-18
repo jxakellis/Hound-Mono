@@ -300,7 +300,7 @@ final class PresentationManager: HoundManagerProtocol {
                 return
             }
             alert.dismiss(animated: true) { [weak self] in
-                guard let self = self else {
+                guard let self else {
                     completion?()
                     return
                 }
@@ -367,7 +367,7 @@ final class PresentationManager: HoundManagerProtocol {
             
             while let cur = walker {
                 // barrier encountered first → stop scanning
-                if firstBarrier == nil, let barrierType = barrierType, cur.isKind(of: barrierType) {
+                if firstBarrier == nil, let barrierType, cur.isKind(of: barrierType) {
                     firstBarrier = cur
                     break
                 }
@@ -453,7 +453,7 @@ final class PresentationManager: HoundManagerProtocol {
             }
             
             // Tap handling
-            if let onTap = onTap {
+            if let onTap {
                 // SwiftMessages' FloatingNotificationBanner exposes `onTap`.
                 // Assigning here so consumer can react.
                 // Note: BannerFactory builds the banner and shows it; we can't inject the closure post-build there.
@@ -663,7 +663,7 @@ final class PresentationManager: HoundManagerProtocol {
         
         presenter.present(next, animated: true) {
             self.attachDismissObserver(to: next) { [weak self, weak next] in
-                guard let self = self, let next = next else { return }
+                guard let self, let next else { return }
                 self.dispatcher.execute {
                     self.queue.removeAll { $0 === next }
                     if self.currentPresentedViewController === next {

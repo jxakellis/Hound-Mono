@@ -59,7 +59,7 @@ enum PersistenceManager {
         guard hasLoadedUserDefault else {
             return
         }
-        if let mostRecentPersist = mostRecentPersist, mostRecentPersist.distance(to: Date()) <= 1 {
+        if let mostRecentPersist, mostRecentPersist.distance(to: Date()) <= 1 {
             // don't save more than once per second
             return
         }

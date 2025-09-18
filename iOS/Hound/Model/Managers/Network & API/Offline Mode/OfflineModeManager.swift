@@ -456,7 +456,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             // If we got a response for this request, set this flag to false as we no longer need to perform the request. If the request failed, then we ignore it as it will most likely fail again.
             self.shouldGetDogManager = false
             
-            if let fetchedDogManager = fetchedDogManager {
+            if let fetchedDogManager {
                 self.notifyDogManagerUpdate(using: fetchedDogManager)
             }
             

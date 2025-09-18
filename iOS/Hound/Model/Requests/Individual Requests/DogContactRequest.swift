@@ -156,7 +156,7 @@ enum DogContactRequest {
                 }
             }
 
-            if let bodies = bodies {
+            if let bodies {
                 DispatchQueue.global(qos: .userInitiated).async {
                     autoreleasepool {
                         var createdContacts: [DogContact] = []
@@ -285,7 +285,7 @@ enum DogContactRequest {
                 }
             }
 
-            if let bodies = bodies {
+            if let bodies {
                 DispatchQueue.global(qos: .userInitiated).async {
                     autoreleasepool {
                         var updatedContacts: [DogContact] = []

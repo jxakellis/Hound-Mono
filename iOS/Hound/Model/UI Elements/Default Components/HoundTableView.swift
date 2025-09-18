@@ -45,7 +45,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
 
     var shadowColor: UIColor? {
         didSet {
-            if let shadowColor = shadowColor {
+            if let shadowColor {
                 layer.shadowColor = shadowColor.cgColor
             }
         }
@@ -53,7 +53,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
 
     var shadowOffset: CGSize? {
         didSet {
-            if let shadowOffset = shadowOffset {
+            if let shadowOffset {
                 layer.shadowOffset = shadowOffset
             }
         }
@@ -61,7 +61,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
 
     var shadowRadius: CGFloat? {
         didSet {
-            if let shadowRadius = shadowRadius {
+            if let shadowRadius {
                 layer.shadowRadius = shadowRadius
             }
         }
@@ -69,7 +69,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
 
     var shadowOpacity: Float? {
         didSet {
-            if let shadowOpacity = shadowOpacity {
+            if let shadowOpacity {
                 layer.shadowOpacity = shadowOpacity
             }
         }
@@ -181,7 +181,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
 
         // UI has changed its appearance to dark/light mode
         if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
-            if let shadowColor = shadowColor {
+            if let shadowColor {
                 layer.shadowColor = shadowColor.cgColor
             }
         }

@@ -150,7 +150,7 @@ final class HoundInfoBubble: HoundView {
             delay: 0,
             options: [.curveEaseIn, .beginFromCurrentState],
             animations: { [weak self] in
-                guard let self = self else { return }
+                guard let self else { return }
                 self.alpha = 0
                 self.transform = CGAffineTransform(scaleX: undershootScale, y: undershootScale)
             },
@@ -285,7 +285,7 @@ private final class ArrowView: HoundView {
         super.layoutSubviews()
         arrowLayer.frame = bounds
         arrowLayer.fillColor = fillColor.cgColor
-        if let borderColor = borderColor {
+        if let borderColor {
             arrowLayer.strokeColor = borderColor.cgColor
         }
         arrowLayer.path = path(for: direction).cgPath

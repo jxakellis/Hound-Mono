@@ -17,7 +17,7 @@ extension SKProduct {
         // how many of the unit: x days, x weeks, x months, x years
         let numberOfUnits = subscriptionPeriod?.numberOfUnits
 
-        guard let periodUnit = periodUnit, let numberOfUnits = numberOfUnits else {
+        guard let periodUnit, let numberOfUnits else {
             return nil
         }
 
@@ -39,7 +39,7 @@ extension SKProduct {
             }
         }()
 
-        guard let numberOfMonths = numberOfMonths else {
+        guard let numberOfMonths else {
             return nil
         }
 
@@ -66,7 +66,7 @@ extension SKProduct {
             return maximumMonthlySubscriptionPrice
         }()
 
-        guard let maximumMonthlySubscriptionPrice = maximumMonthlySubscriptionPrice else {
+        guard let maximumMonthlySubscriptionPrice else {
             return nil
         }
 
@@ -75,7 +75,7 @@ extension SKProduct {
         // how many of the unit: x days, x weeks, x months, x years
         let numberOfUnits = subscriptionPeriod?.numberOfUnits
 
-        guard let periodUnit = periodUnit, let numberOfUnits = numberOfUnits else {
+        guard let periodUnit, let numberOfUnits else {
             return nil
         }
 
@@ -97,7 +97,7 @@ extension SKProduct {
             }
         }()
 
-        guard let numberOfMonths = numberOfMonths else {
+        guard let numberOfMonths else {
             return nil
         }
 

@@ -330,7 +330,7 @@ extension TimeZone {
 
     /// Creates a TimeZone from an identifier string, or returns nil if the string is invalid or nil.
     static func from(_ str: String?) -> TimeZone? {
-        guard let str = str else { return nil }
+        guard let str else { return nil }
         return TimeZone(identifier: str)
     }
 

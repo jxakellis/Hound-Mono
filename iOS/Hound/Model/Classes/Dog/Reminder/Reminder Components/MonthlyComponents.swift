@@ -42,7 +42,7 @@ final class MonthlyComponents: NSObject, NSCoding, NSCopying {
         aCoder.encodeRigid(zonedDay, forKey: Constant.Key.monthlyZonedDay.rawValue)
         aCoder.encodeRigid(zonedHour, forKey: Constant.Key.monthlyZonedHour.rawValue)
         aCoder.encodeRigid(zonedMinute, forKey: Constant.Key.monthlyZonedMinute.rawValue)
-        if let skippedDate = skippedDate {
+        if let skippedDate {
             aCoder.encodeRigid(skippedDate, forKey: Constant.Key.monthlySkippedDate.rawValue)
         }
     }

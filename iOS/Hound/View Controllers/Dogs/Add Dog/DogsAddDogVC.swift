@@ -223,7 +223,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     }()
     
     @objc private func didTouchUpInsideRemoveDog(_: Any) {
-        guard let dogToUpdate = dogToUpdate else { return }
+        guard let dogToUpdate else { return }
 
         let removeDogConfirmation = HoundAlertController(
             title: "Delete \(managerView.dogName ?? dogToUpdate.dogName)",
@@ -231,11 +231,11 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         )
         
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
-            guard let self = self else { return }
+            guard let self else { return }
             self.view.isUserInteractionEnabled = false
             
             DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogToUpdate.dogUUID) { [weak self] responseStatus, _ in
-                guard let self = self else { return }
+                guard let self else { return }
                 self.view.isUserInteractionEnabled = true
                 guard responseStatus != .failureResponse else {
                     return
@@ -352,7 +352,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         
         guard dogToUpdate != nil else {
             DogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dog: dogToCreateOrUpdate) { createdDog, responseStatusDogCreate, _ in
-                guard responseStatusDogCreate != .failureResponse, let createdDog = createdDog else {
+                guard responseStatusDogCreate != .failureResponse, let createdDog else {
                     self.saveDogButton.isLoading = false
                     return
                 }
@@ -476,7 +476,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         }
         
         DogsRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dog: dogToCreateOrUpdate) { updatedDog, responseStatusDogUpdate, _ in
-            guard responseStatusDogUpdate != .failureResponse, let updatedDog = updatedDog else {
+            guard responseStatusDogUpdate != .failureResponse, let updatedDog else {
                 completionTracker.failedTask()
                 return
             }

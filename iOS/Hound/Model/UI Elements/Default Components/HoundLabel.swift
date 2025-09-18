@@ -312,7 +312,7 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             placeholderLabel = label
         }
         
-        guard let placeholderLabel = placeholderLabel else {
+        guard let placeholderLabel else {
             return
         }
         
@@ -358,11 +358,11 @@ final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynam
             backgroundLabel = label
         }
         
-        guard let backgroundLabel = backgroundLabel else {
+        guard let backgroundLabel else {
             return
         }
         
-        if backgroundLabel.superview !== superview, let superview = superview {
+        if backgroundLabel.superview !== superview, let superview {
             backgroundLabel.snp.removeConstraints()
             backgroundLabel.removeFromSuperview()
             superview.insertSubview(backgroundLabel, belowSubview: self)

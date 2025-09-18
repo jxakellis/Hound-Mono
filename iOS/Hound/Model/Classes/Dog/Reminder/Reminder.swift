@@ -176,16 +176,16 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeInt, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
         
-        if let reminderId = reminderId {
+        if let reminderId {
             aCoder.encodeRigid(reminderId, forKey: Constant.Key.reminderId.rawValue)
         }
         aCoder.encodeRigid(reminderUUID.uuidString, forKey: Constant.Key.reminderUUID.rawValue)
         aCoder.encodeRigid(reminderCreated.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.reminderCreated.rawValue)
         aCoder.encodeRigid(reminderCreatedBy, forKey: Constant.Key.reminderCreatedBy.rawValue)
-        if let reminderLastModified = reminderLastModified {
+        if let reminderLastModified {
             aCoder.encodeRigid(reminderLastModified.ISO8601FormatWithFractionalSeconds(), forKey: Constant.Key.reminderLastModified.rawValue)
         }
-        if let reminderLastModifiedBy = reminderLastModifiedBy {
+        if let reminderLastModifiedBy {
             aCoder.encodeRigid(reminderLastModifiedBy, forKey: Constant.Key.reminderLastModifiedBy.rawValue)
         }
         aCoder.encodeRigid(reminderActionTypeId, forKey: Constant.Key.reminderActionTypeId.rawValue)
@@ -519,7 +519,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         let reminderCreated: Date? = (fromBody[Constant.Key.reminderCreated.rawValue].decodeAsString())?.formatISO8601IntoDate()
         let reminderIsDeleted: Bool? = fromBody[Constant.Key.reminderIsDeleted.rawValue]?.decodeAsBool()
         
-        guard let reminderId = reminderId, let reminderUUID = reminderUUID, let reminderCreated = reminderCreated, let reminderIsDeleted = reminderIsDeleted else {
+        guard let reminderId, let reminderUUID, let reminderCreated, let reminderIsDeleted else {
             return nil
         }
         
@@ -530,7 +530,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         let reminderLastModified: Date? = (fromBody[Constant.Key.reminderLastModified.rawValue].decodeAsString())?.formatISO8601IntoDate()
         
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer update takes precedence over our update
-        if let toOverride = toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= reminderLastModified ?? reminderCreated {
+        if let toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= reminderLastModified ?? reminderCreated {
             self.init(
                 reminderId: toOverride.reminderId,
                 reminderUUID: toOverride.reminderUUID,
@@ -582,13 +582,13 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         let reminderTimeZone: TimeZone? = TimeZone.from(fromBody[Constant.Key.reminderTimeZone.rawValue].decodeAsString()) ?? toOverride?.reminderTimeZone
         
         // reminderCustomActionName can be nil
-        guard let reminderActionTypeId = reminderActionTypeId,
-              let reminderCustomActionName = reminderCustomActionName,
-              let reminderType = reminderType,
-              let reminderExecutionBasis = reminderExecutionBasis,
-              let reminderIsTriggerResult = reminderIsTriggerResult,
-              let reminderIsEnabled = reminderIsEnabled,
-              let reminderRecipientUserIds = reminderRecipientUserIds,
+        guard let reminderActionTypeId,
+              let reminderCustomActionName,
+              let reminderType,
+              let reminderExecutionBasis,
+              let reminderIsTriggerResult,
+              let reminderIsEnabled,
+              let reminderRecipientUserIds,
               let reminderTimeZone = reminderTimeZone
         else {
             return nil

@@ -104,7 +104,7 @@ class HoundViewController: UIViewController, HoundUIProtocol, HoundUIKitProtocol
     }
 
     deinit {
-        if let timeZoneObserver = timeZoneObserver {
+        if let timeZoneObserver {
             NotificationCenter.default.removeObserver(timeZoneObserver)
         }
     }

@@ -203,7 +203,7 @@ class HoundAlertController: HoundViewController {
     }
     
     private func setupContent() {
-        if let alertTitle = alertTitle {
+        if let alertTitle {
             let titleLabel = HoundLabel()
             titleLabel.text = alertTitle
             titleLabel.font = Constant.Visual.Font.emphasizedSecondaryHeaderLabel
@@ -212,7 +212,7 @@ class HoundAlertController: HoundViewController {
             contentStack.addArrangedSubview(titleLabel)
         }
         
-        if let message = message, !message.isEmpty {
+        if let message, !message.isEmpty {
             let messageLabel = HoundLabel()
             messageLabel.text = message
             messageLabel.font = Constant.Visual.Font.secondaryRegularLabel
@@ -225,7 +225,7 @@ class HoundAlertController: HoundViewController {
         
         lastContentView = contentStack.arrangedSubviews.last
         if !views.isEmpty {
-            if let lastContentView = lastContentView {
+            if let lastContentView {
                 contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: lastContentView)
             }
             
@@ -236,7 +236,7 @@ class HoundAlertController: HoundViewController {
         
         lastContentView = contentStack.arrangedSubviews.last
         if !textFields.isEmpty {
-            if let lastContentView = lastContentView {
+            if let lastContentView {
                 contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: lastContentView)
             }
             
@@ -251,13 +251,13 @@ class HoundAlertController: HoundViewController {
         
         lastContentView = contentStack.arrangedSubviews.last
         if !actions.isEmpty {
-            if let lastContentView = lastContentView {
+            if let lastContentView {
                 contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: lastContentView)
             }
             contentStack.addArrangedSubview(actionsStack)
         }
         else if cancelAction != nil {
-            if let lastContentView = lastContentView {
+            if let lastContentView {
                 contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: lastContentView)
             }
         }
@@ -268,7 +268,7 @@ class HoundAlertController: HoundViewController {
             applyWideButtonConstraints(button)
         }
         
-        if let cancelAction = cancelAction {
+        if let cancelAction {
             let cancelButton = makeButton(for: cancelAction)
             actionsStack.addArrangedSubview(cancelButton)
             applyWideButtonConstraints(cancelButton)
@@ -311,7 +311,7 @@ class HoundAlertController: HoundViewController {
     }
 
     @objc private func dismissFromBackground() {
-        if let cancelAction = cancelAction {
+        if let cancelAction {
             dismiss(animated: true) {
                 cancelAction.invoke()
             }

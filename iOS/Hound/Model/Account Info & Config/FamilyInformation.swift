@@ -13,21 +13,21 @@ final class FamilyInformation: UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
     
     static func persist() {
-        if let familyId = familyId {
+        if let familyId {
             UserDefaults.standard.set(familyId, forKey: Constant.Key.familyId.rawValue)
         }
         else {
             HoundLogger.general.error("FamilyInformation.persist: familyId is nil, cannot persist to UserDefaults")
         }
 
-        if let familyHeadUserId = familyHeadUserId {
+        if let familyHeadUserId {
             UserDefaults.standard.set(familyHeadUserId, forKey: Constant.Key.familyHeadUserId.rawValue)
         }
         else {
             HoundLogger.general.error("FamilyInformation.persist: familyHeadUserId is nil, cannot persist to UserDefaults")
         }
 
-        if let familyCode = familyCode {
+        if let familyCode {
             UserDefaults.standard.set(familyCode, forKey: Constant.Key.familyCode.rawValue)
         }
         else {
@@ -186,9 +186,9 @@ final class FamilyInformation: UserDefaultPersistable {
     private(set) static var familySubscriptions: [Subscription] = []
     
     static var hasRequiredInformation: Bool {
-        guard let familyId = familyId,
-                let familyHeadUserId = familyHeadUserId,
-              let familyCode = familyCode else {
+        guard let familyId,
+                let familyHeadUserId,
+              let familyCode else {
             return false
         }
         
@@ -264,7 +264,7 @@ final class FamilyInformation: UserDefaultPersistable {
     // MARK: - Functions
     
     static func findFamilyMember(userId: String?) -> FamilyMember? {
-        guard let userId = userId else {
+        guard let userId else {
             return nil
         }
         

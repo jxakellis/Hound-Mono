@@ -126,7 +126,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
         )
 
         // If there's no dogUUID, notify delegate locally and dismiss
-        guard let reminderToUpdateDogUUID = reminderToUpdateDogUUID else {
+        guard let reminderToUpdateDogUUID else {
             if reminderToUpdate == nil {
                 delegate?.didAddReminder(
                     sender: Sender(source: self, lastLocation: self),
@@ -151,7 +151,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
         saveReminderButton.isLoading = true
 
         let completionHandler: ([Reminder], ResponseStatusType, HoundError?) -> Void = { [weak self] createdOrUpdatedReminders, responseStatus, _ in
-            guard let self = self else { return }
+            guard let self else { return }
             view.isUserInteractionEnabled = true
             self.saveReminderButton.isLoading = false
             guard responseStatus != .failureResponse, let createdOrUpdatedReminder = createdOrUpdatedReminders.first else { return }
@@ -196,7 +196,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
         guard let duplicateReminderToCreate = dogsAddReminderManagerView.constructReminder(showErrorIfFailed: true)?.duplicate() else { return }
 
         // If no dogUUID, notify delegate locally
-        guard let reminderToUpdateDogUUID = reminderToUpdateDogUUID else {
+        guard let reminderToUpdateDogUUID else {
             delegate?.didAddReminder(
                 sender: Sender(source: self, lastLocation: self),
                 dogUUID: nil,
@@ -216,7 +216,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
             dogUUID: reminderToUpdateDogUUID,
             dogReminders: [duplicateReminderToCreate]
         ) { [weak self] createdReminders, responseStatus, _ in
-            guard let self = self else { return }
+            guard let self else { return }
             view.isUserInteractionEnabled = true
             self.saveReminderButton.isLoading = false
             guard responseStatus != .failureResponse, let createdReminder = createdReminders.first else { return }
@@ -232,8 +232,8 @@ final class DogsAddReminderVC: HoundScrollViewController {
     }
 
     @objc private func didTouchUpInsideRemoveReminder(_: Any) {
-        guard let reminderToUpdate = reminderToUpdate else { return }
-        guard let reminderToUpdateDogUUID = reminderToUpdateDogUUID else {
+        guard let reminderToUpdate else { return }
+        guard let reminderToUpdateDogUUID else {
             delegate?.didRemoveReminder(
                 sender: Sender(source: self, lastLocation: self),
                 dogUUID: nil,
@@ -255,7 +255,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
         )
 
         let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
-            guard let self = self else { return }
+            guard let self else { return }
             view.isUserInteractionEnabled = false
 
             RemindersRequest.delete(

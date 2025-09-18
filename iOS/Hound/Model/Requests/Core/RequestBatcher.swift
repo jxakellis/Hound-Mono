@@ -63,7 +63,7 @@ enum RequestBatcher {
         func processBatch(at index: Int) {
             let batch = batches[index]
             _ = send(batch) { results, status, error in
-                if aggregatedError == nil, let error = error {
+                if aggregatedError == nil, let error {
                     aggregatedError = error
                 }
 
@@ -143,7 +143,7 @@ enum RequestBatcher {
         func processBatch(at index: Int) {
             let batch = batches[index]
             _ = send(batch) { status, error in
-                if aggregatedError == nil, let error = error {
+                if aggregatedError == nil, let error {
                     aggregatedError = error
                 }
 

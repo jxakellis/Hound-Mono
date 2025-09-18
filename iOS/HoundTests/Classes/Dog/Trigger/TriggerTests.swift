@@ -315,7 +315,7 @@ final class TriggerTests: XCTestCase {
         let log = Log(logActionTypeId: 1, logStartDate: TestHelper.Time.Date.iso8601("2024-05-01T00:00:00Z"))
         let rem = trig.createTriggerResultReminder(afterLog: log, in: TestHelper.Time.Zone.utc, currentDate: TestHelper.Time.Date.iso8601("2024-05-01T00:00:00Z"))
         XCTAssertNotNil(rem)
-        guard let rem = rem else { return }
+        guard let rem else { return }
         let expected = trig.fixedTimeComponents.nextReminderDate(afterDate: log.logStartDate, in: TestHelper.Time.Zone.utc)!
         XCTAssertEqual(rem.oneTimeComponents.oneTimeDate, expected)
     }

@@ -161,7 +161,7 @@ enum TriggersRequest {
                 }
             }
 
-            if let bodies = bodies {
+            if let bodies {
                 DispatchQueue.global(qos: .userInitiated).async {
                     autoreleasepool {
                         var createdTriggers: [Trigger] = []
@@ -291,7 +291,7 @@ enum TriggersRequest {
                 }
             }
 
-            if let bodies = bodies {
+            if let bodies {
                 DispatchQueue.global(qos: .userInitiated).async {
                     autoreleasepool {
                         var updatedTriggers: [Trigger] = []

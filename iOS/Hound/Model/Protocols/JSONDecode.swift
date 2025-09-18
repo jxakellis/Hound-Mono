@@ -18,7 +18,7 @@ import Foundation
 /// - Returns: Bool if decodable; nil otherwise.
 private func decodeBool(_ any: Any?, allowNonZeroAsTrue: Bool = false) -> Bool? {
     // nil / NSNull
-    guard let any = any, !(any is NSNull) else { return nil }
+    guard let any, !(any is NSNull) else { return nil }
     
     // Already Bool
     if let b = any as? Bool { return b }
@@ -104,7 +104,7 @@ private func decodeBool(_ any: Any??, allowNonZeroAsTrue: Bool = false) -> Bool?
 /// - Returns: Double if decodable; nil otherwise.
 private func decodeDouble(_ any: Any?) -> Double? {
     // nil / NSNull
-    guard let any = any, !(any is NSNull) else { return nil }
+    guard let any, !(any is NSNull) else { return nil }
     
     // Already Double
     if let d = any as? Double { return d }
@@ -149,7 +149,7 @@ private func decodeDouble(_ any: Any??) -> Double? {
 /// - Returns: Int if decodable; nil otherwise.
 private func decodeInt(_ any: Any?) -> Int? {
     // nil / NSNull
-    guard let any = any, !(any is NSNull) else { return nil }
+    guard let any, !(any is NSNull) else { return nil }
     
     // Already Int
     if let i = any as? Int { return i }
@@ -205,7 +205,7 @@ private func decodeInt(_ any: Any??) -> Int? {
 /// - Returns: String if decodable; nil otherwise.
 private func decodeString(_ any: Any?) -> String? {
     // nil / NSNull
-    guard let any = any, !(any is NSNull) else { return nil }
+    guard let any, !(any is NSNull) else { return nil }
     
     // Already String
     if let s = any as? String {

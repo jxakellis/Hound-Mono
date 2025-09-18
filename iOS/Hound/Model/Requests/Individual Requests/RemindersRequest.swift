@@ -142,7 +142,7 @@ enum RemindersRequest {
                 }
             }
 
-            if let bodies = bodies {
+            if let bodies {
                 DispatchQueue.global(qos: .userInitiated).async {
                     autoreleasepool {
                         var createdReminders: [Reminder] = []
@@ -260,7 +260,7 @@ enum RemindersRequest {
                 }
             }
 
-            if let bodies = bodies {
+            if let bodies {
                 DispatchQueue.global(qos: .userInitiated).async {
                     autoreleasepool {
                         var updatedReminders: [Reminder] = []

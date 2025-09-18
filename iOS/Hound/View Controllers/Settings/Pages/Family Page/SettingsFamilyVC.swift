@@ -70,7 +70,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
     }()
 
     @objc private func didTouchUpInsideShareFamily(_: Any) {
-        guard let familyCode = familyCode else { return }
+        guard let familyCode else { return }
 
         ExportActivityViewManager.shareFamilyCode(familyCode: familyCode)
     }
@@ -113,7 +113,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
     }()
 
     @objc private func didTouchUpInsideLeaveFamily(_: Any) {
-        guard let leaveFamilyAlertController = leaveFamilyAlertController else { return }
+        guard let leaveFamilyAlertController else { return }
 
         PresentationManager.enqueueViewController(leaveFamilyAlertController)
     }

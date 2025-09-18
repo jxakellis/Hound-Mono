@@ -207,14 +207,14 @@ enum GenerationManager {
             guard let type = attributeType(typeInternal) else { return nil }
             switch type.valueType {
             case .option:
-                guard let optionInternal = optionInternal, let optionId = attributeOptionId(typeInternal, optionInternal) else { return nil }
+                guard let optionInternal, let optionId = attributeOptionId(typeInternal, optionInternal) else { return nil }
                 return LogAttributeValue(
                     logAttributeTypeId: type.logAttributeTypeId,
                     valueType: .option,
                     logAttributeOptionId: optionId
                 )
             case .text:
-                guard let text = text else { return nil }
+                guard let text else { return nil }
                 return LogAttributeValue(
                     logAttributeTypeId: type.logAttributeTypeId,
                     valueType: .text,

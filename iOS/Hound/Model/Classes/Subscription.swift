@@ -67,14 +67,14 @@ final class Subscription: NSObject, NSCoding {
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
 
-        if let transactionId = transactionId {
+        if let transactionId {
             aCoder.encodeRigid(transactionId, forKey: Constant.Key.transactionId.rawValue)
         }
         aCoder.encodeRigid(productId, forKey: Constant.Key.productId.rawValue)
-        if let purchaseDate = purchaseDate {
+        if let purchaseDate {
             aCoder.encodeRigid(purchaseDate, forKey: Constant.Key.purchaseDate.rawValue)
         }
-        if let expiresDate = expiresDate {
+        if let expiresDate {
             aCoder.encodeRigid(expiresDate, forKey: Constant.Key.expiresDate.rawValue)
         }
         aCoder.encodeRigid(numberOfFamilyMembers, forKey: Constant.Key.numberOfFamilyMembers.rawValue)

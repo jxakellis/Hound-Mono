@@ -245,7 +245,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
                 return
             }
             
-            guard let fetchedReminder = fetchedReminder else {
+            guard let fetchedReminder else {
                 self.timingManager.didCompleteForReminderTimer(reminderUUID: reminderToGet.reminderUUID, type: .alarmTimer)
                 self.delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminderUUID: reminderToGet.reminderUUID)
                 return

@@ -100,7 +100,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     @objc private func didTouchUpInsideAddContact(_: Any) {
         guard let contactType else { return }
         let vc = DogsAddContactVC()
-        if shouldPersistChangesToServer, let dogUUID = dogUUID {
+        if shouldPersistChangesToServer, let dogUUID {
             vc.setupWithServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: nil)
         }
         else {
@@ -171,7 +171,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         guard let contactType else { return }
         let contact = contacts[indexPath.section]
         let vc = DogsAddContactVC()
-        if shouldPersistChangesToServer, let dogUUID = dogUUID {
+        if shouldPersistChangesToServer, let dogUUID {
             vc.setupWithServerPersistence(delegate: self, dogUUID: dogUUID, contactType: contactType, contactToUpdate: contact)
         }
         else {
@@ -192,7 +192,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         )
         
         let removeAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
-            guard let self = self else { return }
+            guard let self else { return }
             if self.shouldPersistChangesToServer, let dogUUID = self.dogUUID {
                 DogContactRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, contactUUIDs: [contact.contactUUID]) { status, _ in
                     guard status != .failureResponse else { return }

@@ -100,12 +100,12 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         }
         let newLog = logsAddLogManagerView.constructLog(showErrorIfFailed: true)
 
-        guard let newLog = newLog else {
+        guard let newLog else {
             return
         }
         
         // Check to see if we are updating or adding a log
-        guard let dogUUIDToUpdate = dogUUIDToUpdate, logToUpdate != nil else {
+        guard let dogUUIDToUpdate, logToUpdate != nil else {
             willAddLog(dogUUIDs: newLog.dogUUIDs, log: newLog.log)
             return
         }
@@ -114,8 +114,8 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
     }
     
     @objc private func didTouchUpInsideRemoveLog(_: Any) {
-        guard let dogUUIDToUpdate = dogUUIDToUpdate else { return }
-        guard let logToUpdate = logToUpdate else { return }
+        guard let dogUUIDToUpdate else { return }
+        guard let logToUpdate else { return }
         
         let removeLogConfirmation = HoundAlertController(
             title: "Delete Log",
@@ -123,7 +123,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         )
         
         let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
-            guard let self = self else { return }
+            guard let self else { return }
             self.view.isUserInteractionEnabled = false
             
             LogsRequest.delete(
@@ -131,7 +131,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 dogUUID: dogUUIDToUpdate,
                 logUUIDs: [logToUpdate.logUUID]
             ) { [weak self] responseStatus, _ in
-                guard let self = self else { return }
+                guard let self else { return }
                 self.view.isUserInteractionEnabled = true
                 guard responseStatus != .failureResponse else {
                     return

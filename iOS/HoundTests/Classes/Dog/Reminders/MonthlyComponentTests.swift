@@ -185,7 +185,7 @@ final class MonthlyComponentsTests: XCTestCase {
         let basis = TestHelper.Time.Date.iso8601("2024-07-01T00:00:00Z")
         let next = comp.notSkippingExecutionDate(reminderExecutionBasis: basis, reminderTimeZone: est)
         XCTAssertNotNil(next)
-        guard let next = next else {
+        guard let next else {
             return
         }
         let (d, h, m) = est.convert(day: 15, hour: 22, minute: 45, to: pst, referenceDate: next)

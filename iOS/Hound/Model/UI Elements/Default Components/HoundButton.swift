@@ -226,7 +226,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
     }
 
     private func updateBackgroundCircle() {
-        guard let backgroundCircleTintColor = backgroundCircleTintColor else {
+        guard let backgroundCircleTintColor else {
             // Remove background circle if tint is cleared
             backgroundCircleView?.removeFromSuperview()
             backgroundCircleView = nil
@@ -237,7 +237,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
         if backgroundCircleView == nil {
             let image = UIImageView(image: UIImage(systemName: "circle.fill"))
             image.isUserInteractionEnabled = false
-            if let imageView = imageView {
+            if let imageView {
                 insertSubview(image, belowSubview: imageView)
             }
             else {

@@ -149,7 +149,7 @@ final class DogsReminderTVC: HoundTableViewCell {
     // MARK: - Function
 
     func reloadNextAlarmLabel() {
-        guard let reminder = reminder else { return }
+        guard let reminder else { return }
 
         guard reminder.reminderIsEnabled == true, let executionDate = reminder.reminderExecutionDate else {
             nextAlarmLabel.isHidden = true

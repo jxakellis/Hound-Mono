@@ -102,7 +102,7 @@ final class HoundIntroductionVC: HoundViewController,
                         return
                     }
 
-                    if let createdDog = createdDog {
+                    if let createdDog {
                         self.dogManager.addDog(dog: createdDog)
                     }
 

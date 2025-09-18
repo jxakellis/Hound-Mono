@@ -152,13 +152,13 @@ class LogsSortVC: HoundScrollViewController,
     )
     
     @objc private func didTapApply(_: Any) {
-        guard let sort = sort else { return }
+        guard let sort else { return }
         delegate?.didUpdateLogsSort(logsSort: sort)
     }
     
     @objc private func didTapReset(_: Any) {
         sort?.reset()
-        if let sort = sort {
+        if let sort {
             delegate?.didUpdateLogsSort(logsSort: sort)
         }
     }
@@ -179,7 +179,7 @@ class LogsSortVC: HoundScrollViewController,
     private var initialSort: LogsSort?
     
     private var didUpdateInitialSort: Bool {
-        guard let sort = sort, let initialSort = initialSort else { return false }
+        guard let sort, let initialSort else { return false }
         return sort != initialSort
     }
     
@@ -227,7 +227,7 @@ class LogsSortVC: HoundScrollViewController,
     // MARK: - Functions
     
     private func updateDynamicUIElements() {
-        if let sort = sort {
+        if let sort {
             dateTypeLabel.text = sort.dateType.readableValue
             sortDirectionLabel.text = sort.sortDirection.readableValue
         }
@@ -240,7 +240,7 @@ class LogsSortVC: HoundScrollViewController,
     }
     
     func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
-        guard let sort = sort else { return }
+        guard let sort else { return }
         guard let type = identifier as? LogsSortDropDownTypes else { return }
         
         let rows: CGFloat = {
@@ -260,7 +260,7 @@ class LogsSortVC: HoundScrollViewController,
     // MARK: - Drop Down Data Source
     
     func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
-        guard let sort = sort else { return }
+        guard let sort else { return }
         guard let type = identifier as? LogsSortDropDownTypes else { return }
         switch type {
         case .dateType:
@@ -275,7 +275,7 @@ class LogsSortVC: HoundScrollViewController,
     }
     
     func numberOfRows(section _: Int, identifier: any HoundDropDownType) -> Int {
-        guard let sort = sort else {
+        guard let sort else {
             return 0
         }
         guard let type = identifier as? LogsSortDropDownTypes else { return 0 }
@@ -296,7 +296,7 @@ class LogsSortVC: HoundScrollViewController,
     }
     
     func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType) {
-        guard let sort = sort else { return }
+        guard let sort else { return }
         guard let type = identifier as? LogsSortDropDownTypes else { return }
         guard let dropDown = dropDownManager.dropDown(for: type) else { return }
         guard let cell = dropDown.dropDownTableView?.cellForRow(at: indexPath) as? HoundDropDownTVC else { return }
@@ -329,7 +329,7 @@ class LogsSortVC: HoundScrollViewController,
     }
     
     func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath? {
-        guard let sort = sort else { return nil }
+        guard let sort else { return nil }
         guard let type = identifier as? LogsSortDropDownTypes else { return nil }
         switch type {
         case .dateType:

@@ -65,7 +65,7 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
         button.applyStyle(.buttonCancel)
 
         let action = UIAction { [weak self] _ in
-            guard let self = self else {
+            guard let self else {
                 return
             }
             // Only allow if user is a family head

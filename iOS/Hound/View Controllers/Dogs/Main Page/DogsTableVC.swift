@@ -35,7 +35,7 @@ final class DogsTableVC: HoundTableViewController {
     // MARK: - UIScrollViewDelegate
     
     override func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        guard let referenceContentOffsetY = referenceContentOffsetY else { return }
+        guard let referenceContentOffsetY else { return }
         
         // Sometimes the default contentOffset.y isn't 0.0, in testing it was -47.0, so we want to adjust that value to 0.0
         let adjustedContentOffsetY = scrollView.contentOffset.y - referenceContentOffsetY
@@ -83,7 +83,7 @@ final class DogsTableVC: HoundTableViewController {
         if viewIsBeingViewed == true, loopTimer == nil {
             loopTimer = Timer(fireAt: Date(), interval: 1.0, target: self, selector: #selector(reloadVisibleCellsNextAlarmLabels), userInfo: nil, repeats: true)
             
-            if let loopTimer = loopTimer {
+            if let loopTimer {
                 RunLoop.main.add(loopTimer, forMode: .common)
             }
         }
@@ -116,7 +116,7 @@ final class DogsTableVC: HoundTableViewController {
         
         loopTimer = Timer(fireAt: Date(), interval: 1.0, target: self, selector: #selector(reloadVisibleCellsNextAlarmLabels), userInfo: nil, repeats: true)
         
-        if let loopTimer = loopTimer {
+        if let loopTimer {
             RunLoop.main.add(loopTimer, forMode: .common)
         }
     }
@@ -163,7 +163,7 @@ final class DogsTableVC: HoundTableViewController {
                 // end refresh first otherwise there will be a weird visual issue
                 self.tableView.refreshControl?.endRefreshing()
                 
-                guard responseStatus != .failureResponse, let fetchedDogManager = fetchedDogManager else {
+                guard responseStatus != .failureResponse, let fetchedDogManager else {
                     return
                 }
                 
@@ -206,7 +206,7 @@ final class DogsTableVC: HoundTableViewController {
         guard tableView.cellForRow(at: indexPath) is DogTVC else { return }
         
         DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
-            guard let self = self else { return }
+            guard let self else { return }
             guard MainTabBarController.isDisplayingTab(.reminders) else { return }
             guard self.viewIfLoaded?.window != nil else { return }
             guard self.dogManager.dogs.isEmpty == false else { return }
@@ -332,7 +332,7 @@ final class DogsTableVC: HoundTableViewController {
                     if numReminders > 1 && indexPath.row == numReminders {
                         // there is a reminder above its its the new bottom, so it needs its corners rounded
                         let aboveReminderCell = self.tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
-                        if let aboveReminderCell = aboveReminderCell {
+                        if let aboveReminderCell {
                             UIView.transition(
                                 with: aboveReminderCell.containerView,
                                 duration: Constant.Visual.Animation.showOrHideSingleElement,
@@ -360,7 +360,7 @@ final class DogsTableVC: HoundTableViewController {
             title: "Skip Once",
             style: .default
         ) { [weak self] _ in
-            guard let self = self else { return }
+            guard let self else { return }
             self.userSkippedReminderOnce(dogUUID: dog.dogUUID, reminder: reminder)
             PresentationManager.enqueueBanner(title: "Skipped \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName)) Once", subtitle: nil, style: .success)
         }
@@ -462,7 +462,7 @@ final class DogsTableVC: HoundTableViewController {
             self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
             self.tableView.reloadData()
             
-            guard let result = result else {
+            guard let result else {
                 self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                 self.tableView.reloadData()
                 return
@@ -509,7 +509,7 @@ final class DogsTableVC: HoundTableViewController {
                     if numReminders > 1, indexPath.row == numReminders {
                         // there is a reminder above its its the new bottom, so it needs its corners rounded
                         let aboveReminderCell = self.tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
-                        if let aboveReminderCell = aboveReminderCell {
+                        if let aboveReminderCell {
                             UIView.transition(
                                 with: aboveReminderCell.containerView,
                                 duration: Constant.Visual.Animation.showOrHideSingleElement,
@@ -581,7 +581,7 @@ final class DogsTableVC: HoundTableViewController {
             return nil
         }()
         
-        guard let dateOfLogToRemove = dateOfLogToRemove else {
+        guard let dateOfLogToRemove else {
             return nil
         }
         
@@ -750,7 +750,7 @@ final class DogsTableVC: HoundTableViewController {
                     if numReminders > 1 && indexPath.row == numReminders {
                         // there is a reminder above its its the new bottom, so it needs its corners rounded
                         let aboveReminderCell = tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
-                        if let aboveReminderCell = aboveReminderCell {
+                        if let aboveReminderCell {
                             UIView.transition(
                                 with: aboveReminderCell.containerView,
                                 duration: Constant.Visual.Animation.showOrHideSingleElement,
@@ -770,7 +770,7 @@ final class DogsTableVC: HoundTableViewController {
             removeConfirmation?.addAction(cancelAlertAction)
         }
         
-        if let removeConfirmation = removeConfirmation {
+        if let removeConfirmation {
             PresentationManager.enqueueViewController(removeConfirmation)
         }
     }

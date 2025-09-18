@@ -294,7 +294,7 @@ final class ReminderTimingManager: HoundManagerProtocol {
                 return
             }
 
-            guard let fetchedReminder = fetchedReminder else {
+            guard let fetchedReminder else {
                 // If the response was successful but no reminder was returned, that means the reminder was deleted. Therefore, update the dogManager to indicate as such.
                 self.delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: reminderTimer.dogUUID, reminderUUID: reminderTimer.reminder.reminderUUID)
                 return

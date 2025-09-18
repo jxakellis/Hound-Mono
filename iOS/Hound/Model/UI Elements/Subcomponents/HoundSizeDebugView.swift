@@ -160,7 +160,7 @@ final class HoundSizeDebugView: UIView {
     private func startCleanupLoop() {
         cleanupTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
             guard
-                let self = self,
+                let self,
                 let tv = self.targetView,
                 let vc = self.targetVC
             else {

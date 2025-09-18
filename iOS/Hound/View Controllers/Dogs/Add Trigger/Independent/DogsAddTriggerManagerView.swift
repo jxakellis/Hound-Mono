@@ -337,7 +337,7 @@ final class DogsAddTriggerManagerView: HoundView,
     }
     
     var didUpdateInitialValues: Bool {
-        guard let initialTrigger = initialTrigger else {
+        guard let initialTrigger else {
             // creating new trigger right now, so return true
             return true
         }
@@ -375,7 +375,7 @@ final class DogsAddTriggerManagerView: HoundView,
         trigger.triggerManualCondition = manuallyCreatedSwitch.isOn
         trigger.triggerAlarmCreatedCondition = createdByAlarmSwitch.isOn
         
-        guard let selectedReminderResult = selectedReminderResult else {
+        guard let selectedReminderResult else {
             if showErrorIfFailed {
                 HapticsManager.notification(.error)
                 reminderResultLabel.errorMessage = Constant.Error.TriggerError.reminderResultMissing
@@ -712,7 +712,7 @@ final class DogsAddTriggerManagerView: HoundView,
             reminderResultLabel.errorMessage = nil
             selectedReminderResult = availableReminderResults[indexPath.row]
             
-            if let selectedReminderResult = selectedReminderResult, ReminderActionType.find(reminderActionTypeId: selectedReminderResult.reminderActionTypeId).allowsCustom {
+            if let selectedReminderResult, ReminderActionType.find(reminderActionTypeId: selectedReminderResult.reminderActionTypeId).allowsCustom {
                 // If custom action is allowed, begin editing textField
                 reminderCustomActionNameTextField.text = selectedReminderResult.reminderCustomActionName
             }

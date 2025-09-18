@@ -105,7 +105,7 @@ final class DogsAddReminderMonthlyView: HoundView {
         currentTimeZone = timeZone
         timeOfDayDatePicker.timeZone = timeZone
 
-        if let components = components {
+        if let components {
             let calendar = Calendar.fromZone(currentTimeZone)
             var comps = calendar.dateComponents([.year, .month], from: Date())
             comps.day = components.zonedDay

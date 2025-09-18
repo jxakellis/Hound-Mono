@@ -439,7 +439,7 @@ final class LiveActivityManager: HoundManagerProtocol {
     }
 
     private func persist(data: LiveActivityData?, key: Constant.Key) {
-        guard let data = data else {
+        guard let data else {
             dependencies.userDefaults.removeObject(forKey: key.rawValue)
             return
         }

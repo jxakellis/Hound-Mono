@@ -70,7 +70,7 @@ class LimitExceededViewController: BluePawVC {
         }
 
         SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
-            guard let vc = vc else {
+            guard let vc else {
                 // Error message automatically handled
                 return
             }
@@ -84,7 +84,7 @@ class LimitExceededViewController: BluePawVC {
     }
     
     @objc private func didTapLeaveFamily(_: Any) {
-        guard let leaveFamilyAlertController = leaveFamilyAlertController else { return }
+        guard let leaveFamilyAlertController else { return }
         PresentationManager.enqueueViewController(leaveFamilyAlertController)
     }
     

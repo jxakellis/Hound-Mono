@@ -282,14 +282,14 @@ class LogsFilterVC: HoundScrollViewController,
     }
     
     @objc private func didChangeFromDate(_ sender: UIDatePicker) {
-        guard let filter = filter else { return }
+        guard let filter else { return }
         filter.setTimeRangeFromDate(sender.date)
         // timeRangeFromDate could have overwritten timeRangeToDate, so timeRangeToDate could have been rewritten
         timeRangeToDatePicker.setDate(filter.timeRangeToDate, animated: true)
     }
     
     @objc private func didChangeToDate(_ sender: UIDatePicker) {
-        guard let filter = filter else { return }
+        guard let filter else { return }
         filter.setTimeRangeToDate(sender.date)
         // timeRangeToDate could have overwritten timeRangeFromDate, so timeRangeFromDate could have been rewritten
         timeRangeFromDatePicker.setDate(filter.timeRangeFromDate, animated: true)
@@ -305,14 +305,14 @@ class LogsFilterVC: HoundScrollViewController,
     
     @objc private func didTapResetFilter(_: Any) {
         filter?.reset()
-        if let filter = filter {
+        if let filter {
             delegate?.didUpdateLogsFilter(logsFilter: filter)
         }
         dismiss(animated: true)
     }
     
     @objc private func didTapApplyFilter(_: Any) {
-        guard let filter = filter else { return }
+        guard let filter else { return }
         
         delegate?.didUpdateLogsFilter(logsFilter: filter)
         dismiss(animated: true)
@@ -326,7 +326,7 @@ class LogsFilterVC: HoundScrollViewController,
     private var initialFilter: LogsFilter?
     
     private var didUpdateInitialFilter: Bool {
-        guard let filter = filter, let initialFilter = initialFilter else { return false }
+        guard let filter, let initialFilter else { return false }
         return filter != initialFilter
     }
     
@@ -372,7 +372,7 @@ class LogsFilterVC: HoundScrollViewController,
     // MARK: - Functions
     
     private func updateTimeRangeField(animated _: Bool) {
-        guard let filter = filter else { return }
+        guard let filter else { return }
         timeRangeFieldLabel.text = filter.timeRangeField?.readableValue
         let isHidden = filter.timeRangeField == nil
         
@@ -409,7 +409,7 @@ class LogsFilterVC: HoundScrollViewController,
     }
     
     private func updateFilterDogText() {
-        if let filter = filter, filter.filteredDogsUUIDs.count >= 1 {
+        if let filter, filter.filteredDogsUUIDs.count >= 1 {
             filterDogsLabel.text = {
                 if filter.filteredDogsUUIDs.count == 1, let dogUUID = filter.filteredDogsUUIDs.first {
                     // The user only has one dog selected to filter by
@@ -431,7 +431,7 @@ class LogsFilterVC: HoundScrollViewController,
     }
     
     private func updateFilterLogActionsText() {
-        if let filter = filter, filter.filteredLogActionActionTypeIds.count >= 1 {
+        if let filter, filter.filteredLogActionActionTypeIds.count >= 1 {
             filterLogActionsSectionLabel.text = {
                 if filter.filteredLogActionActionTypeIds.count == 1, let logActionTypeId = filter.filteredLogActionActionTypeIds.first {
                     // The user only has one log action selected to filter by
@@ -453,7 +453,7 @@ class LogsFilterVC: HoundScrollViewController,
     }
     
     private func updateFilterFamilyMembersText() {
-        if let filter = filter, filter.filteredFamilyMemberUserIds.count >= 1 {
+        if let filter, filter.filteredFamilyMemberUserIds.count >= 1 {
             filterFamilyMembersLabel.text = {
                 if filter.filteredFamilyMemberUserIds.count == 1, let userId = filter.filteredFamilyMemberUserIds.first {
                     // The user only has one family member selected to filter by
@@ -509,7 +509,7 @@ class LogsFilterVC: HoundScrollViewController,
     // MARK: - Drop Down Data Source
     
     func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
-        guard let filter = filter else { return }
+        guard let filter else { return }
         guard let type = identifier as? LogsFilterDropDownTypes else { return }
         switch type {
         case .filterTimeRange:
@@ -532,7 +532,7 @@ class LogsFilterVC: HoundScrollViewController,
     }
     
     func numberOfRows(section _: Int, identifier: any HoundDropDownType) -> Int {
-        guard let filter = filter else {
+        guard let filter else {
             return 0
         }
         guard let type = identifier as? LogsFilterDropDownTypes else { return 0 }
@@ -557,7 +557,7 @@ class LogsFilterVC: HoundScrollViewController,
     }
     
     func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType) {
-        guard let filter = filter else { return }
+        guard let filter else { return }
         guard let type = identifier as? LogsFilterDropDownTypes else { return }
         guard let dropDown = dropDownManager.dropDown(for: type) else { return }
         guard let cell = dropDown.dropDownTableView?.cellForRow(at: indexPath) as? HoundDropDownTVC else { return }
@@ -634,7 +634,7 @@ class LogsFilterVC: HoundScrollViewController,
     }
     
     func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath? {
-        guard let filter = filter else { return nil }
+        guard let filter else { return nil }
         guard let type = identifier as? LogsFilterDropDownTypes else { return nil }
         switch type {
         case .filterTimeRange:

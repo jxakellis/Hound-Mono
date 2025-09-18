@@ -251,7 +251,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     }
 
     func setDogIcon(_ image: UIImage?) {
-        if let image = image {
+        if let image {
             dogIconButton.setTitle(nil, for: .normal)
             dogIconButton.setImage(image, for: .normal)
         }

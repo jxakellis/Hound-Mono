@@ -116,7 +116,7 @@ final class DogsAddContactVC: HoundScrollViewController {
             HoundLogger.general.error("DogsAddContactVC.didTouchUpInsideSaveContact: dogUUID must be set when persisting changes to server")
         }
 
-        guard shouldPersistChangesToServer, let dogUUID = dogUUID else {
+        guard shouldPersistChangesToServer, let dogUUID else {
             if contactToUpdate == nil {
                 delegate?.didAddContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contact: contact)
             }
@@ -132,7 +132,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         saveButton.isLoading = true
 
         let completion: ([DogContact], ResponseStatusType, HoundError?) -> Void = { [weak self] contacts, status, _ in
-            guard let self = self, let createdOrUpdated = contacts.first else { return }
+            guard let self, let createdOrUpdated = contacts.first else { return }
             self.view.isUserInteractionEnabled = true
             self.saveButton.isLoading = false
             guard status != .failureResponse else { return }
@@ -155,13 +155,13 @@ final class DogsAddContactVC: HoundScrollViewController {
     }
     
     @objc private func didTouchUpInsideRemoveContact(_: Any) {
-        guard let contactToUpdate = contactToUpdate else { return }
+        guard let contactToUpdate else { return }
         
         if shouldPersistChangesToServer, dogUUID == nil {
             HoundLogger.general.error("DogsAddContactVC.didTouchUpInsideRemoveContact: dogUUID must be set when persisting changes to server")
         }
 
-        guard shouldPersistChangesToServer, let dogUUID = dogUUID else {
+        guard shouldPersistChangesToServer, let dogUUID else {
             delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contactUUID: contactToUpdate.contactUUID)
             HapticsManager.notification(.warning)
             dismiss(animated: true)
@@ -172,7 +172,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         saveButton.isLoading = true
 
         DogContactRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, contactUUIDs: [contactToUpdate.contactUUID]) { [weak self] status, _ in
-            guard let self = self else { return }
+            guard let self else { return }
             self.view.isUserInteractionEnabled = true
             self.saveButton.isLoading = false
             guard status != .failureResponse else { return }

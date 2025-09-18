@@ -265,7 +265,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
     }
     
     func constructContact() -> DogContact? {
-        guard let contactType = contactType, validateFields() else { return nil }
+        guard let contactType, validateFields() else { return nil }
         let contact = contactToUpdate ?? DogContact()
         contact.contactTypeId = contactType.contactTypeId
 

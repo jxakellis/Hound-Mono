@@ -354,7 +354,7 @@ final class DogsAddReminderManagerView: HoundView,
     }
     
     var selectedReminderActionIndexPath: IndexPath? {
-        guard let selectedReminderAction = selectedReminderAction else { return nil }
+        guard let selectedReminderAction else { return nil }
         let mapped = availableReminderActions.enumerated().map { index, element -> (ReminderActionType, String?, Int) in
             return (element.0, element.1, index)
         }
@@ -418,7 +418,7 @@ final class DogsAddReminderManagerView: HoundView,
         didSet {
             timeZoneLabel.text = selectedTimeZone?.displayName()
             
-            if let selectedTimeZone = selectedTimeZone, selectedTimeZone.identifier != UserConfiguration.timeZone.identifier {
+            if let selectedTimeZone, selectedTimeZone.identifier != UserConfiguration.timeZone.identifier {
                 let timeDiff = selectedTimeZone.secondsFromGMT() - UserConfiguration.timeZone.secondsFromGMT()
                 var text = "Your device's time zone is \(UserConfiguration.timeZone.displayName())"
                 if timeDiff != 0 {
@@ -434,7 +434,7 @@ final class DogsAddReminderManagerView: HoundView,
     }
     
     func constructReminder(showErrorIfFailed: Bool) -> Reminder? {
-        guard let selectedReminderAction = selectedReminderAction else {
+        guard let selectedReminderAction else {
             if showErrorIfFailed {
                 HapticsManager.notification(.error)
                 reminderActionLabel.errorMessage = Constant.Error.ReminderError.reminderActionMissing
@@ -457,7 +457,7 @@ final class DogsAddReminderManagerView: HoundView,
         
         switch selectedReminderType {
         case .oneTime, .weekly, .monthly:
-            guard let selectedTimeZone = selectedTimeZone else {
+            guard let selectedTimeZone else {
                 if showErrorIfFailed {
                     HapticsManager.notification(.error)
                     timeZoneLabel.errorMessage = Constant.Error.ReminderError.reminderTimeZoneMissing
@@ -496,7 +496,7 @@ final class DogsAddReminderManagerView: HoundView,
         }
         
         // Check if we are updating a reminder
-        guard let reminderToUpdate = reminderToUpdate else {
+        guard let reminderToUpdate else {
             // Not updating an existing reminder, therefore created a reminder and prepare it for use
             reminder.resetForNextAlarm()
             return reminder
@@ -529,7 +529,7 @@ final class DogsAddReminderManagerView: HoundView,
     }
     
     var didUpdateInitialValues: Bool {
-        guard let initialReminder = initialReminder else {
+        guard let initialReminder else {
             // creating new reminder right now, so return true
             return true
         }
@@ -781,7 +781,7 @@ final class DogsAddReminderManagerView: HoundView,
         switch identifier {
         case .reminderAction:
             let option = availableReminderActions[indexPath.row]
-            if let selectedReminderActionIndexPath = selectedReminderActionIndexPath {
+            if let selectedReminderActionIndexPath {
                 cell.setCustomSelected(selectedReminderActionIndexPath == indexPath, animated: false)
             }
             else {
@@ -890,7 +890,7 @@ final class DogsAddReminderManagerView: HoundView,
                 return
             }
             
-            if let selectedTimeZone = selectedTimeZone,
+            if let selectedTimeZone,
                let previouslySelectedIndexPath = availableTimeZones.firstIndex(of: selectedTimeZone),
                let previousSelectedCell = dropDown.dropDownTableView?.cellForRow(at: IndexPath(row: previouslySelectedIndexPath, section: 0)) as? HoundDropDownTVC {
                 previousSelectedCell.setCustomSelected(false, animated: true)

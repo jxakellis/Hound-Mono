@@ -111,7 +111,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
     }()
 
     @objc private func didTapSubmit(_: Any) {
-        guard let indexOfUserStarRating = indexOfUserStarRating else { return }
+        guard let indexOfUserStarRating else { return }
 
         let numStars = (indexOfUserStarRating + 1)
 
@@ -167,7 +167,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
             let oldValue = storedIndexOfUserStarRating
             storedIndexOfUserStarRating = newValue
 
-            guard let indexOfUserStarRating = indexOfUserStarRating, oldValue != indexOfUserStarRating else {
+            guard let indexOfUserStarRating, oldValue != indexOfUserStarRating else {
                 // The rating is being set to nil or the new rating is the same as the old rating, so clear all of the stars and the rating
                 storedIndexOfUserStarRating = nil
 

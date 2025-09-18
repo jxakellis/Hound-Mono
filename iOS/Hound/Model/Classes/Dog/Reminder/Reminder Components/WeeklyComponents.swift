@@ -108,7 +108,7 @@ final class WeeklyComponents: NSObject, NSCoding, NSCopying {
         aCoder.encodeRigid(zonedSaturday, forKey: Constant.Key.weeklyZonedSaturday.rawValue)
         aCoder.encodeRigid(zonedHour, forKey: Constant.Key.weeklyZonedHour.rawValue)
         aCoder.encodeRigid(zonedMinute, forKey: Constant.Key.weeklyZonedMinute.rawValue)
-        if let skippedDate = skippedDate {
+        if let skippedDate {
             aCoder.encodeRigid(skippedDate, forKey: Constant.Key.weeklySkippedDate.rawValue)
         }
     }

@@ -161,7 +161,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
 
     /// Produces a logNumberOfLogUnits that is more readable to the user. We accomplish this by rounding the double to two decimal places. Additionally, the decimal separator is varied based on locale (e.g. period in U.S.)
     static func readableRoundedNumUnits(logNumberOfLogUnits: Double?) -> String? {
-        guard let logNumberOfLogUnits = logNumberOfLogUnits,
+        guard let logNumberOfLogUnits,
               logNumberOfLogUnits == 0.0 ||
               logNumberOfLogUnits >= DisplayConstant.minimumDisplayableLogUnits else {
             // Values between zero and the minimum display threshold are too small to show
@@ -178,7 +178,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
     }
 
     static func convertStringToDouble(logNumberOfLogUnits: String?) -> Double? {
-        guard let logNumberOfLogUnits = logNumberOfLogUnits else {
+        guard let logNumberOfLogUnits else {
             return nil
         }
 
@@ -216,8 +216,8 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         let pluralReadableValueNoNumUnits = convertedLogUnit.pluralReadableValueNoNumUnits(logNumberOfLogUnits: convertedLogNumberOfLogUnits)
         let readableNumUnits = LogUnitType.readableRoundedNumUnits(logNumberOfLogUnits: convertedLogNumberOfLogUnits)
 
-        guard let pluralReadableValueNoNumUnits = pluralReadableValueNoNumUnits,
-              let readableNumUnits = readableNumUnits else {
+        guard let pluralReadableValueNoNumUnits,
+              let readableNumUnits else {
             // If we reach this point readableNumUnits was below the display threshold
             return nil
         }

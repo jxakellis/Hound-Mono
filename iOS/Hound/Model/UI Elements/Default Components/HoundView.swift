@@ -71,7 +71,7 @@ class HoundView: UIView, HoundUIProtocol, HoundUIKitProtocol, HoundDynamicBorder
 
     var shadowColor: UIColor? {
         didSet {
-            if let shadowColor = shadowColor {
+            if let shadowColor {
                 layer.shadowColor = shadowColor.cgColor
             }
         }
@@ -79,7 +79,7 @@ class HoundView: UIView, HoundUIProtocol, HoundUIKitProtocol, HoundDynamicBorder
 
     var shadowOffset: CGSize? {
         didSet {
-            if let shadowOffset = shadowOffset {
+            if let shadowOffset {
                 layer.shadowOffset = shadowOffset
             }
         }
@@ -87,7 +87,7 @@ class HoundView: UIView, HoundUIProtocol, HoundUIKitProtocol, HoundDynamicBorder
 
     var shadowRadius: CGFloat? {
         didSet {
-            if let shadowRadius = shadowRadius {
+            if let shadowRadius {
                 layer.shadowRadius = shadowRadius
             }
         }
@@ -95,7 +95,7 @@ class HoundView: UIView, HoundUIProtocol, HoundUIKitProtocol, HoundDynamicBorder
 
     var shadowOpacity: Float? {
         didSet {
-            if let shadowOpacity = shadowOpacity {
+            if let shadowOpacity {
                 layer.shadowOpacity = shadowOpacity
             }
         }
@@ -153,7 +153,7 @@ class HoundView: UIView, HoundUIProtocol, HoundUIKitProtocol, HoundDynamicBorder
 
         // UI has changed its appearance to dark/light mode
         if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
-            if let shadowColor = shadowColor {
+            if let shadowColor {
                 layer.shadowColor = shadowColor.cgColor
             }
         }

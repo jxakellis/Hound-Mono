@@ -61,7 +61,7 @@ extension UIView {
             objc_setAssociatedObject(self, &houndErrorLabelKey, newLabel, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             label = newLabel
 
-            if let superview = superview {
+            if let superview {
                 superview.addSubview(newLabel)
                 NSLayoutConstraint.activate([
                     newLabel.topAnchor.constraint(equalTo: bottomAnchor),

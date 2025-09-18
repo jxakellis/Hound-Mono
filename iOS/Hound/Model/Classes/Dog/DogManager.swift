@@ -65,7 +65,7 @@ final class DogManager: NSObject, NSCoding, NSCopying {
             let dogUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.dogUUID.rawValue].decodeAsString())
             let dogIsDeleted: Bool? = fromBody[Constant.Key.dogIsDeleted.rawValue]?.decodeAsBool()
 
-            guard dogId != nil, let dogUUID = dogUUID, let dogIsDeleted = dogIsDeleted else {
+            guard dogId != nil, let dogUUID, let dogIsDeleted else {
                 // couldn't construct essential components to intrepret dog
                 continue
             }

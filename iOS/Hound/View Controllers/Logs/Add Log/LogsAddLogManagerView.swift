@@ -425,7 +425,7 @@ final class LogsAddLogManagerView: HoundView,
         let view = LogsLiveActivityView()
         view.isHidden = true
         view.onStop = { [weak self] in
-            guard let self = self else { return }
+            guard let self else { return }
             self.delegate?.prepareForLiveActivityStop()
             self.persistLiveActivityData()
             _ = LiveActivityManager.shared.stop()
@@ -647,7 +647,7 @@ final class LogsAddLogManagerView: HoundView,
             return
         }
         let startLiveActivity = { [weak self] in
-            guard let self = self else { return }
+            guard let self else { return }
             self.beginLiveActivity(for: action)
         }
 
@@ -814,7 +814,7 @@ final class LogsAddLogManagerView: HoundView,
             return nil
         }
         
-        if let logCreatedFromReminder = logCreatedFromReminder {
+        if let logCreatedFromReminder {
             // important to track this for dog triggers
             log.logCreatedByReminderUUID = logCreatedFromReminder
         }
@@ -827,7 +827,7 @@ final class LogsAddLogManagerView: HoundView,
             return nil
         }
         
-        guard let selectedLogAction = selectedLogAction else {
+        guard let selectedLogAction else {
             if showErrorIfFailed {
                 if !logActionLabel.isHiddenInStackHierarchy() {
                     HapticsManager.notification(.error)
@@ -838,7 +838,7 @@ final class LogsAddLogManagerView: HoundView,
         }
         log.setLogActionType(selectedLogAction.logActionTypeId)
         log.setLogCustomActionName(logCustomActionNameTextField.text)
-        guard let selectedLogStartDate = selectedLogStartDate else {
+        guard let selectedLogStartDate else {
             if showErrorIfFailed {
                 if !logStartDateLabel.isHiddenInStackHierarchy() {
                     logStartDateLabel.errorMessage = Constant.Error.LogError.logStartDateMissing
@@ -851,7 +851,7 @@ final class LogsAddLogManagerView: HoundView,
             return nil
         }
         
-        if let selectedLogEndDate = selectedLogEndDate, selectedLogEndDate < selectedLogStartDate {
+        if let selectedLogEndDate, selectedLogEndDate < selectedLogStartDate {
             if showErrorIfFailed {
                 if !logStartDateLabel.isHiddenInStackHierarchy() {
                     logStartDateLabel.errorMessage = Constant.Error.LogError.logStartTooLate
@@ -876,7 +876,7 @@ final class LogsAddLogManagerView: HoundView,
             let rawLogUnitString = logNumberOfLogUnitsTextField.text
             let converted = LogUnitType.convertStringToDouble(logNumberOfLogUnits: rawLogUnitString)
             if selectedLogUnitType != nil {
-                if let converted = converted {
+                if let converted {
                     return converted
                 }
                 if rawLogUnitString?.isEmpty ?? true {
@@ -909,7 +909,7 @@ final class LogsAddLogManagerView: HoundView,
     }
     
     var didUpdateInitialValues: Bool {
-        guard let initialLog = initialLog else {
+        guard let initialLog else {
             // creating new log right now, so return true
             return true
         }
@@ -1118,7 +1118,7 @@ final class LogsAddLogManagerView: HoundView,
             hasRegisteredLiveActivityStopObserver = true
         }
 
-        if let dogUUIDToUpdate = dogUUIDToUpdate {
+        if let dogUUIDToUpdate {
             selectedDogUUIDs = [dogUUIDToUpdate]
             initialDogUUIDs = [dogUUIDToUpdate]
             // parent dog is set once log is created
@@ -1146,7 +1146,7 @@ final class LogsAddLogManagerView: HoundView,
 
         familyMemberLabel.text = FamilyInformation.findFamilyMember(userId: logToUpdate?.logCreatedBy)?.displayFullName
         familyMemberDescriptionLabel.text = {
-            guard let logToUpdate = logToUpdate else {
+            guard let logToUpdate else {
                 return ""
             }
 
@@ -1157,10 +1157,10 @@ final class LogsAddLogManagerView: HoundView,
 
             if modifiedDate != nil || modifiedBy != nil {
                 text += ". Last Modified"
-                if let modifiedDate = modifiedDate {
+                if let modifiedDate {
                     text += " \(formatDateRelativeToNow(modifiedDate, addExtraAtForToday: true))"
                 }
-                if let modifiedBy = modifiedBy {
+                if let modifiedBy {
                     text += " by \(modifiedBy)"
                 }
             }
@@ -1479,7 +1479,7 @@ final class LogsAddLogManagerView: HoundView,
         guard liveActivityStartButton.isHiddenInStackHierarchy() == false else { return }
 
         DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
+            guard let self else { return }
             guard self.window != nil else { return }
             guard self.familyHasAtLeastOneLog else { return }
             guard self.logToUpdate == nil else { return }

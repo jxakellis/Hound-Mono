@@ -130,7 +130,7 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
 
     /// Attempts to set the attributedText for totalPriceLabel and monthlyPriceLabel given the current product, productFullPrice, and isCustomSelected
     private func setupPriceLabels() {
-        guard let product = product, let monthlySubscriptionPrice = product.monthlySubscriptionPrice, let unit = product.subscriptionPeriod?.unit, let numberOfUnits = product.subscriptionPeriod?.numberOfUnits else {
+        guard let product, let monthlySubscriptionPrice = product.monthlySubscriptionPrice, let unit = product.subscriptionPeriod?.unit, let numberOfUnits = product.subscriptionPeriod?.numberOfUnits else {
             totalPriceLabel.text = Constant.Visual.Text.unknownText
             monthlyPriceLabel.text = Constant.Visual.Text.unknownText
             return
@@ -203,7 +203,7 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
 
             // "1 month - $19.99 " -> "1 months - $19.99" (NO-OP)
             // "6 months - $59.99 " -> "6 months - $59.99 $119.99"
-            if let fullPriceText = fullPriceText {
+            if let fullPriceText {
                 // We need a space between the original text and the new text
                 message.append(
                     NSAttributedString(string: " ")

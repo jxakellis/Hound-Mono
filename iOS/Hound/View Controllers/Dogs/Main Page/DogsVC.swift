@@ -29,7 +29,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     
     func didAddReminder(sender: Sender, dogUUID: UUID?, reminder: Reminder) {
         // dogUUID must be defined, as we are either adding a reminder to some existing dog or creating a reminder for an existing dog. Only DogsAddDogVC can use dogsAddReminderViewController without a dogUUID
-        guard let dogUUID = dogUUID else { return }
+        guard let dogUUID else { return }
         
         // Since our reminder was already created by the server, we don't need to worry about placeholderIds. Simply add the reminder and DogReminderManager handles it
         dogManager.findDog(dogUUID: dogUUID)?.reminderManager.addReminder(reminder: reminder)
@@ -38,7 +38,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     
     func didUpdateReminder(sender: Sender, dogUUID: UUID?, reminder: Reminder) {
         // dogUUID must be defined, as we are either adding a reminder to some existing dog or creating a reminder for an existing dog. Only DogsAddDogVC can use dogsAddReminderViewController without a dogUUID
-        guard let dogUUID = dogUUID else { return }
+        guard let dogUUID else { return }
         
         // Since our reminder was already created by the server, we don't need to worry about placeholderIds. Simply add the reminder and DogReminderManager handles it
         dogManager.findDog(dogUUID: dogUUID)?.reminderManager.addReminder(reminder: reminder)
@@ -47,7 +47,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     
     func didRemoveReminder(sender: Sender, dogUUID: UUID?, reminderUUID: UUID) {
         // dogUUID must be defined, as we are either adding a reminder to some existing dog or creating a reminder for an existing dog. Only DogsAddDogVC can use dogsAddReminderViewController without a dogUUID
-        guard let dogUUID = dogUUID else { return }
+        guard let dogUUID else { return }
         
         dogManager.findDog(dogUUID: dogUUID)?.reminderManager.removeReminder(reminderUUID: reminderUUID)
         setDogManager(sender: sender, dogManager: dogManager)
@@ -57,7 +57,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     
     func didAddTrigger(sender: Sender, dogUUID: UUID?, trigger: Trigger) {
         // dogUUID must be defined, as we are either adding a trigger to some existing dog or creating a trigger for an existing dog. Only DogsAddDogVC can use dogsAddTriggerViewController without a dogUUID
-        guard let dogUUID = dogUUID else { return }
+        guard let dogUUID else { return }
         
         // Since our reminder was already created by the server, we don't need to worry about placeholderIds. Simply add the reminder and DogReminderManager handles it
         dogManager.findDog(dogUUID: dogUUID)?.triggerManager.addTrigger(trigger: trigger)
@@ -66,7 +66,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     
     func didUpdateTrigger(sender: Sender, dogUUID: UUID?, trigger: Trigger) {
         // dogUUID must be defined, as we are either adding a trigger to some existing dog or creating a trigger for an existing dog. Only DogsAddDogVC can use dogsAddTriggerViewController without a dogUUID
-        guard let dogUUID = dogUUID else { return }
+        guard let dogUUID else { return }
         
         // Since our reminder was already created by the server, we don't need to worry about placeholderIds. Simply add the reminder and DogReminderManager handles it
         dogManager.findDog(dogUUID: dogUUID)?.triggerManager.addTrigger(trigger: trigger)
@@ -75,7 +75,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     
     func didRemoveTrigger(sender: Sender, dogUUID: UUID?, triggerUUID: UUID) {
         // dogUUID must be defined, as we are either adding a trigger to some existing dog or creating a trigger for an existing dog. Only DogsAddDogVC can use dogsAddTriggerViewController without a dogUUID
-        guard let dogUUID = dogUUID else { return }
+        guard let dogUUID else { return }
         
         dogManager.findDog(dogUUID: dogUUID)?.triggerManager.removeTrigger(triggerUUID: triggerUUID)
         setDogManager(sender: sender, dogManager: dogManager)
@@ -85,7 +85,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     
     /// If a dog in DogsTableVC or Add Dog were tapped, invokes this function. Opens up the same page but changes between creating new and editing existing mode.
     func shouldOpenDogMenu(dogUUID: UUID?) {
-        guard let dogUUID = dogUUID, let dog = dogManager.findDog(dogUUID: dogUUID) else {
+        guard let dogUUID, let dog = dogManager.findDog(dogUUID: dogUUID) else {
             let vc = DogsAddDogVC()
             vc.setup(delegate: self, dogManager: dogManager, dogToUpdate: nil)
             dogsAddDogViewController = vc
@@ -101,7 +101,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
                     return
                 }
                 
-                guard let fetchedDog = fetchedDog else {
+                guard let fetchedDog else {
                     // If the response was successful but no dog was returned, that means the dog was deleted. Therefore, update the dogManager to indicate as such.
                     self.dogManager.removeDog(dogUUID: dogUUID)
                     self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
@@ -118,7 +118,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     
     /// If a reminder in DogsTableVC or Add Reminder were tapped, invokes this function. Opens up the same page but changes between creating new and editing existing mode.
     func shouldOpenReminderMenu(dogUUID: UUID, reminder reminderToGet: Reminder?) {
-        guard let reminderToGet = reminderToGet else {
+        guard let reminderToGet else {
             let vc = DogsAddReminderVC()
             vc.setup(delegate: self, reminderToUpdateDogUUID: dogUUID, reminderToUpdate: nil)
             dogsAddReminderViewController = vc
@@ -133,7 +133,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
                 guard responseStatus != .failureResponse else {
                     return
                 }
-                guard let fetchedReminder = fetchedReminder else {
+                guard let fetchedReminder else {
                     // If the response was successful but no reminder was returned, that means the reminder was deleted. Therefore, update the dogManager to indicate as such.
                     let dogReminders = self.dogManager.findDog(dogUUID: dogUUID)?.reminderManager
                     dogReminders?.removeReminder(reminderUUID: reminderToGet.reminderUUID)
@@ -156,7 +156,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     
     /// If a trigger in DogsTableVC or Add Trigger were tapped, invokes this function. Opens up the same page but changes between creating new and editing existing mode.
     func shouldOpenTriggerMenu(dog: Dog, trigger triggerToGet: Trigger?) {
-        guard let triggerToGet = triggerToGet else {
+        guard let triggerToGet else {
             // creating new
             // no need to query as nothing in server since creating
             let vc = DogsAddTriggerVC()
@@ -175,7 +175,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
                     return
                 }
                 
-                guard let fetchedTrigger = fetchedTrigger else {
+                guard let fetchedTrigger else {
                     // If the response was successful but no reminder was returned, that means the trigger was deleted. Therefore, update the dogManager to indicate as such.
                     let dogTriggers = self.dogManager.findDog(dogUUID: dog.dogUUID)?.triggerManager
                     dogTriggers?.removeTrigger(triggerUUID: triggerToGet.triggerUUID)
@@ -482,7 +482,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     private func showAddDogInfoBubbleIfNeeded() {
         guard dogManager.dogs.isEmpty else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
-            guard let self = self else { return }
+            guard let self else { return }
             guard MainTabBarController.isDisplayingTab(.reminders) else { return }
             guard self.viewIfLoaded?.window != nil else { return }
             guard self.dogManager.dogs.isEmpty else { return }
@@ -565,7 +565,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
             options: .curveEaseInOut,
             animations: { [weak self] in
-                guard let self = self else { return }
+                guard let self else { return }
                 self.createNewMenuButton.transform = CGAffineTransform(rotationAngle: -.pi / 4)
                 self.createNewMenuButton.tintColor = UIColor.systemRed
 
@@ -590,7 +590,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
             options: .curveEaseInOut,
             animations: { [weak self] in
-                guard let self = self else { return }
+                guard let self else { return }
                 self.createNewMenuButton.transform = .identity
                 self.createNewMenuButton.tintColor = UIColor.systemBlue
 

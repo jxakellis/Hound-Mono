@@ -157,7 +157,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
                     bannerTitle = alertDict["title"].decodeAsString()
                     bannerSubtitle = alertDict["body"].decodeAsString()
                 }
-                if let bannerTitle = bannerTitle, bannerTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
+                if let bannerTitle, bannerTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
                     PresentationManager.enqueueBanner(
                         title: bannerTitle,
                         subtitle: bannerSubtitle,

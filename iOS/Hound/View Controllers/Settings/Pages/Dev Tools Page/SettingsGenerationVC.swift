@@ -74,7 +74,7 @@ final class SettingsGenerationVC: HoundScrollViewController {
         }
         
         let generateAction = HoundAlertController.Action(title: "Generate", style: .default) { [weak self] _ in
-            guard let self = self,
+            guard let self,
                   let text = numberTextField?.text,
                   let numberOfLogs = Int(text),
                   numberOfLogs > 0 else { return }

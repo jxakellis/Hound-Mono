@@ -42,7 +42,7 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
     // MARK: - UITableViewDelegate & UITableViewDataSource
     
     func numberOfSections(in _: UITableView) -> Int {
-        guard let identifier = identifier else {
+        guard let identifier else {
             return 0
         }
         
@@ -50,7 +50,7 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
     }
     
     func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
-        guard let identifier = identifier else {
+        guard let identifier else {
             return 0
         }
         
@@ -58,7 +58,7 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
     }
     
     func tableView(_: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        guard let identifier = identifier else {
+        guard let identifier else {
             return HoundDropDownTVC()
         }
         
@@ -70,7 +70,7 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
     }
     
     func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
-        guard let identifier = identifier else {
+        guard let identifier else {
             return
         }
         
@@ -81,7 +81,7 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
     
     // Converts `indexPath` into the index path expected by the data source when the dropdown is displayed in `.up` direction.
     //    private func translatedIndexPath(_ indexPath: IndexPath) -> IndexPath {
-    //        guard direction == .up, let identifier = identifier else { return indexPath }
+    //        guard direction == .up, let identifier else { return indexPath }
     //        let totalRows = dropDownDataSource?.numberOfRows(section: indexPath.section, identifier: identifier) ?? 0
     //        let newRow = max(totalRows - 1 - indexPath.row, 0)
     //        return IndexPath(row: newRow, section: indexPath.section)
@@ -162,7 +162,7 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
     
     /// Shows Drop Down Menu, hides it if already present. The height of the dropdown shown will be equal to the rowHeight of the individual dropdown cells multiplied by the numberOfRowsToShow
     func showDropDown(numberOfRowsToShow numberOfRows: CGFloat, animated: Bool, direction: HoundDropDownDirection? = nil) {
-        guard let identifier = identifier else {
+        guard let identifier else {
             return
         }
         
@@ -171,7 +171,7 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
             return
         }
         
-        guard let dropDownTableView = dropDownTableView, let viewPositionReference = viewPositionReference else { return }
+        guard let dropDownTableView, let viewPositionReference else { return }
         
         self.direction = direction ?? self.direction
         
@@ -246,7 +246,7 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
             options: [.curveEaseInOut, .beginFromCurrentState],
             animations: { [weak self] in
-                guard let self = self else { return }
+                guard let self else { return }
 
                 if self.direction == .down {
                     self.frame.size = CGSize(width: self.dropDownViewWidth, height: height)
@@ -273,7 +273,7 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
         isDown = false
         
         let originY: CGFloat
-        if let viewPositionReference = viewPositionReference {
+        if let viewPositionReference {
             if direction == .down {
                 originY = viewPositionReference.maxY + dropDownViewOffset
             }
@@ -293,7 +293,7 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
             options: [.curveEaseInOut, .beginFromCurrentState],
             animations: { [weak self] in
-                guard let self = self else { return }
+                guard let self else { return }
 
                 if self.direction == .up {
                     self.frame.origin.y = originY

@@ -73,7 +73,7 @@ final class SettingsSubscriptionCancelReasonVC: HoundScrollViewController, UITab
         button.isEnabled = false
 
         let continueAction = UIAction { [weak self] _ in
-            guard let self = self else { return }
+            guard let self else { return }
 
             let vc = SettingsSubscriptionCancelSuggestionsVC()
             self.settingsSubscriptionCancelSuggestionsViewController = vc
@@ -167,7 +167,7 @@ final class SettingsSubscriptionCancelReasonVC: HoundScrollViewController, UITab
         guard let selectedCell = tableView.cellForRow(at: indexPath) as? SettingsSubscriptionCancelReasonTVC else { return }
 
         // Check if lastSelectedCell and selectedCells are actually different cells
-        if let lastSelectedCell = lastSelectedCell, lastSelectedCell != selectedCell {
+        if let lastSelectedCell, lastSelectedCell != selectedCell {
             // If they are different cells, then that must mean a new cell is being selected to transition into the selected state. Unselect the old cell and select the new one
             lastSelectedCell.setCustomSelected(false, animated: true)
             selectedCell.setCustomSelected(true, animated: true)

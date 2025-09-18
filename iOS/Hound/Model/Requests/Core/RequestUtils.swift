@@ -305,7 +305,7 @@ enum RequestUtils {
         isRetry: Bool,
         completion: @escaping (ResponseResult<T>) -> Void
     ) {
-        guard error == nil, let resp = resp, let data = data else {
+        guard error == nil, let resp, let data else {
             let houndError = defaultNoResponseError(forHTTPMethod: request.httpMethod)
             HoundLogger.apiResponse.warning(
                 "No \(request.httpMethod ?? Constant.Visual.Text.unknownText) Response for \(request.url?.description ?? Constant.Visual.Text.unknownText)\nData Task Error: \(error?.localizedDescription ?? Constant.Visual.Text.unknownText)"
@@ -335,7 +335,7 @@ enum RequestUtils {
                 let serverError = codeStr.flatMap { Constant.Error.error(errorCode: $0, requestId: requestId) }
                 let authError = AuthManager.AuthFailureResult.from(houndError: serverError)
                 
-                if let authError = authError {
+                if let authError {
                     switch authError {
                     case .tokenExpired, .invalidSession:
                         AuthManager.reauthenticate { authResult in

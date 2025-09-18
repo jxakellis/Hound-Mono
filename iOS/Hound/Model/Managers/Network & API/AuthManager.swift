@@ -118,7 +118,7 @@ enum AuthManager: UserDefaultPersistable {
             HoundLogger.general.error("AuthManager.persist: signInMethod is nil, cannot persist to UserDefaults")
         }
         
-        if let idToken = idToken {
+        if let idToken {
             if keychain.set(idToken, forKey: Constant.Key.idToken.rawValue) == false {
                 HoundLogger.general.error("AuthManager.persist: Failed to set idToken in keychain")
             }
@@ -127,7 +127,7 @@ enum AuthManager: UserDefaultPersistable {
             HoundLogger.general.error("AuthManager.persist: idToken is nil, cannot persist to keychain")
         }
         
-        if let accessToken = accessToken {
+        if let accessToken {
             if keychain.set(accessToken, forKey: Constant.Key.accessToken.rawValue) == false {
                 HoundLogger.general.error("AuthManager.persist: Failed to set accessToken in keychain")
             }
@@ -136,7 +136,7 @@ enum AuthManager: UserDefaultPersistable {
             HoundLogger.general.error("AuthManager.persist: accessToken is nil, cannot persist to keychain")
         }
         
-        if let refreshToken = refreshToken {
+        if let refreshToken {
             if keychain.set(refreshToken, forKey: Constant.Key.refreshToken.rawValue) == false {
                 HoundLogger.general.error("AuthManager.persist: Failed to set refreshToken in keychain")
             }
@@ -145,7 +145,7 @@ enum AuthManager: UserDefaultPersistable {
             HoundLogger.general.error("AuthManager.persist: refreshToken is nil, cannot persist to keychain")
         }
         
-        if let accessTokenExpiration = accessTokenExpiration {
+        if let accessTokenExpiration {
             UserDefaults.standard.set(accessTokenExpiration.timeIntervalSince1970, forKey: Constant.Key.accessTokenExpiration.rawValue)
         }
         else {
@@ -248,7 +248,7 @@ enum AuthManager: UserDefaultPersistable {
         }
         AuthManager.signInMethod = method
         _ = request(idToken, .automaticallyAlertForNone, .normal) { access, refresh, status, error in
-            guard status == .successResponse, let access = access, let refresh = refresh else {
+            guard status == .successResponse, let access, let refresh else {
                 guard !isHoundErrorDueToNoInternet(status: status, error: error) else {
                     completion(.noInternet)
                     return
@@ -331,7 +331,7 @@ enum AuthManager: UserDefaultPersistable {
             sourceFunction: .normal
         ) { access, newRefresh, status, houndError in
             guard status == .successResponse,
-                  let access = access,
+                  let access,
                   let newRefresh = newRefresh
             else {
                 guard !isHoundErrorDueToNoInternet(status: status, error: houndError) else {
@@ -411,7 +411,7 @@ enum AuthManager: UserDefaultPersistable {
                     completion(.noInternet)
                     return
                 }
-                guard error == nil, let user = user else {
+                guard error == nil, let user else {
                     forceUserToReLogin()
                     completion(.failure(type: .invalidSignInMethod))
                     return
@@ -426,7 +426,7 @@ enum AuthManager: UserDefaultPersistable {
                         return
                     }
                     guard refreshError == nil,
-                          let refreshedUser = refreshedUser,
+                          let refreshedUser,
                           let idToken = refreshedUser.idToken?.tokenString
                     else {
                         forceUserToReLogin()

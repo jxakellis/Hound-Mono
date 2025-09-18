@@ -128,7 +128,7 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
     }()
 
     @objc private func didToggleReminderIsEnabled(_: Any) {
-        guard let reminder = reminder else { return }
+        guard let reminder else { return }
 
         reminder.reminderIsEnabled = reminderIsEnabledSwitch.isOn
         updateIndicators()
@@ -165,7 +165,7 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
     // MARK: - Functions
 
     private func updateIndicators() {
-        guard let reminder = reminder else { return }
+        guard let reminder else { return }
         
         let shouldShowBell = reminder.reminderIsEnabled && !reminder.willReceiveAlarmPushNotifications
 

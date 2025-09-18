@@ -119,7 +119,7 @@ final class DogsAddTriggerFixedTimeView: HoundView, HoundDropDownDataSource, Hou
         selectedDayOffset = index
         dayOffsetLabel.text = textForOffset(index)
 
-        if let components = components {
+        if let components {
             var comps = DateComponents()
             comps.year = 2000
             comps.month = 1

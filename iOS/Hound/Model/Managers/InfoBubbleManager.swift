@@ -204,7 +204,7 @@ final class InfoBubbleManager: HoundManagerProtocol {
     /// its target view. If the target view is no longer in a window, the bubble
     /// will be hidden.
     func updatePosition(_ id: Identifier) {
-        guard let current = current else { return }
+        guard let current else { return }
         guard current.id == id else { return }
         guard let anchor = current.anchor else {
             hide(animated: false)
@@ -245,8 +245,8 @@ final class InfoBubbleManager: HoundManagerProtocol {
     /// Hide the currently presented info bubble. If an identifier is supplied,
     /// the bubble will only hide if it matches.
     func hide(_ id: Identifier? = nil, animated: Bool = true) {
-        guard let current = current else { return }
-        if let id = id, current.id != id { return }
+        guard let current else { return }
+        if let id, current.id != id { return }
         if let gesture = current.gesture {
             gesture.view?.removeGestureRecognizer(gesture)
         }

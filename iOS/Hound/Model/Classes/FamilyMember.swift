@@ -27,10 +27,10 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
 
         aCoder.encodeRigid(userId, forKey: Constant.Key.userId.rawValue)
-        if let firstName = firstName {
+        if let firstName {
             aCoder.encodeRigid(firstName, forKey: Constant.Key.userFirstName.rawValue)
         }
-        if let lastName = lastName {
+        if let lastName {
             aCoder.encodeRigid(lastName, forKey: Constant.Key.userLastName.rawValue)
         }
     }
@@ -86,13 +86,13 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
 
     init(userId: String, firstName: String?, lastName: String?) {
         self.userId = userId
-        if let firstName = firstName {
+        if let firstName {
             self.firstName = firstName.clamped(toLength: Constant.Length.User.firstName)
         }
         else {
             self.firstName = nil
         }
-        if let lastName = lastName {
+        if let lastName {
             self.lastName = lastName.clamped(toLength: Constant.Length.User.lastName)
         }
         else {
