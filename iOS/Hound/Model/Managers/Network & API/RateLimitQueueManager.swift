@@ -69,7 +69,7 @@ extension RateLimitQueueManagerConfiguration {
 }
 
 final class RateLimitQueueManager: HoundManagerProtocol {
-    private enum LocalConstant {
+    enum LocalConstant {
         static let immediateResumeDelayThreshold: TimeInterval = 0.1
         static let delayComparisonTolerance: TimeInterval = 0.000_001
     }

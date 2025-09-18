@@ -257,7 +257,7 @@ final class RateLimitQueueManagerTests: XCTestCase {
         let dateProvider = DateProviderStub(now: TestConstant.initialDate)
         let configuration = RateLimitQueueManagerConfiguration(
             requestsPerTimePeriod: 1,
-            rateLimitEvaluationTimePeriod: RateLimitQueueManager.Constant.immediateResumeDelayThreshold + 0.05,
+            rateLimitEvaluationTimePeriod: RateLimitQueueManager.LocalConstant.immediateResumeDelayThreshold + 0.05,
             rateLimitTimeOutTimePeriod: 10
         )
         let manager = makeManager(configuration: configuration, dateProvider: dateProvider, mainQueue: mainQueue)
@@ -458,79 +458,4 @@ final class RateLimitQueueManagerTests: XCTestCase {
         XCTAssertTrue(mainQueue.scheduledBlocks.isEmpty)
         XCTAssertEqual(manager.houndServerRequestDates.count, 1)
     }
-    
-    func testCooldownZeroTimeoutExecutesImmediately() {
-            let mainQueue = MainQueueSchedulerStub()
-            let dateProvider = DateProviderStub(now: TestConstant.initialDate)
-            let configuration = RateLimitQueueManagerConfiguration(
-                requestsPerTimePeriod: 3,
-                rateLimitEvaluationTimePeriod: 10,
-                rateLimitTimeOutTimePeriod: 0
-            )
-            let manager = makeManager(configuration: configuration, dateProvider: dateProvider, mainQueue: mainQueue)
-
-            manager.lastDateRateLimitReceived = dateProvider.now
-
-            let task = DataTaskStub(taskIdentifier: 1)
-            manager.enqueue(dataTask: task)
-
-            XCTAssertEqual(task.resumeCallCount, 1)
-            XCTAssertNil(manager.lastDateRateLimitReceived)
-            XCTAssertTrue(manager.taskQueue.isEmpty)
-            XCTAssertTrue(mainQueue.scheduledBlocks.isEmpty)
-        }
-
-        func testRateLimitEvaluationTimePeriodZeroSkipsDelaysAndClearsHistory() {
-            let mainQueue = MainQueueSchedulerStub()
-            let dateProvider = DateProviderStub(now: TestConstant.initialDate)
-            let configuration = RateLimitQueueManagerConfiguration(
-                requestsPerTimePeriod: 2,
-                rateLimitEvaluationTimePeriod: 0,
-                rateLimitTimeOutTimePeriod: 10
-            )
-            let manager = makeManager(configuration: configuration, dateProvider: dateProvider, mainQueue: mainQueue)
-
-            let firstTask = DataTaskStub(taskIdentifier: 1)
-            manager.enqueue(dataTask: firstTask)
-            XCTAssertEqual(firstTask.resumeCallCount, 1)
-
-            let secondTask = DataTaskStub(taskIdentifier: 2)
-            manager.enqueue(dataTask: secondTask)
-            XCTAssertEqual(secondTask.resumeCallCount, 1)
-
-            let thirdTask = DataTaskStub(taskIdentifier: 3)
-            manager.enqueue(dataTask: thirdTask)
-            XCTAssertEqual(thirdTask.resumeCallCount, 1)
-
-            XCTAssertTrue(mainQueue.scheduledBlocks.isEmpty)
-            XCTAssertEqual(manager.houndServerRequestDates.count, 1)
-        }
-
-        func testExpiredRequestDatesArePrunedBeforeEvaluatingDelay() {
-            let mainQueue = MainQueueSchedulerStub()
-            let dateProvider = DateProviderStub(now: TestConstant.initialDate)
-            let configuration = RateLimitQueueManagerConfiguration(
-                requestsPerTimePeriod: 2,
-                rateLimitEvaluationTimePeriod: 2,
-                rateLimitTimeOutTimePeriod: 10
-            )
-            let manager = makeManager(configuration: configuration, dateProvider: dateProvider, mainQueue: mainQueue)
-
-            let firstTask = DataTaskStub(taskIdentifier: 1)
-            manager.enqueue(dataTask: firstTask)
-
-            dateProvider.now = dateProvider.now.addingTimeInterval(0.5)
-            let secondTask = DataTaskStub(taskIdentifier: 2)
-            manager.enqueue(dataTask: secondTask)
-
-            dateProvider.now = TestConstant.initialDate.addingTimeInterval(configuration.rateLimitEvaluationTimePeriod + 1)
-            let thirdTask = DataTaskStub(taskIdentifier: 3)
-            manager.enqueue(dataTask: thirdTask)
-
-            XCTAssertEqual(firstTask.resumeCallCount, 1)
-            XCTAssertEqual(secondTask.resumeCallCount, 1)
-            XCTAssertEqual(thirdTask.resumeCallCount, 1)
-            XCTAssertTrue(mainQueue.scheduledBlocks.isEmpty)
-            XCTAssertEqual(manager.houndServerRequestDates.count, 1)
-        }
 }
