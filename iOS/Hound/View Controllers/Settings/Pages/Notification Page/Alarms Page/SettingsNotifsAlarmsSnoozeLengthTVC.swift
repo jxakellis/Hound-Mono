@@ -19,7 +19,11 @@ final class SettingsNotifsAlarmsSnoozeLengthTVC: HoundTableViewCell {
     }()
 
     private lazy var snoozeLengthDatePicker: HoundDatePicker = {
-        let datePicker = HoundDatePicker(huggingPriority: 280, compressionResistancePriority: 280)
+        let datePicker = HoundDatePicker.makePrewarmedPicker(
+            mode: .countDownTimer,
+            huggingPriority: 280,
+            compressionResistancePriority: 280
+        )
         datePicker.datePickerMode = .countDownTimer
         datePicker.addTarget(self, action: #selector(didUpdateSnoozeLength), for: .valueChanged)
         return datePicker

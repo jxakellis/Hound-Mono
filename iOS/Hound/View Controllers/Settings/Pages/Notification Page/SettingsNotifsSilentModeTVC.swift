@@ -26,7 +26,12 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
     }()
 
     private lazy var silentModeStartHoursDatePicker: HoundDatePicker = {
-        let datePicker = HoundDatePicker(huggingPriority: 280, compressionResistancePriority: 280)
+        let datePicker = HoundDatePicker.makePrewarmedPicker(
+            style: .compact,
+            mode: .time,
+            huggingPriority: 280,
+            compressionResistancePriority: 280
+        )
         datePicker.datePickerMode = .time
         datePicker.minuteInterval = Constant.Development.minuteInterval
         datePicker.preferredDatePickerStyle = .compact
@@ -36,7 +41,12 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
     }()
 
     private lazy var silentModeEndHoursDatePicker: HoundDatePicker = {
-        let datePicker = HoundDatePicker(huggingPriority: 270, compressionResistancePriority: 270)
+        let datePicker = HoundDatePicker.makePrewarmedPicker(
+            style: .compact,
+            mode: .time,
+            huggingPriority: 270,
+            compressionResistancePriority: 270
+        )
         datePicker.datePickerMode = .time
         datePicker.minuteInterval = Constant.Development.minuteInterval
         datePicker.preferredDatePickerStyle = .compact

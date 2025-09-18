@@ -17,7 +17,11 @@ final class DogsAddReminderCountdownView: HoundView {
     // MARK: - Elements
 
     private lazy var countdownDatePicker: HoundDatePicker = {
-        let datePicker = HoundDatePicker(huggingPriority: 240, compressionResistancePriority: 240)
+        let datePicker = HoundDatePicker.makePrewarmedPicker(
+            mode: .countDownTimer,
+            huggingPriority: 240,
+            compressionResistancePriority: 240
+        )
         datePicker.datePickerMode = .countDownTimer
         datePicker.minuteInterval = Constant.Development.minuteInterval
         datePicker.countDownDuration = CountdownComponents.Default.executionInterval

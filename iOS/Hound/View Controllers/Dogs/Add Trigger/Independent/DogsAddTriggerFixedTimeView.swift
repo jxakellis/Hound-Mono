@@ -39,7 +39,12 @@ final class DogsAddTriggerFixedTimeView: HoundView, HoundDropDownDataSource, Hou
     }()
 
     private lazy var timeOfDayPicker: HoundDatePicker = {
-        let datePicker = HoundDatePicker(huggingPriority: 250, compressionResistancePriority: 250)
+        let datePicker = HoundDatePicker.makePrewarmedPicker(
+            style: .wheels,
+            mode: .time,
+            huggingPriority: 250,
+            compressionResistancePriority: 250
+        )
         datePicker.datePickerMode = .time
         datePicker.minuteInterval = Constant.Development.minuteInterval
         datePicker.preferredDatePickerStyle = .wheels

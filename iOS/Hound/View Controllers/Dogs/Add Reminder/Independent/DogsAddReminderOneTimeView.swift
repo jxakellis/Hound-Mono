@@ -17,7 +17,12 @@ final class DogsAddReminderOneTimeView: HoundView {
     // MARK: - Elements
 
     private lazy var oneTimeDatePicker: HoundDatePicker = {
-        let datePicker = HoundDatePicker(huggingPriority: 240, compressionResistancePriority: 260)
+        let datePicker = HoundDatePicker.makePrewarmedPicker(
+            style: .wheels,
+            mode: .dateAndTime,
+            huggingPriority: 240,
+            compressionResistancePriority: 260
+        )
         datePicker.datePickerMode = .dateAndTime
         datePicker.preferredDatePickerStyle = .wheels
         datePicker.minuteInterval = Constant.Development.minuteInterval

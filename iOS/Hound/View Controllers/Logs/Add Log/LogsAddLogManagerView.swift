@@ -377,11 +377,11 @@ final class LogsAddLogManagerView: HoundView,
     }()
     
     private lazy var logStartDatePicker: HoundDatePicker = {
-        let datePicker = HoundDatePicker()
+        let datePicker = HoundDatePicker.makePrewarmedPicker(style: .wheels)
         datePicker.datePickerMode = .dateAndTime
         datePicker.minuteInterval = 1
         datePicker.preferredDatePickerStyle = .wheels
-        
+
         datePicker.addTarget(self, action: #selector(didUpdateLogStartDate), for: .valueChanged)
         
         return datePicker
@@ -466,11 +466,11 @@ final class LogsAddLogManagerView: HoundView,
     }()
     
     private lazy var logEndDatePicker: HoundDatePicker = {
-        let datePicker = HoundDatePicker()
+        let datePicker = HoundDatePicker.makePrewarmedPicker(style: .wheels)
         datePicker.datePickerMode = .dateAndTime
         datePicker.minuteInterval = 1
         datePicker.preferredDatePickerStyle = .wheels
-        
+
         datePicker.addTarget(self, action: #selector(didUpdateLogEndDate), for: .valueChanged)
         
         return datePicker

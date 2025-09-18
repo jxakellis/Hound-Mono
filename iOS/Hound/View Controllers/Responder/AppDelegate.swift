@@ -46,9 +46,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             TimeZone.prewarmHoundCaches()
         }
 
-        DispatchQueue.main.async {
-            HoundDatePicker.prewarmWheelPickersIfNeeded()
-        }
+        HoundDatePicker.prewarmForLaunchIfNeeded()
 
         return true
     }

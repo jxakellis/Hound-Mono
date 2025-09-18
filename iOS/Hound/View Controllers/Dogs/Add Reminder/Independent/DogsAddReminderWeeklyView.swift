@@ -76,7 +76,12 @@ final class DogsAddReminderWeeklyView: HoundView {
     }()
 
     private lazy var timeOfDayDatePicker: HoundDatePicker = {
-        let datePicker = HoundDatePicker(huggingPriority: 240, compressionResistancePriority: 240)
+        let datePicker = HoundDatePicker.makePrewarmedPicker(
+            style: .wheels,
+            mode: .time,
+            huggingPriority: 240,
+            compressionResistancePriority: 240
+        )
         datePicker.datePickerMode = .time
         datePicker.minuteInterval = Constant.Development.minuteInterval
         datePicker.preferredDatePickerStyle = .wheels

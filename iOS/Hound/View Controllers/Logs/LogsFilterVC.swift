@@ -87,7 +87,7 @@ class LogsFilterVC: HoundScrollViewController,
     }()
     
     private lazy var timeRangeFromDatePicker: HoundDatePicker = {
-        let picker = HoundDatePicker()
+        let picker = HoundDatePicker.makePrewarmedPicker()
         picker.datePickerMode = .dateAndTime
         picker.minuteInterval = Constant.Development.minuteInterval
         picker.addTarget(self, action: #selector(didChangeFromDate(_:)), for: .valueChanged)
@@ -102,7 +102,7 @@ class LogsFilterVC: HoundScrollViewController,
     }()
     
     private lazy var timeRangeToDatePicker: HoundDatePicker = {
-        let picker = HoundDatePicker()
+        let picker = HoundDatePicker.makePrewarmedPicker()
         picker.datePickerMode = .dateAndTime
         picker.minuteInterval = Constant.Development.minuteInterval
         picker.addTarget(self, action: #selector(didChangeToDate(_:)), for: .valueChanged)

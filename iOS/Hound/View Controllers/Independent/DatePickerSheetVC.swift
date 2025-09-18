@@ -19,7 +19,7 @@ final class DatePickerSheetVC: HoundViewController {
     // MARK: - Elements
 
     private let datePicker: HoundDatePicker = {
-        let picker = HoundDatePicker()
+        let picker = HoundDatePicker.makePrewarmedPicker(style: .wheels, mode: .date)
         picker.datePickerMode = .date
         picker.preferredDatePickerStyle = .wheels
         return picker
