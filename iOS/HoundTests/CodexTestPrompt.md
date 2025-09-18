@@ -35,7 +35,7 @@ DO ALL OF THESE TASKS. ANY CODE YOUR WRITE MUST FOLLOW STANDARD HOUND CODE CONVE
 ## EVALUATE CURRENT TESTS
 
 Your task:
-- Review, fix, and improve the following class: xxx
+- Review, evaluate, and potentially fix the tests for xxx
 - You first need to understand this class. What is its ultimate objective and what its trying to accomplish (not simply what the code says). What is its purpose
 - After that, you ned to validate all of the existing test cases. Do they check for logical things? Explore and verify the underlying source that the our tests are testing. 
 - You need to ensure the tests expecting the right outcome (e.g. expecting nil/not nil, a true/false value, the correct number value). If there is an assert statement, ensure what we are checking for actually makes sense and the assert isnt checking for something that is illogical
