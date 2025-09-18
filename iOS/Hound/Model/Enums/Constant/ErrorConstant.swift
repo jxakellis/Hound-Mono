@@ -112,6 +112,8 @@ public enum ErrorConstant {
         case appVersionOutdated = "ER_GENERAL_APP_VERSION_OUTDATED"
         case appleServerFailed = "ER_GENERAL_APPLE_SERVER_FAILED"
         case rateLimitExceeded = "ER_RATE_LIMIT_EXCEEDED"
+        
+        // TODO remove all "name" make every single thing some sort of "ER_xxx" message
 
         func error(requestId: Int) -> HoundServerError {
             switch self {

@@ -40,7 +40,7 @@ protocol ConnectivityStatusObservation: AnyObject {
     func invalidate()
 }
 
-private final class ConnectivityStatusObservationWrapper: ConnectivityStatusObservation {
+final class ConnectivityStatusObservationWrapper: ConnectivityStatusObservation {
     private var observation: NSKeyValueObservation?
     
     init(observation: NSKeyValueObservation) {
@@ -87,7 +87,7 @@ final class ConnectivityManager: NSObject, HoundManagerProtocol {
     
     @objc private(set) dynamic var connectivityStatus: ConnectivityStatus = .notDetermined
     
-    private override init() {
+    override private init() {
         let dependencies = ConnectivityManagerDependencies.live
         pathMonitor = dependencies.pathMonitor
         monitorQueue = dependencies.monitorQueue

@@ -6,6 +6,8 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import UIKit
+
 extension ConnectivityManager: ConnectivityManaging {
     func observeConnectivityStatus(_ handler: @escaping () -> Void) -> ConnectivityStatusObservation {
         let observation = observe(\.connectivityStatus, options: [.new]) { _, _ in
@@ -24,7 +26,7 @@ protocol ConnectivityQueueCancellable: AnyObject {
     func cancel()
 }
 
-private final class ConnectivityQueueCancellation: ConnectivityQueueCancellable {
+final class ConnectivityQueueCancellation: ConnectivityQueueCancellable {
     private let workItem: DispatchWorkItem
     
     init(workItem: DispatchWorkItem) {
