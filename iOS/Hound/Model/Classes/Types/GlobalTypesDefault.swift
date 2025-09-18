@@ -246,7 +246,7 @@ extension GlobalTypes {
             LogAttributeOption(logAttributeOptionId: 78, logAttributeTypeId: 6, internalValue: "ateMost", readableValue: "Ate most (~75%)", sortOrder: 20),
             LogAttributeOption(logAttributeOptionId: 79, logAttributeTypeId: 6, internalValue: "ateSome", readableValue: "Ate some (25–50%)", sortOrder: 30),
             LogAttributeOption(logAttributeOptionId: 80, logAttributeTypeId: 6, internalValue: "pickedAt", readableValue: "Picked at (<25%)", sortOrder: 40),
-            LogAttributeOption(logAttributeOptionId: 81, logAttributeTypeId: 6, internalValue: "refused", readableValue: "Refused", sortOrder: 50),
+            LogAttributeOption(logAttributeOptionId: 81, logAttributeTypeId: 6, internalValue: "refused", readableValue: "Didn't Eat", sortOrder: 50),
             LogAttributeOption(logAttributeOptionId: 82, logAttributeTypeId: 7, internalValue: "great", readableValue: "Great", sortOrder: 10),
             LogAttributeOption(logAttributeOptionId: 83, logAttributeTypeId: 7, internalValue: "good", readableValue: "Good", sortOrder: 20),
             LogAttributeOption(logAttributeOptionId: 84, logAttributeTypeId: 7, internalValue: "someProgress", readableValue: "Some progress", sortOrder: 30),

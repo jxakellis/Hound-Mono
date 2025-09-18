@@ -287,3 +287,125 @@ WHERE isUnitTemperature IS NULL;
 ALTER TABLE logUnitType
   DROP CONSTRAINT lut_CHECK_isUnitDimension,
   ADD CONSTRAINT lut_CHECK_isUnitDimension CHECK (isUnitMass + isUnitVolume + isUnitLength + isUnitTemperature <= 1);
+ 
+ 
+ -- Reorder log action type sort order to reflect usage trends while preserving semantic groupings
+UPDATE logActionType
+SET sortOrder = sortOrder + 200
+WHERE logActionTypeId IN (1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22);
+
+UPDATE logActionType SET sortOrder = 5 WHERE logActionTypeId = 4;  -- Pee
+UPDATE logActionType SET sortOrder = 10 WHERE logActionTypeId = 5; -- Poo
+UPDATE logActionType SET sortOrder = 15 WHERE logActionTypeId = 6; -- Pee & Poo
+UPDATE logActionType SET sortOrder = 20 WHERE logActionTypeId = 7; -- Didn't Go Potty
+UPDATE logActionType SET sortOrder = 25 WHERE logActionTypeId = 8; -- Accident
+UPDATE logActionType SET sortOrder = 30 WHERE logActionTypeId = 1; -- Feed
+UPDATE logActionType SET sortOrder = 35 WHERE logActionTypeId = 21; -- Didn't Eat
+UPDATE logActionType SET sortOrder = 40 WHERE logActionTypeId = 2; -- Fresh Water
+UPDATE logActionType SET sortOrder = 45 WHERE logActionTypeId = 3; -- Treat
+UPDATE logActionType SET sortOrder = 55 WHERE logActionTypeId = 9; -- Walk
+UPDATE logActionType SET sortOrder = 60 WHERE logActionTypeId = 12; -- Medicine
+UPDATE logActionType SET sortOrder = 62 WHERE logActionTypeId = 13; -- Vaccine
+UPDATE logActionType SET sortOrder = 64 WHERE logActionTypeId = 19; -- Doctor Visit
+UPDATE logActionType SET sortOrder = 66 WHERE logActionTypeId = 17; -- Crate
+UPDATE logActionType SET sortOrder = 70 WHERE logActionTypeId = 16; -- Sleep
+UPDATE logActionType SET sortOrder = 75 WHERE logActionTypeId = 15; -- Wake Up
+UPDATE logActionType SET sortOrder = 80 WHERE logActionTypeId = 18; -- Training Session
+UPDATE logActionType SET sortOrder = 85 WHERE logActionTypeId = 10; -- Brush
+UPDATE logActionType SET sortOrder = 90 WHERE logActionTypeId = 11; -- Bathe
+UPDATE logActionType SET sortOrder = 95 WHERE logActionTypeId = 14; -- Weight
+UPDATE logActionType SET sortOrder = 100 WHERE logActionTypeId = 22; -- Temperature
+UPDATE logActionType SET sortOrder = 105 WHERE logActionTypeId = 20; -- Custom
+
+-- Convert "Didn't Eat" logs to feed with refused appetite and remove the retired action type
+INSERT INTO dogLogAttributeValue (logUUID, logAttributeTypeId, valueType, logAttributeOptionId)
+SELECT dl.logUUID,
+       appetite.logAttributeTypeId,
+       appetite.valueType,
+       refusedOption.logAttributeOptionId
+FROM dogLogs dl
+JOIN logActionType didNotEat
+  ON didNotEat.internalValue = 'didNotEat'
+ AND dl.logActionTypeId = didNotEat.logActionTypeId
+JOIN logAttributeType appetite
+  ON appetite.internalValue = 'appetiteAmount'
+JOIN logAttributeOption refusedOption
+  ON refusedOption.logAttributeTypeId = appetite.logAttributeTypeId
+ AND refusedOption.internalValue = 'refused'
+LEFT JOIN dogLogAttributeValue existing
+  ON existing.logUUID = dl.logUUID
+ AND existing.logAttributeTypeId = appetite.logAttributeTypeId
+WHERE existing.attributeValueId IS NULL;
+
+UPDATE dogLogAttributeValue dlav
+JOIN dogLogs dl
+  ON dl.logUUID = dlav.logUUID
+JOIN logActionType didNotEat
+  ON didNotEat.internalValue = 'didNotEat'
+ AND dl.logActionTypeId = didNotEat.logActionTypeId
+JOIN logAttributeType appetite
+  ON appetite.internalValue = 'appetiteAmount'
+JOIN logAttributeOption refusedOption
+  ON refusedOption.logAttributeTypeId = appetite.logAttributeTypeId
+ AND refusedOption.internalValue = 'refused'
+SET dlav.valueType = appetite.valueType,
+    dlav.logAttributeOptionId = refusedOption.logAttributeOptionId,
+    dlav.valueText = NULL,
+    dlav.valueNumber = NULL,
+    dlav.valueBoolean = NULL,
+    dlav.valueDateTime = NULL
+WHERE dlav.logAttributeTypeId = appetite.logAttributeTypeId;
+
+DROP TRIGGER BEFORE_UPDATE_dogLogs_VALIDATE;
+UPDATE dogLogs dl
+JOIN logActionType didNotEat
+  ON didNotEat.internalValue = 'didNotEat'
+ AND dl.logActionTypeId = didNotEat.logActionTypeId
+JOIN logActionType feed
+  ON feed.internalValue = 'feed'
+SET dl.logActionTypeId = feed.logActionTypeId,
+    dl.logCustomActionName = ''
+WHERE dl.logActionTypeId = didNotEat.logActionTypeId;
+
+DELIMITER //
+CREATE TRIGGER BEFORE_UPDATE_dogLogs_VALIDATE
+BEFORE UPDATE ON dogLogs
+FOR EACH ROW
+BEGIN
+  IF OLD.logIsDeleted = 1 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Unable to update log marked as deleted';
+  END IF;
+END//
+DELIMITER ;
+
+UPDATE dogTriggerLogReaction dtlr
+JOIN logActionType didNotEat
+  ON didNotEat.internalValue = 'didNotEat'
+ AND dtlr.logActionTypeId = didNotEat.logActionTypeId
+JOIN logActionType feed
+  ON feed.internalValue = 'feed'
+SET dtlr.logActionTypeId = feed.logActionTypeId,
+    dtlr.logCustomActionName = ''
+WHERE dtlr.logActionTypeId = didNotEat.logActionTypeId;
+
+DELETE mlatlat
+FROM mappingLogActionTypeLogAttributeType mlatlat
+JOIN logActionType didNotEat
+  ON didNotEat.internalValue = 'didNotEat'
+WHERE mlatlat.logActionTypeId = didNotEat.logActionTypeId;
+
+DELETE mlatrat
+FROM mappingLogActionTypeReminderActionType mlatrat
+JOIN logActionType didNotEat
+  ON didNotEat.internalValue = 'didNotEat'
+WHERE mlatrat.logActionTypeId = didNotEat.logActionTypeId;
+
+DELETE lat
+FROM logActionType lat
+WHERE lat.internalValue = 'didNotEat';
+
+
+-- Rename appetite "Refused" option to "Didn't Eat"
+UPDATE logAttributeOption
+SET readableValue = 'Didn''t Eat'
+WHERE internalValue = 'refused';
