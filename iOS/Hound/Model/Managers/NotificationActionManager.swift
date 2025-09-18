@@ -173,6 +173,27 @@ final class NotificationActionManager: HoundManagerProtocol {
 }
 
 struct NotificationActionHandler: NotificationActionHandling {
+
+    private enum Constant {
+        static let backgroundTaskName = "NotificationAction"
+        /// Notification responses processed while the app is backgrounded receive roughly thirty seconds
+        /// of execution time. We stop waiting for connectivity slightly earlier so the system still has time
+        /// to finish any outstanding work (and call the completion handler) before expiring the task.
+        static let connectivityQueueTimeout: TimeInterval = 25.0
+    }
+
+    private static func beginBackgroundTaskIfNeeded(expirationLogContext: String) -> UIBackgroundTaskIdentifier {
+        guard UIApplication.shared.applicationState != .active else { return .invalid }
+        return UIApplication.shared.beginBackgroundTask(withName: Constant.backgroundTaskName) {
+            HoundLogger.general.error("\(expirationLogContext): Background task expired before completion")
+        }
+    }
+
+    private static func endBackgroundTaskIfNeeded(_ backgroundTask: UIBackgroundTaskIdentifier) {
+        guard backgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTask)
+    }
+
     func handleReminder(
         action: NotificationActionManager.NotificationAction,
         context: NotificationActionManager.ActionContext,
@@ -192,22 +213,22 @@ struct NotificationActionHandler: NotificationActionHandling {
 
         let reminder = dog.reminderManager.findReminder(reminderUUID: reminderUUID)
 
-        // TODO what is the default time out for notification actions and BG stuff? find all connectivity queue stuff and pass through a timeout / expiration. we dont want to keep this in the queue forever if the length of time our app is alive is killed. not sure. figure this out
-        // TODO should these BG tasks be hoisted to this context? what is background task doing and is it required? if it is required to keep app alive, should we start it here, or is it save inside that below context? is it just for api calls?
-        ConnectivityQueueManager.shared.enqueue(connectivityBehavior: .waitForConnected) {
-            let backgroundTask: UIBackgroundTaskIdentifier =
-                (UIApplication.shared.applicationState != .active)
-                ? UIApplication.shared.beginBackgroundTask(withName: "NotificationAction", expirationHandler: {
-                    HoundLogger.general.error("NotificationActionHandler.handleReminder: Background task expired before completion")
-                })
-                : .invalid
+        ConnectivityQueueManager.shared.enqueue(
+            connectivityBehavior: .waitForConnected,
+            timeout: Constant.connectivityQueueTimeout
+        ) {
+            // Start the background task only once we are ready to execute work so that we do not begin the
+            // expiration countdown while still waiting for connectivity to return.
+            let backgroundTask: UIBackgroundTaskIdentifier = Self.beginBackgroundTaskIfNeeded(
+                expirationLogContext: "NotificationActionHandler.handleReminder"
+            )
 
             let reminderToGet = reminder ?? Reminder(reminderUUID: reminderUUID)
 
             RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminderToGet) { fetchedReminder, responseStatus, _ in
                 guard responseStatus != .failureResponse, let fetchedReminder = fetchedReminder else {
                     completionHandler()
-                    if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+                    Self.endBackgroundTaskIfNeeded(backgroundTask)
                     return
                 }
 
@@ -243,7 +264,7 @@ struct NotificationActionHandler: NotificationActionHandling {
                 }
 
                 completionHandler()
-                if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+                Self.endBackgroundTaskIfNeeded(backgroundTask)
             }
         }
     }
@@ -262,27 +283,25 @@ struct NotificationActionHandler: NotificationActionHandling {
             return
         }
 
-        // TODO what is the default time out for notification actions and BG stuff? find all connectivity queue stuff and pass through a timeout / expiration. we dont want to keep this in the queue forever if the length of time our app is alive is killed. not sure. figure this out
-        // TODO should these BG tasks be hoisted to this context? what is background task doing and is it required? if it is required to keep app alive, should we start it here, or is it save inside that below context? is it just for api calls?
-        ConnectivityQueueManager.shared.enqueue(connectivityBehavior: .waitForConnected) {
-            let backgroundTask: UIBackgroundTaskIdentifier =
-                (UIApplication.shared.applicationState != .active)
-                ? UIApplication.shared.beginBackgroundTask(withName: "NotificationAction", expirationHandler: {
-                    HoundLogger.general.error("NotificationActionHandler.handleLikeLog: Background task expired before completion")
-                })
-                : .invalid
+        ConnectivityQueueManager.shared.enqueue(
+            connectivityBehavior: .waitForConnected,
+            timeout: Constant.connectivityQueueTimeout
+        ) {
+            let backgroundTask: UIBackgroundTaskIdentifier = Self.beginBackgroundTaskIfNeeded(
+                expirationLogContext: "NotificationActionHandler.handleLikeLog"
+            )
 
             let tempLog = Log(logUUID: logUUID)
             LogsRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, log: tempLog) { fetchedLog, responseStatus, _ in
                 guard responseStatus != .failureResponse, let fetchedLog = fetchedLog, let userId = UserInformation.userId else {
                     completionHandler()
-                    if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+                    Self.endBackgroundTaskIfNeeded(backgroundTask)
                     return
                 }
 
                 guard !fetchedLog.likedByUserIds.contains(userId) else {
                     completionHandler()
-                    if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+                    Self.endBackgroundTaskIfNeeded(backgroundTask)
                     return
                 }
 
@@ -290,7 +309,7 @@ struct NotificationActionHandler: NotificationActionHandling {
                 LogsRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogLogs: [fetchedLog]) { _, _, _ in
                     AppRefreshManager.shared.requestDogManagerRefresh()
                     completionHandler()
-                    if backgroundTask != .invalid { UIApplication.shared.endBackgroundTask(backgroundTask) }
+                    Self.endBackgroundTaskIfNeeded(backgroundTask)
                 }
             }
         }
