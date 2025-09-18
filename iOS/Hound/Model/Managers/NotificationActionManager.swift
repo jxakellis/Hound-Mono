@@ -192,8 +192,8 @@ struct NotificationActionHandler: NotificationActionHandling {
 
         let reminder = dog.reminderManager.findReminder(reminderUUID: reminderUUID)
 
-        // TODO what is the default time out for notification actions and BG stuff? find all connectivity queue stuff and pass through a timeout / expiration
-        // TODO should these BG tasks be hoisted to this context?
+        // TODO what is the default time out for notification actions and BG stuff? find all connectivity queue stuff and pass through a timeout / expiration. we dont want to keep this in the queue forever if the length of time our app is alive is killed. not sure. figure this out
+        // TODO should these BG tasks be hoisted to this context? what is background task doing and is it required? if it is required to keep app alive, should we start it here, or is it save inside that below context? is it just for api calls?
         ConnectivityQueueManager.shared.enqueue(connectivityBehavior: .waitForConnected) {
             let backgroundTask: UIBackgroundTaskIdentifier =
                 (UIApplication.shared.applicationState != .active)
@@ -262,8 +262,8 @@ struct NotificationActionHandler: NotificationActionHandling {
             return
         }
 
-        // TODO what is the default time out for notification actions and BG stuff? find all connectivity queue stuff and pass through a timeout / expiration
-        // TODO should these BG tasks be hoisted to this context?
+        // TODO what is the default time out for notification actions and BG stuff? find all connectivity queue stuff and pass through a timeout / expiration. we dont want to keep this in the queue forever if the length of time our app is alive is killed. not sure. figure this out
+        // TODO should these BG tasks be hoisted to this context? what is background task doing and is it required? if it is required to keep app alive, should we start it here, or is it save inside that below context? is it just for api calls?
         ConnectivityQueueManager.shared.enqueue(connectivityBehavior: .waitForConnected) {
             let backgroundTask: UIBackgroundTaskIdentifier =
                 (UIApplication.shared.applicationState != .active)
