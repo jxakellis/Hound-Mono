@@ -55,7 +55,7 @@ final class ExportActivityViewManager: HoundManagerProtocol {
             return
         }
 
-        let shareHoundText = "Connect our family with Hound! It streamlines our pet care routine with shared logs and timely reminders to look after our dog.\n\nJoin my Hound family today by using the following code: \(familyCode)\n\nhttps://apps.apple.com/app/hound-dog-schedule-organizer/id1564604025"
+        let shareHoundText = "Connect our family with Hound and streamlines our pet care routine!\n\nJoin my family with this code:\n\n \(familyCode)\n\nhttps://apps.apple.com/app/hound-family-pet-care/id1564604025"
 
         exportToActivityViewController(objectToShare: [shareHoundText], globalPresenter: globalPresenter)
     }
