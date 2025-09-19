@@ -461,13 +461,13 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        showAddDogInfoBubbleIfNeeded()
+        showAddDogHintBubbleIfNeeded()
     }
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         closeCreateNewMenu()
-        InfoBubbleManager.shared.hide(.remindersAddDog, animated: animated)
+        HintBubbleManager.shared.hide(.remindersAddDog, animated: animated)
     }
     
     // MARK: - Setup
@@ -483,14 +483,14 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         dogsTableViewController.tableView?.setContentOffset(CGPoint(x: 0, y: y), animated: true)
     }
     
-    private func showAddDogInfoBubbleIfNeeded() {
+    private func showAddDogHintBubbleIfNeeded() {
         guard dogManager.dogs.isEmpty else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.HintBubble.showDelay) { [weak self] in
             guard let self else { return }
             guard MainTabBarController.isDisplayingTab(.reminders) else { return }
             guard self.viewIfLoaded?.window != nil else { return }
             guard self.dogManager.dogs.isEmpty else { return }
-            InfoBubbleManager.shared.showIfNeeded(
+            HintBubbleManager.shared.showIfNeeded(
                 .remindersAddDog,
                 for: self.createNewMenuButton,
                 style: .blue,

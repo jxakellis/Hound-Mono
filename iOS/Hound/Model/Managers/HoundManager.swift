@@ -38,7 +38,7 @@ final class HoundManager {
             ExportActivityViewManager.shared,
             HapticsManager.shared,
             ShowBonusInformationManager.shared,
-            InfoBubbleManager.shared
+            HintBubbleManager.shared
         ]
     }
     

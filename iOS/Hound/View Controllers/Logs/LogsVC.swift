@@ -49,7 +49,7 @@ final class LogsVC: HoundViewController,
     /// Show or hide the “No logs recorded” label, and update its text based on dog count
     func shouldUpdateNoLogsRecorded(isHidden: Bool) {
         noLogsRecordedLabel.isHidden = isHidden
-        updateCreateDogInfoBubbleVisibility()
+        updateCreateDogHintBubbleVisibility()
         guard !dogManager.dogs.isEmpty else {
             noLogsRecordedLabel.text = "No logs created yet!\n\nTry creating a dog and adding some logs to it..."
             return
@@ -89,67 +89,67 @@ final class LogsVC: HoundViewController,
         resetFilterAndSortButton.isHidden = (resetFilterAndSortButton.alpha == 0.0) || !familyHasAtLeastOneLog || (!logsTableViewController.logsFilter.hasActiveFilter && !logsTableViewController.logsSort.hasActiveSort)
     }
     
-    private func updateCreateDogInfoBubbleVisibility() {
+    private func updateCreateDogHintBubbleVisibility() {
         guard dogManager.dogs.isEmpty else {
-            shouldShowCreateDogInfoBubbleOnAppear = false
-            InfoBubbleManager.shared.hide(.logsCreateDog, animated: true)
+            shouldShowCreateDogHintBubbleOnAppear = false
+            HintBubbleManager.shared.hide(.logsCreateDog, animated: true)
             return
         }
         
-        guard InfoBubbleManager.shared.hasShown(.logsCreateDog) == false else {
-            shouldShowCreateDogInfoBubbleOnAppear = false
+        guard HintBubbleManager.shared.hasShown(.logsCreateDog) == false else {
+            shouldShowCreateDogHintBubbleOnAppear = false
             return
         }
         
         guard viewIfLoaded?.window != nil else {
-            shouldShowCreateDogInfoBubbleOnAppear = true
+            shouldShowCreateDogHintBubbleOnAppear = true
             return
         }
         
-        showCreateDogInfoBubble()
+        showCreateDogHintBubble()
     }
     
-    private func showCreateDogInfoBubble() {
-        shouldShowCreateDogInfoBubbleOnAppear = false
+    private func showCreateDogHintBubble() {
+        shouldShowCreateDogHintBubbleOnAppear = false
         
         guard dogManager.dogs.isEmpty else {
-            InfoBubbleManager.shared.hide(.logsCreateDog, animated: true)
+            HintBubbleManager.shared.hide(.logsCreateDog, animated: true)
             return
         }
         
-        guard InfoBubbleManager.shared.hasShown(.logsCreateDog) == false else { return }
+        guard HintBubbleManager.shared.hasShown(.logsCreateDog) == false else { return }
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.HintBubble.showDelay) { [weak self] in
             guard let self else { return }
 
             guard self.viewIfLoaded?.window != nil else {
-                self.shouldShowCreateDogInfoBubbleOnAppear = true
+                self.shouldShowCreateDogHintBubbleOnAppear = true
                 return
             }
 
             guard MainTabBarController.isDisplayingTab(.logs) else {
-                self.shouldShowCreateDogInfoBubbleOnAppear = true
+                self.shouldShowCreateDogHintBubbleOnAppear = true
                 return
             }
 
             guard self.dogManager.dogs.isEmpty else { return }
-            guard InfoBubbleManager.shared.hasShown(.logsCreateDog) == false else { return }
+            guard HintBubbleManager.shared.hasShown(.logsCreateDog) == false else { return }
 
             guard let mainTabBarController = (self.tabBarController as? MainTabBarController)
                     ?? MainTabBarController.mainTabBarController else {
-                self.shouldShowCreateDogInfoBubbleOnAppear = true
+                self.shouldShowCreateDogHintBubbleOnAppear = true
                 return
             }
             
             guard let dogsTabBarImageView = mainTabBarController.dogsTabBarItemImageView() else {
-                self.shouldShowCreateDogInfoBubbleOnAppear = true
-                DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
-                    self?.showCreateDogInfoBubble()
+                self.shouldShowCreateDogHintBubbleOnAppear = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.HintBubble.showDelay) { [weak self] in
+                    self?.showCreateDogHintBubble()
                 }
                 return
             }
             
-            InfoBubbleManager.shared.showIfNeeded(
+            HintBubbleManager.shared.showIfNeeded(
                 .logsCreateDog,
                 for: dogsTabBarImageView,
                 style: .blue,
@@ -442,7 +442,7 @@ final class LogsVC: HoundViewController,
     
     private weak var delegate: LogsVCDelegate?
     
-    private var shouldShowCreateDogInfoBubbleOnAppear: Bool = false
+    private var shouldShowCreateDogHintBubbleOnAppear: Bool = false
     
     // MARK: - Dog Manager
     
@@ -469,7 +469,7 @@ final class LogsVC: HoundViewController,
             )
         }
         
-        updateCreateDogInfoBubbleVisibility()
+        updateCreateDogHintBubbleVisibility()
     }
     
     // MARK: - Main
@@ -507,7 +507,7 @@ final class LogsVC: HoundViewController,
             logsTableViewController.tableView.contentInset.bottom = Constant.Constraint.Spacing.absoluteVertInset
         }
         
-        InfoBubbleManager.shared.updatePosition(.logsCreateDog)
+        HintBubbleManager.shared.updatePosition(.logsCreateDog)
     }
     
     override func viewDidAppear(_ animated: Bool) {
@@ -515,17 +515,17 @@ final class LogsVC: HoundViewController,
         if let data = LiveActivityManager.shared.consumeLastCompletedSession() {
             handleFinishedLiveActivity(data)
         }
-        if shouldShowCreateDogInfoBubbleOnAppear {
-            showCreateDogInfoBubble()
+        if shouldShowCreateDogHintBubbleOnAppear {
+            showCreateDogHintBubble()
         }
         else {
-            updateCreateDogInfoBubbleVisibility()
+            updateCreateDogHintBubbleVisibility()
         }
     }
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        InfoBubbleManager.shared.hide(.logsCreateDog, animated: animated)
+        HintBubbleManager.shared.hide(.logsCreateDog, animated: animated)
     }
     
     deinit {

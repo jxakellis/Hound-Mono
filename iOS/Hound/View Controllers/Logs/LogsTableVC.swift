@@ -62,7 +62,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         
         // If an info bubble is visible, keep it positioned relative to the
         // cell as the table scrolls.
-        InfoBubbleManager.shared.updatePosition(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName))
+        HintBubbleManager.shared.updatePosition(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName))
     }
     
     // MARK: - Properties
@@ -189,7 +189,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        InfoBubbleManager.shared.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: animated)
+        HintBubbleManager.shared.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: animated)
     }
     
     // MARK: - Setup
@@ -336,25 +336,25 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         DispatchQueue.main.async { [self] in
             // Capture self strongly; the refresh should complete even if VC is being dismissed
             refreshVisibleCells()
-            showLogDoubleTapToLikeInfoBubbleIfNeeded()
+            showLogDoubleTapToLikeHintBubbleIfNeeded()
         }
     }
     
-    private func showLogDoubleTapToLikeInfoBubbleIfNeeded() {
+    private func showLogDoubleTapToLikeHintBubbleIfNeeded() {
         guard UserInformation.userId != nil else { return }
         guard !allLogsGroupedByDate.isEmpty else { return }
-        guard InfoBubbleManager.shared.hasShown(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName)) == false else {
-            //            InfoBubbleManager.shared.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: true)
+        guard HintBubbleManager.shared.hasShown(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName)) == false else {
+            //            HintBubbleManager.shared.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: true)
             return
         }
         
         // make it show up after a tiny delay
-        DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.HintBubble.showDelay) { [weak self] in
             guard let self else { return }
             guard MainTabBarController.isDisplayingTab(.logs) else { return }
             guard self.viewIfLoaded?.window != nil else { return }
             guard let userId = UserInformation.userId else { return }
-            guard InfoBubbleManager.shared.hasShown(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName)) == false else { return }
+            guard HintBubbleManager.shared.hasShown(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName)) == false else { return }
             guard self.allLogsGroupedByDate.isEmpty == false else { return }
             var inspected = 0
             for (sectionIndex, section) in self.allLogsGroupedByDate.enumerated() {
@@ -368,7 +368,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                         
                         let indexPath = IndexPath(row: rowIndex, section: sectionIndex)
                         if let cell = tableView.cellForRow(at: indexPath) as? LogTVC {
-                            InfoBubbleManager.shared.showIfNeeded(
+                            HintBubbleManager.shared.showIfNeeded(
                                 .logDoubleTapToLike(familyMemberName: familyMemberName),
                                 for: cell.containerView,
                                 style: .blue,

@@ -56,7 +56,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.set(versionsRaw, forKey: Constant.Key.localAppVersionsWithReleaseNotesShown.rawValue)
         let outdatedBannerVersionsRaw = LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown.map { $0.rawValue }
         UserDefaults.standard.set(outdatedBannerVersionsRaw, forKey: Constant.Key.localAppVersionsWithOutdatedAppVersionBannerShown.rawValue)
-        persistLocalShownInfoBubbleIdentifiers()
+        persistLocalShownHintBubbleIdentifiers()
         persistLocalHasUsedLiveActivity()
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedHoundIntroductionViewController, forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedRemindersIntroductionViewController, forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
@@ -232,16 +232,17 @@ final class LocalConfiguration: UserDefaultPersistable {
             HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localAppVersionsWithOutdatedAppVersionBannerShown in UserDefaults")
         }
 
-        if let any = UserDefaults.standard.object(forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue) {
+        // before 4.3.0 we used "localShownInfoBubbleIdentifiers"
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.localShownHintBubbleIdentifiers.rawValue) ?? UserDefaults.standard.object(forKey: "localShownInfoBubbleIdentifiers") {
             if let ids = any as? [String] {
-                LocalConfiguration.localShownInfoBubbleIdentifiers = Set(ids)
+                LocalConfiguration.localShownHintBubbleIdentifiers = Set(ids)
             }
             else {
-                HoundLogger.general.error("LocalConfiguration.retrieve: localShownInfoBubbleIdentifiers exists but is not a [String]")
+                HoundLogger.general.error("LocalConfiguration.retrieve: localShownHintBubbleIdentifiers exists but is not a [String]")
             }
         }
         else {
-            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localShownInfoBubbleIdentifiers in UserDefaults")
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for localShownHintBubbleIdentifiers in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localHasUsedLiveActivity.rawValue) {
@@ -327,7 +328,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         resetDogManager()
         LocalConfiguration.localPreviousLogCustomActionNames = []
         LocalConfiguration.localPreviousReminderCustomActionNames = []
-        LocalConfiguration.localShownInfoBubbleIdentifiers = []
+        LocalConfiguration.localShownHintBubbleIdentifiers = []
         LocalConfiguration.localHasUsedLiveActivity = false
         // these values need to remain persisted through all versions/accounts
 //        LocalConfiguration.localIsNotificationAuthorized
@@ -346,7 +347,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
-        UserDefaults.standard.removeObject(forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.localShownHintBubbleIdentifiers.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasUsedLiveActivity.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.liveActivityCurrentSession.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.liveActivityLastCompletedSession.rawValue)
@@ -475,10 +476,10 @@ final class LocalConfiguration: UserDefaultPersistable {
     static var localAppVersionsWithOutdatedAppVersionBannerShown: [AppVersion] = []
 
     /// Identifiers of info bubbles already shown to the user so they are not repeated
-    static var localShownInfoBubbleIdentifiers: Set<String> = []
+    static var localShownHintBubbleIdentifiers: Set<String> = []
     /// Persist shown info bubble identifiers immediately so hints are not repeated if the app exits unexpectedly.
-    static func persistLocalShownInfoBubbleIdentifiers() {
-        UserDefaults.standard.set(Array(LocalConfiguration.localShownInfoBubbleIdentifiers), forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
+    static func persistLocalShownHintBubbleIdentifiers() {
+        UserDefaults.standard.set(Array(LocalConfiguration.localShownHintBubbleIdentifiers), forKey: Constant.Key.localShownHintBubbleIdentifiers.rawValue)
     }
 
     /// The latest app version according to the server. Used to determine if a new version is available (doesnt necessarily mean device is outdated)

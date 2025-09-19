@@ -74,9 +74,9 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         
         guard indexPath.item < infoItems.count,
               let cell = collectionView.dequeueReusableCell(
-                withReuseIdentifier: LogInfoBubbleCVC.reuseIdentifier,
+                withReuseIdentifier: HoundInfoBubbleCVC.reuseIdentifier,
                 for: indexPath
-              ) as? LogInfoBubbleCVC else {
+              ) as? HoundInfoBubbleCVC else {
             return UICollectionViewCell()
         }
         cell.setup(text: infoItems[indexPath.item])
@@ -223,7 +223,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             
             HapticsManager.selectionChanged()
             
-            InfoBubbleManager.shared.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: true)
+            HintBubbleManager.shared.hide(.logDoubleTapToLike(familyMemberName: Constant.Visual.Text.unknownName), animated: true)
             
             let currentlyLiked = logToUpdate.likedByUserIds.contains(userId)
             logToUpdate.setLogLike(!currentlyLiked)
@@ -274,7 +274,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         
         let collectionView = HoundIntrinsicCollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.backgroundColor = .clear
-        collectionView.register(LogInfoBubbleCVC.self, forCellWithReuseIdentifier: LogInfoBubbleCVC.reuseIdentifier)
+        collectionView.register(HoundInfoBubbleCVC.self, forCellWithReuseIdentifier: HoundInfoBubbleCVC.reuseIdentifier)
         collectionView.register(LogLikeSpacerCVC.self, forCellWithReuseIdentifier: LogLikeSpacerCVC.reuseIdentifier)
         collectionView.isScrollEnabled = false
         collectionView.isUserInteractionEnabled = false
@@ -317,7 +317,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
     private var shouldReserveLikeButtonSpace = false
     private var likeButtonDimension: CGFloat = 0.0
     /// Reusable sizing cell for calculating info bubble dimensions.
-    private let infoBubbleSizingCell = LogInfoBubbleCVC()
+    private let infoBubbleSizingCell = HoundInfoBubbleCVC()
     
     private weak var delegate: LogTVCDelegate?
     private var dogUUID: UUID?

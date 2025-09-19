@@ -1,5 +1,5 @@
 //
-//  LogInfoBubbleCVC.swift
+//  HoundInfoBubbleCVC.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 8/6/25.
@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-final class LogInfoBubbleCVC: UICollectionViewCell {
+final class HoundInfoBubbleCVC: UICollectionViewCell {
     // MARK: - Elements
 
     let label: HoundLabel = {
@@ -34,9 +34,14 @@ final class LogInfoBubbleCVC: UICollectionViewCell {
 
     private var maxWidthConstraint: Constraint?
 
-    static let reuseIdentifier = "LogInfoBubbleCVC"
+    static let reuseIdentifier = "HoundInfoBubbleCVC"
 
     // MARK: - Main
+    
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        setMaxWidth(CGFloat.greatestFiniteMagnitude)
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)

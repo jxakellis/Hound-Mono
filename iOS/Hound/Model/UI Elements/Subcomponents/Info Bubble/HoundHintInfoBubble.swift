@@ -1,5 +1,5 @@
 //
-//  HoundInfoBubble.swift
+//  HoundHintInfoBubble.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/1/25.
@@ -11,7 +11,7 @@ import UIKit
 
 /// Small bubble style popover that can optionally display a directional arrow.
 /// The bubble is designed to be lightweight and reusable across the app.
-final class HoundInfoBubble: HoundView {
+final class HoundHintBubble: HoundView {
     /// Direction the arrow protrudes from the bubble.
     enum ArrowDirection {
         case up
@@ -243,7 +243,7 @@ final class HoundInfoBubble: HoundView {
 
 /// Simple view backed by a `CAShapeLayer` that draws the triangular arrow.
 private final class ArrowView: HoundView {
-    var direction: HoundInfoBubble.ArrowDirection = .down {
+    var direction: HoundHintBubble.ArrowDirection = .down {
         didSet { setNeedsLayout() }
     }
     
@@ -291,7 +291,7 @@ private final class ArrowView: HoundView {
         arrowLayer.path = path(for: direction).cgPath
     }
     
-    private func path(for direction: HoundInfoBubble.ArrowDirection) -> UIBezierPath {
+    private func path(for direction: HoundHintBubble.ArrowDirection) -> UIBezierPath {
         switch direction {
         case .down:
             // Arrow tip points downward with base along the top edge

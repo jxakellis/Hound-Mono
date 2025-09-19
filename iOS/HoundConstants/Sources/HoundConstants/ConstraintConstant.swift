@@ -92,7 +92,7 @@ extension Constant {
             public static let defaultRatio: CGFloat = 0.35
         }
         
-        public enum InfoBubble {
+        public enum HintBubble {
             public static let maxWidthMultiplier: CGFloat = 0.7
             public static let aspectRatio: CGFloat = 3.5 / 1.0
         }

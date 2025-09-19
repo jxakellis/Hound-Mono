@@ -18,7 +18,7 @@ protocol DogsTableVCDelegate: AnyObject {
 
 final class DogsTableVC: HoundTableViewController {
     /// Wait 24 hours before showing the info bubble to a user that they can add info to their dog (assuming none of their dogs have any info)
-    private static let dogInfoBubbleGracePeriod: TimeInterval = 60.0 * 60.0 * 24.0
+    private static let dogInfoHintBubbleGracePeriod: TimeInterval = 60.0 * 60.0 * 24.0
 
     private struct DogInfoBubbleSnapshot: Equatable {
         let reminderCount: Int
@@ -43,7 +43,7 @@ final class DogsTableVC: HoundTableViewController {
         let alphaConstant = 100.0
         let alpha: Double = max(1.0 - (adjustedContentOffsetY / alphaConstant), 0.0)
         delegate?.shouldUpdateAlphaForButtons(alpha: alpha)
-        InfoBubbleManager.shared.updatePosition(.dogsAddInfo)
+        HintBubbleManager.shared.updatePosition(.dogsAddInfo)
     }
     
     // MARK: - Properties
@@ -87,7 +87,7 @@ final class DogsTableVC: HoundTableViewController {
                 RunLoop.main.add(loopTimer, forMode: .common)
             }
         }
-        showAddInfoBubbleIfNeeded()
+        showAddInfoHintBubbleIfNeeded()
     }
     
     // MARK: - Main
@@ -123,7 +123,7 @@ final class DogsTableVC: HoundTableViewController {
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        showAddInfoBubbleIfNeeded()
+        showAddInfoHintBubbleIfNeeded()
     }
     
     override func viewWillDisappear(_ animated: Bool) {
@@ -132,7 +132,7 @@ final class DogsTableVC: HoundTableViewController {
         
         loopTimer?.invalidate()
         loopTimer = nil
-        InfoBubbleManager.shared.hide(.dogsAddInfo, animated: animated)
+        HintBubbleManager.shared.hide(.dogsAddInfo, animated: animated)
     }
     
     // MARK: - Setup
@@ -179,42 +179,42 @@ final class DogsTableVC: HoundTableViewController {
                 
                 self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: fetchedDogManager)
                 self.tableView.reloadData()
-                self.showAddInfoBubbleIfNeeded()
+                self.showAddInfoHintBubbleIfNeeded()
             }
         }
     }
     
-    private func showAddInfoBubbleIfNeeded() {
+    private func showAddInfoHintBubbleIfNeeded() {
         guard dogManager.dogs.isEmpty == false else {
-            InfoBubbleManager.shared.hide(.dogsAddInfo, animated: true)
+            HintBubbleManager.shared.hide(.dogsAddInfo, animated: true)
             return
         }
         
         guard dogManager.dogs.allSatisfy({ $0.hasInfo == false }) else {
-            InfoBubbleManager.shared.hide(.dogsAddInfo, animated: true)
+            HintBubbleManager.shared.hide(.dogsAddInfo, animated: true)
             return
         }
         
         guard let firstDog = dogManager.dogs.first else { return }
         
-        guard Date().timeIntervalSince(firstDog.dogCreated) > Self.dogInfoBubbleGracePeriod else {
-            InfoBubbleManager.shared.hide(.dogsAddInfo, animated: true)
+        guard Date().timeIntervalSince(firstDog.dogCreated) > Self.dogInfoHintBubbleGracePeriod else {
+            HintBubbleManager.shared.hide(.dogsAddInfo, animated: true)
             return
         }
         
         let indexPath = IndexPath(row: 0, section: 0)
         guard tableView.cellForRow(at: indexPath) is DogTVC else { return }
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.InfoBubble.showDelay) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.HintBubble.showDelay) { [weak self] in
             guard let self else { return }
             guard MainTabBarController.isDisplayingTab(.reminders) else { return }
             guard self.viewIfLoaded?.window != nil else { return }
             guard self.dogManager.dogs.isEmpty == false else { return }
             guard self.dogManager.dogs.allSatisfy({ $0.hasInfo == false }) else { return }
             guard let firstDog = self.dogManager.dogs.first else { return }
-            guard Date().timeIntervalSince(firstDog.dogCreated) > Self.dogInfoBubbleGracePeriod else { return }
+            guard Date().timeIntervalSince(firstDog.dogCreated) > Self.dogInfoHintBubbleGracePeriod else { return }
             guard let cell = self.tableView.cellForRow(at: indexPath) as? DogTVC else { return }
-            InfoBubbleManager.shared.showIfNeeded(
+            HintBubbleManager.shared.showIfNeeded(
                 .dogsAddInfo,
                 for: cell.containerView,
                 style: .blue,

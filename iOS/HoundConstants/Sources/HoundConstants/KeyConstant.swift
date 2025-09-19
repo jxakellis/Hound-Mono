@@ -359,7 +359,7 @@ extension Constant {
         
         case localAppVersionsWithReleaseNotesShown
         case localAppVersionsWithOutdatedAppVersionBannerShown
-        case localShownInfoBubbleIdentifiers
+        case localShownHintBubbleIdentifiers
         case localHasUsedLiveActivity
         
         case liveActivityCurrentSession

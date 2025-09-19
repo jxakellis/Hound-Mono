@@ -17,7 +17,7 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
     }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: LogInfoBubbleCVC.reuseIdentifier, for: indexPath) as? LogInfoBubbleCVC else {
+        guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: HoundInfoBubbleCVC.reuseIdentifier, for: indexPath) as? HoundInfoBubbleCVC else {
             return UICollectionViewCell()
         }
         cell.setup(text: infoItems[indexPath.item])
@@ -84,7 +84,7 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
 
         let collectionView = HoundIntrinsicCollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.backgroundColor = .clear
-        collectionView.register(LogInfoBubbleCVC.self, forCellWithReuseIdentifier: LogInfoBubbleCVC.reuseIdentifier)
+        collectionView.register(HoundInfoBubbleCVC.self, forCellWithReuseIdentifier: HoundInfoBubbleCVC.reuseIdentifier)
         collectionView.isScrollEnabled = false
         collectionView.dataSource = self
         collectionView.delegate = self
@@ -161,14 +161,14 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
             let timeString = last.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: UserConfiguration.timeZone)
             let text: String
             if Calendar.user.isDateInToday(last) {
-                text = "Last activated at \(timeString)"
+                text = "Last Activated @ \(timeString)"
             }
             else if Calendar.user.isDateInYesterday(last) {
-                text = "Last activated yesterday at \(timeString)"
+                text = "Last Activated Yesterday @ \(timeString)"
             }
             else {
                 let day = last.houndFormatted(.template("EEEE"), displayTimeZone: UserConfiguration.timeZone)
-                text = "Last activated \(day) at \(timeString)"
+                text = "Last Activated \(day) @ \(timeString)"
             }
             infoItems.append(text)
             if recent.count > 1 {

@@ -1469,10 +1469,10 @@ final class LogsAddLogManagerView: HoundView,
             completion: nil
         )
         
-        showLiveActivityInfoBubbleIfNeeded()
+        showLiveActivityHintBubbleIfNeeded()
     }
     
-    private func showLiveActivityInfoBubbleIfNeeded() {
+    private func showLiveActivityHintBubbleIfNeeded() {
         guard familyHasAtLeastOneLog else { return }
         guard logToUpdate == nil else { return }
         guard LocalConfiguration.localHasUsedLiveActivity == false else { return }
@@ -1485,7 +1485,7 @@ final class LogsAddLogManagerView: HoundView,
             guard self.logToUpdate == nil else { return }
             guard LocalConfiguration.localHasUsedLiveActivity == false else { return }
             guard self.liveActivityStartButton.isHiddenInStackHierarchy() == false else { return }
-            InfoBubbleManager.shared.showIfNeeded(
+            HintBubbleManager.shared.showIfNeeded(
                 .liveActivity,
                 for: self.liveActivityStartButton,
                 style: .blue,
