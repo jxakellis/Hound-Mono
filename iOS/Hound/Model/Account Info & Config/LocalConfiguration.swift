@@ -481,7 +481,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.set(Array(LocalConfiguration.localShownInfoBubbleIdentifiers), forKey: Constant.Key.localShownInfoBubbleIdentifiers.rawValue)
     }
 
-    /// The latest app version according to the server. Used to determine if the installed app is outdated.
+    /// The latest app version according to the server. Used to determine if a new version is available (doesnt necessarily mean device is outdated)
     static var latestAppVersion: String?
     /// Persist latest app version once retrieved from the server for future comparisons.
     static func persistLatestAppVersion() {
