@@ -29,10 +29,24 @@ enum LatestAppVersionRequest {
             }
 
             if result.status == .successResponse {
-                if case let .success(_, data)? = result.envelope,
-                   let version = data.toJSONResponseBody[Constant.Key.latestAppVersion.rawValue].decodeAsString() {
-                    LocalConfiguration.latestAppVersion = version
-                    LocalConfiguration.persistLatestAppVersion()
+                if case let .success(_, data)? = result.envelope {
+                    let responseBody = data.toJSONResponseBody
+
+                    if let latest = responseBody[Constant.Key.latestAppVersion.rawValue].decodeAsString() {
+                        LocalConfiguration.latestAppVersion = latest
+                        LocalConfiguration.persistLatestAppVersion()
+                    }
+                    else {
+                        HoundLogger.apiResponse.warning("Failed to decode latestAppVersion in LatestAppVersionRequest.get")
+                    }
+
+                    if let oldest = responseBody[Constant.Key.oldestCompatibleAPIVersion.rawValue].decodeAsString() {
+                        LocalConfiguration.oldestCompatibleAPIVersion = oldest
+                        LocalConfiguration.persistOldestCompatibleAPIVersion()
+                    }
+                    else {
+                        HoundLogger.apiResponse.warning("Failed to decode oldestCompatibleAPIVersion in LatestAppVersionRequest.get")
+                    }
                 }
                 else {
                     HoundLogger.apiResponse.warning("Failed to decode success envelope in LatestAppVersionRequest.get")

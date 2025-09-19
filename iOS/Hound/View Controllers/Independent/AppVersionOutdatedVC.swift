@@ -37,8 +37,9 @@ class AppVersionOutdatedVC: BluePawVC {
         backButton.isHidden = true
         let currentVersion = AppVersion.current.rawValue
         let latestVersion = LocalConfiguration.latestAppVersion ?? Constant.Visual.Text.unknownText
+        let oldestCompatibleVersion = AppVersion.oldestCompatibleAPIVersion
         headerLabel.text = "Update Required"
-        descriptionLabel.text = "You're using Hound v\(currentVersion), which is no longer compatible. Update to v\(latestVersion) from the App Store to continue"
+        descriptionLabel.text = "You're using Hound v\(currentVersion), which is older than the minimum supported v\(oldestCompatibleVersion). Update to v\(latestVersion) from the App Store to continue"
     }
 
     // MARK: - Setup Elements

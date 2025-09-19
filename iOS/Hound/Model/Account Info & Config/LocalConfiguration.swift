@@ -62,6 +62,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedRemindersIntroductionViewController, forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController, forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
         persistLatestAppVersion()
+        persistOldestCompatibleAPIVersion()
 
         // Don't persist value. This is purposefully reset everytime the app reopens
         LocalConfiguration.localDateWhenAppLastEnteredBackground = Date()
@@ -307,6 +308,18 @@ final class LocalConfiguration: UserDefaultPersistable {
         else {
             HoundLogger.general.error("LocalConfiguration.retrieve: No data found for latestAppVersion in UserDefaults")
         }
+
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.oldestCompatibleAPIVersion.rawValue) {
+            if let str = any as? String {
+                LocalConfiguration.oldestCompatibleAPIVersion = str
+            }
+            else {
+                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to decode oldestCompatibleAPIVersion from UserDefaults")
+            }
+        }
+        else {
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for oldestCompatibleAPIVersion in UserDefaults")
+        }
     }
 
     static func reset() {
@@ -326,6 +339,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         LocalConfiguration.localHasCompletedRemindersIntroductionViewController = false
         LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController = false
         LocalConfiguration.latestAppVersion = nil
+        LocalConfiguration.oldestCompatibleAPIVersion = nil
 
         UserDefaults.standard.removeObject(forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue)
@@ -337,6 +351,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.removeObject(forKey: Constant.Key.liveActivityCurrentSession.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.liveActivityLastCompletedSession.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.latestAppVersion.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.oldestCompatibleAPIVersion.rawValue)
     }
 
     static func resetDogManager() {
@@ -471,6 +486,13 @@ final class LocalConfiguration: UserDefaultPersistable {
     /// Persist latest app version once retrieved from the server for future comparisons.
     static func persistLatestAppVersion() {
         UserDefaults.standard.set(LocalConfiguration.latestAppVersion, forKey: Constant.Key.latestAppVersion.rawValue)
+    }
+
+    /// The oldest app version that remains compatible with the server. Used to explain why an update is required.
+    static var oldestCompatibleAPIVersion: String?
+    /// Persist the oldest compatible app version for future messaging.
+    static func persistOldestCompatibleAPIVersion() {
+        UserDefaults.standard.set(LocalConfiguration.oldestCompatibleAPIVersion, forKey: Constant.Key.oldestCompatibleAPIVersion.rawValue)
     }
 
     /// Tracks if the user has started a live activity before.

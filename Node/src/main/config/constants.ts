@@ -1,13 +1,10 @@
 import { type TransactionsRow } from '../types/rows/TransactionsRow.js';
 
-// TODO the backend should only track LATEST_IOS_APP_VERSION and OLDEST_COMPATIBLE_IOS_APP_VERSION. then, it should perform the same calculation on the app version from the frontend to see if its >= OLDEST_COMPATIBLE_IOS_APP_VERSION,
-// if it isn't, then we send the normal app version outdated error. further, OLDEST_COMPATIBLE_IOS_APP_VERSION should also be passed on the latest version API call
-// this way on the frontend, when the app version outdated screen shows, it can not only tell the user their current version older than the oldest compatible version and that means they should update to the latest version
 const SERVER = {
   // App versions of the iOS Hound app that work properly with the server.
   // A version would be depreciated if an endpoint path is changed or endpoint data return format is changed
-  COMPATIBLE_IOS_APP_VERSIONS: ['4.2.1', '4.3.0'],
   LATEST_IOS_APP_VERSION: '4.3.0',
+  OLDEST_COMPATIBLE_IOS_APP_VERSION: '4.2.1',
   // KEEP THIS THE SAME AS THE FRONTEND
   // Accept small discrepancies when comparing dates to avoid false mismatches when the server / database truncates sub-second values.
   DATE_EQUALITY_TOLERANCE_MS: 1000,

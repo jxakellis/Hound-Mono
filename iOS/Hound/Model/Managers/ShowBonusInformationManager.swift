@@ -39,13 +39,15 @@ final class ShowBonusInformationManager: HoundManagerProtocol {
     private func showOutdatedAppVersionBannerIfNeeded() {
         guard let latestString = LocalConfiguration.latestAppVersion else { return }
         let latest = AppVersion(from: latestString)
+        let oldestCompatibleString = LocalConfiguration.oldestCompatibleAPIVersion
         guard latest > AppVersion.current else { return }
         // Ensure we only show the banner once for a given version
         guard LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown.contains(latest) == false else { return }
         PresentationManager.enqueueBanner(
             title: Constant.Visual.BannerText.outdatedAppVersionTitle,
             subtitle: Constant.Visual.BannerText.outdatedAppVersionSubtitle(
-                latestAppVersion: latestString
+                latestAppVersion: latestString,
+                oldestCompatibleAPIVersion: oldestCompatibleString
             ),
             style: .info
         ) {

@@ -342,9 +342,10 @@ extension Constant {
         case surveyFeedbackAppExperienceFeedback
         
         // MARK: Latest App Version
-        
+
         case latestAppVersion
-        
+        case oldestCompatibleAPIVersion
+
         // MARK: Local
         
         case localIsNotificationAuthorized

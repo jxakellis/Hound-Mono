@@ -54,9 +54,13 @@ extension Constant.Visual {
         public static let infoRefreshOnHoldSubtitle = "Hang tight! We'll fetch the latest on your pups as soon as we reconnect to the Hound servers"
         
         public static let outdatedAppVersionTitle = "Update Available 🐾"
-        public static func outdatedAppVersionSubtitle(latestAppVersion: String?) -> String {
+        public static func outdatedAppVersionSubtitle(
+            latestAppVersion: String?,
+            oldestCompatibleAPIVersion: String?
+        ) -> String {
             let latest = latestAppVersion ?? "?"
-            return "Version \(latest) is ready. Tap here to fetch the latest treats!"
+            let oldest = oldestCompatibleAPIVersion ?? "?"
+            return "Hound v\(oldest)+ is required. Tap here to fetch v\(latest)!"
         }
         
         // MARK: - .danger (banner style)

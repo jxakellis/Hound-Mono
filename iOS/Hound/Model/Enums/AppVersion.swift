@@ -72,15 +72,33 @@ enum AppVersion: Comparable {
     
     // MARK: - Compatibility
     
-    /// Oldest compatible version of the app. Any version older than this should
-    /// have its data considered incompatible.
-    static var oldestCompatible: AppVersion { .v4_3_0 }
+    /// Oldest version of the app that still works with the Hound api. Any version older than this should
+    /// have its considered incompatible and must update
+    static var oldestCompatibleAPIVersion: AppVersion {
+        if let override = LocalConfiguration.oldestCompatibleAPIVersion {
+            return AppVersion(from: override)
+        }
+        return .v4_2_1
+    }
     
-    static func isCompatible(previous: AppVersion?) -> Bool {
+    /// Oldest version of the app that still works with local data storage. Any version older than this should
+    /// have its considered incompatible and we must refresh from the server
+    static let oldestCompatibleDataVersion: AppVersion = .v4_3_0
+    
+    enum CompatibilityType {
+        case api
+        case data
+    }
+    static func isCompatible(for compatibilityType: CompatibilityType, previous: AppVersion?) -> Bool {
         guard let prev = previous else {
             return false
         }
-        return prev >= oldestCompatible
+        switch compatibilityType {
+        case .api:
+            return prev >= oldestCompatibleAPIVersion
+        case .data:
+            return prev >= oldestCompatibleDataVersion
+        }
     }
     
     // MARK: - Release Notes
@@ -212,7 +230,7 @@ enum AppVersion: Comparable {
     
     static var current: AppVersion {
         guard let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString").decodeAsString() else {
-            return AppVersion.allCases.max() ?? AppVersion.oldestCompatible
+            return AppVersion.allCases.max() ?? AppVersion.oldestCompatibleDataVersion
         }
         return AppVersion(from: version)
     }
