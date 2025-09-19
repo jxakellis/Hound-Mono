@@ -14,7 +14,10 @@ final class ShowBonusInformationManager: HoundManagerProtocol {
 
     // MARK: - HoundManagerProtocol
 
-    func initialize() {}
+    func initialize() {
+        showOutdatedAppVersionBannerIfNeeded()
+        showReleaseNotesBannerIfNeeded()
+    }
 
     static let shared = ShowBonusInformationManager()
 
@@ -24,11 +27,11 @@ final class ShowBonusInformationManager: HoundManagerProtocol {
     private let increasingDaysBetweenSurveyAppExperience = 3.0 + 0.2
     private let maximumDaysBetweenSurveyAppExperience: Double = 40.0 + 0.2
 
-    static func showOutdatedAppVersionBannerIfNeeded() {
+    private static func showOutdatedAppVersionBannerIfNeeded() {
         shared.showOutdatedAppVersionBannerIfNeeded()
     }
 
-    static func showReleaseNotesBannerIfNeeded() {
+    private static func showReleaseNotesBannerIfNeeded() {
         shared.showReleaseNotesBannerIfNeeded()
     }
 

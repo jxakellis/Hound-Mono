@@ -53,24 +53,6 @@ final class AppRefreshManager: HoundManagerProtocol {
         NotificationPermissionsManager.shared.synchronizeNotificationAuthorization()
     }
 
-    func setupOnMainAppearance(dogManager: DogManager) {
-        ReminderTimingManager.shared.initializeReminderTimers(dogManager: dogManager)
-        
-        if UserInformation.isUserFamilyHead {
-            InAppPurchaseManager.shared.showPriceConsentIfNeeded()
-        }
-
-        ShowBonusInformationManager.showOutdatedAppVersionBannerIfNeeded()
-        ShowBonusInformationManager.showReleaseNotesBannerIfNeeded()
-
-        if let token = UserConfiguration.userNotificationToken {
-            let body: JSONRequestBody = [Constant.Key.userNotificationToken.rawValue: .string(token)]
-            UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body) { _, _ in }
-        }
-
-        TimeZoneManager.shared.updateDeviceTimeZoneOnServer()
-    }
-
     // MARK: - Private Helpers
 
     private func attemptDogManagerRefresh(mainTabBarController: MainTabBarController? = MainTabBarController.mainTabBarController,

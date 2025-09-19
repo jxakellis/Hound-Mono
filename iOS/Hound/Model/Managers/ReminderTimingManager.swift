@@ -122,7 +122,12 @@ final class ReminderTimingManager: HoundManagerProtocol {
 
     // MARK: - HoundManagerProtocol
 
-    func initialize() {}
+    func initialize() {
+        guard let dogManager = MainTabBarController.mainTabBarController?.dogManager ?? LocalConfiguration.globalDogManager else {
+            return
+        }
+        initializeReminderTimers(dogManager: dogManager)
+    }
 
     // MARK: - Properties
 

@@ -185,13 +185,19 @@ class MainTabBarController: HoundTabBarController,
     
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
-        
+
+        HoundManager.shared.initialize(for: .mainTabBarAppeared)
+
         AppRefreshManager.shared.refreshOnMainAppearance()
-        
+
         guard didSetupCustomSubviews == false else { return }
         didSetupCustomSubviews = true
         
-        AppRefreshManager.shared.setupOnMainAppearance(dogManager: dogManager)
+        // TODO abstract all logic relating to user notification token getting new value/persisting to server into a NotificationTokenManager. then it should be added to flow for mainTabBarAppeared
+        if let token = UserConfiguration.userNotificationToken {
+            let body: JSONRequestBody = [Constant.Key.userNotificationToken.rawValue: .string(token)]
+            UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body) { _, _ in }
+        }
         
         // Slight delay so tab item frames are valid before drawing underline
         DispatchQueue.main.asyncAfter(deadline: .now()) { [weak self] in

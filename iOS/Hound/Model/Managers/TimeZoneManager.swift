@@ -129,7 +129,10 @@ final class TimeZoneManager: HoundManagerProtocol {
 
     // MARK: - HoundManagerProtocol
 
-    func initialize() {}
+    // TODO For all func initialize(), add a check that only allows for init once. add a warning statement if trying to initialize twice
+    func initialize() {
+        updateDeviceTimeZoneOnServer()
+    }
 
     static let shared = TimeZoneManager()
 

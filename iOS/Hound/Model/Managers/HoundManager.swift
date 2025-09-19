@@ -16,38 +16,60 @@ protocol HoundManagerProtocol {
 
 final class HoundManager {
     static let shared = HoundManager()
-    
+
+    enum InitializationCategory {
+        /// Managers that must be prepared as soon as the app launches.
+        case appLaunch
+        /// Managers that depend on the main tab bar being visible.
+        case mainTabBarAppeared
+    }
+
+    private typealias ManagerBuilder = () -> HoundManagerProtocol
+
+    private let managersByCategory: [InitializationCategory: [ManagerBuilder]]
+    private var initializedCategories: Set<InitializationCategory> = []
+
     private init() {
-        managers = [
-            InAppPurchaseManager.shared,
-            ConnectivityManager.shared,
-            ConnectivityQueueManager.shared,
-            AppStateQueueManager.shared,
-            RateLimitQueueManager.shared,
-            OfflineModeManager.shared,
-            TimeZoneManager.shared,
-            NotificationActionManager.shared,
-            PresentationManager.shared,
-            LiveActivityManager.shared,
-            DogIconManager.shared,
-            NotificationPermissionsManager.shared,
-            ReminderAlarmManager.shared,
-            ReminderTimingManager.shared,
-            AudioManager.shared,
-            AppRefreshManager.shared,
-            ExportActivityViewManager.shared,
-            HapticsManager.shared,
-            ShowBonusInformationManager.shared,
-            HintBubbleManager.shared
+        managersByCategory = [
+            .appLaunch: [
+                { AppRefreshManager.shared },
+                { AppStateQueueManager.shared },
+                { AudioManager.shared },
+                { ConnectivityManager.shared },
+                { ConnectivityQueueManager.shared },
+                { DogIconManager.shared },
+                { ExportActivityViewManager.shared },
+                { HapticsManager.shared },
+                { HintBubbleManager.shared },
+                { LiveActivityManager.shared },
+                { NotificationActionManager.shared },
+                { NotificationPermissionsManager.shared },
+                { OfflineModeManager.shared },
+                { RateLimitQueueManager.shared },
+                { ReminderAlarmManager.shared }
+                
+            ],
+            .mainTabBarAppeared: [
+                { InAppPurchaseManager.shared },
+                { ReminderTimingManager.shared },
+                { ShowBonusInformationManager.shared },
+                { TimeZoneManager.shared }
+            ]
         ]
     }
-    
-    private let managers: [HoundManagerProtocol]
-    
+
+
     // MARK: - Functions
-    
-    /// Calls initialize on all registered managers to ensure consistent startup behavior.
-    func initialize() {
-        managers.forEach { $0.initialize() }
+
+    /// Calls initialize on all managers associated with a specific category. Each category is executed at most once.
+    func initialize(for category: InitializationCategory) {
+        guard initializedCategories.contains(category) == false else {
+            return
+        }
+
+        initializedCategories.insert(category)
+
+        let managers = managersByCategory[category] ?? []
+        managers.forEach { $0().initialize() }
     }
 }

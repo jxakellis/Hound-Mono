@@ -22,16 +22,15 @@ final class InAppPurchaseManager: HoundManagerProtocol {
 
         InternalInAppPurchaseManager.shared.fetchProducts { _ in
         }
+        
+        if UserInformation.isUserFamilyHead {
+            InternalInAppPurchaseManager.shared.showPriceConsentIfNeeded()
+        }
     }
     
     static let shared = InAppPurchaseManager()
 
     private init() {}
-    
-    /// When you increase the price of a subscription, the system asks your delegate’s function paymentQueueShouldShowPriceConsent() whether to immediately display the price consent sheet, or to delay displaying the sheet until later. For example, you may want to delay showing the sheet if it would interrupt a multistep user interaction, such as setting up a user account. Return false in paymentQueueShouldShowPriceConsent() to prevent the dialog from displaying immediately. To show the price consent sheet after a delay, call showPriceConsentIfNeeded(), which shows the sheet only if the user hasn’t responded to the price increase notifications.
-    func showPriceConsentIfNeeded() {
-        InternalInAppPurchaseManager.shared.showPriceConsentIfNeeded()
-    }
 
     /// Attempts to show the App Store manage subscriptions page. If an error occurs with that, then opens the apple.com manage subscritpions page
     func showManageSubscriptions() {

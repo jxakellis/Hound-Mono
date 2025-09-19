@@ -38,7 +38,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         // MUST come first, as other things might rely on user defaults
         PersistenceManager.loadAllUserDefaults()
 
-        HoundManager.shared.initialize()
+        HoundManager.shared.initialize(for: .appLaunch)
 
         UNUserNotificationCenter.current().delegate = self
 
