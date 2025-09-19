@@ -62,7 +62,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedRemindersIntroductionViewController, forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController, forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
         persistLatestAppVersion()
-        persistOldestCompatibleAPIVersion()
+        persistOldestCompatibleAppVersionWithAPI()
 
         // Don't persist value. This is purposefully reset everytime the app reopens
         LocalConfiguration.localDateWhenAppLastEnteredBackground = Date()
@@ -309,16 +309,16 @@ final class LocalConfiguration: UserDefaultPersistable {
             HoundLogger.general.error("LocalConfiguration.retrieve: No data found for latestAppVersion in UserDefaults")
         }
 
-        if let any = UserDefaults.standard.object(forKey: Constant.Key.oldestCompatibleAPIVersion.rawValue) {
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.oldestCompatibleAppVersionWithAPI.rawValue) {
             if let str = any as? String {
-                LocalConfiguration.oldestCompatibleAPIVersion = str
+                LocalConfiguration.oldestCompatibleAppVersionWithAPI = str
             }
             else {
-                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to decode oldestCompatibleAPIVersion from UserDefaults")
+                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to decode oldestCompatibleAppVersionWithAPI from UserDefaults")
             }
         }
         else {
-            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for oldestCompatibleAPIVersion in UserDefaults")
+            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for oldestCompatibleAppVersionWithAPI in UserDefaults")
         }
     }
 
@@ -339,7 +339,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         LocalConfiguration.localHasCompletedRemindersIntroductionViewController = false
         LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController = false
         LocalConfiguration.latestAppVersion = nil
-        LocalConfiguration.oldestCompatibleAPIVersion = nil
+        LocalConfiguration.oldestCompatibleAppVersionWithAPI = nil
 
         UserDefaults.standard.removeObject(forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue)
@@ -351,7 +351,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.removeObject(forKey: Constant.Key.liveActivityCurrentSession.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.liveActivityLastCompletedSession.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.latestAppVersion.rawValue)
-        UserDefaults.standard.removeObject(forKey: Constant.Key.oldestCompatibleAPIVersion.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.oldestCompatibleAppVersionWithAPI.rawValue)
     }
 
     static func resetDogManager() {
@@ -489,10 +489,10 @@ final class LocalConfiguration: UserDefaultPersistable {
     }
 
     /// The oldest app version that remains compatible with the server. Used to explain why an update is required.
-    static var oldestCompatibleAPIVersion: String?
+    static var oldestCompatibleAppVersionWithAPI: String?
     /// Persist the oldest compatible app version for future messaging.
-    static func persistOldestCompatibleAPIVersion() {
-        UserDefaults.standard.set(LocalConfiguration.oldestCompatibleAPIVersion, forKey: Constant.Key.oldestCompatibleAPIVersion.rawValue)
+    static func persistOldestCompatibleAppVersionWithAPI() {
+        UserDefaults.standard.set(LocalConfiguration.oldestCompatibleAppVersionWithAPI, forKey: Constant.Key.oldestCompatibleAppVersionWithAPI.rawValue)
     }
 
     /// Tracks if the user has started a live activity before.

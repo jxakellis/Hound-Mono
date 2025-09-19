@@ -87,7 +87,7 @@ async function validateAppVersion(req: express.Request, res: express.Response, n
     /* cspell: disable-next-line */
     const appVersion = formatUnknownString(req.headers['houndheader-appversion']);
 
-    const minimumCompatibleVersion = SERVER.OLDEST_COMPATIBLE_IOS_APP_VERSION;
+    const minimumCompatibleVersion = SERVER.OLDEST_COMPATIBLE_APP_VERSION_WITH_API;
 
     if (appVersion === undefined || appVersion === null) {
       throw new HoundError(

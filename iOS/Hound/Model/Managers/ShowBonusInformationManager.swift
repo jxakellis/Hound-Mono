@@ -39,7 +39,7 @@ final class ShowBonusInformationManager: HoundManagerProtocol {
     private func showOutdatedAppVersionBannerIfNeeded() {
         guard let latestString = LocalConfiguration.latestAppVersion else { return }
         let latest = AppVersion(from: latestString)
-        let oldestCompatibleString = LocalConfiguration.oldestCompatibleAPIVersion
+        let oldestCompatibleString = LocalConfiguration.oldestCompatibleAppVersionWithAPI
         guard latest > AppVersion.current else { return }
         // Ensure we only show the banner once for a given version
         guard LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown.contains(latest) == false else { return }
@@ -47,7 +47,7 @@ final class ShowBonusInformationManager: HoundManagerProtocol {
             title: Constant.Visual.BannerText.outdatedAppVersionTitle,
             subtitle: Constant.Visual.BannerText.outdatedAppVersionSubtitle(
                 latestAppVersion: latestString,
-                oldestCompatibleAPIVersion: oldestCompatibleString
+                oldestCompatibleAppVersionWithAPI: oldestCompatibleString
             ),
             style: .info
         ) {

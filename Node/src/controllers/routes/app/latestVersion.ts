@@ -6,8 +6,8 @@ function getLatestVersion(req: express.Request, res: express.Response): Promise<
   try {
     return res.locals.hound.sendSuccessResponse({
       data: {
-        latestAppVersion: SERVER.LATEST_IOS_APP_VERSION,
-        oldestCompatibleAPIVersion: SERVER.OLDEST_COMPATIBLE_IOS_APP_VERSION,
+        latestAppVersion: SERVER.LATEST_APP_VERSION,
+        oldestCompatibleAppVersionWithAPI: SERVER.OLDEST_COMPATIBLE_APP_VERSION_WITH_API,
       },
     });
   }

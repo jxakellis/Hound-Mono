@@ -56,10 +56,10 @@ extension Constant.Visual {
         public static let outdatedAppVersionTitle = "Update Available 🐾"
         public static func outdatedAppVersionSubtitle(
             latestAppVersion: String?,
-            oldestCompatibleAPIVersion: String?
+            oldestCompatibleAppVersionWithAPI: String?
         ) -> String {
             let latest = latestAppVersion ?? "?"
-            let oldest = oldestCompatibleAPIVersion ?? "?"
+            let oldest = oldestCompatibleAppVersionWithAPI ?? "?"
             return "Hound v\(oldest)+ is required. Tap here to fetch v\(latest)!"
         }
         

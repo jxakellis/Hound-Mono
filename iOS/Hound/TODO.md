@@ -31,8 +31,8 @@ BUNCH OF NEW TESTS
     2. terminate app
     3a. open app in offline mode, fully loading it, then go online and check for syncing
     3b. open app in online mode, check for full syncing
-- AUTH MANAGER
-    - does refreshing still work
+- OLDEST COMPAT VERSION
+    - test w server
 
 # WIP
 

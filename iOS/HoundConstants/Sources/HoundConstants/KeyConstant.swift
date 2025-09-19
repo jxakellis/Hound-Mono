@@ -344,7 +344,7 @@ extension Constant {
         // MARK: Latest App Version
 
         case latestAppVersion
-        case oldestCompatibleAPIVersion
+        case oldestCompatibleAppVersionWithAPI
 
         // MARK: Local
         
