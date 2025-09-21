@@ -103,7 +103,7 @@ extension Constant {
         
         case offlineModeDeletedObjectDeletedDate
         
-        case offlineModeManagerShared
+        case offlineModeManager
         case offlineModeManagerShouldUpdateUser
         case offlineModeManagerShouldGetUser
         case offlineModeManagerShouldGetFamily

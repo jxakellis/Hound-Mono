@@ -84,7 +84,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     static func persist() {
         do {
             let dataShared = try NSKeyedArchiver.archivedData(withRootObject: shared, requiringSecureCoding: false)
-            UserDefaults.standard.set(dataShared, forKey: Constant.Key.offlineModeManagerShared.rawValue)
+            UserDefaults.standard.set(dataShared, forKey: Constant.Key.offlineModeManager.rawValue)
         }
         catch {
             HoundLogger.general.error("OfflineModeManager.persist: Failed to persist shared with NSKeyedArchiver: \(error)")
@@ -92,7 +92,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     }
 
     static func retrieve() {
-        guard let dataShared: Data = UserDefaults.standard.data(forKey: Constant.Key.offlineModeManagerShared.rawValue) else {
+        guard let dataShared: Data = UserDefaults.standard.data(forKey: Constant.Key.offlineModeManager.rawValue) else {
             HoundLogger.general.error("OfflineModeManager.retrieve: No data found for shared in UserDefaults")
             return
         }
@@ -121,7 +121,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     static func reset() {
         HoundLogger.general.debug("OfflineModeManager.reset: Resetting")
         OfflineModeManager.shared = OfflineModeManager()
-        UserDefaults.standard.removeObject(forKey: Constant.Key.offlineModeManagerShared.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.offlineModeManager.rawValue)
     }
 
     // MARK: - NSCoding
