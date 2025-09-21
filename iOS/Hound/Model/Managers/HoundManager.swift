@@ -51,6 +51,7 @@ final class HoundManager {
             ],
             .mainTabBarAppeared: [
                 { InAppPurchaseManager.shared },
+                { NotificationTokenManager.shared },
                 { ReminderTimingManager.shared },
                 { ShowBonusInformationManager.shared },
                 { TimeZoneManager.shared }

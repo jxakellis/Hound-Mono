@@ -250,6 +250,7 @@
 		A2BAFC142E494B43004C3983 /* MappingLogActionTypeLogAttributeType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC132E494B36004C3983 /* MappingLogActionTypeLogAttributeType.swift */; };
 		A2BAFC172E494FD8004C3983 /* LogAttributeValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC162E494FD1004C3983 /* LogAttributeValue.swift */; };
 		A2BAFC1B2E4978E9004C3983 /* LogsAddLogManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC1A2E4978E1004C3983 /* LogsAddLogManagerView.swift */; };
+		A2BD344B2E808647005FC1A7 /* NotificationTokenManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BD344A2E808643005FC1A7 /* NotificationTokenManager.swift */; };
 		A2BD897C2669A8D200E7BBE5 /* UIApplicationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BD897B2669A8D200E7BBE5 /* UIApplicationExtension.swift */; };
 		A2C1FEB928D55CC9005C21D3 /* CompletionTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C1FEB828D55CC9005C21D3 /* CompletionTracker.swift */; };
 		A2C2951C2E08CA45008F1054 /* NSCoderExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C2951B2E08CA41008F1054 /* NSCoderExtension.swift */; };
@@ -607,6 +608,7 @@
 		A2BAFC132E494B36004C3983 /* MappingLogActionTypeLogAttributeType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MappingLogActionTypeLogAttributeType.swift; sourceTree = "<group>"; };
 		A2BAFC162E494FD1004C3983 /* LogAttributeValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogAttributeValue.swift; sourceTree = "<group>"; };
 		A2BAFC1A2E4978E1004C3983 /* LogsAddLogManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsAddLogManagerView.swift; sourceTree = "<group>"; };
+		A2BD344A2E808643005FC1A7 /* NotificationTokenManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationTokenManager.swift; sourceTree = "<group>"; };
 		A2BD897B2669A8D200E7BBE5 /* UIApplicationExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIApplicationExtension.swift; sourceTree = "<group>"; };
 		A2C1FEB828D55CC9005C21D3 /* CompletionTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletionTracker.swift; sourceTree = "<group>"; };
 		A2C2951B2E08CA41008F1054 /* NSCoderExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSCoderExtension.swift; sourceTree = "<group>"; };
@@ -1083,12 +1085,13 @@
 				A254337A28CFC7AE00B6C199 /* ExportActivityViewManager.swift */,
 				A27310FD2B200E4300185C8D /* GenerationManager.swift */,
 				A20EEB0B2E305FA000958592 /* HapticsManager.swift */,
+				A2EB0F072E66B20500241A3D /* HintBubbleManager.swift */,
 				A26C35CF2E767D2900077448 /* HoundManager.swift */,
 				A2AB7CCB28580BE600851FF2 /* InAppPurchaseManager.swift */,
-				A2EB0F072E66B20500241A3D /* HintBubbleManager.swift */,
 				A26C35B82E75139300077448 /* LiveActivityManager.swift */,
 				A2EB0F092E6781E800241A3D /* NotificationActionManager.swift */,
 				A218EA3127F6A5D90051159C /* NotificationPermissionsManager.swift */,
+				A2BD344A2E808643005FC1A7 /* NotificationTokenManager.swift */,
 				A2040BA2262A13B000D9667E /* PersistenceManager.swift */,
 				A2B18E3525E8A4C000951AC3 /* PresentationManager.swift */,
 				A2B565F527E825690091CA25 /* ReminderAlarmManager.swift */,
@@ -2221,6 +2224,7 @@
 				A25820C12E7322940019D3C8 /* DogsAddDogManagerView.swift in Sources */,
 				A25480392B6B2874002E3A4C /* SurveyFeedbackRequest.swift in Sources */,
 				A2588B9F2930779200B0ACB2 /* SettingsNotifsUseNotificationsTVC.swift in Sources */,
+				A2BD344B2E808647005FC1A7 /* NotificationTokenManager.swift in Sources */,
 				A21D41BE2E5D5C4A00F70C99 /* JSONDecode.swift in Sources */,
 				A23953302B76C86A00098CED /* OfflineModeComponents.swift in Sources */,
 				A2AA5CED27FE486500FD0134 /* SettingsFamilyVC.swift in Sources */,

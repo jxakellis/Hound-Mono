@@ -82,30 +82,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     }
     
     func application(_: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-        let tokenParts = deviceToken.map { data in String(format: "%02.2hhx", data) }
-        let token = tokenParts.joined()
-        
-        HoundLogger.general.debug("AppDelegate.didRegisterForRemoteNotificationsWithDeviceToken: Registered for remote notifications for token: \(token)")
-        
-        // If the new deviceToken is different from the saved deviceToken (i.e. there is a new token or there was no token saved), then store it and attempt to update the server
-        guard token != UserConfiguration.userNotificationToken else { return }
-        
-        UserConfiguration.userNotificationToken = token
-        
-        guard UserInformation.userId != nil, AuthManager.signInMethod != nil else {
-            HoundLogger.general.error("AppDelegate.didRegisterForRemoteNotificationsWithDeviceToken: Unable to send token to server")
-            return
-        }
-        
-        let body: JSONRequestBody = [Constant.Key.userNotificationToken.rawValue: .string(token)]
-        UserRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            body: body
-        ) { responseStatus, _ in
-            guard responseStatus != .failureResponse else {
-                return
-            }
-        }
+        NotificationTokenManager.shared.didRegisterForRemoteNotifications(deviceToken: deviceToken)
     }
     
     func application(_: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
