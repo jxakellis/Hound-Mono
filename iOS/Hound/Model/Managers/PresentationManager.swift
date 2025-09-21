@@ -453,6 +453,10 @@ final class PresentationManager: HoundManagerProtocol {
     func enqueueViewController(_ vc: UIViewController, forceToFront: Bool = false) {
         dispatcher.execute { self.enqueue(vc, forceToFront: forceToFront) }
     }
+
+    func enqueueCriticalAlertController(_ alert: HoundAlertController) {
+        dispatcher.execute { self.enqueueCriticalAlert(alert) }
+    }
     
     func enqueueBanner(title: String, subtitle: String?, style: BannerStyle, onTap: (() -> Void)? = nil) {
         dispatcher.execute {
@@ -588,6 +592,25 @@ final class PresentationManager: HoundManagerProtocol {
     
     // MARK: - Internal Queue
     
+    private func enqueueCriticalAlert(_ alert: HoundAlertController) {
+        guard currentPresentedViewController !== alert else { return }
+
+        queue.removeAll { $0 === alert }
+        queue.removeAll { viewController in
+            guard viewController !== alert else { return false }
+            return viewController is HoundAlertController
+        }
+
+        if let current = currentPresentedViewController,
+           current.isBeingDismissed == false,
+           current.presentingViewController != nil {
+            current.dismiss(animated: true)
+        }
+
+        queue.insert(alert, at: 0)
+        presentNext()
+    }
+
     private func enqueue(_ vc: UIViewController, forceToFront: Bool) {
         // Avoid duplicates by identity.
         guard currentPresentedViewController !== vc,
@@ -623,7 +646,6 @@ final class PresentationManager: HoundManagerProtocol {
         _ = presenterStack.clean()
         
         guard let next = queue.first else {
-            //            HoundLogger.general.debug("PresentationManager.presentNext: queue empty \(queue)")
             return
         }
         if let current = currentPresentedViewController {
@@ -744,6 +766,7 @@ extension PresentationManager {
     }
     
     static func enqueueViewController(_ vc: UIViewController, forceToFront: Bool = false) { shared.enqueueViewController(vc, forceToFront: forceToFront) }
+    static func enqueueCriticalAlertController(_ alert: HoundAlertController) { shared.enqueueCriticalAlertController(alert) }
     static func enqueueBanner(title: String, subtitle: String?, style: BannerStyle, onTap: (() -> Void)? = nil) {
         shared.enqueueBanner(title: title, subtitle: subtitle, style: style, onTap: onTap)
     }

@@ -370,9 +370,8 @@ enum RequestUtils {
                         }
                         return
                     case .invalidSignInMethod, .noUser:
-                        PersistenceManager.clearStorageToReloginToAccount()
-                        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
-                        
+                        AuthManager.forceUserToReLogin()
+
                         let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
                         logFailure(request: request, envelope: envelope)
                         DispatchQueue.main.async {
@@ -476,8 +475,7 @@ enum RequestUtils {
     
     private static func autoHandleSideEffects(for houndError: HoundError) {
         if houndError.code == Constant.Error.APIPermissionResponse.noUser.error(requestId: -1).code {
-            PersistenceManager.clearStorageToReloginToAccount()
-            PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
+            AuthManager.forceUserToReLogin()
         }
         else if houndError.code == Constant.Error.APIPermissionResponse.noFamily.error(requestId: -1).code {
             PersistenceManager.clearStorageToRejoinFamily()

@@ -33,6 +33,8 @@ BUNCH OF NEW TESTS
     3b. open app in online mode, check for full syncing
 - OLDEST COMPAT VERSION
     - test w server
+- IF SESSION INVALID, POP UP TO TELL USER TO SIGN IN AGAIN
+    - also enqueue critical alert for presentaiton manager
 
 # WIP
 

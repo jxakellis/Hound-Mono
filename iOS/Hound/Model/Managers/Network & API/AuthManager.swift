@@ -10,6 +10,7 @@ import Foundation
 import GoogleSignIn
 import KeychainSwift
 import Security
+import UIKit
 
 /// Represents which sign in method is currently active for the user.
 enum SignInMethod: String {
@@ -78,6 +79,7 @@ enum AuthManager: UserDefaultPersistable {
     private(set) static var accessToken: String?
     private(set) static var refreshToken: String?
     private(set) static var accessTokenExpiration: Date?
+    private static weak var activeReloginAlertController: ForceReloginAlertController?
     
     /// Returns true if there is enough information stored to attempt authing with the server (doesn't mean we have a valid token currently)
     static var hasRequiredInformationToAuth: Bool {
@@ -538,8 +540,57 @@ enum AuthManager: UserDefaultPersistable {
         return exp
     }
     
-    private static func forceUserToReLogin() {
-        PersistenceManager.clearStorageToReloginToAccount()
-        PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
+    static func forceUserToReLogin() {
+        if let existingAlert = activeReloginAlertController {
+            guard existingAlert.isBeingDismissed == false else { return }
+            PresentationManager.enqueueCriticalAlertController(existingAlert)
+            return
+        }
+
+        let alert = ForceReloginAlertController()
+        alert.onDismiss = { [weak alert] in
+            guard let alert else { return }
+            if activeReloginAlertController === alert {
+                activeReloginAlertController = nil
+            }
+        }
+
+        let signInAction = HoundAlertController.Action(title: LocalConstant.reloginActionTitle, style: .default) { _ in
+            activeReloginAlertController = nil
+            PersistenceManager.clearStorageToReloginToAccount()
+            PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
+        }
+        alert.addAction(signInAction)
+
+        activeReloginAlertController = alert
+        PresentationManager.enqueueCriticalAlertController(alert)
+    }
+
+    private enum LocalConstant {
+        static let reloginAlertTitle = "Sign In Required"
+        static let reloginAlertMessage = "Your session is no longer valid. Please sign in again to continue."
+        static let reloginActionTitle = "Sign In"
+    }
+
+    private final class ForceReloginAlertController: HoundAlertController {
+        var onDismiss: (() -> Void)?
+
+        init() {
+            super.init(title: LocalConstant.reloginAlertTitle, message: LocalConstant.reloginAlertMessage)
+            allowDismissOnBackgroundTapWithoutCancelAction = false
+            isModalInPresentation = true
+        }
+
+        required init?(coder: NSCoder) {
+            super.init(coder: coder)
+            fatalError("NIB/Storyboard is not supported")
+        }
+
+        override func viewDidDisappear(_ animated: Bool) {
+            super.viewDidDisappear(animated)
+            if isBeingDismissed {
+                onDismiss?()
+            }
+        }
     }
 }
