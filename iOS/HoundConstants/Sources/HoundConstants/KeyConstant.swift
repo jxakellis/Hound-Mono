@@ -112,7 +112,6 @@ extension Constant {
         
         // MARK: Dog Manager
         
-        case dogManager
         case dogs
         
         // MARK: Dog
@@ -218,7 +217,6 @@ extension Constant {
         
         // MARK: GlobalTypes
         
-        case globalTypes
         case logActionType
         case reminderActionType
         case mappingLogActionTypeReminderActionType

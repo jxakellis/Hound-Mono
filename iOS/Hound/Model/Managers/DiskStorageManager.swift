@@ -82,6 +82,38 @@ final class DiskStorageManager: HoundManagerProtocol {
         case sharedContainer(groupIdentifier: String, subdirectories: [String])
     }
 
+    enum StoredItem: Hashable {
+        case dogManager
+        case dogIconManager
+        case offlineModeManager
+        case globalTypes
+
+        fileprivate var location: Location {
+            switch self {
+            case .dogManager:
+                return .applicationSupport(
+                    subdirectories: [StorageConstant.baseDirectory, StorageConstant.dogManagerDirectory],
+                    fileName: StorageConstant.dogManagerFileName
+                )
+            case .dogIconManager:
+                return .applicationSupport(
+                    subdirectories: [StorageConstant.baseDirectory, StorageConstant.dogIconManagerDirectory],
+                    fileName: StorageConstant.dogIconManagerFileName
+                )
+            case .offlineModeManager:
+                return .applicationSupport(
+                    subdirectories: [StorageConstant.baseDirectory, StorageConstant.offlineModeManagerDirectory],
+                    fileName: StorageConstant.offlineModeManagerFileName
+                )
+            case .globalTypes:
+                return .applicationSupport(
+                    subdirectories: [StorageConstant.baseDirectory, StorageConstant.globalTypesDirectory],
+                    fileName: StorageConstant.globalTypesFileName
+                )
+            }
+        }
+    }
+
     enum StorageError: Swift.Error {
         case urlUnavailable(location: Location, underlyingError: Swift.Error?)
         case invalidFileName(fileName: String, location: Location, underlyingError: Swift.Error?)
@@ -91,11 +123,67 @@ final class DiskStorageManager: HoundManagerProtocol {
         case dataNotFound(url: URL, underlyingError: Swift.Error?)
         case readFailed(url: URL, underlyingError: Swift.Error?)
         case removeFailed(url: URL, underlyingError: Swift.Error?)
+
+        var underlyingError: Swift.Error? {
+            switch self {
+            case let .urlUnavailable(_, underlyingError):
+                return underlyingError
+            case let .invalidFileName(_, _, underlyingError):
+                return underlyingError
+            case let .invalidPathComponent(_, _, underlyingError):
+                return underlyingError
+            case let .directoryCreationFailed(_, underlyingError):
+                return underlyingError
+            case let .writeFailed(_, underlyingError):
+                return underlyingError
+            case let .dataNotFound(_, underlyingError):
+                return underlyingError
+            case let .readFailed(_, underlyingError):
+                return underlyingError
+            case let .removeFailed(_, underlyingError):
+                return underlyingError
+            }
+        }
+
+        func logMessage(prefix: String) -> String {
+            let underlyingDescription = String(describing: underlyingError)
+
+            switch self {
+            case let .urlUnavailable(location, _):
+                return "\(prefix): URL unavailable for location \(location). underlyingError: \(underlyingDescription)"
+            case let .invalidFileName(fileName, location, _):
+                return "\(prefix): Invalid file name \(fileName) at location \(location). underlyingError: \(underlyingDescription)"
+            case let .invalidPathComponent(component, location, _):
+                return "\(prefix): Invalid path component \(component) at location \(location). underlyingError: \(underlyingDescription)"
+            case let .directoryCreationFailed(url, _):
+                return "\(prefix): Directory creation failed at \(url). underlyingError: \(underlyingDescription)"
+            case let .writeFailed(url, _):
+                return "\(prefix): Write failed at \(url). underlyingError: \(underlyingDescription)"
+            case let .dataNotFound(url, _):
+                return "\(prefix): Data not found at \(url). underlyingError: \(underlyingDescription)"
+            case let .readFailed(url, _):
+                return "\(prefix): Read failed at \(url). underlyingError: \(underlyingDescription)"
+            case let .removeFailed(url, _):
+                return "\(prefix): Remove failed at \(url). underlyingError: \(underlyingDescription)"
+            }
+        }
     }
 
     private enum Constant {
         static let pathSeparator = "/"
         static let fileNameSeparator = "_"
+    }
+
+    private enum StorageConstant {
+        static let baseDirectory = "Storage"
+        static let dogManagerDirectory = "DogManager"
+        static let dogIconManagerDirectory = "DogIconManager"
+        static let offlineModeManagerDirectory = "OfflineModeManager"
+        static let globalTypesDirectory = "GlobalTypes"
+        static let dogManagerFileName = "dogManager.archive"
+        static let dogIconManagerFileName = "dogIconManager.archive"
+        static let offlineModeManagerFileName = "offlineModeManager.archive"
+        static let globalTypesFileName = "globalTypes.archive"
     }
 
     // MARK: - HoundManagerProtocol
@@ -119,7 +207,28 @@ final class DiskStorageManager: HoundManagerProtocol {
     // MARK: - Public
 
     @discardableResult
-    func persist(_ data: Data, to location: Location) throws -> URL {
+    func persist(_ item: StoredItem, data: Data) throws -> URL {
+        return try persist(data: data, to: item.location)
+    }
+
+    func retrieve(_ item: StoredItem) throws -> Data {
+        return try retrieve(from: item.location)
+    }
+
+    func remove(_ item: StoredItem) throws {
+        try remove(at: item.location)
+    }
+
+    func fileExists(_ item: StoredItem) throws -> Bool {
+        return try fileExists(at: item.location)
+    }
+
+    func url(for item: StoredItem) throws -> URL {
+        return try url(for: item.location)
+    }
+
+    @discardableResult
+    func persist(data: Data, to location: Location) throws -> URL {
         let fileURL = try url(for: location)
         let directoryURL = fileURL.deletingLastPathComponent()
 

@@ -59,54 +59,93 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     /// Persists all of the LocalConfiguration variables and the globalGlobalTypes to the specified UserDefaults
     static func persist() {
         guard let globalTypes = GlobalTypes.shared else {
-            HoundLogger.general.error("GlobalTypes.persist: GlobalTypes.shared is nil, cannot persist to UserDefaults")
+            HoundLogger.general.error("GlobalTypes.persist: GlobalTypes.shared is nil, cannot persist to disk")
             return
         }
-        
+
         do {
             let dataGlobalTypes = try NSKeyedArchiver.archivedData(withRootObject: globalTypes, requiringSecureCoding: false)
-            UserDefaults.standard.set(dataGlobalTypes, forKey: Constant.Key.globalTypes.rawValue)
+            do {
+                try DiskStorageManager.shared.persist(.globalTypes, data: dataGlobalTypes)
+            }
+            catch {
+                HoundLogger.general.error("GlobalTypes.persist: Failed to persist globalTypes to disk: \(error)")
+            }
         }
         catch {
             HoundLogger.general.error("GlobalTypes.persist: Failed to persist globalTypes with NSKeyedArchiver: \(error)")
         }
     }
-    
+
     /// Load all of the LocalConfiguration variables and the globalGlobalTypes from the specified UserDefaults
     static func retrieve() {
-        guard let dataGlobalTypes = UserDefaults.standard.data(forKey: Constant.Key.globalTypes.rawValue) else {
-            HoundLogger.general.error("GlobalTypes.retrieve: No data found for globalTypes in UserDefaults")
-            GlobalTypes.reset()
-            return
-        }
-        
-        if let globalTypes = try? NSKeyedUnarchiver.unarchivedObject(ofClass: GlobalTypes.self, from: dataGlobalTypes) {
-            GlobalTypes.shared = globalTypes
-        }
-        else {
+        func decodeGlobalTypes(data: Data) -> GlobalTypes? {
+            if let decoded = try? NSKeyedUnarchiver.unarchivedObject(ofClass: GlobalTypes.self, from: data) {
+                return decoded
+            }
+
             do {
-                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataGlobalTypes)
+                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: data)
                 unarchiver.requiresSecureCoding = false
-                if let globalTypes = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? GlobalTypes {
-                    GlobalTypes.shared = globalTypes
+                defer { unarchiver.finishDecoding() }
+
+                if let decoded = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? GlobalTypes {
+                    return decoded
                 }
-                else {
-                    HoundLogger.general.error("GlobalTypes.retrieve: Failed to unarchive globalTypes")
-                    GlobalTypes.reset()
-                }
-                unarchiver.finishDecoding()
+
+                HoundLogger.general.error("GlobalTypes.retrieve: Failed to unarchive globalTypes")
             }
             catch {
                 HoundLogger.general.error("GlobalTypes.retrieve: Failed to unarchive globalTypes: \(error)")
+            }
+
+            return nil
+        }
+
+        do {
+            let dataGlobalTypes = try DiskStorageManager.shared.retrieve(.globalTypes)
+            if let decoded = decodeGlobalTypes(data: dataGlobalTypes) {
+                GlobalTypes.shared = decoded
+            }
+            else {
                 GlobalTypes.reset()
             }
         }
+        catch let storageError as DiskStorageManager.StorageError {
+            HoundLogger.general.error(storageError.logMessage(prefix: "GlobalTypes.retrieve"))
+            switch storageError {
+            case .dataNotFound(_, _):
+                break
+            default:
+                GlobalTypes.reset()
+            }
+        }
+        catch {
+            HoundLogger.general.error("GlobalTypes.retrieve: Failed to retrieve globalTypes from disk: \(error)")
+            GlobalTypes.reset()
+        }
     }
-    
+
     static func reset() {
         HoundLogger.general.debug("GlobalTypes.reset: Resetting to defaultGlobalTypes")
         GlobalTypes.shared = GlobalTypes.defaultGlobalTypes()
-        UserDefaults.standard.removeObject(forKey: Constant.Key.globalTypes.rawValue)
+        // Before 4.3.0, stored these properties in UserDefaults
+        UserDefaults.standard.removeObject(forKey: "globalTypes")
+
+        do {
+            try DiskStorageManager.shared.remove(.globalTypes)
+        }
+        catch let storageError as DiskStorageManager.StorageError {
+            switch storageError {
+            case .dataNotFound(_, _):
+                break
+            default:
+                HoundLogger.general.error(storageError.logMessage(prefix: "GlobalTypes.reset"))
+            }
+        }
+        catch {
+            HoundLogger.general.error("GlobalTypes.reset: Failed to remove globalTypes from disk: \(error)")
+        }
         // clear dogManager and previousDogManagerSynchronization before assigning defaults
         LocalConfiguration.resetDogManager()
     }

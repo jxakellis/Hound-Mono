@@ -84,7 +84,12 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     static func persist() {
         do {
             let dataShared = try NSKeyedArchiver.archivedData(withRootObject: shared, requiringSecureCoding: false)
-            UserDefaults.standard.set(dataShared, forKey: Constant.Key.offlineModeManager.rawValue)
+            do {
+                try DiskStorageManager.shared.persist(.offlineModeManager, data: dataShared)
+            }
+            catch {
+                HoundLogger.general.error("OfflineModeManager.persist: Failed to persist shared to disk: \(error)")
+            }
         }
         catch {
             HoundLogger.general.error("OfflineModeManager.persist: Failed to persist shared with NSKeyedArchiver: \(error)")
@@ -92,36 +97,74 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     }
 
     static func retrieve() {
-        guard let dataShared: Data = UserDefaults.standard.data(forKey: Constant.Key.offlineModeManager.rawValue) else {
-            HoundLogger.general.error("OfflineModeManager.retrieve: No data found for shared in UserDefaults")
-            return
-        }
+        func decodeOfflineModeManager(data: Data) -> OfflineModeManager? {
+            if let decoded = try? NSKeyedUnarchiver.unarchivedObject(ofClass: OfflineModeManager.self, from: data) {
+                return decoded
+            }
 
-        if let shared = try? NSKeyedUnarchiver.unarchivedObject(ofClass: OfflineModeManager.self, from: dataShared) {
-            OfflineModeManager.shared = shared
-        }
-        else {
             do {
-                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataShared)
+                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: data)
                 unarchiver.requiresSecureCoding = false
-                if let shared = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? OfflineModeManager {
-                    OfflineModeManager.shared = shared
+                defer { unarchiver.finishDecoding() }
+
+                if let decoded = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? OfflineModeManager {
+                    return decoded
                 }
-                else {
-                    HoundLogger.general.error("OfflineModeManager.retrieve: Failed to unarchive shared")
-                }
-                unarchiver.finishDecoding()
+
+                HoundLogger.general.error("OfflineModeManager.retrieve: Failed to unarchive shared")
             }
             catch {
                 HoundLogger.general.error("OfflineModeManager.retrieve: Failed to unarchive shared: \(error)")
             }
+
+            return nil
+        }
+
+        do {
+            let dataShared = try DiskStorageManager.shared.retrieve(.offlineModeManager)
+            if let decoded = decodeOfflineModeManager(data: dataShared) {
+                OfflineModeManager.shared = decoded
+            }
+            else {
+                OfflineModeManager.reset()
+            }
+        }
+        catch let storageError as DiskStorageManager.StorageError {
+            HoundLogger.general.error(storageError.logMessage(prefix: "OfflineModeManager.retrieve"))
+            switch storageError {
+            case .dataNotFound(_, _):
+                break
+            default:
+                OfflineModeManager.reset()
+            }
+        }
+        catch {
+            HoundLogger.general.error("OfflineModeManager.retrieve: Failed to retrieve shared from disk: \(error)")
+            OfflineModeManager.reset()
         }
     }
 
     static func reset() {
         HoundLogger.general.debug("OfflineModeManager.reset: Resetting")
         OfflineModeManager.shared = OfflineModeManager()
-        UserDefaults.standard.removeObject(forKey: Constant.Key.offlineModeManager.rawValue)
+        // Before 4.3.0, stored these properties in UserDefaults
+        UserDefaults.standard.removeObject(forKey: "offlineModeManager")
+        UserDefaults.standard.removeObject(forKey: "offlineModeManagerShared")
+
+        do {
+            try DiskStorageManager.shared.remove(.offlineModeManager)
+        }
+        catch let storageError as DiskStorageManager.StorageError {
+            switch storageError {
+            case .dataNotFound(_, _):
+                break
+            default:
+                HoundLogger.general.error(storageError.logMessage(prefix: "OfflineModeManager.reset"))
+            }
+        }
+        catch {
+            HoundLogger.general.error("OfflineModeManager.reset: Failed to remove shared from disk: \(error)")
+        }
     }
 
     // MARK: - NSCoding

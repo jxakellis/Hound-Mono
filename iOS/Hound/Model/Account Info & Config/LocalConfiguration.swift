@@ -25,14 +25,19 @@ final class LocalConfiguration: UserDefaultPersistable {
         if let dogManager = LocalConfiguration.globalDogManager {
             do {
                 let dataDogManager = try NSKeyedArchiver.archivedData(withRootObject: dogManager, requiringSecureCoding: false)
-                UserDefaults.standard.set(dataDogManager, forKey: Constant.Key.dogManager.rawValue)
+                do {
+                    try DiskStorageManager.shared.persist(.dogManager, data: dataDogManager)
+                }
+                catch {
+                    HoundLogger.general.error("LocalConfiguration.persist: Failed to persist dogManager to disk: \(error)")
+                }
             }
             catch {
                 HoundLogger.general.error("LocalConfiguration.persist: Failed to persist dogManager with NSKeyedArchiver: \(error)")
             }
         }
         else {
-            HoundLogger.general.error("LocalConfiguration.persist: globalDogManager is nil, cannot persist to UserDefaults")
+            HoundLogger.general.error("LocalConfiguration.persist: globalDogManager is nil, cannot persist to disk")
         }
         do {
             let dataLocalPreviousLogCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousLogCustomActionNames, requiringSecureCoding: false)
@@ -82,31 +87,50 @@ final class LocalConfiguration: UserDefaultPersistable {
             HoundLogger.general.error("LocalConfiguration.retrieve: No data found for previousDogManagerSynchronization in UserDefaults")
         }
 
-        if let dataDogManager = UserDefaults.standard.data(forKey: Constant.Key.dogManager.rawValue) {
-            if let dogManager = try? NSKeyedUnarchiver.unarchivedObject(ofClass: DogManager.self, from: dataDogManager) {
+        func decodeDogManager(data: Data) -> DogManager? {
+            if let dogManager = try? NSKeyedUnarchiver.unarchivedObject(ofClass: DogManager.self, from: data) {
+                return dogManager
+            }
+
+            do {
+                let unarchiver = try NSKeyedUnarchiver(forReadingFrom: data)
+                unarchiver.requiresSecureCoding = false
+                defer { unarchiver.finishDecoding() }
+
+                if let dogManager = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? DogManager {
+                    return dogManager
+                }
+
+                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive dogManager")
+            }
+            catch {
+                HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive dogManager: \(error)")
+            }
+
+            return nil
+        }
+
+        do {
+            let dataDogManager = try DiskStorageManager.shared.retrieve(.dogManager)
+            if let dogManager = decodeDogManager(data: dataDogManager) {
                 LocalConfiguration.globalDogManager = dogManager
             }
             else {
-                do {
-                    let unarchiver = try NSKeyedUnarchiver(forReadingFrom: dataDogManager)
-                    unarchiver.requiresSecureCoding = false
-                    if let dogManager = unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? DogManager {
-                        LocalConfiguration.globalDogManager = dogManager
-                    }
-                    else {
-                        HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive dogManager")
-                        LocalConfiguration.resetDogManager()
-                    }
-                    unarchiver.finishDecoding()
-                }
-                catch {
-                    HoundLogger.general.error("LocalConfiguration.retrieve: Failed to unarchive dogManager: \(error)")
-                    LocalConfiguration.resetDogManager()
-                }
+                LocalConfiguration.resetDogManager()
+                
             }
         }
-        else {
-            HoundLogger.general.error("LocalConfiguration.retrieve: No data found for dogManager in UserDefaults")
+        catch let storageError as DiskStorageManager.StorageError {
+            HoundLogger.general.error(storageError.logMessage(prefix: "LocalConfiguration.retrieve: dogManager"))
+            switch storageError {
+            case .dataNotFound(_, _):
+                break
+            default:
+                LocalConfiguration.resetDogManager()
+            }
+        }
+        catch {
+            HoundLogger.general.error("LocalConfiguration.retrieve: Failed to retrieve dogManager from disk: \(error)")
             LocalConfiguration.resetDogManager()
         }
         
@@ -360,8 +384,24 @@ final class LocalConfiguration: UserDefaultPersistable {
         LocalConfiguration.previousDogManagerSynchronization = nil
         LocalConfiguration.globalDogManager = nil
         UserDefaults.standard.removeObject(forKey: Constant.Key.previousDogManagerSynchronization.rawValue)
-        UserDefaults.standard.removeObject(forKey: Constant.Key.dogManager.rawValue)
-        
+        // Before 4.3.0, stored these properties in UserDefaults
+        UserDefaults.standard.removeObject(forKey: "dogManager")
+
+        do {
+            try DiskStorageManager.shared.remove(.dogManager)
+        }
+        catch let storageError as DiskStorageManager.StorageError {
+            switch storageError {
+            case .dataNotFound(_, _):
+                break
+            default:
+                HoundLogger.general.error(storageError.logMessage(prefix: "LocalConfiguration.resetDogManager"))
+            }
+        }
+        catch {
+            HoundLogger.general.error("LocalConfiguration.resetDogManager: Failed to remove dogManager from disk: \(error)")
+        }
+
         if LiveActivityManager.shared.isActive {
             LiveActivityManager.shared.cancel()
         }
