@@ -55,10 +55,19 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     // MARK: - HoundManagerProtocol
 
     func initialize() {
-       // checkForSync should NOT be called on initialize. only by server sync (when app starts) or when no response is found
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
+
+        // checkForSync should NOT be called on initialize. only by server sync (when app starts) or when no response is found
     }
 
     static var shared: OfflineModeManager = .init()
+
+    private var didInitialize = false
 
     let networking: OfflineModeNetworking
     let appStateQueue: OfflineModeAppStateQueueHandling

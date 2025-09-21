@@ -100,12 +100,21 @@ final class ConnectivityManager: NSObject, HoundManagerProtocol {
     
     // MARK: - HoundManagerProtocol
     
-    func initialize() {}
+    func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
+    }
     
     @objc static let shared = ConnectivityManager()
     
     private let pathMonitor: ConnectivityPathMonitoring
     private let monitorQueue: DispatchQueue
+
+    private var didInitialize = false
     
     @objc private(set) dynamic var connectivityStatus: ConnectivityStatus = .notDetermined
     

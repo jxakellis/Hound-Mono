@@ -42,10 +42,18 @@ final class NotificationActionManager: HoundManagerProtocol {
     // MARK: - HoundManagerProtocol
     
     func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
         configure()
     }
-    
+
     static let shared = NotificationActionManager()
+
+    private var didInitialize = false
 
     enum NotificationAction: String {
         case reminderLogNow = "NOTIFICATION_ACTION_REMINDER_LOG_NOW"

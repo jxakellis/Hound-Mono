@@ -117,9 +117,18 @@ final class NotificationPermissionsManager: HoundManagerProtocol {
 
     // MARK: - HoundManagerProtocol
 
-    func initialize() {}
+    func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
+    }
 
     static let shared = NotificationPermissionsManager()
+
+    private var didInitialize = false
 
     private let authorizationCenter: NotificationAuthorizationCenter
     private let remoteRegistrationHandler: NotificationRemoteRegistrationHandling

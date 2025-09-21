@@ -55,13 +55,22 @@ extension AppStateQueueManagerDependencies {
 final class AppStateQueueManager: HoundManagerProtocol {
     // MARK: - HoundManagerProtocol
 
-    func initialize() {}
+    func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
+    }
 
     static let shared = AppStateQueueManager()
 
     private let application: AppStateQueueApplicationHandling
     private let notificationCenter: AppStateQueueNotificationObserving
     private let mainQueue: AppStateQueueDispatching
+
+    private var didInitialize = false
 
     private struct QueuedTask {
         let behavior: AppReadyBehavior

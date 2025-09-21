@@ -217,10 +217,19 @@ final class PresentationManager: HoundManagerProtocol {
     
     // MARK: - HoundManagerProtocol
     
-    func initialize() {}
-    
+    func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
+    }
+
     static let shared = PresentationManager()
-    
+
+    private var didInitialize = false
+
     private(set) var currentPresentedViewController: UIViewController? {
         didSet {
             HoundLogger.general.debug("currentPresentedViewController: \(currentPresentedViewController?.description ?? "none") on \(presenterStack.last?.description ?? "none")")

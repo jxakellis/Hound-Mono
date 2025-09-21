@@ -166,10 +166,19 @@ final class ReminderAlarmManager: HoundManagerProtocol {
     
     // MARK: - HoundManagerProtocol
     
-    func initialize() {}
-    
+    func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
+    }
+
     static let shared = ReminderAlarmManager()
-    
+
+    private var didInitialize = false
+
     weak var delegate: ReminderAlarmManagerDelegate!
     
     /// If the globalPresenter is not loaded, indicating that the app is in the background, we store all willCreateAndShowReminderAlarm calls in this alarmQueue. This ensures that once the app is opened, the alarm queue is executed so that it refreshes the most current information from the server.

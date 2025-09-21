@@ -20,9 +20,18 @@ final class AudioManager: HoundManagerProtocol {
 
     // MARK: - HoundManagerProtocol
 
-    func initialize() {}
+    func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
+    }
 
     static let shared = AudioManager()
+
+    private var didInitialize = false
 
     private var sharedPlayer: AVAudioPlayer?
     private var shouldVibrate = false

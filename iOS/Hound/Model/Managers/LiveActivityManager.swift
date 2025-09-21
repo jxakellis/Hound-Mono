@@ -127,6 +127,13 @@ final class LiveActivityManager: HoundManagerProtocol {
     // MARK: - HoundManagerProtocol
     
     func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
+
         restorePersistedSessions()
 
 #if canImport(ActivityKit)
@@ -140,6 +147,7 @@ final class LiveActivityManager: HoundManagerProtocol {
 
     static let shared = LiveActivityManager()
 
+    private var didInitialize = false
     private var dependencies: LiveActivityManagerDependencies
 
     private init() {

@@ -123,15 +123,24 @@ final class ReminderTimingManager: HoundManagerProtocol {
     // MARK: - HoundManagerProtocol
 
     func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
         guard let dogManager = MainTabBarController.mainTabBarController?.dogManager ?? LocalConfiguration.globalDogManager else {
             return
         }
+
+        didInitialize = true
         initializeReminderTimers(dogManager: dogManager)
     }
 
     // MARK: - Properties
 
     static let shared = ReminderTimingManager()
+
+    private var didInitialize = false
 
     weak var delegate: ReminderTimingManagerDelegate!
 

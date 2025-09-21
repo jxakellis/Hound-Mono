@@ -92,7 +92,14 @@ final class ConnectivityQueueManager: HoundManagerProtocol {
     
     // MARK: - HoundManagerProtocol
     
-    func initialize() {}
+    func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
+    }
     
     static let shared = ConnectivityQueueManager()
     
@@ -123,6 +130,8 @@ final class ConnectivityQueueManager: HoundManagerProtocol {
     private let connectivityManager: ConnectivityManaging
     private let dispatcher: ConnectivityQueueDispatching
     private let dateProvider: ConnectivityDateProviding
+
+    private var didInitialize = false
     
     private var tasks: [QueuedTask] = []
     private var statusObservation: ConnectivityStatusObservation?

@@ -15,11 +15,19 @@ final class ShowBonusInformationManager: HoundManagerProtocol {
     // MARK: - HoundManagerProtocol
 
     func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
         showOutdatedAppVersionBannerIfNeeded()
         showReleaseNotesBannerIfNeeded()
     }
 
     static let shared = ShowBonusInformationManager()
+
+    private var didInitialize = false
 
     private init() {}
 

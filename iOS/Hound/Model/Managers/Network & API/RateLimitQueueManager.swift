@@ -76,13 +76,22 @@ final class RateLimitQueueManager: HoundManagerProtocol {
 
     // MARK: - HoundManagerProtocol
 
-    func initialize() {}
+    func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
+    }
 
     static let shared = RateLimitQueueManager()
 
     private let mainQueue: DataTaskMainQueueScheduling
     private let dateProvider: DataTaskDateProviding
     private let configuration: RateLimitQueueManagerConfiguration
+
+    private var didInitialize = false
 
     // MARK: - Properties
 

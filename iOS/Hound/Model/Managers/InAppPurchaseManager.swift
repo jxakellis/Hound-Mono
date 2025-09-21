@@ -18,17 +18,26 @@ final class InAppPurchaseManager: HoundManagerProtocol {
     
     /// Initialized InternalInAppPurchaseManager.shared. This creates the InternalInAppPurchaseManager() object, and this in turn sets that object as a observer for the PaymentQueue and as a observer for the price increase consent
     func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
+
         _ = InternalInAppPurchaseManager.shared
 
         InternalInAppPurchaseManager.shared.fetchProducts { _ in
         }
-        
+
         if UserInformation.isUserFamilyHead {
             InternalInAppPurchaseManager.shared.showPriceConsentIfNeeded()
         }
     }
-    
+
     static let shared = InAppPurchaseManager()
+
+    private var didInitialize = false
 
     private init() {}
 

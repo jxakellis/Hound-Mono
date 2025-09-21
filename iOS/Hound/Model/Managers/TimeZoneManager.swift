@@ -129,12 +129,19 @@ final class TimeZoneManager: HoundManagerProtocol {
 
     // MARK: - HoundManagerProtocol
 
-    // TODO For all func initialize(), add a check that only allows for init once. add a warning statement if trying to initialize twice
     func initialize() {
+        guard didInitialize == false else {
+            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            return
+        }
+
+        didInitialize = true
         updateDeviceTimeZoneOnServer()
     }
 
     static let shared = TimeZoneManager()
+
+    private var didInitialize = false
 
     private var systemObserver: NSObjectProtocol?
     private var reloadCountdownTimer: TimeZoneTimer?
