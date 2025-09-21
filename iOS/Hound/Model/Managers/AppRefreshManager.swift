@@ -57,10 +57,6 @@ final class AppRefreshManager: HoundManagerProtocol {
                                  dogManager: dogManager)
         attemptFamilyRefresh()
     }
-    
-    func refreshOnMainAppearance() {
-        NotificationPermissionsManager.shared.synchronizeNotificationAuthorization()
-    }
 
     // MARK: - Private Helpers
 

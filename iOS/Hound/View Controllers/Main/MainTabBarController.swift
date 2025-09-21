@@ -186,9 +186,11 @@ class MainTabBarController: HoundTabBarController,
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
 
+        // only once
         HoundManager.shared.initialize(for: .mainTabBarAppeared)
 
-        AppRefreshManager.shared.refreshOnMainAppearance()
+        // needs to be done on every viewIsAppearing
+        NotificationPermissionsManager.shared.synchronizeNotificationAuthorization()
 
         guard didSetupCustomSubviews == false else { return }
         didSetupCustomSubviews = true
