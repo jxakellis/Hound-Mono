@@ -12,6 +12,7 @@ import XCTest
 
 private enum TestConstant {
     static let expectationTimeout: TimeInterval = 0.1
+    static let failurePolicySequentialLimit = 2
 }
 
 private struct RequestBatcherTestError: HoundErrorType {
@@ -365,7 +366,7 @@ final class RequestBatcherTests: XCTestCase {
     func testProcessMultipleBatchesAllFailuresWithoutErrorsLeaveAggregatedErrorNil() {
         let items = [1, 2, 3, 4]
         let limit = 2
-        
+
         var batches: [[Int]] = []
         var pendingCompletions: [([Int], ResponseStatusType, HoundError?) -> Void] = []
         var callbackOrder: [String] = []
@@ -427,7 +428,75 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertEqual(progress?.completedUnitCount, Int64(items.count))
         XCTAssertEqual(batches, [[1, 2], [3, 4]])
     }
-    
+
+    func testProcessStopsAfterSequentialFailuresBasedOnPolicy() {
+        let items = [1, 2, 3, 4, 5, 6]
+        let limit = 2
+        let firstError = makeError(name: "First Failure")
+        let secondError = makeError(name: "Second Failure")
+
+        var batches: [[Int]] = []
+        var pendingCompletions: [([Int], ResponseStatusType, HoundError?) -> Void] = []
+        var callbackOrder: [String] = []
+        var aggregatedResults: [Int]?
+        var aggregatedStatus: ResponseStatusType?
+        var aggregatedError: HoundError?
+        var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
+
+        let partialExpectation = expectation(description: "partial failure")
+        let completionExpectation = expectation(description: "completion")
+
+        let progress = RequestBatcher.process(
+            items: items,
+            limit: limit,
+            send: { batch, completion in
+                batches.append(batch)
+                pendingCompletions.append(completion)
+                return nil
+            },
+            completion: { results, status, error in
+                callbackOrder.append("completion")
+                aggregatedResults = results
+                aggregatedStatus = status
+                aggregatedError = error
+                completionExpectation.fulfill()
+            },
+            failurePolicy: .sequentialFailures(limit: TestConstant.failurePolicySequentialLimit),
+            onPartialFailure: { contexts in
+                callbackOrder.append("partial")
+                partialContexts = contexts
+                partialExpectation.fulfill()
+            }
+        )
+
+        XCTAssertNotNil(progress)
+        XCTAssertEqual(progress?.totalUnitCount, Int64(items.count))
+        XCTAssertEqual(progress?.completedUnitCount, Int64(0))
+        XCTAssertEqual(batches, [[1, 2]])
+        XCTAssertEqual(pendingCompletions.count, 1)
+
+        let firstCompletion = pendingCompletions.removeFirst()
+        firstCompletion([1], .failureResponse, firstError)
+        XCTAssertEqual(progress?.completedUnitCount, Int64(2))
+        XCTAssertEqual(batches, [[1, 2], [3, 4]])
+        XCTAssertEqual(pendingCompletions.count, 1)
+
+        let secondCompletion = pendingCompletions.removeFirst()
+        secondCompletion([3], .failureResponse, secondError)
+        XCTAssertEqual(progress?.completedUnitCount, Int64(4))
+        XCTAssertEqual(batches, [[1, 2], [3, 4]])
+        XCTAssertTrue(pendingCompletions.isEmpty)
+
+        wait(for: [partialExpectation, completionExpectation], timeout: TestConstant.expectationTimeout)
+
+        XCTAssertEqual(callbackOrder, ["partial", "completion"])
+        XCTAssertEqual(aggregatedResults, [1, 3])
+        XCTAssertEqual(aggregatedStatus, .failureResponse)
+        XCTAssertTrue(aggregatedError === firstError)
+        XCTAssertEqual(partialContexts?.map { $0.attemptedItems }, [[1, 2], [3, 4]])
+        XCTAssertEqual(partialContexts?.map { $0.succeededItems }, [[1], [3]])
+    }
+
     func testProcessNoResponseWithoutFailuresAdjustsAggregatedStatusAndHonorsMinimumLimit() {
         let items = [10, 20]
         let limit = 0
@@ -875,7 +944,7 @@ final class RequestBatcherTests: XCTestCase {
     func testProcessStatusesMultipleFailuresWithoutErrorsLeaveAggregatedErrorNilAndHonorsMinimumLimit() {
         let items = [1, 2, 3]
         let limit = 0
-        
+
         var batches: [[Int]] = []
         var pendingCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
         var callbackOrder: [String] = []
@@ -942,7 +1011,85 @@ final class RequestBatcherTests: XCTestCase {
         XCTAssertEqual(progress?.completedUnitCount, Int64(items.count))
         XCTAssertEqual(batches, [[1], [2], [3]])
     }
-    
+
+    func testProcessStatusesSequentialFailurePolicyResetsAfterSuccess() {
+        let items = Array(0..<10)
+        let limit = 2
+        let firstError = makeError(name: "First Failure")
+
+        var batches: [[Int]] = []
+        var pendingCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
+        var callbackOrder: [String] = []
+        var aggregatedStatus: ResponseStatusType?
+        var aggregatedError: HoundError?
+        var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
+
+        let partialExpectation = expectation(description: "partial failure")
+        let completionExpectation = expectation(description: "completion")
+
+        let progress = RequestBatcher.processStatuses(
+            items: items,
+            limit: limit,
+            send: { batch, completion in
+                batches.append(batch)
+                pendingCompletions.append(completion)
+                return nil
+            },
+            completion: { status, error in
+                callbackOrder.append("completion")
+                aggregatedStatus = status
+                aggregatedError = error
+                completionExpectation.fulfill()
+            },
+            failurePolicy: .sequentialFailures(limit: TestConstant.failurePolicySequentialLimit),
+            onPartialFailure: { contexts in
+                callbackOrder.append("partial")
+                partialContexts = contexts
+                partialExpectation.fulfill()
+            }
+        )
+
+        XCTAssertNotNil(progress)
+        XCTAssertEqual(progress?.totalUnitCount, Int64(items.count))
+        XCTAssertEqual(progress?.completedUnitCount, Int64(0))
+        XCTAssertEqual(batches, [[0, 1]])
+        XCTAssertEqual(pendingCompletions.count, 1)
+
+        let firstCompletion = pendingCompletions.removeFirst()
+        firstCompletion(.failureResponse, firstError)
+        XCTAssertEqual(progress?.completedUnitCount, Int64(2))
+        XCTAssertEqual(batches, [[0, 1], [2, 3]])
+        XCTAssertEqual(pendingCompletions.count, 1)
+
+        let secondCompletion = pendingCompletions.removeFirst()
+        secondCompletion(.successResponse, nil)
+        XCTAssertEqual(progress?.completedUnitCount, Int64(4))
+        XCTAssertEqual(batches, [[0, 1], [2, 3], [4, 5]])
+        XCTAssertEqual(pendingCompletions.count, 1)
+
+        let thirdCompletion = pendingCompletions.removeFirst()
+        thirdCompletion(.failureResponse, nil)
+        XCTAssertEqual(progress?.completedUnitCount, Int64(6))
+        XCTAssertEqual(batches, [[0, 1], [2, 3], [4, 5], [6, 7]])
+        XCTAssertEqual(pendingCompletions.count, 1)
+
+        let fourthCompletion = pendingCompletions.removeFirst()
+        fourthCompletion(.failureResponse, nil)
+        XCTAssertEqual(progress?.completedUnitCount, Int64(8))
+        XCTAssertEqual(batches, [[0, 1], [2, 3], [4, 5], [6, 7]])
+        XCTAssertTrue(pendingCompletions.isEmpty)
+
+        wait(for: [partialExpectation, completionExpectation], timeout: TestConstant.expectationTimeout)
+
+        XCTAssertEqual(callbackOrder, ["partial", "completion"])
+        XCTAssertEqual(aggregatedStatus, .failureResponse)
+        XCTAssertTrue(aggregatedError === firstError)
+        XCTAssertEqual(partialContexts?.map { $0.attemptedItems }, [[0, 1], [4, 5], [6, 7]])
+        XCTAssertEqual(partialContexts?.map { $0.succeededItems }, Array(repeating: [Int](), count: 3))
+        XCTAssertEqual(progress?.completedUnitCount, Int64(8))
+        XCTAssertEqual(progress?.totalUnitCount, Int64(items.count))
+    }
+
     func testProcessStatusesNoResponseWithoutFailureAdjustsAggregatedStatus() {
         let items = [1, 2, 3]
         let limit = 2

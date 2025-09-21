@@ -14,8 +14,36 @@ enum RequestBatcher {
         let succeededItems: [T]
     }
 
+    struct FailurePolicy {
+        struct Context {
+            let latestStatus: ResponseStatusType
+            let sequentialFailureCount: Int
+            let completedBatchCount: Int
+            let totalBatchCount: Int
+        }
+
+        private let shouldStopClosure: (Context) -> Bool
+
+        init(shouldStop: @escaping (Context) -> Bool) {
+            shouldStopClosure = shouldStop
+        }
+
+        func shouldStopProcessing(for context: Context) -> Bool {
+            shouldStopClosure(context)
+        }
+
+        static func sequentialFailures(limit: Int) -> FailurePolicy {
+            let safeLimit = max(limit, LocalConstant.minimumSequentialFailureLimit)
+            return FailurePolicy { context in
+                guard context.latestStatus == .failureResponse else { return false }
+                return context.sequentialFailureCount >= safeLimit
+            }
+        }
+    }
+
     private enum LocalConstant {
         static let minimumBatchLimit = 1
+        static let minimumSequentialFailureLimit = 1
     }
 
     @discardableResult static func process<T>(
@@ -23,6 +51,7 @@ enum RequestBatcher {
         limit: Int,
         send: @escaping ([T], @escaping ([T], ResponseStatusType, HoundError?) -> Void) -> Progress?,
         completion: @escaping ([T], ResponseStatusType, HoundError?) -> Void,
+        failurePolicy: FailurePolicy? = nil,
         onPartialFailure: (([PartialFailureContext<T>]) -> Void)? = nil
     ) -> Progress? {
         guard items.isEmpty == false else {
@@ -63,6 +92,56 @@ enum RequestBatcher {
         var aggregatedStatus: ResponseStatusType = .successResponse
         var aggregatedError: HoundError?
         var failureContexts: [PartialFailureContext<T>] = []
+        var sequentialFailureCount = 0
+
+        func finalizeProcessing(completedBatchCount: Int, didStopDueToPolicy: Bool) {
+            if didStopDueToPolicy {
+                HoundLogger.apiRequest.warning(
+                    "RequestBatcher.process: Stopping after \(completedBatchCount) batches due to failure policy (sequential failures: \(sequentialFailureCount))"
+                )
+            }
+            if failureContexts.isEmpty == false {
+                HoundLogger.apiRequest.warning(
+                    "RequestBatcher.process: Encountered partial failures in \(failureContexts.count) batches"
+                )
+                onPartialFailure?(failureContexts)
+            }
+            HoundLogger.apiRequest.debug(
+                "RequestBatcher.process: Completed processing with aggregated status \(aggregatedStatus)"
+            )
+            completion(aggregated, aggregatedStatus, aggregatedError)
+        }
+
+        func continueProcessing(after index: Int, status: ResponseStatusType) {
+            if status == .failureResponse {
+                sequentialFailureCount += 1
+            } else {
+                sequentialFailureCount = 0
+            }
+
+            let completedBatchCount = index + 1
+
+            if completedBatchCount == batches.count {
+                finalizeProcessing(completedBatchCount: completedBatchCount, didStopDueToPolicy: false)
+                return
+            }
+
+            if let failurePolicy {
+                let context = FailurePolicy.Context(
+                    latestStatus: status,
+                    sequentialFailureCount: sequentialFailureCount,
+                    completedBatchCount: completedBatchCount,
+                    totalBatchCount: batches.count
+                )
+
+                if failurePolicy.shouldStopProcessing(for: context) {
+                    finalizeProcessing(completedBatchCount: completedBatchCount, didStopDueToPolicy: true)
+                    return
+                }
+            }
+
+            processBatch(at: index + 1)
+        }
 
         func processBatch(at index: Int) {
             let batch = batches[index]
@@ -98,22 +177,7 @@ enum RequestBatcher {
                 }
 
                 advanceProgress(by: batch.count)
-
-                if index == batches.count - 1 {
-                    if failureContexts.isEmpty == false {
-                        HoundLogger.apiRequest.warning(
-                            "RequestBatcher.process: Encountered partial failures in \(failureContexts.count) batches"
-                        )
-                        onPartialFailure?(failureContexts)
-                    }
-                    HoundLogger.apiRequest.debug(
-                        "RequestBatcher.process: Completed processing with aggregated status \(aggregatedStatus)"
-                    )
-                    completion(aggregated, aggregatedStatus, aggregatedError)
-                    return
-                }
-
-                processBatch(at: index + 1)
+                continueProcessing(after: index, status: status)
             }
         }
 
@@ -126,6 +190,7 @@ enum RequestBatcher {
         limit: Int,
         send: @escaping ([T], @escaping (ResponseStatusType, HoundError?) -> Void) -> Progress?,
         completion: @escaping (ResponseStatusType, HoundError?) -> Void,
+        failurePolicy: FailurePolicy? = nil,
         onPartialFailure: (([PartialFailureContext<T>]) -> Void)? = nil
     ) -> Progress? {
         guard items.isEmpty == false else {
@@ -165,6 +230,56 @@ enum RequestBatcher {
         var aggregatedStatus: ResponseStatusType = .successResponse
         var aggregatedError: HoundError?
         var failureContexts: [PartialFailureContext<T>] = []
+        var sequentialFailureCount = 0
+
+        func finalizeProcessing(completedBatchCount: Int, didStopDueToPolicy: Bool) {
+            if didStopDueToPolicy {
+                HoundLogger.apiRequest.warning(
+                    "RequestBatcher.processStatuses: Stopping after \(completedBatchCount) batches due to failure policy (sequential failures: \(sequentialFailureCount))"
+                )
+            }
+            if failureContexts.isEmpty == false {
+                HoundLogger.apiRequest.warning(
+                    "RequestBatcher.processStatuses: Encountered partial failures in \(failureContexts.count) batches"
+                )
+                onPartialFailure?(failureContexts)
+            }
+            HoundLogger.apiRequest.debug(
+                "RequestBatcher.processStatuses: Completed processing with aggregated status \(aggregatedStatus)"
+            )
+            completion(aggregatedStatus, aggregatedError)
+        }
+
+        func continueProcessing(after index: Int, status: ResponseStatusType) {
+            if status == .failureResponse {
+                sequentialFailureCount += 1
+            } else {
+                sequentialFailureCount = 0
+            }
+
+            let completedBatchCount = index + 1
+
+            if completedBatchCount == batches.count {
+                finalizeProcessing(completedBatchCount: completedBatchCount, didStopDueToPolicy: false)
+                return
+            }
+
+            if let failurePolicy {
+                let context = FailurePolicy.Context(
+                    latestStatus: status,
+                    sequentialFailureCount: sequentialFailureCount,
+                    completedBatchCount: completedBatchCount,
+                    totalBatchCount: batches.count
+                )
+
+                if failurePolicy.shouldStopProcessing(for: context) {
+                    finalizeProcessing(completedBatchCount: completedBatchCount, didStopDueToPolicy: true)
+                    return
+                }
+            }
+
+            processBatch(at: index + 1)
+        }
 
         func processBatch(at index: Int) {
             let batch = batches[index]
@@ -195,22 +310,7 @@ enum RequestBatcher {
                 }
 
                 advanceProgress(by: batch.count)
-
-                if index == batches.count - 1 {
-                    if failureContexts.isEmpty == false {
-                        HoundLogger.apiRequest.warning(
-                            "RequestBatcher.processStatuses: Encountered partial failures in \(failureContexts.count) batches"
-                        )
-                        onPartialFailure?(failureContexts)
-                    }
-                    HoundLogger.apiRequest.debug(
-                        "RequestBatcher.processStatuses: Completed processing with aggregated status \(aggregatedStatus)"
-                    )
-                    completion(aggregatedStatus, aggregatedError)
-                    return
-                }
-
-                processBatch(at: index + 1)
+                continueProcessing(after: index, status: status)
             }
         }
 
