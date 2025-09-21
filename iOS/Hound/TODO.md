@@ -36,6 +36,9 @@ BUNCH OF NEW TESTS
 - IF SESSION INVALID, POP UP TO TELL USER TO SIGN IN AGAIN
     - also enqueue critical alert for presentaiton manager
     - test create account, sign into account, signout/delete account to make sure alert isnt borked.
+- DISK STORAGE MANAGER
+    - make sure everything saves and loads properly
+    - dog icon manager migrated properly
 
 # WIP
 
