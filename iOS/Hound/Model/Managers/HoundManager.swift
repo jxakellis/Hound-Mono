@@ -16,19 +16,19 @@ protocol HoundManagerProtocol {
 
 final class HoundManager {
     static let shared = HoundManager()
-
+    
     enum InitializationCategory {
         /// Managers that must be prepared as soon as the app launches.
         case appLaunch
         /// Managers that depend on the main tab bar being visible.
         case mainTabBarAppeared
     }
-
+    
     private typealias ManagerBuilder = () -> HoundManagerProtocol
-
+    
     private let managersByCategory: [InitializationCategory: [ManagerBuilder]]
     private var initializedCategories: Set<InitializationCategory> = []
-
+    
     private init() {
         managersByCategory = [
             .appLaunch: [
@@ -58,18 +58,22 @@ final class HoundManager {
             ]
         ]
     }
-
-
+    
+    
     // MARK: - Functions
-
+    
     /// Calls initialize on all managers associated with a specific category. Each category is executed at most once.
     func initialize(for category: InitializationCategory) {
         guard initializedCategories.contains(category) == false else {
             return
         }
-
+        
         initializedCategories.insert(category)
-
+        
+        HoundLogger.general.debug(
+            "\(String(describing: type(of: self))).initialize(for:): Initializing all managers for \(category)"
+        )
+        
         let managers = managersByCategory[category] ?? []
         managers.forEach { $0().initialize() }
     }
