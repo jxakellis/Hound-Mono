@@ -56,6 +56,9 @@ BUNCH OF NEW TESTS
     - the last user to do the action overwrites the first user
     - there should be some sort of system, when dismissing, that basically fetches the reminder again
     - we want to allow overwriting of certain types (e.g. snooze, or if they are logging it), but somehow prevent others from overwriting
+    
+- BIRTHDAY NOTIFICATIONS
+    - when it is a dog's birthday, send a special notification. this would be sent in each of the user's time zone at 8am to tell them that its their dog's bday
 
 ---
 
@@ -97,9 +100,7 @@ BUNCH OF NEW TESTS
     - Show comments in a collapsible section below each log
 - Location‑Based Reminders
   - Trigger reminders when arriving at or leaving locations like home, the dog park, or the vet clinic.
-  - Include geofence management and battery‑friendly location updates.
-- BIRTHDAY NOTIFICATIONS
-    - when it is a dog's birthday, send a special notification. this would be sent in each of the user's time zone at 8am to tell them that its their dog's bday
+  - Include geofence management and battery‑friendly location updates
 
 # UI & STYLING
 - WIDGETS
