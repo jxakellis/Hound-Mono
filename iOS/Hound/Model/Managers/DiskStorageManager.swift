@@ -84,7 +84,7 @@ final class DiskStorageManager: HoundManagerProtocol {
 
     enum StoredItem: Hashable {
         case dogManager
-        case dogIconManager
+        case dogIconManager(dogUUID: UUID)
         case offlineModeManager
         case globalTypes
 
@@ -95,10 +95,13 @@ final class DiskStorageManager: HoundManagerProtocol {
                     subdirectories: [StorageConstant.baseDirectory, StorageConstant.dogManagerDirectory],
                     fileName: StorageConstant.dogManagerFileName
                 )
-            case .dogIconManager:
+            case let .dogIconManager(dogUUID):
                 return .applicationSupport(
-                    subdirectories: [StorageConstant.baseDirectory, StorageConstant.dogIconManagerDirectory],
-                    fileName: StorageConstant.dogIconManagerFileName
+                    subdirectories: [
+                        StorageConstant.baseDirectory,
+                        StorageConstant.dogIconManagerDirectory,
+                    ],
+                    fileName: "\(dogUUID.uuidString).\(StorageConstant.dogIconManagerFileExtension)"
                 )
             case .offlineModeManager:
                 return .applicationSupport(
@@ -175,13 +178,13 @@ final class DiskStorageManager: HoundManagerProtocol {
     }
 
     private enum StorageConstant {
-        static let baseDirectory = "Storage"
+        static let baseDirectory = "HoundStorage"
         static let dogManagerDirectory = "DogManager"
         static let dogIconManagerDirectory = "DogIconManager"
         static let offlineModeManagerDirectory = "OfflineModeManager"
         static let globalTypesDirectory = "GlobalTypes"
         static let dogManagerFileName = "dogManager.archive"
-        static let dogIconManagerFileName = "dogIconManager.archive"
+        static let dogIconManagerFileExtension = "png"
         static let offlineModeManagerFileName = "offlineModeManager.archive"
         static let globalTypesFileName = "globalTypes.archive"
     }
@@ -480,27 +483,27 @@ extension DiskStorageManager.Location {
 
 // MARK: - Directory Convenience
 
-extension DiskStorageManager.Directory {
-    static func applicationSupport(subdirectories: [String] = []) -> DiskStorageManager.Directory {
-        return .applicationSupport(subdirectories: subdirectories)
-    }
-
-    static func caches(subdirectories: [String] = []) -> DiskStorageManager.Directory {
-        return .caches(subdirectories: subdirectories)
-    }
-
-    static func documents(subdirectories: [String] = []) -> DiskStorageManager.Directory {
-        return .documents(subdirectories: subdirectories)
-    }
-
-    static func temporary(subdirectories: [String] = []) -> DiskStorageManager.Directory {
-        return .temporary(subdirectories: subdirectories)
-    }
-
-    static func sharedContainer(
-        groupIdentifier: String,
-        subdirectories: [String] = []
-    ) -> DiskStorageManager.Directory {
-        return .sharedContainer(groupIdentifier: groupIdentifier, subdirectories: subdirectories)
-    }
-}
+//extension DiskStorageManager.Directory {
+//    static func applicationSupport(subdirectories: [String] = []) -> DiskStorageManager.Directory {
+//        return .applicationSupport(subdirectories: subdirectories)
+//    }
+//
+//    static func caches(subdirectories: [String] = []) -> DiskStorageManager.Directory {
+//        return .caches(subdirectories: subdirectories)
+//    }
+//
+//    static func documents(subdirectories: [String] = []) -> DiskStorageManager.Directory {
+//        return .documents(subdirectories: subdirectories)
+//    }
+//
+//    static func temporary(subdirectories: [String] = []) -> DiskStorageManager.Directory {
+//        return .temporary(subdirectories: subdirectories)
+//    }
+//
+//    static func sharedContainer(
+//        groupIdentifier: String,
+//        subdirectories: [String] = []
+//    ) -> DiskStorageManager.Directory {
+//        return .sharedContainer(groupIdentifier: groupIdentifier, subdirectories: subdirectories)
+//    }
+//}

@@ -8,19 +8,24 @@
 
 import UIKit
 
-protocol DogIconStorageCoordinating {
-    func iconURL(dogUUID: UUID) -> URL?
-    func loadIcon(at url: URL) -> UIImage?
-    func save(icon: UIImage, to url: URL) throws
-    func removeIcon(at url: URL) throws
+protocol DogIconDiskStorageManaging {
+    @discardableResult
+    func persist(_ item: DiskStorageManager.StoredItem, data: Data) throws -> URL
+    func retrieve(_ item: DiskStorageManager.StoredItem) throws -> Data
+    func remove(_ item: DiskStorageManager.StoredItem) throws
+    func fileExists(_ item: DiskStorageManager.StoredItem) throws -> Bool
 }
 
-final class DogIconStorageCoordinator: DogIconStorageCoordinating {
+extension DiskStorageManager: DogIconDiskStorageManaging {}
 
-    private enum LocalConstant {
-        static let fileNamePrefix = "dog"
-        static let fileExtension = "png"
-    }
+protocol DogIconLegacyStoring {
+    func documentDirectoryURL() -> URL?
+    func contentsOfDirectory(at url: URL) throws -> [URL]
+    func contents(atPath path: String) -> Data?
+    func removeItem(at url: URL) throws
+}
+
+final class DogIconLegacyStorage: DogIconLegacyStoring {
 
     private let fileManager: FileManager
 
@@ -28,28 +33,19 @@ final class DogIconStorageCoordinator: DogIconStorageCoordinating {
         self.fileManager = fileManager
     }
 
-    func iconURL(dogUUID: UUID) -> URL? {
-        let documentsURLs = fileManager.urls(for: .documentDirectory, in: .userDomainMask)
-        guard let documentsURL = documentsURLs.first else {
-            return nil
-        }
-
-        return documentsURL.appendingPathComponent(
-            "\(LocalConstant.fileNamePrefix)\(dogUUID.uuidString).\(LocalConstant.fileExtension)"
-        )
+    func documentDirectoryURL() -> URL? {
+        return fileManager.urls(for: .documentDirectory, in: .userDomainMask).first
     }
 
-    func loadIcon(at url: URL) -> UIImage? {
-        UIImage(contentsOfFile: url.path)
+    func contentsOfDirectory(at url: URL) throws -> [URL] {
+        return try fileManager.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)
     }
 
-    func save(icon: UIImage, to url: URL) throws {
-        if let data = icon.pngData() {
-            try data.write(to: url)
-        }
+    func contents(atPath path: String) -> Data? {
+        return fileManager.contents(atPath: path)
     }
 
-    func removeIcon(at url: URL) throws {
+    func removeItem(at url: URL) throws {
         try fileManager.removeItem(at: url)
     }
 }
@@ -80,6 +76,8 @@ final class DogIconManager: HoundManagerProtocol {
 
     private enum LocalConstant {
         static let scaledIconPointSize: CGFloat = 300.0
+        static let legacyFileNamePrefix = "dog"
+        static let legacyFileExtension = "png"
     }
 
     // MARK: - HoundManagerProtocol
@@ -100,30 +98,21 @@ final class DogIconManager: HoundManagerProtocol {
     // MARK: - Properties
 
     /// Present `pickDogIconAlertController` to prompt the user with an action sheet asking if they want to open their camera or choose from their gallery for their dog icon. Set `didSelectDogIconController.delegate` to allow you to receive the dog icon that the user selected.
-    let didSelectDogIconController: UIImagePickerController
-    let pickDogIconAlertController: HoundAlertController
-
-    private let storage: DogIconStorageCoordinating
-    private let cache: DogIconCaching
-
-    init(storage: DogIconStorageCoordinating = DogIconStorageCoordinator(), cache: DogIconCaching = DogIconCache()) {
-        self.storage = storage
-        self.cache = cache
-
-        let imagePickerController = UIImagePickerController()
-
-        let imagePickMethodAlertController = HoundAlertController(
+    let didSelectDogIconController: UIImagePickerController = UIImagePickerController()
+    lazy var pickDogIconAlertController: HoundAlertController = {
+        let alertController = HoundAlertController(
             title: "Choose Image",
             message: "Your personal dog icons aren't shared with other family members"
         )
 
-        imagePickMethodAlertController.addAction(HoundAlertController.Action(title: "Camera", style: .default, handler: { _ in
+        alertController.addAction(HoundAlertController.Action(title: "Camera", style: .default, handler: { [weak self] _ in
+            guard let self else { return }
             if UIImagePickerController.isSourceTypeAvailable(UIImagePickerController.SourceType.camera) {
-                imagePickerController.sourceType = UIImagePickerController.SourceType.camera
-                imagePickerController.allowsEditing = true
-                imagePickerController.cameraCaptureMode = .photo
-                imagePickerController.cameraDevice = .rear
-                PresentationManager.enqueueViewController(imagePickerController)
+                didSelectDogIconController.sourceType = UIImagePickerController.SourceType.camera
+                didSelectDogIconController.allowsEditing = true
+                didSelectDogIconController.cameraCaptureMode = .photo
+                didSelectDogIconController.cameraDevice = .rear
+                PresentationManager.enqueueViewController(didSelectDogIconController)
             }
             else {
                 PresentationManager.enqueueBanner(
@@ -134,16 +123,32 @@ final class DogIconManager: HoundManagerProtocol {
             }
         }))
 
-        imagePickMethodAlertController.addAction(HoundAlertController.Action(title: "Gallery", style: .default, handler: { _ in
-            imagePickerController.sourceType = UIImagePickerController.SourceType.photoLibrary
-            imagePickerController.allowsEditing = true
-            PresentationManager.enqueueViewController(imagePickerController)
+        alertController.addAction(HoundAlertController.Action(title: "Gallery", style: .default, handler: { [weak self] _ in
+            guard let self else { return }
+            didSelectDogIconController.sourceType = UIImagePickerController.SourceType.photoLibrary
+            didSelectDogIconController.allowsEditing = true
+            PresentationManager.enqueueViewController(didSelectDogIconController)
         }))
 
-        imagePickMethodAlertController.addAction(HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil))
+        alertController.addAction(HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil))
+        
+        return alertController
+    }()
 
-        didSelectDogIconController = imagePickerController
-        pickDogIconAlertController = imagePickMethodAlertController
+    private let diskStorage: DogIconDiskStorageManaging
+    private let legacyStorage: DogIconLegacyStoring
+    private let cache: DogIconCaching
+
+    init(
+        diskStorage: DogIconDiskStorageManaging = DiskStorageManager.shared,
+        legacyStorage: DogIconLegacyStoring = DogIconLegacyStorage(),
+        cache: DogIconCaching = DogIconCache()
+    ) {
+        self.diskStorage = diskStorage
+        self.legacyStorage = legacyStorage
+        self.cache = cache
+
+        migrateLegacyIconsIfNeeded()
     }
 
     // MARK: - Get Dog Icon
@@ -173,39 +178,168 @@ final class DogIconManager: HoundManagerProtocol {
             return icon
         }
 
-        guard let url = storage.iconURL(dogUUID: dogUUID), let icon = storage.loadIcon(at: url) else {
-            return nil
+        let storedItem = storedItem(for: dogUUID)
+
+        do {
+            let data = try diskStorage.retrieve(storedItem)
+            guard let icon = UIImage(data: data, scale: UIScreen.main.scale) else {
+                return nil
+            }
+            cache.cache(icon: icon, dogUUID: dogUUID)
+            return icon
+        }
+        catch let storageError as DiskStorageManager.StorageError {
+            switch storageError {
+            case .dataNotFound(_, _):
+                break
+            default:
+                HoundLogger.general.error(storageError.logMessage(prefix: "\(DogIconManager.self).getIcon"))
+            }
+        }
+        catch {
+            HoundLogger.general.error("\(DogIconManager.self).getIcon: Failed to retrieve icon from disk: \(error)")
         }
 
-        cache.cache(icon: icon, dogUUID: dogUUID)
-        return icon
+        return nil
     }
 
     /// Removes any cached dog icon stored for `dogUUID`, then saves `dogIcon` to persistent storage.
     func addIcon(dogUUID: UUID, dogIcon: UIImage) {
-        removeIcon(dogUUID: dogUUID)
+        guard let data = dogIcon.pngData() else {
+            HoundLogger.general.error("\(DogIconManager.self).addIcon: Failed to encode icon as PNG")
+            return
+        }
 
-        guard let url = storage.iconURL(dogUUID: dogUUID) else { return }
+        let storedItem = storedItem(for: dogUUID)
+        let previousIcon = cache.cachedIcon(dogUUID: dogUUID)
 
         do {
-            try storage.save(icon: dogIcon, to: url)
+            try diskStorage.persist(storedItem, data: data)
             cache.cache(icon: dogIcon, dogUUID: dogUUID)
         }
+        catch let storageError as DiskStorageManager.StorageError {
+            HoundLogger.general.error(storageError.logMessage(prefix: "\(DogIconManager.self).addIcon"))
+            if let previousIcon {
+                cache.cache(icon: previousIcon, dogUUID: dogUUID)
+            }
+        }
         catch {
-            // failed to add dog icon
+            HoundLogger.general.error("\(DogIconManager.self).addIcon: Failed to persist icon to disk: \(error)")
+            if let previousIcon {
+                cache.cache(icon: previousIcon, dogUUID: dogUUID)
+            }
         }
     }
 
     /// Removes any cached dog icon stored for `dogUUID` and removes the associated file from persistent storage.
     func removeIcon(dogUUID: UUID) {
-        guard let url = storage.iconURL(dogUUID: dogUUID) else { return }
+        let storedItem = storedItem(for: dogUUID)
 
         do {
-            try storage.removeIcon(at: url)
+            try diskStorage.remove(storedItem)
             cache.removeIcon(dogUUID: dogUUID)
         }
-        catch {
-            // failed to remove dog icon
+        catch let storageError as DiskStorageManager.StorageError {
+            switch storageError {
+            case .dataNotFound(_, _):
+                break
+            default:
+                HoundLogger.general.error(storageError.logMessage(prefix: "\(DogIconManager.self).removeIcon"))
+            }
         }
+        catch {
+            HoundLogger.general.error("\(DogIconManager.self).removeIcon: Failed to remove icon from disk: \(error)")
+        }
+    }
+
+    // MARK: - Private
+
+    private func storedItem(for dogUUID: UUID) -> DiskStorageManager.StoredItem {
+        return .dogIconManager(dogUUID: dogUUID)
+    }
+
+    private func migrateLegacyIconsIfNeeded() {
+        guard let documentsDirectory = legacyStorage.documentDirectoryURL() else {
+            return
+        }
+
+        let contents: [URL]
+        do {
+            contents = try legacyStorage.contentsOfDirectory(at: documentsDirectory)
+        }
+        catch {
+            HoundLogger.general.error(
+                "\(DogIconManager.self).migrateLegacyIconsIfNeeded: Failed to enumerate legacy directory: \(error)"
+            )
+            return
+        }
+
+        for fileURL in contents {
+            migrateLegacyIcon(at: fileURL)
+        }
+    }
+
+    private func migrateLegacyIcon(at fileURL: URL) {
+        let fileName = fileURL.lastPathComponent
+
+        guard fileName.hasPrefix(LocalConstant.legacyFileNamePrefix) else { return }
+        guard fileURL.pathExtension.caseInsensitiveCompare(LocalConstant.legacyFileExtension) == .orderedSame else { return }
+        guard let dogUUID = legacyDogUUID(from: fileName) else { return }
+
+        let storedItem = storedItem(for: dogUUID)
+
+        if let existing = try? diskStorage.fileExists(storedItem), existing {
+            do {
+                try legacyStorage.removeItem(at: fileURL)
+            }
+            catch {
+                HoundLogger.general.error(
+                    "\(DogIconManager.self).migrateLegacyIcon: Failed to remove legacy icon at \(fileURL): \(error)"
+                )
+            }
+            return
+        }
+
+        guard let data = legacyStorage.contents(atPath: fileURL.path) else { return }
+
+        do {
+            try diskStorage.persist(storedItem, data: data)
+            do {
+                try legacyStorage.removeItem(at: fileURL)
+            }
+            catch {
+                HoundLogger.general.error(
+                    "\(DogIconManager.self).migrateLegacyIcon: Failed to remove legacy icon at \(fileURL): \(error)"
+                )
+            }
+        }
+        catch let storageError as DiskStorageManager.StorageError {
+            HoundLogger.general.error(storageError.logMessage(prefix: "\(DogIconManager.self).migrateLegacyIcon"))
+        }
+        catch {
+            HoundLogger.general.error(
+                "\(DogIconManager.self).migrateLegacyIcon: Failed to persist migrated icon for dogUUID \(dogUUID): \(error)"
+            )
+        }
+    }
+
+    private func legacyDogUUID(from fileName: String) -> UUID? {
+        let prefixLength = LocalConstant.legacyFileNamePrefix.count
+        let extensionLength = LocalConstant.legacyFileExtension.count
+        let suffixLength = extensionLength + 1
+
+        guard fileName.count > prefixLength + suffixLength else {
+            return nil
+        }
+
+        let uuidStartIndex = fileName.index(fileName.startIndex, offsetBy: prefixLength)
+        let uuidEndIndex = fileName.index(fileName.endIndex, offsetBy: -suffixLength)
+
+        guard uuidStartIndex < uuidEndIndex else {
+            return nil
+        }
+
+        let uuidString = String(fileName[uuidStartIndex..<uuidEndIndex])
+        return UUID(uuidString: uuidString)
     }
 }
