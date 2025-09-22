@@ -359,21 +359,20 @@ final class DogIconManagerTests: XCTestCase {
         XCTAssertEqual(storage.persistRequests, [dogUUID])
         XCTAssertTrue(storage.removeRequests.isEmpty)
         XCTAssertTrue(cache.removeCalls.isEmpty)
-        XCTAssertTrue(cache.storeCalls.isEmpty)
+        XCTAssertEqual(cache.storeCalls.count, 1)
+        XCTAssertEqual(cache.storeCalls.first?.0, dogUUID)
+        XCTAssertEqual(cache.storeCalls.first?.1.pngData(), existingIcon.pngData())
         XCTAssertEqual(cache.cached[dogUUID]?.pngData(), existingIcon.pngData())
         XCTAssertEqual(storage.storedIcons[dogUUID], existingIcon.pngData())
     }
 
-    func testAddIconDoesNotCacheWhenStorageSaveFails() {
+    func testAddIconDoesNotCacheWhenStorageSaveFailsWithoutExistingIcon() {
         let dogUUID = UUID()
-        let existingIcon = makeTestImage(color: .magenta)
         let newIcon = makeTestImage(color: .yellow)
 
         let storage = DogIconDiskStorageStub()
         storage.persistError = DogIconDiskStorageStub.StubError.persistFailed
-        storage.storedIcons[dogUUID] = existingIcon.pngData()
         let cache = DogIconCacheStub()
-        cache.cached[dogUUID] = existingIcon
 
         let manager = DogIconManager(
             diskStorage: storage,
@@ -386,8 +385,8 @@ final class DogIconManagerTests: XCTestCase {
         XCTAssertTrue(storage.removeRequests.isEmpty)
         XCTAssertTrue(cache.removeCalls.isEmpty)
         XCTAssertTrue(cache.storeCalls.isEmpty)
-        XCTAssertEqual(cache.cached[dogUUID]?.pngData(), existingIcon.pngData())
-        XCTAssertEqual(storage.storedIcons[dogUUID], existingIcon.pngData())
+        XCTAssertNil(cache.cached[dogUUID])
+        XCTAssertNil(storage.storedIcons[dogUUID])
     }
 
     func testAddIconDoesNotPersistWhenPNGEncodingFails() {
@@ -548,6 +547,74 @@ final class DogIconManagerTests: XCTestCase {
         XCTAssertTrue(storage.persistRequests.isEmpty)
         XCTAssertTrue(legacyStorage.removeCalls.isEmpty)
         XCTAssertNotNil(legacyStorage.fileContents[invalidFileURL])
+    }
+
+    func testInitializationSkipsMigrationWhenDocumentDirectoryMissing() {
+        let legacyStorage = DogIconLegacyStorageStub()
+        legacyStorage.documentDirectory = nil
+
+        let storage = DogIconDiskStorageStub()
+
+        _ = DogIconManager(
+            diskStorage: storage,
+            legacyStorage: legacyStorage,
+            cache: DogIconCacheStub()
+        )
+
+        XCTAssertTrue(storage.fileExistsRequests.isEmpty)
+        XCTAssertTrue(storage.persistRequests.isEmpty)
+        XCTAssertTrue(storage.removeRequests.isEmpty)
+    }
+
+    func testInitializationSkipsMigrationWhenDirectoryEnumerationFails() {
+        enum TestError: Error {
+            case enumerationFailed
+        }
+
+        let legacyStorage = DogIconLegacyStorageStub()
+        legacyStorage.documentDirectory = TestConstant.legacyDirectoryURL
+        legacyStorage.directoryContentsResult = .failure(TestError.enumerationFailed)
+
+        let storage = DogIconDiskStorageStub()
+
+        _ = DogIconManager(
+            diskStorage: storage,
+            legacyStorage: legacyStorage,
+            cache: DogIconCacheStub()
+        )
+
+        XCTAssertTrue(storage.fileExistsRequests.isEmpty)
+        XCTAssertTrue(storage.persistRequests.isEmpty)
+        XCTAssertTrue(storage.removeRequests.isEmpty)
+        XCTAssertTrue(legacyStorage.removeCalls.isEmpty)
+    }
+
+    func testInitializationMigratesLegacyIconRegardlessOfFileExtensionCase() throws {
+        let dogUUID = UUID()
+        let legacyFileURL = TestConstant.legacyDirectoryURL.appendingPathComponent("dog\(dogUUID.uuidString).PNG")
+        let legacyStorage = DogIconLegacyStorageStub()
+        legacyStorage.documentDirectory = TestConstant.legacyDirectoryURL
+        legacyStorage.directoryContentsResult = .success([legacyFileURL])
+        let sourceImage = makeTestImage(color: .systemPink)
+        guard let sourceData = sourceImage.pngData() else {
+            return XCTFail("Expected PNG data for source image")
+        }
+        legacyStorage.fileContents[legacyFileURL] = sourceData
+
+        let storage = DogIconDiskStorageStub()
+        storage.fileExistsOverrides[dogUUID] = false
+
+        _ = DogIconManager(
+            diskStorage: storage,
+            legacyStorage: legacyStorage,
+            cache: DogIconCacheStub()
+        )
+
+        XCTAssertEqual(storage.fileExistsRequests, [dogUUID])
+        XCTAssertEqual(storage.persistRequests, [dogUUID])
+        XCTAssertEqual(storage.storedIcons[dogUUID], sourceData)
+        XCTAssertEqual(legacyStorage.removeCalls, [legacyFileURL])
+        XCTAssertNil(legacyStorage.fileContents[legacyFileURL])
     }
 
     private func makeTestImage(color: UIColor) -> UIImage {
