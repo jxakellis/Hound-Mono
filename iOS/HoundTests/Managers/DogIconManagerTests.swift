@@ -14,7 +14,12 @@ private final class DogIconDiskStorageStub: DogIconDiskStorageManaging {
 
     enum StubError: Error {
         case persistFailed
+        case retrieveFailed
         case removeFailed
+    }
+
+    private enum Constant {
+        static let directoryPath = "/stub"
     }
 
     private(set) var persistRequests: [UUID] = []
@@ -24,6 +29,7 @@ private final class DogIconDiskStorageStub: DogIconDiskStorageManaging {
 
     var storedIcons: [UUID: Data] = [:]
     var persistError: Error?
+    var retrieveError: Error?
     var removeError: Error?
     var fileExistsOverrides: [UUID: Bool] = [:]
 
@@ -35,17 +41,20 @@ private final class DogIconDiskStorageStub: DogIconDiskStorageManaging {
             throw persistError
         }
         storedIcons[uuid] = data
-        return URL(fileURLWithPath: "/stub/\(uuid.uuidString)")
+        return makeURL(for: uuid)
     }
 
     func retrieve(_ item: DiskStorageManager.StoredItem) throws -> Data {
         let uuid = dogUUID(from: item)
         retrieveRequests.append(uuid)
+        if let retrieveError {
+            throw retrieveError
+        }
         if let data = storedIcons[uuid] {
             return data
         }
         throw DiskStorageManager.StorageError.dataNotFound(
-            url: URL(fileURLWithPath: "/stub/\(uuid.uuidString)"),
+            url: makeURL(for: uuid),
             underlyingError: nil
         )
     }
@@ -58,7 +67,7 @@ private final class DogIconDiskStorageStub: DogIconDiskStorageManaging {
         }
         guard storedIcons.removeValue(forKey: uuid) != nil else {
             throw DiskStorageManager.StorageError.dataNotFound(
-                url: URL(fileURLWithPath: "/stub/\(uuid.uuidString)"),
+                url: makeURL(for: uuid),
                 underlyingError: nil
             )
         }
@@ -74,27 +83,61 @@ private final class DogIconDiskStorageStub: DogIconDiskStorageManaging {
     }
 
     private func dogUUID(from item: DiskStorageManager.StoredItem) -> UUID {
-        guard case let .dogIconManagerIcon(dogUUID) = item else {
+        guard case let .dogIconManager(dogUUID) = item else {
             fatalError("Unsupported stored item: \(item)")
         }
         return dogUUID
     }
+
+    private func makeURL(for uuid: UUID) -> URL {
+        return URL(fileURLWithPath: "\(Constant.directoryPath)/\(uuid.uuidString)")
+    }
 }
 
 private final class DogIconLegacyStorageStub: DogIconLegacyStoring {
+
+    private enum Constant {
+        static let fileScheme = "file"
+    }
+
+    var documentDirectory: URL?
+    var directoryContentsResult: Result<[URL], Error> = .success([])
+    var fileContents: [URL: Data] = [:]
+
+    private(set) var removeCalls: [URL] = []
+    var removeError: Error?
+
     func documentDirectoryURL() -> URL? {
-        return nil
+        return documentDirectory
     }
 
     func contentsOfDirectory(at url: URL) throws -> [URL] {
-        return []
+        switch directoryContentsResult {
+        case let .success(contents):
+            return contents
+        case let .failure(error):
+            throw error
+        }
     }
 
     func contents(atPath path: String) -> Data? {
-        return nil
+        let pathURL: URL
+        if let url = URL(string: path), url.scheme == Constant.fileScheme {
+            pathURL = url
+        }
+        else {
+            pathURL = URL(fileURLWithPath: path)
+        }
+        return fileContents[pathURL]
     }
 
-    func removeItem(at url: URL) throws {}
+    func removeItem(at url: URL) throws {
+        if let removeError {
+            throw removeError
+        }
+        removeCalls.append(url)
+        fileContents[url] = nil
+    }
 }
 
 private final class DogIconCacheStub: DogIconCaching {
@@ -122,6 +165,7 @@ final class DogIconManagerTests: XCTestCase {
     private enum TestConstant {
         static let testImageSize = CGSize(width: 6.0, height: 6.0)
         static let scaledIconPointSize: CGFloat = 300.0
+        static let legacyDirectoryURL = URL(fileURLWithPath: "/stub/legacy")
     }
 
     func testProcessDogIconPrefersEditedImageWhenAvailable() {
@@ -236,6 +280,7 @@ final class DogIconManagerTests: XCTestCase {
         let dogUUID = UUID()
 
         let storage = DogIconDiskStorageStub()
+        storage.retrieveError = DogIconDiskStorageStub.StubError.retrieveFailed
         let cache = DogIconCacheStub()
 
         let manager = DogIconManager(
@@ -248,6 +293,27 @@ final class DogIconManagerTests: XCTestCase {
         XCTAssertNil(icon)
         XCTAssertEqual(storage.retrieveRequests, [dogUUID])
         XCTAssertTrue(cache.storeCalls.isEmpty)
+    }
+
+    func testGetIconReturnsNilWhenStoredDataIsInvalid() {
+        let dogUUID = UUID()
+
+        let storage = DogIconDiskStorageStub()
+        storage.storedIcons[dogUUID] = Data([0x00])
+        let cache = DogIconCacheStub()
+
+        let manager = DogIconManager(
+            diskStorage: storage,
+            legacyStorage: DogIconLegacyStorageStub(),
+            cache: cache
+        )
+
+        let icon = manager.getIcon(dogUUID: dogUUID)
+
+        XCTAssertNil(icon)
+        XCTAssertEqual(storage.retrieveRequests, [dogUUID])
+        XCTAssertTrue(cache.storeCalls.isEmpty)
+        XCTAssertNil(cache.cached[dogUUID])
     }
     
     func testAddIconSavesToStorageAndCachesResult() {
@@ -324,6 +390,27 @@ final class DogIconManagerTests: XCTestCase {
         XCTAssertEqual(storage.storedIcons[dogUUID], existingIcon.pngData())
     }
 
+    func testAddIconDoesNotPersistWhenPNGEncodingFails() {
+        let dogUUID = UUID()
+        let storage = DogIconDiskStorageStub()
+        let cache = DogIconCacheStub()
+
+        let manager = DogIconManager(
+            diskStorage: storage,
+            legacyStorage: DogIconLegacyStorageStub(),
+            cache: cache
+        )
+
+        let imageWithNoPNGRepresentation = UIImage()
+
+        manager.addIcon(dogUUID: dogUUID, dogIcon: imageWithNoPNGRepresentation)
+
+        XCTAssertTrue(storage.persistRequests.isEmpty)
+        XCTAssertTrue(cache.storeCalls.isEmpty)
+        XCTAssertNil(cache.cached[dogUUID])
+        XCTAssertNil(storage.storedIcons[dogUUID])
+    }
+
     func testRemoveIconClearsCacheWhenStorageRemovalSucceeds() {
         let dogUUID = UUID()
         let icon = makeTestImage(color: .purple)
@@ -391,7 +478,78 @@ final class DogIconManagerTests: XCTestCase {
         XCTAssertNotNil(cache.cached[dogUUID])
         XCTAssertTrue(storage.storedIcons.isEmpty)
     }
-    
+
+    func testInitializationMigratesLegacyIconWhenPresent() throws {
+        let dogUUID = UUID()
+        let legacyFileURL = TestConstant.legacyDirectoryURL.appendingPathComponent("dog\(dogUUID.uuidString).png")
+        let legacyStorage = DogIconLegacyStorageStub()
+        legacyStorage.documentDirectory = TestConstant.legacyDirectoryURL
+        legacyStorage.directoryContentsResult = .success([legacyFileURL])
+        let sourceImage = makeTestImage(color: .cyan)
+        guard let sourceData = sourceImage.pngData() else {
+            return XCTFail("Expected PNG data for source image")
+        }
+        legacyStorage.fileContents[legacyFileURL] = sourceData
+
+        let storage = DogIconDiskStorageStub()
+        storage.fileExistsOverrides[dogUUID] = false
+
+        _ = DogIconManager(
+            diskStorage: storage,
+            legacyStorage: legacyStorage,
+            cache: DogIconCacheStub()
+        )
+
+        XCTAssertEqual(storage.fileExistsRequests, [dogUUID])
+        XCTAssertEqual(storage.persistRequests, [dogUUID])
+        XCTAssertEqual(storage.storedIcons[dogUUID], sourceData)
+        XCTAssertEqual(legacyStorage.removeCalls, [legacyFileURL])
+        XCTAssertNil(legacyStorage.fileContents[legacyFileURL])
+    }
+
+    func testInitializationRemovesLegacyIconWhenAlreadyMigrated() {
+        let dogUUID = UUID()
+        let legacyFileURL = TestConstant.legacyDirectoryURL.appendingPathComponent("dog\(dogUUID.uuidString).png")
+        let legacyStorage = DogIconLegacyStorageStub()
+        legacyStorage.documentDirectory = TestConstant.legacyDirectoryURL
+        legacyStorage.directoryContentsResult = .success([legacyFileURL])
+        legacyStorage.fileContents[legacyFileURL] = Data([0x01])
+
+        let storage = DogIconDiskStorageStub()
+        storage.fileExistsOverrides[dogUUID] = true
+
+        _ = DogIconManager(
+            diskStorage: storage,
+            legacyStorage: legacyStorage,
+            cache: DogIconCacheStub()
+        )
+
+        XCTAssertEqual(storage.fileExistsRequests, [dogUUID])
+        XCTAssertTrue(storage.persistRequests.isEmpty)
+        XCTAssertEqual(legacyStorage.removeCalls, [legacyFileURL])
+    }
+
+    func testInitializationSkipsInvalidLegacyFileNames() {
+        let invalidFileURL = TestConstant.legacyDirectoryURL.appendingPathComponent("invalid.png")
+        let legacyStorage = DogIconLegacyStorageStub()
+        legacyStorage.documentDirectory = TestConstant.legacyDirectoryURL
+        legacyStorage.directoryContentsResult = .success([invalidFileURL])
+        legacyStorage.fileContents[invalidFileURL] = Data([0x02])
+
+        let storage = DogIconDiskStorageStub()
+
+        _ = DogIconManager(
+            diskStorage: storage,
+            legacyStorage: legacyStorage,
+            cache: DogIconCacheStub()
+        )
+
+        XCTAssertTrue(storage.fileExistsRequests.isEmpty)
+        XCTAssertTrue(storage.persistRequests.isEmpty)
+        XCTAssertTrue(legacyStorage.removeCalls.isEmpty)
+        XCTAssertNotNil(legacyStorage.fileContents[invalidFileURL])
+    }
+
     private func makeTestImage(color: UIColor) -> UIImage {
         let renderer = UIGraphicsImageRenderer(size: TestConstant.testImageSize)
         return renderer.image { context in
