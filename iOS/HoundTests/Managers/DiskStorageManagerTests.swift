@@ -186,9 +186,17 @@ final class DiskStorageManagerTests: XCTestCase {
         static let extensionWithLeadingDot = ".hound"
         static let invalidExtension = "in/valid"
         static let fileNameSeparator = "_"
-        static let storageBaseDirectory = "Storage"
+        static let storageBaseDirectory = "HoundStorage"
         static let dogManagerDirectory = "DogManager"
         static let dogManagerFileName = "dogManager.archive"
+        static let dogIconManagerDirectory = "DogIconManager"
+        static let dogIconManagerFileExtension = "png"
+        static let invalidSubdirectoryWithPathSeparator = "Invalid/Component"
+        static let parentDirectorySubdirectory = ".."
+        static let invalidFileNameWithSeparator = "invalid/file"
+        static let relativeFileName = ".."
+        static let dogUUIDString = "00000000-0000-0000-0000-000000000321"
+        static let dogUUID = UUID(uuidString: dogUUIDString)!
     }
 
     func testPersistStoresDataAtExpectedURL() throws {
@@ -367,6 +375,40 @@ final class DiskStorageManagerTests: XCTestCase {
         }
     }
 
+    func testUrlForLocationThrowsOnSubdirectoryContainingPathSeparator() throws {
+        let environment = DiskStorageManagerTestEnvironment()
+        addTeardownBlock { environment.tearDown() }
+        let manager = environment.makeManager()
+        let location = DiskStorageManager.Location.documents(
+            subdirectories: [TestConstant.invalidSubdirectoryWithPathSeparator],
+            fileName: TestConstant.fileName
+        )
+
+        XCTAssertThrowsError(try manager.url(for: location)) { error in
+            guard case let DiskStorageManager.StorageError.invalidPathComponent(component, _, _) = error else {
+                return XCTFail("Unexpected error: \(error)")
+            }
+            XCTAssertEqual(component, TestConstant.invalidSubdirectoryWithPathSeparator)
+        }
+    }
+
+    func testUrlForLocationThrowsOnParentDirectorySubdirectory() throws {
+        let environment = DiskStorageManagerTestEnvironment()
+        addTeardownBlock { environment.tearDown() }
+        let manager = environment.makeManager()
+        let location = DiskStorageManager.Location.documents(
+            subdirectories: [TestConstant.parentDirectorySubdirectory],
+            fileName: TestConstant.fileName
+        )
+
+        XCTAssertThrowsError(try manager.url(for: location)) { error in
+            guard case let DiskStorageManager.StorageError.invalidPathComponent(component, _, _) = error else {
+                return XCTFail("Unexpected error: \(error)")
+            }
+            XCTAssertEqual(component, TestConstant.parentDirectorySubdirectory)
+        }
+    }
+
     func testPersistThrowsForInvalidFileName() throws {
         let environment = DiskStorageManagerTestEnvironment()
         addTeardownBlock { environment.tearDown() }
@@ -381,6 +423,40 @@ final class DiskStorageManagerTests: XCTestCase {
                 return XCTFail("Unexpected error: \(error)")
             }
             XCTAssertEqual(fileName, TestConstant.invalidFileName)
+        }
+    }
+
+    func testUrlForLocationThrowsWhenFileNameContainsPathSeparator() throws {
+        let environment = DiskStorageManagerTestEnvironment()
+        addTeardownBlock { environment.tearDown() }
+        let manager = environment.makeManager()
+        let location = DiskStorageManager.Location.caches(
+            subdirectories: [],
+            fileName: TestConstant.invalidFileNameWithSeparator
+        )
+
+        XCTAssertThrowsError(try manager.url(for: location)) { error in
+            guard case let DiskStorageManager.StorageError.invalidFileName(fileName, _, _) = error else {
+                return XCTFail("Unexpected error: \(error)")
+            }
+            XCTAssertEqual(fileName, TestConstant.invalidFileNameWithSeparator)
+        }
+    }
+
+    func testUrlForLocationThrowsWhenFileNameIsRelativeDirectory() throws {
+        let environment = DiskStorageManagerTestEnvironment()
+        addTeardownBlock { environment.tearDown() }
+        let manager = environment.makeManager()
+        let location = DiskStorageManager.Location.caches(
+            subdirectories: [],
+            fileName: TestConstant.relativeFileName
+        )
+
+        XCTAssertThrowsError(try manager.url(for: location)) { error in
+            guard case let DiskStorageManager.StorageError.invalidFileName(fileName, _, _) = error else {
+                return XCTFail("Unexpected error: \(error)")
+            }
+            XCTAssertEqual(fileName, TestConstant.relativeFileName)
         }
     }
 
@@ -418,6 +494,21 @@ final class DiskStorageManagerTests: XCTestCase {
         XCTAssertEqual(url.lastPathComponent, TestConstant.uuidTwo)
     }
 
+    func testCreateUniqueLocationUsesFallbackIdentifierWhenUUIDsUnavailable() throws {
+        let environment = DiskStorageManagerTestEnvironment(uuidStrings: [])
+        addTeardownBlock { environment.tearDown() }
+        let manager = environment.makeManager()
+
+        let location = manager.createUniqueLocation(
+            in: .temporary(subdirectories: []),
+            prefix: nil,
+            fileExtension: nil
+        )
+        let url = try manager.url(for: location)
+
+        XCTAssertEqual(url.lastPathComponent, TestConstant.fallbackUUID)
+    }
+
     func testUrlForStoredDogManagerItemMatchesExpectedPath() throws {
         let environment = DiskStorageManagerTestEnvironment()
         addTeardownBlock { environment.tearDown() }
@@ -429,6 +520,21 @@ final class DiskStorageManagerTests: XCTestCase {
             .appendingPathComponent(TestConstant.storageBaseDirectory, isDirectory: true)
             .appendingPathComponent(TestConstant.dogManagerDirectory, isDirectory: true)
             .appendingPathComponent(TestConstant.dogManagerFileName, isDirectory: false)
+
+        XCTAssertEqual(url, expectedURL)
+    }
+
+    func testUrlForStoredDogIconItemMatchesExpectedPath() throws {
+        let environment = DiskStorageManagerTestEnvironment()
+        addTeardownBlock { environment.tearDown() }
+        let manager = environment.makeManager()
+
+        let url = try manager.url(for: .dogIconManager(dogUUID: TestConstant.dogUUID))
+        let expectedURL = environment.fileManager
+            .resolvedBaseURL(for: .applicationSupportDirectory)
+            .appendingPathComponent(TestConstant.storageBaseDirectory, isDirectory: true)
+            .appendingPathComponent(TestConstant.dogIconManagerDirectory, isDirectory: true)
+            .appendingPathComponent("\(TestConstant.dogUUIDString).\(TestConstant.dogIconManagerFileExtension)", isDirectory: false)
 
         XCTAssertEqual(url, expectedURL)
     }
@@ -449,6 +555,23 @@ final class DiskStorageManagerTests: XCTestCase {
                 return XCTFail("Unexpected error: \(error)")
             }
         }
+    }
+
+    func testUrlForTemporaryLocationUsesTemporaryDirectory() throws {
+        let environment = DiskStorageManagerTestEnvironment()
+        addTeardownBlock { environment.tearDown() }
+        let manager = environment.makeManager()
+        let location = DiskStorageManager.Location.temporary(
+            subdirectories: [TestConstant.subdirectoryOne],
+            fileName: TestConstant.fileName
+        )
+
+        let url = try manager.url(for: location)
+        let expectedURL = environment.fileManager.temporaryDirectoryURL
+            .appendingPathComponent(TestConstant.subdirectoryOne, isDirectory: true)
+            .appendingPathComponent(TestConstant.fileName, isDirectory: false)
+
+        XCTAssertEqual(url, expectedURL)
     }
 
     func testPersistPropagatesDirectoryCreationFailure() throws {
