@@ -81,6 +81,8 @@ firstUserRequests AS (
         DATE(MIN(pr.requestDate)) AS firstRequestDate
     FROM previousRequests pr
     JOIN recentUsers ru ON pr.requestUserId = ru.requestUserId
+    CROSS JOIN reportingConstants rc
+    WHERE pr.requestOriginalURL <> rc.heartbeatEndpoint
     GROUP BY pr.requestUserId
 ),
 recentFamilies AS (
@@ -94,6 +96,8 @@ firstFamilyRequests AS (
         DATE(MIN(pr.requestDate)) AS firstRequestDate
     FROM previousRequests pr
     JOIN recentFamilies rf ON pr.requestFamilyId = rf.requestFamilyId
+    CROSS JOIN reportingConstants rc
+    WHERE pr.requestOriginalURL <> rc.heartbeatEndpoint
     GROUP BY pr.requestFamilyId
 )
 SELECT
@@ -303,24 +307,43 @@ endpointMetrics AS (
     WHERE ea.totalRequests >= (SELECT minimumRequests FROM reportingConstants)
 )
 SELECT
-    em.requestMethod AS 'Method',
-    em.requestPath AS 'Endpoint',
-    em.totalRequests AS 'Requests',
-    em.uniqueUsers AS 'Unique Users',
-    em.uniqueFamilies AS 'Unique Families',
-    ROUND(em.successfulRequests * rc.percentageMultiplier / NULLIF(em.totalRequests, 0), 2) AS 'Success Rate (%)',
-    ROUND((em.clientErrors + em.serverErrors) * rc.percentageMultiplier / NULLIF(em.totalRequests, 0), 2) AS 'Error Rate (%)',
-    em.clientErrors AS '4xx Count',
-    em.serverErrors AS '5xx Count',
-    em.avgResponseMs AS 'Avg Response (ms)',
-    em.p95ResponseMs AS 'P95 Response (ms)',
-    em.avgQueries AS 'Avg Queries',
-    ROUND(em.totalRequests * rc.percentageMultiplier / NULLIF(wt.totalRequests, 0), 2) AS 'Share Of Window (%)'
-FROM endpointMetrics em
-CROSS JOIN reportingConstants rc
-CROSS JOIN windowTotals wt
-ORDER BY em.totalRequests DESC
-LIMIT (SELECT maxRows FROM reportingConstants);
+    ranked.requestMethod AS 'Method',
+    ranked.requestPath AS 'Endpoint',
+    ranked.totalRequests AS 'Requests',
+    ranked.uniqueUsers AS 'Unique Users',
+    ranked.uniqueFamilies AS 'Unique Families',
+    ranked.successRatePct AS 'Success Rate (%)',
+    ranked.errorRatePct AS 'Error Rate (%)',
+    ranked.clientErrors AS '4xx Count',
+    ranked.serverErrors AS '5xx Count',
+    ranked.avgResponseMs AS 'Avg Response (ms)',
+    ranked.p95ResponseMs AS 'P95 Response (ms)',
+    ranked.avgQueries AS 'Avg Queries',
+    ranked.shareOfWindowPct AS 'Share Of Window (%)'
+FROM (
+    SELECT
+        em.requestMethod,
+        em.requestPath,
+        em.totalRequests,
+        em.uniqueUsers,
+        em.uniqueFamilies,
+        em.successfulRequests,
+        em.clientErrors,
+        em.serverErrors,
+        em.avgResponseMs,
+        em.p95ResponseMs,
+        em.avgQueries,
+        ROUND(em.successfulRequests * rc.percentageMultiplier / NULLIF(em.totalRequests, 0), 2) AS successRatePct,
+        ROUND((em.clientErrors + em.serverErrors) * rc.percentageMultiplier / NULLIF(em.totalRequests, 0), 2) AS errorRatePct,
+        ROUND(em.totalRequests * rc.percentageMultiplier / NULLIF(wt.totalRequests, 0), 2) AS shareOfWindowPct,
+        ROW_NUMBER() OVER (ORDER BY em.totalRequests DESC) AS rowNumber,
+        rc.maxRows
+    FROM endpointMetrics em
+    CROSS JOIN reportingConstants rc
+    CROSS JOIN windowTotals wt
+) ranked
+WHERE ranked.rowNumber <= ranked.maxRows
+ORDER BY ranked.totalRequests DESC;
 
 
 
@@ -403,6 +426,10 @@ recentRequests AS (
     CROSS JOIN reportingConstants rc
     WHERE pr.requestDate >= rc.windowStart
         AND pr.requestOriginalURL <> rc.heartbeatEndpoint
+),
+windowTotals AS (
+    SELECT COUNT(*) AS totalRequests
+    FROM recentRequests
 )
 SELECT
     CASE
@@ -413,9 +440,10 @@ SELECT
         ELSE 'Unknown Status'
     END AS 'Status Bucket',
     COUNT(*) AS 'Requests',
-    ROUND(COUNT(*) * rc.percentageMultiplier / NULLIF((SELECT COUNT(*) FROM recentRequests), 0), 2) AS 'Share Of Window (%)'
+    ROUND(COUNT(*) * rc.percentageMultiplier / NULLIF(wt.totalRequests, 0), 2) AS 'Share Of Window (%)'
 FROM recentRequests rr
 CROSS JOIN reportingConstants rc
+CROSS JOIN windowTotals wt
 GROUP BY 1
 ORDER BY COUNT(*) DESC;
 
@@ -697,14 +725,19 @@ recentRequests AS (
     WHERE pr.requestDate >= rc.windowStart
         AND pr.requestOriginalURL <> rc.heartbeatEndpoint
         AND pr.requestUserId IS NULL
+),
+windowTotals AS (
+    SELECT COUNT(*) AS totalRequests
+    FROM recentRequests
 )
 SELECT
     rr.requestPath AS 'Endpoint',
     COUNT(*) AS 'Requests',
     ROUND(SUM(CASE WHEN rr.responseStatus BETWEEN 200 AND 299 THEN 1 ELSE 0 END) * rc.percentageMultiplier / NULLIF(COUNT(*), 0), 2) AS 'Success Rate (%)',
-    ROUND(COUNT(*) * rc.percentageMultiplier / NULLIF((SELECT COUNT(*) FROM recentRequests), 0), 2) AS 'Share Of Unauthenticated (%)'
+    ROUND(COUNT(*) * rc.percentageMultiplier / NULLIF(wt.totalRequests, 0), 2) AS 'Share Of Unauthenticated (%)'
 FROM recentRequests rr
 CROSS JOIN reportingConstants rc
+CROSS JOIN windowTotals wt
 GROUP BY rr.requestPath
 HAVING COUNT(*) >= rc.minimumRequests
 ORDER BY COUNT(*) DESC
