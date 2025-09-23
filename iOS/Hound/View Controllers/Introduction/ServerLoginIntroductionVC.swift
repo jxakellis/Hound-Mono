@@ -102,41 +102,15 @@ final class ServerLoginIntroductionVC: HoundViewController,
     
     private let introductionView = HoundIntroductionView()
     
-    private lazy var signInWithAppleButton: HoundButton = {
-        let button = HoundButton()
-        var configuration = UIButton.Configuration.plain()
-        configuration.imagePlacement = .leading
-        configuration.imagePadding = LocalConstant.buttonImagePadding
-        configuration.titleAlignment = .center
-        configuration.contentInsets = LocalConstant.buttonContentInsets
-        button.configuration = configuration
+    private lazy var signInWithAppleButton: HoundButton = makeThirdPartySignInButton(
+        title: LocalConstant.appleButtonTitle,
+        action: #selector(didTouchUpInsideSignInWithApple)
+    )
 
-        button.setTitle(LocalConstant.appleButtonTitle, for: .normal)
-        button.applyStyle(.buttonCancel)
-        button.titleLabel?.font = Constant.Visual.Font.regularButton
-        button.setImage(ThirdPartyIcon.apple(for: traitCollection), for: .normal)
-        button.imageView?.contentMode = .scaleAspectFit
-        button.addTarget(self, action: #selector(didTouchUpInsideSignInWithApple), for: .touchUpInside)
-        return button
-    }()
-
-    private lazy var signInWithGoogleButton: HoundButton = {
-        let button = HoundButton()
-        var configuration = UIButton.Configuration.plain()
-        configuration.imagePlacement = .leading
-        configuration.imagePadding = LocalConstant.buttonImagePadding
-        configuration.titleAlignment = .center
-        configuration.contentInsets = LocalConstant.buttonContentInsets
-        button.configuration = configuration
-
-        button.setTitle(LocalConstant.googleButtonTitle, for: .normal)
-        button.applyStyle(.buttonCancel)
-        button.titleLabel?.font = Constant.Visual.Font.regularButton
-        button.setImage(ThirdPartyIcon.google(for: traitCollection), for: .normal)
-        button.imageView?.contentMode = .scaleAspectFit
-        button.addTarget(self, action: #selector(didTouchUpInsideSignInWithGoogle), for: .touchUpInside)
-        return button
-    }()
+    private lazy var signInWithGoogleButton: HoundButton = makeThirdPartySignInButton(
+        title: LocalConstant.googleButtonTitle,
+        action: #selector(didTouchUpInsideSignInWithGoogle)
+    )
     
     @objc private func didTouchUpInsideSignInWithGoogle() {
         GIDSignIn.sharedInstance.configuration = GIDConfiguration(
@@ -209,6 +183,30 @@ final class ServerLoginIntroductionVC: HoundViewController,
 
         signInWithGoogleButton.setImage(ThirdPartyIcon.google(for: traitCollection), for: .normal)
         signInWithGoogleButton.imageView?.contentMode = .scaleAspectFit
+    }
+
+    private func makeThirdPartySignInButton(title: String, action: Selector) -> HoundButton {
+        let button = HoundButton()
+
+        var configuration = UIButton.Configuration.plain()
+        configuration.imagePlacement = .leading
+        configuration.imagePadding = LocalConstant.buttonImagePadding
+        configuration.titleAlignment = .center
+        configuration.contentInsets = LocalConstant.buttonContentInsets
+        configuration.title = title
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var attributes = incoming
+            attributes.font = Constant.Visual.Font.regularButton
+            return attributes
+        }
+        if let foregroundColor = HoundButtonStyle.buttonCancel.titleColor {
+            configuration.baseForegroundColor = foregroundColor
+        }
+        button.configuration = configuration
+
+        button.applyStyle(.buttonCancel)
+        button.addTarget(self, action: action, for: .touchUpInside)
+        return button
     }
     
     @objc private func didTouchUpInsideSignInWithApple() {
