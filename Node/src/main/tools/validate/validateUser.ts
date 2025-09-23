@@ -35,10 +35,6 @@ async function validateAndAttachUserId(req: express.Request, res: express.Respon
       throw new HoundError('session invalid', validateAndAttachUserId, ERROR_CODES.PERMISSION.INVALID.SESSION, error);
     }
 
-    if (1 === 1) {
-      throw new HoundError('session invalid', validateAndAttachUserId, ERROR_CODES.PERMISSION.INVALID.SESSION, null);
-    }
-
     const dict = formatDict(decoded);
     const userId = formatUnknownString(dict?.['userId']);
     if (userId === undefined || userId === null) {
