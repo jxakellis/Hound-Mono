@@ -15,6 +15,44 @@ final class ServerLoginIntroductionVC: HoundViewController,
                                        ASAuthorizationControllerDelegate,
                                        ASAuthorizationControllerPresentationContextProviding,
                                        UITextFieldDelegate {
+
+    private enum LocalConstant {
+        static let appleButtonTitle = "Continue with Apple"
+        static let googleButtonTitle = "Continue with Google"
+
+        static let appleIconLightAssetName = "authAppleLight"
+        static let appleIconDarkAssetName = "authAppleDark"
+        static let googleIconLightAssetName = "authGoogle"
+        static let googleIconDarkAssetName = "authGoogle"
+
+        static let buttonImagePadding = Constant.Constraint.Spacing.contentIntraHori
+        static let buttonContentInsets = NSDirectionalEdgeInsets(
+            top: Constant.Constraint.Spacing.contentTightIntraVert,
+            leading: Constant.Constraint.Spacing.contentIntraHori,
+            bottom: Constant.Constraint.Spacing.contentTightIntraVert,
+            trailing: Constant.Constraint.Spacing.contentIntraHori
+        )
+    }
+
+    private enum ThirdPartyIcon {
+        static func apple(for traitCollection: UITraitCollection) -> UIImage? {
+            if traitCollection.userInterfaceStyle == .dark {
+                return UIImage(named: LocalConstant.appleIconDarkAssetName)
+                    ?? UIImage(named: LocalConstant.appleIconLightAssetName)
+            }
+            return UIImage(named: LocalConstant.appleIconLightAssetName)
+                ?? UIImage(named: LocalConstant.appleIconDarkAssetName)
+        }
+
+        static func google(for traitCollection: UITraitCollection) -> UIImage? {
+            if traitCollection.userInterfaceStyle == .dark {
+                return UIImage(named: LocalConstant.googleIconDarkAssetName)
+                    ?? UIImage(named: LocalConstant.googleIconLightAssetName)
+            }
+            return UIImage(named: LocalConstant.googleIconLightAssetName)
+                ?? UIImage(named: LocalConstant.googleIconDarkAssetName)
+        }
+    }
     // MARK: - ASAuthorizationControllerPresentationContextProviding
     
     func presentationAnchor(for _: ASAuthorizationController) -> ASPresentationAnchor {
@@ -64,27 +102,38 @@ final class ServerLoginIntroductionVC: HoundViewController,
     
     private let introductionView = HoundIntroductionView()
     
-    private lazy var signInWithAppleButton: ASAuthorizationAppleIDButton = {
-        let buttonType: ASAuthorizationAppleIDButton.ButtonType = .continue
-        let button = ASAuthorizationAppleIDButton(type: buttonType, style: .whiteOutline)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        button.layer.cornerRadius = CGFloat.greatestFiniteMagnitude
-        button.cornerRadius = CGFloat.greatestFiniteMagnitude
+    private lazy var signInWithAppleButton: HoundButton = {
+        let button = HoundButton()
+        var configuration = UIButton.Configuration.plain()
+        configuration.imagePlacement = .leading
+        configuration.imagePadding = LocalConstant.buttonImagePadding
+        configuration.titleAlignment = .center
+        configuration.contentInsets = LocalConstant.buttonContentInsets
+        button.configuration = configuration
+
+        button.setTitle(LocalConstant.appleButtonTitle, for: .normal)
+        button.applyStyle(.buttonCancel)
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
+        button.setImage(ThirdPartyIcon.apple(for: traitCollection), for: .normal)
+        button.imageView?.contentMode = .scaleAspectFit
         button.addTarget(self, action: #selector(didTouchUpInsideSignInWithApple), for: .touchUpInside)
-        button.layer.borderWidth = HoundBorderStyle.borderLabel.borderWidth
-        button.layer.borderColor = HoundBorderStyle.borderLabel.borderColor.cgColor
         return button
     }()
-    
-    let continueWithGoogleLight = UIImage(named: "continueWithGoogleLight")
-    let continueWithGoogleDark = UIImage(named: "continueWithGoogleDark")
+
     private lazy var signInWithGoogleButton: HoundButton = {
         let button = HoundButton()
-        button.shouldRoundCorners = true
-        
-        button.setBackgroundImage(UITraitCollection.current.userInterfaceStyle == .dark ? continueWithGoogleDark : continueWithGoogleLight, for: .normal)
+        var configuration = UIButton.Configuration.plain()
+        configuration.imagePlacement = .leading
+        configuration.imagePadding = LocalConstant.buttonImagePadding
+        configuration.titleAlignment = .center
+        configuration.contentInsets = LocalConstant.buttonContentInsets
+        button.configuration = configuration
+
+        button.setTitle(LocalConstant.googleButtonTitle, for: .normal)
+        button.applyStyle(.buttonCancel)
+        button.titleLabel?.font = Constant.Visual.Font.regularButton
+        button.setImage(ThirdPartyIcon.google(for: traitCollection), for: .normal)
         button.imageView?.contentMode = .scaleAspectFit
-        
         button.addTarget(self, action: #selector(didTouchUpInsideSignInWithGoogle), for: .touchUpInside)
         return button
     }()
@@ -115,7 +164,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         stack.addArrangedSubview(signInWithAppleButton)
         stack.addArrangedSubview(signInWithGoogleButton)
         stack.axis = .vertical
-        stack.alignment = .center
+        stack.alignment = .fill
         stack.distribution = .fill
         stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
         return stack
@@ -138,20 +187,29 @@ final class ServerLoginIntroductionVC: HoundViewController,
         eligibleForGlobalPresenter = true
         
         introductionView.backgroundImageView.image = UIImage(named: "darkTealMeadowsMenWalkingDogs")
-        
+
         introductionView.pageHeaderLabel.text = "Welcome to Hound"
         introductionView.pageDescriptionLabel.text = "Create or sign in to your Hound account below..."
+
+        updateThirdPartyButtonImages()
     }
-    
+
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
-            signInWithGoogleButton.setBackgroundImage(UITraitCollection.current.userInterfaceStyle == .dark ? continueWithGoogleDark : continueWithGoogleLight, for: .normal)
-            signInWithGoogleButton.imageView?.contentMode = .scaleAspectFit
+            updateThirdPartyButtonImages()
         }
     }
-    
+
     // MARK: - Functions
+
+    private func updateThirdPartyButtonImages() {
+        signInWithAppleButton.setImage(ThirdPartyIcon.apple(for: traitCollection), for: .normal)
+        signInWithAppleButton.imageView?.contentMode = .scaleAspectFit
+
+        signInWithGoogleButton.setImage(ThirdPartyIcon.google(for: traitCollection), for: .normal)
+        signInWithGoogleButton.imageView?.contentMode = .scaleAspectFit
+    }
     
     @objc private func didTouchUpInsideSignInWithApple() {
         let appleIDProvider = ASAuthorizationAppleIDProvider()
@@ -268,27 +326,14 @@ final class ServerLoginIntroductionVC: HoundViewController,
             make.center.equalTo(introductionView.contentView.snp.center)
             make.width.equalTo(introductionView.contentView.snp.width)
         }
-        
-        let ratioOfGoogleButtonImage: CGFloat = {
-            guard let image = continueWithGoogleLight else {
-                // 1x/2x/3x should all be this ratio
-                return 398.0 / 88.0
-            }
-            // manually calculate incase something changes (it shouldnt)
-            return image.size.width / image.size.height
-        }()
-        
+
         signInWithAppleButton.snp.makeConstraints { make in
             make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
-            
-            make.width.equalTo(signInWithAppleButton.snp.height).multipliedBy(ratioOfGoogleButtonImage)
         }
         signInWithGoogleButton.snp.makeConstraints { make in
             make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
-            
-            make.width.equalTo(signInWithGoogleButton.snp.height).multipliedBy(ratioOfGoogleButtonImage)
         }
     }
 }

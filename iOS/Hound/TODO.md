@@ -43,8 +43,8 @@ BUNCH OF NEW TESTS
 
 - SYNCRONIZE CONTINUE WITH GOOGLE AND APPLE STYLING
     - these two buttons have similar styling, but it isnt the same. remake the style in hound with houndbuttons so they look identical 
-- MICROSOFT AND FACEBOOK SIGN-IN
-    - add microsoft and facebook sign-in options
+- FACEBOOK SIGN-IN
+    - facebook sign-in options
     
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll

@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "ios_dark_rd_ctn@1x.png",
+      "filename" : "Apple Logo Dark @1.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "ios_dark_rd_ctn@2x.png",
+      "filename" : "Apple Logo Dark @2.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "ios_dark_rd_ctn@3x.png",
+      "filename" : "Apple Logo Dark @3.png",
       "idiom" : "universal",
       "scale" : "3x"
     }

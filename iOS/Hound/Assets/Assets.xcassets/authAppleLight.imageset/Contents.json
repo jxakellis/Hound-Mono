@@ -1,17 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "ios_light_rd_ctn@1x.png",
+      "filename" : "Apple Logo Light @1.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "ios_light_rd_ctn@2x.png",
+      "filename" : "Apple Logo Light @2.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "ios_light_rd_ctn@3x.png",
+      "filename" : "Apple Logo Light @3.png",
       "idiom" : "universal",
       "scale" : "3x"
     }
