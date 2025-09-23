@@ -5,6 +5,13 @@ import { DatabasePools, getPoolConnection } from '../../../../database/databaseC
 import { databaseQuery } from '../../../../database/databaseQuery.js';
 
 import { schedule } from '../schedule.js';
+import {
+  SCHEDULED_JOB_SUBSYSTEM,
+  type ScheduledJobKeyMetadata,
+  createScheduledJobKey,
+  registerScheduledJob,
+  unregisterScheduledJob,
+} from '../scheduledJobKeyRegistry.js';
 
 import { sendNotificationForFamilyMembers } from '../../sendHoundNotification/sendNotification.js';
 
@@ -97,10 +104,29 @@ async function scheduleAlarmNotificationsForFamily(familyId: string, reminderUUI
       sendAPNNotificationForFamilyHelper(familyId, reminderUUID);
     }
     else {
-      scheduleLogger.debug(`Scheduling a new job; count will be ${Object.keys(schedule.scheduledJobs).length + 1}`);
-      schedule.scheduleJob(`Family${familyId}Reminder${reminderUUID}`, reminderExecutionDate, async () => {
-        sendAPNNotificationForFamilyHelper(familyId, reminderUUID);
+      const jobMetadata: ScheduledJobKeyMetadata = {
+        subsystem: SCHEDULED_JOB_SUBSYSTEM.ALARM,
+        identifiers: {
+          familyId,
+          reminderUUID,
+        },
+      };
+      const jobKey = createScheduledJobKey(jobMetadata);
+
+      scheduleLogger.debug(`Scheduling job ${jobKey}; count will be ${Object.keys(schedule.scheduledJobs).length + 1}`);
+
+      const job = schedule.scheduleJob(jobKey, reminderExecutionDate, async () => {
+        try {
+          sendAPNNotificationForFamilyHelper(familyId, reminderUUID);
+        }
+        finally {
+          unregisterScheduledJob(jobKey);
+        }
       });
+
+      if (job !== undefined && job !== null) {
+        registerScheduledJob(jobKey, jobMetadata);
+      }
     }
   }
   catch (error) {

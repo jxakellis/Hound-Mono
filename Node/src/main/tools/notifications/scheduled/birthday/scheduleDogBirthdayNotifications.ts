@@ -10,9 +10,17 @@ import { HoundError } from '../../../../config/errors.js';
 import { type DogsRow, dogsColumns } from '../../../../types/rows/DogsRow.js';
 import { type StringKeyDict } from '../../../../types/StringKeyDict.js';
 import {
-  DOG_BIRTHDAY_JOB_PREFIX, DOG_BIRTHDAY_NOTIFICATION_HOUR, DOG_BIRTHDAY_NOTIFICATION_MILLISECOND, DOG_BIRTHDAY_NOTIFICATION_MINUTE, DOG_BIRTHDAY_NOTIFICATION_SECOND,
+  DOG_BIRTHDAY_NOTIFICATION_HOUR, DOG_BIRTHDAY_NOTIFICATION_MILLISECOND, DOG_BIRTHDAY_NOTIFICATION_MINUTE, DOG_BIRTHDAY_NOTIFICATION_SECOND,
 } from './dogBirthdayConstants.js';
 import { cancelDogBirthdayNotificationsForDog } from './cancelDogBirthdayNotifications.js';
+import {
+  SCHEDULED_JOB_SUBSYSTEM,
+  type ScheduledJobKeyMetadata,
+  cancelScheduledJob,
+  createScheduledJobKey,
+  registerScheduledJob,
+  unregisterScheduledJob,
+} from '../scheduledJobKeyRegistry.js';
 
 type FamilyMemberTimeZoneRow = {
   userId: string
@@ -20,10 +28,6 @@ type FamilyMemberTimeZoneRow = {
   userConfigurationUserTimeZone: string | null
   userConfigurationDeviceTimeZone: string | null
 };
-
-function buildDogBirthdayJobName(familyId: string, dogUUID: string, userId: string): string {
-  return `${DOG_BIRTHDAY_JOB_PREFIX}-Family${familyId}-Dog${dogUUID}-User${userId}`;
-}
 
 function determineUserTimeZone(row: FamilyMemberTimeZoneRow): string | undefined {
   const prioritizedTimeZones: (string | null | undefined)[] = [];
@@ -123,19 +127,33 @@ function scheduleSingleDogBirthdayJob(
   userTimeZone: string,
   referenceDate?: DateTime,
 ): void {
-  const jobName = buildDogBirthdayJobName(familyId, dogUUID, userId);
+  const jobMetadata: ScheduledJobKeyMetadata = {
+    subsystem: SCHEDULED_JOB_SUBSYSTEM.DOG_BIRTHDAY,
+    identifiers: {
+      familyId,
+      dogUUID,
+      userId,
+    },
+  };
+  const jobKey = createScheduledJobKey(jobMetadata);
   const executionDate = computeNextExecution(dogBirthday, userTimeZone, referenceDate);
+  const existingJob = schedule.scheduledJobs[jobKey];
 
   if (executionDate === undefined) {
-    scheduleLogger.debug(`Failed to compute execution for ${jobName}`);
+    scheduleLogger.debug(`Failed to compute execution for ${jobKey}`);
+
+    if (existingJob !== undefined && existingJob !== null) {
+      cancelScheduledJob(jobKey);
+    }
+    else {
+      unregisterScheduledJob(jobKey);
+    }
+
     return;
   }
 
-  const existingJob = schedule.scheduledJobs[jobName];
-
   if (existingJob !== undefined && existingJob !== null) {
-    scheduleLogger.debug(`Cancelling existing job ${jobName}`);
-    existingJob.cancel();
+    cancelScheduledJob(jobKey);
   }
 
   const alertTitle = `🎂 Happy birthday, ${dogName}!`;
@@ -145,11 +163,11 @@ function scheduleSingleDogBirthdayJob(
     dogBirthday,
   };
 
-  scheduleLogger.debug(`Scheduling ${jobName} for ${executionDate.toISOString()}`);
+  scheduleLogger.debug(`Scheduling ${jobKey} for ${executionDate.toISOString()}`);
 
-  schedule.scheduleJob(jobName, executionDate, () => {
+  const job = schedule.scheduleJob(jobKey, executionDate, () => {
     try {
-      scheduleLogger.debug(`Executing ${jobName}`);
+      scheduleLogger.debug(`Executing ${jobKey}`);
       sendNotificationForFamilyMembers(
         familyId,
         [userId],
@@ -170,6 +188,7 @@ function scheduleSingleDogBirthdayJob(
       );
     }
     finally {
+      unregisterScheduledJob(jobKey);
       const nextReference = DateTime.fromJSDate(executionDate, { zone: 'utc' }).plus({ seconds: 1 });
       scheduleSingleDogBirthdayJob(
         familyId,
@@ -182,6 +201,10 @@ function scheduleSingleDogBirthdayJob(
       );
     }
   });
+
+  if (job !== undefined && job !== null) {
+    registerScheduledJob(jobKey, jobMetadata);
+  }
 }
 
 async function scheduleDogBirthdayNotificationsForDog(
