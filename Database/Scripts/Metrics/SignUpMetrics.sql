@@ -89,6 +89,7 @@ WITH RECURSIVE
                     WHERE pr.requestUserId = nu.userId
                         AND pr.requestDate >= nu.userAccountCreationDate
                         AND pr.requestDate <= DATE_ADD(nu.userAccountCreationDate, INTERVAL c.activationWindowDays DAY)
+                        AND pr.requestOriginalURL != '/watchdog'
                 ) THEN 1 ELSE 0 END) AS usersMakingRequest
         FROM users nu
         CROSS JOIN configuration c
@@ -205,6 +206,7 @@ WITH
                 WHERE pr.requestUserId = nu.userId
                     AND pr.requestDate >= nu.userAccountCreationDate
                     AND pr.requestDate <= DATE_ADD(nu.userAccountCreationDate, INTERVAL c.activationWindowDays DAY)
+                    AND pr.requestOriginalURL != '/watchdog'
             ) THEN 1 ELSE 0 END AS madeRequest
         FROM newUsers nu
         CROSS JOIN configuration c
@@ -286,6 +288,7 @@ WITH
             ON pr.requestUserId = nu.userId
             AND pr.requestDate >= nu.userAccountCreationDate
             AND pr.requestDate <= DATE_ADD(nu.userAccountCreationDate, INTERVAL nu.observationWindowDays DAY)
+            AND pr.requestOriginalURL != '/watchdog'
         GROUP BY nu.userId
     ),
     activationTimings AS (

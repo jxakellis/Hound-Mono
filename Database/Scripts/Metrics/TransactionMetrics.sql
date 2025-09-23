@@ -244,7 +244,11 @@ WITH
         WHERE lst.expiresDate >= c.currentTimestamp
     )
 SELECT
-    CASE WHEN ast.autoRenewStatus = 1 THEN 'Auto-Renew Enabled' ELSE 'Auto-Renew Disabled' END AS 'Auto-Renew Status',
+    CASE
+        WHEN ast.autoRenewStatus IS NULL THEN 'Total'
+        WHEN ast.autoRenewStatus = 1 THEN 'Auto-Renew Enabled'
+        ELSE 'Auto-Renew Disabled'
+    END AS 'Auto-Renew Status',
     COUNT(*) AS 'Active Subscriptions',
     ROUND(SUM(pc.monthlyPrice), 2) AS 'Expected Monthly Revenue'
 FROM activeSubscriptions ast
@@ -439,6 +443,7 @@ WITH
         CROSS JOIN configuration c
         WHERE pr.requestFamilyId IS NOT NULL
             AND pr.requestDate >= c.thirtyDayLookbackStart
+            AND pr.requestOriginalURL != '/watchdog'
         GROUP BY pr.requestFamilyId
     )
 SELECT
