@@ -31,9 +31,6 @@ BUNCH OF NEW TESTS
     2. terminate app
     3a. open app in offline mode, fully loading it, then go online and check for syncing
     3b. open app in online mode, check for full syncing
-- IF SESSION INVALID, POP UP TO TELL USER TO SIGN IN AGAIN
-    - also enqueue critical alert for presentaiton manager
-    - test create account, sign into account, signout/delete account to make sure alert isnt borked.
 - DISK STORAGE MANAGER
     - make sure everything saves and loads properly
     - dog icon manager migrated properly
