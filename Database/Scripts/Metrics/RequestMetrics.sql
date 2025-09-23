@@ -242,6 +242,7 @@ endpointAggregates AS (
     GROUP BY
         rr.requestMethod,
         rr.requestPath
+    HAVING COUNT(*) >= rc.minimumRequests
 ),
 endpointLatency AS (
     SELECT
@@ -279,6 +280,9 @@ endpointLatency AS (
                     rr.responseDate
                 ) / rc.microsecondsPerMillisecond AS responseTimeMs
             FROM recentRequests rr
+            INNER JOIN endpointAggregates ea
+                ON rr.requestMethod = ea.requestMethod
+                AND rr.requestPath = ea.requestPath
             CROSS JOIN reportingConstants rc
             WHERE rr.responseDate IS NOT NULL
         ) ordered
@@ -304,7 +308,6 @@ endpointMetrics AS (
     LEFT JOIN endpointLatency el
         ON ea.requestMethod = el.requestMethod
         AND ea.requestPath = el.requestPath
-    WHERE ea.totalRequests >= (SELECT minimumRequests FROM reportingConstants)
 )
 SELECT
     ranked.requestMethod AS 'Method',
@@ -386,6 +389,7 @@ endpointAggregates AS (
     GROUP BY
         rr.requestMethod,
         rr.requestPath
+    HAVING COUNT(*) >= rc.minimumRequests
 )
 SELECT
     ea.requestMethod AS 'Method',
@@ -398,8 +402,7 @@ SELECT
 FROM endpointAggregates ea
 CROSS JOIN reportingConstants rc
 WHERE
-    ea.totalRequests >= rc.minimumRequests
-    AND (
+    (
         ROUND((ea.clientErrors + ea.serverErrors) * rc.percentageMultiplier / NULLIF(ea.totalRequests, 0), 2) >= rc.errorRateAlertThreshold
         OR ea.avgResponseMs >= rc.latencyAlertThresholdMs
     )
