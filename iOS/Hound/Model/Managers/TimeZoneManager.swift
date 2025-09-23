@@ -84,7 +84,10 @@ struct DeviceTimeZoneSyncService: DeviceTimeZoneSyncing {
         let body: JSONRequestBody = [
             Constant.Key.userConfigurationDeviceTimeZone.rawValue: .string(UserConfiguration.deviceTimeZone.identifier)
         ]
-        UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body) { _, _ in }
+        UserRequest.update(
+            body: body,
+            errorAlert: .automaticallyAlertForNone
+        ) { _, _ in }
     }
 }
 

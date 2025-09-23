@@ -53,7 +53,10 @@ final class SettingsNotifsAlarmsSnoozeLengthTVC: HoundTableViewCell {
 
         let body: JSONRequestBody = [Constant.Key.userConfigurationSnoozeLength.rawValue: .double(UserConfiguration.snoozeLength)]
 
-        UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
+        UserRequest.update(
+            body: body,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 // Revert local values to previous state due to an error
                 UserConfiguration.snoozeLength = beforeUpdateSnoozeLength

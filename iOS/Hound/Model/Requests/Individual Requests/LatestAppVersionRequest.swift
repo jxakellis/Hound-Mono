@@ -14,6 +14,7 @@ enum LatestAppVersionRequest {
     @discardableResult static func get(
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .ignore,
         completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         RequestUtils.genericGetRequest(
@@ -21,7 +22,7 @@ enum LatestAppVersionRequest {
             body: [:],
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .ignore
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             guard result.status != .failureResponse else {
                 completionHandler(result.status, result.houndError)

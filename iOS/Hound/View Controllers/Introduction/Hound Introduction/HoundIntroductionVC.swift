@@ -96,7 +96,10 @@ final class HoundIntroductionVC: HoundViewController,
             dogToCreate.dogIcon = dogIconInput
 
             PresentationManager.beginFetchingInformationIndicator()
-            DogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dog: dogToCreate) { createdDog, responseStatus, _ in
+            DogsRequest.create(
+                dog: dogToCreate,
+                errorAlert: .automaticallyAlertOnlyForFailure
+            ) { createdDog, responseStatus, _ in
                 PresentationManager.endFetchingInformationIndicator {
                     guard responseStatus != .failureResponse else {
                         return

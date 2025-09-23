@@ -50,9 +50,9 @@ struct ReminderAlarmRequestPerformer: ReminderAlarmRequestPerforming {
         completionHandler: @escaping FetchCompletion
     ) -> Progress? {
         return RemindersRequest.get(
-            errorAlert: .automaticallyAlertForNone,
             dogUUID: dogUUID,
             reminder: reminder,
+            errorAlert: .automaticallyAlertForNone,
             completionHandler: completionHandler
         )
     }
@@ -63,9 +63,9 @@ struct ReminderAlarmRequestPerformer: ReminderAlarmRequestPerforming {
         completionHandler: @escaping UpdateCompletion
     ) -> Progress? {
         return RemindersRequest.update(
-            errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: dogUUID,
             dogReminders: reminders,
+            errorAlert: .automaticallyAlertOnlyForFailure,
             completionHandler: completionHandler
         )
     }
@@ -76,9 +76,9 @@ struct ReminderAlarmRequestPerformer: ReminderAlarmRequestPerforming {
         completionHandler: @escaping DeleteCompletion
     ) -> Progress? {
         return RemindersRequest.delete(
-            errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: dogUUID,
             reminderUUIDs: reminderUUIDs,
+            errorAlert: .automaticallyAlertOnlyForFailure,
             completionHandler: completionHandler
         )
     }

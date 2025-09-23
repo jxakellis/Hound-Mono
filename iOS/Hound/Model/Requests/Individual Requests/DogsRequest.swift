@@ -26,9 +26,10 @@ enum DogsRequest {
     }
 
     @discardableResult static func get(
+        dog: Dog,
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
-        dog: Dog,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (Dog?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else {
@@ -48,7 +49,7 @@ enum DogsRequest {
             body: [Constant.Key.dogUUID.rawValue: .string(dog.dogUUID.uuidString)],
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
@@ -97,9 +98,10 @@ enum DogsRequest {
     }
 
     @discardableResult static func get(
+        dogManager: DogManager,
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
-        dogManager: DogManager,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (DogManager?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else {
@@ -121,7 +123,7 @@ enum DogsRequest {
             body: [:],
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
@@ -168,9 +170,10 @@ enum DogsRequest {
     }
 
     @discardableResult static func create(
+        dog dogToCreate: Dog,
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
-        dog dogToCreate: Dog,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (Dog?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RequestUtils.genericPostRequest(
@@ -178,7 +181,7 @@ enum DogsRequest {
             body: dogToCreate.createBody(),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             dogToCreate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
 
@@ -238,9 +241,10 @@ enum DogsRequest {
     }
 
     @discardableResult static func update(
+        dog dogToUpdate: Dog,
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
-        dog dogToUpdate: Dog,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (Dog?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RequestUtils.genericPutRequest(
@@ -248,7 +252,7 @@ enum DogsRequest {
             body: dogToUpdate.createBody(),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             dogToUpdate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
 
@@ -308,9 +312,10 @@ enum DogsRequest {
     }
 
     @discardableResult static func delete(
+        dogUUID: UUID,
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
-        dogUUID: UUID,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RequestUtils.genericDeleteRequest(
@@ -318,7 +323,7 @@ enum DogsRequest {
             body: [Constant.Key.dogUUID.rawValue: .string(dogUUID.uuidString)],
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.addDeletedObjectToQueue(object: OfflineModeDeletedDog(dogUUID: dogUUID, deletedDate: Date()))

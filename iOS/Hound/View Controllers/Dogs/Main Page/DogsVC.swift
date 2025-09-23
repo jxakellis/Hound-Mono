@@ -99,7 +99,10 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         
         PresentationManager.beginFetchingInformationIndicator()
         
-        DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dog: dog) { fetchedDog, responseStatus, _ in
+        DogsRequest.get(
+            dog: dog,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { fetchedDog, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 guard responseStatus != .failureResponse else {
                     return
@@ -132,7 +135,11 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         
         PresentationManager.beginFetchingInformationIndicator()
         
-        RemindersRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminder: reminderToGet) { fetchedReminder, responseStatus, _ in
+        RemindersRequest.get(
+            dogUUID: dogUUID,
+            reminder: reminderToGet,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { fetchedReminder, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 guard responseStatus != .failureResponse else {
                     return
@@ -173,7 +180,11 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         // updating
         PresentationManager.beginFetchingInformationIndicator()
         // query for existing
-        TriggersRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, trigger: triggerToGet) { fetchedTrigger, responseStatus, _ in
+        TriggersRequest.get(
+            dogUUID: dog.dogUUID,
+            trigger: triggerToGet,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { fetchedTrigger, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 guard responseStatus != .failureResponse else {
                     return

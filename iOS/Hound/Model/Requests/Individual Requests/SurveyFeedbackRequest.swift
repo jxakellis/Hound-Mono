@@ -13,10 +13,11 @@ enum SurveyFeedbackRequest {
     static var baseURL: URL { FamilyRequest.baseURL.appendingPathComponent("/surveyFeedback") }
 
     @discardableResult static func create(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         userCancellationReason: SubscriptionCancellationReason?,
         userCancellationFeedback: String,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         var body: JSONRequestBody = [:]
@@ -26,14 +27,21 @@ enum SurveyFeedbackRequest {
             userCancellationFeedback.clamped(toLength: Constant.Length.Survey.userCancellationFeedback)
         )
 
-        return create(errorAlert: errorAlert, sourceFunction: sourceFunction, body: body, completionHandler: completionHandler)
+        return create(
+            body: body,
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            authBehavior: authBehavior,
+            completionHandler: completionHandler
+        )
     }
 
     @discardableResult static func create(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         numberOfStars: Int,
         appExperienceFeedback: String,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body: JSONRequestBody = [
@@ -44,7 +52,12 @@ enum SurveyFeedbackRequest {
             )
         ]
 
-        return create(errorAlert: errorAlert, sourceFunction: sourceFunction, body: body) { responseStatus, houndError in
+        return create(
+            body: body,
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            authBehavior: authBehavior
+        ) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
                 completionHandler(responseStatus, houndError)
                 return
@@ -60,9 +73,10 @@ enum SurveyFeedbackRequest {
     }
 
     @discardableResult private static func create(
+        body: JSONRequestBody,
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
-        body: JSONRequestBody,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         var bodyWithDeviceMetrics = body
@@ -89,7 +103,7 @@ enum SurveyFeedbackRequest {
             body: body,
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             completionHandler(result.status, result.houndError)
         }

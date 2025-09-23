@@ -14,6 +14,7 @@ enum TransactionsRequest {
     @discardableResult static func get(
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         RequestUtils.genericGetRequest(
@@ -21,7 +22,7 @@ enum TransactionsRequest {
             body: [:],
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             let status = result.status
             let houndError = result.houndError
@@ -60,6 +61,7 @@ enum TransactionsRequest {
     @discardableResult static func create(
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         // Get the receipt if it's available. If the receipt isn't available, we sent through an invalid base64EncodedString, then the server will return us an error
@@ -84,7 +86,7 @@ enum TransactionsRequest {
             body: body,
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             let status = result.status
             let houndError = result.houndError

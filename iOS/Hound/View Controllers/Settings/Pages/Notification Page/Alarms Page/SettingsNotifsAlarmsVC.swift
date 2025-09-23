@@ -191,7 +191,10 @@ final class SettingsNotifsAlarmsVC: HoundViewController,
 
             let body: JSONRequestBody = [Constant.Key.userConfigurationNotificationSound.rawValue: .string(UserConfiguration.notificationSound.rawValue)]
 
-            UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
+            UserRequest.update(
+                body: body,
+                errorAlert: .automaticallyAlertOnlyForFailure
+            ) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
                     UserConfiguration.notificationSound = beforeUpdate
                     let indexPath = IndexPath(row: self.settingsNotifsCategoriesTVCReuseIdentifiers.firstIndex(of: SettingsNotifsAlarmsNotificationSoundsTVC.reuseIdentifier) ?? 0, section: 0)

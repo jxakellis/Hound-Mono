@@ -153,7 +153,7 @@ enum GenerationManager {
         }
 
         for (dogUUID, logs) in logsByDog {
-            LogsRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogLogs: logs) { createdLogs, responseStatus, _ in
+            LogsRequest.create(dogUUID: dogUUID, dogLogs: logs, errorAlert: .automaticallyAlertForNone) { createdLogs, responseStatus, _ in
                 guard responseStatus != .failureResponse, let dog = toDogManager.findDog(dogUUID: dogUUID) else {
                     for _ in logs { completionTracker.failedTask() }
                     return
@@ -229,7 +229,7 @@ enum GenerationManager {
         )
 
         for dog in existingDogs {
-            DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID) { status, _ in
+            DogsRequest.delete(dogUUID: dog.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { status, _ in
                 guard status != .failureResponse else {
                     HoundLogger.general.error(
                         "GenerationManager.deleteExistingDogs: Failed to delete dog \(dog.dogUUID.uuidString)"
@@ -270,7 +270,10 @@ enum GenerationManager {
         )
 
         for dog in dogsToCreate {
-            DogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dog: dog) { createdDog, status, _ in
+            DogsRequest.create(
+                dog: dog,
+                errorAlert: .automaticallyAlertOnlyForFailure
+            ) { createdDog, status, _ in
                 guard status != .failureResponse, createdDog != nil else {
                     HoundLogger.general.error(
                         "GenerationManager.persistScreenshotDogs: Failed to create dog \(dog.dogUUID.uuidString)"
@@ -323,9 +326,9 @@ enum GenerationManager {
 
         if reminders.isEmpty == false {
             RemindersRequest.create(
-                errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dog.dogUUID,
-                dogReminders: reminders
+                dogReminders: reminders,
+                errorAlert: .automaticallyAlertOnlyForFailure
             ) { _, status, _ in
                 guard status != .failureResponse else {
                     HoundLogger.general.error(
@@ -341,9 +344,9 @@ enum GenerationManager {
 
         if triggers.isEmpty == false {
             TriggersRequest.create(
-                errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dog.dogUUID,
-                dogTriggers: triggers
+                dogTriggers: triggers,
+                errorAlert: .automaticallyAlertOnlyForFailure
             ) { _, status, _ in
                 guard status != .failureResponse else {
                     HoundLogger.general.error(
@@ -359,9 +362,9 @@ enum GenerationManager {
 
         if logs.isEmpty == false {
             LogsRequest.create(
-                errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dog.dogUUID,
-                dogLogs: logs
+                dogLogs: logs,
+                errorAlert: .automaticallyAlertOnlyForFailure
             ) { _, status, _ in
                 guard status != .failureResponse else {
                     HoundLogger.general.error(

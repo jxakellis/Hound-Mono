@@ -153,10 +153,20 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         }
 
         if triggerToUpdate != nil {
-            TriggersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogTriggers: [triggerToCreateOrUpdate], completionHandler: completion)
+            TriggersRequest.update(
+                dogUUID: dog.dogUUID,
+                dogTriggers: [triggerToCreateOrUpdate],
+                errorAlert: .automaticallyAlertOnlyForFailure,
+                completionHandler: completion
+            )
         }
         else {
-            TriggersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogTriggers: [triggerToCreateOrUpdate], completionHandler: completion)
+            TriggersRequest.create(
+                dogUUID: dog.dogUUID,
+                dogTriggers: [triggerToCreateOrUpdate],
+                errorAlert: .automaticallyAlertOnlyForFailure,
+                completionHandler: completion
+            )
         }
     }
 
@@ -177,7 +187,11 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         view.isUserInteractionEnabled = false
         saveButton.isLoading = true
 
-        TriggersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogTriggers: [duplicateTriggerToCreate]) { [weak self] createdTriggers, status, _ in
+        TriggersRequest.create(
+            dogUUID: dog.dogUUID,
+            dogTriggers: [duplicateTriggerToCreate],
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { [weak self] createdTriggers, status, _ in
             guard let self else { return }
             self.view.isUserInteractionEnabled = true
             self.saveButton.isLoading = false
@@ -211,7 +225,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self else { return }
             self.view.isUserInteractionEnabled = false
-            TriggersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, triggerUUIDs: [triggerToUpdate.triggerUUID]) { [weak self] status, _ in
+            TriggersRequest.delete(dogUUID: dog.dogUUID, triggerUUIDs: [triggerToUpdate.triggerUUID], errorAlert: .automaticallyAlertOnlyForFailure) { [weak self] status, _ in
                 guard let self else { return }
                 self.view.isUserInteractionEnabled = true
                 guard status != .failureResponse else { return }

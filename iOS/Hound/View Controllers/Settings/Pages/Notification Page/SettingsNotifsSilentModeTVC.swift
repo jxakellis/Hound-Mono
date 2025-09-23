@@ -98,7 +98,10 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
         // cant choose silent mode time when silent mode is disabled
         synchronizeDatePickers(animated: true)
 
-        UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
+        UserRequest.update(
+            body: body,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 // Revert local values to previous state due to an error
                 UserConfiguration.isSilentModeEnabled = beforeUpdateIsSilentModeEnabled
@@ -121,7 +124,10 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
             Constant.Key.userConfigurationSilentModeStartMinute.rawValue: .int(UserConfiguration.silentModeStartMinute)
         ]
 
-        UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
+        UserRequest.update(
+            body: body,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 UserConfiguration.silentModeStartHour = beforeUpdateSilentModeStartHour
                 UserConfiguration.silentModeStartMinute = beforeUpdateSilentModeStartMinute
@@ -144,7 +150,10 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
             Constant.Key.userConfigurationSilentModeEndMinute.rawValue: .int(UserConfiguration.silentModeEndMinute)
         ]
 
-        UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
+        UserRequest.update(
+            body: body,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 UserConfiguration.silentModeEndHour = beforeUpdateSilentModeEndHour
                 UserConfiguration.silentModeEndMinute = beforeUpdateSilentModeEndMinute

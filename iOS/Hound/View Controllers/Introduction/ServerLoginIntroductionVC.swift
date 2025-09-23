@@ -188,9 +188,9 @@ final class ServerLoginIntroductionVC: HoundViewController,
                 self.finishLogin()
             case .failure(type: .noUser):
                 UserRequest.create(
+                    additionalBody: [Constant.Key.idToken.rawValue: .string(idToken)],
                     errorAlert: .automaticallyAlertOnlyForFailure,
-                    authBehavior: .suppress,
-                    additionalBody: [Constant.Key.idToken.rawValue: .string(idToken)]
+                    authBehavior: .ignore
                 ) { responseStatus, houndError in
                     guard responseStatus == .successResponse else {
                         PresentationManager.endFetchingInformationIndicator {

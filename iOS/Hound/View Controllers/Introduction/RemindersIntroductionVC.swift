@@ -125,7 +125,11 @@ final class RemindersIntroductionVC: HoundViewController {
             }
 
             if !remindersToCreate.isEmpty {
-                RemindersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogReminders: remindersToCreate) { r, responseStatus, _ in
+                RemindersRequest.create(
+                    dogUUID: dog.dogUUID,
+                    dogReminders: remindersToCreate,
+                    errorAlert: .automaticallyAlertOnlyForFailure
+                ) { r, responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         completionTracker.failedTask()
                         return
@@ -135,7 +139,11 @@ final class RemindersIntroductionVC: HoundViewController {
                 }
             }
             if !triggersToCreate.isEmpty {
-                TriggersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogTriggers: triggersToCreate) { t, responseStatus, _ in
+                TriggersRequest.create(
+                    dogUUID: dog.dogUUID,
+                    dogTriggers: triggersToCreate,
+                    errorAlert: .automaticallyAlertOnlyForFailure
+                ) { t, responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         completionTracker.failedTask()
                         return

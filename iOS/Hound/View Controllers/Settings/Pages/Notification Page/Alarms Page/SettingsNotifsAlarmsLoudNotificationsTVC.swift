@@ -63,7 +63,10 @@ final class SettingsNotifsAlarmsLoudNotificationsTVC: HoundTableViewCell {
 
         let body: JSONRequestBody = [Constant.Key.userConfigurationIsLoudNotificationEnabled.rawValue: .bool(UserConfiguration.isLoudNotificationEnabled)]
 
-        UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
+        UserRequest.update(
+            body: body,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 // Revert local values to previous state due to an error
                 UserConfiguration.isLoudNotificationEnabled = beforeUpdateIsLoudNotificationEnabled

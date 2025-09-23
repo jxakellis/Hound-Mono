@@ -79,9 +79,9 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
             }
 
             SurveyFeedbackRequest.create(
-                errorAlert: .automaticallyAlertForNone,
                 userCancellationReason: self.cancellationReason,
-                userCancellationFeedback: self.suggestionTextView.text ?? ""
+                userCancellationFeedback: self.suggestionTextView.text ?? "",
+                errorAlert: .automaticallyAlertForNone
             ) { _, _ in }
 
         InAppPurchaseManager.shared.showManageSubscriptions()

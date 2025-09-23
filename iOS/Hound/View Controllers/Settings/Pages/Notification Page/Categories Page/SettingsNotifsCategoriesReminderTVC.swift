@@ -70,7 +70,10 @@ final class SettingsNotifsCategoriesReminderTVC: HoundTableViewCell {
 
         let body: JSONRequestBody = [Constant.Key.userConfigurationIsReminderNotificationEnabled.rawValue: .bool(UserConfiguration.isReminderNotificationEnabled)]
 
-        UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { [weak self] responseStatus, _ in
+        UserRequest.update(
+            body: body,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { [weak self] responseStatus, _ in
             // Capture weak self so the cell isn't held in memory if the request outlives it
             guard responseStatus != .failureResponse else {
                 // Revert local values to previous state due to an error

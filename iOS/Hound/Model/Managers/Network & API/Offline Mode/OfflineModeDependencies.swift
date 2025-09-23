@@ -127,9 +127,9 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     
     func updateUser(body: JSONRequestBody, completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         UserRequest.update(
+            body: body,
             errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            body: body
+            sourceFunction: .offlineModeManager
         ) { responseStatus, error in
             completion(responseStatus, error)
         }
@@ -149,19 +149,19 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping (DogManager?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         DogsRequest.get(
+            dogManager: dogManager,
             errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogManager: dogManager
+            sourceFunction: .offlineModeManager
         ) { fetchedDogManager, responseStatus, error in
             completion(fetchedDogManager, responseStatus, error)
         }
     }
-    
+
     func deleteDog(dogUUID: UUID, completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         DogsRequest.delete(
+            dogUUID: dogUUID,
             errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dogUUID: dogUUID
+            sourceFunction: .offlineModeManager
         ) { responseStatus, error in
             completion(responseStatus, error)
         }
@@ -173,10 +173,10 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         RemindersRequest.delete(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
             dogUUID: dogUUID,
-            reminderUUIDs: reminderUUIDs
+            reminderUUIDs: reminderUUIDs,
+            errorAlert: .automaticallyAlertForNone,
+            sourceFunction: .offlineModeManager
         ) { responseStatus, error in
             completion(responseStatus, error)
         }
@@ -188,10 +188,10 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         LogsRequest.delete(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
             dogUUID: dogUUID,
-            logUUIDs: logUUIDs
+            logUUIDs: logUUIDs,
+            errorAlert: .automaticallyAlertForNone,
+            sourceFunction: .offlineModeManager
         ) { responseStatus, error in
             completion(responseStatus, error)
         }
@@ -203,10 +203,10 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         TriggersRequest.delete(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
             dogUUID: dogUUID,
-            triggerUUIDs: triggerUUIDs
+            triggerUUIDs: triggerUUIDs,
+            errorAlert: .automaticallyAlertForNone,
+            sourceFunction: .offlineModeManager
         ) { responseStatus, error in
             completion(responseStatus, error)
         }
@@ -218,10 +218,10 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         DogContactRequest.delete(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
             dogUUID: dogUUID,
-            contactUUIDs: contactUUIDs
+            contactUUIDs: contactUUIDs,
+            errorAlert: .automaticallyAlertForNone,
+            sourceFunction: .offlineModeManager
         ) { responseStatus, error in
             completion(responseStatus, error)
         }
@@ -232,9 +232,9 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping (Dog?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         DogsRequest.create(
+            dog: dog,
             errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dog: dog
+            sourceFunction: .offlineModeManager
         ) { createdDog, responseStatus, error in
             completion(createdDog, responseStatus, error)
         }
@@ -245,9 +245,9 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping (Dog?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         DogsRequest.update(
+            dog: dog,
             errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
-            dog: dog
+            sourceFunction: .offlineModeManager
         ) { updatedDog, responseStatus, error in
             completion(updatedDog, responseStatus, error)
         }
@@ -259,10 +259,10 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         RemindersRequest.create(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
             dogUUID: dogUUID,
-            dogReminders: reminders
+            dogReminders: reminders,
+            errorAlert: .automaticallyAlertForNone,
+            sourceFunction: .offlineModeManager
         ) { createdReminders, responseStatus, error in
             completion(createdReminders, responseStatus, error)
         }
@@ -274,10 +274,10 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         RemindersRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
             dogUUID: dogUUID,
-            dogReminders: reminders
+            dogReminders: reminders,
+            errorAlert: .automaticallyAlertForNone,
+            sourceFunction: .offlineModeManager
         ) { updatedReminders, responseStatus, error in
             completion(updatedReminders, responseStatus, error)
         }
@@ -289,10 +289,10 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping ([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         LogsRequest.create(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
             dogUUID: dogUUID,
-            dogLogs: logs
+            dogLogs: logs,
+            errorAlert: .automaticallyAlertForNone,
+            sourceFunction: .offlineModeManager
         ) { createdLogs, responseStatus, error in
             completion(createdLogs, responseStatus, error)
         }
@@ -304,10 +304,10 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping ([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         LogsRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
             dogUUID: dogUUID,
-            dogLogs: logs
+            dogLogs: logs,
+            errorAlert: .automaticallyAlertForNone,
+            sourceFunction: .offlineModeManager
         ) { updatedLogs, responseStatus, error in
             completion(updatedLogs, responseStatus, error)
         }
@@ -319,10 +319,10 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping ([Trigger], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         TriggersRequest.create(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
             dogUUID: dogUUID,
-            dogTriggers: triggers
+            dogTriggers: triggers,
+            errorAlert: .automaticallyAlertForNone,
+            sourceFunction: .offlineModeManager
         ) { createdTriggers, responseStatus, error in
             completion(createdTriggers, responseStatus, error)
         }
@@ -334,10 +334,10 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping ([Trigger], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         TriggersRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
             dogUUID: dogUUID,
-            dogTriggers: triggers
+            dogTriggers: triggers,
+            errorAlert: .automaticallyAlertForNone,
+            sourceFunction: .offlineModeManager
         ) { updatedTriggers, responseStatus, error in
             completion(updatedTriggers, responseStatus, error)
         }
@@ -349,10 +349,10 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping ([DogContact], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         DogContactRequest.create(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
             dogUUID: dogUUID,
-            dogContacts: contacts
+            dogContacts: contacts,
+            errorAlert: .automaticallyAlertForNone,
+            sourceFunction: .offlineModeManager
         ) { createdContacts, responseStatus, error in
             completion(createdContacts, responseStatus, error)
         }
@@ -364,10 +364,10 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         completion: @escaping ([DogContact], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         DogContactRequest.update(
-            errorAlert: .automaticallyAlertForNone,
-            sourceFunction: .offlineModeManager,
             dogUUID: dogUUID,
-            dogContacts: contacts
+            dogContacts: contacts,
+            errorAlert: .automaticallyAlertForNone,
+            sourceFunction: .offlineModeManager
         ) { updatedContacts, responseStatus, error in
             completion(updatedContacts, responseStatus, error)
         }

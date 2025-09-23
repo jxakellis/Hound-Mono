@@ -59,7 +59,10 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
 
                     let body: JSONRequestBody = [Constant.Key.userConfigurationIsNotificationEnabled.rawValue: .bool(UserConfiguration.isNotificationEnabled)]
 
-                    UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { [weak self] responseStatus, _ in
+                    UserRequest.update(
+                        body: body,
+                        errorAlert: .automaticallyAlertOnlyForFailure
+                    ) { [weak self] responseStatus, _ in
                         guard responseStatus != .failureResponse else {
                             // Revert local values to previous state due to an error
                             UserConfiguration.isNotificationEnabled = beforeUpdateIsNotificationEnabled

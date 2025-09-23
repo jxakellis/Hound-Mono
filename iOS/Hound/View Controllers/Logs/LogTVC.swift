@@ -231,7 +231,11 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             updateLikeButtonBadge(animated: true)
             
             // do NOT change button.isEnabled here. it messed with the animation (isSelected can't be true when enabled is false)
-            LogsRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogLogs: [logToUpdate]) { updatedLogs, responseStatus, _ in
+            LogsRequest.update(
+                dogUUID: dogUUID,
+                dogLogs: [logToUpdate],
+                errorAlert: .automaticallyAlertOnlyForFailure
+            ) { updatedLogs, responseStatus, _ in
                 guard responseStatus != .failureResponse, let updatedLog = updatedLogs.first else {
                     // undo the like b/c it failed
                     logToUpdate.setLogLike(currentlyLiked)

@@ -273,7 +273,10 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
             // the user wants to kick the family member so query the server
             let body: JSONRequestBody = [Constant.Key.familyKickUserId.rawValue: .string(familyMember.userId)]
             PresentationManager.beginFetchingInformationIndicator()
-            FamilyRequest.delete(errorAlert: .automaticallyAlertForAll, body: body) { responseStatusFamilyDelete, _ in
+            FamilyRequest.delete(
+                body: body,
+                errorAlert: .automaticallyAlertForAll
+            ) { responseStatusFamilyDelete, _ in
                 PresentationManager.endFetchingInformationIndicator {
                     guard responseStatusFamilyDelete == .successResponse else {
                         return

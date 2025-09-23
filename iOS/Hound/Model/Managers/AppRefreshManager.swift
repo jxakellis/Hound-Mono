@@ -114,8 +114,8 @@ private extension AppRefreshManager {
         }
 
         DogsRequest.get(
-            errorAlert: .automaticallyAlertForNone,
-            dogManager: dogManager
+            dogManager: dogManager,
+            errorAlert: .automaticallyAlertForNone
         ) { fetchedDogManager, _, _ in
             completion(fetchedDogManager)
         }

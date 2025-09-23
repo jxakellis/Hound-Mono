@@ -239,7 +239,13 @@ enum AuthManager: UserDefaultPersistable {
         login(idToken: idToken, method: .apple, request: AuthRequest.postApple, completion: completion)
     }
     
-    private typealias LoginRequestFunction = (String, RequestUtils.ResponseAutomaticErrorAlertType, RequestUtils.RequestSourceFunctionType, @escaping (String?, String?, RequestUtils.ResponseStatusType, HoundError?) -> Void) -> Progress?
+    private typealias LoginRequestFunction = (
+        String,
+        RequestUtils.ResponseAutomaticErrorAlertType,
+        RequestUtils.RequestSourceFunctionType,
+        RequestUtils.RequestAuthType,
+        @escaping (String?, String?, RequestUtils.ResponseStatusType, HoundError?) -> Void
+    ) -> Progress?
     
     private static func login(
         idToken: String,
@@ -252,7 +258,7 @@ enum AuthManager: UserDefaultPersistable {
             return
         }
         AuthManager.signInMethod = method
-        _ = request(idToken, .automaticallyAlertForNone, .normal) { access, refresh, status, error in
+        _ = request(idToken, .automaticallyAlertForNone, .normal, .ignore) { access, refresh, status, error in
             guard status == .successResponse, let access, let refresh else {
                 guard !isHoundErrorDueToNoInternet(status: status, error: error) else {
                     completion(.noInternet)

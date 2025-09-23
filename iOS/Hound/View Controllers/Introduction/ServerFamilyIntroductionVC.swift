@@ -235,8 +235,8 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
             else {
                 PresentationManager.beginFetchingInformationIndicator()
                 FamilyRequest.update(
-                    errorAlert: .automaticallyAlertForNone,
-                    body: [Constant.Key.familyCode.rawValue: .string(familyCode)]
+                    body: [Constant.Key.familyCode.rawValue: .string(familyCode)],
+                    errorAlert: .automaticallyAlertForNone
                 ) { responseStatus, houndError in
                     PresentationManager.endFetchingInformationIndicator {
                         if houndError?.code == Constant.Error.APIFamilyReponse.joinInFamilyAlready.error(requestId: -1).code {

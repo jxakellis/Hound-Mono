@@ -237,7 +237,11 @@ struct NotificationActionHandler: NotificationActionHandling {
 
             let reminderToGet = reminder ?? Reminder(reminderUUID: reminderUUID)
 
-            RemindersRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, reminder: reminderToGet) { fetchedReminder, responseStatus, _ in
+            RemindersRequest.get(
+                dogUUID: dogUUID,
+                reminder: reminderToGet,
+                errorAlert: .automaticallyAlertForNone
+            ) { fetchedReminder, responseStatus, _ in
                 guard responseStatus != .failureResponse, let fetchedReminder else {
                     completionHandler()
                     Self.endBackgroundTaskIfNeeded(backgroundTask)
@@ -304,7 +308,11 @@ struct NotificationActionHandler: NotificationActionHandling {
             )
 
             let tempLog = Log(logUUID: logUUID)
-            LogsRequest.get(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, log: tempLog) { fetchedLog, responseStatus, _ in
+            LogsRequest.get(
+                dogUUID: dogUUID,
+                log: tempLog,
+                errorAlert: .automaticallyAlertForNone
+            ) { fetchedLog, responseStatus, _ in
                 guard responseStatus != .failureResponse, let fetchedLog, let userId = UserInformation.userId else {
                     completionHandler()
                     Self.endBackgroundTaskIfNeeded(backgroundTask)
@@ -318,7 +326,11 @@ struct NotificationActionHandler: NotificationActionHandling {
                 }
 
                 fetchedLog.setLogLike(true)
-                LogsRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogLogs: [fetchedLog]) { _, _, _ in
+                LogsRequest.update(
+                    dogUUID: dogUUID,
+                    dogLogs: [fetchedLog],
+                    errorAlert: .automaticallyAlertForNone
+                ) { _, _, _ in
                     AppRefreshManager.shared.requestDogManagerRefresh()
                     completionHandler()
                     Self.endBackgroundTaskIfNeeded(backgroundTask)

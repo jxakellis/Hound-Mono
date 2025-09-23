@@ -176,17 +176,17 @@ final class DogsAddReminderVC: HoundScrollViewController {
 
         if reminderToUpdate != nil {
             RemindersRequest.update(
-                errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: reminderToUpdateDogUUID,
                 dogReminders: [reminderToCreateOrUpdate],
+                errorAlert: .automaticallyAlertOnlyForFailure,
                 completionHandler: completionHandler
             )
         }
         else {
             RemindersRequest.create(
-                errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: reminderToUpdateDogUUID,
                 dogReminders: [reminderToCreateOrUpdate],
+                errorAlert: .automaticallyAlertOnlyForFailure,
                 completionHandler: completionHandler
             )
         }
@@ -212,9 +212,9 @@ final class DogsAddReminderVC: HoundScrollViewController {
         saveReminderButton.isLoading = true
 
         RemindersRequest.create(
-            errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: reminderToUpdateDogUUID,
-            dogReminders: [duplicateReminderToCreate]
+            dogReminders: [duplicateReminderToCreate],
+            errorAlert: .automaticallyAlertOnlyForFailure
         ) { [weak self] createdReminders, responseStatus, _ in
             guard let self else { return }
             view.isUserInteractionEnabled = true
@@ -259,9 +259,9 @@ final class DogsAddReminderVC: HoundScrollViewController {
             view.isUserInteractionEnabled = false
 
             RemindersRequest.delete(
-                errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: reminderToUpdateDogUUID,
-                reminderUUIDs: [reminderToUpdate.reminderUUID]
+                reminderUUIDs: [reminderToUpdate.reminderUUID],
+                errorAlert: .automaticallyAlertOnlyForFailure
             ) { [weak self] responseStatus, _ in
                 guard let self else { return }
                 self.view.isUserInteractionEnabled = true

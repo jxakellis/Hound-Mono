@@ -116,7 +116,11 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         let numStars = (indexOfUserStarRating + 1)
 
         // for numberOfStars, adjust the index 0-4 of the star rating to its actual 1-5 value.
-        SurveyFeedbackRequest.create(errorAlert: .automaticallyAlertForNone, numberOfStars: numStars, appExperienceFeedback: suggestionTextView.text ?? "") { _, _ in
+        SurveyFeedbackRequest.create(
+            numberOfStars: numStars,
+            appExperienceFeedback: suggestionTextView.text ?? "",
+            errorAlert: .automaticallyAlertForNone
+        ) { _, _ in
         }
 
         HapticsManager.notification(.success)

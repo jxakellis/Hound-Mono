@@ -35,7 +35,11 @@ protocol NotificationTokenUserUpdating {
 
 struct NotificationTokenUserUpdater: NotificationTokenUserUpdating {
     func update(body: JSONRequestBody, completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
-        UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body, completionHandler: completionHandler)
+        UserRequest.update(
+            body: body,
+            errorAlert: .automaticallyAlertForNone,
+            completionHandler: completionHandler
+        )
     }
 }
 

@@ -36,10 +36,11 @@ enum LogsRequest {
     }
 
     @discardableResult static func get(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         log: Log,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (Log?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RequestUtils.genericGetRequest(
@@ -47,7 +48,7 @@ enum LogsRequest {
             body: log.createBody(dogUUID: dogUUID),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
@@ -102,10 +103,11 @@ enum LogsRequest {
     }
 
     private static func createBatch(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogLogs logsToCreate: [Log],
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping ([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard !logsToCreate.isEmpty else {
@@ -118,7 +120,7 @@ enum LogsRequest {
             body: createBody(dogUUID: dogUUID, dogLogs: logsToCreate),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             for logToCreate in logsToCreate {
                 logToCreate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
@@ -194,10 +196,11 @@ enum LogsRequest {
     }
 
     @discardableResult static func create(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogLogs logsToCreate: [Log],
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping ([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard !logsToCreate.isEmpty else {
@@ -210,10 +213,11 @@ enum LogsRequest {
             limit: Constant.Limit.mutationObjectsPerRequest,
             send: { batch, completion in
                 createBatch(
-                    errorAlert: errorAlert,
-                    sourceFunction: sourceFunction,
                     dogUUID: dogUUID,
                     dogLogs: batch,
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    authBehavior: authBehavior,
                     completionHandler: completion
                 )
             },
@@ -222,10 +226,11 @@ enum LogsRequest {
     }
 
     private static func updateBatch(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogLogs logsToUpdate: [Log],
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping ([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard logsToUpdate.count >= 1 else {
@@ -238,7 +243,7 @@ enum LogsRequest {
             body: createBody(dogUUID: dogUUID, dogLogs: logsToUpdate),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             for logToUpdate in logsToUpdate {
                 logToUpdate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
@@ -314,10 +319,11 @@ enum LogsRequest {
     }
 
     @discardableResult static func update(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogLogs logsToUpdate: [Log],
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping ([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard !logsToUpdate.isEmpty else {
@@ -330,10 +336,11 @@ enum LogsRequest {
             limit: Constant.Limit.mutationObjectsPerRequest,
             send: { batch, completion in
                 updateBatch(
-                    errorAlert: errorAlert,
-                    sourceFunction: sourceFunction,
                     dogUUID: dogUUID,
                     dogLogs: batch,
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    authBehavior: authBehavior,
                     completionHandler: completion
                 )
             },
@@ -342,10 +349,11 @@ enum LogsRequest {
     }
 
     private static func deleteBatch(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         logUUIDs: [UUID],
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard logUUIDs.count >= 1 else {
@@ -358,7 +366,7 @@ enum LogsRequest {
             body: createBody(dogUUID: dogUUID, logUUIDs: logUUIDs),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 for uuid in logUUIDs {
@@ -377,10 +385,11 @@ enum LogsRequest {
     }
 
     @discardableResult static func delete(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         logUUIDs: [UUID],
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard logUUIDs.count >= 1 else {
@@ -393,10 +402,11 @@ enum LogsRequest {
             limit: Constant.Limit.mutationObjectsPerRequest,
             send: { batch, completion in
                 deleteBatch(
-                    errorAlert: errorAlert,
-                    sourceFunction: sourceFunction,
                     dogUUID: dogUUID,
                     logUUIDs: batch,
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    authBehavior: authBehavior,
                     completionHandler: completion
                 )
             },

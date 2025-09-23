@@ -312,7 +312,10 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         
         let body: JSONRequestBody = [Constant.Key.userConfigurationInterfaceStyle.rawValue: .int(selectedOption.userInterfaceStyle.rawValue)]
         
-        UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
+        UserRequest.update(
+            body: body,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 // Revert local values to previous state due to an error
                 UserConfiguration.interfaceStyle = beforeUpdateInterfaceStyle
@@ -332,7 +335,10 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         
         let body: JSONRequestBody = [Constant.Key.userConfigurationMeasurementSystem.rawValue: .int(UserConfiguration.measurementSystem.rawValue)]
         
-        UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
+        UserRequest.update(
+            body: body,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 // Revert local values to previous state due to an error
                 UserConfiguration.measurementSystem = beforeUpdateMeasurementSystem
@@ -357,7 +363,10 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         
         let body: JSONRequestBody = [Constant.Key.userConfigurationIsHapticsEnabled.rawValue: .bool(UserConfiguration.isHapticsEnabled)]
         
-        UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body) { responseStatus, _ in
+        UserRequest.update(
+            body: body,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 UserConfiguration.isHapticsEnabled = beforeUpdate
                 self.hapticsEnabledSwitch.setOn(beforeUpdate, animated: true)
@@ -467,7 +476,10 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         UserConfiguration.usesDeviceTimeZone = finalState.usesDeviceTimeZone
         UserConfiguration.userTimeZone = finalState.userTimeZone
 
-        UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: finalState.requestBody) { responseStatus, _ in
+        UserRequest.update(
+            body: finalState.requestBody,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 guard responseStatus != .failureResponse else {
                     UserConfiguration.is24HourTime = baseline.is24Hour

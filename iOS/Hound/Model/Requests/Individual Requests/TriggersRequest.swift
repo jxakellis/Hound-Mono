@@ -38,10 +38,11 @@ enum TriggersRequest {
     }
 
     @discardableResult static func get(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         trigger: Trigger,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (
             Trigger?,
             RequestUtils.ResponseStatusType,
@@ -53,7 +54,7 @@ enum TriggersRequest {
             body: trigger.createBody(dogUUID: dogUUID),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
@@ -108,10 +109,11 @@ enum TriggersRequest {
     }
 
     private static func createBatch(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogTriggers triggersToCreate: [Trigger],
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (
             [Trigger],
             RequestUtils.ResponseStatusType,
@@ -128,7 +130,7 @@ enum TriggersRequest {
             body: createBody(dogUUID: dogUUID, dogTriggers: triggersToCreate),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             for triggerToCreate in triggersToCreate {
                 triggerToCreate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
@@ -207,10 +209,11 @@ enum TriggersRequest {
     }
 
     @discardableResult static func create(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogTriggers triggersToCreate: [Trigger],
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (
             [Trigger],
             RequestUtils.ResponseStatusType,
@@ -227,10 +230,11 @@ enum TriggersRequest {
             limit: Constant.Limit.mutationObjectsPerRequest,
             send: { batch, completion in
                 createBatch(
-                    errorAlert: errorAlert,
-                    sourceFunction: sourceFunction,
                     dogUUID: dogUUID,
                     dogTriggers: batch,
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    authBehavior: authBehavior,
                     completionHandler: completion
                 )
             },
@@ -239,10 +243,11 @@ enum TriggersRequest {
     }
 
     private static func updateBatch(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogTriggers triggersToUpdate: [Trigger],
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (
             [Trigger],
             RequestUtils.ResponseStatusType,
@@ -259,7 +264,7 @@ enum TriggersRequest {
             body: createBody(dogUUID: dogUUID, dogTriggers: triggersToUpdate),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             for triggerToUpdate in triggersToUpdate {
                 triggerToUpdate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
@@ -338,10 +343,11 @@ enum TriggersRequest {
     }
 
     @discardableResult static func update(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogTriggers triggersToUpdate: [Trigger],
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (
             [Trigger],
             RequestUtils.ResponseStatusType,
@@ -358,10 +364,11 @@ enum TriggersRequest {
             limit: Constant.Limit.mutationObjectsPerRequest,
             send: { batch, completion in
                 updateBatch(
-                    errorAlert: errorAlert,
-                    sourceFunction: sourceFunction,
                     dogUUID: dogUUID,
                     dogTriggers: batch,
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    authBehavior: authBehavior,
                     completionHandler: completion
                 )
             },
@@ -370,10 +377,11 @@ enum TriggersRequest {
     }
 
     private static func deleteBatch(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         triggerUUIDs: [UUID],
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (
             RequestUtils.ResponseStatusType,
             HoundError?
@@ -389,7 +397,7 @@ enum TriggersRequest {
             body: createBody(dogUUID: dogUUID, triggerUUIDs: triggerUUIDs),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .require(customFailureHandler: nil)
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 for uuid in triggerUUIDs {
@@ -409,10 +417,11 @@ enum TriggersRequest {
     }
 
     @discardableResult static func delete(
-        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         triggerUUIDs: [UUID],
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (
             RequestUtils.ResponseStatusType,
             HoundError?
@@ -428,10 +437,11 @@ enum TriggersRequest {
             limit: Constant.Limit.mutationObjectsPerRequest,
             send: { batch, completion in
                 deleteBatch(
-                    errorAlert: errorAlert,
-                    sourceFunction: sourceFunction,
                     dogUUID: dogUUID,
                     triggerUUIDs: batch,
+                    errorAlert: errorAlert,
+                    sourceFunction: sourceFunction,
+                    authBehavior: authBehavior,
                     completionHandler: completion
                 )
             },

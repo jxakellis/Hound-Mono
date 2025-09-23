@@ -70,9 +70,9 @@ struct ReminderRequestPerformer: ReminderRequestPerforming {
         completionHandler: @escaping (Reminder?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RemindersRequest.get(
-            errorAlert: .automaticallyAlertForNone,
             dogUUID: dogUUID,
             reminder: reminder,
+            errorAlert: .automaticallyAlertForNone,
             completionHandler: completionHandler
         )
     }
@@ -83,9 +83,9 @@ struct ReminderRequestPerformer: ReminderRequestPerforming {
         completionHandler: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RemindersRequest.update(
-            errorAlert: .automaticallyAlertForNone,
             dogUUID: dogUUID,
             dogReminders: reminders,
+            errorAlert: .automaticallyAlertForNone,
             completionHandler: completionHandler
         )
     }

@@ -61,7 +61,11 @@ protocol NotificationUserUpdating {
 
 struct NotificationUserUpdater: NotificationUserUpdating {
     func update(body: JSONRequestBody, completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
-        UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body, completionHandler: completionHandler)
+        UserRequest.update(
+            body: body,
+            errorAlert: .automaticallyAlertOnlyForFailure,
+            completionHandler: completionHandler
+        )
     }
 }
 

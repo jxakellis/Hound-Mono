@@ -147,10 +147,20 @@ final class DogsAddContactVC: HoundScrollViewController {
         }
 
         if contactToUpdate == nil {
-            DogContactRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogContacts: [contact], completionHandler: completion)
+            DogContactRequest.create(
+                dogUUID: dogUUID,
+                dogContacts: [contact],
+                errorAlert: .automaticallyAlertOnlyForFailure,
+                completionHandler: completion
+            )
         }
         else {
-            DogContactRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogContacts: [contact], completionHandler: completion)
+            DogContactRequest.update(
+                dogUUID: dogUUID,
+                dogContacts: [contact],
+                errorAlert: .automaticallyAlertOnlyForFailure,
+                completionHandler: completion
+            )
         }
     }
     
@@ -171,7 +181,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         view.isUserInteractionEnabled = false
         saveButton.isLoading = true
 
-        DogContactRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, contactUUIDs: [contactToUpdate.contactUUID]) { [weak self] status, _ in
+        DogContactRequest.delete(dogUUID: dogUUID, contactUUIDs: [contactToUpdate.contactUUID], errorAlert: .automaticallyAlertOnlyForFailure) { [weak self] status, _ in
             guard let self else { return }
             self.view.isUserInteractionEnabled = true
             self.saveButton.isLoading = false

@@ -194,7 +194,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         let removeAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
             guard let self else { return }
             if self.shouldPersistChangesToServer, let dogUUID = self.dogUUID {
-                DogContactRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, contactUUIDs: [contact.contactUUID]) { status, _ in
+                DogContactRequest.delete(dogUUID: dogUUID, contactUUIDs: [contact.contactUUID], errorAlert: .automaticallyAlertOnlyForFailure) { status, _ in
                     guard status != .failureResponse else { return }
                     self.contacts.remove(at: indexPath.section)
                     self.tableView.deleteSections([indexPath.section], with: .fade)

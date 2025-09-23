@@ -127,9 +127,9 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             self.view.isUserInteractionEnabled = false
             
             LogsRequest.delete(
-                errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dogUUIDToUpdate,
-                logUUIDs: [logToUpdate.logUUID]
+                logUUIDs: [logToUpdate.logUUID],
+                errorAlert: .automaticallyAlertOnlyForFailure
             ) { [weak self] responseStatus, _ in
                 guard let self else { return }
                 self.view.isUserInteractionEnabled = true
@@ -322,9 +322,9 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 
                 // silently try to create trigger reminders
                 RemindersRequest.create(
-                    errorAlert: .automaticallyAlertForNone,
                     dogUUID: dogUUID,
-                    dogReminders: remindersToCreate
+                    dogReminders: remindersToCreate,
+                    errorAlert: .automaticallyAlertForNone
                 ) { createdReminders, responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         return
@@ -348,9 +348,9 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             matchingReminderToUpdate.enableIsSkipping(skippedDate: log.logStartDate)
             
             RemindersRequest.update(
-                errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dogUUID,
-                dogReminders: [matchingReminderToUpdate]
+                dogReminders: [matchingReminderToUpdate],
+                errorAlert: .automaticallyAlertOnlyForFailure
             ) { updatedReminders, responseStatus, _ in
                 guard responseStatus != .failureResponse, let updatedReminder = updatedReminders.first else {
                     completionTracker.failedTask()
@@ -367,9 +367,9 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             logToCreate.setUUID(UUID())
             
             LogsRequest.create(
-                errorAlert: .automaticallyAlertOnlyForFailure,
                 dogUUID: dogUUID,
-                dogLogs: [logToCreate]
+                dogLogs: [logToCreate],
+                errorAlert: .automaticallyAlertOnlyForFailure
             ) { createdLogs, responseStatus, _ in
                 guard responseStatus != .failureResponse, let createdLog = createdLogs.first else {
                     completionTracker.failedTask()
@@ -394,7 +394,11 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                         }
                     }
                     if !activatedTriggersToUpdate.isEmpty {
-                        TriggersRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogTriggers: activatedTriggersToUpdate) { updatedTriggers, responseStatus, _ in
+                        TriggersRequest.update(
+                            dogUUID: dogUUID,
+                            dogTriggers: activatedTriggersToUpdate,
+                            errorAlert: .automaticallyAlertForNone
+                        ) { updatedTriggers, responseStatus, _ in
                             guard responseStatus != .failureResponse else {
                                 return
                             }
@@ -413,9 +417,9 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         saveLogButton.isLoading = true
         
         LogsRequest.update(
-            errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: dogUUID,
-            dogLogs: [logToUpdate]
+            dogLogs: [logToUpdate],
+            errorAlert: .automaticallyAlertOnlyForFailure
         ) { updatedLogs, responseStatus, _ in
             self.saveLogButton.isLoading = false
             guard responseStatus != .failureResponse, let updatedLog = updatedLogs.first else {

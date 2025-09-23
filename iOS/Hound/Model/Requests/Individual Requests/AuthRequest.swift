@@ -15,6 +15,7 @@ enum AuthRequest {
         idToken: String,
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .ignore,
         completionHandler: @escaping (String?, String?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
@@ -23,7 +24,7 @@ enum AuthRequest {
             body: body,
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .ignore
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             var access: String?
             var refresh: String?
@@ -45,16 +46,17 @@ enum AuthRequest {
         idToken: String,
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .ignore,
         completionHandler: @escaping (String?, String?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-        
+
         let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
         return RequestUtils.genericPostRequest(
             url: baseURL.appendingPathComponent("apple"),
             body: body,
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .ignore
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             var access: String?
             var refresh: String?
@@ -76,6 +78,7 @@ enum AuthRequest {
         refreshToken: String,
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .ignore,
         completionHandler: @escaping (String?, String?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body: JSONRequestBody = [Constant.Key.refreshToken.rawValue: .string(refreshToken)]
@@ -84,7 +87,7 @@ enum AuthRequest {
             body: body,
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .ignore
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             var access: String?
             var refresh: String?

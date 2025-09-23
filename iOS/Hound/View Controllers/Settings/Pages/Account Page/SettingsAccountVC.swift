@@ -166,7 +166,10 @@ final class SettingsAccountVC: HoundScrollViewController {
         LocalConfiguration.previousDogManagerSynchronization = nil
         redownloadDataButton.isLoading = true
         
-        DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogManager: DogManager()) { fetchedDogManager, responseStatus, _ in
+        DogsRequest.get(
+            dogManager: DogManager(),
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { fetchedDogManager, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 self.redownloadDataButton.isLoading = false
                 guard responseStatus != .failureResponse, let fetchedDogManager else {

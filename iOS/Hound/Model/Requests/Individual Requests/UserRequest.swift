@@ -48,9 +48,10 @@ enum UserRequest {
     }
 
     @discardableResult static func create(
+        additionalBody: JSONRequestBody? = nil,
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
-        additionalBody: JSONRequestBody? = nil,
+        authBehavior: RequestUtils.RequestAuthType = .ignore,
         completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body = UserConfiguration.createBody(addingOntoBody: UserInformation.createBody(addingOntoBody: additionalBody))
@@ -60,7 +61,7 @@ enum UserRequest {
             body: body,
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            authBehavior: .ignore
+            authBehavior: authBehavior
         ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope, let id = data.toJSONResponseBody[Constant.Key.id.rawValue].decodeAsString() {
@@ -76,9 +77,9 @@ enum UserRequest {
     }
 
     @discardableResult static func update(
+        body: JSONRequestBody,
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
-        body: JSONRequestBody,
         authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
@@ -103,9 +104,9 @@ enum UserRequest {
     }
 
     @discardableResult static func delete(
+        body: JSONRequestBody = [:],
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
         sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
-        body: JSONRequestBody = [:],
         authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
         completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {

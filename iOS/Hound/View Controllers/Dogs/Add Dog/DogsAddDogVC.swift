@@ -234,7 +234,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             guard let self else { return }
             self.view.isUserInteractionEnabled = false
             
-            DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogToUpdate.dogUUID) { [weak self] responseStatus, _ in
+            DogsRequest.delete(dogUUID: dogToUpdate.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { [weak self] responseStatus, _ in
                 guard let self else { return }
                 self.view.isUserInteractionEnabled = true
                 guard responseStatus != .failureResponse else {
@@ -351,7 +351,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         }
         
         guard dogToUpdate != nil else {
-            DogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dog: dogToCreateOrUpdate) { createdDog, responseStatusDogCreate, _ in
+            DogsRequest.create(dog: dogToCreateOrUpdate, errorAlert: .automaticallyAlertOnlyForFailure) { createdDog, responseStatusDogCreate, _ in
                 guard responseStatusDogCreate != .failureResponse, let createdDog else {
                     self.saveDogButton.isLoading = false
                     return
@@ -397,7 +397,11 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                 }
                 
                 if remindersToCreate.count >= 1 {
-                    RemindersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: createdDog.dogUUID, dogReminders: remindersToCreate) { createdReminders, responseStatusReminderCreate, _ in
+                    RemindersRequest.create(
+                        dogUUID: createdDog.dogUUID,
+                        dogReminders: remindersToCreate,
+                        errorAlert: .automaticallyAlertOnlyForFailure
+                    ) { createdReminders, responseStatusReminderCreate, _ in
                         guard responseStatusReminderCreate != .failureResponse else {
                             return
                         }
@@ -406,7 +410,11 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                     }
                 }
                 if triggersToCreate.count >= 1 {
-                    TriggersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: createdDog.dogUUID, dogTriggers: triggersToCreate) { createdTriggers, responseStatusTriggerCreate, _ in
+                    TriggersRequest.create(
+                        dogUUID: createdDog.dogUUID,
+                        dogTriggers: triggersToCreate,
+                        errorAlert: .automaticallyAlertOnlyForFailure
+                    ) { createdTriggers, responseStatusTriggerCreate, _ in
                         guard responseStatusTriggerCreate != .failureResponse else {
                             return
                         }
@@ -415,7 +423,11 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                     }
                 }
                 if contactsToCreate.count >= 1 {
-                    DogContactRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: createdDog.dogUUID, dogContacts: contactsToCreate) { createdContacts, responseStatusContactCreate, _ in
+                    DogContactRequest.create(
+                        dogUUID: createdDog.dogUUID,
+                        dogContacts: contactsToCreate,
+                        errorAlert: .automaticallyAlertOnlyForFailure
+                    ) { createdContacts, responseStatusContactCreate, _ in
                         guard responseStatusContactCreate != .failureResponse else {
                             return
                         }
@@ -475,7 +487,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             }
         }
         
-        DogsRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dog: dogToCreateOrUpdate) { updatedDog, responseStatusDogUpdate, _ in
+        DogsRequest.update(dog: dogToCreateOrUpdate, errorAlert: .automaticallyAlertOnlyForFailure) { updatedDog, responseStatusDogUpdate, _ in
             guard responseStatusDogUpdate != .failureResponse, let updatedDog else {
                 completionTracker.failedTask()
                 return
@@ -486,7 +498,11 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             completionTracker.completedTask()
             
             if remindersToCreate.count >= 1 {
-                RemindersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: updatedDog.dogUUID, dogReminders: remindersToCreate) { createdReminders, responseStatusReminderCreate, _ in
+                RemindersRequest.create(
+                    dogUUID: updatedDog.dogUUID,
+                    dogReminders: remindersToCreate,
+                    errorAlert: .automaticallyAlertOnlyForFailure
+                ) { createdReminders, responseStatusReminderCreate, _ in
                     guard responseStatusReminderCreate != .failureResponse else {
                         completionTracker.failedTask()
                         return
@@ -496,7 +512,11 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                 }
             }
             if triggersToCreate.count >= 1 {
-                TriggersRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: updatedDog.dogUUID, dogTriggers: triggersToCreate) { createdTriggers, responseStatusTriggerCreate, _ in
+                TriggersRequest.create(
+                    dogUUID: updatedDog.dogUUID,
+                    dogTriggers: triggersToCreate,
+                    errorAlert: .automaticallyAlertOnlyForFailure
+                ) { createdTriggers, responseStatusTriggerCreate, _ in
                     guard responseStatusTriggerCreate != .failureResponse else {
                         completionTracker.failedTask()
                         return
@@ -506,7 +526,11 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                 }
             }
             if contactsToCreate.count >= 1 {
-                DogContactRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: updatedDog.dogUUID, dogContacts: contactsToCreate) { createdContacts, responseStatusContactCreate, _ in
+                DogContactRequest.create(
+                    dogUUID: updatedDog.dogUUID,
+                    dogContacts: contactsToCreate,
+                    errorAlert: .automaticallyAlertOnlyForFailure
+                ) { createdContacts, responseStatusContactCreate, _ in
                     guard responseStatusContactCreate != .failureResponse else {
                         completionTracker.failedTask()
                         return
@@ -517,7 +541,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             }
             
             if remindersToUpdate.count >= 1 {
-                RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: updatedDog.dogUUID, dogReminders: remindersToUpdate) { updatedReminders, responseStatusReminderUpdate, _ in
+                RemindersRequest.update(dogUUID: updatedDog.dogUUID, dogReminders: remindersToUpdate, errorAlert: .automaticallyAlertOnlyForFailure) { updatedReminders, responseStatusReminderUpdate, _ in
                     guard responseStatusReminderUpdate != .failureResponse else {
                         completionTracker.failedTask()
                         return
@@ -527,7 +551,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                 }
             }
             if triggersToUpdate.count >= 1 {
-                TriggersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: updatedDog.dogUUID, dogTriggers: triggersToUpdate) { updatedTriggers, responseStatusTriggerUpdate, _ in
+                TriggersRequest.update(dogUUID: updatedDog.dogUUID, dogTriggers: triggersToUpdate, errorAlert: .automaticallyAlertOnlyForFailure) { updatedTriggers, responseStatusTriggerUpdate, _ in
                     guard responseStatusTriggerUpdate != .failureResponse else {
                         completionTracker.failedTask()
                         return
@@ -537,7 +561,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                 }
             }
             if contactsToUpdate.count >= 1 {
-                DogContactRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: updatedDog.dogUUID, dogContacts: contactsToUpdate) { updatedContacts, responseStatusContactUpdate, _ in
+                DogContactRequest.update(dogUUID: updatedDog.dogUUID, dogContacts: contactsToUpdate, errorAlert: .automaticallyAlertOnlyForFailure) { updatedContacts, responseStatusContactUpdate, _ in
                     guard responseStatusContactUpdate != .failureResponse else {
                         completionTracker.failedTask()
                         return
@@ -549,11 +573,11 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             
             if remindersToDelete.count >= 1 {
                 RemindersRequest.delete(
-                    errorAlert: .automaticallyAlertOnlyForFailure,
                     dogUUID: updatedDog.dogUUID,
                     reminderUUIDs: remindersToDelete.map { reminder in
                         reminder.reminderUUID
-                    }
+                    },
+                    errorAlert: .automaticallyAlertOnlyForFailure
                 ) { responseStatusReminderDelete, _ in
                     guard responseStatusReminderDelete != .failureResponse else {
                         completionTracker.failedTask()
@@ -567,11 +591,11 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             }
             if triggersToDelete.count >= 1 {
                 TriggersRequest.delete(
-                    errorAlert: .automaticallyAlertOnlyForFailure,
                     dogUUID: updatedDog.dogUUID,
                     triggerUUIDs: triggersToDelete.map { trigger in
                         trigger.triggerUUID
-                    }
+                    },
+                    errorAlert: .automaticallyAlertOnlyForFailure
                 ) { responseStatusTriggerDelete, _ in
                     guard responseStatusTriggerDelete != .failureResponse else {
                         completionTracker.failedTask()
@@ -585,11 +609,11 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             }
             if contactsToDelete.count >= 1 {
                 DogContactRequest.delete(
-                    errorAlert: .automaticallyAlertOnlyForFailure,
                     dogUUID: updatedDog.dogUUID,
                     contactUUIDs: contactsToDelete.map { contact in
                         contact.contactUUID
-                    }
+                    },
+                    errorAlert: .automaticallyAlertOnlyForFailure
                 ) { responseStatusContactDelete, _ in
                     guard responseStatusContactDelete != .failureResponse else {
                         completionTracker.failedTask()

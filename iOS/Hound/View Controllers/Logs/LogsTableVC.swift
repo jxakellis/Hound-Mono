@@ -204,8 +204,8 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     @objc private func refreshTableData() {
         PresentationManager.beginFetchingInformationIndicator()
         DogsRequest.get(
-            errorAlert: .automaticallyAlertOnlyForFailure,
-            dogManager: dogManager
+            dogManager: dogManager,
+            errorAlert: .automaticallyAlertOnlyForFailure
         ) { fetchedDogManager, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 // End refresh animation first to avoid visual glitch
@@ -537,9 +537,9 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     
     private func deleteLog(dogUUID: UUID, log: Log, indexPath: IndexPath) {
         LogsRequest.delete(
-            errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: dogUUID,
-            logUUIDs: [log.logUUID]
+            logUUIDs: [log.logUUID],
+            errorAlert: .automaticallyAlertOnlyForFailure
         ) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 return
@@ -620,9 +620,9 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     private func fetchAndEditLog(dogUUID: UUID, log: Log) {
         PresentationManager.beginFetchingInformationIndicator()
         LogsRequest.get(
-            errorAlert: .automaticallyAlertOnlyForFailure,
             dogUUID: dogUUID,
-            log: log
+            log: log,
+            errorAlert: .automaticallyAlertOnlyForFailure
         ) { fetchedLog, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 guard responseStatus != .failureResponse else {

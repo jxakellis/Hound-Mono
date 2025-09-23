@@ -158,7 +158,10 @@ final class DogsTableVC: HoundTableViewController {
     /// Makes a query to the server to retrieve new information then refreshed the tableView
     @objc private func refreshTableData() {
         PresentationManager.beginFetchingInformationIndicator()
-        DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogManager: dogManager) { fetchedDogManager, responseStatus, _ in
+        DogsRequest.get(
+            dogManager: dogManager,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { fetchedDogManager, responseStatus, _ in
             PresentationManager.endFetchingInformationIndicator {
                 // end refresh first otherwise there will be a weird visual issue
                 self.tableView.refreshControl?.endRefreshing()
@@ -258,7 +261,7 @@ final class DogsTableVC: HoundTableViewController {
             )
             
             let confirmRemoveDogAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-                DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID) { responseStatus, _ in
+                DogsRequest.delete(dogUUID: dog.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         return
                     }
@@ -323,7 +326,7 @@ final class DogsTableVC: HoundTableViewController {
             )
             
             let removeReminderConfirmationRemove = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-                RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, reminderUUIDs: [reminder.reminderUUID]) { responseStatus, _ in
+                RemindersRequest.delete(dogUUID: dog.dogUUID, reminderUUIDs: [reminder.reminderUUID], errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         return
                     }
@@ -448,7 +451,7 @@ final class DogsTableVC: HoundTableViewController {
         let logToCreate = Log(logActionTypeId: logActionType.logActionTypeId, logCustomActionName: reminderToUpdate.reminderCustomActionName, logStartDate: Date(), logCreatedByReminderUUID: nil)
         
         func handleLogCreation() {
-            LogsRequest.create(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogLogs: [logToCreate]) { createdLogs, responseStatus, _ in
+            LogsRequest.create(dogUUID: dogUUID, dogLogs: [logToCreate], errorAlert: .automaticallyAlertOnlyForFailure) { createdLogs, responseStatus, _ in
                 guard responseStatus != .failureResponse, let createdLog = createdLogs.first else {
                     return
                 }
@@ -473,7 +476,7 @@ final class DogsTableVC: HoundTableViewController {
             
             if !remindersToCreate.isEmpty {
                 // silently try to create trigger reminders
-                RemindersRequest.create(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogReminders: remindersToCreate) { createdReminders, responseStatus, _ in
+                RemindersRequest.create(dogUUID: dogUUID, dogReminders: remindersToCreate, errorAlert: .automaticallyAlertForNone) { createdReminders, responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         return
                     }
@@ -483,7 +486,7 @@ final class DogsTableVC: HoundTableViewController {
                 }
             }
             if !activatedTriggersToUpdate.isEmpty {
-                TriggersRequest.update(errorAlert: .automaticallyAlertForNone, dogUUID: dogUUID, dogTriggers: activatedTriggersToUpdate) { updatedTriggers, responseStatus, _ in
+                TriggersRequest.update(dogUUID: dogUUID, dogTriggers: activatedTriggersToUpdate, errorAlert: .automaticallyAlertForNone) { updatedTriggers, responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         return
                     }
@@ -496,7 +499,7 @@ final class DogsTableVC: HoundTableViewController {
         
         // special case. Once a oneTime reminder executes/ is skipped, it must be delete. Therefore there are special server queries.
         if reminderToUpdate.reminderType == .oneTime {
-            RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminderToUpdate.reminderUUID]) { responseStatus, _ in
+            RemindersRequest.delete(dogUUID: dogUUID, reminderUUIDs: [reminderToUpdate.reminderUUID], errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
                 guard responseStatus != .failureResponse else {
                     return
                 }
@@ -535,7 +538,7 @@ final class DogsTableVC: HoundTableViewController {
         else {
             reminderToUpdate.enableIsSkipping(skippedDate: Date())
             
-            RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
+            RemindersRequest.update(dogUUID: dogUUID, dogReminders: [reminderToUpdate], errorAlert: .automaticallyAlertOnlyForFailure) { updatedReminders, responseStatus, _ in
                 guard responseStatus != .failureResponse,
                       let updatedReminder = updatedReminders.first else {
                     return
@@ -556,7 +559,7 @@ final class DogsTableVC: HoundTableViewController {
         
         reminderToUpdate.enableIsSkipping(skippedDate: Date())
         
-        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, dogReminders: [reminderToUpdate]) { updatedReminders, responseStatus, _ in
+        RemindersRequest.update(dogUUID: dogUUID, dogReminders: [reminderToUpdate], errorAlert: .automaticallyAlertOnlyForFailure) { updatedReminders, responseStatus, _ in
             guard responseStatus != .failureResponse, let updatedReminder = updatedReminders.first else {
                 return
             }
@@ -600,7 +603,7 @@ final class DogsTableVC: HoundTableViewController {
         
         reminderToUpdate.disableIsSkipping()
         
-        RemindersRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, dogReminders: [reminderToUpdate]) { updatedReminders, responseStatusReminderUpdate, _ in
+        RemindersRequest.update(dogUUID: dog.dogUUID, dogReminders: [reminderToUpdate], errorAlert: .automaticallyAlertOnlyForFailure) { updatedReminders, responseStatusReminderUpdate, _ in
             guard responseStatusReminderUpdate != .failureResponse, let updatedReminder = updatedReminders.first else {
                 return
             }
@@ -615,7 +618,7 @@ final class DogsTableVC: HoundTableViewController {
             }
             
             // log to remove from unlog event. Attempt to delete the log server side
-            LogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID, logUUIDs: [logToRemove.logUUID]) { responseStatusLogDelete, _ in
+            LogsRequest.delete(dogUUID: dog.dogUUID, logUUIDs: [logToRemove.logUUID], errorAlert: .automaticallyAlertOnlyForFailure) { responseStatusLogDelete, _ in
                 guard responseStatusLogDelete != .failureResponse else {
                     return
                 }
@@ -708,7 +711,7 @@ final class DogsTableVC: HoundTableViewController {
             )
             
             let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-                DogsRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dog.dogUUID) { responseStatus, _ in
+                DogsRequest.delete(dogUUID: dog.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         return
                     }
@@ -741,7 +744,7 @@ final class DogsTableVC: HoundTableViewController {
             )
             
             let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-                RemindersRequest.delete(errorAlert: .automaticallyAlertOnlyForFailure, dogUUID: dogUUID, reminderUUIDs: [reminder.reminderUUID]) { responseStatus, _ in
+                RemindersRequest.delete(dogUUID: dogUUID, reminderUUIDs: [reminder.reminderUUID], errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
                     guard responseStatus != .failureResponse else {
                         return
                     }

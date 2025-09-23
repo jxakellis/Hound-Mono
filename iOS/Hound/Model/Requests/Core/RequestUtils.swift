@@ -182,7 +182,7 @@ enum RequestUtils {
                 req.setValue(AppVersion.current.rawValue, forHTTPHeaderField: "houndheader-appversion")
                 let taskProgress = startTask(req)
                 progress.addChild(taskProgress, withPendingUnitCount: 1)
-            case .require(let customFailureHandler):
+            case .require:
                 AuthManager.applyAuthentication(to: originalRequest) { authedRequest, authError in
                     guard var req = authedRequest else {
                         let resolvedError = authError ?? Constant.Error.APIPermissionResponse.invalidSession.error(requestId: -1)
