@@ -11,6 +11,7 @@ DOG INFO FIELDS
 DOG CONTACTS
 TEMPERATURE
 LIVE ACTIVITIES
+BIRTHDAY NOTIFICATIONS
  
 ## INTERNAL FEATURES
 GENERATION DEV TOOL
@@ -47,9 +48,6 @@ BUNCH OF NEW TESTS
     
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll
-    
-- BIRTHDAY NOTIFICATIONS
-    - when it is a dog's birthday, send a special notification. this would be sent in each of the user's time zone at 8am to tell them that its their dog's bday
 
 ---
 

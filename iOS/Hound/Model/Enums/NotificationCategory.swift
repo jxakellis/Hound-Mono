@@ -127,9 +127,26 @@ enum NotificationCategory: Equatable {
     }
     
     /// All identifiers that represent this category, with the new hierarchical
-    /// identifier first followed by legacy identifiers.
+    /// identifier first followed by legacy identifiers and their lowercase
+    /// variants so that we register every form currently in use.
     var allIdentifiers: [String] {
-        [identifier] + legacyIdentifiers
+        var identifiers: [String] = []
+        var seen: Set<String> = []
+
+        func appendIdentifier(_ identifier: String) {
+            guard seen.insert(identifier).inserted else { return }
+            identifiers.append(identifier)
+        }
+
+        appendIdentifier(identifier)
+        appendIdentifier(identifier.uppercased())
+
+        for legacyIdentifier in legacyIdentifiers {
+            appendIdentifier(legacyIdentifier)
+            appendIdentifier(legacyIdentifier.lowercased())
+        }
+
+        return identifiers
     }
 
     private static func makeCategory(group: String, action: String?) -> NotificationCategory? {

@@ -61,18 +61,17 @@ final class NotificationActionManagerTests: XCTestCase {
         let manager = NotificationActionManager(notificationCenter: notificationCenter, actionHandler: actionHandler)
         
         manager.configure()
-        
+
         let categories = notificationCenter.capturedCategories
-        XCTAssertEqual(categories.count, 5)
-        
-        let identifiers = Set(categories.map { $0.identifier })
-        XCTAssertEqual(
-            identifiers,
-            Set(
-                NotificationCategory.reminder(.alarm).allIdentifiers +
-                NotificationCategory.log(.created).allIdentifiers
-            )
+        let expectedIdentifiers = Set(
+            NotificationCategory.reminder(.alarm).allIdentifiers +
+            NotificationCategory.log(.created).allIdentifiers
         )
+
+        XCTAssertEqual(categories.count, expectedIdentifiers.count)
+
+        let identifiers = Set(categories.map { $0.identifier })
+        XCTAssertEqual(identifiers, expectedIdentifiers)
         
         let categoriesByIdentifier = Dictionary(uniqueKeysWithValues: categories.map { ($0.identifier, $0) })
         
