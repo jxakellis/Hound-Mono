@@ -55,6 +55,7 @@ final class NotificationActionManagerTests: XCTestCase {
     }
     
     func testConfigureRegistersAllCategoriesAndActions() {
+        // TODO BUG fails
         let notificationCenter = NotificationCenterStub()
         let actionHandler = NotificationActionHandlerStub()
         let manager = NotificationActionManager(notificationCenter: notificationCenter, actionHandler: actionHandler)
