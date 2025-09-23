@@ -31,30 +31,10 @@ final class HoundManager {
     
     private init() {
         managersByCategory = [
-            .appLaunch: [
-                { AppRefreshManager.shared },
-                { AppStateQueueManager.shared },
-                { AudioManager.shared },
-                { ConnectivityManager.shared },
-                { ConnectivityQueueManager.shared },
-                { DogIconManager.shared },
-                { ExportActivityViewManager.shared },
-                { HapticsManager.shared },
-                { HintBubbleManager.shared },
-                { LiveActivityManager.shared },
-                { NotificationActionManager.shared },
-                { NotificationPermissionsManager.shared },
-                { OfflineModeManager.shared },
-                { RateLimitQueueManager.shared },
-                { ReminderAlarmManager.shared }
+            .appLaunch: [ { AppRefreshManager.shared }, { AppStateQueueManager.shared }, { AudioManager.shared }, { ConnectivityManager.shared }, { ConnectivityQueueManager.shared }, { DogIconManager.shared }, { ExportActivityViewManager.shared }, { HapticsManager.shared }, { HintBubbleManager.shared }, { LiveActivityManager.shared }, { NotificationActionManager.shared }, { NotificationPermissionsManager.shared }, { OfflineModeManager.shared }, { RateLimitQueueManager.shared }, { ReminderAlarmManager.shared }
                 
             ],
-            .mainTabBarAppeared: [
-                { InAppPurchaseManager.shared },
-                { NotificationTokenManager.shared },
-                { ReminderTimingManager.shared },
-                { ShowBonusInformationManager.shared },
-                { TimeZoneManager.shared }
+            .mainTabBarAppeared: [ { InAppPurchaseManager.shared }, { NotificationTokenManager.shared }, { ReminderTimingManager.shared }, { ShowBonusInformationManager.shared }, { TimeZoneManager.shared }
             ]
         ]
     }
