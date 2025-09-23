@@ -15,6 +15,11 @@ private final class DiskStorageFileManagerMock: DiskStorageFileManaging {
         case expected
     }
 
+    enum ContentsOverride {
+        case data(Data)
+        case missing
+    }
+
     private enum Constant {
         static let applicationSupportDirectoryName = "ApplicationSupport"
         static let cachesDirectoryName = "Caches"
@@ -30,7 +35,7 @@ private final class DiskStorageFileManagerMock: DiskStorageFileManaging {
     var sharedContainerBaseURL: URL?
     var createDirectoryError: Swift.Error?
     var removeItemError: Swift.Error?
-    var contentsOverride: [String: Data?] = [:]
+    var contentsOverride: [String: ContentsOverride] = [:]
 
     init(rootURL: URL) {
         self.rootURL = rootURL
@@ -92,7 +97,12 @@ private final class DiskStorageFileManagerMock: DiskStorageFileManaging {
 
     func contents(atPath path: String) -> Data? {
         if let override = contentsOverride[path] {
-            return override
+            switch override {
+            case let .data(data):
+                return data
+            case .missing:
+                return nil
+            }
         }
         return fileManager.contents(atPath: path)
     }
@@ -144,10 +154,10 @@ private struct DiskStorageManagerTestEnvironment {
     let uuidProvider: DiskStorageUUIDProviderMock
     private let cleanupFileManager = FileManager()
 
-    init(uuidStrings: [String] = TestConstant.uuidSequence) {
+    init(uuidStrings: [String] = DiskStorageManagerTests.TestConstant.uuidSequence) {
         rootURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         fileManager = DiskStorageFileManagerMock(rootURL: rootURL)
-        uuidProvider = DiskStorageUUIDProviderMock(uuidStrings: uuidStrings, fallbackIdentifier: TestConstant.fallbackUUID)
+        uuidProvider = DiskStorageUUIDProviderMock(uuidStrings: uuidStrings, fallbackIdentifier: DiskStorageManagerTests.TestConstant.fallbackUUID)
         try? cleanupFileManager.createDirectory(at: rootURL, withIntermediateDirectories: true, attributes: nil)
     }
 
@@ -167,7 +177,7 @@ private struct DiskStorageManagerTestEnvironment {
 
 final class DiskStorageManagerTests: XCTestCase {
 
-    private enum TestConstant {
+    enum TestConstant {
         static let fallbackUUID = "fallback-uuid"
         static let uuidOne = "uuid-one"
         static let uuidTwo = "uuid-two"
@@ -269,7 +279,7 @@ final class DiskStorageManagerTests: XCTestCase {
         )
         try manager.persist(data: sampleData, to: location)
         let fileURL = try manager.url(for: location)
-        environment.fileManager.contentsOverride[fileURL.path] = nil
+        environment.fileManager.contentsOverride[fileURL.path] = .missing
 
         XCTAssertThrowsError(try manager.retrieve(from: location)) { error in
             guard case DiskStorageManager.StorageError.readFailed = error else {

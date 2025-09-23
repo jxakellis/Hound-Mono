@@ -146,6 +146,9 @@ final class NotificationActionManager: HoundManagerProtocol {
         handlers.removeAll()
 
         for categoryDefinition in categoryDefinitions {
+            guard categoryDefinition.actions.isEmpty == false else {
+                continue
+            }
             let actions = categoryDefinition.actions.map { definition -> UNNotificationAction in
                 handlers[definition.action] = definition.handler
                 return UNNotificationAction(

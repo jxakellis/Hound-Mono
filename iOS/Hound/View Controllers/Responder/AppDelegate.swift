@@ -7,9 +7,9 @@
 //
 
 import GoogleSignIn
+import NotificationBannerSwift
 import os.log
 import UIKit
-import NotificationBannerSwift
 import UserNotifications
 
 @UIApplicationMain
