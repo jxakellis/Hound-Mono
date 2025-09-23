@@ -1,22 +1,28 @@
+/*
+ * MOST RECENT APP EXPERIENCE FEEDBACK
+ */
+SELECT
+    sfae.surveyFeedbackAppExperienceNumberOfStars AS 'Rating (Stars)',
+    sfae.surveyFeedbackAppExperienceFeedback AS 'Feedback',
+    sf.surveyFeedbackDate AS 'Submitted At',
+    sf.surveyFeedbackDeviceMetricAppVersion AS 'App Version',
+    sf.userId AS 'User Id'
+FROM surveyFeedbackAppExperience sfae
+INNER JOIN surveyFeedback sf ON sf.surveyFeedbackId = sfae.surveyFeedbackId
+WHERE sf.surveyFeedbackType = 'appExperience'
+ORDER BY sf.surveyFeedbackDate DESC
+LIMIT 100;
 
--- Most Recent Surveys
-SELECT sfae.surveyFeedbackAppExperienceNumberOfStars as stars,
-sfae.surveyFeedbackAppExperienceFeedback as feedback,
-sf.surveyFeedbackDate,
-sf.surveyFeedbackDeviceMetricAppVersion,
-sf.userId
-FROM surveyFeedbackAppExperience sfae 
-JOIN surveyFeedback sf ON sfae.surveyFeedbackId = sf.surveyFeedbackId
-ORDER BY sf.surveyFeedbackDate DESC;
-
-
-
--- Most Recent App Cancelations
-SELECT sfcs.surveyFeedbackUserCancellationReason as reason,
-sfcs.surveyFeedbackUserCancellationFeedback as feedback,
-sf.surveyFeedbackDate,
-sf.surveyFeedbackDeviceMetricAppVersion,
-sf.userId
-FROM surveyFeedbackCancelSubscription sfcs 
-JOIN surveyFeedback sf ON sfcs.surveyFeedbackId = sf.surveyFeedbackId 
-ORDER BY sf.surveyFeedbackDate DESC;
+/*
+ * MOST RECENT SUBSCRIPTION CANCELLATIONS
+ */
+SELECT
+    sfcs.surveyFeedbackUserCancellationReason AS 'Cancellation Reason',
+    sfcs.surveyFeedbackUserCancellationFeedback AS 'Feedback',
+    sf.surveyFeedbackDate AS 'Submitted At',
+    sf.surveyFeedbackDeviceMetricAppVersion AS 'App Version',
+    sf.userId AS 'User Id'
+FROM surveyFeedbackCancelSubscription sfcs
+INNER JOIN surveyFeedback sf ON sf.surveyFeedbackId = sfcs.surveyFeedbackId
+WHERE sf.surveyFeedbackType = 'cancelSubscription'
+ORDER BY sf.surveyFeedbackDate DESC

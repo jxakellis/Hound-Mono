@@ -240,24 +240,48 @@ endpointAggregates AS (
         rr.requestPath
 ),
 endpointLatency AS (
-    SELECT DISTINCT
+    SELECT
         latency.requestMethod,
         latency.requestPath,
         ROUND(
-            PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY latency.responseTimeMs) OVER (
-                PARTITION BY latency.requestMethod, latency.requestPath
+            MAX(
+                CASE
+                    WHEN latency.rowNumber = CEIL(latency.totalCount * 0.95)
+                    THEN latency.responseTimeMs
+                    ELSE NULL
+                END
             ),
             2
         ) AS p95ResponseMs
     FROM (
         SELECT
-            rr.requestMethod,
-            rr.requestPath,
-            TIMESTAMPDIFF(MICROSECOND, rr.requestDate, rr.responseDate) / rc.microsecondsPerMillisecond AS responseTimeMs
-        FROM recentRequests rr
-        CROSS JOIN reportingConstants rc
-        WHERE rr.responseDate IS NOT NULL
+            ordered.requestMethod,
+            ordered.requestPath,
+            ordered.responseTimeMs,
+            ROW_NUMBER() OVER (
+                PARTITION BY ordered.requestMethod, ordered.requestPath
+                ORDER BY ordered.responseTimeMs
+            ) AS rowNumber,
+            COUNT(*) OVER (
+                PARTITION BY ordered.requestMethod, ordered.requestPath
+            ) AS totalCount
+        FROM (
+            SELECT
+                rr.requestMethod,
+                rr.requestPath,
+                TIMESTAMPDIFF(
+                    MICROSECOND,
+                    rr.requestDate,
+                    rr.responseDate
+                ) / rc.microsecondsPerMillisecond AS responseTimeMs
+            FROM recentRequests rr
+            CROSS JOIN reportingConstants rc
+            WHERE rr.responseDate IS NOT NULL
+        ) ordered
     ) latency
+    GROUP BY
+        latency.requestMethod,
+        latency.requestPath
 ),
 endpointMetrics AS (
     SELECT
@@ -414,16 +438,23 @@ recentDurations AS (
     WHERE pr.requestDate >= rc.windowStart
         AND pr.requestOriginalURL <> rc.heartbeatEndpoint
         AND pr.responseDate IS NOT NULL
+),
+orderedDurations AS (
+    SELECT
+        rd.responseTimeMs,
+        ROW_NUMBER() OVER (ORDER BY rd.responseTimeMs) AS rowNumber,
+        COUNT(*) OVER () AS totalCount
+    FROM recentDurations rd
 )
 SELECT
-    ROUND(AVG(rd.responseTimeMs), 2) AS 'Average Response (ms)',
-    ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY rd.responseTimeMs) OVER (), 2) AS 'Median Response (ms)',
-    ROUND(PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY rd.responseTimeMs) OVER (), 2) AS 'P90 Response (ms)',
-    ROUND(PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY rd.responseTimeMs) OVER (), 2) AS 'P95 Response (ms)',
-    ROUND(PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY rd.responseTimeMs) OVER (), 2) AS 'P99 Response (ms)',
-    ROUND(MAX(rd.responseTimeMs), 2) AS 'Max Response (ms)',
+    ROUND(AVG(od.responseTimeMs), 2) AS 'Average Response (ms)',
+    ROUND(MAX(CASE WHEN od.rowNumber = CEIL(od.totalCount * 0.5) THEN od.responseTimeMs END), 2) AS 'Median Response (ms)',
+    ROUND(MAX(CASE WHEN od.rowNumber = CEIL(od.totalCount * 0.9) THEN od.responseTimeMs END), 2) AS 'P90 Response (ms)',
+    ROUND(MAX(CASE WHEN od.rowNumber = CEIL(od.totalCount * 0.95) THEN od.responseTimeMs END), 2) AS 'P95 Response (ms)',
+    ROUND(MAX(CASE WHEN od.rowNumber = CEIL(od.totalCount * 0.99) THEN od.responseTimeMs END), 2) AS 'P99 Response (ms)',
+    ROUND(MAX(od.responseTimeMs), 2) AS 'Max Response (ms)',
     COUNT(*) AS 'Measured Requests'
-FROM recentDurations rd
+FROM orderedDurations od
 LIMIT 1;
 
 

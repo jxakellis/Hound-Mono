@@ -39,7 +39,7 @@ recentReminders AS (
         DATE(dr.reminderCreated) AS reminderCreatedDate,
         YEARWEEK(dr.reminderCreated, 1) AS reminderYearWeek
     FROM dogReminders dr
-    JOIN timeframeConstants tc
+    CROSS JOIN timeframeConstants tc
     WHERE
         dr.reminderIsDeleted = 0
         AND dr.reminderCreated >= DATE_SUB(CURRENT_DATE, INTERVAL tc.weeksToReview WEEK)
@@ -65,7 +65,7 @@ logsWithinPeriod AS (
         dl.logStartDate,
         dl.logCreatedByReminderUUID
     FROM dogLogs dl
-    JOIN timeframeConstants tc
+    CROSS JOIN timeframeConstants tc
     WHERE
         dl.logIsDeleted = 0
         AND dl.logStartDate >= DATE_SUB(CURRENT_TIMESTAMP, INTERVAL tc.daysToReview DAY)
@@ -109,7 +109,7 @@ reminderCompletionDelays AS (
     FROM dogLogs dl
     JOIN dogReminders dr ON dl.logCreatedByReminderUUID = dr.reminderUUID
     LEFT JOIN reminderActionType rat ON dr.reminderActionTypeId = rat.reminderActionTypeId
-    JOIN timeframeConstants tc
+    CROSS JOIN timeframeConstants tc
     WHERE
         dl.logIsDeleted = 0
         AND dr.reminderIsDeleted = 0
