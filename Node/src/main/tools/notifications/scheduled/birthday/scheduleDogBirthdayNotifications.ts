@@ -26,22 +26,26 @@ function buildDogBirthdayJobName(familyId: string, dogUUID: string, userId: stri
 }
 
 function determineUserTimeZone(row: FamilyMemberTimeZoneRow): string | undefined {
+  const prioritizedTimeZones: (string | null | undefined)[] = [];
   const usesDeviceTimeZone = row.userConfigurationUsesDeviceTimeZone === 1;
-  const candidateTimeZone = usesDeviceTimeZone === true
-    ? row.userConfigurationDeviceTimeZone
-    : (row.userConfigurationUserTimeZone ?? row.userConfigurationDeviceTimeZone);
 
-  if (candidateTimeZone === undefined || candidateTimeZone === null) {
-    return undefined;
+  if (usesDeviceTimeZone === true) {
+    prioritizedTimeZones.push(row.userConfigurationDeviceTimeZone, row.userConfigurationUserTimeZone);
+  }
+  else {
+    prioritizedTimeZones.push(row.userConfigurationUserTimeZone, row.userConfigurationDeviceTimeZone);
   }
 
-  const zoneCheck = DateTime.utc().setZone(candidateTimeZone);
+  const normalizedCandidates = prioritizedTimeZones.filter((timeZone): timeZone is string => (
+    timeZone !== undefined && timeZone !== null
+  ));
 
-  if (zoneCheck.isValid === false) {
-    return undefined;
-  }
+  const validCandidate = normalizedCandidates.find((timeZone) => {
+    const zoneCheck = DateTime.utc().setZone(timeZone);
+    return zoneCheck.isValid === true;
+  });
 
-  return candidateTimeZone;
+  return validCandidate;
 }
 
 function clampDayForMonth(year: number, month: number, day: number, zone: string): number {

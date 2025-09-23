@@ -12,6 +12,7 @@ import {
   cancelDogBirthdayNotificationsForFamily,
   cancelDogBirthdayNotificationsForUser,
 } from '../../../main/tools/notifications/scheduled/birthday/cancelDogBirthdayNotifications.js';
+import { cancelAlarmNotificationsForFamily } from 'src/main/tools/notifications/scheduled/alarm/cancelAlarmNotifications.js';
 
 async function deleteFamilyHelper(databaseConnection: Queryable, familyId: string, familyActiveSubscription: TransactionsRow): Promise<void> {
   const familyMembers = await getFamilyMembersForFamilyId(databaseConnection, familyId);
@@ -48,6 +49,7 @@ async function deleteFamilyHelper(databaseConnection: Queryable, familyId: strin
   );
 
   await cancelDogBirthdayNotificationsForFamily(familyId);
+  await cancelAlarmNotificationsForFamily(familyId);
 }
 
 async function leaveFamilyHelper(databaseConnection: Queryable, userId: string, familyId: string): Promise<void> {
