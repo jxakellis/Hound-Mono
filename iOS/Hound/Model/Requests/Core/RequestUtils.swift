@@ -474,8 +474,10 @@ enum RequestUtils {
     }
     
     private static func autoHandleSideEffects(for houndError: HoundError) {
+       
         if houndError.code == Constant.Error.APIPermissionResponse.noUser.error(requestId: -1).code {
-            AuthManager.forceUserToReLogin()
+            // do NOT handle noUser here. AuthManager handles it all. This can break logic as we expect to receive noUser for the create accouint flow (we first try to fetch account, then create it if doesn't exist)
+            // AuthManager.forceUserToReLogin()
         }
         else if houndError.code == Constant.Error.APIPermissionResponse.noFamily.error(requestId: -1).code {
             PersistenceManager.clearStorageToRejoinFamily()
