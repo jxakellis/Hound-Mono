@@ -120,7 +120,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
     // MARK: - Properties
 
-    private var leaveFamilyAlertController: HoundAlertController?
+    private var leaveFamilyAlertController: FamilyLeaveAlertController?
 
     private var familyCode: String? {
         var familyCode = FamilyInformation.familyCode
@@ -172,17 +172,13 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
         // MARK: Leave Family Button
 
-        let leaveFamilyAlertController: HoundAlertController
+        let leaveFamilyAlertController: FamilyLeaveAlertController
 
         // user is not the head of the family, so the button is enabled for them
         if UserInformation.isUserFamilyHead == false {
             leaveFamilyButton.isEnabled = true
             leaveFamilyButton.setTitle("Leave Family", for: .normal)
-            leaveFamilyAlertController = HoundAlertController(
-                title: "Leave Family",
-                message: "Are you sure you want to leave your family?"
-            )
-            let leaveAlertAction = HoundAlertController.Action(title: "Leave", style: .destructive) { _ in
+            leaveFamilyAlertController = FamilyLeaveAlertController(mode: .leave) {
                 PresentationManager.beginFetchingInformationIndicator()
                 FamilyRequest.delete(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
                     PresentationManager.endFetchingInformationIndicator {
@@ -194,18 +190,13 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
                     }
                 }
             }
-            leaveFamilyAlertController.addAction(leaveAlertAction)
         }
         // user is the head of the family, further checks needed
         else {
             // user must kick other members before they can destroy their family
             leaveFamilyButton.isEnabled = FamilyInformation.familyMembers.count == 1
             leaveFamilyButton.setTitle("Delete Family", for: .normal)
-            leaveFamilyAlertController = HoundAlertController(
-                title: "Delete Family",
-                message: "Are you sure you want to delete your family?"
-            )
-            let deleteAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
+            leaveFamilyAlertController = FamilyLeaveAlertController(mode: .delete) {
                 PresentationManager.beginFetchingInformationIndicator()
                 FamilyRequest.delete(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
                     PresentationManager.endFetchingInformationIndicator {
@@ -217,11 +208,8 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
                     }
                 }
             }
-            leaveFamilyAlertController.addAction(deleteAlertAction)
         }
 
-        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
-        leaveFamilyAlertController.addAction(cancelAlertAction)
         self.leaveFamilyAlertController = leaveFamilyAlertController
     }
 
@@ -264,12 +252,9 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
         // construct the alert controller which will confirm if the user wants to kick the family member
         let familyMember = FamilyInformation.familyMembers[indexPath.row]
-        let kickFamilyMemberAlertController = HoundAlertController(
-            title: "Kick \(familyMember.displayFullName ?? Constant.Visual.Text.unknownName)",
-            message: "Are you sure you want to remove \(familyMember.displayFullName ?? Constant.Visual.Text.unknownName) from your family?"
-        )
-
-        let kickAlertAction = HoundAlertController.Action(title: "Kick", style: .destructive) { _ in
+        let familyMemberName = familyMember.displayFullName ?? Constant.Visual.Text.unknownName
+        let kickFamilyMemberAlertController = FamilyKickMemberAlertController(familyMemberName: familyMemberName) { [weak self] in
+            guard let self else { return }
             // the user wants to kick the family member so query the server
             let body: JSONRequestBody = [Constant.Key.familyKickUserId.rawValue: .string(familyMember.userId)]
             PresentationManager.beginFetchingInformationIndicator()
@@ -305,10 +290,6 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
                 }
             }
         }
-        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
-
-        kickFamilyMemberAlertController.addAction(kickAlertAction)
-        kickFamilyMemberAlertController.addAction(cancelAlertAction)
 
         PresentationManager.enqueueViewController(kickFamilyMemberAlertController)
     }

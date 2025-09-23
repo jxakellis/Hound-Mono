@@ -99,41 +99,7 @@ final class DogIconManager: HoundManagerProtocol {
 
     /// Present `pickDogIconAlertController` to prompt the user with an action sheet asking if they want to open their camera or choose from their gallery for their dog icon. Set `didSelectDogIconController.delegate` to allow you to receive the dog icon that the user selected.
     let didSelectDogIconController: UIImagePickerController = UIImagePickerController()
-    lazy var pickDogIconAlertController: HoundAlertController = {
-        let alertController = HoundAlertController(
-            title: "Choose Image",
-            message: "Your personal dog icons aren't shared with other family members"
-        )
-
-        alertController.addAction(HoundAlertController.Action(title: "Camera", style: .default, handler: { [weak self] _ in
-            guard let self else { return }
-            if UIImagePickerController.isSourceTypeAvailable(UIImagePickerController.SourceType.camera) {
-                didSelectDogIconController.sourceType = UIImagePickerController.SourceType.camera
-                didSelectDogIconController.allowsEditing = true
-                didSelectDogIconController.cameraCaptureMode = .photo
-                didSelectDogIconController.cameraDevice = .rear
-                PresentationManager.enqueueViewController(didSelectDogIconController)
-            }
-            else {
-                PresentationManager.enqueueBanner(
-                    title: Constant.Visual.BannerText.noCameraTitle,
-                    subtitle: nil,
-                    style: .danger
-                )
-            }
-        }))
-
-        alertController.addAction(HoundAlertController.Action(title: "Gallery", style: .default, handler: { [weak self] _ in
-            guard let self else { return }
-            didSelectDogIconController.sourceType = UIImagePickerController.SourceType.photoLibrary
-            didSelectDogIconController.allowsEditing = true
-            PresentationManager.enqueueViewController(didSelectDogIconController)
-        }))
-
-        alertController.addAction(HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil))
-        
-        return alertController
-    }()
+    lazy var pickDogIconAlertController = DogIconSourceSelectionAlertController(imagePickerController: didSelectDogIconController)
 
     private let diskStorage: DogIconDiskStorageManaging
     private let legacyStorage: DogIconLegacyStoring
