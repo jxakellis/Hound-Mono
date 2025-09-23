@@ -33,6 +33,8 @@ async function markAllRemindersDeletedForDogUUID(
   dogUUID: string,
   userId: string,
 ): Promise<void> {
+  const activeReminders = await getAllRemindersForDogUUID(databaseConnection, dogUUID, false);
+
   await databaseQuery(
     databaseConnection,
     `UPDATE dogReminders
@@ -41,9 +43,9 @@ async function markAllRemindersDeletedForDogUUID(
     [userId, dogUUID],
   );
 
-  const notDeletedReminders = await getAllRemindersForDogUUID(databaseConnection, dogUUID, false);
-
-  notDeletedReminders.forEach((notDeletedReminder) => cancelAlarmNotificationsForReminder(familyId, notDeletedReminder.reminderUUID));
+  activeReminders.forEach((reminder) => {
+    cancelAlarmNotificationsForReminder(familyId, reminder.reminderUUID);
+  });
 
   await updateDogsLastModified(databaseConnection, userId, [dogUUID]);
 }
