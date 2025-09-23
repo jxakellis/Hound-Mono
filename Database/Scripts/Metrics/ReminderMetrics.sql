@@ -1,4 +1,6 @@
--- Active Reminder Inventory
+/*
+ * ACTIVE REMINDER INVENTORY
+ */
 WITH activeReminders AS (
     SELECT
         dr.reminderUUID,
@@ -28,7 +30,9 @@ ORDER BY
     ar.reminderAction;
 
 
--- Reminder Creation Trend (Last 12 Weeks)
+/*
+ * REMINDER CREATION TREND (LAST 12 WEEKS)
+ */
 WITH timeframeConstants AS (
     SELECT 12 AS weeksToReview
 ),
@@ -55,7 +59,9 @@ ORDER BY
     rr.reminderYearWeek DESC;
 
 
--- Reminder Completion Volume by Action (Last 30 Days)
+/*
+ * REMINDER COMPLETION VOLUME BY ACTION (LAST 30 DAYS)
+ */
 WITH timeframeConstants AS (
     SELECT 30 AS daysToReview
 ),
@@ -97,7 +103,9 @@ ORDER BY
     rl.reminderAction;
 
 
--- Reminder Completion Timeliness (Minutes, Last 30 Days)
+/*
+ * REMINDER COMPLETION TIMELINESS (MINUTES, LAST 30 DAYS)
+ */
 WITH timeframeConstants AS (
     SELECT 30 AS daysToReview
 ),
@@ -134,7 +142,9 @@ ORDER BY
     rcd.reminderAction;
 
 
--- Reminder Recipient Distribution
+/*
+ * REMINDER RECIPIENT DISTRIBUTION
+ */
 WITH activeReminders AS (
     SELECT
         dr.reminderUUID
@@ -166,7 +176,9 @@ ORDER BY
     rc.recipientCount;
 
 
--- Reminder Coverage Per Dog
+/*
+ * REMINDER COVERAGE PER DOG
+ */
 WITH activeDogs AS (
     SELECT
         d.dogUUID
