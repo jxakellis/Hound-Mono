@@ -402,7 +402,6 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         updateFetchingLabel("Fetching Family...")
         getFamilyProgress = FamilyRequest.get(
             errorAlert: .automaticallyAlertForNone,
-            authBehavior: serverSyncAuthFailureBehavior
         ) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
                 if houndError?.code == Constant.Error.APIPermissionResponse.noFamily.error(requestId: -1).code {
@@ -451,7 +450,6 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         getDogsProgress = DogsRequest.get(
             errorAlert: .automaticallyAlertOnlyForFailure,
             dogManager: dogManager,
-            authBehavior: serverSyncAuthFailureBehavior
         ) { fetchedDogManager, responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
