@@ -577,7 +577,7 @@ enum AuthManager: UserDefaultPersistable {
 
     private enum LocalConstant {
         static let reloginAlertTitle = "Sign In Required"
-        static let reloginAlertMessage = "Your session is no longer valid. Please sign in again to continue."
+        static let reloginAlertMessage = "Your session is no longer valid. Please sign in again to continue"
         static let reloginActionTitle = "Sign In"
     }
 

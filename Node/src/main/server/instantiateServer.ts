@@ -53,7 +53,7 @@ async function shutdown(): Promise<void> {
         */
         exec(
           `npx kill-port ${ENV.SERVER_PORT}`,
-          { timeout: 2500 }, // ms
+          { timeout: 1000 }, // ms
           (error) => {
             if (error !== null && error !== undefined) {
               serverLogger.error(`kill-port failed or timed out: ${error.message}`);

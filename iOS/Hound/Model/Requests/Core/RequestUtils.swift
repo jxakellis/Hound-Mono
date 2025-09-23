@@ -244,8 +244,7 @@ enum RequestUtils {
                 return -1
             }()
 
-            let fallbackError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
-            let completeFailure: (HoundError) -> Void = { houndError in
+            let completeFailure: (HoundError, AuthManager.AuthFailureResult?) -> Void = { houndError, authError in
                 logFailure(request: request, envelope: envelope)
                 DispatchQueue.main.async {
                     guard houndError.code != Constant.Error.APIGeneralResponse.appVersionOutdated.error(requestId: -1).code else {
@@ -257,25 +256,39 @@ enum RequestUtils {
                     if errorAlert == .automaticallyAlertForAll || errorAlert == .automaticallyAlertOnlyForFailure {
                         houndError.alert()
                     }
-                    handleNonAuthSideEffects(for: houndError)
+                    
+                    if let authError {
+                        handleAuthSideEffects(
+                            for: authError,
+                            houndError: houndError,
+                            behavior: authBehavior
+                        )
+                    }
+                    handleNonAuthSideEffects(
+                        for: houndError
+                    )
                     completion(ResponseResult(status: .failureResponse, envelope: envelope, houndError: houndError))
                 }
             }
+            
+            let fallbackErr = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
+            let serverErr = codeStr.flatMap({ Constant.Error.error(errorCode: $0, requestId: requestId) })
+            let authErr = AuthManager.AuthFailureResult.from(houndError: serverErr)
+            let err = serverErr ?? fallbackErr
 
             // Attempt to see if this isn't a retry and we are applying auth (so we can retry one more time and apply auth)
             guard !isRetry, case .require = authBehavior else {
-                completeFailure(fallbackError)
+                completeFailure(err, authErr)
                 return
             }
 
-            guard let serverError = codeStr.flatMap({ Constant.Error.error(errorCode: $0, requestId: requestId) }),
-                  let authError = AuthManager.AuthFailureResult.from(houndError: serverError) else {
-                completeFailure(fallbackError)
+            guard let serverErr, let authErr else {
+                completeFailure(err, authErr)
                 return
             }
 
             // Auth handling (only once and only for requests that actually require authentication)
-            switch authError {
+            switch authErr {
             case .tokenExpired, .invalidSession:
                 AuthManager.reauthenticate { authResult in
                     switch authResult {
@@ -296,22 +309,12 @@ enum RequestUtils {
                             OfflineModeManager.shared.checkForSync(behavior: .waitForSyncCompletion)
                         }
                     case .failure:
-                        handleAuthSideEffects(
-                            for: authError,
-                            houndError: serverError,
-                            behavior: authBehavior
-                        )
-                        completeFailure(serverError)
+                        completeFailure(serverErr, authErr)
                     }
                 }
                 return
             case .invalidSignInMethod, .noUser:
-                handleAuthSideEffects(
-                    for: authError,
-                    houndError: serverError,
-                    behavior: authBehavior
-                )
-                completeFailure(serverError)
+                completeFailure(serverErr, authErr)
                 return
             }
         }

@@ -228,7 +228,15 @@ final class ServerLoginIntroductionVC: HoundViewController,
     }
     
     private func finishLogin() {
-        UserRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
+        // don't show the force resign in alert if fails
+        let handler = RequestUtils.RequestAuthFailureCustomHandler(perform: { _, _ in
+            return
+        })
+        
+        UserRequest.get(
+            errorAlert: .automaticallyAlertOnlyForFailure,
+            authBehavior: .require(customFailureHandler: handler)
+        ) { responseStatus, houndError in
             PresentationManager.endFetchingInformationIndicator {
                 guard responseStatus == .successResponse else {
                     (houndError ?? Constant.Error.APIGeneralResponse.Failure.getFailureResponse.error(requestId: -1)).alert()

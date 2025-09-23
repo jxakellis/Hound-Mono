@@ -6,9 +6,12 @@ import { databaseQuery } from '../../../../database/databaseQuery.js';
 import { type DogsRow, dogsColumns } from '../../../../types/rows/DogsRow.js';
 import { type DogRemindersRow, dogRemindersColumns } from '../../../../types/rows/DogRemindersRow.js';
 import { HoundError } from '../../../../config/errors.js';
+import { scheduleLogger } from '../../../../../main/logging/loggers.js';
 
 async function restoreAlarmNotificationsForAllFamilies(): Promise<void> {
   try {
+    scheduleLogger.debug('restoreAlarmNotificationsForAllFamilies');
+
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
     let alarmNotificationInformationResult: (DogsRow & DogRemindersRow)[];
     try {
