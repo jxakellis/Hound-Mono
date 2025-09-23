@@ -51,12 +51,12 @@ private final class NotificationAuthorizationStorageStub: NotificationAuthorizat
 private final class NotificationUserUpdaterStub: NotificationUserUpdating {
     struct Call {
         let body: JSONRequestBody
-        let completionHandler: (ResponseStatusType, HoundError?) -> Void
+        let completionHandler: (RequestUtils.ResponseStatusType, HoundError?) -> Void
     }
     
     private(set) var calls: [Call] = []
     
-    func update(body: JSONRequestBody, completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void) {
+    func update(body: JSONRequestBody, completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         calls.append(Call(body: body, completionHandler: completionHandler))
     }
 }

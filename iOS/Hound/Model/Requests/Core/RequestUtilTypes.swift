@@ -97,11 +97,11 @@ extension RequestUtils {
     }
 
     struct ResponseResult<T: Decodable> {
-        let status: ResponseStatusType
+        let status: RequestUtils.ResponseStatusType
         let envelope: ResponseBodyEnvelope<T>?
         let houndError: HoundError?
         
-        init(status: ResponseStatusType, envelope: ResponseBodyEnvelope<T>?, houndError: HoundError?) {
+        init(status: RequestUtils.ResponseStatusType, envelope: ResponseBodyEnvelope<T>?, houndError: HoundError?) {
             self.status = status
             
             var adjustedEnvelope = envelope

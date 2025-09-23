@@ -12,17 +12,17 @@ enum LatestAppVersionRequest {
     static var baseURL: URL { RequestUtils.baseURL.appendingPathComponent("/latestVersion") }
 
     @discardableResult static func get(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         RequestUtils.genericGetRequest(
-            errorAlert: errorAlert,
-            sourceFunction: sourceFunction,
             url: baseURL,
             body: [:],
-            requiresAuth: false
-        ) { (result: ResponseResult<JSONResponseData>) in
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            authBehavior: .ignore
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             guard result.status != .failureResponse else {
                 completionHandler(result.status, result.houndError)
                 return

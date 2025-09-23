@@ -8,8 +8,6 @@
 
 import UIKit
 
-// TODO update text that this is only for alarms
-
 final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
     // MARK: - Elements
 

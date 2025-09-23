@@ -34,22 +34,23 @@ enum DogContactRequest {
     }
     
     @discardableResult static func get(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         contact: DogContact,
         completionHandler: @escaping (
             DogContact?,
-            ResponseStatusType,
+            RequestUtils.ResponseStatusType,
             HoundError?
         ) -> Void
     ) -> Progress? {
         return RequestUtils.genericGetRequest(
+            url: baseURL,
+            body: contact.createBody(dogUUID: dogUUID),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
-            body: contact.createBody(dogUUID: dogUUID)
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
             }
@@ -102,13 +103,13 @@ enum DogContactRequest {
     }
     
     private static func createBatch(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogContacts contactsToCreate: [DogContact],
         completionHandler: @escaping (
             [DogContact],
-            ResponseStatusType,
+            RequestUtils.ResponseStatusType,
             HoundError?
         ) -> Void
     ) -> Progress? {
@@ -118,11 +119,12 @@ enum DogContactRequest {
         }
         
         return RequestUtils.genericPostRequest(
+            url: baseURL,
+            body: createBody(dogUUID: dogUUID, dogContacts: contactsToCreate),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
-            body: createBody(dogUUID: dogUUID, dogContacts: contactsToCreate)
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             for contact in contactsToCreate {
                 contact.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
@@ -199,13 +201,13 @@ enum DogContactRequest {
     }
 
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogContacts contactsToCreate: [DogContact],
         completionHandler: @escaping (
             [DogContact],
-            ResponseStatusType,
+            RequestUtils.ResponseStatusType,
             HoundError?
         ) -> Void
     ) -> Progress? {
@@ -231,13 +233,13 @@ enum DogContactRequest {
     }
     
     private static func updateBatch(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogContacts contactsToUpdate: [DogContact],
         completionHandler: @escaping (
             [DogContact],
-            ResponseStatusType,
+            RequestUtils.ResponseStatusType,
             HoundError?
         ) -> Void
     ) -> Progress? {
@@ -247,11 +249,12 @@ enum DogContactRequest {
         }
         
         return RequestUtils.genericPutRequest(
+            url: baseURL,
+            body: createBody(dogUUID: dogUUID, dogContacts: contactsToUpdate),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
-            body: createBody(dogUUID: dogUUID, dogContacts: contactsToUpdate)
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             for contact in contactsToUpdate {
                 contact.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
@@ -328,13 +331,13 @@ enum DogContactRequest {
     }
 
     @discardableResult static func update(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogContacts contactsToUpdate: [DogContact],
         completionHandler: @escaping (
             [DogContact],
-            ResponseStatusType,
+            RequestUtils.ResponseStatusType,
             HoundError?
         ) -> Void
     ) -> Progress? {
@@ -360,12 +363,12 @@ enum DogContactRequest {
     }
     
     private static func deleteBatch(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         contactUUIDs: [UUID],
         completionHandler: @escaping (
-            ResponseStatusType,
+            RequestUtils.ResponseStatusType,
             HoundError?
         ) -> Void
     ) -> Progress? {
@@ -375,11 +378,12 @@ enum DogContactRequest {
         }
         
         return RequestUtils.genericDeleteRequest(
+            url: baseURL,
+            body: createBody(dogUUID: dogUUID, contactUUIDs: contactUUIDs),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
-            body: createBody(dogUUID: dogUUID, contactUUIDs: contactUUIDs)
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 for uuid in contactUUIDs {
                     OfflineModeManager.shared.addDeletedObjectToQueue(
@@ -398,12 +402,12 @@ enum DogContactRequest {
     }
 
     @discardableResult static func delete(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         contactUUIDs: [UUID],
         completionHandler: @escaping (
-            ResponseStatusType,
+            RequestUtils.ResponseStatusType,
             HoundError?
         ) -> Void
     ) -> Progress? {

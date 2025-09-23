@@ -16,7 +16,7 @@ enum RequestBatcher {
 
     struct FailurePolicy {
         struct Context {
-            let latestStatus: ResponseStatusType
+            let latestStatus: RequestUtils.ResponseStatusType
             let sequentialFailureCount: Int
             let completedBatchCount: Int
             let totalBatchCount: Int
@@ -49,8 +49,8 @@ enum RequestBatcher {
     @discardableResult static func process<T>(
         items: [T],
         limit: Int,
-        send: @escaping ([T], @escaping ([T], ResponseStatusType, HoundError?) -> Void) -> Progress?,
-        completion: @escaping ([T], ResponseStatusType, HoundError?) -> Void,
+        send: @escaping ([T], @escaping ([T], RequestUtils.ResponseStatusType, HoundError?) -> Void) -> Progress?,
+        completion: @escaping ([T], RequestUtils.ResponseStatusType, HoundError?) -> Void,
         failurePolicy: FailurePolicy? = nil,
         onPartialFailure: (([PartialFailureContext<T>]) -> Void)? = nil
     ) -> Progress? {
@@ -89,7 +89,7 @@ enum RequestBatcher {
         }
 
         var aggregated: [T] = []
-        var aggregatedStatus: ResponseStatusType = .successResponse
+        var aggregatedStatus: RequestUtils.ResponseStatusType = .successResponse
         var aggregatedError: HoundError?
         var failureContexts: [PartialFailureContext<T>] = []
         var sequentialFailureCount = 0
@@ -112,7 +112,7 @@ enum RequestBatcher {
             completion(aggregated, aggregatedStatus, aggregatedError)
         }
 
-        func continueProcessing(after index: Int, status: ResponseStatusType) {
+        func continueProcessing(after index: Int, status: RequestUtils.ResponseStatusType) {
             if status == .failureResponse {
                 sequentialFailureCount += 1
             }
@@ -189,8 +189,8 @@ enum RequestBatcher {
     @discardableResult static func processStatuses<T>(
         items: [T],
         limit: Int,
-        send: @escaping ([T], @escaping (ResponseStatusType, HoundError?) -> Void) -> Progress?,
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void,
+        send: @escaping ([T], @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) -> Progress?,
+        completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void,
         failurePolicy: FailurePolicy? = nil,
         onPartialFailure: (([PartialFailureContext<T>]) -> Void)? = nil
     ) -> Progress? {
@@ -228,7 +228,7 @@ enum RequestBatcher {
             progressLock.unlock()
         }
 
-        var aggregatedStatus: ResponseStatusType = .successResponse
+        var aggregatedStatus: RequestUtils.ResponseStatusType = .successResponse
         var aggregatedError: HoundError?
         var failureContexts: [PartialFailureContext<T>] = []
         var sequentialFailureCount = 0
@@ -251,7 +251,7 @@ enum RequestBatcher {
             completion(aggregatedStatus, aggregatedError)
         }
 
-        func continueProcessing(after index: Int, status: ResponseStatusType) {
+        func continueProcessing(after index: Int, status: RequestUtils.ResponseStatusType) {
             if status == .failureResponse {
                 sequentialFailureCount += 1
             }

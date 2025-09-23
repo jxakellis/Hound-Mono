@@ -12,16 +12,17 @@ enum TransactionsRequest {
     static var baseURLWithoutParams: URL { FamilyRequest.baseURL.appendingPathComponent("/transactions") }
 
     @discardableResult static func get(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         RequestUtils.genericGetRequest(
+            url: baseURLWithoutParams,
+            body: [:],
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURLWithoutParams,
-            body: [:]
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             let status = result.status
             let houndError = result.houndError
             let completeOnMain: () -> Void = {
@@ -57,9 +58,9 @@ enum TransactionsRequest {
     }
 
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         // Get the receipt if it's available. If the receipt isn't available, we sent through an invalid base64EncodedString, then the server will return us an error
         let base64EncodedReceiptString: String? = {
@@ -79,11 +80,12 @@ enum TransactionsRequest {
         let body: JSONRequestBody = [Constant.Key.appStoreReceiptURL.rawValue: .string(base64EncodedReceiptString)]
 
         return RequestUtils.genericPostRequest(
+            url: baseURLWithoutParams,
+            body: body,
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURLWithoutParams,
-            body: body
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             let status = result.status
             let houndError = result.houndError
             let completeOnMain: () -> Void = {

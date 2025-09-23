@@ -37,86 +37,86 @@ extension OfflineModeManagerDependencies {
 // MARK: - Networking
 
 protocol OfflineModeNetworking {
-    func getUser(completion: @escaping (ResponseStatusType, HoundError?) -> Void)
-    func updateUser(body: JSONRequestBody, completion: @escaping (ResponseStatusType, HoundError?) -> Void)
-    func getFamily(completion: @escaping (ResponseStatusType, HoundError?) -> Void)
+    func getUser(completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void)
+    func updateUser(body: JSONRequestBody, completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void)
+    func getFamily(completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void)
     func getDogManager(
         dogManager: DogManager,
-        completion: @escaping (DogManager?, ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (DogManager?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
-    func deleteDog(dogUUID: UUID, completion: @escaping (ResponseStatusType, HoundError?) -> Void)
+    func deleteDog(dogUUID: UUID, completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void)
     func deleteReminders(
         dogUUID: UUID,
         reminderUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
     func deleteLogs(
         dogUUID: UUID,
         logUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
     func deleteTriggers(
         dogUUID: UUID,
         triggerUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
     func deleteContacts(
         dogUUID: UUID,
         contactUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
     func createDog(
         dog: Dog,
-        completion: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (Dog?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
     func updateDog(
         dog: Dog,
-        completion: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (Dog?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
     func createReminders(
         dogUUID: UUID,
         reminders: [Reminder],
-        completion: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
     func updateReminders(
         dogUUID: UUID,
         reminders: [Reminder],
-        completion: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
     func createLogs(
         dogUUID: UUID,
         logs: [Log],
-        completion: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
     func updateLogs(
         dogUUID: UUID,
         logs: [Log],
-        completion: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
     func createTriggers(
         dogUUID: UUID,
         triggers: [Trigger],
-        completion: @escaping ([Trigger], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Trigger], RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
     func updateTriggers(
         dogUUID: UUID,
         triggers: [Trigger],
-        completion: @escaping ([Trigger], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Trigger], RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
     func createContacts(
         dogUUID: UUID,
         contacts: [DogContact],
-        completion: @escaping ([DogContact], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([DogContact], RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
     func updateContacts(
         dogUUID: UUID,
         contacts: [DogContact],
-        completion: @escaping ([DogContact], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([DogContact], RequestUtils.ResponseStatusType, HoundError?) -> Void
     )
 }
 
 struct OfflineModeNetworkingLive: OfflineModeNetworking {
-    func getUser(completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
+    func getUser(completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         UserRequest.get(
             errorAlert: .automaticallyAlertForNone,
             sourceFunction: .offlineModeManager
@@ -125,7 +125,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         }
     }
     
-    func updateUser(body: JSONRequestBody, completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
+    func updateUser(body: JSONRequestBody, completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         UserRequest.update(
             errorAlert: .automaticallyAlertForNone,
             sourceFunction: .offlineModeManager,
@@ -135,7 +135,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         }
     }
     
-    func getFamily(completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
+    func getFamily(completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         FamilyRequest.get(
             errorAlert: .automaticallyAlertForNone,
             sourceFunction: .offlineModeManager
@@ -146,7 +146,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     
     func getDogManager(
         dogManager: DogManager,
-        completion: @escaping (DogManager?, ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (DogManager?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         DogsRequest.get(
             errorAlert: .automaticallyAlertForNone,
@@ -157,7 +157,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
         }
     }
     
-    func deleteDog(dogUUID: UUID, completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
+    func deleteDog(dogUUID: UUID, completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         DogsRequest.delete(
             errorAlert: .automaticallyAlertForNone,
             sourceFunction: .offlineModeManager,
@@ -170,7 +170,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     func deleteReminders(
         dogUUID: UUID,
         reminderUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         RemindersRequest.delete(
             errorAlert: .automaticallyAlertForNone,
@@ -185,7 +185,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     func deleteLogs(
         dogUUID: UUID,
         logUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         LogsRequest.delete(
             errorAlert: .automaticallyAlertForNone,
@@ -200,7 +200,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     func deleteTriggers(
         dogUUID: UUID,
         triggerUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         TriggersRequest.delete(
             errorAlert: .automaticallyAlertForNone,
@@ -215,7 +215,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     func deleteContacts(
         dogUUID: UUID,
         contactUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         DogContactRequest.delete(
             errorAlert: .automaticallyAlertForNone,
@@ -229,7 +229,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     
     func createDog(
         dog: Dog,
-        completion: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (Dog?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         DogsRequest.create(
             errorAlert: .automaticallyAlertForNone,
@@ -242,7 +242,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     
     func updateDog(
         dog: Dog,
-        completion: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (Dog?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         DogsRequest.update(
             errorAlert: .automaticallyAlertForNone,
@@ -256,7 +256,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     func createReminders(
         dogUUID: UUID,
         reminders: [Reminder],
-        completion: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         RemindersRequest.create(
             errorAlert: .automaticallyAlertForNone,
@@ -271,7 +271,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     func updateReminders(
         dogUUID: UUID,
         reminders: [Reminder],
-        completion: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         RemindersRequest.update(
             errorAlert: .automaticallyAlertForNone,
@@ -286,7 +286,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     func createLogs(
         dogUUID: UUID,
         logs: [Log],
-        completion: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         LogsRequest.create(
             errorAlert: .automaticallyAlertForNone,
@@ -301,7 +301,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     func updateLogs(
         dogUUID: UUID,
         logs: [Log],
-        completion: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         LogsRequest.update(
             errorAlert: .automaticallyAlertForNone,
@@ -316,7 +316,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     func createTriggers(
         dogUUID: UUID,
         triggers: [Trigger],
-        completion: @escaping ([Trigger], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Trigger], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         TriggersRequest.create(
             errorAlert: .automaticallyAlertForNone,
@@ -331,7 +331,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     func updateTriggers(
         dogUUID: UUID,
         triggers: [Trigger],
-        completion: @escaping ([Trigger], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Trigger], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         TriggersRequest.update(
             errorAlert: .automaticallyAlertForNone,
@@ -346,7 +346,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     func createContacts(
         dogUUID: UUID,
         contacts: [DogContact],
-        completion: @escaping ([DogContact], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([DogContact], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         DogContactRequest.create(
             errorAlert: .automaticallyAlertForNone,
@@ -361,7 +361,7 @@ struct OfflineModeNetworkingLive: OfflineModeNetworking {
     func updateContacts(
         dogUUID: UUID,
         contacts: [DogContact],
-        completion: @escaping ([DogContact], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([DogContact], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         DogContactRequest.update(
             errorAlert: .automaticallyAlertForNone,

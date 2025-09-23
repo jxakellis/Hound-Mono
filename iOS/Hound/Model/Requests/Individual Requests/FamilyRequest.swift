@@ -12,18 +12,17 @@ enum FamilyRequest {
     static var baseURL: URL { UserRequest.baseURL.appendingPathComponent("/family") }
 
     @discardableResult static func get(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
-        authFailureBehavior: AuthFailureHandlingBehavior = .automatic,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RequestUtils.genericGetRequest(
-            errorAlert: errorAlert,
-            sourceFunction: sourceFunction,
             url: baseURL,
             body: [:],
-            authFailureBehavior: authFailureBehavior
-        ) { (result: ResponseResult<JSONResponseData>) in
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .familyRequestGet)
             }
@@ -47,16 +46,17 @@ enum FamilyRequest {
     }
 
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         RequestUtils.genericPostRequest(
+            url: baseURL,
+            body: [:],
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
-            body: [:]
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .successResponse {
                 PersistenceManager.clearStorageToRejoinFamily()
             }
@@ -65,19 +65,20 @@ enum FamilyRequest {
     }
 
     @discardableResult static func update(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         body: JSONRequestBody,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let attemptingToJoinFamily = body[Constant.Key.familyCode.rawValue] != nil
 
         return RequestUtils.genericPutRequest(
+            url: baseURL,
+            body: body,
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
-            body: body
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .successResponse {
                 if attemptingToJoinFamily {
                     // User successfully joined a new family
@@ -90,17 +91,18 @@ enum FamilyRequest {
     }
 
     @discardableResult static func delete(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         body: JSONRequestBody = [:],
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         RequestUtils.genericDeleteRequest(
+            url: baseURL,
+            body: body,
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
-            body: body
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .successResponse {
                 PersistenceManager.clearStorageToRejoinFamily()
             }

@@ -12,18 +12,18 @@ enum UserRequest {
     static var baseURL: URL { RequestUtils.baseURL.appendingPathComponent("/user") }
 
     @discardableResult static func get(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
-        authFailureBehavior: AuthFailureHandlingBehavior = .automatic,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         RequestUtils.genericGetRequest(
-            errorAlert: errorAlert,
-            sourceFunction: sourceFunction,
             url: baseURL,
             body: [:],
-            authFailureBehavior: authFailureBehavior
-        ) { (result: ResponseResult<JSONResponseData>) in
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            authBehavior: authBehavior
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .userRequestGet)
             }
@@ -48,22 +48,20 @@ enum UserRequest {
     }
 
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
-        authFailureBehavior: AuthFailureHandlingBehavior = .automatic,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         additionalBody: JSONRequestBody? = nil,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body = UserConfiguration.createBody(addingOntoBody: UserInformation.createBody(addingOntoBody: additionalBody))
 
         return RequestUtils.genericPostRequest(
-            errorAlert: errorAlert,
-            sourceFunction: sourceFunction,
             url: baseURL,
             body: body,
-            requiresAuth: false,
-            authFailureBehavior: authFailureBehavior
-        ) { (result: ResponseResult<JSONResponseData>) in
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            authBehavior: .ignore
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope, let id = data.toJSONResponseBody[Constant.Key.id.rawValue].decodeAsString() {
                     UserInformation.userId = id
@@ -78,19 +76,19 @@ enum UserRequest {
     }
 
     @discardableResult static func update(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         body: JSONRequestBody,
-        authFailureBehavior: AuthFailureHandlingBehavior = .automatic,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         RequestUtils.genericPutRequest(
-            errorAlert: errorAlert,
-            sourceFunction: sourceFunction,
             url: baseURL,
             body: body,
-            authFailureBehavior: authFailureBehavior
-        ) { (result: ResponseResult<JSONResponseData>) in
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            authBehavior: authBehavior
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .userRequestUpdate)
             }
@@ -105,19 +103,19 @@ enum UserRequest {
     }
 
     @discardableResult static func delete(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         body: JSONRequestBody = [:],
-        authFailureBehavior: AuthFailureHandlingBehavior = .automatic,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         RequestUtils.genericDeleteRequest(
-            errorAlert: errorAlert,
-            sourceFunction: sourceFunction,
             url: baseURL,
             body: body,
-            authFailureBehavior: authFailureBehavior
-        ) { (result: ResponseResult<JSONResponseData>) in
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            authBehavior: authBehavior
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .successResponse {
                 PersistenceManager.clearStorageToReloginToAccount()
             }

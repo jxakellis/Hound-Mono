@@ -131,7 +131,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         view.isUserInteractionEnabled = false
         saveButton.isLoading = true
 
-        let completion: ([DogContact], ResponseStatusType, HoundError?) -> Void = { [weak self] contacts, status, _ in
+        let completion: ([DogContact], RequestUtils.ResponseStatusType, HoundError?) -> Void = { [weak self] contacts, status, _ in
             guard let self, let createdOrUpdated = contacts.first else { return }
             self.view.isUserInteractionEnabled = true
             self.saveButton.isLoading = false

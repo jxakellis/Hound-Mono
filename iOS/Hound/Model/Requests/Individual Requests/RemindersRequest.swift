@@ -35,18 +35,19 @@ enum RemindersRequest {
     }
 
     @discardableResult static func get(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         reminder: Reminder,
-        completionHandler: @escaping (Reminder?, ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping (Reminder?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RequestUtils.genericGetRequest(
+            url: baseURL,
+            body: reminder.createBody(dogUUID: dogUUID),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
-            body: reminder.createBody(dogUUID: dogUUID)
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
             }
@@ -96,11 +97,11 @@ enum RemindersRequest {
     }
 
     private static func createBatch(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogReminders remindersToCreate: [Reminder],
-        completionHandler: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard remindersToCreate.count >= 1 else {
             completionHandler([], .successResponse, nil)
@@ -108,11 +109,12 @@ enum RemindersRequest {
         }
 
         return RequestUtils.genericPostRequest(
+            url: baseURL,
+            body: createBody(dogUUID: dogUUID, dogReminders: remindersToCreate),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
-            body: createBody(dogUUID: dogUUID, dogReminders: remindersToCreate)
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             for reminderToCreate in remindersToCreate {
                 reminderToCreate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
@@ -186,11 +188,11 @@ enum RemindersRequest {
     }
 
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogReminders remindersToCreate: [Reminder],
-        completionHandler: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard remindersToCreate.count >= 1 else {
             completionHandler([], .successResponse, nil)
@@ -214,11 +216,11 @@ enum RemindersRequest {
     }
 
     private static func updateBatch(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogReminders remindersToUpdate: [Reminder],
-        completionHandler: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard remindersToUpdate.count >= 1 else {
             completionHandler([], .successResponse, nil)
@@ -226,11 +228,12 @@ enum RemindersRequest {
         }
 
         return RequestUtils.genericPutRequest(
+            url: baseURL,
+            body: createBody(dogUUID: dogUUID, dogReminders: remindersToUpdate),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
-            body: createBody(dogUUID: dogUUID, dogReminders: remindersToUpdate)
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             for reminderToUpdate in remindersToUpdate {
                 reminderToUpdate.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: result.status == .noResponse ? Date() : nil)
             }
@@ -304,11 +307,11 @@ enum RemindersRequest {
     }
 
     @discardableResult static func update(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         dogReminders remindersToUpdate: [Reminder],
-        completionHandler: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard remindersToUpdate.count >= 1 else {
             completionHandler([], .successResponse, nil)
@@ -332,11 +335,11 @@ enum RemindersRequest {
     }
 
     private static func deleteBatch(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         reminderUUIDs: [UUID],
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard reminderUUIDs.count >= 1 else {
             completionHandler(.successResponse, nil)
@@ -344,11 +347,12 @@ enum RemindersRequest {
         }
 
         return RequestUtils.genericDeleteRequest(
+            url: baseURL,
+            body: createBody(dogUUID: dogUUID, reminderUUIDs: reminderUUIDs),
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
-            body: createBody(dogUUID: dogUUID, reminderUUIDs: reminderUUIDs)
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 for reminderUUID in reminderUUIDs {
                     OfflineModeManager.shared.addDeletedObjectToQueue(
@@ -367,11 +371,11 @@ enum RemindersRequest {
     }
 
     @discardableResult static func delete(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         dogUUID: UUID,
         reminderUUIDs: [UUID],
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard reminderUUIDs.count >= 1 else {
             completionHandler(.successResponse, nil)

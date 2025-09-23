@@ -53,13 +53,13 @@ protocol ReminderRequestPerforming {
     @discardableResult func fetchReminder(
         dogUUID: UUID,
         reminder: Reminder,
-        completionHandler: @escaping (Reminder?, ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping (Reminder?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress?
 
     @discardableResult func updateReminders(
         dogUUID: UUID,
         reminders: [Reminder],
-        completionHandler: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress?
 }
 
@@ -67,7 +67,7 @@ struct ReminderRequestPerformer: ReminderRequestPerforming {
     @discardableResult func fetchReminder(
         dogUUID: UUID,
         reminder: Reminder,
-        completionHandler: @escaping (Reminder?, ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping (Reminder?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RemindersRequest.get(
             errorAlert: .automaticallyAlertForNone,
@@ -80,7 +80,7 @@ struct ReminderRequestPerformer: ReminderRequestPerforming {
     @discardableResult func updateReminders(
         dogUUID: UUID,
         reminders: [Reminder],
-        completionHandler: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RemindersRequest.update(
             errorAlert: .automaticallyAlertForNone,

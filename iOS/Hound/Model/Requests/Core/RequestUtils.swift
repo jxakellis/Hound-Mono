@@ -29,10 +29,10 @@ enum RequestUtils {
     static func genericGetRequest<T: Decodable>(
         url: URL,
         body: JSONRequestBody,
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType,
         authBehavior: RequestAuthType,
-        completion: @escaping (ResponseResult<T>) -> Void
+        completion: @escaping (RequestUtils.ResponseResult<T>) -> Void
     ) -> Progress? {
         var req = URLRequest(url: url)
         req.httpMethod = "PATCH"
@@ -51,10 +51,10 @@ enum RequestUtils {
     static func genericPostRequest<T: Decodable>(
         url: URL,
         body: JSONRequestBody,
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType,
         authBehavior: RequestAuthType,
-        completion: @escaping (ResponseResult<T>) -> Void
+        completion: @escaping (RequestUtils.ResponseResult<T>) -> Void
     ) -> Progress? {
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
@@ -73,10 +73,10 @@ enum RequestUtils {
     static func genericPutRequest<T: Decodable>(
         url: URL,
         body: JSONRequestBody,
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType,
         authBehavior: RequestAuthType,
-        completion: @escaping (ResponseResult<T>) -> Void
+        completion: @escaping (RequestUtils.ResponseResult<T>) -> Void
     ) -> Progress? {
         var req = URLRequest(url: url)
         req.httpMethod = "PUT"
@@ -95,10 +95,10 @@ enum RequestUtils {
     static func genericDeleteRequest<T: Decodable>(
         url: URL,
         body: JSONRequestBody,
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType,
         authBehavior: RequestAuthType,
-        completion: @escaping (ResponseResult<T>) -> Void
+        completion: @escaping (RequestUtils.ResponseResult<T>) -> Void
     ) -> Progress? {
         var req = URLRequest(url: url)
         req.httpMethod = "DELETE"
@@ -116,11 +116,11 @@ enum RequestUtils {
     
     private static func genericRequest<T: Decodable>(
         request originalRequest: URLRequest,
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType,
         authBehavior: RequestAuthType,
         isRetry: Bool,
-        completion: @escaping (ResponseResult<T>) -> Void
+        completion: @escaping (RequestUtils.ResponseResult<T>) -> Void
     ) -> Progress? {
         // If NetworkConnectivityManager has determined that there is no internet connection, return noResponse and invoke OfflineModeManager to start attempting to re-sync data once a connection is restored
         guard ConnectivityManager.shared.connectivityStatus == .notDetermined || ConnectivityManager.shared.connectivityStatus == .connected else {
@@ -213,11 +213,11 @@ enum RequestUtils {
         data: Data?,
         resp: HTTPURLResponse?,
         error: Error?,
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType,
         authBehavior: RequestAuthType,
         isRetry: Bool,
-        completion: @escaping (ResponseResult<T>) -> Void
+        completion: @escaping (RequestUtils.ResponseResult<T>) -> Void
     ) {
         guard error == nil, let resp, let data else {
             let houndError = defaultNoResponseError(forHTTPMethod: request.httpMethod)

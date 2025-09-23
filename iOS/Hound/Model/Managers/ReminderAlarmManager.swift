@@ -20,9 +20,9 @@ protocol ReminderAlarmApplicationProviding {
 extension UIApplication: ReminderAlarmApplicationProviding {}
 
 protocol ReminderAlarmRequestPerforming {
-    typealias FetchCompletion = (Reminder?, ResponseStatusType, HoundError?) -> Void
-    typealias UpdateCompletion = ([Reminder], ResponseStatusType, HoundError?) -> Void
-    typealias DeleteCompletion = (ResponseStatusType, HoundError?) -> Void
+    typealias FetchCompletion = (Reminder?, RequestUtils.ResponseStatusType, HoundError?) -> Void
+    typealias UpdateCompletion = ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
+    typealias DeleteCompletion = (RequestUtils.ResponseStatusType, HoundError?) -> Void
     
     @discardableResult func fetchReminder(
         dogUUID: UUID,

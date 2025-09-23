@@ -307,7 +307,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
 
     // MARK: Helpers
 
-    func shouldContinueSync(after status: ResponseStatusType) -> Bool {
+    func shouldContinueSync(after status: RequestUtils.ResponseStatusType) -> Bool {
         guard status != .noResponse else {
             noResponseForSync()
             return false

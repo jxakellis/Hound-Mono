@@ -61,8 +61,8 @@ private final class ReminderAlarmManagerStub: ReminderAlarmManaging {
 }
 
 private final class ReminderRequestPerformerStub: ReminderRequestPerforming {
-    typealias FetchCompletion = (Reminder?, ResponseStatusType, HoundError?) -> Void
-    typealias UpdateCompletion = ([Reminder], ResponseStatusType, HoundError?) -> Void
+    typealias FetchCompletion = (Reminder?, RequestUtils.ResponseStatusType, HoundError?) -> Void
+    typealias UpdateCompletion = ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     
     struct FetchCall {
         let dogUUID: UUID

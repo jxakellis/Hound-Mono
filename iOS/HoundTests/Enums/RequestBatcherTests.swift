@@ -36,7 +36,7 @@ final class RequestBatcherTests: XCTestCase {
         var sendCalled = false
         var partialCalled = false
         var completionResults: [Int]?
-        var completionStatus: ResponseStatusType?
+        var completionStatus: RequestUtils.ResponseStatusType?
         var completionError: HoundError?
         
         let completionExpectation = expectation(description: "completion")
@@ -77,7 +77,7 @@ final class RequestBatcherTests: XCTestCase {
         var sendCount = 0
         var partialCalled = false
         var completionResults: [Int]?
-        var completionStatus: ResponseStatusType?
+        var completionStatus: RequestUtils.ResponseStatusType?
         var completionError: HoundError?
         
         let completionExpectation = expectation(description: "completion")
@@ -126,7 +126,7 @@ final class RequestBatcherTests: XCTestCase {
         var callbackOrder: [String] = []
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]?
         var completionResults: [Int]?
-        var completionStatus: ResponseStatusType?
+        var completionStatus: RequestUtils.ResponseStatusType?
         var completionError: HoundError?
         
         let partialExpectation = expectation(description: "partial failure")
@@ -176,10 +176,10 @@ final class RequestBatcherTests: XCTestCase {
         let secondError = makeError(name: "Second Failure")
         
         var batches: [[Int]] = []
-        var pendingCompletions: [([Int], ResponseStatusType, HoundError?) -> Void] = []
+        var pendingCompletions: [([Int], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
         var callbackOrder: [String] = []
         var aggregatedResults: [Int]?
-        var aggregatedStatus: ResponseStatusType?
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
         
@@ -248,9 +248,9 @@ final class RequestBatcherTests: XCTestCase {
         let limit = 2
         
         var batches: [[Int]] = []
-        var pendingCompletions: [([Int], ResponseStatusType, HoundError?) -> Void] = []
+        var pendingCompletions: [([Int], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
         var aggregatedResults: [Int]?
-        var aggregatedStatus: ResponseStatusType?
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         
         let completionExpectation = expectation(description: "completion")
@@ -307,9 +307,9 @@ final class RequestBatcherTests: XCTestCase {
         let laterError = makeError(name: "Later Failure")
         
         var batches: [[Int]] = []
-        var pendingCompletions: [([Int], ResponseStatusType, HoundError?) -> Void] = []
+        var pendingCompletions: [([Int], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
         var aggregatedResults: [Int]?
-        var aggregatedStatus: ResponseStatusType?
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
         
@@ -369,10 +369,10 @@ final class RequestBatcherTests: XCTestCase {
         let limit = 2
 
         var batches: [[Int]] = []
-        var pendingCompletions: [([Int], ResponseStatusType, HoundError?) -> Void] = []
+        var pendingCompletions: [([Int], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
         var callbackOrder: [String] = []
         var aggregatedResults: [Int]?
-        var aggregatedStatus: ResponseStatusType?
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
         
@@ -437,10 +437,10 @@ final class RequestBatcherTests: XCTestCase {
         let secondError = makeError(name: "Second Failure")
 
         var batches: [[Int]] = []
-        var pendingCompletions: [([Int], ResponseStatusType, HoundError?) -> Void] = []
+        var pendingCompletions: [([Int], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
         var callbackOrder: [String] = []
         var aggregatedResults: [Int]?
-        var aggregatedStatus: ResponseStatusType?
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
 
@@ -505,10 +505,10 @@ final class RequestBatcherTests: XCTestCase {
         let thirdError = makeError(name: "Third Failure")
 
         var batches: [[Int]] = []
-        var pendingCompletions: [([Int], ResponseStatusType, HoundError?) -> Void] = []
+        var pendingCompletions: [([Int], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
         var callbackOrder: [String] = []
         var aggregatedResults: [Int]?
-        var aggregatedStatus: ResponseStatusType?
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
 
@@ -585,10 +585,10 @@ final class RequestBatcherTests: XCTestCase {
         let fourthError = makeError(name: "Fourth Failure")
 
         var batches: [[Int]] = []
-        var pendingCompletions: [([Int], ResponseStatusType, HoundError?) -> Void] = []
+        var pendingCompletions: [([Int], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
         var callbackOrder: [String] = []
         var aggregatedResults: [Int]?
-        var aggregatedStatus: ResponseStatusType?
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
 
@@ -664,10 +664,10 @@ final class RequestBatcherTests: XCTestCase {
         let failureError = makeError(name: "Failure")
 
         var batches: [[Int]] = []
-        var pendingCompletions: [([Int], ResponseStatusType, HoundError?) -> Void] = []
+        var pendingCompletions: [([Int], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
         var callbackOrder: [String] = []
         var aggregatedResults: [Int]?
-        var aggregatedStatus: ResponseStatusType?
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
 
@@ -729,10 +729,10 @@ final class RequestBatcherTests: XCTestCase {
             let noResponseError = makeError(name: "No Response")
 
             var batches: [[Int]] = []
-            var pendingCompletions: [([Int], ResponseStatusType, HoundError?) -> Void] = []
+            var pendingCompletions: [([Int], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
             var callbackOrder: [String] = []
             var aggregatedResults: [Int]?
-            var aggregatedStatus: ResponseStatusType?
+            var aggregatedStatus: RequestUtils.ResponseStatusType?
             var aggregatedError: HoundError?
             var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
 
@@ -811,9 +811,9 @@ final class RequestBatcherTests: XCTestCase {
         let noResponseError = makeError(name: "No Response")
         
         var batches: [[Int]] = []
-        var pendingCompletions: [([Int], ResponseStatusType, HoundError?) -> Void] = []
+        var pendingCompletions: [([Int], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
         var aggregatedResults: [Int]?
-        var aggregatedStatus: ResponseStatusType?
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         
         let completionExpectation = expectation(description: "completion")
@@ -871,9 +871,9 @@ final class RequestBatcherTests: XCTestCase {
         let failureError = makeError(name: "Failure")
         
         var batches: [[Int]] = []
-        var pendingCompletions: [([Int], ResponseStatusType, HoundError?) -> Void] = []
+        var pendingCompletions: [([Int], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
         var aggregatedResults: [Int]?
-        var aggregatedStatus: ResponseStatusType?
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
         var partialCallCount = 0
@@ -944,7 +944,7 @@ final class RequestBatcherTests: XCTestCase {
         
         var sendCalled = false
         var partialCalled = false
-        var completionStatus: ResponseStatusType?
+        var completionStatus: RequestUtils.ResponseStatusType?
         var completionError: HoundError?
         
         let completionExpectation = expectation(description: "completion")
@@ -984,7 +984,7 @@ final class RequestBatcherTests: XCTestCase {
         var sendCount = 0
         var callbackOrder: [String] = []
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]?
-        var completionStatus: ResponseStatusType?
+        var completionStatus: RequestUtils.ResponseStatusType?
         var completionError: HoundError?
         
         let partialExpectation = expectation(description: "partial failure")
@@ -1032,7 +1032,7 @@ final class RequestBatcherTests: XCTestCase {
         
         var sendCount = 0
         var partialCalled = false
-        var completionStatus: ResponseStatusType?
+        var completionStatus: RequestUtils.ResponseStatusType?
         var completionError: HoundError?
         
         let completionExpectation = expectation(description: "completion")
@@ -1076,9 +1076,9 @@ final class RequestBatcherTests: XCTestCase {
         let failureError = makeError(name: "Failure")
         
         var batches: [[Int]] = []
-        var pendingCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
+        var pendingCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
         var callbackOrder: [String] = []
-        var aggregatedStatus: ResponseStatusType?
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
         
@@ -1139,8 +1139,8 @@ final class RequestBatcherTests: XCTestCase {
         let limit = 2
         
         var batches: [[Int]] = []
-        var pendingCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
-        var aggregatedStatus: ResponseStatusType?
+        var pendingCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         
         let completionExpectation = expectation(description: "completion")
@@ -1195,8 +1195,8 @@ final class RequestBatcherTests: XCTestCase {
         let laterError = makeError(name: "Later Failure")
         
         var batches: [[Int]] = []
-        var pendingCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
-        var aggregatedStatus: ResponseStatusType?
+        var pendingCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
         
@@ -1254,9 +1254,9 @@ final class RequestBatcherTests: XCTestCase {
         let limit = 0
 
         var batches: [[Int]] = []
-        var pendingCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
+        var pendingCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
         var callbackOrder: [String] = []
-        var aggregatedStatus: ResponseStatusType?
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
         
@@ -1326,9 +1326,9 @@ final class RequestBatcherTests: XCTestCase {
         let firstError = makeError(name: "First Failure")
 
         var batches: [[Int]] = []
-        var pendingCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
+        var pendingCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
         var callbackOrder: [String] = []
-        var aggregatedStatus: ResponseStatusType?
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
 
@@ -1404,8 +1404,8 @@ final class RequestBatcherTests: XCTestCase {
         let noResponseError = makeError(name: "No Response")
         
         var batches: [[Int]] = []
-        var pendingCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
-        var aggregatedStatus: ResponseStatusType?
+        var pendingCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         
         let completionExpectation = expectation(description: "completion")
@@ -1462,8 +1462,8 @@ final class RequestBatcherTests: XCTestCase {
         let noResponseError = makeError(name: "No Response")
         
         var batches: [[Int]] = []
-        var pendingCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
-        var aggregatedStatus: ResponseStatusType?
+        var pendingCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
+        var aggregatedStatus: RequestUtils.ResponseStatusType?
         var aggregatedError: HoundError?
         var partialContexts: [RequestBatcher.PartialFailureContext<Int>]? = []
         var partialCallCount = 0

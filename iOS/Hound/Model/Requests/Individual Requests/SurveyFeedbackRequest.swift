@@ -13,11 +13,11 @@ enum SurveyFeedbackRequest {
     static var baseURL: URL { FamilyRequest.baseURL.appendingPathComponent("/surveyFeedback") }
 
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         userCancellationReason: SubscriptionCancellationReason?,
         userCancellationFeedback: String,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         var body: JSONRequestBody = [:]
         body[Constant.Key.surveyFeedbackType.rawValue] = .string(SurveyFeedbackType.cancelSubscription.rawValue)
@@ -30,11 +30,11 @@ enum SurveyFeedbackRequest {
     }
 
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         numberOfStars: Int,
         appExperienceFeedback: String,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         let body: JSONRequestBody = [
             Constant.Key.surveyFeedbackType.rawValue: .string(SurveyFeedbackType.appExperience.rawValue),
@@ -60,10 +60,10 @@ enum SurveyFeedbackRequest {
     }
 
     @discardableResult private static func create(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
         body: JSONRequestBody,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         var bodyWithDeviceMetrics = body
         let device = UIDevice.current
@@ -85,11 +85,12 @@ enum SurveyFeedbackRequest {
         body[Constant.Key.surveyFeedback.rawValue] = .object(bodyWithDeviceMetrics)
 
         return RequestUtils.genericPostRequest(
+            url: baseURL,
+            body: body,
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
-            body: body
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: .require(customFailureHandler: nil)
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             completionHandler(result.status, result.houndError)
         }
     }

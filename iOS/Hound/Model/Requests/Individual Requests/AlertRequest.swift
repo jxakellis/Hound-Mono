@@ -12,16 +12,18 @@ enum AlertRequest {
     static var baseURL: URL { UserRequest.baseURL.appendingPathComponent("/alert") }
 
     @discardableResult static func create(
-        errorAlert: ResponseAutomaticErrorAlertType,
-        sourceFunction: RequestSourceFunctionType = .normal,
-        completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RequestUtils.genericPostRequest(
+            url: baseURL,
+            body: [:],
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
-            url: baseURL,
-            body: [:]
-        ) { (result: ResponseResult<JSONResponseData>) in
+            authBehavior: authBehavior,
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
             completionHandler(result.status, result.houndError)
         }
     }

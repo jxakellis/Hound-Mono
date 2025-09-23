@@ -189,7 +189,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
             case .failure(type: .noUser):
                 UserRequest.create(
                     errorAlert: .automaticallyAlertOnlyForFailure,
-                    authFailureBehavior: .suppress,
+                    authBehavior: .suppress,
                     additionalBody: [Constant.Key.idToken.rawValue: .string(idToken)]
                 ) { responseStatus, houndError in
                     guard responseStatus == .successResponse else {

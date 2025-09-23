@@ -30,11 +30,11 @@ struct NotificationTokenAuthStateProvider: NotificationTokenAuthStateProviding {
 }
 
 protocol NotificationTokenUserUpdating {
-    func update(body: JSONRequestBody, completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void)
+    func update(body: JSONRequestBody, completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void)
 }
 
 struct NotificationTokenUserUpdater: NotificationTokenUserUpdating {
-    func update(body: JSONRequestBody, completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void) {
+    func update(body: JSONRequestBody, completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         UserRequest.update(errorAlert: .automaticallyAlertForNone, body: body, completionHandler: completionHandler)
     }
 }

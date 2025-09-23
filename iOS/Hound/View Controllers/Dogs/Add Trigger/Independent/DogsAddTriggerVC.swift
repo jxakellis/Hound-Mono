@@ -133,7 +133,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         view.isUserInteractionEnabled = false
         saveButton.isLoading = true
 
-        let completion: ([Trigger], ResponseStatusType, HoundError?) -> Void = { [weak self] createdOrUpdatedTriggers, status, _ in
+        let completion: ([Trigger], RequestUtils.ResponseStatusType, HoundError?) -> Void = { [weak self] createdOrUpdatedTriggers, status, _ in
             guard let self, let createdOrUpdatedTrigger = createdOrUpdatedTriggers.first else { return }
             
             self.view.isUserInteractionEnabled = true

@@ -10,6 +10,7 @@ import GoogleSignIn
 import os.log
 import UIKit
 import UserNotifications
+import NotificationBannerSwift
 
 @UIApplicationMain
 

@@ -56,11 +56,11 @@ struct NotificationAuthorizationStore: NotificationAuthorizationStorage {
 }
 
 protocol NotificationUserUpdating {
-    func update(body: JSONRequestBody, completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void)
+    func update(body: JSONRequestBody, completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void)
 }
 
 struct NotificationUserUpdater: NotificationUserUpdating {
-    func update(body: JSONRequestBody, completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void) {
+    func update(body: JSONRequestBody, completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         UserRequest.update(errorAlert: .automaticallyAlertOnlyForFailure, body: body, completionHandler: completionHandler)
     }
 }

@@ -99,7 +99,7 @@ enum AuthManager: UserDefaultPersistable {
         return nsError.code == NSURLErrorNotConnectedToInternet || nsError.code == NSURLErrorNetworkConnectionLost
     }
     
-    private static func isHoundErrorDueToNoInternet(status: ResponseStatusType, error: HoundError?) -> Bool {
+    private static func isHoundErrorDueToNoInternet(status: RequestUtils.ResponseStatusType, error: HoundError?) -> Bool {
         if status == .noResponse { return true }
         if let code = error?.code, offlineErrorCodes.contains(code) { return true }
         return false
@@ -239,7 +239,7 @@ enum AuthManager: UserDefaultPersistable {
         login(idToken: idToken, method: .apple, request: AuthRequest.postApple, completion: completion)
     }
     
-    private typealias LoginRequestFunction = (String, ResponseAutomaticErrorAlertType, RequestSourceFunctionType, @escaping (String?, String?, ResponseStatusType, HoundError?) -> Void) -> Progress?
+    private typealias LoginRequestFunction = (String, RequestUtils.ResponseAutomaticErrorAlertType, RequestUtils.RequestSourceFunctionType, @escaping (String?, String?, RequestUtils.ResponseStatusType, HoundError?) -> Void) -> Progress?
     
     private static func login(
         idToken: String,
@@ -289,7 +289,7 @@ enum AuthManager: UserDefaultPersistable {
         idToken: String,
         method: SignInMethod,
         request: @escaping LoginRequestFunction,
-        status: ResponseStatusType,
+        status: RequestUtils.ResponseStatusType,
         error: HoundError?,
         completion: @escaping (AuthResult) -> Void
     ) {

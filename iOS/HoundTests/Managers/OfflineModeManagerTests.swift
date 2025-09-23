@@ -12,90 +12,90 @@ import XCTest
 private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     private(set) var getUserCalls = 0
-    private var getUserCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
+    private var getUserCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var updateUserCalls = 0
-    private var updateUserCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
+    private var updateUserCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var getFamilyCalls = 0
-    private var getFamilyCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
+    private var getFamilyCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var getDogManagerCalls: [DogManager] = []
-    private var getDogManagerCompletions: [(DogManager?, ResponseStatusType, HoundError?) -> Void] = []
+    private var getDogManagerCompletions: [(DogManager?, RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var deleteDogCalls: [UUID] = []
-    private var deleteDogCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
+    private var deleteDogCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var deleteReminderCalls: [(UUID, [UUID])] = []
-    private var deleteReminderCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
+    private var deleteReminderCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var deleteLogCalls: [(UUID, [UUID])] = []
-    private var deleteLogCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
+    private var deleteLogCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var deleteTriggerCalls: [(UUID, [UUID])] = []
-    private var deleteTriggerCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
+    private var deleteTriggerCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var deleteContactCalls: [(UUID, [UUID])] = []
-    private var deleteContactCompletions: [(ResponseStatusType, HoundError?) -> Void] = []
+    private var deleteContactCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var createDogCalls: [Dog] = []
-    private var createDogCompletions: [(Dog?, ResponseStatusType, HoundError?) -> Void] = []
+    private var createDogCompletions: [(Dog?, RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var updateDogCalls: [Dog] = []
-    private var updateDogCompletions: [(Dog?, ResponseStatusType, HoundError?) -> Void] = []
+    private var updateDogCompletions: [(Dog?, RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var createReminderCalls: [(UUID, [Reminder])] = []
-    private var createReminderCompletions: [([Reminder], ResponseStatusType, HoundError?) -> Void] = []
+    private var createReminderCompletions: [([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var updateReminderCalls: [(UUID, [Reminder])] = []
-    private var updateReminderCompletions: [([Reminder], ResponseStatusType, HoundError?) -> Void] = []
+    private var updateReminderCompletions: [([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var createLogCalls: [(UUID, [Log])] = []
-    private var createLogCompletions: [([Log], ResponseStatusType, HoundError?) -> Void] = []
+    private var createLogCompletions: [([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var updateLogCalls: [(UUID, [Log])] = []
-    private var updateLogCompletions: [([Log], ResponseStatusType, HoundError?) -> Void] = []
+    private var updateLogCompletions: [([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var createTriggerCalls: [(UUID, [Trigger])] = []
-    private var createTriggerCompletions: [([Trigger], ResponseStatusType, HoundError?) -> Void] = []
+    private var createTriggerCompletions: [([Trigger], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var updateTriggerCalls: [(UUID, [Trigger])] = []
-    private var updateTriggerCompletions: [([Trigger], ResponseStatusType, HoundError?) -> Void] = []
+    private var updateTriggerCompletions: [([Trigger], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var createContactCalls: [(UUID, [DogContact])] = []
-    private var createContactCompletions: [([DogContact], ResponseStatusType, HoundError?) -> Void] = []
+    private var createContactCompletions: [([DogContact], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
     private(set) var updateContactCalls: [(UUID, [DogContact])] = []
-    private var updateContactCompletions: [([DogContact], ResponseStatusType, HoundError?) -> Void] = []
+    private var updateContactCompletions: [([DogContact], RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
-    func getUser(completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
+    func getUser(completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         getUserCalls += 1
         getUserCompletions.append(completion)
     }
 
-    func completeGetUser(status: ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
+    func completeGetUser(status: RequestUtils.ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
         guard getUserCompletions.indices.contains(index) else { return }
         let completion = getUserCompletions.remove(at: index)
         completion(status, error)
     }
 
-    func updateUser(body _: JSONRequestBody, completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
+    func updateUser(body _: JSONRequestBody, completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         updateUserCalls += 1
         updateUserCompletions.append(completion)
     }
 
-    func completeUpdateUser(status: ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
+    func completeUpdateUser(status: RequestUtils.ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
         guard updateUserCompletions.indices.contains(index) else { return }
         let completion = updateUserCompletions.remove(at: index)
         completion(status, error)
     }
 
-    func getFamily(completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
+    func getFamily(completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         getFamilyCalls += 1
         getFamilyCompletions.append(completion)
     }
 
-    func completeGetFamily(status: ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
+    func completeGetFamily(status: RequestUtils.ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
         guard getFamilyCompletions.indices.contains(index) else { return }
         let completion = getFamilyCompletions.remove(at: index)
         completion(status, error)
@@ -103,7 +103,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func getDogManager(
         dogManager: DogManager,
-        completion: @escaping (DogManager?, ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (DogManager?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         getDogManagerCalls.append(dogManager)
         getDogManagerCompletions.append(completion)
@@ -111,7 +111,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func completeGetDogManager(
         dogManager: DogManager?,
-        status: ResponseStatusType,
+        status: RequestUtils.ResponseStatusType,
         error: HoundError? = nil,
         at index: Int = 0
     ) {
@@ -120,12 +120,12 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
         completion(dogManager, status, error)
     }
 
-    func deleteDog(dogUUID: UUID, completion: @escaping (ResponseStatusType, HoundError?) -> Void) {
+    func deleteDog(dogUUID: UUID, completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         deleteDogCalls.append(dogUUID)
         deleteDogCompletions.append(completion)
     }
 
-    func completeDeleteDog(status: ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
+    func completeDeleteDog(status: RequestUtils.ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
         guard deleteDogCompletions.indices.contains(index) else { return }
         let completion = deleteDogCompletions.remove(at: index)
         completion(status, error)
@@ -134,13 +134,13 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
     func deleteReminders(
         dogUUID: UUID,
         reminderUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         deleteReminderCalls.append((dogUUID, reminderUUIDs))
         deleteReminderCompletions.append(completion)
     }
 
-    func completeDeleteReminders(status: ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
+    func completeDeleteReminders(status: RequestUtils.ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
         guard deleteReminderCompletions.indices.contains(index) else { return }
         let completion = deleteReminderCompletions.remove(at: index)
         completion(status, error)
@@ -149,13 +149,13 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
     func deleteLogs(
         dogUUID: UUID,
         logUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         deleteLogCalls.append((dogUUID, logUUIDs))
         deleteLogCompletions.append(completion)
     }
 
-    func completeDeleteLogs(status: ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
+    func completeDeleteLogs(status: RequestUtils.ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
         guard deleteLogCompletions.indices.contains(index) else { return }
         let completion = deleteLogCompletions.remove(at: index)
         completion(status, error)
@@ -164,13 +164,13 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
     func deleteTriggers(
         dogUUID: UUID,
         triggerUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         deleteTriggerCalls.append((dogUUID, triggerUUIDs))
         deleteTriggerCompletions.append(completion)
     }
 
-    func completeDeleteTriggers(status: ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
+    func completeDeleteTriggers(status: RequestUtils.ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
         guard deleteTriggerCompletions.indices.contains(index) else { return }
         let completion = deleteTriggerCompletions.remove(at: index)
         completion(status, error)
@@ -179,13 +179,13 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
     func deleteContacts(
         dogUUID: UUID,
         contactUUIDs: [UUID],
-        completion: @escaping (ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         deleteContactCalls.append((dogUUID, contactUUIDs))
         deleteContactCompletions.append(completion)
     }
 
-    func completeDeleteContacts(status: ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
+    func completeDeleteContacts(status: RequestUtils.ResponseStatusType, error: HoundError? = nil, at index: Int = 0) {
         guard deleteContactCompletions.indices.contains(index) else { return }
         let completion = deleteContactCompletions.remove(at: index)
         completion(status, error)
@@ -193,7 +193,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func createDog(
         dog: Dog,
-        completion: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (Dog?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         createDogCalls.append(dog)
         createDogCompletions.append(completion)
@@ -201,7 +201,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func completeCreateDog(
         dog: Dog?,
-        status: ResponseStatusType,
+        status: RequestUtils.ResponseStatusType,
         error: HoundError? = nil,
         at index: Int = 0
     ) {
@@ -212,7 +212,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func updateDog(
         dog: Dog,
-        completion: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
+        completion: @escaping (Dog?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         updateDogCalls.append(dog)
         updateDogCompletions.append(completion)
@@ -220,7 +220,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func completeUpdateDog(
         dog: Dog?,
-        status: ResponseStatusType,
+        status: RequestUtils.ResponseStatusType,
         error: HoundError? = nil,
         at index: Int = 0
     ) {
@@ -232,7 +232,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
     func createReminders(
         dogUUID: UUID,
         reminders: [Reminder],
-        completion: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         createReminderCalls.append((dogUUID, reminders))
         createReminderCompletions.append(completion)
@@ -240,7 +240,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func completeCreateReminders(
         reminders: [Reminder],
-        status: ResponseStatusType,
+        status: RequestUtils.ResponseStatusType,
         error: HoundError? = nil,
         at index: Int = 0
     ) {
@@ -252,7 +252,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
     func updateReminders(
         dogUUID: UUID,
         reminders: [Reminder],
-        completion: @escaping ([Reminder], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Reminder], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         updateReminderCalls.append((dogUUID, reminders))
         updateReminderCompletions.append(completion)
@@ -260,7 +260,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func completeUpdateReminders(
         reminders: [Reminder],
-        status: ResponseStatusType,
+        status: RequestUtils.ResponseStatusType,
         error: HoundError? = nil,
         at index: Int = 0
     ) {
@@ -272,7 +272,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
     func createLogs(
         dogUUID: UUID,
         logs: [Log],
-        completion: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         createLogCalls.append((dogUUID, logs))
         createLogCompletions.append(completion)
@@ -280,7 +280,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func completeCreateLogs(
         logs: [Log],
-        status: ResponseStatusType,
+        status: RequestUtils.ResponseStatusType,
         error: HoundError? = nil,
         at index: Int = 0
     ) {
@@ -292,7 +292,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
     func updateLogs(
         dogUUID: UUID,
         logs: [Log],
-        completion: @escaping ([Log], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Log], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         updateLogCalls.append((dogUUID, logs))
         updateLogCompletions.append(completion)
@@ -300,7 +300,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func completeUpdateLogs(
         logs: [Log],
-        status: ResponseStatusType,
+        status: RequestUtils.ResponseStatusType,
         error: HoundError? = nil,
         at index: Int = 0
     ) {
@@ -312,7 +312,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
     func createTriggers(
         dogUUID: UUID,
         triggers: [Trigger],
-        completion: @escaping ([Trigger], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Trigger], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         createTriggerCalls.append((dogUUID, triggers))
         createTriggerCompletions.append(completion)
@@ -320,7 +320,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func completeCreateTriggers(
         triggers: [Trigger],
-        status: ResponseStatusType,
+        status: RequestUtils.ResponseStatusType,
         error: HoundError? = nil,
         at index: Int = 0
     ) {
@@ -332,7 +332,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
     func updateTriggers(
         dogUUID: UUID,
         triggers: [Trigger],
-        completion: @escaping ([Trigger], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([Trigger], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         updateTriggerCalls.append((dogUUID, triggers))
         updateTriggerCompletions.append(completion)
@@ -340,7 +340,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func completeUpdateTriggers(
         triggers: [Trigger],
-        status: ResponseStatusType,
+        status: RequestUtils.ResponseStatusType,
         error: HoundError? = nil,
         at index: Int = 0
     ) {
@@ -352,7 +352,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
     func createContacts(
         dogUUID: UUID,
         contacts: [DogContact],
-        completion: @escaping ([DogContact], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([DogContact], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         createContactCalls.append((dogUUID, contacts))
         createContactCompletions.append(completion)
@@ -360,7 +360,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func completeCreateContacts(
         contacts: [DogContact],
-        status: ResponseStatusType,
+        status: RequestUtils.ResponseStatusType,
         error: HoundError? = nil,
         at index: Int = 0
     ) {
@@ -372,7 +372,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
     func updateContacts(
         dogUUID: UUID,
         contacts: [DogContact],
-        completion: @escaping ([DogContact], ResponseStatusType, HoundError?) -> Void
+        completion: @escaping ([DogContact], RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) {
         updateContactCalls.append((dogUUID, contacts))
         updateContactCompletions.append(completion)
@@ -380,7 +380,7 @@ private final class OfflineModeNetworkingMock: OfflineModeNetworking {
 
     func completeUpdateContacts(
         contacts: [DogContact],
-        status: ResponseStatusType,
+        status: RequestUtils.ResponseStatusType,
         error: HoundError? = nil,
         at index: Int = 0
     ) {
