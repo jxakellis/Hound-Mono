@@ -262,6 +262,7 @@
 		A2C2952A2E0D05B0008F1054 /* HoundHeaderFooterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C295292E0D05A8008F1054 /* HoundHeaderFooterView.swift */; };
 		A2C2952E2E13A869008F1054 /* HoundScrollViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C2952D2E13A865008F1054 /* HoundScrollViewController.swift */; };
 		A2C295302E161CC8008F1054 /* HoundStackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C2952F2E161CC5008F1054 /* HoundStackView.swift */; };
+		A2CBC2732E83131A00784381 /* RequestUtilTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2CBC2722E83131500784381 /* RequestUtilTypes.swift */; };
 		A2CCA99728826B3100DB92F0 /* FamilyUpgradeIntroductionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2CCA99628826B3100DB92F0 /* FamilyUpgradeIntroductionVC.swift */; };
 		A2D7A2592B67214E00EB7D10 /* SettingsSubscriptionCancelReasonVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D7A2582B67214E00EB7D10 /* SettingsSubscriptionCancelReasonVC.swift */; };
 		A2D7A25C2B672ADD00EB7D10 /* SettingsSubscriptionCancelReasonTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D7A25B2B672ADD00EB7D10 /* SettingsSubscriptionCancelReasonTVC.swift */; };
@@ -622,6 +623,7 @@
 		A2C295292E0D05A8008F1054 /* HoundHeaderFooterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundHeaderFooterView.swift; sourceTree = "<group>"; };
 		A2C2952D2E13A865008F1054 /* HoundScrollViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundScrollViewController.swift; sourceTree = "<group>"; };
 		A2C2952F2E161CC5008F1054 /* HoundStackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundStackView.swift; sourceTree = "<group>"; };
+		A2CBC2722E83131500784381 /* RequestUtilTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestUtilTypes.swift; sourceTree = "<group>"; };
 		A2CCA99628826B3100DB92F0 /* FamilyUpgradeIntroductionVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyUpgradeIntroductionVC.swift; sourceTree = "<group>"; };
 		A2D7A2582B67214E00EB7D10 /* SettingsSubscriptionCancelReasonVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSubscriptionCancelReasonVC.swift; sourceTree = "<group>"; };
 		A2D7A25B2B672ADD00EB7D10 /* SettingsSubscriptionCancelReasonTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSubscriptionCancelReasonTVC.swift; sourceTree = "<group>"; };
@@ -1415,6 +1417,7 @@
 			children = (
 				A2BA2B272E7A21F5007E342C /* RequestBatcher.swift */,
 				A2AA5CBE27FE421B00FD0134 /* RequestUtils.swift */,
+				A2CBC2722E83131500784381 /* RequestUtilTypes.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -2262,6 +2265,7 @@
 				A27100BD2A74264F002103B6 /* SettingsPagesTVC.swift in Sources */,
 				A21AAF292DED32210077C89D /* MappingLogActionTypeLogUnitType.swift in Sources */,
 				A245FD902E514E1800D98900 /* AuthRequest.swift in Sources */,
+				A2CBC2732E83131A00784381 /* RequestUtilTypes.swift in Sources */,
 				A2B18E3825E8A4C000951AC3 /* PresentationManager.swift in Sources */,
 				A239532E2B76075A00098CED /* OfflineModeManager.swift in Sources */,
 				A2DB6A732AF7621B0060F9FB /* MeasurementSystem.swift in Sources */,

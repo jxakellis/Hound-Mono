@@ -29,6 +29,7 @@ enum DogsRequest {
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dog: Dog,
+        authFailureBehavior: AuthFailureHandlingBehavior = .automatic,
         completionHandler: @escaping (Dog?, ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else {
@@ -47,7 +48,8 @@ enum DogsRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: url,
-            body: [Constant.Key.dogUUID.rawValue: .string(dog.dogUUID.uuidString)]
+            body: [Constant.Key.dogUUID.rawValue: .string(dog.dogUUID.uuidString)],
+            authFailureBehavior: authFailureBehavior
         ) { (result: ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)
@@ -99,6 +101,7 @@ enum DogsRequest {
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
         dogManager: DogManager,
+        authFailureBehavior: AuthFailureHandlingBehavior = .automatic,
         completionHandler: @escaping (DogManager?, ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else {
@@ -119,7 +122,8 @@ enum DogsRequest {
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: url,
-            body: [:]
+            body: [:],
+            authFailureBehavior: authFailureBehavior
         ) { (result: ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .dogManagerGet)

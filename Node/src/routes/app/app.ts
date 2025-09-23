@@ -9,11 +9,11 @@ import { latestVersionRouter } from './latestVersion.js';
 const appRouter = express.Router({ mergeParams: true });
 
 appRouter.use(['/latestVersion'], latestVersionRouter);
+appRouter.use(['/globalTypes'], globalTypesRouter);
 
 // Make sure the user is on an updated version
 appRouter.use(['/'], validateAppVersion);
 
-appRouter.use(['/globalTypes'], globalTypesRouter);
 appRouter.use(['/auth'], authRouter);
 appRouter.use(['/user'], userRouter);
 

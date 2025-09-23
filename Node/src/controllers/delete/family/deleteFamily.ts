@@ -20,8 +20,6 @@ async function deleteFamilyHelper(databaseConnection: Queryable, familyId: strin
     throw new HoundError('Family still contains multiple members', deleteFamilyHelper, ERROR_CODES.FAMILY.LEAVE.STILL_FAMILY_MEMBERS);
   }
 
-  await cancelDogBirthdayNotificationsForFamily(familyId);
-
   /*
   If the active subscription's productId isn't DEFAULT_SUBSCRIPTION_PRODUCT_ID, that means the family has an active subscription
   If the active subscription is auto-renewal status is true or undefined, then we can't let the user delete their family.
@@ -48,9 +46,11 @@ async function deleteFamilyHelper(databaseConnection: Queryable, familyId: strin
     'DELETE f FROM families f WHERE f.familyId = ?',
     [familyId],
   );
+
+  await cancelDogBirthdayNotificationsForFamily(familyId);
 }
 
-async function leaveFamilyHelper(databaseConnection: Queryable, userId: string): Promise<void> {
+async function leaveFamilyHelper(databaseConnection: Queryable, userId: string, familyId: string): Promise<void> {
   await createPreviousFamilyMemberForUserId(databaseConnection, userId, 'userLeft');
 
   // user is automatically removed from reminder notifications by FKs
@@ -59,6 +59,9 @@ async function leaveFamilyHelper(databaseConnection: Queryable, userId: string):
     'DELETE f FROM familyMembers f WHERE f.userId = ?',
     [userId],
   );
+
+  await cancelDogBirthdayNotificationsForUser(familyId, userId);
+  await sendFamilyMemberLeaveNotification(databaseConnection, userId, familyId);
 }
 
 async function kickFamilyMember(databaseConnection: Queryable, familyHeadUserId: string, familyId: string, kickedUserId: string): Promise<void> {
@@ -76,8 +79,6 @@ async function kickFamilyMember(databaseConnection: Queryable, familyHeadUserId:
     throw new HoundError('You are not the family head. Only the family head can kick family members', kickFamilyMember, ERROR_CODES.PERMISSION.INVALID.FAMILY);
   }
 
-  await cancelDogBirthdayNotificationsForUser(familyId, kickedUserId);
-
   await createPreviousFamilyMemberForUserId(databaseConnection, kickedUserId, 'userKicked');
 
   // user is automatically removed from reminder notifications by FKs
@@ -87,6 +88,7 @@ async function kickFamilyMember(databaseConnection: Queryable, familyHeadUserId:
     [kickedUserId],
   );
 
+  await cancelDogBirthdayNotificationsForUser(familyId, kickedUserId);
   await sendFamilyMemberLeaveNotification(databaseConnection, kickedUserId, familyId);
   await sendUserKickedNotification(kickedUserId);
 }
@@ -102,9 +104,7 @@ async function deleteOrLeaveFamily(databaseConnection: Queryable, userId: string
     await deleteFamilyHelper(databaseConnection, familyId, familyActiveSubscription);
   }
   else {
-    await cancelDogBirthdayNotificationsForUser(familyId, userId);
-    await leaveFamilyHelper(databaseConnection, userId);
-    await sendFamilyMemberLeaveNotification(databaseConnection, userId, familyId);
+    await leaveFamilyHelper(databaseConnection, userId, familyId);
   }
 }
 

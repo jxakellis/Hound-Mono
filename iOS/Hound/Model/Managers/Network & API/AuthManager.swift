@@ -48,6 +48,9 @@ enum AuthManager: UserDefaultPersistable {
         
         static func from(houndError: HoundError?) -> AuthFailureResult? {
             guard let code = houndError?.code else { return nil }
+            if code == Constant.Error.APIPermissionResponse.noUser.error(requestId: -1).code {
+                return .noUser
+            }
             if code == Constant.Error.APIPermissionResponse.tokenExpired.error(requestId: -1).code {
                 return .tokenExpired
             }

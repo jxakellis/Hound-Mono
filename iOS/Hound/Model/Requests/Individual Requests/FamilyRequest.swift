@@ -14,13 +14,15 @@ enum FamilyRequest {
     @discardableResult static func get(
         errorAlert: ResponseAutomaticErrorAlertType,
         sourceFunction: RequestSourceFunctionType = .normal,
+        authFailureBehavior: AuthFailureHandlingBehavior = .automatic,
         completionHandler: @escaping (ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
         return RequestUtils.genericGetRequest(
             errorAlert: errorAlert,
             sourceFunction: sourceFunction,
             url: baseURL,
-            body: [:]
+            body: [:],
+            authFailureBehavior: authFailureBehavior
         ) { (result: ResponseResult<JSONResponseData>) in
             if result.status == .noResponse {
                 OfflineModeManager.shared.didGetNoResponse(type: .familyRequestGet)

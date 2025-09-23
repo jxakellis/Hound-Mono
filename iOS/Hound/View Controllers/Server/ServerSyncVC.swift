@@ -119,7 +119,18 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     private var areButtonsHidden: Bool {
         return retryConnectionButton.isHidden && retryLoginButton.isHidden && goToLoginPageButton.isHidden
     }
-    
+
+    private var serverSyncAuthFailureBehavior: AuthFailureHandlingBehavior {
+        let handler = AuthFailureSideEffectHandler(perform: { [weak self] _, _ in
+            guard let self else { return }
+            DispatchQueue.main.async { [weak self] in
+                self?.failureResponseForRequest()
+            }
+        })
+
+        return .custom(handler: handler)
+    }
+
     private func updateFetchingLabel(_ text: String) {
         DispatchQueue.main.async { [weak self] in
             // Avoid retaining the view controller while waiting for main queue
@@ -342,7 +353,10 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     
     private func getUser() {
         updateFetchingLabel("Fetching User...")
-        getUserProgress = UserRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
+        getUserProgress = UserRequest.get(
+            errorAlert: .automaticallyAlertOnlyForFailure,
+            authFailureBehavior: serverSyncAuthFailureBehavior
+        ) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
                 return
@@ -386,7 +400,10 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     
     private func getFamilyInformation() {
         updateFetchingLabel("Fetching Family...")
-        getFamilyProgress = FamilyRequest.get(errorAlert: .automaticallyAlertForNone) { responseStatus, houndError in
+        getFamilyProgress = FamilyRequest.get(
+            errorAlert: .automaticallyAlertForNone,
+            authFailureBehavior: serverSyncAuthFailureBehavior
+        ) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
                 if houndError?.code == Constant.Error.APIPermissionResponse.noFamily.error(requestId: -1).code {
                     let vc = ServerFamilyIntroductionVC()
@@ -431,7 +448,11 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         updateFetchingLabel("Fetching Dogs, Logs, and Reminders...")
         let dogManager = LocalConfiguration.globalDogManager ?? DogManager()
         // we want to use our own custom error message
-        getDogsProgress = DogsRequest.get(errorAlert: .automaticallyAlertOnlyForFailure, dogManager: dogManager) { fetchedDogManager, responseStatus, _ in
+        getDogsProgress = DogsRequest.get(
+            errorAlert: .automaticallyAlertOnlyForFailure,
+            dogManager: dogManager,
+            authFailureBehavior: serverSyncAuthFailureBehavior
+        ) { fetchedDogManager, responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
                 return
