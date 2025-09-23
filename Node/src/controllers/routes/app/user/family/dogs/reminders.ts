@@ -1,5 +1,5 @@
 import express from 'express';
-import { createAlarmNotificationForFamily } from '../../../../../../main/tools/notifications/alarm/createAlarmNotification.js';
+import { scheduleAlarmNotificationsForFamily } from '../../../../../../main/tools/notifications/scheduled/alarm/scheduleAlarmNotification.js';
 
 import { getReminderForReminderUUID, getAllRemindersForDogUUID, getRemindersForUUIDs } from '../../../../../get/reminders/getReminders.js';
 
@@ -232,7 +232,7 @@ async function createReminder(req: express.Request, res: express.Response): Prom
     const results = await getRemindersForUUIDs(databaseConnection, toCreateReminders.map((reminder) => reminder.reminderUUID), false);
 
     results.forEach((result) => {
-      createAlarmNotificationForFamily(
+      scheduleAlarmNotificationsForFamily(
         authFamilyId,
         result.reminderUUID,
         result.reminderExecutionDate ?? undefined,
@@ -417,7 +417,7 @@ async function updateReminder(req: express.Request, res: express.Response): Prom
     const results = await getRemindersForUUIDs(databaseConnection, toUpdateReminders.map((r) => r.reminderUUID), false);
 
     results.forEach((reminder) => {
-      createAlarmNotificationForFamily(
+      scheduleAlarmNotificationsForFamily(
         authFamilyId,
         reminder.reminderUUID,
         reminder.reminderExecutionDate ?? undefined,

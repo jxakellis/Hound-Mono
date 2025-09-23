@@ -1,0 +1,307 @@
+import { DateTime } from 'luxon';
+import { scheduleLogger } from '../../../../logging/loggers.js';
+import { schedule } from '../schedule.js';
+import { DatabasePools, getPoolConnection } from '../../../../database/databaseConnections.js';
+import { databaseQuery } from '../../../../database/databaseQuery.js';
+import { logServerError } from '../../../../logging/logServerError.js';
+import { sendNotificationForFamilyMembers } from '../../sendHoundNotification/sendNotification.js';
+import { NOTIFICATION } from '../../../../config/constants.js';
+import { HoundError } from '../../../../config/errors.js';
+import { type DogsRow, dogsColumns } from '../../../../types/rows/DogsRow.js';
+import { type StringKeyDict } from '../../../../types/StringKeyDict.js';
+import {
+  DOG_BIRTHDAY_JOB_PREFIX, DOG_BIRTHDAY_NOTIFICATION_HOUR, DOG_BIRTHDAY_NOTIFICATION_MILLISECOND, DOG_BIRTHDAY_NOTIFICATION_MINUTE, DOG_BIRTHDAY_NOTIFICATION_SECOND,
+} from './dogBirthdayConstants.js';
+import { cancelDogBirthdayNotificationsForDog } from './cancelDogBirthdayNotifications.js';
+
+type FamilyMemberTimeZoneRow = {
+  userId: string
+  userConfigurationUsesDeviceTimeZone: number | null
+  userConfigurationUserTimeZone: string | null
+  userConfigurationDeviceTimeZone: string | null
+};
+
+function buildDogBirthdayJobName(familyId: string, dogUUID: string, userId: string): string {
+  return `${DOG_BIRTHDAY_JOB_PREFIX}-Family${familyId}-Dog${dogUUID}-User${userId}`;
+}
+
+function determineUserTimeZone(row: FamilyMemberTimeZoneRow): string | undefined {
+  const usesDeviceTimeZone = row.userConfigurationUsesDeviceTimeZone === 1;
+  const candidateTimeZone = usesDeviceTimeZone === true
+    ? row.userConfigurationDeviceTimeZone
+    : (row.userConfigurationUserTimeZone ?? row.userConfigurationDeviceTimeZone);
+
+  if (candidateTimeZone === undefined || candidateTimeZone === null) {
+    return undefined;
+  }
+
+  const zoneCheck = DateTime.utc().setZone(candidateTimeZone);
+
+  if (zoneCheck.isValid === false) {
+    return undefined;
+  }
+
+  return candidateTimeZone;
+}
+
+function clampDayForMonth(year: number, month: number, day: number, zone: string): number {
+  const reference = DateTime.fromObject({ year, month, day: 1 }, { zone });
+
+  if (reference.isValid === false) {
+    return day;
+  }
+
+  return Math.min(day, reference.daysInMonth);
+}
+
+function computeNextExecution(
+  dogBirthday: string,
+  userTimeZone: string,
+  referenceDate?: DateTime,
+): Date | undefined {
+  const parsedBirthday = DateTime.fromISO(dogBirthday, { zone: userTimeZone });
+
+  if (parsedBirthday.isValid === false) {
+    return undefined;
+  }
+
+  const evaluationBase = (referenceDate ?? DateTime.utc()).setZone(userTimeZone);
+
+  if (evaluationBase.isValid === false) {
+    return undefined;
+  }
+
+  const clampedDayThisYear = clampDayForMonth(evaluationBase.year, parsedBirthday.month, parsedBirthday.day, userTimeZone);
+
+  let candidate = DateTime.fromObject(
+    {
+      year: evaluationBase.year,
+      month: parsedBirthday.month,
+      day: clampedDayThisYear,
+      hour: DOG_BIRTHDAY_NOTIFICATION_HOUR,
+      minute: DOG_BIRTHDAY_NOTIFICATION_MINUTE,
+      second: DOG_BIRTHDAY_NOTIFICATION_SECOND,
+      millisecond: DOG_BIRTHDAY_NOTIFICATION_MILLISECOND,
+    },
+    { zone: userTimeZone },
+  );
+
+  if (candidate.isValid === false || candidate <= evaluationBase) {
+    const nextYear = evaluationBase.year + 1;
+    const clampedDayNextYear = clampDayForMonth(nextYear, parsedBirthday.month, parsedBirthday.day, userTimeZone);
+    candidate = DateTime.fromObject(
+      {
+        year: nextYear,
+        month: parsedBirthday.month,
+        day: clampedDayNextYear,
+        hour: DOG_BIRTHDAY_NOTIFICATION_HOUR,
+        minute: DOG_BIRTHDAY_NOTIFICATION_MINUTE,
+        second: DOG_BIRTHDAY_NOTIFICATION_SECOND,
+        millisecond: DOG_BIRTHDAY_NOTIFICATION_MILLISECOND,
+      },
+      { zone: userTimeZone },
+    );
+  }
+
+  if (candidate.isValid === false) {
+    return undefined;
+  }
+
+  return candidate.toUTC().toJSDate();
+}
+
+function scheduleSingleDogBirthdayJob(
+  familyId: string,
+  dogUUID: string,
+  dogName: string,
+  dogBirthday: string,
+  userId: string,
+  userTimeZone: string,
+  referenceDate?: DateTime,
+): void {
+  const jobName = buildDogBirthdayJobName(familyId, dogUUID, userId);
+  const executionDate = computeNextExecution(dogBirthday, userTimeZone, referenceDate);
+
+  if (executionDate === undefined) {
+    scheduleLogger.debug(`Failed to compute execution for ${jobName}`);
+    return;
+  }
+
+  const existingJob = schedule.scheduledJobs[jobName];
+
+  if (existingJob !== undefined && existingJob !== null) {
+    scheduleLogger.debug(`Cancelling existing job ${jobName}`);
+    existingJob.cancel();
+  }
+
+  const alertTitle = `🎂 Happy birthday, ${dogName}!`;
+  const alertBody = `Give ${dogName} some extra love today`;
+  const customPayload: StringKeyDict = {
+    dogUUID,
+    dogBirthday,
+  };
+
+  scheduleLogger.debug(`Scheduling ${jobName} for ${executionDate.toISOString()}`);
+
+  schedule.scheduleJob(jobName, executionDate, () => {
+    try {
+      scheduleLogger.debug(`Executing ${jobName}`);
+      sendNotificationForFamilyMembers(
+        familyId,
+        [userId],
+        NOTIFICATION.CATEGORY.DOG.BIRTHDAY,
+        alertTitle,
+        alertBody,
+        customPayload,
+      );
+    }
+    catch (error) {
+      logServerError(
+        new HoundError(
+          'scheduleSingleDogBirthdayJob callback',
+          scheduleSingleDogBirthdayJob,
+          undefined,
+          error,
+        ),
+      );
+    }
+    finally {
+      const nextReference = DateTime.fromJSDate(executionDate, { zone: 'utc' }).plus({ seconds: 1 });
+      scheduleSingleDogBirthdayJob(
+        familyId,
+        dogUUID,
+        dogName,
+        dogBirthday,
+        userId,
+        userTimeZone,
+        nextReference,
+      );
+    }
+  });
+}
+
+async function scheduleDogBirthdayNotificationsForDog(
+  familyId: string,
+  dogUUID: string,
+  prefetchedDog?: DogsRow,
+): Promise<void> {
+  try {
+    scheduleLogger.debug(`scheduleDogBirthdayNotificationsForDog ${familyId}, ${dogUUID}`);
+
+    await cancelDogBirthdayNotificationsForDog(familyId, dogUUID);
+
+    const generalPoolConnection = await getPoolConnection(DatabasePools.general);
+
+    let dog: DogsRow | undefined;
+    let familyMembers: FamilyMemberTimeZoneRow[] = [];
+
+    try {
+      if (prefetchedDog !== undefined && prefetchedDog !== null) {
+        dog = prefetchedDog;
+      }
+      else {
+        const dogs = await databaseQuery<DogsRow[]>(
+          generalPoolConnection,
+          `SELECT ${dogsColumns}
+          FROM dogs d
+          WHERE d.familyId = ? AND d.dogUUID = ? AND d.dogIsDeleted = 0
+          LIMIT 1`,
+          [familyId, dogUUID],
+        );
+
+        dog = dogs.safeIndex(0);
+      }
+
+      if (dog === undefined || dog === null || dog.dogBirthday === undefined || dog.dogBirthday === null) {
+        return;
+      }
+
+      const { dogBirthday } = dog;
+      const { dogName } = dog;
+
+      familyMembers = await databaseQuery<FamilyMemberTimeZoneRow[]>(
+        generalPoolConnection,
+        `SELECT fm.userId,
+          uc.userConfigurationUsesDeviceTimeZone,
+          uc.userConfigurationUserTimeZone,
+          uc.userConfigurationDeviceTimeZone
+        FROM familyMembers fm
+        LEFT JOIN userConfiguration uc ON fm.userId = uc.userId
+        WHERE fm.familyId = ?`,
+        [familyId],
+      );
+
+      familyMembers.forEach((member) => {
+        const userTimeZone = determineUserTimeZone(member);
+
+        if (userTimeZone === undefined) {
+          scheduleLogger.debug(`Skipping dog birthday notification for ${member.userId}; invalid time zone`);
+          return;
+        }
+
+        scheduleSingleDogBirthdayJob(
+          familyId,
+          dog?.dogUUID ?? dogUUID,
+          dogName,
+          dogBirthday,
+          member.userId,
+          userTimeZone,
+        );
+      });
+    }
+    finally {
+      generalPoolConnection.release();
+    }
+  }
+  catch (error) {
+    logServerError(
+      new HoundError(
+        'scheduleDogBirthdayNotificationsForDog',
+        scheduleDogBirthdayNotificationsForDog,
+        undefined,
+        error,
+      ),
+    );
+  }
+}
+
+async function scheduleDogBirthdayNotificationsForUser(familyId: string, userId: string): Promise<void> {
+  try {
+    scheduleLogger.debug(`scheduleDogBirthdayNotificationsForUser ${familyId}, ${userId}`);
+
+    const generalPoolConnection = await getPoolConnection(DatabasePools.general);
+    let dogs: DogsRow[] = [];
+
+    try {
+      dogs = await databaseQuery<DogsRow[]>(
+        generalPoolConnection,
+        `SELECT ${dogsColumns}
+        FROM dogs d
+        WHERE d.familyId = ? AND d.dogIsDeleted = 0 AND d.dogBirthday IS NOT NULL`,
+        [familyId],
+      );
+    }
+    finally {
+      generalPoolConnection.release();
+    }
+
+    await Promise.all(
+      dogs.map(async (dog) => scheduleDogBirthdayNotificationsForDog(familyId, dog.dogUUID, dog)),
+    );
+  }
+  catch (error) {
+    logServerError(
+      new HoundError(
+        'scheduleDogBirthdayNotificationsForUser',
+        scheduleDogBirthdayNotificationsForUser,
+        undefined,
+        error,
+      ),
+    );
+  }
+}
+
+export {
+  scheduleDogBirthdayNotificationsForDog,
+  scheduleDogBirthdayNotificationsForUser,
+};

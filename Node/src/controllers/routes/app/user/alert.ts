@@ -1,7 +1,7 @@
 import express from 'express';
 
 import { ERROR_CODES, HoundError } from '../../../../main/config/errors.js';
-import { createTerminateNotification } from '../../../../main/tools/notifications/alert/createTerminateNotification.js';
+import { sendHoundTerminatedNotification } from '../../../../main/tools/notifications/sendHoundNotification/sendHoundTerminatedNotification.js';
 
 async function createTerminateAlert(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -10,7 +10,7 @@ async function createTerminateAlert(req: express.Request, res: express.Response)
       throw new HoundError('User not found or permission denied', createTerminateAlert, ERROR_CODES.PERMISSION.NO.USER);
     }
 
-    createTerminateNotification(authUserId);
+    sendHoundTerminatedNotification(authUserId);
 
     return res.locals.hound.sendSuccessResponse({ data: { } });
   }

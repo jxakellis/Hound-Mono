@@ -33,10 +33,9 @@ const poolLogger = parentLogger.child({ name: 'Pool', level });
 // Passing 'level' as an option doesn't configure the logger as it should. Have to set manually
 poolLogger.level = level;
 
-// Alarms and scheduling events (e.g. scheduling job for reminder)
-const alarmLogger = parentLogger.child({ name: 'Alarm', level });
-// Passing 'level' as an option doesn't configure the logger as it should. Have to set manually
-alarmLogger.level = level;
+// Scheduling events (e.g. scheduling job for reminder)
+const scheduleLogger = parentLogger.child({ name: 'Schedule', level });
+scheduleLogger.level = level;
 
 // General APN alerts (e.g. someone logged Potty for Fido)
 const alertLogger = parentLogger.child({ name: 'Alert', level });
@@ -49,5 +48,11 @@ const apnLogger = parentLogger.child({ name: 'APN', level });
 apnLogger.level = level;
 
 export {
-  serverLogger, requestLogger, responseLogger, poolLogger, alarmLogger, alertLogger, apnLogger,
+  serverLogger,
+  requestLogger,
+  responseLogger,
+  poolLogger,
+  scheduleLogger,
+  alertLogger,
+  apnLogger,
 };

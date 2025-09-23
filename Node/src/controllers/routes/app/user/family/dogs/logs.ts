@@ -1,5 +1,5 @@
 import express from 'express';
-import { createLogNotification } from '../../../../../../main/tools/notifications/alert/createLogNotification.js';
+import { sendLogCreatedNotification } from '../../../../../../main/tools/notifications/sendHoundNotification/sendLogCreatedNotification.js';
 
 import { getLogForLogUUID, getAllLogsForDogUUID, getLogsForUUIDs } from '../../../../../get/logs/getLogs.js';
 
@@ -12,7 +12,7 @@ import { LENGTH, LIMIT } from '../../../../../../main/config/constants.js';
 import {
   formatArray, formatDate, formatNumber, formatUnknownString,
 } from '../../../../../../main/format/formatObject.js';
-import { createLogLikeNotification } from '../../../../../../main/tools/notifications/alert/createLogLikeNotification.js';
+import { sendLogLikedNotification } from '../../../../../../main/tools/notifications/sendHoundNotification/sendLogLikedNotification.js';
 import { initNotYetCreatedDogLogAttributeValue } from '../../../../../../main/types/rows/DogLogAttributeValueRow.js';
 import { updateMultipleLogs } from '../../../../../../controllers/update/logs/updateLogs.js';
 import { type NotYetCreatedDogLogsRow, type NotYetUpdatedDogLogsRow } from '../../../../../../main/types/rows/DogLogsRow.js';
@@ -140,7 +140,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
       const notificationPromises: Promise<void>[] = [];
       if (notificationPromises.length < maxNotifications) {
         notificationPromises.push(
-          createLogNotification(
+          sendLogCreatedNotification(
             databaseConnection,
             authUserId,
             authFamilyId,
@@ -154,7 +154,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
       for (let i = 0; i < singleLog.logLikedByUserIds.length && notificationPromises.length < maxNotifications; i += 1) {
         const id = singleLog.logLikedByUserIds[i];
         notificationPromises.push(
-          createLogLikeNotification(
+          sendLogLikedNotification(
             databaseConnection,
             id,
             singleLog.dogUUID,
@@ -180,7 +180,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
     for (let i = 0; i < results.length && notificationPromises.length < maxNotifications; i += 1) {
       const log = results[i];
       notificationPromises.push(
-        createLogNotification(
+        sendLogCreatedNotification(
           databaseConnection,
           authUserId,
           authFamilyId,
@@ -197,7 +197,7 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
       for (let j = 0; j < log.logLikedByUserIds.length && notificationPromises.length < maxNotifications; j += 1) {
         const id = log.logLikedByUserIds[j];
         notificationPromises.push(
-          createLogLikeNotification(
+          sendLogLikedNotification(
             databaseConnection,
             id,
             log.dogUUID,
@@ -293,7 +293,7 @@ async function updateLog(req: express.Request, res: express.Response): Promise<v
         for (let i = 0; i < addedLikeUserIds.length && notificationPromises.length < maxNotifications; i += 1) {
           const addedLikeUserId = addedLikeUserIds[i];
           notificationPromises.push(
-            createLogLikeNotification(
+            sendLogLikedNotification(
               databaseConnection,
               addedLikeUserId,
               authLog.authLog.dogUUID,

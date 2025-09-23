@@ -9,7 +9,7 @@ import { NOTIFICATION, DURATION } from '../../../config/constants.js';
 import { ENV } from '../../../config/env.js';
 import { HoundError } from '../../../config/errors.js';
 import { type StringKeyDict } from '../../../types/StringKeyDict.js';
-import type { UserConfigurationRow } from '../../../../main/types/rows/UserConfigurationRow.js';
+import type { UserConfigurationRow } from '../../../types/rows/UserConfigurationRow.js';
 
 function sendDevelopmentAPN(notification: apn.Notification, notificationToken: string): void {
   apnLogger.debug('sendDevelopmentAPN');
@@ -36,10 +36,6 @@ function sendDevelopmentAPN(notification: apn.Notification, notificationToken: s
     });
 }
 
-/**
-    * Takes a constructed notification object and a token string, then attempts to send the contents to Apple's production APN server
-    * If a .failed response is received
-    */
 function sendProductionAPN(notification: apn.Notification, notificationToken: string): void {
   apnLogger.debug(`sendDevelopmentAPN ${notification.rawPayload}`);
   productionAPNProvider.send(notification, notificationToken)
@@ -67,14 +63,38 @@ function sendProductionAPN(notification: apn.Notification, notificationToken: st
     });
 }
 
-/**
-* Creates a notification object from the provided information
-* Sends notification object with provided token to Apple's production APN server, if .failed response then sends to development APN server
-* Takes an array of notificationTokens that identifies all the recipients of the notification
-* Takes a string that will be the title of the notification
-* Takes a string that will be the body of the notification
-*/
-// (token, category, sound, alertTitle, alertBody)
+function isWithinUserSilentHours(userConfig: UserConfigurationRow): boolean {
+  // 2:30:45 PM -> 14.5125
+  const userTimeZone = userConfig.userConfigurationUsesDeviceTimeZone === 1
+    ? userConfig.userConfigurationDeviceTimeZone
+    : (userConfig.userConfigurationUserTimeZone ?? userConfig.userConfigurationDeviceTimeZone);
+  const nowInUserTZ = DateTime.utc().setZone(userTimeZone);
+  const userHour = nowInUserTZ.hour; // integer hour 0-23
+  const userMinute = nowInUserTZ.minute; // integer minute 0-59
+  const currentTime = userHour + (userMinute / 60);
+
+  const silentModeStart = userConfig.userConfigurationSilentModeStartHour
+    + (userConfig.userConfigurationSilentModeStartMinute / 60);
+  const silentModeEnd = userConfig.userConfigurationSilentModeEndHour
+    + (userConfig.userConfigurationSilentModeEndMinute / 60);
+
+  // Two ways the silent mode start and end could be setup:
+  // One the same day: 8.5 -> 20.5 (silent mode during day time)
+  if (silentModeStart <= silentModeEnd && (currentTime > silentModeStart && currentTime < silentModeEnd)) {
+    // WOULD RETURN: silent mode start 8.5 -> 20.5 AND currentUTCHour 14.5125
+    // WOULDN'T RETURN: silent mode start 8.5 -> 20.5 AND currentUTCHour 6.0
+    return true;
+  }
+  // Overlapping two days: 20.5 -> 8.5 (silent mode during night time)
+  if (silentModeStart >= silentModeEnd && (currentTime > silentModeStart || currentTime < silentModeEnd)) {
+    // WOULD RETURN: silent mode start 20.5 -> 8.5 AND currentUTCHour 6.0
+    // WOULDN'T RETURN: silent mode start 20.5 -> 8.5 AND currentUTCHour 14.5125
+    return true;
+  }
+
+  return false;
+}
+
 function sendAPN(
   userConfig: UserConfigurationRow,
   category: string,
@@ -108,33 +128,9 @@ function sendAPN(
     return;
   }
 
-  // Check that we aren't inside of userConfigurationSilentMode hours. If we are inside the silent mode hours, then return as we don't want to send notifications during silent mode
-  if (userConfig.userConfigurationIsSilentModeEnabled === 1) {
-    // 2:30:45 PM -> 14.5125
-    const userTimeZone = userConfig.userConfigurationUsesDeviceTimeZone === 1
-      ? userConfig.userConfigurationDeviceTimeZone
-      : (userConfig.userConfigurationUserTimeZone ?? userConfig.userConfigurationDeviceTimeZone);
-    const nowInUserTZ = DateTime.utc().setZone(userTimeZone);
-    const userHour = nowInUserTZ.hour; // integer hour 0-23
-    const userMinute = nowInUserTZ.minute; // integer minute 0-59
-    const currentTime = userHour + (userMinute / 60);
-
-    const silentModeStart = userConfig.userConfigurationSilentModeStartHour
-    + (userConfig.userConfigurationSilentModeStartMinute / 60);
-    const silentModeEnd = userConfig.userConfigurationSilentModeEndHour
-    + (userConfig.userConfigurationSilentModeEndMinute / 60);
-
-    // Two ways the silent mode start and end could be setup:
-    // One the same day: 8.5 -> 20.5 (silent mode during day time)
-    if (silentModeStart <= silentModeEnd && (currentTime > silentModeStart && currentTime < silentModeEnd)) {
-      // WOULD RETURN: silent mode start 8.5 -> 20.5 AND currentUTCHour 14.5125
-      // WOULDN'T RETURN: silent mode start 8.5 -> 20.5 AND currentUTCHour 6.0
-      return;
-    }
-    // Overlapping two days: 20.5 -> 8.5 (silent mode during night time)
-    if (silentModeStart >= silentModeEnd && (currentTime > silentModeStart || currentTime < silentModeEnd)) {
-      // WOULD RETURN: silent mode start 20.5 -> 8.5 AND currentUTCHour 6.0
-      // WOULDN'T RETURN: silent mode start 20.5 -> 8.5 AND currentUTCHour 14.5125
+  if (category === NOTIFICATION.CATEGORY.REMINDER.ALARM && userConfig.userConfigurationIsSilentModeEnabled === 1) {
+    if (isWithinUserSilentHours(userConfig) === true) {
+      apnLogger.debug('sendAPN within user silent hours, not sending notification');
       return;
     }
   }

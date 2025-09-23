@@ -3,18 +3,18 @@ import { alertLogger } from '../../../logging/loggers.js';
 import { logServerError } from '../../../logging/logServerError.js';
 import { getLogForLogUUID } from '../../../../controllers/get/logs/getLogs.js';
 import { getPublicUserForUserId } from '../../../../controllers/get/users/getUser.js';
-import { sendNotificationForUser } from '../apn/sendNotification.js';
+import { sendNotificationForUser } from './sendNotification.js';
 import { formatFirstLastName } from '../../../format/formatFirstLastName.js';
 import { NOTIFICATION } from '../../../config/constants.js';
 import { HoundError } from '../../../config/errors.js';
 import { getAllLogActionTypes } from '../../../../controllers/get/types/getLogActionType.js';
-import { convertActionTypeToFinalReadable } from '../../../../main/format/formatActionType.js';
-import type { Queryable } from '../../../../main/types/Queryable.js';
+import { convertActionTypeToFinalReadable } from '../../../format/formatActionType.js';
+import type { Queryable } from '../../../types/Queryable.js';
 import { getDogForDogUUID } from '../../../../controllers/get/dogs/getDogs.js';
 
-async function createLogLikeNotification(databaseConnection: Queryable, likerUserId: string, dogUUID: string, logUUID: string): Promise<void> {
+async function sendLogLikedNotification(databaseConnection: Queryable, likerUserId: string, dogUUID: string, logUUID: string): Promise<void> {
   try {
-    alertLogger.debug(`createLogLikeNotification ${likerUserId}, ${logUUID}`);
+    alertLogger.debug(`sendLogLikedNotification ${likerUserId}, ${logUUID}`);
 
     const log = await getLogForLogUUID(databaseConnection, logUUID, false);
     const dog = await getDogForDogUUID(databaseConnection, dogUUID, false, false);
@@ -63,8 +63,8 @@ async function createLogLikeNotification(databaseConnection: Queryable, likerUse
   catch (error) {
     logServerError(
       new HoundError(
-        'createLogLikeNotification',
-        createLogLikeNotification,
+        'sendLogLikedNotification',
+        sendLogLikedNotification,
         undefined,
         error,
       ),
@@ -72,4 +72,4 @@ async function createLogLikeNotification(databaseConnection: Queryable, likerUse
   }
 }
 
-export { createLogLikeNotification };
+export { sendLogLikedNotification };

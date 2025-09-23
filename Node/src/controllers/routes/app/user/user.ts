@@ -5,6 +5,7 @@ import { createUserForAppleSubOrGoogleSub } from '../../../create/users/createUs
 import { updateUserForUserId } from '../../../update/users/updateUser.js';
 import { deleteUserForUserId } from '../../../delete/users/deleteUser.js';
 import { ERROR_CODES, HoundError } from '../../../../main/config/errors.js';
+import { scheduleDogBirthdayNotificationsForUser } from '../../../../main/tools/notifications/scheduled/birthday/scheduleDogBirthdayNotifications.js';
 
 import { formatDict, formatNumber, formatUnknownString } from '../../../../main/format/formatObject.js';
 import { verifyGoogleIdToken } from '../../../get/auth/getGoogleId.js';
@@ -198,7 +199,7 @@ async function createUser(req: express.Request, res: express.Response): Promise<
 async function updateUser(req: express.Request, res: express.Response): Promise<void> {
   try {
     const { databaseConnection } = res.locals.hound;
-    const { authUserId } = res.locals.hound.authenticated;
+    const { authUserId, authFamilyId } = res.locals.hound.authenticated;
     if (databaseConnection === undefined || databaseConnection === null) {
       throw new HoundError('databaseConnection missing', updateUser, ERROR_CODES.VALUE.MISSING);
     }
@@ -273,6 +274,10 @@ async function updateUser(req: express.Request, res: express.Response): Promise<
 
     if (updatedConfigCount === 0) {
       throw new HoundError('No user configuration was updated', updateUser, ERROR_CODES.VALUE.MISSING);
+    }
+
+    if (authFamilyId !== undefined && authFamilyId !== null) {
+      scheduleDogBirthdayNotificationsForUser(authFamilyId, authUserId);
     }
 
     return res.locals.hound.sendSuccessResponse({ data: { } });

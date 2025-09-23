@@ -12,8 +12,9 @@ enum NotificationCategory: Equatable {
     case user(User)
     case family(Family)
     case log(Log)
+    case dog(Dog)
     case reminder(Reminder)
-    
+
     enum User: String {
         case terminate
         case kicked
@@ -29,7 +30,11 @@ enum NotificationCategory: Equatable {
         case created
         case liked
     }
-    
+
+    enum Dog: String {
+        case birthday
+    }
+
     enum Reminder: String {
         case alarm
     }
@@ -71,15 +76,17 @@ enum NotificationCategory: Equatable {
         case .user: return "user"
         case .family: return "family"
         case .log: return "log"
+        case .dog: return "dog"
         case .reminder: return "reminder"
         }
     }
-    
+
     var action: String {
         switch self {
         case let .user(value): return value.rawValue
         case let .family(value): return value.rawValue
         case let .log(value): return value.rawValue
+        case let .dog(value): return value.rawValue
         case let .reminder(value): return value.rawValue
         }
     }
@@ -108,6 +115,10 @@ enum NotificationCategory: Equatable {
             case .created: return ["NOTIFICATION_CATEGORY_LOG_CREATED"]
             case .liked: return ["NOTIFICATION_CATEGORY_LOG_LIKED"]
             }
+        case let .dog(value):
+            switch value {
+            case .birthday: return ["NOTIFICATION_CATEGORY_DOG_BIRTHDAY"]
+            }
         case let .reminder(value):
             switch value {
             case .alarm: return ["NOTIFICATION_CATEGORY_REMINDER", "NOTIFICATION_CATEGORY_REMINDER_ALARM"]
@@ -132,6 +143,9 @@ enum NotificationCategory: Equatable {
         case "log":
             guard let action, let value = Log(rawValue: action) else { return nil }
             return .log(value)
+        case "dog":
+            guard let action, let value = Dog(rawValue: action) else { return nil }
+            return .dog(value)
         case "reminder":
             if let action {
                 guard let value = Reminder(rawValue: action) else { return nil }

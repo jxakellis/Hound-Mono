@@ -9,7 +9,7 @@ import { serverLogger } from '../logging/loggers.js';
 import { configureServer } from './configureServer.js';
 import { configureApp } from './configureApp.js';
 import { logServerError } from '../logging/logServerError.js';
-import { schedule } from '../tools/notifications/alarm/schedule.js';
+import { schedule } from '../tools/notifications/scheduled/schedule.js';
 import { endDatabasePools } from '../database/databaseConnections.js';
 import { HoundError } from '../config/errors.js';
 import { ENV } from '../config/env.js';

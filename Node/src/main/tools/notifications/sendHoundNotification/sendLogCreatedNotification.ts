@@ -3,18 +3,18 @@ import { alertLogger } from '../../../logging/loggers.js';
 import { logServerError } from '../../../logging/logServerError.js';
 import { getDogForDogUUID } from '../../../../controllers/get/dogs/getDogs.js';
 import { getPublicUserForUserId } from '../../../../controllers/get/users/getUser.js';
-import { sendNotificationForAllFamilyExcludingUser } from '../apn/sendNotification.js';
+import { sendNotificationForAllFamilyExcludingUser } from './sendNotification.js';
 import { formatFirstLastName } from '../../../format/formatFirstLastName.js';
 import { NOTIFICATION } from '../../../config/constants.js';
 import { HoundError } from '../../../config/errors.js';
 import { getAllLogActionTypes } from '../../../../controllers/get/types/getLogActionType.js';
-import { convertActionTypeToFinalReadable } from '../../../../main/format/formatActionType.js';
-import type { Queryable } from '../../../../main/types/Queryable.js';
+import { convertActionTypeToFinalReadable } from '../../../format/formatActionType.js';
+import type { Queryable } from '../../../types/Queryable.js';
 
 /**
  * Sends an alert to all of the family members that one of them has logged something.
  */
-async function createLogNotification(
+async function sendLogCreatedNotification(
   databaseConnection: Queryable,
   userId: string,
   familyId: string,
@@ -25,7 +25,7 @@ async function createLogNotification(
 ): Promise<void> {
   try {
     alertLogger.debug(
-      `createLogNotification ${userId}, ${familyId}, ${dogUUID}, ${logUUID}, ${logActionTypeId}, ${logCustomActionName}`,
+      `sendLogCreatedNotification ${userId}, ${familyId}, ${dogUUID}, ${logUUID}, ${logActionTypeId}, ${logCustomActionName}`,
     );
     const [user, notDeletedDog, logActionTypes] = await Promise.all([
       getPublicUserForUserId(databaseConnection, userId),
@@ -65,8 +65,8 @@ async function createLogNotification(
   catch (error) {
     logServerError(
       new HoundError(
-        'createLogNotification',
-        createLogNotification,
+        'sendLogCreatedNotification',
+        sendLogCreatedNotification,
         undefined,
         error,
       ),
@@ -74,4 +74,4 @@ async function createLogNotification(
   }
 }
 
-export { createLogNotification };
+export { sendLogCreatedNotification };

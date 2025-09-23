@@ -133,6 +133,10 @@ final class NotificationActionManager: HoundManagerProtocol {
                         self.actionHandler.handleLikeLog(context: context, completionHandler: completion)
                     }
                 ]
+            ),
+            CategoryDefinition(
+                category: .dog(.birthday),
+                actions: []
             )
         ]
     }

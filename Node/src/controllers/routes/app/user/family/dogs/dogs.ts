@@ -15,6 +15,12 @@ import {
   formatUnknownString,
   formatNumber,
 } from '../../../../../../main/format/formatObject.js';
+import {
+  scheduleDogBirthdayNotificationsForDog,
+} from '../../../../../../main/tools/notifications/scheduled/birthday/scheduleDogBirthdayNotifications.js';
+import {
+  cancelDogBirthdayNotificationsForDog,
+} from '../../../../../../main/tools/notifications/scheduled/birthday/cancelDogBirthdayNotifications.js';
 
 async function getDogs(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -121,6 +127,8 @@ async function createDog(req: express.Request, res: express.Response): Promise<v
 
     const result = await getDogForDogUUID(databaseConnection, dogUUID, false, false);
 
+    scheduleDogBirthdayNotificationsForDog(authFamilyId, dogUUID);
+
     return res.locals.hound.sendSuccessResponse({ data: { row: result } });
   }
   catch (error) {
@@ -179,6 +187,8 @@ async function updateDog(req: express.Request, res: express.Response): Promise<v
 
     const result = await getDogForDogUUID(databaseConnection, authDog.authDog.dogUUID, false, false);
 
+    scheduleDogBirthdayNotificationsForDog(authFamilyId, authDog.authDog.dogUUID);
+
     return res.locals.hound.sendSuccessResponse({ data: { row: result } });
   }
   catch (error) {
@@ -205,6 +215,8 @@ async function deleteDog(req: express.Request, res: express.Response): Promise<v
     }
 
     await markDogsDeletedForDogUUID(databaseConnection, authFamilyId, authDog.authDog.dogUUID, authUserId);
+
+    cancelDogBirthdayNotificationsForDog(authFamilyId, authDog.authDog.dogUUID);
 
     return res.locals.hound.sendSuccessResponse({ data: { } });
   }

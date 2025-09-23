@@ -2,15 +2,12 @@ import { alertLogger } from '../../../logging/loggers.js';
 
 import { logServerError } from '../../../logging/logServerError.js';
 import { getPublicUserForUserId } from '../../../../controllers/get/users/getUser.js';
-import { sendNotificationForAllFamilyExcludingUser } from '../apn/sendNotification.js';
+import { sendNotificationForAllFamilyExcludingUser } from './sendNotification.js';
 import { formatFirstLastName } from '../../../format/formatFirstLastName.js';
 import { NOTIFICATION } from '../../../config/constants.js';
 import { HoundError } from '../../../config/errors.js';
-import type { Queryable } from '../../../../main/types/Queryable.js';
+import type { Queryable } from '../../../types/Queryable.js';
 
-/**
- * Helper function for createFamilyMemberJoinNotification, createFamilyMemberLeaveNotification, createFamilyLockedNotification, and createFamilyPausedNotification
- */
 async function abbreviatedFullNameForUserId(databaseConnection: Queryable, userId: string): Promise<string> {
   const result = await getPublicUserForUserId(databaseConnection, userId);
   return formatFirstLastName(true, result?.userFirstName ?? undefined, result?.userLastName ?? undefined);
@@ -19,11 +16,11 @@ async function abbreviatedFullNameForUserId(databaseConnection: Queryable, userI
 /**
  * Sends an alert to all of the family members that a new member has joined
  */
-async function createFamilyMemberJoinNotification(databaseConnection: Queryable, userId: string, familyId: string): Promise<void> {
+async function sendFamilyMemberJoinNotification(databaseConnection: Queryable, excludingUserId: string, familyId: string): Promise<void> {
   try {
-    alertLogger.debug(`createFamilyMemberJoinNotification ${userId}, ${familyId}`);
+    alertLogger.debug(`sendFamilyMemberJoinNotification ${excludingUserId}, ${familyId}`);
 
-    const abbreviatedFullName = await abbreviatedFullNameForUserId(databaseConnection, userId);
+    const abbreviatedFullName = await abbreviatedFullNameForUserId(databaseConnection, excludingUserId);
 
     // now we can construct the messages
     // Maximum possible length of message: 30 (raw) + 0 (variable) = 30 ( <= ALERT_TITLE_LIMIT )
@@ -33,13 +30,13 @@ async function createFamilyMemberJoinNotification(databaseConnection: Queryable,
     const alertBody = `Welcome ${abbreviatedFullName} into your Hound family`;
 
     // we now have the messages and can send our APN
-    sendNotificationForAllFamilyExcludingUser(userId, familyId, NOTIFICATION.CATEGORY.FAMILY.JOIN, alertTitle, alertBody, {});
+    sendNotificationForAllFamilyExcludingUser(excludingUserId, familyId, NOTIFICATION.CATEGORY.FAMILY.JOIN, alertTitle, alertBody, {});
   }
   catch (error) {
     logServerError(
       new HoundError(
-        'createFamilyMemberJoinNotification',
-        createFamilyMemberJoinNotification,
+        'sendFamilyMemberJoinNotification',
+        sendFamilyMemberJoinNotification,
         undefined,
         error,
       ),
@@ -50,11 +47,11 @@ async function createFamilyMemberJoinNotification(databaseConnection: Queryable,
 /**
  * Sends an alert to all of the family members that one of them has left
  */
-async function createFamilyMemberLeaveNotification(databaseConnection: Queryable, userId: string, familyId: string): Promise<void> {
+async function sendFamilyMemberLeaveNotification(databaseConnection: Queryable, excludingUserId: string, familyId: string): Promise<void> {
   try {
-    alertLogger.debug(`createFamilyMemberLeaveNotification ${userId}, ${familyId}`);
+    alertLogger.debug(`sendFamilyMemberLeaveNotification ${excludingUserId}, ${familyId}`);
 
-    const abbreviatedFullName = await abbreviatedFullNameForUserId(databaseConnection, userId);
+    const abbreviatedFullName = await abbreviatedFullNameForUserId(databaseConnection, excludingUserId);
 
     // now we can construct the messages
     // Maximum possible length of message: 28 (raw) + 0 (variable) = 28 ( <= ALERT_TITLE_LIMIT )
@@ -64,13 +61,13 @@ async function createFamilyMemberLeaveNotification(databaseConnection: Queryable
     const alertBody = `${abbreviatedFullName} has parted ways with your Hound family`;
 
     // we now have the messages and can send our APN
-    sendNotificationForAllFamilyExcludingUser(userId, familyId, NOTIFICATION.CATEGORY.FAMILY.LEAVE, alertTitle, alertBody, {});
+    sendNotificationForAllFamilyExcludingUser(excludingUserId, familyId, NOTIFICATION.CATEGORY.FAMILY.LEAVE, alertTitle, alertBody, {});
   }
   catch (error) {
     logServerError(
       new HoundError(
-        'createFamilyMemberLeaveNotification',
-        createFamilyMemberLeaveNotification,
+        'sendFamilyMemberLeaveNotification',
+        sendFamilyMemberLeaveNotification,
         undefined,
         error,
       ),
@@ -79,6 +76,6 @@ async function createFamilyMemberLeaveNotification(databaseConnection: Queryable
 }
 
 export {
-  createFamilyMemberJoinNotification,
-  createFamilyMemberLeaveNotification,
+  sendFamilyMemberJoinNotification,
+  sendFamilyMemberLeaveNotification,
 };

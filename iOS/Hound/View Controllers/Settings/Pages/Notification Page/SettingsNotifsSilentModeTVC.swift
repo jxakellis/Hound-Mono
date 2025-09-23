@@ -8,6 +8,8 @@
 
 import UIKit
 
+// TODO update text that this is only for alarms
+
 final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
     // MARK: - Elements
 
@@ -64,7 +66,7 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
 
     private let descriptionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 260, compressionResistancePriority: 260)
-        label.text = "Configure a time range where you won't recieve notifications (including alarms)"
+        label.text = "Configure a time range where you won't recieve alarm notifications (you'll still receive other types of notifications)"
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.adjustsFontSizeToFitWidth = false

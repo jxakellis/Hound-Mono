@@ -1,6 +1,7 @@
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
-import { createFamilyMemberJoinNotification } from '../../../main/tools/notifications/alert/createFamilyNotification.js';
+import { sendFamilyMemberJoinNotification } from '../../../main/tools/notifications/sendHoundNotification/sendFamilyNotification.js';
+import { scheduleDogBirthdayNotificationsForUser } from '../../../main/tools/notifications/scheduled/birthday/scheduleDogBirthdayNotifications.js';
 
 import { getFamilyMembersForFamilyId, getFamilyForUserId, getFamilyForFamilyCode } from '../../get/family/getFamily.js';
 import { addUserToAllReminderNotifications } from '../reminders/updateReminderRecipientFamily.js';
@@ -46,6 +47,8 @@ async function addFamilyMember(databaseConnection: Queryable, userId: string, fo
 
   await addUserToAllReminderNotifications(databaseConnection, family.familyId, userId);
 
+  scheduleDogBirthdayNotificationsForUser(family.familyId, userId);
+
   const { offerIdentifier, transactionId } = familyActiveSubscription;
 
   if (offerIdentifier !== undefined && offerIdentifier !== null) {
@@ -56,7 +59,7 @@ async function addFamilyMember(databaseConnection: Queryable, userId: string, fo
     );
   }
 
-  await createFamilyMemberJoinNotification(databaseConnection, userId, family.familyId);
+  await sendFamilyMemberJoinNotification(databaseConnection, userId, family.familyId);
 }
 
 export { addFamilyMember };

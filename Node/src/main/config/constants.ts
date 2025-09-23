@@ -73,6 +73,9 @@ const NOTIFICATION = {
     REMINDER: {
       ALARM: 'reminder.alarm',
     },
+    DOG: {
+      BIRTHDAY: 'dog.birthday',
+    },
   } as const,
 };
 

@@ -123,25 +123,20 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             if application.applicationState == .active,
                (logAction == .created || logAction == .liked),
                let alert = aps["alert"] {
-                var bannerTitle: String?
-                var bannerSubtitle: String?
-                if let alertString = alert as? String {
-                    bannerTitle = alertString
-                }
-                else if let alertDict = alert as? [String: Any] {
-                    bannerTitle = alertDict["title"].decodeAsString()
-                    bannerSubtitle = alertDict["body"].decodeAsString()
-                }
-                if let bannerTitle, bannerTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
-                    PresentationManager.enqueueBanner(
-                        title: bannerTitle,
-                        subtitle: bannerSubtitle,
-                        style: .info
-                    )
-                }
+                _ = presentBannerIfPossible(alert: alert, style: .info)
             }
             completionHandler(.newData)
             return
+
+        case let .dog(dogAction):
+            if dogAction == .birthday {
+                if application.applicationState == .active,
+                   let alert = aps["alert"] {
+                    _ = presentBannerIfPossible(alert: alert, style: .info)
+                }
+                completionHandler(.newData)
+                return
+            }
 
         case .reminder:
             // if the notification is a reminder, then check to see if loud notification can be played
@@ -206,6 +201,34 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             serverClientID: Constant.Development.googleServerClientID
         )
         return GIDSignIn.sharedInstance.handle(url)
+    }
+
+    @discardableResult
+    private func presentBannerIfPossible(alert: Any, style: BannerStyle = .info) -> Bool {
+        var bannerTitle: String?
+        var bannerSubtitle: String?
+
+        if let alertString = alert as? String {
+            bannerTitle = alertString
+        }
+        else if let alertDict = alert as? [String: Any] {
+            bannerTitle = alertDict["title"].decodeAsString()
+            bannerSubtitle = alertDict["body"].decodeAsString()
+        }
+
+        guard let bannerTitle, bannerTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false else {
+            return false
+        }
+
+        let trimmedSubtitle = bannerSubtitle?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        PresentationManager.enqueueBanner(
+            title: bannerTitle,
+            subtitle: trimmedSubtitle,
+            style: style
+        )
+
+        return true
     }
 
     private func handleLiveActivityDeepLink(stopActivity: Bool) {
