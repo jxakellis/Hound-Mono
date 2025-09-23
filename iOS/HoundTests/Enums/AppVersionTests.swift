@@ -9,7 +9,24 @@
 @testable import Hound
 import XCTest
 
+private enum TestConstant {
+    static let overriddenOldestCompatibleVersion = "5.0.0"
+}
+
 final class AppVersionTests: XCTestCase {
+    private var originalOldestCompatibleAppVersionWithAPI: String?
+
+    override func setUp() {
+        super.setUp()
+        originalOldestCompatibleAppVersionWithAPI = LocalConfiguration.oldestCompatibleAppVersionWithAPI
+        LocalConfiguration.oldestCompatibleAppVersionWithAPI = nil
+    }
+
+    override func tearDown() {
+        LocalConfiguration.oldestCompatibleAppVersionWithAPI = originalOldestCompatibleAppVersionWithAPI
+        originalOldestCompatibleAppVersionWithAPI = nil
+        super.tearDown()
+    }
 
     func testInitWithKnownVersionStringsReturnsExpectedCases() {
         let mappings: [(version: String, expected: AppVersion)] = [
@@ -59,6 +76,10 @@ final class AppVersionTests: XCTestCase {
         XCTAssertEqual(AppVersion.allCases.max(), expectedOrder.last)
     }
 
+    func testOldestCompatibleAPIVersionDefaultsToBundledValueWhenUnconfigured() {
+        XCTAssertEqual(AppVersion.oldestCompatibleAppVersionWithAPI, .v4_2_1)
+    }
+
     func testComparableOrdersSemanticVersionsCorrectly() {
         XCTAssertLessThan(AppVersion.v4_0_0, .v4_0_1)
         XCTAssertLessThan(AppVersion.v4_0_1, .v4_1_0)
@@ -69,13 +90,13 @@ final class AppVersionTests: XCTestCase {
     func testComparableHandlesOtherVersionsWithNumericIdentifiers() {
         let futureVersion = AppVersion(from: "5.0.0")
         XCTAssertGreaterThan(futureVersion, AppVersion.v4_3_0)
-        XCTAssertTrue(AppVersion.isCompatible(previous: futureVersion))
+        XCTAssertTrue(AppVersion.isCompatible(for: .api, with: futureVersion))
     }
 
     func testComparableHandlesOtherVersionsWithNonNumericIdentifiers() {
         let unknown = AppVersion(from: "beta")
         XCTAssertLessThan(unknown, AppVersion.v4_0_0)
-        XCTAssertFalse(AppVersion.isCompatible(previous: unknown))
+        XCTAssertFalse(AppVersion.isCompatible(for: .api, with: unknown))
     }
 
     func testComparableOrdersTextualOtherValuesDeterministically() {
@@ -92,12 +113,16 @@ final class AppVersionTests: XCTestCase {
         let alpha = AppVersion(from: "4.0.0-alpha")
         let beta = AppVersion(from: "4.0.0-beta")
         let releaseCandidate = AppVersion(from: "4.0.0-rc1")
+        let underscoreReleaseCandidate = AppVersion(from: "4.0.0_rc1")
 
         XCTAssertLessThan(alpha, beta)
         XCTAssertLessThan(beta, releaseCandidate)
+        XCTAssertLessThan(releaseCandidate, underscoreReleaseCandidate)
         XCTAssertLessThan(releaseCandidate, .v4_0_0)
-        XCTAssertFalse(AppVersion.isCompatible(previous: alpha))
-        XCTAssertFalse(AppVersion.isCompatible(previous: releaseCandidate))
+        XCTAssertLessThan(underscoreReleaseCandidate, .v4_0_0)
+        XCTAssertFalse(AppVersion.isCompatible(for: .api, with: alpha))
+        XCTAssertFalse(AppVersion.isCompatible(for: .api, with: releaseCandidate))
+        XCTAssertFalse(AppVersion.isCompatible(for: .api, with: underscoreReleaseCandidate))
     }
 
     func testComparableHandlesDifferentComponentCounts() {
@@ -110,11 +135,26 @@ final class AppVersionTests: XCTestCase {
         XCTAssertGreaterThan(longer, .v4_3_0)
     }
 
-    func testCompatibilityRequiresOldestCompatibleVersionOrNewer() {
-        XCTAssertFalse(AppVersion.isCompatible(previous: nil))
-        XCTAssertFalse(AppVersion.isCompatible(previous: .v4_0_0))
-        XCTAssertFalse(AppVersion.isCompatible(previous: .v4_2_1))
-        XCTAssertTrue(AppVersion.isCompatible(previous: .v4_3_0))
+    func testAPICompatibilityRequiresOldestCompatibleVersionOrNewer() {
+        XCTAssertFalse(AppVersion.isCompatible(for: .api, with: nil))
+        XCTAssertFalse(AppVersion.isCompatible(for: .api, with: .v4_0_0))
+        XCTAssertTrue(AppVersion.isCompatible(for: .api, with: .v4_2_1))
+        XCTAssertTrue(AppVersion.isCompatible(for: .api, with: .v4_3_0))
+    }
+
+    func testAPICompatibilityUsesLocalConfigurationOverride() {
+        LocalConfiguration.oldestCompatibleAppVersionWithAPI = TestConstant.overriddenOldestCompatibleVersion
+        let overridden = AppVersion.oldestCompatibleAppVersionWithAPI
+
+        XCTAssertEqual(overridden, AppVersion(from: TestConstant.overriddenOldestCompatibleVersion))
+        XCTAssertFalse(AppVersion.isCompatible(for: .api, with: .v4_3_0))
+        XCTAssertTrue(AppVersion.isCompatible(for: .api, with: AppVersion(from: TestConstant.overriddenOldestCompatibleVersion)))
+    }
+
+    func testDataCompatibilityRequiresOldestDataVersionOrNewer() {
+        XCTAssertFalse(AppVersion.isCompatible(for: .data, with: nil))
+        XCTAssertFalse(AppVersion.isCompatible(for: .data, with: .v4_2_1))
+        XCTAssertTrue(AppVersion.isCompatible(for: .data, with: .v4_3_0))
     }
 
     func testReleaseNotesForOtherVersionIsEmpty() {
