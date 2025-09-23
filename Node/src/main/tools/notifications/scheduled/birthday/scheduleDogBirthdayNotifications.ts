@@ -143,17 +143,17 @@ function scheduleSingleDogBirthdayJob(
     scheduleLogger.debug(`Failed to compute execution for ${jobKey}`);
 
     if (existingJob !== undefined && existingJob !== null) {
-      cancelScheduledJob(jobKey);
+      cancelScheduledJob(jobKey, { reason: 'Unable to compute execution' });
     }
     else {
-      unregisterScheduledJob(jobKey);
+      unregisterScheduledJob(jobKey, { reason: 'Unable to compute execution', jobFound: false });
     }
 
     return;
   }
 
   if (existingJob !== undefined && existingJob !== null) {
-    cancelScheduledJob(jobKey);
+    cancelScheduledJob(jobKey, { reason: 'Rescheduling dog birthday notification' });
   }
 
   const alertTitle = `🎂 Happy birthday, ${dogName}!`;
@@ -162,8 +162,6 @@ function scheduleSingleDogBirthdayJob(
     dogUUID,
     dogBirthday,
   };
-
-  scheduleLogger.debug(`Scheduling ${jobKey} for ${executionDate.toISOString()}`);
 
   const job = schedule.scheduleJob(jobKey, executionDate, () => {
     try {
@@ -188,7 +186,7 @@ function scheduleSingleDogBirthdayJob(
       );
     }
     finally {
-      unregisterScheduledJob(jobKey);
+      unregisterScheduledJob(jobKey, { reason: 'Job executed', jobFound: true });
       const nextReference = DateTime.fromJSDate(executionDate, { zone: 'utc' }).plus({ seconds: 1 });
       scheduleSingleDogBirthdayJob(
         familyId,
@@ -203,7 +201,7 @@ function scheduleSingleDogBirthdayJob(
   });
 
   if (job !== undefined && job !== null) {
-    registerScheduledJob(jobKey, jobMetadata);
+    registerScheduledJob(jobKey, jobMetadata, { runAt: executionDate });
   }
 }
 
@@ -213,8 +211,6 @@ async function scheduleDogBirthdayNotificationsForDog(
   prefetchedDog?: DogsRow,
 ): Promise<void> {
   try {
-    scheduleLogger.debug(`scheduleDogBirthdayNotificationsForDog ${familyId}, ${dogUUID}`);
-
     await cancelDogBirthdayNotificationsForDog(familyId, dogUUID);
 
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
@@ -294,7 +290,7 @@ async function scheduleDogBirthdayNotificationsForDog(
 
 async function scheduleDogBirthdayNotificationsForUser(familyId: string, userId: string): Promise<void> {
   try {
-    scheduleLogger.debug(`scheduleDogBirthdayNotificationsForUser ${familyId}, ${userId}`);
+    scheduleLogger.debug(`Scheduling dog birthday notifications for user ${userId} in family ${familyId}`);
 
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
     let dogs: DogsRow[] = [];

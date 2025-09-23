@@ -1,4 +1,3 @@
-import { scheduleLogger } from '../../../../logging/loggers.js';
 import { logServerError } from '../../../../logging/logServerError.js';
 import { HoundError } from '../../../../config/errors.js';
 import {
@@ -11,12 +10,10 @@ import {
 
 async function cancelAlarmNotificationsForFamily(familyId: string): Promise<void> {
   try {
-    scheduleLogger.debug(`cancelAlarmNotificationsForFamily ${familyId}`);
-
     cancelScheduledJobs({
       subsystem: SCHEDULED_JOB_SUBSYSTEM.ALARM,
       identifiers: { familyId },
-    });
+    }, { reason: 'Cancel alarm notifications for family' });
   }
   catch (error) {
     logServerError(
@@ -40,7 +37,7 @@ async function cancelAlarmNotificationsForReminder(familyId: string, reminderUUI
   };
   const jobKey = createScheduledJobKey(jobMetadata);
 
-  cancelScheduledJob(jobKey);
+  cancelScheduledJob(jobKey, { reason: 'Cancel alarm notifications for reminder' });
 }
 
 export {

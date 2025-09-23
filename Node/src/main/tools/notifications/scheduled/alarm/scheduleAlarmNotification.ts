@@ -1,6 +1,5 @@
 import { getReminderNotificationUsersForReminderUUID } from '../../../../../controllers/get/reminders/getReminderRecipient.js';
 import { getAllReminderActionTypes } from '../../../../../controllers/get/types/getReminderActionType.js';
-import { scheduleLogger } from '../../../../logging/loggers.js';
 import { DatabasePools, getPoolConnection } from '../../../../database/databaseConnections.js';
 import { databaseQuery } from '../../../../database/databaseQuery.js';
 
@@ -92,8 +91,6 @@ async function sendAPNNotificationForFamilyHelper(familyId: string, reminderUUID
 
 async function scheduleAlarmNotificationsForFamily(familyId: string, reminderUUID: string, reminderExecutionDate?: Date): Promise<void> {
   try {
-    scheduleLogger.debug(`scheduleAlarmNotificationsForFamily ${familyId}, ${reminderUUID}, ${reminderExecutionDate}, ${reminderExecutionDate}`);
-
     await cancelAlarmNotificationsForReminder(familyId, reminderUUID);
 
     if (reminderExecutionDate === undefined || reminderExecutionDate === null) {
@@ -113,19 +110,17 @@ async function scheduleAlarmNotificationsForFamily(familyId: string, reminderUUI
       };
       const jobKey = createScheduledJobKey(jobMetadata);
 
-      scheduleLogger.debug(`Scheduling job ${jobKey}; count will be ${Object.keys(schedule.scheduledJobs).length + 1}`);
-
       const job = schedule.scheduleJob(jobKey, reminderExecutionDate, async () => {
         try {
           sendAPNNotificationForFamilyHelper(familyId, reminderUUID);
         }
         finally {
-          unregisterScheduledJob(jobKey);
+          unregisterScheduledJob(jobKey, { reason: 'Job executed', jobFound: true });
         }
       });
 
       if (job !== undefined && job !== null) {
-        registerScheduledJob(jobKey, jobMetadata);
+        registerScheduledJob(jobKey, jobMetadata, { runAt: reminderExecutionDate });
       }
     }
   }

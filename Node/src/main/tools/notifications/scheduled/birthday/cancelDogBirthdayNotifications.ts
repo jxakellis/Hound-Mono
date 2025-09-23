@@ -1,4 +1,3 @@
-import { scheduleLogger } from '../../../../logging/loggers.js';
 import { logServerError } from '../../../../logging/logServerError.js';
 import { HoundError } from '../../../../config/errors.js';
 import {
@@ -10,15 +9,13 @@ import {
 
 async function cancelDogBirthdayNotificationsForDog(familyId: string, dogUUID: string): Promise<void> {
   try {
-    scheduleLogger.debug(`cancelDogBirthdayNotificationsForDog ${familyId}, ${dogUUID}`);
-
     getScheduledJobKeys({
       subsystem: SCHEDULED_JOB_SUBSYSTEM.DOG_BIRTHDAY,
       identifiers: {
         familyId,
         dogUUID,
       },
-    }).forEach((jobKey) => cancelScheduledJob(jobKey));
+    }).forEach((jobKey) => cancelScheduledJob(jobKey, { reason: 'Cancel dog birthday notifications for dog' }));
   }
   catch (error) {
     logServerError(
@@ -34,15 +31,13 @@ async function cancelDogBirthdayNotificationsForDog(familyId: string, dogUUID: s
 
 async function cancelDogBirthdayNotificationsForUser(familyId: string, userId: string): Promise<void> {
   try {
-    scheduleLogger.debug(`cancelDogBirthdayNotificationsForUser ${familyId}, ${userId}`);
-
     getScheduledJobKeys({
       subsystem: SCHEDULED_JOB_SUBSYSTEM.DOG_BIRTHDAY,
       identifiers: {
         familyId,
         userId,
       },
-    }).forEach((jobKey) => cancelScheduledJob(jobKey));
+    }).forEach((jobKey) => cancelScheduledJob(jobKey, { reason: 'Cancel dog birthday notifications for user' }));
   }
   catch (error) {
     logServerError(
@@ -58,14 +53,12 @@ async function cancelDogBirthdayNotificationsForUser(familyId: string, userId: s
 
 async function cancelDogBirthdayNotificationsForFamily(familyId: string): Promise<void> {
   try {
-    scheduleLogger.debug(`cancelDogBirthdayNotificationsForFamily ${familyId}`);
-
     cancelScheduledJobs({
       subsystem: SCHEDULED_JOB_SUBSYSTEM.DOG_BIRTHDAY,
       identifiers: {
         familyId,
       },
-    });
+    }, { reason: 'Cancel dog birthday notifications for family' });
   }
   catch (error) {
     logServerError(
@@ -80,7 +73,7 @@ async function cancelDogBirthdayNotificationsForFamily(familyId: string): Promis
 }
 
 function cancelAllDogBirthdayNotifications(): void {
-  cancelScheduledJobs({ subsystem: SCHEDULED_JOB_SUBSYSTEM.DOG_BIRTHDAY });
+  cancelScheduledJobs({ subsystem: SCHEDULED_JOB_SUBSYSTEM.DOG_BIRTHDAY }, { reason: 'Cancel all dog birthday notifications' });
 }
 
 export {

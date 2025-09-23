@@ -37,6 +37,8 @@ BUNCH OF NEW TESTS
 - DISK STORAGE MANAGER
     - make sure everything saves and loads properly
     - dog icon manager migrated properly
+- JOBS
+    - alarm and dog jobs work properly
 
 # WIP
 
