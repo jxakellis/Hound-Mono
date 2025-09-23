@@ -190,7 +190,7 @@ final class DogIconManager: HoundManagerProtocol {
         }
         catch let storageError as DiskStorageManager.StorageError {
             switch storageError {
-            case .dataNotFound(_, _):
+            case .dataNotFound:
                 break
             default:
                 HoundLogger.general.error(storageError.logMessage(prefix: "\(DogIconManager.self).getIcon"))
@@ -241,7 +241,7 @@ final class DogIconManager: HoundManagerProtocol {
         }
         catch let storageError as DiskStorageManager.StorageError {
             switch storageError {
-            case .dataNotFound(_, _):
+            case .dataNotFound:
                 break
             default:
                 HoundLogger.general.error(storageError.logMessage(prefix: "\(DogIconManager.self).removeIcon"))

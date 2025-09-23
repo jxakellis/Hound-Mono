@@ -132,7 +132,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         catch let storageError as DiskStorageManager.StorageError {
             HoundLogger.general.error(storageError.logMessage(prefix: "OfflineModeManager.retrieve"))
             switch storageError {
-            case .dataNotFound(_, _):
+            case .dataNotFound:
                 break
             default:
                 OfflineModeManager.reset()
@@ -156,7 +156,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         }
         catch let storageError as DiskStorageManager.StorageError {
             switch storageError {
-            case .dataNotFound(_, _):
+            case .dataNotFound:
                 break
             default:
                 HoundLogger.general.error(storageError.logMessage(prefix: "OfflineModeManager.reset"))

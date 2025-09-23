@@ -115,7 +115,8 @@ enum RequestBatcher {
         func continueProcessing(after index: Int, status: ResponseStatusType) {
             if status == .failureResponse {
                 sequentialFailureCount += 1
-            } else {
+            }
+            else {
                 sequentialFailureCount = 0
             }
 
@@ -253,7 +254,8 @@ enum RequestBatcher {
         func continueProcessing(after index: Int, status: ResponseStatusType) {
             if status == .failureResponse {
                 sequentialFailureCount += 1
-            } else {
+            }
+            else {
                 sequentialFailureCount = 0
             }
 

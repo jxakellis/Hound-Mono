@@ -99,7 +99,7 @@ final class DiskStorageManager: HoundManagerProtocol {
                 return .applicationSupport(
                     subdirectories: [
                         StorageConstant.baseDirectory,
-                        StorageConstant.dogIconManagerDirectory,
+                        StorageConstant.dogIconManagerDirectory
                     ],
                     fileName: "\(dogUUID.uuidString).\(StorageConstant.dogIconManagerFileExtension)"
                 )
@@ -480,30 +480,3 @@ extension DiskStorageManager.Location {
         return .sharedContainer(groupIdentifier: groupIdentifier, subdirectories: subdirectories, fileName: fileName)
     }
 }
-
-// MARK: - Directory Convenience
-
-//extension DiskStorageManager.Directory {
-//    static func applicationSupport(subdirectories: [String] = []) -> DiskStorageManager.Directory {
-//        return .applicationSupport(subdirectories: subdirectories)
-//    }
-//
-//    static func caches(subdirectories: [String] = []) -> DiskStorageManager.Directory {
-//        return .caches(subdirectories: subdirectories)
-//    }
-//
-//    static func documents(subdirectories: [String] = []) -> DiskStorageManager.Directory {
-//        return .documents(subdirectories: subdirectories)
-//    }
-//
-//    static func temporary(subdirectories: [String] = []) -> DiskStorageManager.Directory {
-//        return .temporary(subdirectories: subdirectories)
-//    }
-//
-//    static func sharedContainer(
-//        groupIdentifier: String,
-//        subdirectories: [String] = []
-//    ) -> DiskStorageManager.Directory {
-//        return .sharedContainer(groupIdentifier: groupIdentifier, subdirectories: subdirectories)
-//    }
-//}

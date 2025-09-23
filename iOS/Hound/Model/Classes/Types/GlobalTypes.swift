@@ -114,7 +114,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         catch let storageError as DiskStorageManager.StorageError {
             HoundLogger.general.error(storageError.logMessage(prefix: "GlobalTypes.retrieve"))
             switch storageError {
-            case .dataNotFound(_, _):
+            case .dataNotFound:
                 break
             default:
                 GlobalTypes.reset()
@@ -137,7 +137,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         }
         catch let storageError as DiskStorageManager.StorageError {
             switch storageError {
-            case .dataNotFound(_, _):
+            case .dataNotFound:
                 break
             default:
                 HoundLogger.general.error(storageError.logMessage(prefix: "GlobalTypes.reset"))

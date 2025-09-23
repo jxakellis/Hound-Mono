@@ -123,7 +123,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         catch let storageError as DiskStorageManager.StorageError {
             HoundLogger.general.error(storageError.logMessage(prefix: "LocalConfiguration.retrieve: dogManager"))
             switch storageError {
-            case .dataNotFound(_, _):
+            case .dataNotFound:
                 break
             default:
                 LocalConfiguration.resetDogManager()
@@ -392,7 +392,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         }
         catch let storageError as DiskStorageManager.StorageError {
             switch storageError {
-            case .dataNotFound(_, _):
+            case .dataNotFound:
                 break
             default:
                 HoundLogger.general.error(storageError.logMessage(prefix: "LocalConfiguration.resetDogManager"))

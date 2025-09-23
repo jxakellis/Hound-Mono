@@ -59,7 +59,6 @@ final class HoundManager {
         ]
     }
     
-    
     // MARK: - Functions
     
     /// Calls initialize on all managers associated with a specific category. Each category is executed at most once.
