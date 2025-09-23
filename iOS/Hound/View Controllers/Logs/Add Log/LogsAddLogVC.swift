@@ -117,48 +117,43 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         guard let dogUUIDToUpdate else { return }
         guard let logToUpdate else { return }
         
-        let removeLogConfirmation = HoundAlertController(
+        let removeLogConfirmation = HoundConfirmationAlertController(
+            style: .delete,
             title: "Delete Log",
-            message: "Are you sure you want to delete this log?"
-        )
-        
-        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
-            guard let self else { return }
-            self.view.isUserInteractionEnabled = false
-            
-            LogsRequest.delete(
-                dogUUID: dogUUIDToUpdate,
-                logUUIDs: [logToUpdate.logUUID],
-                errorAlert: .automaticallyAlertOnlyForFailure
-            ) { [weak self] responseStatus, _ in
+            message: "Are you sure you want to delete this log?",
+            confirmHandler: { [weak self] in
                 guard let self else { return }
-                self.view.isUserInteractionEnabled = true
-                guard responseStatus != .failureResponse else {
-                    return
-                }
-                
-                self.dogManager.findDog(dogUUID: dogUUIDToUpdate)?
-                    .logManager.removeLog(logUUID: logToUpdate.logUUID)
-                self.delegate?.didUpdateDogManager(
-                    sender: Sender(source: self, lastLocation: self),
-                    dogManager: self.dogManager
-                )
-                HapticsManager.notification(.warning)
-                DispatchQueue.main.async { [weak self] in
-                    // Avoid retaining the view controller while waiting to dismiss
-                    self?.dismiss(animated: true) {
-                        // Wait for the view to be dismissed, then see if we should request any sort of review from the user
-                        ShowBonusInformationManager.requestSurveyAppExperienceIfNeeded()
+                self.view.isUserInteractionEnabled = false
+
+                LogsRequest.delete(
+                    dogUUID: dogUUIDToUpdate,
+                    logUUIDs: [logToUpdate.logUUID],
+                    errorAlert: .automaticallyAlertOnlyForFailure
+                ) { [weak self] responseStatus, _ in
+                    guard let self else { return }
+                    self.view.isUserInteractionEnabled = true
+                    guard responseStatus != .failureResponse else {
+                        return
+                    }
+
+                    self.dogManager.findDog(dogUUID: dogUUIDToUpdate)?
+                        .logManager.removeLog(logUUID: logToUpdate.logUUID)
+                    self.delegate?.didUpdateDogManager(
+                        sender: Sender(source: self, lastLocation: self),
+                        dogManager: self.dogManager
+                    )
+                    HapticsManager.notification(.warning)
+                    DispatchQueue.main.async { [weak self] in
+                        // Avoid retaining the view controller while waiting to dismiss
+                        self?.dismiss(animated: true) {
+                            // Wait for the view to be dismissed, then see if we should request any sort of review from the user
+                            ShowBonusInformationManager.requestSurveyAppExperienceIfNeeded()
+                        }
                     }
                 }
             }
-        }
-        
-        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
-        
-        removeLogConfirmation.addAction(removeAlertAction)
-        removeLogConfirmation.addAction(cancelAlertAction)
-        
+        )
+
         PresentationManager.enqueueViewController(removeLogConfirmation)
     }
 

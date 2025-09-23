@@ -441,22 +441,23 @@ final class SettingsAppearanceVC: HoundScrollViewController,
     }
 
     private func presentReloadConfirmation() {
-        let alertController = HoundAlertController(
-            title: "Reload Now",
-            message: "Hound must restart to apply changes"
+        let alertController = HoundConfirmationAlertController(
+            style: .custom(
+                defaultTitle: "Reload Now",
+                defaultMessage: "Hound must restart to apply changes",
+                confirmActionTitle: "Reload",
+                confirmActionStyle: .default
+            ),
+            confirmHandler: { [weak self] in
+                self?.performReloadForPendingChanges()
+            },
+            cancelHandler: { [weak self] in
+                guard let self else { return }
+                self.reloadCoordinator.resetPendingChanges()
+                self.refreshReloadRequiredControls(animatedSwitch: true)
+                self.updateDismissalPrevention()
+            }
         )
-
-        let reloadAction = HoundAlertController.Action(title: "Reload", style: .default) { _ in
-            self.performReloadForPendingChanges()
-        }
-        alertController.addAction(reloadAction)
-
-        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel) { _ in
-            self.reloadCoordinator.resetPendingChanges()
-            self.refreshReloadRequiredControls(animatedSwitch: true)
-            self.updateDismissalPrevention()
-        }
-        alertController.addAction(cancelAction)
 
         PresentationManager.enqueueViewController(alertController)
     }

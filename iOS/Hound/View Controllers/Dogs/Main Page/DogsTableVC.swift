@@ -253,29 +253,25 @@ final class DogsTableVC: HoundTableViewController {
             self.delegate?.shouldOpenDogMenu(dogUUID: dog.dogUUID)
         }
         
-        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-            // REMOVE CONFIRMATION
-            let removeDogConfirmation = HoundAlertController(
+        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
+            guard let self else { return }
+            let removeDogConfirmation = HoundConfirmationAlertController(
+                style: .delete,
                 title: "Delete \(dog.dogName)",
-                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this dog will also be deleted"
-            )
-            
-            let confirmRemoveDogAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-                DogsRequest.delete(dogUUID: dog.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
-                    guard responseStatus != .failureResponse else {
-                        return
+                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this dog will also be deleted",
+                confirmHandler: { [weak self] in
+                    guard let self else { return }
+                    DogsRequest.delete(dogUUID: dog.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
+                        guard responseStatus != .failureResponse else {
+                            return
+                        }
+                        self.dogManager.removeDog(dogUUID: dog.dogUUID)
+                        self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
+                        self.tableView.deleteSections([section], with: .automatic)
                     }
-                    self.dogManager.removeDog(dogUUID: dog.dogUUID)
-                    self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                    self.tableView.deleteSections([section], with: .automatic)
                 }
-            }
-            
-            let confirmCancelRemoveDogAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
-            
-            removeDogConfirmation.addAction(confirmRemoveDogAlertAction)
-            removeDogConfirmation.addAction(confirmCancelRemoveDogAlertAction)
-            
+            )
+
             PresentationManager.enqueueViewController(removeDogConfirmation)
         }
         
@@ -319,43 +315,40 @@ final class DogsTableVC: HoundTableViewController {
             self.delegate?.shouldOpenReminderMenu(dogUUID: dogUUID, reminder: reminder)
         }
         
-        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-            let removeReminderConfirmation = HoundAlertController(
+        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
+            guard let self else { return }
+            let removeReminderConfirmation = HoundConfirmationAlertController(
+                style: .delete,
                 title: "Delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))",
-                message: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?"
-            )
-            
-            let removeReminderConfirmationRemove = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-                RemindersRequest.delete(dogUUID: dog.dogUUID, reminderUUIDs: [reminder.reminderUUID], errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
-                    guard responseStatus != .failureResponse else {
-                        return
-                    }
-                    
-                    let numReminders = self.dogManager.dogs[indexPath.section].reminderManager.dogReminders.count
-                    if numReminders > 1 && indexPath.row == numReminders {
-                        // there is a reminder above its its the new bottom, so it needs its corners rounded
-                        let aboveReminderCell = self.tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
-                        if let aboveReminderCell {
-                            UIView.transition(
-                                with: aboveReminderCell.containerView,
-                                duration: Constant.Visual.Animation.showOrHideSingleElement,
-                                options: [.transitionCrossDissolve, .curveEaseInOut]
-                            ) {
-                                aboveReminderCell.containerView.roundCorners(setCorners: .bottom)
+                message: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?",
+                confirmHandler: { [weak self] in
+                    guard let self else { return }
+                    RemindersRequest.delete(dogUUID: dog.dogUUID, reminderUUIDs: [reminder.reminderUUID], errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
+                        guard responseStatus != .failureResponse else {
+                            return
+                        }
+
+                        let numReminders = self.dogManager.dogs[indexPath.section].reminderManager.dogReminders.count
+                        if numReminders > 1 && indexPath.row == numReminders {
+                            // there is a reminder above its its the new bottom, so it needs its corners rounded
+                            let aboveReminderCell = self.tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
+                            if let aboveReminderCell {
+                                UIView.transition(
+                                    with: aboveReminderCell.containerView,
+                                    duration: Constant.Visual.Animation.showOrHideSingleElement,
+                                    options: [.transitionCrossDissolve, .curveEaseInOut]
+                                ) {
+                                    aboveReminderCell.containerView.roundCorners(setCorners: .bottom)
+                                }
                             }
                         }
+                        dog.reminderManager.removeReminder(reminderUUID: reminder.reminderUUID)
+                        self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
+                        self.tableView.deleteRows(at: [indexPath], with: .automatic)
                     }
-                    dog.reminderManager.removeReminder(reminderUUID: reminder.reminderUUID)
-                    self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                    self.tableView.deleteRows(at: [indexPath], with: .automatic)
                 }
-            }
-            
-            let removeReminderConfirmationCancel = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
-            
-            removeReminderConfirmation.addAction(removeReminderConfirmationRemove)
-            removeReminderConfirmation.addAction(removeReminderConfirmationCancel)
-            
+            )
+
             PresentationManager.enqueueViewController(removeReminderConfirmation)
         }
         
@@ -699,80 +692,76 @@ final class DogsTableVC: HoundTableViewController {
     
     override func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
         guard editingStyle == .delete, dogManager.dogs.isEmpty == false else { return }
-        var removeConfirmation: HoundAlertController?
+        var removeConfirmation: HoundConfirmationAlertController?
         
         // delete dog
         if indexPath.row == 0, let dogCell = tableView.cellForRow(at: indexPath) as? DogTVC, let dog = dogCell.dog {
             // cell in question
             
-            removeConfirmation = HoundAlertController(
+            removeConfirmation = HoundConfirmationAlertController(
+                style: .delete,
                 title: "Delete \(dog.dogName)",
-                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this dog will also be deleted"
-            )
-            
-            let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-                DogsRequest.delete(dogUUID: dog.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
-                    guard responseStatus != .failureResponse else {
-                        return
+                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this dog will also be deleted",
+                confirmHandler: { [weak self] in
+                    guard let self else { return }
+                    DogsRequest.delete(dogUUID: dog.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
+                        guard responseStatus != .failureResponse else {
+                            return
+                        }
+
+                        self.dogManager.removeDog(dogUUID: dog.dogUUID)
+                        self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
+                        self.tableView.deleteSections([indexPath.section], with: .automatic)
+                        UIView.animate(
+                            withDuration: Constant.Visual.Animation.moveMultipleElements,
+                            delay: 0,
+                            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                            options: [.curveEaseInOut, .beginFromCurrentState],
+                            animations: { [weak self] in
+                                self?.view.layoutIfNeeded()
+                            },
+                            completion: nil
+                        )
                     }
-                    
-                    self.dogManager.removeDog(dogUUID: dog.dogUUID)
-                    self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                    self.tableView.deleteSections([indexPath.section], with: .automatic)
-                    UIView.animate(
-                        withDuration: Constant.Visual.Animation.moveMultipleElements,
-                        delay: 0,
-                        usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                        initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                        options: [.curveEaseInOut, .beginFromCurrentState],
-                        animations: { [weak self] in
-                            self?.view.layoutIfNeeded()
-                        },
-                        completion: nil
-                    )
                 }
-            }
-            let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
-            removeConfirmation?.addAction(removeAlertAction)
-            removeConfirmation?.addAction(cancelAlertAction)
+            )
         }
         // delete reminder
         if indexPath.row > 0, let reminderCell = tableView.cellForRow(at: indexPath) as? DogsReminderTVC, let dogUUID = reminderCell.dogUUID, let dog: Dog = dogManager.findDog(dogUUID: dogUUID), let reminder = reminderCell.reminder {
-            removeConfirmation = HoundAlertController(
+            removeConfirmation = HoundConfirmationAlertController(
+                style: .delete,
                 title: "Delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))",
-                message: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?"
-            )
-            
-            let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-                RemindersRequest.delete(dogUUID: dogUUID, reminderUUIDs: [reminder.reminderUUID], errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
-                    guard responseStatus != .failureResponse else {
-                        return
-                    }
-                    
-                    let numReminders = self.dogManager.dogs[indexPath.section].reminderManager.dogReminders.count
-                    if numReminders > 1 && indexPath.row == numReminders {
-                        // there is a reminder above its its the new bottom, so it needs its corners rounded
-                        let aboveReminderCell = tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
-                        if let aboveReminderCell {
-                            UIView.transition(
-                                with: aboveReminderCell.containerView,
-                                duration: Constant.Visual.Animation.showOrHideSingleElement,
-                                options: [.transitionCrossDissolve, .curveEaseInOut]
-                            ) {
-                                aboveReminderCell.containerView.roundCorners(setCorners: .bottom)
+                message: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?",
+                confirmHandler: { [weak self] in
+                    guard let self else { return }
+                    RemindersRequest.delete(dogUUID: dogUUID, reminderUUIDs: [reminder.reminderUUID], errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
+                        guard responseStatus != .failureResponse else {
+                            return
+                        }
+
+                        let numReminders = self.dogManager.dogs[indexPath.section].reminderManager.dogReminders.count
+                        if numReminders > 1 && indexPath.row == numReminders {
+                            // there is a reminder above its its the new bottom, so it needs its corners rounded
+                            let aboveReminderCell = tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
+                            if let aboveReminderCell {
+                                UIView.transition(
+                                    with: aboveReminderCell.containerView,
+                                    duration: Constant.Visual.Animation.showOrHideSingleElement,
+                                    options: [.transitionCrossDissolve, .curveEaseInOut]
+                                ) {
+                                    aboveReminderCell.containerView.roundCorners(setCorners: .bottom)
+                                }
                             }
                         }
+                        dog.reminderManager.removeReminder(reminderUUID: reminder.reminderUUID)
+                        self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
+                        self.tableView.deleteRows(at: [indexPath], with: .automatic)
                     }
-                    dog.reminderManager.removeReminder(reminderUUID: reminder.reminderUUID)
-                    self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                    self.tableView.deleteRows(at: [indexPath], with: .automatic)
                 }
-            }
-            let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
-            removeConfirmation?.addAction(removeAlertAction)
-            removeConfirmation?.addAction(cancelAlertAction)
+            )
         }
-        
+
         if let removeConfirmation {
             PresentationManager.enqueueViewController(removeConfirmation)
         }

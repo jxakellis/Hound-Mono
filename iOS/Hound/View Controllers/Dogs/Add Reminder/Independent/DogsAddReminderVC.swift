@@ -249,40 +249,36 @@ final class DogsAddReminderVC: HoundScrollViewController {
             .convertToReadableName(customActionName: reminderToUpdate.reminderCustomActionName)
             ?? reminderToUpdate.reminderActionType.convertToReadableName(customActionName: reminderToUpdate.reminderCustomActionName)
 
-        let alert = HoundAlertController(
+        let alert = HoundConfirmationAlertController(
+            style: .delete,
             title: "Delete \(actionName)",
-            message: "Are you sure you want to delete \(actionName)?"
-        )
-
-        let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
-            guard let self else { return }
-            view.isUserInteractionEnabled = false
-
-            RemindersRequest.delete(
-                dogUUID: reminderToUpdateDogUUID,
-                reminderUUIDs: [reminderToUpdate.reminderUUID],
-                errorAlert: .automaticallyAlertOnlyForFailure
-            ) { [weak self] responseStatus, _ in
+            message: "Are you sure you want to delete \(actionName)?",
+            confirmHandler: { [weak self] in
                 guard let self else { return }
-                self.view.isUserInteractionEnabled = true
-                guard responseStatus != .failureResponse else { return }
+                self.view.isUserInteractionEnabled = false
 
-                self.delegate?.didRemoveReminder(
-                    sender: Sender(source: self, lastLocation: self),
+                RemindersRequest.delete(
                     dogUUID: reminderToUpdateDogUUID,
-                    reminderUUID: reminderToUpdate.reminderUUID
-                )
-                HapticsManager.notification(.warning)
-                DispatchQueue.main.async { [weak self] in
-                    // Ensure reminder VC isn't retained through async dismissal
-                    self?.dismiss(animated: true)
+                    reminderUUIDs: [reminderToUpdate.reminderUUID],
+                    errorAlert: .automaticallyAlertOnlyForFailure
+                ) { [weak self] responseStatus, _ in
+                    guard let self else { return }
+                    self.view.isUserInteractionEnabled = true
+                    guard responseStatus != .failureResponse else { return }
+
+                    self.delegate?.didRemoveReminder(
+                        sender: Sender(source: self, lastLocation: self),
+                        dogUUID: reminderToUpdateDogUUID,
+                        reminderUUID: reminderToUpdate.reminderUUID
+                    )
+                    HapticsManager.notification(.warning)
+                    DispatchQueue.main.async { [weak self] in
+                        // Ensure reminder VC isn't retained through async dismissal
+                        self?.dismiss(animated: true)
+                    }
                 }
             }
-        }
-
-        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
-        alert.addAction(deleteAction)
-        alert.addAction(cancelAction)
+        )
         PresentationManager.enqueueViewController(alert)
     }
 

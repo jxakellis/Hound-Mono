@@ -186,31 +186,27 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         guard editingStyle == .delete else { return }
         let contact = contacts[indexPath.section]
         
-        let removeConfirmation = HoundAlertController(
+        let removeConfirmation = HoundConfirmationAlertController(
+            style: .delete,
             title: "Delete \(contact.contactName)",
-            message: "Are you sure you want to delete \(contact.contactName)?"
-        )
-        
-        let removeAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
-            guard let self else { return }
-            if self.shouldPersistChangesToServer, let dogUUID = self.dogUUID {
-                DogContactRequest.delete(dogUUID: dogUUID, contactUUIDs: [contact.contactUUID], errorAlert: .automaticallyAlertOnlyForFailure) { status, _ in
-                    guard status != .failureResponse else { return }
+            message: "Are you sure you want to delete \(contact.contactName)?",
+            confirmHandler: { [weak self] in
+                guard let self else { return }
+                if self.shouldPersistChangesToServer, let dogUUID = self.dogUUID {
+                    DogContactRequest.delete(dogUUID: dogUUID, contactUUIDs: [contact.contactUUID], errorAlert: .automaticallyAlertOnlyForFailure) { status, _ in
+                        guard status != .failureResponse else { return }
+                        self.contacts.remove(at: indexPath.section)
+                        self.tableView.deleteSections([indexPath.section], with: .fade)
+                        self.delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contactUUID: contact.contactUUID)
+                    }
+                }
+                else {
                     self.contacts.remove(at: indexPath.section)
                     self.tableView.deleteSections([indexPath.section], with: .fade)
-                    self.delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, contactUUID: contact.contactUUID)
+                    self.delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contactUUID: contact.contactUUID)
                 }
             }
-            else {
-                self.contacts.remove(at: indexPath.section)
-                self.tableView.deleteSections([indexPath.section], with: .fade)
-                self.delegate?.didRemoveContact(sender: Sender(source: self, lastLocation: self), dogUUID: nil, contactUUID: contact.contactUUID)
-            }
-        }
-        
-        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
-        removeConfirmation.addAction(removeAction)
-        removeConfirmation.addAction(cancelAction)
+        )
         PresentationManager.enqueueViewController(removeConfirmation)
     }
     

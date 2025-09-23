@@ -120,7 +120,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
     // MARK: - Properties
 
-    private var leaveFamilyAlertController: FamilyLeaveAlertController?
+    private var leaveFamilyAlertController: HoundConfirmationAlertController?
 
     private var familyCode: String? {
         var familyCode = FamilyInformation.familyCode
@@ -172,13 +172,13 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
         // MARK: Leave Family Button
 
-        let leaveFamilyAlertController: FamilyLeaveAlertController
+        let leaveFamilyAlertController: HoundConfirmationAlertController
 
         // user is not the head of the family, so the button is enabled for them
         if UserInformation.isUserFamilyHead == false {
             leaveFamilyButton.isEnabled = true
             leaveFamilyButton.setTitle("Leave Family", for: .normal)
-            leaveFamilyAlertController = FamilyLeaveAlertController(mode: .leave) {
+            leaveFamilyAlertController = HoundConfirmationAlertController(style: .leaveFamily) {
                 PresentationManager.beginFetchingInformationIndicator()
                 FamilyRequest.delete(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
                     PresentationManager.endFetchingInformationIndicator {
@@ -196,7 +196,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
             // user must kick other members before they can destroy their family
             leaveFamilyButton.isEnabled = FamilyInformation.familyMembers.count == 1
             leaveFamilyButton.setTitle("Delete Family", for: .normal)
-            leaveFamilyAlertController = FamilyLeaveAlertController(mode: .delete) {
+            leaveFamilyAlertController = HoundConfirmationAlertController(style: .deleteFamily) {
                 PresentationManager.beginFetchingInformationIndicator()
                 FamilyRequest.delete(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
                     PresentationManager.endFetchingInformationIndicator {
@@ -253,43 +253,51 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
         // construct the alert controller which will confirm if the user wants to kick the family member
         let familyMember = FamilyInformation.familyMembers[indexPath.row]
         let familyMemberName = familyMember.displayFullName ?? Constant.Visual.Text.unknownName
-        let kickFamilyMemberAlertController = FamilyKickMemberAlertController(familyMemberName: familyMemberName) { [weak self] in
-            guard let self else { return }
-            // the user wants to kick the family member so query the server
-            let body: JSONRequestBody = [Constant.Key.familyKickUserId.rawValue: .string(familyMember.userId)]
-            PresentationManager.beginFetchingInformationIndicator()
-            FamilyRequest.delete(
-                body: body,
-                errorAlert: .automaticallyAlertForAll
-            ) { responseStatusFamilyDelete, _ in
-                PresentationManager.endFetchingInformationIndicator {
-                    guard responseStatusFamilyDelete == .successResponse else {
-                        return
-                    }
-
-                    // Refresh this page
-                    FamilyRequest.get(errorAlert: .automaticallyAlertForAll) { responseStatusFamilyGet, _ in
-                        guard responseStatusFamilyGet == .successResponse else {
+        let kickFamilyMemberAlertController = HoundConfirmationAlertController(
+            style: .custom(
+                defaultTitle: "Kick \(familyMemberName)",
+                defaultMessage: "Are you sure you want to remove \(familyMemberName) from your family?",
+                confirmActionTitle: "Kick",
+                confirmActionStyle: .destructive
+            ),
+            confirmHandler: { [weak self] in
+                guard let self else { return }
+                // the user wants to kick the family member so query the server
+                let body: JSONRequestBody = [Constant.Key.familyKickUserId.rawValue: .string(familyMember.userId)]
+                PresentationManager.beginFetchingInformationIndicator()
+                FamilyRequest.delete(
+                    body: body,
+                    errorAlert: .automaticallyAlertForAll
+                ) { responseStatusFamilyDelete, _ in
+                    PresentationManager.endFetchingInformationIndicator {
+                        guard responseStatusFamilyDelete == .successResponse else {
                             return
                         }
 
-                        self.repeatableSetup()
-                        self.familyMembersTableView.deleteRows(at: [indexPath], with: .automatic)
-                        UIView.animate(
-                            withDuration: Constant.Visual.Animation.moveMultipleElements,
-                            delay: 0,
-                            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                            options: [.curveEaseInOut, .beginFromCurrentState],
-                            animations: { [weak self] in
-                                self?.view.layoutIfNeeded()
-                            },
-                            completion: nil
-                        )
+                        // Refresh this page
+                        FamilyRequest.get(errorAlert: .automaticallyAlertForAll) { responseStatusFamilyGet, _ in
+                            guard responseStatusFamilyGet == .successResponse else {
+                                return
+                            }
+
+                            self.repeatableSetup()
+                            self.familyMembersTableView.deleteRows(at: [indexPath], with: .automatic)
+                            UIView.animate(
+                                withDuration: Constant.Visual.Animation.moveMultipleElements,
+                                delay: 0,
+                                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                                options: [.curveEaseInOut, .beginFromCurrentState],
+                                animations: { [weak self] in
+                                    self?.view.layoutIfNeeded()
+                                },
+                                completion: nil
+                            )
+                        }
                     }
                 }
             }
-        }
+        )
 
         PresentationManager.enqueueViewController(kickFamilyMemberAlertController)
     }

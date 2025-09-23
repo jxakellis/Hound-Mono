@@ -75,21 +75,21 @@ protocol NotificationPermissionPrompting {
 
 struct NotificationPermissionPrompt: NotificationPermissionPrompting {
     func presentPermissionPrompt(enableAction: @escaping () -> Void, notNowAction: @escaping () -> Void) {
-        let askUserAlertController = HoundAlertController(
-            title: "Turn On Notifications",
-            message: "Don't miss important events like your dog needing help or a family member adding a log"
+        let askUserAlertController = HoundConfirmationAlertController(
+            style: .custom(
+                defaultTitle: "Turn On Notifications",
+                defaultMessage: "Don't miss important events like your dog needing help or a family member adding a log",
+                confirmActionTitle: "Enable",
+                confirmActionStyle: .default,
+                cancelActionTitle: "Not Now"
+            ),
+            confirmHandler: {
+                enableAction()
+            },
+            cancelHandler: {
+                notNowAction()
+            }
         )
-
-        let turnOnNotificationsAlertAction = HoundAlertController.Action(title: "Enable", style: .default) { _ in
-            enableAction()
-        }
-
-        let notNowAlertAction = HoundAlertController.Action(title: "Not Now", style: .cancel) { _ in
-            notNowAction()
-        }
-
-        askUserAlertController.addAction(turnOnNotificationsAlertAction)
-        askUserAlertController.addAction(notNowAlertAction)
 
         PresentationManager.enqueueViewController(askUserAlertController)
     }

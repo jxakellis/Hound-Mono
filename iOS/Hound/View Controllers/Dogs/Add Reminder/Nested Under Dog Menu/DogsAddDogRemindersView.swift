@@ -183,31 +183,29 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
 
         let reminder = reminderManager.dogReminders[indexPath.section]
 
-        let removeReminderConfirmation = HoundAlertController(
+        let removeReminderConfirmation = HoundConfirmationAlertController(
+            style: .delete,
             title: "Delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))",
-            message: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?"
+            message: "Are you sure you want to delete \(reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))?",
+            confirmHandler: { [weak self] in
+                guard let self else { return }
+                self.reminderManager.removeReminder(reminderUUID: reminder.reminderUUID)
+                self.delegate?.didUpdateReminderCount()
+
+                self.tableView.deleteSections([indexPath.section], with: .fade)
+                UIView.animate(
+                    withDuration: Constant.Visual.Animation.moveMultipleElements,
+                    delay: 0,
+                    usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                    initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                    options: [.curveEaseInOut, .beginFromCurrentState],
+                    animations: { [weak self] in
+                        self?.layoutIfNeeded()
+                    },
+                    completion: nil
+                )
+            }
         )
-
-        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-            self.reminderManager.removeReminder(reminderUUID: reminder.reminderUUID)
-            self.delegate?.didUpdateReminderCount()
-
-            self.tableView.deleteSections([indexPath.section], with: .fade)
-            UIView.animate(
-                withDuration: Constant.Visual.Animation.moveMultipleElements,
-                delay: 0,
-                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                options: [.curveEaseInOut, .beginFromCurrentState],
-                animations: { [weak self] in
-                    self?.layoutIfNeeded()
-                },
-                completion: nil
-            )
-        }
-        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
-        removeReminderConfirmation.addAction(removeAlertAction)
-        removeReminderConfirmation.addAction(cancelAlertAction)
         PresentationManager.enqueueViewController(removeReminderConfirmation)
     }
 

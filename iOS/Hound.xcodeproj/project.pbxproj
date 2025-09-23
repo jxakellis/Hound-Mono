@@ -264,7 +264,7 @@
 		A2C295302E161CC8008F1054 /* HoundStackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2C2952F2E161CC5008F1054 /* HoundStackView.swift */; };
 		A2CBC2732E83131A00784381 /* RequestUtilTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2CBC2722E83131500784381 /* RequestUtilTypes.swift */; };
 		A2CBC2872E8347B500784381 /* DogIconSourceSelectionAlertController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2CBC2862E8347B100784381 /* DogIconSourceSelectionAlertController.swift */; };
-		A2CBC2892E83480700784381 /* FamilyAlertController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2CBC2882E83480300784381 /* FamilyAlertController.swift */; };
+		A2CBC28B2E83518B00784381 /* HoundConfirmationAlertController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2CBC28A2E83518700784381 /* HoundConfirmationAlertController.swift */; };
 		A2CCA99728826B3100DB92F0 /* FamilyUpgradeIntroductionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2CCA99628826B3100DB92F0 /* FamilyUpgradeIntroductionVC.swift */; };
 		A2D7A2592B67214E00EB7D10 /* SettingsSubscriptionCancelReasonVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D7A2582B67214E00EB7D10 /* SettingsSubscriptionCancelReasonVC.swift */; };
 		A2D7A25C2B672ADD00EB7D10 /* SettingsSubscriptionCancelReasonTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2D7A25B2B672ADD00EB7D10 /* SettingsSubscriptionCancelReasonTVC.swift */; };
@@ -627,7 +627,7 @@
 		A2C2952F2E161CC5008F1054 /* HoundStackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundStackView.swift; sourceTree = "<group>"; };
 		A2CBC2722E83131500784381 /* RequestUtilTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestUtilTypes.swift; sourceTree = "<group>"; };
 		A2CBC2862E8347B100784381 /* DogIconSourceSelectionAlertController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogIconSourceSelectionAlertController.swift; sourceTree = "<group>"; };
-		A2CBC2882E83480300784381 /* FamilyAlertController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyAlertController.swift; sourceTree = "<group>"; };
+		A2CBC28A2E83518700784381 /* HoundConfirmationAlertController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundConfirmationAlertController.swift; sourceTree = "<group>"; };
 		A2CCA99628826B3100DB92F0 /* FamilyUpgradeIntroductionVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyUpgradeIntroductionVC.swift; sourceTree = "<group>"; };
 		A2D7A2582B67214E00EB7D10 /* SettingsSubscriptionCancelReasonVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSubscriptionCancelReasonVC.swift; sourceTree = "<group>"; };
 		A2D7A25B2B672ADD00EB7D10 /* SettingsSubscriptionCancelReasonTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSubscriptionCancelReasonTVC.swift; sourceTree = "<group>"; };
@@ -815,11 +815,11 @@
 		A212C30F2E61307B0004557A /* Alert Controller */ = {
 			isa = PBXGroup;
 			children = (
-				A2CBC2882E83480300784381 /* FamilyAlertController.swift */,
 				A2CBC2862E8347B100784381 /* DogIconSourceSelectionAlertController.swift */,
-				A212C3162E63665C0004557A /* HoundFetchingAlertController.swift */,
 				A26D4F5328B52B7200D816AE /* HoundAlarmAlertController.swift */,
 				A212C3122E6130BB0004557A /* HoundAlertController.swift */,
+				A2CBC28A2E83518700784381 /* HoundConfirmationAlertController.swift */,
+				A212C3162E63665C0004557A /* HoundFetchingAlertController.swift */,
 			);
 			path = "Alert Controller";
 			sourceTree = "<group>";
@@ -2192,7 +2192,6 @@
 				A2173DAE2B095CE90000C08A /* LogTVC.swift in Sources */,
 				A2FAB40D2E1DE51E00E85392 /* UIColorExtension.swift in Sources */,
 				A2AC89F627D2778900115831 /* CountdownComponents.swift in Sources */,
-				A2CBC2892E83480700784381 /* FamilyAlertController.swift in Sources */,
 				A2C295302E161CC8008F1054 /* HoundStackView.swift in Sources */,
 				A22D33602E65F843004FC6E7 /* FamilyFullVC.swift in Sources */,
 				A2EAF17D25C9D45E0022BBDD /* ReminderTVC.swift in Sources */,
@@ -2269,6 +2268,7 @@
 				A21D41BC2E5D5C1600F70C99 /* JSONRequest.swift in Sources */,
 				A299EAA427E2C5050042F8F4 /* SettingsAppearanceVC.swift in Sources */,
 				A2CCA99728826B3100DB92F0 /* FamilyUpgradeIntroductionVC.swift in Sources */,
+				A2CBC28B2E83518B00784381 /* HoundConfirmationAlertController.swift in Sources */,
 				A27D941B2A7AE70E00B3C65F /* HoundView.swift in Sources */,
 				A27100BD2A74264F002103B6 /* SettingsPagesTVC.swift in Sources */,
 				A21AAF292DED32210077C89D /* MappingLogActionTypeLogUnitType.swift in Sources */,

@@ -218,27 +218,26 @@ final class DogsAddTriggerVC: HoundScrollViewController {
             return
         }
 
-        let alert = HoundAlertController(
+        let alert = HoundConfirmationAlertController(
+            style: .delete,
             title: "Delete Automation",
-            message: "Are you sure you want to delete this automation?"
-        )
-        let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
-            guard let self else { return }
-            self.view.isUserInteractionEnabled = false
-            TriggersRequest.delete(dogUUID: dog.dogUUID, triggerUUIDs: [triggerToUpdate.triggerUUID], errorAlert: .automaticallyAlertOnlyForFailure) { [weak self] status, _ in
+            message: "Are you sure you want to delete this automation?",
+            confirmHandler: { [weak self] in
                 guard let self else { return }
-                self.view.isUserInteractionEnabled = true
-                guard status != .failureResponse else { return }
-                self.delegate?.didRemoveTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: dog.dogUUID, triggerUUID: triggerToUpdate.triggerUUID)
-                HapticsManager.notification(.warning)
-                DispatchQueue.main.async { [weak self] in
-                    // Use weak self; dismissal may occur after controller is gone
-                    self?.dismiss(animated: true)
+                self.view.isUserInteractionEnabled = false
+                TriggersRequest.delete(dogUUID: dog.dogUUID, triggerUUIDs: [triggerToUpdate.triggerUUID], errorAlert: .automaticallyAlertOnlyForFailure) { [weak self] status, _ in
+                    guard let self else { return }
+                    self.view.isUserInteractionEnabled = true
+                    guard status != .failureResponse else { return }
+                    self.delegate?.didRemoveTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: dog.dogUUID, triggerUUID: triggerToUpdate.triggerUUID)
+                    HapticsManager.notification(.warning)
+                    DispatchQueue.main.async { [weak self] in
+                        // Use weak self; dismissal may occur after controller is gone
+                        self?.dismiss(animated: true)
+                    }
                 }
             }
-        }
-        alert.addAction(deleteAction)
-        alert.addAction(HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil))
+        )
         PresentationManager.enqueueViewController(alert)
     }
 

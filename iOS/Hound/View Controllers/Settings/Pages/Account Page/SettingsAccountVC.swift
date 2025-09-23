@@ -195,62 +195,46 @@ final class SettingsAccountVC: HoundScrollViewController {
     }
     
     @objc private func didTapSignOut(_: Any) {
-        let signOutAlertController = HoundAlertController(
-            title: "Sign Out",
-            message: "Are you sure you want to sign out?"
-        )
-
-        let signOutAlertAction = HoundAlertController.Action(title: "Sign Out", style: .destructive) { _ in
+        let signOutAlertController = HoundConfirmationAlertController(style: .signOut) { [weak self] in
+            guard let self else { return }
             PresentationManager.beginFetchingInformationIndicator()
             self.signOutButton.isLoading = true
-            
+
             AuthRequest.postLogout(refreshToken: AuthManager.refreshToken, errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
                 PresentationManager.endFetchingInformationIndicator {
                     self.signOutButton.isLoading = false
                     guard responseStatus == .successResponse else {
                         return
                     }
-                    
+
                     PersistenceManager.clearStorageToReloginToAccount()
                     PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
                 }
             }
         }
-        signOutAlertController.addAction(signOutAlertAction)
 
-        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
-        signOutAlertController.addAction(cancelAlertAction)
-        
         PresentationManager.enqueueViewController(signOutAlertController)
     }
     
     @objc private func didTapDeleteAccount(_: Any) {
-        let deleteAccountAlertController = HoundAlertController(
-            title: "Delete Account",
-            message: "Are you sure you want to delete your account?"
-        )
-
-        let deleteAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
+        let deleteAccountAlertController = HoundConfirmationAlertController(style: .deleteAccount) { [weak self] in
+            guard let self else { return }
             PresentationManager.beginFetchingInformationIndicator()
             self.deleteAccountButton.isLoading = true
-            
+
             UserRequest.delete(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
                 PresentationManager.endFetchingInformationIndicator {
                     self.deleteAccountButton.isLoading = false
                     guard responseStatus == .successResponse else {
                         return
                     }
-                    
+
                     PersistenceManager.clearStorageToReloginToAccount()
                     PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
                 }
             }
         }
-        deleteAccountAlertController.addAction(deleteAlertAction)
 
-        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel)
-        deleteAccountAlertController.addAction(cancelAlertAction)
-        
         PresentationManager.enqueueViewController(deleteAccountAlertController)
     }
     

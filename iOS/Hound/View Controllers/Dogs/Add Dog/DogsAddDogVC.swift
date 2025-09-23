@@ -225,41 +225,36 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     @objc private func didTouchUpInsideRemoveDog(_: Any) {
         guard let dogToUpdate else { return }
 
-        let removeDogConfirmation = HoundAlertController(
+        let removeDogConfirmation = HoundConfirmationAlertController(
+            style: .delete,
             title: "Delete \(managerView.dogName ?? dogToUpdate.dogName)",
-            message: "Are you sure you want to delete \(managerView.dogName ?? dogToUpdate.dogName)? All of its logs, reminders, and automations will also be deleted"
-        )
-        
-        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
-            guard let self else { return }
-            self.view.isUserInteractionEnabled = false
-            
-            DogsRequest.delete(dogUUID: dogToUpdate.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { [weak self] responseStatus, _ in
+            message: "Are you sure you want to delete \(managerView.dogName ?? dogToUpdate.dogName)? All of its logs, reminders, and automations will also be deleted",
+            confirmHandler: { [weak self] in
                 guard let self else { return }
-                self.view.isUserInteractionEnabled = true
-                guard responseStatus != .failureResponse else {
-                    return
-                }
-                
-                self.dogManager?.removeDog(dogUUID: dogToUpdate.dogUUID)
-                
-                if let dogManager = self.dogManager {
-                    self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
-                }
-                
-                HapticsManager.notification(.warning)
-                DispatchQueue.main.async { [weak self] in
-                    // Dismiss may execute after VC is deallocated
-                    self?.dismiss(animated: true)
+                self.view.isUserInteractionEnabled = false
+
+                DogsRequest.delete(dogUUID: dogToUpdate.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { [weak self] responseStatus, _ in
+                    guard let self else { return }
+                    self.view.isUserInteractionEnabled = true
+                    guard responseStatus != .failureResponse else {
+                        return
+                    }
+
+                    self.dogManager?.removeDog(dogUUID: dogToUpdate.dogUUID)
+
+                    if let dogManager = self.dogManager {
+                        self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
+                    }
+
+                    HapticsManager.notification(.warning)
+                    DispatchQueue.main.async { [weak self] in
+                        // Dismiss may execute after VC is deallocated
+                        self?.dismiss(animated: true)
+                    }
                 }
             }
-        }
-        
-        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
-        
-        removeDogConfirmation.addAction(removeAlertAction)
-        removeDogConfirmation.addAction(cancelAlertAction)
-        
+        )
+
         PresentationManager.enqueueViewController(removeDogConfirmation)
     }
     

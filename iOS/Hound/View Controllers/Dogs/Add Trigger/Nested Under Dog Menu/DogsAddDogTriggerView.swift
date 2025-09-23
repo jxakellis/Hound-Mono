@@ -171,31 +171,29 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
 
         let trigger = triggerManager.dogTriggers[indexPath.section]
 
-        let removeTriggerConfirmation = HoundAlertController(
+        let removeTriggerConfirmation = HoundConfirmationAlertController(
+            style: .delete,
             title: "Delete Automation",
-            message: "Are you sure you want to delete this automation?"
+            message: "Are you sure you want to delete this automation?",
+            confirmHandler: { [weak self] in
+                guard let self else { return }
+                self.triggerManager.removeTrigger(triggerUUID: trigger.triggerUUID)
+                self.delegate?.didUpdateTriggerCount()
+
+                self.tableView.deleteSections([indexPath.section], with: .fade)
+                UIView.animate(
+                    withDuration: Constant.Visual.Animation.moveMultipleElements,
+                    delay: 0,
+                    usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                    initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                    options: [.curveEaseInOut, .beginFromCurrentState],
+                    animations: { [weak self] in
+                        self?.layoutIfNeeded()
+                    },
+                    completion: nil
+                )
+            }
         )
-
-        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { _ in
-            self.triggerManager.removeTrigger(triggerUUID: trigger.triggerUUID)
-            self.delegate?.didUpdateTriggerCount()
-
-            self.tableView.deleteSections([indexPath.section], with: .fade)
-            UIView.animate(
-                withDuration: Constant.Visual.Animation.moveMultipleElements,
-                delay: 0,
-                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                options: [.curveEaseInOut, .beginFromCurrentState],
-                animations: { [weak self] in
-                    self?.layoutIfNeeded()
-                },
-                completion: nil
-            )
-        }
-        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
-        removeTriggerConfirmation.addAction(removeAlertAction)
-        removeTriggerConfirmation.addAction(cancelAlertAction)
         PresentationManager.enqueueViewController(removeTriggerConfirmation)
     }
 
