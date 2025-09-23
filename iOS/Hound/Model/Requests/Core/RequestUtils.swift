@@ -234,7 +234,7 @@ enum RequestUtils {
         
         guard (200 ... 299).contains(resp.statusCode) else {
             let envelope = try? HoundJSON.decoder.decode(ResponseBodyEnvelope<T>.self, from: data)
-            
+
             let codeStr: String? = {
                 if case let .failure(_, err)? = envelope { return err.code }
                 return nil
@@ -243,95 +243,81 @@ enum RequestUtils {
                 if case let .failure(id, _)? = envelope { return id ?? -1 }
                 return -1
             }()
-            
-            // Attempt to see if this isn't a retry and we are applying auth (so we can retry one more time and apply auth)
-            guard !isRetry, case .require = authBehavior else {
-                // either no auth required or a retry, so we just fail
-                let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
+
+            let fallbackError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
+            let completeFailure: (HoundError) -> Void = { houndError in
                 logFailure(request: request, envelope: envelope)
                 DispatchQueue.main.async {
-                    // App version hard-stop
-                    if houndError.code == Constant.Error.APIGeneralResponse.appVersionOutdated.error(requestId: -1).code {
+                    guard houndError.code != Constant.Error.APIGeneralResponse.appVersionOutdated.error(requestId: -1).code else {
                         houndError.alert()
                         completion(ResponseResult(status: .failureResponse, envelope: envelope, houndError: houndError))
                         return
                     }
-                    
+
                     if errorAlert == .automaticallyAlertForAll || errorAlert == .automaticallyAlertOnlyForFailure {
                         houndError.alert()
                     }
                     handleNonAuthSideEffects(for: houndError)
                     completion(ResponseResult(status: .failureResponse, envelope: envelope, houndError: houndError))
                 }
+            }
+
+            // Attempt to see if this isn't a retry and we are applying auth (so we can retry one more time and apply auth)
+            guard !isRetry, case .require = authBehavior else {
+                completeFailure(fallbackError)
                 return
             }
-            
-            // Auth handling (only once and only for requests that actually require authentication)
-            let serverError = codeStr.flatMap { Constant.Error.error(errorCode: $0, requestId: requestId) }
-            let authError = AuthManager.AuthFailureResult.from(houndError: serverError)
-            
-            if let authError {
-                switch authError {
-                case .tokenExpired, .invalidSession:
-                    AuthManager.reauthenticate { authResult in
-                        switch authResult {
-                        case .success:
-                            _ = genericRequest(
-                                request: originalRequest,
-                                errorAlert: errorAlert,
-                                sourceFunction: sourceFunction,
-                                authBehavior: authBehavior,
-                                isRetry: true,
-                                completion: completion
-                            )
-                        case .noInternet:
-                            DispatchQueue.main.async {
-                                let offlineError = Constant.Error.APIGeneralRequest.noInternetConnection.error()
-                                if errorAlert == .automaticallyAlertForAll { offlineError.alert() }
-                                completion(ResponseResult(status: .noResponse, envelope: nil, houndError: offlineError))
-                                OfflineModeManager.shared.checkForSync(behavior: .waitForSyncCompletion)
-                            }
-                        case .failure:
-                            let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
-                            logFailure(request: request, envelope: envelope)
-                            handleAuthSideEffects(
-                                for: authError,
-                                houndError: houndError,
-                                behavior: authBehavior
-                            )
-                            DispatchQueue.main.async {
-                                handleNonAuthSideEffects(for: houndError)
-                                if errorAlert == .automaticallyAlertForAll || errorAlert == .automaticallyAlertOnlyForFailure {
-                                    houndError.alert()
-                                }
-                                completion(ResponseResult(status: .failureResponse, envelope: envelope, houndError: houndError))
-                            }
-                        }
-                    }
-                    return
-                case .invalidSignInMethod, .noUser:
-                    let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
-                    logFailure(request: request, envelope: envelope)
-                    handleAuthSideEffects(
-                        for: authError,
-                        houndError: houndError,
-                        behavior: authBehavior
-                    )
-                    DispatchQueue.main.async {
-                        handleNonAuthSideEffects(for: houndError)
-                        if errorAlert == .automaticallyAlertForAll || errorAlert == .automaticallyAlertOnlyForFailure {
-                            houndError.alert()
-                        }
-                        completion(ResponseResult(status: .failureResponse, envelope: envelope, houndError: houndError))
-                    }
-                    return
-                }
+
+            guard let serverError = codeStr.flatMap({ Constant.Error.error(errorCode: $0, requestId: requestId) }),
+                  let authError = AuthManager.AuthFailureResult.from(houndError: serverError) else {
+                completeFailure(fallbackError)
+                return
             }
-            return
+
+            // Auth handling (only once and only for requests that actually require authentication)
+            switch authError {
+            case .tokenExpired, .invalidSession:
+                AuthManager.reauthenticate { authResult in
+                    switch authResult {
+                    case .success:
+                        _ = genericRequest(
+                            request: originalRequest,
+                            errorAlert: errorAlert,
+                            sourceFunction: sourceFunction,
+                            authBehavior: authBehavior,
+                            isRetry: true,
+                            completion: completion
+                        )
+                    case .noInternet:
+                        DispatchQueue.main.async {
+                            let offlineError = Constant.Error.APIGeneralRequest.noInternetConnection.error()
+                            if errorAlert == .automaticallyAlertForAll { offlineError.alert() }
+                            completion(ResponseResult(status: .noResponse, envelope: nil, houndError: offlineError))
+                            OfflineModeManager.shared.checkForSync(behavior: .waitForSyncCompletion)
+                        }
+                    case .failure:
+                        handleAuthSideEffects(
+                            for: authError,
+                            houndError: serverError,
+                            behavior: authBehavior
+                        )
+                        completeFailure(serverError)
+                    }
+                }
+                return
+            case .invalidSignInMethod, .noUser:
+                handleAuthSideEffects(
+                    for: authError,
+                    houndError: serverError,
+                    behavior: authBehavior
+                )
+                completeFailure(serverError)
+                return
+            }
         }
-        
+
         // If the server returns a success with no body, treat it as a valid success.
-        if data.isEmpty {
+        guard !data.isEmpty else {
             HoundLogger.apiResponse.debug("Success \(request.httpMethod ?? Constant.Visual.Text.unknownText) Response for \(request.url?.description ?? Constant.Visual.Text.unknownText) with empty body")
             DispatchQueue.main.async {
                 completion(ResponseResult(status: .successResponse, envelope: nil, houndError: nil))
