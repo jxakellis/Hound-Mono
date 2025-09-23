@@ -1,201 +1,552 @@
 /*
- * NUMBER OF USERS WHO HAVE/HAD FAMILIES OF A GIVEN SIZE
+ * COHORT RETENTION SUMMARY (MONTHLY)
  */
-WITH combinedFamilyMembers AS (
-    -- Combine current and previous families
-    SELECT userId, familyId FROM familyMembers
-    UNION ALL
-    SELECT userId, familyId FROM previousFamilyMembers
-),
-familySize AS (
-    -- Calculate the size of each family
-    SELECT
-        familyId,
-        COUNT(DISTINCT userId) AS memberCount
-    FROM combinedFamilyMembers
-    GROUP BY familyId
-),
-usersWithFamilySize AS (
-    -- Identify users from families meeting the criteria
-    SELECT
-    	DISTINCT cfm.userId,
-    	fs.memberCount
-    FROM combinedFamilyMembers cfm
-    JOIN familySize fs ON cfm.familyId = fs.familyId
-)
-SELECT 
-	uwfs.memberCount as "Family Size",
-	COUNT(DISTINCT uwfs.userId) AS "Number of Users With Given Family Size",
-	(COUNT(DISTINCT uwfs.userId) / uwfs.memberCount) AS "Number Of Families"
-FROM usersWithFamilySize uwfs
-GROUP BY uwfs.memberCount;
+WITH
+    configuration AS (
+        SELECT
+            DATE_FORMAT(DATE_SUB(CURRENT_DATE, INTERVAL 5 MONTH), '%Y-%m-01') AS cohortWindowStart,
+            DATE_FORMAT(DATE_ADD(CURRENT_DATE, INTERVAL 1 MONTH), '%Y-%m-01') AS cohortWindowEnd
+    ),
+    cohortUsers AS (
+        SELECT
+            DATE_FORMAT(u.userAccountCreationDate, '%Y-%m-01') AS cohortMonth,
+            TIMESTAMPDIFF(DAY, u.userAccountCreationDate, u.userLatestRequestDate) AS daysActiveFromCreation
+        FROM users u
+        CROSS JOIN configuration c
+        WHERE u.userAccountCreationDate >= c.cohortWindowStart
+            AND u.userAccountCreationDate < c.cohortWindowEnd
+    ),
+    cohortSummary AS (
+        SELECT
+            cu.cohortMonth,
+            COUNT(*) AS newUsers,
+            SUM(CASE WHEN cu.daysActiveFromCreation >= 1 THEN 1 ELSE 0 END) AS retainedDay1,
+            SUM(CASE WHEN cu.daysActiveFromCreation >= 7 THEN 1 ELSE 0 END) AS retainedDay7,
+            SUM(CASE WHEN cu.daysActiveFromCreation >= 30 THEN 1 ELSE 0 END) AS retainedDay30,
+            SUM(CASE WHEN cu.daysActiveFromCreation >= 90 THEN 1 ELSE 0 END) AS retainedDay90
+        FROM cohortUsers cu
+        GROUP BY cu.cohortMonth
+    )
+SELECT
+    cs.cohortMonth AS 'Cohort Month',
+    cs.newUsers AS 'New Users',
+    cs.retainedDay1 AS 'Retained Day 1',
+    ROUND(cs.retainedDay1 / NULLIF(cs.newUsers, 0) * 100, 2) AS 'Day 1 Retention (%)',
+    cs.retainedDay7 AS 'Retained Day 7',
+    ROUND(cs.retainedDay7 / NULLIF(cs.newUsers, 0) * 100, 2) AS 'Day 7 Retention (%)',
+    cs.retainedDay30 AS 'Retained Day 30',
+    ROUND(cs.retainedDay30 / NULLIF(cs.newUsers, 0) * 100, 2) AS 'Day 30 Retention (%)',
+    cs.retainedDay90 AS 'Retained Day 90',
+    ROUND(cs.retainedDay90 / NULLIF(cs.newUsers, 0) * 100, 2) AS 'Day 90 Retention (%)'
+FROM cohortSummary cs
+ORDER BY cs.cohortMonth;
 
 
 
 /*
- * NUMBER OF USERS WHO CREATED A GIVEN NUMBER OF LOGS
+ * ACCOUNT AGE AND ACTIVITY SUMMARY
  */
-WITH combinedUsers AS (
-    SELECT userId FROM users
-    UNION ALL
-    SELECT userId FROM previousUsers
-),
-dogLogCounts AS (
-    SELECT
-        cu.userId,
-        COUNT(DISTINCT dl.logId) AS dogLogCount
-    FROM combinedUsers cu
-    LEFT JOIN dogLogs dl ON cu.userId = dl.userId
-    GROUP BY cu.userId
-),
-totalUserCount AS (
-    SELECT COUNT(DISTINCT cu.userId) AS totalUsers
-    FROM combinedUsers cu
-)
-SELECT 
-	dlc.dogLogCount AS "Log Count",
-	COUNT(dlc.userId) AS "Number of Users With Given Log Count",
-	ROUND((COUNT(dlc.userId) * 1.0 / (SELECT totalUsers FROM totalUserCount) * 100.0), 2) AS "Fraction of Users (%)"
-FROM dogLogCounts dlc
-GROUP BY dlc.dogLogCount;
-
-
-
-/*
- * NUMBER OF ACTIVE ACCOUNTS PER ACCOUNT AGE PER TIME FRAME
- */
-WITH combinedUsers AS (
-    SELECT userId, userAccountCreationDate, userLatestRequestDate FROM users
-    UNION ALL
-    SELECT userId, userAccountCreationDate, userLatestRequestDate FROM previousUsers
-),
-eligibleUsers AS (
-    SELECT 
-        userId,
-        userAccountCreationDate,
-        userLatestRequestDate,
-        CASE
-            WHEN DATEDIFF(CURRENT_TIMESTAMP, userAccountCreationDate) > 365 THEN "Accounts Older Than 365 Days"
-            WHEN DATEDIFF(CURRENT_TIMESTAMP, userAccountCreationDate) > 90 THEN "Accounts Older Than 90 Days"
-            WHEN DATEDIFF(CURRENT_TIMESTAMP, userAccountCreationDate) > 30 THEN "Accounts Older Than 30 Days"
-            WHEN DATEDIFF(CURRENT_TIMESTAMP, userAccountCreationDate) > 7 THEN "Accounts Older Than 7 Days"
-            WHEN DATEDIFF(CURRENT_TIMESTAMP, userAccountCreationDate) > 1 THEN "Accounts Older Than 1 Day"
-        END AS accountAgeCategory
-    FROM combinedUsers
-    WHERE DATEDIFF(CURRENT_TIMESTAMP, userAccountCreationDate) > 1
-),
-activityCounts AS (
-    SELECT
-        accountAgeCategory,
-        SUM(CASE WHEN userLatestRequestDate BETWEEN DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 DAY) AND CURRENT_TIMESTAMP THEN 1 ELSE 0 END) AS activePastDay,
-        SUM(CASE WHEN userLatestRequestDate BETWEEN DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 7 DAY) AND CURRENT_TIMESTAMP THEN 1 ELSE 0 END) AS activePast7Days,
-        SUM(CASE WHEN userLatestRequestDate BETWEEN DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 30 DAY) AND CURRENT_TIMESTAMP THEN 1 ELSE 0 END) AS activePast30Days,
-        SUM(CASE WHEN userLatestRequestDate BETWEEN DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 90 DAY) AND CURRENT_TIMESTAMP THEN 1 ELSE 0 END) AS activePast90Days,
-        SUM(CASE WHEN userLatestRequestDate BETWEEN DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 365 DAY) AND CURRENT_TIMESTAMP THEN 1 ELSE 0 END) AS activePast365Days
-    FROM eligibleUsers
-    GROUP BY accountAgeCategory
-)
-SELECT 
-        accountAgeCategory AS "Account Age",
-        activePastDay AS "Active Past Day",
-        activePast7Days AS "Active Past 7 Days",
-        activePast30Days AS "Active Past 30 Days",
-        activePast90Days AS "Active Past 90 Days",
-        activePast365Days AS "Active Past 365 Days"
-FROM activityCounts
-ORDER BY 
-    CASE accountAgeCategory
-        WHEN "Accounts Older Than 365 Days" THEN 5
-        WHEN "Accounts Older Than 90 Days" THEN 4
-        WHEN "Accounts Older Than 30 Days" THEN 3
-        WHEN "Accounts Older Than 7 Days" THEN 2
-        WHEN "Accounts Older Than 1 Day" THEN 1
+WITH
+    configuration AS (
+        SELECT
+            CURRENT_DATE AS today,
+            DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 1 DAY) AS oneDayWindowStart,
+            DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 7 DAY) AS sevenDayWindowStart,
+            DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 30 DAY) AS thirtyDayWindowStart,
+            DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 90 DAY) AS ninetyDayWindowStart,
+            DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 180 DAY) AS oneEightyDayWindowStart,
+            7 AS sevenDayThreshold,
+            30 AS thirtyDayThreshold,
+            90 AS ninetyDayThreshold,
+            180 AS oneEightyDayThreshold,
+            365 AS threeSixtyFiveDayThreshold
+    ),
+    userActivity AS (
+        SELECT
+            CASE
+                WHEN TIMESTAMPDIFF(DAY, u.userAccountCreationDate, c.today) < c.sevenDayThreshold THEN '0-6 Days Old'
+                WHEN TIMESTAMPDIFF(DAY, u.userAccountCreationDate, c.today) < c.thirtyDayThreshold THEN '7-29 Days Old'
+                WHEN TIMESTAMPDIFF(DAY, u.userAccountCreationDate, c.today) < c.ninetyDayThreshold THEN '30-89 Days Old'
+                WHEN TIMESTAMPDIFF(DAY, u.userAccountCreationDate, c.today) < c.oneEightyDayThreshold THEN '90-179 Days Old'
+                WHEN TIMESTAMPDIFF(DAY, u.userAccountCreationDate, c.today) < c.threeSixtyFiveDayThreshold THEN '180-364 Days Old'
+                ELSE '365+ Days Old'
+            END AS accountAgeBucket,
+            CASE WHEN u.userLatestRequestDate >= c.oneDayWindowStart THEN 1 ELSE 0 END AS activePastDay,
+            CASE WHEN u.userLatestRequestDate >= c.sevenDayWindowStart THEN 1 ELSE 0 END AS activePastSevenDays,
+            CASE WHEN u.userLatestRequestDate >= c.thirtyDayWindowStart THEN 1 ELSE 0 END AS activePastThirtyDays,
+            CASE WHEN u.userLatestRequestDate >= c.ninetyDayWindowStart THEN 1 ELSE 0 END AS activePastNinetyDays,
+            CASE WHEN u.userLatestRequestDate >= c.oneEightyDayWindowStart THEN 1 ELSE 0 END AS activePastOneEightyDays
+        FROM users u
+        CROSS JOIN configuration c
+    ),
+    aggregated AS (
+        SELECT
+            ua.accountAgeBucket,
+            COUNT(*) AS totalUsers,
+            SUM(ua.activePastDay) AS activePastDay,
+            SUM(ua.activePastSevenDays) AS activePastSevenDays,
+            SUM(ua.activePastThirtyDays) AS activePastThirtyDays,
+            SUM(ua.activePastNinetyDays) AS activePastNinetyDays,
+            SUM(ua.activePastOneEightyDays) AS activePastOneEightyDays
+        FROM userActivity ua
+        GROUP BY ua.accountAgeBucket
+    )
+SELECT
+    a.accountAgeBucket AS 'Account Age Bucket',
+    a.totalUsers AS 'Users',
+    a.activePastDay AS 'Active Past 24h',
+    ROUND(a.activePastDay / NULLIF(a.totalUsers, 0) * 100, 2) AS '24h Activity Rate (%)',
+    a.activePastSevenDays AS 'Active Past 7d',
+    ROUND(a.activePastSevenDays / NULLIF(a.totalUsers, 0) * 100, 2) AS '7d Activity Rate (%)',
+    a.activePastThirtyDays AS 'Active Past 30d',
+    ROUND(a.activePastThirtyDays / NULLIF(a.totalUsers, 0) * 100, 2) AS '30d Activity Rate (%)',
+    a.activePastNinetyDays AS 'Active Past 90d',
+    ROUND(a.activePastNinetyDays / NULLIF(a.totalUsers, 0) * 100, 2) AS '90d Activity Rate (%)',
+    a.activePastOneEightyDays AS 'Active Past 180d',
+    ROUND(a.activePastOneEightyDays / NULLIF(a.totalUsers, 0) * 100, 2) AS '180d Activity Rate (%)'
+FROM aggregated a
+ORDER BY
+    CASE a.accountAgeBucket
+        WHEN '0-6 Days Old' THEN 1
+        WHEN '7-29 Days Old' THEN 2
+        WHEN '30-89 Days Old' THEN 3
+        WHEN '90-179 Days Old' THEN 4
+        WHEN '180-364 Days Old' THEN 5
+        ELSE 6
     END;
-   
-   
-   
-/*
- * ACCOUNTS WITH AN EMAIL THAT ARE INACTIVE
- */
-WITH combinedUsers AS (
-    SELECT userId, userFirstName, userLastName, userEmail, userAccountCreationDate, userLatestRequestDate FROM users
-    UNION ALL
-    SELECT userId, userFirstName, userLastName, userEmail, userAccountCreationDate, userLatestRequestDate FROM previousUsers
-),
-usersWithMetrics AS (
-	SELECT
-		cu.userId,
-		cu.userFirstName,
-		cu.userLastName,
-		cu.userEmail,
-		cu.userAccountCreationDate,
-		cu.userLatestRequestDate,
-		DATEDIFF(CURRENT_DATE() , cu.userAccountCreationDate) AS accountAge, 
-		DATEDIFF(CURRENT_DATE() , cu.userLatestRequestDate) AS daysInactive
-	FROM combinedUsers cu
-) 
-SELECT 
-	uwm.userFirstName,
-	uwm.userLastName,
-	uwm.userEmail,
-	DATE_FORMAT(uwm.userAccountCreationDate, '%Y-%m-%d') AS "Account Creation Date",
-	(uwm.accountAge - uwm.daysInactive) AS "Number of Days Active",
-	DATE_FORMAT(uwm.userLatestRequestDate, '%Y-%m-%d') AS "Last Active Date"
-FROM usersWithMetrics uwm
-WHERE 
-	uwm.daysInactive >= 30
-	AND uwm.userEmail IS NOT NULL
-ORDER BY uwm.accountAge ASC;
- 
+
 
 
 /*
- * PERCENTAGE OF USERS STILL ACTIVE AFTER A CERTAIN NUMBER OF DAYS
+ * INACTIVE USER SUMMARY
  */
-WITH combinedUsers AS (
-    SELECT userId, userAccountCreationDate, userLatestRequestDate FROM users
-    UNION ALL
-    SELECT userId, userAccountCreationDate, userLatestRequestDate FROM previousUsers
-),
-targetUsers AS (
-	SELECT
-		cu.userId,
-		cu.userAccountCreationDate,
-		cu.userLatestRequestDate,
-		DATEDIFF(cu.userLatestRequestDate, cu.userAccountCreationDate) AS numberOfDaysActiveFromAccountCreation
-	FROM combinedUsers cu
-	WHERE DATEDIFF(CURRENT_DATE, cu.userAccountCreationDate) >= 60 AND DATEDIFF(CURRENT_DATE, cu.userAccountCreationDate) <= 150
-),
-retention AS (
-    SELECT 
-        daysFromAccountCreation,
-        numberOfUsersStillActive,
-        originalNumberOfActiveUsers,
-        ROUND((numberOfUsersStillActive / CAST(originalNumberOfActiveUsers AS FLOAT)) * 100.0, 2) AS retentionPercentage
-    FROM (
-        SELECT 
-            tu.numberOfDaysActiveFromAccountCreation AS daysFromAccountCreation,
-            (SELECT COUNT(*) FROM targetUsers subTU WHERE subTU.numberOfDaysActiveFromAccountCreation >= tu.numberOfDaysActiveFromAccountCreation) AS numberOfUsersStillActive,
-            (SELECT COUNT(*) FROM targetUsers) AS originalNumberOfActiveUsers
-        FROM targetUsers tu
-        GROUP BY tu.numberOfDaysActiveFromAccountCreation
-    ) AS subquery
-)
-SELECT 
-    r.daysFromAccountCreation AS 'Days From Account Creation',
-    r.retentionPercentage AS 'Total Users Retained (%)',
-    # We're calculating the percentage change in retention from one day to the next.
-    # Using the LAG function allows us to compare the current row's retention percentage with the previous row's.
-    # If there's no previous row (like for the first day), the result is NULL.
-    CASE 
-        WHEN LAG(r.retentionPercentage) OVER(ORDER BY r.daysFromAccountCreation) IS NULL THEN NULL
-        ELSE ROUND(
-        	(
-        		(r.retentionPercentage - LAG(r.retentionPercentage) OVER(ORDER BY r.daysFromAccountCreation))
-        		/ LAG(r.retentionPercentage) OVER(ORDER BY r.daysFromAccountCreation)
-        	) * 100
-        , 2)
-    END AS 'Day-over-Day Change (%)'
-FROM retention r
-WHERE r.daysFromAccountCreation <= 60
-ORDER BY r.daysFromAccountCreation;
+WITH
+    configuration AS (
+        SELECT
+            CURRENT_DATE AS today,
+            30 AS firstThreshold,
+            60 AS secondThreshold,
+            90 AS thirdThreshold,
+            180 AS fourthThreshold
+    ),
+    userInactivity AS (
+        SELECT
+            CASE
+                WHEN TIMESTAMPDIFF(DAY, u.userLatestRequestDate, c.today) BETWEEN c.firstThreshold AND c.secondThreshold - 1 THEN '30-59 Days Inactive'
+                WHEN TIMESTAMPDIFF(DAY, u.userLatestRequestDate, c.today) BETWEEN c.secondThreshold AND c.thirdThreshold - 1 THEN '60-89 Days Inactive'
+                WHEN TIMESTAMPDIFF(DAY, u.userLatestRequestDate, c.today) BETWEEN c.thirdThreshold AND c.fourthThreshold - 1 THEN '90-179 Days Inactive'
+                WHEN TIMESTAMPDIFF(DAY, u.userLatestRequestDate, c.today) >= c.fourthThreshold THEN '180+ Days Inactive'
+            END AS inactivityBucket,
+            CASE WHEN u.userEmail IS NOT NULL THEN 1 ELSE 0 END AS hasContactEmail
+        FROM users u
+        CROSS JOIN configuration c
+        WHERE TIMESTAMPDIFF(DAY, u.userLatestRequestDate, c.today) >= c.firstThreshold
+    ),
+    aggregated AS (
+        SELECT
+            ui.inactivityBucket,
+            COUNT(*) AS userCount,
+            SUM(ui.hasContactEmail) AS usersWithEmail
+        FROM userInactivity ui
+        GROUP BY ui.inactivityBucket
+    ),
+    totals AS (
+        SELECT SUM(userCount) AS totalUsers FROM aggregated
+    )
+SELECT
+    a.inactivityBucket AS 'Inactivity Bucket',
+    a.userCount AS 'Users',
+    a.usersWithEmail AS 'Users With Email',
+    ROUND(a.usersWithEmail / NULLIF(a.userCount, 0) * 100, 2) AS 'Contactable Users (%)',
+    ROUND(a.userCount / NULLIF(t.totalUsers, 0) * 100, 2) AS 'Share of Inactive Users (%)'
+FROM aggregated a
+CROSS JOIN totals t
+ORDER BY
+    CASE a.inactivityBucket
+        WHEN '30-59 Days Inactive' THEN 1
+        WHEN '60-89 Days Inactive' THEN 2
+        WHEN '90-179 Days Inactive' THEN 3
+        ELSE 4
+    END;
+
+
+/*
+ * DAILY ACTIVE USERS VS NEW ACCOUNTS (LAST 30 DAYS)
+ */
+WITH RECURSIVE
+    configuration AS (
+        SELECT
+            DATE_SUB(CURRENT_DATE, INTERVAL 29 DAY) AS startDate,
+            CURRENT_DATE AS endDate
+    ),
+    calendar AS (
+        SELECT c.startDate AS activityDate
+        FROM configuration c
+        UNION ALL
+        SELECT DATE_ADD(calendar.activityDate, INTERVAL 1 DAY)
+        FROM calendar
+        CROSS JOIN configuration c
+        WHERE calendar.activityDate < c.endDate
+    ),
+    dailyActiveUsers AS (
+        SELECT
+            DATE(pr.requestDate) AS activityDate,
+            COUNT(DISTINCT pr.requestUserId) AS dailyActiveUsers
+        FROM previousRequests pr
+        CROSS JOIN configuration c
+        WHERE pr.requestDate >= c.startDate
+            AND pr.requestDate < DATE_ADD(c.endDate, INTERVAL 1 DAY)
+            AND pr.requestUserId IS NOT NULL
+            AND pr.requestOriginalURL != '/watchdog'
+        GROUP BY DATE(pr.requestDate)
+    ),
+    dailyNewUsers AS (
+        SELECT
+            DATE(u.userAccountCreationDate) AS activityDate,
+            COUNT(*) AS newUsers
+        FROM users u
+        CROSS JOIN configuration c
+        WHERE u.userAccountCreationDate >= c.startDate
+            AND u.userAccountCreationDate < DATE_ADD(c.endDate, INTERVAL 1 DAY)
+        GROUP BY DATE(u.userAccountCreationDate)
+    )
+SELECT
+    cal.activityDate AS 'Activity Date',
+    COALESCE(dau.dailyActiveUsers, 0) AS 'Daily Active Users',
+    COALESCE(dnu.newUsers, 0) AS 'New Accounts',
+    ROUND(AVG(COALESCE(dau.dailyActiveUsers, 0)) OVER (ORDER BY cal.activityDate ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 2) AS '7-Day Avg Active Users',
+    ROUND(COALESCE(dau.dailyActiveUsers, 0) / NULLIF(COALESCE(dnu.newUsers, 0), 0), 2) AS 'Active-to-New Ratio'
+FROM calendar cal
+LEFT JOIN dailyActiveUsers dau ON dau.activityDate = cal.activityDate
+LEFT JOIN dailyNewUsers dnu ON dnu.activityDate = cal.activityDate
+ORDER BY cal.activityDate;
+
+
+
+/*
+ * LIFETIME LOG ACTIVITY DISTRIBUTION
+ */
+WITH
+    configuration AS (
+        SELECT
+            5 AS lightUsageUpperBound,
+            20 AS coreUsageUpperBound,
+            50 AS powerUsageUpperBound
+    ),
+    logCounts AS (
+        SELECT
+            dl.logCreatedBy AS userId,
+            COUNT(*) AS logCount
+        FROM dogLogs dl
+        WHERE dl.logIsDeleted = 0
+        GROUP BY dl.logCreatedBy
+    ),
+    userLogCounts AS (
+        SELECT
+            u.userId,
+            COALESCE(lc.logCount, 0) AS logCount
+        FROM users u
+        LEFT JOIN logCounts lc ON lc.userId = u.userId
+    ),
+    bucketed AS (
+        SELECT
+            CASE
+                WHEN ulc.logCount = 0 THEN '0 Logs Created'
+                WHEN ulc.logCount <= c.lightUsageUpperBound THEN CONCAT('1-', c.lightUsageUpperBound, ' Logs Created')
+                WHEN ulc.logCount <= c.coreUsageUpperBound THEN CONCAT(c.lightUsageUpperBound + 1, '-', c.coreUsageUpperBound, ' Logs Created')
+                WHEN ulc.logCount <= c.powerUsageUpperBound THEN CONCAT(c.coreUsageUpperBound + 1, '-', c.powerUsageUpperBound, ' Logs Created')
+                ELSE CONCAT(c.powerUsageUpperBound + 1, '+ Logs Created')
+            END AS activityBucket,
+            CASE
+                WHEN ulc.logCount = 0 THEN 1
+                WHEN ulc.logCount <= c.lightUsageUpperBound THEN 2
+                WHEN ulc.logCount <= c.coreUsageUpperBound THEN 3
+                WHEN ulc.logCount <= c.powerUsageUpperBound THEN 4
+                ELSE 5
+            END AS bucketOrder,
+            COUNT(*) AS userCount
+        FROM userLogCounts ulc
+        CROSS JOIN configuration c
+        GROUP BY activityBucket, bucketOrder
+    ),
+    totals AS (
+        SELECT SUM(userCount) AS totalUsers FROM bucketed
+    )
+SELECT
+    b.activityBucket AS 'Lifetime Log Activity',
+    b.userCount AS 'Users',
+    ROUND(b.userCount / NULLIF(t.totalUsers, 0) * 100, 2) AS 'Share of Users (%)'
+FROM bucketed b
+CROSS JOIN totals t
+ORDER BY b.bucketOrder;
+
+
+
+/*
+ * RECENT LOG ACTIVITY DISTRIBUTION (LAST 30 DAYS)
+ */
+WITH
+    configuration AS (
+        SELECT
+            DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 30 DAY) AS windowStart,
+            3 AS lightUsageUpperBound,
+            10 AS coreUsageUpperBound,
+            25 AS powerUsageUpperBound
+    ),
+    logCounts AS (
+        SELECT
+            dl.logCreatedBy AS userId,
+            COUNT(*) AS logCount
+        FROM dogLogs dl
+        CROSS JOIN configuration c
+        WHERE dl.logIsDeleted = 0
+            AND dl.logCreated >= c.windowStart
+        GROUP BY dl.logCreatedBy
+    ),
+    eligibleUsers AS (
+        SELECT
+            u.userId
+        FROM users u
+        CROSS JOIN configuration c
+        WHERE u.userLatestRequestDate >= c.windowStart
+    ),
+    userLogCounts AS (
+        SELECT
+            eu.userId,
+            COALESCE(lc.logCount, 0) AS logCount
+        FROM eligibleUsers eu
+        LEFT JOIN logCounts lc ON lc.userId = eu.userId
+    ),
+    bucketed AS (
+        SELECT
+            CASE
+                WHEN ulc.logCount = 0 THEN '0 Logs Created'
+                WHEN ulc.logCount <= c.lightUsageUpperBound THEN CONCAT('1-', c.lightUsageUpperBound, ' Logs Created')
+                WHEN ulc.logCount <= c.coreUsageUpperBound THEN CONCAT(c.lightUsageUpperBound + 1, '-', c.coreUsageUpperBound, ' Logs Created')
+                WHEN ulc.logCount <= c.powerUsageUpperBound THEN CONCAT(c.coreUsageUpperBound + 1, '-', c.powerUsageUpperBound, ' Logs Created')
+                ELSE CONCAT(c.powerUsageUpperBound + 1, '+ Logs Created')
+            END AS activityBucket,
+            CASE
+                WHEN ulc.logCount = 0 THEN 1
+                WHEN ulc.logCount <= c.lightUsageUpperBound THEN 2
+                WHEN ulc.logCount <= c.coreUsageUpperBound THEN 3
+                WHEN ulc.logCount <= c.powerUsageUpperBound THEN 4
+                ELSE 5
+            END AS bucketOrder,
+            COUNT(*) AS userCount
+        FROM userLogCounts ulc
+        CROSS JOIN configuration c
+        GROUP BY activityBucket, bucketOrder
+    ),
+    totals AS (
+        SELECT SUM(userCount) AS totalUsers FROM bucketed
+    )
+SELECT
+    b.activityBucket AS '30-Day Log Activity (Active Users)',
+    b.userCount AS 'Users',
+    ROUND(b.userCount / NULLIF(t.totalUsers, 0) * 100, 2) AS 'Share of Active Users (%)'
+FROM bucketed b
+CROSS JOIN totals t
+ORDER BY b.bucketOrder;
+
+
+
+/*
+ * FAMILY SIZE SNAPSHOT (CURRENT MEMBERSHIP)
+ */
+WITH
+    activeFamilies AS (
+        SELECT
+            fm.familyId,
+            COUNT(*) AS currentMemberCount
+        FROM familyMembers fm
+        GROUP BY fm.familyId
+    ),
+    distribution AS (
+        SELECT
+            af.currentMemberCount,
+            COUNT(*) AS familyCount,
+            SUM(af.currentMemberCount) AS memberCount
+        FROM activeFamilies af
+        GROUP BY af.currentMemberCount
+    ),
+    totals AS (
+        SELECT
+            SUM(familyCount) AS totalFamilies,
+            SUM(memberCount) AS totalMembers
+        FROM distribution
+    )
+SELECT
+    d.currentMemberCount AS 'Current Family Size',
+    d.familyCount AS 'Families',
+    d.memberCount AS 'Members Across Families',
+    ROUND(d.familyCount / NULLIF(t.totalFamilies, 0) * 100, 2) AS 'Share of Families (%)',
+    ROUND(d.memberCount / NULLIF(t.totalMembers, 0) * 100, 2) AS 'Share of Members (%)'
+FROM distribution d
+CROSS JOIN totals t
+ORDER BY d.currentMemberCount;
+
+
+
+/*
+ * FAMILY LIFETIME MEMBER DISTRIBUTION
+ */
+WITH
+    combinedFamilyMembers AS (
+        SELECT familyId, userId FROM familyMembers
+        UNION ALL
+        SELECT familyId, userId FROM previousFamilyMembers
+    ),
+    lifetimeCounts AS (
+        SELECT
+            cfm.familyId,
+            COUNT(DISTINCT cfm.userId) AS lifetimeMemberCount
+        FROM combinedFamilyMembers cfm
+        GROUP BY cfm.familyId
+    ),
+    distribution AS (
+        SELECT
+            lc.lifetimeMemberCount,
+            COUNT(*) AS familyCount
+        FROM lifetimeCounts lc
+        GROUP BY lc.lifetimeMemberCount
+    ),
+    totals AS (
+        SELECT SUM(familyCount) AS totalFamilies FROM distribution
+    )
+SELECT
+    d.lifetimeMemberCount AS 'Lifetime Members Per Family',
+    d.familyCount AS 'Families',
+    ROUND(d.familyCount / NULLIF(t.totalFamilies, 0) * 100, 2) AS 'Share of Families (%)'
+FROM distribution d
+CROSS JOIN totals t
+ORDER BY d.lifetimeMemberCount;
+
+
+
+/*
+ * FAMILY FEATURE ADOPTION OVERVIEW
+ */
+WITH
+    configuration AS (
+        SELECT
+            DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 30 DAY) AS thirtyDayWindowStart,
+            DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 90 DAY) AS ninetyDayWindowStart
+    ),
+    adoptionFlags AS (
+        SELECT
+            'All Active Families' AS cohortLabel,
+            f.familyId,
+            CASE
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM dogs d
+                    WHERE d.familyId = f.familyId
+                        AND d.dogIsDeleted = 0
+                ) THEN 1 ELSE 0
+            END AS hasActiveDog,
+            CASE
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM dogLogs dl
+                    JOIN dogs d ON d.dogUUID = dl.dogUUID
+                    WHERE d.familyId = f.familyId
+                        AND dl.logIsDeleted = 0
+                        AND dl.logCreated >= c.thirtyDayWindowStart
+                ) THEN 1 ELSE 0
+            END AS hasRecentLog,
+            CASE
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM dogReminders dr
+                    JOIN dogs d ON d.dogUUID = dr.dogUUID
+                    WHERE d.familyId = f.familyId
+                        AND dr.reminderIsDeleted = 0
+                        AND dr.reminderIsEnabled = 1
+                ) THEN 1 ELSE 0
+            END AS hasEnabledReminder,
+            CASE
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM dogTriggers dt
+                    JOIN dogs d ON d.dogUUID = dt.dogUUID
+                    WHERE d.familyId = f.familyId
+                        AND dt.triggerIsDeleted = 0
+                ) THEN 1 ELSE 0
+            END AS hasActiveAutomation
+        FROM families f
+        CROSS JOIN configuration c
+        UNION ALL
+        SELECT
+            'Families Created Last 90 Days' AS cohortLabel,
+            f.familyId,
+            CASE
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM dogs d
+                    WHERE d.familyId = f.familyId
+                        AND d.dogIsDeleted = 0
+                ) THEN 1 ELSE 0
+            END AS hasActiveDog,
+            CASE
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM dogLogs dl
+                    JOIN dogs d ON d.dogUUID = dl.dogUUID
+                    WHERE d.familyId = f.familyId
+                        AND dl.logIsDeleted = 0
+                        AND dl.logCreated >= c.thirtyDayWindowStart
+                ) THEN 1 ELSE 0
+            END AS hasRecentLog,
+            CASE
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM dogReminders dr
+                    JOIN dogs d ON d.dogUUID = dr.dogUUID
+                    WHERE d.familyId = f.familyId
+                        AND dr.reminderIsDeleted = 0
+                        AND dr.reminderIsEnabled = 1
+                ) THEN 1 ELSE 0
+            END AS hasEnabledReminder,
+            CASE
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM dogTriggers dt
+                    JOIN dogs d ON d.dogUUID = dt.dogUUID
+                    WHERE d.familyId = f.familyId
+                        AND dt.triggerIsDeleted = 0
+                ) THEN 1 ELSE 0
+            END AS hasActiveAutomation
+        FROM families f
+        CROSS JOIN configuration c
+        WHERE f.familyAccountCreationDate >= c.ninetyDayWindowStart
+    ),
+    aggregated AS (
+        SELECT
+            af.cohortLabel,
+            COUNT(*) AS familyCount,
+            SUM(af.hasActiveDog) AS familiesWithActiveDog,
+            SUM(af.hasRecentLog) AS familiesWithRecentLog,
+            SUM(af.hasEnabledReminder) AS familiesWithEnabledReminder,
+            SUM(af.hasActiveAutomation) AS familiesWithAutomation
+        FROM adoptionFlags af
+        GROUP BY af.cohortLabel
+    )
+SELECT
+    a.cohortLabel AS 'Family Cohort',
+    a.familyCount AS 'Families',
+    a.familiesWithActiveDog AS 'Families With Active Dog',
+    ROUND(a.familiesWithActiveDog / NULLIF(a.familyCount, 0) * 100, 2) AS 'Dog Adoption (%)',
+    a.familiesWithRecentLog AS 'Families Logging Last 30d',
+    ROUND(a.familiesWithRecentLog / NULLIF(a.familyCount, 0) * 100, 2) AS '30d Logging Adoption (%)',
+    a.familiesWithEnabledReminder AS 'Families With Enabled Reminder',
+    ROUND(a.familiesWithEnabledReminder / NULLIF(a.familyCount, 0) * 100, 2) AS 'Reminder Adoption (%)',
+    a.familiesWithAutomation AS 'Families With Automation',
+    ROUND(a.familiesWithAutomation / NULLIF(a.familyCount, 0) * 100, 2) AS 'Automation Adoption (%)'
+FROM aggregated a
+ORDER BY
+    CASE a.cohortLabel
+        WHEN 'All Active Families' THEN 1
+        ELSE 2
+    END;
+
