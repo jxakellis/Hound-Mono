@@ -36,10 +36,6 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             return .waitForFirstMatch(of: [.syncCompleted, .syncNotNeeded])
         }
 
-        static var waitForSyncCompletionOrConnectivityUnavailable: OfflineModeCheckBehavior {
-            return .waitForFirstMatch(of: [.syncCompleted, .connectivityUnavailable])
-        }
-
         static var waitForSyncCompletionOrSyncNotNeededOrConnectivityUnavailable: OfflineModeCheckBehavior {
             return .waitForFirstMatch(of: [.syncCompleted, .syncNotNeeded, .connectivityUnavailable])
         }
@@ -406,19 +402,19 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             completion?(.syncNotNeeded)
             return
         }
-
-        if isSyncInProgress == true {
-            if let completion {
-                queueManager.enqueue(behavior: behavior, completion: completion)
-            }
-            return
-        }
-
+        
         if behavior.shouldResolve(for: .connectivityUnavailable),
            connectivityStatusProvider.connectivityStatus == .notConnected {
             queueManager.fulfill(with: .connectivityUnavailable)
             completion?(.connectivityUnavailable)
             beginMonitoringIfNecessary()
+            return
+        }
+
+        guard !isSyncInProgress else {
+            if let completion {
+                queueManager.enqueue(behavior: behavior, completion: completion)
+            }
             return
         }
 

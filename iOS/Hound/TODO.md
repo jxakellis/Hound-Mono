@@ -27,11 +27,6 @@ BUNCH OF NEW TESTS
 
 # TEST
 
-- OFFLINE MODE MANAGER & SERVER SYNC FLOW
-    1. save some information offline
-    2. terminate app
-    3a. open app in offline mode, fully loading it, then go online and check for syncing
-    3b. open app in online mode, check for full syncing
 - DISK STORAGE MANAGER
     - make sure everything saves and loads properly
     - dog icon manager migrated properly

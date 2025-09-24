@@ -676,28 +676,6 @@ final class OfflineModeManagerTests: XCTestCase {
         XCTAssertEqual(environment.appStateQueue.enqueuedBehaviors, [.requireAppActive])
     }
 
-    func testCheckForSyncReturnsConnectivityUnavailableImmediately() {
-        let environment = OfflineModeManagerTestEnvironment()
-        environment.mainQueue.isMainThread = true
-        environment.connectivityQueue.shouldExecuteImmediately = false
-        environment.connectivityStatusProvider.connectivityStatus = .notConnected
-        environment.dogManagerStore.dogManager = DogManager()
-        let manager = environment.makeManager()
-
-        manager.didGetNoResponse(type: .userRequestGet)
-
-        var receivedEvents: [OfflineModeManager.OfflineModeCheckEvent] = []
-        manager.checkForSync(behavior: .waitForSyncCompletionOrConnectivityUnavailable) { event in
-            receivedEvents.append(event)
-        }
-
-        XCTAssertEqual(receivedEvents, [.connectivityUnavailable])
-        XCTAssertTrue(environment.queueManager.enqueuedBehaviors.isEmpty)
-        XCTAssertTrue(manager.hasActiveOrPendingSync)
-        XCTAssertEqual(environment.connectivityQueue.enqueuedBehaviors, [.waitForConnected])
-        XCTAssertEqual(environment.queueManager.fulfilledEvents, [.connectivityUnavailable])
-    }
-
     func testCheckForSyncWaitsWhenConnectivityUnavailableAndBehaviorExcludesEvent() {
         let environment = OfflineModeManagerTestEnvironment()
         environment.mainQueue.isMainThread = true
