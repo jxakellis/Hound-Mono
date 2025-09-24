@@ -21,7 +21,7 @@ DB_DEV_USER="${DB_DEV_USER:?DB_DEV_USER is required}"
 DB_DEV_DATABASE="${DB_DEV_DATABASE:?DB_DEV_DATABASE is required}"
 DB_DEV_PASSWORD="${DB_DEV_PASSWORD:?DB_DEV_PASSWORD is required}"
 
-OUTPUT_FILE="$COMMANDS_DIR/schema-$DB_DEV_DATABASE.sql"
+OUTPUT_FILE="$DATABASE_DIR/schema-$DB_DEV_DATABASE.sql"
 
 command -v mysqldump >/dev/null 2>&1 || { echo "mysqldump not found. Install with: brew install mariadb"; exit 1; }
 
