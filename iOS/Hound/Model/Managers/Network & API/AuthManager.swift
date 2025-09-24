@@ -544,7 +544,7 @@ enum AuthManager: UserDefaultPersistable {
                         completion(.noInternet)
                         return
                     }
-                    if let refreshError {
+                    if refreshError != nil {
                         forceUserToReLogin()
                         completion(.failure(type: .invalidSignInMethod))
                         return

@@ -100,13 +100,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 options[.annotation] = annotation
             }
             options[.openInPlace] = context.options.openInPlace
-            // BUG Value of type 'UIScene.OpenURLOptions' has no member 'userActivity'
-            if let userActivity = context.options.userActivity {
-                options[.userActivity] = userActivity
-            }
-            if let handoffType = context.options.handoffUserActivityType {
-                options[.handoffUserActivityType] = handoffType
-            }
             if #available(iOS 14.5, *), let eventAttribution = context.options.eventAttribution {
                 options[.eventAttribution] = eventAttribution
             }

@@ -249,7 +249,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         configuration.title = title
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var attributes = incoming
-            attributes.font = Constant.Visual.Font.regularButton
+            attributes.font = Constant.Visual.Font.smallButton
             return attributes
         }
         if let foregroundColor = HoundButtonStyle.buttonCancel.titleColor {
