@@ -7,7 +7,7 @@ const SERVER = {
   OLDEST_COMPATIBLE_APP_VERSION_WITH_API: '4.2.1',
   // KEEP THIS THE SAME AS THE FRONTEND
   // Accept small discrepancies when comparing dates to avoid false mismatches when the server / database truncates sub-second values.
-  DATE_EQUALITY_TOLERANCE_MS: 1000,
+  DATE_EQUALITY_TOLERANCE_MS: 1_000,
 };
 
 const HTTP_STATUS = {
@@ -20,11 +20,11 @@ const HTTP_STATUS = {
 const LIMIT = {
   /// If we have too many jobs scheduled at once, it could slow performance.
   // Additionally, there could be uncaught jobs getting duplicated that won't get noticed with a high limit
-  NUMBER_OF_SCHEDULED_JOBS_ALLOWED: 1000000,
+  NUMBER_OF_SCHEDULED_JOBS_ALLOWED: 1_000_000,
   // IMPORTANT: If you modify this value, change the value on Constant.Limit.mutationObjectsPerRequest
   NUMBER_OF_MUTATION_OBJECTS_PER_REQUEST: 100,
   // IMPORTANT: If you modify this value, change the value on Hound app's DogConstant
-  NUMBER_OF_LOGS_PER_DOG: 100000,
+  NUMBER_OF_LOGS_PER_DOG: 100_000,
   // IMPORTANT: If you modify this value, change the value on Hound app's DogConstant
   NUMBER_OF_REMINDERS_PER_DOG: 100,
   // IMPORTANT: If you modify this value, change the value on Hound app's DogConstant
