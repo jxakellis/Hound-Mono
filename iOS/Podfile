@@ -13,8 +13,8 @@ target 'Hound' do
   pod 'GoogleSignIn'
 
   # Facebook Login – use official SDKs (not the old Swift wrapper pods)
-  pod 'FBSDKCoreKit'
-  pod 'FBSDKLoginKit'
+  pod 'FBSDKCoreKit', '~> 18.0'
+  pod 'FBSDKLoginKit', '~> 18.0'
 
   target 'HoundTests' do
     inherit! :search_paths

@@ -6,7 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-import FacebookCore
+import FBSDKCoreKit
 import FacebookLogin
 import Foundation
 import GoogleSignIn

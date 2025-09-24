@@ -7,7 +7,7 @@
 //
 
 import AuthenticationServices
-import FacebookCore
+import FBSDKCoreKit
 import FacebookLogin
 import GoogleSignIn
 import SnapKit

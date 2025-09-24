@@ -6,7 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
-import FacebookCore
+import FBSDKCoreKit
 import GoogleSignIn
 import NotificationBannerSwift
 import os.log
@@ -16,11 +16,16 @@ import UserNotifications
 @UIApplicationMain
 
 final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    
+
+    private enum LocalConstant {
+        static let facebookGraphAPIVersion = "v19.0"
+    }
+
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
         HoundLogger.lifecycle.debug("Application Did Finish Launching with Options")
 
+        configureFacebookSDK()
         ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
         
         // MARK: Log Launch
@@ -278,5 +283,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             liveActivityData: session,
             isStopping: false
         )
+    }
+
+    // MARK: - Facebook SDK
+
+    private func configureFacebookSDK() {
+        Settings.shared.appID = Constant.Development.facebookAppID
+        Settings.shared.clientToken = Constant.Development.facebookClientToken
+        Settings.shared.graphAPIVersion = LocalConstant.facebookGraphAPIVersion
     }
 }

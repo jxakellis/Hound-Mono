@@ -47,8 +47,8 @@ PODS:
   - SwiftMessages/App (9.0.6)
 
 DEPENDENCIES:
-  - FBSDKCoreKit
-  - FBSDKLoginKit
+  - FBSDKCoreKit (~> 18.0)
+  - FBSDKLoginKit (~> 18.0)
   - GoogleSignIn
   - KeychainSwift (~> 20.0)
   - NotificationBannerSwift (~> 3.2.1)
