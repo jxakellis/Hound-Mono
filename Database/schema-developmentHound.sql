@@ -139,9 +139,10 @@ CREATE TABLE `dogContacts` (
   UNIQUE KEY `dc_UN_contactUUID` (`contactUUID`),
   KEY `dc_IX_dogUUID` (`dogUUID`),
   KEY `dc_FK_contactTypeId_dogContactType` (`contactTypeId`),
+  KEY `dc_IX_dogUUID_contactLastModified_contactCreated` (`dogUUID`,`contactLastModified`,`contactCreated`),
   CONSTRAINT `dc_FK_contactTypeId_dogContactType` FOREIGN KEY (`contactTypeId`) REFERENCES `dogContactType` (`contactTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dc_FK_dogUUID_dogs` FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -190,7 +191,7 @@ CREATE TABLE `dogLogAttributeValue` (
   CONSTRAINT `dlav_FK_logAttrOptionId_logAttrTypeId_logAttrOption` FOREIGN KEY (`logAttributeOptionId`, `logAttributeTypeId`) REFERENCES `logAttributeOption` (`logAttributeOptionId`, `logAttributeTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dlav_FK_logAttributeTypeId_logAttributeType` FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dlav_FK_logUUID_dogLogs` FOREIGN KEY (`logUUID`) REFERENCES `dogLogs` (`logUUID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=4447 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4448 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -374,7 +375,7 @@ CREATE TABLE `dogLogLike` (
   UNIQUE KEY `dll_UN_logUUID_userId` (`logUUID`,`userId`),
   KEY `dll_IX_userId` (`userId`),
   CONSTRAINT `dll_FK_logUUID_dogLogs` FOREIGN KEY (`logUUID`) REFERENCES `dogLogs` (`logUUID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=7253 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7255 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -407,16 +408,15 @@ CREATE TABLE `dogLogs` (
   KEY `dl_IX_logActionTypeId` (`logActionTypeId`),
   KEY `dl_IX_logUnitTypeId` (`logUnitTypeId`),
   KEY `dl_IX_logCreatedByReminderUUID` (`logCreatedByReminderUUID`),
-  KEY `dl_IX_logCreated` (`logCreated`),
-  KEY `dl_IX_logLastModified` (`logLastModified`),
   KEY `dl_IX_dogUUID_logIsDeleted` (`dogUUID`,`logIsDeleted`),
+  KEY `dl_IX_dogUUID_logLastModified_logCreated` (`dogUUID`,`logLastModified`,`logCreated`),
   CONSTRAINT `dl_FK_dogUUID_dogs` FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `dl_FK_logActionTypeId_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dl_FK_logUnitTypeId_logUnitType` FOREIGN KEY (`logUnitTypeId`) REFERENCES `logUnitType` (`logUnitTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dl_CHECK_logIsDeleted` CHECK (`logIsDeleted` in (0,1)),
   CONSTRAINT `dl_CHECK_logNumberOfLogUnits` CHECK (`logNumberOfLogUnits` is null or `logNumberOfLogUnits` >= 0),
   CONSTRAINT `dl_CHECK_logEndDate` CHECK (`logEndDate` is null or `logStartDate` is null or `logEndDate` >= `logStartDate`)
-) ENGINE=InnoDB AUTO_INCREMENT=16347 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16361 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -457,7 +457,7 @@ CREATE TABLE `dogReminderRecipient` (
   KEY `drr_IX_userId` (`userId`),
   CONSTRAINT `drr_FK_reminderUUID_dogReminders` FOREIGN KEY (`reminderUUID`) REFERENCES `dogReminders` (`reminderUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `drr_FK_userId_familyMembers` FOREIGN KEY (`userId`) REFERENCES `familyMembers` (`userId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=270 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=297 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -505,15 +505,15 @@ CREATE TABLE `dogReminders` (
   UNIQUE KEY `dr_UN_reminderUUID` (`reminderUUID`),
   KEY `dr_IX_dogUUID` (`dogUUID`),
   KEY `dr_IX_reminderActionTypeId` (`reminderActionTypeId`),
-  KEY `dr_IX_reminderCreated` (`reminderCreated`),
-  KEY `dr_IX_reminderLastModified` (`reminderLastModified`),
   KEY `dr_IX_reminderExecutionDate` (`reminderExecutionDate`),
   KEY `dr_IX_dogUUID_reminderIsDeleted` (`dogUUID`,`reminderIsDeleted`),
+  KEY `dr_IX_dogUUID_reminderLastModified_reminderCreated` (`dogUUID`,`reminderLastModified`,`reminderCreated`),
+  KEY `dr_IX_reminderIsDeleted_reminderCreated` (`reminderIsDeleted`,`reminderCreated`),
   CONSTRAINT `dr_FK_dogUUID_dogs` FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `dr_FK_reminderActionTypeId_reminderActionType` FOREIGN KEY (`reminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dr_CHECK_weeklyZoned` CHECK (`weeklyZonedHour` >= 0 and `weeklyZonedHour` <= 23 and `weeklyZonedMinute` >= 0 and `weeklyZonedMinute` <= 59 and (`weeklyZonedSunday` = 1 or `weeklyZonedMonday` = 1 or `weeklyZonedTuesday` = 1 or `weeklyZonedWednesday` = 1 or `weeklyZonedThursday` = 1 or `weeklyZonedFriday` = 1 or `weeklyZonedSaturday` = 1)),
   CONSTRAINT `dr_CHECK_monthlyZoned` CHECK (`monthlyZonedHour` between 0 and 23 and `monthlyZonedMinute` between 0 and 59 and `monthlyZonedDay` between 1 and 31)
-) ENGINE=InnoDB AUTO_INCREMENT=383 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=396 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -572,7 +572,7 @@ CREATE TABLE `dogTriggerLogReaction` (
   KEY `dtlr_IX_logActionTypeId` (`logActionTypeId`),
   CONSTRAINT `dtlr_FK_logActionTypeId_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dtlr_FK_triggerUUID_dogTriggers` FOREIGN KEY (`triggerUUID`) REFERENCES `dogTriggers` (`triggerUUID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=48 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=52 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -592,7 +592,7 @@ CREATE TABLE `dogTriggerReminderResult` (
   KEY `dtrr_IX_reminderActionTypeId` (`reminderActionTypeId`),
   CONSTRAINT `dtrr_FK_reminderActionTypeId_reminderActionType` FOREIGN KEY (`reminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dtrr_FK_triggerUUID_dogTriggers` FOREIGN KEY (`triggerUUID`) REFERENCES `dogTriggers` (`triggerUUID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -626,12 +626,11 @@ CREATE TABLE `dogTriggers` (
   KEY `dt_IX_triggerCreatedBy` (`triggerCreatedBy`),
   KEY `dt_IX_triggerLastModifiedBy` (`triggerLastModifiedBy`),
   KEY `dt_IX_dogUUID` (`dogUUID`),
-  KEY `dt_IX_triggerCreated` (`triggerCreated`),
-  KEY `dt_IX_triggerLastModified` (`triggerLastModified`),
+  KEY `dt_IX_dogUUID_triggerLastModified_triggerCreated` (`dogUUID`,`triggerLastModified`,`triggerCreated`),
   CONSTRAINT `dt_FK_dogUUID_dogs` FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `dt_CHECK_triggerTimeDelay` CHECK (`triggerTimeDelay` > 0),
   CONSTRAINT `dt_CHECK_triggerFixedTime` CHECK (`triggerFixedTimeHour` >= 0 and `triggerFixedTimeHour` <= 23 and `triggerFixedTimeMinute` >= 0 and `triggerFixedTimeMinute` <= 59 and `triggerFixedTimeTypeAmount` >= 0)
-) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -684,10 +683,9 @@ CREATE TABLE `dogs` (
   PRIMARY KEY (`dogId`),
   UNIQUE KEY `dogs_UN_dogUUID` (`dogUUID`),
   KEY `d_IX_familyId` (`familyId`),
-  KEY `d_IX_dogCreated` (`dogCreated`),
-  KEY `d_IX_dogLastModified` (`dogLastModified`),
+  KEY `d_IX_familyId_dogLastModified_dogCreated` (`familyId`,`dogLastModified`,`dogCreated`),
   CONSTRAINT `d_FK_familyId_families` FOREIGN KEY (`familyId`) REFERENCES `families` (`familyId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=107 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=113 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -945,7 +943,7 @@ CREATE TABLE `previousRequests` (
   KEY `pr_IX_requestFamilyId` (`requestFamilyId`),
   KEY `pr_IX_requestMethod` (`requestMethod`),
   KEY `pr_IX_responseStatus` (`responseStatus`)
-) ENGINE=InnoDB AUTO_INCREMENT=1360918 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1370368 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -965,7 +963,7 @@ CREATE TABLE `previousServerErrors` (
   `errorStack` varchar(2500) DEFAULT NULL,
   `errorDebugInfo` varchar(2500) DEFAULT NULL,
   PRIMARY KEY (`errorId`)
-) ENGINE=InnoDB AUTO_INCREMENT=2084 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2098 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1232,6 +1230,7 @@ CREATE TABLE `users` (
   `userId` char(64) NOT NULL,
   `appleSub` varchar(64) DEFAULT NULL,
   `googleSub` char(21) DEFAULT NULL,
+  `facebookSub` varchar(64) DEFAULT NULL,
   `userAppAccountToken` varchar(36) NOT NULL,
   `userEmail` varchar(254) DEFAULT NULL,
   `userEmailVerified` tinyint(1) NOT NULL DEFAULT 0,
@@ -1244,8 +1243,9 @@ CREATE TABLE `users` (
   UNIQUE KEY `u_UN_userEmail` (`userEmail`),
   UNIQUE KEY `u_UN_appleSub` (`appleSub`),
   UNIQUE KEY `u_UN_googleSub` (`googleSub`),
+  UNIQUE KEY `u_UN_facebookSub` (`facebookSub`),
   CONSTRAINT `u_CHECK_userEmail` CHECK (`userEmail` <> ''),
-  CONSTRAINT `u_CHECK_sub_userIdentifier` CHECK (`googleSub` is not null or `appleSub` is not null)
+  CONSTRAINT `u_CHECK_sub_userIdentifier` CHECK (`googleSub` is not null or `appleSub` is not null or `facebookSub` is not null)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1266,4 +1266,4 @@ CREATE TABLE `users` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-18 11:51:57
+-- Dump completed on 2025-09-23 21:48:22

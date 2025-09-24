@@ -102,8 +102,9 @@ async function getAllDogsForFamilyId(
       `SELECT ${dogsColumns}
       FROM dogs d
       WHERE d.familyId = ?
-      AND COALESCE(d.dogLastModified, d.dogCreated) >= ?`,
-      [familyId, previousDogManagerSynchronization],
+      AND ((d.dogLastModified IS NOT NULL AND d.dogLastModified >= ?)
+        OR (d.dogLastModified IS NULL AND d.dogCreated >= ?))`,
+      [familyId, previousDogManagerSynchronization, previousDogManagerSynchronization],
     )
     : await databaseQuery<DogsRow[]>(
       databaseConnection,

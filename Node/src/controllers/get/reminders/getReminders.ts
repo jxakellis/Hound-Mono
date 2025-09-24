@@ -73,8 +73,10 @@ async function getRemindersForDogUUIDs(
       databaseConnection,
       `SELECT ${dogRemindersColumns}
       FROM dogReminders dr
-      WHERE dogUUID IN (?) AND COALESCE(reminderLastModified, reminderCreated) >= ?`,
-      [dogUUIDs, previousDogManagerSynchronization],
+      WHERE dogUUID IN (?)
+        AND ((reminderLastModified IS NOT NULL AND reminderLastModified >= ?)
+          OR (reminderLastModified IS NULL AND reminderCreated >= ?))`,
+      [dogUUIDs, previousDogManagerSynchronization, previousDogManagerSynchronization],
     )
     : await databaseQuery<DogRemindersRow[]>(
       databaseConnection,

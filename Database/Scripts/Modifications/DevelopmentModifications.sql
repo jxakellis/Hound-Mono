@@ -418,3 +418,28 @@ ALTER TABLE users
 ALTER TABLE users
   DROP CONSTRAINT u_CHECK_sub_userIdentifier,
   ADD CONSTRAINT u_CHECK_sub_userIdentifier CHECK (googleSub IS NOT NULL OR appleSub IS NOT NULL OR facebookSub IS NOT NULL);
+
+-- Optimize incremental sync indexes for dogs and related sub-objects
+ALTER TABLE dogs
+  DROP INDEX d_IX_dogCreated,
+  DROP INDEX d_IX_dogLastModified,
+  ADD KEY d_IX_familyId_dogLastModified_dogCreated (familyId, dogLastModified, dogCreated);
+
+ALTER TABLE dogContacts
+  ADD KEY dc_IX_dogUUID_contactLastModified_contactCreated (dogUUID, contactLastModified, contactCreated);
+
+ALTER TABLE dogReminders
+  DROP INDEX dr_IX_reminderCreated,
+  DROP INDEX dr_IX_reminderLastModified,
+  ADD KEY dr_IX_dogUUID_reminderLastModified_reminderCreated (dogUUID, reminderLastModified, reminderCreated),
+  ADD KEY dr_IX_reminderIsDeleted_reminderCreated (reminderIsDeleted, reminderCreated);
+
+ALTER TABLE dogTriggers
+  DROP INDEX dt_IX_triggerCreated,
+  DROP INDEX dt_IX_triggerLastModified,
+  ADD KEY dt_IX_dogUUID_triggerLastModified_triggerCreated (dogUUID, triggerLastModified, triggerCreated);
+
+ALTER TABLE dogLogs
+  DROP INDEX dl_IX_logCreated,
+  DROP INDEX dl_IX_logLastModified,
+  ADD KEY dl_IX_dogUUID_logLastModified_logCreated (dogUUID, logLastModified, logCreated);
