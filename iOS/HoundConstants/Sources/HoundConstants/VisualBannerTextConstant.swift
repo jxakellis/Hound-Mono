@@ -45,7 +45,7 @@ extension Constant.Visual {
         }
         
         public static let infoEnteredOfflineModeTitle = "Switched to Offline Mode"
-        public static let infoEnteredOfflineModeSubtitle = "Hang tight! We'll sync your data as soon as we reconnect to the Hound servers"
+        public static let infoEnteredOfflineModeSubtitle = "Hang tight! We'll sync your data once you're back online"
         
         public static let infoRedownloadOnHoldTitle = "Your Updates, Coming Up!"
         public static let infoRedownloadOnHoldSubtitle = "Hang tight! We'll redownload the latest on your pups as soon as we reconnect to the Hound servers"
