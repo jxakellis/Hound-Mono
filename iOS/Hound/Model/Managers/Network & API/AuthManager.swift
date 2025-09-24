@@ -7,7 +7,7 @@
 //
 
 import FBSDKCoreKit
-import FacebookLogin
+import FBSDKLoginKit
 import Foundation
 import GoogleSignIn
 import KeychainSwift

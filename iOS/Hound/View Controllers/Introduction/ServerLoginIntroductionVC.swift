@@ -8,10 +8,12 @@
 
 import AuthenticationServices
 import FBSDKCoreKit
-import FacebookLogin
+import FBSDKLoginKit
 import GoogleSignIn
 import SnapKit
 import UIKit
+
+private typealias FacebookPermission = FBSDKLoginKit.Permission
 
 final class ServerLoginIntroductionVC: HoundViewController,
                                        ASAuthorizationControllerDelegate,
@@ -34,7 +36,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         static let facebookGraphPath = "me"
         static let facebookGraphFieldsKey = "fields"
         static let facebookGraphFieldsValue = "id,email,first_name,last_name"
-        static let facebookPermissions: [Permission] = [.publicProfile, .email]
+        static let facebookPermissions: [FacebookPermission] = [.publicProfile, .email]
 
         static let buttonImagePadding = Constant.Constraint.Spacing.contentIntraHori
         static let buttonContentInsets = NSDirectionalEdgeInsets(
@@ -297,7 +299,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
                 UserRequest.create(
                     additionalBody: [
                         Constant.Key.idToken.rawValue: .string(idToken),
-                        Constant.Key.signInMethod.rawValue: .string(method.rawValue),
+                        Constant.Key.signInMethod.rawValue: .string(method.rawValue)
                     ],
                     errorAlert: .automaticallyAlertOnlyForFailure,
                     authBehavior: .ignore
@@ -399,7 +401,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
 
     @objc private func didTouchUpInsideSignInWithFacebook() {
         facebookLoginManager.logOut()
-        facebookLoginManager.logIn(permissions: LocalConstant.facebookPermissions, from: self) { result, error in
+        facebookLoginManager.logIn(permissions: LocalConstant.facebookPermissions.map({ $0.name }), from: self) { result, error in
             if Self.isFacebookErrorDueToNoInternet(error: error) {
                 Constant.Error.APIGeneralRequest.noInternetConnection.error().alert()
                 return
@@ -434,11 +436,11 @@ final class ServerLoginIntroductionVC: HoundViewController,
                 return
             }
 
-            fetchFacebookProfile(accessToken: tokenString) { profile in
+            self.fetchFacebookProfile(accessToken: tokenString) { profile in
                 if let profile {
-                    applyFacebookProfile(profile: profile)
+                    self.applyFacebookProfile(profile: profile)
                 }
-                signIn(method: .facebook, idToken: tokenString)
+                self.signIn(method: .facebook, idToken: tokenString)
             }
         }
     }
