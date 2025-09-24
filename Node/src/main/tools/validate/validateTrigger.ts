@@ -6,6 +6,7 @@ import { HoundError, ERROR_CODES } from '../../config/errors.js';
 import { type StringKeyDict } from '../../types/StringKeyDict.js';
 import { type DogTriggersRow } from '../../types/rows/DogTriggersRow.js';
 import { getTriggerForTriggerUUID } from '../../../controllers/get/triggers/getTriggers.js';
+import { attachAuthDogFromUUID } from './attachAuthDog.js';
 
 async function validateAndAttachTrigger(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
   try {
@@ -43,32 +44,27 @@ async function validateAndAttachTrigger(req: express.Request, res: express.Respo
       unvalidatedTriggerDictsForPromises.push(unauthNewTriggerDict);
     });
 
-    const queriedTriggers = await Promise.all(triggerPromises);
+    const queriedTriggers: (DogTriggersRow | undefined)[] = await Promise.all(triggerPromises);
 
-    queriedTriggers.forEach((queriedTrigger, index) => {
-      const unvalidatedTriggerDictForQueriedTrigger = unvalidatedTriggerDictsForPromises[index];
+    const triggerProcessingPromises = queriedTriggers.map(async (queriedTrigger, index): Promise<void> => {
+      const unvalidatedTriggerDictForQueriedTrigger = unvalidatedTriggerDictsForPromises.safeIndex(index);
+
+      if (unvalidatedTriggerDictForQueriedTrigger === undefined || unvalidatedTriggerDictForQueriedTrigger === null) {
+        return;
+      }
 
       if (queriedTrigger === undefined || queriedTrigger === null) {
-        // If queriedTrigger doesn't exist, then a trigger corresponding to that triggerUUID doesn't exist yet.
         res.locals.hound.unauthenticated.unauthTriggersDict.push(unvalidatedTriggerDictForQueriedTrigger);
         return;
       }
 
-      if (authDogs.findIndex((authDog) => authDog.authDog.dogUUID === queriedTrigger.dogUUID) <= -1) {
-        throw new HoundError(
-          'Trigger has invalid permissions',
-          validateAndAttachTrigger,
-          ERROR_CODES.PERMISSION.NO.TRIGGER,
-          undefined,
-          `
-          index ${index};
-          authDogs.length ${authDogs.length}; masterUnvalidatedTriggersDict.length ${masterUnvalidatedDict.length};
-          triggerPromises.length ${triggerPromises.length}; unvalidatedTriggerDictsForPromises.length ${unvalidatedTriggerDictsForPromises};
-          unvalidatedTriggerDictForQueriedTrigger.triggerUUID ${unvalidatedTriggerDictForQueriedTrigger['triggerUUID']};
-          queriedTrigger.triggerId ${queriedTrigger.triggerId}; queriedTrigger.triggerUUID ${queriedTrigger.triggerUUID}; queriedTrigger.dogUUID ${queriedTrigger.dogUUID}
-          `,
-        );
-      }
+      await attachAuthDogFromUUID({
+        res,
+        dogUUID: queriedTrigger.dogUUID,
+        sourceFunction: validateAndAttachTrigger,
+        permissionErrorMessage: 'Trigger has invalid permissions',
+        permissionErrorCode: ERROR_CODES.PERMISSION.NO.TRIGGER,
+      });
 
       if (queriedTrigger.triggerIsDeleted === 1) {
         // the trigger has been found but its been deleted
@@ -83,6 +79,8 @@ async function validateAndAttachTrigger(req: express.Request, res: express.Respo
         },
       );
     });
+
+    await Promise.all(triggerProcessingPromises);
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

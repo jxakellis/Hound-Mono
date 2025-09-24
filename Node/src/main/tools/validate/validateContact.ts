@@ -4,6 +4,7 @@ import { HoundError, ERROR_CODES } from '../../config/errors.js';
 import { type DogContactsRow } from '../../types/rows/DogContactsRow.js';
 import { type StringKeyDict } from '../../types/StringKeyDict.js';
 import { getDogContactForUUID } from '../../../controllers/get/dogContacts/getDogContacts.js';
+import { attachAuthDogFromUUID } from './attachAuthDog.js';
 
 async function validateAndAttachContact(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
   try {
@@ -36,25 +37,39 @@ async function validateAndAttachContact(req: express.Request, res: express.Respo
       unvalidatedContactDictsForPromises.push(unauthNewContactDict);
     });
 
-    const queriedContacts = await Promise.all(contactPromises);
+    const queriedContacts: (DogContactsRow | undefined)[] = await Promise.all(contactPromises);
 
-    queriedContacts.forEach((queriedContact, index) => {
-      const unvalidatedContactDictForQueriedContact = unvalidatedContactDictsForPromises[index];
+    const contactProcessingPromises = queriedContacts.map(async (queriedContact, index): Promise<void> => {
+      const unvalidatedContactDictForQueriedContact = unvalidatedContactDictsForPromises.safeIndex(index);
+
+      if (unvalidatedContactDictForQueriedContact === undefined || unvalidatedContactDictForQueriedContact === null) {
+        return;
+      }
+
       if (queriedContact === undefined || queriedContact === null) {
         res.locals.hound.unauthenticated.unauthContactsDict.push(unvalidatedContactDictForQueriedContact);
         return;
       }
-      if (authDogs.findIndex((authDog) => authDog.authDog.dogUUID === queriedContact.dogUUID) === -1) {
-        throw new HoundError('Contact has invalid permissions', validateAndAttachContact, ERROR_CODES.PERMISSION.NO.DOG);
-      }
+
+      await attachAuthDogFromUUID({
+        res,
+        dogUUID: queriedContact.dogUUID,
+        sourceFunction: validateAndAttachContact,
+        permissionErrorMessage: 'Contact has invalid permissions',
+        permissionErrorCode: ERROR_CODES.PERMISSION.NO.DOG,
+      });
+
       if (queriedContact.contactIsDeleted === 1) {
         throw new HoundError('Contact has been deleted', validateAndAttachContact, ERROR_CODES.FAMILY.DELETED.CONTACT);
       }
+
       res.locals.hound.authenticated.authContacts.push({
         authContact: queriedContact,
         unauthNewContactDict: unvalidatedContactDictForQueriedContact,
       });
     });
+
+    await Promise.all(contactProcessingPromises);
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

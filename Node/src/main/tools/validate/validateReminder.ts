@@ -6,6 +6,7 @@ import { HoundError, ERROR_CODES } from '../../config/errors.js';
 import { type DogRemindersRow } from '../../types/rows/DogRemindersRow.js';
 import { type StringKeyDict } from '../../types/StringKeyDict.js';
 import { getReminderForReminderUUID } from '../../../controllers/get/reminders/getReminders.js';
+import { attachAuthDogFromUUID } from './attachAuthDog.js';
 
 async function validateAndAttachReminder(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
   try {
@@ -43,10 +44,14 @@ async function validateAndAttachReminder(req: express.Request, res: express.Resp
       unvalidatedReminderDictsForPromises.push(unauthNewReminderDict);
     });
 
-    const queriedReminders = await Promise.all(reminderPromises);
+    const queriedReminders: (DogRemindersRow | undefined)[] = await Promise.all(reminderPromises);
 
-    queriedReminders.forEach((queriedReminder, index) => {
-      const unvalidatedReminderDictForQueriedReminder = unvalidatedReminderDictsForPromises[index];
+    const reminderProcessingPromises = queriedReminders.map(async (queriedReminder, index): Promise<void> => {
+      const unvalidatedReminderDictForQueriedReminder = unvalidatedReminderDictsForPromises.safeIndex(index);
+
+      if (unvalidatedReminderDictForQueriedReminder === undefined || unvalidatedReminderDictForQueriedReminder === null) {
+        return;
+      }
 
       if (queriedReminder === undefined || queriedReminder === null) {
         // If queriedReminder doesn't exist, then a reminder corresponding to that reminderUUID doesn't exist yet.
@@ -54,21 +59,13 @@ async function validateAndAttachReminder(req: express.Request, res: express.Resp
         return;
       }
 
-      if (authDogs.findIndex((authDog) => authDog.authDog.dogUUID === queriedReminder.dogUUID) <= -1) {
-        throw new HoundError(
-          'Reminder has invalid permissions',
-          validateAndAttachReminder,
-          ERROR_CODES.PERMISSION.NO.REMINDER,
-          undefined,
-          `
-          index ${index};
-          authDogs.length ${authDogs.length}; masterUnvalidatedRemindersDict.length ${masterUnvalidatedDict.length};
-          reminderPromises.length ${reminderPromises.length}; unvalidatedReminderDictsForPromises.length ${unvalidatedReminderDictsForPromises};
-          unvalidatedReminderDictForQueriedReminder.reminderUUID ${unvalidatedReminderDictForQueriedReminder['reminderUUID']};
-          queriedReminder.reminderId ${queriedReminder.reminderId}; queriedReminder.reminderUUID ${queriedReminder.reminderUUID}; queriedReminder.dogUUID ${queriedReminder.dogUUID}
-          `,
-        );
-      }
+      await attachAuthDogFromUUID({
+        res,
+        dogUUID: queriedReminder.dogUUID,
+        sourceFunction: validateAndAttachReminder,
+        permissionErrorMessage: 'Reminder has invalid permissions',
+        permissionErrorCode: ERROR_CODES.PERMISSION.NO.REMINDER,
+      });
 
       if (queriedReminder.reminderIsDeleted === 1) {
         // the reminder has been found but its been deleted
@@ -83,6 +80,8 @@ async function validateAndAttachReminder(req: express.Request, res: express.Resp
         },
       );
     });
+
+    await Promise.all(reminderProcessingPromises);
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);

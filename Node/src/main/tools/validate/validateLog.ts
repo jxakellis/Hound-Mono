@@ -6,6 +6,7 @@ import { HoundError, ERROR_CODES } from '../../config/errors.js';
 import { type DogLogsRow } from '../../types/rows/DogLogsRow.js';
 import { type StringKeyDict } from '../../types/StringKeyDict.js';
 import { getLogForLogUUID } from '../../../controllers/get/logs/getLogs.js';
+import { attachAuthDogFromUUID } from './attachAuthDog.js';
 
 async function validateAndAttachLog(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
   try {
@@ -44,10 +45,14 @@ async function validateAndAttachLog(req: express.Request, res: express.Response,
       unvalidatedLogDictsForPromises.push(unauthNewLogDict);
     });
 
-    const queriedLogs = await Promise.all(logPromises);
+    const queriedLogs: (DogLogsRow | undefined)[] = await Promise.all(logPromises);
 
-    queriedLogs.forEach((queriedLog, index) => {
-      const unvalidatedLogDictForQueriedLog = unvalidatedLogDictsForPromises[index];
+    const logProcessingPromises = queriedLogs.map(async (queriedLog, index): Promise<void> => {
+      const unvalidatedLogDictForQueriedLog = unvalidatedLogDictsForPromises.safeIndex(index);
+
+      if (unvalidatedLogDictForQueriedLog === undefined || unvalidatedLogDictForQueriedLog === null) {
+        return;
+      }
 
       if (queriedLog === undefined || queriedLog === null) {
         // If queriedLog doesn't exist, then a log corresponding to that logUUID doesn't exist yet.
@@ -55,9 +60,13 @@ async function validateAndAttachLog(req: express.Request, res: express.Response,
         return;
       }
 
-      if (authDogs.findIndex((authDog) => authDog.authDog.dogUUID === queriedLog.dogUUID) === -1) {
-        throw new HoundError('Log has invalid permissions', validateAndAttachLog, ERROR_CODES.PERMISSION.NO.LOG);
-      }
+      await attachAuthDogFromUUID({
+        res,
+        dogUUID: queriedLog.dogUUID,
+        sourceFunction: validateAndAttachLog,
+        permissionErrorMessage: 'Log has invalid permissions',
+        permissionErrorCode: ERROR_CODES.PERMISSION.NO.LOG,
+      });
 
       if (queriedLog.logIsDeleted === 1) {
         throw new HoundError('Log has been deleted', validateAndAttachLog, ERROR_CODES.FAMILY.DELETED.LOG);
@@ -71,6 +80,8 @@ async function validateAndAttachLog(req: express.Request, res: express.Response,
         },
       );
     });
+
+    await Promise.all(logProcessingPromises);
   }
   catch (error) {
     return res.locals.hound.sendFailureResponse(error);
