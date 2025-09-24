@@ -3,12 +3,10 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 70;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0B151643C45CC5DEA62B513F /* libPods-HoundTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = C7582D84ED0DAFA493246CF5 /* libPods-HoundTests.a */; };
-		213BEB01BC15BA8E95D699CA /* libPods-Hound.a in Frameworks */ = {isa = PBXBuildFile; fileRef = C6BA7C2F91F8CB1DF213275F /* libPods-Hound.a */; };
 		929D35D2FAB6459FB6250E82 /* HoundLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA187111AEB04494934542DA /* HoundLiveActivityAttributes.swift */; };
 		A2040BA3262A13B000D9667E /* PersistenceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2040BA2262A13B000D9667E /* PersistenceManager.swift */; };
 		A207F7A0280610D6003248E8 /* DogIconManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A207F79F280610D6003248E8 /* DogIconManager.swift */; };
@@ -326,6 +324,8 @@
 		A2FAB4222E20CC6100E85392 /* TriggerLogReaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2FAB4212E20CC5E00E85392 /* TriggerLogReaction.swift */; };
 		A2FAB4242E20D53000E85392 /* TriggerReminderResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2FAB4232E20D52C00E85392 /* TriggerReminderResult.swift */; };
 		A2FBEA292B7DCA6500D564EB /* UserDefaultPersistable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2FBEA282B7DCA6500D564EB /* UserDefaultPersistable.swift */; };
+		B1BA61EE5E833A8C646F7513 /* Pods_Hound.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2642B1099B7AD138C493CB46 /* Pods_Hound.framework */; };
+		D83DB4F97D958DD709F4944C /* Pods_HoundTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2194F936EC7F56BAEB63BDB3 /* Pods_HoundTests.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -361,6 +361,8 @@
 
 /* Begin PBXFileReference section */
 		15E4D71FCC3E82E15F037BE9 /* Pods-HoundTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-HoundTests.release.xcconfig"; path = "Target Support Files/Pods-HoundTests/Pods-HoundTests.release.xcconfig"; sourceTree = "<group>"; };
+		2194F936EC7F56BAEB63BDB3 /* Pods_HoundTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_HoundTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		2642B1099B7AD138C493CB46 /* Pods_Hound.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Hound.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		5F79421113F2DEEC4E5F5471 /* Pods-HoundTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-HoundTests.debug.xcconfig"; path = "Target Support Files/Pods-HoundTests/Pods-HoundTests.debug.xcconfig"; sourceTree = "<group>"; };
 		A2040BA2262A13B000D9667E /* PersistenceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceManager.swift; sourceTree = "<group>"; };
 		A207F79F280610D6003248E8 /* DogIconManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogIconManager.swift; sourceTree = "<group>"; };
@@ -687,14 +689,12 @@
 		A2FAB4232E20D52C00E85392 /* TriggerReminderResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriggerReminderResult.swift; sourceTree = "<group>"; };
 		A2FBEA282B7DCA6500D564EB /* UserDefaultPersistable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultPersistable.swift; sourceTree = "<group>"; };
 		BA187111AEB04494934542DA /* HoundLiveActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HoundLiveActivityAttributes.swift; path = "HoundWidgets/Live Activity/HoundLiveActivityAttributes.swift"; sourceTree = SOURCE_ROOT; };
-		C6BA7C2F91F8CB1DF213275F /* libPods-Hound.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Hound.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		C7582D84ED0DAFA493246CF5 /* libPods-HoundTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-HoundTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E7B3D19811D2D739602885E4 /* Pods-Hound.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Hound.release.xcconfig"; path = "Target Support Files/Pods-Hound/Pods-Hound.release.xcconfig"; sourceTree = "<group>"; };
 		F1A5C1841BA2129D46477D9A /* Pods-Hound.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Hound.debug.xcconfig"; path = "Target Support Files/Pods-Hound/Pods-Hound.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		A27DDF5C2E77358D0092FCAB /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		A27DDF5C2E77358D0092FCAB /* Exceptions for "HoundWidgets" folder in "HoundWidgetsExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				"Info-Debug.plist",
@@ -705,7 +705,18 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A27DDF482E77358C0092FCAB /* HoundWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A27DDF5C2E77358D0092FCAB /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = HoundWidgets; sourceTree = "<group>"; };
+		A27DDF482E77358C0092FCAB /* HoundWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A27DDF5C2E77358D0092FCAB /* Exceptions for "HoundWidgets" folder in "HoundWidgetsExtension" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = HoundWidgets;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -713,7 +724,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0B151643C45CC5DEA62B513F /* libPods-HoundTests.a in Frameworks */,
+				D83DB4F97D958DD709F4944C /* Pods_HoundTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -734,7 +745,7 @@
 			files = (
 				A2AB7CD0285817AE00851FF2 /* StoreKit.framework in Frameworks */,
 				A24FEA382E78D767006F5287 /* HoundConstants in Frameworks */,
-				213BEB01BC15BA8E95D699CA /* libPods-Hound.a in Frameworks */,
+				B1BA61EE5E833A8C646F7513 /* Pods_Hound.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1719,10 +1730,10 @@
 			children = (
 				A24357022E776CBA00041EDF /* ActivityKit.framework */,
 				A2AB7CCF285817AE00851FF2 /* StoreKit.framework */,
-				C6BA7C2F91F8CB1DF213275F /* libPods-Hound.a */,
-				C7582D84ED0DAFA493246CF5 /* libPods-HoundTests.a */,
 				A27DDF442E77358C0092FCAB /* WidgetKit.framework */,
 				A27DDF462E77358C0092FCAB /* SwiftUI.framework */,
+				2642B1099B7AD138C493CB46 /* Pods_Hound.framework */,
+				2194F936EC7F56BAEB63BDB3 /* Pods_HoundTests.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -1783,6 +1794,7 @@
 				A2E66C9525534A880068CCA6 /* Resources */,
 				80965E96747E14D59BF3E567 /* [CP] Copy Pods Resources */,
 				A27DDF592E77358D0092FCAB /* Embed Foundation Extensions */,
+				3856FC2F4809DB42A4C9E0D5 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -1818,7 +1830,7 @@
 				};
 			};
 			buildConfigurationList = A2E66C9225534A880068CCA6 /* Build configuration list for PBXProject "Hound" */;
-			compatibilityVersion = "Xcode 9.3";
+			compatibilityVersion = "Xcode 15.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -1902,6 +1914,23 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
+		3856FC2F4809DB42A4C9E0D5 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Hound/Pods-Hound-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Hound/Pods-Hound-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Hound/Pods-Hound-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
 		80965E96747E14D59BF3E567 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -1910,13 +1939,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Hound/Pods-Hound-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Hound/Pods-Hound-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
