@@ -13,9 +13,9 @@ async function restoreAlarmNotificationsForAllFamilies(): Promise<void> {
     scheduleLogger.debug('restoreAlarmNotificationsForAllFamilies');
 
     const generalPoolConnection = await getPoolConnection(DatabasePools.general);
-    let alarmNotificationInformationResult: (DogsRow & DogRemindersRow)[];
+    let reminders: (DogsRow & DogRemindersRow)[];
     try {
-      alarmNotificationInformationResult = await databaseQuery<(
+      reminders = await databaseQuery<(
 DogsRow & DogRemindersRow)[]>(
         generalPoolConnection,
         `SELECT ${dogsColumns}, ${dogRemindersColumns}
@@ -31,13 +31,11 @@ DogsRow & DogRemindersRow)[]>(
       generalPoolConnection.release();
     }
 
-    alarmNotificationInformationResult.forEach((alarmNotificationInformation) => {
-      scheduleAlarmNotificationsForFamily(
-        alarmNotificationInformation.familyId,
-        alarmNotificationInformation.reminderUUID,
-        alarmNotificationInformation.reminderExecutionDate ?? undefined,
-      );
-    });
+    scheduleLogger.info(`restoreAlarmNotificationsForAllFamilies: restoring ${reminders.length} alarm notifications`);
+
+    await Promise.all(
+      reminders.map(async (reminder) => scheduleAlarmNotificationsForFamily(reminder.familyId, reminder.reminderUUID, reminder.reminderExecutionDate ?? undefined)),
+    );
   }
   catch (error) {
     logServerError(

@@ -28,6 +28,8 @@ async function restoreDogBirthdayNotificationsForAllFamilies(): Promise<void> {
       generalPoolConnection.release();
     }
 
+    scheduleLogger.info(`restoreDogBirthdayNotificationsForAllFamilies: restoring ${dogs.length} dog birthday notifications`);
+
     await Promise.all(
       dogs.map(async (dog) => scheduleDogBirthdayNotificationsForDog(dog.familyId, dog.dogUUID, dog)),
     );
