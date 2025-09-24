@@ -61,10 +61,10 @@ class HoundError: Error {
 
     /// Alerts the user to this error. If the error is an appVersionOutdated error, presents a undismissable alert to update the app (bricking Hound until they update). Otherwise, presents a banner about the error
     func alert() {
-        HoundLogger.general.error("HoundError.error().alert(): Alerting user for error: \(description)")
+        HoundLogger.Diagnostics.errors.error("HoundError.error().alert(): Alerting user for error: \(description)")
         
         guard canAlert else {
-            HoundLogger.general.debug("HoundError.error().alert(): Not alerting user because canAlert is false")
+            HoundLogger.Diagnostics.errors.debug("HoundError.error().alert(): Not alerting user because canAlert is false")
             return
         }
 

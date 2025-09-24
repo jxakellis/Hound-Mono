@@ -194,7 +194,7 @@ enum GenerationManager {
             }
 
             guard let screenshotManager = makeScreenshotDogManager() else {
-                HoundLogger.general.error(
+                HoundLogger.Features.generation.error(
                     "GenerationManager.generateScreenshotDogManager: Failed to build screenshot dog manager"
                 )
                 completeOnMain(nil)
@@ -231,7 +231,7 @@ enum GenerationManager {
         for dog in existingDogs {
             DogsRequest.delete(dogUUID: dog.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { status, _ in
                 guard status != .failureResponse else {
-                    HoundLogger.general.error(
+                    HoundLogger.Features.generation.error(
                         "GenerationManager.deleteExistingDogs: Failed to delete dog \(dog.dogUUID.uuidString)"
                     )
                     tracker.failedTask()
@@ -250,7 +250,7 @@ enum GenerationManager {
     ) {
         let dogsToCreate = dogManager.dogs
         guard dogsToCreate.isEmpty == false else {
-            HoundLogger.general.error(
+            HoundLogger.Features.generation.error(
                 "GenerationManager.persistScreenshotDogs: No dogs generated for screenshot manager"
             )
             completionHandler(nil)
@@ -275,7 +275,7 @@ enum GenerationManager {
                 errorAlert: .automaticallyAlertOnlyForFailure
             ) { createdDog, status, _ in
                 guard status != .failureResponse, createdDog != nil else {
-                    HoundLogger.general.error(
+                    HoundLogger.Features.generation.error(
                         "GenerationManager.persistScreenshotDogs: Failed to create dog \(dog.dogUUID.uuidString)"
                     )
                     tracker.failedTask()
@@ -331,7 +331,7 @@ enum GenerationManager {
                 errorAlert: .automaticallyAlertOnlyForFailure
             ) { _, status, _ in
                 guard status != .failureResponse else {
-                    HoundLogger.general.error(
+                    HoundLogger.Features.generation.error(
                         "GenerationManager.persistDogComponents: Failed to create reminders for dog \(dog.dogUUID.uuidString)"
                     )
                     tracker.failedTask()
@@ -349,7 +349,7 @@ enum GenerationManager {
                 errorAlert: .automaticallyAlertOnlyForFailure
             ) { _, status, _ in
                 guard status != .failureResponse else {
-                    HoundLogger.general.error(
+                    HoundLogger.Features.generation.error(
                         "GenerationManager.persistDogComponents: Failed to create triggers for dog \(dog.dogUUID.uuidString)"
                     )
                     tracker.failedTask()
@@ -367,7 +367,7 @@ enum GenerationManager {
                 errorAlert: .automaticallyAlertOnlyForFailure
             ) { _, status, _ in
                 guard status != .failureResponse else {
-                    HoundLogger.general.error(
+                    HoundLogger.Features.generation.error(
                         "GenerationManager.persistDogComponents: Failed to create logs for dog \(dog.dogUUID.uuidString)"
                     )
                     tracker.failedTask()

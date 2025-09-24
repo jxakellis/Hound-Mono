@@ -287,7 +287,7 @@ class MainTabBarController: HoundTabBarController,
     func presentLiveActivityLog(liveActivityData: LiveActivityManager.LiveActivityData,
                                 isStopping: Bool,
                                 ignoreUpcomingStopNotification: Bool = false) {
-        HoundLogger.general.debug("MainTabBarController.presentLiveActivityLog: presenting add log (isStopping: \(isStopping))")
+        HoundLogger.Features.liveActivities.debug("MainTabBarController.presentLiveActivityLog: presenting add log (isStopping: \(isStopping))")
         selectedIndex = MainTabBarControllerIndexes.logs.rawValue
         
         if let logsNavigationController = viewControllers?[MainTabBarControllerIndexes.logs.rawValue] as? UINavigationController {
@@ -302,12 +302,12 @@ class MainTabBarController: HoundTabBarController,
     }
 
     func prepareForLiveActivityStopDeepLink() {
-        HoundLogger.general.debug("MainTabBarController.prepareForLiveActivityStopDeepLink")
+        HoundLogger.Features.liveActivities.debug("MainTabBarController.prepareForLiveActivityStopDeepLink")
         logsViewController.prepareForLiveActivityStopDeepLink()
     }
 
     func cancelPreparedLiveActivityStopDeepLink() {
-        HoundLogger.general.debug("MainTabBarController.cancelPreparedLiveActivityStopDeepLink")
+        HoundLogger.Features.liveActivities.debug("MainTabBarController.cancelPreparedLiveActivityStopDeepLink")
         logsViewController.cancelPreparedLiveActivityStopDeepLink()
     }
 

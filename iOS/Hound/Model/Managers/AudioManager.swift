@@ -22,7 +22,7 @@ final class AudioManager: HoundManagerProtocol {
 
     func initialize() {
         guard didInitialize == false else {
-            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            HoundLogger.Features.deviceFeedback.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
             return
         }
 
@@ -58,7 +58,7 @@ final class AudioManager: HoundManagerProtocol {
                 self.sharedPlayer?.play()
             }
             catch {
-                HoundLogger.general.error("AudioManager.playSound: Encountered an error: \(error.localizedDescription)")
+                HoundLogger.Features.deviceFeedback.error("AudioManager.playSound: Encountered an error: \(error.localizedDescription)")
             }
         }
     }

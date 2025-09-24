@@ -59,7 +59,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     /// Persists all of the LocalConfiguration variables and the globalGlobalTypes to the specified UserDefaults
     static func persist() {
         guard let globalTypes = GlobalTypes.shared else {
-            HoundLogger.general.error("GlobalTypes.persist: GlobalTypes.shared is nil, cannot persist to disk")
+            HoundLogger.DataStore.Global.types.error("GlobalTypes.persist: GlobalTypes.shared is nil, cannot persist to disk")
             return
         }
 
@@ -69,11 +69,11 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
                 try DiskStorageManager.shared.persist(.globalTypes, data: dataGlobalTypes)
             }
             catch {
-                HoundLogger.general.error("GlobalTypes.persist: Failed to persist globalTypes to disk: \(error)")
+                HoundLogger.DataStore.Global.types.error("GlobalTypes.persist: Failed to persist globalTypes to disk: \(error)")
             }
         }
         catch {
-            HoundLogger.general.error("GlobalTypes.persist: Failed to persist globalTypes with NSKeyedArchiver: \(error)")
+            HoundLogger.DataStore.Global.types.error("GlobalTypes.persist: Failed to persist globalTypes with NSKeyedArchiver: \(error)")
         }
     }
 
@@ -93,10 +93,10 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
                     return decoded
                 }
 
-                HoundLogger.general.error("GlobalTypes.retrieve: Failed to unarchive globalTypes")
+                HoundLogger.DataStore.Global.types.error("GlobalTypes.retrieve: Failed to unarchive globalTypes")
             }
             catch {
-                HoundLogger.general.error("GlobalTypes.retrieve: Failed to unarchive globalTypes: \(error)")
+                HoundLogger.DataStore.Global.types.error("GlobalTypes.retrieve: Failed to unarchive globalTypes: \(error)")
             }
 
             return nil
@@ -112,7 +112,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             }
         }
         catch let storageError as DiskStorageManager.StorageError {
-            HoundLogger.general.error(storageError.logMessage(prefix: "GlobalTypes.retrieve"))
+            HoundLogger.DataStore.Global.types.error(storageError.logMessage(prefix: "GlobalTypes.retrieve"))
             switch storageError {
             case .dataNotFound:
                 break
@@ -121,13 +121,13 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             }
         }
         catch {
-            HoundLogger.general.error("GlobalTypes.retrieve: Failed to retrieve globalTypes from disk: \(error)")
+            HoundLogger.DataStore.Global.types.error("GlobalTypes.retrieve: Failed to retrieve globalTypes from disk: \(error)")
             GlobalTypes.reset()
         }
     }
 
     static func reset() {
-        HoundLogger.general.debug("GlobalTypes.reset: Resetting to defaultGlobalTypes")
+        HoundLogger.DataStore.Global.types.debug("GlobalTypes.reset: Resetting to defaultGlobalTypes")
         GlobalTypes.shared = GlobalTypes.defaultGlobalTypes()
         // Before 4.3.0, stored these properties in UserDefaults
         UserDefaults.standard.removeObject(forKey: "globalTypes")
@@ -140,11 +140,11 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             case .dataNotFound:
                 break
             default:
-                HoundLogger.general.error(storageError.logMessage(prefix: "GlobalTypes.reset"))
+                HoundLogger.DataStore.Global.types.error(storageError.logMessage(prefix: "GlobalTypes.reset"))
             }
         }
         catch {
-            HoundLogger.general.error("GlobalTypes.reset: Failed to remove globalTypes from disk: \(error)")
+            HoundLogger.DataStore.Global.types.error("GlobalTypes.reset: Failed to remove globalTypes from disk: \(error)")
         }
         // clear dogManager and previousDogManagerSynchronization before assigning defaults
         LocalConfiguration.resetDogManager()
@@ -437,43 +437,43 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         }
 
         if sortedLogActionTypes.isEmpty {
-            HoundLogger.general.error("GlobalTypes.init: logActionTypes is empty for GlobalTypes")
+            HoundLogger.DataStore.Global.types.error("GlobalTypes.init: logActionTypes is empty for GlobalTypes")
             self.logActionTypes = resolvedFallbackArray(for: \.logActionTypes)
         }
         if sortedReminderActionTypes.isEmpty {
-            HoundLogger.general.error("GlobalTypes.init: reminderActionTypes is empty for GlobalTypes")
+            HoundLogger.DataStore.Global.types.error("GlobalTypes.init: reminderActionTypes is empty for GlobalTypes")
             self.reminderActionTypes = resolvedFallbackArray(for: \.reminderActionTypes)
         }
         if sortedMappingLogActionTypeReminderActionTypes.isEmpty {
-            HoundLogger.general.error("GlobalTypes.init: mappingLogActionTypeReminderActionTypes is empty for GlobalTypes")
+            HoundLogger.DataStore.Global.types.error("GlobalTypes.init: mappingLogActionTypeReminderActionTypes is empty for GlobalTypes")
             self.mappingLogActionTypeReminderActionTypes = resolvedFallbackArray(for: \.mappingLogActionTypeReminderActionTypes)
         }
         if sortedLogUnitTypes.isEmpty {
-            HoundLogger.general.error("GlobalTypes.init: logUnitTypes is empty for GlobalTypes")
+            HoundLogger.DataStore.Global.types.error("GlobalTypes.init: logUnitTypes is empty for GlobalTypes")
             self.logUnitTypes = resolvedFallbackArray(for: \.logUnitTypes)
         }
         if sortedMappingLogActionTypeLogUnitTypes.isEmpty {
-            HoundLogger.general.error("GlobalTypes.init: mappingLogActionTypeLogUnitTypes is empty for GlobalTypes")
+            HoundLogger.DataStore.Global.types.error("GlobalTypes.init: mappingLogActionTypeLogUnitTypes is empty for GlobalTypes")
             self.mappingLogActionTypeLogUnitTypes = resolvedFallbackArray(for: \.mappingLogActionTypeLogUnitTypes)
         }
         if sortedLogAttributeTypes.isEmpty {
-            HoundLogger.general.error("GlobalTypes.init: logAttributeTypes is empty for GlobalTypes")
+            HoundLogger.DataStore.Global.types.error("GlobalTypes.init: logAttributeTypes is empty for GlobalTypes")
             self.logAttributeTypes = resolvedFallbackArray(for: \.logAttributeTypes)
             self.logAttributeOptions = resolvedFallbackArray(for: \.logAttributeOptions)
         }
         if sortedLogAttributeOptions.isEmpty {
             if !sortedLogAttributeTypes.isEmpty {
                 // options can be empty if no option-based attributes exist; still log for visibility
-                HoundLogger.general.error("GlobalTypes.init: logAttributeOptions is empty for GlobalTypes")
+                HoundLogger.DataStore.Global.types.error("GlobalTypes.init: logAttributeOptions is empty for GlobalTypes")
             }
             self.logAttributeOptions = resolvedFallbackArray(for: \.logAttributeOptions)
         }
         if sortedMappingLogActionTypeLogAttributeTypes.isEmpty {
-            HoundLogger.general.error("GlobalTypes.init: mappingLogActionTypeLogAttributeTypes is empty for GlobalTypes")
+            HoundLogger.DataStore.Global.types.error("GlobalTypes.init: mappingLogActionTypeLogAttributeTypes is empty for GlobalTypes")
             self.mappingLogActionTypeLogAttributeTypes = resolvedFallbackArray(for: \.mappingLogActionTypeLogAttributeTypes)
         }
         if sortedDogContactTypes.isEmpty {
-            HoundLogger.general.error("GlobalTypes.init: dogContactTypes is empty for GlobalTypes")
+            HoundLogger.DataStore.Global.types.error("GlobalTypes.init: dogContactTypes is empty for GlobalTypes")
             self.dogContactTypes = resolvedFallbackArray(for: \.dogContactTypes)
         }
         super.init()
@@ -493,7 +493,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             let mappingLogActionTypeLogAttributeTypeArr = fromBody[Constant.Key.mappingLogActionTypeLogAttributeType.rawValue] as? [JSONResponseBody],
             let dogContactTypeArr = fromBody[Constant.Key.dogContactType.rawValue] as? [JSONResponseBody]
         else {
-            HoundLogger.general.error("GlobalTypes.init: Unable to decode types for GlobalTypes. fromBody is as follows \(fromBody)")
+            HoundLogger.DataStore.Global.types.error("GlobalTypes.init: Unable to decode types for GlobalTypes. fromBody is as follows \(fromBody)")
             return nil
         }
         
@@ -525,13 +525,13 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         defaultArray: () -> [Element],
         logMessage: String
     ) -> Element {
-        HoundLogger.general.error(logMessage)
+        HoundLogger.DataStore.Global.types.error(logMessage)
 
         if let fallback = array[safe: CacheConstant.fallbackIndex] {
             return fallback
         }
 
-        HoundLogger.general.error("GlobalTypes.fallbackType: Primary array missing for context '\(logMessage)'. Using defaultGlobalTypes fallback")
+        HoundLogger.DataStore.Global.types.error("GlobalTypes.fallbackType: Primary array missing for context '\(logMessage)'. Using defaultGlobalTypes fallback")
         let defaults = defaultArray()
         if let fallback = defaults[safe: CacheConstant.fallbackIndex] {
             return fallback

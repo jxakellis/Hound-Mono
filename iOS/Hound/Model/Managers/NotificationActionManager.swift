@@ -43,7 +43,7 @@ final class NotificationActionManager: HoundManagerProtocol {
     
     func initialize() {
         guard didInitialize == false else {
-            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            HoundLogger.Features.Notifications.actions.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
             return
         }
 
@@ -200,7 +200,7 @@ struct NotificationActionHandler: NotificationActionHandling {
     private static func beginBackgroundTaskIfNeeded(expirationLogContext: String) -> UIBackgroundTaskIdentifier {
         guard UIApplication.shared.applicationState != .active else { return .invalid }
         return UIApplication.shared.beginBackgroundTask(withName: LocalConstant.backgroundTaskName) {
-            HoundLogger.general.error("\(expirationLogContext): Background task expired before completion")
+            HoundLogger.Features.Notifications.actions.error("\(expirationLogContext): Background task expired before completion")
         }
     }
 
@@ -221,7 +221,7 @@ struct NotificationActionHandler: NotificationActionHandling {
               let dogUUID = UUID(uuidString: dogUUIDString),
               let reminderUUID = UUID(uuidString: reminderUUIDString),
               let dog = LocalConfiguration.globalDogManager?.findDog(dogUUID: dogUUID) else {
-            HoundLogger.general.error("NotificationActionHandler.handleReminder: Unable to process notification action due to missing or invalid dogUUID \(userInfo[Constant.Key.dogUUID.rawValue] ?? Constant.Visual.Text.unknownText) or reminderUUID \(userInfo[Constant.Key.reminderUUID.rawValue] ?? Constant.Visual.Text.unknownText)")
+            HoundLogger.Features.Notifications.actions.error("NotificationActionHandler.handleReminder: Unable to process notification action due to missing or invalid dogUUID \(userInfo[Constant.Key.dogUUID.rawValue] ?? Constant.Visual.Text.unknownText) or reminderUUID \(userInfo[Constant.Key.reminderUUID.rawValue] ?? Constant.Visual.Text.unknownText)")
             completionHandler()
             return
         }
@@ -297,7 +297,7 @@ struct NotificationActionHandler: NotificationActionHandling {
               let logUUIDString = userInfo[Constant.Key.logUUID.rawValue].decodeAsString(),
               let dogUUID = UUID(uuidString: dogUUIDString),
               let logUUID = UUID(uuidString: logUUIDString) else {
-            HoundLogger.general.error("NotificationActionHandler.handleLikeLog: Unable to process notification action due to missing or invalid dogUUID \(userInfo[Constant.Key.dogUUID.rawValue] ?? Constant.Visual.Text.unknownText) or logUUID \(userInfo[Constant.Key.logUUID.rawValue] ?? Constant.Visual.Text.unknownText)")
+            HoundLogger.Features.Notifications.actions.error("NotificationActionHandler.handleLikeLog: Unable to process notification action due to missing or invalid dogUUID \(userInfo[Constant.Key.dogUUID.rawValue] ?? Constant.Visual.Text.unknownText) or logUUID \(userInfo[Constant.Key.logUUID.rawValue] ?? Constant.Visual.Text.unknownText)")
             completionHandler()
             return
         }

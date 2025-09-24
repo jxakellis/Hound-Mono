@@ -160,12 +160,12 @@ final class LogsVC: HoundViewController,
     }
     
     @objc private func liveActivityDidStart(_: Notification) {
-        HoundLogger.general.debug("LogsVC.liveActivityDidStart")
+        HoundLogger.UI.logs.debug("LogsVC.liveActivityDidStart")
         recordingIndicatorButton.isHidden = false
     }
     
     @objc private func liveActivityDidStop(_ notification: Notification) {
-        HoundLogger.general.debug("LogsVC.liveActivityDidStop")
+        HoundLogger.UI.logs.debug("LogsVC.liveActivityDidStop")
         recordingIndicatorButton.isHidden = true
         let notificationData = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData
         let data = notificationData ?? LiveActivityManager.shared.consumeLastCompletedSession()
@@ -175,36 +175,36 @@ final class LogsVC: HoundViewController,
             if notificationData != nil {
                 _ = LiveActivityManager.shared.consumeLastCompletedSession()
             }
-            HoundLogger.general.debug("LogsVC.liveActivityDidStop: ignoring deep link stop notification")
+            HoundLogger.UI.logs.debug("LogsVC.liveActivityDidStop: ignoring deep link stop notification")
             return
         }
         
         guard let data else {
-            HoundLogger.general.debug("LogsVC.liveActivityDidStop: no data")
+            HoundLogger.UI.logs.debug("LogsVC.liveActivityDidStop: no data")
             return
         }
         if notificationData != nil {
             _ = LiveActivityManager.shared.consumeLastCompletedSession()
         }
-        HoundLogger.general.debug("LogsVC.liveActivityDidStop: handling finished live activity")
+        HoundLogger.UI.logs.debug("LogsVC.liveActivityDidStop: handling finished live activity")
         handleFinishedLiveActivity(data)
     }
     
     private func handleFinishedLiveActivity(_ data: LiveActivityManager.LiveActivityData) {
-        HoundLogger.general.debug("LogsVC.handleFinishedLiveActivity: presenting add log")
+        HoundLogger.UI.logs.debug("LogsVC.handleFinishedLiveActivity: presenting add log")
         presentLiveActivityLog(liveActivityData: data, isStopping: true)
     }
     
     func presentLiveActivityLog(liveActivityData: LiveActivityManager.LiveActivityData,
                                 isStopping: Bool,
                                 ignoreUpcomingStopNotification: Bool = false) {
-        HoundLogger.general.debug("LogsVC.presentLiveActivityLog: preparing add log (isStopping: \(isStopping))")
+        HoundLogger.UI.logs.debug("LogsVC.presentLiveActivityLog: preparing add log (isStopping: \(isStopping))")
         loadViewIfNeeded()
         shouldIgnoreNextLiveActivityStop = ignoreUpcomingStopNotification
         recordingIndicatorButton.isHidden = !LiveActivityManager.shared.isActive
 
         if let activeLiveActivityVC = resolveLiveActivityAddLogViewController() {
-            HoundLogger.general.debug("LogsVC.presentLiveActivityLog: updating live activity add log view controller")
+            HoundLogger.UI.logs.debug("LogsVC.presentLiveActivityLog: updating live activity add log view controller")
             activeLiveActivityVC.prefill(liveActivityData: liveActivityData, isActiveSession: !isStopping)
         }
         else {
@@ -212,7 +212,7 @@ final class LogsVC: HoundViewController,
             liveActivityAddLogViewController = addLogVC
             addLogVC.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
             addLogVC.prefill(liveActivityData: liveActivityData, isActiveSession: !isStopping)
-            HoundLogger.general.debug("LogsVC.presentLiveActivityLog: presenting live activity add log view controller")
+            HoundLogger.UI.logs.debug("LogsVC.presentLiveActivityLog: presenting live activity add log view controller")
             PresentationManager.enqueueViewController(addLogVC, forceToFront: true)
         }
         
@@ -231,7 +231,7 @@ final class LogsVC: HoundViewController,
                 return currentLiveActivityVC
             }
 
-            HoundLogger.general.debug("LogsVC.resolveLiveActivityAddLogViewController: clearing stale live activity add log view controller")
+            HoundLogger.UI.logs.debug("LogsVC.resolveLiveActivityAddLogViewController: clearing stale live activity add log view controller")
             liveActivityAddLogViewController = nil
         }
 
@@ -241,19 +241,19 @@ final class LogsVC: HoundViewController,
             return nil
         }
 
-        HoundLogger.general.debug("LogsVC.resolveLiveActivityAddLogViewController: reusing existing add log view controller for live activity session")
+        HoundLogger.UI.logs.debug("LogsVC.resolveLiveActivityAddLogViewController: reusing existing add log view controller for live activity session")
         liveActivityAddLogViewController = activeAddLogVC
         return activeAddLogVC
     }
 
     func prepareForLiveActivityStopDeepLink() {
-        HoundLogger.general.debug("LogsVC.prepareForLiveActivityStopDeepLink")
+        HoundLogger.UI.logs.debug("LogsVC.prepareForLiveActivityStopDeepLink")
         persistActiveLiveActivityDataIfNeeded()
         shouldIgnoreNextLiveActivityStop = true
     }
 
     func cancelPreparedLiveActivityStopDeepLink() {
-        HoundLogger.general.debug("LogsVC.cancelPreparedLiveActivityStopDeepLink")
+        HoundLogger.UI.logs.debug("LogsVC.cancelPreparedLiveActivityStopDeepLink")
         shouldIgnoreNextLiveActivityStop = false
     }
 
@@ -344,7 +344,7 @@ final class LogsVC: HoundViewController,
             self.persistActiveLiveActivityDataIfNeeded()
             guard let data = LiveActivityManager.shared.stop() else {
                 self.shouldIgnoreNextLiveActivityStop = false
-                HoundLogger.general.error("LogsVC.recordingIndicatorButton: no active live activity to stop")
+                HoundLogger.UI.logs.error("LogsVC.recordingIndicatorButton: no active live activity to stop")
                 return
             }
             self.presentLiveActivityLog(

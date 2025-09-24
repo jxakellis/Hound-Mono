@@ -84,7 +84,7 @@ final class DogIconManager: HoundManagerProtocol {
 
     func initialize() {
         guard didInitialize == false else {
-            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            HoundLogger.DataStore.media.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
             return
         }
 
@@ -159,11 +159,11 @@ final class DogIconManager: HoundManagerProtocol {
             case .dataNotFound:
                 break
             default:
-                HoundLogger.general.error(storageError.logMessage(prefix: "\(DogIconManager.self).getIcon"))
+                HoundLogger.DataStore.media.error(storageError.logMessage(prefix: "\(DogIconManager.self).getIcon"))
             }
         }
         catch {
-            HoundLogger.general.error("\(DogIconManager.self).getIcon: Failed to retrieve icon from disk: \(error)")
+            HoundLogger.DataStore.media.error("\(DogIconManager.self).getIcon: Failed to retrieve icon from disk: \(error)")
         }
 
         return nil
@@ -172,7 +172,7 @@ final class DogIconManager: HoundManagerProtocol {
     /// Removes any cached dog icon stored for `dogUUID`, then saves `dogIcon` to persistent storage.
     func addIcon(dogUUID: UUID, dogIcon: UIImage) {
         guard let data = dogIcon.pngData() else {
-            HoundLogger.general.error("\(DogIconManager.self).addIcon: Failed to encode icon as PNG")
+            HoundLogger.DataStore.media.error("\(DogIconManager.self).addIcon: Failed to encode icon as PNG")
             return
         }
 
@@ -184,13 +184,13 @@ final class DogIconManager: HoundManagerProtocol {
             cache.cache(icon: dogIcon, dogUUID: dogUUID)
         }
         catch let storageError as DiskStorageManager.StorageError {
-            HoundLogger.general.error(storageError.logMessage(prefix: "\(DogIconManager.self).addIcon"))
+            HoundLogger.DataStore.media.error(storageError.logMessage(prefix: "\(DogIconManager.self).addIcon"))
             if let previousIcon {
                 cache.cache(icon: previousIcon, dogUUID: dogUUID)
             }
         }
         catch {
-            HoundLogger.general.error("\(DogIconManager.self).addIcon: Failed to persist icon to disk: \(error)")
+            HoundLogger.DataStore.media.error("\(DogIconManager.self).addIcon: Failed to persist icon to disk: \(error)")
             if let previousIcon {
                 cache.cache(icon: previousIcon, dogUUID: dogUUID)
             }
@@ -210,11 +210,11 @@ final class DogIconManager: HoundManagerProtocol {
             case .dataNotFound:
                 break
             default:
-                HoundLogger.general.error(storageError.logMessage(prefix: "\(DogIconManager.self).removeIcon"))
+                HoundLogger.DataStore.media.error(storageError.logMessage(prefix: "\(DogIconManager.self).removeIcon"))
             }
         }
         catch {
-            HoundLogger.general.error("\(DogIconManager.self).removeIcon: Failed to remove icon from disk: \(error)")
+            HoundLogger.DataStore.media.error("\(DogIconManager.self).removeIcon: Failed to remove icon from disk: \(error)")
         }
     }
 
@@ -234,7 +234,7 @@ final class DogIconManager: HoundManagerProtocol {
             contents = try legacyStorage.contentsOfDirectory(at: documentsDirectory)
         }
         catch {
-            HoundLogger.general.error(
+            HoundLogger.DataStore.media.error(
                 "\(DogIconManager.self).migrateLegacyIconsIfNeeded: Failed to enumerate legacy directory: \(error)"
             )
             return
@@ -259,7 +259,7 @@ final class DogIconManager: HoundManagerProtocol {
                 try legacyStorage.removeItem(at: fileURL)
             }
             catch {
-                HoundLogger.general.error(
+                HoundLogger.DataStore.media.error(
                     "\(DogIconManager.self).migrateLegacyIcon: Failed to remove legacy icon at \(fileURL): \(error)"
                 )
             }
@@ -274,16 +274,16 @@ final class DogIconManager: HoundManagerProtocol {
                 try legacyStorage.removeItem(at: fileURL)
             }
             catch {
-                HoundLogger.general.error(
+                HoundLogger.DataStore.media.error(
                     "\(DogIconManager.self).migrateLegacyIcon: Failed to remove legacy icon at \(fileURL): \(error)"
                 )
             }
         }
         catch let storageError as DiskStorageManager.StorageError {
-            HoundLogger.general.error(storageError.logMessage(prefix: "\(DogIconManager.self).migrateLegacyIcon"))
+            HoundLogger.DataStore.media.error(storageError.logMessage(prefix: "\(DogIconManager.self).migrateLegacyIcon"))
         }
         catch {
-            HoundLogger.general.error(
+            HoundLogger.DataStore.media.error(
                 "\(DogIconManager.self).migrateLegacyIcon: Failed to persist migrated icon for dogUUID \(dogUUID): \(error)"
             )
         }

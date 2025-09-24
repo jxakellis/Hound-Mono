@@ -83,10 +83,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else {
             if let url = urlContexts.first?.url {
-                HoundLogger.general.error("SceneDelegate.handle(urlContexts:): AppDelegate unavailable for url \(url.absoluteString)")
+                HoundLogger.App.configuration.error("SceneDelegate.handle(urlContexts:): AppDelegate unavailable for url \(url.absoluteString)")
             }
             else {
-                HoundLogger.general.error("SceneDelegate.handle(urlContexts:): AppDelegate unavailable for url contexts")
+                HoundLogger.App.configuration.error("SceneDelegate.handle(urlContexts:): AppDelegate unavailable for url contexts")
             }
             return
         }

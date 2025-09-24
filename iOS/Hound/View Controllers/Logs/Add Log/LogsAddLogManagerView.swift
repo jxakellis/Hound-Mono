@@ -643,7 +643,7 @@ final class LogsAddLogManagerView: HoundView,
     
     @objc private func didTouchUpInsideStartLiveActivity(_: Any) {
         guard let action = selectedLogAction, action.supportsEndDate else {
-            HoundLogger.general.error("LogsAddLogManagerView.didTouchUpInsideStartLiveActivity: log action missing or does not support end date")
+            HoundLogger.UI.logs.error("LogsAddLogManagerView.didTouchUpInsideStartLiveActivity: log action missing or does not support end date")
             return
         }
         let startLiveActivity = { [weak self] in
@@ -660,7 +660,7 @@ final class LogsAddLogManagerView: HoundView,
     }
 
     private func beginLiveActivity(for action: LogActionType) {
-        HoundLogger.general.debug("LogsAddLogManagerView.beginLiveActivity: starting live activity for action \(action.logActionTypeId)")
+        HoundLogger.UI.logs.debug("LogsAddLogManagerView.beginLiveActivity: starting live activity for action \(action.logActionTypeId)")
         LiveActivityManager.shared.start(
             logActionType: action,
             dogUUIDs: selectedDogUUIDs,
@@ -713,16 +713,16 @@ final class LogsAddLogManagerView: HoundView,
 
     @objc private func liveActivityDidStop(_ notification: Notification) {
         guard isManagingLiveActivitySession else {
-            HoundLogger.general.debug("LogsAddLogManagerView.liveActivityDidStop: ignoring stop, not managing live activity session")
+            HoundLogger.UI.logs.debug("LogsAddLogManagerView.liveActivityDidStop: ignoring stop, not managing live activity session")
             return
         }
 
         guard let data = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData else {
-            HoundLogger.general.debug("LogsAddLogManagerView.liveActivityDidStop: no data")
+            HoundLogger.UI.logs.debug("LogsAddLogManagerView.liveActivityDidStop: no data")
             setManagingLiveActivitySession(false)
             return
         }
-        HoundLogger.general.debug("LogsAddLogManagerView.liveActivityDidStop: applying live activity data")
+        HoundLogger.UI.logs.debug("LogsAddLogManagerView.liveActivityDidStop: applying live activity data")
         applyLiveActivityData(data)
         setManagingLiveActivitySession(false)
     }
@@ -730,29 +730,29 @@ final class LogsAddLogManagerView: HoundView,
     func setManagingLiveActivitySession(_ isManaging: Bool) {
         isManagingLiveActivitySession = isManaging
         if isManaging {
-            HoundLogger.general.debug("LogsAddLogManagerView.setManagingLiveActivitySession: binding to live activity session")
+            HoundLogger.UI.logs.debug("LogsAddLogManagerView.setManagingLiveActivitySession: binding to live activity session")
             configureForLiveActivityIfNeeded()
         }
         else {
-            HoundLogger.general.debug("LogsAddLogManagerView.setManagingLiveActivitySession: unbinding from live activity session")
+            HoundLogger.UI.logs.debug("LogsAddLogManagerView.setManagingLiveActivitySession: unbinding from live activity session")
             toggleLiveActivityUI(isLive: false)
         }
     }
 
     func configureForLiveActivityIfNeeded() {
         guard isManagingLiveActivitySession else {
-            HoundLogger.general.debug("LogsAddLogManagerView.configureForLiveActivityIfNeeded: not managing live activity session")
+            HoundLogger.UI.logs.debug("LogsAddLogManagerView.configureForLiveActivityIfNeeded: not managing live activity session")
             toggleLiveActivityUI(isLive: false)
             return
         }
 
         if let session = LiveActivityManager.shared.session {
-            HoundLogger.general.debug("LogsAddLogManagerView.configureForLiveActivityIfNeeded: active session")
+            HoundLogger.UI.logs.debug("LogsAddLogManagerView.configureForLiveActivityIfNeeded: active session")
             applyLiveActivityData(session)
             toggleLiveActivityUI(isLive: true)
         }
         else {
-            HoundLogger.general.debug("LogsAddLogManagerView.configureForLiveActivityIfNeeded: no active session")
+            HoundLogger.UI.logs.debug("LogsAddLogManagerView.configureForLiveActivityIfNeeded: no active session")
             toggleLiveActivityUI(isLive: false)
         }
     }
@@ -1711,7 +1711,7 @@ final class LogsAddLogManagerView: HoundView,
     
     func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
         guard let identifier = identifier as? LogsAddLogDropDownTypes else {
-            HoundLogger.general.error("LogsAddLogVC.setupCellForDropDown: Unable to identifier \(identifier.rawValue)")
+            HoundLogger.UI.logs.error("LogsAddLogVC.setupCellForDropDown: Unable to identifier \(identifier.rawValue)")
             return
         }
         
@@ -1772,7 +1772,7 @@ final class LogsAddLogManagerView: HoundView,
     
     func numberOfRows(section _: Int, identifier: any HoundDropDownType) -> Int {
         guard let identifier = identifier as? LogsAddLogDropDownTypes else {
-            HoundLogger.general.error("LogsAddLogVC.numberOfRows: Unable to identifier \(identifier.rawValue)")
+            HoundLogger.UI.logs.error("LogsAddLogVC.numberOfRows: Unable to identifier \(identifier.rawValue)")
             return 0
         }
         
@@ -1801,11 +1801,11 @@ final class LogsAddLogManagerView: HoundView,
     
     func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType) {
         guard let identifier = identifier as? LogsAddLogDropDownTypes else {
-            HoundLogger.general.error("LogsAddLogVC.selectItemInDropDown: Unable to identifier \(identifier.rawValue)")
+            HoundLogger.UI.logs.error("LogsAddLogVC.selectItemInDropDown: Unable to identifier \(identifier.rawValue)")
             return
         }
         guard let dropDown = dropDownManager.dropDown(for: identifier), let cell = dropDown.dropDownTableView?.cellForRow(at: indexPath) as? HoundDropDownTVC else {
-            HoundLogger.general.error("LogsAddLogVC.selectItemInDropDown: Unable to find drop down or cell for identifier \(identifier.rawValue)")
+            HoundLogger.UI.logs.error("LogsAddLogVC.selectItemInDropDown: Unable to find drop down or cell for identifier \(identifier.rawValue)")
             return
         }
         

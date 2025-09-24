@@ -217,7 +217,7 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
                 }
             }
             else {
-                HoundLogger.general.error("DogLogManager.addLog\t: Dog is nil & invokeDogTriggers is true, cannot invoke dog triggers for log: \(log.logUUID) \(log.logActionTypeId) \(log.logCustomActionName)")
+                HoundLogger.DataStore.persistence.error("DogLogManager.addLog\t: Dog is nil & invokeDogTriggers is true, cannot invoke dog triggers for log: \(log.logUUID) \(log.logActionTypeId) \(log.logCustomActionName)")
             }
         }
         
@@ -253,7 +253,7 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
                 }
             }
             else {
-                HoundLogger.general.error("DogLogManager.addLogs\t: Dog is nil & invokeDogTriggers is true, cannot invoke dog triggers for logs: \(logs.map { $0.logUUID })")
+                HoundLogger.DataStore.persistence.error("DogLogManager.addLogs\t: Dog is nil & invokeDogTriggers is true, cannot invoke dog triggers for logs: \(logs.map { $0.logUUID })")
             }
         }
         

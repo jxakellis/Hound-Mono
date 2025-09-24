@@ -69,7 +69,7 @@ final class NotificationTokenManager: HoundManagerProtocol {
         let tokenParts = deviceToken.map { data in String(format: "%02.2hhx", data) }
         let token = tokenParts.joined()
 
-        HoundLogger.general.debug("NotificationTokenManager.didRegisterForRemoteNotifications: Registered remote notifications token: \(token)")
+        HoundLogger.Features.Notifications.root.debug("NotificationTokenManager.didRegisterForRemoteNotifications: Registered remote notifications token: \(token)")
 
         updateTokenIfNeeded(token)
     }
@@ -86,7 +86,7 @@ final class NotificationTokenManager: HoundManagerProtocol {
 
         guard authStateProvider.canSynchronizeNotificationToken else {
             if shouldLogIfUnauthorized {
-                HoundLogger.general.error("NotificationTokenManager.synchronizeTokenWithServer: Unable to send token to server")
+                HoundLogger.Features.Notifications.root.error("NotificationTokenManager.synchronizeTokenWithServer: Unable to send token to server")
             }
             return
         }

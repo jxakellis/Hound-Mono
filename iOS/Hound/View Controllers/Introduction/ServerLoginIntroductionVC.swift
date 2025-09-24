@@ -410,7 +410,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
 //
 //            if let error {
 //                Constant.Error.SignInWithFacebookError.other.error().alert()
-//                HoundLogger.general.error("ServerLoginIntroductionVC.didTouchUpInsideSignInWithFacebook: Failed to sign in with Facebook: \(error.localizedDescription)")
+//                HoundLogger.Features.authentication.error("ServerLoginIntroductionVC.didTouchUpInsideSignInWithFacebook: Failed to sign in with Facebook: \(error.localizedDescription)")
 //                return
 //            }
 //
@@ -433,7 +433,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
 //            let tokenString = tokenStringRaw.trimmingCharacters(in: .whitespacesAndNewlines)
 //            guard tokenString.isEmpty == false else {
 //                Constant.Error.SignInWithFacebookError.tokenMissing.error().alert()
-//                HoundLogger.general.error("ServerLoginIntroductionVC.didTouchUpInsideSignInWithFacebook: Received empty Facebook token string")
+//                HoundLogger.Features.authentication.error("ServerLoginIntroductionVC.didTouchUpInsideSignInWithFacebook: Received empty Facebook token string")
 //                return
 //            }
 //
@@ -457,7 +457,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
 //
 //        request.start { _, result, error in
 //            guard error == nil else {
-//                HoundLogger.general.error("ServerLoginIntroductionVC.fetchFacebookProfile: Graph request failed with error: \(error?.localizedDescription ?? Constant.Visual.Text.unknownText)")
+//                HoundLogger.Features.authentication.error("ServerLoginIntroductionVC.fetchFacebookProfile: Graph request failed with error: \(error?.localizedDescription ?? Constant.Visual.Text.unknownText)")
 //                DispatchQueue.main.async {
 //                    completion(nil)
 //                }
@@ -465,7 +465,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
 //            }
 //
 //            guard let dictionary = result as? [String: Any] else {
-//                HoundLogger.general.error("ServerLoginIntroductionVC.fetchFacebookProfile: Unable to decode graph request payload as [String: Any]")
+//                HoundLogger.Features.authentication.error("ServerLoginIntroductionVC.fetchFacebookProfile: Unable to decode graph request payload as [String: Any]")
 //                DispatchQueue.main.async {
 //                    completion(nil)
 //                }

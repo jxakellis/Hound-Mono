@@ -77,7 +77,7 @@ protocol DeviceTimeZoneSyncing {
 struct DeviceTimeZoneSyncService: DeviceTimeZoneSyncing {
     func updateDeviceTimeZoneOnServer() {
         guard UserInformation.userId != nil, AuthManager.signInMethod != nil else {
-            HoundLogger.general.error("TimeZoneManager.updateDeviceTimeZoneOnServer: Unable to send time zone to server")
+            HoundLogger.App.configuration.error("TimeZoneManager.updateDeviceTimeZoneOnServer: Unable to send time zone to server")
             return
         }
 
@@ -134,7 +134,7 @@ final class TimeZoneManager: HoundManagerProtocol {
 
     func initialize() {
         guard didInitialize == false else {
-            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            HoundLogger.App.configuration.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
             return
         }
 
