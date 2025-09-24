@@ -470,3 +470,24 @@ ALTER TABLE transactions
 ALTER TABLE dogReminders
   DROP INDEX dr_IX_reminderExecutionDate,
   ADD KEY dr_IX_reminderIsDeleted_reminderExecutionDate (reminderIsDeleted, reminderExecutionDate);
+ 
+ 
+ -- Remove redundant single-column dog scope indexes now covered by existing composite keys
+ALTER TABLE dogContacts
+  DROP INDEX dc_IX_dogUUID;
+
+ALTER TABLE dogLogs
+  DROP INDEX dl_IX_dogUUID;
+
+ALTER TABLE dogReminders
+  DROP INDEX dr_IX_dogUUID;
+
+-- Replace dog trigger lookups with a composite index that filters active rows by dog
+ALTER TABLE dogTriggers
+  DROP INDEX dt_IX_dogUUID,
+  ADD KEY dt_IX_dogUUID_triggerIsDeleted (dogUUID, triggerIsDeleted);
+
+-- Replace family lookup index with composite key that clusters active dogs per family
+ALTER TABLE dogs
+  DROP INDEX d_IX_familyId,
+  ADD KEY d_IX_familyId_dogIsDeleted_dogUUID (familyId, dogIsDeleted, dogUUID);

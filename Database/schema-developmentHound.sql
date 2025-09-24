@@ -137,7 +137,6 @@ CREATE TABLE `dogContacts` (
   `contactIsDeleted` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`contactId`),
   UNIQUE KEY `dc_UN_contactUUID` (`contactUUID`),
-  KEY `dc_IX_dogUUID` (`dogUUID`),
   KEY `dc_FK_contactTypeId_dogContactType` (`contactTypeId`),
   KEY `dc_IX_dogUUID_contactLastModified_contactCreated` (`dogUUID`,`contactLastModified`,`contactCreated`),
   CONSTRAINT `dc_FK_contactTypeId_dogContactType` FOREIGN KEY (`contactTypeId`) REFERENCES `dogContactType` (`contactTypeId`) ON UPDATE CASCADE,
@@ -404,7 +403,6 @@ CREATE TABLE `dogLogs` (
   `logCreatedByReminderUUID` char(36) DEFAULT NULL,
   PRIMARY KEY (`logId`),
   UNIQUE KEY `dl_UN_logUUID` (`logUUID`),
-  KEY `dl_IX_dogUUID` (`dogUUID`),
   KEY `dl_IX_logActionTypeId` (`logActionTypeId`),
   KEY `dl_IX_logUnitTypeId` (`logUnitTypeId`),
   KEY `dl_IX_logCreatedByReminderUUID` (`logCreatedByReminderUUID`),
@@ -503,7 +501,6 @@ CREATE TABLE `dogReminders` (
   `reminderTimeZone` varchar(100) NOT NULL,
   PRIMARY KEY (`reminderId`),
   UNIQUE KEY `dr_UN_reminderUUID` (`reminderUUID`),
-  KEY `dr_IX_dogUUID` (`dogUUID`),
   KEY `dr_IX_reminderActionTypeId` (`reminderActionTypeId`),
   KEY `dr_IX_dogUUID_reminderIsDeleted` (`dogUUID`,`reminderIsDeleted`),
   KEY `dr_IX_dogUUID_reminderLastModified_reminderCreated` (`dogUUID`,`reminderLastModified`,`reminderCreated`),
@@ -625,8 +622,8 @@ CREATE TABLE `dogTriggers` (
   KEY `dt_IX_resultReminderActionTypeId` (`resultReminderActionTypeId`),
   KEY `dt_IX_triggerCreatedBy` (`triggerCreatedBy`),
   KEY `dt_IX_triggerLastModifiedBy` (`triggerLastModifiedBy`),
-  KEY `dt_IX_dogUUID` (`dogUUID`),
   KEY `dt_IX_dogUUID_triggerLastModified_triggerCreated` (`dogUUID`,`triggerLastModified`,`triggerCreated`),
+  KEY `dt_IX_dogUUID_triggerIsDeleted` (`dogUUID`,`triggerIsDeleted`),
   CONSTRAINT `dt_FK_dogUUID_dogs` FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `dt_CHECK_triggerTimeDelay` CHECK (`triggerTimeDelay` > 0),
   CONSTRAINT `dt_CHECK_triggerFixedTime` CHECK (`triggerFixedTimeHour` >= 0 and `triggerFixedTimeHour` <= 23 and `triggerFixedTimeMinute` >= 0 and `triggerFixedTimeMinute` <= 59 and `triggerFixedTimeTypeAmount` >= 0)
@@ -682,8 +679,8 @@ CREATE TABLE `dogs` (
   `dogNotes` varchar(500) DEFAULT NULL,
   PRIMARY KEY (`dogId`),
   UNIQUE KEY `dogs_UN_dogUUID` (`dogUUID`),
-  KEY `d_IX_familyId` (`familyId`),
   KEY `d_IX_familyId_dogLastModified_dogCreated` (`familyId`,`dogLastModified`,`dogCreated`),
+  KEY `d_IX_familyId_dogIsDeleted_dogUUID` (`familyId`,`dogIsDeleted`,`dogUUID`),
   CONSTRAINT `d_FK_familyId_families` FOREIGN KEY (`familyId`) REFERENCES `families` (`familyId`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=114 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -943,7 +940,7 @@ CREATE TABLE `previousRequests` (
   KEY `pr_IX_requestFamilyId` (`requestFamilyId`),
   KEY `pr_IX_requestMethod` (`requestMethod`),
   KEY `pr_IX_responseStatus` (`responseStatus`)
-) ENGINE=InnoDB AUTO_INCREMENT=1371384 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1371515 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -963,7 +960,7 @@ CREATE TABLE `previousServerErrors` (
   `errorStack` varchar(2500) DEFAULT NULL,
   `errorDebugInfo` varchar(2500) DEFAULT NULL,
   PRIMARY KEY (`errorId`)
-) ENGINE=InnoDB AUTO_INCREMENT=2099 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2103 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1266,4 +1263,4 @@ CREATE TABLE `users` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-24  9:35:13
+-- Dump completed on 2025-09-24 10:21:34
