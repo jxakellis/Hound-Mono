@@ -1,11 +1,11 @@
 import { DateTime } from 'luxon';
 import { scheduleLogger } from '../../../../logging/loggers.js';
-import { schedule } from '../schedule.js';
+import { schedule, getScheduledJobCount, hasSchedulerCapacity } from '../schedule.js';
 import { DatabasePools, getPoolConnection } from '../../../../database/databaseConnections.js';
 import { databaseQuery } from '../../../../database/databaseQuery.js';
 import { logServerError } from '../../../../logging/logServerError.js';
 import { sendNotificationForFamilyMembers } from '../../sendHoundNotification/sendNotification.js';
-import { NOTIFICATION } from '../../../../config/constants.js';
+import { LIMIT, NOTIFICATION } from '../../../../config/constants.js';
 import { HoundError } from '../../../../config/errors.js';
 import { type DogsRow, dogsColumns } from '../../../../types/rows/DogsRow.js';
 import { type StringKeyDict } from '../../../../types/StringKeyDict.js';
@@ -18,6 +18,7 @@ import {
   type ScheduledJobKeyMetadata,
   cancelScheduledJob,
   createScheduledJobKey,
+  formatScheduledJobSummary,
   registerScheduledJob,
   unregisterScheduledJob,
 } from '../scheduledJobKeyRegistry.js';
@@ -162,6 +163,27 @@ function scheduleSingleDogBirthdayJob(
     dogUUID,
     dogBirthday,
   };
+
+  if (hasSchedulerCapacity() === false) {
+    const scheduledJobCount = getScheduledJobCount();
+    const summary = formatScheduledJobSummary(jobMetadata);
+    const debugInfo = `Job key: ${jobKey}. Summary: ${summary}. Active jobs: ${scheduledJobCount}. Limit: ${LIMIT.NUMBER_OF_SCHEDULED_JOBS_ALLOWED}.`;
+
+    scheduleLogger.error(
+      `Unable to schedule ${summary} as ${jobKey}. Active job count ${scheduledJobCount} reached limit ${LIMIT.NUMBER_OF_SCHEDULED_JOBS_ALLOWED}.`,
+    );
+    logServerError(
+      new HoundError(
+        'scheduleSingleDogBirthdayJob scheduler capacity reached',
+        scheduleSingleDogBirthdayJob,
+        undefined,
+        undefined,
+        debugInfo,
+      ),
+    );
+    unregisterScheduledJob(jobKey, { reason: 'Scheduler capacity reached', jobFound: false });
+    return;
+  }
 
   const job = schedule.scheduleJob(jobKey, executionDate, () => {
     try {

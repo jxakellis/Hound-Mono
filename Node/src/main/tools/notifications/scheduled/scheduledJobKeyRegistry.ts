@@ -1,4 +1,4 @@
-import { schedule } from './schedule.js';
+import { schedule, getScheduledJobCount } from './schedule.js';
 import { scheduleLogger } from '../../../logging/loggers.js';
 
 const SCHEDULED_JOB_SUBSYSTEM = {
@@ -44,7 +44,7 @@ function formatIdentifierSummary(identifiers: ScheduledJobKeyIdentifiers): strin
     .join(', ');
 }
 
-function formatMetadataSummary(metadata: ScheduledJobKeyMetadata): string {
+function formatScheduledJobSummary(metadata: ScheduledJobKeyMetadata): string {
   const identifierSummary = formatIdentifierSummary(metadata.identifiers);
 
   if (identifierSummary.length === 0) {
@@ -78,9 +78,9 @@ function registerScheduledJob(
 
   const runAtSegment = options?.runAt !== undefined ? ` scheduled for ${options.runAt.toISOString()}` : '';
   const replacementSegment = previouslyRegistered === true ? ' (replacing existing registration)' : '';
-  const summary = formatMetadataSummary(metadata);
+  const summary = formatScheduledJobSummary(metadata);
   const metadataCount = registeredJobMetadata.size;
-  const scheduledJobCount = Object.keys(schedule.scheduledJobs).length;
+  const scheduledJobCount = getScheduledJobCount();
 
   scheduleLogger.debug(
     `Registered ${summary} as ${jobKey}${runAtSegment}${replacementSegment}. Active metadata entries: ${metadataCount}. Scheduler job count: ${scheduledJobCount}.`,
@@ -92,7 +92,7 @@ function unregisterScheduledJob(jobKey: string, options?: UnregisterScheduledJob
 
   registeredJobMetadata.delete(jobKey);
 
-  const summary = metadata !== undefined ? formatMetadataSummary(metadata) : jobKey;
+  const summary = metadata !== undefined ? formatScheduledJobSummary(metadata) : jobKey;
   const reasonSegment = options?.reason !== undefined ? ` Reason: ${options.reason}.` : '';
   let jobPresenceSegment = '';
 
@@ -185,5 +185,6 @@ export {
   getScheduledJobKeys,
   cancelScheduledJob,
   cancelScheduledJobs,
+  formatScheduledJobSummary,
   getScheduledJobMetadata,
 };

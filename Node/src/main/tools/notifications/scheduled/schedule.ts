@@ -7,4 +7,12 @@ const eventEmitter: typeof events = events.EventEmitter;
 
 eventEmitter.defaultMaxListeners = LIMIT.NUMBER_OF_SCHEDULED_JOBS_ALLOWED;
 
-export { schedule };
+function getScheduledJobCount(): number {
+  return Object.keys(schedule.scheduledJobs).length;
+}
+
+function hasSchedulerCapacity(): boolean {
+  return getScheduledJobCount() < LIMIT.NUMBER_OF_SCHEDULED_JOBS_ALLOWED;
+}
+
+export { schedule, getScheduledJobCount, hasSchedulerCapacity };

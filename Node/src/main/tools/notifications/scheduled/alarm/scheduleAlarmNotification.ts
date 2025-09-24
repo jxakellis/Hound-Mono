@@ -3,11 +3,12 @@ import { getAllReminderActionTypes } from '../../../../../controllers/get/types/
 import { DatabasePools, getPoolConnection } from '../../../../database/databaseConnections.js';
 import { databaseQuery } from '../../../../database/databaseQuery.js';
 
-import { schedule } from '../schedule.js';
+import { schedule, getScheduledJobCount, hasSchedulerCapacity } from '../schedule.js';
 import {
   SCHEDULED_JOB_SUBSYSTEM,
   type ScheduledJobKeyMetadata,
   createScheduledJobKey,
+  formatScheduledJobSummary,
   registerScheduledJob,
   unregisterScheduledJob,
 } from '../scheduledJobKeyRegistry.js';
@@ -15,11 +16,12 @@ import {
 import { sendNotificationForFamilyMembers } from '../../sendHoundNotification/sendNotification.js';
 
 import { logServerError } from '../../../../logging/logServerError.js';
+import { scheduleLogger } from '../../../../logging/loggers.js';
 import { cancelAlarmNotificationsForReminder } from './cancelAlarmNotifications.js';
 import { convertActionTypeToFinalReadable } from '../../../../format/formatActionType.js';
 import { type DogsRow, dogsColumns } from '../../../../types/rows/DogsRow.js';
 import { type DogRemindersRow, dogRemindersColumns } from '../../../../types/rows/DogRemindersRow.js';
-import { NOTIFICATION } from '../../../../config/constants.js';
+import { LIMIT, NOTIFICATION } from '../../../../config/constants.js';
 import { HoundError } from '../../../../config/errors.js';
 
 async function sendAPNNotificationForFamilyHelper(familyId: string, reminderUUID: string): Promise<void> {
@@ -109,6 +111,27 @@ async function scheduleAlarmNotificationsForFamily(familyId: string, reminderUUI
         },
       };
       const jobKey = createScheduledJobKey(jobMetadata);
+
+      if (hasSchedulerCapacity() === false) {
+        const scheduledJobCount = getScheduledJobCount();
+        const summary = formatScheduledJobSummary(jobMetadata);
+        const debugInfo = `Job key: ${jobKey}. Summary: ${summary}. Active jobs: ${scheduledJobCount}. Limit: ${LIMIT.NUMBER_OF_SCHEDULED_JOBS_ALLOWED}.`;
+
+        scheduleLogger.error(
+          `Unable to schedule ${summary} as ${jobKey}. Active job count ${scheduledJobCount} reached limit ${LIMIT.NUMBER_OF_SCHEDULED_JOBS_ALLOWED}.`,
+        );
+        logServerError(
+          new HoundError(
+            'scheduleAlarmNotificationsForFamily scheduler capacity reached',
+            scheduleAlarmNotificationsForFamily,
+            undefined,
+            undefined,
+            debugInfo,
+          ),
+        );
+        unregisterScheduledJob(jobKey, { reason: 'Scheduler capacity reached', jobFound: false });
+        return;
+      }
 
       const job = schedule.scheduleJob(jobKey, reminderExecutionDate, async () => {
         try {
