@@ -37,14 +37,9 @@ BUNCH OF NEW TESTS
     - dog icon manager migrated properly
 - JOBS
     - alarm and dog jobs work properly
+- FACEBOOK SIGN-IN
 
 # WIP
-
-
-- SYNCRONIZE CONTINUE WITH GOOGLE AND APPLE STYLING
-    - these two buttons have similar styling, but it isnt the same. remake the style in hound with houndbuttons so they look identical 
-- FACEBOOK SIGN-IN
-    - facebook sign-in options
     
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll
