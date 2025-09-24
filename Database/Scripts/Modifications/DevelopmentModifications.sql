@@ -443,3 +443,30 @@ ALTER TABLE dogLogs
   DROP INDEX dl_IX_logCreated,
   DROP INDEX dl_IX_logLastModified,
   ADD KEY dl_IX_dogUUID_logLastModified_logCreated (dogUUID, logLastModified, logCreated);
+
+-- Improve transaction link lookups for families and users
+ALTER TABLE transactionLinks
+  DROP INDEX tl_IX_familyId,
+  DROP INDEX tl_IX_userId,
+  ADD KEY tl_IX_familyId_userId_transactionId (familyId, userId, transactionId),
+  ADD KEY tl_IX_userId_familyId_transactionId (userId, familyId, transactionId);
+
+-- Optimize previous family member history queries
+ALTER TABLE previousFamilyMembers
+  DROP INDEX pfm_IX_familyId,
+  ADD KEY pfm_IX_familyId_familyMemberLeaveDate (familyId, familyMemberLeaveDate);
+
+-- Cover family member joins by family and user
+ALTER TABLE familyMembers
+  DROP INDEX fm_IX_familyId,
+  ADD KEY fm_IX_familyId_userId (familyId, userId);
+ 
+ -- Optimize active transaction lookups by revocation state and chronology
+ALTER TABLE transactions
+  DROP INDEX t_IX_expiresDate,
+  ADD INDEX t_IX_revocationReason_expiresDate_purchaseDate (revocationReason, expiresDate, purchaseDate);
+ 
+ -- Improve reminder scheduling lookups by clustering deleted flag with execution date
+ALTER TABLE dogReminders
+  DROP INDEX dr_IX_reminderExecutionDate,
+  ADD KEY dr_IX_reminderIsDeleted_reminderExecutionDate (reminderIsDeleted, reminderExecutionDate);
