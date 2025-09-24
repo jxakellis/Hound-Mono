@@ -13,9 +13,13 @@ import Foundation
 @available(iOS 16.2, *)
 public struct HoundLiveActivityAttributes: ActivityAttributes {
     public struct ActivityContentState: Codable, Hashable {
+        public let logActionTypeId: Int
+        public let logName: String
         public let startDate: Date
 
-        public init(startDate: Date) {
+        public init(logActionTypeId: Int, logName: String, startDate: Date) {
+            self.logActionTypeId = logActionTypeId
+            self.logName = logName
             self.startDate = startDate
         }
     }

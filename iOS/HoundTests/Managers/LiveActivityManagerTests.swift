@@ -514,6 +514,58 @@ final class LiveActivityManagerTests: XCTestCase {
         XCTAssertEqual(notificationCenter.posted.count, 1)
     }
 
+    func testUpdateLogActionTypeMutatesSessionAndPersists() {
+        let startDate = Date(timeIntervalSince1970: 210)
+        let dateProvider = LiveActivityDateProviderStub(dates: [startDate])
+        let notificationCenter = LiveActivityNotificationCenterStub()
+        let userDefaults = LiveActivityUserDefaultsStub()
+        let localConfiguration = LiveActivityLocalConfigurationStub()
+
+        let initialAction = makeLogActionType(id: 5)
+        let updatedAction = makeLogActionType(id: 9)
+        let logUnitType = makeLogUnitType(id: 15)
+        let logActionResolver = LiveActivityLogActionTypeResolverStub(resolved: [
+            initialAction.logActionTypeId: initialAction,
+            updatedAction.logActionTypeId: updatedAction
+        ])
+        let logUnitResolver = LiveActivityLogUnitTypeResolverStub(resolved: [logUnitType.logUnitTypeId: logUnitType])
+
+        let dependencies = makeDependencies(
+            dateProvider: dateProvider,
+            notificationCenter: notificationCenter,
+            userDefaults: userDefaults,
+            localConfiguration: localConfiguration,
+            logActionTypeResolver: logActionResolver,
+            logUnitTypeResolver: logUnitResolver
+        )
+
+        let manager = LiveActivityManager(dependencies: dependencies)
+
+        manager.start(
+            logActionType: initialAction,
+            dogUUIDs: [UUID()],
+            logCustomActionName: "Morning Walk",
+            logUnitType: logUnitType,
+            logNumberOfLogUnits: 1.0,
+            logAttributeOptionSelections: [:],
+            logNote: nil
+        )
+
+        manager.update(
+            logActionType: updatedAction,
+            logCustomActionName: "Crate Time"
+        )
+
+        guard let session = manager.session else {
+            return XCTFail("Expected session after updating log action type")
+        }
+
+        XCTAssertEqual(session.logActionType.logActionTypeId, updatedAction.logActionTypeId)
+        XCTAssertEqual(session.logCustomActionName, "Crate Time")
+        XCTAssertEqual(userDefaults.setCalls.count, 2)
+        XCTAssertEqual(userDefaults.setCalls.last?.key, Constant.Key.liveActivityCurrentSession.rawValue)
+    }
+
     func testUpdateWithoutActiveSessionDoesNotPersist() {
         let dateProvider = LiveActivityDateProviderStub(dates: [])
         let notificationCenter = LiveActivityNotificationCenterStub()
@@ -543,6 +595,42 @@ final class LiveActivityManagerTests: XCTestCase {
             logNumberOfLogUnits: 4.0,
             logAttributeOptionSelections: [9: 90],
             logNote: "Ignored"
+        )
+
+        XCTAssertFalse(manager.isActive)
+        XCTAssertNil(manager.session)
+        XCTAssertTrue(userDefaults.setCalls.isEmpty)
+        XCTAssertTrue(userDefaults.removeCalls.isEmpty)
+        XCTAssertTrue(notificationCenter.posted.isEmpty)
+        XCTAssertFalse(localConfiguration.hasUsedLiveActivity)
+        XCTAssertEqual(localConfiguration.persistCallCount, 0)
+    }
+
+    func testUpdateLogActionTypeWithoutActiveSessionDoesNotPersist() {
+        let dateProvider = LiveActivityDateProviderStub(dates: [])
+        let notificationCenter = LiveActivityNotificationCenterStub()
+        let userDefaults = LiveActivityUserDefaultsStub()
+        let localConfiguration = LiveActivityLocalConfigurationStub()
+
+        let logActionType = makeLogActionType(id: 11)
+        let logUnitType = makeLogUnitType(id: 21)
+        let logActionResolver = LiveActivityLogActionTypeResolverStub(resolved: [logActionType.logActionTypeId: logActionType])
+        let logUnitResolver = LiveActivityLogUnitTypeResolverStub(resolved: [logUnitType.logUnitTypeId: logUnitType])
+
+        let dependencies = makeDependencies(
+            dateProvider: dateProvider,
+            notificationCenter: notificationCenter,
+            userDefaults: userDefaults,
+            localConfiguration: localConfiguration,
+            logActionTypeResolver: logActionResolver,
+            logUnitTypeResolver: logUnitResolver
+        )
+
+        let manager = LiveActivityManager(dependencies: dependencies)
+
+        manager.update(
+            logActionType: logActionType,
+            logCustomActionName: "Should noop"
         )
 
         XCTAssertFalse(manager.isActive)

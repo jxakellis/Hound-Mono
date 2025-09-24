@@ -160,7 +160,7 @@ final class LiveActivityManager: HoundManagerProtocol {
 
     struct LiveActivityData {
         var activityIdentifier: String?
-        let logActionType: LogActionType
+        var logActionType: LogActionType
         let startDate: Date
         var endDate: Date?
         var dogUUIDs: [UUID]
@@ -229,6 +229,13 @@ final class LiveActivityManager: HoundManagerProtocol {
         case generic
     }
 
+    private func makeLiveActivityLogName(logActionType: LogActionType, logCustomActionName: String?) -> String {
+        return logActionType.convertToReadableName(
+            customActionName: logCustomActionName,
+            includeMatchingEmoji: true
+        )
+    }
+
     private static func presentStartFailureBanner(reason: StartFailureReason) {
         let content: (title: String, subtitle: String?)
         switch reason {
@@ -289,14 +296,19 @@ final class LiveActivityManager: HoundManagerProtocol {
 #if canImport(ActivityKit)
         if #available(iOS 16.2, *) {
             if ActivityAuthorizationInfo().areActivitiesEnabled {
+                let logName = makeLiveActivityLogName(
+                    logActionType: logActionType,
+                    logCustomActionName: logCustomActionName
+                )
                 let attributes = HoundLiveActivityAttributes(
                     logActionTypeId: logActionType.logActionTypeId,
-                    logName: logActionType.convertToReadableName(
-                        customActionName: logCustomActionName,
-                        includeMatchingEmoji: true
-                    )
+                    logName: logName
                 )
-                let content = HoundLiveActivityAttributes.ContentState(startDate: start)
+                let content = HoundLiveActivityAttributes.ContentState(
+                    logActionTypeId: logActionType.logActionTypeId,
+                    logName: logName,
+                    startDate: start
+                )
 
                 do {
                     HoundLogger.general.debug("LiveActivityManager.start: requesting activity")
@@ -369,7 +381,21 @@ final class LiveActivityManager: HoundManagerProtocol {
         data.logNote = logNote
         current = data
         persistCurrentSession()
+        updateActivityIfPossible(for: data)
         HoundLogger.general.debug("LiveActivityManager.update: session data updated")
+    }
+
+    func update(logActionType: LogActionType, logCustomActionName: String?) {
+        guard var data = current else {
+            HoundLogger.general.error("LiveActivityManager.updateLogActionType: no active session")
+            return
+        }
+        data.logActionType = logActionType
+        data.logCustomActionName = logCustomActionName
+        current = data
+        persistCurrentSession()
+        updateActivityIfPossible(for: data)
+        HoundLogger.general.debug("LiveActivityManager.updateLogActionType: session log action type updated")
     }
     
     func cancel() {
@@ -436,6 +462,26 @@ final class LiveActivityManager: HoundManagerProtocol {
                 logUnitTypeResolver: dependencies.logUnitTypeResolver
             )
         }
+    }
+
+    private func updateActivityIfPossible(for data: LiveActivityData) {
+#if canImport(ActivityKit)
+        if #available(iOS 16.2, *),
+           let updatingActivity = resolvedActivity(identifier: data.activityIdentifier) {
+            let content = HoundLiveActivityAttributes.ContentState(
+                logActionTypeId: data.logActionType.logActionTypeId,
+                logName: makeLiveActivityLogName(
+                    logActionType: data.logActionType,
+                    logCustomActionName: data.logCustomActionName
+                ),
+                startDate: data.startDate
+            )
+
+            Task {
+                await updatingActivity.update(using: content)
+            }
+        }
+#endif
     }
 
     private func persistCurrentSession() {

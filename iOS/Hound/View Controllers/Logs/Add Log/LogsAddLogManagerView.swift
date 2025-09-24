@@ -689,7 +689,28 @@ final class LogsAddLogManagerView: HoundView,
 
         PresentationManager.enqueueViewController(alertController)
     }
-    
+
+    private func handleLiveActivityLogActionSelectionChange(previousLogAction: LogActionType?, newLogAction: LogActionType) {
+        guard previousLogAction?.logActionTypeId != newLogAction.logActionTypeId else { return }
+        guard isApplyingLiveActivityData == false,
+              isManagingLiveActivitySession,
+              LiveActivityManager.shared.isActive else {
+            return
+        }
+
+        if newLogAction.supportsEndDate == false {
+            LiveActivityManager.shared.cancel()
+            return
+        }
+
+        let customActionName = newLogAction.allowsCustom ? logCustomActionNameTextField.text : nil
+
+        LiveActivityManager.shared.update(
+            logActionType: newLogAction,
+            logCustomActionName: customActionName
+        )
+    }
+
     @objc private func liveActivityDidStop(_ notification: Notification) {
         guard isManagingLiveActivitySession else {
             HoundLogger.general.debug("LogsAddLogManagerView.liveActivityDidStop: ignoring stop, not managing live activity session")
@@ -1840,9 +1861,11 @@ final class LogsAddLogManagerView: HoundView,
                 //                logCustomActionNameTextField.becomeFirstResponder()
                 //            }
             }
-            
+
+            handleLiveActivityLogActionSelectionChange(previousLogAction: beforeSelection, newLogAction: option.0)
+
             dropDown.hideDropDown(animated: true)
-            
+
             //            if beforeSelection == nil, !logCustomActionNameTextField.isFirstResponder {
             if beforeSelection == nil {
                 // First-time selection of log action, so open next dropdown

@@ -18,7 +18,7 @@ struct HoundLiveActivity: Widget {
         ActivityConfiguration(for: HoundLiveActivityAttributes.self) { context in
             // ===== Lock Screen / Notification content (full Live Activity) =====
             LiveActivityRow(
-                logName: context.attributes.logName,
+                logName: context.state.logName,
                 startDate: context.state.startDate,
                 timerFont: Constant.Visual.Font.secondaryHeaderLabel,
                 timerWidth: LocalConstant.primaryTimerWidth
@@ -31,14 +31,14 @@ struct HoundLiveActivity: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.center) {
                     LiveActivityIslandRow(
-                        logName: context.attributes.logName,
+                        logName: context.state.logName,
                         startDate: context.state.startDate
                     )
                     .padding(.horizontal, Constant.Constraint.Spacing.contentIntraHori)
                 }
             } compactLeading: {
                 LiveActivityIslandLogNameView(
-                    logName: context.attributes.logName,
+                    logName: context.state.logName,
                     font: LocalConstant.islandCompactLogNameFont
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
