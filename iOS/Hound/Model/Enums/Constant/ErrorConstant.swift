@@ -35,6 +35,7 @@ public enum ErrorConstant {
         register(APIFamilyReponse.self, in: &lookup)
         register(InAppPurchaseError.self, in: &lookup)
         register(SignInWithAppleError.self, in: &lookup)
+        register(SignInWithFacebookError.self, in: &lookup)
         register(UnknownError.self, in: &lookup)
         register(ExportError.self, in: &lookup)
         return lookup
@@ -648,6 +649,26 @@ public enum ErrorConstant {
                 return ErrorConstant.makeError(
                     code: self,
                     description: "The 'Sign In With Apple' page failed. Make sure you have an Apple ID with two-factor authentication and try again"
+                )
+            }
+        }
+    }
+
+    enum SignInWithFacebookError: String, CaseIterable, HoundErrorType, NonServerErrorType {
+        case tokenMissing = "ER_SIGN_IN_WITH_FACEBOOK_TOKEN_MISSING"
+        case other = "ER_SIGN_IN_WITH_FACEBOOK_OTHER"
+
+        func error() -> HoundError {
+            switch self {
+            case .tokenMissing:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "The 'Sign In with Facebook' page failed to provide a valid token. \(Constant.Error.restartHoundAndRetry)"
+                )
+            case .other:
+                return ErrorConstant.makeError(
+                    code: self,
+                    description: "The 'Sign In with Facebook' page failed. \(Constant.Error.restartHoundAndRetry)"
                 )
             }
         }

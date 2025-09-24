@@ -7,6 +7,8 @@
 //
 
 import AuthenticationServices
+import FacebookCore
+import FacebookLogin
 import GoogleSignIn
 import SnapKit
 import UIKit
@@ -19,11 +21,20 @@ final class ServerLoginIntroductionVC: HoundViewController,
     private enum LocalConstant {
         static let appleButtonTitle = "Continue with Apple"
         static let googleButtonTitle = "Continue with Google"
+        static let facebookButtonTitle = "Continue with Facebook"
 
         static let appleIconLightAssetName = "authAppleLight"
         static let appleIconDarkAssetName = "authAppleDark"
         static let googleIconLightAssetName = "authGoogle"
         static let googleIconDarkAssetName = "authGoogle"
+        static let facebookIconLightAssetName = "authFacebook"
+        static let facebookIconDarkAssetName = "authFacebook"
+        static let facebookSymbolName = "f.circle.fill"
+
+        static let facebookGraphPath = "me"
+        static let facebookGraphFieldsKey = "fields"
+        static let facebookGraphFieldsValue = "id,email,first_name,last_name"
+        static let facebookPermissions: [Permission] = [.publicProfile, .email]
 
         static let buttonImagePadding = Constant.Constraint.Spacing.contentIntraHori
         static let buttonContentInsets = NSDirectionalEdgeInsets(
@@ -52,9 +63,38 @@ final class ServerLoginIntroductionVC: HoundViewController,
             return UIImage(named: LocalConstant.googleIconLightAssetName)
                 ?? UIImage(named: LocalConstant.googleIconDarkAssetName)
         }
+
+        static func facebook(for traitCollection: UITraitCollection) -> UIImage? {
+            if traitCollection.userInterfaceStyle == .dark,
+               let dark = UIImage(named: LocalConstant.facebookIconDarkAssetName) {
+                return dark
+            }
+            if let light = UIImage(named: LocalConstant.facebookIconLightAssetName) {
+                return light
+            }
+
+            let configuration = UIImage.SymbolConfiguration(scale: .medium)
+            return UIImage(
+                systemName: LocalConstant.facebookSymbolName,
+                withConfiguration: configuration
+            )
+        }
+    }
+
+    private struct FacebookProfileInfo {
+        let email: String?
+        let firstName: String?
+        let lastName: String?
+    }
+
+    private static func isFacebookErrorDueToNoInternet(error: Error?) -> Bool {
+        guard let error else { return false }
+        let nsError = error as NSError
+        guard nsError.domain == NSURLErrorDomain else { return false }
+        return nsError.code == NSURLErrorNotConnectedToInternet || nsError.code == NSURLErrorNetworkConnectionLost
     }
     // MARK: - ASAuthorizationControllerPresentationContextProviding
-    
+
     func presentationAnchor(for _: ASAuthorizationController) -> ASPresentationAnchor {
         // Return the window into which the authorization controller should present
         return view.window ?? ASPresentationAnchor()
@@ -101,7 +141,9 @@ final class ServerLoginIntroductionVC: HoundViewController,
     // MARK: - Elements
     
     private let introductionView = HoundIntroductionView()
-    
+
+    private let facebookLoginManager = LoginManager()
+
     private lazy var signInWithAppleButton: HoundButton = makeThirdPartySignInButton(
         title: LocalConstant.appleButtonTitle,
         action: #selector(didTouchUpInsideSignInWithApple)
@@ -110,6 +152,11 @@ final class ServerLoginIntroductionVC: HoundViewController,
     private lazy var signInWithGoogleButton: HoundButton = makeThirdPartySignInButton(
         title: LocalConstant.googleButtonTitle,
         action: #selector(didTouchUpInsideSignInWithGoogle)
+    )
+
+    private lazy var signInWithFacebookButton: HoundButton = makeThirdPartySignInButton(
+        title: LocalConstant.facebookButtonTitle,
+        action: #selector(didTouchUpInsideSignInWithFacebook)
     )
     
     @objc private func didTouchUpInsideSignInWithGoogle() {
@@ -137,6 +184,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         let stack = HoundStackView()
         stack.addArrangedSubview(signInWithAppleButton)
         stack.addArrangedSubview(signInWithGoogleButton)
+        stack.addArrangedSubview(signInWithFacebookButton)
         stack.axis = .vertical
         stack.alignment = .fill
         stack.distribution = .fill
@@ -183,6 +231,9 @@ final class ServerLoginIntroductionVC: HoundViewController,
 
         signInWithGoogleButton.setImage(ThirdPartyIcon.google(for: traitCollection), for: .normal)
         signInWithGoogleButton.imageView?.contentMode = .scaleAspectFit
+
+        signInWithFacebookButton.setImage(ThirdPartyIcon.facebook(for: traitCollection), for: .normal)
+        signInWithFacebookButton.imageView?.contentMode = .scaleAspectFit
     }
 
     private func makeThirdPartySignInButton(title: String, action: Selector) -> HoundButton {
@@ -208,7 +259,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         button.addTarget(self, action: action, for: .touchUpInside)
         return button
     }
-    
+
     @objc private func didTouchUpInsideSignInWithApple() {
         let appleIDProvider = ASAuthorizationAppleIDProvider()
         let request = appleIDProvider.createRequest()
@@ -222,7 +273,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
     
     private func signIn(method: SignInMethod, idToken: String) {
         PresentationManager.beginFetchingInformationIndicator()
-        
+
         let reloginCompletion: (AuthManager.AuthResult) -> Void = { relogin in
             switch relogin {
             case .success:
@@ -244,7 +295,10 @@ final class ServerLoginIntroductionVC: HoundViewController,
                 self.finishLogin()
             case .failure(type: .noUser):
                 UserRequest.create(
-                    additionalBody: [Constant.Key.idToken.rawValue: .string(idToken)],
+                    additionalBody: [
+                        Constant.Key.idToken.rawValue: .string(idToken),
+                        Constant.Key.signInMethod.rawValue: .string(method.rawValue),
+                    ],
                     errorAlert: .automaticallyAlertOnlyForFailure,
                     authBehavior: .ignore
                 ) { responseStatus, houndError in
@@ -262,6 +316,8 @@ final class ServerLoginIntroductionVC: HoundViewController,
                         AuthManager.loginWithApple(idToken: idToken, completion: reloginCompletion)
                     case .google:
                         AuthManager.loginWithGoogle(idToken: idToken, completion: reloginCompletion)
+                    case .facebook:
+                        AuthManager.loginWithFacebook(accessToken: idToken, completion: reloginCompletion)
                     }
                 }
             case .noInternet:
@@ -280,9 +336,11 @@ final class ServerLoginIntroductionVC: HoundViewController,
             AuthManager.loginWithApple(idToken: idToken, completion: loginCompletion)
         case .google:
             AuthManager.loginWithGoogle(idToken: idToken, completion: loginCompletion)
+        case .facebook:
+            AuthManager.loginWithFacebook(accessToken: idToken, completion: loginCompletion)
         }
     }
-    
+
     private func finishLogin() {
         // don't show the force resign in alert if fails
         let handler = RequestUtils.RequestAuthFailureCustomHandler(perform: { _, _ in
@@ -315,7 +373,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
     
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         introductionView.snp.makeConstraints { make in
             make.edges.equalTo(view.snp.edges)
         }
@@ -333,5 +391,95 @@ final class ServerLoginIntroductionVC: HoundViewController,
             make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
+        signInWithFacebookButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
+    }
+
+    @objc private func didTouchUpInsideSignInWithFacebook() {
+        facebookLoginManager.logOut()
+        facebookLoginManager.logIn(permissions: LocalConstant.facebookPermissions, from: self) { result, error in
+            if Self.isFacebookErrorDueToNoInternet(error: error) {
+                Constant.Error.APIGeneralRequest.noInternetConnection.error().alert()
+                return
+            }
+
+            if let error {
+                Constant.Error.SignInWithFacebookError.other.error().alert()
+                HoundLogger.general.error("ServerLoginIntroductionVC.didTouchUpInsideSignInWithFacebook: Failed to sign in with Facebook: \(error.localizedDescription)")
+                return
+            }
+
+            guard let result else {
+                Constant.Error.SignInWithFacebookError.other.error().alert()
+                return
+            }
+
+            guard result.isCancelled == false else {
+                return
+            }
+
+            AccessToken.current = result.token
+
+            guard let tokenString = result.token?.tokenString else {
+                Constant.Error.SignInWithFacebookError.tokenMissing.error().alert()
+                return
+            }
+
+            fetchFacebookProfile(accessToken: tokenString) { profile in
+                if let profile {
+                    applyFacebookProfile(profile: profile)
+                }
+                signIn(method: .facebook, idToken: tokenString)
+            }
+        }
+    }
+
+    private func fetchFacebookProfile(accessToken: String, completion: @escaping (FacebookProfileInfo?) -> Void) {
+        let request = GraphRequest(
+            graphPath: LocalConstant.facebookGraphPath,
+            parameters: [LocalConstant.facebookGraphFieldsKey: LocalConstant.facebookGraphFieldsValue],
+            tokenString: accessToken,
+            version: nil,
+            httpMethod: .get
+        )
+
+        request.start { _, result, error in
+            guard error == nil else {
+                DispatchQueue.main.async {
+                    completion(nil)
+                }
+                return
+            }
+
+            guard let dictionary = result as? [String: Any] else {
+                DispatchQueue.main.async {
+                    completion(nil)
+                }
+                return
+            }
+
+            let email = (dictionary["email"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let firstName = (dictionary["first_name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let lastName = (dictionary["last_name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+            let profile = FacebookProfileInfo(
+                email: email?.isEmpty == false ? email : nil,
+                firstName: firstName?.isEmpty == false ? firstName : nil,
+                lastName: lastName?.isEmpty == false ? lastName : nil
+            )
+
+            DispatchQueue.main.async {
+                completion(profile)
+            }
+        }
+    }
+
+    private func applyFacebookProfile(profile: FacebookProfileInfo) {
+        UserInformation.userEmail = profile.email ?? UserInformation.userEmail
+        UserInformation.userFirstName = profile.firstName ?? UserInformation.userFirstName
+        UserInformation.userLastName = profile.lastName ?? UserInformation.userLastName
+        UserInformation.persist()
     }
 }
