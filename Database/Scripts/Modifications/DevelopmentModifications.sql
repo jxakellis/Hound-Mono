@@ -491,3 +491,33 @@ ALTER TABLE dogTriggers
 ALTER TABLE dogs
   DROP INDEX d_IX_familyId,
   ADD KEY d_IX_familyId_dogIsDeleted_dogUUID (familyId, dogIsDeleted, dogUUID);
+ 
+ 
+ -- Improve chronological transaction reads for family subscription queries
+ALTER TABLE transactions
+  DROP INDEX t_IX_revocationReason_expiresDate_purchaseDate,
+  ADD INDEX t_IX_revocationReason_purchaseDate_expiresDate (revocationReason, purchaseDate DESC, expiresDate DESC);
+
+-- Align original transaction lookups with chronological ordering used during ownership resolution
+ALTER TABLE transactions
+  DROP INDEX t_IX_originalTransactionId_revocationReason_purchaseDate,
+  ADD INDEX t_IX_originalTransId_revocationReason_purchaseDate_expiresDate (originalTransactionId, revocationReason, purchaseDate DESC, expiresDate DESC);
+
+-- Remove redundant family head lookup index now covered by existing uniqueness constraint
+ALTER TABLE families
+  DROP INDEX f_IX_familyHeadUserId;
+
+-- Drop unused trigger auditing indexes that add write overhead without supporting live queries
+ALTER TABLE dogTriggers
+  DROP INDEX dt_IX_triggerCreatedBy,
+  DROP INDEX dt_IX_triggerLastModifiedBy;
+
+-- Replace rarely used reminder indexes with composite filter supporting active reminder scans
+ALTER TABLE dogReminders
+  DROP INDEX dr_IX_reminderIsDeleted_reminderCreated,
+  ADD INDEX dr_IX_reminderIsDeleted_reminderIsEnabled (reminderIsDeleted, reminderIsEnabled);
+
+-- Streamline subscription link lookups by narrowing the family scoping index
+ALTER TABLE transactionLinks
+  DROP INDEX tl_IX_familyId_userId_transactionId,
+  ADD INDEX tl_IX_familyId_transactionId (familyId, transactionId);

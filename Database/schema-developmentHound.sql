@@ -504,8 +504,8 @@ CREATE TABLE `dogReminders` (
   KEY `dr_IX_reminderActionTypeId` (`reminderActionTypeId`),
   KEY `dr_IX_dogUUID_reminderIsDeleted` (`dogUUID`,`reminderIsDeleted`),
   KEY `dr_IX_dogUUID_reminderLastModified_reminderCreated` (`dogUUID`,`reminderLastModified`,`reminderCreated`),
-  KEY `dr_IX_reminderIsDeleted_reminderCreated` (`reminderIsDeleted`,`reminderCreated`),
   KEY `dr_IX_reminderIsDeleted_reminderExecutionDate` (`reminderIsDeleted`,`reminderExecutionDate`),
+  KEY `dr_IX_reminderIsDeleted_reminderIsEnabled` (`reminderIsDeleted`,`reminderIsEnabled`),
   CONSTRAINT `dr_FK_dogUUID_dogs` FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `dr_FK_reminderActionTypeId_reminderActionType` FOREIGN KEY (`reminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dr_CHECK_weeklyZoned` CHECK (`weeklyZonedHour` >= 0 and `weeklyZonedHour` <= 23 and `weeklyZonedMinute` >= 0 and `weeklyZonedMinute` <= 59 and (`weeklyZonedSunday` = 1 or `weeklyZonedMonday` = 1 or `weeklyZonedTuesday` = 1 or `weeklyZonedWednesday` = 1 or `weeklyZonedThursday` = 1 or `weeklyZonedFriday` = 1 or `weeklyZonedSaturday` = 1)),
@@ -620,8 +620,6 @@ CREATE TABLE `dogTriggers` (
   PRIMARY KEY (`triggerId`),
   UNIQUE KEY `dt_UN_triggerUUID` (`triggerUUID`),
   KEY `dt_IX_resultReminderActionTypeId` (`resultReminderActionTypeId`),
-  KEY `dt_IX_triggerCreatedBy` (`triggerCreatedBy`),
-  KEY `dt_IX_triggerLastModifiedBy` (`triggerLastModifiedBy`),
   KEY `dt_IX_dogUUID_triggerLastModified_triggerCreated` (`dogUUID`,`triggerLastModified`,`triggerCreated`),
   KEY `dt_IX_dogUUID_triggerIsDeleted` (`dogUUID`,`triggerIsDeleted`),
   CONSTRAINT `dt_FK_dogUUID_dogs` FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
@@ -722,7 +720,6 @@ CREATE TABLE `families` (
   PRIMARY KEY (`familyId`),
   UNIQUE KEY `f_UN_familyCode` (`familyCode`),
   UNIQUE KEY `f_UN_familyHeadUserId` (`familyHeadUserId`),
-  KEY `f_IX_familyHeadUserId` (`familyHeadUserId`),
   CONSTRAINT `f_FK_familyHeadUserId_users` FOREIGN KEY (`familyHeadUserId`) REFERENCES `users` (`userId`),
   CONSTRAINT `f_CHECK_familyCode` CHECK (`familyCode` regexp '^[[:upper:][:digit:]]{8}' = 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -940,7 +937,7 @@ CREATE TABLE `previousRequests` (
   KEY `pr_IX_requestFamilyId` (`requestFamilyId`),
   KEY `pr_IX_requestMethod` (`requestMethod`),
   KEY `pr_IX_responseStatus` (`responseStatus`)
-) ENGINE=InnoDB AUTO_INCREMENT=1371515 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1371544 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1074,8 +1071,8 @@ CREATE TABLE `transactionLinks` (
   `userId` char(64) NOT NULL,
   `familyId` char(64) NOT NULL,
   PRIMARY KEY (`transactionId`),
-  KEY `tl_IX_familyId_userId_transactionId` (`familyId`,`userId`,`transactionId`),
   KEY `tl_IX_userId_familyId_transactionId` (`userId`,`familyId`,`transactionId`),
+  KEY `tl_IX_familyId_transactionId` (`familyId`,`transactionId`),
   CONSTRAINT `tl_FK_familyId_families` FOREIGN KEY (`familyId`) REFERENCES `families` (`familyId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `tl_FK_transactionId_transactions` FOREIGN KEY (`transactionId`) REFERENCES `transactions` (`transactionId`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `tl_FK_userId_families` FOREIGN KEY (`userId`) REFERENCES `families` (`familyHeadUserId`) ON DELETE CASCADE ON UPDATE CASCADE
@@ -1171,8 +1168,8 @@ CREATE TABLE `transactions` (
   `webOrderLineItemId` bigint(20) unsigned NOT NULL COMMENT 'The unique identifier of subscription purchase events across devices, including subscription renewals.',
   `appAccountToken` char(36) DEFAULT NULL,
   PRIMARY KEY (`transactionId`),
-  KEY `t_IX_originalTransactionId_revocationReason_purchaseDate` (`originalTransactionId`,`revocationReason`,`purchaseDate`),
-  KEY `t_IX_revocationReason_expiresDate_purchaseDate` (`revocationReason`,`expiresDate`,`purchaseDate`),
+  KEY `t_IX_revocationReason_purchaseDate_expiresDate` (`revocationReason`,`purchaseDate`,`expiresDate`),
+  KEY `t_IX_originalTransId_revocationReason_purchaseDate_expiresDate` (`originalTransactionId`,`revocationReason`,`purchaseDate`,`expiresDate`),
   CONSTRAINT `t_CHECK_quantity` CHECK (`quantity` is null or `quantity` >= 1),
   CONSTRAINT `t_CHECK_numberOfFamilyMembers` CHECK (`numberOfFamilyMembers` is null or `numberOfFamilyMembers` >= 1),
   CONSTRAINT `t_CHECK_autoRenewStatus` CHECK (`autoRenewStatus` in (0,1)),
@@ -1263,4 +1260,4 @@ CREATE TABLE `users` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-24 10:21:34
+-- Dump completed on 2025-09-24 10:41:38
