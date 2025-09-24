@@ -61,9 +61,6 @@ async function validateAndAttachTrigger(req: express.Request, res: express.Respo
       await attachAuthDogFromUUID({
         res,
         dogUUID: queriedTrigger.dogUUID,
-        sourceFunction: validateAndAttachTrigger,
-        permissionErrorMessage: 'Trigger has invalid permissions',
-        permissionErrorCode: ERROR_CODES.PERMISSION.NO.TRIGGER,
       });
 
       if (queriedTrigger.triggerIsDeleted === 1) {

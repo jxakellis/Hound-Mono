@@ -63,9 +63,6 @@ async function validateAndAttachLog(req: express.Request, res: express.Response,
       await attachAuthDogFromUUID({
         res,
         dogUUID: queriedLog.dogUUID,
-        sourceFunction: validateAndAttachLog,
-        permissionErrorMessage: 'Log has invalid permissions',
-        permissionErrorCode: ERROR_CODES.PERMISSION.NO.LOG,
       });
 
       if (queriedLog.logIsDeleted === 1) {

@@ -62,9 +62,6 @@ async function validateAndAttachReminder(req: express.Request, res: express.Resp
       await attachAuthDogFromUUID({
         res,
         dogUUID: queriedReminder.dogUUID,
-        sourceFunction: validateAndAttachReminder,
-        permissionErrorMessage: 'Reminder has invalid permissions',
-        permissionErrorCode: ERROR_CODES.PERMISSION.NO.REMINDER,
       });
 
       if (queriedReminder.reminderIsDeleted === 1) {

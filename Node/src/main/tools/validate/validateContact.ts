@@ -54,9 +54,6 @@ async function validateAndAttachContact(req: express.Request, res: express.Respo
       await attachAuthDogFromUUID({
         res,
         dogUUID: queriedContact.dogUUID,
-        sourceFunction: validateAndAttachContact,
-        permissionErrorMessage: 'Contact has invalid permissions',
-        permissionErrorCode: ERROR_CODES.PERMISSION.NO.DOG,
       });
 
       if (queriedContact.contactIsDeleted === 1) {
