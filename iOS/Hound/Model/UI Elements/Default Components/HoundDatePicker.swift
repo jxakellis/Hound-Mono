@@ -86,7 +86,7 @@ extension HoundDatePicker {
         static var hasScheduledPrewarm = false
         static var cachedPickers: [PrewarmConfiguration: [HoundDatePicker]] = [:]
         static var configurationsInFlight: Set<PrewarmConfiguration> = []
-        static let cacheTargetCountPerConfiguration = 4
+        static let cacheTargetCountPerConfiguration = 3
         static let prewarmBounds = CGRect(origin: .zero, size: CGSize(width: 320.0, height: 216.0))
         static let prewarmQueue = DispatchQueue(label: "com.hound.datepicker.prewarm", qos: .userInitiated)
         static let configurations: [PrewarmConfiguration] = [
@@ -110,67 +110,52 @@ extension HoundDatePicker {
     }
 
     private static func scheduleTopUps(for configurations: [PrewarmConfiguration]) {
-        if Thread.isMainThread {
+        DispatchQueue.main.async {
             configurations.forEach { scheduleTopUpIfNeeded(for: $0) }
-        }
-        else {
-            DispatchQueue.main.async {
-                scheduleTopUps(for: configurations)
-            }
         }
     }
 
     private static func scheduleTopUpIfNeeded(for configuration: PrewarmConfiguration) {
-        if Thread.isMainThread == false {
-            DispatchQueue.main.async {
-                scheduleTopUpIfNeeded(for: configuration)
+        DispatchQueue.main.async {
+            let cachedCount = PrewarmConstant.cachedPickers[configuration]?.count ?? 0
+            guard cachedCount < PrewarmConstant.cacheTargetCountPerConfiguration else { return }
+            guard PrewarmConstant.configurationsInFlight.contains(configuration) == false else { return }
+            PrewarmConstant.configurationsInFlight.insert(configuration)
+
+            PrewarmConstant.prewarmQueue.async {
+                topUpCache(for: configuration)
             }
-            return
-        }
-
-        let cachedCount = PrewarmConstant.cachedPickers[configuration]?.count ?? 0
-        guard cachedCount < PrewarmConstant.cacheTargetCountPerConfiguration else { return }
-        guard PrewarmConstant.configurationsInFlight.contains(configuration) == false else { return }
-        PrewarmConstant.configurationsInFlight.insert(configuration)
-
-        PrewarmConstant.prewarmQueue.async {
-            topUpCache(for: configuration)
         }
     }
 
     private static func topUpCache(for configuration: PrewarmConfiguration) {
         let executeTopUp = {
-            guard Thread.isMainThread else {
-                DispatchQueue.main.async {
-                    topUpCache(for: configuration)
+            DispatchQueue.main.async {
+                var cached = PrewarmConstant.cachedPickers[configuration] ?? []
+                let remainingCount = max(0, PrewarmConstant.cacheTargetCountPerConfiguration - cached.count)
+                guard remainingCount > 0 else {
+                    PrewarmConstant.cachedPickers[configuration] = cached
+                    PrewarmConstant.configurationsInFlight.remove(configuration)
+                    return
                 }
-                return
-            }
-
-            var cached = PrewarmConstant.cachedPickers[configuration] ?? []
-            let remainingCount = max(0, PrewarmConstant.cacheTargetCountPerConfiguration - cached.count)
-            guard remainingCount > 0 else {
+                
+                let containerView = UIView(frame: PrewarmConstant.prewarmBounds)
+                containerView.isHidden = true
+                
+                for _ in 0..<remainingCount {
+                    let picker = HoundDatePicker()
+                    configuration.apply(to: picker)
+                    picker.frame = PrewarmConstant.prewarmBounds
+                    containerView.addSubview(picker)
+                    picker.layoutIfNeeded()
+                    picker.removeFromSuperview()
+                    picker.isHidden = true
+                    cached.append(picker)
+                }
+                
                 PrewarmConstant.cachedPickers[configuration] = cached
                 PrewarmConstant.configurationsInFlight.remove(configuration)
-                return
             }
-
-            let containerView = UIView(frame: PrewarmConstant.prewarmBounds)
-            containerView.isHidden = true
-
-            for _ in 0..<remainingCount {
-                let picker = HoundDatePicker()
-                configuration.apply(to: picker)
-                picker.frame = PrewarmConstant.prewarmBounds
-                containerView.addSubview(picker)
-                picker.layoutIfNeeded()
-                picker.removeFromSuperview()
-                picker.isHidden = true
-                cached.append(picker)
-            }
-
-            PrewarmConstant.cachedPickers[configuration] = cached
-            PrewarmConstant.configurationsInFlight.remove(configuration)
         }
 
         executeTopUp()
