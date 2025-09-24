@@ -9,7 +9,7 @@ import { appRouter } from '../../routes/app/app.js';
 import { logServerError } from '../logging/logServerError.js';
 import { configureResLocals } from './configureResLocals.js';
 import { formatUnknownString } from '../format/formatObject.js';
-import { LENGTH } from '../config/constants.js';
+import { HTTP_STATUS, LENGTH } from '../config/constants.js';
 
 async function validateMethod(req: express.Request, res: express.Response, next: express.NextFunction): Promise<void> {
   const method = formatUnknownString(req.method, LENGTH.REQUEST.METHOD);
@@ -75,6 +75,7 @@ function configureApp(app: express.Application): void {
     '*',
     async (req: express.Request, res: express.Response) => (res.locals.hound.sendFailureResponse(
       new HoundError('Path not found', app.use, ERROR_CODES.VALUE.INVALID),
+      HTTP_STATUS.NOT_FOUND,
     )),
   );
 

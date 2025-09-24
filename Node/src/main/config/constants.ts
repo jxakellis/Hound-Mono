@@ -14,7 +14,7 @@ const HTTP_STATUS = {
   SUCCESS: 200,
   CLIENT_ERROR: 400,
   UNAUTHORIZED: 401,
-  // NO_CONTENT: 204,
+  NOT_FOUND: 404,
 };
 
 const LIMIT = {
