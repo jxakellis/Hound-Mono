@@ -66,7 +66,7 @@ extension OfflineModeManager {
             return
         }
         
-        HoundLogger.general.warning(
+        HoundLogger.DataStore.Offline.deletedObjects.warning(
             "Encountered an unknown OfflineModeDeletedObject type: \(type(of: firstDeletedObject)) with properties: \(firstDeletedObject). This object will not be synced with the Hound server"
         )
         offlineModeDeletedObjects.removeFirst()

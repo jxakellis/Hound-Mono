@@ -19,7 +19,7 @@ final class InAppPurchaseManager: HoundManagerProtocol {
     /// Initialized InternalInAppPurchaseManager.shared. This creates the InternalInAppPurchaseManager() object, and this in turn sets that object as a observer for the PaymentQueue and as a observer for the price increase consent
     func initialize() {
         guard didInitialize == false else {
-            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            HoundLogger.Features.purchases.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
             return
         }
 
@@ -225,7 +225,7 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
 
     /// Observe if there was an error when retrieving the products
     func request(_: SKRequest, didFailWithError error: Error) {
-        HoundLogger.general.error("InAppPurchaseManager.request: Error retrieving in-app purchase products: \(error.localizedDescription)")
+        HoundLogger.Features.purchases.error("InAppPurchaseManager.request: Error retrieving in-app purchase products: \(error.localizedDescription)")
         // return to completion handler then reset for next products request
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
@@ -396,11 +396,11 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                     let keychain = KeychainSwift()
                     if SubscriptionGroup20965379Product(rawValue: transaction.payment.productIdentifier) != nil {
                         if keychain.set(true, forKey: Constant.Key.userPurchasedProductFromSubscriptionGroup20965379.rawValue) == false {
-                            HoundLogger.general.error("InAppPurchaseManager.paymentQueue: Failed to set userPurchasedProductFromSubscriptionGroup20965379 in keychain: \(keychain.lastResultCode)")
+                            HoundLogger.Features.purchases.error("InAppPurchaseManager.paymentQueue: Failed to set userPurchasedProductFromSubscriptionGroup20965379 in keychain: \(keychain.lastResultCode)")
                         }
                     }
                     if keychain.set(true, forKey: Constant.Key.userPurchasedProduct.rawValue) == false {
-                        HoundLogger.general.error("InAppPurchaseManager.paymentQueue: Failed to set userPurchasedProduct in keychain: \(keychain.lastResultCode)")
+                        HoundLogger.Features.purchases.error("InAppPurchaseManager.paymentQueue: Failed to set userPurchasedProduct in keychain: \(keychain.lastResultCode)")
                     }
 
                     TransactionsRequest.create(errorAlert: .automaticallyAlertForAll) { [weak self] responseStatus, error in
@@ -516,12 +516,12 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
             }
         }
         else if keychain.lastResultCode == errSecItemNotFound {
-            HoundLogger.general.error("InAppPurchaseManager.restorePurchases: No userPurchasedProduct found in keychain")
+            HoundLogger.Features.purchases.error("InAppPurchaseManager.restorePurchases: No userPurchasedProduct found in keychain")
             completionHandler(true)
             return
         }
         else {
-            HoundLogger.general.error("InAppPurchaseManager.restorePurchases: Failed to get userPurchasedProduct from keychain: \(keychain.lastResultCode)")
+            HoundLogger.Features.purchases.error("InAppPurchaseManager.restorePurchases: Failed to get userPurchasedProduct from keychain: \(keychain.lastResultCode)")
             completionHandler(true)
             return
         }

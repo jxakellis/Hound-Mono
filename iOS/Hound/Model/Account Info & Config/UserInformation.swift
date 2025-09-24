@@ -21,41 +21,41 @@ final class UserInformation: UserDefaultPersistable {
             UserDefaults.standard.set(userId, forKey: Constant.Key.userId.rawValue)
         }
         else {
-            HoundLogger.general.error("UserInformation.persist: userId is nil, cannot persist to UserDefaults")
+            HoundLogger.DataStore.Account.user.error("UserInformation.persist: userId is nil, cannot persist to UserDefaults")
         }
 
         if let userAppAccountToken = UserInformation.userAppAccountToken {
             UserDefaults.standard.set(userAppAccountToken, forKey: Constant.Key.userAppAccountToken.rawValue)
         }
         else {
-            HoundLogger.general.error("UserInformation.persist: userAppAccountToken is nil, cannot persist to UserDefaults")
+            HoundLogger.DataStore.Account.user.error("UserInformation.persist: userAppAccountToken is nil, cannot persist to UserDefaults")
         }
 
         if let email = UserInformation.userEmail {
             if keychain.set(email, forKey: Constant.Key.userEmail.rawValue) == false {
-                HoundLogger.general.error("UserInformation.persist: Failed to set userEmail in keychain")
+                HoundLogger.DataStore.Account.user.error("UserInformation.persist: Failed to set userEmail in keychain")
             }
         }
         else {
-            HoundLogger.general.error("UserInformation.persist: userEmail is nil, cannot persist to keychain")
+            HoundLogger.DataStore.Account.user.error("UserInformation.persist: userEmail is nil, cannot persist to keychain")
         }
 
         if let firstName = UserInformation.userFirstName {
             if keychain.set(firstName.clamped(toLength: Constant.Length.User.firstName), forKey: Constant.Key.userFirstName.rawValue) == false {
-                HoundLogger.general.error("UserInformation.persist: Failed to set userFirstName in keychain")
+                HoundLogger.DataStore.Account.user.error("UserInformation.persist: Failed to set userFirstName in keychain")
             }
         }
         else {
-            HoundLogger.general.error("UserInformation.persist: userFirstName is nil, cannot persist to keychain")
+            HoundLogger.DataStore.Account.user.error("UserInformation.persist: userFirstName is nil, cannot persist to keychain")
         }
 
         if let lastName = UserInformation.userLastName {
             if keychain.set(lastName.clamped(toLength: Constant.Length.User.lastName), forKey: Constant.Key.userLastName.rawValue) == false {
-                HoundLogger.general.error("UserInformation.persist: Failed to set userLastName in keychain")
+                HoundLogger.DataStore.Account.user.error("UserInformation.persist: Failed to set userLastName in keychain")
             }
         }
         else {
-            HoundLogger.general.error("UserInformation.persist: userLastName is nil, cannot persist to keychain")
+            HoundLogger.DataStore.Account.user.error("UserInformation.persist: userLastName is nil, cannot persist to keychain")
         }
     }
     
@@ -67,10 +67,10 @@ final class UserInformation: UserDefaultPersistable {
             UserInformation.userId = userId
         }
         else if userIdValue != nil {
-            HoundLogger.general.error("UserInformation.retrieve: Failed to decode userId from UserDefaults")
+            HoundLogger.DataStore.Account.user.error("UserInformation.retrieve: Failed to decode userId from UserDefaults")
         }
         else {
-            HoundLogger.general.error("UserInformation.retrieve: No data found for userId in UserDefaults")
+            HoundLogger.DataStore.Account.user.error("UserInformation.retrieve: No data found for userId in UserDefaults")
         }
 
         let accountTokenValue = UserDefaults.standard.value(forKey: Constant.Key.userAppAccountToken.rawValue)
@@ -78,45 +78,45 @@ final class UserInformation: UserDefaultPersistable {
             UserInformation.userAppAccountToken = token
         }
         else if accountTokenValue != nil {
-            HoundLogger.general.error("UserInformation.retrieve: Failed to decode userAppAccountToken from UserDefaults")
+            HoundLogger.DataStore.Account.user.error("UserInformation.retrieve: Failed to decode userAppAccountToken from UserDefaults")
         }
         else {
-            HoundLogger.general.error("UserInformation.retrieve: No data found for userAppAccountToken in UserDefaults")
+            HoundLogger.DataStore.Account.user.error("UserInformation.retrieve: No data found for userAppAccountToken in UserDefaults")
         }
 
         if let email = keychain.get(Constant.Key.userEmail.rawValue) {
             UserInformation.userEmail = email
         }
         else if keychain.lastResultCode == errSecItemNotFound {
-            HoundLogger.general.error("UserInformation.retrieve: No userEmail found in keychain")
+            HoundLogger.DataStore.Account.user.error("UserInformation.retrieve: No userEmail found in keychain")
         }
         else {
-            HoundLogger.general.error("UserInformation.retrieve: Failed to get userEmail from keychain: \(keychain.lastResultCode)")
+            HoundLogger.DataStore.Account.user.error("UserInformation.retrieve: Failed to get userEmail from keychain: \(keychain.lastResultCode)")
         }
 
         if let firstName = keychain.get(Constant.Key.userFirstName.rawValue) {
             UserInformation.userFirstName = firstName.clamped(toLength: Constant.Length.User.firstName)
         }
         else if keychain.lastResultCode == errSecItemNotFound {
-            HoundLogger.general.error("UserInformation.retrieve: No userFirstName found in keychain")
+            HoundLogger.DataStore.Account.user.error("UserInformation.retrieve: No userFirstName found in keychain")
         }
         else {
-            HoundLogger.general.error("UserInformation.retrieve: Failed to get userFirstName from keychain: \(keychain.lastResultCode)")
+            HoundLogger.DataStore.Account.user.error("UserInformation.retrieve: Failed to get userFirstName from keychain: \(keychain.lastResultCode)")
         }
 
         if let lastName = keychain.get(Constant.Key.userLastName.rawValue) {
             UserInformation.userLastName = lastName.clamped(toLength: Constant.Length.User.lastName)
         }
         else if keychain.lastResultCode == errSecItemNotFound {
-            HoundLogger.general.error("UserInformation.retrieve: No userLastName found in keychain")
+            HoundLogger.DataStore.Account.user.error("UserInformation.retrieve: No userLastName found in keychain")
         }
         else {
-            HoundLogger.general.error("UserInformation.retrieve: Failed to get userLastName from keychain: \(keychain.lastResultCode)")
+            HoundLogger.DataStore.Account.user.error("UserInformation.retrieve: Failed to get userLastName from keychain: \(keychain.lastResultCode)")
         }
     }
     
     static func reset() {
-        HoundLogger.general.debug("UserInformation.reset: Resetting")
+        HoundLogger.DataStore.Account.user.debug("UserInformation.reset: Resetting")
         UserInformation.userId = nil
         UserInformation.userAppAccountToken = nil
         

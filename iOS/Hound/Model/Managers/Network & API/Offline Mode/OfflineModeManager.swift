@@ -52,7 +52,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
 
     func initialize() {
         guard didInitialize == false else {
-            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            HoundLogger.DataStore.Offline.manager.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
             return
         }
 
@@ -84,11 +84,11 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 try DiskStorageManager.shared.persist(.offlineModeManager, data: dataShared)
             }
             catch {
-                HoundLogger.general.error("OfflineModeManager.persist: Failed to persist shared to disk: \(error)")
+                HoundLogger.DataStore.Offline.manager.error("OfflineModeManager.persist: Failed to persist shared to disk: \(error)")
             }
         }
         catch {
-            HoundLogger.general.error("OfflineModeManager.persist: Failed to persist shared with NSKeyedArchiver: \(error)")
+            HoundLogger.DataStore.Offline.manager.error("OfflineModeManager.persist: Failed to persist shared with NSKeyedArchiver: \(error)")
         }
     }
 
@@ -107,10 +107,10 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     return decoded
                 }
 
-                HoundLogger.general.error("OfflineModeManager.retrieve: Failed to unarchive shared")
+                HoundLogger.DataStore.Offline.manager.error("OfflineModeManager.retrieve: Failed to unarchive shared")
             }
             catch {
-                HoundLogger.general.error("OfflineModeManager.retrieve: Failed to unarchive shared: \(error)")
+                HoundLogger.DataStore.Offline.manager.error("OfflineModeManager.retrieve: Failed to unarchive shared: \(error)")
             }
 
             return nil
@@ -126,7 +126,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             }
         }
         catch let storageError as DiskStorageManager.StorageError {
-            HoundLogger.general.error(storageError.logMessage(prefix: "OfflineModeManager.retrieve"))
+            HoundLogger.DataStore.Offline.manager.error(storageError.logMessage(prefix: "OfflineModeManager.retrieve"))
             switch storageError {
             case .dataNotFound:
                 break
@@ -135,13 +135,13 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             }
         }
         catch {
-            HoundLogger.general.error("OfflineModeManager.retrieve: Failed to retrieve shared from disk: \(error)")
+            HoundLogger.DataStore.Offline.manager.error("OfflineModeManager.retrieve: Failed to retrieve shared from disk: \(error)")
             OfflineModeManager.reset()
         }
     }
 
     static func reset() {
-        HoundLogger.general.debug("OfflineModeManager.reset: Resetting")
+        HoundLogger.DataStore.Offline.manager.debug("OfflineModeManager.reset: Resetting")
         OfflineModeManager.shared = OfflineModeManager()
         // Before 4.3.0, stored these properties in UserDefaults
         UserDefaults.standard.removeObject(forKey: "offlineModeManager")
@@ -155,11 +155,11 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             case .dataNotFound:
                 break
             default:
-                HoundLogger.general.error(storageError.logMessage(prefix: "OfflineModeManager.reset"))
+                HoundLogger.DataStore.Offline.manager.error(storageError.logMessage(prefix: "OfflineModeManager.reset"))
             }
         }
         catch {
-            HoundLogger.general.error("OfflineModeManager.reset: Failed to remove shared from disk: \(error)")
+            HoundLogger.DataStore.Offline.manager.error("OfflineModeManager.reset: Failed to remove shared from disk: \(error)")
         }
     }
 

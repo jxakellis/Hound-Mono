@@ -134,7 +134,7 @@ final class HoundDropDownManager<T: HoundDropDownType> {
 
     @objc private func didTapLabel(sender: UITapGestureRecognizer) {
         guard let name = sender.name, let identifier = Identifier(rawValue: name) else {
-            HoundLogger.general.warning("HoundDropDownManager.tappedDropDownLabel: No drop down found for identifier \(String(describing: sender.name))")
+            HoundLogger.UI.components.warning("HoundDropDownManager.tappedDropDownLabel: No drop down found for identifier \(String(describing: sender.name))")
             return
         }
 

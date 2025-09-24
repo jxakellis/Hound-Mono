@@ -130,41 +130,41 @@ enum AuthManager: UserDefaultPersistable {
             UserDefaults.standard.set(method, forKey: Constant.Key.signInMethod.rawValue)
         }
         else {
-            HoundLogger.general.error("AuthManager.persist: signInMethod is nil, cannot persist to UserDefaults")
+            HoundLogger.Features.authentication.error("AuthManager.persist: signInMethod is nil, cannot persist to UserDefaults")
         }
         
         if let idToken {
             if keychain.set(idToken, forKey: Constant.Key.idToken.rawValue) == false {
-                HoundLogger.general.error("AuthManager.persist: Failed to set idToken in keychain")
+                HoundLogger.Features.authentication.error("AuthManager.persist: Failed to set idToken in keychain")
             }
         }
         else {
-            HoundLogger.general.error("AuthManager.persist: idToken is nil, cannot persist to keychain")
+            HoundLogger.Features.authentication.error("AuthManager.persist: idToken is nil, cannot persist to keychain")
         }
         
         if let accessToken {
             if keychain.set(accessToken, forKey: Constant.Key.accessToken.rawValue) == false {
-                HoundLogger.general.error("AuthManager.persist: Failed to set accessToken in keychain")
+                HoundLogger.Features.authentication.error("AuthManager.persist: Failed to set accessToken in keychain")
             }
         }
         else {
-            HoundLogger.general.error("AuthManager.persist: accessToken is nil, cannot persist to keychain")
+            HoundLogger.Features.authentication.error("AuthManager.persist: accessToken is nil, cannot persist to keychain")
         }
         
         if let refreshToken {
             if keychain.set(refreshToken, forKey: Constant.Key.refreshToken.rawValue) == false {
-                HoundLogger.general.error("AuthManager.persist: Failed to set refreshToken in keychain")
+                HoundLogger.Features.authentication.error("AuthManager.persist: Failed to set refreshToken in keychain")
             }
         }
         else {
-            HoundLogger.general.error("AuthManager.persist: refreshToken is nil, cannot persist to keychain")
+            HoundLogger.Features.authentication.error("AuthManager.persist: refreshToken is nil, cannot persist to keychain")
         }
         
         if let accessTokenExpiration {
             UserDefaults.standard.set(accessTokenExpiration.timeIntervalSince1970, forKey: Constant.Key.accessTokenExpiration.rawValue)
         }
         else {
-            HoundLogger.general.error("AuthManager.persist: accessTokenExpiration is nil, cannot persist to UserDefaults")
+            HoundLogger.Features.authentication.error("AuthManager.persist: accessTokenExpiration is nil, cannot persist to UserDefaults")
         }
     }
     
@@ -174,41 +174,41 @@ enum AuthManager: UserDefaultPersistable {
                 signInMethod = method
             }
             else {
-                HoundLogger.general.error("AuthManager.retrieve: Invalid signInMethod raw value \(methodString)")
+                HoundLogger.Features.authentication.error("AuthManager.retrieve: Invalid signInMethod raw value \(methodString)")
             }
         }
         else {
-            HoundLogger.general.error("AuthManager.retrieve: No data found for signInMethod in UserDefaults")
+            HoundLogger.Features.authentication.error("AuthManager.retrieve: No data found for signInMethod in UserDefaults")
         }
         
         if let token = keychain.get(Constant.Key.idToken.rawValue) {
             idToken = token
         }
         else if keychain.lastResultCode == errSecItemNotFound {
-            HoundLogger.general.error("AuthManager.retrieve: No idToken found in keychain")
+            HoundLogger.Features.authentication.error("AuthManager.retrieve: No idToken found in keychain")
         }
         else {
-            HoundLogger.general.error("AuthManager.retrieve: Failed to get idToken from keychain: \(keychain.lastResultCode)")
+            HoundLogger.Features.authentication.error("AuthManager.retrieve: Failed to get idToken from keychain: \(keychain.lastResultCode)")
         }
         
         if let token = keychain.get(Constant.Key.accessToken.rawValue) {
             accessToken = token
         }
         else if keychain.lastResultCode == errSecItemNotFound {
-            HoundLogger.general.error("AuthManager.retrieve: No accessToken found in keychain")
+            HoundLogger.Features.authentication.error("AuthManager.retrieve: No accessToken found in keychain")
         }
         else {
-            HoundLogger.general.error("AuthManager.retrieve: Failed to get accessToken from keychain: \(keychain.lastResultCode)")
+            HoundLogger.Features.authentication.error("AuthManager.retrieve: Failed to get accessToken from keychain: \(keychain.lastResultCode)")
         }
         
         if let token = keychain.get(Constant.Key.refreshToken.rawValue) {
             refreshToken = token
         }
         else if keychain.lastResultCode == errSecItemNotFound {
-            HoundLogger.general.error("AuthManager.retrieve: No refreshToken found in keychain")
+            HoundLogger.Features.authentication.error("AuthManager.retrieve: No refreshToken found in keychain")
         }
         else {
-            HoundLogger.general.error("AuthManager.retrieve: Failed to get refreshToken from keychain: \(keychain.lastResultCode)")
+            HoundLogger.Features.authentication.error("AuthManager.retrieve: Failed to get refreshToken from keychain: \(keychain.lastResultCode)")
         }
         
         if let expIntervalAny = UserDefaults.standard.object(forKey: Constant.Key.accessTokenExpiration.rawValue) {
@@ -216,16 +216,16 @@ enum AuthManager: UserDefaultPersistable {
                 accessTokenExpiration = Date(timeIntervalSince1970: expInterval)
             }
             else {
-                HoundLogger.general.error("AuthManager.retrieve: Failed to decode accessTokenExpiration as TimeInterval")
+                HoundLogger.Features.authentication.error("AuthManager.retrieve: Failed to decode accessTokenExpiration as TimeInterval")
             }
         }
         else {
-            HoundLogger.general.error("AuthManager.retrieve: No data found for accessTokenExpiration in UserDefaults")
+            HoundLogger.Features.authentication.error("AuthManager.retrieve: No data found for accessTokenExpiration in UserDefaults")
         }
     }
     
     static func reset() {
-        HoundLogger.general.debug("AuthManager.reset: Resetting")
+        HoundLogger.Features.authentication.debug("AuthManager.reset: Resetting")
         signInMethod = nil
         idToken = nil
         accessToken = nil

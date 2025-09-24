@@ -136,7 +136,7 @@ extension UIView {
     func checkForOversizedFrame() {
         let maxReasonableSize: CGFloat = 5000
         if bounds.width > maxReasonableSize || bounds.height > maxReasonableSize {
-            HoundLogger.general.error(
+            HoundLogger.UI.utilities.error(
                 """
                 WARNING: Oversized frame detected.
                 Frame: \(bounds.width) x \(bounds.height)

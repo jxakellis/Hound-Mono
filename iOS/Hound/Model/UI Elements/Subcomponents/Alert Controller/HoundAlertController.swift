@@ -115,7 +115,7 @@ class HoundAlertController: HoundViewController {
         switch action.style {
         case .cancel:
             if cancelAction != nil {
-                HoundLogger.general.warning("HoundAlertController.addAction: multiple cancel actions provided. Using the most recent")
+                HoundLogger.UI.components.warning("HoundAlertController.addAction: multiple cancel actions provided. Using the most recent")
             }
             cancelAction = action
         default:

@@ -44,11 +44,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.interfaceStyle = style
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: Failed to decode interfaceStyle from UserDefaults")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: Failed to decode interfaceStyle from UserDefaults")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for interfaceStyle in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for interfaceStyle in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationMeasurementSystem.rawValue) {
@@ -56,11 +56,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.measurementSystem = system
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: Failed to decode measurementSystem from UserDefaults")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: Failed to decode measurementSystem from UserDefaults")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for measurementSystem in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for measurementSystem in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationIsHapticsEnabled.rawValue) {
@@ -68,11 +68,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.isHapticsEnabled = boolVal
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: isHapticsEnabled exists but is not a Bool")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: isHapticsEnabled exists but is not a Bool")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for isHapticsEnabled in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for isHapticsEnabled in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationUsesDeviceTimeZone.rawValue) {
@@ -80,11 +80,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.usesDeviceTimeZone = boolVal
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: usesDeviceTimeZone exists but is not a Bool")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: usesDeviceTimeZone exists but is not a Bool")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for usesDeviceTimeZone in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for usesDeviceTimeZone in UserDefaults")
         }
 
         UserConfiguration.userTimeZone = {
@@ -92,10 +92,10 @@ final class UserConfiguration: UserDefaultPersistable {
                 if let str = any as? String, let tz = TimeZone(identifier: str) {
                     return tz
                 }
-                HoundLogger.general.error("UserConfiguration.retrieve: Failed to decode userTimeZone from UserDefaults")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: Failed to decode userTimeZone from UserDefaults")
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: No data found for userTimeZone in UserDefaults")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for userTimeZone in UserDefaults")
             }
             return nil
         }() ?? UserConfiguration.userTimeZone
@@ -105,11 +105,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.is24HourTime = boolVal
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: is24HourTime exists but is not a Bool")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: is24HourTime exists but is not a Bool")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for is24HourTime in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for is24HourTime in UserDefaults")
         }
         
         if let tokenAny = UserDefaults.standard.object(forKey: Constant.Key.userNotificationToken.rawValue) {
@@ -117,11 +117,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.userNotificationToken = token
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: Failed to decode userNotificationToken from UserDefaults")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: Failed to decode userNotificationToken from UserDefaults")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for userNotificationToken in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for userNotificationToken in UserDefaults")
         }
 
         if let snoozeAny = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationSnoozeLength.rawValue) {
@@ -129,11 +129,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.snoozeLength = dbl
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: snoozeLength exists but is not a Double")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: snoozeLength exists but is not a Double")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for snoozeLength in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for snoozeLength in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationIsNotificationEnabled.rawValue) {
@@ -141,11 +141,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.isNotificationEnabled = boolVal
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: isNotificationEnabled exists but is not a Bool")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: isNotificationEnabled exists but is not a Bool")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for isNotificationEnabled in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for isNotificationEnabled in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationIsLoudNotificationEnabled.rawValue) {
@@ -153,11 +153,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.isLoudNotificationEnabled = boolVal
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: isLoudNotificationEnabled exists but is not a Bool")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: isLoudNotificationEnabled exists but is not a Bool")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for isLoudNotificationEnabled in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for isLoudNotificationEnabled in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationIsLogNotificationEnabled.rawValue) {
@@ -165,11 +165,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.isLogNotificationEnabled = boolVal
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: isLogNotificationEnabled exists but is not a Bool")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: isLogNotificationEnabled exists but is not a Bool")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for isLogNotificationEnabled in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for isLogNotificationEnabled in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationIsReminderNotificationEnabled.rawValue) {
@@ -177,11 +177,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.isReminderNotificationEnabled = boolVal
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: isReminderNotificationEnabled exists but is not a Bool")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: isReminderNotificationEnabled exists but is not a Bool")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for isReminderNotificationEnabled in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for isReminderNotificationEnabled in UserDefaults")
         }
 
         if let soundAny = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationNotificationSound.rawValue) {
@@ -189,11 +189,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.notificationSound = sound
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: Failed to decode notificationSound from UserDefaults")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: Failed to decode notificationSound from UserDefaults")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for notificationSound in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for notificationSound in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationIsSilentModeEnabled.rawValue) {
@@ -201,11 +201,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.isSilentModeEnabled = boolVal
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: isSilentModeEnabled exists but is not a Bool")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: isSilentModeEnabled exists but is not a Bool")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for isSilentModeEnabled in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for isSilentModeEnabled in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationSilentModeStartHour.rawValue) {
@@ -213,11 +213,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.silentModeStartHour = intVal
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: silentModeStartHour exists but is not an Int")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: silentModeStartHour exists but is not an Int")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for silentModeStartHour in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for silentModeStartHour in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationSilentModeEndHour.rawValue) {
@@ -225,11 +225,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.silentModeEndHour = intVal
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: silentModeEndHour exists but is not an Int")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: silentModeEndHour exists but is not an Int")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for silentModeEndHour in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for silentModeEndHour in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationSilentModeStartMinute.rawValue) {
@@ -237,11 +237,11 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.silentModeStartMinute = intVal
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: silentModeStartMinute exists but is not an Int")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: silentModeStartMinute exists but is not an Int")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for silentModeStartMinute in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for silentModeStartMinute in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.userConfigurationSilentModeEndMinute.rawValue) {
@@ -249,16 +249,16 @@ final class UserConfiguration: UserDefaultPersistable {
                 UserConfiguration.silentModeEndMinute = intVal
             }
             else {
-                HoundLogger.general.error("UserConfiguration.retrieve: silentModeEndMinute exists but is not an Int")
+                HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: silentModeEndMinute exists but is not an Int")
             }
         }
         else {
-            HoundLogger.general.error("UserConfiguration.retrieve: No data found for silentModeEndMinute in UserDefaults")
+            HoundLogger.DataStore.Configuration.user.error("UserConfiguration.retrieve: No data found for silentModeEndMinute in UserDefaults")
         }
     }
 
     static func reset() {
-        HoundLogger.general.debug("UserConfiguration.reset: Resetting")
+        HoundLogger.DataStore.Configuration.user.debug("UserConfiguration.reset: Resetting")
         UserConfiguration.interfaceStyle = defaultInterfaceStyle
         UserConfiguration.measurementSystem = defaultMeasurementSystem
         UserConfiguration.isHapticsEnabled = defaultIsHapticsEnabled

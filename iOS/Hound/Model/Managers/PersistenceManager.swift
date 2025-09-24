@@ -26,11 +26,11 @@ enum PersistenceManager {
             AppVersion.previousAppVersion = nil
         }
         
-        HoundLogger.general.debug("App Version: \(AppVersion.current.rawValue), Previous App Version: \(AppVersion.previousAppVersion?.rawValue ?? "nil")")
+        HoundLogger.DataStore.persistence.debug("App Version: \(AppVersion.current.rawValue), Previous App Version: \(AppVersion.previousAppVersion?.rawValue ?? "nil")")
 
         // If the previousAppVersion is less than the oldestCompatibleAppVersionWithAPI, the user's data is no longer compatible and therefore should be redownloaded.
         if !AppVersion.isCompatible(for: .data, with: AppVersion.previousAppVersion) {
-            HoundLogger.general.debug("App Version \(AppVersion.previousAppVersion?.rawValue ?? "nil") is no longer compatible with this version of Hound's data (\(AppVersion.current.rawValue)). Clearing storage to re-download data")
+            HoundLogger.DataStore.persistence.debug("App Version \(AppVersion.previousAppVersion?.rawValue ?? "nil") is no longer compatible with this version of Hound's data (\(AppVersion.current.rawValue)). Clearing storage to re-download data")
             if (AppVersion.previousAppVersion ?? .v4_1_0) < AppVersion.v4_2_0 {
                 // account based changes in 4.2.0
                 clearStorageToReloginToAccount()

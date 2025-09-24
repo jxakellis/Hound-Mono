@@ -32,10 +32,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         
         // MARK: Log Launch
 
-        HoundLogger.general.debug("\n-----Device Info-----\n Model: \(UIDevice.current.model) \n Name: \(UIDevice.current.name) \n System Name: \(UIDevice.current.systemName) \n System Version: \(UIDevice.current.systemVersion)")
+        HoundLogger.App.configuration.debug("\n-----Device Info-----\n Model: \(UIDevice.current.model) \n Name: \(UIDevice.current.name) \n System Name: \(UIDevice.current.systemName) \n System Version: \(UIDevice.current.systemVersion)")
         
         // MARK: Log Development Constants
-        HoundLogger.general.debug(
+        HoundLogger.App.configuration.debug(
             "\n-----Development Constants-----" +
                 "\n isProductionEnvironment: \(Constant.Development.isProductionEnvironment)" +
                 "\n isProductionServer: \(Constant.Development.isProductionServer)" +
@@ -97,7 +97,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     }
     
     func application(_: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
-        HoundLogger.general.error("didFailToRegisterForRemoteNotificationsWithError: Failed to register for remote notifications with error: \(error.localizedDescription)")
+        HoundLogger.Features.Notifications.permissions.error("didFailToRegisterForRemoteNotificationsWithError: Failed to register for remote notifications with error: \(error.localizedDescription)")
     }
     
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
@@ -249,14 +249,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     private func handleLiveActivityDeepLink(stopActivity: Bool) {
         if stopActivity {
             guard let mainTabBarController = MainTabBarController.mainTabBarController else {
-                HoundLogger.general.error("AppDelegate.handleLiveActivityDeepLink: main tab bar controller unavailable for stop action")
+                HoundLogger.UI.logs.error("AppDelegate.handleLiveActivityDeepLink: main tab bar controller unavailable for stop action")
                 return
             }
 
             mainTabBarController.prepareForLiveActivityStopDeepLink()
 
             guard let data = LiveActivityManager.shared.stop() else {
-                HoundLogger.general.error("AppDelegate.handleLiveActivityDeepLink: no active live activity to stop")
+                HoundLogger.UI.logs.error("AppDelegate.handleLiveActivityDeepLink: no active live activity to stop")
                 mainTabBarController.cancelPreparedLiveActivityStopDeepLink()
                 return
             }
@@ -270,12 +270,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         }
 
         guard let session = LiveActivityManager.shared.session else {
-            HoundLogger.general.error("AppDelegate.handleLiveActivityDeepLink: no active live activity session to open")
+            HoundLogger.UI.logs.error("AppDelegate.handleLiveActivityDeepLink: no active live activity session to open")
             return
         }
 
         guard let mainTabBarController = MainTabBarController.mainTabBarController else {
-            HoundLogger.general.error("AppDelegate.handleLiveActivityDeepLink: main tab bar controller unavailable for open action")
+            HoundLogger.UI.logs.error("AppDelegate.handleLiveActivityDeepLink: main tab bar controller unavailable for open action")
             return
         }
 

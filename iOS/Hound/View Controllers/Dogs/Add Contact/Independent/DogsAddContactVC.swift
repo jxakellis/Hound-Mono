@@ -113,7 +113,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         guard let contact = managerView.constructContact() else { return }
 
         if shouldPersistChangesToServer, dogUUID == nil {
-            HoundLogger.general.error("DogsAddContactVC.didTouchUpInsideSaveContact: dogUUID must be set when persisting changes to server")
+            HoundLogger.UI.controllers.error("DogsAddContactVC.didTouchUpInsideSaveContact: dogUUID must be set when persisting changes to server")
         }
 
         guard shouldPersistChangesToServer, let dogUUID else {
@@ -168,7 +168,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         guard let contactToUpdate else { return }
         
         if shouldPersistChangesToServer, dogUUID == nil {
-            HoundLogger.general.error("DogsAddContactVC.didTouchUpInsideRemoveContact: dogUUID must be set when persisting changes to server")
+            HoundLogger.UI.controllers.error("DogsAddContactVC.didTouchUpInsideRemoveContact: dogUUID must be set when persisting changes to server")
         }
 
         guard shouldPersistChangesToServer, let dogUUID else {

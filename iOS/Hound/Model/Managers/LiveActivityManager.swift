@@ -128,7 +128,7 @@ final class LiveActivityManager: HoundManagerProtocol {
     
     func initialize() {
         guard didInitialize == false else {
-            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            HoundLogger.Features.liveActivities.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
             return
         }
 
@@ -287,7 +287,7 @@ final class LiveActivityManager: HoundManagerProtocol {
                logAttributeOptionSelections: [Int: Int],
                logNote: String?) {
         guard current == nil else {
-            HoundLogger.general.error("LiveActivityManager.start: activity already active")
+            HoundLogger.Features.liveActivities.error("LiveActivityManager.start: activity already active")
             return
         }
         let start = dependencies.dateProvider.now()
@@ -311,33 +311,33 @@ final class LiveActivityManager: HoundManagerProtocol {
                 )
 
                 do {
-                    HoundLogger.general.debug("LiveActivityManager.start: requesting activity")
+                    HoundLogger.Features.liveActivities.debug("LiveActivityManager.start: requesting activity")
                     let requestedActivity = try Activity<HoundLiveActivityAttributes>.request(
                         attributes: attributes,
                         contentState: content
                     )
                     activity = requestedActivity
                     liveActivityIdentifier = requestedActivity.id
-                    HoundLogger.general.debug("LiveActivityManager.start: started activity")
+                    HoundLogger.Features.liveActivities.debug("LiveActivityManager.start: started activity")
                 }
                 catch {
-                    HoundLogger.general.error(
+                    HoundLogger.Features.liveActivities.error(
                         "LiveActivityManager.start: failed to start activity: \(error.localizedDescription)"
                     )
                     Self.presentStartFailureBanner(reason: .generic)
                 }
             }
             else {
-                HoundLogger.general.error("LiveActivityManager.start: activities are disabled")
+                HoundLogger.Features.liveActivities.error("LiveActivityManager.start: activities are disabled")
                 Self.presentStartFailureBanner(reason: .activitiesDisabled)
             }
         }
         else {
-            HoundLogger.general.error("LiveActivityManager.start: ActivityKit unavailable")
+            HoundLogger.Features.liveActivities.error("LiveActivityManager.start: ActivityKit unavailable")
             Self.presentStartFailureBanner(reason: .unsupportedOSVersion)
         }
 #else
-        HoundLogger.general.error("LiveActivityManager.start: ActivityKit framework unavailable")
+        HoundLogger.Features.liveActivities.error("LiveActivityManager.start: ActivityKit framework unavailable")
         Self.presentStartFailureBanner(reason: .unsupportedOSVersion)
 #endif
 
@@ -359,7 +359,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         dependencies.localConfiguration.hasUsedLiveActivity = true
         dependencies.localConfiguration.persistHasUsedLiveActivity()
 
-        HoundLogger.general.debug("LiveActivityManager.start: session data stored")
+        HoundLogger.Features.liveActivities.debug("LiveActivityManager.start: session data stored")
         dependencies.notificationCenter.post(name: Self.didStartNotification, object: nil, userInfo: nil)
     }
     
@@ -370,7 +370,7 @@ final class LiveActivityManager: HoundManagerProtocol {
                 logAttributeOptionSelections: [Int: Int],
                 logNote: String?) {
         guard var data = current else {
-            HoundLogger.general.error("LiveActivityManager.update: no active session")
+            HoundLogger.Features.liveActivities.error("LiveActivityManager.update: no active session")
             return
         }
         data.dogUUIDs = dogUUIDs
@@ -382,12 +382,12 @@ final class LiveActivityManager: HoundManagerProtocol {
         current = data
         persistCurrentSession()
         updateActivityIfPossible(for: data)
-        HoundLogger.general.debug("LiveActivityManager.update: session data updated")
+        HoundLogger.Features.liveActivities.debug("LiveActivityManager.update: session data updated")
     }
 
     func update(logActionType: LogActionType, logCustomActionName: String?) {
         guard var data = current else {
-            HoundLogger.general.error("LiveActivityManager.updateLogActionType: no active session")
+            HoundLogger.Features.liveActivities.error("LiveActivityManager.updateLogActionType: no active session")
             return
         }
         data.logActionType = logActionType
@@ -395,12 +395,12 @@ final class LiveActivityManager: HoundManagerProtocol {
         current = data
         persistCurrentSession()
         updateActivityIfPossible(for: data)
-        HoundLogger.general.debug("LiveActivityManager.updateLogActionType: session log action type updated")
+        HoundLogger.Features.liveActivities.debug("LiveActivityManager.updateLogActionType: session log action type updated")
     }
     
     func cancel() {
         guard current != nil else {
-            HoundLogger.general.error("LiveActivityManager.cancel: no active session")
+            HoundLogger.Features.liveActivities.error("LiveActivityManager.cancel: no active session")
             return
         }
 
@@ -417,13 +417,13 @@ final class LiveActivityManager: HoundManagerProtocol {
         persistCurrentSession()
         persistLastCompletedSession()
         dependencies.notificationCenter.post(name: Self.didStopNotification, object: nil, userInfo: nil)
-        HoundLogger.general.debug("LiveActivityManager.cancel: activity cancelled")
+        HoundLogger.Features.liveActivities.debug("LiveActivityManager.cancel: activity cancelled")
     }
 
     @discardableResult
     func stop() -> LiveActivityData? {
         guard var data = current else {
-            HoundLogger.general.error("LiveActivityManager.stop: no active session")
+            HoundLogger.Features.liveActivities.error("LiveActivityManager.stop: no active session")
             return nil
         }
         let identifier = data.activityIdentifier
@@ -441,7 +441,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         lastCompleted = data
         persistLastCompletedSession()
         dependencies.notificationCenter.post(name: Self.didStopNotification, object: nil, userInfo: ["data": data])
-        HoundLogger.general.debug("LiveActivityManager.stop: activity stopped")
+        HoundLogger.Features.liveActivities.debug("LiveActivityManager.stop: activity stopped")
         return data
     }
 
@@ -506,7 +506,7 @@ final class LiveActivityManager: HoundManagerProtocol {
             dependencies.userDefaults.set(encoded, forKey: key.rawValue)
         }
         catch {
-            HoundLogger.general.error(
+            HoundLogger.Features.liveActivities.error(
                 "LiveActivityManager.persist: failed to encode \(key.rawValue): \(error.localizedDescription)"
             )
             dependencies.userDefaults.removeObject(forKey: key.rawValue)
@@ -521,7 +521,7 @@ final class LiveActivityManager: HoundManagerProtocol {
             return try decoder.decode(PersistedLiveActivityData.self, from: storedData)
         }
         catch {
-            HoundLogger.general.error(
+            HoundLogger.Features.liveActivities.error(
                 "LiveActivityManager.decodePersistedData: failed to decode \(key.rawValue): \(error.localizedDescription)"
             )
             dependencies.userDefaults.removeObject(forKey: key.rawValue)
@@ -538,7 +538,7 @@ final class LiveActivityManager: HoundManagerProtocol {
             activity = reboundActivity
         }
         else {
-            HoundLogger.general.warning(
+            HoundLogger.Features.liveActivities.warning(
                 "LiveActivityManager.rebindExistingActivityIfNeeded: unable to locate activity for identifier \(identifier)"
             )
         }
@@ -581,7 +581,7 @@ final class LiveActivityManager: HoundManagerProtocol {
     private func endActivityIfPossible(identifier: String?) {
         guard let endingActivity = resolvedActivity(identifier: identifier) else {
             let identifierDescription = identifier ?? "nil"
-            HoundLogger.general.error(
+            HoundLogger.Features.liveActivities.error(
                 "LiveActivityManager.endActivityIfPossible: unable to locate active activity (identifier: \(identifierDescription))"
             )
             return

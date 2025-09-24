@@ -219,7 +219,7 @@ final class PresentationManager: HoundManagerProtocol {
     
     func initialize() {
         guard didInitialize == false else {
-            HoundLogger.general.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            HoundLogger.UI.presentation.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
             return
         }
 
@@ -232,8 +232,8 @@ final class PresentationManager: HoundManagerProtocol {
 
     private(set) var currentPresentedViewController: UIViewController? {
         didSet {
-            HoundLogger.general.debug("currentPresentedViewController: \(currentPresentedViewController?.description ?? "none") on \(presenterStack.last?.description ?? "none")")
-            //        HoundLogger.general.debug("globalPresenterStack(live): \(presenterStack.live)")
+            HoundLogger.UI.presentation.debug("currentPresentedViewController: \(currentPresentedViewController?.description ?? "none") on \(presenterStack.last?.description ?? "none")")
+            //        HoundLogger.UI.presentation.debug("globalPresenterStack(live): \(presenterStack.live)")
         }
     }
     var globalPresenterStackLive: [UIViewController] { presenterStack.live }
@@ -461,7 +461,7 @@ final class PresentationManager: HoundManagerProtocol {
     func enqueueBanner(title: String, subtitle: String?, style: BannerStyle, onTap: (() -> Void)? = nil) {
         dispatcher.execute {
             guard let presenter = self.presenterStack.last else {
-                HoundLogger.general.error("PresentationManager.enqueueBanner: no presenter available")
+                HoundLogger.UI.presentation.error("PresentationManager.enqueueBanner: no presenter available")
                 return
             }
             
@@ -616,7 +616,7 @@ final class PresentationManager: HoundManagerProtocol {
         guard currentPresentedViewController !== vc,
               queue.contains(where: { $0 === vc }) == false
         else {
-            HoundLogger.general.debug("PresentationManager.enqueue: already presented or queued \(vc)")
+            HoundLogger.UI.presentation.debug("PresentationManager.enqueue: already presented or queued \(vc)")
             return
         }
         
@@ -657,15 +657,15 @@ final class PresentationManager: HoundManagerProtocol {
             if current.presentingViewController == nil,
                current.viewIfLoaded?.window == nil,
                current.parent == nil {
-                HoundLogger.general.debug("PresentationManager.presentNext: clearing stale currentPresentedViewController \(current.debugDescription)")
+                HoundLogger.UI.presentation.debug("PresentationManager.presentNext: clearing stale currentPresentedViewController \(current.debugDescription)")
                 currentPresentedViewController = nil
             }
             else if presenter?.presentedViewController !== current {
-                HoundLogger.general.debug("PresentationManager.presentNext: clearing mismatched currentPresentedViewController \(current.debugDescription)")
+                HoundLogger.UI.presentation.debug("PresentationManager.presentNext: clearing mismatched currentPresentedViewController \(current.debugDescription)")
                 currentPresentedViewController = nil
             }
             else {
-                HoundLogger.general.debug("PresentationManager.presentNext: already presenting \(current.debugDescription)")
+                HoundLogger.UI.presentation.debug("PresentationManager.presentNext: already presenting \(current.debugDescription)")
                 return
             }
         }
@@ -676,12 +676,12 @@ final class PresentationManager: HoundManagerProtocol {
               presenter.viewIfLoaded?.window != nil
         else {
             _ = presenterStack.clean()
-            HoundLogger.general.debug("PresentationManager.presentNext: presenter not ready, retrying soon")
-            HoundLogger.general.debug("\tglobalPresenter \(presenterStack.last.debugDescription)")
-            HoundLogger.general.debug("\tisBeingPresented \(presenterStack.last?.isBeingPresented == true)")
-            HoundLogger.general.debug("\tisBeingDismissed \(presenterStack.last?.isBeingDismissed == true)")
-            HoundLogger.general.debug("\tpresentedViewController \(presenterStack.last?.presentedViewController.debugDescription ?? "")")
-            HoundLogger.general.debug("\twindow \(presenterStack.last?.viewIfLoaded?.window.debugDescription ?? "")\n")
+            HoundLogger.UI.presentation.debug("PresentationManager.presentNext: presenter not ready, retrying soon")
+            HoundLogger.UI.presentation.debug("\tglobalPresenter \(presenterStack.last.debugDescription)")
+            HoundLogger.UI.presentation.debug("\tisBeingPresented \(presenterStack.last?.isBeingPresented == true)")
+            HoundLogger.UI.presentation.debug("\tisBeingDismissed \(presenterStack.last?.isBeingDismissed == true)")
+            HoundLogger.UI.presentation.debug("\tpresentedViewController \(presenterStack.last?.presentedViewController.debugDescription ?? "")")
+            HoundLogger.UI.presentation.debug("\twindow \(presenterStack.last?.viewIfLoaded?.window.debugDescription ?? "")\n")
             dispatcher.execute(after: 0.05) { [weak self] in
                 self?.presentNext()
             }
