@@ -27,8 +27,8 @@ BUNCH OF NEW TESTS
 
 # TEST
 
-- JOBS
-    - alarm and dog jobs work properly
+- REPLACE TODOs in plists
+- REPLACE TODOs in .env
 - FACEBOOK SIGN-IN
 
 # WIP
