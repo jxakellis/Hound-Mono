@@ -27,9 +27,6 @@ BUNCH OF NEW TESTS
 
 # TEST
 
-- DISK STORAGE MANAGER
-    - make sure everything saves and loads properly
-    - dog icon manager migrated properly
 - JOBS
     - alarm and dog jobs work properly
 - FACEBOOK SIGN-IN
