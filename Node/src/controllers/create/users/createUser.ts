@@ -3,26 +3,28 @@ import crypto from 'crypto';
 import { type Queryable, type RowDataPacket, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { hash } from '../../../main/format/hash.js';
 
-import { getPublicUserForGoogleSub, getPublicUserForAppleSub } from '../../get/users/getUser.js';
+import { getPublicUserForGoogleSub, getPublicUserForAppleSub, getPublicUserForFacebookSub } from '../../get/users/getUser.js';
 import { type UserConfigurationRow } from '../../../main/types/rows/UserConfigurationRow.js';
 import { formatEmail, formatUnknownString } from '../../../main/format/formatObject.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import type { PublicUsersRow } from '../../../main/types/rows/UsersRow.js';
 import { LENGTH } from '../../../main/config/constants.js';
 
-async function createUserForAppleSubOrGoogleSub(
+async function createUserForThirdPartySub(
   databaseConnection: Queryable,
   userConfiguration: UserConfigurationRow,
   userEmailVerified: boolean,
   appleSub?: string,
   googleSub?: string,
+  facebookSub?: string,
   userEmail?: string,
   userFirstName?: string,
   userLastName?: string,
   userNotificationToken?: string,
 ): Promise<string> {
-  if (appleSub !== undefined && appleSub !== null && googleSub !== undefined && googleSub !== null) {
-    throw new HoundError('Only one of appleSub or googleSub must be provided', createUserForAppleSubOrGoogleSub, ERROR_CODES.VALUE.MISSING);
+  const providedSubs = [appleSub, googleSub, facebookSub].filter((value) => value !== undefined && value !== null);
+  if (providedSubs.length > 1) {
+    throw new HoundError('Only one third-party identifier must be provided', createUserForThirdPartySub, ERROR_CODES.VALUE.MISSING);
   }
 
   let existingUser: PublicUsersRow | undefined;
@@ -32,6 +34,9 @@ async function createUserForAppleSubOrGoogleSub(
   }
   else if (googleSub !== undefined && googleSub !== null) {
     existingUser = await getPublicUserForGoogleSub(databaseConnection, googleSub);
+  }
+  else if (facebookSub !== undefined && facebookSub !== null) {
+    existingUser = await getPublicUserForFacebookSub(databaseConnection, facebookSub);
   }
 
   if (existingUser !== undefined && existingUser !== null) {
@@ -45,11 +50,11 @@ async function createUserForAppleSubOrGoogleSub(
       [formatEmail(userEmail)],
     );
     if (emailRows.length > 0) {
-      throw new HoundError('User email already in use', createUserForAppleSubOrGoogleSub, ERROR_CODES.USER.EMAIL_IN_USE);
+      throw new HoundError('User email already in use', createUserForThirdPartySub, ERROR_CODES.USER.EMAIL_IN_USE);
     }
   }
 
-  const userId = hash(appleSub ?? googleSub ?? crypto.randomUUID());
+  const userId = hash(appleSub ?? googleSub ?? facebookSub ?? crypto.randomUUID());
 
   const promises = [
     databaseQuery(
@@ -57,7 +62,7 @@ async function createUserForAppleSubOrGoogleSub(
       `INSERT INTO users
           (
             userId,
-            appleSub, googleSub,
+            appleSub, googleSub, facebookSub,
             userAppAccountToken,
             userEmail, userEmailVerified,
             userFirstName, userLastName,
@@ -66,7 +71,7 @@ async function createUserForAppleSubOrGoogleSub(
             )
             VALUES (
               ?,
-              ?, ?,
+              ?, ?, ?,
               ?,
               ?, ?,
               ?, ?,
@@ -75,7 +80,7 @@ async function createUserForAppleSubOrGoogleSub(
               )`,
       [
         userId,
-        formatUnknownString(appleSub, LENGTH.USER.IDENTIFIER), googleSub,
+        formatUnknownString(appleSub, LENGTH.USER.IDENTIFIER), googleSub, formatUnknownString(facebookSub, LENGTH.USER.IDENTIFIER),
         crypto.randomUUID(),
         formatEmail(userEmail), userEmailVerified,
         formatUnknownString(userFirstName, LENGTH.USER.FIRST_NAME), formatUnknownString(userLastName, LENGTH.USER.LAST_NAME),
@@ -153,4 +158,4 @@ async function createUserForAppleSubOrGoogleSub(
   return userId;
 }
 
-export { createUserForAppleSubOrGoogleSub };
+export { createUserForThirdPartySub };

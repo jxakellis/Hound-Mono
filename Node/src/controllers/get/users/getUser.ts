@@ -79,6 +79,19 @@ async function getPublicUserForGoogleSub(databaseConnection: Queryable, googleSu
   return result.safeIndex(0);
 }
 
+async function getPublicUserForFacebookSub(databaseConnection: Queryable, facebookSub?: string): Promise<PublicUsersRow | undefined> {
+  const result = await databaseQuery<PublicUsersRow[]>(
+    databaseConnection,
+    `SELECT ${publicUsersColumns}
+    FROM users u
+    WHERE u.facebookSub = ?
+    LIMIT 1`,
+    [facebookSub],
+  );
+
+  return result.safeIndex(0);
+}
+
 async function getPrivateUsersForAppAccountTokens(databaseConnection: Queryable, appAccountTokens: string[]): Promise<Map<string, PrivateUsersRow>> {
   if (appAccountTokens.length === 0) return new Map();
 
@@ -110,6 +123,7 @@ export {
   getPublicUserForUserId,
   getPublicUserForAppleSub,
   getPublicUserForGoogleSub,
+  getPublicUserForFacebookSub,
   getPrivateUsersForAppAccountTokens,
   getPrivateUserForAppAccountToken,
 };

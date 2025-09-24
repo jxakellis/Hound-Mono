@@ -6,6 +6,8 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import FacebookCore
+import FacebookLogin
 import Foundation
 import GoogleSignIn
 import KeychainSwift
@@ -16,6 +18,7 @@ import UIKit
 enum SignInMethod: String {
     case apple
     case google
+    case facebook
 }
 
 /// Manages authentication information such as Google idToken and Hound
@@ -98,7 +101,14 @@ enum AuthManager: UserDefaultPersistable {
         guard nsError.domain == NSURLErrorDomain else { return false }
         return nsError.code == NSURLErrorNotConnectedToInternet || nsError.code == NSURLErrorNetworkConnectionLost
     }
-    
+
+    private static func isFacebookErrorDueToNoInternet(error: Error?) -> Bool {
+        guard let error else { return false }
+        let nsError = error as NSError
+        guard nsError.domain == NSURLErrorDomain else { return false }
+        return nsError.code == NSURLErrorNotConnectedToInternet || nsError.code == NSURLErrorNetworkConnectionLost
+    }
+
     private static func isHoundErrorDueToNoInternet(status: RequestUtils.ResponseStatusType, error: HoundError?) -> Bool {
         if status == .noResponse { return true }
         if let code = error?.code, offlineErrorCodes.contains(code) { return true }
@@ -221,7 +231,9 @@ enum AuthManager: UserDefaultPersistable {
         accessToken = nil
         refreshToken = nil
         accessTokenExpiration = nil
-        
+
+        LoginManager().logOut()
+
         UserDefaults.standard.removeObject(forKey: Constant.Key.signInMethod.rawValue)
         keychain.delete(Constant.Key.idToken.rawValue)
         keychain.delete(Constant.Key.accessToken.rawValue)
@@ -237,6 +249,10 @@ enum AuthManager: UserDefaultPersistable {
     
     static func loginWithApple(idToken: String, completion: @escaping (AuthResult) -> Void) {
         login(idToken: idToken, method: .apple, request: AuthRequest.postApple, completion: completion)
+    }
+
+    static func loginWithFacebook(accessToken: String, completion: @escaping (AuthResult) -> Void) {
+        login(idToken: accessToken, method: .facebook, request: AuthRequest.postFacebook, completion: completion)
     }
     
     private typealias LoginRequestFunction = (
@@ -494,6 +510,58 @@ enum AuthManager: UserDefaultPersistable {
                     }
                 }
             )
+        case .facebook:
+            guard ConnectivityManager.shared.connectivityStatus == .connected else {
+                completion(.noInternet)
+                return
+            }
+
+            let attemptLogin: (String) -> Void = { token in
+                AuthManager.accessToken = nil
+                AuthManager.refreshToken = nil
+                AuthManager.accessTokenExpiration = nil
+                login(
+                    idToken: token,
+                    method: .facebook,
+                    request: AuthRequest.postFacebook,
+                    completion: { result in
+                        switch result {
+                        case .success:
+                            completion(result)
+                        case .noInternet:
+                            completion(result)
+                        case .failure:
+                            forceUserToReLogin()
+                            completion(result)
+                        }
+                    }
+                )
+            }
+
+            if let current = AccessToken.current {
+                AccessToken.refreshCurrentAccessToken { _, _, refreshError in
+                    if let refreshError, isFacebookErrorDueToNoInternet(error: refreshError) {
+                        completion(.noInternet)
+                        return
+                    }
+                    if let refreshError {
+                        forceUserToReLogin()
+                        completion(.failure(type: .invalidSignInMethod))
+                        return
+                    }
+
+                    let refreshedToken = AccessToken.current?.tokenString ?? current.tokenString
+                    AuthManager.idToken = refreshedToken
+                    attemptLogin(refreshedToken)
+                }
+            }
+            else if let storedToken = AuthManager.idToken {
+                attemptLogin(storedToken)
+            }
+            else {
+                forceUserToReLogin()
+                completion(.failure(type: .invalidSignInMethod))
+            }
         case nil:
             forceUserToReLogin()
             completion(.failure(type: .invalidSignInMethod))
@@ -506,7 +574,7 @@ enum AuthManager: UserDefaultPersistable {
     /// handler returns the updated request or an authentication error.
     static func applyAuthentication(to request: URLRequest, completion: @escaping (URLRequest?, HoundError?) -> Void) {
         switch AuthManager.signInMethod {
-        case .google, .apple:
+        case .google, .apple, .facebook:
             ensureAccessTokenValidOrRefresh { result in
                 switch result {
                 case .success:

@@ -24,10 +24,22 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>FacebookAppID</key>
+	<string>TODO</string>
+	<key>FacebookClientToken</key>
+	<string>TODO</string>
+	<key>FacebookDisplayName</key>
+	<string>Hound</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>fbapi</string>
+		<string>fb-messenger-share-api</string>
+		<string>fbauth2</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Allows you take a picture of your dog for their icon</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -86,6 +98,12 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>hound</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>TODO</string>
 			</array>
 		</dict>
 	</array>

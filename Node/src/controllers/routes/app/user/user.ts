@@ -1,7 +1,7 @@
 import express from 'express';
 
 import { getPrivateUsersWithConfigRow } from '../../../get/users/getUser.js';
-import { createUserForAppleSubOrGoogleSub } from '../../../create/users/createUser.js';
+import { createUserForThirdPartySub } from '../../../create/users/createUser.js';
 import { updateUserForUserId } from '../../../update/users/updateUser.js';
 import { deleteUserForUserId } from '../../../delete/users/deleteUser.js';
 import { ERROR_CODES, HoundError } from '../../../../main/config/errors.js';
@@ -10,6 +10,42 @@ import { scheduleDogBirthdayNotificationsForUser } from '../../../../main/tools/
 import { formatDict, formatNumber, formatUnknownString } from '../../../../main/format/formatObject.js';
 import { verifyGoogleIdToken } from '../../../get/auth/getGoogleId.js';
 import { verifyAppleIdToken } from '../../../get/auth/getAppleId.js';
+import { verifyFacebookAccessToken } from '../../../get/auth/getFacebookId.js';
+
+type ThirdPartyProvider = 'Google' | 'Apple' | 'Facebook';
+
+type ThirdPartyIdentity = {
+  sub: string
+  email?: string
+  emailVerified?: boolean
+  givenName?: string
+  familyName?: string
+};
+
+const THIRD_PARTY_PROVIDERS: ThirdPartyProvider[] = ['Google', 'Apple', 'Facebook'];
+
+const THIRD_PARTY_VERIFIERS: Record<ThirdPartyProvider, (token: string) => Promise<ThirdPartyIdentity>> = {
+  Google: verifyGoogleIdToken,
+  Apple: verifyAppleIdToken,
+  Facebook: verifyFacebookAccessToken,
+};
+
+function normalizeProvider(signInMethod?: string | null): ThirdPartyProvider | undefined {
+  if (signInMethod === undefined || signInMethod === null) {
+    return undefined;
+  }
+
+  switch (signInMethod.toLowerCase()) {
+    case 'google':
+      return 'Google';
+    case 'apple':
+      return 'Apple';
+    case 'facebook':
+      return 'Facebook';
+    default:
+      return undefined;
+  }
+}
 
 async function getUser(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -52,36 +88,73 @@ async function createUser(req: express.Request, res: express.Response): Promise<
     if (idToken === undefined || idToken === null) {
       throw new HoundError('idToken missing', createUser, ERROR_CODES.VALUE.MISSING);
     }
+    const signInMethodRaw = formatUnknownString(dict['signInMethod']);
+    const preferredProvider = normalizeProvider(signInMethodRaw);
+    const verificationOrder = preferredProvider === undefined
+      ? THIRD_PARTY_PROVIDERS
+      : [preferredProvider, ...THIRD_PARTY_PROVIDERS.filter((provider) => provider !== preferredProvider)];
+
     let appleSub: string | undefined;
     let googleSub: string | undefined;
-    let userEmail: string | undefined;
+    let facebookSub: string | undefined;
+    let userEmail = formatUnknownString(dict['userEmail']);
     let userEmailVerified = false;
-    let userFirstName: string | undefined;
-    let userLastName: string | undefined;
+    let userFirstName = formatUnknownString(dict['userFirstName']);
+    let userLastName = formatUnknownString(dict['userLastName']);
 
-    try {
-      const identity = await verifyGoogleIdToken(idToken);
+    let lastError: unknown;
+
+    // Attempt verification with preferred provider first if provided, otherwise fall back to all providers.
+    // This preserves backward compatibility for existing clients that do not send signInMethod.
+    const attemptVerification = async (index: number): Promise<{ identity: ThirdPartyIdentity; provider: ThirdPartyProvider }> => {
+      if (index >= verificationOrder.length) {
+        if (lastError instanceof HoundError) {
+          throw lastError;
+        }
+        throw new HoundError('Unable to verify third-party credentials', createUser, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD, lastError);
+      }
+
+      const provider = verificationOrder[index];
+      try {
+        const verifiedIdentity = await THIRD_PARTY_VERIFIERS[provider](idToken);
+        return { identity: verifiedIdentity, provider };
+      }
+      catch (error) {
+        lastError = error;
+        return attemptVerification(index + 1);
+      }
+    };
+
+    const { identity, provider: resolvedProvider } = await attemptVerification(0);
+
+    userEmail = formatUnknownString(identity.email) ?? userEmail;
+    userEmailVerified = identity.emailVerified ?? userEmailVerified;
+    userFirstName = formatUnknownString(identity.givenName) ?? userFirstName;
+    userLastName = formatUnknownString(identity.familyName) ?? userLastName;
+
+    if (resolvedProvider === 'Google') {
       googleSub = identity.sub;
       appleSub = undefined;
-      userEmail = formatUnknownString(identity.email);
-      userEmailVerified = identity.emailVerified ?? false;
-      userFirstName = formatUnknownString(identity.givenName) ?? formatUnknownString(dict['userFirstName']);
-      userLastName = formatUnknownString(identity.familyName) ?? formatUnknownString(dict['userLastName']);
+      facebookSub = undefined;
     }
-    catch {
-      const identity = await verifyAppleIdToken(idToken);
-      googleSub = undefined;
+    else if (resolvedProvider === 'Apple') {
       appleSub = identity.sub;
-      userEmail = formatUnknownString(identity.email);
-      userEmailVerified = identity.emailVerified ?? false;
-      // Apple tokens do not include name information
+      googleSub = undefined;
+      facebookSub = undefined;
+      // Apple tokens do not include name fields, so fall back to the provided values explicitly
       userFirstName = formatUnknownString(dict['userFirstName']);
       userLastName = formatUnknownString(dict['userLastName']);
     }
+    else {
+      facebookSub = identity.sub;
+      appleSub = undefined;
+      googleSub = undefined;
+    }
 
     if ((googleSub === undefined || googleSub === null)
-        && (appleSub === undefined || appleSub === null)) {
-      throw new HoundError('googleSub or appleSub missing', createUser, ERROR_CODES.VALUE.MISSING);
+        && (appleSub === undefined || appleSub === null)
+        && (facebookSub === undefined || facebookSub === null)) {
+      throw new HoundError('Third-party identifier missing', createUser, ERROR_CODES.VALUE.MISSING);
     }
 
     const userNotificationToken = formatUnknownString(dict['userNotificationToken']);
@@ -157,7 +230,7 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       throw new HoundError('userConfigurationIs24HourTime missing', createUser, ERROR_CODES.VALUE.MISSING);
     }
 
-    const userId = await createUserForAppleSubOrGoogleSub(
+    const userId = await createUserForThirdPartySub(
       databaseConnection,
       {
         userNotificationToken: undefined,
@@ -183,6 +256,7 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       userEmailVerified,
       appleSub,
       googleSub,
+      facebookSub,
       userEmail,
       userFirstName,
       userLastName,

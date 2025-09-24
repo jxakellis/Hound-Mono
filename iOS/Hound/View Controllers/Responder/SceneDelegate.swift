@@ -92,7 +92,24 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
 
         urlContexts.forEach { context in
-            appDelegate.handle(url: context.url)
+            var options: [UIApplication.OpenURLOptionsKey: Any] = [:]
+            if let sourceApplication = context.options.sourceApplication {
+                options[.sourceApplication] = sourceApplication
+            }
+            if let annotation = context.options.annotation {
+                options[.annotation] = annotation
+            }
+            options[.openInPlace] = context.options.openInPlace
+            if let userActivity = context.options.userActivity {
+                options[.userActivity] = userActivity
+            }
+            if let handoffType = context.options.handoffUserActivityType {
+                options[.handoffUserActivityType] = handoffType
+            }
+            if #available(iOS 14.5, *), let eventAttribution = context.options.eventAttribution {
+                options[.eventAttribution] = eventAttribution
+            }
+            _ = appDelegate.handle(url: context.url, options: options)
         }
     }
 

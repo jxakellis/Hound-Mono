@@ -409,3 +409,12 @@ WHERE lat.internalValue = 'didNotEat';
 UPDATE logAttributeOption
 SET readableValue = 'Didn''t Eat'
 WHERE internalValue = 'refused';
+
+-- Support Facebook sign-in identifiers
+ALTER TABLE users
+  ADD COLUMN facebookSub varchar(64) DEFAULT NULL AFTER googleSub,
+  ADD UNIQUE KEY u_UN_facebookSub (facebookSub);
+
+ALTER TABLE users
+  DROP CONSTRAINT u_CHECK_sub_userIdentifier,
+  ADD CONSTRAINT u_CHECK_sub_userIdentifier CHECK (googleSub IS NOT NULL OR appleSub IS NOT NULL OR facebookSub IS NOT NULL);

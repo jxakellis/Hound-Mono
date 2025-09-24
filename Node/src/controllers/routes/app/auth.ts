@@ -6,18 +6,25 @@ import { HoundError, ERROR_CODES } from '../../../main/config/errors.js';
 import { revokeAllTokensForUser, revokeSingleTokensForUser, rotateRefreshToken } from '../../../controllers/update/auth/updateToken.js';
 import { createRefreshToken } from '../../../controllers/create/auth/createToken.js';
 import { generateRefreshTokenString, hashRefreshToken, signUserIdToAccessToken } from '../../../main/types/rows/RefreshTokenRow.js';
-import { getPublicUserForGoogleSub, getPublicUserForAppleSub } from '../../../controllers/get/users/getUser.js';
+import { getPublicUserForGoogleSub, getPublicUserForAppleSub, getPublicUserForFacebookSub } from '../../../controllers/get/users/getUser.js';
 import { verifyGoogleIdToken } from '../../../controllers/get/auth/getGoogleId.js';
 import { verifyAppleIdToken } from '../../../controllers/get/auth/getAppleId.js';
+import { verifyFacebookAccessToken } from '../../../controllers/get/auth/getFacebookId.js';
 import { HTTP_STATUS } from '../../../main/config/constants.js';
 import { updateUserNotificationToken } from '../../../controllers/update/users/updateUser.js';
 
 type Identity = { sub: string };
 
+const USER_RESOLVERS = {
+  Google: getPublicUserForGoogleSub,
+  Apple: getPublicUserForAppleSub,
+  Facebook: getPublicUserForFacebookSub,
+} as const;
+
 async function handleThirdPartyLogin(
   req: express.Request,
   res: express.Response,
-  provider: 'Google' | 'Apple',
+  provider: keyof typeof USER_RESOLVERS,
   verifier: (idToken: string) => Promise<Identity>,
 ): Promise<void> {
   try {
@@ -37,20 +44,15 @@ async function handleThirdPartyLogin(
       identity = await verifier(idToken);
     }
     catch (error) {
-      const message = `Invalid ${provider} ID token` as const;
+      const message = `Invalid ${provider} credentials` as const;
       const code = error instanceof HoundError
         ? error
         : new HoundError(message, handleThirdPartyLogin, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD, error);
       throw code;
     }
 
-    let user;
-    if (provider === 'Google') {
-      user = await getPublicUserForGoogleSub(databaseConnection, identity.sub);
-    }
-    else if (provider === 'Apple') {
-      user = await getPublicUserForAppleSub(databaseConnection, identity.sub);
-    }
+    const resolver = USER_RESOLVERS[provider];
+    const user = await resolver(databaseConnection, identity.sub);
 
     if (user === undefined || user === null) {
       throw new HoundError('User not found or permission denied', handleThirdPartyLogin, ERROR_CODES.PERMISSION.NO.USER);
@@ -83,6 +85,10 @@ async function postGoogle(req: express.Request, res: express.Response): Promise<
 
 async function postApple(req: express.Request, res: express.Response): Promise<void> {
   return handleThirdPartyLogin(req, res, 'Apple', verifyAppleIdToken);
+}
+
+async function postFacebook(req: express.Request, res: express.Response): Promise<void> {
+  return handleThirdPartyLogin(req, res, 'Facebook', verifyFacebookAccessToken);
 }
 
 async function postRefresh(req: express.Request, res: express.Response): Promise<void> {
@@ -189,5 +195,5 @@ async function getUserId(req: express.Request, res: express.Response): Promise<v
 }
 
 export {
-  postGoogle, postApple, postRefresh, postLogout, getUserId,
+  postGoogle, postApple, postFacebook, postRefresh, postLogout, getUserId,
 };

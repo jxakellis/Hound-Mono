@@ -74,6 +74,37 @@ enum AuthRequest {
         }
     }
 
+    @discardableResult static func postFacebook(
+        accessToken: String,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .ignore,
+        completionHandler: @escaping (String?, String?, RequestUtils.ResponseStatusType, HoundError?) -> Void
+    ) -> Progress? {
+        let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(accessToken)]
+        return RequestUtils.genericPostRequest(
+            url: baseURL.appendingPathComponent("facebook"),
+            body: body,
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            authBehavior: authBehavior
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
+            var access: String?
+            var refresh: String?
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let body = data.toJSONResponseBody
+                    access = body[Constant.Key.accessToken.rawValue].decodeAsString()
+                    refresh = body[Constant.Key.refreshToken.rawValue].decodeAsString()
+                }
+                else {
+                    HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.postFacebook")
+                }
+            }
+            completionHandler(access, refresh, result.status, result.houndError)
+        }
+    }
+
     @discardableResult static func postRefresh(
         refreshToken: String,
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,

@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import FacebookCore
 import GoogleSignIn
 import NotificationBannerSwift
 import os.log
@@ -16,9 +17,11 @@ import UserNotifications
 
 final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     
-    func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
         HoundLogger.lifecycle.debug("Application Did Finish Launching with Options")
+
+        ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
         
         // MARK: Log Launch
 
@@ -33,7 +36,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
                 "\n url: \(Constant.Development.url)" +
                 "\n minuteInterval: \(Constant.Development.minuteInterval)" +
                 "\n googleClientID: \(Constant.Development.googleClientID)" +
-                "\n googleServerClientID: \(Constant.Development.googleServerClientID)"
+                "\n googleServerClientID: \(Constant.Development.googleServerClientID)" +
+                "\n facebookAppID: \(Constant.Development.facebookAppID)" +
+                "\n facebookClientToken: \(Constant.Development.facebookClientToken)"
         )
 
         // MUST come first, as other things might rely on user defaults
@@ -176,13 +181,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         return [.portrait]
     }
     
-    func application(_: UIApplication, open url: URL,
-                     options _: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        return handle(url: url)
+    func application(_ application: UIApplication, open url: URL,
+                     options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        return handle(url: url, options: options)
     }
 
     @discardableResult
-    func handle(url: URL) -> Bool {
+    func handle(url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
         if url == Constant.Link.stopLiveActivity {
             AppStateQueueManager.shared.enqueue(behavior: .requireAppActive) { [weak self] in
                 self?.handleLiveActivityDeepLink(stopActivity: true)
@@ -194,6 +199,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             AppStateQueueManager.shared.enqueue(behavior: .requireAppActive) { [weak self] in
                 self?.handleLiveActivityDeepLink(stopActivity: false)
             }
+            return true
+        }
+
+        if ApplicationDelegate.shared.application(UIApplication.shared, open: url, options: options) {
             return true
         }
 
