@@ -19,6 +19,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
     private enum LocalConstant {
         static let facebookGraphAPIVersion = "v19.0"
+        static let isFacebookAdvertiserIDCollectionEnabled = false
+        static let isFacebookAutoLogAppEventsEnabled = false
     }
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
@@ -291,5 +293,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         Settings.shared.appID = Constant.Development.facebookAppID
         Settings.shared.clientToken = Constant.Development.facebookClientToken
         Settings.shared.graphAPIVersion = LocalConstant.facebookGraphAPIVersion
+        Settings.shared.isAdvertiserIDCollectionEnabled = LocalConstant.isFacebookAdvertiserIDCollectionEnabled
+        Settings.shared.isAutoLogAppEventsEnabled = LocalConstant.isFacebookAutoLogAppEventsEnabled
     }
 }
