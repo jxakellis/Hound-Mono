@@ -247,7 +247,25 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         getDogsProgressObserver = nil
         offlineSyncProgress = nil
         offlineSyncProgressObserver = nil
-        
+
+        beginPrewarmIfNeeded()
+    }
+
+    private func beginPrewarmIfNeeded() {
+        let didRequirePrewarm = HoundDatePicker.prewarmIfNeeded(completionQueue: DispatchQueue.main) { [weak self] didPrewarm in
+            guard didPrewarm, let self else { return }
+            self.beginRequestsWhenAppIsActive()
+        }
+
+        if didRequirePrewarm {
+            updateFetchingLabel("Prewarming...")
+        }
+        else {
+            beginRequestsWhenAppIsActive()
+        }
+    }
+
+    private func beginRequestsWhenAppIsActive() {
         guard UIApplication.shared.applicationState == .active else {
             updateFetchingLabel("Waiting...")
             // Before fetching user or any other information, retrieve the latest app version then types from the server
@@ -259,7 +277,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             return
         }
 
-        self.getLatestAppVersion()
+        getLatestAppVersion()
     }
     
     /// If we recieved a failure response from a request, redirect the user to the login page in an attempt to recover

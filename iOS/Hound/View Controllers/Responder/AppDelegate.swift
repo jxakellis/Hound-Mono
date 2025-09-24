@@ -59,8 +59,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             TimeZone.prewarmHoundCaches()
         }
 
-        HoundDatePicker.prewarmForLaunchIfNeeded()
-
         return true
     }
     
