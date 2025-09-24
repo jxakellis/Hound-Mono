@@ -422,8 +422,15 @@ final class ServerLoginIntroductionVC: HoundViewController,
 
             AccessToken.current = result.token
 
-            guard let tokenString = result.token?.tokenString else {
+            guard let tokenStringRaw = result.token?.tokenString else {
                 Constant.Error.SignInWithFacebookError.tokenMissing.error().alert()
+                return
+            }
+
+            let tokenString = tokenStringRaw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard tokenString.isEmpty == false else {
+                Constant.Error.SignInWithFacebookError.tokenMissing.error().alert()
+                HoundLogger.general.error("ServerLoginIntroductionVC.didTouchUpInsideSignInWithFacebook: Received empty Facebook token string")
                 return
             }
 
@@ -447,6 +454,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
 
         request.start { _, result, error in
             guard error == nil else {
+                HoundLogger.general.error("ServerLoginIntroductionVC.fetchFacebookProfile: Graph request failed with error: \(error?.localizedDescription ?? Constant.Visual.Text.unknownText)")
                 DispatchQueue.main.async {
                     completion(nil)
                 }
@@ -454,6 +462,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
             }
 
             guard let dictionary = result as? [String: Any] else {
+                HoundLogger.general.error("ServerLoginIntroductionVC.fetchFacebookProfile: Unable to decode graph request payload as [String: Any]")
                 DispatchQueue.main.async {
                     completion(nil)
                 }

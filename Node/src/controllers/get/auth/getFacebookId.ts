@@ -1,6 +1,11 @@
 import { ENV } from '../../../main/config/env.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
-import { formatUnknownString } from '../../../main/format/formatObject.js';
+import {
+  formatBoolean,
+  formatDict,
+  formatNumber,
+  formatUnknownString,
+} from '../../../main/format/formatObject.js';
 
 const FACEBOOK_GRAPH_BASE_URL = 'https://graph.facebook.com';
 const FACEBOOK_GRAPH_VERSION = 'v19.0';
@@ -29,81 +34,61 @@ export interface FacebookIdentity {
   familyName?: string
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function extractFacebookErrorMessage(payload: unknown): string | undefined {
-  if (!isRecord(payload)) {
+  const root = formatDict(payload);
+  if (root === undefined || root === null) {
     return undefined;
   }
 
-  const { error } = payload;
-  if (!isRecord(error)) {
+  const error = formatDict(root['error']);
+  if (error === undefined || error === null) {
     return undefined;
   }
 
-  const { message } = error;
-  return typeof message === 'string' ? message : undefined;
-}
-
-function parseExpiresAt(rawValue: unknown): number | undefined {
-  if (typeof rawValue === 'number' && Number.isFinite(rawValue)) {
-    return rawValue;
-  }
-
-  if (typeof rawValue === 'string') {
-    const parsed = Number(rawValue);
-    if (Number.isFinite(parsed)) {
-      return parsed;
-    }
-  }
-
-  return undefined;
+  return formatUnknownString(error['message']);
 }
 
 function parseDebugData(payload: unknown): FacebookDebugData | undefined {
-  if (!isRecord(payload)) {
+  const root = formatDict(payload);
+  if (root === undefined || root === null) {
     return undefined;
   }
 
-  const { data } = payload;
-  if (!isRecord(data)) {
+  const data = formatDict(root['data']);
+  if (data === undefined || data === null) {
     return undefined;
   }
 
-  const {
-    app_id: appIdRaw,
-    user_id: userIdRaw,
-    is_valid: isValidRaw,
-    expires_at: expiresAtRaw,
-  } = data;
+  const appId = formatUnknownString(data['app_id']);
+  const userId = formatUnknownString(data['user_id']);
+  const isValid = formatBoolean(data['is_valid']);
+  const expiresAtRaw = formatNumber(data['expires_at']);
+
+  let expiresAt: number | undefined;
+  if (expiresAtRaw !== undefined && expiresAtRaw !== null) {
+    const normalized = Math.floor(expiresAtRaw);
+    expiresAt = Number.isFinite(normalized) ? normalized : undefined;
+  }
 
   return {
-    appId: typeof appIdRaw === 'string' ? appIdRaw : undefined,
-    userId: typeof userIdRaw === 'string' ? userIdRaw : undefined,
-    isValid: typeof isValidRaw === 'boolean' ? isValidRaw : undefined,
-    expiresAt: parseExpiresAt(expiresAtRaw),
+    appId,
+    userId,
+    isValid,
+    expiresAt,
   };
 }
 
 function parseProfileResponse(payload: unknown): FacebookProfileResponse | undefined {
-  if (!isRecord(payload)) {
+  const root = formatDict(payload);
+  if (root === undefined || root === null) {
     return undefined;
   }
 
-  const {
-    id,
-    email,
-    first_name: firstNameRaw,
-    last_name: lastNameRaw,
-  } = payload;
-
   return {
-    id: typeof id === 'string' ? id : undefined,
-    email: typeof email === 'string' ? email : undefined,
-    firstName: typeof firstNameRaw === 'string' ? firstNameRaw : undefined,
-    lastName: typeof lastNameRaw === 'string' ? lastNameRaw : undefined,
+    id: formatUnknownString(root['id']),
+    email: formatUnknownString(root['email']),
+    firstName: formatUnknownString(root['first_name']),
+    lastName: formatUnknownString(root['last_name']),
   };
 }
 
