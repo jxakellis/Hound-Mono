@@ -11,6 +11,7 @@ const FACEBOOK_GRAPH_BASE_URL = 'https://graph.facebook.com';
 const FACEBOOK_GRAPH_VERSION = 'v19.0';
 const FACEBOOK_GRAPH_TIMEOUT_MS = 5000;
 const FACEBOOK_PROFILE_FIELDS = 'id,email,first_name,last_name';
+const MINIMUM_FACEBOOK_TOKEN_LENGTH = 1;
 
 type FacebookDebugData = {
   appId?: string
@@ -169,7 +170,12 @@ async function fetchProfile(accessToken: string): Promise<FacebookProfileRespons
 }
 
 export async function verifyFacebookAccessToken(accessToken: string): Promise<FacebookIdentity> {
-  const debugData = await fetchDebugInformation(accessToken);
+  const normalizedToken = accessToken.trim();
+  if (normalizedToken.length < MINIMUM_FACEBOOK_TOKEN_LENGTH) {
+    throw new HoundError('Facebook token missing', verifyFacebookAccessToken, ERROR_CODES.VALUE.MISSING);
+  }
+
+  const debugData = await fetchDebugInformation(normalizedToken);
 
   if (debugData === undefined) {
     throw new HoundError('Invalid Facebook token payload', verifyFacebookAccessToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);
@@ -200,7 +206,7 @@ export async function verifyFacebookAccessToken(accessToken: string): Promise<Fa
   let givenName: string | undefined;
   let familyName: string | undefined;
 
-  const profile = await fetchProfile(accessToken);
+  const profile = await fetchProfile(normalizedToken);
   if (profile !== undefined && profile !== null) {
     if (profile.id !== undefined && profile.id !== null && profile.id !== userId) {
       throw new HoundError('Facebook profile user identifier mismatch', verifyFacebookAccessToken, ERROR_CODES.PERMISSION.INVALID.SIGNIN_METHOD);

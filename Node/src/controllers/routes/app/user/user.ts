@@ -30,6 +30,8 @@ const THIRD_PARTY_VERIFIERS: Record<ThirdPartyProvider, (token: string) => Promi
   Facebook: verifyFacebookAccessToken,
 };
 
+const MINIMUM_THIRD_PARTY_TOKEN_LENGTH = 1;
+
 function normalizeProvider(signInMethod?: string | null): ThirdPartyProvider | undefined {
   if (signInMethod === undefined || signInMethod === null) {
     return undefined;
@@ -84,8 +86,12 @@ async function createUser(req: express.Request, res: express.Response): Promise<
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const idToken = formatUnknownString(dict['idToken']);
-    if (idToken === undefined || idToken === null) {
+    const idTokenRaw = formatUnknownString(dict['idToken']);
+    if (idTokenRaw === undefined || idTokenRaw === null) {
+      throw new HoundError('idToken missing', createUser, ERROR_CODES.VALUE.MISSING);
+    }
+    const idToken = idTokenRaw.trim();
+    if (idToken.length < MINIMUM_THIRD_PARTY_TOKEN_LENGTH) {
       throw new HoundError('idToken missing', createUser, ERROR_CODES.VALUE.MISSING);
     }
     const signInMethodRaw = formatUnknownString(dict['signInMethod']);

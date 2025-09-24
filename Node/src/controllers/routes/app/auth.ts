@@ -21,6 +21,8 @@ const USER_RESOLVERS = {
   Facebook: getPublicUserForFacebookSub,
 } as const;
 
+const MINIMUM_THIRD_PARTY_TOKEN_LENGTH = 1;
+
 async function handleThirdPartyLogin(
   req: express.Request,
   res: express.Response,
@@ -29,8 +31,13 @@ async function handleThirdPartyLogin(
 ): Promise<void> {
   try {
     const dict = formatDict(req.body);
-    const idToken = formatUnknownString(dict?.['idToken']);
-    if (idToken === undefined || idToken === null) {
+    const idTokenRaw = formatUnknownString(dict?.['idToken']);
+    if (idTokenRaw === undefined || idTokenRaw === null) {
+      throw new HoundError('idToken missing', handleThirdPartyLogin, ERROR_CODES.VALUE.MISSING);
+    }
+
+    const idToken = idTokenRaw.trim();
+    if (idToken.length < MINIMUM_THIRD_PARTY_TOKEN_LENGTH) {
       throw new HoundError('idToken missing', handleThirdPartyLogin, ERROR_CODES.VALUE.MISSING);
     }
 
