@@ -434,16 +434,11 @@ final class DogsAddTriggerManagerView: HoundView,
             remakeCustomActionNameConstraints()
         }
 
-        UIView.animate(
-            withDuration: Constant.Visual.Animation.moveMultipleElements,
-            delay: 0,
+        performAnimatedLayoutIfNeeded(
+            duration: Constant.Visual.Animation.moveMultipleElements,
             usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-            options: [.curveEaseInOut, .beginFromCurrentState],
-            animations: { [weak self] in
-                self?.layoutIfNeeded()
-            },
-            completion: nil
+            options: [.curveEaseInOut, .beginFromCurrentState]
         )
     }
     

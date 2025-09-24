@@ -556,7 +556,7 @@ final class LogsAddLogManagerView: HoundView,
         let stack: HoundStackView
         let label: HoundLabel
     }
-    
+
     private var logAttributeUIByTypeId: [Int: LogAttributeUI] = [:]
     /// This holds each of the stacks for every logAttributeOption that is valid for the given log action type
     private lazy var logAttributesStack: HoundStackView = {
@@ -1477,16 +1477,11 @@ final class LogsAddLogManagerView: HoundView,
             remakeEndDateConstraints()
         }
         
-        UIView.animate(
-            withDuration: Constant.Visual.Animation.moveMultipleElements,
-            delay: 0,
+        performAnimatedLayoutIfNeeded(
+            duration: Constant.Visual.Animation.moveMultipleElements,
             usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-            options: .curveEaseInOut,
-            animations: { [weak self] in
-                self?.layoutIfNeeded()
-            },
-            completion: nil
+            options: .curveEaseInOut
         )
         
         showLiveActivityHintBubbleIfNeeded()
@@ -1575,14 +1570,14 @@ final class LogsAddLogManagerView: HoundView,
     private func rebuildLogAttributesUI() {
         logAttributeUIByTypeId.removeAll()
         logAttributesStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        
+
         guard let action = selectedLogAction else {
             logAttributesStack.isHidden = true
             return
         }
-        
+
         let logAttributeTypes = action.associatedLogAttributeTypes
-        
+
         guard !logAttributeTypes.isEmpty else {
             logAttributesStack.isHidden = true
             return

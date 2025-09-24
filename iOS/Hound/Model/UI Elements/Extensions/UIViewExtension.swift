@@ -8,7 +8,24 @@
 
 import UIKit
 
+private var layoutAnimationStateKey: UInt8 = 0
+
+private final class HoundLayoutAnimationState {
+    var hasPrimedLayout: Bool = false
+    var shouldSkipNextAnimation: Bool = false
+}
+
 extension UIView {
+    private var layoutAnimationState: HoundLayoutAnimationState {
+        if let state = objc_getAssociatedObject(self, &layoutAnimationStateKey) as? HoundLayoutAnimationState {
+            return state
+        }
+
+        let state = HoundLayoutAnimationState()
+        objc_setAssociatedObject(self, &layoutAnimationStateKey, state, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return state
+    }
+
     /// Once called, any future taps to the view will call dismissKeyboard.
     func dismissKeyboardOnTap(delegate: UIGestureRecognizerDelegate) {
         let tap = UITapGestureRecognizer(
@@ -145,5 +162,69 @@ extension UIView {
             parent = stack.superview
         }
         return false
+    }
+
+    /// Animates pending layout changes using a spring animation when appropriate. Heavy layout updates can opt out by calling
+    /// `skipNextLayoutAnimation()` before invoking this method.
+    func performAnimatedLayoutIfNeeded(
+        duration: TimeInterval,
+        delay: TimeInterval = 0,
+        usingSpringWithDamping damping: CGFloat,
+        initialSpringVelocity velocity: CGFloat,
+        options: UIView.AnimationOptions = [.curveEaseInOut],
+        forceAnimation: Bool = false,
+        shouldAnimate: Bool = true,
+        completion: ((Bool) -> Void)? = nil
+    ) {
+        let state = layoutAnimationState
+        let hasWindow = window != nil
+        let canAnimate = hasWindow
+            && shouldAnimate
+            && (forceAnimation || state.hasPrimedLayout)
+            && state.shouldSkipNextAnimation == false
+
+        let animationOptions = options.union(.beginFromCurrentState)
+
+        if canAnimate {
+            UIView.animate(
+                withDuration: duration,
+                delay: delay,
+                usingSpringWithDamping: damping,
+                initialSpringVelocity: velocity,
+                options: animationOptions,
+                animations: { [weak self] in
+                    self?.layoutIfNeeded()
+                },
+                completion: { [weak self] finished in
+                    if hasWindow {
+                        self?.layoutAnimationState.hasPrimedLayout = true
+                    }
+                    completion?(finished)
+                }
+            )
+        }
+        else {
+            UIView.performWithoutAnimation { [weak self] in
+                self?.layoutIfNeeded()
+            }
+            if hasWindow {
+                state.hasPrimedLayout = true
+            }
+            completion?(true)
+        }
+
+        state.shouldSkipNextAnimation = false
+    }
+
+    /// Skip the next layout animation. Used when a pending update is too heavy to animate smoothly.
+    func skipNextLayoutAnimation() {
+        layoutAnimationState.shouldSkipNextAnimation = true
+    }
+
+    /// Reset priming so the next layout change occurs without animation, allowing layout caches to warm up.
+    func resetLayoutAnimationPriming() {
+        let state = layoutAnimationState
+        state.hasPrimedLayout = false
+        state.shouldSkipNextAnimation = false
     }
 }
