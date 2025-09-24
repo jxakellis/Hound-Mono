@@ -27,11 +27,6 @@ BUNCH OF NEW TESTS
 
 # TEST
 
-- REPLACE TODOs in plists
-- REPLACE TODOs in .env
-
-- FACEBOOK SIGN-IN
-
 # WIP
     
 - CALENDAR VIEW

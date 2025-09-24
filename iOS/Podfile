@@ -13,26 +13,29 @@ target 'Hound' do
   pod 'GoogleSignIn'
 
   # Facebook Login – use official SDKs (not the old Swift wrapper pods)
-  pod 'FBSDKCoreKit', '~> 18.0'
-  pod 'FBSDKLoginKit', '~> 18.0'
+  # pod 'FBSDKCoreKit', '~> 18.0'
+  # pod 'FBSDKLoginKit', '~> 18.0'
 
   target 'HoundTests' do
     inherit! :search_paths
   end
 end
 
-# Keep build settings tidy and aligned with your deployment target.
 post_install do |installer|
   installer.pods_project.targets.each do |t|
     t.build_configurations.each do |config|
-      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
-      # Bitcode is deprecated; ensure it's off to avoid warnings.
-      config.build_settings['ENABLE_BITCODE'] = 'NO'
-      config.build_settings['CLANG_VERIFY_MODULES'] = 'YES'
-      config.build_settings.delete('EMBEDDED_CONTENT_CONTAINS_SWIFT')
-      config.build_settings.delete('ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES')
+      bs = config.build_settings
+      bs['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      bs['ENABLE_BITCODE'] = 'NO'
 
-      next unless %w[Debug Release].include?(config.name)
+      # Module verifier (if you want it)
+      bs['CLANG_ENABLE_MODULES'] = 'YES'
+      bs['CLANG_VERIFY_MODULES'] = 'YES'
+      bs['USE_HEADERMAP'] = 'YES'
+
+      bs.delete('EMBEDDED_CONTENT_CONTAINS_SWIFT')
+      bs.delete('ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES')
+      # Do NOT blank CODE_SIGN_IDENTITY here.
     end
   end
 end

@@ -10,9 +10,9 @@ import { scheduleDogBirthdayNotificationsForUser } from '../../../../main/tools/
 import { formatDict, formatNumber, formatUnknownString } from '../../../../main/format/formatObject.js';
 import { verifyGoogleIdToken } from '../../../get/auth/getGoogleId.js';
 import { verifyAppleIdToken } from '../../../get/auth/getAppleId.js';
-import { verifyFacebookAccessToken } from '../../../get/auth/getFacebookId.js';
+/* import { verifyFacebookAccessToken } from '../../../get/auth/getFacebookId.js'; */
 
-type ThirdPartyProvider = 'Google' | 'Apple' | 'Facebook';
+type ThirdPartyProvider = 'Google' | 'Apple'; // | 'Facebook';
 
 type ThirdPartyIdentity = {
   sub: string
@@ -22,12 +22,12 @@ type ThirdPartyIdentity = {
   familyName?: string
 };
 
-const THIRD_PARTY_PROVIDERS: ThirdPartyProvider[] = ['Google', 'Apple', 'Facebook'];
+const THIRD_PARTY_PROVIDERS: ThirdPartyProvider[] = ['Google', 'Apple']; // 'Facebook'];
 
 const THIRD_PARTY_VERIFIERS: Record<ThirdPartyProvider, (token: string) => Promise<ThirdPartyIdentity>> = {
   Google: verifyGoogleIdToken,
   Apple: verifyAppleIdToken,
-  Facebook: verifyFacebookAccessToken,
+/*   Facebook: verifyFacebookAccessToken, */
 };
 
 const MINIMUM_THIRD_PARTY_TOKEN_LENGTH = 1;
@@ -42,8 +42,8 @@ function normalizeProvider(signInMethod?: string | null): ThirdPartyProvider | u
       return 'Google';
     case 'apple':
       return 'Apple';
-    case 'facebook':
-      return 'Facebook';
+    /* case 'facebook':
+      return 'Facebook'; */
     default:
       return undefined;
   }
@@ -152,7 +152,8 @@ async function createUser(req: express.Request, res: express.Response): Promise<
       userLastName = formatUnknownString(dict['userLastName']);
     }
     else {
-      facebookSub = identity.sub;
+      // facebookSub = identity.sub;
+      facebookSub = undefined;
       appleSub = undefined;
       googleSub = undefined;
     }

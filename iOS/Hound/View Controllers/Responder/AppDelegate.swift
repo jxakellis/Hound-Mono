@@ -6,7 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
-import FBSDKCoreKit
+// import FBSDKCoreKit
 import GoogleSignIn
 import NotificationBannerSwift
 import os.log
@@ -17,18 +17,18 @@ import UserNotifications
 
 final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
 
-    private enum LocalConstant {
-        static let facebookGraphAPIVersion = "v19.0"
-        static let isFacebookAdvertiserIDCollectionEnabled = false
-        static let isFacebookAutoLogAppEventsEnabled = false
-    }
+//    private enum LocalConstant {
+//        static let facebookGraphAPIVersion = "v19.0"
+//        static let isFacebookAdvertiserIDCollectionEnabled = false
+//        static let isFacebookAutoLogAppEventsEnabled = false
+//    }
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
         HoundLogger.lifecycle.debug("Application Did Finish Launching with Options")
 
-        configureFacebookSDK()
-        ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
+//        configureFacebookSDK()
+//        ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
         
         // MARK: Log Launch
 
@@ -43,9 +43,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
                 "\n url: \(Constant.Development.url)" +
                 "\n minuteInterval: \(Constant.Development.minuteInterval)" +
                 "\n googleClientID: \(Constant.Development.googleClientID)" +
-                "\n googleServerClientID: \(Constant.Development.googleServerClientID)" +
-                "\n facebookAppID: \(Constant.Development.facebookAppID)" +
-                "\n facebookClientToken: \(Constant.Development.facebookClientToken)"
+                "\n googleServerClientID: \(Constant.Development.googleServerClientID)" // +
+//                "\n facebookAppID: \(Constant.Development.facebookAppID)" +
+//                "\n facebookClientToken: \(Constant.Development.facebookClientToken)"
         )
 
         // MUST come first, as other things might rely on user defaults
@@ -209,9 +209,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             return true
         }
 
-        if ApplicationDelegate.shared.application(UIApplication.shared, open: url, options: options) {
-            return true
-        }
+//        if ApplicationDelegate.shared.application(UIApplication.shared, open: url, options: options) {
+//            return true
+//        }
 
         GIDSignIn.sharedInstance.configuration = GIDConfiguration(
             clientID: Constant.Development.googleClientID,
@@ -289,11 +289,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
     // MARK: - Facebook SDK
 
-    private func configureFacebookSDK() {
-        Settings.shared.appID = Constant.Development.facebookAppID
-        Settings.shared.clientToken = Constant.Development.facebookClientToken
-        Settings.shared.graphAPIVersion = LocalConstant.facebookGraphAPIVersion
-        Settings.shared.isAdvertiserIDCollectionEnabled = LocalConstant.isFacebookAdvertiserIDCollectionEnabled
-        Settings.shared.isAutoLogAppEventsEnabled = LocalConstant.isFacebookAutoLogAppEventsEnabled
-    }
+//    private func configureFacebookSDK() {
+//        Settings.shared.appID = Constant.Development.facebookAppID
+//        Settings.shared.clientToken = Constant.Development.facebookClientToken
+//        Settings.shared.graphAPIVersion = LocalConstant.facebookGraphAPIVersion
+//        Settings.shared.isAdvertiserIDCollectionEnabled = LocalConstant.isFacebookAdvertiserIDCollectionEnabled
+//        Settings.shared.isAutoLogAppEventsEnabled = LocalConstant.isFacebookAutoLogAppEventsEnabled
+//    }
 }

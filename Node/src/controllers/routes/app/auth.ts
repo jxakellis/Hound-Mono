@@ -6,10 +6,12 @@ import { HoundError, ERROR_CODES } from '../../../main/config/errors.js';
 import { revokeAllTokensForUser, revokeSingleTokensForUser, rotateRefreshToken } from '../../../controllers/update/auth/updateToken.js';
 import { createRefreshToken } from '../../../controllers/create/auth/createToken.js';
 import { generateRefreshTokenString, hashRefreshToken, signUserIdToAccessToken } from '../../../main/types/rows/RefreshTokenRow.js';
-import { getPublicUserForGoogleSub, getPublicUserForAppleSub, getPublicUserForFacebookSub } from '../../../controllers/get/users/getUser.js';
+import {
+  getPublicUserForGoogleSub, getPublicUserForAppleSub, // getPublicUserForFacebookSub
+} from '../../../controllers/get/users/getUser.js';
 import { verifyGoogleIdToken } from '../../../controllers/get/auth/getGoogleId.js';
 import { verifyAppleIdToken } from '../../../controllers/get/auth/getAppleId.js';
-import { verifyFacebookAccessToken } from '../../../controllers/get/auth/getFacebookId.js';
+/* import { verifyFacebookAccessToken } from '../../../controllers/get/auth/getFacebookId.js'; */
 import { HTTP_STATUS } from '../../../main/config/constants.js';
 import { updateUserNotificationToken } from '../../../controllers/update/users/updateUser.js';
 
@@ -18,7 +20,7 @@ type Identity = { sub: string };
 const USER_RESOLVERS = {
   Google: getPublicUserForGoogleSub,
   Apple: getPublicUserForAppleSub,
-  Facebook: getPublicUserForFacebookSub,
+/*   Facebook: getPublicUserForFacebookSub, */
 } as const;
 
 const MINIMUM_THIRD_PARTY_TOKEN_LENGTH = 1;
@@ -94,9 +96,9 @@ async function postApple(req: express.Request, res: express.Response): Promise<v
   return handleThirdPartyLogin(req, res, 'Apple', verifyAppleIdToken);
 }
 
-async function postFacebook(req: express.Request, res: express.Response): Promise<void> {
+/* async function postFacebook(req: express.Request, res: express.Response): Promise<void> {
   return handleThirdPartyLogin(req, res, 'Facebook', verifyFacebookAccessToken);
-}
+} */
 
 async function postRefresh(req: express.Request, res: express.Response): Promise<void> {
   try {
@@ -202,5 +204,6 @@ async function getUserId(req: express.Request, res: express.Response): Promise<v
 }
 
 export {
-  postGoogle, postApple, postFacebook, postRefresh, postLogout, getUserId,
+  postGoogle, postApple, // postFacebook,
+  postRefresh, postLogout, getUserId,
 };

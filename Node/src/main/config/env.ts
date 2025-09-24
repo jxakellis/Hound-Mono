@@ -99,10 +99,9 @@ const INITIAL_ENV = cleanEnv(process.env, {
   GID_CLIENT_ID: str(),
   GID_SERVER_CLIENT_ID: str(),
 
-  // TODO generate these on website and add to .env file and debug/release plist
   // Facebook Login
-  FB_APP_ID: str(),
-  FB_APP_SECRET: str(),
+  /* FB_APP_ID: str(),
+  FB_APP_SECRET: str(), */
 
   // JWT Token Auth
   HOUND_JWT_SECRET: str(),

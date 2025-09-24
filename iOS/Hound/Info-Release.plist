@@ -24,14 +24,6 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-<key>FacebookAppID</key>
-<string>TODO</string>
-<key>FacebookClientToken</key>
-<string>TODO</string>
-<key>FacebookAdvertiserIDCollectionEnabled</key>
-<false/>
-<key>FacebookDisplayName</key>
-<string>Hound</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
@@ -100,12 +92,6 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>hound</string>
-			</array>
-		</dict>
-		<dict>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>TODO</string>
 			</array>
 		</dict>
 		<dict>

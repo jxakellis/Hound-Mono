@@ -79,18 +79,18 @@ extension Constant {
             return v
         }()
 
-        public static let facebookAppID: String = {
-            guard let v = Bundle.main.object(forInfoDictionaryKey: "FacebookAppID") as? String, !v.isEmpty else {
-                fatalError("Missing FacebookAppID in Info.plist")
-            }
-            return v
-        }()
-
-        public static let facebookClientToken: String = {
-            guard let v = Bundle.main.object(forInfoDictionaryKey: "FacebookClientToken") as? String, !v.isEmpty else {
-                fatalError("Missing FacebookClientToken in Info.plist")
-            }
-            return v
-        }()
+//        public static let facebookAppID: String = {
+//            guard let v = Bundle.main.object(forInfoDictionaryKey: "FacebookAppID") as? String, !v.isEmpty else {
+//                fatalError("Missing FacebookAppID in Info.plist")
+//            }
+//            return v
+//        }()
+//
+//        public static let facebookClientToken: String = {
+//            guard let v = Bundle.main.object(forInfoDictionaryKey: "FacebookClientToken") as? String, !v.isEmpty else {
+//                fatalError("Missing FacebookClientToken in Info.plist")
+//            }
+//            return v
+//        }()
     }
 }
