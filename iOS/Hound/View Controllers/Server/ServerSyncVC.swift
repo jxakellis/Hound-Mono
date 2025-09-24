@@ -252,7 +252,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
 
     private func beginPrewarmIfNeeded() {
-        let didRequirePrewarm = HoundDatePicker.prewarmIfNeeded(completionQueue: DispatchQueue.main) { [weak self] didPrewarm in
+        let didRequirePrewarm = HoundDatePicker.prewarmIfNeeded(behavior: .blocking, completionQueue: DispatchQueue.main) { [weak self] didPrewarm in
             guard didPrewarm, let self else { return }
             self.beginRequestsWhenAppIsActive()
         }

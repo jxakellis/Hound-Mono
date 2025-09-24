@@ -93,13 +93,45 @@ extension HoundDatePicker {
         }
     }
 
+    private struct PrewarmTask {
+        let configuration: PrewarmConfiguration
+        let behavior: PrewarmBehavior
+    }
+
+    enum PrewarmBehavior {
+        case blocking
+        case deferred
+
+        fileprivate var creationSpacing: TimeInterval {
+            switch self {
+            case .blocking:
+                return PrewarmConstant.blockingCreationSpacing
+            case .deferred:
+                return PrewarmConstant.deferredCreationSpacing
+            }
+        }
+
+        fileprivate var logDescription: String {
+            switch self {
+            case .blocking:
+                return "blocking"
+            case .deferred:
+                return "deferred"
+            }
+        }
+    }
+
     private enum PrewarmConstant {
         static var cachedPickers: [PrewarmConfiguration: [HoundDatePicker]] = [:]
-        static var pendingCreationCounts: [PrewarmConfiguration: Int] = [:]
+        static var pendingTasks: [PrewarmTask] = []
+        static var pendingTaskCounts: [PrewarmConfiguration: Int] = [:]
         static var pendingCompletions: [PrewarmCompletion] = []
         static var isProcessingTopUps = false
+        static var cachedPickersCreatedDuringRun = 0
+        static var currentRunStartTime: CFAbsoluteTime?
         static let cacheTargetCountPerConfiguration = 3
-        static let creationSpacing: TimeInterval = 0.05
+        static let blockingCreationSpacing: TimeInterval = 0.02
+        static let deferredCreationSpacing: TimeInterval = 0.25
         static let prewarmStateQueue = DispatchQueue(label: "com.hound.datepicker.prewarm.state", qos: .userInitiated)
         static let configurations: [PrewarmConfiguration] = [
             PrewarmConfiguration(style: .automatic, mode: .dateAndTime),
@@ -112,22 +144,33 @@ extension HoundDatePicker {
             PrewarmConfiguration(style: .wheels, mode: .countDownTimer),
             PrewarmConfiguration(style: .compact, mode: .time)
         ]
+        static let logTimeFractionDigits = 3
+        static let logTimeFormatter: NumberFormatter = {
+            let formatter = NumberFormatter()
+            formatter.minimumFractionDigits = logTimeFractionDigits
+            formatter.maximumFractionDigits = logTimeFractionDigits
+            formatter.minimumIntegerDigits = 1
+            return formatter
+        }()
     }
     
     /// Prewarm frequently used date picker configurations so the first on-screen presentation does not stutter.
     /// - Parameters:
+    ///   - behavior: The scheduling strategy used for any newly queued picker creation work.
     ///   - completionQueue: The queue that should be used when invoking the completion handler.
     ///   - completion: Invoked once the cache has reached the desired warm state or immediately when no work is needed.
     /// - Returns: `true` when prewarming work is required and the completion handler will be invoked asynchronously.
     @discardableResult
     static func prewarmIfNeeded(
+        behavior: PrewarmBehavior = .deferred,
         completionQueue: DispatchQueue = .main,
         completion: @escaping (_ didPrewarm: Bool) -> Void
     ) -> Bool {
         var requiresPrewarm = false
+        var queuedCount = 0
 
         PrewarmConstant.prewarmStateQueue.sync {
-            let needsPrewarm = workIsInFlightLocked() || PrewarmConstant.configurations.contains(where: configurationNeedsTopUpLocked)
+            let needsPrewarm = workIsInFlightLocked() || PrewarmConstant.configurations.contains { missingCountLocked(for: $0) > 0 }
 
             guard needsPrewarm else { return }
 
@@ -136,7 +179,13 @@ extension HoundDatePicker {
             let pendingCompletion = PrewarmCompletion(queue: completionQueue, handler: completion)
             PrewarmConstant.pendingCompletions.append(pendingCompletion)
 
-            PrewarmConstant.configurations.forEach { ensureTopUpLocked(for: $0) }
+            PrewarmConstant.configurations.forEach { configuration in
+                queuedCount += enqueueTopUpLocked(for: configuration, behavior: behavior)
+            }
+
+            if behavior == .blocking {
+                elevatePendingTasksLocked(to: .blocking)
+            }
 
             startProcessingLocked()
         }
@@ -148,69 +197,117 @@ extension HoundDatePicker {
             return false
         }
 
+        if behavior == .blocking {
+            if queuedCount > 0 {
+                HoundLogger.general.debug(
+                    "HoundDatePicker.prewarm: queued \(queuedCount) \(behavior.logDescription) pickers"
+                )
+            }
+            else {
+                HoundLogger.general.debug(
+                    "HoundDatePicker.prewarm: awaiting existing \(behavior.logDescription) work"
+                )
+            }
+        }
+
         return true
     }
 
-    private static func scheduleTopUp(for configuration: PrewarmConfiguration) {
+    private static func scheduleTopUp(for configuration: PrewarmConfiguration, behavior: PrewarmBehavior) {
         PrewarmConstant.prewarmStateQueue.async {
-            ensureTopUpLocked(for: configuration)
+            _ = enqueueTopUpLocked(for: configuration, behavior: behavior)
             startProcessingLocked()
         }
     }
 
     private static func workIsInFlightLocked() -> Bool {
         dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
-        let hasPendingCreations = PrewarmConstant.pendingCreationCounts.values.contains(where: { $0 > 0 })
-        return PrewarmConstant.isProcessingTopUps || hasPendingCreations
+        return PrewarmConstant.isProcessingTopUps || PrewarmConstant.pendingTasks.isEmpty == false
     }
 
-    private static func configurationNeedsTopUpLocked(_ configuration: PrewarmConfiguration) -> Bool {
+    private static func missingCountLocked(for configuration: PrewarmConfiguration) -> Int {
         dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
         let cachedCount = PrewarmConstant.cachedPickers[configuration]?.count ?? 0
-        let pendingCount = PrewarmConstant.pendingCreationCounts[configuration] ?? 0
-        return cachedCount + pendingCount < PrewarmConstant.cacheTargetCountPerConfiguration
+        let pendingCount = PrewarmConstant.pendingTaskCounts[configuration] ?? 0
+        let missing = PrewarmConstant.cacheTargetCountPerConfiguration - (cachedCount + pendingCount)
+        return max(0, missing)
     }
 
-    private static func ensureTopUpLocked(for configuration: PrewarmConfiguration) {
+    @discardableResult
+    private static func enqueueTopUpLocked(for configuration: PrewarmConfiguration, behavior: PrewarmBehavior) -> Int {
         dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
 
-        guard configurationNeedsTopUpLocked(configuration) else { return }
+        let missingCount = missingCountLocked(for: configuration)
+        guard missingCount > 0 else { return 0 }
 
-        let cachedCount = PrewarmConstant.cachedPickers[configuration]?.count ?? 0
-        let pendingCount = PrewarmConstant.pendingCreationCounts[configuration] ?? 0
-        let totalCount = cachedCount + pendingCount
-        let missingCount = PrewarmConstant.cacheTargetCountPerConfiguration - totalCount
+        let tasks = Array(repeating: PrewarmTask(configuration: configuration, behavior: behavior), count: missingCount)
+        PrewarmConstant.pendingTasks.append(contentsOf: tasks)
+        let pendingCount = PrewarmConstant.pendingTaskCounts[configuration] ?? 0
+        PrewarmConstant.pendingTaskCounts[configuration] = pendingCount + missingCount
 
-        PrewarmConstant.pendingCreationCounts[configuration] = pendingCount + missingCount
+        return missingCount
     }
 
     private static func startProcessingLocked() {
         dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
 
         guard PrewarmConstant.isProcessingTopUps == false else { return }
-        guard let configuration = nextConfigurationNeedingCreationLocked() else { return }
+        guard let task = nextTaskLocked() else { return }
 
         PrewarmConstant.isProcessingTopUps = true
-        scheduleCreationLocked(for: configuration)
+        PrewarmConstant.cachedPickersCreatedDuringRun = 0
+        PrewarmConstant.currentRunStartTime = CFAbsoluteTimeGetCurrent()
+        let totalTasks = PrewarmConstant.pendingTasks.count + 1
+        HoundLogger.general.debug("HoundDatePicker.prewarm: starting run with \(totalTasks) pickers")
+        scheduleCreationLocked(for: task)
     }
 
-    private static func nextConfigurationNeedingCreationLocked() -> PrewarmConfiguration? {
+    private static func nextTaskLocked() -> PrewarmTask? {
         dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
 
-        return PrewarmConstant.pendingCreationCounts.first(where: { $0.value > 0 })?.key
+        guard PrewarmConstant.pendingTasks.isEmpty == false else { return nil }
+
+        let taskIndex: Int
+        if let blockingIndex = PrewarmConstant.pendingTasks.firstIndex(where: { $0.behavior == .blocking }) {
+            taskIndex = blockingIndex
+        }
+        else {
+            taskIndex = 0
+        }
+
+        let task = PrewarmConstant.pendingTasks.remove(at: taskIndex)
+        let configuration = task.configuration
+        if let pendingCount = PrewarmConstant.pendingTaskCounts[configuration] {
+            if pendingCount <= 1 {
+                PrewarmConstant.pendingTaskCounts[configuration] = nil
+            }
+            else {
+                PrewarmConstant.pendingTaskCounts[configuration] = pendingCount - 1
+            }
+        }
+
+        return task
     }
 
-    private static func scheduleCreationLocked(for configuration: PrewarmConfiguration) {
+    private static func scheduleCreationLocked(for task: PrewarmTask) {
         dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + PrewarmConstant.creationSpacing) {
-            let picker = createPickerForCaching(for: configuration)
+        let workItem = DispatchWorkItem {
+            let picker = createPickerForCaching(for: task.configuration)
 
             PrewarmConstant.prewarmStateQueue.async {
-                appendToCacheLocked(picker, for: configuration)
-                decrementPendingCountLocked(for: configuration)
+                appendToCacheLocked(picker, for: task.configuration)
+                PrewarmConstant.cachedPickersCreatedDuringRun += 1
                 continueProcessingLocked()
             }
+        }
+
+        let delay = task.behavior.creationSpacing
+        if delay == 0 {
+            DispatchQueue.main.async(execute: workItem)
+        }
+        else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: workItem)
         }
     }
 
@@ -222,24 +319,11 @@ extension HoundDatePicker {
         PrewarmConstant.cachedPickers[configuration] = cached
     }
 
-    private static func decrementPendingCountLocked(for configuration: PrewarmConfiguration) {
-        dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
-
-        guard let pendingCount = PrewarmConstant.pendingCreationCounts[configuration] else { return }
-
-        if pendingCount <= 1 {
-            PrewarmConstant.pendingCreationCounts[configuration] = nil
-        }
-        else {
-            PrewarmConstant.pendingCreationCounts[configuration] = pendingCount - 1
-        }
-    }
-
     private static func continueProcessingLocked() {
         dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
 
-        if let nextConfiguration = nextConfigurationNeedingCreationLocked() {
-            scheduleCreationLocked(for: nextConfiguration)
+        if let nextTask = nextTaskLocked() {
+            scheduleCreationLocked(for: nextTask)
             return
         }
 
@@ -250,13 +334,51 @@ extension HoundDatePicker {
         dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
 
         PrewarmConstant.isProcessingTopUps = false
+        let createdCount = PrewarmConstant.cachedPickersCreatedDuringRun
+        let elapsedSeconds: TimeInterval
+        if let startTime = PrewarmConstant.currentRunStartTime {
+            elapsedSeconds = max(0, CFAbsoluteTimeGetCurrent() - startTime)
+        }
+        else {
+            elapsedSeconds = 0
+        }
+        let averageSeconds: TimeInterval
+        if createdCount > 0 {
+            averageSeconds = elapsedSeconds / Double(createdCount)
+        }
+        else {
+            averageSeconds = 0
+        }
+        let elapsedDescription = PrewarmConstant.logTimeFormatter.string(from: NSNumber(value: elapsedSeconds)) ?? "0.000"
+        let averageDescription = PrewarmConstant.logTimeFormatter.string(from: NSNumber(value: averageSeconds)) ?? "0.000"
+        HoundLogger.general.debug(
+            "HoundDatePicker.prewarm: finished run (created \(createdCount) pickers, elapsed: \(elapsedDescription)s, avg: \(averageDescription)s)"
+        )
+        PrewarmConstant.currentRunStartTime = nil
 
-        guard PrewarmConstant.pendingCompletions.isEmpty == false else { return }
+        guard PrewarmConstant.pendingCompletions.isEmpty == false else {
+            PrewarmConstant.cachedPickersCreatedDuringRun = 0
+            return
+        }
 
         let pendingCompletions = PrewarmConstant.pendingCompletions
         PrewarmConstant.pendingCompletions = []
+        let didPrewarm = createdCount > 0
+        PrewarmConstant.cachedPickersCreatedDuringRun = 0
 
-        pendingCompletions.forEach { $0.resolve(didPrewarm: true) }
+        pendingCompletions.forEach { $0.resolve(didPrewarm: didPrewarm) }
+    }
+
+    private static func elevatePendingTasksLocked(to behavior: PrewarmBehavior) {
+        dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
+
+        guard behavior == .blocking else { return }
+
+        if PrewarmConstant.pendingTasks.isEmpty == false {
+            PrewarmConstant.pendingTasks = PrewarmConstant.pendingTasks.map { task in
+                PrewarmTask(configuration: task.configuration, behavior: .blocking)
+            }
+        }
     }
 
     private static func createPickerForCaching(for configuration: PrewarmConfiguration) -> HoundDatePicker {
@@ -301,7 +423,7 @@ extension HoundDatePicker {
                 compressionResistancePriority: compressionResistancePriority
             )
         }
-        scheduleTopUp(for: configuration)
+        scheduleTopUp(for: configuration, behavior: .deferred)
         
         picker.configureLayoutPriorities(
             huggingPriority: huggingPriority,
