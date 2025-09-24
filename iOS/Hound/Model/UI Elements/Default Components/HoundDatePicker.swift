@@ -143,7 +143,7 @@ extension HoundDatePicker {
     
     private static func enqueueTopUp(for configuration: PrewarmConfiguration, remainingCount: Int) {
         PrewarmConstant.prewarmWorkQueue.async {
-            let pickersToCache = createPickers(for: configuration, count: remainingCount)
+            let pickersToCache = createPickers(for: configuration, num: remainingCount)
             
             PrewarmConstant.prewarmStateQueue.async {
                 var cached = PrewarmConstant.cachedPickers[configuration] ?? []
@@ -155,27 +155,37 @@ extension HoundDatePicker {
         }
     }
     
-    private static func createPickers(for configuration: PrewarmConfiguration, count: Int) -> [HoundDatePicker] {
+    private static func createPickers(for configuration: PrewarmConfiguration, num: Int) -> [HoundDatePicker] {
         dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmWorkQueue))
         dispatchPrecondition(condition: .notOnQueue(.main))
-        
+
+        guard num > 0 else { return [] }
+
+        return DispatchQueue.main.sync {
+            createPickersOnMainQueue(for: configuration, num: num)
+        }
+    }
+
+    private static func createPickersOnMainQueue(for configuration: PrewarmConfiguration, num: Int) -> [HoundDatePicker] {
+        dispatchPrecondition(condition: .onQueue(.main))
+
         var newPickers: [HoundDatePicker] = []
-        newPickers.reserveCapacity(count)
-        
-        let containerView = UIView(frame: PrewarmConstant.prewarmBounds)
-        containerView.isHidden = true
-        
-        for _ in 0..<count {
+        newPickers.reserveCapacity(num)
+
+//        let containerView = UIView(frame: PrewarmConstant.prewarmBounds)
+//        containerView.isHidden = true
+
+        for _ in 0..<num {
             let picker = HoundDatePicker()
             configuration.apply(to: picker)
-            picker.frame = PrewarmConstant.prewarmBounds
-            containerView.addSubview(picker)
-            picker.layoutIfNeeded()
-            picker.removeFromSuperview()
+//            picker.frame = PrewarmConstant.prewarmBounds
+//            containerView.addSubview(picker)
+//            picker.layoutIfNeeded()
+//            picker.removeFromSuperview()
             picker.isHidden = true
             newPickers.append(picker)
         }
-        
+
         return newPickers
     }
     
