@@ -8,8 +8,9 @@ import {
 } from '../sendAPN/getTokens.js';
 import { HoundError } from '../../../config/errors.js';
 import { type StringKeyDict } from '../../../types/StringKeyDict.js';
+import type { NotificationCategory } from '../../../config/constants.js';
 
-async function sendNotificationForUser(userId: string, category: string, alertTitle: string, alertBody: string, customPayload: StringKeyDict): Promise<void> {
+async function sendNotificationForUser(userId: string, category: NotificationCategory, alertTitle: string, alertBody: string, customPayload: StringKeyDict): Promise<void> {
   apnLogger.debug(`sendNotificationForUser ${userId}, ${category}, ${alertTitle}, ${alertBody}`);
 
   try {
@@ -36,7 +37,7 @@ async function sendNotificationForUser(userId: string, category: string, alertTi
 async function sendNotificationForFamilyMembers(
   familyId: string,
   userIds: string[],
-  category: string,
+  category: NotificationCategory,
   alertTitle: string,
   alertBody: string,
   customPayload: StringKeyDict,
@@ -64,7 +65,7 @@ async function sendNotificationForFamilyMembers(
   }
 }
 
-async function sendNotificationForAllFamily(familyId: string, category: string, alertTitle: string, alertBody: string, customPayload: StringKeyDict): Promise<void> {
+async function sendNotificationForAllFamily(familyId: string, category: NotificationCategory, alertTitle: string, alertBody: string, customPayload: StringKeyDict): Promise<void> {
   apnLogger.debug(`sendNotificationForAllFamily ${familyId}, ${category}, ${alertTitle}, ${alertBody}, ${customPayload}`);
 
   try {
@@ -91,7 +92,7 @@ async function sendNotificationForAllFamily(familyId: string, category: string, 
 async function sendNotificationForAllFamilyExcludingUser(
   userId: string,
   familyId: string,
-  category: string,
+  category: NotificationCategory,
   alertTitle: string,
   alertBody: string,
   customPayload: StringKeyDict,

@@ -79,6 +79,12 @@ const NOTIFICATION = {
   } as const,
 };
 
+type NotificationCategoryGroups = typeof NOTIFICATION.CATEGORY;
+
+type NotificationCategory = {
+  [Group in keyof NotificationCategoryGroups]: NotificationCategoryGroups[Group][keyof NotificationCategoryGroups[Group]];
+}[keyof NotificationCategoryGroups];
+
 const DURATION = {
   APN_NOTIFICATION_EXPIRY_SECS: 60 * 60,
   APN_REQUEST_TIMEOUT_MS: 5 * 1000,
@@ -296,4 +302,8 @@ export {
   DURATION,
   LENGTH,
   SUBSCRIPTION,
+};
+
+export type {
+  NotificationCategory,
 };

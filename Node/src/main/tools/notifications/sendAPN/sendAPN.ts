@@ -6,6 +6,7 @@ import { formatKnownString } from '../../../format/formatObject.js';
 
 import { apn, productionAPNProvider, developmentAPNProvider } from './apnProvider.js';
 import { NOTIFICATION, DURATION } from '../../../config/constants.js';
+import type { NotificationCategory } from '../../../config/constants.js';
 import { ENV } from '../../../config/env.js';
 import { HoundError } from '../../../config/errors.js';
 import { type StringKeyDict } from '../../../types/StringKeyDict.js';
@@ -97,7 +98,7 @@ function isWithinUserSilentHours(userConfig: UserConfigurationRow): boolean {
 
 function sendAPN(
   userConfig: UserConfigurationRow,
-  category: string,
+  category: NotificationCategory,
   forAlertTitle: string,
   forAlertBody: string,
   customPayload: StringKeyDict,
