@@ -16,8 +16,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         static let dogRequestWeightMultiplier: Double = 4.0
         static let finalSyncWeightMultiplier: Double = 2.0
         static let offlineSyncTotalUnitCount: Int64 = 1
-        static let prewarmFetchingLabel = "Prewarming..."
-        static let waitingForActiveFetchingLabel = "Preparing App to Sync..."
+        static let prewarmFetchingLabel = "Preparing Your Experience..."
+        static let waitingForActiveFetchingLabel = "Preparing Your App..."
         static let latestVersionFetchingLabel = "Fetching Latest Version..."
         static let typesFetchingLabel = "Fetching Types..."
         static let userFetchingLabel = "Fetching User..."
