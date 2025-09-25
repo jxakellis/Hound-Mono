@@ -148,32 +148,41 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
     // MARK: - Comparable
     
     static func < (lhs: Dog, rhs: Dog) -> Bool {
-        guard let lhsDogId = lhs.dogId else {
-            guard rhs.dogId != nil else {
-                // Neither have an id
-                let compare = lhs.dogName.localizedCaseInsensitiveCompare(rhs.dogName)
-                if compare == .orderedAscending {
-                    return true
-                }
-                if compare == .orderedDescending {
-                    return false
-                }
-                
-                return lhs.dogUUID.uuidString < rhs.dogUUID.uuidString
+        // Compare names first
+        let lhsName = lhs.dogName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let rhsName = rhs.dogName.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        if !lhsName.isEmpty || !rhsName.isEmpty {
+            let compare = lhsName.localizedCaseInsensitiveCompare(rhsName)
+            if compare == .orderedAscending {
+                return true
             }
-            
-            // lhs doesn't have a dogId but rhs does. rhs should come first
+            else if compare == .orderedDescending {
+                return false
+            }
+            // if names are equal, fall through to id check
+        }
+        
+        // Compare dogId next
+        if let lhsId = lhs.dogId, let rhsId = rhs.dogId {
+            if lhsId != rhsId {
+                return lhsId < rhsId
+            }
+            // if ids are equal, fall through to UUID
+        }
+        else if lhs.dogId != nil {
+            // lhs has an id, rhs doesn’t → lhs comes first
+            return true
+        }
+        else if rhs.dogId != nil {
+            // rhs has an id, lhs doesn’t → rhs comes first
             return false
         }
         
-        guard let rhsDogId = rhs.dogId else {
-            // lhs has a dogId but rhs doesn't. lhs should come first
-            return true
-        }
-        
-        return lhsDogId < rhsDogId
+        // Final fallback: UUID comparison
+        return lhs.dogUUID.uuidString < rhs.dogUUID.uuidString
     }
-    
+
     // MARK: - Properties
     
     var dogId: Int?

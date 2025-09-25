@@ -21,6 +21,10 @@ class HoundDropDownTVC: HoundTableViewCell {
         static let deselectedLabelColor = UIColor.label
     }
 
+    private enum SeparatorAppearance {
+        static let height: CGFloat = 1.0 / UIScreen.main.scale
+    }
+
     // MARK: - Elements
 
     let label: HoundLabel = {
@@ -31,6 +35,12 @@ class HoundDropDownTVC: HoundTableViewCell {
         label.lineBreakMode = .byWordWrapping
         label.adjustsFontSizeToFitWidth = false
         return label
+    }()
+
+    private let separatorView: UIView = {
+        let view = UIView()
+        view.isHidden = true
+        return view
     }()
 
     // MARK: - Properties
@@ -76,6 +86,8 @@ class HoundDropDownTVC: HoundTableViewCell {
         super.addSubViews()
         label.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(label)
+        separatorView.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(separatorView)
     }
 
     override func setupConstraints() {
@@ -87,12 +99,21 @@ class HoundDropDownTVC: HoundTableViewCell {
             label.topAnchor.constraint(equalTo: contentView.topAnchor, constant: LayoutConstant.verticalInset),
             bottomConstraint,
             label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: LayoutConstant.horizontalInset),
-            label.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -LayoutConstant.horizontalInset)
+            label.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -LayoutConstant.horizontalInset),
+            separatorView.heightAnchor.constraint(equalToConstant: SeparatorAppearance.height),
+            separatorView.leadingAnchor.constraint(equalTo: label.leadingAnchor),
+            separatorView.trailingAnchor.constraint(equalTo: label.trailingAnchor),
+            separatorView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
         ])
     }
 
     private func applySelectionAppearance(_ selected: Bool) {
         contentView.backgroundColor = selected ? Appearance.selectedBackgroundColor : Appearance.deselectedBackgroundColor
         label.textColor = selected ? Appearance.selectedLabelColor : Appearance.deselectedLabelColor
+    }
+
+    func configureSeparator(color: UIColor, isHidden: Bool) {
+        separatorView.backgroundColor = color
+        separatorView.isHidden = isHidden
     }
 }

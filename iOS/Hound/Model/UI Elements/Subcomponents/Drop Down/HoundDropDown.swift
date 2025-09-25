@@ -43,6 +43,7 @@ private enum LocalConstant {
     static let hideDamping: CGFloat = 0.8
     static let showInitialVelocity: CGFloat = 0.05
     static let hideInitialVelocity: CGFloat = 0.3
+    static let separatorAlpha: CGFloat = 0.1125
 }
 
 final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate, UITableViewDataSource {
@@ -73,9 +74,15 @@ final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate,
         }
         
         let cell: HoundDropDownTVC = (dropDownTableView?.dequeueReusableCell(withIdentifier: HoundDropDownTVC.reuseIdentifier) as? HoundDropDownTVC ?? HoundDropDownTVC())
-        
+
         dropDownDataSource?.setupCellForDropDown(cell: cell, indexPath: indexPath, identifier: identifier)
-        
+
+        let totalRowsInSection = dropDownDataSource?.numberOfRows(section: indexPath.section, identifier: identifier) ?? 0
+        let lastRowIndex = max(totalRowsInSection - 1, 0)
+        let isLastRow = indexPath.row >= lastRowIndex
+        let separatorColor = UIColor.label.withAlphaComponent(LocalConstant.separatorAlpha)
+        cell.configureSeparator(color: separatorColor, isHidden: isLastRow)
+
         return cell
     }
     
