@@ -61,7 +61,7 @@ async function sendAPNNotificationForFamilyHelper(familyId: string, reminderUUID
       // Maximum possible length of message: 17 (raw) + 32 (variable) = 49 (<= ALERT_BODY_LIMIT)
       let alertBody = `Lend a hand with ${convertActionTypeToFinalReadable(reminderAction, true, reminder.reminderCustomActionName)}`;
 
-      if (reminder.snoozeExecutionInterval !== undefined && reminder.snoozeExecutionInterval !== null) {
+      if (reminder.snoozeExecutionInterval !== undefined && reminder.snoozeExecutionInterval !== null && reminder.snoozeExecutionInterval > 0) {
         // Maximum possible length of message: 45 (raw) + 32 (variable) = 77 (<= ALERT_BODY_LIMIT)
         alertBody = `It's been a bit, remember to lend a hand with ${convertActionTypeToFinalReadable(reminderAction, true, reminder.reminderCustomActionName)}`;
       }
