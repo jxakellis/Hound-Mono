@@ -72,7 +72,7 @@ extension Constant {
         public static let isTouchIndicatorEnabled: Bool = {
 #if DEBUG
             // Return true to see touch indicator
-            return true
+            return false
 #else
             // MARK: ALWAYS RETURN FALSE, WANT DISABLED FOR RELEASE
             return false
