@@ -52,7 +52,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
 
     func initialize() {
         guard didInitialize == false else {
-            HoundLogger.DataStore.Offline.manager.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            HoundLogger.Storage.Offline.operations.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
             return
         }
 
@@ -84,11 +84,11 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 try DiskStorageManager.shared.persist(.offlineModeManager, data: dataShared)
             }
             catch {
-                HoundLogger.DataStore.Offline.manager.error("OfflineModeManager.persist: Failed to persist shared to disk: \(error)")
+                HoundLogger.Storage.Offline.operations.error("OfflineModeManager.persist: Failed to persist shared to disk: \(error)")
             }
         }
         catch {
-            HoundLogger.DataStore.Offline.manager.error("OfflineModeManager.persist: Failed to persist shared with NSKeyedArchiver: \(error)")
+            HoundLogger.Storage.Offline.operations.error("OfflineModeManager.persist: Failed to persist shared with NSKeyedArchiver: \(error)")
         }
     }
 
@@ -107,10 +107,10 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                     return decoded
                 }
 
-                HoundLogger.DataStore.Offline.manager.error("OfflineModeManager.retrieve: Failed to unarchive shared")
+                HoundLogger.Storage.Offline.operations.error("OfflineModeManager.retrieve: Failed to unarchive shared")
             }
             catch {
-                HoundLogger.DataStore.Offline.manager.error("OfflineModeManager.retrieve: Failed to unarchive shared: \(error)")
+                HoundLogger.Storage.Offline.operations.error("OfflineModeManager.retrieve: Failed to unarchive shared: \(error)")
             }
 
             return nil
@@ -126,7 +126,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             }
         }
         catch let storageError as DiskStorageManager.StorageError {
-            HoundLogger.DataStore.Offline.manager.error(storageError.logMessage(prefix: "OfflineModeManager.retrieve"))
+            HoundLogger.Storage.Offline.operations.error(storageError.logMessage(prefix: "OfflineModeManager.retrieve"))
             switch storageError {
             case .dataNotFound:
                 break
@@ -135,13 +135,13 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             }
         }
         catch {
-            HoundLogger.DataStore.Offline.manager.error("OfflineModeManager.retrieve: Failed to retrieve shared from disk: \(error)")
+            HoundLogger.Storage.Offline.operations.error("OfflineModeManager.retrieve: Failed to retrieve shared from disk: \(error)")
             OfflineModeManager.reset()
         }
     }
 
     static func reset() {
-        HoundLogger.DataStore.Offline.manager.debug("OfflineModeManager.reset: Resetting")
+        HoundLogger.Storage.Offline.operations.debug("OfflineModeManager.reset: Resetting")
         OfflineModeManager.shared = OfflineModeManager()
         // Before 4.3.0, stored these properties in UserDefaults
         UserDefaults.standard.removeObject(forKey: "offlineModeManager")
@@ -155,11 +155,11 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             case .dataNotFound:
                 break
             default:
-                HoundLogger.DataStore.Offline.manager.error(storageError.logMessage(prefix: "OfflineModeManager.reset"))
+                HoundLogger.Storage.Offline.operations.error(storageError.logMessage(prefix: "OfflineModeManager.reset"))
             }
         }
         catch {
-            HoundLogger.DataStore.Offline.manager.error("OfflineModeManager.reset: Failed to remove shared from disk: \(error)")
+            HoundLogger.Storage.Offline.operations.error("OfflineModeManager.reset: Failed to remove shared from disk: \(error)")
         }
     }
 
@@ -505,36 +505,57 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     func syncNextObject() {
         // shouldUpdateUser should come before shouldGetUser otherwise shouldGetUser would overwrite the local changes to UserConfiguration
         guard shouldUpdateUser == false else {
+            HoundLogger.Storage.Offline.operations.debug(
+                "\(String(describing: type(of: self))).syncNextObject: syncing pending user updates"
+            )
             helperSyncUpdateUser()
             return
         }
-        
+
         guard shouldGetUser == false else {
+            HoundLogger.Storage.Offline.operations.debug(
+                "\(String(describing: type(of: self))).syncNextObject: requesting latest user settings"
+            )
             helperSyncGetUser()
             return
         }
-        
+
         guard shouldGetFamily == false else {
+            HoundLogger.Storage.Offline.operations.debug(
+                "\(String(describing: type(of: self))).syncNextObject: requesting latest family data"
+            )
             helperSyncGetFamily()
             return
         }
-        
+
         guard shouldGetDogManager == false else {
+            HoundLogger.Storage.Offline.operations.debug(
+                "\(String(describing: type(of: self))).syncNextObject: requesting full dog manager"
+            )
             helperSyncGetDogManager()
             return
         }
-        
+
         guard offlineModeDeletedObjects.isEmpty == true else {
+            HoundLogger.Storage.Offline.operations.debug(
+                "\(String(describing: type(of: self))).syncNextObject: syncing deleted objects (count: \(offlineModeDeletedObjects.count))"
+            )
             helperSyncDeletedObject()
             return
         }
-        
+
         guard isDogManagerSyncNeeded == false else {
+            HoundLogger.Storage.Offline.operations.debug(
+                "\(String(describing: type(of: self))).syncNextObject: syncing dogs, reminders, logs, triggers, and contacts"
+            )
             helperSyncDogsRemindersLogsTriggers()
             return
         }
-        
+
         // We have finished syncing everything. Push an update to the MainTabBarVC with the update dogManager
+        HoundLogger.Storage.Offline.operations.debug(
+            "\(String(describing: type(of: self))).syncNextObject: sync completed"
+        )
         notifyDogManagerUpdate()
 
         isSyncInProgress = false

@@ -68,13 +68,7 @@ extension Constant {
                             children: []
                         ),
                         Node(
-                            identifier: "diagnostics",
-                            isEnabled: true,
-                            minimumLevel: .debug,
-                            children: []
-                        ),
-                        Node(
-                            identifier: "services",
+                            identifier: "initialization",
                             isEnabled: true,
                             minimumLevel: .debug,
                             children: []
@@ -273,13 +267,7 @@ extension Constant {
                             minimumLevel: .debug,
                             children: [
                                 Node(
-                                    identifier: "manager",
-                                    isEnabled: true,
-                                    minimumLevel: .debug,
-                                    children: []
-                                ),
-                                Node(
-                                    identifier: "deletedObjects",
+                                    identifier: "operations",
                                     isEnabled: true,
                                     minimumLevel: .debug,
                                     children: []

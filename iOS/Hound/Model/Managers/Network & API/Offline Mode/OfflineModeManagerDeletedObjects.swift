@@ -66,7 +66,7 @@ extension OfflineModeManager {
             return
         }
         
-        HoundLogger.DataStore.Offline.deletedObjects.warning(
+        HoundLogger.Storage.Offline.operations.warning(
             "Encountered an unknown OfflineModeDeletedObject type: \(type(of: firstDeletedObject)) with properties: \(firstDeletedObject). This object will not be synced with the Hound server"
         )
         offlineModeDeletedObjects.removeFirst()
@@ -142,17 +142,23 @@ private extension OfflineModeManager {
     }
     
     func syncDeletedDog(_ deletedDog: OfflineModeDeletedDog) {
+        HoundLogger.Storage.Offline.operations.debug(
+            "\(String(describing: type(of: self))).syncDeletedDog: deleting dog \(deletedDog.dogUUID)"
+        )
         networking.deleteDog(dogUUID: deletedDog.dogUUID) { responseStatus, _ in
             guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
-            
+
+            HoundLogger.Storage.Offline.operations.debug(
+                "\(String(describing: type(of: self))).syncDeletedDog: deleted dog \(deletedDog.dogUUID)"
+            )
             self.removeObjectsAssociated(with: deletedDog.dogUUID)
             self.removeDogFromStore(dogUUID: deletedDog.dogUUID)
             self.syncNextObject()
         }
     }
-    
+
     func syncDeletedReminders(for dogUUID: UUID) {
         let reminders = leadingDeletedObjects(
             matching: dogUUID,
@@ -160,12 +166,18 @@ private extension OfflineModeManager {
             dogUUIDKeyPath: \OfflineModeDeletedReminder.dogUUID
         )
         let reminderUUIDs = reminders.map(\OfflineModeDeletedReminder.reminderUUID)
-        
+
+        HoundLogger.Storage.Offline.operations.debug(
+            "\(String(describing: type(of: self))).syncDeletedReminders: deleting \(reminderUUIDs.count) reminders for dog \(dogUUID)"
+        )
         networking.deleteReminders(dogUUID: dogUUID, reminderUUIDs: reminderUUIDs) { responseStatus, _ in
             guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
-            
+
+            HoundLogger.Storage.Offline.operations.debug(
+                "\(String(describing: type(of: self))).syncDeletedReminders: deleted \(reminderUUIDs.count) reminders for dog \(dogUUID)"
+            )
             self.removeDeletedObjects(
                 matching: dogUUID,
                 identifiers: Set(reminderUUIDs),
@@ -193,12 +205,18 @@ private extension OfflineModeManager {
             dogUUIDKeyPath: \OfflineModeDeletedLog.dogUUID
         )
         let logUUIDs = logs.map(\OfflineModeDeletedLog.logUUID)
-        
+
+        HoundLogger.Storage.Offline.operations.debug(
+            "\(String(describing: type(of: self))).syncDeletedLogs: deleting \(logUUIDs.count) logs for dog \(dogUUID)"
+        )
         networking.deleteLogs(dogUUID: dogUUID, logUUIDs: logUUIDs) { responseStatus, _ in
             guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
-            
+
+            HoundLogger.Storage.Offline.operations.debug(
+                "\(String(describing: type(of: self))).syncDeletedLogs: deleted \(logUUIDs.count) logs for dog \(dogUUID)"
+            )
             self.removeDeletedObjects(
                 matching: dogUUID,
                 identifiers: Set(logUUIDs),
@@ -226,12 +244,18 @@ private extension OfflineModeManager {
             dogUUIDKeyPath: \OfflineModeDeletedTrigger.dogUUID
         )
         let triggerUUIDs = triggers.map(\OfflineModeDeletedTrigger.triggerUUID)
-        
+
+        HoundLogger.Storage.Offline.operations.debug(
+            "\(String(describing: type(of: self))).syncDeletedTriggers: deleting \(triggerUUIDs.count) triggers for dog \(dogUUID)"
+        )
         networking.deleteTriggers(dogUUID: dogUUID, triggerUUIDs: triggerUUIDs) { responseStatus, _ in
             guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
-            
+
+            HoundLogger.Storage.Offline.operations.debug(
+                "\(String(describing: type(of: self))).syncDeletedTriggers: deleted \(triggerUUIDs.count) triggers for dog \(dogUUID)"
+            )
             self.removeDeletedObjects(
                 matching: dogUUID,
                 identifiers: Set(triggerUUIDs),
@@ -259,12 +283,18 @@ private extension OfflineModeManager {
             dogUUIDKeyPath: \OfflineModeDeletedDogContact.dogUUID
         )
         let contactUUIDs = contacts.map(\OfflineModeDeletedDogContact.contactUUID)
-        
+
+        HoundLogger.Storage.Offline.operations.debug(
+            "\(String(describing: type(of: self))).syncDeletedContacts: deleting \(contactUUIDs.count) contacts for dog \(dogUUID)"
+        )
         networking.deleteContacts(dogUUID: dogUUID, contactUUIDs: contactUUIDs) { responseStatus, _ in
             guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
-            
+
+            HoundLogger.Storage.Offline.operations.debug(
+                "\(String(describing: type(of: self))).syncDeletedContacts: deleted \(contactUUIDs.count) contacts for dog \(dogUUID)"
+            )
             self.removeDeletedObjects(
                 matching: dogUUID,
                 identifiers: Set(contactUUIDs),

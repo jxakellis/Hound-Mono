@@ -126,8 +126,7 @@ struct HoundLogger {
         static let root = HoundLogger(path: ["app"], category: "App")
         static let lifecycle = HoundLogger(path: ["app", "lifecycle"], category: "App Lifecycle")
         static let configuration = HoundLogger(path: ["app", "configuration"], category: "App Configuration")
-        static let diagnostics = HoundLogger(path: ["app", "diagnostics"], category: "App Diagnostics")
-        static let services = HoundLogger(path: ["app", "services"], category: "App Services")
+        static let initialization = HoundLogger(path: ["app", "initialization"], category: "App Initialization")
     }
 
     struct Network {
@@ -168,7 +167,7 @@ struct HoundLogger {
         }
     }
 
-    struct DataStore {
+    struct Storage {
         static let root = HoundLogger(path: ["data"], category: "Data")
         static let persistence = HoundLogger(path: ["data", "persistence"], category: "Data Persistence")
         static let media = HoundLogger(path: ["data", "media"], category: "Data Media")
@@ -187,8 +186,7 @@ struct HoundLogger {
 
         struct Offline {
             static let root = HoundLogger(path: ["data", "offline"], category: "Offline Data")
-            static let manager = HoundLogger(path: ["data", "offline", "manager"], category: "Offline Data Manager")
-            static let deletedObjects = HoundLogger(path: ["data", "offline", "deletedObjects"], category: "Offline Deleted Objects")
+            static let operations = HoundLogger(path: ["data", "offline", "operations"], category: "Offline Data Operations")
         }
 
         struct Global {
