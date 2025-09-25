@@ -24,11 +24,11 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             case .prewarm:
                 return LocalConstant.prewarmWeight
             case .latestVersion, .globalTypes, .user, .family:
-                return LocalConstant.preSyncRequestWeight
+                return LocalConstant.generalRequestWeight
             case .dogs:
                 return LocalConstant.dogRequestWeight
             case .offlineSync:
-                return LocalConstant.finalSyncWeight
+                return LocalConstant.offlineModeSyncWeight
             }
         }
 
@@ -41,10 +41,10 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
 
     private enum LocalConstant {
         static let prewarmWeight: Double = 1.0
-        static let preSyncRequestWeight: Double = 1.0
-        static let dogRequestWeight: Double = 4.0
-        static let finalSyncWeight: Double = 2.0
-        static let offlineSyncTotalUnitCount: Int64 = 1
+        static let generalRequestWeight: Double = 1.0
+        static let dogRequestWeight: Double = 3.0
+        static let offlineModeSyncWeight: Double = 2.0
+        static let offlineModeSyncTotalUnitCount: Int64 = 1
         static let singleUnitProgressTotalUnitCount: Int64 = 1
         static let prewarmFetchingLabel = "Preparing Your Experience..."
         static let waitingForActiveFetchingLabel = "Preparing Your App..."
@@ -443,7 +443,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             updateFetchingLabel(LocalConstant.finalSyncFetchingLabel)
         }
 
-        let progress = Progress(totalUnitCount: LocalConstant.offlineSyncTotalUnitCount)
+        let progress = Progress(totalUnitCount: LocalConstant.offlineModeSyncTotalUnitCount)
         register(progress: progress, for: .offlineSync)
 
         OfflineModeManager.shared.checkForSync(
