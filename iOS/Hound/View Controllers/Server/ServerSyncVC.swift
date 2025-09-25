@@ -10,12 +10,42 @@ import SnapKit
 import UIKit
 
 final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegate {
+    private enum ProgressSegment: CaseIterable {
+        case prewarm
+        case latestVersion
+        case globalTypes
+        case user
+        case family
+        case dogs
+        case offlineSync
+
+        var weight: Double {
+            switch self {
+            case .prewarm:
+                return LocalConstant.prewarmWeight
+            case .latestVersion, .globalTypes, .user, .family:
+                return LocalConstant.preSyncRequestWeight
+            case .dogs:
+                return LocalConstant.dogRequestWeight
+            case .offlineSync:
+                return LocalConstant.finalSyncWeight
+            }
+        }
+
+        static var totalWeight: Double {
+            return allCases.reduce(0.0) { partialResult, segment in
+                return partialResult + segment.weight
+            }
+        }
+    }
+
     private enum LocalConstant {
-        static let progressUnit: Double = 1.0 / 10.0
-        static let preSyncRequestWeightMultiplier: Double = 1.0
-        static let dogRequestWeightMultiplier: Double = 4.0
-        static let finalSyncWeightMultiplier: Double = 2.0
+        static let prewarmWeight: Double = 1.0
+        static let preSyncRequestWeight: Double = 1.0
+        static let dogRequestWeight: Double = 4.0
+        static let finalSyncWeight: Double = 2.0
         static let offlineSyncTotalUnitCount: Int64 = 1
+        static let singleUnitProgressTotalUnitCount: Int64 = 1
         static let prewarmFetchingLabel = "Preparing Your Experience..."
         static let waitingForActiveFetchingLabel = "Preparing Your App..."
         static let latestVersionFetchingLabel = "Fetching Latest Version..."
@@ -149,41 +179,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     
     // MARK: - Properties
     
-    /// What fraction of the loading/progress bar the latest app version request is worth when completed
-    private var getLatestAppVersionProgressFractionOfWhole =
-        LocalConstant.progressUnit * LocalConstant.preSyncRequestWeightMultiplier
-    @objc private dynamic var getLatestAppVersionProgress: Progress?
-    private var getLatestAppVersionProgressObserver: NSKeyValueObservation?
-
-    /// What fraction of the loading/progress bar the types request is worth when completed
-    private var getGlobalTypesProgressFractionOfWhole =
-        LocalConstant.progressUnit * LocalConstant.preSyncRequestWeightMultiplier
-    @objc private dynamic var getGlobalTypesProgress: Progress?
-    private var getGlobalTypesProgressObserver: NSKeyValueObservation?
-
-    /// What fraction of the loading/progress bar the user request is worth when completed
-    private var getUserProgressFractionOfWhole =
-        LocalConstant.progressUnit * LocalConstant.preSyncRequestWeightMultiplier
-    @objc private dynamic var getUserProgress: Progress?
-    private var getUserProgressObserver: NSKeyValueObservation?
-
-    /// What fraction of the loading/progress bar the family request is worth when completed
-    private var getFamilyProgressFractionOfWhole =
-        LocalConstant.progressUnit * LocalConstant.preSyncRequestWeightMultiplier
-    @objc private dynamic var getFamilyProgress: Progress?
-    private var getFamilyProgressObserver: NSKeyValueObservation?
-
-    /// What fraction of the loading/progress bar the dogs request is worth when completed
-    private var getDogsProgressFractionOfWhole =
-        LocalConstant.progressUnit * LocalConstant.dogRequestWeightMultiplier
-    @objc private dynamic var getDogsProgress: Progress?
-    private var getDogsProgressObserver: NSKeyValueObservation?
-
-    /// What fraction of the loading/progress bar the offline sync step is worth when completed
-    private var offlineSyncProgressFractionOfWhole =
-        LocalConstant.progressUnit * LocalConstant.finalSyncWeightMultiplier
-    @objc private dynamic var offlineSyncProgress: Progress?
-    private var offlineSyncProgressObserver: NSKeyValueObservation?
+    private var progressBySegment: [ProgressSegment: Progress] = [:]
+    private var progressObservers: [ProgressSegment: NSKeyValueObservation] = [:]
     
     // MARK: - Main
     
@@ -210,24 +207,12 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        
-        // As soon as this view disappears, we want to halt the observers to clean up / deallocate resources.
-        getLatestAppVersionProgressObserver?.invalidate()
-        getLatestAppVersionProgressObserver = nil
-        getGlobalTypesProgressObserver?.invalidate()
-        getGlobalTypesProgressObserver = nil
-        getUserProgressObserver?.invalidate()
-        getUserProgressObserver = nil
-        getFamilyProgressObserver?.invalidate()
-        getFamilyProgressObserver = nil
-        getDogsProgressObserver?.invalidate()
-        getDogsProgressObserver = nil
-        offlineSyncProgressObserver?.invalidate()
-        offlineSyncProgressObserver = nil
+
+        invalidateProgressObservers()
     }
-    
+
     // MARK: - Functions
-    
+
     private func repeatableSetup() {
         // if no stored user info, then they need to sign in so don't show welcome back
         welcomeBackLabel.isHidden = (UserInformation.userFirstName == nil && UserInformation.userLastName == nil)
@@ -240,20 +225,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         fetchingRequestLabel.isHidden = true
 
         // reset progress view so repeated appearances start fresh
-        getRequestsProgressView.setProgress(0.0, animated: false)
-
-        getLatestAppVersionProgress = nil
-        getLatestAppVersionProgressObserver = nil
-        getGlobalTypesProgress = nil
-        getGlobalTypesProgressObserver = nil
-        getUserProgress = nil
-        getUserProgressObserver = nil
-        getFamilyProgress = nil
-        getFamilyProgressObserver = nil
-        getDogsProgress = nil
-        getDogsProgressObserver = nil
-        offlineSyncProgress = nil
-        offlineSyncProgressObserver = nil
+        resetProgressTracking()
 
         beginPrewarmIfNeeded()
     }
@@ -261,6 +233,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     private func beginPrewarmIfNeeded() {
         let didRequirePrewarm = HoundDatePicker.prewarmIfNeeded(behavior: .blocking, completionQueue: DispatchQueue.main) { [weak self] didPrewarm in
             guard didPrewarm, let self else { return }
+            self.markSegmentComplete(.prewarm)
             self.beginRequestsWhenAppIsActive()
         }
 
@@ -268,6 +241,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             updateFetchingLabel(LocalConstant.prewarmFetchingLabel)
         }
         else {
+            markSegmentComplete(.prewarm)
             beginRequestsWhenAppIsActive()
         }
     }
@@ -313,33 +287,25 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     
     private func getLatestAppVersion() {
         updateFetchingLabel(LocalConstant.latestVersionFetchingLabel)
-        getLatestAppVersionProgress = LatestAppVersionRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
+        let progress = LatestAppVersionRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
                 return
             }
+            self.markSegmentComplete(.latestVersion)
             self.getGlobalTypes()
         }
-        
-        if getLatestAppVersionProgress != nil {
-            getLatestAppVersionProgressObserver = observe(\.getLatestAppVersionProgress?.fractionCompleted, options: [.new]) { _, change in
-                self.didObserveProgressChange()
-                
-                if let optionalNewValue = change.newValue, let newValue = optionalNewValue, newValue == 1.0 {
-                    self.getLatestAppVersionProgressObserver?.invalidate()
-                }
-            }
-        }
+        register(progress: progress, for: .latestVersion)
     }
-    
+
     private func getGlobalTypes() {
         updateFetchingLabel(LocalConstant.typesFetchingLabel)
-        getGlobalTypesProgress = GlobalTypesRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
+        let progress = GlobalTypesRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
                 return
             }
-            
+
             guard GlobalTypes.shared != nil else {
                 // Hound NEEDS NEEDS NEEDS GlobalTypes.shared otherwise nothing can load (how do you convert type id to actual displayable info, etc...)
                 if responseStatus == .noResponse {
@@ -351,7 +317,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 }
                 return
             }
-            
+
+            self.markSegmentComplete(.globalTypes)
             if AuthManager.hasRequiredInformationToAuth {
                 self.getUser()
             }
@@ -362,23 +329,12 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 PresentationManager.enqueueViewController(vc)
             }
         }
-        
-        if getGlobalTypesProgress != nil {
-            // We can't use if let getGlobalTypesProgress = getGlobalTypesProgress here. We need to observe the actual getUserProgress (not an if let "copy" of it) variable that is defined in this class for the KeyValueObservation to work.
-            getGlobalTypesProgressObserver = observe(\.getGlobalTypesProgress?.fractionCompleted, options: [.new]) { _, change in
-                self.didObserveProgressChange()
-                
-                // If the get request progress is complete (indicated by the fractionCompleted being 1.0), then we can invalidate the observer as it is no longer needed
-                if let optionalNewValue = change.newValue, let newValue = optionalNewValue, newValue == 1.0 {
-                    self.getGlobalTypesProgressObserver?.invalidate()
-                }
-            }
-        }
+        register(progress: progress, for: .globalTypes)
     }
-    
+
     private func getUser() {
         updateFetchingLabel(LocalConstant.userFetchingLabel)
-        getUserProgress = UserRequest.get(
+        let progress = UserRequest.get(
             errorAlert: .automaticallyAlertOnlyForFailure,
             authBehavior: serverSyncAuthFailureBehavior
         ) { responseStatus, houndError in
@@ -406,26 +362,16 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 }
                 return
             }
-            
+
+            self.markSegmentComplete(.user)
             self.getFamilyInformation()
         }
-        
-        if getUserProgress != nil {
-            // We can't use if let getUserProgress = getUserProgress here. We need to observe the actual getUserProgress (not an if let "copy" of it) variable that is defined in this class for the KeyValueObservation to work.
-            getUserProgressObserver = observe(\.getUserProgress?.fractionCompleted, options: [.new]) { _, change in
-                self.didObserveProgressChange()
-                
-                // If the get request progress is complete (indicated by the fractionCompleted being 1.0), then we can invalidate the observer as it is no longer needed
-                if let optionalNewValue = change.newValue, let newValue = optionalNewValue, newValue == 1.0 {
-                    self.getUserProgressObserver?.invalidate()
-                }
-            }
-        }
+        register(progress: progress, for: .user)
     }
-    
+
     private func getFamilyInformation() {
         updateFetchingLabel(LocalConstant.familyFetchingLabel)
-        getFamilyProgress = FamilyRequest.get(
+        let progress = FamilyRequest.get(
             errorAlert: .automaticallyAlertForNone,
         ) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
@@ -451,28 +397,18 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 }
                 return
             }
-            
+
+            self.markSegmentComplete(.family)
             self.getDogs()
         }
-        
-        if getFamilyProgress != nil {
-            // We can't use if let getFamilyProgress = getFamilyProgress here. We need to observe the actual getFamilyProgress (not an if let "copy" of it) variable that is defined in this class for the KeyValueObservation to work.
-            getFamilyProgressObserver = observe(\.getFamilyProgress?.fractionCompleted, options: [.new]) { _, change in
-                self.didObserveProgressChange()
-                
-                // If the get request progress is complete (indicated by the fractionCompleted being 1.0), then we can invalidate the observer as it is no longer needed
-                if let optionalNewValue = change.newValue, let newValue = optionalNewValue, newValue == 1.0 {
-                    self.getFamilyProgressObserver?.invalidate()
-                }
-            }
-        }
+        register(progress: progress, for: .family)
     }
-    
+
     private func getDogs() {
         updateFetchingLabel(LocalConstant.dogsLogsRemindersFetchingLabel)
         let dogManager = LocalConfiguration.globalDogManager ?? DogManager()
         // we want to use our own custom error message
-        getDogsProgress = DogsRequest.get(
+        let progress = DogsRequest.get(
             dogManager: dogManager,
             errorAlert: .automaticallyAlertOnlyForFailure
         ) { fetchedDogManager, responseStatus, _ in
@@ -480,23 +416,13 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 self.failureResponseForRequest()
                 return
             }
-            
+
             LocalConfiguration.globalDogManager = fetchedDogManager
 
+            self.markSegmentComplete(.dogs)
             self.performFinalOfflineSyncStep()
         }
-
-        if getDogsProgress != nil {
-            // We can't use if let getDogsProgress = getDogsProgress here. We need to observe the actual getDogsProgress (not an if let "copy" of it) variable that is defined in this class for the KeyValueObservation to work.
-            getDogsProgressObserver = observe(\.getDogsProgress?.fractionCompleted, options: [.new]) { _, change in
-                self.didObserveProgressChange()
-
-                // If the get request progress is complete (indicated by the fractionCompleted being 1.0), then we can invalidate the observer as it is no longer needed
-                if let optionalNewValue = change.newValue, let newValue = optionalNewValue, newValue == 1.0 {
-                    self.getDogsProgressObserver?.invalidate()
-                }
-            }
-        }
+        register(progress: progress, for: .dogs)
     }
 
     // MARK: - Final Sync
@@ -517,23 +443,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             updateFetchingLabel(LocalConstant.finalSyncFetchingLabel)
         }
 
-        offlineSyncProgressObserver?.invalidate()
-        offlineSyncProgressObserver = nil
-        offlineSyncProgress = Progress(totalUnitCount: LocalConstant.offlineSyncTotalUnitCount)
-
-        if offlineSyncProgress != nil {
-            offlineSyncProgressObserver = observe(\.offlineSyncProgress?.fractionCompleted, options: [.new]) { _, change in
-                self.didObserveProgressChange()
-
-                if let optionalNewValue = change.newValue,
-                   let newValue = optionalNewValue,
-                   newValue == 1.0 {
-                    self.offlineSyncProgressObserver?.invalidate()
-                }
-            }
-        }
-
-        didObserveProgressChange()
+        let progress = Progress(totalUnitCount: LocalConstant.offlineSyncTotalUnitCount)
+        register(progress: progress, for: .offlineSync)
 
         OfflineModeManager.shared.checkForSync(
             behavior: .waitForSyncCompletionOrSyncNotNeededOrConnectivityUnavailable
@@ -541,10 +452,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             DispatchQueue.main.async {
                 guard let self else { return }
 
-                self.offlineSyncProgress?.completedUnitCount = LocalConstant.offlineSyncTotalUnitCount
-                self.didObserveProgressChange()
-                self.offlineSyncProgressObserver?.invalidate()
-                self.offlineSyncProgressObserver = nil
+                self.markSegmentComplete(.offlineSync)
                 self.presentNextViewController()
             }
         }
@@ -567,26 +475,68 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
     
     // The .fractionCompleted variable on one of the progress objects was updated. Therefore, we must update our loading bar
-    private func didObserveProgressChange() {
+    // MARK: - Progress Tracking
+
+    private func invalidateProgressObservers() {
+        progressObservers.values.forEach { observer in
+            observer.invalidate()
+        }
+        progressObservers.removeAll()
+    }
+
+    private func resetProgressTracking() {
+        invalidateProgressObservers()
+        progressBySegment.removeAll()
+        getRequestsProgressView.setProgress(0.0, animated: false)
+    }
+
+    private func register(progress: Progress?, for segment: ProgressSegment) {
+        progressObservers[segment]?.invalidate()
+        progressObservers.removeValue(forKey: segment)
+
+        guard let progress else {
+            progressBySegment.removeValue(forKey: segment)
+            return
+        }
+
+        progressBySegment[segment] = progress
+        progressObservers[segment] = progress.observe(\.fractionCompleted, options: [.new]) { [weak self] _, _ in
+            self?.updateProgressView()
+        }
+        updateProgressView()
+    }
+
+    private func markSegmentComplete(_ segment: ProgressSegment) {
+        if let progress = progressBySegment[segment] {
+            progress.completedUnitCount = progress.totalUnitCount
+        }
+        else {
+            let progress = Progress(totalUnitCount: LocalConstant.singleUnitProgressTotalUnitCount)
+            progress.completedUnitCount = progress.totalUnitCount
+            progressBySegment[segment] = progress
+        }
+
+        progressObservers[segment]?.invalidate()
+        progressObservers.removeValue(forKey: segment)
+        updateProgressView()
+    }
+
+    private func updateProgressView() {
         DispatchQueue.main.async { [weak self] in
             // Avoid retaining self while waiting to update progress view
             guard let self else { return }
-            let latestVersionProgress = (self.getLatestAppVersionProgress?.fractionCompleted ?? 0.0) * self.getLatestAppVersionProgressFractionOfWhole
+            let completedWeight = ProgressSegment.allCases.reduce(0.0) { partialResult, segment in
+                let fractionCompleted = self.progressBySegment[segment]?.fractionCompleted ?? 0.0
+                return partialResult + (fractionCompleted * segment.weight)
+            }
 
-            let globalTypesProgress = (self.getGlobalTypesProgress?.fractionCompleted ?? 0.0) * self.getGlobalTypesProgressFractionOfWhole
+            guard ProgressSegment.totalWeight > 0 else {
+                self.getRequestsProgressView.setProgress(0.0, animated: true)
+                return
+            }
 
-            let userProgress = (self.getUserProgress?.fractionCompleted ?? 0.0) * self.getUserProgressFractionOfWhole
-
-            let familyProgress =
-            (self.getFamilyProgress?.fractionCompleted ?? 0.0) * self.getFamilyProgressFractionOfWhole
-
-            let dogsProgress =
-            (self.getDogsProgress?.fractionCompleted ?? 0.0) * self.getDogsProgressFractionOfWhole
-
-            let offlineSyncProgress =
-            (self.offlineSyncProgress?.fractionCompleted ?? 0.0) * self.offlineSyncProgressFractionOfWhole
-
-            self.getRequestsProgressView.setProgress(Float(latestVersionProgress + globalTypesProgress + userProgress + familyProgress + dogsProgress + offlineSyncProgress), animated: true)
+            let normalizedProgress = completedWeight / ProgressSegment.totalWeight
+            self.getRequestsProgressView.setProgress(Float(normalizedProgress), animated: true)
         }
     }
     
