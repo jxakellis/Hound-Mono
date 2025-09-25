@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import UIKit
 
 enum GenerationManager {
     private static func generateRandomAlphanumericString(ofLength: Int) -> String {
@@ -444,9 +445,17 @@ enum GenerationManager {
             static let microchipNumber = "985112004672345"
             static let licensePrefix = "SD"
             static let licenseSuffix = "048721"
+            static let gingerIconAssetName = "ginger"
+            static let pennyIconAssetName = "penny"
+            static let defaultSex = "Female"
             static var birthdayComponents: DateComponents {
                 DateComponents(year: 2018, month: 11, day: 25)
             }
+        }
+
+        enum ScreenshotContactConstants {
+            static let city = "San Diego"
+            static let state = "CA"
         }
 
         struct ScreenshotContactDetails {
@@ -460,7 +469,6 @@ enum GenerationManager {
             let phone: String?
             let email: String?
             let website: String?
-            let notes: String?
         }
 
         func screenshotBirthday() -> Date {
@@ -481,66 +489,61 @@ enum GenerationManager {
                     typeInternal: "insurance",
                     name: "LunaCare Pet Insurance",
                     policyNumber: "PA-239481",
-                    address1: nil,
-                    city: nil,
-                    state: nil,
-                    zip: nil,
-                    phone: "555-0142",
-                    email: "support@lunacarepets.com",
-                    website: "https://lunacarepets.com",
-                    notes: "24/7 claims assistance."
+                    address1: "1016 Marina View Blvd",
+                    city: ScreenshotContactConstants.city,
+                    state: ScreenshotContactConstants.state,
+                    zip: "92101",
+                    phone: "619-555-2048",
+                    email: "support@lunacarepetssd.com",
+                    website: "https://lunacarepetssd.com"
                 ),
                 .init(
                     typeInternal: "vet",
                     name: "Sunset Veterinary Clinic",
                     policyNumber: nil,
-                    address1: "422 Oak Avenue",
-                    city: "Portland",
-                    state: "OR",
-                    zip: "97205",
-                    phone: "555-0134",
-                    email: "care@sunsetvet.com",
-                    website: "https://sunsetvet.com",
-                    notes: "Ask for Dr. Patel."
+                    address1: "2840 Golden Trail Road",
+                    city: ScreenshotContactConstants.city,
+                    state: ScreenshotContactConstants.state,
+                    zip: "92103",
+                    phone: "858-555-1187",
+                    email: "care@sunsetvetsandiego.com",
+                    website: "https://sunsetvetsandiego.com"
                 ),
                 .init(
                     typeInternal: "groomer",
                     name: "Fresh Paws Grooming",
                     policyNumber: nil,
-                    address1: "715 Maple Street",
-                    city: "Portland",
-                    state: "OR",
-                    zip: "97214",
-                    phone: "555-0167",
-                    email: "hello@freshpawsgrooming.com",
-                    website: "https://freshpawsgrooming.com",
-                    notes: "Prefers afternoon appointments."
+                    address1: "1635 Palm Terrace",
+                    city: ScreenshotContactConstants.city,
+                    state: ScreenshotContactConstants.state,
+                    zip: "92104",
+                    phone: "619-555-7322",
+                    email: "hello@freshpawssd.com",
+                    website: "https://freshpawssd.com"
                 ),
                 .init(
                     typeInternal: "sitter",
                     name: "Happy Tails Boarding",
                     policyNumber: nil,
-                    address1: "289 Willow Lane",
-                    city: "Portland",
-                    state: "OR",
-                    zip: "97211",
-                    phone: "555-0182",
-                    email: "stay@happytailsboarding.com",
-                    website: nil,
-                    notes: "Weekend drop-off window ends at 5pm."
+                    address1: "4471 Seaview Hollow Drive",
+                    city: ScreenshotContactConstants.city,
+                    state: ScreenshotContactConstants.state,
+                    zip: "92110",
+                    phone: "858-555-6630",
+                    email: "stay@happytailssandiego.com",
+                    website: "https://happytailssandiego.com"
                 ),
                 .init(
                     typeInternal: "walker",
                     name: "River City Walks",
                     policyNumber: nil,
-                    address1: nil,
-                    city: nil,
-                    state: nil,
-                    zip: nil,
-                    phone: "555-0195",
-                    email: "bookings@rivercitywalks.com",
-                    website: nil,
-                    notes: "Text when routes change."
+                    address1: "972 Canyon Vista Lane",
+                    city: ScreenshotContactConstants.city,
+                    state: ScreenshotContactConstants.state,
+                    zip: "92102",
+                    phone: "619-555-4470",
+                    email: "bookings@rivercitywalkssd.com",
+                    website: "https://rivercitywalkssd.com"
                 )
             ]
 
@@ -557,7 +560,6 @@ enum GenerationManager {
                 contact.contactPhone = detail.phone
                 contact.contactEmail = detail.email
                 contact.contactWebsite = detail.website
-                contact.contactNotes = detail.notes
                 return contact
             }
         }
@@ -574,7 +576,14 @@ enum GenerationManager {
             dog.dogBirthday = sharedScreenshotBirthday
             dog.dogMicrochip = ScreenshotDogConstants.microchipNumber
             dog.dogLicenseNumber = sharedScreenshotLicenseNumber
+            dog.dogSex = ScreenshotDogConstants.defaultSex
             dog.contactManager.addContacts(contacts: makeScreenshotContacts())
+        }
+
+        [(bella, ScreenshotDogConstants.gingerIconAssetName), (charlie, ScreenshotDogConstants.pennyIconAssetName)].forEach {
+            guard let icon = UIImage(named: $0.1) else { return }
+            DogIconManager.shared.addIcon(dogUUID: $0.0.dogUUID, dogIcon: icon)
+            $0.0.dogIcon = icon
         }
 
         // --- 2. Reminders ---
