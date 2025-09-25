@@ -258,9 +258,10 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         
         button.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
-        
+        button.applyFloatingActionShadow()
+
         button.addTarget(self, action: #selector(didSelectCreateNew), for: .touchUpInside)
-        
+
         return button
     }()
     

@@ -319,7 +319,8 @@ final class LogsVC: HoundViewController,
         
         button.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
-        
+        button.applyFloatingActionShadow()
+
         let action = UIAction { [weak self] _ in
             guard let self else { return }
             

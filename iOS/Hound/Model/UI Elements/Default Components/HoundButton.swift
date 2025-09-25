@@ -99,6 +99,8 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
     /// Using UIImageView to avoid button recursion/layout issues.
     private var backgroundCircleView: UIImageView?
 
+    private var shouldApplyFloatingActionShadow: Bool = false
+
     /// The activity indicator used when the button is in a loading state.
     private var loadingIndicator: UIActivityIndicatorView?
     private var beforeLoadingTintColor: UIColor?
@@ -126,6 +128,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
                 updateScaleImagePointSize()
             }
             updateBackgroundCircle()
+            updateFloatingActionShadow()
         }
     }
 
@@ -175,6 +178,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
     override func layoutSubviews() {
         super.layoutSubviews()
         checkForOversizedFrame()
+        updateFloatingActionShadow()
     }
 
     // MARK: - Override Functions
@@ -261,6 +265,30 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
         )
 
         backgroundCircleView?.frame = adjustedBounds
+        updateFloatingActionShadow()
+    }
+
+    private func updateFloatingActionShadow() {
+        guard shouldApplyFloatingActionShadow else { return }
+
+        let width = bounds.width
+        let height = bounds.height
+        guard width > 0, height > 0 else { return }
+
+        clipsToBounds = false
+        layer.masksToBounds = false
+        layer.shadowColor = Constant.Visual.Shadow.floatingActionColor.cgColor
+        layer.shadowOpacity = Constant.Visual.Shadow.floatingActionOpacity
+        layer.shadowRadius = Constant.Visual.Shadow.floatingActionRadius
+        layer.shadowOffset = Constant.Visual.Shadow.floatingActionOffset
+
+        let circleFrame = backgroundCircleView?.frame ?? bounds
+        layer.shadowPath = UIBezierPath(ovalIn: circleFrame).cgPath
+    }
+
+    func applyFloatingActionShadow() {
+        shouldApplyFloatingActionShadow = true
+        updateFloatingActionShadow()
     }
 
     private func updateLoadingState() {

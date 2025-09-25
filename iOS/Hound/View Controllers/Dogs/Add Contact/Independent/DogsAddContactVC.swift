@@ -35,6 +35,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         let button = HoundButton(huggingPriority: 350, compressionResistancePriority: 350)
         button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
+        button.applyFloatingActionShadow()
         button.addTarget(self, action: #selector(didTouchUpInsideSaveContact), for: .touchUpInside)
         return button
     }()

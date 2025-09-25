@@ -71,9 +71,10 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .normal)
         button.setTitleColor(.systemBackground, for: .normal)
         button.backgroundCircleTintColor = UIColor.systemBackground
-        
+        button.applyFloatingActionShadow()
+
         button.addTarget(self, action: #selector(didTouchUpInsideSaveLog), for: .touchUpInside)
-        
+
         return button
     }()
     

@@ -206,9 +206,10 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
         button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
-        
+        button.applyFloatingActionShadow()
+
         button.addTarget(self, action: #selector(didTouchUpInsideSaveDog), for: .touchUpInside)
-        
+
         return button
     }()
     
