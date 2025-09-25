@@ -105,12 +105,14 @@ struct HoundLogger {
 
     private enum Identifier {
         static let logStoreQueue = "com.hound.logger.store"
+        static let outputQueue = "com.hound.logger.output"
     }
 
     private static let configurationStore = ConfigurationStore(root: Constant.Logging.configurationRoot)
     private static let timeFormat: HoundDateFormat = .template("HH:mm:ss")
     private static let logStoreQueue = DispatchQueue(label: Identifier.logStoreQueue, attributes: .concurrent)
     private static var logStore: [String] = []
+    private static let outputQueue = DispatchQueue(label: Identifier.outputQueue, qos: .utility)
 
     static var logs: [String] {
         logStoreQueue.sync {
@@ -243,7 +245,9 @@ struct HoundLogger {
         }
 
         let formatted = formattedMessage(message, level: level)
-        print(formatted)
+        Self.outputQueue.async {
+            print(formatted)
+        }
         record(formatted)
 
         guard forwardToLogger else {
