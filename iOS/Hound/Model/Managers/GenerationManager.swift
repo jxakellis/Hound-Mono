@@ -487,63 +487,63 @@ enum GenerationManager {
             let contactDetails: [ScreenshotContactDetails] = [
                 .init(
                     typeInternal: "insurance",
-                    name: "LunaCare Pet Insurance",
+                    name: "Coastal PawShield Insurance",
                     policyNumber: "PA-239481",
-                    address1: "1016 Marina View Blvd",
+                    address1: "750 Harborview Place Suite 210",
                     city: ScreenshotContactConstants.city,
                     state: ScreenshotContactConstants.state,
                     zip: "92101",
-                    phone: "619-555-2048",
-                    email: "support@lunacarepetssd.com",
-                    website: "https://lunacarepetssd.com"
+                    phone: "619-555-4802",
+                    email: "support@pawshieldcoastal.com",
+                    website: "https://pawshieldcoastal.com"
                 ),
                 .init(
                     typeInternal: "vet",
-                    name: "Sunset Veterinary Clinic",
+                    name: "Sunset Cliffs Veterinary Group",
                     policyNumber: nil,
-                    address1: "2840 Golden Trail Road",
+                    address1: "3842 Juniper Summit Road",
                     city: ScreenshotContactConstants.city,
                     state: ScreenshotContactConstants.state,
                     zip: "92103",
-                    phone: "858-555-1187",
-                    email: "care@sunsetvetsandiego.com",
-                    website: "https://sunsetvetsandiego.com"
+                    phone: "858-555-1124",
+                    email: "team@sunsetcliffsvet.com",
+                    website: "https://sunsetcliffsvet.com"
                 ),
                 .init(
                     typeInternal: "groomer",
                     name: "Fresh Paws Grooming",
                     policyNumber: nil,
-                    address1: "1635 Palm Terrace",
+                    address1: "4130 Mission Cliff Avenue Suite B",
                     city: ScreenshotContactConstants.city,
                     state: ScreenshotContactConstants.state,
-                    zip: "92104",
-                    phone: "619-555-7322",
-                    email: "hello@freshpawssd.com",
-                    website: "https://freshpawssd.com"
+                    zip: "92116",
+                    phone: "619-555-7368",
+                    email: "bookings@freshpawsgrooming.com",
+                    website: "https://freshpawsgrooming.com"
                 ),
                 .init(
                     typeInternal: "sitter",
                     name: "Happy Tails Boarding",
                     policyNumber: nil,
-                    address1: "4471 Seaview Hollow Drive",
+                    address1: "1285 Ocean Mesa Road",
                     city: ScreenshotContactConstants.city,
                     state: ScreenshotContactConstants.state,
                     zip: "92110",
-                    phone: "858-555-6630",
-                    email: "stay@happytailssandiego.com",
-                    website: "https://happytailssandiego.com"
+                    phone: "858-555-6642",
+                    email: "hello@happytailsboarding.com",
+                    website: "https://happytailsboarding.com"
                 ),
                 .init(
                     typeInternal: "walker",
-                    name: "River City Walks",
+                    name: "Mission Trails Dog Walkers",
                     policyNumber: nil,
-                    address1: "972 Canyon Vista Lane",
+                    address1: "2317 Arroyo Canyon Lane",
                     city: ScreenshotContactConstants.city,
                     state: ScreenshotContactConstants.state,
-                    zip: "92102",
-                    phone: "619-555-4470",
-                    email: "bookings@rivercitywalkssd.com",
-                    website: "https://rivercitywalkssd.com"
+                    zip: "92119",
+                    phone: "619-555-4485",
+                    email: "routes@missiontrailswalkers.com",
+                    website: "https://missiontrailswalkers.com"
                 )
             ]
 
