@@ -414,9 +414,11 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                             return
                         }
 
-                        productPurchaseCompletionHandler(transaction.payment.productIdentifier)
-                        self.productPurchaseCompletionHandler = nil
-                        SKPaymentQueue.default().finishTransaction(transaction)
+                        TransactionsRequest.get(errorAlert: .automaticallyAlertForNone) { _, _ in
+                            productPurchaseCompletionHandler(transaction.payment.productIdentifier)
+                            self.productPurchaseCompletionHandler = nil
+                            SKPaymentQueue.default().finishTransaction(transaction)
+                        }
                     }
                 case .failed:
                     // A failed transaction.
@@ -441,9 +443,11 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
                             return
                         }
 
-                        productPurchaseCompletionHandler(transaction.payment.productIdentifier)
-                        self.productPurchaseCompletionHandler = nil
-                        SKPaymentQueue.default().finishTransaction(transaction)
+                        TransactionsRequest.get(errorAlert: .automaticallyAlertForNone) { _, _ in
+                            productPurchaseCompletionHandler(transaction.payment.productIdentifier)
+                            self.productPurchaseCompletionHandler = nil
+                            SKPaymentQueue.default().finishTransaction(transaction)
+                        }
                     }
                 case .deferred:
                     // A transaction that is in the queue, but its final status is pending external action such as Ask to Buy

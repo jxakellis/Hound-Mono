@@ -243,19 +243,31 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         // Attempt to purchase the selected product
         PresentationManager.beginFetchingInformationIndicator()
         InAppPurchaseManager.shared.purchaseProduct(product: product) { productIdentifier in
-            PresentationManager.endFetchingInformationIndicator {
-                self.continueButton.isEnabled = true
-
-                guard productIdentifier != nil else {
-                    // ErrorManager already invoked by purchaseProduct
-                    return
+            guard productIdentifier != nil else {
+                PresentationManager.endFetchingInformationIndicator {
+                    self.continueButton.isEnabled = true
                 }
+                return
+            }
 
-                PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.successPurchasedSubscriptionTitle, subtitle: Constant.Visual.BannerText.successPurchasedSubscriptionSubtitle, style: .success)
+            TransactionsRequest.get(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
+                PresentationManager.endFetchingInformationIndicator {
+                    self.continueButton.isEnabled = true
 
-                UIView.transition(with: self.tableView, duration: Constant.Visual.Animation.moveMultipleElements, options: .transitionCrossDissolve, animations: {
-                    self.tableView.reloadData()
-                })
+                    guard responseStatus == .successResponse else {
+                        UIView.transition(with: self.tableView, duration: Constant.Visual.Animation.moveMultipleElements, options: .transitionCrossDissolve, animations: {
+                            self.tableView.reloadData()
+                        })
+                        return
+                    }
+
+                    self.lastSelectedCell = nil
+                    PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.successPurchasedSubscriptionTitle, subtitle: Constant.Visual.BannerText.successPurchasedSubscriptionSubtitle, style: .success)
+
+                    UIView.transition(with: self.tableView, duration: Constant.Visual.Animation.moveMultipleElements, options: .transitionCrossDissolve, animations: {
+                        self.tableView.reloadData()
+                    })
+                }
             }
         }
     }
