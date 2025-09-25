@@ -9,7 +9,7 @@ import Foundation
 
 extension Constant {
     public enum Logging {
-        public enum Level: Int {
+        public enum Level: Int, Sendable {
             case debug = 0
             case info = 1
             case notice = 2
@@ -18,7 +18,7 @@ extension Constant {
             case critical = 5
         }
 
-        public struct Node {
+        public struct Node: Sendable {
             public let identifier: String
             public let isEnabled: Bool
             public let minimumLevel: Level
