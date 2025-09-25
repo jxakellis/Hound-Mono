@@ -49,7 +49,7 @@ final class HoundManager {
         
         initializedCategories.insert(category)
         
-        HoundLogger.App.services.debug(
+        HoundLogger.App.initialization.debug(
             "\(String(describing: type(of: self))).initialize(for:): Initializing all managers for \(category)"
         )
         

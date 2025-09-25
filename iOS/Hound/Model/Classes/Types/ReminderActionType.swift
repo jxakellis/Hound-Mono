@@ -72,7 +72,7 @@ final class ReminderActionType: NSObject, Comparable, NSCoding {
     var associatedLogActionTypes: [LogActionType] {
         let results = GlobalTypes.shared.associatedLogActionTypes(reminderActionTypeId: reminderActionTypeId)
         if results.isEmpty {
-            HoundLogger.DataStore.Global.types.warning("associatedLogActionTypes: Expected to find >= 1 LogActionType for ReminderActionType \(reminderActionTypeId), but found \(results.count)")
+            HoundLogger.Storage.Global.types.warning("associatedLogActionTypes: Expected to find >= 1 LogActionType for ReminderActionType \(reminderActionTypeId), but found \(results.count)")
         }
         return results
     }

@@ -19,7 +19,7 @@ final class LocalConfiguration: UserDefaultPersistable {
             UserDefaults.standard.set(previousSynchronization, forKey: Constant.Key.previousDogManagerSynchronization.rawValue)
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.persist: previousDogManagerSynchronization is nil, cannot persist to UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.persist: previousDogManagerSynchronization is nil, cannot persist to UserDefaults")
         }
 
         if let dogManager = LocalConfiguration.globalDogManager {
@@ -29,29 +29,29 @@ final class LocalConfiguration: UserDefaultPersistable {
                     try DiskStorageManager.shared.persist(.dogManager, data: dataDogManager)
                 }
                 catch {
-                    HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.persist: Failed to persist dogManager to disk: \(error)")
+                    HoundLogger.Storage.Configuration.local.error("LocalConfiguration.persist: Failed to persist dogManager to disk: \(error)")
                 }
             }
             catch {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.persist: Failed to persist dogManager with NSKeyedArchiver: \(error)")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.persist: Failed to persist dogManager with NSKeyedArchiver: \(error)")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.persist: globalDogManager is nil, cannot persist to disk")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.persist: globalDogManager is nil, cannot persist to disk")
         }
         do {
             let dataLocalPreviousLogCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousLogCustomActionNames, requiringSecureCoding: false)
             UserDefaults.standard.set(dataLocalPreviousLogCustomActionNames, forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue)
         }
         catch {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.persist: Failed to persist localPreviousLogCustomActionNames with NSKeyedArchiver: \(error)")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.persist: Failed to persist localPreviousLogCustomActionNames with NSKeyedArchiver: \(error)")
         }
         do {
             let dataLocalPreviousReminderCustomActionNames = try NSKeyedArchiver.archivedData(withRootObject: LocalConfiguration.localPreviousReminderCustomActionNames, requiringSecureCoding: false)
             UserDefaults.standard.set(dataLocalPreviousReminderCustomActionNames, forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue)
         }
         catch {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.persist: Failed to persist localPreviousReminderCustomActionNames with NSKeyedArchiver: \(error)")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.persist: Failed to persist localPreviousReminderCustomActionNames with NSKeyedArchiver: \(error)")
         }
         UserDefaults.standard.set(LocalConfiguration.localIsNotificationAuthorized, forKey: Constant.Key.localIsNotificationAuthorized.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested, forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceRequested.rawValue)
@@ -80,11 +80,11 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.previousDogManagerSynchronization = date
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: previousDogManagerSynchronization exists but is not a Date")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: previousDogManagerSynchronization exists but is not a Date")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for previousDogManagerSynchronization in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for previousDogManagerSynchronization in UserDefaults")
         }
 
         func decodeDogManager(data: Data) -> DogManager? {
@@ -101,10 +101,10 @@ final class LocalConfiguration: UserDefaultPersistable {
                     return dogManager
                 }
 
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: Failed to unarchive dogManager")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: Failed to unarchive dogManager")
             }
             catch {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: Failed to unarchive dogManager: \(error)")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: Failed to unarchive dogManager: \(error)")
             }
 
             return nil
@@ -121,7 +121,7 @@ final class LocalConfiguration: UserDefaultPersistable {
             }
         }
         catch let storageError as DiskStorageManager.StorageError {
-            HoundLogger.DataStore.Configuration.local.error(storageError.logMessage(prefix: "LocalConfiguration.retrieve: dogManager"))
+            HoundLogger.Storage.Configuration.local.error(storageError.logMessage(prefix: "LocalConfiguration.retrieve: dogManager"))
             switch storageError {
             case .dataNotFound:
                 break
@@ -130,7 +130,7 @@ final class LocalConfiguration: UserDefaultPersistable {
             }
         }
         catch {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: Failed to retrieve dogManager from disk: \(error)")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: Failed to retrieve dogManager from disk: \(error)")
             LocalConfiguration.resetDogManager()
         }
         
@@ -146,17 +146,17 @@ final class LocalConfiguration: UserDefaultPersistable {
                         LocalConfiguration.localPreviousLogCustomActionNames = decoded
                     }
                     else {
-                        HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousLogCustomActionNames")
+                        HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousLogCustomActionNames")
                     }
                     unarchiver.finishDecoding()
                 }
                 catch {
-                    HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousLogCustomActionNames: \(error)")
+                    HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousLogCustomActionNames: \(error)")
                 }
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for localPreviousLogCustomActionNames in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localPreviousLogCustomActionNames in UserDefaults")
         }
 
         if let dataLocalPreviousReminderCustomActionNames = UserDefaults.standard.data(forKey: Constant.Key.localPreviousReminderCustomActionNames.rawValue) {
@@ -171,17 +171,17 @@ final class LocalConfiguration: UserDefaultPersistable {
                         LocalConfiguration.localPreviousReminderCustomActionNames = decoded
                     }
                     else {
-                        HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousReminderCustomActionNames")
+                        HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousReminderCustomActionNames")
                     }
                     unarchiver.finishDecoding()
                 }
                 catch {
-                    HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousReminderCustomActionNames: \(error)")
+                    HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: Failed to unarchive localPreviousReminderCustomActionNames: \(error)")
                 }
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for localPreviousReminderCustomActionNames in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localPreviousReminderCustomActionNames in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localIsNotificationAuthorized.rawValue) {
@@ -189,11 +189,11 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.localIsNotificationAuthorized = boolVal
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: localIsNotificationAuthorized exists but is not a Bool")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: localIsNotificationAuthorized exists but is not a Bool")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for localIsNotificationAuthorized in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localIsNotificationAuthorized in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceRequested.rawValue) {
@@ -201,11 +201,11 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceRequested = dates
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: localPreviousDatesUserSurveyFeedbackAppExperienceRequested exists but is not a [Date]")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: localPreviousDatesUserSurveyFeedbackAppExperienceRequested exists but is not a [Date]")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for localPreviousDatesUserSurveyFeedbackAppExperienceRequested in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localPreviousDatesUserSurveyFeedbackAppExperienceRequested in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted.rawValue) {
@@ -213,11 +213,11 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted = dates
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted exists but is not a [Date]")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted exists but is not a [Date]")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localPreviousDatesUserReviewRequested.rawValue) {
@@ -225,11 +225,11 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.localPreviousDatesUserReviewRequested = dates
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: localPreviousDatesUserReviewRequested exists but is not a [Date]")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: localPreviousDatesUserReviewRequested exists but is not a [Date]")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for localPreviousDatesUserReviewRequested in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localPreviousDatesUserReviewRequested in UserDefaults")
         }
 
         if let rawStringsAny = UserDefaults.standard.object(forKey: Constant.Key.localAppVersionsWithReleaseNotesShown.rawValue) {
@@ -237,11 +237,11 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.localAppVersionsWithReleaseNotesShown = rawStrings.map { AppVersion(from: $0) }
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: localAppVersionsWithReleaseNotesShown exists but is not a [String]")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: localAppVersionsWithReleaseNotesShown exists but is not a [String]")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for localAppVersionsWithReleaseNotesShown in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localAppVersionsWithReleaseNotesShown in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localAppVersionsWithOutdatedAppVersionBannerShown.rawValue) {
@@ -249,11 +249,11 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown = rawStrings.map { AppVersion(from: $0) }
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: localAppVersionsWithOutdatedAppVersionBannerShown exists but is not a [String]")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: localAppVersionsWithOutdatedAppVersionBannerShown exists but is not a [String]")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for localAppVersionsWithOutdatedAppVersionBannerShown in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localAppVersionsWithOutdatedAppVersionBannerShown in UserDefaults")
         }
 
         // before 4.3.0 we used "localShownInfoBubbleIdentifiers"
@@ -262,11 +262,11 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.localShownHintBubbleIdentifiers = Set(ids)
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: localShownHintBubbleIdentifiers exists but is not a [String]")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: localShownHintBubbleIdentifiers exists but is not a [String]")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for localShownHintBubbleIdentifiers in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localShownHintBubbleIdentifiers in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localHasUsedLiveActivity.rawValue) {
@@ -274,11 +274,11 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.localHasUsedLiveActivity = boolVal
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: localHasUsedLiveActivity exists but is not a Bool")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: localHasUsedLiveActivity exists but is not a Bool")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for localHasUsedLiveActivity in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localHasUsedLiveActivity in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue) {
@@ -286,11 +286,11 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.localHasCompletedHoundIntroductionViewController = boolVal
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: localHasCompletedHoundIntroductionViewController exists but is not a Bool")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: localHasCompletedHoundIntroductionViewController exists but is not a Bool")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for localHasCompletedHoundIntroductionViewController in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localHasCompletedHoundIntroductionViewController in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue) {
@@ -298,11 +298,11 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.localHasCompletedRemindersIntroductionViewController = boolVal
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: localHasCompletedRemindersIntroductionViewController exists but is not a Bool")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: localHasCompletedRemindersIntroductionViewController exists but is not a Bool")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for localHasCompletedRemindersIntroductionViewController in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localHasCompletedRemindersIntroductionViewController in UserDefaults")
         }
 
         // Before 4.0.0 "localHasCompletedFamilyUpgradeIntroductionViewController" was "localHasCompletedSettingsFamilyIntroductionViewController"
@@ -315,11 +315,11 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController = boolVal
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: localHasCompletedFamilyUpgradeIntroductionViewController exists but is not a Bool")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: localHasCompletedFamilyUpgradeIntroductionViewController exists but is not a Bool")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for localHasCompletedFamilyUpgradeIntroductionViewController in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localHasCompletedFamilyUpgradeIntroductionViewController in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.latestAppVersion.rawValue) {
@@ -327,11 +327,11 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.latestAppVersion = str
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: Failed to decode latestAppVersion from UserDefaults")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: Failed to decode latestAppVersion from UserDefaults")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for latestAppVersion in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for latestAppVersion in UserDefaults")
         }
 
         if let any = UserDefaults.standard.object(forKey: Constant.Key.oldestCompatibleAppVersionWithAPI.rawValue) {
@@ -339,16 +339,16 @@ final class LocalConfiguration: UserDefaultPersistable {
                 LocalConfiguration.oldestCompatibleAppVersionWithAPI = str
             }
             else {
-                HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: Failed to decode oldestCompatibleAppVersionWithAPI from UserDefaults")
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: Failed to decode oldestCompatibleAppVersionWithAPI from UserDefaults")
             }
         }
         else {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.retrieve: No data found for oldestCompatibleAppVersionWithAPI in UserDefaults")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for oldestCompatibleAppVersionWithAPI in UserDefaults")
         }
     }
 
     static func reset() {
-        HoundLogger.DataStore.Configuration.local.debug("LocalConfiguration.reset: Resetting")
+        HoundLogger.Storage.Configuration.local.debug("LocalConfiguration.reset: Resetting")
         resetDogManager()
         LocalConfiguration.localPreviousLogCustomActionNames = []
         LocalConfiguration.localPreviousReminderCustomActionNames = []
@@ -380,7 +380,7 @@ final class LocalConfiguration: UserDefaultPersistable {
     }
 
     static func resetDogManager() {
-        HoundLogger.DataStore.Configuration.local.debug("LocalConfiguration.resetDogManager: Resetting")
+        HoundLogger.Storage.Configuration.local.debug("LocalConfiguration.resetDogManager: Resetting")
         LocalConfiguration.previousDogManagerSynchronization = nil
         LocalConfiguration.globalDogManager = nil
         UserDefaults.standard.removeObject(forKey: Constant.Key.previousDogManagerSynchronization.rawValue)
@@ -395,11 +395,11 @@ final class LocalConfiguration: UserDefaultPersistable {
             case .dataNotFound:
                 break
             default:
-                HoundLogger.DataStore.Configuration.local.error(storageError.logMessage(prefix: "LocalConfiguration.resetDogManager"))
+                HoundLogger.Storage.Configuration.local.error(storageError.logMessage(prefix: "LocalConfiguration.resetDogManager"))
             }
         }
         catch {
-            HoundLogger.DataStore.Configuration.local.error("LocalConfiguration.resetDogManager: Failed to remove dogManager from disk: \(error)")
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.resetDogManager: Failed to remove dogManager from disk: \(error)")
         }
 
         if LiveActivityManager.shared.isActive {

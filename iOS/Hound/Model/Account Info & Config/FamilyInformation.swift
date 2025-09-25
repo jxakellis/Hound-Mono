@@ -17,21 +17,21 @@ final class FamilyInformation: UserDefaultPersistable {
             UserDefaults.standard.set(familyId, forKey: Constant.Key.familyId.rawValue)
         }
         else {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.persist: familyId is nil, cannot persist to UserDefaults")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.persist: familyId is nil, cannot persist to UserDefaults")
         }
 
         if let familyHeadUserId {
             UserDefaults.standard.set(familyHeadUserId, forKey: Constant.Key.familyHeadUserId.rawValue)
         }
         else {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.persist: familyHeadUserId is nil, cannot persist to UserDefaults")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.persist: familyHeadUserId is nil, cannot persist to UserDefaults")
         }
 
         if let familyCode {
             UserDefaults.standard.set(familyCode, forKey: Constant.Key.familyCode.rawValue)
         }
         else {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.persist: familyCode is nil, cannot persist to UserDefaults")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.persist: familyCode is nil, cannot persist to UserDefaults")
         }
         
         do {
@@ -39,21 +39,21 @@ final class FamilyInformation: UserDefaultPersistable {
             UserDefaults.standard.set(dataPreviousFamilyMembers, forKey: Constant.Key.previousFamilyMembers.rawValue)
         }
         catch {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.persist: Failed to persist previousFamilyMembers with NSKeyedArchiver: \(error)")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.persist: Failed to persist previousFamilyMembers with NSKeyedArchiver: \(error)")
         }
         do {
             let dataFamilyMembers = try NSKeyedArchiver.archivedData(withRootObject: familyMembers, requiringSecureCoding: false)
             UserDefaults.standard.set(dataFamilyMembers, forKey: Constant.Key.familyMembers.rawValue)
         }
         catch {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.persist: Failed to persist familyMembers with NSKeyedArchiver: \(error)")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.persist: Failed to persist familyMembers with NSKeyedArchiver: \(error)")
         }
         do {
             let dataActiveFamilySubscription = try NSKeyedArchiver.archivedData(withRootObject: familyActiveSubscription, requiringSecureCoding: false)
             UserDefaults.standard.set(dataActiveFamilySubscription, forKey: Constant.Key.familyActiveSubscription.rawValue)
         }
         catch {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.persist: Failed to persist familyActiveSubscription with NSKeyedArchiver: \(error)")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.persist: Failed to persist familyActiveSubscription with NSKeyedArchiver: \(error)")
         }
     }
     
@@ -63,10 +63,10 @@ final class FamilyInformation: UserDefaultPersistable {
             FamilyInformation.familyId = familyId
         }
         else if familyIdValue != nil {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: Failed to decode familyId from UserDefaults")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: Failed to decode familyId from UserDefaults")
         }
         else {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: No data found for familyId in UserDefaults")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: No data found for familyId in UserDefaults")
         }
 
         let familyHeadUserIdValue = UserDefaults.standard.value(forKey: Constant.Key.familyHeadUserId.rawValue)
@@ -74,10 +74,10 @@ final class FamilyInformation: UserDefaultPersistable {
             FamilyInformation.familyHeadUserId = familyHeadUserId
         }
         else if familyHeadUserIdValue != nil {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: Failed to decode familyHeadUserId from UserDefaults")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: Failed to decode familyHeadUserId from UserDefaults")
         }
         else {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: No data found for familyHeadUserId in UserDefaults")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: No data found for familyHeadUserId in UserDefaults")
         }
 
         let familyCodeValue = UserDefaults.standard.value(forKey: Constant.Key.familyCode.rawValue)
@@ -85,10 +85,10 @@ final class FamilyInformation: UserDefaultPersistable {
             FamilyInformation.familyCode = familyCode.clamped(toLength: Constant.Length.Family.code)
         }
         else if familyCodeValue != nil {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: Failed to decode familyCode from UserDefaults")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: Failed to decode familyCode from UserDefaults")
         }
         else {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: No data found for familyCode in UserDefaults")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: No data found for familyCode in UserDefaults")
         }
         
         if let dataPreviousFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.previousFamilyMembers.rawValue) {
@@ -99,15 +99,15 @@ final class FamilyInformation: UserDefaultPersistable {
                     FamilyInformation.previousFamilyMembers = previousFamilyMembers
                 }
                 else {
-                    HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: Failed to decode previousFamilyMembers with unarchiver")
+                    HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: Failed to decode previousFamilyMembers with unarchiver")
                 }
             }
             catch {
-                HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: Failed to unarchive previousFamilyMembers: \(error)")
+                HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: Failed to unarchive previousFamilyMembers: \(error)")
             }
         }
         else {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: No data found for previousFamilyMembers in UserDefaults")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: No data found for previousFamilyMembers in UserDefaults")
         }
 
         if let dataFamilyMembers: Data = UserDefaults.standard.data(forKey: Constant.Key.familyMembers.rawValue) {
@@ -118,15 +118,15 @@ final class FamilyInformation: UserDefaultPersistable {
                     FamilyInformation.familyMembers = familyMembers
                 }
                 else {
-                    HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: Failed to decode familyMembers with unarchiver")
+                    HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: Failed to decode familyMembers with unarchiver")
                 }
             }
             catch {
-                HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: Failed to unarchive familyMembers: \(error)")
+                HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: Failed to unarchive familyMembers: \(error)")
             }
         }
         else {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: No data found for familyMembers in UserDefaults")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: No data found for familyMembers in UserDefaults")
         }
 
         if let dataFamilyActiveSubscription: Data = UserDefaults.standard.data(forKey: Constant.Key.familyActiveSubscription.rawValue) {
@@ -139,20 +139,20 @@ final class FamilyInformation: UserDefaultPersistable {
                     FamilyInformation.addFamilySubscription(subscription: familyActiveSubscription)
                 }
                 else {
-                    HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: Failed to decode familyActiveSubscription with unarchiver")
+                    HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: Failed to decode familyActiveSubscription with unarchiver")
                 }
             }
             catch {
-                HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: Failed to unarchive familyActiveSubscription: \(error)")
+                HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: Failed to unarchive familyActiveSubscription: \(error)")
             }
         }
         else {
-            HoundLogger.DataStore.Account.family.error("FamilyInformation.retrieve: No data found for familyActiveSubscription in UserDefaults")
+            HoundLogger.Storage.Account.family.error("FamilyInformation.retrieve: No data found for familyActiveSubscription in UserDefaults")
         }
     }
     
     static func reset() {
-        HoundLogger.DataStore.Account.family.debug("FamilyInformation.reset: Resetting")
+        HoundLogger.Storage.Account.family.debug("FamilyInformation.reset: Resetting")
         familyId = nil
         familyHeadUserId = nil
         familyCode = nil
