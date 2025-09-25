@@ -423,7 +423,8 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         dogCreatedBy: String,
         dogLastModified: Date?,
         dogLastModifiedBy: String?,
-        offlineModeComponents: OfflineModeComponents
+        offlineModeComponents: OfflineModeComponents,
+        serverDogBirthday: Date? = nil
     ) {
         self.dogId = dogId
         self.dogCreated = dogCreated
@@ -431,6 +432,15 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         self.dogLastModified = dogLastModified
         self.dogLastModifiedBy = dogLastModifiedBy
         self.offlineModeComponents = offlineModeComponents
+
+        if let serverDogBirthday, let originalDogBirthday = dogBirthday {
+            let calendar = Calendar.houndUTC
+            if calendar.isDate(originalDogBirthday, inSameDayAs: serverDogBirthday) {
+                // The server truncates birthday timestamps to midnight UTC. Align our local copy when the
+                // day matches so mismatch detection ignores inconsequential time differences.
+                dogBirthday = serverDogBirthday
+            }
+        }
     }
     
     @discardableResult

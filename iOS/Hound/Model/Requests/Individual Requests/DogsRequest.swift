@@ -219,7 +219,8 @@ enum DogsRequest {
                     dogCreatedBy: createdDog.dogCreatedBy,
                     dogLastModified: createdDog.dogLastModified,
                     dogLastModifiedBy: createdDog.dogLastModifiedBy,
-                    offlineModeComponents: createdDog.offlineModeComponents
+                    offlineModeComponents: createdDog.offlineModeComponents,
+                    serverDogBirthday: createdDog.dogBirthday
                 )
                 createdDog.dogIcon = dogToCreate.dogIcon
                 if dogToCreate != createdDog {
@@ -290,7 +291,8 @@ enum DogsRequest {
                     dogCreatedBy: updatedDog.dogCreatedBy,
                     dogLastModified: updatedDog.dogLastModified,
                     dogLastModifiedBy: updatedDog.dogLastModifiedBy,
-                    offlineModeComponents: updatedDog.offlineModeComponents
+                    offlineModeComponents: updatedDog.offlineModeComponents,
+                    serverDogBirthday: updatedDog.dogBirthday
                 )
                 updatedDog.dogIcon = dogToUpdate.dogIcon
                 if dogToUpdate != updatedDog {
