@@ -25,7 +25,11 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         guard let windowScene = scene as? UIWindowScene else { return }
 
-        let window = UIWindow(windowScene: windowScene)
+        #if DEBUG
+            let window = TouchIndicatorWindow(windowScene: windowScene)
+        #else
+            let window = UIWindow(windowScene: windowScene)
+        #endif
         let vc = ServerSyncVC()
         window.rootViewController = vc
         window.makeKeyAndVisible()

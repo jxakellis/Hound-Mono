@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 60;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -48,6 +48,7 @@
 		A21D41BA2E5D5BFC00F70C99 /* JSONResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21D41B92E5D5BFA00F70C99 /* JSONResponse.swift */; };
 		A21D41BC2E5D5C1600F70C99 /* JSONRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21D41BB2E5D5C1500F70C99 /* JSONRequest.swift */; };
 		A21D41BE2E5D5C4A00F70C99 /* JSONDecode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21D41BD2E5D5C4100F70C99 /* JSONDecode.swift */; };
+		A220A0242E850C0500F24B08 /* TouchIndicatorWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A220A0232E850BFE00F24B08 /* TouchIndicatorWindow.swift */; };
 		A226736225CDC36800904032 /* StringExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A226736125CDC36800904032 /* StringExtension.swift */; };
 		A22D335E2E65F6F8004FC6E7 /* SettingsLogsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335D2E65F6F6004FC6E7 /* SettingsLogsVC.swift */; };
 		A22D33602E65F843004FC6E7 /* FamilyFullVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */; };
@@ -406,6 +407,7 @@
 		A21D41B92E5D5BFA00F70C99 /* JSONResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONResponse.swift; sourceTree = "<group>"; };
 		A21D41BB2E5D5C1500F70C99 /* JSONRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONRequest.swift; sourceTree = "<group>"; };
 		A21D41BD2E5D5C4100F70C99 /* JSONDecode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONDecode.swift; sourceTree = "<group>"; };
+		A220A0232E850BFE00F24B08 /* TouchIndicatorWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchIndicatorWindow.swift; sourceTree = "<group>"; };
 		A226736125CDC36800904032 /* StringExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringExtension.swift; sourceTree = "<group>"; };
 		A22D335D2E65F6F6004FC6E7 /* SettingsLogsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsLogsVC.swift; sourceTree = "<group>"; };
 		A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyFullVC.swift; sourceTree = "<group>"; };
@@ -694,7 +696,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		A27DDF5C2E77358D0092FCAB /* Exceptions for "HoundWidgets" folder in "HoundWidgetsExtension" target */ = {
+		A27DDF5C2E77358D0092FCAB /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				"Info-Debug.plist",
@@ -705,18 +707,7 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A27DDF482E77358C0092FCAB /* HoundWidgets */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				A27DDF5C2E77358D0092FCAB /* Exceptions for "HoundWidgets" folder in "HoundWidgetsExtension" target */,
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = HoundWidgets;
-			sourceTree = "<group>";
-		};
+		A27DDF482E77358C0092FCAB /* HoundWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A27DDF5C2E77358D0092FCAB /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = HoundWidgets; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1640,6 +1631,7 @@
 		A2EB0F032E66298B00241A3D /* Subcomponents */ = {
 			isa = PBXGroup;
 			children = (
+				A220A0232E850BFE00F24B08 /* TouchIndicatorWindow.swift */,
 				A2FAB3F52E1858E500E85392 /* HoundPawButton.swift */,
 				A28E59C62E0123A50069E687 /* HoundSizeDebugView.swift */,
 				A212C30F2E61307B0004557A /* Alert Controller */,
@@ -1921,9 +1913,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Hound/Pods-Hound-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Hound/Pods-Hound-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -2243,6 +2239,7 @@
 				A20EEB0C2E305FA400958592 /* HapticsManager.swift in Sources */,
 				A2588BA929308AAF00B0ACB2 /* SettingsNotifsAlarmsLoudNotificationsTVC.swift in Sources */,
 				A29504A02E7CDB9800124366 /* HoundInfoBubbleCVC.swift in Sources */,
+				A220A0242E850C0500F24B08 /* TouchIndicatorWindow.swift in Sources */,
 				A24BA7A52B7A050F0057E8EB /* OfflineModeDeletedObject.swift in Sources */,
 				A2A284832B0C4D1000ACC5C0 /* LogsFilterVC.swift in Sources */,
 				A25820C12E7322940019D3C8 /* DogsAddDogManagerView.swift in Sources */,
