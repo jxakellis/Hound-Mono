@@ -63,11 +63,18 @@ final class HoundDatePicker: UIDatePicker, HoundUIProtocol {
         contentHorizontalAlignment = .center
         contentVerticalAlignment = .center
         translatesAutoresizingMaskIntoConstraints = false
+        applyUserConfiguration()
+
+        HoundSizeDebugView.install(on: self)
+    }
+
+    fileprivate func applyUserConfiguration() {
         timeZone = UserConfiguration.timeZone
         let baseLocale = Locale.autoupdatingCurrent
-        locale = Locale(identifier: UserConfiguration.is24HourTime ? baseLocale.identifier + "-u-hc-h23" : baseLocale.identifier + "-u-hc-h12")
-        
-        HoundSizeDebugView.install(on: self)
+        let localeIdentifier = UserConfiguration.is24HourTime
+            ? baseLocale.identifier + "-u-hc-h23"
+            : baseLocale.identifier + "-u-hc-h12"
+        locale = Locale(identifier: localeIdentifier)
     }
 }
 
@@ -130,9 +137,9 @@ extension HoundDatePicker {
         static var isProcessingTopUps = false
         static var cachedPickersCreatedDuringRun = 0
         static var currentRunStartTime: CFAbsoluteTime?
-        static let cacheTargetCountPerConfiguration = 3
-        static let blockingCreationSpacing: TimeInterval = 0.02
-        static let deferredCreationSpacing: TimeInterval = 0.25
+        static let cacheTargetCountPerConfiguration = 4
+        static let blockingCreationSpacing: TimeInterval = 0.0001
+        static let deferredCreationSpacing: TimeInterval = 0.5
         static let prewarmStateQueue = DispatchQueue(label: "com.hound.datepicker.prewarm.state", qos: .userInitiated)
         static let configurations: [PrewarmConfiguration] = [
             PrewarmConfiguration(style: .automatic, mode: .dateAndTime),
@@ -453,9 +460,10 @@ extension HoundDatePicker {
             huggingPriority: huggingPriority,
             compressionResistancePriority: compressionResistancePriority
         )
+        picker.applyUserConfiguration()
         configuration.apply(to: picker)
         picker.isHidden = false
-        
+
         return picker
     }
 }
