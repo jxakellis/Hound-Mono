@@ -394,6 +394,9 @@ enum GenerationManager {
         func logUnit(_ symbol: String) -> LogUnitType? {
             GlobalTypes.shared.logUnitTypes.first { $0.unitSymbol == symbol }
         }
+        func contactTypeId(_ internalValue: String) -> Int? {
+            GlobalTypes.shared.dogContactTypes.first { $0.internalValue == internalValue }?.contactTypeId
+        }
         func todayAt(_ hour: Int, _ minute: Int) -> Date {
             let cal = Calendar.user
             let today = cal.startOfDay(for: Date())
@@ -437,11 +440,142 @@ enum GenerationManager {
             }
         }
 
+        enum ScreenshotDogConstants {
+            static let microchipNumber = "985112004672345"
+            static let licensePrefix = "SD"
+            static let licenseSuffix = "048721"
+            static var birthdayComponents: DateComponents {
+                DateComponents(year: 2018, month: 11, day: 25)
+            }
+        }
+
+        struct ScreenshotContactDetails {
+            let typeInternal: String
+            let name: String
+            let policyNumber: String?
+            let address1: String?
+            let city: String?
+            let state: String?
+            let zip: String?
+            let phone: String?
+            let email: String?
+            let website: String?
+            let notes: String?
+        }
+
+        func screenshotBirthday() -> Date {
+            var components = ScreenshotDogConstants.birthdayComponents
+            components.timeZone = UserConfiguration.timeZone
+            let calendar = Calendar.user
+            return calendar.date(from: components) ?? calendar.startOfDay(for: Date())
+        }
+
+        func screenshotLicenseNumber() -> String {
+            let currentYear = Calendar.user.component(.year, from: Date())
+            return "\(ScreenshotDogConstants.licensePrefix)-\(currentYear)-\(ScreenshotDogConstants.licenseSuffix)"
+        }
+
+        func makeScreenshotContacts() -> [DogContact] {
+            let contactDetails: [ScreenshotContactDetails] = [
+                .init(
+                    typeInternal: "insurance",
+                    name: "LunaCare Pet Insurance",
+                    policyNumber: "PA-239481",
+                    address1: nil,
+                    city: nil,
+                    state: nil,
+                    zip: nil,
+                    phone: "555-0142",
+                    email: "support@lunacarepets.com",
+                    website: "https://lunacarepets.com",
+                    notes: "24/7 claims assistance."
+                ),
+                .init(
+                    typeInternal: "vet",
+                    name: "Sunset Veterinary Clinic",
+                    policyNumber: nil,
+                    address1: "422 Oak Avenue",
+                    city: "Portland",
+                    state: "OR",
+                    zip: "97205",
+                    phone: "555-0134",
+                    email: "care@sunsetvet.com",
+                    website: "https://sunsetvet.com",
+                    notes: "Ask for Dr. Patel."
+                ),
+                .init(
+                    typeInternal: "groomer",
+                    name: "Fresh Paws Grooming",
+                    policyNumber: nil,
+                    address1: "715 Maple Street",
+                    city: "Portland",
+                    state: "OR",
+                    zip: "97214",
+                    phone: "555-0167",
+                    email: "hello@freshpawsgrooming.com",
+                    website: "https://freshpawsgrooming.com",
+                    notes: "Prefers afternoon appointments."
+                ),
+                .init(
+                    typeInternal: "sitter",
+                    name: "Happy Tails Boarding",
+                    policyNumber: nil,
+                    address1: "289 Willow Lane",
+                    city: "Portland",
+                    state: "OR",
+                    zip: "97211",
+                    phone: "555-0182",
+                    email: "stay@happytailsboarding.com",
+                    website: nil,
+                    notes: "Weekend drop-off window ends at 5pm."
+                ),
+                .init(
+                    typeInternal: "walker",
+                    name: "River City Walks",
+                    policyNumber: nil,
+                    address1: nil,
+                    city: nil,
+                    state: nil,
+                    zip: nil,
+                    phone: "555-0195",
+                    email: "bookings@rivercitywalks.com",
+                    website: nil,
+                    notes: "Text when routes change."
+                )
+            ]
+
+            return contactDetails.compactMap { detail in
+                guard let typeId = contactTypeId(detail.typeInternal) else { return nil }
+                let contact = DogContact()
+                contact.contactTypeId = typeId
+                contact.contactName = detail.name
+                contact.contactPolicyNumber = detail.policyNumber
+                contact.contactAddress1 = detail.address1
+                contact.contactCity = detail.city
+                contact.contactState = detail.state
+                contact.contactZip = detail.zip
+                contact.contactPhone = detail.phone
+                contact.contactEmail = detail.email
+                contact.contactWebsite = detail.website
+                contact.contactNotes = detail.notes
+                return contact
+            }
+        }
+
         // --- 1. Dogs ---
         let bella = Dog()
         bella.changeDogName(dogName: "Ginger")
         let charlie = Dog()
         charlie.changeDogName(dogName: "Penny")
+
+        let sharedScreenshotBirthday = screenshotBirthday()
+        let sharedScreenshotLicenseNumber = screenshotLicenseNumber()
+        [bella, charlie].forEach { dog in
+            dog.dogBirthday = sharedScreenshotBirthday
+            dog.dogMicrochip = ScreenshotDogConstants.microchipNumber
+            dog.dogLicenseNumber = sharedScreenshotLicenseNumber
+            dog.contactManager.addContacts(contacts: makeScreenshotContacts())
+        }
 
         // --- 2. Reminders ---
         if let pottyId = reminderTypeId("potty") {
