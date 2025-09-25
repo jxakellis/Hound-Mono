@@ -367,7 +367,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         guard isSyncInProgress == false else { return }
         guard isSyncNeeded == true else { return }
 
-        HoundLogger.apiRequest.debug("OfflineModeManager.checkForSync: needs to sync and queued to do so")
+        HoundLogger.Network.queue.debug("OfflineModeManager.checkForSync: needs to sync and queued to do so")
 
         if hasDisplayedOfflineModeBanner == false, connectivityStatusProvider.connectivityStatus == .notConnected {
             hasDisplayedOfflineModeBanner = true

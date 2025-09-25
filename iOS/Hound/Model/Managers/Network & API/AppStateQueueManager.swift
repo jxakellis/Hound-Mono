@@ -105,7 +105,7 @@ final class AppStateQueueManager: HoundManagerProtocol {
                 return
             }
 
-            HoundLogger.apiRequest.warning(
+            HoundLogger.Network.queue.warning(
                 "AppStateQueueManager.enqueue: Not ready for \(behavior), queuing task (applicationState \(self.application.applicationState.description))"
             )
             self.tasks.append(
@@ -176,7 +176,7 @@ final class AppStateQueueManager: HoundManagerProtocol {
 
         guard readyTasks.isEmpty == false else { return }
 
-        HoundLogger.apiRequest.warning(
+        HoundLogger.Network.queue.warning(
             "AppStateQueueManager.flushQueueIfReady: Application ready, executing \(readyTasks.count) tasks"
         )
 

@@ -180,6 +180,9 @@ final class NotificationActionManager: HoundManagerProtocol {
 
     func handle(actionIdentifier: String, context: ActionContext, completionHandler: @escaping () -> Void) {
         guard let action = NotificationAction(rawValue: actionIdentifier), let handler = handlers[action] else {
+            HoundLogger.Features.Notifications.actions.warning(
+                "NotificationActionManager.handle: Unsupported action identifier \(actionIdentifier)"
+            )
             completionHandler()
             return
         }

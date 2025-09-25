@@ -166,6 +166,10 @@ final class ConnectivityQueueManager: HoundManagerProtocol {
             let deadline = timeout.map { self.dateProvider.now.addingTimeInterval($0) }
             let queuedTask = QueuedTask(behavior: connectivityBehavior, deadline: deadline, work: task)
             tasks.append(queuedTask)
+
+            HoundLogger.Network.queue.debug(
+                "ConnectivityQueueManager.enqueue: Waiting for \(connectivityBehavior) (current status: \(status))"
+            )
             
             if let timeout {
                 let identifier = queuedTask.identifier
@@ -194,6 +198,9 @@ final class ConnectivityQueueManager: HoundManagerProtocol {
             guard let self else { return }
             guard let index = tasks.firstIndex(where: { $0.identifier == identifier }) else { return }
             let task = tasks.remove(at: index)
+            HoundLogger.Network.queue.warning(
+                "ConnectivityQueueManager.handleTimeout: Executing timed out task for \(task.behavior)"
+            )
             task.timeoutToken = nil
             execute(task: task)
             if tasks.isEmpty {

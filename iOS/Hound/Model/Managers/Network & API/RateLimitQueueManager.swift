@@ -147,7 +147,7 @@ final class RateLimitQueueManager: HoundManagerProtocol {
 
         guard shouldDelay == false else {
             isRateLimitDelayInProgress = true
-            HoundLogger.apiRequest.warning("RateLimitQueueManager.attemptToExecuteNextTaskIfPossible: Rate limit triggered, delaying next request by \(delayNeededToAvoidRateLimit) seconds for \(dataTask.originalRequest?.url?.description ?? "NO URL")")
+            HoundLogger.Network.queue.warning("RateLimitQueueManager.attemptToExecuteNextTaskIfPossible: Rate limit triggered, delaying next request by \(delayNeededToAvoidRateLimit) seconds for \(dataTask.originalRequest?.url?.description ?? "NO URL")")
             mainQueue.async(after: delayNeededToAvoidRateLimit) {
                 self.isRateLimitDelayInProgress = false
                 self.attemptToExecuteNextTaskIfPossible()
