@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import HoundConstants
 import UIKit
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
@@ -25,11 +26,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         guard let windowScene = scene as? UIWindowScene else { return }
 
-        #if DEBUG
-            let window = TouchIndicatorWindow(windowScene: windowScene)
-        #else
-            let window = UIWindow(windowScene: windowScene)
-        #endif
+        let window: UIWindow
+        if Constant.Development.isProductionEnvironment == false,
+           Constant.Development.isTouchIndicatorEnabled {
+            window = TouchIndicatorWindow(windowScene: windowScene)
+        }
+        else {
+            window = UIWindow(windowScene: windowScene)
+        }
         let vc = ServerSyncVC()
         window.rootViewController = vc
         window.makeKeyAndVisible()

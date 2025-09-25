@@ -8,6 +8,10 @@
 
 import Foundation
 
+private enum LocalConstant {
+    static let touchIndicatorInfoPlistKey = "TouchIndicatorEnabled"
+}
+
 extension Constant {
     public enum Development {
         public static let isProductionEnvironment: Bool = {
@@ -64,6 +68,16 @@ extension Constant {
         public static let url: String = urlScheme + urlDomainName + urlPort + urlAppPath
         /// The interval at which the date picker should display minutes. Use this property to set the interval displayed by the minutes wheel (for example, 15 minutes). The interval value must be evenly divided into 60; if it is not, the default value is used. The default and minimum values are 1; the maximum value is 30.
         public static let minuteInterval = isProductionDatabase ? 5 : 1
+
+        public static let isTouchIndicatorEnabled: Bool = {
+#if DEBUG
+            // Return true to see touch indicator
+            return true
+#else
+            // MARK: ALWAYS RETURN FALSE, WANT DISABLED FOR RELEASE
+            return false
+#endif
+        }()
         
         public static let googleClientID: String = {
             guard let v = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String, !v.isEmpty else {
