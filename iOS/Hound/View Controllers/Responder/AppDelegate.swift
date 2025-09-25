@@ -249,14 +249,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     private func handleLiveActivityDeepLink(stopActivity: Bool) {
         if stopActivity {
             guard let mainTabBarController = MainTabBarController.mainTabBarController else {
-                HoundLogger.UI.logs.error("AppDelegate.handleLiveActivityDeepLink: main tab bar controller unavailable for stop action")
+                HoundLogger.Features.liveActivities.error("AppDelegate.handleLiveActivityDeepLink: main tab bar controller unavailable for stop action")
                 return
             }
 
             mainTabBarController.prepareForLiveActivityStopDeepLink()
 
             guard let data = LiveActivityManager.shared.stop() else {
-                HoundLogger.UI.logs.error("AppDelegate.handleLiveActivityDeepLink: no active live activity to stop")
+                HoundLogger.Features.liveActivities.error("AppDelegate.handleLiveActivityDeepLink: no active live activity to stop")
                 mainTabBarController.cancelPreparedLiveActivityStopDeepLink()
                 return
             }
@@ -270,12 +270,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         }
 
         guard let session = LiveActivityManager.shared.session else {
-            HoundLogger.UI.logs.error("AppDelegate.handleLiveActivityDeepLink: no active live activity session to open")
+            HoundLogger.Features.liveActivities.error("AppDelegate.handleLiveActivityDeepLink: no active live activity session to open")
             return
         }
 
         guard let mainTabBarController = MainTabBarController.mainTabBarController else {
-            HoundLogger.UI.logs.error("AppDelegate.handleLiveActivityDeepLink: main tab bar controller unavailable for open action")
+            HoundLogger.Features.liveActivities.error("AppDelegate.handleLiveActivityDeepLink: main tab bar controller unavailable for open action")
             return
         }
 

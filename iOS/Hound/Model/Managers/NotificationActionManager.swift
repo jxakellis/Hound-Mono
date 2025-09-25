@@ -246,6 +246,9 @@ struct NotificationActionHandler: NotificationActionHandling {
                 errorAlert: .automaticallyAlertForNone
             ) { fetchedReminder, responseStatus, _ in
                 guard responseStatus != .failureResponse, let fetchedReminder else {
+                    HoundLogger.Features.Notifications.actions.warning(
+                        "NotificationActionHandler.handleReminder: Failed to fetch reminder \(reminderUUID) for dog \(dogUUID) with status \(responseStatus)"
+                    )
                     completionHandler()
                     Self.endBackgroundTaskIfNeeded(backgroundTask)
                     return
@@ -317,6 +320,9 @@ struct NotificationActionHandler: NotificationActionHandling {
                 errorAlert: .automaticallyAlertForNone
             ) { fetchedLog, responseStatus, _ in
                 guard responseStatus != .failureResponse, let fetchedLog, let userId = UserInformation.userId else {
+                    HoundLogger.Features.Notifications.actions.warning(
+                        "NotificationActionHandler.handleLikeLog: Unable to fetch log \(logUUID) for dog \(dogUUID) with status \(responseStatus)"
+                    )
                     completionHandler()
                     Self.endBackgroundTaskIfNeeded(backgroundTask)
                     return

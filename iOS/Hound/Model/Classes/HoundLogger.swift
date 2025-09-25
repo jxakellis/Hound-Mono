@@ -133,7 +133,13 @@ struct HoundLogger {
     struct Network {
         static let root = HoundLogger(path: ["network"], category: "Network")
         static let request = HoundLogger(path: ["network", "request"], category: "Network Request")
-        static let response = HoundLogger(path: ["network", "response"], category: "Network Response")
+
+        struct Response {
+            static let root = HoundLogger(path: ["network", "response"], category: "Network Response")
+            static let handling = HoundLogger(path: ["network", "response", "handling"], category: "Network Response Handling")
+            static let decoding = HoundLogger(path: ["network", "response", "decoding"], category: "Network Response Decoding")
+        }
+
         static let queue = HoundLogger(path: ["network", "queue"], category: "Network Queue")
         static let connectivity = HoundLogger(path: ["network", "connectivity"], category: "Network Connectivity")
     }
@@ -144,8 +150,6 @@ struct HoundLogger {
         static let logs = HoundLogger(path: ["ui", "logs"], category: "UI Logs")
         static let components = HoundLogger(path: ["ui", "components"], category: "UI Components")
         static let controllers = HoundLogger(path: ["ui", "controllers"], category: "UI Controllers")
-        static let feedback = HoundLogger(path: ["ui", "feedback"], category: "UI Feedback")
-        static let utilities = HoundLogger(path: ["ui", "utilities"], category: "UI Utilities")
     }
 
     struct Features {
@@ -153,10 +157,8 @@ struct HoundLogger {
         static let authentication = HoundLogger(path: ["features", "authentication"], category: "Authentication")
         static let purchases = HoundLogger(path: ["features", "purchases"], category: "Purchases")
         static let reminders = HoundLogger(path: ["features", "reminders"], category: "Reminders")
-        static let guidance = HoundLogger(path: ["features", "guidance"], category: "Guidance")
-        static let deviceFeedback = HoundLogger(path: ["features", "deviceFeedback"], category: "Device Feedback")
+        static let engagement = HoundLogger(path: ["features", "engagement"], category: "Engagement Features")
         static let liveActivities = HoundLogger(path: ["features", "liveActivities"], category: "Live Activities")
-        static let sharing = HoundLogger(path: ["features", "sharing"], category: "Sharing")
         static let generation = HoundLogger(path: ["features", "generation"], category: "Generation")
 
         struct Notifications {
@@ -197,7 +199,8 @@ struct HoundLogger {
 
     static let lifecycle = App.lifecycle
     static let apiRequest = Network.request
-    static let apiResponse = Network.response
+    static let apiResponse = Network.Response.handling
+    static let apiResponseDecoding = Network.Response.decoding
 
     struct Diagnostics {
         static let root = HoundLogger(path: ["diagnostics"], category: "Diagnostics")

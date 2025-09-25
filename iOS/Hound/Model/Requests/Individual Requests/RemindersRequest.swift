@@ -74,7 +74,7 @@ enum RemindersRequest {
  else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { bodies = [single] }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in RemindersRequest.get")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in RemindersRequest.get")
                 }
             }
 
@@ -142,7 +142,7 @@ enum RemindersRequest {
  else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { bodies = [single] }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in RemindersRequest.create")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in RemindersRequest.create")
                 }
             }
 
@@ -264,7 +264,7 @@ enum RemindersRequest {
  else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { bodies = [single] }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in RemindersRequest.update")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in RemindersRequest.update")
                 }
             }
 

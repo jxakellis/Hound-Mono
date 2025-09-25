@@ -221,7 +221,7 @@ enum RequestUtils {
     ) {
         guard error == nil, let resp, let data else {
             let houndError = defaultNoResponseError(forHTTPMethod: request.httpMethod)
-            HoundLogger.apiResponse.warning(
+            HoundLogger.apiResponseDecoding.warning(
                 "No \(request.httpMethod ?? Constant.Visual.Text.unknownText) Response for \(request.url?.description ?? Constant.Visual.Text.unknownText)\nData Task Error: \(error?.localizedDescription ?? Constant.Visual.Text.unknownText)"
             )
             DispatchQueue.main.async {
@@ -338,7 +338,7 @@ enum RequestUtils {
         catch {
             // Malformed success body → surface as failureResponse with generic error
             let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: nil, requestId: -1)
-            HoundLogger.apiResponse.warning(
+            HoundLogger.apiResponseDecoding.warning(
                 "Decoding failure for \(request.httpMethod ?? Constant.Visual.Text.unknownText) \(request.url?.description ?? Constant.Visual.Text.unknownText): \(error)"
             )
             DispatchQueue.main.async {

@@ -148,6 +148,13 @@ final class ConnectivityManager: NSObject, HoundManagerProtocol {
         case .unsatisfied, .requiresConnection, .unknown:
             newStatus = .notConnected
         }
+        let previousStatus = connectivityStatus
+        guard previousStatus != newStatus else {
+            return
+        }
         connectivityStatus = newStatus
+        HoundLogger.Network.connectivity.debug(
+            "ConnectivityManager.handlePathStatus: Connectivity changed from \(previousStatus) to \(newStatus)"
+        )
     }
 }

@@ -14,7 +14,7 @@ final class HapticsManager: HoundManagerProtocol {
 
     func initialize() {
         guard didInitialize == false else {
-            HoundLogger.Features.deviceFeedback.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            HoundLogger.Features.engagement.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
             return
         }
 

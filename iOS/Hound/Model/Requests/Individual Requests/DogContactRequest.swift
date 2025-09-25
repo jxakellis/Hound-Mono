@@ -81,7 +81,7 @@ enum DogContactRequest {
                     }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogContactRequest.get")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in DogContactRequest.get")
                 }
             }
 
@@ -156,7 +156,7 @@ enum DogContactRequest {
                     }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogContactRequest.create")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in DogContactRequest.create")
                 }
             }
 
@@ -289,7 +289,7 @@ enum DogContactRequest {
                     }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogContactRequest.update")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in DogContactRequest.update")
                 }
             }
 

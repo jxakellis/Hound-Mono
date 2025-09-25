@@ -76,7 +76,7 @@ enum DogsRequest {
                             )
                             DispatchQueue.main.async {
                                 guard let parsedDog else {
-                                    HoundLogger.apiResponse.warning("Failed to create dog from body in DogsRequest.get(dog:)")
+                                    HoundLogger.apiResponseDecoding.warning("Failed to create dog from body in DogsRequest.get(dog:)")
                                     completionHandler(dog, status, houndError)
                                     return
                                 }
@@ -88,7 +88,7 @@ enum DogsRequest {
                     return
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogsRequest.get(dog:)")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in DogsRequest.get(dog:)")
                 }
             }
 
@@ -148,7 +148,7 @@ enum DogsRequest {
                             )
                             DispatchQueue.main.async {
                                 guard let parsedDogManager else {
-                                    HoundLogger.apiResponse.warning("Failed to create dogManager from bodies in DogsRequest.get(dogManager:)")
+                                    HoundLogger.apiResponseDecoding.warning("Failed to create dogManager from bodies in DogsRequest.get(dogManager:)")
                                     completionHandler(dogManager, status, houndError)
                                     return
                                 }
@@ -160,7 +160,7 @@ enum DogsRequest {
                     return
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogsRequest.get(dogManager:)")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in DogsRequest.get(dogManager:)")
                 }
             }
 
@@ -202,7 +202,7 @@ enum DogsRequest {
  else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { bodies = [single] }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogsRequest.create")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in DogsRequest.create")
                 }
             }
 
@@ -273,7 +273,7 @@ enum DogsRequest {
  else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { bodies = [single] }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in DogsRequest.update")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in DogsRequest.update")
                 }
             }
             

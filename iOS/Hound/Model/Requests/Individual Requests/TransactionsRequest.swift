@@ -48,7 +48,7 @@ enum TransactionsRequest {
                     return
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in TransactionsRequest.get")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in TransactionsRequest.get")
                 }
             }
 
@@ -109,7 +109,7 @@ enum TransactionsRequest {
                     return
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in TransactionsRequest.create")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in TransactionsRequest.create")
                 }
             }
 

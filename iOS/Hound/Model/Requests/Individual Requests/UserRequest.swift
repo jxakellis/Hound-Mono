@@ -39,7 +39,7 @@ enum UserRequest {
                     UserConfiguration.setup(fromBody: row)
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in UserRequest.get")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in UserRequest.get")
                 }
             }
 
@@ -68,7 +68,7 @@ enum UserRequest {
                     UserInformation.userId = id
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in UserRequest.create")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in UserRequest.create")
                 }
             }
 
