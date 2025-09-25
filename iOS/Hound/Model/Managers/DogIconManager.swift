@@ -127,11 +127,25 @@ final class DogIconManager: HoundManagerProtocol {
             return nil
         }
 
+        guard image.size.width > .zero, image.size.height > .zero else {
+            return nil
+        }
+
         let scaledSize = LocalConstant.scaledIconPointSize * UIScreen.main.scale
         let scaledImageSize = CGSize(width: scaledSize, height: scaledSize)
         let renderer = UIGraphicsImageRenderer(size: scaledImageSize)
         let scaledImage = renderer.image { _ in
-            image.draw(in: CGRect(origin: .zero, size: scaledImageSize))
+            let aspectWidth = scaledImageSize.width / image.size.width
+            let aspectHeight = scaledImageSize.height / image.size.height
+            let aspectFillScale = max(aspectWidth, aspectHeight)
+            let scaledImageWidth = image.size.width * aspectFillScale
+            let scaledImageHeight = image.size.height * aspectFillScale
+            let drawOrigin = CGPoint(
+                x: (scaledImageSize.width - scaledImageWidth) / 2.0,
+                y: (scaledImageSize.height - scaledImageHeight) / 2.0
+            )
+            let drawRect = CGRect(origin: drawOrigin, size: CGSize(width: scaledImageWidth, height: scaledImageHeight))
+            image.draw(in: drawRect)
         }
         return scaledImage
     }

@@ -166,6 +166,9 @@ final class DogIconManagerTests: XCTestCase {
         static let testImageSize = CGSize(width: 6.0, height: 6.0)
         static let scaledIconPointSize: CGFloat = 300.0
         static let legacyDirectoryURL = URL(fileURLWithPath: "/stub/legacy")
+        static let rectangularTestImageSize = CGSize(width: 12.0, height: 6.0)
+        static let rectangularLeftColor: UIColor = .red
+        static let rectangularRightColor: UIColor = .blue
     }
 
     func testProcessDogIconPrefersEditedImageWhenAvailable() {
@@ -206,6 +209,25 @@ final class DogIconManagerTests: XCTestCase {
         XCTAssertEqual(Double(processedImage.size.width), Double(expectedDimension), accuracy: 0.5)
         XCTAssertEqual(Double(processedImage.size.height), Double(expectedDimension), accuracy: 0.5)
         XCTAssertEqual(processedImage.scale, UIScreen.main.scale)
+    }
+
+    func testProcessDogIconCropsRectangularImageToSquareWithoutDistortion() {
+        let manager = DogIconManager()
+        let rectangularImage = makeRectangularTestImage(
+            size: TestConstant.rectangularTestImageSize,
+            leftColor: TestConstant.rectangularLeftColor,
+            rightColor: TestConstant.rectangularRightColor
+        )
+
+        guard let processedImage = manager.processDogIcon(info: [.originalImage: rectangularImage]) else {
+            return XCTFail("Expected processed image for rectangular source image")
+        }
+
+        guard let expectedImage = makeExpectedSquareIcon(from: rectangularImage) else {
+            return XCTFail("Expected to build comparison image for rectangular source image")
+        }
+
+        XCTAssertEqual(processedImage.pngData(), expectedImage.pngData())
     }
 
     func testProcessDogIconReturnsNilWhenNoImagesProvided() {
@@ -622,6 +644,55 @@ final class DogIconManagerTests: XCTestCase {
         return renderer.image { context in
             color.setFill()
             context.fill(CGRect(origin: .zero, size: TestConstant.testImageSize))
+        }
+    }
+
+    private func makeRectangularTestImage(size: CGSize, leftColor: UIColor, rightColor: UIColor) -> UIImage {
+        let renderer = UIGraphicsImageRenderer(size: size)
+        return renderer.image { context in
+            let halfWidth = size.width / 2.0
+            leftColor.setFill()
+            context.fill(CGRect(origin: .zero, size: CGSize(width: halfWidth, height: size.height)))
+            rightColor.setFill()
+            context.fill(
+                CGRect(
+                    origin: CGPoint(x: halfWidth, y: .zero),
+                    size: CGSize(width: size.width - halfWidth, height: size.height)
+                )
+            )
+        }
+    }
+
+    private func makeExpectedSquareIcon(from image: UIImage) -> UIImage? {
+        guard let cgImage = image.cgImage else {
+            return nil
+        }
+
+        let imageWidth = CGFloat(cgImage.width)
+        let imageHeight = CGFloat(cgImage.height)
+        let squareLength = min(imageWidth, imageHeight)
+        let cropRect = CGRect(
+            x: (imageWidth - squareLength) / 2.0,
+            y: (imageHeight - squareLength) / 2.0,
+            width: squareLength,
+            height: squareLength
+        )
+
+        guard let croppedCGImage = cgImage.cropping(to: cropRect) else {
+            return nil
+        }
+
+        let croppedImage = UIImage(
+            cgImage: croppedCGImage,
+            scale: image.scale,
+            orientation: image.imageOrientation
+        )
+
+        let scaledSize = TestConstant.scaledIconPointSize * UIScreen.main.scale
+        let scaledImageSize = CGSize(width: scaledSize, height: scaledSize)
+        let renderer = UIGraphicsImageRenderer(size: scaledImageSize)
+        return renderer.image { _ in
+            croppedImage.draw(in: CGRect(origin: .zero, size: scaledImageSize))
         }
     }
 }
