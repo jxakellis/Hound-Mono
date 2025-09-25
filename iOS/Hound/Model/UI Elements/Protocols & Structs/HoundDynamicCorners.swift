@@ -15,10 +15,20 @@ protocol HoundDynamicCorners: AnyObject {
 
 extension HoundDynamicCorners where Self: UIView {
     func updateCornerRounding() {
+        let roundedCornerRadius: CGFloat
+
         if shouldRoundCorners {
-            layer.masksToBounds = true
-            layer.cornerRadius = shouldRoundCorners ? (staticCornerRadius ?? (bounds.height / 2.0)) : 0.0
-            layer.cornerCurve = .continuous
+            roundedCornerRadius = staticCornerRadius ?? (bounds.height / 2.0)
         }
+        else {
+            let defaultCornerRadius = CGFloat(Constant.Visual.Layer.noCornerRadius)
+            roundedCornerRadius = staticCornerRadius ?? defaultCornerRadius
+        }
+
+        let shouldMaskToBounds = roundedCornerRadius > .zero
+
+        layer.cornerRadius = roundedCornerRadius
+        layer.cornerCurve = shouldMaskToBounds ? .continuous : .circular
+        layer.masksToBounds = shouldMaskToBounds
     }
 }
