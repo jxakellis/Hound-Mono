@@ -54,6 +54,12 @@ NEW FILE STORAGE
 - LOG ANALYTICS PAGE (like DogLog)
     - e.g. for the past 14 days for feed, you've had this many logs for each days
     - further, you could aggregate this data then bin it by hour, so over the past 14 days youve had x logs between 6-7am, x logs between 7-8am, etc.
+- LOCK SCREEN WIDGET (PupToDate)
+    - similar to how i have weather and battery for my devices on LOCK screen, one with the two nearest reminders would be helpful
+    - e.g. 💦 Bella - 3h 3m
+- TRACK STEPS / GPS LOCATIONS FOR WALKS
+    - this can give you a map and total number of steps for the walk
+    - this would them be turned into a leaderboard for the top steps total for dogs / top walk of the month
 - TAGGING SYSTEM
     - Custom tags like #training or #meds for better filtering
     - Filter analytics and reminders by tag
@@ -74,11 +80,15 @@ NEW FILE STORAGE
     - You could also go indepth and allow editing of comment 
     - Allow comment delete but then show deleted comment in log
     - Show comments in a collapsible section below each log
-- Location‑Based Reminders
+- YEAR IN REVIEW
+    - be able to see cumulative counts for different logs/things for a given year
+- LOCATION-BASED REMINDERS
   - Trigger reminders when arriving at or leaving locations like home, the dog park, or the vet clinic.
   - Include geofence management and battery‑friendly location updates
 
 # UI & STYLING
+- VIEW PAGES
+    - instead of always having to edit something to view it, we need just standard view pages (with then an option inside to change to edit mode)
 - WIDGETS
     - show recent logs
     - show upcoming reminders
