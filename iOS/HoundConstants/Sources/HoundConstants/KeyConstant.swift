@@ -127,6 +127,7 @@ extension Constant {
         case dogBirthday
         case dogSex
         case dogMicrochip
+        case dogLicenseNumber
         case dogNotes
         case dogContacts
         

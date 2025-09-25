@@ -15,17 +15,17 @@ protocol DogsAddDogVCDelegate: AnyObject {
 
 final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDelegate, UINavigationControllerDelegate, DogsAddReminderVCDelegate, DogsAddTriggerVCDelegate, DogsAddDogRemindersViewDelegate, DogsAddDogTriggersViewDelegate, DogsAddDogContactViewDelegate, DogsAddDogContactTypeVCDelegate, DogsAddContactVCDelegate, DogsAddDogManagerViewDelegate {
     // MARK: - UIImagePickerControllerDelegate
-
+    
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
         if let dogIcon = DogIconManager.shared.processDogIcon(info: info) {
             managerView.setDogIcon(dogIcon)
         }
-
+        
         picker.dismiss(animated: true)
     }
-
+    
     // MARK: - UIGestureRecognizerDelegate
-
+    
     override func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
         return true
     }
@@ -61,7 +61,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     func didRemoveReminder(sender _: Sender, dogUUID _: UUID?, reminderUUID: UUID) {
         remindersView.didRemoveReminder(reminderUUID: reminderUUID)
     }
-
+    
     func didUpdateReminderCount() {
         managerView.updateCounts(
             reminderCount: remindersView.reminderManager.dogReminders.count,
@@ -83,7 +83,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     func didRemoveTrigger(sender _: Sender, dogUUID _: UUID?, triggerUUID: UUID) {
         triggersView.didRemoveTrigger(triggerUUID: triggerUUID)
     }
-
+    
     func didUpdateTriggerCount() {
         managerView.updateCounts(
             reminderCount: remindersView.reminderManager.dogReminders.count,
@@ -143,16 +143,16 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             contactCount: contactsView.contactManager.dogContacts.count
         )
     }
-
+    
     // MARK: - DogsAddDogManagerViewDelegate
-
+    
     func didTapDogIcon() {
         PresentationManager.enqueueViewController(DogIconManager.shared.pickDogIconAlertController)
     }
-
+    
     private enum Section {
         case contacts, reminders, automations
-
+        
         var title: String {
             switch self {
             case .contacts: return "Contacts"
@@ -161,19 +161,19 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             }
         }
     }
-
+    
     func didSelectContacts() {
         presentSection(.contacts, view: contactsView)
     }
-
+    
     func didSelectReminders() {
         presentSection(.reminders, view: remindersView)
     }
-
+    
     func didSelectAutomations() {
         presentSection(.automations, view: triggersView)
     }
-
+    
     private func presentSection(_ section: Section, view: HoundView) {
         let vc = DogsAddDogSectionVC()
         vc.setup(title: section.title, managerView: view)
@@ -195,11 +195,11 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         let view = DogsAddDogManagerView()
         return view
     }()
-
+    
     private let contactsView: DogsAddDogContactView = DogsAddDogContactView()
-
+    
     private let remindersView: DogsAddDogRemindersView = DogsAddDogRemindersView()
-
+    
     private let triggersView: DogsAddDogTriggersView = DogsAddDogTriggersView()
     
     private lazy var saveDogButton: HoundButton = {
@@ -224,7 +224,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     
     @objc private func didTouchUpInsideRemoveDog(_: Any) {
         guard let dogToUpdate else { return }
-
+        
         let removeDogConfirmation = HoundConfirmationAlertController(
             style: .delete,
             title: "Delete \(managerView.dogName ?? dogToUpdate.dogName)",
@@ -232,20 +232,20 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             confirmHandler: { [weak self] in
                 guard let self else { return }
                 self.view.isUserInteractionEnabled = false
-
+                
                 DogsRequest.delete(dogUUID: dogToUpdate.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { [weak self] responseStatus, _ in
                     guard let self else { return }
                     self.view.isUserInteractionEnabled = true
                     guard responseStatus != .failureResponse else {
                         return
                     }
-
+                    
                     self.dogManager?.removeDog(dogUUID: dogToUpdate.dogUUID)
-
+                    
                     if let dogManager = self.dogManager {
                         self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
                     }
-
+                    
                     HapticsManager.notification(.warning)
                     DispatchQueue.main.async { [weak self] in
                         // Dismiss may execute after VC is deallocated
@@ -254,7 +254,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
                 }
             }
         )
-
+        
         PresentationManager.enqueueViewController(removeDogConfirmation)
     }
     
@@ -266,13 +266,14 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             managerView.setDogNameError(Constant.Error.DogError.dogNameMissing)
             return
         }
-
+        
         dogToCreateOrUpdate.dogIcon = managerView.dogIcon
         
         managerView.updateDogPropertiesFromFields()
         dogToCreateOrUpdate.dogBirthday = managerView.dogBirthday
         dogToCreateOrUpdate.dogSex = managerView.dogSex
         dogToCreateOrUpdate.dogMicrochip = managerView.dogMicrochip
+        dogToCreateOrUpdate.dogLicenseNumber = managerView.dogLicenseNumber
         dogToCreateOrUpdate.dogNotes = managerView.dogNotes
         
         saveDogButton.isLoading = true
@@ -647,8 +648,9 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     private var initialDogBirthday: Date?
     private var initialDogSex: String?
     private var initialDogMicrochip: String?
+    private var initialDogLicenseNumber: String?
     private var initialDogNotes: String?
-
+    
     var didUpdateInitialValues: Bool {
         if managerView.dogName != initialDogName {
             return true
@@ -665,10 +667,13 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         if managerView.dogMicrochip != initialDogMicrochip {
             return true
         }
+        if managerView.dogLicenseNumber != initialDogLicenseNumber {
+            return true
+        }
         if managerView.dogNotes != initialDogNotes {
             return true
         }
-
+        
         if remindersView.didUpdateInitialValues {
             return true
         }
@@ -678,7 +683,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         if contactsView.didUpdateInitialValues {
             return true
         }
-
+        
         return false
     }
     
@@ -699,14 +704,14 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         eligibleForGlobalPresenter = true
         DogIconManager.shared.didSelectDogIconController.delegate = self
     }
-
+    
     override func calculateBaseBottomContentInset() -> CGFloat {
         let saveButtonTop = saveDogButton.convert(saveDogButton.bounds, to: view).minY
         let backButtonTop = backButton.convert(backButton.bounds, to: view).minY
         let buttonTop = min(saveButtonTop, backButtonTop)
-
+        
         let distanceFromBottom = view.bounds.height - buttonTop
-
+        
         return distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
     }
     
@@ -716,15 +721,15 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         self.delegate = delegate
         self.dogManager = dogManager
         self.dogToUpdate = dogToUpdate
-
-//        editPageHeaderView.setTitle(dogToUpdate == nil ? "Create Dog" : "Edit Dog")
+        
+        //        editPageHeaderView.setTitle(dogToUpdate == nil ? "Create Dog" : "Edit Dog")
         editPageHeaderView.setTitle("Pet Info")
         editPageHeaderView.isTrailingButtonEnabled = dogToUpdate != nil
-
+        
         contactsView.setup(delegate: self, contactManager: dogToUpdate?.contactManager)
         remindersView.setup(delegate: self, reminderManager: dogToUpdate?.reminderManager)
         triggersView.setup(delegate: self, triggerManager: dogToUpdate?.triggerManager)
-
+        
         managerView.setup(
             delegate: self,
             dogName: dogToUpdate?.dogName,
@@ -732,17 +737,19 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             dogBirthday: dogToUpdate?.dogBirthday,
             dogSex: dogToUpdate?.dogSex,
             dogMicrochip: dogToUpdate?.dogMicrochip,
+            dogLicenseNumber: dogToUpdate?.dogLicenseNumber,
             dogNotes: dogToUpdate?.dogNotes,
             reminderCount: remindersView.reminderManager.dogReminders.count,
             automationCount: triggersView.triggerManager.dogTriggers.count,
             contactCount: contactsView.contactManager.dogContacts.count
         )
-
+        
         initialDogName = dogToUpdate?.dogName
         initialDogIcon = dogToUpdate?.dogIcon
         initialDogBirthday = dogToUpdate?.dogBirthday
         initialDogSex = dogToUpdate?.dogSex
         initialDogMicrochip = dogToUpdate?.dogMicrochip
+        initialDogLicenseNumber = dogToUpdate?.dogLicenseNumber
         initialDogNotes = dogToUpdate?.dogNotes
     }
     
@@ -754,26 +761,26 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         super.addSubViews()
         view.addSubview(saveDogButton)
         view.addSubview(backButton)
-
+        
         containerView.addSubview(editPageHeaderView)
         containerView.addSubview(managerView)
     }
-
+    
     override func setupConstraints() {
         super.setupConstraints()
-
+        
         editPageHeaderView.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top)
             make.leading.equalTo(containerView.snp.leading)
             make.trailing.equalTo(containerView.snp.trailing)
         }
-
+        
         managerView.snp.makeConstraints { make in
             make.top.equalTo(editPageHeaderView.snp.bottom)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
             make.bottom.equalTo(containerView.snp.bottom)
         }
-
+        
         saveDogButton.snp.makeConstraints { make in
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
@@ -781,7 +788,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
             make.width.equalTo(saveDogButton.snp.height)
         }
-
+        
         backButton.snp.makeConstraints { make in
             make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)

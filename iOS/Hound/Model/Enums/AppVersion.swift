@@ -113,7 +113,7 @@ enum AppVersion: Comparable {
             var builder = ReleaseNotesBuilder()
             builder.addFeature(
                 title: "Automations",
-                description: "Hound can now create reminders for you when you add certain logs.\n\nFor example, setup an automation to get reminded to take Bella out 30 mins after you feed her!"
+                description: "Hound can now create reminders for you when you add certain logs.\n\nFor example, setup an automation to get reminded to take Ginger out 30 mins after you feed her!"
             )
             builder.addFeature(
                 title: "Fresh Interface",

@@ -56,7 +56,7 @@ NEW FILE STORAGE
     - further, you could aggregate this data then bin it by hour, so over the past 14 days youve had x logs between 6-7am, x logs between 7-8am, etc.
 - LOCK SCREEN WIDGET (PupToDate)
     - similar to how i have weather and battery for my devices on LOCK screen, one with the two nearest reminders would be helpful
-    - e.g. 💦 Bella - 3h 3m
+    - e.g. 💦 Ginger - 3h 3m
 - TRACK STEPS / GPS LOCATIONS FOR WALKS
     - this can give you a map and total number of steps for the walk
     - this would them be turned into a leaderboard for the top steps total for dogs / top walk of the month

@@ -439,9 +439,9 @@ enum GenerationManager {
 
         // --- 1. Dogs ---
         let bella = Dog()
-        bella.changeDogName(dogName: "Bella")
+        bella.changeDogName(dogName: "Ginger")
         let charlie = Dog()
-        charlie.changeDogName(dogName: "Charlie")
+        charlie.changeDogName(dogName: "Penny")
 
         // --- 2. Reminders ---
         if let pottyId = reminderTypeId("potty") {
@@ -479,7 +479,7 @@ enum GenerationManager {
             bella.reminderManager.addReminder(reminder: reminder)
         }
 
-        // Charlie: Feed (8:00am), Water (12:00pm), Walk (6:00pm) - all days
+        // Penny: Feed (8:00am), Water (12:00pm), Walk (6:00pm) - all days
         if let feedId = reminderTypeId("feed") {
             let weekly = WeeklyComponents()
             weekly.setZonedWeekdays(Weekday.allCases)
@@ -554,7 +554,7 @@ enum GenerationManager {
             dog.logManager.addLog(log: log, invokeDogTriggers: false)
         }
 
-        // Bella (Yesterday and Today)
+        // Ginger (Yesterday and Today)
         addLog(
             to: bella,
             action: "feed",
@@ -629,7 +629,7 @@ enum GenerationManager {
             liked: true
         )
 
-        // Charlie (Yesterday and Today)
+        // Penny (Yesterday and Today)
         addLog(
             to: charlie,
             action: "feed",

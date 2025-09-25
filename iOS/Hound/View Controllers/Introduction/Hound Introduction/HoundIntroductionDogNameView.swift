@@ -47,7 +47,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
 
     private let dogNameTextField: HoundTextField = {
         let textField = HoundTextField(huggingPriority: 350, compressionResistancePriority: 350)
-        textField.placeholder = "Bella"
+        textField.placeholder = "Ginger"
         textField.shouldInsetText = true
         textField.textAlignment = .center
         textField.backgroundColor = UIColor.systemBackground

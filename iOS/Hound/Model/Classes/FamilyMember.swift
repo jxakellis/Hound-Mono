@@ -67,7 +67,7 @@ final class FamilyMember: NSObject, NSCoding, Comparable {
         }
 
         // Neither names are empty
-        // "Bella" would come before "Zach"
+        // "Ginger" would come before "Zach"
         return lhsName < rhsName
     }
 

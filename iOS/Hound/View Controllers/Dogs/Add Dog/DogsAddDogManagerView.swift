@@ -43,7 +43,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         }
     }
 
-    private let orderedSections: [Section] = [.reminders, .automations, .contacts]
+    private let orderedSections: [Section] = [.contacts, .reminders, .automations]
 
     // MARK: - Elements
 
@@ -144,14 +144,14 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         label.textColor = .label
-        label.text = "Microchip"
+        label.text = "Microchip #"
         return label
     }()
 
     private lazy var microchipTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.shouldInsetText = true
-        textField.placeholder = "Enter microchip number..."
+        textField.placeholder = "Enter microchip..."
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
         textField.delegate = self
@@ -163,6 +163,32 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     private lazy var microchipStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(microchipHeaderLabel)
         stack.addArrangedSubview(microchipTextField)
+        return stack
+    }()
+
+    private let licenseHeaderLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+        label.textColor = .label
+        label.text = "License #"
+        return label
+    }()
+
+    private lazy var licenseTextField: HoundTextField = {
+        let textField = HoundTextField()
+        textField.shouldInsetText = true
+        textField.placeholder = "Enter license..."
+        textField.backgroundColor = UIColor.systemBackground
+        textField.applyStyle(.borderThinGray)
+        textField.delegate = self
+        textField.autocapitalizationType = .allCharacters
+        textField.textContentType = .none
+        return textField
+    }()
+
+    private lazy var licenseStack: HoundStackView = {
+        let stack = HoundStackView.inputFieldStack(licenseHeaderLabel)
+        stack.addArrangedSubview(licenseTextField)
         return stack
     }()
 
@@ -200,7 +226,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         return stack
     }()
 
-    private lazy var orderedViews: [UIView] = [dogInfoView, detailsStack, microchipStack, tableView, notesStack]
+    private lazy var orderedViews: [UIView] = [dogInfoView, detailsStack, microchipStack, licenseStack, tableView, notesStack]
 
     // MARK: - Properties
 
@@ -238,6 +264,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     var dogBirthday: Date?
     var dogSex: String?
     var dogMicrochip: String?
+    var dogLicenseNumber: String?
     var dogNotes: String?
     private var birthdayWasEdited = false
     private var birthdayBeforeEditing: Date?
@@ -262,7 +289,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         }
     }
 
-    func setup(delegate: DogsAddDogManagerViewDelegate, dogName: String?, dogIcon: UIImage?, dogBirthday: Date?, dogSex: String?, dogMicrochip: String?, dogNotes: String?, reminderCount: Int, automationCount: Int, contactCount: Int) {
+    func setup(delegate: DogsAddDogManagerViewDelegate, dogName: String?, dogIcon: UIImage?, dogBirthday: Date?, dogSex: String?, dogMicrochip: String?, dogLicenseNumber: String?, dogNotes: String?, reminderCount: Int, automationCount: Int, contactCount: Int) {
         self.delegate = delegate
         dogNameTextField.text = dogName
         setDogIcon(dogIcon)
@@ -272,6 +299,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         self.dogBirthday = dogBirthday
         self.dogSex = dogSex
         self.dogMicrochip = dogMicrochip
+        self.dogLicenseNumber = dogLicenseNumber
         self.dogNotes = dogNotes
         initialDogBirthday = dogBirthday
         initialDogSex = dogSex
@@ -286,6 +314,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         }
         sexLabel.text = dogSex
         microchipTextField.text = dogMicrochip
+        licenseTextField.text = dogLicenseNumber
         notesTextView.text = dogNotes
         tableView.reloadData()
     }
@@ -301,6 +330,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         dogBirthday = birthdayWasEdited ? birthdayDatePickerDate : nil
         dogSex = sexLabel.text
         dogMicrochip = microchipTextField.text
+        dogLicenseNumber = licenseTextField.text
         dogNotes = notesTextView.text
     }
 
@@ -397,6 +427,8 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
             return false
         case microchipTextField:
             return updatedText.count <= Constant.Length.Dog.microchipNumber
+        case licenseTextField:
+            return updatedText.count <= Constant.Length.Dog.licenseNumber
         default:
             return true
         }
@@ -531,6 +563,11 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         }
 
         microchipTextField.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        }
+
+        licenseTextField.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
