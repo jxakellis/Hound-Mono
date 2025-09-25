@@ -35,7 +35,7 @@ enum AuthRequest {
                     refresh = body[Constant.Key.refreshToken.rawValue].decodeAsString()
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.postGoogle")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in AuthRequest.postGoogle")
                 }
             }
             completionHandler(access, refresh, result.status, result.houndError)
@@ -67,7 +67,7 @@ enum AuthRequest {
                     refresh = body[Constant.Key.refreshToken.rawValue].decodeAsString()
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.postApple")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in AuthRequest.postApple")
                 }
             }
             completionHandler(access, refresh, result.status, result.houndError)
@@ -98,7 +98,7 @@ enum AuthRequest {
 //                    refresh = body[Constant.Key.refreshToken.rawValue].decodeAsString()
 //                }
 //                else {
-//                    HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.postFacebook")
+//                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in AuthRequest.postFacebook")
 //                }
 //            }
 //            completionHandler(access, refresh, result.status, result.houndError)
@@ -129,7 +129,7 @@ enum AuthRequest {
                     refresh = body[Constant.Key.refreshToken.rawValue].decodeAsString()
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.postRefresh")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in AuthRequest.postRefresh")
                 }
             }
             completionHandler(access, refresh, result.status, result.houndError)
@@ -175,7 +175,7 @@ enum AuthRequest {
                     userId = data.toJSONResponseBody[Constant.Key.id.rawValue].decodeAsString()
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in AuthRequest.getUserId")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in AuthRequest.getUserId")
                 }
             }
             completionHandler(userId, result.status, result.houndError)

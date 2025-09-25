@@ -14,7 +14,7 @@ final class ExportActivityViewManager: HoundManagerProtocol {
 
     func initialize() {
         guard didInitialize == false else {
-            HoundLogger.Features.sharing.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            HoundLogger.Features.engagement.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
             return
         }
 

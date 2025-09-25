@@ -79,7 +79,7 @@ enum LogsRequest {
                     }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in LogsRequest.get")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in LogsRequest.get")
                 }
             }
 
@@ -147,7 +147,7 @@ enum LogsRequest {
  else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { bodies = [single] }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in LogsRequest.create")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in LogsRequest.create")
                 }
             }
 
@@ -270,7 +270,7 @@ enum LogsRequest {
  else if let single = json[Constant.Key.row.rawValue] as? JSONResponseBody { bodies = [single] }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in LogsRequest.update")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in LogsRequest.update")
                 }
             }
 

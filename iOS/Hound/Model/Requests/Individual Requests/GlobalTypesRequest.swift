@@ -55,7 +55,7 @@ enum GlobalTypesRequest {
                     return
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in GlobalTypesRequest.get")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in GlobalTypesRequest.get")
                 }
             }
 

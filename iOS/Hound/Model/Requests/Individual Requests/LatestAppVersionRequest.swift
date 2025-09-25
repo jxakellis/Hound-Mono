@@ -38,7 +38,7 @@ enum LatestAppVersionRequest {
                         LocalConfiguration.persistLatestAppVersion()
                     }
                     else {
-                        HoundLogger.apiResponse.warning("Failed to decode latestAppVersion in LatestAppVersionRequest.get")
+                        HoundLogger.apiResponseDecoding.warning("Failed to decode latestAppVersion in LatestAppVersionRequest.get")
                     }
 
                     if let oldest = responseBody[Constant.Key.oldestCompatibleAppVersionWithAPI.rawValue].decodeAsString() {
@@ -46,11 +46,11 @@ enum LatestAppVersionRequest {
                         LocalConfiguration.persistOldestCompatibleAppVersionWithAPI()
                     }
                     else {
-                        HoundLogger.apiResponse.warning("Failed to decode oldestCompatibleAppVersionWithAPI in LatestAppVersionRequest.get")
+                        HoundLogger.apiResponseDecoding.warning("Failed to decode oldestCompatibleAppVersionWithAPI in LatestAppVersionRequest.get")
                     }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in LatestAppVersionRequest.get")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in LatestAppVersionRequest.get")
                 }
             }
 

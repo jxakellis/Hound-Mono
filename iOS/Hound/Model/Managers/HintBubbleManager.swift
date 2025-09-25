@@ -15,7 +15,7 @@ final class HintBubbleManager: HoundManagerProtocol {
     
     func initialize() {
         guard didInitialize == false else {
-            HoundLogger.Features.guidance.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
+            HoundLogger.Features.engagement.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
             return
         }
 

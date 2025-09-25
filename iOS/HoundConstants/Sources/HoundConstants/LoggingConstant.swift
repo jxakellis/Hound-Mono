@@ -96,7 +96,20 @@ extension Constant {
                             identifier: "response",
                             isEnabled: true,
                             minimumLevel: .debug,
-                            children: []
+                            children: [
+                                Node(
+                                    identifier: "handling",
+                                    isEnabled: true,
+                                    minimumLevel: .debug,
+                                    children: []
+                                ),
+                                Node(
+                                    identifier: "decoding",
+                                    isEnabled: true,
+                                    minimumLevel: .debug,
+                                    children: []
+                                )
+                            ]
                         ),
                         Node(
                             identifier: "queue",
@@ -137,18 +150,6 @@ extension Constant {
                         ),
                         Node(
                             identifier: "controllers",
-                            isEnabled: true,
-                            minimumLevel: .debug,
-                            children: []
-                        ),
-                        Node(
-                            identifier: "feedback",
-                            isEnabled: true,
-                            minimumLevel: .debug,
-                            children: []
-                        ),
-                        Node(
-                            identifier: "utilities",
                             isEnabled: true,
                             minimumLevel: .debug,
                             children: []
@@ -198,25 +199,13 @@ extension Constant {
                             ]
                         ),
                         Node(
-                            identifier: "guidance",
-                            isEnabled: true,
-                            minimumLevel: .debug,
-                            children: []
-                        ),
-                        Node(
-                            identifier: "deviceFeedback",
+                            identifier: "engagement",
                             isEnabled: true,
                             minimumLevel: .debug,
                             children: []
                         ),
                         Node(
                             identifier: "liveActivities",
-                            isEnabled: true,
-                            minimumLevel: .debug,
-                            children: []
-                        ),
-                        Node(
-                            identifier: "sharing",
                             isEnabled: true,
                             minimumLevel: .debug,
                             children: []

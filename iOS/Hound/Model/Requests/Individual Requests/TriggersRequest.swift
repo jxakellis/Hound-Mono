@@ -85,7 +85,7 @@ enum TriggersRequest {
                     }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in TriggersRequest.get")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in TriggersRequest.get")
                 }
             }
 
@@ -161,7 +161,7 @@ enum TriggersRequest {
                     }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in TriggersRequest.create")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in TriggersRequest.create")
                 }
             }
 
@@ -295,7 +295,7 @@ enum TriggersRequest {
                     }
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in TriggersRequest.update")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in TriggersRequest.update")
                 }
             }
 

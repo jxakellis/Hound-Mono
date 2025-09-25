@@ -38,7 +38,7 @@ enum FamilyRequest {
                     FamilyInformation.setup(fromBody: row)
                 }
                 else {
-                    HoundLogger.apiResponse.warning("Failed to decode success envelope in FamilyRequest.get")
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in FamilyRequest.get")
                 }
             }
 
