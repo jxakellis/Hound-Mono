@@ -107,7 +107,8 @@ final class DogsAddReminderVC: HoundScrollViewController {
         self.reminderToUpdateDogUUID = reminderToUpdateDogUUID
         self.reminderToUpdate = reminderToUpdate
 
-        editPageHeaderView.setTitle(reminderToUpdate == nil ? "Create Reminder" : "Edit Reminder")
+        // editPageHeaderView.setTitle(reminderToUpdate == nil ? "Create Reminder" : "Edit Reminder")
+        editPageHeaderView.setTitle("Reminder")
         editPageHeaderView.isLeadingButtonEnabled = reminderToUpdate != nil
         editPageHeaderView.isTrailingButtonEnabled = reminderToUpdate != nil
 

@@ -102,7 +102,8 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         self.dog = dog
         self.triggerToUpdate = triggerToUpdate
 
-        editPageHeaderView.setTitle(triggerToUpdate == nil ? "Create Automation" : "Edit Automation")
+        // editPageHeaderView.setTitle(triggerToUpdate == nil ? "Create Automation" : "Edit Automation")
+        editPageHeaderView.setTitle("Automation")
         editPageHeaderView.isLeadingButtonEnabled = triggerToUpdate != nil
         editPageHeaderView.isTrailingButtonEnabled = triggerToUpdate != nil
         managerView.setup(dog: dog, triggerToUpdate: triggerToUpdate)

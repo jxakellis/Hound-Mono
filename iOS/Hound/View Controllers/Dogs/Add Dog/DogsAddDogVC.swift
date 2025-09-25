@@ -717,7 +717,8 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         self.dogManager = dogManager
         self.dogToUpdate = dogToUpdate
 
-        editPageHeaderView.setTitle(dogToUpdate == nil ? "Create Dog" : "Edit Dog")
+//        editPageHeaderView.setTitle(dogToUpdate == nil ? "Create Dog" : "Edit Dog")
+        editPageHeaderView.setTitle("Pet Info")
         editPageHeaderView.isTrailingButtonEnabled = dogToUpdate != nil
 
         contactsView.setup(delegate: self, contactManager: dogToUpdate?.contactManager)

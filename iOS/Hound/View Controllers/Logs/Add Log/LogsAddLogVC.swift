@@ -252,13 +252,14 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         didEnsureInitialDropDownIsOpen = false
 
         if dogUUIDToUpdate != nil {
-            editPageHeaderView.setTitle("Edit Log")
+            // editPageHeaderView.setTitle("Edit Log")
             editPageHeaderView.isTrailingButtonEnabled = true
         }
         else {
-            editPageHeaderView.setTitle("Create Log")
+            // editPageHeaderView.setTitle("Create Log")
             editPageHeaderView.isTrailingButtonEnabled = false
         }
+        editPageHeaderView.setTitle("Log")
 
         editPageHeaderView.isLeadingButtonEnabled = dogUUIDToUpdate != nil
 
