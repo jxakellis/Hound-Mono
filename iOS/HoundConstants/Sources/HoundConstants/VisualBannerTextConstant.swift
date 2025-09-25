@@ -46,13 +46,16 @@ extension Constant.Visual {
         
         public static let infoEnteredOfflineModeTitle = "Switched to Offline Mode"
         public static let infoEnteredOfflineModeSubtitle = "Hang tight! We'll sync your data once you're back online"
-        
+
         public static let infoRedownloadOnHoldTitle = "Your Updates, Coming Up!"
         public static let infoRedownloadOnHoldSubtitle = "Hang tight! We'll redownload the latest on your pups as soon as we reconnect to the Hound servers"
-        
+
         public static let infoRefreshOnHoldTitle = "Your Updates, Coming Up!"
         public static let infoRefreshOnHoldSubtitle = "Hang tight! We'll fetch the latest on your pups as soon as we reconnect to the Hound servers"
-        
+
+        public static let infoProcessingSubscriptionTitle = "Purchase Still Fetching 🐾"
+        public static let infoProcessingSubscriptionSubtitle = "We're confirming your subscription with Apple. We'll update this page once everything is ready"
+
         public static let outdatedAppVersionTitle = "Update Available 🐾"
         public static func outdatedAppVersionSubtitle(
             latestAppVersion: String?

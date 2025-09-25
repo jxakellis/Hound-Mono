@@ -10,6 +10,17 @@ import KeychainSwift
 import StoreKit
 import UIKit
 
+private enum SubscriptionVerificationConstant {
+    static let maximumAttempts = 4
+    static let retryDelay: TimeInterval = 2.5
+}
+
+private struct SubscriptionVerificationSnapshot {
+    let transactionIds: Set<Int>
+    let activeProductId: String
+    let activeAutoRenewProductId: String
+}
+
 final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelegate, UITableViewDataSource, SettingsSubscriptionTierTVCDelegate {
     // MARK: - SettingsSubscriptionTierTableViewCellSettingsSubscriptionTierTVC
 
@@ -238,37 +249,152 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
 
         guard let product = lastSelectedCell?.product else { return }
 
+        let snapshotBeforePurchase = createSubscriptionVerificationSnapshot()
+
         continueButton.isEnabled = false
 
         // Attempt to purchase the selected product
         PresentationManager.beginFetchingInformationIndicator()
         InAppPurchaseManager.shared.purchaseProduct(product: product) { productIdentifier in
-            guard productIdentifier != nil else {
+            guard let productIdentifier else {
                 PresentationManager.endFetchingInformationIndicator {
                     self.continueButton.isEnabled = true
                 }
                 return
             }
 
-            TransactionsRequest.get(errorAlert: .automaticallyAlertForAll) { responseStatus, _ in
-                PresentationManager.endFetchingInformationIndicator {
-                    self.continueButton.isEnabled = true
+            self.verifyNewSubscription(
+                expectedProductIdentifier: productIdentifier,
+                snapshotBeforePurchase: snapshotBeforePurchase,
+                remainingAttempts: SubscriptionVerificationConstant.maximumAttempts
+            )
+        }
+    }
 
-                    guard responseStatus == .successResponse else {
-                        UIView.transition(with: self.tableView, duration: Constant.Visual.Animation.moveMultipleElements, options: .transitionCrossDissolve, animations: {
-                            self.tableView.reloadData()
-                        })
-                        return
-                    }
+    // MARK: - Purchase Verification
 
-                    self.lastSelectedCell = nil
-                    PresentationManager.enqueueBanner(title: Constant.Visual.BannerText.successPurchasedSubscriptionTitle, subtitle: Constant.Visual.BannerText.successPurchasedSubscriptionSubtitle, style: .success)
+    private func createSubscriptionVerificationSnapshot() -> SubscriptionVerificationSnapshot {
+        let transactionIds = Set(FamilyInformation.familySubscriptions.compactMap { $0.transactionId })
+        let activeSubscription = FamilyInformation.familyActiveSubscription
 
-                    UIView.transition(with: self.tableView, duration: Constant.Visual.Animation.moveMultipleElements, options: .transitionCrossDissolve, animations: {
-                        self.tableView.reloadData()
-                    })
-                }
+        return SubscriptionVerificationSnapshot(
+            transactionIds: transactionIds,
+            activeProductId: activeSubscription.productId,
+            activeAutoRenewProductId: activeSubscription.autoRenewProductId
+        )
+    }
+
+    private func verifyNewSubscription(
+        expectedProductIdentifier: String,
+        snapshotBeforePurchase: SubscriptionVerificationSnapshot,
+        remainingAttempts: Int
+    ) {
+        guard remainingAttempts >= 1 else {
+            finishPurchaseVerification(successfullyVerified: false)
+            return
+        }
+
+        TransactionsRequest.get(errorAlert: .automaticallyAlertForAll) { [weak self] responseStatus, _ in
+            guard let self else { return }
+
+            let attemptsAfterCurrent = remainingAttempts - 1
+
+            guard responseStatus == .successResponse else {
+                self.retryPurchaseVerificationIfNeeded(
+                    expectedProductIdentifier: expectedProductIdentifier,
+                    snapshotBeforePurchase: snapshotBeforePurchase,
+                    remainingAttempts: attemptsAfterCurrent
+                )
+                return
             }
+
+            if self.didReceiveUpdatedSubscription(
+                expectedProductIdentifier: expectedProductIdentifier,
+                snapshotBeforePurchase: snapshotBeforePurchase
+            ) {
+                self.finishPurchaseVerification(successfullyVerified: true)
+                return
+            }
+
+            self.retryPurchaseVerificationIfNeeded(
+                expectedProductIdentifier: expectedProductIdentifier,
+                snapshotBeforePurchase: snapshotBeforePurchase,
+                remainingAttempts: attemptsAfterCurrent
+            )
+        }
+    }
+
+    private func retryPurchaseVerificationIfNeeded(
+        expectedProductIdentifier: String,
+        snapshotBeforePurchase: SubscriptionVerificationSnapshot,
+        remainingAttempts: Int
+    ) {
+        guard remainingAttempts > 0 else {
+            finishPurchaseVerification(successfullyVerified: false)
+            return
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + SubscriptionVerificationConstant.retryDelay) { [weak self] in
+            guard let self else { return }
+            self.verifyNewSubscription(
+                expectedProductIdentifier: expectedProductIdentifier,
+                snapshotBeforePurchase: snapshotBeforePurchase,
+                remainingAttempts: remainingAttempts
+            )
+        }
+    }
+
+    private func didReceiveUpdatedSubscription(
+        expectedProductIdentifier: String,
+        snapshotBeforePurchase: SubscriptionVerificationSnapshot
+    ) -> Bool {
+        let hasNewTransaction = FamilyInformation.familySubscriptions.contains { subscription in
+            guard let transactionId = subscription.transactionId else { return false }
+            return snapshotBeforePurchase.transactionIds.contains(transactionId) == false
+        }
+
+        if hasNewTransaction {
+            return true
+        }
+
+        let activeSubscription = FamilyInformation.familyActiveSubscription
+
+        let productIdChangedToExpected = activeSubscription.productId != snapshotBeforePurchase.activeProductId && activeSubscription.productId == expectedProductIdentifier
+        let autoRenewProductChangedToExpected = activeSubscription.autoRenewProductId != snapshotBeforePurchase.activeAutoRenewProductId && activeSubscription.autoRenewProductId == expectedProductIdentifier
+
+        return productIdChangedToExpected || autoRenewProductChangedToExpected
+    }
+
+    private func finishPurchaseVerification(successfullyVerified: Bool) {
+        PresentationManager.endFetchingInformationIndicator { [weak self] in
+            guard let self else { return }
+
+            self.continueButton.isEnabled = true
+
+            if successfullyVerified {
+                self.lastSelectedCell = nil
+                PresentationManager.enqueueBanner(
+                    title: Constant.Visual.BannerText.successPurchasedSubscriptionTitle,
+                    subtitle: Constant.Visual.BannerText.successPurchasedSubscriptionSubtitle,
+                    style: .success
+                )
+            }
+            else {
+                PresentationManager.enqueueBanner(
+                    title: Constant.Visual.BannerText.infoProcessingSubscriptionTitle,
+                    subtitle: Constant.Visual.BannerText.infoProcessingSubscriptionSubtitle,
+                    style: .info
+                )
+            }
+
+            UIView.transition(
+                with: self.tableView,
+                duration: Constant.Visual.Animation.moveMultipleElements,
+                options: .transitionCrossDissolve,
+                animations: {
+                    self.tableView.reloadData()
+                }
+            )
         }
     }
 
