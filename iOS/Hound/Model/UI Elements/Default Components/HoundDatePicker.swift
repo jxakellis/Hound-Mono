@@ -125,6 +125,7 @@ extension HoundDatePicker {
         static var cachedPickers: [PrewarmConfiguration: [HoundDatePicker]] = [:]
         static var pendingTasks: [PrewarmTask] = []
         static var pendingTaskCounts: [PrewarmConfiguration: Int] = [:]
+        static var inFlightTaskCounts: [PrewarmConfiguration: Int] = [:]
         static var pendingCompletions: [PrewarmCompletion] = []
         static var isProcessingTopUps = false
         static var cachedPickersCreatedDuringRun = 0
@@ -199,12 +200,12 @@ extension HoundDatePicker {
 
         if behavior == .blocking {
             if queuedCount > 0 {
-                HoundLogger.general.debug(
+                HoundLogger.UI.components.debug(
                     "HoundDatePicker.prewarm: queued \(queuedCount) \(behavior.logDescription) pickers"
                 )
             }
             else {
-                HoundLogger.general.debug(
+                HoundLogger.UI.components.debug(
                     "HoundDatePicker.prewarm: awaiting existing \(behavior.logDescription) work"
                 )
             }
@@ -229,7 +230,8 @@ extension HoundDatePicker {
         dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
         let cachedCount = PrewarmConstant.cachedPickers[configuration]?.count ?? 0
         let pendingCount = PrewarmConstant.pendingTaskCounts[configuration] ?? 0
-        let missing = PrewarmConstant.cacheTargetCountPerConfiguration - (cachedCount + pendingCount)
+        let inFlightCount = PrewarmConstant.inFlightTaskCounts[configuration] ?? 0
+        let missing = PrewarmConstant.cacheTargetCountPerConfiguration - (cachedCount + pendingCount + inFlightCount)
         return max(0, missing)
     }
 
@@ -258,7 +260,7 @@ extension HoundDatePicker {
         PrewarmConstant.cachedPickersCreatedDuringRun = 0
         PrewarmConstant.currentRunStartTime = CFAbsoluteTimeGetCurrent()
         let totalTasks = PrewarmConstant.pendingTasks.count + 1
-        HoundLogger.general.debug("HoundDatePicker.prewarm: starting run with \(totalTasks) pickers")
+        HoundLogger.UI.components.debug("HoundDatePicker.prewarm: starting run with \(totalTasks) pickers")
         scheduleCreationLocked(for: task)
     }
 
@@ -292,11 +294,13 @@ extension HoundDatePicker {
     private static func scheduleCreationLocked(for task: PrewarmTask) {
         dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
 
+        incrementInFlightCountLocked(for: task.configuration)
         let workItem = DispatchWorkItem {
             let picker = createPickerForCaching(for: task.configuration)
 
             PrewarmConstant.prewarmStateQueue.async {
                 appendToCacheLocked(picker, for: task.configuration)
+                decrementInFlightCountLocked(for: task.configuration)
                 PrewarmConstant.cachedPickersCreatedDuringRun += 1
                 continueProcessingLocked()
             }
@@ -317,6 +321,26 @@ extension HoundDatePicker {
         var cached = PrewarmConstant.cachedPickers[configuration] ?? []
         cached.append(picker)
         PrewarmConstant.cachedPickers[configuration] = cached
+    }
+
+    private static func incrementInFlightCountLocked(for configuration: PrewarmConfiguration) {
+        dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
+
+        let currentCount = PrewarmConstant.inFlightTaskCounts[configuration] ?? 0
+        PrewarmConstant.inFlightTaskCounts[configuration] = currentCount + 1
+    }
+
+    private static func decrementInFlightCountLocked(for configuration: PrewarmConfiguration) {
+        dispatchPrecondition(condition: .onQueue(PrewarmConstant.prewarmStateQueue))
+
+        guard let currentCount = PrewarmConstant.inFlightTaskCounts[configuration] else { return }
+
+        if currentCount <= 1 {
+            PrewarmConstant.inFlightTaskCounts[configuration] = nil
+        }
+        else {
+            PrewarmConstant.inFlightTaskCounts[configuration] = currentCount - 1
+        }
     }
 
     private static func continueProcessingLocked() {
@@ -351,7 +375,7 @@ extension HoundDatePicker {
         }
         let elapsedDescription = PrewarmConstant.logTimeFormatter.string(from: NSNumber(value: elapsedSeconds)) ?? "0.000"
         let averageDescription = PrewarmConstant.logTimeFormatter.string(from: NSNumber(value: averageSeconds)) ?? "0.000"
-        HoundLogger.general.debug(
+        HoundLogger.UI.components.debug(
             "HoundDatePicker.prewarm: finished run (created \(createdCount) pickers, elapsed: \(elapsedDescription)s, avg: \(averageDescription)s)"
         )
         PrewarmConstant.currentRunStartTime = nil

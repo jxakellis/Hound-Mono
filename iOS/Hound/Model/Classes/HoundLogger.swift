@@ -82,7 +82,7 @@ struct HoundLogger {
                 return self
             }
             guard let child = children[current] else {
-                return configuration(for: path.dropFirst())
+                return self
             }
             return child.configuration(for: path.dropFirst())
         }
@@ -103,10 +103,20 @@ struct HoundLogger {
         }
     }
 
+    private enum Identifier {
+        static let logStoreQueue = "com.hound.logger.store"
+    }
+
     private static let configurationStore = ConfigurationStore(root: Constant.Logging.configurationRoot)
     private static let timeFormat: HoundDateFormat = .template("HH:mm:ss")
+    private static let logStoreQueue = DispatchQueue(label: Identifier.logStoreQueue, attributes: .concurrent)
+    private static var logStore: [String] = []
 
-    private(set) static var logs: [String] = []
+    static var logs: [String] {
+        logStoreQueue.sync {
+            logStore
+        }
+    }
 
     static let general = HoundLogger(path: ["general"], category: "General")
 
@@ -218,8 +228,12 @@ struct HoundLogger {
     }
 
     private func record(_ formatted: String) {
-        Self.logs.append(formatted)
-        NotificationCenter.default.post(name: .didAddHoundLog, object: formatted)
+        Self.logStoreQueue.async(flags: .barrier) {
+            Self.logStore.append(formatted)
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(name: .didAddHoundLog, object: formatted)
+            }
+        }
     }
 
     private func log(_ level: Level, message: String) {
@@ -263,4 +277,3 @@ struct HoundLogger {
         log(.critical, message: message)
     }
 }
-

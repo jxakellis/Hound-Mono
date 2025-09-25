@@ -16,6 +16,13 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         static let dogRequestWeightMultiplier: Double = 4.0
         static let finalSyncWeightMultiplier: Double = 2.0
         static let offlineSyncTotalUnitCount: Int64 = 1
+        static let prewarmFetchingLabel = "Prewarming..."
+        static let waitingForActiveFetchingLabel = "Preparing App to Sync..."
+        static let latestVersionFetchingLabel = "Fetching Latest Version..."
+        static let typesFetchingLabel = "Fetching Types..."
+        static let userFetchingLabel = "Fetching User..."
+        static let familyFetchingLabel = "Fetching Family..."
+        static let dogsLogsRemindersFetchingLabel = "Fetching Dogs, Logs, and Reminders..."
         static let finalSyncFetchingLabel = "Syncing Offline Changes..."
     }
 
@@ -258,7 +265,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         }
 
         if didRequirePrewarm {
-            updateFetchingLabel("Prewarming...")
+            updateFetchingLabel(LocalConstant.prewarmFetchingLabel)
         }
         else {
             beginRequestsWhenAppIsActive()
@@ -267,7 +274,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
 
     private func beginRequestsWhenAppIsActive() {
         guard UIApplication.shared.applicationState == .active else {
-            updateFetchingLabel("Waiting...")
+            updateFetchingLabel(LocalConstant.waitingForActiveFetchingLabel)
             // Before fetching user or any other information, retrieve the latest app version then types from the server
             AppStateQueueManager.shared.enqueue(behavior: .requireAppActive) { [weak self] in
                 guard let self else { return }
@@ -305,7 +312,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     // MARK: Get Functions
     
     private func getLatestAppVersion() {
-        updateFetchingLabel("Fetching Latest Version...")
+        updateFetchingLabel(LocalConstant.latestVersionFetchingLabel)
         getLatestAppVersionProgress = LatestAppVersionRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
@@ -326,7 +333,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
     
     private func getGlobalTypes() {
-        updateFetchingLabel("Fetching Types...")
+        updateFetchingLabel(LocalConstant.typesFetchingLabel)
         getGlobalTypesProgress = GlobalTypesRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
             guard responseStatus != .failureResponse else {
                 self.failureResponseForRequest()
@@ -370,7 +377,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
     
     private func getUser() {
-        updateFetchingLabel("Fetching User...")
+        updateFetchingLabel(LocalConstant.userFetchingLabel)
         getUserProgress = UserRequest.get(
             errorAlert: .automaticallyAlertOnlyForFailure,
             authBehavior: serverSyncAuthFailureBehavior
@@ -417,7 +424,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
     
     private func getFamilyInformation() {
-        updateFetchingLabel("Fetching Family...")
+        updateFetchingLabel(LocalConstant.familyFetchingLabel)
         getFamilyProgress = FamilyRequest.get(
             errorAlert: .automaticallyAlertForNone,
         ) { responseStatus, houndError in
@@ -462,7 +469,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
     
     private func getDogs() {
-        updateFetchingLabel("Fetching Dogs, Logs, and Reminders...")
+        updateFetchingLabel(LocalConstant.dogsLogsRemindersFetchingLabel)
         let dogManager = LocalConfiguration.globalDogManager ?? DogManager()
         // we want to use our own custom error message
         getDogsProgress = DogsRequest.get(
