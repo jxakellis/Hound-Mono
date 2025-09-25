@@ -9,18 +9,29 @@
 #if DEBUG
 import UIKit
 
+private enum LocalConstant {
+    static let indicatorDiameter: CGFloat = 72
+    static let indicatorBorderWidth: CGFloat = 2
+    static let indicatorInitialScale: CGFloat = 0.7
+    static let indicatorFinalScale: CGFloat = 1.4
+    static let indicatorFadeDuration: TimeInterval = 0.35
+    static let indicatorFillColor = UIColor.systemGray.withAlphaComponent(0.18)
+    static let indicatorBorderColor = UIColor.systemGray
+    static let indicatorShadowOpacity: Float = 0.24
+    static let indicatorShadowRadius: CGFloat = 18
+    static let indicatorShadowOffset = CGSize(width: 0, height: 10)
+    static let indicatorShadowColorAlpha: CGFloat = 0.6
+    static let indicatorCoreScale: CGFloat = 0.32
+    static let indicatorCoreInitialScale: CGFloat = 0.85
+    static let indicatorCoreFinalScale: CGFloat = 1.25
+    static let indicatorCoreInitialAlpha: CGFloat = 0.9
+    static let indicatorCoreFinalAlpha: CGFloat = 0
+    static let indicatorCoreBackgroundAlpha: CGFloat = 0.2
+    static let indicatorAnimationDampingRatio: CGFloat = 0.75
+}
+
 final class TouchIndicatorWindow: UIWindow {
     // MARK: - Constant
-
-    private enum LocalConstant {
-        static let indicatorDiameter: CGFloat = 72
-        static let indicatorBorderWidth: CGFloat = 2
-        static let indicatorInitialScale: CGFloat = 0.7
-        static let indicatorFinalScale: CGFloat = 1.4
-        static let indicatorFadeDuration: TimeInterval = 0.35
-        static let indicatorFillColor = UIColor.systemGray.withAlphaComponent(0.18)
-        static let indicatorBorderColor = UIColor.systemGray
-    }
 
     struct Configuration {
         var indicatorDiameter: CGFloat
@@ -100,6 +111,8 @@ final class TouchIndicatorWindow: UIWindow {
     private func displayIndicator(at point: CGPoint) {
         guard point.x.isFinite, point.y.isFinite else { return }
 
+        bringIndicatorContainerToFrontIfNeeded()
+
         let indicator = TouchIndicatorView(configuration: TouchIndicatorWindow.configuration)
         indicator.center = point
         indicatorContainerView.addSubview(indicator)
@@ -107,6 +120,17 @@ final class TouchIndicatorWindow: UIWindow {
             duration: TouchIndicatorWindow.configuration.indicatorFadeDuration,
             finalScale: TouchIndicatorWindow.configuration.indicatorFinalScale
         )
+    }
+
+    private func bringIndicatorContainerToFrontIfNeeded() {
+        guard indicatorContainerView.superview === self else { return }
+        bringSubviewToFront(indicatorContainerView)
+    }
+
+    override func didAddSubview(_ subview: UIView) {
+        super.didAddSubview(subview)
+        guard subview !== indicatorContainerView else { return }
+        bringIndicatorContainerToFrontIfNeeded()
     }
 }
 
@@ -117,12 +141,14 @@ private final class TouchIndicatorContainerView: UIView {
         super.init(frame: frame)
         isUserInteractionEnabled = false
         backgroundColor = UIColor.clear
+        isOpaque = false
     }
 
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         isUserInteractionEnabled = false
         backgroundColor = UIColor.clear
+        isOpaque = false
     }
 
     override func point(inside _: CGPoint, with _: UIEvent?) -> Bool {
@@ -133,14 +159,28 @@ private final class TouchIndicatorContainerView: UIView {
 // MARK: - TouchIndicatorView
 
 private final class TouchIndicatorView: UIView {
+    private let ringView = UIView()
+    private let coreView = UIView()
+
+    private var animator: UIViewPropertyAnimator?
+
     init(configuration: TouchIndicatorWindow.Configuration) {
         let size = CGSize(width: configuration.indicatorDiameter, height: configuration.indicatorDiameter)
         super.init(frame: CGRect(origin: .zero, size: size))
         isUserInteractionEnabled = false
-        backgroundColor = configuration.indicatorFillColor
+        backgroundColor = UIColor.clear
         layer.cornerRadius = configuration.indicatorDiameter / 2
-        layer.borderWidth = configuration.indicatorBorderWidth
-        layer.borderColor = configuration.indicatorBorderColor.cgColor
+        layer.borderWidth = 0
+        layer.borderColor = UIColor.clear.cgColor
+        layer.shadowColor = configuration.indicatorBorderColor.withAlphaComponent(LocalConstant.indicatorShadowColorAlpha).cgColor
+        layer.shadowOpacity = LocalConstant.indicatorShadowOpacity
+        layer.shadowRadius = LocalConstant.indicatorShadowRadius
+        layer.shadowOffset = LocalConstant.indicatorShadowOffset
+        clipsToBounds = false
+
+        setupRingView(configuration: configuration)
+        setupCoreView(configuration: configuration)
+
         alpha = 0
         transform = CGAffineTransform(scaleX: configuration.indicatorInitialScale,
                                       y: configuration.indicatorInitialScale)
@@ -153,15 +193,72 @@ private final class TouchIndicatorView: UIView {
     }
 
     func animate(duration: TimeInterval, finalScale: CGFloat) {
+        animator?.stopAnimation(true)
+
         alpha = 1
-        UIView.animate(withDuration: duration,
-                       delay: 0,
-                       options: [.allowUserInteraction, .curveEaseOut]) {
+        ringView.alpha = 1
+        ringView.transform = .identity
+        coreView.alpha = LocalConstant.indicatorCoreInitialAlpha
+        coreView.transform = CGAffineTransform(scaleX: LocalConstant.indicatorCoreInitialScale,
+                                               y: LocalConstant.indicatorCoreInitialScale)
+
+        let animator = UIViewPropertyAnimator(duration: duration,
+                                              dampingRatio: LocalConstant.indicatorAnimationDampingRatio) {
             self.alpha = 0
             self.transform = CGAffineTransform(scaleX: finalScale, y: finalScale)
-        } completion: { _ in
-            self.removeFromSuperview()
+            self.layer.shadowOpacity = 0
+            self.ringView.alpha = 0
+            self.coreView.alpha = LocalConstant.indicatorCoreFinalAlpha
+            self.coreView.transform = CGAffineTransform(scaleX: LocalConstant.indicatorCoreFinalScale,
+                                                        y: LocalConstant.indicatorCoreFinalScale)
         }
+        animator.addCompletion { [weak self] _ in
+            self?.animator = nil
+            self?.removeFromSuperview()
+        }
+        animator.startAnimation()
+        self.animator = animator
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layer.cornerRadius = bounds.width / 2
+        layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: bounds.width / 2).cgPath
+        ringView.layer.cornerRadius = ringView.bounds.width / 2
+        coreView.layer.cornerRadius = coreView.bounds.width / 2
+    }
+
+    private func setupRingView(configuration: TouchIndicatorWindow.Configuration) {
+        ringView.translatesAutoresizingMaskIntoConstraints = false
+        ringView.backgroundColor = configuration.indicatorFillColor
+        ringView.layer.cornerRadius = configuration.indicatorDiameter / 2
+        ringView.layer.borderWidth = configuration.indicatorBorderWidth
+        ringView.layer.borderColor = configuration.indicatorBorderColor.cgColor
+        ringView.clipsToBounds = true
+
+        addSubview(ringView)
+        NSLayoutConstraint.activate([
+            ringView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            ringView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            ringView.topAnchor.constraint(equalTo: topAnchor),
+            ringView.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
+    }
+
+    private func setupCoreView(configuration: TouchIndicatorWindow.Configuration) {
+        coreView.translatesAutoresizingMaskIntoConstraints = false
+        coreView.backgroundColor = configuration.indicatorBorderColor
+            .withAlphaComponent(LocalConstant.indicatorCoreBackgroundAlpha)
+        coreView.layer.cornerRadius = configuration.indicatorDiameter * LocalConstant.indicatorCoreScale / 2
+        coreView.clipsToBounds = true
+
+        ringView.addSubview(coreView)
+        NSLayoutConstraint.activate([
+            coreView.centerXAnchor.constraint(equalTo: ringView.centerXAnchor),
+            coreView.centerYAnchor.constraint(equalTo: ringView.centerYAnchor),
+            coreView.widthAnchor.constraint(equalTo: ringView.widthAnchor, multiplier: LocalConstant.indicatorCoreScale),
+            coreView.heightAnchor.constraint(equalTo: ringView.heightAnchor, multiplier: LocalConstant.indicatorCoreScale)
+        ])
     }
 }
 #endif
