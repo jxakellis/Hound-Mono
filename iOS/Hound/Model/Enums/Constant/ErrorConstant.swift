@@ -281,7 +281,7 @@ public enum ErrorConstant {
             case .noDog:
                 return makeServerError(
                     code: self,
-                    description: "That dog doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
+                    description: "That pet doesn't exist or you don't have access. \(Constant.Error.restartHoundAndRetry)",
                     requestId: requestId
                 )
             case .noLog:
@@ -384,28 +384,28 @@ public enum ErrorConstant {
                 let dogLimitSpelledOut = spelledOut(Dog.Default.maximumNumberOfDogs)
                 return makeServerError(
                     code: self,
-                    description: "Your family can only have \(dogLimitSpelledOut) dog\(Dog.Default.maximumNumberOfDogs == 1 ? "" : "s"). Remove one before adding another",
+                    description: "Your family can only have \(dogLimitSpelledOut) pet\(Dog.Default.maximumNumberOfDogs == 1 ? "" : "s"). Remove one before adding another",
                     requestId: requestId
                 )
             case .limitLogTooLow:
                 let logLimitSpelledOut = spelledOut(Dog.Default.maximumNumberOfLogs)
                 return makeServerError(
                     code: self,
-                    description: "Your dog can only have \(logLimitSpelledOut) log\(Dog.Default.maximumNumberOfLogs == 1 ? "" : "s"). Remove one before adding another",
+                    description: "Your pet can only have \(logLimitSpelledOut) log\(Dog.Default.maximumNumberOfLogs == 1 ? "" : "s"). Remove one before adding another",
                     requestId: requestId
                 )
             case .limitReminderTooLow:
                 let reminderLimitSpelledOut = spelledOut(Dog.Default.maximumNumberOfReminders)
                 return makeServerError(
                     code: self,
-                    description: "Your dog can only have \(reminderLimitSpelledOut) reminder\(Dog.Default.maximumNumberOfReminders == 1 ? "" : "s"). Remove one before adding another",
+                    description: "Your pet can only have \(reminderLimitSpelledOut) reminder\(Dog.Default.maximumNumberOfReminders == 1 ? "" : "s"). Remove one before adding another",
                     requestId: requestId
                 )
             case .limitTriggerTooLow:
                 let triggerLimitSpelledOut = spelledOut(Dog.Default.maximumNumberOfTriggers)
                 return makeServerError(
                     code: self,
-                    description: "Your dog can only have \(triggerLimitSpelledOut) trigger\(Dog.Default.maximumNumberOfTriggers == 1 ? "" : "s"). Remove one before adding another",
+                    description: "Your pet can only have \(triggerLimitSpelledOut) trigger\(Dog.Default.maximumNumberOfTriggers == 1 ? "" : "s"). Remove one before adding another",
                     requestId: requestId
                 )
             case .limitFamilyMemberExceeded:
@@ -429,7 +429,7 @@ public enum ErrorConstant {
             case .deletedDog:
                 return makeServerError(
                     code: self,
-                    description: "That dog was deleted. Refreshing your data...",
+                    description: "That pet was deleted. Refreshing your data...",
                     requestId: requestId
                 )
             case .deletedLog:
@@ -608,7 +608,7 @@ public enum ErrorConstant {
     }
 
     enum LogError {
-        static let parentDogMissing = "Choose at least one dog"
+        static let parentDogMissing = "Choose at least one pet"
         static let logActionMissing = "Choose an action"
         static let logStartDateMissing = "Choose a start date"
         static let logStartTooLate = "Start date can't be after end date"

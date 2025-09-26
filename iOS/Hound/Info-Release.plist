@@ -35,9 +35,9 @@
 		<string>fbauth2</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Allows you take a picture of your dog for their icon</string>
+        <string>Allows you take a picture of your pet for their icon</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Allows you to import an image of your dog for their icon</string>
+        <string>Allows you to import an image of your pet for their icon</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
