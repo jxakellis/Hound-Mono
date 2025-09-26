@@ -412,7 +412,11 @@ enum RequestUtils {
         //        let normalizedSource = normalizedServerErrorField(responseError.sourceFunctions)
         let normalizedCode = normalizedServerErrorField(responseError.code) ?? "ER_DYNAMIC_UNKNOWN"
         
-        let description: String = normalizedMessage ?? "Hound ran into a server error"
+        var description: String = "Hound had a problem with your data"
+        
+        if let normalizedMessage {
+            description += " \(normalizedMessage)"
+        }
         
         let dynamicErrorCode = DynamicServerErrorCode(code: normalizedCode)
         return HoundServerError(

@@ -14,10 +14,25 @@ struct ConstantOverrides: Sendable {
 
     static let empty = ConstantOverrides(limit: [:], length: [:])
 
-//    init(limit: [Constant.Limit.Key: Int], length: [Constant.Length.Key: Int]) {
-//        self.limit = limit
-//        self.length = length
-//    }
+    func logChangesComparedTo(_ previous: ConstantOverrides?) {
+        let previousLimit = previous?.limit ?? [:]
+        let previousLength = previous?.length ?? [:]
+
+        let limitChanges = Self.changedKeyCount(from: previousLimit, to: limit)
+        let lengthChanges = Self.changedKeyCount(from: previousLength, to: length)
+
+        guard limitChanges > 0 || lengthChanges > 0 else { return }
+
+        var messageComponents: [String] = []
+        if limitChanges > 0 {
+            messageComponents.append("limit overrides changed: \(limitChanges) keys (\(limit.count) active)")
+        }
+        if lengthChanges > 0 {
+            messageComponents.append("length overrides changed: \(lengthChanges) keys (\(length.count) active)")
+        }
+
+        HoundLogger.Storage.Global.types.debug("ConstantOverrides.logChanges: \(messageComponents.joined(separator: "; "))")
+    }
 
     func apply() {
         Constant.Limit.update(with: limit)
@@ -35,12 +50,24 @@ struct ConstantOverrides: Sendable {
         return ConstantOverrides(limit: limit, length: length)
     }
 
-    static func fromGlobalTypes(body: JSONResponseBody) -> ConstantOverrides {
-        let limitBody = normalizeToJSONResponseBody(body[Constant.Key.limit.rawValue])
-        let lengthBody = normalizeToJSONResponseBody(body[Constant.Key.length.rawValue])
-        let limit = parseLimitOverrides(from: limitBody)
-        let length = parseLengthOverrides(from: lengthBody)
-        return ConstantOverrides(limit: limit, length: length)
+    static func fromGlobalTypes(body: JSONResponseBody, existing: ConstantOverrides? = nil) -> ConstantOverrides {
+        let resolvedLimit = resolveOverrides(
+            from: body,
+            fieldKey: Constant.Key.limit.rawValue,
+            keyInitializer: Constant.Limit.Key.init(rawValue:),
+            existing: existing?.limit ?? [:],
+            context: "ConstantOverrides.parseLimitOverrides",
+            keyLabel: "limit"
+        )
+        let resolvedLength = resolveOverrides(
+            from: body,
+            fieldKey: Constant.Key.length.rawValue,
+            keyInitializer: Constant.Length.Key.init(rawValue:),
+            existing: existing?.length ?? [:],
+            context: "ConstantOverrides.parseLengthOverrides",
+            keyLabel: "length"
+        )
+        return ConstantOverrides(limit: resolvedLimit, length: resolvedLength)
     }
 }
 
@@ -64,21 +91,35 @@ private extension ConstantOverrides {
         }
     }
 
-    static func parseLimitOverrides(from body: JSONResponseBody?) -> [Constant.Limit.Key: Int] {
-        return parseOverrides(
-            from: body,
-            keyInitializer: Constant.Limit.Key.init(rawValue:),
-            context: "ConstantOverrides.parseLimitOverrides",
-            keyLabel: "limit"
-        )
-    }
+    static func resolveOverrides<Key>(
+        from body: JSONResponseBody,
+        fieldKey: String,
+        keyInitializer: (String) -> Key?,
+        existing: [Key: Int],
+        context: String,
+        keyLabel: String
+    ) -> [Key: Int] where Key: Hashable {
+        guard body.keys.contains(fieldKey) else {
+            if existing.isEmpty == false {
+                HoundLogger.Storage.Global.types.debug(
+                    "\(context): Missing \(keyLabel) overrides payload. Preserving \(existing.count) existing override(s)"
+                )
+            }
+            return existing
+        }
 
-    static func parseLengthOverrides(from body: JSONResponseBody?) -> [Constant.Length.Key: Int] {
+        guard let normalized = normalizeToJSONResponseBody(body[fieldKey]) else {
+            HoundLogger.apiResponseDecoding.warning(
+                "\(context): Received malformed \(keyLabel) overrides payload. Preserving existing overrides (\(existing.count))"
+            )
+            return existing
+        }
+
         return parseOverrides(
-            from: body,
-            keyInitializer: Constant.Length.Key.init(rawValue:),
-            context: "ConstantOverrides.parseLengthOverrides",
-            keyLabel: "length"
+            from: normalized,
+            keyInitializer: keyInitializer,
+            context: context,
+            keyLabel: keyLabel
         )
     }
 
@@ -136,10 +177,6 @@ private extension ConstantOverrides {
         return nil
     }
 
-//    static func normalizeToJSONResponseBody(_ possible: Any??) -> JSONResponseBody? {
-//        return normalizeToJSONResponseBody(possible ?? nil)
-//    }
-
     static func normalizeToJSONResponseBody(_ possible: Any?) -> JSONResponseBody? {
         guard let value = possible else { return nil }
         if let json = value as? JSONResponseBody { return json }
@@ -175,5 +212,16 @@ private extension ConstantOverrides {
             flattened[combinedKey] = value
         }
         return flattened
+    }
+
+    static func changedKeyCount<Key>(from previous: [Key: Int], to next: [Key: Int]) -> Int where Key: Hashable {
+        if previous.isEmpty && next.isEmpty { return 0 }
+
+        let keys = Set(previous.keys).union(next.keys)
+        var changeCount = 0
+        for key in keys where previous[key] != next[key] {
+            changeCount += 1
+        }
+        return changeCount
     }
 }

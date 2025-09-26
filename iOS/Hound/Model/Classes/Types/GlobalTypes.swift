@@ -403,6 +403,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     }
 
     private func setConstantOverrides(_ overrides: ConstantOverrides) {
+        overrides.logChangesComparedTo(constantOverrides)
         constantOverrides = overrides
         applyConstantOverrides()
     }
@@ -511,7 +512,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         applyConstantOverrides()
     }
 
-    convenience init?(fromBody: JSONResponseBody) {
+    convenience init?(fromBody: JSONResponseBody, existingOverrides: ConstantOverrides? = nil) {
         guard
             let logActionTypeArr = fromBody[Constant.Key.logActionType.rawValue] as? [JSONResponseBody],
             let reminderActionTypeArr = fromBody[Constant.Key.reminderActionType.rawValue] as? [JSONResponseBody],
@@ -526,8 +527,9 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             HoundLogger.Storage.Global.types.error("GlobalTypes.init: Unable to decode types for GlobalTypes. fromBody is as follows \(fromBody)")
             return nil
         }
-        
-        let overrides = GlobalTypes.constantOverrides(from: fromBody)
+
+        let overrides = GlobalTypes.constantOverrides(from: fromBody, existingOverrides: existingOverrides)
+        overrides.logChangesComparedTo(existingOverrides)
         let latMapped = logActionTypeArr.compactMap { LogActionType(fromBody: $0) }
         let ratMapped = reminderActionTypeArr.compactMap { ReminderActionType(fromBody: $0) }
         let mlatratMapped = mappingLogActionTypeReminderActionTypeArr.compactMap { MappingLogActionTypeReminderActionType(fromBody: $0) }
@@ -552,8 +554,11 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         )
     }
 
-    static func constantOverrides(from body: JSONResponseBody) -> ConstantOverrides {
-        return ConstantOverrides.fromGlobalTypes(body: body)
+    static func constantOverrides(
+        from body: JSONResponseBody,
+        existingOverrides: ConstantOverrides? = nil
+    ) -> ConstantOverrides {
+        return ConstantOverrides.fromGlobalTypes(body: body, existing: existingOverrides)
     }
 
     private func fallbackType<Element>(

@@ -100,9 +100,8 @@ async function createLog(req: express.Request, res: express.Response): Promise<v
       }
       const rawLogAttributeValues = formatArray(unauthNewLogDict?.['logAttributeValues']);
       const logAttributeValues = rawLogAttributeValues?.map((attr) => initNotYetCreatedDogLogAttributeValue(logUUID, attr));
-      // TODO TEMP
-      const foo = 1;
-      if (logAttributeValues === undefined || logAttributeValues === null || foo === 1) {
+
+      if (logAttributeValues === undefined || logAttributeValues === null) {
         throw new HoundError('logAttributeValues missing', createLog, ERROR_CODES.VALUE.MISSING);
       }
 

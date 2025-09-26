@@ -43,10 +43,11 @@ enum GlobalTypesRequest {
             if status == .successResponse {
                 if case let .success(_, data)? = result.envelope,
                    let body = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? JSONResponseBody {
-                    let overrides = GlobalTypes.constantOverrides(from: body)
+                    let existingOverrides = GlobalTypes.shared?.constantOverrides
+                    let overrides = GlobalTypes.constantOverrides(from: body, existingOverrides: existingOverrides)
                     DispatchQueue.global(qos: .userInitiated).async {
                         autoreleasepool {
-                            let parsedGlobalTypes = GlobalTypes(fromBody: body)
+                            let parsedGlobalTypes = GlobalTypes(fromBody: body, existingOverrides: existingOverrides)
                             DispatchQueue.main.async {
                                 if let parsedGlobalTypes {
                                     GlobalTypes.shared = parsedGlobalTypes

@@ -19,6 +19,9 @@ final class ConstantOverrideStore<Key: Hashable>: @unchecked Sendable {
 
     func update(with overrides: [Key: Int]) {
         queue.sync(flags: .barrier) {
+            if self.overrides == overrides {
+                return
+            }
             self.overrides = overrides
         }
     }
