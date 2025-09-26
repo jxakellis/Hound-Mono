@@ -45,6 +45,9 @@ DYNAMIC ERROR MESSAGES
     
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll
+    
+- LIMIT and LENGTH CONSTANT SYNC W SERVER
+    - add api enpoint which pulls these values from server on launch. devault to ones from houndconstant but attempt to pull if possible
 
 ---------------
 
@@ -130,8 +133,6 @@ DYNAMIC ERROR MESSAGES
 ## MEDIUM
 - OFFLINE MODE MANAGER FOR EVERYTHING
     - have it also sync user config changes too so settings work
-- LIMIT and LENGTH CONSTANT SYNC W SERVER
-    - add api enpoint which pulls these values from server on launch. devault to ones from houndconstant but attempt to pull if possible
 - SIGN IN WITH APPLE SERVER NOTIFIATIONS
     - can enable through develop apple portal and have backend receieve messages
 ## LOW
