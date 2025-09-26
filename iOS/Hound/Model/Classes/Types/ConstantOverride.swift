@@ -65,37 +65,47 @@ private extension ConstantOverrides {
     }
 
     static func parseLimitOverrides(from body: JSONResponseBody?) -> [Constant.Limit.Key: Int] {
-        guard let body else { return [:] }
-        var overrides: [Constant.Limit.Key: Int] = [:]
-        for (rawKey, rawValue) in body {
-            guard let key = Constant.Limit.Key(rawValue: rawKey) else {
-                HoundLogger.apiResponseDecoding.warning("ConstantOverrides.parseLimitOverrides: Unknown limit key '\(rawKey)' ignored")
-                continue
-            }
-            guard let value = convertToInt(rawValue) else {
-                HoundLogger.apiResponseDecoding.warning("ConstantOverrides.parseLimitOverrides: Unable to decode limit override for key '\(rawKey)' with value \(String(describing: rawValue))")
-                continue
-            }
-            overrides[key] = value
-        }
-        return overrides
+        return parseOverrides(
+            from: body,
+            keyInitializer: Constant.Limit.Key.init(rawValue:),
+            context: "ConstantOverrides.parseLimitOverrides",
+            keyLabel: "limit"
+        )
     }
 
     static func parseLengthOverrides(from body: JSONResponseBody?) -> [Constant.Length.Key: Int] {
-        guard let body else { return [:] }
+        return parseOverrides(
+            from: body,
+            keyInitializer: Constant.Length.Key.init(rawValue:),
+            context: "ConstantOverrides.parseLengthOverrides",
+            keyLabel: "length"
+        )
+    }
+
+    static func parseOverrides<Key>(
+        from body: JSONResponseBody?,
+        keyInitializer: (String) -> Key?,
+        context: String,
+        keyLabel: String
+    ) -> [Key: Int] where Key: Hashable {
         let flattened = flatten(dictionary: body)
-        var overrides: [Constant.Length.Key: Int] = [:]
+        if flattened.isEmpty { return [:] }
+
+        var overrides: [Key: Int] = [:]
+        overrides.reserveCapacity(flattened.count)
+
         for (rawKey, rawValue) in flattened {
-            guard let key = Constant.Length.Key(rawValue: rawKey) else {
-                HoundLogger.apiResponseDecoding.warning("ConstantOverrides.parseLengthOverrides: Unknown length key '\(rawKey)' ignored")
+            guard let key = keyInitializer(rawKey) else {
+                HoundLogger.apiResponseDecoding.warning("\(context): Unknown \(keyLabel) key '\(rawKey)' ignored")
                 continue
             }
             guard let value = convertToInt(rawValue) else {
-                HoundLogger.apiResponseDecoding.warning("ConstantOverrides.parseLengthOverrides: Unable to decode length override for key '\(rawKey)' with value \(String(describing: rawValue))")
+                HoundLogger.apiResponseDecoding.warning("\(context): Unable to decode \(keyLabel) override for key '\(rawKey)' with value \(String(describing: rawValue))")
                 continue
             }
             overrides[key] = value
         }
+
         return overrides
     }
 
@@ -150,8 +160,12 @@ private extension ConstantOverrides {
         return nil
     }
 
-    static func flatten(dictionary: JSONResponseBody, prefix: String? = nil) -> [String: Any?] {
+    static func flatten(dictionary: JSONResponseBody?, prefix: String? = nil) -> [String: Any?] {
+        guard let dictionary else { return [:] }
+
         var flattened: [String: Any?] = [:]
+        flattened.reserveCapacity(dictionary.count)
+
         for (key, value) in dictionary {
             let combinedKey = prefix.map { "\($0).\(key)" } ?? key
             if let nested = normalizeToJSONResponseBody(value) {

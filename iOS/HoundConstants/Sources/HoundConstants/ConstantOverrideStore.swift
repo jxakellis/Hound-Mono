@@ -1,5 +1,5 @@
 //
-//  ConstantsOverrideStore.swift
+//  ConstantOverrideStore.swift
 //  HoundConstants
 //
 //  Created by Jonathan Xakellis on 9/25/25.
@@ -30,11 +30,9 @@ final class ConstantOverrideStore<Key: Hashable>: @unchecked Sendable {
     }
 
     func value(for key: Key, fallback: () -> Int) -> Int {
-        var resolved: Int?
-        queue.sync {
-            resolved = overrides[key]
+        if let resolved = queue.sync(execute: { overrides[key] }) {
+            return resolved
         }
-        return resolved ?? fallback()
+        return fallback()
     }
-
 }
