@@ -12,30 +12,9 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 
 # DONE
 ## RELEASE FEATURES
-DOG INFO FIELDS
-DOG CONTACTS
-TEMPERATURE
-LIVE ACTIVITIES
-BIRTHDAY NOTIFICATIONS
+
  
 ## INTERNAL FEATURES
-GENERATION DEV TOOL
-RELEASE NOTES VERSION DROPDOWN SELECTOR
-DOG INFO BUBBLE
-LOGSCREATEDOG INFO BUBBLE
-REMINDERSINTRODUCTIONVC NEW TEXT
-HOUND ALERT CONTROLLER ANIMATION
-GLOBAL TYPES DEFAULT ARRAY VALUES AND CACHING
-DEV TOOLS WARNING
-NEW ERROR CONSTANT PARSING
-BUNCH OF NEW TESTS
-PREWARM DATE PICKERS
-SETTING SUBSCRIPTION LOAD FIXES
-HOUND LOGGER REVAMP
-NEW FILE STORAGE
-DYNAMIC ERROR MESSAGES
-LIMIT and LENGTH CONSTANT SYNC W SERVER
-
 
 
 # TEST
@@ -46,6 +25,26 @@ LIMIT and LENGTH CONSTANT SYNC W SERVER
     
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll
+    
+- LOCK SCREEN WIDGET (PupToDate)
+    - similar to how i have weather and battery for my devices on LOCK screen, one with the two nearest reminders would be helpful
+    - e.g. 💦 Ginger - 3h 3m
+    
+- VIEW PAGES
+    - instead of always having to edit something to view it, we need just standard view pages (with then an option inside to change to edit mode)
+    
+- WEBSOCKETS
+    - Use web sockets to update logs in real-time across devices
+    
+- ABOUT PAGE
+    - Brief description of me and how hound came to be
+    - Picture or two
+    
+- logAttributeOption rename
+- edit page header restyle
+- user name validation during server sync flow
+- reminder alarm not appearing bug
+- better server connection pooling
     
 ---------------
 
@@ -70,9 +69,6 @@ LIMIT and LENGTH CONSTANT SYNC W SERVER
 - LOG ANALYTICS PAGE (like DogLog)
     - e.g. for the past 14 days for feed, you've had this many logs for each days
     - further, you could aggregate this data then bin it by hour, so over the past 14 days youve had x logs between 6-7am, x logs between 7-8am, etc.
-- LOCK SCREEN WIDGET (PupToDate)
-    - similar to how i have weather and battery for my devices on LOCK screen, one with the two nearest reminders would be helpful
-    - e.g. 💦 Ginger - 3h 3m
 ## MEDIUM
 - MULTIPLE FAMILIES SIMULTANOUESLY
     - you should be able to invite users (e.g. dog walker or sitter) to your family temporarily and possible limit permissions or visibility
@@ -108,16 +104,12 @@ LIMIT and LENGTH CONSTANT SYNC W SERVER
 
 # UI & STYLING
 ## HIGH
-- VIEW PAGES
-    - instead of always having to edit something to view it, we need just standard view pages (with then an option inside to change to edit mode)
+
 ## MEDIUM
 - WIDGETS
     - show recent logs
     - show upcoming reminders
 ## LOW
-- ABOUT PAGE
-    - Brief description of me and how hound came to be
-    - Picture or two
 - TVC SELECTION ANIMATIONS
     - add back animations for when TVCs are selected. reminder, log, etc...
     - its tricky because it shouldnt select the whole cell (we are offset by abshori on each side) but we cant also make the table view inset b/c then when you swipe to delete, then it will look weird and not start from the edge of the screen. is there a way to isnet cells so the swipe to delete/interact starts at the edge of ths screen but the actual content inside is inset (and the deafult selection animation looks fine?).
@@ -126,8 +118,7 @@ LIMIT and LENGTH CONSTANT SYNC W SERVER
 
 # SYNC & DATA HANDLING
 ## HIGH
-- WEBSOCKETS
-    - Use web sockets to update logs in real-time across devices
+
 ## MEDIUM
 - OFFLINE MODE MANAGER FOR EVERYTHING
     - have it also sync user config changes too so settings work
