@@ -20,7 +20,7 @@ const HTTP_STATUS = {
 const LIMIT = {
   /// If we have too many jobs scheduled at once, it could slow performance.
   // Additionally, there could be uncaught jobs getting duplicated that won't get noticed with a high limit
-  NUMBER_OF_SCHEDULED_JOBS_ALLOWED: 10_000,
+  NUMBER_OF_SCHEDULED_JOBS_ALLOWED: 50_000,
   // IMPORTANT: If you modify this value, change the value on Constant.Limit.mutationObjectsPerRequest
   NUMBER_OF_MUTATION_OBJECTS_PER_REQUEST: 100,
   // IMPORTANT: If you modify this value, change the value on Hound app's DogConstant
