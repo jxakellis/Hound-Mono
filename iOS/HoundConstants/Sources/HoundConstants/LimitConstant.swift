@@ -7,6 +7,25 @@
 
 import Foundation
 
+/**
+ Keep LimitConstant.swift aligned with the LIMIT constant in Node/src/main/config/constants.ts.
+
+ Task
+ - Treat constants.ts as the source of truth for LIMIT. Read both files and update the Swift enum so it mirrors the server values exactly.
+
+ Transformations
+ - Guarantee every LIMIT key exists in Constant.Limit.Key with an identical raw value.
+ - Match each fallback value to the corresponding LIMIT value and add new cases/properties whenever the server gains a key.
+ - Retain the ordering from LIMIT for keys, fallback declarations, and computed accessors.
+
+ Code edit scope and style
+ - Only adjust the enum cases, fallback constants, and computed accessors that surface LIMIT data.
+ - Preserve current Swift formatting and naming conventions.
+
+ Notes
+ - Never invent or drop values—mirror constants.ts exactly, including any explanatory comments when applicable.
+ */
+
 extension Constant {
     public enum Limit {
         public enum Key: String, CaseIterable, Sendable {
@@ -29,15 +48,15 @@ extension Constant {
             static let numberOfLogNotificationsPerRequest = 10
         }
 
-        private static var overrides: [Key: Int] = [:]
+        private static let overrideStore = ConstantOverrideStore<Key>(label: "com.hound.constants.limitOverrideStore")
 
         // Keep in sync with Node/src/main/config/constants.ts LIMIT.
         public static func update(with overrides: [Key: Int]) {
-            self.overrides = overrides
+            overrideStore.update(with: overrides)
         }
 
         public static func reset() {
-            overrides = [:]
+            overrideStore.reset()
         }
 
         public static func value(for key: Key) -> Int {
@@ -64,7 +83,9 @@ extension Constant {
         }
 
         private static func resolvedValue(for key: Key) -> Int {
-            return overrides[key] ?? fallbackValue(for: key)
+            return overrideStore.value(for: key) {
+                fallbackValue(for: key)
+            }
         }
 
         public static var numberOfScheduledJobsAllowed: Int {

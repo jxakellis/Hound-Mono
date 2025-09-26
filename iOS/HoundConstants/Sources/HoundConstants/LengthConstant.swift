@@ -8,9 +8,28 @@
 
 import Foundation
 
+/**
+Keep LengthConstant.swift aligned with the LENGTH constant in Node/src/main/config/constants.ts.
+
+Task
+- Treat constants.ts as the source of truth for LENGTH. Read both files and update the Swift enums so they mirror the server definitions exactly.
+
+Transformations
+- Represent every nested LENGTH key as a case within Constant.Length.Key whose raw value matches the server path (e.g., ERROR.SOURCE_FUNCTIONS).
+- Ensure every fallback value equals the matching LENGTH value; update or add properties when new keys appear on the server.
+- Maintain the same ordering as the LENGTH object for cases, fallback declarations, and computed accessors.
+
+Code edit scope and style
+- Only modify the enum cases, fallback constants, and computed accessors that expose LENGTH data.
+- Preserve existing Swift formatting and naming conventions (including underscores and grouping enums).
+
+Notes
+- Never invent values—mirror constants.ts exactly, including any new groups or keys.
+*/
+
 extension Constant {
     public enum Length {
-        public enum Key: String, CaseIterable {
+        public enum Key: String, CaseIterable, Sendable {
             case errorSourceFunctions = "ERROR.SOURCE_FUNCTIONS"
             case errorName = "ERROR.NAME"
             case errorMessage = "ERROR.MESSAGE"
@@ -176,15 +195,15 @@ extension Constant {
             }
         }
 
-        private static var overrides: [Key: Int] = [:]
+        private static let overrideStore = ConstantOverrideStore<Key>(label: "com.hound.constants.lengthOverrideStore")
 
         // Keep in sync with Node/src/main/config/constants.ts LENGTH.
         public static func update(with overrides: [Key: Int]) {
-            self.overrides = overrides
+            overrideStore.update(with: overrides)
         }
 
         public static func reset() {
-            overrides = [:]
+            overrideStore.reset()
         }
 
         public static func value(for key: Key) -> Int {
@@ -264,7 +283,9 @@ extension Constant {
         }
 
         private static func resolvedValue(for key: Key) -> Int {
-            return overrides[key] ?? fallbackValue(for: key)
+            return overrideStore.value(for: key) {
+                fallbackValue(for: key)
+            }
         }
 
         public enum Error {

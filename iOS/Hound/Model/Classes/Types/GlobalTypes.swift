@@ -27,8 +27,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             return nil
         }
 
-        let decodedLimitOverrides = GlobalTypes.decodeLimitOverrides(from: aDecoder)
-        let decodedLengthOverrides = GlobalTypes.decodeLengthOverrides(from: aDecoder)
+        let decodedOverrides = ConstantOverrides.decode(from: aDecoder)
 
         self.init(
             logActionTypes: logActionTypes,
@@ -40,8 +39,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             logAttributeOptions: logAttributeOptions,
             mappingLogActionTypeLogAttributeTypes: mappingLogActionTypeLogAttributeTypes,
             dogContactTypes: dogContactTypes,
-            limitConstantOverrides: decodedLimitOverrides,
-            lengthConstantOverrides: decodedLengthOverrides
+            constantOverrides: decodedOverrides
         )
     }
     
@@ -57,8 +55,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         aCoder.encodeRigid(logAttributeOptions, forKey: Constant.Key.logAttributeOption.rawValue)
         aCoder.encodeRigid(mappingLogActionTypeLogAttributeTypes, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue)
         aCoder.encodeRigid(dogContactTypes, forKey: Constant.Key.dogContactType.rawValue)
-        aCoder.encodeRigid(GlobalTypes.encodeLimitOverrides(limitConstantOverrides), forKey: Constant.Key.limit.rawValue)
-        aCoder.encodeRigid(GlobalTypes.encodeLengthOverrides(lengthConstantOverrides), forKey: Constant.Key.length.rawValue)
+        constantOverrides.encode(with: aCoder)
     }
     
     // MARK: - UserDefaultPersistable
@@ -170,8 +167,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     private(set) var logAttributeOptions: [LogAttributeOption]
     private(set) var mappingLogActionTypeLogAttributeTypes: [MappingLogActionTypeLogAttributeType]
     private(set) var dogContactTypes: [DogContactType]
-    private(set) var limitConstantOverrides: [Constant.Limit.Key: Int]
-    private(set) var lengthConstantOverrides: [Constant.Length.Key: Int]
+    private(set) var constantOverrides: ConstantOverrides
 
     private var logActionTypeCache: [Int: LogActionType] = [:]
     private var reminderActionTypeCache: [Int: ReminderActionType] = [:]
@@ -403,30 +399,22 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     }
 
     private func applyConstantOverrides() {
-        Constant.Limit.update(with: limitConstantOverrides)
-        Constant.Length.update(with: lengthConstantOverrides)
+        constantOverrides.apply()
     }
 
-    private func setConstantOverrides(
-        limitOverrides: [Constant.Limit.Key: Int],
-        lengthOverrides: [Constant.Length.Key: Int]
-    ) {
-        limitConstantOverrides = limitOverrides
-        lengthConstantOverrides = lengthOverrides
+    private func setConstantOverrides(_ overrides: ConstantOverrides) {
+        constantOverrides = overrides
         applyConstantOverrides()
     }
 
-    static func applyConstantOverrides(
-        limitOverrides: [Constant.Limit.Key: Int],
-        lengthOverrides: [Constant.Length.Key: Int]
-    ) {
+    static func applyConstantOverrides(_ overrides: ConstantOverrides) {
         if let existing = GlobalTypes.shared {
-            existing.setConstantOverrides(limitOverrides: limitOverrides, lengthOverrides: lengthOverrides)
+            existing.setConstantOverrides(overrides)
             return
         }
 
         let defaults = GlobalTypes.defaultGlobalTypes()
-        defaults.setConstantOverrides(limitOverrides: limitOverrides, lengthOverrides: lengthOverrides)
+        defaults.setConstantOverrides(overrides)
         GlobalTypes.shared = defaults
     }
 
@@ -442,8 +430,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         logAttributeOptions: [LogAttributeOption],
         mappingLogActionTypeLogAttributeTypes: [MappingLogActionTypeLogAttributeType],
         dogContactTypes: [DogContactType],
-        limitConstantOverrides: [Constant.Limit.Key: Int] = [:],
-        lengthConstantOverrides: [Constant.Length.Key: Int] = [:]
+        constantOverrides: ConstantOverrides = .empty
     ) {
         let sortedLogActionTypes = logActionTypes.sorted()
         let sortedReminderActionTypes = reminderActionTypes.sorted()
@@ -464,8 +451,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         self.logAttributeOptions = sortedLogAttributeOptions
         self.mappingLogActionTypeLogAttributeTypes = sortedMappingLogActionTypeLogAttributeTypes
         self.dogContactTypes = sortedDogContactTypes
-        self.limitConstantOverrides = limitConstantOverrides
-        self.lengthConstantOverrides = lengthConstantOverrides
+        self.constantOverrides = constantOverrides
 
         var fallbackGlobalTypes: GlobalTypes?
 
@@ -562,149 +548,12 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             logAttributeOptions: laoMapped,
             mappingLogActionTypeLogAttributeTypes: mlatlatMapped,
             dogContactTypes: dctMapped,
-            limitConstantOverrides: overrides.limit,
-            lengthConstantOverrides: overrides.length
+            constantOverrides: overrides
         )
     }
 
-    private static let lengthKeyPaths: [Constant.Length.Key: [String]] = {
-        return Constant.Length.Key.allCases.reduce(into: [:]) { partialResult, key in
-            let components = key.rawValue.split(separator: ".").map(String.init)
-            guard components.isEmpty == false else { return }
-            partialResult[key] = components
-        }
-    }()
-
-    static func constantOverrides(from body: JSONResponseBody) -> (
-        limit: [Constant.Limit.Key: Int],
-        length: [Constant.Length.Key: Int]
-    ) {
-        let limitBody = normalizeToJSONResponseBody(body[Constant.Key.limit.rawValue])
-        let lengthBody = normalizeToJSONResponseBody(body[Constant.Key.length.rawValue])
-        let limitOverrides = parseLimitOverrides(from: limitBody)
-        let lengthOverrides = parseLengthOverrides(from: lengthBody)
-        return (limitOverrides, lengthOverrides)
-    }
-
-    private static func encodeLimitOverrides(_ overrides: [Constant.Limit.Key: Int]) -> [String: Int] {
-        return overrides.reduce(into: [:]) { partialResult, entry in
-            partialResult[entry.key.rawValue] = entry.value
-        }
-    }
-
-    private static func encodeLengthOverrides(_ overrides: [Constant.Length.Key: Int]) -> [String: Int] {
-        return overrides.reduce(into: [:]) { partialResult, entry in
-            partialResult[entry.key.rawValue] = entry.value
-        }
-    }
-
-    private static func decodeLimitOverrides(from decoder: NSCoder) -> [Constant.Limit.Key: Int] {
-        guard decoder.containsValue(forKey: Constant.Key.limit.rawValue) else { return [:] }
-        let raw = decoder.decodeObject(forKey: Constant.Key.limit.rawValue)
-        return mapLimitOverridesDictionary(raw)
-    }
-
-    private static func decodeLengthOverrides(from decoder: NSCoder) -> [Constant.Length.Key: Int] {
-        guard decoder.containsValue(forKey: Constant.Key.length.rawValue) else { return [:] }
-        let raw = decoder.decodeObject(forKey: Constant.Key.length.rawValue)
-        return mapLengthOverridesDictionary(raw)
-    }
-
-    private static func mapLimitOverridesDictionary(_ raw: Any?) -> [Constant.Limit.Key: Int] {
-        guard let dictionary = normalizeToJSONResponseBody(raw) else { return [:] }
-        return dictionary.reduce(into: [:]) { result, entry in
-            guard let key = Constant.Limit.Key(rawValue: entry.key), let value = convertToInt(entry.value) else { return }
-            result[key] = value
-        }
-    }
-
-    private static func mapLengthOverridesDictionary(_ raw: Any?) -> [Constant.Length.Key: Int] {
-        guard let dictionary = normalizeToJSONResponseBody(raw) else { return [:] }
-        return dictionary.reduce(into: [:]) { result, entry in
-            guard let key = Constant.Length.Key(rawValue: entry.key), let value = convertToInt(entry.value) else { return }
-            result[key] = value
-        }
-    }
-
-    private static func convertToInt(_ value: Any?) -> Int? {
-        guard let value else { return nil }
-        if let intValue = value as? Int {
-            return intValue
-        }
-        if let number = value as? NSNumber {
-            return number.intValue
-        }
-        if let string = value as? String {
-            return Int(string)
-        }
-        return nil
-    }
-
-    private static func normalizeToJSONResponseBody(_ possible: Any??) -> JSONResponseBody? {
-        return normalizeToJSONResponseBody(possible ?? nil)
-    }
-
-    private static func normalizeToJSONResponseBody(_ possible: Any?) -> JSONResponseBody? {
-        guard let value = possible else { return nil }
-        if let json = value as? JSONResponseBody {
-            return json
-        }
-        if let dict = value as? [String: Any?] {
-            return dict
-        }
-        if let dict = value as? [String: Any] {
-            var converted: JSONResponseBody = [:]
-            for (key, element) in dict {
-                converted[key] = element
-            }
-            return converted
-        }
-        if let dict = value as? NSDictionary {
-            var converted: JSONResponseBody = [:]
-            for (key, element) in dict {
-                guard let keyString = key as? String else { continue }
-                converted[keyString] = element
-            }
-            return converted
-        }
-        return nil
-    }
-
-    private static func parseLimitOverrides(from body: JSONResponseBody?) -> [Constant.Limit.Key: Int] {
-        guard let body else { return [:] }
-        var overrides: [Constant.Limit.Key: Int] = [:]
-        for key in Constant.Limit.Key.allCases {
-            if let value = body[key.rawValue].decodeAsInt() {
-                overrides[key] = value
-            }
-        }
-        return overrides
-    }
-
-    private static func parseLengthOverrides(from body: JSONResponseBody?) -> [Constant.Length.Key: Int] {
-        guard let body else { return [:] }
-        var overrides: [Constant.Length.Key: Int] = [:]
-        for (key, path) in lengthKeyPaths {
-            guard let value = intValue(in: body, path: path) else { continue }
-            overrides[key] = value
-        }
-        return overrides
-    }
-
-    private static func intValue(in dictionary: JSONResponseBody, path: [String]) -> Int? {
-        guard path.isEmpty == false else { return nil }
-        var current = dictionary
-        for (index, component) in path.enumerated() {
-            let isLast = index == path.count - 1
-            if isLast {
-                return current[component].decodeAsInt()
-            }
-            guard let nested = normalizeToJSONResponseBody(current[component]) else {
-                return nil
-            }
-            current = nested
-        }
-        return nil
+    static func constantOverrides(from body: JSONResponseBody) -> ConstantOverrides {
+        return ConstantOverrides.fromGlobalTypes(body: body)
     }
 
     private func fallbackType<Element>(

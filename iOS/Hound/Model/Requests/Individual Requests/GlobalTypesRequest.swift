@@ -53,10 +53,7 @@ enum GlobalTypesRequest {
                                 }
                                 else {
                                     HoundLogger.apiResponseDecoding.warning("GlobalTypesRequest.get: Unable to parse response body. Preserving existing GlobalTypes and updating constant overrides")
-                                    GlobalTypes.applyConstantOverrides(
-                                        limitOverrides: overrides.limit,
-                                        lengthOverrides: overrides.length
-                                    )
+                                    GlobalTypes.applyConstantOverrides(overrides)
                                 }
 
                                 if GlobalTypes.shared != nil {
