@@ -321,34 +321,34 @@ INSERT INTO `mappingLogActionTypeReminderActionType` VALUES
 UNLOCK TABLES;
 
 --
--- Table structure for table `logAttributeOption`
+-- Table structure for table `logAttributeOptionType`
 --
 
-DROP TABLE IF EXISTS `logAttributeOption`;
+DROP TABLE IF EXISTS `logAttributeOptionType`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `logAttributeOption` (
-  `logAttributeOptionId` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+CREATE TABLE `logAttributeOptionType` (
+  `logAttributeOptionTypeId` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `logAttributeTypeId` bigint(20) unsigned NOT NULL,
   `internalValue` varchar(64) NOT NULL,
   `readableValue` varchar(100) NOT NULL,
   `sortOrder` smallint(5) unsigned NOT NULL,
-  PRIMARY KEY (`logAttributeOptionId`),
+  PRIMARY KEY (`logAttributeOptionTypeId`),
   UNIQUE KEY `lao_UN_type_internal` (`logAttributeTypeId`,`internalValue`),
   UNIQUE KEY `lao_UN_type_sortOrder` (`logAttributeTypeId`,`sortOrder`),
-  UNIQUE KEY `lao_UN_id_type` (`logAttributeOptionId`,`logAttributeTypeId`),
+  UNIQUE KEY `laot_UN_id_type` (`logAttributeOptionTypeId`,`logAttributeTypeId`),
   KEY `lao_IX_logAttributeTypeId` (`logAttributeTypeId`),
   CONSTRAINT `lao_FK_logAttributeTypeId_logAttributeType` FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`) ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=87 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Dumping data for table `logAttributeOption`
+-- Dumping data for table `logAttributeOptionType`
 --
 
-LOCK TABLES `logAttributeOption` WRITE;
-/*!40000 ALTER TABLE `logAttributeOption` DISABLE KEYS */;
-INSERT INTO `logAttributeOption` VALUES
+LOCK TABLES `logAttributeOptionType` WRITE;
+/*!40000 ALTER TABLE `logAttributeOptionType` DISABLE KEYS */;
+INSERT INTO `logAttributeOptionType` VALUES
 (1,1,'watery','Watery',10),
 (2,1,'loose','Loose',20),
 (3,1,'normal','Normal',30),
@@ -435,7 +435,7 @@ INSERT INTO `logAttributeOption` VALUES
 (84,7,'someProgress','Some progress',30),
 (85,7,'struggled','Struggled',40),
 (86,7,'refused','Didn\'t Eat',50);
-/*!40000 ALTER TABLE `logAttributeOption` ENABLE KEYS */;
+/*!40000 ALTER TABLE `logAttributeOptionType` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -524,4 +524,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-18 11:51:36
+-- Dump completed on 2025-09-26 16:46:02
