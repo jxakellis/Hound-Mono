@@ -371,7 +371,7 @@ class MainTabBarController: HoundTabBarController,
             ]
             navController.navigationBar.isHidden = true
             navController.tabBarItem = UITabBarItem(
-                title: "Dogs",
+                title: "Pets",
                 image: UIImage(named: "tabBarBlackPaw"),
                 tag: MainTabBarControllerIndexes.reminders.rawValue
             )

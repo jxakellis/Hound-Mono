@@ -165,7 +165,7 @@ class LogsFilterVC: HoundScrollViewController,
     
     private let dogsSectionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 290, compressionResistancePriority: 290)
-        label.text = "Dogs"
+        label.text = "Pets"
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         return label
     }()

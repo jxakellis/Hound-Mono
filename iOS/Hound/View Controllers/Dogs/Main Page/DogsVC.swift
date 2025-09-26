@@ -267,7 +267,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     
     private lazy var createNewDogLabel: HoundLabel = {
         let label = HoundLabel()
-        label.text = "Create Dog"
+        label.text = "Create Pet"
         label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
         label.textColor = UIColor.systemBackground
         label.isUserInteractionEnabled = true

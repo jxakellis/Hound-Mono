@@ -1159,10 +1159,10 @@ final class LogsAddLogManagerView: HoundView,
             parentDogLabel.isEnabled = dogManager.dogs.count != 1
         }
 
-        parentDogHeaderLabel.text = logToUpdate != nil ? "Dog taken care of"
+        parentDogHeaderLabel.text = logToUpdate != nil ? "Pet taken care of"
         : dogManager.dogs.count <= 1
-        ? "Which dog did you take care of?"
-        : "Which dog(s) did you take care of?"
+        ? "Which pet did you take care of?"
+        : "Which pet(s) did you take care of?"
 
         familyMemberLabel.text = FamilyInformation.findFamilyMember(userId: logToUpdate?.logCreatedBy)?.displayFullName
         familyMemberDescriptionLabel.text = {
