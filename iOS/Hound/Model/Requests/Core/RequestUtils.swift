@@ -408,22 +408,11 @@ enum RequestUtils {
         }
         
         let normalizedMessage = normalizedServerErrorField(responseError.message)
-        let normalizedName = normalizedServerErrorField(responseError.name)
         // ignore this field as it isnt user readable
         //        let normalizedSource = normalizedServerErrorField(responseError.sourceFunctions)
         let normalizedCode = normalizedServerErrorField(responseError.code) ?? "ER_DYNAMIC_UNKNOWN"
         
-        let description: String = {
-            var sections: [String] = []
-            let baseMessage = normalizedMessage ?? "Hound ran into a server error"
-            sections.append(baseMessage)
-            
-            if let normalizedName {
-                sections.append("Name: \(normalizedName)")
-            }
-            
-            return sections.joined(separator: "\n")
-        }()
+        let description: String = normalizedMessage ?? "Hound ran into a server error"
         
         let dynamicErrorCode = DynamicServerErrorCode(code: normalizedCode)
         return HoundServerError(
@@ -439,9 +428,9 @@ enum RequestUtils {
         let method = request.httpMethod ?? Constant.Visual.Text.unknownText
         let msg: String = {
             if case let .failure(_, err)? = envelope {
-                return " Message: \(err.message) Code: \(err.code) Type: \(err.name)"
+                return " Message: \(err.message) Code: \(err.code)"
             }
-            return " Message: \(Constant.Visual.Text.unknownText) Code: \(Constant.Visual.Text.unknownText) Type: \(Constant.Visual.Text.unknownText)"
+            return " Message: \(Constant.Visual.Text.unknownText) Code: \(Constant.Visual.Text.unknownText)"
         }()
         HoundLogger.apiResponse.warning("Failure \(method) Response for \(urlStr)\n\(msg)")
     }
