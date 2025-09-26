@@ -48,11 +48,8 @@ class MainTabBarController: HoundTabBarController,
     func setDogManager(sender: Sender, dogManager: DogManager) {
         self.dogManager = dogManager
         LocalConfiguration.globalDogManager = dogManager
+        ReminderTimingManager.shared.initializeReminderTimers(dogManager: dogManager)
         
-        // If not coming from ServerSyncVC, initialize timers
-        if (sender.lastLocation is ServerSyncVC) == false {
-            ReminderTimingManager.shared.initializeReminderTimers(dogManager: dogManager)
-        }
         // Propagate to DogsVC if sender isn't DogsVC
         if (sender.lastLocation is DogsVC) == false {
             dogsViewController.setDogManager(
