@@ -15,7 +15,7 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 
  
 ## INTERNAL FEATURES
-
+- logAttributeOptionType rename
 
 # TEST
 
@@ -40,7 +40,6 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
     - Brief description of me and how hound came to be
     - Picture or two
     
-- logAttributeOptionType rename
 - edit page header restyle
 - user name validation during server sync flow
 - reminder alarm not appearing bug

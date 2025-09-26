@@ -35,6 +35,11 @@ DUMP_ARGS=(
   --triggers
 )
 
+readonly SANITIZE_AUTO_INCREMENT_PATTERN='s/ AUTO_INCREMENT=[[:digit:]]+//'
+
 echo "Dumping schema for database '$DB_DEV_DATABASE' to: $OUTPUT_FILE"
-mysqldump "${DUMP_ARGS[@]}" "$DB_DEV_DATABASE" > "$OUTPUT_FILE"
+# Strip AUTO_INCREMENT values so schema dumps are environment agnostic.
+mysqldump "${DUMP_ARGS[@]}" "$DB_DEV_DATABASE" \
+  | sed -E "$SANITIZE_AUTO_INCREMENT_PATTERN" \
+  > "$OUTPUT_FILE"
 echo "Schema dumped to $OUTPUT_FILE"
