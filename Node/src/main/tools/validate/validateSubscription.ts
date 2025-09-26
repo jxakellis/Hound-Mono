@@ -26,9 +26,8 @@ async function validateSubscription(req: express.Request, res: express.Response,
       throw new HoundError('numberOfFamilyMembers missing', validateSubscription, ERROR_CODES.VALUE.MISSING);
     }
 
-    // a subscription doesn't matter for GET, PATCH, or DELETE requests. We can allow retrieving/deleting of information even if expired
-    // We only deny POST or PUT requests if a expired subscription, stopping new information from being added
-    if (req.method === 'GET' || req.method === 'PATCH' || req.method === 'DELETE') {
+    // Only block creating new data if subscription expired
+    if (req.method !== 'POST') {
       return next();
     }
 

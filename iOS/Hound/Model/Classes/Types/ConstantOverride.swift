@@ -14,10 +14,10 @@ struct ConstantOverrides: Sendable {
 
     static let empty = ConstantOverrides(limit: [:], length: [:])
 
-    init(limit: [Constant.Limit.Key: Int], length: [Constant.Length.Key: Int]) {
-        self.limit = limit
-        self.length = length
-    }
+//    init(limit: [Constant.Limit.Key: Int], length: [Constant.Length.Key: Int]) {
+//        self.limit = limit
+//        self.length = length
+//    }
 
     func apply() {
         Constant.Limit.update(with: limit)
@@ -136,9 +136,9 @@ private extension ConstantOverrides {
         return nil
     }
 
-    static func normalizeToJSONResponseBody(_ possible: Any??) -> JSONResponseBody? {
-        return normalizeToJSONResponseBody(possible ?? nil)
-    }
+//    static func normalizeToJSONResponseBody(_ possible: Any??) -> JSONResponseBody? {
+//        return normalizeToJSONResponseBody(possible ?? nil)
+//    }
 
     static func normalizeToJSONResponseBody(_ possible: Any?) -> JSONResponseBody? {
         guard let value = possible else { return nil }

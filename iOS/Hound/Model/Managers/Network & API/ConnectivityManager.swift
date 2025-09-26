@@ -120,7 +120,7 @@ final class ConnectivityManager: NSObject, HoundManagerProtocol {
 
     private var connectivityStatusStorage: ConnectivityStatus = .notDetermined
 
-    @objc dynamic private(set) var connectivityStatus: ConnectivityStatus {
+    @objc dynamic var connectivityStatus: ConnectivityStatus {
         connectivityStatusQueue.sync { connectivityStatusStorage }
     }
 
