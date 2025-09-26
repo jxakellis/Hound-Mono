@@ -33,6 +33,7 @@ PREWARM DATE PICKERS
 SETTING SUBSCRIPTION LOAD FIXES
 HOUND LOGGER REVAMP
 NEW FILE STORAGE
+DYNAMIC ERROR MESSAGES
 
 
 
@@ -44,9 +45,6 @@ NEW FILE STORAGE
     
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll
-    
-- DYNAMIC ERROR MESSAGES
-    - if an error cannot be matched to one defined in Constant.Error / ErrorConstant, then create a custom one. This should pull all available info from the error returned by the server.
 
 ---------------
 
