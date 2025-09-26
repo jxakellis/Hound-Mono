@@ -37,6 +37,10 @@ struct ConstantOverrides: Sendable {
     func apply() {
         Constant.Limit.update(with: limit)
         Constant.Length.update(with: length)
+
+        HoundLogger.Storage.Global.types.debug(
+            "ConstantOverrides.apply: Applying limit overrides: \(limit.count); length overrides: \(length.count)"
+        )
     }
 
     func encode(with coder: NSCoder) {
@@ -108,7 +112,7 @@ private extension ConstantOverrides {
             return existing
         }
 
-        guard let normalized = normalizeToJSONResponseBody(body[fieldKey]) else {
+        guard let normalized = normalizeToJSONResponseBody(body[fieldKey] ?? nil) else {
             HoundLogger.apiResponseDecoding.warning(
                 "\(context): Received malformed \(keyLabel) overrides payload. Preserving existing overrides (\(existing.count))"
             )
