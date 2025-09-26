@@ -104,7 +104,7 @@ CREATE TABLE `dogContactType` (
   PRIMARY KEY (`contactTypeId`),
   UNIQUE KEY `dct_UN_internalValue` (`internalValue`),
   UNIQUE KEY `dct_UN_sortOrder` (`sortOrder`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -141,7 +141,7 @@ CREATE TABLE `dogContacts` (
   KEY `dc_IX_dogUUID_contactLastModified_contactCreated` (`dogUUID`,`contactLastModified`,`contactCreated`),
   CONSTRAINT `dc_FK_contactTypeId_dogContactType` FOREIGN KEY (`contactTypeId`) REFERENCES `dogContactType` (`contactTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dc_FK_dogUUID_dogs` FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -178,7 +178,7 @@ CREATE TABLE `dogLogAttributeValue` (
   `logUUID` char(36) NOT NULL,
   `logAttributeTypeId` bigint(20) unsigned NOT NULL,
   `valueType` enum('option','text','number','boolean','datetime') NOT NULL,
-  `logAttributeOptionId` bigint(20) unsigned DEFAULT NULL,
+  `logAttributeOptionTypeId` bigint(20) unsigned DEFAULT NULL,
   `valueText` varchar(500) DEFAULT NULL,
   `valueNumber` double DEFAULT NULL,
   `valueBoolean` tinyint(1) DEFAULT NULL,
@@ -186,11 +186,11 @@ CREATE TABLE `dogLogAttributeValue` (
   PRIMARY KEY (`attributeValueId`),
   KEY `dlav_IX_logUUID` (`logUUID`),
   KEY `dlav_IX_logAttributeTypeId` (`logAttributeTypeId`),
-  KEY `dlav_IX_logAttributeOptionId_logAttributeTypeId` (`logAttributeOptionId`,`logAttributeTypeId`),
-  CONSTRAINT `dlav_FK_logAttrOptionId_logAttrTypeId_logAttrOption` FOREIGN KEY (`logAttributeOptionId`, `logAttributeTypeId`) REFERENCES `logAttributeOption` (`logAttributeOptionId`, `logAttributeTypeId`) ON UPDATE CASCADE,
+  KEY `dlav_IX_logAttributeOptionTypeId_logAttributeTypeId` (`logAttributeOptionTypeId`,`logAttributeTypeId`),
+  CONSTRAINT `dlav_FK_logAttrOptionTypeId_logAttrTypeId_logAttrOptionType` FOREIGN KEY (`logAttributeOptionTypeId`, `logAttributeTypeId`) REFERENCES `logAttributeOptionType` (`logAttributeOptionTypeId`, `logAttributeTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dlav_FK_logAttributeTypeId_logAttributeType` FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dlav_FK_logUUID_dogLogs` FOREIGN KEY (`logUUID`) REFERENCES `dogLogs` (`logUUID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=4588 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -201,13 +201,12 @@ CREATE TABLE `dogLogAttributeValue` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`admin`@`%`*/ /*!50003 TRIGGER `BEFORE_INSERT_dlav_VALIDATE`
-BEFORE INSERT ON `dogLogAttributeValue`
+/*!50003 CREATE*/ /*!50017 DEFINER=`admin`@`%`*/ /*!50003 TRIGGER BEFORE_INSERT_dlav_VALIDATE
+BEFORE INSERT ON dogLogAttributeValue
 FOR EACH ROW
 BEGIN
   DECLARE attrVT VARCHAR(16);
 
-  -- Attribute type must exist and match
   SELECT valueType INTO attrVT
   FROM logAttributeType
   WHERE logAttributeTypeId = NEW.logAttributeTypeId;
@@ -219,47 +218,45 @@ BEGIN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Value type does not match attribute type';
   END IF;
 
-  -- Exactly one correctly-typed value
   IF NEW.valueType = 'option' THEN
-    IF NEW.logAttributeOptionId IS NULL
+    IF NEW.logAttributeOptionTypeId IS NULL
        OR NEW.valueText IS NOT NULL OR NEW.valueNumber IS NOT NULL
        OR NEW.valueBoolean IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
-      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For option, only logAttributeOptionId must be set';
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For option, only logAttributeOptionTypeId must be set';
     END IF;
     IF NOT EXISTS (
-      SELECT 1 FROM logAttributeOption
-      WHERE logAttributeOptionId = NEW.logAttributeOptionId
+      SELECT 1 FROM logAttributeOptionType
+      WHERE logAttributeOptionTypeId = NEW.logAttributeOptionTypeId
         AND logAttributeTypeId = NEW.logAttributeTypeId
     ) THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Option does not belong to the attribute type';
     END IF;
   ELSEIF NEW.valueType = 'text' THEN
     IF NEW.valueText IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueNumber IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueNumber IS NOT NULL
        OR NEW.valueBoolean IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For text, only valueText must be set';
     END IF;
   ELSEIF NEW.valueType = 'number' THEN
     IF NEW.valueNumber IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueText IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueText IS NOT NULL
        OR NEW.valueBoolean IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For number, only valueNumber must be set';
     END IF;
   ELSEIF NEW.valueType = 'boolean' THEN
     IF NEW.valueBoolean IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueText IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueText IS NOT NULL
        OR NEW.valueNumber IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For boolean, only valueBoolean must be set';
     END IF;
   ELSEIF NEW.valueType = 'datetime' THEN
     IF NEW.valueDateTime IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueText IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueText IS NOT NULL
        OR NEW.valueNumber IS NOT NULL OR NEW.valueBoolean IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For datetime, only valueDateTime must be set';
     END IF;
   END IF;
 
-  -- Attribute must be allowed for the log's action type
   IF NOT EXISTS (
     SELECT 1
       FROM dogLogs dl
@@ -285,8 +282,8 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`admin`@`%`*/ /*!50003 TRIGGER `BEFORE_UPDATE_dlav_VALIDATE`
-BEFORE UPDATE ON `dogLogAttributeValue`
+/*!50003 CREATE*/ /*!50017 DEFINER=`admin`@`%`*/ /*!50003 TRIGGER BEFORE_UPDATE_dlav_VALIDATE
+BEFORE UPDATE ON dogLogAttributeValue
 FOR EACH ROW
 BEGIN
   DECLARE attrVT VARCHAR(16);
@@ -303,39 +300,39 @@ BEGIN
   END IF;
 
   IF NEW.valueType = 'option' THEN
-    IF NEW.logAttributeOptionId IS NULL
+    IF NEW.logAttributeOptionTypeId IS NULL
        OR NEW.valueText IS NOT NULL OR NEW.valueNumber IS NOT NULL
        OR NEW.valueBoolean IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
-      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For option, only logAttributeOptionId must be set';
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For option, only logAttributeOptionTypeId must be set';
     END IF;
     IF NOT EXISTS (
-      SELECT 1 FROM logAttributeOption
-      WHERE logAttributeOptionId = NEW.logAttributeOptionId
+      SELECT 1 FROM logAttributeOptionType
+      WHERE logAttributeOptionTypeId = NEW.logAttributeOptionTypeId
         AND logAttributeTypeId = NEW.logAttributeTypeId
     ) THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Option does not belong to the attribute type';
     END IF;
   ELSEIF NEW.valueType = 'text' THEN
     IF NEW.valueText IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueNumber IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueNumber IS NOT NULL
        OR NEW.valueBoolean IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For text, only valueText must be set';
     END IF;
   ELSEIF NEW.valueType = 'number' THEN
     IF NEW.valueNumber IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueText IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueText IS NOT NULL
        OR NEW.valueBoolean IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For number, only valueNumber must be set';
     END IF;
   ELSEIF NEW.valueType = 'boolean' THEN
     IF NEW.valueBoolean IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueText IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueText IS NOT NULL
        OR NEW.valueNumber IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For boolean, only valueBoolean must be set';
     END IF;
   ELSEIF NEW.valueType = 'datetime' THEN
     IF NEW.valueDateTime IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueText IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueText IS NOT NULL
        OR NEW.valueNumber IS NOT NULL OR NEW.valueBoolean IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For datetime, only valueDateTime must be set';
     END IF;
@@ -374,7 +371,7 @@ CREATE TABLE `dogLogLike` (
   UNIQUE KEY `dll_UN_logUUID_userId` (`logUUID`,`userId`),
   KEY `dll_IX_userId` (`userId`),
   CONSTRAINT `dll_FK_logUUID_dogLogs` FOREIGN KEY (`logUUID`) REFERENCES `dogLogs` (`logUUID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=7293 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -414,7 +411,7 @@ CREATE TABLE `dogLogs` (
   CONSTRAINT `dl_CHECK_logIsDeleted` CHECK (`logIsDeleted` in (0,1)),
   CONSTRAINT `dl_CHECK_logNumberOfLogUnits` CHECK (`logNumberOfLogUnits` is null or `logNumberOfLogUnits` >= 0),
   CONSTRAINT `dl_CHECK_logEndDate` CHECK (`logEndDate` is null or `logStartDate` is null or `logEndDate` >= `logStartDate`)
-) ENGINE=InnoDB AUTO_INCREMENT=16558 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -455,7 +452,7 @@ CREATE TABLE `dogReminderRecipient` (
   KEY `drr_IX_userId` (`userId`),
   CONSTRAINT `drr_FK_reminderUUID_dogReminders` FOREIGN KEY (`reminderUUID`) REFERENCES `dogReminders` (`reminderUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `drr_FK_userId_familyMembers` FOREIGN KEY (`userId`) REFERENCES `familyMembers` (`userId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=463 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -510,7 +507,7 @@ CREATE TABLE `dogReminders` (
   CONSTRAINT `dr_FK_reminderActionTypeId_reminderActionType` FOREIGN KEY (`reminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dr_CHECK_weeklyZoned` CHECK (`weeklyZonedHour` >= 0 and `weeklyZonedHour` <= 23 and `weeklyZonedMinute` >= 0 and `weeklyZonedMinute` <= 59 and (`weeklyZonedSunday` = 1 or `weeklyZonedMonday` = 1 or `weeklyZonedTuesday` = 1 or `weeklyZonedWednesday` = 1 or `weeklyZonedThursday` = 1 or `weeklyZonedFriday` = 1 or `weeklyZonedSaturday` = 1)),
   CONSTRAINT `dr_CHECK_monthlyZoned` CHECK (`monthlyZonedHour` between 0 and 23 and `monthlyZonedMinute` between 0 and 59 and `monthlyZonedDay` between 1 and 31)
-) ENGINE=InnoDB AUTO_INCREMENT=479 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -549,7 +546,7 @@ CREATE TABLE `dogTriggerActivation` (
   PRIMARY KEY (`activationId`),
   UNIQUE KEY `dta_UN_triggerUUID_activationDate` (`triggerUUID`,`activationDate`),
   CONSTRAINT `dta_FK_triggerUUID_dogTriggers` FOREIGN KEY (`triggerUUID`) REFERENCES `dogTriggers` (`triggerUUID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=73 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -569,7 +566,7 @@ CREATE TABLE `dogTriggerLogReaction` (
   KEY `dtlr_IX_logActionTypeId` (`logActionTypeId`),
   CONSTRAINT `dtlr_FK_logActionTypeId_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dtlr_FK_triggerUUID_dogTriggers` FOREIGN KEY (`triggerUUID`) REFERENCES `dogTriggers` (`triggerUUID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=75 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -589,7 +586,7 @@ CREATE TABLE `dogTriggerReminderResult` (
   KEY `dtrr_IX_reminderActionTypeId` (`reminderActionTypeId`),
   CONSTRAINT `dtrr_FK_reminderActionTypeId_reminderActionType` FOREIGN KEY (`reminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dtrr_FK_triggerUUID_dogTriggers` FOREIGN KEY (`triggerUUID`) REFERENCES `dogTriggers` (`triggerUUID`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=73 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -625,7 +622,7 @@ CREATE TABLE `dogTriggers` (
   CONSTRAINT `dt_FK_dogUUID_dogs` FOREIGN KEY (`dogUUID`) REFERENCES `dogs` (`dogUUID`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `dt_CHECK_triggerTimeDelay` CHECK (`triggerTimeDelay` > 0),
   CONSTRAINT `dt_CHECK_triggerFixedTime` CHECK (`triggerFixedTimeHour` >= 0 and `triggerFixedTimeHour` <= 23 and `triggerFixedTimeMinute` >= 0 and `triggerFixedTimeMinute` <= 59 and `triggerFixedTimeTypeAmount` >= 0)
-) ENGINE=InnoDB AUTO_INCREMENT=73 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -680,7 +677,7 @@ CREATE TABLE `dogs` (
   KEY `d_IX_familyId_dogLastModified_dogCreated` (`familyId`,`dogLastModified`,`dogCreated`),
   KEY `d_IX_familyId_dogIsDeleted_dogUUID` (`familyId`,`dogIsDeleted`,`dogUUID`),
   CONSTRAINT `d_FK_familyId_families` FOREIGN KEY (`familyId`) REFERENCES `families` (`familyId`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=137 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -761,29 +758,29 @@ CREATE TABLE `logActionType` (
   PRIMARY KEY (`logActionTypeId`),
   UNIQUE KEY `lat_UN_sortOrder` (`sortOrder`),
   UNIQUE KEY `lat_UN_internalValue` (`internalValue`)
-) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `logAttributeOption`
+-- Table structure for table `logAttributeOptionType`
 --
 
-DROP TABLE IF EXISTS `logAttributeOption`;
+DROP TABLE IF EXISTS `logAttributeOptionType`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `logAttributeOption` (
-  `logAttributeOptionId` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+CREATE TABLE `logAttributeOptionType` (
+  `logAttributeOptionTypeId` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `logAttributeTypeId` bigint(20) unsigned NOT NULL,
   `internalValue` varchar(64) NOT NULL,
   `readableValue` varchar(100) NOT NULL,
   `sortOrder` smallint(5) unsigned NOT NULL,
-  PRIMARY KEY (`logAttributeOptionId`),
+  PRIMARY KEY (`logAttributeOptionTypeId`),
   UNIQUE KEY `lao_UN_type_internal` (`logAttributeTypeId`,`internalValue`),
   UNIQUE KEY `lao_UN_type_sortOrder` (`logAttributeTypeId`,`sortOrder`),
-  UNIQUE KEY `lao_UN_id_type` (`logAttributeOptionId`,`logAttributeTypeId`),
+  UNIQUE KEY `laot_UN_id_type` (`logAttributeOptionTypeId`,`logAttributeTypeId`),
   KEY `lao_IX_logAttributeTypeId` (`logAttributeTypeId`),
   CONSTRAINT `lao_FK_logAttributeTypeId_logAttributeType` FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=87 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -802,7 +799,7 @@ CREATE TABLE `logAttributeType` (
   PRIMARY KEY (`logAttributeTypeId`),
   UNIQUE KEY `lat_UN_internalValue` (`internalValue`),
   UNIQUE KEY `lat_UN_sortOrder` (`sortOrder`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -830,7 +827,7 @@ CREATE TABLE `logUnitType` (
   UNIQUE KEY `lut_UN_sortOrder` (`sortOrder`),
   CONSTRAINT `lut_CHECK_isMeasurementSystem` CHECK (`isImperial` + `isMetric` >= 1),
   CONSTRAINT `lut_CHECK_isUnitDimension` CHECK (`isUnitMass` + `isUnitVolume` + `isUnitLength` + `isUnitTemperature` <= 1)
-) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -849,7 +846,7 @@ CREATE TABLE `mappingLogActionTypeLogAttributeType` (
   KEY `mlatlat_IX_logAttributeTypeId` (`logAttributeTypeId`),
   CONSTRAINT `mlatlat_FK_logActionTypeId_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `mlatlat_FK_logAttributeTypeId_logAttributeType` FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -868,7 +865,7 @@ CREATE TABLE `mappingLogActionTypeLogUnitType` (
   KEY `mlatlut_IX_logUnitTypeId` (`logUnitTypeId`),
   CONSTRAINT `mlatlut_FK_logActionTypeId_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `mlatlut_FK_logUnitTypeId_logUnitType` FOREIGN KEY (`logUnitTypeId`) REFERENCES `logUnitType` (`logUnitTypeId`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=44 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -887,7 +884,7 @@ CREATE TABLE `mappingLogActionTypeReminderActionType` (
   KEY `mlatrat_IX_reminderActionTypeId` (`reminderActionTypeId`),
   CONSTRAINT `mlatrat_FK_logActionTypeId_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `mlatrat_FK_reminderActionTypeId_reminderActionType` FOREIGN KEY (`reminderActionTypeId`) REFERENCES `reminderActionType` (`reminderActionTypeId`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -937,7 +934,7 @@ CREATE TABLE `previousRequests` (
   KEY `pr_IX_requestFamilyId` (`requestFamilyId`),
   KEY `pr_IX_requestMethod` (`requestMethod`),
   KEY `pr_IX_responseStatus` (`responseStatus`)
-) ENGINE=InnoDB AUTO_INCREMENT=1375415 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -956,7 +953,7 @@ CREATE TABLE `previousServerErrors` (
   `errorStack` varchar(2500) DEFAULT NULL,
   `errorDebugInfo` varchar(2500) DEFAULT NULL,
   PRIMARY KEY (`errorId`)
-) ENGINE=InnoDB AUTO_INCREMENT=2156 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1000,7 +997,7 @@ CREATE TABLE `reminderActionType` (
   PRIMARY KEY (`reminderActionTypeId`),
   UNIQUE KEY `rat_UN_sortOrder` (`sortOrder`),
   UNIQUE KEY `rat_UN_internalValue` (`internalValue`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1021,7 +1018,7 @@ CREATE TABLE `surveyFeedback` (
   `surveyFeedbackDeviceMetricAppVersion` varchar(10) NOT NULL,
   `surveyFeedbackDeviceMetricLocale` varchar(100) NOT NULL,
   PRIMARY KEY (`surveyFeedbackId`)
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1259,4 +1256,4 @@ CREATE TABLE `users` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-26  0:25:19
+-- Dump completed on 2025-09-26 16:46:28
