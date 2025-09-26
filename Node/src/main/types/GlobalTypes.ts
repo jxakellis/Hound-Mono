@@ -1,6 +1,5 @@
 import type { LimitConstant, LengthConstant } from '../config/constants.js';
 import type { LogActionTypeRow } from './rows/LogActionTypeRow.js';
-import type { LogAttributeOptionRow, LogAttributeOptionTypeRow } from './rows/LogAttributeOptionTypeRow.js';
 import type { LogAttributeTypeRow } from './rows/LogAttributeTypeRow.js';
 import type { LogUnitTypeRow } from './rows/LogUnitTypeRow.js';
 import type { MappingLogActionTypeLogAttributeTypeRow } from './rows/MappingLogActionTypeLogAttributeTypeRow.js';
@@ -8,6 +7,7 @@ import type { MappingLogActionTypeLogUnitTypeRow } from './rows/MappingLogAction
 import type { MappingLogActionTypeReminderActionTypeRow } from './rows/MappingLogActionTypeReminderActionTypeRow.js';
 import type { ReminderActionTypeRow } from './rows/ReminderActionTypeRow.js';
 import type { DogContactTypeRow } from './rows/DogContactTypeRow.js';
+import type { LogAttributeOptionTypeRow } from './rows/LogAttributeOptionTypeRow.js';
 
 type GlobalTypes = {
     logActionType: LogActionTypeRow[]
@@ -18,7 +18,7 @@ type GlobalTypes = {
     logAttributeType: LogAttributeTypeRow[]
     logAttributeOptionType: LogAttributeOptionTypeRow[]
     // TODO FUTURE DEPRECAITE logAttributeOption
-    logAttributeOption: LogAttributeOptionRow[]
+    logAttributeOption: LogAttributeOptionTypeRow[]
     mappingLogActionTypeLogAttributeType: MappingLogActionTypeLogAttributeTypeRow[]
     dogContactType: DogContactTypeRow[]
     limit: LimitConstant

@@ -7,7 +7,7 @@ const logAttributeOptionTypeColumns = `
   laot.sortOrder
 `;
 
-// TODO FUTURE DEPRECIATE remove logAttributeOptionId 
+// TODO FUTURE DEPRECIATE remove logAttributeOptionId
 
 type LogAttributeOptionTypeRow = {
   logAttributeOptionTypeId: number;

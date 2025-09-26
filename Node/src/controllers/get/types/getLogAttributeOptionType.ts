@@ -1,9 +1,6 @@
-import {
-  logAttributeOptionTypeColumns,
-  type LogAttributeOptionTypeRow,
-} from '../../../main/types/rows/LogAttributeOptionTypeRow.js';
 import { type Queryable, databaseQuery } from '../../../main/database/databaseQuery.js';
 import { CACHE_KEYS, getCached, setCached } from '../../../main/database/databaseCache.js';
+import { logAttributeOptionTypeColumns, type LogAttributeOptionTypeRow } from '../../../main/types/rows/LogAttributeOptionTypeRow.js';
 
 async function getAllLogAttributeOptionTypes(
   databaseConnection: Queryable,
