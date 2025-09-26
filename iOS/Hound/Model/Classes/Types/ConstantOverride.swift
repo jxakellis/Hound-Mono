@@ -112,7 +112,7 @@ private extension ConstantOverrides {
             return existing
         }
 
-        guard let normalized = normalizeToJSONResponseBody(body[fieldKey] ?? nil) else {
+        guard let normalized = normalizeToJSONResponseBody(body[fieldKey] ?? nil) else { // swiftlint:disable:this redundant_nil_coalescing
             HoundLogger.apiResponseDecoding.warning(
                 "\(context): Received malformed \(keyLabel) overrides payload. Preserving existing overrides (\(existing.count))"
             )
