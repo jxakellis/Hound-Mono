@@ -4,7 +4,12 @@ DO ALL OF THESE TASKS. ANY CODE YOUR WRITE MUST FOLLOW STANDARD HOUND CODE CONVE
 
 If you have to make changes to SQL, do this by adding new lines to the bottom of the expisting Development Modifications.sql script. Do NOT edit any of the other sql files. Do NOT edit any of the existing sql lines in Development Modifications.sql. If you have to make changes, that is done by adding new lines to the bottom of the file.
 
+---------------
+
 # 🚀 Now
+
+
+
 # DONE
 ## RELEASE FEATURES
 DOG INFO FIELDS
@@ -29,16 +34,25 @@ SETTING SUBSCRIPTION LOAD FIXES
 HOUND LOGGER REVAMP
 NEW FILE STORAGE
 
+
+
 # TEST
+
+
 
 # WIP
     
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll
+    
+- DYNAMIC ERROR MESSAGES
+    - if an error cannot be matched to one defined in Constant.Error / ErrorConstant, then create a custom one. This should pull all available info from the error returned by the server.
 
----
+---------------
 
 # 🎯 Future
+
+
 
 # GROWTH & Engagement
 - REFERRAL PROGRAM
@@ -50,21 +64,17 @@ NEW FILE STORAGE
   - Optional in-app feed to share pet moments; family chat or notes section.
   - Include moderation tools and the ability to mute or report content.
     
+    
+    
 # FEATURE SETS
+## HIGH
 - LOG ANALYTICS PAGE (like DogLog)
     - e.g. for the past 14 days for feed, you've had this many logs for each days
     - further, you could aggregate this data then bin it by hour, so over the past 14 days youve had x logs between 6-7am, x logs between 7-8am, etc.
 - LOCK SCREEN WIDGET (PupToDate)
     - similar to how i have weather and battery for my devices on LOCK screen, one with the two nearest reminders would be helpful
     - e.g. 💦 Ginger - 3h 3m
-- TRACK STEPS / GPS LOCATIONS FOR WALKS
-    - this can give you a map and total number of steps for the walk
-    - this would them be turned into a leaderboard for the top steps total for dogs / top walk of the month
-- TAGGING SYSTEM
-    - Custom tags like #training or #meds for better filtering
-    - Filter analytics and reminders by tag
-- MULTIPLE TIMES OF DAY FOR SINGLE REMINDERS
-    - e.g. a reminder could be for MWF, then a user instead of a single time of day 7:00AM they could make as many times as they want
+## MEDIUM
 - MULTIPLE FAMILIES SIMULTANOUESLY
     - you should be able to invite users (e.g. dog walker or sitter) to your family temporarily and possible limit permissions or visibility
     - need a way to manage multiple families at once
@@ -74,24 +84,38 @@ NEW FILE STORAGE
         - permissions would need to be revamped. lock a user's subscption to a single family, but still allow them to navigate to diff families
     - revamp family invitations
         - add inviting by: username, email, and invitation links
+- TRACK STEPS / GPS LOCATIONS FOR WALKS
+    - this can give you a map and total number of steps for the walk
+    - this would them be turned into a leaderboard for the top steps total for dogs / top walk of the month
+- MULTIPLE TIMES OF DAY FOR SINGLE REMINDERS
+    - e.g. a reminder could be for MWF, then a user instead of a single time of day 7:00AM they could make as many times as they want
+## LOW
+- YEAR IN REVIEW
+    - be able to see cumulative counts for different logs/things for a given year
 - COMMENTING SYSTEM
     - Allow users to comment on logs
     - Comment has: text, user, timestamp
     - You could also go indepth and allow editing of comment 
     - Allow comment delete but then show deleted comment in log
     - Show comments in a collapsible section below each log
-- YEAR IN REVIEW
-    - be able to see cumulative counts for different logs/things for a given year
+- TAGGING SYSTEM
+    - Custom tags like #training or #meds for better filtering
+    - Filter analytics and reminders by tag
 - LOCATION-BASED REMINDERS
   - Trigger reminders when arriving at or leaving locations like home, the dog park, or the vet clinic.
   - Include geofence management and battery‑friendly location updates
 
+
+
 # UI & STYLING
+## HIGH
 - VIEW PAGES
     - instead of always having to edit something to view it, we need just standard view pages (with then an option inside to change to edit mode)
+## MEDIUM
 - WIDGETS
     - show recent logs
     - show upcoming reminders
+## LOW
 - ABOUT PAGE
     - Brief description of me and how hound came to be
     - Picture or two
@@ -99,28 +123,33 @@ NEW FILE STORAGE
     - add back animations for when TVCs are selected. reminder, log, etc...
     - its tricky because it shouldnt select the whole cell (we are offset by abshori on each side) but we cant also make the table view inset b/c then when you swipe to delete, then it will look weird and not start from the edge of the screen. is there a way to isnet cells so the swipe to delete/interact starts at the edge of ths screen but the actual content inside is inset (and the deafult selection animation looks fine?).
     
+    
+
 # SYNC & DATA HANDLING
+## HIGH
 - WEBSOCKETS
     - Use web sockets to update logs in real-time across devices
+## MEDIUM
 - OFFLINE MODE MANAGER FOR EVERYTHING
     - have it also sync user config changes too so settings work
+- LIMIT and LENGTH CONSTANT SYNC W SERVER
+    - add api enpoint which pulls these values from server on launch. devault to ones from houndconstant but attempt to pull if possible
+- SIGN IN WITH APPLE SERVER NOTIFIATIONS
+    - can enable through develop apple portal and have backend receieve messages
+## LOW
+- GO THROUGH development.apple.com
+    - find other capabilities or features we can enable or used (e.g. never knew about server notifications for sign in with apple)
 - VISUAL CHANGES IMMEDIATELY FOR API CALLS
     - on almost all api calls we wait to update the UI (e.g. add/remove element) until call completes
     - ideally we should do that automatically, then, if it fails (aka != success && != no response), we revert the change
-- SIGN IN WITH APPLE SERVER NOTIFIATIONS
-    - can enable through develop apple portal and have backend receieve messages
-- GO THROUGH development.apple.com
-    - find other capabilities or features we can enable or used (e.g. never knew about server notifications for sign in with apple)
 - CODABLE
     - investigate using codable for storing/retrieving local data as well as sending/receiving files from server
-- LIMIT and LENGTH CONSTANT SYNC W SERVER
-    - add api enpoint which pulls these values from server on launch. devault to ones from houndconstant but attempt to pull if possible
-- DYNAMIC ERROR MESSAGES
-    - if an error cannot be matched to one defined in Constant.Error / ErrorConstant, then create a custom one. This should pull all available info from the error returned by the server.
 - MEDIA SYNC
     - Sync icons and photos across devices
     - family member icons, dog icons, log photos
     - Show dog photo + name and family-member icon + name in each log cell; tap to view full-size images.
+
+
 
 # Integrations & External Services
 - EMAIL SERVICE
