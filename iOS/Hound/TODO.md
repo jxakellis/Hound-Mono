@@ -33,22 +33,20 @@ PREWARM DATE PICKERS
 SETTING SUBSCRIPTION LOAD FIXES
 HOUND LOGGER REVAMP
 NEW FILE STORAGE
-DYNAMIC ERROR MESSAGES
+
 
 
 
 # TEST
 
-
+DYNAMIC ERROR MESSAGES
+LIMIT and LENGTH CONSTANT SYNC W SERVER
 
 # WIP
     
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll
     
-- LIMIT and LENGTH CONSTANT SYNC W SERVER
-    - add api enpoint which pulls these values from server on launch. devault to ones from houndconstant but attempt to pull if possible
-
 ---------------
 
 # 🎯 Future

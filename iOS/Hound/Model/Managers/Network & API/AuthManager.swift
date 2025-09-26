@@ -116,10 +116,15 @@ enum AuthManager: UserDefaultPersistable {
     }
     
     private static func resolveRefresh(result: AuthResult, completion: @escaping (AuthResult) -> Void) {
-        let waiters = refreshWaiters
-        refreshWaiters.removeAll()
-        refreshInProgress = false
-        waiters.forEach { $0(result) }
+        let waiters: [RefreshWaiter] = refreshStateQueue.sync(flags: .barrier) {
+            let capturedWaiters = refreshWaiters
+            refreshWaiters.removeAll()
+            refreshInProgress = false
+            return capturedWaiters
+        }
+        waiters.forEach { waiter in
+            waiter(result)
+        }
         completion(result)
     }
     
@@ -380,8 +385,21 @@ enum AuthManager: UserDefaultPersistable {
         }
     }
     
+    private typealias RefreshWaiter = (AuthResult) -> Void
+    private static let refreshStateQueue = DispatchQueue(label: "com.hound.auth-manager.refresh-state", attributes: .concurrent)
     private static var refreshInProgress = false
-    private static var refreshWaiters: [(AuthResult) -> Void] = []
+    private static var refreshWaiters: [RefreshWaiter] = []
+
+    private static func registerRefreshWaiterIfNeeded(_ completion: @escaping RefreshWaiter) -> Bool {
+        return refreshStateQueue.sync(flags: .barrier) {
+            if refreshInProgress {
+                refreshWaiters.append(completion)
+                return true
+            }
+            refreshInProgress = true
+            return false
+        }
+    }
     
     /// Ensures that the current access token exists and is not expired. This
     /// check subtracts a small buffer from the server-provided expiration to
@@ -393,11 +411,9 @@ enum AuthManager: UserDefaultPersistable {
             completion(.success)
             return
         }
-        if refreshInProgress {
-            refreshWaiters.append(completion)
+        if registerRefreshWaiterIfNeeded(completion) {
             return
         }
-        refreshInProgress = true
         refreshTokens { refreshResult in
             switch refreshResult {
             case .success:
