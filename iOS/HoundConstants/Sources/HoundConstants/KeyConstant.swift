@@ -23,7 +23,6 @@ extension Constant {
         case message
         case code
         case sourceFunctions
-        case name
         
         // MARK: Authentication
         

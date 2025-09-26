@@ -54,7 +54,6 @@ extension RequestUtils {
         let message: String
         let code: String
         let sourceFunctions: String
-        let name: String
 
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: DynamicKey.self)
@@ -69,8 +68,6 @@ extension RequestUtils {
             code = try c.decodeIfPresent(String.self, forKey: DynamicKey(Constant.Key.code.rawValue))
                 ?? Constant.Visual.Text.unknownText
             sourceFunctions = try c.decodeIfPresent(String.self, forKey: DynamicKey(Constant.Key.sourceFunctions.rawValue))
-                ?? Constant.Visual.Text.unknownText
-            name = try c.decodeIfPresent(String.self, forKey: DynamicKey(Constant.Key.name.rawValue))
                 ?? Constant.Visual.Text.unknownText
         }
     }
