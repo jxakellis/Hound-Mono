@@ -234,16 +234,17 @@ enum RequestUtils {
         
         guard (200 ... 299).contains(resp.statusCode) else {
             let envelope = try? HoundJSON.decoder.decode(ResponseBodyEnvelope<T>.self, from: data)
-
-            let codeStr: String? = {
-                if case let .failure(_, err)? = envelope { return err.code }
+            
+            let responseError: ResponseError? = {
+                if case let .failure(_, err)? = envelope { return err }
                 return nil
             }()
+            let codeStr = responseError?.code
             let requestId: Int = {
                 if case let .failure(id, _)? = envelope { return id ?? -1 }
                 return -1
             }()
-
+            
             let completeFailure: (HoundError, AuthManager.AuthFailureResult?) -> Void = { houndError, authError in
                 logFailure(request: request, envelope: envelope)
                 DispatchQueue.main.async {
@@ -252,7 +253,7 @@ enum RequestUtils {
                         completion(ResponseResult(status: .failureResponse, envelope: envelope, houndError: houndError))
                         return
                     }
-
+                    
                     if errorAlert == .automaticallyAlertForAll || errorAlert == .automaticallyAlertOnlyForFailure {
                         houndError.alert()
                     }
@@ -271,22 +272,27 @@ enum RequestUtils {
                 }
             }
             
-            let fallbackErr = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: codeStr, requestId: requestId)
+            let fallbackErr = mapFailureHoundError(
+                httpMethod: request.httpMethod,
+                codeStr: codeStr,
+                requestId: requestId,
+                responseError: responseError
+            )
             let serverErr = codeStr.flatMap({ Constant.Error.error(errorCode: $0, requestId: requestId) })
             let authErr = AuthManager.AuthFailureResult.from(houndError: serverErr)
             let err = serverErr ?? fallbackErr
-
+            
             // Attempt to see if this isn't a retry and we are applying auth (so we can retry one more time and apply auth)
             guard !isRetry, case .require = authBehavior else {
                 completeFailure(err, authErr)
                 return
             }
-
+            
             guard let serverErr, let authErr else {
                 completeFailure(err, authErr)
                 return
             }
-
+            
             // Auth handling (only once and only for requests that actually require authentication)
             switch authErr {
             case .tokenExpired, .invalidSession:
@@ -318,7 +324,7 @@ enum RequestUtils {
                 return
             }
         }
-
+        
         // If the server returns a success with no body, treat it as a valid success.
         guard !data.isEmpty else {
             HoundLogger.apiResponse.debug("Success \(request.httpMethod ?? Constant.Visual.Text.unknownText) Response for \(request.url?.description ?? Constant.Visual.Text.unknownText) with empty body")
@@ -337,7 +343,12 @@ enum RequestUtils {
         }
         catch {
             // Malformed success body → surface as failureResponse with generic error
-            let houndError = mapFailureHoundError(httpMethod: request.httpMethod, codeStr: nil, requestId: -1)
+            let houndError = mapFailureHoundError(
+                httpMethod: request.httpMethod,
+                codeStr: nil,
+                requestId: -1,
+                responseError: nil
+            )
             HoundLogger.apiResponseDecoding.warning(
                 "Decoding failure for \(request.httpMethod ?? Constant.Visual.Text.unknownText) \(request.url?.description ?? Constant.Visual.Text.unknownText): \(error)"
             )
@@ -362,10 +373,20 @@ enum RequestUtils {
         }
     }
     
-    private static func mapFailureHoundError(httpMethod method: String?, codeStr: String?, requestId: Int) -> HoundError {
+    private static func mapFailureHoundError(
+        httpMethod method: String?,
+        codeStr: String?,
+        requestId: Int,
+        responseError: ResponseError?
+    ) -> HoundError {
         if let code = codeStr, let e = Constant.Error.error(errorCode: code, requestId: requestId) {
             return e
         }
+        
+        if let responseError {
+            return makeDynamicServerError(from: responseError, requestId: requestId)
+        }
+        
         switch method {
         case "PATCH": return Constant.Error.APIGeneralResponse.Failure.getFailureResponse.error(requestId: requestId)
         case "POST": return Constant.Error.APIGeneralResponse.Failure.postFailureResponse.error(requestId: requestId)
@@ -373,6 +394,44 @@ enum RequestUtils {
         case "DELETE": return Constant.Error.APIGeneralResponse.Failure.deleteFailureResponse.error(requestId: requestId)
         default: return Constant.Error.APIGeneralResponse.Failure.getFailureResponse.error(requestId: requestId)
         }
+    }
+    
+    private static func makeDynamicServerError(from responseError: ResponseError, requestId: Int) -> HoundError {
+        func normalizedServerErrorField(_ value: String) -> String? {
+            let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard trimmed.isEmpty == false, trimmed != Constant.Visual.Text.unknownText else { return nil }
+            return trimmed
+        }
+        
+        struct DynamicServerErrorCode: HoundErrorType {
+            let code: String
+        }
+        
+        let normalizedMessage = normalizedServerErrorField(responseError.message)
+        let normalizedName = normalizedServerErrorField(responseError.name)
+        // ignore this field as it isnt user readable
+        //        let normalizedSource = normalizedServerErrorField(responseError.sourceFunctions)
+        let normalizedCode = normalizedServerErrorField(responseError.code) ?? "ER_DYNAMIC_UNKNOWN"
+        
+        let description: String = {
+            var sections: [String] = []
+            let baseMessage = normalizedMessage ?? "Hound ran into a server error"
+            sections.append(baseMessage)
+            
+            if let normalizedName {
+                sections.append("Name: \(normalizedName)")
+            }
+            
+            return sections.joined(separator: "\n")
+        }()
+        
+        let dynamicErrorCode = DynamicServerErrorCode(code: normalizedCode)
+        return HoundServerError(
+            code: dynamicErrorCode,
+            description: description,
+            onTap: nil,
+            requestId: requestId
+        )
     }
     
     private static func logFailure<T>(request: URLRequest, envelope: ResponseBodyEnvelope<T>?) {

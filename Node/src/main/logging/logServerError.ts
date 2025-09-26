@@ -35,7 +35,6 @@ async function logServerError(houndError: HoundError): Promise<void> {
       (
         errorDate,
         errorSourceFunctions,
-        errorName,
         errorMessage,
         errorCode,
         errorStack,
@@ -47,13 +46,11 @@ async function logServerError(houndError: HoundError): Promise<void> {
           ?,
           ?,
           ?,
-          ?,
           ?
           )`,
         [
         // none, default value
           formatKnownString(readableError.sourceFunctions, LENGTH.ERROR.SOURCE_FUNCTIONS),
-          formatKnownString(readableError.name, LENGTH.ERROR.NAME),
           formatKnownString(readableError.message, LENGTH.ERROR.MESSAGE),
           formatKnownString(readableError.code, LENGTH.ERROR.CODE),
           formatKnownString(readableError.stack, LENGTH.ERROR.STACK),

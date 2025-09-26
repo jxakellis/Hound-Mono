@@ -71,62 +71,59 @@ class HoundError extends Error {
 
   debugInfo: (string | undefined);
 
-  constructor(forCustomMessage?: string, forSourceFunction?: { name: string }, forCode?: { RAW: string }, fromError?: unknown, forDebugInfo?: string) {
+  constructor(customMessage?: string, sourceFunction?: { name: string }, code?: { RAW: string }, rootError?: unknown, debugInfo?: string) {
     // We want the message to be the customMessage (if supplied), otherwise try to extract it fromError, otherwise result to default
-    let customMessage = forCustomMessage;
+    let message = customMessage;
 
-    if (fromError !== undefined && fromError !== null && fromError instanceof Error) {
-      if (customMessage === undefined || customMessage === null) {
-        customMessage = fromError.message;
+    if (rootError !== undefined && rootError !== null && rootError instanceof Error) {
+      if (message === undefined || message === null) {
+        message = rootError.message;
       }
       else {
-        customMessage += `->APPENDING NEXT MESSAGE->${fromError.message}`;
+        message += `->APPENDING NEXT MESSAGE->${rootError.message}`;
       }
     }
 
-    customMessage = customMessage ?? 'Unknown Message';
+    message = message ?? 'Unknown Message';
 
-    super(customMessage);
+    super(message);
 
-    this.houndDeclarationCode = forCode?.RAW;
+    this.houndDeclarationCode = code?.RAW;
 
     this.sourceFunctions = this.sourceFunctions ?? [];
-    if (forSourceFunction !== undefined && forSourceFunction !== null) {
-      this.sourceFunctions.push(forSourceFunction?.name);
+    if (sourceFunction !== undefined && sourceFunction !== null) {
+      this.sourceFunctions.push(sourceFunction?.name);
     }
 
-    customMessage = customMessage ?? 'Unknown Message';
-
-    // Attempt to initialize this.debugInfo to forDebugInfo
-    if (forDebugInfo !== undefined && forDebugInfo !== null) {
+    // Attempt to initialize this.debugInfo to debugInfo
+    if (debugInfo !== undefined && debugInfo !== null) {
       if (this.debugInfo === undefined || this.debugInfo === null) {
-        this.debugInfo = forDebugInfo;
+        this.debugInfo = debugInfo;
       }
       else {
-        this.debugInfo += `->APPENDING NEXT DEBUG->${forDebugInfo}`;
+        this.debugInfo += `->APPENDING NEXT->${debugInfo}`;
       }
     }
     // debugInfo can be null, but thats fine
 
     // Attempt to set other parameters, using the parameters first, then fromError seconds if no value found
-    if (fromError !== undefined && fromError !== null && fromError instanceof Error) {
+    if (rootError !== undefined && rootError !== null && rootError instanceof Error) {
       // code and sourceFunction are set by us. Therefore, our manual values take priority
-      this.houndDeclarationCode = this.houndDeclarationCode ?? fromError.houndDeclarationCode;
-      this.sourceFunctions.push(fromError.name);
+      this.houndDeclarationCode = this.houndDeclarationCode ?? rootError.houndDeclarationCode;
+      this.sourceFunctions.push(rootError.name);
       // cause, name, and stack aren't set by us. Therefore, override their values with fromError
-      this.cause = fromError.cause;
-      this.name = fromError.name;
-      this.stack = fromError.stack;
+      this.cause = rootError.cause;
+      this.name = rootError.name;
+      this.stack = rootError.stack;
     }
   }
 
-  toJSON(): {code: string, message: string, sourceFunctions: string, name: string, stack: string, debugInfo?: string} {
+  toJSON(): {code: string, message: string, sourceFunctions: string, stack: string, debugInfo?: string} {
     return {
       sourceFunctions: this.sourceFunctions?.toString() ?? 'Unknown Source Functions', // , 100),
       code: this.houndDeclarationCode ?? 'Unknown Code',
       // Remove all newlines, remove all carriage returns, and make all >1 length spaces into 1 length spaces
       message: this.message.replace('/\r?\n|\r/g', '').replace(/\s+/g, ' ') ?? 'Unknown Message',
-      name: this.name ?? 'Unknown Name',
       stack: this.stack ?? 'Unknown Stack',
       debugInfo: this.debugInfo,
     };

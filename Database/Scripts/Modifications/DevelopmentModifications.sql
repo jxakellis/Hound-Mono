@@ -521,3 +521,5 @@ ALTER TABLE dogReminders
 ALTER TABLE transactionLinks
   DROP INDEX tl_IX_familyId_userId_transactionId,
   ADD INDEX tl_IX_familyId_transactionId (familyId, transactionId);
+
+ ALTER TABLE previousServerErrors DROP COLUMN errorName;
