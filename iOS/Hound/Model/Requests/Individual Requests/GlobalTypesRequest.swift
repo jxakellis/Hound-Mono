@@ -43,11 +43,26 @@ enum GlobalTypesRequest {
             if status == .successResponse {
                 if case let .success(_, data)? = result.envelope,
                    let body = data.toJSONResponseBody[Constant.Key.rows.rawValue] as? JSONResponseBody {
+                    let overrides = GlobalTypes.constantOverrides(from: body)
                     DispatchQueue.global(qos: .userInitiated).async {
                         autoreleasepool {
                             let parsedGlobalTypes = GlobalTypes(fromBody: body)
                             DispatchQueue.main.async {
-                                GlobalTypes.shared = parsedGlobalTypes
+                                if let parsedGlobalTypes {
+                                    GlobalTypes.shared = parsedGlobalTypes
+                                }
+                                else {
+                                    HoundLogger.apiResponseDecoding.warning("GlobalTypesRequest.get: Unable to parse response body. Preserving existing GlobalTypes and updating constant overrides")
+                                    GlobalTypes.applyConstantOverrides(
+                                        limitOverrides: overrides.limit,
+                                        lengthOverrides: overrides.length
+                                    )
+                                }
+
+                                if GlobalTypes.shared != nil {
+                                    GlobalTypes.persist()
+                                }
+
                                 completeOnMain()
                             }
                         }

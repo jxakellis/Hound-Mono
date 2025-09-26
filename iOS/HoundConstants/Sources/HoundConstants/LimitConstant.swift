@@ -9,7 +9,7 @@ import Foundation
 
 extension Constant {
     public enum Limit {
-        public enum Key: String, CaseIterable {
+        public enum Key: String, CaseIterable, Sendable {
             case numberOfScheduledJobsAllowed = "NUMBER_OF_SCHEDULED_JOBS_ALLOWED"
             case numberOfMutationObjectsPerRequest = "NUMBER_OF_MUTATION_OBJECTS_PER_REQUEST"
             case numberOfLogsPerDog = "NUMBER_OF_LOGS_PER_DOG"
