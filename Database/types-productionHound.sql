@@ -34,7 +34,7 @@ CREATE TABLE `logActionType` (
   PRIMARY KEY (`logActionTypeId`),
   UNIQUE KEY `lat_UN_sortOrder` (`sortOrder`),
   UNIQUE KEY `lat_UN_internalValue` (`internalValue`)
-) ENGINE=InnoDB AUTO_INCREMENT=22 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -44,27 +44,27 @@ CREATE TABLE `logActionType` (
 LOCK TABLES `logActionType` WRITE;
 /*!40000 ALTER TABLE `logActionType` DISABLE KEYS */;
 INSERT INTO `logActionType` VALUES
-(1,'feed','Feed','🍗',5,0,0),
-(2,'water','Fresh Water','🚰',10,0,0),
-(3,'treat','Treat','🦴',15,0,0),
-(4,'pee','Pee','💦',20,0,0),
-(5,'poo','Poo','💩',25,0,0),
-(6,'both','Pee & Poo','🧻',30,0,0),
-(7,'neither','Didn\'t Go Potty','🚫',35,0,0),
-(8,'accident','Accident','🚨',40,0,0),
-(9,'walk','Walk','🦮',45,0,1),
-(10,'brush','Brush','💈',50,0,0),
-(11,'bathe','Bathe','🛁',55,0,0),
+(1,'feed','Feed','🍗',30,0,0),
+(2,'water','Fresh Water','🚰',40,0,0),
+(3,'treat','Treat','🦴',45,0,0),
+(4,'pee','Pee','💦',5,0,0),
+(5,'poo','Poo','💩',10,0,0),
+(6,'both','Pee & Poo','🧻',15,0,0),
+(7,'neither','Didn\'t Go Potty','🚫',20,0,0),
+(8,'accident','Accident','🚨',25,0,0),
+(9,'walk','Walk','🦮',55,0,1),
+(10,'brush','Brush','💈',85,0,0),
+(11,'bathe','Bathe','🛁',90,0,0),
 (12,'medicine','Medicine','💊',60,1,0),
-(13,'vaccine','Vaccine','💉',65,1,1),
-(14,'weight','Weight','⚖️',70,0,1),
+(13,'vaccine','Vaccine','💉',62,1,1),
+(14,'weight','Weight','⚖️',95,0,1),
 (15,'wakeUp','Wake Up','☀️',75,0,0),
-(16,'sleep','Sleep','💤',80,0,1),
-(17,'crate','Crate','🏡',85,0,1),
-(18,'trainingSession','Training Session','🎓',90,1,1),
-(19,'doctor','Doctor Visit','🩺',95,1,1),
-(20,'custom','Custom','📝',100,1,1),
-(21,'didNotEat','Didn\'t Eat','🍽️',7,0,0);
+(16,'sleep','Sleep','💤',70,0,1),
+(17,'crate','Crate','🏡',66,0,1),
+(18,'trainingSession','Training Session','🎓',80,1,1),
+(19,'doctor','Doctor Visit','🩺',64,1,1),
+(20,'custom','Custom','📝',105,1,1),
+(22,'temperature','Temperature','🌡️',100,0,0);
 /*!40000 ALTER TABLE `logActionType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -84,14 +84,16 @@ CREATE TABLE `logUnitType` (
   `isUnitMass` tinyint(1) NOT NULL,
   `isUnitVolume` tinyint(1) NOT NULL,
   `isUnitLength` tinyint(1) NOT NULL,
+  `isUnitTemperature` tinyint(1) NOT NULL,
   `sortOrder` smallint(5) unsigned NOT NULL,
+  `supportsPlural` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`logUnitTypeId`),
   UNIQUE KEY `lut_UN_readableValue` (`readableValue`),
   UNIQUE KEY `lut_UN_unitSymbol` (`unitSymbol`),
   UNIQUE KEY `lut_UN_sortOrder` (`sortOrder`),
-  CONSTRAINT `lut_CHECK_isUnitDimension` CHECK (`isUnitMass` + `isUnitVolume` + `isUnitLength` <= 1),
-  CONSTRAINT `lut_CHECK_isMeasurementSystem` CHECK (`isImperial` + `isMetric` >= 1)
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  CONSTRAINT `lut_CHECK_isMeasurementSystem` CHECK (`isImperial` + `isMetric` >= 1),
+  CONSTRAINT `lut_CHECK_isUnitDimension` CHECK (`isUnitMass` + `isUnitVolume` + `isUnitLength` + `isUnitTemperature` <= 1)
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -101,22 +103,24 @@ CREATE TABLE `logUnitType` (
 LOCK TABLES `logUnitType` WRITE;
 /*!40000 ALTER TABLE `logUnitType` DISABLE KEYS */;
 INSERT INTO `logUnitType` VALUES
-(1,'mg','milligram',0,1,1,0,0,1),
-(2,'g','gram',0,1,1,0,0,2),
-(3,'oz','ounce',1,0,1,0,0,3),
-(4,'lb','pound',1,0,1,0,0,4),
-(5,'kg','kilogram',0,1,1,0,0,5),
-(6,'mL','milliliter',0,1,0,1,0,6),
-(7,'tsp','teaspoon',1,0,0,1,0,7),
-(8,'tbsp','tablespoon',1,0,0,1,0,8),
-(9,'fl oz','fluid ounce',1,0,0,1,0,9),
-(10,'cup','cup',1,0,0,1,0,10),
-(11,'L','liter',0,1,0,1,0,11),
-(12,'km','kilometer',0,1,0,0,1,12),
-(13,'mi','mile',1,0,0,0,1,13),
-(14,'pill','pill',1,1,0,0,0,14),
-(15,'treat','treat',1,1,0,0,0,15),
-(16,'calorie','calorie',1,1,0,0,0,16);
+(1,'mg','milligram',0,1,1,0,0,0,1,1),
+(2,'g','gram',0,1,1,0,0,0,2,1),
+(3,'oz','ounce',1,0,1,0,0,0,3,1),
+(4,'lb','pound',1,0,1,0,0,0,4,1),
+(5,'kg','kilogram',0,1,1,0,0,0,5,1),
+(6,'mL','milliliter',0,1,0,1,0,0,6,1),
+(7,'tsp','teaspoon',1,0,0,1,0,0,7,1),
+(8,'tbsp','tablespoon',1,0,0,1,0,0,8,1),
+(9,'fl oz','fluid ounce',1,0,0,1,0,0,9,1),
+(10,'cup','cup',1,0,0,1,0,0,10,1),
+(11,'L','liter',0,1,0,1,0,0,11,1),
+(12,'km','kilometer',0,1,0,0,1,0,12,1),
+(13,'mi','mile',1,0,0,0,1,0,13,1),
+(14,'pill','pill',1,1,0,0,0,0,14,1),
+(15,'treat','treat',1,1,0,0,0,0,15,1),
+(16,'calorie','calorie',1,1,0,0,0,0,16,1),
+(17,'°F','°F',1,0,0,0,0,1,17,0),
+(18,'°C','°C',0,1,0,0,0,1,18,0);
 /*!40000 ALTER TABLE `logUnitType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -177,7 +181,7 @@ CREATE TABLE `mappingLogActionTypeLogUnitType` (
   KEY `mlatlut_IX_logUnitTypeId` (`logUnitTypeId`),
   CONSTRAINT `mlatlut_FK_logActionTypeId_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `mlatlut_FK_logUnitTypeId_logUnitType` FOREIGN KEY (`logUnitTypeId`) REFERENCES `logUnitType` (`logUnitTypeId`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=44 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -187,18 +191,18 @@ CREATE TABLE `mappingLogActionTypeLogUnitType` (
 LOCK TABLES `mappingLogActionTypeLogUnitType` WRITE;
 /*!40000 ALTER TABLE `mappingLogActionTypeLogUnitType` DISABLE KEYS */;
 INSERT INTO `mappingLogActionTypeLogUnitType` VALUES
-(2,1,2),
-(4,1,3),
-(5,1,4),
-(3,1,5),
-(6,1,10),
-(1,1,16),
+(1,1,2),
+(2,1,3),
+(3,1,4),
+(4,1,5),
+(5,1,10),
+(6,1,16),
 (7,2,6),
-(9,2,9),
-(10,2,10),
-(8,2,11),
-(12,3,15),
-(11,3,16),
+(8,2,9),
+(9,2,10),
+(10,2,11),
+(11,3,15),
+(12,3,16),
 (13,9,12),
 (14,9,13),
 (15,12,1),
@@ -207,9 +211,9 @@ INSERT INTO `mappingLogActionTypeLogUnitType` VALUES
 (18,12,8),
 (19,12,14),
 (20,14,2),
-(22,14,3),
-(23,14,4),
-(21,14,5),
+(21,14,3),
+(22,14,4),
+(23,14,5),
 (24,20,1),
 (25,20,2),
 (26,20,3),
@@ -225,7 +229,11 @@ INSERT INTO `mappingLogActionTypeLogUnitType` VALUES
 (36,20,13),
 (37,20,14),
 (38,20,15),
-(39,20,16);
+(39,20,16),
+(40,20,17),
+(41,20,18),
+(42,22,17),
+(43,22,18);
 /*!40000 ALTER TABLE `mappingLogActionTypeLogUnitType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -245,7 +253,7 @@ CREATE TABLE `mappingLogActionTypeLogAttributeType` (
   KEY `mlatlat_IX_logAttributeTypeId` (`logAttributeTypeId`),
   CONSTRAINT `mlatlat_FK_logActionTypeId_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `mlatlat_FK_logAttributeTypeId_logAttributeType` FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -255,17 +263,16 @@ CREATE TABLE `mappingLogActionTypeLogAttributeType` (
 LOCK TABLES `mappingLogActionTypeLogAttributeType` WRITE;
 /*!40000 ALTER TABLE `mappingLogActionTypeLogAttributeType` DISABLE KEYS */;
 INSERT INTO `mappingLogActionTypeLogAttributeType` VALUES
-(3,1,2),
-(22,1,6),
-(1,5,1),
-(2,6,1),
-(18,12,5),
-(16,13,4),
-(5,18,3),
-(24,18,7),
-(17,19,4),
-(19,19,5),
-(23,21,6);
+(1,1,2),
+(2,1,6),
+(3,5,1),
+(4,6,1),
+(5,12,5),
+(6,13,4),
+(7,18,3),
+(8,18,7),
+(9,19,4),
+(10,19,5);
 /*!40000 ALTER TABLE `mappingLogActionTypeLogAttributeType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -309,8 +316,7 @@ INSERT INTO `mappingLogActionTypeReminderActionType` VALUES
 (13,16,8),
 (14,18,9),
 (11,19,10),
-(10,20,11),
-(16,21,1);
+(10,20,11);
 /*!40000 ALTER TABLE `mappingLogActionTypeReminderActionType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -423,12 +429,12 @@ INSERT INTO `logAttributeOption` VALUES
 (78,6,'ateMost','Ate most (~75%)',20),
 (79,6,'ateSome','Ate some (25–50%)',30),
 (80,6,'pickedAt','Picked at (<25%)',40),
-(81,6,'refused','Refused',50),
+(81,6,'refused','Didn\'t Eat',50),
 (82,7,'great','Great',10),
 (83,7,'good','Good',20),
 (84,7,'someProgress','Some progress',30),
 (85,7,'struggled','Struggled',40),
-(86,7,'refused','Refused',50);
+(86,7,'refused','Didn\'t Eat',50);
 /*!40000 ALTER TABLE `logAttributeOption` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -467,6 +473,47 @@ INSERT INTO `logAttributeType` VALUES
 (7,'trainingOutcome','Outcome','option',130);
 /*!40000 ALTER TABLE `logAttributeType` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `dogContactType`
+--
+
+DROP TABLE IF EXISTS `dogContactType`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `dogContactType` (
+  `contactTypeId` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `internalValue` varchar(32) NOT NULL,
+  `readableValue` varchar(64) NOT NULL,
+  `policyNumberEnabled` tinyint(1) NOT NULL DEFAULT 0,
+  `addressEnabled` tinyint(1) NOT NULL DEFAULT 1,
+  `phoneEnabled` tinyint(1) NOT NULL DEFAULT 1,
+  `emailEnabled` tinyint(1) NOT NULL DEFAULT 1,
+  `websiteEnabled` tinyint(1) NOT NULL DEFAULT 0,
+  `notesEnabled` tinyint(1) NOT NULL DEFAULT 1,
+  `sortOrder` smallint(5) unsigned NOT NULL,
+  `emoji` varchar(32) NOT NULL,
+  PRIMARY KEY (`contactTypeId`),
+  UNIQUE KEY `dct_UN_internalValue` (`internalValue`),
+  UNIQUE KEY `dct_UN_sortOrder` (`sortOrder`)
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `dogContactType`
+--
+
+LOCK TABLES `dogContactType` WRITE;
+/*!40000 ALTER TABLE `dogContactType` DISABLE KEYS */;
+INSERT INTO `dogContactType` VALUES
+(1,'insurance','Insurance',1,1,1,1,1,1,10,'🛡️'),
+(2,'vet','Vet',0,1,1,1,1,1,5,'🩺'),
+(3,'groomer','Groomer',0,1,1,1,1,1,15,'💈'),
+(4,'sitter','Sitter',0,1,1,1,0,1,20,'🛋️'),
+(5,'walker','Walker',0,0,1,1,0,1,25,'🦮'),
+(6,'other','Other',0,1,1,1,0,1,30,'📁');
+/*!40000 ALTER TABLE `dogContactType` ENABLE KEYS */;
+UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -477,4 +524,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-10 17:49:20
+-- Dump completed on 2025-09-26  0:22:43
