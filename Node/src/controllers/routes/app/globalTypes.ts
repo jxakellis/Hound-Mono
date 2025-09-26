@@ -9,7 +9,7 @@ import { getAllMappingLogActionTypeReminderActionType } from '../../get/types/ge
 import { getAllLogUnitTypes } from '../../get/types/getLogUnitType.js';
 import { getAllMappingLogActionTypeLogUnitType } from '../../get/types/getMappingLogActionTypeLogUnitType.js';
 import { getAllLogAttributeTypes } from '../../get/types/getLogAttributeType.js';
-import { getAllLogAttributeOptions } from '../../get/types/getLogAttributeOption.js';
+import { getAllLogAttributeOptionTypes } from '../../get/types/getLogAttributeOptionType.js';
 import { getAllMappingLogActionTypeLogAttributeType } from '../../get/types/getMappingLogActionTypeLogAttributeType.js';
 import { getAllDogContactTypes } from '../../get/types/getDogContactType.js';
 
@@ -27,7 +27,7 @@ async function getGlobalTypes(req: express.Request, res: express.Response): Prom
       logUnitType,
       mappingLogActionTypeLogUnitType,
       logAttributeType,
-      logAttributeOption,
+      logAttributeOptionType,
       mappingLogActionTypeLogAttributeType,
       dogContactType,
     ] = await Promise.all([
@@ -37,7 +37,7 @@ async function getGlobalTypes(req: express.Request, res: express.Response): Prom
       getAllLogUnitTypes(databaseConnection),
       getAllMappingLogActionTypeLogUnitType(databaseConnection),
       getAllLogAttributeTypes(databaseConnection),
-      getAllLogAttributeOptions(databaseConnection),
+      getAllLogAttributeOptionTypes(databaseConnection),
       getAllMappingLogActionTypeLogAttributeType(databaseConnection),
       getAllDogContactTypes(databaseConnection),
     ]);
@@ -49,7 +49,9 @@ async function getGlobalTypes(req: express.Request, res: express.Response): Prom
       logUnitType,
       mappingLogActionTypeLogUnitType,
       logAttributeType,
-      logAttributeOption,
+      logAttributeOptionType,
+      // TODO FUTURE DEPRECAITE
+      logAttributeOption: logAttributeOptionType,
       mappingLogActionTypeLogAttributeType,
       dogContactType,
       limit: LIMIT,

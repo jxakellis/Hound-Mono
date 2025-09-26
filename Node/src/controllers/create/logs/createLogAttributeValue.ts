@@ -12,7 +12,7 @@ async function createMultipleLogAttributeValues(
     value.logUUID,
     value.logAttributeTypeId,
     value.valueType,
-    value.logAttributeOptionId,
+    value.logAttributeOptionTypeId ?? value.logAttributeOptionId, // TODO FUTURE DEPRECIATE legacy logAttributeOptionId fallback
     formatUnknownString(value?.valueText, LENGTH.LOG.NOTE),
     value.valueNumber,
     value.valueBoolean,
@@ -22,7 +22,7 @@ async function createMultipleLogAttributeValues(
   await databaseQuery<void>(
     databaseConnection,
     `INSERT INTO dogLogAttributeValue
-     (logUUID, logAttributeTypeId, valueType, logAttributeOptionId, valueText, valueNumber, valueBoolean, valueDateTime)
+     (logUUID, logAttributeTypeId, valueType, logAttributeOptionTypeId, valueText, valueNumber, valueBoolean, valueDateTime)
      VALUES ?`,
     [params2D],
   );

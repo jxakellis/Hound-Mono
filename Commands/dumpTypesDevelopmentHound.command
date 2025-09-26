@@ -30,7 +30,7 @@ TYPE_TABLES=(
   mappingLogActionTypeLogUnitType
   mappingLogActionTypeLogAttributeType
   mappingLogActionTypeReminderActionType
-  logAttributeOption
+  logAttributeOptionType
   logAttributeType
   dogContactType
 )

@@ -1,14 +1,16 @@
-const logAttributeOptionColumns = `
-  lao.logAttributeOptionId,
-  lao.logAttributeTypeId,
-  lao.internalValue,
-  lao.readableValue,
-  lao.sortOrder
+const logAttributeOptionTypeColumns = `
+  laot.logAttributeOptionTypeId,
+  laot.logAttributeOptionTypeId as logAttributeOptionId,
+  laot.logAttributeTypeId,
+  laot.internalValue,
+  laot.readableValue,
+  laot.sortOrder
 `;
 
-type LogAttributeOptionRow = {
-  // NOTE: database booleans (tinyint(1)) are returned as 0 or 1 numbers, not booleans. therefore, we have to use number instead of boolean
-  logAttributeOptionId: number;
+// TODO FUTURE DEPRECIATE remove logAttributeOptionId 
+
+type LogAttributeOptionTypeRow = {
+  logAttributeOptionTypeId: number;
   logAttributeTypeId: number;
   internalValue: string;
   readableValue: string;
@@ -16,6 +18,6 @@ type LogAttributeOptionRow = {
 };
 
 export {
-  type LogAttributeOptionRow,
-  logAttributeOptionColumns,
+  type LogAttributeOptionTypeRow,
+  logAttributeOptionTypeColumns,
 };

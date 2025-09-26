@@ -10,7 +10,8 @@ const dogLogAttributeValueColumns = `
   dlav.logUUID,
   dlav.logAttributeTypeId,
   dlav.valueType,
-  dlav.logAttributeOptionId,
+  dlav.logAttributeOptionTypeId,
+  dlav.logAttributeOptionTypeId AS logAttributeOptionId,
   dlav.valueText,
   dlav.valueNumber,
   dlav.valueBoolean,
@@ -23,6 +24,8 @@ type DogLogAttributeValueRow = {
   logUUID: string
   logAttributeTypeId: number
   valueType: LogAttributeValueType
+  logAttributeOptionTypeId: number | null | undefined
+  // TODO FUTURE DEPRECIATE legacy logAttributeOptionId once all clients send logAttributeOptionTypeId
   logAttributeOptionId: number | null | undefined
   valueText: string | null | undefined
   valueNumber: number | null | undefined
@@ -39,7 +42,18 @@ function initNotYetCreatedDogLogAttributeValue(logUUID: string, object?: unknown
   }
   const logAttributeTypeId = formatNumber(dict['logAttributeTypeId']);
   const valueType = formatUnknownString(dict['valueType']);
-  const logAttributeOptionId = formatNumber(dict['logAttributeOptionId']);
+  const rawLogAttributeOptionTypeId = formatNumber(dict['logAttributeOptionTypeId']);
+  // TODO FUTURE DEPRECIATE legacy logAttributeOptionId once all clients send logAttributeOptionTypeId
+  const rawLogAttributeOptionId = formatNumber(dict['logAttributeOptionId']);
+  if (
+    rawLogAttributeOptionTypeId !== undefined && rawLogAttributeOptionTypeId !== null
+    && rawLogAttributeOptionId !== undefined && rawLogAttributeOptionId !== null
+    && rawLogAttributeOptionTypeId !== rawLogAttributeOptionId
+  ) {
+    throw new HoundError('logAttributeOptionTypeId and logAttributeOptionId mismatch', initNotYetCreatedDogLogAttributeValue, ERROR_CODES.VALUE.INVALID);
+  }
+  const logAttributeOptionTypeId = rawLogAttributeOptionTypeId ?? rawLogAttributeOptionId;
+  const logAttributeOptionId = rawLogAttributeOptionId ?? rawLogAttributeOptionTypeId;
   const valueText = formatUnknownString(dict['valueText']);
   const valueNumber = formatNumber(dict['valueNumber']);
   const valueBoolean = formatNumber(dict['valueBoolean']);
@@ -59,6 +73,7 @@ function initNotYetCreatedDogLogAttributeValue(logUUID: string, object?: unknown
     logUUID,
     logAttributeTypeId,
     valueType,
+    logAttributeOptionTypeId,
     logAttributeOptionId,
     valueText,
     valueNumber,
@@ -97,6 +112,7 @@ function normalizeNotYetCreated(
     logUUID: logUUID ?? v.logUUID,
     logAttributeTypeId: v.logAttributeTypeId,
     valueType: v.valueType,
+    logAttributeOptionTypeId: null,
     logAttributeOptionId: null,
     valueText: null,
     valueNumber: null,
@@ -104,7 +120,13 @@ function normalizeNotYetCreated(
     valueDateTime: null,
   };
   switch (v.valueType) {
-    case 'option': base.logAttributeOptionId = v.logAttributeOptionId ?? null; break;
+    case 'option': {
+      const optionId = v.logAttributeOptionTypeId ?? v.logAttributeOptionId ?? null;
+      base.logAttributeOptionTypeId = optionId;
+      // TODO FUTURE DEPRECIATE legacy logAttributeOptionId assignments when clients no longer require it
+      base.logAttributeOptionId = optionId;
+      break;
+    }
     case 'text': base.valueText = v.valueText ?? null; break;
     case 'number': base.valueNumber = v.valueNumber ?? null; break;
     case 'boolean': base.valueBoolean = v.valueBoolean ?? null; break;
@@ -121,6 +143,7 @@ function normalizeExisting(v: DogLogAttributeValueRow): DogLogAttributeValueRow 
     logUUID: v.logUUID,
     logAttributeTypeId: v.logAttributeTypeId,
     valueType: v.valueType,
+    logAttributeOptionTypeId: null,
     logAttributeOptionId: null,
     valueText: null,
     valueNumber: null,
@@ -128,7 +151,13 @@ function normalizeExisting(v: DogLogAttributeValueRow): DogLogAttributeValueRow 
     valueDateTime: null,
   };
   switch (v.valueType) {
-    case 'option': base.logAttributeOptionId = v.logAttributeOptionId ?? null; break;
+    case 'option': {
+      const optionId = v.logAttributeOptionTypeId ?? v.logAttributeOptionId ?? null;
+      base.logAttributeOptionTypeId = optionId;
+      // TODO FUTURE DEPRECIATE legacy logAttributeOptionId assignments when clients no longer require it
+      base.logAttributeOptionId = optionId;
+      break;
+    }
     case 'text': base.valueText = v.valueText ?? null; break;
     case 'number': base.valueNumber = v.valueNumber ?? null; break;
     case 'boolean': base.valueBoolean = v.valueBoolean ?? null; break;
@@ -144,7 +173,11 @@ function payloadEquals(
 ): boolean {
   if (a.valueType !== b.valueType) return false;
   switch (a.valueType) {
-    case 'option': return (a.logAttributeOptionId ?? null) === (b.logAttributeOptionId ?? null);
+    case 'option': {
+      const aOptionId = a.logAttributeOptionTypeId ?? a.logAttributeOptionId ?? null;
+      const bOptionId = b.logAttributeOptionTypeId ?? b.logAttributeOptionId ?? null;
+      return aOptionId === bOptionId;
+    }
     case 'text': return (a.valueText ?? null) === (b.valueText ?? null);
     case 'number': return (a.valueNumber ?? null) === (b.valueNumber ?? null);
     case 'boolean': return (a.valueBoolean ?? null) === (b.valueBoolean ?? null);

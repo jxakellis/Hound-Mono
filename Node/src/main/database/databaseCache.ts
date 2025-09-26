@@ -1,6 +1,6 @@
 import { ENV } from '../config/env.js';
 import type { LogActionTypeRow } from '../types/rows/LogActionTypeRow.js';
-import type { LogAttributeOptionRow } from '../types/rows/LogAttributeOptionRow.js';
+import type { LogAttributeOptionTypeRow } from '../types/rows/LogAttributeOptionTypeRow.js';
 import type { LogAttributeTypeRow } from '../types/rows/LogAttributeTypeRow.js';
 import type { LogUnitTypeRow } from '../types/rows/LogUnitTypeRow.js';
 import type { MappingLogActionTypeLogAttributeTypeRow } from '../types/rows/MappingLogActionTypeLogAttributeTypeRow.js';
@@ -16,7 +16,7 @@ const CACHE_KEYS = {
   LOG_UNIT_TYPES: 'LOG_UNIT_TYPES',
   MAPPING_LOG_ACTION_LOG_UNIT_TYPES: 'MAPPING_LOG_ACTION_LOG_UNIT_TYPES',
   LOG_ATTRIBUTE_TYPES: 'LOG_ATTRIBUTE_TYPES',
-  LOG_ATTRIBUTE_OPTIONS: 'LOG_ATTRIBUTE_OPTIONS',
+  LOG_ATTRIBUTE_OPTION_TYPES: 'LOG_ATTRIBUTE_OPTION_TYPES',
   MAPPING_LOG_ACTION_LOG_ATTRIBUTE_TYPES: 'MAPPING_LOG_ACTION_LOG_ATTRIBUTE_TYPES',
   DOG_CONTACT_TYPES: 'DOG_CONTACT_TYPES',
 } as const;
@@ -29,7 +29,7 @@ interface CacheStore {
     [CACHE_KEYS.LOG_UNIT_TYPES]: LogUnitTypeRow[];
     [CACHE_KEYS.MAPPING_LOG_ACTION_LOG_UNIT_TYPES]: MappingLogActionTypeLogUnitTypeRow[];
     [CACHE_KEYS.LOG_ATTRIBUTE_TYPES]: LogAttributeTypeRow[];
-    [CACHE_KEYS.LOG_ATTRIBUTE_OPTIONS]: LogAttributeOptionRow[];
+    [CACHE_KEYS.LOG_ATTRIBUTE_OPTION_TYPES]: LogAttributeOptionTypeRow[];
     [CACHE_KEYS.MAPPING_LOG_ACTION_LOG_ATTRIBUTE_TYPES]: MappingLogActionTypeLogAttributeTypeRow[];
     [CACHE_KEYS.DOG_CONTACT_TYPES]: DogContactTypeRow[];
 }

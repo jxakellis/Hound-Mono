@@ -10,7 +10,7 @@ async function updateSingleLogAttributeValue(
     `UPDATE dogLogAttributeValue
        SET logAttributeTypeId = ?,
            valueType = ?,
-           logAttributeOptionId = ?,
+          logAttributeOptionTypeId = ?,
            valueText = ?,
            valueNumber = ?,
            valueBoolean = ?,
@@ -19,7 +19,7 @@ async function updateSingleLogAttributeValue(
     [
       logAttributeValue.logAttributeTypeId,
       logAttributeValue.valueType,
-      logAttributeValue.logAttributeOptionId,
+      logAttributeValue.logAttributeOptionTypeId ?? logAttributeValue.logAttributeOptionId, // TODO FUTURE DEPRECIATE legacy logAttributeOptionId fallback
       logAttributeValue.valueText,
       logAttributeValue.valueNumber,
       logAttributeValue.valueBoolean,
