@@ -225,9 +225,11 @@ extension Constant {
         case logAttributeType
         case logAttributeOption
         case mappingLogActionTypeLogAttributeType
-        
+        case limit
+        case length
+
         // MARK: LogUnitType
-        
+
         case unitSymbol
         case isImperial
         case isMetric

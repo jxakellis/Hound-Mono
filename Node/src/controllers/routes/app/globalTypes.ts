@@ -1,5 +1,6 @@
 import express from 'express';
 
+import { LIMIT, LENGTH } from '../../../main/config/constants.js';
 import { ERROR_CODES, HoundError } from '../../../main/config/errors.js';
 import type { GlobalTypes } from '../../../main/types/GlobalTypes.js';
 import { getAllLogActionTypes } from '../../get/types/getLogActionType.js';
@@ -51,6 +52,8 @@ async function getGlobalTypes(req: express.Request, res: express.Response): Prom
       logAttributeOption,
       mappingLogActionTypeLogAttributeType,
       dogContactType,
+      limit: LIMIT,
+      length: LENGTH,
     };
 
     return res.locals.hound.sendSuccessResponse({ data: { rows: result } });

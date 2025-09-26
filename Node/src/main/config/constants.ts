@@ -294,6 +294,9 @@ const SUBSCRIPTION = {
   SUBSCRIPTION_OPTIONS,
 };
 
+type LimitConstant = typeof LIMIT;
+type LengthConstant = typeof LENGTH;
+
 export {
   SERVER,
   HTTP_STATUS,
@@ -306,4 +309,6 @@ export {
 
 export type {
   NotificationCategory,
+  LimitConstant,
+  LengthConstant,
 };
