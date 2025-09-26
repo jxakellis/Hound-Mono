@@ -96,6 +96,7 @@ final class ConnectivityManager: NSObject, HoundManagerProtocol {
     
     enum LocalConstant {
         static let monitorQueueLabel = "com.hound.network-manager.monitor"
+        static let statusQueueLabel = "com.hound.network-manager.status"
     }
     
     // MARK: - HoundManagerProtocol
@@ -113,22 +114,35 @@ final class ConnectivityManager: NSObject, HoundManagerProtocol {
     
     private let pathMonitor: ConnectivityPathMonitoring
     private let monitorQueue: DispatchQueue
+    private let connectivityStatusQueue: DispatchQueue
 
     private var didInitialize = false
-    
-    @objc private(set) dynamic var connectivityStatus: ConnectivityStatus = .notDetermined
-    
+
+    private var connectivityStatusStorage: ConnectivityStatus = .notDetermined
+
+    @objc dynamic private(set) var connectivityStatus: ConnectivityStatus {
+        connectivityStatusQueue.sync { connectivityStatusStorage }
+    }
+
     override private init() {
         let dependencies = ConnectivityManagerDependencies.live
         pathMonitor = dependencies.pathMonitor
         monitorQueue = dependencies.monitorQueue
+        connectivityStatusQueue = DispatchQueue(
+            label: ConnectivityManager.LocalConstant.statusQueueLabel,
+            attributes: .concurrent
+        )
         super.init()
         setUpMonitor()
     }
-    
+
     init(dependencies: ConnectivityManagerDependencies) {
         pathMonitor = dependencies.pathMonitor
         monitorQueue = dependencies.monitorQueue
+        connectivityStatusQueue = DispatchQueue(
+            label: ConnectivityManager.LocalConstant.statusQueueLabel,
+            attributes: .concurrent
+        )
         super.init()
         setUpMonitor()
     }
@@ -148,13 +162,25 @@ final class ConnectivityManager: NSObject, HoundManagerProtocol {
         case .unsatisfied, .requiresConnection, .unknown:
             newStatus = .notConnected
         }
-        let previousStatus = connectivityStatus
-        guard previousStatus != newStatus else {
+        guard let previousStatus = updateConnectivityStatusIfNeeded(newStatus) else {
             return
         }
-        connectivityStatus = newStatus
         HoundLogger.Network.connectivity.debug(
             "ConnectivityManager.handlePathStatus: Connectivity changed from \(previousStatus) to \(newStatus)"
         )
+    }
+
+    private func updateConnectivityStatusIfNeeded(_ status: ConnectivityStatus) -> ConnectivityStatus? {
+        var previousStatus: ConnectivityStatus?
+        connectivityStatusQueue.sync(flags: .barrier) {
+            guard connectivityStatusStorage != status else {
+                return
+            }
+            previousStatus = connectivityStatusStorage
+            willChangeValue(forKey: #keyPath(connectivityStatus))
+            connectivityStatusStorage = status
+            didChangeValue(forKey: #keyPath(connectivityStatus))
+        }
+        return previousStatus
     }
 }
