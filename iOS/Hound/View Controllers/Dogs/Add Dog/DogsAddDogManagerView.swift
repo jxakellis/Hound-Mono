@@ -43,7 +43,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         }
     }
 
-    private let orderedSections: [Section] = [.contacts, .reminders, .automations]
+    private let orderedSections: [Section] = [.reminders, .automations, .contacts]
 
     // MARK: - Elements
 
