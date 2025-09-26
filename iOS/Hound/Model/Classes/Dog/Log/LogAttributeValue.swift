@@ -18,7 +18,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
             attributeValueId: attributeValueId,
             logAttributeTypeId: logAttributeTypeId,
             valueType: valueType,
-            logAttributeOptionId: logAttributeOptionId,
+            logAttributeOptionTypeId: logAttributeOptionTypeId,
             valueText: valueText,
             valueNumber: valueNumber,
             valueBoolean: valueBoolean,
@@ -37,7 +37,9 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
             let valueType = LogAttributeValueType(rawValue: valueTypeRaw)
         else { return nil }
 
-        let logAttributeOptionId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.logAttributeOptionId.rawValue)
+        // logAttributeOptionId depreciated after 4.3.0
+        let logAttributeOptionTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.logAttributeOptionTypeId.rawValue)
+            ?? aDecoder.decodeOptionalInteger(forKey: "logAttributeOptionId")
         let valueText = aDecoder.decodeOptionalString(forKey: Constant.Key.valueText.rawValue)
         let valueNumber = aDecoder.decodeOptionalDouble(forKey: Constant.Key.valueNumber.rawValue)
         let valueBoolean = aDecoder.decodeOptionalBool(forKey: Constant.Key.valueBoolean.rawValue)
@@ -48,7 +50,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
             attributeValueId: attributeValueId,
             logAttributeTypeId: logAttributeTypeId,
             valueType: valueType,
-            logAttributeOptionId: logAttributeOptionId,
+            logAttributeOptionTypeId: logAttributeOptionTypeId,
             valueText: valueText,
             valueNumber: valueNumber,
             valueBoolean: valueBoolean,
@@ -63,8 +65,8 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         }
         aCoder.encodeRigid(logAttributeTypeId, forKey: Constant.Key.logAttributeTypeId.rawValue)
         aCoder.encodeRigid(valueType.rawValue, forKey: Constant.Key.valueType.rawValue)
-        if let logAttributeOptionId {
-            aCoder.encodeRigid(logAttributeOptionId, forKey: Constant.Key.logAttributeOptionId.rawValue)
+        if let logAttributeOptionTypeId {
+            aCoder.encodeRigid(logAttributeOptionTypeId, forKey: Constant.Key.logAttributeOptionTypeId.rawValue)
         }
         if let valueText {
             aCoder.encodeRigid(valueText, forKey: Constant.Key.valueText.rawValue)
@@ -81,7 +83,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         if attributeValueId != other.attributeValueId { return false }
         if logAttributeTypeId != other.logAttributeTypeId { return false }
         if valueType != other.valueType { return false }
-        if logAttributeOptionId != other.logAttributeOptionId { return false }
+        if logAttributeOptionTypeId != other.logAttributeOptionTypeId { return false }
         if valueText != other.valueText { return false }
         if valueNumber != other.valueNumber { return false }
         if valueBoolean != other.valueBoolean { return false }
@@ -116,7 +118,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
     private(set) var valueType: LogAttributeValueType
 
     // One of these must be populated according to valueType
-    var logAttributeOptionId: Int?
+    var logAttributeOptionTypeId: Int?
     var valueText: String?
     var valueNumber: Double?
     var valueBoolean: Bool?
@@ -128,7 +130,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         attributeValueId: Int? = nil,
         logAttributeTypeId: Int,
         valueType: LogAttributeValueType,
-        logAttributeOptionId: Int? = nil,
+        logAttributeOptionTypeId: Int? = nil,
         valueText: String? = nil,
         valueNumber: Double? = nil,
         valueBoolean: Bool? = nil,
@@ -137,7 +139,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         self.attributeValueId = attributeValueId
         self.logAttributeTypeId = logAttributeTypeId
         self.valueType = valueType
-        self.logAttributeOptionId = logAttributeOptionId
+        self.logAttributeOptionTypeId = logAttributeOptionTypeId
         self.valueText = valueText
         self.valueNumber = valueNumber
         self.valueBoolean = valueBoolean
@@ -154,7 +156,9 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         else { return nil }
 
         let attributeValueId = fromBody[Constant.Key.attributeValueId.rawValue].decodeAsInt()
-        let logAttributeOptionId = fromBody[Constant.Key.logAttributeOptionId.rawValue].decodeAsInt()
+        // logAttributeOptionId depreciated after 4.3.0
+        let logAttributeOptionTypeId = fromBody[Constant.Key.logAttributeOptionTypeId.rawValue].decodeAsInt()
+            ?? fromBody["logAttributeOptionId"].decodeAsInt()
         let valueText = fromBody[Constant.Key.valueText.rawValue].decodeAsString()
         let valueNumber = fromBody[Constant.Key.valueNumber.rawValue]?.decodeAsDouble()
         let valueBoolean = fromBody[Constant.Key.valueBoolean.rawValue]?.decodeAsBool()
@@ -164,7 +168,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
             attributeValueId: attributeValueId,
             logAttributeTypeId: typeId,
             valueType: valueType,
-            logAttributeOptionId: logAttributeOptionId,
+            logAttributeOptionTypeId: logAttributeOptionTypeId,
             valueText: valueText,
             valueNumber: valueNumber,
             valueBoolean: valueBoolean,
@@ -185,7 +189,9 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         body[Constant.Key.attributeValueId.rawValue] = .int(attributeValueId)
         body[Constant.Key.logAttributeTypeId.rawValue] = .int(logAttributeTypeId)
         body[Constant.Key.valueType.rawValue] = .string(valueType.rawValue)
-        body[Constant.Key.logAttributeOptionId.rawValue] = .int(logAttributeOptionId)
+        body[Constant.Key.logAttributeOptionTypeId.rawValue] = .int(logAttributeOptionTypeId)
+        // logAttributeOptionId depreciated after 4.3.0
+        body["logAttributeOptionId"] = .int(logAttributeOptionTypeId)
         body[Constant.Key.valueText.rawValue] = .string(valueText)
         body[Constant.Key.valueNumber.rawValue] = .double(valueNumber)
         body[Constant.Key.valueBoolean.rawValue] = .bool(valueBoolean)

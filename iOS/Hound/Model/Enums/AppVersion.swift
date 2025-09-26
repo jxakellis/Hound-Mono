@@ -8,6 +8,8 @@
 
 import UIKit
 
+// TODO add 4.4.0 AND make oldestCompatibleDataVersion 4.4.0 (just incase logAttributeOption change borked anything)
+
 enum AppVersion: Comparable {
     case v4_0_0
     case v4_0_1

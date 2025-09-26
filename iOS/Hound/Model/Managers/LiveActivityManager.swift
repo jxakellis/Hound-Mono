@@ -167,7 +167,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         var logCustomActionName: String?
         var logUnitType: LogUnitType?
         var logNumberOfLogUnits: Double?
-        var logAttributeOptionSelections: [Int: Int]
+        var logAttributeOptionTypeSelections: [Int: Int]
         var logNote: String?
     }
 
@@ -180,7 +180,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         let logCustomActionName: String?
         let logUnitTypeId: Int?
         let logNumberOfLogUnits: Double?
-        let logAttributeOptionSelections: [Int: Int]
+        let logAttributeOptionTypeSelections: [Int: Int]
         let logNote: String?
 
         init(data: LiveActivityData) {
@@ -192,7 +192,7 @@ final class LiveActivityManager: HoundManagerProtocol {
             logCustomActionName = data.logCustomActionName
             logUnitTypeId = data.logUnitType?.logUnitTypeId
             logNumberOfLogUnits = data.logNumberOfLogUnits
-            logAttributeOptionSelections = data.logAttributeOptionSelections
+            logAttributeOptionTypeSelections = data.logAttributeOptionTypeSelections
             logNote = data.logNote
         }
 
@@ -211,7 +211,7 @@ final class LiveActivityManager: HoundManagerProtocol {
                 logCustomActionName: logCustomActionName,
                 logUnitType: logUnitType,
                 logNumberOfLogUnits: logNumberOfLogUnits,
-                logAttributeOptionSelections: logAttributeOptionSelections,
+                logAttributeOptionTypeSelections: logAttributeOptionTypeSelections,
                 logNote: logNote
             )
         }
@@ -284,7 +284,7 @@ final class LiveActivityManager: HoundManagerProtocol {
                logCustomActionName: String?,
                logUnitType: LogUnitType?,
                logNumberOfLogUnits: Double?,
-               logAttributeOptionSelections: [Int: Int],
+               logAttributeOptionTypeSelections: [Int: Int],
                logNote: String?) {
         guard current == nil else {
             HoundLogger.Features.liveActivities.error("LiveActivityManager.start: activity already active")
@@ -350,7 +350,7 @@ final class LiveActivityManager: HoundManagerProtocol {
             logCustomActionName: logCustomActionName,
             logUnitType: logUnitType,
             logNumberOfLogUnits: logNumberOfLogUnits,
-            logAttributeOptionSelections: logAttributeOptionSelections,
+            logAttributeOptionTypeSelections: logAttributeOptionTypeSelections,
             logNote: logNote
         )
 
@@ -367,7 +367,7 @@ final class LiveActivityManager: HoundManagerProtocol {
                 logCustomActionName: String?,
                 logUnitType: LogUnitType?,
                 logNumberOfLogUnits: Double?,
-                logAttributeOptionSelections: [Int: Int],
+                logAttributeOptionTypeSelections: [Int: Int],
                 logNote: String?) {
         guard var data = current else {
             HoundLogger.Features.liveActivities.error("LiveActivityManager.update: no active session")
@@ -377,7 +377,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         data.logCustomActionName = logCustomActionName
         data.logUnitType = logUnitType
         data.logNumberOfLogUnits = logNumberOfLogUnits
-        data.logAttributeOptionSelections = logAttributeOptionSelections
+        data.logAttributeOptionTypeSelections = logAttributeOptionTypeSelections
         data.logNote = logNote
         current = data
         persistCurrentSession()

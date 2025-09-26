@@ -558,7 +558,7 @@ final class LogsAddLogManagerView: HoundView,
     }
 
     private var logAttributeUIByTypeId: [Int: LogAttributeUI] = [:]
-    /// This holds each of the stacks for every logAttributeOption that is valid for the given log action type
+    /// This holds each of the stacks for every logAttributeOptionType that is valid for the given log action type
     private lazy var logAttributesStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
@@ -667,7 +667,7 @@ final class LogsAddLogManagerView: HoundView,
             logCustomActionName: logCustomActionNameTextField.text,
             logUnitType: selectedLogUnitType,
             logNumberOfLogUnits: LogUnitType.convertStringToDouble(logNumberOfLogUnits: logNumberOfLogUnitsTextField.text),
-            logAttributeOptionSelections: selectedOptionIdByAttributeTypeId,
+            logAttributeOptionTypeSelections: selectedOptionIdByAttributeTypeId,
             logNote: logNoteTextView.text
         )
         setManagingLiveActivitySession(LiveActivityManager.shared.isActive)
@@ -764,7 +764,7 @@ final class LogsAddLogManagerView: HoundView,
         }
         logCreatedFromReminder = nil
         selectedDogUUIDs = data.dogUUIDs
-        selectedOptionIdByAttributeTypeId = data.logAttributeOptionSelections
+        selectedOptionIdByAttributeTypeId = data.logAttributeOptionTypeSelections
         selectedLogAction = data.logActionType
         logCustomActionNameTextField.text = data.logCustomActionName
         selectedLogUnitType = data.logUnitType
@@ -801,7 +801,7 @@ final class LogsAddLogManagerView: HoundView,
             logCustomActionName: logCustomActionNameTextField.text,
             logUnitType: selectedLogUnitType,
             logNumberOfLogUnits: LogUnitType.convertStringToDouble(logNumberOfLogUnits: logNumberOfLogUnitsTextField.text),
-            logAttributeOptionSelections: selectedOptionIdByAttributeTypeId,
+            logAttributeOptionTypeSelections: selectedOptionIdByAttributeTypeId,
             logNote: logNoteTextView.text
         )
     }
@@ -914,12 +914,12 @@ final class LogsAddLogManagerView: HoundView,
         let selectedAttributeValues: [LogAttributeValue] = selectedOptionIdByAttributeTypeId
             .sorted(by: { $0.key < $1.key })
             .map { typeId, optionId in
-                let existingValue = log.attributeValues.first { $0.logAttributeTypeId == typeId && $0.valueType == .option && $0.logAttributeOptionId == optionId }
+                let existingValue = log.attributeValues.first { $0.logAttributeTypeId == typeId && $0.valueType == .option && $0.logAttributeOptionTypeId == optionId }
                 return LogAttributeValue(
                     attributeValueId: existingValue?.attributeValueId,
                     logAttributeTypeId: typeId,
                     valueType: .option,
-                    logAttributeOptionId: optionId
+                    logAttributeOptionTypeId: optionId
                 )
             }
         log.setAttributeValues(selectedAttributeValues)
@@ -1247,7 +1247,7 @@ final class LogsAddLogManagerView: HoundView,
 
         if let existing = logToUpdate?.attributeValues {
             for value in existing where value.valueType == .option {
-                selectedOptionIdByAttributeTypeId[value.logAttributeTypeId] = value.logAttributeOptionId
+                selectedOptionIdByAttributeTypeId[value.logAttributeTypeId] = value.logAttributeOptionTypeId
             }
         }
 
@@ -1597,9 +1597,9 @@ final class LogsAddLogManagerView: HoundView,
             value.placeholder = "Select a value... (optional)"
             value.shouldInsetText = true
             
-            if let selectedLogAttributeOptionId = selectedOptionIdByAttributeTypeId[logAttributeType.logAttributeTypeId] {
-                let logAttributeOption = LogAttributeOption.find(logAttributeOptionId: selectedLogAttributeOptionId)
-                value.text = logAttributeOption.readableValue
+            if let selectedLogAttributeOptionTypeId = selectedOptionIdByAttributeTypeId[logAttributeType.logAttributeTypeId] {
+                let logAttributeOptionType = LogAttributeOptionType.find(logAttributeOptionTypeId: selectedLogAttributeOptionTypeId)
+                value.text = logAttributeOptionType.readableValue
             }
             
             // Register this label with its own unique identifier
@@ -1766,7 +1766,7 @@ final class LogsAddLogManagerView: HoundView,
             guard let option = options[safe: indexPath.row] else { return }
             cell.label.text = option.readableValue
             let selectedId = selectedOptionIdByAttributeTypeId[logAttributeTypeId]
-            cell.setCustomSelected(option.logAttributeOptionId == selectedId, animated: false)
+            cell.setCustomSelected(option.logAttributeOptionTypeId == selectedId, animated: false)
         }
     }
     
@@ -1910,18 +1910,18 @@ final class LogsAddLogManagerView: HoundView,
             let options = LogAttributeType.find(logAttributeTypeId: logAttributeTypeId).associatedOptions
             guard let option = options[safe: indexPath.row] else { return }
             
-            if selectedOptionIdByAttributeTypeId[logAttributeTypeId] == option.logAttributeOptionId {
+            if selectedOptionIdByAttributeTypeId[logAttributeTypeId] == option.logAttributeOptionTypeId {
                 // toggle off
                 selectedOptionIdByAttributeTypeId.removeValue(forKey: logAttributeTypeId)
             }
             else {
-                selectedOptionIdByAttributeTypeId[logAttributeTypeId] = option.logAttributeOptionId
+                selectedOptionIdByAttributeTypeId[logAttributeTypeId] = option.logAttributeOptionTypeId
             }
-            
+
             // reflect in the correct label
             if let ui = logAttributeUIByTypeId[logAttributeTypeId] {
                 if let newId = selectedOptionIdByAttributeTypeId[logAttributeTypeId],
-                   let chosen = options.first(where: { $0.logAttributeOptionId == newId }) {
+                   let chosen = options.first(where: { $0.logAttributeOptionTypeId == newId }) {
                     ui.label.text = chosen.readableValue
                     ui.label.errorMessage = nil
                 }
@@ -1958,7 +1958,7 @@ final class LogsAddLogManagerView: HoundView,
         case let .logAttribute(logAttributeTypeId):
             guard let selected = selectedOptionIdByAttributeTypeId[logAttributeTypeId] else { return nil }
             let options = LogAttributeType.find(logAttributeTypeId: logAttributeTypeId).associatedOptions
-            if let idx = options.firstIndex(where: { $0.logAttributeOptionId == selected }) {
+            if let idx = options.firstIndex(where: { $0.logAttributeOptionTypeId == selected }) {
                 return IndexPath(row: idx, section: 0)
             }
             return nil

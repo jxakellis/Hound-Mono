@@ -50,7 +50,7 @@ enum GenerationManager {
                     attributeValues.append(LogAttributeValue(
                         logAttributeTypeId: attributeType.logAttributeTypeId,
                         valueType: .option,
-                        logAttributeOptionId: option.logAttributeOptionId
+                        logAttributeOptionTypeId: option.logAttributeOptionTypeId
                     ))
                 }
             case .text:
@@ -417,7 +417,7 @@ enum GenerationManager {
             GlobalTypes.shared.logAttributeTypes.first { $0.internalValue == internalValue }
         }
         func attributeOptionId(_ typeInternal: String, _ optionInternal: String) -> Int? {
-            attributeType(typeInternal)?.associatedOptions.first { $0.internalValue == optionInternal }?.logAttributeOptionId
+            attributeType(typeInternal)?.associatedOptions.first { $0.internalValue == optionInternal }?.logAttributeOptionTypeId
         }
         func makeAttribute(_ typeInternal: String, optionInternal: String? = nil, text: String? = nil) -> LogAttributeValue? {
             guard let type = attributeType(typeInternal) else { return nil }
@@ -427,7 +427,7 @@ enum GenerationManager {
                 return LogAttributeValue(
                     logAttributeTypeId: type.logAttributeTypeId,
                     valueType: .option,
-                    logAttributeOptionId: optionId
+                    logAttributeOptionTypeId: optionId
                 )
             case .text:
                 guard let text else { return nil }

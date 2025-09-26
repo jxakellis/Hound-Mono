@@ -223,7 +223,7 @@ extension Constant {
         case logUnitType
         case mappingLogActionTypeLogUnitType
         case logAttributeType
-        case logAttributeOption
+        case logAttributeOptionType
         case mappingLogActionTypeLogAttributeType
         case limit
         case length
@@ -244,9 +244,9 @@ extension Constant {
         case logAttributeTypeId
         case valueType
         
-        // MARK: LogAttributeOption
+        // MARK: LogAttributeOptionType
         
-        case logAttributeOptionId
+        case logAttributeOptionTypeId
         
         // MARK: ReminderActionType/LogActionType
         
@@ -258,7 +258,7 @@ extension Constant {
         
         case mappingId
         
-        // MARK: ReminderActionType/LogActionType/LogAttributeType/LogAttributeOption/LogUnitType/DogContactType
+        // MARK: ReminderActionType/LogActionType/LogAttributeType/LogAttributeOptionType/LogUnitType/DogContactType
         
         case internalValue
         case readableValue

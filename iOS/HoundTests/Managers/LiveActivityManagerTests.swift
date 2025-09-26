@@ -88,7 +88,7 @@ private struct StoredLiveActivityData: Codable {
     let logCustomActionName: String?
     let logUnitTypeId: Int?
     let logNumberOfLogUnits: Double?
-    let logAttributeOptionSelections: [Int: Int]
+    let logAttributeOptionTypeSelections: [Int: Int]
     let logNote: String?
 
     init(
@@ -100,7 +100,7 @@ private struct StoredLiveActivityData: Codable {
         logCustomActionName: String?,
         logUnitTypeId: Int?,
         logNumberOfLogUnits: Double?,
-        logAttributeOptionSelections: [Int: Int],
+        logAttributeOptionTypeSelections: [Int: Int],
         logNote: String?
     ) {
         self.activityIdentifier = activityIdentifier
@@ -111,7 +111,7 @@ private struct StoredLiveActivityData: Codable {
         self.logCustomActionName = logCustomActionName
         self.logUnitTypeId = logUnitTypeId
         self.logNumberOfLogUnits = logNumberOfLogUnits
-        self.logAttributeOptionSelections = logAttributeOptionSelections
+        self.logAttributeOptionTypeSelections = logAttributeOptionTypeSelections
         self.logNote = logNote
     }
 }
@@ -255,7 +255,7 @@ final class LiveActivityManagerTests: XCTestCase {
             logCustomActionName: customName,
             logUnitType: logUnitType,
             logNumberOfLogUnits: numberOfUnits,
-            logAttributeOptionSelections: attributeSelections,
+            logAttributeOptionTypeSelections: attributeSelections,
             logNote: note
         )
 
@@ -274,7 +274,7 @@ final class LiveActivityManagerTests: XCTestCase {
             return XCTFail("Expected number of log units in session")
         }
         XCTAssertEqual(storedUnits, numberOfUnits)
-        XCTAssertEqual(session.logAttributeOptionSelections, attributeSelections)
+        XCTAssertEqual(session.logAttributeOptionTypeSelections, attributeSelections)
         XCTAssertEqual(session.logNote, note)
 
         XCTAssertTrue(localConfiguration.hasUsedLiveActivity)
@@ -311,7 +311,7 @@ final class LiveActivityManagerTests: XCTestCase {
                 return XCTFail("Expected persisted number of log units")
             }
             XCTAssertEqual(decodedUnits, numberOfUnits)
-            XCTAssertEqual(decoded.logAttributeOptionSelections, attributeSelections)
+            XCTAssertEqual(decoded.logAttributeOptionTypeSelections, attributeSelections)
             XCTAssertEqual(decoded.logNote, note)
         }
         catch {
@@ -358,7 +358,7 @@ final class LiveActivityManagerTests: XCTestCase {
             logCustomActionName: "First",
             logUnitType: firstUnit,
             logNumberOfLogUnits: 1.0,
-            logAttributeOptionSelections: [:],
+            logAttributeOptionTypeSelections: [:],
             logNote: nil
         )
 
@@ -370,7 +370,7 @@ final class LiveActivityManagerTests: XCTestCase {
             logCustomActionName: "Second",
             logUnitType: secondUnit,
             logNumberOfLogUnits: 2.0,
-            logAttributeOptionSelections: [5: 50],
+            logAttributeOptionTypeSelections: [5: 50],
             logNote: "Should not apply"
         )
 
@@ -429,7 +429,7 @@ final class LiveActivityManagerTests: XCTestCase {
             logCustomActionName: "Encoded",
             logUnitType: logUnitType,
             logNumberOfLogUnits: 3.0,
-            logAttributeOptionSelections: [2: 20],
+            logAttributeOptionTypeSelections: [2: 20],
             logNote: "Persistence"
         )
 
@@ -476,7 +476,7 @@ final class LiveActivityManagerTests: XCTestCase {
             logCustomActionName: "Morning Run",
             logUnitType: logUnitType,
             logNumberOfLogUnits: 1.0,
-            logAttributeOptionSelections: [:],
+            logAttributeOptionTypeSelections: [:],
             logNote: nil
         )
 
@@ -489,7 +489,7 @@ final class LiveActivityManagerTests: XCTestCase {
             logCustomActionName: "Sunset Run",
             logUnitType: logUnitType,
             logNumberOfLogUnits: 3.5,
-            logAttributeOptionSelections: updatedSelections,
+            logAttributeOptionTypeSelections: updatedSelections,
             logNote: updatedNote
         )
 
@@ -503,7 +503,7 @@ final class LiveActivityManagerTests: XCTestCase {
             return XCTFail("Expected updated number of log units")
         }
         XCTAssertEqual(updatedUnits, 3.5)
-        XCTAssertEqual(session.logAttributeOptionSelections, updatedSelections)
+        XCTAssertEqual(session.logAttributeOptionTypeSelections, updatedSelections)
         XCTAssertEqual(session.logNote, updatedNote)
 
         XCTAssertTrue(localConfiguration.hasUsedLiveActivity)
@@ -547,7 +547,7 @@ final class LiveActivityManagerTests: XCTestCase {
             logCustomActionName: "Morning Walk",
             logUnitType: logUnitType,
             logNumberOfLogUnits: 1.0,
-            logAttributeOptionSelections: [:],
+            logAttributeOptionTypeSelections: [:],
             logNote: nil
         )
 
@@ -593,7 +593,7 @@ final class LiveActivityManagerTests: XCTestCase {
             logCustomActionName: "Should noop",
             logUnitType: logUnitType,
             logNumberOfLogUnits: 4.0,
-            logAttributeOptionSelections: [9: 90],
+            logAttributeOptionTypeSelections: [9: 90],
             logNote: "Ignored"
         )
 
@@ -672,7 +672,7 @@ final class LiveActivityManagerTests: XCTestCase {
             logCustomActionName: nil,
             logUnitType: logUnitType,
             logNumberOfLogUnits: nil,
-            logAttributeOptionSelections: [:],
+            logAttributeOptionTypeSelections: [:],
             logNote: nil
         )
 
@@ -686,7 +686,7 @@ final class LiveActivityManagerTests: XCTestCase {
         XCTAssertEqual(stopped.dogUUIDs, [dogUUID])
         XCTAssertTrue(stopped.logActionType === logActionType)
         XCTAssertTrue(stopped.logUnitType === logUnitType)
-        XCTAssertEqual(stopped.logAttributeOptionSelections, [:])
+        XCTAssertEqual(stopped.logAttributeOptionTypeSelections, [:])
         XCTAssertNil(stopped.logNote)
         XCTAssertFalse(manager.isActive)
         XCTAssertNil(manager.session)
@@ -716,7 +716,7 @@ final class LiveActivityManagerTests: XCTestCase {
             }
             XCTAssertEqual(decodedUnitTypeId, logUnitType.logUnitTypeId)
             XCTAssertNil(decoded.logNumberOfLogUnits)
-            XCTAssertEqual(decoded.logAttributeOptionSelections, [:])
+            XCTAssertEqual(decoded.logAttributeOptionTypeSelections, [:])
             XCTAssertNil(decoded.logNote)
         }
         catch {
@@ -798,7 +798,7 @@ final class LiveActivityManagerTests: XCTestCase {
             logCustomActionName: nil,
             logUnitType: logUnitType,
             logNumberOfLogUnits: nil,
-            logAttributeOptionSelections: [:],
+            logAttributeOptionTypeSelections: [:],
             logNote: nil
         )
 
@@ -817,7 +817,7 @@ final class LiveActivityManagerTests: XCTestCase {
         XCTAssertEqual(consumed.dogUUIDs, [dogUUID])
         XCTAssertTrue(consumed.logActionType === logActionType)
         XCTAssertTrue(consumed.logUnitType === logUnitType)
-        XCTAssertEqual(consumed.logAttributeOptionSelections, [:])
+        XCTAssertEqual(consumed.logAttributeOptionTypeSelections, [:])
         XCTAssertNil(consumed.logNote)
         XCTAssertEqual(userDefaults.removeCalls.count, 2)
         XCTAssertEqual(userDefaults.removeCalls.last?.key, Constant.Key.liveActivityLastCompletedSession.rawValue)
@@ -888,7 +888,7 @@ final class LiveActivityManagerTests: XCTestCase {
             logCustomActionName: nil,
             logUnitType: logUnitType,
             logNumberOfLogUnits: nil,
-            logAttributeOptionSelections: [:],
+            logAttributeOptionTypeSelections: [:],
             logNote: nil
         )
 
@@ -981,7 +981,7 @@ final class LiveActivityManagerTests: XCTestCase {
             logCustomActionName: customName,
             logUnitType: logUnitType,
             logNumberOfLogUnits: numberOfUnits,
-            logAttributeOptionSelections: selections,
+            logAttributeOptionTypeSelections: selections,
             logNote: note
         )
 
@@ -1035,7 +1035,7 @@ final class LiveActivityManagerTests: XCTestCase {
             return XCTFail("Expected restored number of log units")
         }
         XCTAssertEqual(restoredUnits, numberOfUnits)
-        XCTAssertEqual(restoredSession.logAttributeOptionSelections, selections)
+        XCTAssertEqual(restoredSession.logAttributeOptionTypeSelections, selections)
         XCTAssertEqual(restoredSession.logNote, note)
 
         XCTAssertTrue(restoreNotification.posted.isEmpty)
@@ -1056,7 +1056,7 @@ final class LiveActivityManagerTests: XCTestCase {
             return XCTFail("Expected restored last number of log units")
         }
         XCTAssertEqual(restoredLastUnits, numberOfUnits)
-        XCTAssertEqual(restoredLast.logAttributeOptionSelections, selections)
+        XCTAssertEqual(restoredLast.logAttributeOptionTypeSelections, selections)
         XCTAssertEqual(restoredLast.logNote, note)
 
         XCTAssertEqual(restoredUserDefaults.removeCalls.count, 1)
@@ -1102,7 +1102,7 @@ final class LiveActivityManagerTests: XCTestCase {
             logCustomActionName: "Primary",
             logUnitType: firstUnit,
             logNumberOfLogUnits: 6.5,
-            logAttributeOptionSelections: activeSelections,
+            logAttributeOptionTypeSelections: activeSelections,
             logNote: "Active note"
         )
 
@@ -1122,7 +1122,7 @@ final class LiveActivityManagerTests: XCTestCase {
                 logCustomActionName: "Override",
                 logUnitTypeId: secondUnit.logUnitTypeId,
                 logNumberOfLogUnits: 9.0,
-                logAttributeOptionSelections: [8: 80],
+                logAttributeOptionTypeSelections: [8: 80],
                 logNote: "Override note"
             )
             let overridingData = try encoder.encode(overridingPayload)
@@ -1141,7 +1141,7 @@ final class LiveActivityManagerTests: XCTestCase {
                 logCustomActionName: "Recovered",
                 logUnitTypeId: secondUnit.logUnitTypeId,
                 logNumberOfLogUnits: 12.75,
-                logAttributeOptionSelections: lastSelections,
+                logAttributeOptionTypeSelections: lastSelections,
                 logNote: "Recovered note"
             )
             let lastData = try encoder.encode(lastPayload)
@@ -1170,7 +1170,7 @@ final class LiveActivityManagerTests: XCTestCase {
                 return XCTFail("Expected active number of log units")
             }
             XCTAssertEqual(activeUnits, 6.5)
-            XCTAssertEqual(activeSession.logAttributeOptionSelections, activeSelections)
+            XCTAssertEqual(activeSession.logAttributeOptionTypeSelections, activeSelections)
             XCTAssertEqual(activeSession.logNote, "Active note")
 
             guard let restoredLast = manager.consumeLastCompletedSession() else {
@@ -1187,7 +1187,7 @@ final class LiveActivityManagerTests: XCTestCase {
                 return XCTFail("Expected restored last number of log units")
             }
             XCTAssertEqual(lastUnits, 12.75)
-            XCTAssertEqual(restoredLast.logAttributeOptionSelections, lastSelections)
+            XCTAssertEqual(restoredLast.logAttributeOptionTypeSelections, lastSelections)
             XCTAssertEqual(restoredLast.logNote, "Recovered note")
             XCTAssertEqual(userDefaults.removeCalls.count, 1)
             XCTAssertEqual(userDefaults.removeCalls.first?.key, Constant.Key.liveActivityLastCompletedSession.rawValue)

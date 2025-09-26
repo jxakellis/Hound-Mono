@@ -248,7 +248,7 @@
 		A2BAFC0C2E455979004C3983 /* LogLikesTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC0B2E455976004C3983 /* LogLikesTVC.swift */; };
 		A2BAFC0E2E46CE6C004C3983 /* TriggerActivation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC0D2E46CE69004C3983 /* TriggerActivation.swift */; };
 		A2BAFC102E494B28004C3983 /* LogAttributeType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC0F2E494B1B004C3983 /* LogAttributeType.swift */; };
-		A2BAFC122E494B33004C3983 /* LogAttributeOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC112E494B2F004C3983 /* LogAttributeOption.swift */; };
+		A2BAFC122E494B33004C3983 /* LogAttributeOptionType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC112E494B2F004C3983 /* LogAttributeOptionType.swift */; };
 		A2BAFC142E494B43004C3983 /* MappingLogActionTypeLogAttributeType.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC132E494B36004C3983 /* MappingLogActionTypeLogAttributeType.swift */; };
 		A2BAFC172E494FD8004C3983 /* LogAttributeValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC162E494FD1004C3983 /* LogAttributeValue.swift */; };
 		A2BAFC1B2E4978E9004C3983 /* LogsAddLogManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAFC1A2E4978E1004C3983 /* LogsAddLogManagerView.swift */; };
@@ -614,7 +614,7 @@
 		A2BAFC0B2E455976004C3983 /* LogLikesTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogLikesTVC.swift; sourceTree = "<group>"; };
 		A2BAFC0D2E46CE69004C3983 /* TriggerActivation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriggerActivation.swift; sourceTree = "<group>"; };
 		A2BAFC0F2E494B1B004C3983 /* LogAttributeType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogAttributeType.swift; sourceTree = "<group>"; };
-		A2BAFC112E494B2F004C3983 /* LogAttributeOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogAttributeOption.swift; sourceTree = "<group>"; };
+		A2BAFC112E494B2F004C3983 /* LogAttributeOptionType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogAttributeOptionType.swift; sourceTree = "<group>"; };
 		A2BAFC132E494B36004C3983 /* MappingLogActionTypeLogAttributeType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MappingLogActionTypeLogAttributeType.swift; sourceTree = "<group>"; };
 		A2BAFC162E494FD1004C3983 /* LogAttributeValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogAttributeValue.swift; sourceTree = "<group>"; };
 		A2BAFC1A2E4978E1004C3983 /* LogsAddLogManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsAddLogManagerView.swift; sourceTree = "<group>"; };
@@ -836,7 +836,7 @@
 				A21AAF222DECDACC0077C89D /* GlobalTypes.swift */,
 				A25820C62E736F960019D3C8 /* GlobalTypesDefault.swift */,
 				A21AAF192DECD5360077C89D /* LogActionType.swift */,
-				A2BAFC112E494B2F004C3983 /* LogAttributeOption.swift */,
+				A2BAFC112E494B2F004C3983 /* LogAttributeOptionType.swift */,
 				A2BAFC0F2E494B1B004C3983 /* LogAttributeType.swift */,
 				A21AAF262DED30D30077C89D /* LogUnitType.swift */,
 				A2BAFC132E494B36004C3983 /* MappingLogActionTypeLogAttributeType.swift */,
@@ -2229,7 +2229,7 @@
 				A2FAB3FA2E1B08FF00E85392 /* HoundDynamicBorder.swift in Sources */,
 				A27310FE2B200E4300185C8D /* GenerationManager.swift in Sources */,
 				A2588B9929306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift in Sources */,
-				A2BAFC122E494B33004C3983 /* LogAttributeOption.swift in Sources */,
+				A2BAFC122E494B33004C3983 /* LogAttributeOptionType.swift in Sources */,
 				A20C99972568671F00E2C9C8 /* DogReminderManager.swift in Sources */,
 				A278ED882610FF05000575FC /* DogsAddReminderManagerView.swift in Sources */,
 				A22D335E2E65F6F8004FC6E7 /* SettingsLogsVC.swift in Sources */,
@@ -2570,7 +2570,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = "$(SRCROOT)/Hound/Info-Debug.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Hound;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -2601,7 +2601,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = "$(SRCROOT)/Hound/Info-Release.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Hound;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

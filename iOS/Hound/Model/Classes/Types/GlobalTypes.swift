@@ -21,7 +21,9 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
               let logUnitTypes = aDecoder.decodeOptionalArray(of: LogUnitType.self, forKey: Constant.Key.logUnitType.rawValue),
               let mappingLogActionTypeLogUnitTypes = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogUnitType.self, forKey: Constant.Key.mappingLogActionTypeLogUnitType.rawValue),
               let logAttributeTypes = aDecoder.decodeOptionalArray(of: LogAttributeType.self, forKey: Constant.Key.logAttributeType.rawValue),
-              let logAttributeOptions = aDecoder.decodeOptionalArray(of: LogAttributeOption.self, forKey: Constant.Key.logAttributeOption.rawValue),
+              // logAttributeOption depreciated after 4.3.0
+              let logAttributeOptionTypes = aDecoder.decodeOptionalArray(of: LogAttributeOptionType.self, forKey: Constant.Key.logAttributeOptionType.rawValue)
+                ?? aDecoder.decodeOptionalArray(of: LogAttributeOptionType.self, forKey: "logAttributeOption"),
               let mappingLogActionTypeLogAttributeTypes = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogAttributeType.self, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue),
               let dogContactTypes = aDecoder.decodeOptionalArray(of: DogContactType.self, forKey: Constant.Key.dogContactType.rawValue) else {
             return nil
@@ -36,7 +38,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             logUnitTypes: logUnitTypes,
             mappingLogActionTypeLogUnitTypes: mappingLogActionTypeLogUnitTypes,
             logAttributeTypes: logAttributeTypes,
-            logAttributeOptions: logAttributeOptions,
+            logAttributeOptionTypes: logAttributeOptionTypes,
             mappingLogActionTypeLogAttributeTypes: mappingLogActionTypeLogAttributeTypes,
             dogContactTypes: dogContactTypes,
             constantOverrides: decodedOverrides
@@ -52,7 +54,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         aCoder.encodeRigid(logUnitTypes, forKey: Constant.Key.logUnitType.rawValue)
         aCoder.encodeRigid(mappingLogActionTypeLogUnitTypes, forKey: Constant.Key.mappingLogActionTypeLogUnitType.rawValue)
         aCoder.encodeRigid(logAttributeTypes, forKey: Constant.Key.logAttributeType.rawValue)
-        aCoder.encodeRigid(logAttributeOptions, forKey: Constant.Key.logAttributeOption.rawValue)
+        aCoder.encodeRigid(logAttributeOptionTypes, forKey: Constant.Key.logAttributeOptionType.rawValue)
         aCoder.encodeRigid(mappingLogActionTypeLogAttributeTypes, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue)
         aCoder.encodeRigid(dogContactTypes, forKey: Constant.Key.dogContactType.rawValue)
         constantOverrides.encode(with: aCoder)
@@ -164,7 +166,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     private(set) var logUnitTypes: [LogUnitType]
     private(set) var mappingLogActionTypeLogUnitTypes: [MappingLogActionTypeLogUnitType]
     private(set) var logAttributeTypes: [LogAttributeType]
-    private(set) var logAttributeOptions: [LogAttributeOption]
+    private(set) var logAttributeOptionTypes: [LogAttributeOptionType]
     private(set) var mappingLogActionTypeLogAttributeTypes: [MappingLogActionTypeLogAttributeType]
     private(set) var dogContactTypes: [DogContactType]
     private(set) var constantOverrides: ConstantOverrides
@@ -173,14 +175,14 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     private var reminderActionTypeCache: [Int: ReminderActionType] = [:]
     private var logUnitTypeCache: [Int: LogUnitType] = [:]
     private var logAttributeTypeCache: [Int: LogAttributeType] = [:]
-    private var logAttributeOptionCache: [Int: LogAttributeOption] = [:]
+    private var logAttributeOptionTypeCache: [Int: LogAttributeOptionType] = [:]
     private var dogContactTypeCache: [Int: DogContactType] = [:]
 
     private var reminderActionTypeByLogActionTypeId: [Int: ReminderActionType] = [:]
     private var logActionTypesByReminderActionTypeId: [Int: [LogActionType]] = [:]
     private var logUnitTypesByLogActionTypeId: [Int: [LogUnitType]] = [:]
     private var logAttributeTypesByLogActionTypeId: [Int: [LogAttributeType]] = [:]
-    private var logAttributeOptionsByAttributeTypeId: [Int: [LogAttributeOption]] = [:]
+    private var logAttributeOptionTypesByAttributeTypeId: [Int: [LogAttributeOptionType]] = [:]
     private var measurementFilteredLogUnitCache: [MeasurementSystem: [Int: [LogUnitType]]] = [:]
 
     static var shared: GlobalTypes!
@@ -231,14 +233,14 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         )
     }
 
-    func findLogAttributeOption(logAttributeOptionId: Int) -> LogAttributeOption {
+    func findLogAttributeOptionType(logAttributeOptionTypeId: Int) -> LogAttributeOptionType {
         return cachedType(
-            id: logAttributeOptionId,
-            cacheKeyPath: \.logAttributeOptionCache,
-            arrayKeyPath: \.logAttributeOptions,
-            elementIdKeyPath: \.logAttributeOptionId,
-            defaultArray: { GlobalTypes.defaultGlobalTypes().logAttributeOptions },
-            logMessage: "LogAttributeOption.find: No LogAttributeOption found for id \(logAttributeOptionId). Returning default LogAttributeOption"
+            id: logAttributeOptionTypeId,
+            cacheKeyPath: \.logAttributeOptionTypeCache,
+            arrayKeyPath: \.logAttributeOptionTypes,
+            elementIdKeyPath: \.logAttributeOptionTypeId,
+            defaultArray: { GlobalTypes.defaultGlobalTypes().logAttributeOptionTypes },
+            logMessage: "LogAttributeOptionType.find: No LogAttributeOptionType found for id \(logAttributeOptionTypeId). Returning default LogAttributeOptionType"
         )
     }
 
@@ -282,8 +284,8 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         return logAttributeTypesByLogActionTypeId[logActionTypeId] ?? []
     }
 
-    func associatedLogAttributeOptions(logAttributeTypeId: Int) -> [LogAttributeOption] {
-        return logAttributeOptionsByAttributeTypeId[logAttributeTypeId] ?? []
+    func associatedLogAttributeOptionTypes(logAttributeTypeId: Int) -> [LogAttributeOptionType] {
+        return logAttributeOptionTypesByAttributeTypeId[logAttributeTypeId] ?? []
     }
 
     private func filterLogUnitTypes(_ units: [LogUnitType], for measurementSystem: MeasurementSystem) -> [LogUnitType] {
@@ -356,11 +358,11 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         return associations
     }
 
-    private func buildLogAttributeOptionsByAttributeTypeId() -> [Int: [LogAttributeOption]] {
-        var associations: [Int: [LogAttributeOption]] = [:]
-        associations.reserveCapacity(logAttributeOptions.count)
+    private func buildLogAttributeOptionTypesByAttributeTypeId() -> [Int: [LogAttributeOptionType]] {
+        var associations: [Int: [LogAttributeOptionType]] = [:]
+        associations.reserveCapacity(logAttributeOptionTypes.count)
 
-        for option in logAttributeOptions {
+        for option in logAttributeOptionTypes {
             associations[option.logAttributeTypeId, default: []].append(option)
         }
 
@@ -428,7 +430,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         logUnitTypes: [LogUnitType],
         mappingLogActionTypeLogUnitTypes: [MappingLogActionTypeLogUnitType],
         logAttributeTypes: [LogAttributeType],
-        logAttributeOptions: [LogAttributeOption],
+        logAttributeOptionTypes: [LogAttributeOptionType],
         mappingLogActionTypeLogAttributeTypes: [MappingLogActionTypeLogAttributeType],
         dogContactTypes: [DogContactType],
         constantOverrides: ConstantOverrides = .empty
@@ -439,7 +441,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         let sortedLogUnitTypes = logUnitTypes.sorted()
         let sortedMappingLogActionTypeLogUnitTypes = mappingLogActionTypeLogUnitTypes.sorted()
         let sortedLogAttributeTypes = logAttributeTypes.sorted()
-        let sortedLogAttributeOptions = logAttributeOptions.sorted()
+        let sortedLogAttributeOptionTypes = logAttributeOptionTypes.sorted()
         let sortedMappingLogActionTypeLogAttributeTypes = mappingLogActionTypeLogAttributeTypes.sorted()
         let sortedDogContactTypes = dogContactTypes.sorted()
 
@@ -449,7 +451,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         self.logUnitTypes = sortedLogUnitTypes
         self.mappingLogActionTypeLogUnitTypes = sortedMappingLogActionTypeLogUnitTypes
         self.logAttributeTypes = sortedLogAttributeTypes
-        self.logAttributeOptions = sortedLogAttributeOptions
+        self.logAttributeOptionTypes = sortedLogAttributeOptionTypes
         self.mappingLogActionTypeLogAttributeTypes = sortedMappingLogActionTypeLogAttributeTypes
         self.dogContactTypes = sortedDogContactTypes
         self.constantOverrides = constantOverrides
@@ -489,14 +491,14 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         if sortedLogAttributeTypes.isEmpty {
             HoundLogger.Storage.Global.types.error("GlobalTypes.init: logAttributeTypes is empty for GlobalTypes")
             self.logAttributeTypes = resolvedFallbackArray(for: \.logAttributeTypes)
-            self.logAttributeOptions = resolvedFallbackArray(for: \.logAttributeOptions)
+            self.logAttributeOptionTypes = resolvedFallbackArray(for: \.logAttributeOptionTypes)
         }
-        if sortedLogAttributeOptions.isEmpty {
+        if sortedLogAttributeOptionTypes.isEmpty {
             if !sortedLogAttributeTypes.isEmpty {
                 // options can be empty if no option-based attributes exist; still log for visibility
-                HoundLogger.Storage.Global.types.error("GlobalTypes.init: logAttributeOptions is empty for GlobalTypes")
+                HoundLogger.Storage.Global.types.error("GlobalTypes.init: logAttributeOptionTypes is empty for GlobalTypes")
             }
-            self.logAttributeOptions = resolvedFallbackArray(for: \.logAttributeOptions)
+            self.logAttributeOptionTypes = resolvedFallbackArray(for: \.logAttributeOptionTypes)
         }
         if sortedMappingLogActionTypeLogAttributeTypes.isEmpty {
             HoundLogger.Storage.Global.types.error("GlobalTypes.init: mappingLogActionTypeLogAttributeTypes is empty for GlobalTypes")
@@ -520,7 +522,9 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             let logUnitTypesArr = fromBody[Constant.Key.logUnitType.rawValue] as? [JSONResponseBody],
             let mappingLogActionTypeLogUnitTypeArr = fromBody[Constant.Key.mappingLogActionTypeLogUnitType.rawValue] as? [JSONResponseBody],
             let logAttributeTypeArr = fromBody[Constant.Key.logAttributeType.rawValue] as? [JSONResponseBody],
-            let logAttributeOptionArr = fromBody[Constant.Key.logAttributeOption.rawValue] as? [JSONResponseBody],
+            // logAttributeOption depreciated after 4.3.0
+            let logAttributeOptionTypeArr = (fromBody[Constant.Key.logAttributeOptionType.rawValue] as? [JSONResponseBody])
+            ?? (fromBody["logAttributeOption"] as? [JSONResponseBody]),
             let mappingLogActionTypeLogAttributeTypeArr = fromBody[Constant.Key.mappingLogActionTypeLogAttributeType.rawValue] as? [JSONResponseBody],
             let dogContactTypeArr = fromBody[Constant.Key.dogContactType.rawValue] as? [JSONResponseBody]
         else {
@@ -536,7 +540,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         let lutMapped = logUnitTypesArr.compactMap { LogUnitType(fromBody: $0) }
         let mlatlutMapped = mappingLogActionTypeLogUnitTypeArr.compactMap { MappingLogActionTypeLogUnitType(fromBody: $0) }
         let lattMapped = logAttributeTypeArr.compactMap { LogAttributeType(fromBody: $0) }
-        let laoMapped = logAttributeOptionArr.compactMap { LogAttributeOption(fromBody: $0) }
+        let laoMapped = logAttributeOptionTypeArr.compactMap { LogAttributeOptionType(fromBody: $0) }
         let mlatlatMapped = mappingLogActionTypeLogAttributeTypeArr.compactMap { MappingLogActionTypeLogAttributeType(fromBody: $0) }
         let dctMapped = dogContactTypeArr.compactMap { DogContactType(fromBody: $0) }
 
@@ -547,7 +551,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             logUnitTypes: lutMapped,
             mappingLogActionTypeLogUnitTypes: mlatlutMapped,
             logAttributeTypes: lattMapped,
-            logAttributeOptions: laoMapped,
+            logAttributeOptionTypes: laoMapped,
             mappingLogActionTypeLogAttributeTypes: mlatlatMapped,
             dogContactTypes: dctMapped,
             constantOverrides: overrides
@@ -586,7 +590,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         reminderActionTypeCache = GlobalTypes.buildLookupDictionary(from: reminderActionTypes, keyPath: \.reminderActionTypeId)
         logUnitTypeCache = GlobalTypes.buildLookupDictionary(from: logUnitTypes, keyPath: \.logUnitTypeId)
         logAttributeTypeCache = GlobalTypes.buildLookupDictionary(from: logAttributeTypes, keyPath: \.logAttributeTypeId)
-        logAttributeOptionCache = GlobalTypes.buildLookupDictionary(from: logAttributeOptions, keyPath: \.logAttributeOptionId)
+        logAttributeOptionTypeCache = GlobalTypes.buildLookupDictionary(from: logAttributeOptionTypes, keyPath: \.logAttributeOptionTypeId)
         dogContactTypeCache = GlobalTypes.buildLookupDictionary(from: dogContactTypes, keyPath: \.contactTypeId)
     }
 
@@ -595,7 +599,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         logActionTypesByReminderActionTypeId = buildLogActionTypesByReminderActionTypeId()
         logUnitTypesByLogActionTypeId = buildLogUnitTypesByLogActionTypeId()
         logAttributeTypesByLogActionTypeId = buildLogAttributeTypesByLogActionTypeId()
-        logAttributeOptionsByAttributeTypeId = buildLogAttributeOptionsByAttributeTypeId()
+        logAttributeOptionTypesByAttributeTypeId = buildLogAttributeOptionTypesByAttributeTypeId()
         measurementFilteredLogUnitCache.removeAll(keepingCapacity: true)
     }
 

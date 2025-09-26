@@ -294,12 +294,12 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     
     private(set) var attributeValues: [LogAttributeValue] = []
     var readableAttributeValues: [String] {
-        var typesAndOptions: [(type: LogAttributeType, option: LogAttributeOption)] = attributeValues.compactMap { attributeValue in
-            guard attributeValue.valueType == .option, let logAttributeOptionId = attributeValue.logAttributeOptionId else {
+        var typesAndOptions: [(type: LogAttributeType, option: LogAttributeOptionType)] = attributeValues.compactMap { attributeValue in
+            guard attributeValue.valueType == .option, let logAttributeOptionTypeId = attributeValue.logAttributeOptionTypeId else {
                 return nil
             }
             let attributeType = LogAttributeType.find(logAttributeTypeId: attributeValue.logAttributeTypeId)
-            let option = LogAttributeOption.find(logAttributeOptionId: logAttributeOptionId)
+            let option = LogAttributeOptionType.find(logAttributeOptionTypeId: logAttributeOptionTypeId)
             return (attributeType, option)
         }
         typesAndOptions.sort { lhs, rhs in
@@ -308,7 +308,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             }
             return lhs.type < rhs.type
         }
-        return typesAndOptions.map { (type: LogAttributeType, option: LogAttributeOption) in
+        return typesAndOptions.map { (type: LogAttributeType, option: LogAttributeOptionType) in
             "\(type.readableValue): \(option.readableValue)"
         }
     }
