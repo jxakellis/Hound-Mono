@@ -61,7 +61,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     private lazy var dogNameTextField: HoundTextField = {
         let textField = HoundTextField(huggingPriority: 290, compressionResistancePriority: 290)
         textField.delegate = self
-        textField.placeholder = "Enter your dog's name..."
+        textField.placeholder = "Enter your pet's name..."
         textField.shouldInsetText = true
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)

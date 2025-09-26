@@ -51,7 +51,7 @@ final class LogsVC: HoundViewController,
         noLogsRecordedLabel.isHidden = isHidden
         updateCreateDogHintBubbleVisibility()
         guard !dogManager.dogs.isEmpty else {
-            noLogsRecordedLabel.text = "No logs created yet!\n\nTry creating a dog and adding some logs to it..."
+            noLogsRecordedLabel.text = "No logs created yet!\n\nTry creating a pet and adding some logs to it..."
             return
         }
         
@@ -62,7 +62,7 @@ final class LogsVC: HoundViewController,
             noLogsRecordedLabel.text = "No logs created yet!\n\nTry adding some to \(dog.dogName)..."
         }
         else {
-            noLogsRecordedLabel.text = "No logs created yet!\n\nTry adding some to one of your dogs..."
+            noLogsRecordedLabel.text = "No logs created yet!\n\nTry adding some to one of your pets..."
         }
     }
     

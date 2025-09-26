@@ -19,7 +19,7 @@ final class RemindersIntroductionVC: HoundViewController {
         let view = HoundIntroductionView()
         view.backgroundImageView.image = UIImage(named: "creamBackyardCoupleTeachingDogTrick")
         view.pageHeaderLabel.text = "Recommended Setup"
-        view.pageDescriptionLabel.text = "We'll add recommended reminders and automations so your dog starts off strong. Want to use them?"
+        view.pageDescriptionLabel.text = "We'll add recommended reminders and automations so your pet starts off strong. Want to use them?"
         return view
     }()
 

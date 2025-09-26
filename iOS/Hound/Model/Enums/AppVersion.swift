@@ -125,7 +125,7 @@ enum AppVersion: Comparable {
             )
             builder.addFeature(
                 title: "New Log Type",
-                description: "When your dog doesn't eat, now you can add a \"Did't Eat 🍽️\" log to track it!"
+                description: "When your pet doesn't eat, now you can add a \"Did't Eat 🍽️\" log to track it!"
             )
             builder.addFeature(
                 title: "Skippable Reminders",
@@ -213,16 +213,16 @@ enum AppVersion: Comparable {
                 description: "Start a Live Activity when logging walks, naps, and more. Watch a live timer from your Lock Screen to follow along even when Hound is closed"
             )
             builder.addFeature(
-                title: "Dog Details",
-                description: "Record birthdays, sex, microchip numbers, and personal notes right on each dog's profile so the whole pack stays in sync"
+                title: "Pet Details",
+                description: "Record birthdays, sex, microchip numbers, and personal notes right on each pet's profile so the whole pack stays in sync"
             )
             builder.addFeature(
-                title: "Dog Contacts",
+                title: "Pet Contacts",
                 description: "Keep vets, groomers, walkers, and insurance info in one place. Store phone numbers, addresses, policy numbers, and notes per contact so everyone knows who to call"
             )
             builder.addFeature(
                 title: "Temperature Logs",
-                description: "Track your dog's body temperature with the new Temperature log"
+                description: "Track your pet's body temperature with the new Temperature log"
             )
             return builder.buildAttributedString()
         case .other:

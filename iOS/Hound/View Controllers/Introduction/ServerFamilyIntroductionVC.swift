@@ -168,7 +168,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
 
         introductionView.pageHeaderLabel.text = "Family"
 
-        introductionView.pageDescriptionLabel.text = "To use Hound, you must create or join a family. Families allow multiple users to collaborate on their dogs' care"
+        introductionView.pageDescriptionLabel.text = "To use Hound, you must create or join a family. Families allow multiple users to collaborate on their pets' care"
     }
 
     // MARK: - Setup

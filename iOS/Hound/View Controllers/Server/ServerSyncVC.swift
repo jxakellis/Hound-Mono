@@ -52,7 +52,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         static let typesFetchingLabel = "Fetching Types..."
         static let userFetchingLabel = "Fetching User..."
         static let familyFetchingLabel = "Fetching Family..."
-        static let dogsLogsRemindersFetchingLabel = "Fetching Dogs, Logs, and Reminders..."
+        static let dogsLogsRemindersFetchingLabel = "Fetching Pets, Logs, and Reminders..."
         static let finalSyncFetchingLabel = "Syncing Offline Changes..."
     }
 

@@ -258,7 +258,7 @@ final class DogsTableVC: HoundTableViewController {
             let removeDogConfirmation = HoundConfirmationAlertController(
                 style: .delete,
                 title: "Delete \(dog.dogName)",
-                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this dog will also be deleted",
+                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this pet will also be deleted",
                 confirmHandler: { [weak self] in
                     guard let self else { return }
                     DogsRequest.delete(dogUUID: dog.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
@@ -701,7 +701,7 @@ final class DogsTableVC: HoundTableViewController {
             removeConfirmation = HoundConfirmationAlertController(
                 style: .delete,
                 title: "Delete \(dog.dogName)",
-                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this dog will also be deleted",
+                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this pet will also be deleted",
                 confirmHandler: { [weak self] in
                     guard let self else { return }
                     DogsRequest.delete(dogUUID: dog.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in

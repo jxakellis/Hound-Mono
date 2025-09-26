@@ -229,7 +229,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         let removeDogConfirmation = HoundConfirmationAlertController(
             style: .delete,
             title: "Delete \(managerView.dogName ?? dogToUpdate.dogName)",
-            message: "Are you sure you want to delete \(managerView.dogName ?? dogToUpdate.dogName)? All of its logs, reminders, and automations will also be deleted",
+            message: "Are you sure you want to delete \(managerView.dogName ?? dogToUpdate.dogName)? All of their logs, reminders, and automations will also be deleted",
             confirmHandler: { [weak self] in
                 guard let self else { return }
                 self.view.isUserInteractionEnabled = false

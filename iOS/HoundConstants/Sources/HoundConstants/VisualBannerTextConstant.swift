@@ -18,10 +18,10 @@ extension Constant.Visual {
         public static let successRestoreTransactionsSubtitle = "We've retrieved all your past Hound purchases. Enjoy!"
         
         public static let successRedownloadDataTitle = "Data Re-barked and Ready"
-        public static let successRedownloadDataSubtitle = "Your dogs, reminders, and logs have been redownloaded from the Hound server and are up-to-date"
+        public static let successRedownloadDataSubtitle = "Your pets, reminders, and logs have been redownloaded from the Hound server and are up-to-date"
         
         public static let successRefreshRemindersTitle = successRedownloadDataTitle
-        public static let successRefreshRemindersSubtitle = "Your dogs, reminders, and logs are now up-to-date"
+        public static let successRefreshRemindersSubtitle = "Your pets, reminders, and logs are now up-to-date"
         
         public static let successRefreshLogsTitle = successRedownloadDataTitle
         public static let successRefreshLogsSubtitle = successRefreshRemindersSubtitle
@@ -48,10 +48,10 @@ extension Constant.Visual {
         public static let infoEnteredOfflineModeSubtitle = "Hang tight! We'll sync your data once you're back online"
 
         public static let infoRedownloadOnHoldTitle = "Your Updates, Coming Up!"
-        public static let infoRedownloadOnHoldSubtitle = "Hang tight! We'll redownload the latest on your pups as soon as we reconnect to the Hound servers"
+        public static let infoRedownloadOnHoldSubtitle = "Hang tight! We'll redownload the latest on your pets as soon as we reconnect to the Hound servers"
 
         public static let infoRefreshOnHoldTitle = "Your Updates, Coming Up!"
-        public static let infoRefreshOnHoldSubtitle = "Hang tight! We'll fetch the latest on your pups as soon as we reconnect to the Hound servers"
+        public static let infoRefreshOnHoldSubtitle = "Hang tight! We'll fetch the latest on your pets as soon as we reconnect to the Hound servers"
 
         public static let infoProcessingSubscriptionTitle = "Purchase Still Fetching 🐾"
         public static let infoProcessingSubscriptionSubtitle = "We're confirming your subscription with Apple. We'll update this page once everything is ready"
@@ -67,7 +67,7 @@ extension Constant.Visual {
         // MARK: - .danger (banner style)
         
         public static let noCameraTitle = "Camera Needed for Snaps 📷"
-        public static let noCameraSubtitle = "Enable camera access to capture moments with your pup"
+        public static let noCameraSubtitle = "Enable camera access to capture moments with your pet"
         
         public static let errorAlertTitle = "Uh-oh! We sniffed out an issue 🐾"
         
@@ -98,12 +98,12 @@ extension Constant.Visual {
         public static let noEditTriggerResultRemindersSubtitle = "Reminders created by automations can't be edited (only deleted)"
         
         public static func noAddMoreRemindersTitle(maximumNumberOfReminders: Int) -> String {
-            "Heads up! Maximum of \(maximumNumberOfReminders) reminder\(maximumNumberOfReminders == 1 ? "" : "s") per dog 🛑"
+            "Heads up! Maximum of \(maximumNumberOfReminders) reminder\(maximumNumberOfReminders == 1 ? "" : "s") per pet 🛑"
         }
         public static let noAddMoreRemindersSubtitle: String = "Please remove an existing reminder before trying to add a new one. NOTE: Reminders created by automations do not count towards this limit"
         
         public static func noAddMoreTriggersTitle(maximumNumberOfTriggers: Int) -> String {
-            "Heads up! Maximum of \(maximumNumberOfTriggers) automation\(maximumNumberOfTriggers == 1 ? "" : "s") per dog 🛑"
+            "Heads up! Maximum of \(maximumNumberOfTriggers) automation\(maximumNumberOfTriggers == 1 ? "" : "s") per pet 🛑"
         }
         public static let noAddMoreTriggersSubtitle: String = "Please remove an existing trigger before trying to add a new one"
     }

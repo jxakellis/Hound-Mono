@@ -273,7 +273,7 @@ final class LogsAddLogManagerView: HoundView,
     private lazy var parentDogLabel: HoundLabel = {
         let label = HoundLabel()
         label.applyStyle(.borderThinGray)
-        label.placeholder = "Select a dog (or dogs)..."
+        label.placeholder = "Select a pet (or pets)..."
         label.shouldInsetText = true
         
         label.isUserInteractionEnabled = true

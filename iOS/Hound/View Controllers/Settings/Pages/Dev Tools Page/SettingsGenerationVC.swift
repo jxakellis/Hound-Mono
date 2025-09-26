@@ -103,7 +103,7 @@ final class SettingsGenerationVC: HoundScrollViewController {
                 guard let generated else {
                     let alert = HoundAlertController(
                         title: "Generation Failed",
-                        message: "Hound could not replace your dogs with the screenshot demo. Please try again."
+                        message: "Hound could not replace your pets with the screenshot demo. Please try again."
                     )
                     alert.addAction(HoundAlertController.Action(title: "OK", style: .cancel, handler: nil))
                     PresentationManager.enqueueViewController(alert)

@@ -50,7 +50,7 @@ enum SubscriptionCancellationReason: CaseIterable {
         case .foundBetterAlternative:
             return "Found Better Alternative 📱"
         case .puppyOutgrewApp:
-            return "Puppy Outgrew App 🐕"
+            return "Pet Outgrew App 🐾"
         case .notUseful:
             return "Not Useful 👎"
         case .tooManyBugs:

@@ -32,7 +32,7 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
 
     private let descriptionLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 240, compressionResistancePriority: 240)
-        label.text = "Notifications help you stay up to date about the status of your dogs, reminders, and Hound family"
+        label.text = "Notifications help you stay up to date about the status of your pets, reminders, and Hound family"
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         label.adjustsFontSizeToFitWidth = false
@@ -151,7 +151,7 @@ final class SettingsNotifsUseNotificationsTVC: HoundTableViewCell {
 
         descriptionLabel.attributedText = {
             let message = NSMutableAttributedString(
-                string: "Notifications help you stay up to date about both the status of your dog\(dogCount <= 1 ? "" : "s") and Hound family",
+                string: "Notifications help you stay up to date about both the status of your pet\(dogCount <= 1 ? "" : "s") and Hound family",
                 attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
             )
 

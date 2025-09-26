@@ -174,7 +174,7 @@ class LogsFilterVC: HoundScrollViewController,
         let label = HoundLabel(huggingPriority: 280, compressionResistancePriority: 280)
         label.font = Constant.Visual.Font.primaryRegularLabel
         label.applyStyle(.borderThinGray)
-        label.placeholder = "Select a dog (or dogs)..."
+        label.placeholder = "Select a pet (or pets)..."
         label.shouldInsetText = true
         
         label.isUserInteractionEnabled = true

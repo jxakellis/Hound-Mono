@@ -78,7 +78,7 @@ struct NotificationPermissionPrompt: NotificationPermissionPrompting {
         let askUserAlertController = HoundConfirmationAlertController(
             style: .custom(
                 defaultTitle: "Turn On Notifications",
-                defaultMessage: "Don't miss important events like your dog needing help or a family member adding a log",
+                defaultMessage: "Don't miss important events like your pet needing help or a family member adding a log",
                 confirmActionTitle: "Enable",
                 confirmActionStyle: .default,
                 cancelActionTitle: "Not Now"

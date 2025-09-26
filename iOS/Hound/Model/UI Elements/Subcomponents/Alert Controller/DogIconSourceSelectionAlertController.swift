@@ -12,7 +12,7 @@ final class DogIconSourceSelectionAlertController: HoundAlertController {
     
     private enum LocalConstant {
         static let title = "Choose Image"
-        static let message = "Your personal dog icons aren't shared with other family members"
+        static let message = "Your personal pet icons aren't shared with other family members"
         static let cameraActionTitle = "Camera"
         static let photoLibraryActionTitle = "Gallery"
         static let cancelActionTitle = "Cancel"

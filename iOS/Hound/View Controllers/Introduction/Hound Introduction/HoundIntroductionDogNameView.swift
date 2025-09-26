@@ -96,12 +96,12 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
 
         if let dog = dogManager.dogs.first {
             introductionView.pageHeaderLabel.text = "We See You Have a Pack!"
-            introductionView.pageDescriptionLabel.text = "You can manage \(dog.dogName)\(dogManager.dogs.count > 1 ? " (and other dogs)" : "") on the next page"
+            introductionView.pageDescriptionLabel.text = "You can manage \(dog.dogName)\(dogManager.dogs.count > 1 ? " (and other pets)" : "") on the next page"
             dogNameTextField.placeholder = dog.dogName
         }
         else {
-            introductionView.pageHeaderLabel.text = "What Is Your Dog’s Name?"
-            introductionView.pageDescriptionLabel.text = "We will generate a basic dog for you"
+            introductionView.pageHeaderLabel.text = "What Is Your Pet’s Name?"
+            introductionView.pageDescriptionLabel.text = "We will generate a basic pet for you"
             dogNameTextField.placeholder = Dog.Default.name
             dismissKeyboardOnTap(delegate: self)
         }

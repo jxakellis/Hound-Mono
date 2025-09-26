@@ -151,7 +151,7 @@ final class ExportActivityViewManager: HoundManagerProtocol {
 
         let houndExportedLogsURL: URL = documentsDirectoryURL.appendingPathComponent("Hound-Exported-Logs-\(dateString)").appendingPathExtension("csv")
         // Header for CSV file
-        var logsString = "Family Member,Dog Name,Action,Start Date,Duration,End Date,Unit,Attribute(s),Note\n"
+        var logsString = "Family Member,Pet Name,Action,Start Date,Duration,End Date,Unit,Attribute(s),Note\n"
         // to speed up runtime, save a dictionary of dogUUIDs keys and dogNames values here. Skips searching for same dog repeatedly
         var dogUUIDToDogNames: [UUID: String] = [:]
         // to speed up runtime, save a dictionary of userIds keys and full names values here. Skips searching for same family member repeatedly
