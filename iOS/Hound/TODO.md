@@ -7,6 +7,7 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 ---------------
 
 # 🚀 Now
+
 ## DONE
 RELEASE FEATURES
 - edit page header restyle
@@ -16,6 +17,7 @@ INTERNAL FEATURES
 - logAttributeOptionType rename
 - new corner rounding
 - missing name view controller on sync
+- general pool connections
 
 BUG FIXES
 - reminder alarm not appearing bug
@@ -23,9 +25,10 @@ BUG FIXES
 
 ## TEST
 
-- general pool connections
 
 ## WIP
+
+- CLOUD ICON IF ITEM NEEDS SYNC'D WITH SERVER
 
 
 ## QUEUE
@@ -36,14 +39,13 @@ BUG FIXES
 - LOCK SCREEN WIDGET (PupToDate)
     - similar to how i have weather and battery for my devices on LOCK screen, one with the two nearest reminders would be helpful
     - e.g. 💦 Ginger - 3h 3m
-
     
 - VIEW PAGES
     - instead of always having to edit something to view it, we need just standard view pages (with then an option inside to change to edit mode)
     
 - WEBSOCKETS
 
-- CLOUD ICON IF ITEM NEEDS SYNC'D WITH SERVER
+
     
 
     
