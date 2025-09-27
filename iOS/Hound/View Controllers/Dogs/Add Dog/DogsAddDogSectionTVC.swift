@@ -43,6 +43,8 @@ final class DogsAddDogSectionTVC: HoundTableViewCell {
         return imageView
     }()
 
+    private let syncStatusIndicatorImageView = HoundSyncStatusIndicatorImageView()
+
     private lazy var finalStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .horizontal
@@ -60,9 +62,10 @@ final class DogsAddDogSectionTVC: HoundTableViewCell {
 
     // MARK: - Setup
 
-    func setup(systemImageName: String, title: String) {
+    func setup(systemImageName: String, title: String, needsSync: Bool) {
         iconImageView.image = UIImage(systemName: systemImageName)
         titleLabel.text = title
+        syncStatusIndicatorImageView.setIndicatorVisible(needsSync)
     }
 
     // MARK: - Setup Elements
@@ -70,6 +73,7 @@ final class DogsAddDogSectionTVC: HoundTableViewCell {
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(containerView)
+        containerView.addSubview(syncStatusIndicatorImageView)
         containerView.addSubview(finalStack)
     }
 
@@ -81,6 +85,12 @@ final class DogsAddDogSectionTVC: HoundTableViewCell {
             make.bottom.equalTo(contentView.snp.bottom).priority(.high)
             make.leading.equalTo(contentView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(contentView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
+
+        syncStatusIndicatorImageView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.contentTightIntraVert)
+            make.trailing.equalTo(containerView.snp.trailing).offset(-Constant.Constraint.Spacing.contentTightIntraHori)
+            make.size.equalTo(HoundSyncStatusIndicatorImageView.defaultSize)
         }
 
         finalStack.snp.makeConstraints { make in
@@ -101,5 +111,10 @@ final class DogsAddDogSectionTVC: HoundTableViewCell {
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
             make.height.equalTo(iconImageView.snp.width)
         }
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        syncStatusIndicatorImageView.setIndicatorVisible(false)
     }
 }

@@ -234,6 +234,9 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     private var reminderCount: Int = 0
     private var automationCount: Int = 0
     private var contactCount: Int = 0
+    private var reminderSectionNeedsSync = false
+    private var automationSectionNeedsSync = false
+    private var contactSectionNeedsSync = false
 
     private lazy var dropDownManager = HoundDropDownManager<DogsAddDogManagerDropDownType>(
         rootView: self,
@@ -289,13 +292,31 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         }
     }
 
-    func setup(delegate: DogsAddDogManagerViewDelegate, dogName: String?, dogIcon: UIImage?, dogBirthday: Date?, dogSex: String?, dogMicrochip: String?, dogLicenseNumber: String?, dogNotes: String?, reminderCount: Int, automationCount: Int, contactCount: Int) {
+    func setup(
+        delegate: DogsAddDogManagerViewDelegate,
+        dogName: String?,
+        dogIcon: UIImage?,
+        dogBirthday: Date?,
+        dogSex: String?,
+        dogMicrochip: String?,
+        dogLicenseNumber: String?,
+        dogNotes: String?,
+        reminderCount: Int,
+        automationCount: Int,
+        contactCount: Int,
+        remindersNeedSync: Bool,
+        automationsNeedSync: Bool,
+        contactsNeedSync: Bool
+    ) {
         self.delegate = delegate
         dogNameTextField.text = dogName
         setDogIcon(dogIcon)
         self.reminderCount = reminderCount
         self.automationCount = automationCount
         self.contactCount = contactCount
+        reminderSectionNeedsSync = remindersNeedSync
+        automationSectionNeedsSync = automationsNeedSync
+        contactSectionNeedsSync = contactsNeedSync
         self.dogBirthday = dogBirthday
         self.dogSex = dogSex
         self.dogMicrochip = dogMicrochip
@@ -319,10 +340,20 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         tableView.reloadData()
     }
 
-    func updateCounts(reminderCount: Int, automationCount: Int, contactCount: Int) {
+    func updateSectionSummary(
+        reminderCount: Int,
+        automationCount: Int,
+        contactCount: Int,
+        remindersNeedSync: Bool,
+        automationsNeedSync: Bool,
+        contactsNeedSync: Bool
+    ) {
         self.reminderCount = reminderCount
         self.automationCount = automationCount
         self.contactCount = contactCount
+        reminderSectionNeedsSync = remindersNeedSync
+        automationSectionNeedsSync = automationsNeedSync
+        contactSectionNeedsSync = contactsNeedSync
         tableView.reloadData()
     }
 
@@ -354,9 +385,19 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         let section = orderedSections[indexPath.section]
         let cell = tableView.dequeueReusableCell(withIdentifier: DogsAddDogSectionTVC.reuseIdentifier, for: indexPath)
         if let casted = cell as? DogsAddDogSectionTVC {
+            let needsSync: Bool
+            switch section {
+            case .reminders:
+                needsSync = reminderSectionNeedsSync
+            case .automations:
+                needsSync = automationSectionNeedsSync
+            case .contacts:
+                needsSync = contactSectionNeedsSync
+            }
             casted.setup(
                 systemImageName: section.systemImageName,
-                title: section.title(reminderCount: reminderCount, automationCount: automationCount, contactCount: contactCount)
+                title: section.title(reminderCount: reminderCount, automationCount: automationCount, contactCount: contactCount),
+                needsSync: needsSync
             )
             casted.containerView.roundedCorners = .all
         }

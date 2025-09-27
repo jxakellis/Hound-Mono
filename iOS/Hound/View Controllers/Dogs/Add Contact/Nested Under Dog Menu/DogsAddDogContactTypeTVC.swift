@@ -49,7 +49,9 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
         imageView.tintColor = UIColor.systemGray4
         return imageView
     }()
-    
+
+    private let syncStatusIndicatorImageView = HoundSyncStatusIndicatorImageView()
+
     private lazy var trailingStack: HoundStackView = {
         let stack = HoundStackView(huggingPriority: 300, compressionResistancePriority: 300)
         stack.axis = .horizontal
@@ -77,7 +79,7 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
     
     // MARK: - Setup
     
-    func setup(contactType: DogContactType, count c: Int) {
+    func setup(contactType: DogContactType, count c: Int, needsSync: Bool) {
         emojiLabel.text = contactType.emoji
         titleLabel.text = contactType.readableValue
         if c > 0 {
@@ -85,16 +87,18 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
         }
 //        countLabel.text = c > 0 ? "\(c)" : "Add"
 //        countLabel.textColor = c > 0 ? .secondaryLabel : .systemBlue
+        syncStatusIndicatorImageView.setIndicatorVisible(needsSync)
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(containerView)
+        containerView.addSubview(syncStatusIndicatorImageView)
         containerView.addSubview(finalStack)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
         
@@ -104,10 +108,16 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
             make.leading.equalTo(contentView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(contentView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-        
+
+        syncStatusIndicatorImageView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.contentTightIntraVert)
+            make.trailing.equalTo(containerView.snp.trailing).offset(-Constant.Constraint.Spacing.contentTightIntraHori)
+            make.size.equalTo(HoundSyncStatusIndicatorImageView.defaultSize)
+        }
+
         finalStack.snp.makeConstraints { make in
-            make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
-            make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset * 1.5)
+            make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset * 1.5)
             make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.contentIntraHori)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
@@ -121,5 +131,10 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
         emojiLabel.snp.makeConstraints { make in
             make.height.equalTo(emojiLabel.snp.width)
         }
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        syncStatusIndicatorImageView.setIndicatorVisible(false)
     }
 }

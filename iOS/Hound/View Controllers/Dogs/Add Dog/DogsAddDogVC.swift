@@ -63,11 +63,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     }
     
     func didUpdateReminderCount() {
-        managerView.updateCounts(
-            reminderCount: remindersView.reminderManager.dogReminders.count,
-            automationCount: triggersView.triggerManager.dogTriggers.count,
-            contactCount: contactsView.contactManager.dogContacts.count
-        )
+        updateManagerViewSectionSummary()
     }
     
     // MARK: - DogsAddTriggerVCDelegate
@@ -85,11 +81,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     }
     
     func didUpdateTriggerCount() {
-        managerView.updateCounts(
-            reminderCount: remindersView.reminderManager.dogReminders.count,
-            automationCount: triggersView.triggerManager.dogTriggers.count,
-            contactCount: contactsView.contactManager.dogContacts.count
-        )
+        updateManagerViewSectionSummary()
     }
     
     // MARK: - DogsAddDogContactViewDelegate
@@ -108,40 +100,24 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     }
     
     func didUpdateContactCount() {
-        managerView.updateCounts(
-            reminderCount: remindersView.reminderManager.dogReminders.count,
-            automationCount: triggersView.triggerManager.dogTriggers.count,
-            contactCount: contactsView.contactManager.dogContacts.count
-        )
+        updateManagerViewSectionSummary()
     }
     
     // MARK: - DogsAddContactVCDelegate
     
     func didAddContact(sender _: Sender, dogUUID _: UUID?, contact: DogContact) {
         contactsView.didAddContact(contact: contact)
-        managerView.updateCounts(
-            reminderCount: remindersView.reminderManager.dogReminders.count,
-            automationCount: triggersView.triggerManager.dogTriggers.count,
-            contactCount: contactsView.contactManager.dogContacts.count
-        )
+        updateManagerViewSectionSummary()
     }
-    
+
     func didUpdateContact(sender _: Sender, dogUUID _: UUID?, contact: DogContact) {
         contactsView.didUpdateContact(contact: contact)
-        managerView.updateCounts(
-            reminderCount: remindersView.reminderManager.dogReminders.count,
-            automationCount: triggersView.triggerManager.dogTriggers.count,
-            contactCount: contactsView.contactManager.dogContacts.count
-        )
+        updateManagerViewSectionSummary()
     }
-    
+
     func didRemoveContact(sender _: Sender, dogUUID _: UUID?, contactUUID: UUID) {
         contactsView.didRemoveContact(contactUUID: contactUUID)
-        managerView.updateCounts(
-            reminderCount: remindersView.reminderManager.dogReminders.count,
-            automationCount: triggersView.triggerManager.dogTriggers.count,
-            contactCount: contactsView.contactManager.dogContacts.count
-        )
+        updateManagerViewSectionSummary()
     }
     
     // MARK: - DogsAddDogManagerViewDelegate
@@ -173,13 +149,57 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     func didSelectAutomations() {
         presentSection(.automations, view: triggersView)
     }
-    
+
     private func presentSection(_ section: Section, view: HoundView) {
         let vc = DogsAddDogSectionVC()
         vc.setup(title: section.title, managerView: view)
         PresentationManager.enqueueViewController(vc)
     }
-    
+
+    private func currentSectionSummary() -> (
+        reminderCount: Int,
+        automationCount: Int,
+        contactCount: Int,
+        remindersNeedSync: Bool,
+        automationsNeedSync: Bool,
+        contactsNeedSync: Bool
+    ) {
+        let reminderCount = remindersView.reminderManager.dogReminders.count
+        let automationCount = triggersView.triggerManager.dogTriggers.count
+        let contactCount = contactsView.contactManager.dogContacts.count
+
+        let remindersNeedSync = remindersView.reminderManager.dogReminders.contains {
+            $0.offlineModeComponents.needsSyncedWithHoundServer
+        }
+        let automationsNeedSync = triggersView.triggerManager.dogTriggers.contains {
+            $0.offlineModeComponents.needsSyncedWithHoundServer
+        }
+        let contactsNeedSync = contactsView.contactManager.dogContacts.contains {
+            $0.offlineModeComponents.needsSyncedWithHoundServer
+        }
+
+        return (
+            reminderCount,
+            automationCount,
+            contactCount,
+            remindersNeedSync,
+            automationsNeedSync,
+            contactsNeedSync
+        )
+    }
+
+    private func updateManagerViewSectionSummary() {
+        let summary = currentSectionSummary()
+        managerView.updateSectionSummary(
+            reminderCount: summary.reminderCount,
+            automationCount: summary.automationCount,
+            contactCount: summary.contactCount,
+            remindersNeedSync: summary.remindersNeedSync,
+            automationsNeedSync: summary.automationsNeedSync,
+            contactsNeedSync: summary.contactsNeedSync
+        )
+    }
+
     // MARK: - Elements
     
     private lazy var editPageHeaderView: HoundEditPageHeaderView = {
@@ -731,6 +751,8 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         remindersView.setup(delegate: self, reminderManager: dogToUpdate?.reminderManager)
         triggersView.setup(delegate: self, triggerManager: dogToUpdate?.triggerManager)
         
+        let summary = currentSectionSummary()
+
         managerView.setup(
             delegate: self,
             dogName: dogToUpdate?.dogName,
@@ -740,9 +762,12 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
             dogMicrochip: dogToUpdate?.dogMicrochip,
             dogLicenseNumber: dogToUpdate?.dogLicenseNumber,
             dogNotes: dogToUpdate?.dogNotes,
-            reminderCount: remindersView.reminderManager.dogReminders.count,
-            automationCount: triggersView.triggerManager.dogTriggers.count,
-            contactCount: contactsView.contactManager.dogContacts.count
+            reminderCount: summary.reminderCount,
+            automationCount: summary.automationCount,
+            contactCount: summary.contactCount,
+            remindersNeedSync: summary.remindersNeedSync,
+            automationsNeedSync: summary.automationsNeedSync,
+            contactsNeedSync: summary.contactsNeedSync
         )
         
         initialDogName = dogToUpdate?.dogName

@@ -97,8 +97,10 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         let cell = tableView.dequeueReusableCell(withIdentifier: DogsAddDogContactTypeTVC.reuseIdentifier, for: indexPath)
         if let casted = cell as? DogsAddDogContactTypeTVC {
             let type = GlobalTypes.shared.dogContactTypes[indexPath.section]
-            let count = contactManager.dogContacts.count(where: { $0.contactTypeId == type.contactTypeId })
-            casted.setup(contactType: type, count: count)
+            let contactsForType = contactManager.dogContacts.filter { $0.contactTypeId == type.contactTypeId }
+            let count = contactsForType.count
+            let needsSync = contactsForType.contains { $0.offlineModeComponents.needsSyncedWithHoundServer }
+            casted.setup(contactType: type, count: count, needsSync: needsSync)
             casted.containerView.roundedCorners = .all
         }
         return cell
