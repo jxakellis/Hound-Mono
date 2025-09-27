@@ -5,7 +5,7 @@ import { HTTP_STATUS } from '../config/constants.js';
 import { logResponse } from '../logging/logResponse.js';
 import { logServerError } from '../logging/logServerError.js';
 import { databaseQuery, type SQLQueryLogEntry } from '../database/databaseQuery.js';
-import { DatabasePools, useRequestConnection } from '../database/databaseConnections.js';
+import { useRequestConnection } from '../database/databaseConnections.js';
 import { type ResponseBodyType, type SuccessBodyType } from '../types/ResponseBodyType.js';
 import { requestLogger } from '../logging/loggers.js';
 import { formatUnknownString } from '../format/formatObject.js';
