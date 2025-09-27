@@ -150,6 +150,7 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
         self.delegate = delegate
         reminderIsEnabledSwitch.isOn = reminder.reminderIsEnabled
         self.reminder = reminder
+        setSyncStatusIndicatorVisible(reminder.offlineModeComponents.needsSyncedWithHoundServer)
 
         reminderActionLabel.text = reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName, includeMatchingEmoji: true)
 
@@ -166,7 +167,8 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
 
     private func updateIndicators() {
         guard let reminder else { return }
-        
+        setSyncStatusIndicatorVisible(reminder.offlineModeComponents.needsSyncedWithHoundServer)
+
         let shouldShowBell = reminder.reminderIsEnabled && !reminder.willReceiveAlarmPushNotifications
 
         var hasMadeChange = false

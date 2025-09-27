@@ -6,12 +6,27 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 class HoundTableViewCell: UITableViewCell, HoundUIProtocol, HoundUIKitProtocol {
     // MARK: - HoundUIProtocol
 
     var properties: JSONRequestBody = [:]
+
+    // MARK: - Sync Status Indicator
+
+    private let syncStatusImageView: HoundImageView = {
+        let imageView = HoundImageView(huggingPriority: 290, compressionResistancePriority: 290)
+        imageView.isHidden = true
+        imageView.isUserInteractionEnabled = false
+        imageView.contentMode = .scaleAspectFit
+        imageView.tintColor = UIColor.systemOrange
+        let primarySymbol = UIImage(systemName: "icloud.and.arrow.up")
+        let fallbackSymbol = UIImage(systemName: "icloud")
+        imageView.image = primarySymbol ?? fallbackSymbol
+        return imageView
+    }()
 
     // MARK: - HoundUIProtocol
 
@@ -34,6 +49,8 @@ class HoundTableViewCell: UITableViewCell, HoundUIProtocol, HoundUIKitProtocol {
             return
         }
         didAddSubViews = true
+
+        contentView.addSubview(syncStatusImageView)
     }
 
     private var didSetupConstraints = false
@@ -43,6 +60,13 @@ class HoundTableViewCell: UITableViewCell, HoundUIProtocol, HoundUIKitProtocol {
             return
         }
         didSetupConstraints = true
+
+        let size = 17.5
+        syncStatusImageView.snp.makeConstraints { make in
+            make.top.equalTo(contentView.snp.top).offset(Constant.Constraint.Spacing.contentTightIntraVert)
+            make.leading.equalTo(contentView.snp.leading).offset(Constant.Constraint.Spacing.contentTightIntraHori)
+            make.width.height.equalTo(size)
+        }
     }
 
     // MARK: - Properties
@@ -79,6 +103,7 @@ class HoundTableViewCell: UITableViewCell, HoundUIProtocol, HoundUIKitProtocol {
     override func layoutSubviews() {
         super.layoutSubviews()
         checkForOversizedFrame()
+        contentView.bringSubviewToFront(syncStatusImageView)
     }
 
     // MARK: - Functions
@@ -90,6 +115,17 @@ class HoundTableViewCell: UITableViewCell, HoundUIProtocol, HoundUIKitProtocol {
         selectedBackgroundView?.backgroundColor = UIColor.clear
 
         setupGeneratedViews()
+    }
+
+    /// Shows or hides the sync status indicator without impacting existing layout constraints.
+    func setSyncStatusIndicatorVisible(_ isVisible: Bool) {
+        syncStatusImageView.isHidden = !isVisible
+        syncStatusImageView.alpha = isVisible ? 1.0 : 0.0
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        setSyncStatusIndicatorVisible(false)
     }
 
     /// Recalculates the cell's height within its containing table view.

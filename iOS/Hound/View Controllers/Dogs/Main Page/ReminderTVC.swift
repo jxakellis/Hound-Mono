@@ -118,6 +118,7 @@ final class DogsReminderTVC: HoundTableViewCell {
     func setup(dogUUID: UUID, reminder: Reminder) {
         self.dogUUID = dogUUID
         self.reminder = reminder
+        setSyncStatusIndicatorVisible(reminder.offlineModeComponents.needsSyncedWithHoundServer)
 
         reminderActionIconLabel.text = reminder.reminderActionType.emoji
         reminderActionIconLabel.alpha = reminder.reminderIsEnabled ? reminderEnabledElementAlpha : reminderDisabledElementAlpha
@@ -150,6 +151,7 @@ final class DogsReminderTVC: HoundTableViewCell {
 
     func reloadNextAlarmLabel() {
         guard let reminder else { return }
+        setSyncStatusIndicatorVisible(reminder.offlineModeComponents.needsSyncedWithHoundServer)
 
         guard reminder.reminderIsEnabled == true, let executionDate = reminder.reminderExecutionDate else {
             nextAlarmLabel.isHidden = true

@@ -123,7 +123,8 @@ final class DogTVC: HoundTableViewCell {
     
     func setup(dog: Dog) {
         self.dog = dog
-        
+        setSyncStatusIndicatorVisible(dog.offlineModeComponents.needsSyncedWithHoundServer)
+
         houndPaw.roundedCorners = dog.dogIcon != nil ? .all : HoundCornerRounding.noCorners
         
         if let icon = dog.dogIcon {

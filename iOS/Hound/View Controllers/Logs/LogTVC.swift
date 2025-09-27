@@ -334,7 +334,8 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         self.delegate = delegate
         self.dogUUID = dogUUID
         self.log = log
-        
+        updateSyncStatusIndicator(for: log)
+
         // depending on the different sort methods, the logs displayed will be grouped and displayed by different dates, thus affecting the headers (e.g. you have a group "Today" of logs but that could be Today for start date, or created date, etc...
         // thus if times are relative, e.g. 8:50AM, they need to be relative to this header
         let cellGroupedByDate = sort.dateType.dateForDateType(log)
@@ -462,6 +463,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
     }
     
     private func updateLikeButtonBadge(animated: Bool) {
+        updateSyncStatusIndicator(for: log)
         let duration = animated ? Constant.Visual.Animation.selectSingleElement : 0.0
         
         let isLikedByUser: Bool
@@ -485,6 +487,11 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         else {
             updateBlock()
         }
+    }
+
+    private func updateSyncStatusIndicator(for log: Log?) {
+        let needsSync = log?.offlineModeComponents.needsSyncedWithHoundServer == true
+        setSyncStatusIndicatorVisible(needsSync)
     }
     
     // MARK: - Setup Elements

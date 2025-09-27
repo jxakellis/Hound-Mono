@@ -117,6 +117,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
     // MARK: - Setup
     
     func setup(contact: DogContact) {
+        setSyncStatusIndicatorVisible(contact.offlineModeComponents.needsSyncedWithHoundServer)
         nameLabel.text = contact.contactName
         let contactType = DogContactType.find(contactTypeId: contact.contactTypeId)
         

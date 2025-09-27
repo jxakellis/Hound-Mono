@@ -101,6 +101,7 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
     // MARK: - Setup
 
     func setup(trigger: Trigger) {
+        setSyncStatusIndicatorVisible(trigger.offlineModeComponents.needsSyncedWithHoundServer)
         logReactionsLabel.attributedText = {
             let logs = trigger.triggerLogReactions.map { $0.readableName(includeMatchingEmoji: true) }
             let logNames = logs.joined(separator: ", ", endingSeparator: " or ")
