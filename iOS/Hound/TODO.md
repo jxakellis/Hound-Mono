@@ -9,15 +9,18 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 # 🚀 Now
 
 ## DONE
-RELEASE FEATURES
+DOCU RELEASE FEATURES
 - edit page header restyle
 - about page
 - syncStatusIndicatorImageView (cloud icon if item needs sync'd)
+
+NON-DOCU RELEASE FEATURES
+- create new contact button (in DogsVC)
+- missing name view controller on sync
  
 INTERNAL FEATURES
 - logAttributeOptionType rename
 - new corner rounding
-- missing name view controller on sync
 - general pool connections
 
 BUG FIXES
@@ -29,7 +32,6 @@ BUG FIXES
 
 ## WIP
 
-- create new contact button (in DogsVC)
 - LOCK SCREEN WIDGET (PupToDate)
     - similar to how i have weather and battery for my devices on LOCK screen, one with the two nearest reminders would be helpful
     - e.g. 💦 Ginger - 3h 3m
