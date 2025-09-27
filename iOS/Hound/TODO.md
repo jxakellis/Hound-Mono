@@ -35,21 +35,19 @@ BUG FIXES
 - LOCK SCREEN WIDGET (PupToDate)
     - similar to how i have weather and battery for my devices on LOCK screen, one with the two nearest reminders would be helpful
     - e.g. 💦 Ginger - 3h 3m
-
-## QUEUE
     
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll
     
+- WEBSOCKETS
+
+## QUEUE
+    
+
 - VIEW PAGES
     - instead of always having to edit something to view it, we need just standard view pages (with then an option inside to change to edit mode)
     
-- WEBSOCKETS
 
-
-    
-
-    
 ---------------
 
 # 🎯 Future
@@ -57,22 +55,28 @@ BUG FIXES
 
 
 # GROWTH & Engagement
+## HIGH
 - REFERRAL PROGRAM
     - “Give a Month, Get a Month”: users share a code; when a friend signs up and completes 30 days, both receive a free month. See how Monarch Money does it  
     - Build referral page that users can get a code to share with other users
     - They can also track the progress of their rewards
     - Only get reward if user actually buys subscription
+
+## MEDIUM
+
+## LOW
 - COMMUNITY FEATURES
   - Optional in-app feed to share pet moments; family chat or notes section.
   - Include moderation tools and the ability to mute or report content.
     
     
-    
+
 # FEATURE SETS
 ## HIGH
 - LOG ANALYTICS PAGE (like DogLog)
     - e.g. for the past 14 days for feed, you've had this many logs for each days
     - further, you could aggregate this data then bin it by hour, so over the past 14 days youve had x logs between 6-7am, x logs between 7-8am, etc.
+    
 ## MEDIUM
 - MULTIPLE FAMILIES SIMULTANOUESLY
     - you should be able to invite users (e.g. dog walker or sitter) to your family temporarily and possible limit permissions or visibility
@@ -88,6 +92,7 @@ BUG FIXES
     - this would them be turned into a leaderboard for the top steps total for dogs / top walk of the month
 - MULTIPLE TIMES OF DAY FOR SINGLE REMINDERS
     - e.g. a reminder could be for MWF, then a user instead of a single time of day 7:00AM they could make as many times as they want
+    
 ## LOW
 - YEAR IN REVIEW
     - be able to see cumulative counts for different logs/things for a given year
@@ -113,6 +118,7 @@ BUG FIXES
 - WIDGETS
     - show recent logs
     - show upcoming reminders
+    
 ## LOW
 - TVC SELECTION ANIMATIONS
     - add back animations for when TVCs are selected. reminder, log, etc...
@@ -128,6 +134,7 @@ BUG FIXES
     - have it also sync user config changes too so settings work
 - SIGN IN WITH APPLE SERVER NOTIFIATIONS
     - can enable through develop apple portal and have backend receieve messages
+    
 ## LOW
 - GO THROUGH development.apple.com
     - find other capabilities or features we can enable or used (e.g. never knew about server notifications for sign in with apple)
