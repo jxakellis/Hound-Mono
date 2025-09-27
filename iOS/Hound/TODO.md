@@ -21,6 +21,8 @@ INTERNAL FEATURES
 # TEST
 
 - better server connection pooling
+- user name validation during server sync flow
+- ABOUT PAGE
 
 # WIP
 
@@ -40,9 +42,9 @@ INTERNAL FEATURES
     
 - WEBSOCKETS
     
-- ABOUT PAGE
 
-- user name validation during server sync flow
+
+
 
     
 ---------------
