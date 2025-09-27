@@ -16,19 +16,18 @@ protocol HoundDynamicCorners: AnyObject {
 extension HoundDynamicCorners where Self: UIView {
     func updateCornerRounding() {
         let roundedCornerRadius: CGFloat
-
+       
         if shouldRoundCorners {
             roundedCornerRadius = staticCornerRadius ?? (bounds.height / 2.0)
+            let shouldMaskToBounds: Bool = roundedCornerRadius > .zero
+            
+            layer.cornerCurve = shouldMaskToBounds ? .continuous : .circular
+            layer.masksToBounds = shouldMaskToBounds
         }
         else {
-            let defaultCornerRadius = CGFloat(Constant.Visual.Layer.noCornerRadius)
-            roundedCornerRadius = staticCornerRadius ?? defaultCornerRadius
+            roundedCornerRadius = CGFloat(Constant.Visual.Layer.noCornerRadius)
         }
 
-        let shouldMaskToBounds = roundedCornerRadius > .zero
-
         layer.cornerRadius = roundedCornerRadius
-        layer.cornerCurve = shouldMaskToBounds ? .continuous : .circular
-        layer.masksToBounds = shouldMaskToBounds
     }
 }

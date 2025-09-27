@@ -77,6 +77,7 @@ extension UIView {
 
         layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
         layer.cornerCurve = .continuous
+        layer.masksToBounds = true
     }
 
     enum AddRoundedCorners {
@@ -97,6 +98,7 @@ extension UIView {
 
         layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
         layer.cornerCurve = .continuous
+        layer.masksToBounds = true
     }
 
     var closestParentViewController: UIViewController? {
