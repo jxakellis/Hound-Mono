@@ -421,10 +421,10 @@ function ensureGeneralConnectionCapacity(): void {
   });
 }
 
-// eslint-disable-next-line no-use-before-define -- Helper references are declared later in the file.
+// eslint-disable-next-line no-use-before-define, @typescript-eslint/no-unused-vars
 function handleManagedGeneralConnectionError(managed: ManagedGeneralConnection, error: unknown): void {
   const managedConnection = managed;
-  const warningMessage = [
+  /* const warningMessage = [
     `Reusable general connection emitted an error for thread ${managedConnection.connection.threadId}; disposing and replacing the connection.`,
     'The underlying operation will be retried when possible.',
   ].join(' ');
@@ -436,7 +436,7 @@ function handleManagedGeneralConnectionError(managed: ManagedGeneralConnection, 
       undefined,
       error,
     ).toJSON(),
-  );
+  ); */
 
   disposeManagedGeneralConnection(managedConnection, true)
     .then(() => {
