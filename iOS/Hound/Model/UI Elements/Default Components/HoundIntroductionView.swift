@@ -6,6 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 /// Modular introduction view with header, description, and content slot.
@@ -70,45 +71,35 @@ final class HoundIntroductionView: HoundView {
     override func setupConstraints() {
         super.setupConstraints()
 
-        let overlap: CGFloat = 25.0
+        backgroundImageView.snp.makeConstraints { make in
+            make.top.lessThanOrEqualToSuperview()
+            make.leading.trailing.equalToSuperview()
+            make.bottom.lessThanOrEqualTo(snp.centerY).priority(.high)
+            make.height.equalTo(backgroundImageView.snp.width)
+        }
 
-        // backgroundImageView
-        NSLayoutConstraint.activate([
-            backgroundImageView.topAnchor.constraint(lessThanOrEqualTo: topAnchor),
-            backgroundImageView.bottomAnchor.constraint(lessThanOrEqualTo: centerYAnchor).withPriority(.defaultHigh),
-            backgroundImageView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            backgroundImageView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            backgroundImageView.createSquareAspectRatio()
-        ])
+        whiteBackgroundView.snp.makeConstraints { make in
+            make.top.equalTo(backgroundImageView.snp.bottom).offset(-Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.trailing.bottom.equalToSuperview()
+        }
 
-        // whiteBackgroundView
-        NSLayoutConstraint.activate([
-            whiteBackgroundView.topAnchor.constraint(equalTo: backgroundImageView.bottomAnchor, constant: -overlap),
-            whiteBackgroundView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            whiteBackgroundView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            whiteBackgroundView.trailingAnchor.constraint(equalTo: trailingAnchor)
-        ])
+        pageHeaderLabel.snp.makeConstraints { make in
+            make.top.equalTo(whiteBackgroundView.snp.top).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalTo(whiteBackgroundView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(whiteBackgroundView.snp.trailing).offset(-Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
-        // pageHeaderLabel
-        NSLayoutConstraint.activate([
-            pageHeaderLabel.topAnchor.constraint(equalTo: whiteBackgroundView.topAnchor, constant: overlap),
-            pageHeaderLabel.leadingAnchor.constraint(equalTo: whiteBackgroundView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            pageHeaderLabel.trailingAnchor.constraint(equalTo: whiteBackgroundView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        pageDescriptionLabel.snp.makeConstraints { make in
+            make.top.equalTo(pageHeaderLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.leading.equalTo(safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(safeAreaLayoutGuide.snp.trailing).offset(-Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
-        // pageDescriptionLabel
-        NSLayoutConstraint.activate([
-            pageDescriptionLabel.topAnchor.constraint(equalTo: pageHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            pageDescriptionLabel.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            pageDescriptionLabel.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
-
-        // contentView
-        NSLayoutConstraint.activate([
-            contentView.topAnchor.constraint(equalTo: pageDescriptionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            contentView.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            contentView.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            contentView.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset)
-        ])
+        contentView.snp.makeConstraints { make in
+            make.top.equalTo(pageDescriptionLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalTo(safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(safeAreaLayoutGuide.snp.trailing).offset(-Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(safeAreaLayoutGuide.snp.bottom).offset(-Constant.Constraint.Spacing.absoluteVertInset)
+        }
     }
 }

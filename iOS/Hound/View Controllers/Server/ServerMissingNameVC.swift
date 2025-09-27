@@ -6,6 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol ServerMissingNameVCDelegate: AnyObject {
@@ -13,8 +14,10 @@ protocol ServerMissingNameVCDelegate: AnyObject {
 }
 
 final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
-    
-    // TODO BUG the keyboard covers both of these fields
+    private enum LocalConstant {
+        static let keyboardPadding = Constant.Constraint.Spacing.contentTallIntraVert
+    }
+
     // TODO TEST that this doesnt open if no internet
     
     // MARK: - UITextFieldDelegate
@@ -171,10 +174,13 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
     }
     
     // MARK: - Properties
-    
+
     private weak var delegate: ServerMissingNameVCDelegate?
     private var initialFirstName: String?
     private var initialLastName: String?
+    private var keyboardObservers: [NSObjectProtocol] = []
+    private var currentKeyboardFrame: CGRect = .zero
+    private var currentKeyboardTranslation: CGFloat = 0
     
     // MARK: - Main
     
@@ -191,6 +197,21 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
+        registerForKeyboardNotifications()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        guard (currentKeyboardFrame.isNull == false && currentKeyboardFrame.height > 0) || currentKeyboardTranslation != 0 else {
+            return
+        }
+
+        let translation = calculateKeyboardTranslation(
+            forKeyboardFrame: currentKeyboardFrame,
+            previousTranslation: currentKeyboardTranslation
+        )
+        currentKeyboardTranslation = translation
+        introductionView.contentView.transform = CGAffineTransform(translationX: 0, y: -translation)
     }
     
     func setup(delegate: ServerMissingNameVCDelegate, firstName: String?, lastName: String?) {
@@ -217,12 +238,90 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         let lastName = lastNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         continueButton.isEnabled = firstName.isEmpty == false && lastName.isEmpty == false
     }
+
+    private func registerForKeyboardNotifications() {
+        keyboardObservers.forEach { NotificationCenter.default.removeObserver($0) }
+        currentKeyboardFrame = .zero
+        currentKeyboardTranslation = 0
+        introductionView.contentView.transform = .identity
+        keyboardObservers = [
+            NotificationCenter.default.addObserver(
+                forName: UIResponder.keyboardWillChangeFrameNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] notification in
+                self?.handleKeyboardNotification(notification)
+            },
+            NotificationCenter.default.addObserver(
+                forName: UIResponder.keyboardWillHideNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] notification in
+                self?.handleKeyboardNotification(notification)
+            }
+        ]
+    }
+
+    private func handleKeyboardNotification(_ notification: Notification) {
+        guard isViewLoaded, view.window != nil else { return }
+        guard let userInfo = notification.userInfo else { return }
+
+        let isHiding = notification.name == UIResponder.keyboardWillHideNotification
+        let targetKeyboardFrame = isHiding ? .zero : (userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect) ?? .zero
+        currentKeyboardFrame = targetKeyboardFrame
+
+        view.layoutIfNeeded()
+
+        let previousTranslation = currentKeyboardTranslation
+        let translation = calculateKeyboardTranslation(
+            forKeyboardFrame: targetKeyboardFrame,
+            previousTranslation: previousTranslation
+        )
+        currentKeyboardTranslation = translation
+
+        let animationDuration = userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? TimeInterval
+            ?? Constant.Visual.Animation.moveMultipleElements
+        let animationCurveRawValue = (userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt)
+            ?? UInt(UIView.AnimationCurve.easeInOut.rawValue)
+        let animationOptions = UIView.AnimationOptions(rawValue: animationCurveRawValue << 16).union(.beginFromCurrentState)
+
+        let transform = CGAffineTransform(translationX: 0, y: -translation)
+        UIView.animate(
+            withDuration: animationDuration,
+            delay: 0,
+            options: animationOptions,
+            animations: { [weak self] in
+                self?.introductionView.contentView.transform = transform
+            }
+        )
+    }
+
+    private func calculateKeyboardTranslation(forKeyboardFrame keyboardFrame: CGRect, previousTranslation: CGFloat) -> CGFloat {
+        guard view.window != nil else { return 0 }
+        guard keyboardFrame.isNull == false, keyboardFrame.height > 0 else { return 0 }
+
+        let keyboardFrameInView = view.convert(keyboardFrame, from: nil)
+        let intersection = view.bounds.intersection(keyboardFrameInView)
+        guard intersection.isNull == false, intersection.height > 0 else { return 0 }
+
+        let keyboardHeight = intersection.height
+        let convertedStackFrame = introductionView.contentView.convert(contentStack.bounds, to: view)
+        let baselineMaxY = convertedStackFrame.maxY + previousTranslation
+        let availableHeight = view.bounds.height - keyboardHeight
+        let overlap = baselineMaxY + LocalConstant.keyboardPadding - availableHeight
+        return max(0, overlap)
+    }
     
     // MARK: - Setup
-    
+
     override func setupGeneratedViews() {
         view.backgroundColor = UIColor.systemBackground
         super.setupGeneratedViews()
+    }
+
+    deinit {
+        keyboardObservers.forEach { NotificationCenter.default.removeObserver($0) }
+        keyboardObservers.removeAll()
     }
     
     override func addSubViews() {

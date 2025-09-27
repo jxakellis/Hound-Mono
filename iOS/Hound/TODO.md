@@ -19,12 +19,13 @@ INTERNAL FEATURES
 - logAttributeOptionType rename
 - reminder alarm not appearing bug
 - new corner rounding
-- missing name view controller on sync
+
 
 # TEST
 
-- GENERAL REQUEST CONNECTION POOL FOR SERVER
-- ABOUT PAGE
+- general pool connections
+- about page
+- missing name view controller on sync
 
 # WIP
 
@@ -44,9 +45,6 @@ INTERNAL FEATURES
     
 - WEBSOCKETS
     
-
-
-
 
     
 ---------------

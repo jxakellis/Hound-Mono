@@ -41,8 +41,8 @@ final class SettingsAboutVC: HoundScrollViewController {
         let paragraphLabels: [HoundLabel] = {
             // TODO write this
              let sentences: [String] = [
-                "Hi! My name is Jonathan Xakellis. I created Hound in high school because my family ",
-                "",
+                "Hi! My name is Jonathan Xakellis. I have two dogs, Ginger and Penny, and created Hound to help my family better take care of them",
+                "Hound is a student project. I started it in high school ",
                 "",
                 ""
             ]
