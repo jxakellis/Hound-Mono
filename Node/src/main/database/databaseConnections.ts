@@ -354,7 +354,14 @@ async function createManagedGeneralConnection(): Promise<void> {
     connection = await getPoolConnection(DatabasePools.general);
   }
   catch (creationError) {
-    serverLogger.error(new HoundError('Unable to create reusable general connection', createManagedGeneralConnection, undefined, creationError).toJSON());
+    serverLogger.warn(
+      new HoundError(
+        'Unable to create reusable general connection; retrying with a fresh connection',
+        createManagedGeneralConnection,
+        undefined,
+        creationError,
+      ).toJSON(),
+    );
   }
   finally {
     await enqueueGeneralConnectionStateTask(async () => {
@@ -399,7 +406,14 @@ function ensureGeneralConnectionCapacity(): void {
     for (let index = 0; index < connectionsToCreate; index += 1) {
       generalConnectionState.pendingCreations += 1;
       createManagedGeneralConnection().catch((creationError) => {
-        serverLogger.error(new HoundError('Reusable general connection creation failed', ensureGeneralConnectionCapacity, undefined, creationError).toJSON());
+        serverLogger.warn(
+          new HoundError(
+            'Reusable general connection creation failed; re-attempting to replace the connection',
+            ensureGeneralConnectionCapacity,
+            undefined,
+            creationError,
+          ).toJSON(),
+        );
       });
     }
   }).catch((taskError) => {
@@ -551,6 +565,32 @@ async function acquireManagedGeneralConnection(): Promise<ManagedGeneralConnecti
     return managed;
   }
   catch (acquireError) {
+    if (acquireError instanceof HoundError) {
+      if (acquireError.message.includes('stale')) {
+        serverLogger.info(`Reusable general connection ${managed.connection.threadId} stale; recreating connection`);
+      }
+      else {
+        serverLogger.warn(
+          new HoundError(
+            'Reusable general connection failed freshness validation; replacing connection',
+            acquireManagedGeneralConnection,
+            undefined,
+            acquireError,
+          ).toJSON(),
+        );
+      }
+    }
+    else {
+      serverLogger.warn(
+        new HoundError(
+          'Reusable general connection failed freshness validation with unknown error; replacing connection',
+          acquireManagedGeneralConnection,
+          undefined,
+          acquireError,
+        ).toJSON(),
+      );
+    }
+
     await disposeManagedGeneralConnection(managed, true);
     ensureGeneralConnectionCapacity();
     return acquireManagedGeneralConnection();
@@ -776,8 +816,13 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
   }
   catch (databaseConnectionError) {
     // Something failed, assume the pool is bad if it can't perform this simple task
-    serverLogger.error(
-      new HoundError(`\tUnable to verify database pool ${forDatabasePool}`, verifyDatabasePool, undefined, databaseConnectionError).toJSON(),
+    serverLogger.warn(
+      new HoundError(
+        `\tUnable to verify database pool ${forDatabasePool}; attempting to recreate the pool`,
+        verifyDatabasePool,
+        undefined,
+        databaseConnectionError,
+      ).toJSON(),
     );
 
     // Recreate this bad pool
