@@ -6,6 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import QuartzCore
 import SnapKit
 import UIKit
 
@@ -18,8 +19,10 @@ private enum LocalConstant {
             right: Constant.Constraint.Spacing.contentIntraHori * 2.0
         )
         static let accentHeight: CGFloat = 4.0
+        static let accentCornerRadius: CGFloat = accentHeight / 2.0
         static let titleBackgroundAlpha: CGFloat = 0.12
         static let titleBorderWidth: Double = 1.0
+        static let titleToButtonSpacing = Constant.Constraint.Spacing.contentTightIntraHori
     }
 
     enum Color {
@@ -64,12 +67,12 @@ final class HoundEditPageHeaderView: HoundView {
         return view
     }()
 
-    private let accentUnderlineView: UIView = {
-        let view = UIView()
-        view.translatesAutoresizingMaskIntoConstraints = false
+    private let accentUnderlineView: HoundView = {
+        let view = HoundView(huggingPriority: 480, compressionResistancePriority: 480)
         view.backgroundColor = .clear
-        view.layer.cornerRadius = LocalConstant.Layout.accentHeight / 2.0
-        view.layer.masksToBounds = true
+        view.shouldRoundCorners = true
+        view.staticCornerRadius = LocalConstant.Layout.accentCornerRadius
+        view.isUserInteractionEnabled = false
         return view
     }()
 
@@ -110,17 +113,25 @@ final class HoundEditPageHeaderView: HoundView {
 
     private var accentBottomConstraint: Constraint?
     private var subtitleBottomConstraint: Constraint?
+    private var titleContainerLeadingToLeadingButtonConstraint: Constraint?
+    private var titleContainerTrailingToTrailingButtonConstraint: Constraint?
 
     /// Controls if the leading button should be visible.
     var isLeadingButtonEnabled: Bool {
         get { !leadingButton.isHidden }
-        set { leadingButton.isHidden = !newValue }
+        set {
+            leadingButton.isHidden = !newValue
+            updateTitleContainerButtonConstraints()
+        }
     }
 
     /// Controls if the trailing button should be visible.
     var isTrailingButtonEnabled: Bool {
         get { !trailingButton.isHidden }
-        set { trailingButton.isHidden = !newValue }
+        set {
+            trailingButton.isHidden = !newValue
+            updateTitleContainerButtonConstraints()
+        }
     }
 
     // MARK: - Setup Elements
@@ -164,8 +175,15 @@ final class HoundEditPageHeaderView: HoundView {
 
         titleContainerView.snp.makeConstraints { make in
             make.top.equalTo(self.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
-            make.leading.equalTo(self.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalTo(self.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.centerX.equalTo(self.snp.centerX)
+            make.leading.greaterThanOrEqualTo(self.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.lessThanOrEqualTo(self.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            titleContainerLeadingToLeadingButtonConstraint = make.leading.greaterThanOrEqualTo(leadingButton.snp.trailing)
+                .offset(LocalConstant.Layout.titleToButtonSpacing)
+                .constraint
+            titleContainerTrailingToTrailingButtonConstraint = make.trailing.lessThanOrEqualTo(trailingButton.snp.leading)
+                .offset(-LocalConstant.Layout.titleToButtonSpacing)
+                .constraint
         }
 
         titleLabel.snp.makeConstraints { make in
@@ -174,8 +192,8 @@ final class HoundEditPageHeaderView: HoundView {
 
         accentContainerView.snp.makeConstraints { make in
             make.top.equalTo(titleContainerView.snp.bottom).offset(Constant.Constraint.Spacing.contentTightIntraVert)
-            make.leading.equalTo(self.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalTo(self.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.centerX.equalTo(titleContainerView.snp.centerX)
+            make.width.equalTo(titleContainerView.snp.width)
         }
 
         accentUnderlineView.snp.makeConstraints { make in
@@ -197,11 +215,13 @@ final class HoundEditPageHeaderView: HoundView {
             subtitleBottomConstraint = make.bottom.equalTo(self.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset).constraint
         }
         subtitleBottomConstraint?.deactivate()
+
+        updateTitleContainerButtonConstraints()
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        accentGradientLayer.frame = accentUnderlineView.bounds
+        updateAccentGradientFrame()
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -210,6 +230,7 @@ final class HoundEditPageHeaderView: HoundView {
             updateAccentGradientColors()
             updateTitleContainerColors()
         }
+        updateAccentGradientFrame()
     }
 
     private func updateAccentGradientColors() {
@@ -219,11 +240,38 @@ final class HoundEditPageHeaderView: HoundView {
         ]
     }
 
+    private func updateAccentGradientFrame() {
+        accentUnderlineView.layoutIfNeeded()
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        accentGradientLayer.frame = accentUnderlineView.bounds
+        accentGradientLayer.cornerRadius = LocalConstant.Layout.accentCornerRadius
+        accentGradientLayer.cornerCurve = .continuous
+        CATransaction.commit()
+    }
+
     private func updateTitleContainerColors() {
         titleContainerView.backgroundColor = LocalConstant.Color.titleBackground
         titleContainerView.borderColor = LocalConstant.Color.titleBorder
         titleLabel.textColor = LocalConstant.Color.titleText
         subtitleLabel.textColor = LocalConstant.Color.subtitleText
+    }
+
+    private func updateTitleContainerButtonConstraints() {
+        if leadingButton.isHidden {
+            titleContainerLeadingToLeadingButtonConstraint?.deactivate()
+        }
+        else {
+            titleContainerLeadingToLeadingButtonConstraint?.activate()
+        }
+
+        if trailingButton.isHidden {
+            titleContainerTrailingToTrailingButtonConstraint?.deactivate()
+        }
+        else {
+            titleContainerTrailingToTrailingButtonConstraint?.activate()
+        }
     }
 
     // MARK: - Functions
@@ -253,5 +301,6 @@ final class HoundEditPageHeaderView: HoundView {
         super.didMoveToWindow()
         updateAccentGradientColors()
         updateTitleContainerColors()
+        updateAccentGradientFrame()
     }
 }
