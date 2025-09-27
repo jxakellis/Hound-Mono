@@ -12,6 +12,7 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 RELEASE FEATURES
 - edit page header restyle
 - about page
+- syncStatusIndicatorImageView (cloud icon if item needs sync'd)
  
 INTERNAL FEATURES
 - logAttributeOptionType rename
@@ -27,8 +28,6 @@ BUG FIXES
 
 
 ## WIP
-
-- CLOUD ICON IF ITEM NEEDS SYNC'D WITH SERVER
 
 
 ## QUEUE
