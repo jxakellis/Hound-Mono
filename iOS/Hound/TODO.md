@@ -17,6 +17,7 @@ RELEASE FEATURES
 INTERNAL FEATURES
 - logAttributeOptionType rename
 - reminder alarm not appearing bug
+- new corner rounding
 
 # TEST
 

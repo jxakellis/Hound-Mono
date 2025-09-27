@@ -21,7 +21,7 @@ final class SettingsAboutVC: HoundScrollViewController {
         view.useLeftTextAlignment = false
         view.pageHeaderLabel.text = "About Hound"
         view.isDescriptionEnabled = true
-        view.pageDescriptionLabel.text = "🐾  🦮  🐾  🦮 🐾  🦮 🐾"
+        view.pageDescriptionLabel.text = "🐾   🦮   🐾   🦮  🐾   🦮  🐾"
         view.backButton.shouldDismissParentViewController = false
         return view
     }()
@@ -33,11 +33,35 @@ final class SettingsAboutVC: HoundScrollViewController {
         return label
     }()
 
-    private let paragraphsStackView: UIStackView = {
-        let stackView = UIStackView()
+    private let paragraphsStackView: HoundStackView = {
+        let stackView = HoundStackView()
         stackView.axis = .vertical
-        stackView.spacing = Constant.Constraint.Spacing.contentTallIntraVert
-        stackView.translatesAutoresizingMaskIntoConstraints = false
+        stackView.spacing = Constant.Constraint.Spacing.contentIntraVert
+        
+        let paragraphLabels: [HoundLabel] = {
+            // TODO write this
+             let sentences: [String] = [
+                "Hi! My name is Jonathan Xakellis. I created Hound in high school because my family ",
+                "",
+                "",
+                ""
+            ]
+            
+            // TODO change these fonts/colors
+            return sentences.map { text in
+                let label = HoundLabel(huggingPriority: 320, compressionResistancePriority: 320)
+                label.numberOfLines = 0
+                label.lineBreakMode = .byWordWrapping
+                label.adjustsFontSizeToFitWidth = false
+                label.font = Constant.Visual.Font.secondaryColorDescLabel
+                label.textColor = UIColor.label
+                label.text = text
+                return label
+            }
+        }()
+        
+        paragraphLabels.forEach { stackView.addArrangedSubview($0) }
+        
         return stackView
     }()
 
@@ -78,26 +102,7 @@ final class SettingsAboutVC: HoundScrollViewController {
         return imageView
     }()
 
-    private lazy var paragraphLabels: [HoundLabel] = {
-        // TODO write this
-         let sentences: [String] = [
-            "Hi! My name is Jonathan Xakellis. I created Hound in high school because my family ",
-            "",
-            "",
-            ""
-        ]
-        
-        return sentences.map { text in
-            let label = HoundLabel(huggingPriority: 320, compressionResistancePriority: 320)
-            label.numberOfLines = 0
-            label.lineBreakMode = .byWordWrapping
-            label.adjustsFontSizeToFitWidth = false
-            label.font = Constant.Visual.Font.secondaryColorDescLabel
-            label.textColor = UIColor.label
-            label.text = text
-            return label
-        }
-    }()
+    
 
     // MARK: - Main
 
@@ -116,8 +121,8 @@ final class SettingsAboutVC: HoundScrollViewController {
         eligibleForGlobalPresenter = true
 
         pageHeaderView.backButton.addTarget(self, action: #selector(didTapBackButton(_:)), for: .touchUpInside)
-
-        paragraphLabels.forEach { paragraphsStackView.addArrangedSubview($0) }
+        
+        // TODO fix this spacing and make more dynamic
         contentStackView.addArrangedSubview(storyHeaderLabel)
         contentStackView.addArrangedSubview(paragraphsStackView)
         contentStackView.addArrangedSubview(galleryHeaderLabel)

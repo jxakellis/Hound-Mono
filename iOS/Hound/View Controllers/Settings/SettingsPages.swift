@@ -48,13 +48,12 @@ enum SettingsPages: String, CaseIterable {
 
     var isVisible: Bool {
         switch self {
-        case .eula, .termsAndConditions:
+        case .eula, .termsAndConditions, .website:
             return false
-        case .subscription: return UserInformation.isUserFamilyHead
+        case .subscription:
+            return UserInformation.isUserFamilyHead
         case .logs, .generation:
             return LocalConfiguration.localDevToolsUnlocked
-        case .exportLogs:
-            return true
         default:
             return true
         }
