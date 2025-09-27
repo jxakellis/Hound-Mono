@@ -17,6 +17,11 @@ protocol LogsTableVCDelegate: AnyObject {
 }
 
 final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
+    private enum Constant {
+        enum DayMode {
+            static let fetchLimit: Int = 5_000
+        }
+    }
     private struct ComputedLogsData {
         let groupedLogs: [[(UUID, Log)]]
         let sectionOffsets: [Int]
@@ -74,7 +79,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             delegate?.shouldUpdateNoLogsRecorded(isHidden: !allLogsGroupedByDate.isEmpty)
         }
     }
-    
+
     private var storedLogsSort: LogsSort = .init()
     var logsSort: LogsSort {
         get {
@@ -140,9 +145,12 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     )
     private var reloadTableWorkItem: DispatchWorkItem?
     private var reloadTableComputationIdentifier = UUID()
-    
+
+    private var displayMode: LogsDisplayMode = .chronological
+    private var selectedDay: Date?
+
     // MARK: - Dog Manager
-    
+
     private(set) var dogManager: DogManager = .init()
     
     /// Update dogManager and refresh UI accordingly
@@ -269,13 +277,15 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             return logsFilter
         }()
         let limitSnapshot = logsDisplayedLimit
+        let selectedDaySnapshot = selectedDay
 
         if allowReloadTable == false {
             let result = LogsTableVC.computeGroupedLogs(
                 dogManager: dogManagerSnapshot,
                 filter: filterSnapshot,
                 sort: sortSnapshot,
-                limit: limitSnapshot
+                limit: limitSnapshot,
+                selectedDay: selectedDaySnapshot
             )
             applyReloadResult(result, shouldReloadTable: false)
             completion?()
@@ -288,7 +298,8 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                 dogManager: dogManagerSnapshot,
                 filter: filterSnapshot,
                 sort: sortSnapshot,
-                limit: limitSnapshot
+                limit: limitSnapshot,
+                selectedDay: selectedDaySnapshot
             )
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
@@ -306,9 +317,15 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         dogManager: DogManager,
         filter: LogsFilter,
         sort: LogsSort,
-        limit: Int
+        limit: Int,
+        selectedDay: Date?
     ) -> ComputedLogsData {
-        let groupedLogs = dogManager.allLogsGroupedByDate(filter: filter, sort: sort, limit: limit)
+        let groupedLogs = dogManager.allLogsGroupedByDate(
+            filter: filter,
+            sort: sort,
+            limit: limit,
+            restrictToDay: selectedDay
+        )
         var sectionOffsets: [Int] = []
         sectionOffsets.reserveCapacity(groupedLogs.count)
         var runningOffset = 0
@@ -722,7 +739,8 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         forRowAt indexPath: IndexPath
     ) {
         guard !isLoadingMoreLogs else { return }
-        
+        guard displayMode == .chronological else { return }
+
         // Determine how far into the dataset this cell is without iterating over
         // every section on each call. This dramatically reduces overhead when
         // displaying thousands of rows.
@@ -767,5 +785,34 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
 
     deinit {
         reloadTableWorkItem?.cancel()
+    }
+
+    func updateDisplayMode(_ mode: LogsDisplayMode, selectedDay: Date?) {
+        let normalizedDay = selectedDay.map { Calendar.user.startOfDay(for: $0) }
+
+        if displayMode == mode {
+            switch mode {
+            case .chronological:
+                if self.selectedDay == nil { return }
+            case .week, .month:
+                if let storedDay = self.selectedDay,
+                   let normalizedDay,
+                   Calendar.user.isDate(storedDay, inSameDayAs: normalizedDay) {
+                    return
+                }
+            }
+        }
+
+        displayMode = mode
+        switch mode {
+        case .chronological:
+            selectedDay = nil
+            logsDisplayedLimit = logsDisplayedLimitIncrementation * 2
+        case .week, .month:
+            selectedDay = normalizedDay ?? Calendar.user.startOfDay(for: Date())
+            logsDisplayedLimit = Constant.DayMode.fetchLimit
+        }
+
+        reloadTable()
     }
 }

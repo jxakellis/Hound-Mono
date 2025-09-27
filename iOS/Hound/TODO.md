@@ -32,14 +32,11 @@ BUG FIXES
 
 ## WIP
 
-- LOCK SCREEN WIDGET (PupToDate)
-    - similar to how i have weather and battery for my devices on LOCK screen, one with the two nearest reminders would be helpful
-    - e.g. 💦 Ginger - 3h 3m
+- lock screen widget (PupToDate)
     
-- CALENDAR VIEW
-    - Visualize logs on a calendar grid in addition to the daily scroll
+- alternative log display modes
     
-- WEBSOCKETS
+- websockets
 
 ## QUEUE
     
