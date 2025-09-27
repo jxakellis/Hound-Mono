@@ -67,9 +67,12 @@ const INITIAL_ENV = cleanEnv(process.env, {
   // How often the database connections are tested as being connected
   DB_MAINTENANCE_INTERVAL_MS: num(),
   // Maximum number of connections to create in a pool
-  DB_POOL_CONN_LIMIT: num(),
+  DB_GENERAL_POOL_CONN_LIMIT: num(),
+  DB_REQUEST_POOL_CONN_LIMIT: num(),
   // Maximum number of connection requests to queue before returning an error (0 for no limit)
   DB_POOL_QUEUE_LIMIT: num(),
+  DB_GENERAL_POOL_CONN_MAX_IDLE_MS: num(),
+  DB_GENERAL_POOL_CONN_VALIDATION_INTERVAL_MS: num(),
   // How long the database connection can stay idle before being killed
   DB_CONNECTION_WAIT_TIMEOUT_SEC: num(),
   // Time in milliseconds before a connection attempt is abandoned.

@@ -18,8 +18,7 @@ RELEASE FEATURES
 INTERNAL FEATURES
 - logAttributeOptionType rename
 - new corner rounding
-
-
+- missing name view controller on sync
 
 BUG FIXES
 - reminder alarm not appearing bug
@@ -28,7 +27,6 @@ BUG FIXES
 # TEST
 
 - general pool connections
-- missing name view controller on sync
 
 # WIP
 

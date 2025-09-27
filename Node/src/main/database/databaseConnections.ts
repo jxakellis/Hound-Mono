@@ -13,7 +13,7 @@ const password = ENV.NODE_ENV === 'Production' ? ENV.DB_PROD_PASSWORD : ENV.DB_D
 const database = ENV.NODE_ENV === 'Production' ? ENV.DB_PROD_DATABASE : ENV.DB_DEV_DATABASE;
 
 // CREATE DATABASE CONNECTIONS
-async function createDatabasePool(): Promise<mysql2.Pool> {
+async function createDatabasePool(connectionLimit: number): Promise<mysql2.Pool> {
   let databasePool: (mysql2.Pool | undefined);
   try {
     databasePool = mysql2.createPool({
@@ -30,7 +30,7 @@ async function createDatabasePool(): Promise<mysql2.Pool> {
       // Maximum number of connection requests to queue (0 for no limit).
       queueLimit: ENV.DB_POOL_QUEUE_LIMIT,
       // The maximum number of databaseConnections to create at once.
-      connectionLimit: ENV.DB_POOL_CONN_LIMIT,
+      connectionLimit,
       // Time in milliseconds before a connection attempt is abandoned.
       connectTimeout: ENV.DB_CONNECT_TIMEOUT_MS,
       // Enables handling of big numbers (larger than Number.MAX_SAFE_INTEGER).
@@ -64,8 +64,8 @@ async function createDatabasePool(): Promise<mysql2.Pool> {
   }
 }
 
-let databasePoolForGeneral: mysql2.Pool = await createDatabasePool();
-let databasePoolForRequests: mysql2.Pool = await createDatabasePool();
+let databasePoolForGeneral: mysql2.Pool = await createDatabasePool(ENV.DB_GENERAL_POOL_CONN_LIMIT);
+let databasePoolForRequests: mysql2.Pool = await createDatabasePool(ENV.DB_REQUEST_POOL_CONN_LIMIT);
 
 enum DatabasePools {
   general,
@@ -94,8 +94,6 @@ async function getPoolConnection(forDatabasePool: DatabasePools): Promise<PoolCo
   });
 }
 
-const REUSABLE_GENERAL_CONNECTION_MAX_ATTEMPTS = 2;
-
 const FATAL_CONNECTION_ERROR_CODES = new Set([
   'PROTOCOL_CONNECTION_LOST',
   'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR',
@@ -116,15 +114,56 @@ const FATAL_CONNECTION_ERROR_MESSAGE_SUBSTRINGS = [
   'Pool is closed',
 ];
 
-let reusableGeneralConnection: PoolConnection | undefined;
-let reusableGeneralConnectionCreationPromise: Promise<PoolConnection> | undefined;
-let reusableGeneralConnectionQueue: Promise<void> = Promise.resolve();
+const GENERAL_CONNECTION_HEALTH_CHECK_QUERY = 'SELECT 1 FROM users u LIMIT 1';
 
-function enqueueReusableGeneralConnectionTask<T>(task: () => Promise<T>): Promise<T> {
+type ManagedGeneralConnectionStatus = 'creating' | 'available' | 'in-use' | 'validating' | 'disposed';
+
+type ManagedGeneralConnection = {
+  connection: PoolConnection;
+  status: ManagedGeneralConnectionStatus;
+  lastReleasedAtMs: number;
+  lastValidatedAtMs: number;
+  healthCheckTimer?: NodeJS.Timeout;
+  errorListener: (error: unknown) => void;
+};
+
+type GeneralConnectionWaiter = {
+  resolve: (managed: ManagedGeneralConnection) => void;
+  reject: (error: unknown) => void;
+};
+
+type DeliverOutcome = {
+  shouldDispose: boolean;
+  destroyOnDispose: boolean;
+  deliveredToWaiter: boolean;
+  queuedForReuse: boolean;
+};
+
+const generalConnectionState: {
+  available: ManagedGeneralConnection[];
+  inUse: Set<ManagedGeneralConnection>;
+  waiters: GeneralConnectionWaiter[];
+  pendingCreations: number;
+  isShuttingDown: boolean;
+  destroyOnShutdown: boolean;
+} = {
+  available: [],
+  inUse: new Set<ManagedGeneralConnection>(),
+  waiters: [],
+  pendingCreations: 0,
+  isShuttingDown: false,
+  destroyOnShutdown: true,
+};
+
+let generalConnectionStateQueue: Promise<void> = Promise.resolve();
+
+const activeGeneralConnectionUsages = new Set<Promise<void>>();
+
+function enqueueGeneralConnectionStateTask<T>(task: () => Promise<T> | T): Promise<T> {
   const runTask = async (): Promise<T> => task();
-  const taskPromise = reusableGeneralConnectionQueue.then(runTask);
+  const taskPromise = generalConnectionStateQueue.then(runTask, runTask);
 
-  reusableGeneralConnectionQueue = taskPromise.then(() => undefined, () => undefined);
+  generalConnectionStateQueue = taskPromise.then(() => undefined, () => undefined);
 
   return taskPromise;
 }
@@ -139,73 +178,444 @@ function resetReusableGeneralConnectionQueryLog(connection: PoolConnection): voi
   connectionWithLog.houndQueryLog = [];
 }
 
-async function invalidateReusableGeneralConnection(destroy = true): Promise<void> {
-  const currentQueue = reusableGeneralConnectionQueue;
-  try {
-    await currentQueue;
-  }
-  catch (queueError) {
-    serverLogger.warn(`Reusable general connection queue finished with error: ${queueError instanceof Error ? queueError.message : queueError}`);
-  }
-
-  if (reusableGeneralConnection === undefined || reusableGeneralConnection === null) {
+function clearGeneralConnectionHealthCheck(managed: ManagedGeneralConnection): void {
+  if (managed.healthCheckTimer === undefined || managed.healthCheckTimer === null) {
     return;
   }
 
-  const connectionToDispose = reusableGeneralConnection;
-  reusableGeneralConnection = undefined;
+  clearTimeout(managed.healthCheckTimer);
+  // eslint-disable-next-line no-param-reassign -- Clearing the health check timer reference on the managed connection.
+  managed.healthCheckTimer = undefined;
+}
+
+async function disposeManagedGeneralConnection(managed: ManagedGeneralConnection, destroy: boolean): Promise<void> {
+  const managedConnection = managed;
+
+  const alreadyDisposed = await enqueueGeneralConnectionStateTask(async () => {
+    if (managedConnection.status === 'disposed') {
+      return true;
+    }
+
+    if (managedConnection.status === 'available') {
+      const connectionIndex = generalConnectionState.available.indexOf(managedConnection);
+
+      if (connectionIndex !== -1) {
+        generalConnectionState.available.splice(connectionIndex, 1);
+      }
+    }
+    else if (managedConnection.status === 'in-use') {
+      generalConnectionState.inUse.delete(managedConnection);
+    }
+
+    // eslint-disable-next-line no-param-reassign -- Marking the managed connection as disposed to prevent further reuse.
+    managedConnection.status = 'disposed';
+
+    return false;
+  });
+
+  if (alreadyDisposed === true) {
+    return;
+  }
+
+  clearGeneralConnectionHealthCheck(managedConnection);
+  managedConnection.connection.removeListener('error', managedConnection.errorListener);
 
   try {
     if (destroy === true) {
-      connectionToDispose.destroy();
+      managedConnection.connection.destroy();
     }
     else {
-      connectionToDispose.release();
+      managedConnection.connection.release();
     }
   }
   catch (disposeError) {
-    serverLogger.error(new HoundError('Unable to dispose reusable general connection', invalidateReusableGeneralConnection, undefined, disposeError).toJSON());
+    serverLogger.error(new HoundError('Unable to dispose reusable general connection', disposeManagedGeneralConnection, undefined, disposeError).toJSON());
   }
 }
 
-function handleReusableGeneralConnectionError(connection: PoolConnection, error: unknown): void {
+async function validateManagedGeneralConnection(managed: ManagedGeneralConnection): Promise<void> {
+  const managedConnection = managed;
+
+  await databaseQuery(
+    managedConnection.connection,
+    GENERAL_CONNECTION_HEALTH_CHECK_QUERY,
+  );
+
+  resetReusableGeneralConnectionQueryLog(managedConnection.connection);
+
+  const now = Date.now();
+  // eslint-disable-next-line no-param-reassign -- Tracking validation time for the reusable connection instance.
+  managedConnection.lastValidatedAtMs = now;
+  // eslint-disable-next-line no-param-reassign -- Tracking the most recent release timestamp for idle detection.
+  managedConnection.lastReleasedAtMs = now;
+}
+
+async function deliverManagedGeneralConnection(managed: ManagedGeneralConnection): Promise<DeliverOutcome> {
+  const managedConnection = managed;
+
+  return enqueueGeneralConnectionStateTask(async () => {
+    if (generalConnectionState.isShuttingDown === true) {
+      return ({
+        shouldDispose: true,
+        destroyOnDispose: generalConnectionState.destroyOnShutdown,
+        deliveredToWaiter: false,
+        queuedForReuse: false,
+      } satisfies DeliverOutcome);
+    }
+
+    if (generalConnectionState.waiters.length > 0) {
+      const waiter = generalConnectionState.waiters.shift();
+
+      if (waiter !== undefined) {
+        generalConnectionState.inUse.add(managedConnection);
+        // eslint-disable-next-line no-param-reassign -- Marking the managed connection as in-use while it is handed to a waiter.
+        managedConnection.status = 'in-use';
+        waiter.resolve(managedConnection);
+      }
+
+      return ({
+        shouldDispose: false,
+        destroyOnDispose: false,
+        deliveredToWaiter: true,
+        queuedForReuse: false,
+      } satisfies DeliverOutcome);
+    }
+
+    // eslint-disable-next-line no-param-reassign -- Marking the managed connection as available for reuse.
+    managedConnection.status = 'available';
+    generalConnectionState.available.push(managedConnection);
+
+    return ({
+      shouldDispose: false,
+      destroyOnDispose: false,
+      deliveredToWaiter: false,
+      queuedForReuse: true,
+    } satisfies DeliverOutcome);
+  });
+}
+
+function scheduleGeneralConnectionHealthCheck(managed: ManagedGeneralConnection): void {
+  if (ENV.DB_GENERAL_POOL_CONN_VALIDATION_INTERVAL_MS <= 0) {
+    return;
+  }
+
+  const managedConnection = managed;
+
+  clearGeneralConnectionHealthCheck(managedConnection);
+
+  const timer = setTimeout(() => {
+    // eslint-disable-next-line no-use-before-define -- Performs the health check before re-scheduling.
+    performGeneralConnectionHealthCheck(managedConnection)
+      .then(() => enqueueGeneralConnectionStateTask(async () => {
+        if (
+          generalConnectionState.isShuttingDown === true
+          || managedConnection.status !== 'available'
+        ) {
+          return;
+        }
+
+        scheduleGeneralConnectionHealthCheck(managedConnection);
+      }))
+      .catch((healthCheckError) => {
+        serverLogger.error(new HoundError('Reusable general connection health check scheduling failed', scheduleGeneralConnectionHealthCheck, undefined, healthCheckError).toJSON());
+      });
+  }, ENV.DB_GENERAL_POOL_CONN_VALIDATION_INTERVAL_MS);
+
+  timer.unref?.();
+  // eslint-disable-next-line no-param-reassign -- Storing the active health check timer on the managed connection.
+  managedConnection.healthCheckTimer = timer;
+}
+
+function initializeManagedGeneralConnection(connection: PoolConnection): ManagedGeneralConnection {
+  const now = Date.now();
+
+  const managed: ManagedGeneralConnection = {
+    connection,
+    status: 'creating',
+    lastReleasedAtMs: now,
+    lastValidatedAtMs: now,
+    errorListener: () => undefined,
+  };
+
+  const errorListener = (connectionError: unknown): void => {
+    // eslint-disable-next-line no-use-before-define -- The handler is defined later to keep related helpers grouped.
+    handleManagedGeneralConnectionError(managed, connectionError);
+  };
+
+  managed.errorListener = errorListener;
+  connection.on('error', errorListener);
+
+  return managed;
+}
+
+async function createManagedGeneralConnection(): Promise<void> {
+  let connection: (PoolConnection | undefined);
+
+  try {
+    connection = await getPoolConnection(DatabasePools.general);
+  }
+  catch (creationError) {
+    serverLogger.error(new HoundError('Unable to create reusable general connection', createManagedGeneralConnection, undefined, creationError).toJSON());
+  }
+  finally {
+    await enqueueGeneralConnectionStateTask(async () => {
+      generalConnectionState.pendingCreations = Math.max(0, generalConnectionState.pendingCreations - 1);
+    });
+  }
+
+  if (connection === undefined || connection === null) {
+    // eslint-disable-next-line no-use-before-define -- Ensures future creation attempts when this attempt fails.
+    ensureGeneralConnectionCapacity();
+    return;
+  }
+
+  const managed = initializeManagedGeneralConnection(connection);
+
+  const outcome = await deliverManagedGeneralConnection(managed);
+
+  if (outcome.shouldDispose === true) {
+    await disposeManagedGeneralConnection(managed, outcome.destroyOnDispose);
+    // eslint-disable-next-line no-use-before-define -- Replace disposed connections to maintain the target pool size.
+    ensureGeneralConnectionCapacity();
+    return;
+  }
+
+  if (outcome.queuedForReuse === true) {
+    scheduleGeneralConnectionHealthCheck(managed);
+  }
+}
+
+function ensureGeneralConnectionCapacity(): void {
+  enqueueGeneralConnectionStateTask(async () => {
+    if (generalConnectionState.isShuttingDown === true) {
+      return;
+    }
+
+    const totalConnections = generalConnectionState.available.length
+      + generalConnectionState.inUse.size
+      + generalConnectionState.pendingCreations;
+
+    const connectionsToCreate = ENV.DB_GENERAL_POOL_CONN_LIMIT - totalConnections;
+
+    for (let index = 0; index < connectionsToCreate; index += 1) {
+      generalConnectionState.pendingCreations += 1;
+      createManagedGeneralConnection().catch((creationError) => {
+        serverLogger.error(new HoundError('Reusable general connection creation failed', ensureGeneralConnectionCapacity, undefined, creationError).toJSON());
+      });
+    }
+  }).catch((taskError) => {
+    serverLogger.error(new HoundError('Unable to ensure reusable general connection capacity', ensureGeneralConnectionCapacity, undefined, taskError).toJSON());
+  });
+}
+
+// eslint-disable-next-line no-use-before-define -- Helper references are declared later in the file.
+function handleManagedGeneralConnectionError(managed: ManagedGeneralConnection, error: unknown): void {
+  const managedConnection = managed;
+
   serverLogger.error(
     new HoundError(
-      `Reusable general connection emitted an error for thread ${connection.threadId}`,
-      handleReusableGeneralConnectionError,
+      `Reusable general connection emitted an error for thread ${managedConnection.connection.threadId}`,
+      handleManagedGeneralConnectionError,
       undefined,
       error,
     ).toJSON(),
   );
 
-  if (reusableGeneralConnection === connection) {
-    invalidateReusableGeneralConnection().catch((invalidateError) => {
-      serverLogger.error(
-        new HoundError(
-          'Unable to invalidate reusable general connection after emitted error',
-          handleReusableGeneralConnectionError,
-          undefined,
-          invalidateError,
-        ).toJSON(),
-      );
+  disposeManagedGeneralConnection(managedConnection, true)
+    .then(() => {
+      ensureGeneralConnectionCapacity();
     });
+}
+
+async function performGeneralConnectionHealthCheck(managed: ManagedGeneralConnection): Promise<void> {
+  const managedConnection = managed;
+
+  const shouldValidate = await enqueueGeneralConnectionStateTask(async () => {
+    if (generalConnectionState.isShuttingDown === true) {
+      return false;
+    }
+
+    if (managedConnection.status !== 'available') {
+      return false;
+    }
+
+    const connectionIndex = generalConnectionState.available.indexOf(managedConnection);
+
+    if (connectionIndex === -1) {
+      return false;
+    }
+
+    generalConnectionState.available.splice(connectionIndex, 1);
+    // eslint-disable-next-line no-param-reassign -- Flagging the managed connection as validating to avoid concurrent use during the health check.
+    managedConnection.status = 'validating';
+
+    return true;
+  });
+
+  if (shouldValidate === false) {
     return;
   }
 
   try {
-    connection.destroy();
+    clearGeneralConnectionHealthCheck(managedConnection);
+    await validateManagedGeneralConnection(managedConnection);
+
+    const outcome = await deliverManagedGeneralConnection(managedConnection);
+
+    if (outcome.shouldDispose === true) {
+      await disposeManagedGeneralConnection(managedConnection, outcome.destroyOnDispose);
+      ensureGeneralConnectionCapacity();
+    }
   }
-  catch (disposeError) {
-    serverLogger.error(
-      new HoundError(
-        'Unable to destroy reusable general connection after emitted error',
-        handleReusableGeneralConnectionError,
-        undefined,
-        disposeError,
-      ).toJSON(),
-    );
+  catch (healthCheckError) {
+    handleManagedGeneralConnectionError(managedConnection, healthCheckError);
   }
 }
+
+async function ensureManagedGeneralConnectionFresh(managed: ManagedGeneralConnection): Promise<void> {
+  if (generalConnectionState.isShuttingDown === true) {
+    throw new HoundError('Reusable general connections are currently unavailable', ensureManagedGeneralConnectionFresh);
+  }
+
+  const managedConnection = managed;
+  const now = Date.now();
+
+  if (
+    ENV.DB_GENERAL_POOL_CONN_MAX_IDLE_MS > 0
+    && now - managedConnection.lastReleasedAtMs >= ENV.DB_GENERAL_POOL_CONN_MAX_IDLE_MS
+  ) {
+    throw new HoundError(
+      `Reusable general connection ${managedConnection.connection.threadId} stale after ${now - managedConnection.lastReleasedAtMs}ms`,
+      ensureManagedGeneralConnectionFresh,
+    );
+  }
+
+  if (
+    ENV.DB_GENERAL_POOL_CONN_VALIDATION_INTERVAL_MS > 0
+    && now - managedConnection.lastValidatedAtMs >= ENV.DB_GENERAL_POOL_CONN_VALIDATION_INTERVAL_MS
+  ) {
+    await validateManagedGeneralConnection(managedConnection);
+  }
+}
+
+async function acquireManagedGeneralConnection(): Promise<ManagedGeneralConnection> {
+  const shuttingDown = await enqueueGeneralConnectionStateTask(async () => generalConnectionState.isShuttingDown);
+
+  if (shuttingDown === true) {
+    throw new HoundError('Reusable general connections are currently unavailable', acquireManagedGeneralConnection);
+  }
+
+  ensureGeneralConnectionCapacity();
+
+  const managed = await new Promise<ManagedGeneralConnection>((resolve, reject) => {
+    enqueueGeneralConnectionStateTask(async () => {
+      if (generalConnectionState.isShuttingDown === true) {
+        reject(new HoundError('Reusable general connections are currently unavailable', acquireManagedGeneralConnection));
+        return;
+      }
+
+      const existingConnection = generalConnectionState.available.shift();
+
+      if (existingConnection !== undefined) {
+        generalConnectionState.inUse.add(existingConnection);
+        existingConnection.status = 'in-use';
+        clearGeneralConnectionHealthCheck(existingConnection);
+        resolve(existingConnection);
+        return;
+      }
+
+      generalConnectionState.waiters.push({ resolve, reject });
+    }).catch((error) => reject(error));
+  });
+
+  try {
+    await ensureManagedGeneralConnectionFresh(managed);
+    return managed;
+  }
+  catch (acquireError) {
+    await disposeManagedGeneralConnection(managed, true);
+    ensureGeneralConnectionCapacity();
+    return acquireManagedGeneralConnection();
+  }
+}
+
+async function releaseManagedGeneralConnection(managed: ManagedGeneralConnection): Promise<void> {
+  const managedConnection = managed;
+
+  resetReusableGeneralConnectionQueryLog(managedConnection.connection);
+  clearGeneralConnectionHealthCheck(managedConnection);
+
+  // eslint-disable-next-line no-param-reassign -- Recording when this managed connection was returned for reuse.
+  managedConnection.lastReleasedAtMs = Date.now();
+
+  await enqueueGeneralConnectionStateTask(async () => {
+    if (managedConnection.status !== 'in-use') {
+      return;
+    }
+
+    generalConnectionState.inUse.delete(managedConnection);
+    // eslint-disable-next-line no-param-reassign -- Returning the managed connection to the available pool.
+    managedConnection.status = 'available';
+  });
+
+  const outcome = await deliverManagedGeneralConnection(managedConnection);
+
+  if (outcome.shouldDispose === true) {
+    await disposeManagedGeneralConnection(managedConnection, outcome.destroyOnDispose);
+    ensureGeneralConnectionCapacity();
+    return;
+  }
+
+  if (outcome.queuedForReuse === true) {
+    scheduleGeneralConnectionHealthCheck(managedConnection);
+  }
+}
+
+async function invalidateReusableGeneralConnections(destroy = true): Promise<void> {
+  await Promise.all([...activeGeneralConnectionUsages]);
+
+  const { connectionsToDispose, waitersToReject } = await enqueueGeneralConnectionStateTask(async () => {
+    generalConnectionState.isShuttingDown = true;
+    generalConnectionState.destroyOnShutdown = destroy;
+
+    const waiters = [...generalConnectionState.waiters];
+    generalConnectionState.waiters = [];
+
+    const connections = [
+      ...generalConnectionState.available,
+      ...generalConnectionState.inUse,
+    ];
+
+    generalConnectionState.available = [];
+    generalConnectionState.inUse.clear();
+
+    return {
+      connectionsToDispose: connections,
+      waitersToReject: waiters,
+    };
+  });
+
+  const invalidateError = new HoundError('Reusable general connections invalidated', invalidateReusableGeneralConnections);
+
+  waitersToReject.forEach((waiter) => {
+    waiter.reject(invalidateError);
+  });
+
+  await Promise.all(connectionsToDispose.map(async (managed) => {
+    await disposeManagedGeneralConnection(managed, destroy);
+  }));
+}
+
+async function resumeReusableGeneralConnectionManagement(): Promise<void> {
+  await enqueueGeneralConnectionStateTask(async () => {
+    generalConnectionState.isShuttingDown = false;
+    generalConnectionState.destroyOnShutdown = true;
+  });
+
+  ensureGeneralConnectionCapacity();
+}
+
+await resumeReusableGeneralConnectionManagement();
 
 function isFatalConnectionError(error: unknown): boolean {
   if (error === undefined || error === null) {
@@ -233,84 +643,58 @@ function isFatalConnectionError(error: unknown): boolean {
   return FATAL_CONNECTION_ERROR_MESSAGE_SUBSTRINGS.some((fatalSubstring) => message.includes(fatalSubstring));
 }
 
-async function getReusableGeneralConnection(): Promise<PoolConnection> {
-  if (reusableGeneralConnection !== undefined && reusableGeneralConnection !== null) {
-    return reusableGeneralConnection;
-  }
-
-  if (reusableGeneralConnectionCreationPromise === undefined || reusableGeneralConnectionCreationPromise === null) {
-    reusableGeneralConnectionCreationPromise = getPoolConnection(DatabasePools.general);
-  }
-
-  try {
-    const connection = await reusableGeneralConnectionCreationPromise;
-    connection.once('error', (connectionError) => handleReusableGeneralConnectionError(connection, connectionError));
-    reusableGeneralConnection = connection;
-  }
-  finally {
-    reusableGeneralConnectionCreationPromise = undefined;
-  }
-
-  return reusableGeneralConnection;
-}
-
 async function useReusableGeneralConnection<T>(callback: (connection: PoolConnection) => Promise<T>): Promise<T> {
+  const REUSABLE_GENERAL_CONNECTION_MAX_ATTEMPTS = 2;
+
+  let usageCompleteResolve: (() => void) | undefined;
+
+  const usageComplete = new Promise<void>((resolve) => {
+    usageCompleteResolve = resolve;
+  });
+
+  activeGeneralConnectionUsages.add(usageComplete);
+
   const execute = async (attempt: number): Promise<T> => {
-    let connection: PoolConnection | undefined;
+    const managedConnection = await acquireManagedGeneralConnection();
+    let releaseRequired = true;
 
     try {
-      connection = await getReusableGeneralConnection();
-    }
-    catch (error) {
-      if (isFatalConnectionError(error) === false || attempt + 1 >= REUSABLE_GENERAL_CONNECTION_MAX_ATTEMPTS) {
-        throw error;
-      }
-
-      return execute(attempt + 1);
-    }
-
-    try {
-      if (connection === undefined || connection === null) {
-        throw new HoundError('Reusable general connection missing after acquisition', useReusableGeneralConnection);
-      }
-
-      return await callback(connection);
+      return await callback(managedConnection.connection);
     }
     catch (error) {
       const fatalConnectionError = isFatalConnectionError(error);
 
-      if (
-        fatalConnectionError === true
-        && connection !== undefined
-        && connection !== null
-        && reusableGeneralConnection !== undefined
-        && reusableGeneralConnection === connection
-      ) {
-        try {
-          connection.destroy();
-        }
-        catch (disposeError) {
-          serverLogger.error(new HoundError('Unable to destroy reusable general connection after fatal error', useReusableGeneralConnection, undefined, disposeError).toJSON());
-        }
-        finally {
-          reusableGeneralConnection = undefined;
-        }
-      }
+      if (fatalConnectionError === true) {
+        releaseRequired = false;
+        await disposeManagedGeneralConnection(managedConnection, true);
+        ensureGeneralConnectionCapacity();
 
-      if (fatalConnectionError === true && attempt + 1 < REUSABLE_GENERAL_CONNECTION_MAX_ATTEMPTS) {
-        return execute(attempt + 1);
+        if (attempt + 1 < REUSABLE_GENERAL_CONNECTION_MAX_ATTEMPTS) {
+          return execute(attempt + 1);
+        }
       }
 
       throw error;
     }
     finally {
-      if (connection !== undefined && connection !== null) {
-        resetReusableGeneralConnectionQueryLog(connection);
+      if (releaseRequired === true) {
+        try {
+          await releaseManagedGeneralConnection(managedConnection);
+        }
+        catch (releaseError) {
+          serverLogger.error(new HoundError('Unable to release reusable general connection', useReusableGeneralConnection, undefined, releaseError).toJSON());
+        }
       }
     }
   };
 
-  return enqueueReusableGeneralConnectionTask(() => execute(0));
+  try {
+    return await execute(0);
+  }
+  finally {
+    activeGeneralConnectionUsages.delete(usageComplete);
+    usageCompleteResolve?.();
+  }
 }
 
 /**
@@ -321,29 +705,47 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
   try {
     serverLogger.info(`verifyDatabasePool for ${forDatabasePool}`);
 
-    const databaseConnection = await getPoolConnection(forDatabasePool);
+    switch (forDatabasePool) {
+      case DatabasePools.general:
+        await useReusableGeneralConnection(async (generalConnection) => {
+          const { threadId } = generalConnection;
+          serverLogger.info(`\tTesting general reusable connection with threadId ${threadId}`);
 
-    const { threadId } = databaseConnection;
-    serverLogger.info(`\tTesting databaseConnection with threadId ${threadId}`);
+          await databaseQuery(
+            generalConnection,
+            GENERAL_CONNECTION_HEALTH_CHECK_QUERY,
+          );
 
-    try {
-      await databaseQuery(
-        databaseConnection,
-        `SELECT 1
-      FROM users u
-      LIMIT 1`,
-      );
+          serverLogger.info(`\tSuccessfully tested general reusable connection with threadId ${threadId}`);
+        });
+        break;
+      case DatabasePools.request: {
+        const requestConnection = await getPoolConnection(DatabasePools.request);
+
+        const { threadId } = requestConnection;
+        serverLogger.info(`\tTesting request pool connection with threadId ${threadId}`);
+
+        try {
+          await databaseQuery(
+            requestConnection,
+            GENERAL_CONNECTION_HEALTH_CHECK_QUERY,
+          );
+        }
+        finally {
+          requestConnection.release();
+        }
+
+        serverLogger.info(`\tSuccessfully tested request pool connection with threadId ${threadId}`);
+        break;
+      }
+      default:
+        throw new HoundError(`Unsupported database pool ${forDatabasePool}`, verifyDatabasePool);
     }
-    finally {
-      databaseConnection.release();
-    }
-
-    serverLogger.info(`\tSuccessfully tested databaseConnection with threadId ${threadId}`);
   }
   catch (databaseConnectionError) {
     // Something failed, assume the pool is bad if it can't perform this simple task
     serverLogger.error(
-      new HoundError(`\tUnable to getPoolConnection from ${forDatabasePool} and run an arbitrary databaseQuery`, verifyDatabasePool, undefined, databaseConnectionError).toJSON(),
+      new HoundError(`\tUnable to verify database pool ${forDatabasePool}`, verifyDatabasePool, undefined, databaseConnectionError).toJSON(),
     );
 
     // Recreate this bad pool
@@ -351,14 +753,15 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
       // Destroy the old connections from the pool and assign the pool object to a new one
       switch (forDatabasePool) {
         case DatabasePools.general:
-          await invalidateReusableGeneralConnection();
+          await invalidateReusableGeneralConnections();
           databasePoolForGeneral.end();
-          databasePoolForGeneral = await createDatabasePool();
+          databasePoolForGeneral = await createDatabasePool(ENV.DB_GENERAL_POOL_CONN_LIMIT);
+          await resumeReusableGeneralConnectionManagement();
           serverLogger.info(`\tSuccessfully re-created databasePoolForGeneral: ${databasePoolForGeneral}`);
           break;
         case DatabasePools.request:
           databasePoolForRequests.end();
-          databasePoolForRequests = await createDatabasePool();
+          databasePoolForRequests = await createDatabasePool(ENV.DB_REQUEST_POOL_CONN_LIMIT);
           serverLogger.info(`\tSuccessfully re-created databasePoolForRequests: ${databasePoolForRequests}`);
           break;
         default:
@@ -387,7 +790,7 @@ async function verifyDatabasePools(): Promise<void> {
 
 // Attempts to gracefully end all of the database pools
 async function endDatabasePools(): Promise<void> {
-  await invalidateReusableGeneralConnection(false);
+  await invalidateReusableGeneralConnections(false);
 
   await new Promise<void>((resolve) => {
     const numberOfEndsNeeded = 2;
