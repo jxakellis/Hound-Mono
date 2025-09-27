@@ -52,7 +52,7 @@ final class DogsReminderTVC: HoundTableViewCell {
         // font set in attributed text closure
         label.shouldInsetText = true
 
-        label.shouldRoundCorners = true
+        label.shouldRoundCorners = .all
         label.staticCornerRadius = nil
         return label
     }()

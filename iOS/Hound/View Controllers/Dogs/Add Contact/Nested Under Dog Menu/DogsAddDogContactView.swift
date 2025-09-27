@@ -99,7 +99,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
             let type = GlobalTypes.shared.dogContactTypes[indexPath.section]
             let count = contactManager.dogContacts.count(where: { $0.contactTypeId == type.contactTypeId })
             casted.setup(contactType: type, count: count)
-            casted.containerView.roundCorners(setCorners: .all)
+            casted.containerView.shouldRoundCorners = .all
         }
         return cell
     }

@@ -54,7 +54,7 @@ class HoundAlertController: HoundViewController {
     
     private let alertView: HoundView = {
         let view = HoundView()
-        view.shouldRoundCorners = true
+        view.shouldRoundCorners = .all
         view.backgroundColor = UIColor.systemBackground
         view.applyStyle(.borderLabel)
         return view

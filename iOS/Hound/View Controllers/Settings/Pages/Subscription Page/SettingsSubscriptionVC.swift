@@ -84,7 +84,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         button.setImage(UIImage(systemName: "xmark.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: .systemBlue))
 
-        button.shouldRoundCorners = true
+        button.shouldRoundCorners = .all
         button.shouldDismissParentViewController = true
         return button
     }()
