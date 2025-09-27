@@ -392,19 +392,20 @@ async function updateUserProfile(req: express.Request, res: express.Response): P
     const trimmedFirstName = userFirstNameRaw?.trim();
     const trimmedLastName = userLastNameRaw?.trim();
 
-    const hasFirstName = trimmedFirstName !== undefined && trimmedFirstName !== null && trimmedFirstName !== '';
-    const hasLastName = trimmedLastName !== undefined && trimmedLastName !== null && trimmedLastName !== '';
+    if (trimmedFirstName === undefined || trimmedFirstName === null || trimmedFirstName === '') {
+      throw new HoundError('userFirstName missing', updateUserProfile, ERROR_CODES.USER.NAME_REQUIRED);
+    }
 
-    if (!hasFirstName && !hasLastName) {
-      throw new HoundError('userFirstName and userLastName missing', updateUserProfile, ERROR_CODES.USER.NAME_REQUIRED);
+    if (trimmedLastName === undefined || trimmedLastName === null || trimmedLastName === '') {
+      throw new HoundError('userLastName missing', updateUserProfile, ERROR_CODES.USER.NAME_REQUIRED);
     }
 
     const updateResult = await updateUserProfileForUserId(
       databaseConnection,
       authUserId,
       {
-        userFirstName: hasFirstName ? trimmedFirstName ?? undefined : undefined,
-        userLastName: hasLastName ? trimmedLastName ?? undefined : undefined,
+        userFirstName: trimmedFirstName,
+        userLastName: trimmedLastName,
       },
     );
 

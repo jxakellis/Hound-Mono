@@ -374,7 +374,11 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 return
             }
 
-            if UserInformation.isMissingFirstAndLastName && self.isAwaitingNameUpdate == false {
+            let shouldRequestMissingNameUpdate = responseStatus == .successResponse
+                && UserInformation.isMissingFirstAndLastName
+                && self.isAwaitingNameUpdate == false
+
+            if shouldRequestMissingNameUpdate {
                 self.isAwaitingNameUpdate = true
                 DispatchQueue.main.async { [weak self] in
                     guard let self else { return }
