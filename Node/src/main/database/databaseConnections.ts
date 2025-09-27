@@ -464,6 +464,11 @@ async function performGeneralConnectionHealthCheck(managed: ManagedGeneralConnec
     if (outcome.shouldDispose === true) {
       await disposeManagedGeneralConnection(managedConnection, outcome.destroyOnDispose);
       ensureGeneralConnectionCapacity();
+      return;
+    }
+
+    if (outcome.queuedForReuse === true) {
+      scheduleGeneralConnectionHealthCheck(managedConnection);
     }
   }
   catch (healthCheckError) {
