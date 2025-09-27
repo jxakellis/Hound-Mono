@@ -12,7 +12,7 @@ protocol DogsVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
-final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelegate, DogsAddReminderVCDelegate, DogsAddTriggerVCDelegate {
+final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelegate, DogsAddReminderVCDelegate, DogsAddTriggerVCDelegate, DogsAddContactVCDelegate {
     
     private enum LocalConstant {
         static let animationDurationMultiplier = 1.5
@@ -80,11 +80,34 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     func didRemoveTrigger(sender: Sender, dogUUID: UUID?, triggerUUID: UUID) {
         // dogUUID must be defined, as we are either adding a trigger to some existing dog or creating a trigger for an existing dog. Only DogsAddDogVC can use dogsAddTriggerViewController without a dogUUID
         guard let dogUUID else { return }
-        
+
         dogManager.findDog(dogUUID: dogUUID)?.triggerManager.removeTrigger(triggerUUID: triggerUUID)
         setDogManager(sender: sender, dogManager: dogManager)
     }
-    
+
+    // MARK: - DogsAddContactVCDelegate
+
+    func didAddContact(sender: Sender, dogUUID: UUID?, contact: DogContact) {
+        guard let dogUUID else { return }
+
+        dogManager.findDog(dogUUID: dogUUID)?.contactManager.addContact(contact: contact)
+        setDogManager(sender: sender, dogManager: dogManager)
+    }
+
+    func didUpdateContact(sender: Sender, dogUUID: UUID?, contact: DogContact) {
+        guard let dogUUID else { return }
+
+        dogManager.findDog(dogUUID: dogUUID)?.contactManager.addContact(contact: contact)
+        setDogManager(sender: sender, dogManager: dogManager)
+    }
+
+    func didRemoveContact(sender: Sender, dogUUID: UUID?, contactUUID: UUID) {
+        guard let dogUUID else { return }
+
+        dogManager.findDog(dogUUID: dogUUID)?.contactManager.removeContact(contactUUID: contactUUID)
+        setDogManager(sender: sender, dogManager: dogManager)
+    }
+
     // MARK: - DogsTableVCDelegate
     
     /// If a dog in DogsTableVC or Add Dog were tapped, invokes this function. Opens up the same page but changes between creating new and editing existing mode.
@@ -210,7 +233,45 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
             }
         }
     }
-    
+
+    func shouldOpenContactMenu(dog: Dog, contactType: DogContactType, contact contactToGet: DogContact?) {
+        guard let contactToGet else {
+            let vc = DogsAddContactVC()
+            vc.setupWithServerPersistence(delegate: self, dogUUID: dog.dogUUID, contactType: contactType, contactToUpdate: nil)
+            dogsAddContactViewController = vc
+            PresentationManager.enqueueViewController(vc)
+            return
+        }
+
+        PresentationManager.beginFetchingInformationIndicator()
+
+        DogContactRequest.get(
+            dogUUID: dog.dogUUID,
+            contact: contactToGet,
+            errorAlert: .automaticallyAlertOnlyForFailure
+        ) { fetchedContact, responseStatus, _ in
+            PresentationManager.endFetchingInformationIndicator {
+                guard responseStatus != .failureResponse else {
+                    return
+                }
+
+                guard let fetchedContact else {
+                    self.dogManager.findDog(dogUUID: dog.dogUUID)?.contactManager.removeContact(contactUUID: contactToGet.contactUUID)
+                    self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
+                    return
+                }
+
+                self.dogManager.findDog(dogUUID: dog.dogUUID)?.contactManager.addContact(contact: fetchedContact)
+                self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
+
+                let vc = DogsAddContactVC()
+                vc.setupWithServerPersistence(delegate: self, dogUUID: dog.dogUUID, contactType: contactType, contactToUpdate: fetchedContact)
+                self.dogsAddContactViewController = vc
+                PresentationManager.enqueueViewController(vc)
+            }
+        }
+    }
+
     func shouldUpdateAlphaForButtons(alpha: Double) {
         createNewMenuButton.alpha = alpha
         createNewMenuButton.isHidden = alpha == 0
@@ -301,7 +362,44 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         substack.spacing = Constant.Constraint.Spacing.contentIntraHori
         return substack
     }()
-    
+
+    private lazy var createNewContactLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.text = "Create Contact"
+        label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
+        label.textColor = UIColor.systemBackground
+        label.isUserInteractionEnabled = true
+
+        label.backgroundLabelColor = UIColor.systemBlue
+
+        let gesture = UITapGestureRecognizer(target: self, action: #selector(didSelectCreateContact))
+        gesture.delegate = self
+        gesture.cancelsTouchesInView = false
+        label.addGestureRecognizer(gesture)
+
+        return label
+    }()
+
+    private lazy var createNewContactButton: HoundButton = {
+        let button = HoundButton()
+
+        button.setImage(UIImage(systemName: "plus.circle"), for: .normal)
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
+
+        button.addTarget(self, action: #selector(didSelectCreateContact), for: .touchUpInside)
+
+        return button
+    }()
+
+    private lazy var createNewContactStack: HoundStackView = {
+        let substack = HoundStackView(arrangedSubviews: [createNewContactLabel, createNewContactButton])
+        substack.axis = .horizontal
+        substack.distribution = .fill
+        substack.alignment = .center
+        substack.spacing = Constant.Constraint.Spacing.contentIntraHori
+        return substack
+    }()
+
     private lazy var createNewReminderLabel: HoundLabel = {
         let label = HoundLabel()
         label.text = "Create Reminder"
@@ -379,7 +477,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     private var createNewStackVisibleConstraint: NSLayoutConstraint!
     private var createNewStackOffScreenConstraint: NSLayoutConstraint!
     private lazy var createNewLabelsAndButtonsStackView: HoundStackView = {
-        let stack = HoundStackView(arrangedSubviews: [createNewDogStack, createNewReminderStack, createNewTriggerStack])
+        let stack = HoundStackView(arrangedSubviews: [createNewDogStack, createNewReminderStack, createNewTriggerStack, createNewContactStack])
         stack.axis = .vertical
         stack.distribution = .equalSpacing
         stack.alignment = .trailing
@@ -410,15 +508,21 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         closeCreateNewMenu()
         presentDogSelection(action: .trigger)
     }
+
+    @objc private func didSelectCreateContact() {
+        closeCreateNewMenu()
+        presentDogSelection(action: .contact)
+    }
     
     // MARK: - Properties
     
     private weak var delegate: DogsVCDelegate?
     
     private(set) var dogsAddDogViewController: DogsAddDogVC?
-    
+
     private(set) var dogsAddReminderViewController: DogsAddReminderVC?
     private(set) var dogsAddTriggerViewController: DogsAddTriggerVC?
+    private(set) var dogsAddContactViewController: DogsAddContactVC?
     
     private var createNewMenuIsOpen: Bool = false {
         didSet {
@@ -458,8 +562,9 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         if !(sender.lastLocation is MainTabBarController) {
             delegate?.didUpdateDogManager(sender: Sender(source: sender, lastLocation: self), dogManager: dogManager)
         }
-        
+
         noDogsRecordedLabel.isHidden = !dogManager.dogs.isEmpty
+        createNewContactStack.isHidden = dogManager.dogs.isEmpty
         createNewReminderStack.isHidden = dogManager.dogs.isEmpty
         createNewTriggerStack.isHidden = dogManager.dogs.isEmpty
     }
@@ -515,17 +620,19 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
     private enum CreateAction {
         case reminder
         case trigger
+        case contact
     }
-    
+
     private func presentDogSelection(action: CreateAction) {
         guard dogManager.dogs.isEmpty == false else {
             return
         }
-        
+
         let openForDog: (Dog) -> Void = { dog in
-            if action == .reminder {
+            switch action {
+            case .reminder:
                 let numNonTriggerReminders = dog.reminderManager.dogReminders.count(where: { $0.reminderIsTriggerResult == false })
-                
+
                 guard numNonTriggerReminders < Dog.Default.maximumNumberOfReminders else {
                     PresentationManager.enqueueBanner(
                         title: Constant.Visual.BannerText.noAddMoreRemindersTitle(
@@ -536,12 +643,11 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
                     )
                     return
                 }
-                
+
                 self.shouldOpenReminderMenu(dogUUID: dog.dogUUID, reminder: nil)
-            }
-            else {
+            case .trigger:
                 let numTriggers = dog.triggerManager.dogTriggers.count
-                
+
                 guard numTriggers < Dog.Default.maximumNumberOfTriggers else {
                     PresentationManager.enqueueBanner(
                         title: Constant.Visual.BannerText.noAddMoreTriggersTitle(
@@ -552,20 +658,58 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
                     )
                     return
                 }
-                
+
                 self.shouldOpenTriggerMenu(dog: dog, trigger: nil)
+            case .contact:
+                self.presentContactTypeSelection(for: dog)
             }
         }
-        
+
         if dogManager.dogs.count == 1, let dog = dogManager.dogs.first {
             openForDog(dog)
             return
         }
-        
-        let alert = HoundAlertController(title: action == .reminder ? "Add Reminder" : "Add Automation", message: nil)
+
+        let alertTitle: String
+        switch action {
+        case .reminder:
+            alertTitle = "Add Reminder"
+        case .trigger:
+            alertTitle = "Add Automation"
+        case .contact:
+            alertTitle = "Add Contact"
+        }
+        let alert = HoundAlertController(title: alertTitle, message: "Which dog?")
         for dog in dogManager.dogs {
             alert.addAction(HoundAlertController.Action(title: dog.dogName, style: .default) { _ in
                 openForDog(dog)
+            })
+        }
+        alert.addAction(HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil))
+        PresentationManager.enqueueViewController(alert)
+    }
+
+    private func presentContactTypeSelection(for dog: Dog) {
+        let contactTypes = GlobalTypes.shared.dogContactTypes
+
+        guard contactTypes.isEmpty == false else {
+            HoundLogger.UI.controllers.error("DogsVC.presentContactTypeSelection: dogContactTypes is empty")
+            return
+        }
+
+        let openForContactType: (DogContactType) -> Void = { contactType in
+            self.shouldOpenContactMenu(dog: dog, contactType: contactType, contact: nil)
+        }
+
+        if contactTypes.count == 1, let onlyContactType = contactTypes.first {
+            openForContactType(onlyContactType)
+            return
+        }
+
+        let alert = HoundAlertController(title: "Add Contact", message: "What type?")
+        for contactType in contactTypes {
+            alert.addAction(HoundAlertController.Action(title: "\(contactType.emoji) \(contactType.readableValue)", style: .default) { _ in
+                openForContactType(contactType)
             })
         }
         alert.addAction(HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil))
@@ -646,7 +790,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         super.setupConstraints()
         
         // createNewButtons
-        for button in [createNewDogButton, createNewReminderButton, createNewTriggerButton] {
+        for button in [createNewDogButton, createNewContactButton, createNewReminderButton, createNewTriggerButton] {
             NSLayoutConstraint.activate([
                 button.createSquareAspectRatio(),
                 button.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
