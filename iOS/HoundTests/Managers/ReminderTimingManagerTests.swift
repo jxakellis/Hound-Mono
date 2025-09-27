@@ -703,4 +703,105 @@ final class ReminderTimingManagerTests: XCTestCase {
         XCTAssertTrue(timingManager.reminderTimers.contains(where: { $0.type == .alarmTimer }))
         XCTAssertTrue(timerScheduler.invalidated.contains { $0 === disableTimer.timer })
     }
+
+    func testRescheduleReminderAlarmTimerReplacesExistingTimer() {
+        let timerScheduler = ReminderTimerSchedulerStub()
+        let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
+
+        let dogName = "Atlas"
+        let dogUUID = UUID()
+        let executionBasis = TestHelper.Time.Date.iso8601("2024-06-05T12:00:00Z")
+        let reminder = Reminder(
+            reminderUUID: UUID(),
+            reminderType: .weekly,
+            reminderExecutionBasis: executionBasis,
+            reminderIsEnabled: true,
+            reminderTimeZone: TestHelper.Time.Zone.utc,
+            weeklyComponents: TestHelper.Reminder.Components.weekly(days: [.wednesday], hour: 12, minute: 0, skipped: nil)
+        )
+
+        guard let executionDate = reminder.reminderExecutionDate else {
+            return XCTFail("Expected reminder execution date to exist")
+        }
+
+        timingManager.rescheduleReminderAlarmTimer(dogName: dogName, dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertEqual(timerScheduler.created.count, 1)
+        XCTAssertEqual(timerScheduler.scheduled.count, 1)
+        XCTAssertTrue(timerScheduler.invalidated.isEmpty)
+        XCTAssertEqual(timingManager.reminderTimers.count, 1)
+
+        guard let reminderTimer = timingManager.reminderTimers.first else {
+            return XCTFail("Expected a reminder timer to be stored")
+        }
+
+        XCTAssertEqual(reminderTimer.dogName, dogName)
+        XCTAssertEqual(reminderTimer.dogUUID, dogUUID)
+        XCTAssertTrue(reminderTimer.reminder.isEqual(reminder))
+        XCTAssertEqual(timerScheduler.created.first?.fireDate, executionDate)
+
+        let updatedReminder = Reminder(
+            reminderUUID: reminder.reminderUUID,
+            reminderType: .weekly,
+            reminderExecutionBasis: executionBasis.addingTimeInterval(3600),
+            reminderIsEnabled: true,
+            reminderTimeZone: TestHelper.Time.Zone.utc,
+            weeklyComponents: TestHelper.Reminder.Components.weekly(days: [.wednesday], hour: 13, minute: 0, skipped: nil)
+        )
+
+        timingManager.rescheduleReminderAlarmTimer(dogName: dogName, dogUUID: dogUUID, reminder: updatedReminder)
+
+        XCTAssertEqual(timerScheduler.created.count, 2)
+        XCTAssertEqual(timerScheduler.scheduled.count, 2)
+        XCTAssertEqual(timerScheduler.invalidated.count, 1)
+
+        XCTAssertEqual(timingManager.reminderTimers.count, 1)
+        guard let rescheduledTimer = timingManager.reminderTimers.first else {
+            return XCTFail("Expected rescheduled timer to be stored")
+        }
+
+        XCTAssertEqual(rescheduledTimer.dogName, dogName)
+        XCTAssertEqual(rescheduledTimer.dogUUID, dogUUID)
+        XCTAssertTrue(rescheduledTimer.reminder.isEqual(updatedReminder))
+        guard let updatedExecutionDate = updatedReminder.reminderExecutionDate else {
+            return XCTFail("Expected updated reminder execution date to exist")
+        }
+
+        XCTAssertEqual(timerScheduler.created.last?.fireDate, updatedExecutionDate)
+
+        guard let invalidatedTimer = timerScheduler.invalidated.first else {
+            return XCTFail("Expected original timer to be invalidated")
+        }
+
+        XCTAssertTrue(timerScheduler.scheduled.contains { $0 === rescheduledTimer.timer })
+        XCTAssertTrue(timerScheduler.created.contains { $0.timer === rescheduledTimer.timer })
+
+        guard let originalTimer = timerScheduler.created.first?.timer else {
+            return XCTFail("Expected original timer to be tracked")
+        }
+
+        XCTAssertIdentical(originalTimer, invalidatedTimer)
+    }
+
+    func testRescheduleReminderAlarmTimerDoesNotCreateTimerWhenDisabled() {
+        let timerScheduler = ReminderTimerSchedulerStub()
+        let timingManager = ReminderTimingManager(timerScheduler: timerScheduler)
+
+        let dogUUID = UUID()
+        let reminder = Reminder(
+            reminderUUID: UUID(),
+            reminderType: .weekly,
+            reminderExecutionBasis: TestHelper.Time.Date.iso8601("2024-06-01T00:00:00Z"),
+            reminderIsEnabled: false,
+            reminderTimeZone: TestHelper.Time.Zone.utc,
+            weeklyComponents: TestHelper.Reminder.Components.weekly(days: [.saturday], hour: 8, minute: 0, skipped: nil)
+        )
+
+        timingManager.rescheduleReminderAlarmTimer(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertTrue(timerScheduler.created.isEmpty)
+        XCTAssertTrue(timerScheduler.scheduled.isEmpty)
+        XCTAssertTrue(timerScheduler.invalidated.isEmpty)
+        XCTAssertTrue(timingManager.reminderTimers.isEmpty)
+    }
 }

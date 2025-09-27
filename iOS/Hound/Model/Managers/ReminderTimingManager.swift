@@ -285,6 +285,34 @@ final class ReminderTimingManager: HoundManagerProtocol {
         removeTimer(reminderUUID: reminderUUID, type: type)
     }
 
+    /// Replaces any existing alarm timer for the provided reminder with a freshly scheduled timer.
+    /// Used when ReminderAlarmManager determines the reminder should fire at a later date than originally expected (for example due to device clock changes) and wants to reshow the reminder once it is actually due.
+    func rescheduleReminderAlarmTimer(dogName: String, dogUUID: UUID, reminder: Reminder) {
+        removeTimer(reminderUUID: reminder.reminderUUID, type: .alarmTimer)
+
+        guard reminder.reminderIsEnabled, let reminderExecutionDate = reminder.reminderExecutionDate else {
+            return
+        }
+
+        let alarmTimer = timerScheduler.makeTimer(
+            fireAt: reminderExecutionDate,
+            target: self,
+            selector: #selector(didExecuteReminderAlarmTimer(sender:))
+        )
+
+        reminderTimers.append(
+            ReminderTimer(
+                timer: alarmTimer,
+                type: .alarmTimer,
+                dogName: dogName,
+                dogUUID: dogUUID,
+                reminder: reminder.copy() as? Reminder ?? reminder
+            )
+        )
+
+        timerScheduler.schedule(timer: alarmTimer)
+    }
+
     // MARK: - Timer Actions
 
     /// Used as a selector when constructing timer in initializeReminderTimers. Invoke ReminderAlarmManager to show alart controller for reminder alarm

@@ -96,11 +96,16 @@ struct ReminderAlarmPresenter: ReminderAlarmPresentationManaging {
 
 protocol ReminderAlarmTimingManaging {
     func didCompleteForReminderTimer(reminderUUID: UUID, type: ReminderTimingManager.ReminderTimerTypes)
+    func rescheduleReminderAlarmTimer(dogName: String, dogUUID: UUID, reminder: Reminder)
 }
 
 struct ReminderAlarmTimingManagerAdapter: ReminderAlarmTimingManaging {
     func didCompleteForReminderTimer(reminderUUID: UUID, type: ReminderTimingManager.ReminderTimerTypes) {
         ReminderTimingManager.shared.didCompleteForReminderTimer(reminderUUID: reminderUUID, type: type)
+    }
+
+    func rescheduleReminderAlarmTimer(dogName: String, dogUUID: UUID, reminder: Reminder) {
+        ReminderTimingManager.shared.rescheduleReminderAlarmTimer(dogName: dogName, dogUUID: dogUUID, reminder: reminder)
     }
 }
 
@@ -272,11 +277,8 @@ final class ReminderAlarmManager: HoundManagerProtocol {
             
             let timeUntilExecution = self.dateProvider.currentDate.distance(to: reminderExecutionDate)
             guard timeUntilExecution <= LocalConstant.reminderExecutionGracePeriod else {
-                // We were able to retrieve the reminder and something was wrong with it. Something was disabled, the reminder was pushed back to the future, or it simply just has invalid timing components.
-                
-                // MARK: IMPORTANT - Do not try to refresh DogManager as that can (and does) cause an infinite loop. The reminder can exist but for some reason have invalid data leading to a nil executionDate. If we refresh the DogManager, we could retrieve the same invalid reminder data which leads back to this statement (and thus starts the infinite loop)
-                
-                self.timingManager.didCompleteForReminderTimer(reminderUUID: fetchedReminder.reminderUUID, type: .alarmTimer)
+                // The reminder still exists but will execute in the future. Reschedule the local timer so the alarm can fire again once the reminder is truly ready instead of permanently completing the timer.
+                self.timingManager.rescheduleReminderAlarmTimer(dogName: dogName, dogUUID: dogUUID, reminder: fetchedReminder)
                 self.delegate.didAddReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminder: fetchedReminder)
                 return
             }

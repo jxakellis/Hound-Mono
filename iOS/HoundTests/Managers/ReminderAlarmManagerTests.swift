@@ -93,10 +93,21 @@ private final class ReminderAlarmTimingManagerStub: ReminderAlarmTimingManaging 
         let type: ReminderTimingManager.ReminderTimerTypes
     }
 
+    struct Reschedule {
+        let dogName: String
+        let dogUUID: UUID
+        let reminder: Reminder
+    }
+
     private(set) var completions: [Completion] = []
+    private(set) var rescheduled: [Reschedule] = []
 
     func didCompleteForReminderTimer(reminderUUID: UUID, type: ReminderTimingManager.ReminderTimerTypes) {
         completions.append(Completion(reminderUUID: reminderUUID, type: type))
+    }
+
+    func rescheduleReminderAlarmTimer(dogName: String, dogUUID: UUID, reminder: Reminder) {
+        rescheduled.append(Reschedule(dogName: dogName, dogUUID: dogUUID, reminder: reminder))
     }
 }
 
@@ -432,10 +443,12 @@ final class ReminderAlarmManagerTests: XCTestCase {
 
         fetchCall.completion(fetchedReminder, .successResponse, nil)
 
-        XCTAssertEqual(environment.timing.completions.count, 1)
-        if let completion = environment.timing.completions.first {
-            XCTAssertEqual(completion.reminderUUID, reminder.reminderUUID)
-            XCTAssertEqual(completion.type, .alarmTimer)
+        XCTAssertTrue(environment.timing.completions.isEmpty)
+        XCTAssertEqual(environment.timing.rescheduled.count, 1)
+        if let rescheduled = environment.timing.rescheduled.first {
+            XCTAssertEqual(rescheduled.dogName, "Atlas")
+            XCTAssertEqual(rescheduled.dogUUID, dogUUID)
+            XCTAssertTrue(rescheduled.reminder.isEqual(fetchedReminder))
         }
 
         XCTAssertEqual(delegate.added.count, 1)
