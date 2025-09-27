@@ -1,6 +1,6 @@
 import { getReminderNotificationUsersForReminderUUID } from '../../../../../controllers/get/reminders/getReminderRecipient.js';
 import { getAllReminderActionTypes } from '../../../../../controllers/get/types/getReminderActionType.js';
-import { DatabasePools, getPoolConnection } from '../../../../database/databaseConnections.js';
+import { useReusableGeneralConnection } from '../../../../database/databaseConnections.js';
 import { databaseQuery } from '../../../../database/databaseQuery.js';
 
 import { schedule, getScheduledJobCount, hasSchedulerCapacity } from '../schedule.js';
@@ -26,14 +26,12 @@ import { HoundError } from '../../../../config/errors.js';
 
 async function sendAPNNotificationForFamilyHelper(familyId: string, reminderUUID: string): Promise<void> {
   try {
-    const generalPoolConnection = await getPoolConnection(DatabasePools.general);
-
-    try {
+    await useReusableGeneralConnection(async (generalConnection) => {
       const [reminderActionTypes, reminders] = await Promise.all([
-        getAllReminderActionTypes(generalPoolConnection),
+        getAllReminderActionTypes(generalConnection),
         databaseQuery<(
           DogsRow & DogRemindersRow)[]>(
-          generalPoolConnection,
+          generalConnection,
           `SELECT ${dogsColumns}, ${dogRemindersColumns}
               FROM dogReminders dr
               JOIN dogs d ON dr.dogUUID = d.dogUUID
@@ -74,10 +72,7 @@ async function sendAPNNotificationForFamilyHelper(familyId: string, reminderUUID
       if (userIds.length > 0) {
         sendNotificationForFamilyMembers(familyId, userIds, NOTIFICATION.CATEGORY.REMINDER.ALARM, alertTitle, alertBody, customPayload);
       }
-    }
-    finally {
-      generalPoolConnection.release();
-    }
+    });
   }
   catch (error) {
     logServerError(

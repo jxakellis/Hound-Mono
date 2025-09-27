@@ -1,5 +1,5 @@
 import { serverLogger } from './loggers.js';
-import { DatabasePools, getPoolConnection } from '../database/databaseConnections.js';
+import { useReusableGeneralConnection } from '../database/databaseConnections.js';
 import { databaseQuery } from '../database/databaseQuery.js';
 import { HoundError } from '../config/errors.js';
 import { formatKnownString, formatUnknownString } from '../format/formatObject.js';
@@ -24,13 +24,10 @@ async function logServerError(houndError: HoundError): Promise<void> {
   printServerError(houndError);
 
   try {
-    // This pool connection is obtained manually here. Therefore we must also release it manually.
-    // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
-    const generalPoolConnection = await getPoolConnection(DatabasePools.general);
-
-    try {
+    // Run logging updates through the managed general connection so a single shared connection handles these writes sequentially.
+    await useReusableGeneralConnection(async (generalConnection) => {
       await databaseQuery(
-        generalPoolConnection,
+        generalConnection,
         `INSERT INTO previousServerErrors
       (
         errorDate,
@@ -57,10 +54,7 @@ async function logServerError(houndError: HoundError): Promise<void> {
           formatUnknownString(readableError.debugInfo, LENGTH.ERROR.DEBUG_INFO),
         ],
       );
-    }
-    finally {
-      generalPoolConnection.release();
-    }
+    });
   }
   catch (error) {
     printServerError(

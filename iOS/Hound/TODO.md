@@ -16,10 +16,11 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
  
 ## INTERNAL FEATURES
 - logAttributeOptionType rename
+- reminder alarm not appearing bug
 
 # TEST
 
-
+- better server connection pooling
 
 # WIP
     
@@ -42,8 +43,7 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
     
 - edit page header restyle
 - user name validation during server sync flow
-- reminder alarm not appearing bug
-- better server connection pooling
+
     
 ---------------
 

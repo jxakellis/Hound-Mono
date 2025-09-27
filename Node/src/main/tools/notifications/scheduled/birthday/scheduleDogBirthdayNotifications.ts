@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { scheduleLogger } from '../../../../logging/loggers.js';
 import { schedule, getScheduledJobCount, hasSchedulerCapacity } from '../schedule.js';
-import { DatabasePools, getPoolConnection } from '../../../../database/databaseConnections.js';
+import { useReusableGeneralConnection } from '../../../../database/databaseConnections.js';
 import { databaseQuery } from '../../../../database/databaseQuery.js';
 import { logServerError } from '../../../../logging/logServerError.js';
 import { sendNotificationForFamilyMembers } from '../../sendHoundNotification/sendNotification.js';
@@ -235,18 +235,16 @@ async function scheduleDogBirthdayNotificationsForDog(
   try {
     await cancelDogBirthdayNotificationsForDog(familyId, dogUUID);
 
-    const generalPoolConnection = await getPoolConnection(DatabasePools.general);
-
     let dog: DogsRow | undefined;
     let familyMembers: FamilyMemberTimeZoneRow[] = [];
 
-    try {
+    await useReusableGeneralConnection(async (generalConnection) => {
       if (prefetchedDog !== undefined && prefetchedDog !== null) {
         dog = prefetchedDog;
       }
       else {
         const dogs = await databaseQuery<DogsRow[]>(
-          generalPoolConnection,
+          generalConnection,
           `SELECT ${dogsColumns}
           FROM dogs d
           WHERE d.familyId = ? AND d.dogUUID = ? AND d.dogIsDeleted = 0
@@ -261,11 +259,8 @@ async function scheduleDogBirthdayNotificationsForDog(
         return;
       }
 
-      const { dogBirthday } = dog;
-      const { dogName } = dog;
-
       familyMembers = await databaseQuery<FamilyMemberTimeZoneRow[]>(
-        generalPoolConnection,
+        generalConnection,
         `SELECT fm.userId,
           uc.userConfigurationUsesDeviceTimeZone,
           uc.userConfigurationUserTimeZone,
@@ -275,28 +270,32 @@ async function scheduleDogBirthdayNotificationsForDog(
         WHERE fm.familyId = ?`,
         [familyId],
       );
+    });
 
-      familyMembers.forEach((member) => {
-        const userTimeZone = determineUserTimeZone(member);
-
-        if (userTimeZone === undefined) {
-          scheduleLogger.debug(`Skipping dog birthday notification for ${member.userId}; invalid time zone`);
-          return;
-        }
-
-        scheduleSingleDogBirthdayJob(
-          familyId,
-          dog?.dogUUID ?? dogUUID,
-          dogName,
-          dogBirthday,
-          member.userId,
-          userTimeZone,
-        );
-      });
+    if (dog === undefined || dog === null || dog.dogBirthday === undefined || dog.dogBirthday === null) {
+      return;
     }
-    finally {
-      generalPoolConnection.release();
-    }
+
+    const { dogBirthday } = dog;
+    const { dogName } = dog;
+
+    familyMembers.forEach((member) => {
+      const userTimeZone = determineUserTimeZone(member);
+
+      if (userTimeZone === undefined) {
+        scheduleLogger.debug(`Skipping dog birthday notification for ${member.userId}; invalid time zone`);
+        return;
+      }
+
+      scheduleSingleDogBirthdayJob(
+        familyId,
+        dog?.dogUUID ?? dogUUID,
+        dogName,
+        dogBirthday,
+        member.userId,
+        userTimeZone,
+      );
+    });
   }
   catch (error) {
     logServerError(
@@ -314,21 +313,17 @@ async function scheduleDogBirthdayNotificationsForUser(familyId: string, userId:
   try {
     scheduleLogger.debug(`Scheduling dog birthday notifications for user ${userId} in family ${familyId}`);
 
-    const generalPoolConnection = await getPoolConnection(DatabasePools.general);
     let dogs: DogsRow[] = [];
 
-    try {
+    await useReusableGeneralConnection(async (generalConnection) => {
       dogs = await databaseQuery<DogsRow[]>(
-        generalPoolConnection,
+        generalConnection,
         `SELECT ${dogsColumns}
         FROM dogs d
         WHERE d.familyId = ? AND d.dogIsDeleted = 0 AND d.dogBirthday IS NOT NULL`,
         [familyId],
       );
-    }
-    finally {
-      generalPoolConnection.release();
-    }
+    });
 
     await Promise.all(
       dogs.map(async (dog) => scheduleDogBirthdayNotificationsForDog(familyId, dog.dogUUID, dog)),

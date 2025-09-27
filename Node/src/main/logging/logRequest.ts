@@ -1,7 +1,7 @@
 import express from 'express';
 import { requestLogger } from './loggers.js';
 import { logServerError } from './logServerError.js';
-import { DatabasePools, getPoolConnection } from '../database/databaseConnections.js';
+import { useReusableGeneralConnection } from '../database/databaseConnections.js';
 import { type ResultSetHeader, databaseQuery } from '../database/databaseQuery.js';
 import { formatUnknownString, formatKnownString } from '../format/formatObject.js';
 import { HoundError, ERROR_CODES } from '../config/errors.js';
@@ -37,12 +37,10 @@ async function logRequest(req: express.Request, res: express.Response, next: exp
       return next();
     }
 
-    // This pool connection is obtained manually here. Therefore we must also release it manually.
-    // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
-    const generalPoolConnection = await getPoolConnection(DatabasePools.general);
-    try {
+    // Run logging updates through the managed general connection so a single shared connection handles these writes sequentially.
+    await useReusableGeneralConnection(async (generalConnection) => {
       const result = await databaseQuery<ResultSetHeader>(
-        generalPoolConnection,
+        generalConnection,
         `INSERT INTO previousRequests
           (
             requestIP,
@@ -68,10 +66,7 @@ async function logRequest(req: express.Request, res: express.Response, next: exp
         ],
       );
       res.locals.hound.requestId = result.insertId;
-    }
-    finally {
-      generalPoolConnection.release();
-    }
+    });
   }
   catch (error) {
     logServerError(
@@ -90,23 +85,17 @@ async function logRequest(req: express.Request, res: express.Response, next: exp
 
 async function addAppVersionToLogRequest(requestId: number, appVersion: string): Promise<void> {
   try {
-    // This pool connection is obtained manually here. Therefore we must also release it manually.
-    // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
-    const generalPoolConnection = await getPoolConnection(DatabasePools.general);
-
-    try {
+    // Run logging updates through the managed general connection so a single shared connection handles these writes sequentially.
+    await useReusableGeneralConnection(async (generalConnection) => {
       await databaseQuery(
-        generalPoolConnection,
+        generalConnection,
         'UPDATE previousRequests SET requestAppVersion = ? WHERE requestId = ?',
         [
           formatKnownString(appVersion, LENGTH.REQUEST.APP_VERSION),
           requestId,
         ],
       );
-    }
-    finally {
-      generalPoolConnection.release();
-    }
+    });
   }
   catch (error) {
     logServerError(
@@ -122,22 +111,16 @@ async function addAppVersionToLogRequest(requestId: number, appVersion: string):
 
 async function addUserActivityToLatestRequestDate(requestId: number, authUserId: string): Promise<void> {
   try {
-    // This pool connection is obtained manually here. Therefore we must also release it manually.
-    // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
-    const generalPoolConnection = await getPoolConnection(DatabasePools.general);
-
-    try {
+    // Run logging updates through the managed general connection so a single shared connection handles these writes sequentially.
+    await useReusableGeneralConnection(async (generalConnection) => {
       await databaseQuery(
-        generalPoolConnection,
+        generalConnection,
         'UPDATE users SET userLatestRequestDate = UTC_TIMESTAMP(3) WHERE userId = ?',
         [
           formatKnownString(authUserId, LENGTH.REQUEST.USER_ID),
         ],
       );
-    }
-    finally {
-      generalPoolConnection.release();
-    }
+    });
   }
   catch (error) {
     logServerError(
@@ -153,23 +136,17 @@ async function addUserActivityToLatestRequestDate(requestId: number, authUserId:
 
 async function addUserIdToLogRequest(requestId: number, authUserId: string): Promise<void> {
   try {
-    // This pool connection is obtained manually here. Therefore we must also release it manually.
-    // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
-    const generalPoolConnection = await getPoolConnection(DatabasePools.general);
-
-    try {
+    // Run logging updates through the managed general connection so a single shared connection handles these writes sequentially.
+    await useReusableGeneralConnection(async (generalConnection) => {
       await databaseQuery(
-        generalPoolConnection,
+        generalConnection,
         'UPDATE previousRequests SET requestUserId = ? WHERE requestId = ?',
         [
           formatKnownString(authUserId, LENGTH.REQUEST.USER_ID),
           requestId,
         ],
       );
-    }
-    finally {
-      generalPoolConnection.release();
-    }
+    });
   }
   catch (error) {
     logServerError(
@@ -185,23 +162,17 @@ async function addUserIdToLogRequest(requestId: number, authUserId: string): Pro
 
 async function addFamilyIdToLogRequest(requestId: number, authFamilyId: string): Promise<void> {
   try {
-    // This pool connection is obtained manually here. Therefore we must also release it manually.
-    // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
-    const generalPoolConnection = await getPoolConnection(DatabasePools.general);
-
-    try {
+    // Run logging updates through the managed general connection so a single shared connection handles these writes sequentially.
+    await useReusableGeneralConnection(async (generalConnection) => {
       await databaseQuery(
-        generalPoolConnection,
+        generalConnection,
         'UPDATE previousRequests SET requestFamilyId = ? WHERE requestId = ?',
         [
           formatKnownString(authFamilyId, LENGTH.REQUEST.FAMILY_ID),
           requestId,
         ],
       );
-    }
-    finally {
-      generalPoolConnection.release();
-    }
+    });
   }
   catch (error) {
     logServerError(

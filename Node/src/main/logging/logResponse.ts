@@ -1,7 +1,7 @@
 import express from 'express';
 import { responseLogger } from './loggers.js';
 import { logServerError } from './logServerError.js';
-import { DatabasePools, getPoolConnection } from '../database/databaseConnections.js';
+import { useReusableGeneralConnection } from '../database/databaseConnections.js';
 import { databaseQuery } from '../database/databaseQuery.js';
 import { formatUnknownString } from '../format/formatObject.js';
 import { HoundError } from '../config/errors.js';
@@ -20,13 +20,9 @@ async function logResponse(req: express.Request, res: express.Response, response
   }
 
   try {
-    // This pool connection is obtained manually here. Therefore we must also release it manually.
-    // Therefore, we need to be careful in our usage of this pool connection, as if errors get thrown, then it could escape the block and be unused
-    const generalPoolConnection = await getPoolConnection(DatabasePools.general);
-
-    try {
+    await useReusableGeneralConnection(async (generalConnection) => {
       await databaseQuery(
-        generalPoolConnection,
+        generalConnection,
         'UPDATE previousRequests SET responseStatus = ?, responseDate = UTC_TIMESTAMP(3), responseBody = ?, numberOfQueries = ? WHERE requestId = ?',
         [
           responseStatus,
@@ -36,10 +32,7 @@ async function logResponse(req: express.Request, res: express.Response, response
           res.locals.hound.requestId,
         ],
       );
-    }
-    finally {
-      generalPoolConnection.release();
-    }
+    });
   }
   catch (error) {
     logServerError(

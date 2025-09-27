@@ -1,4 +1,4 @@
-import mysql2, { type PoolConnection } from 'mysql2';
+import mysql2, { type PoolConnection, type QueryError } from 'mysql2';
 
 import { HoundError } from '../config/errors.js';
 import { serverLogger } from '../logging/loggers.js';
@@ -94,6 +94,123 @@ async function getPoolConnection(forDatabasePool: DatabasePools): Promise<PoolCo
   });
 }
 
+const REUSABLE_GENERAL_CONNECTION_MAX_ATTEMPTS = 2;
+
+let reusableGeneralConnection: PoolConnection | undefined;
+let reusableGeneralConnectionCreationPromise: Promise<PoolConnection> | undefined;
+let reusableGeneralConnectionQueue: Promise<void> = Promise.resolve();
+
+function enqueueReusableGeneralConnectionTask<T>(task: () => Promise<T>): Promise<T> {
+  const runTask = async (): Promise<T> => task();
+  const taskPromise = reusableGeneralConnectionQueue.then(runTask);
+
+  reusableGeneralConnectionQueue = taskPromise.then(() => undefined, () => undefined);
+
+  return taskPromise;
+}
+
+function isFatalConnectionError(error: unknown): boolean {
+  if (error === undefined || error === null) {
+    return false;
+  }
+
+  const maybeError = error as Partial<QueryError>;
+
+  if (maybeError.fatal === true) {
+    return true;
+  }
+
+  const message = maybeError.message ?? (error instanceof Error ? error.message : undefined);
+
+  if (message === undefined || message === null) {
+    return false;
+  }
+
+  return message.includes('PROTOCOL_CONNECTION_LOST')
+    || message.includes('ECONNRESET')
+    || message.includes('Cannot enqueue Query after fatal error')
+    || message.includes('read ECONNRESET');
+}
+
+async function getReusableGeneralConnection(): Promise<PoolConnection> {
+  if (reusableGeneralConnection !== undefined && reusableGeneralConnection !== null) {
+    return reusableGeneralConnection;
+  }
+
+  if (reusableGeneralConnectionCreationPromise === undefined || reusableGeneralConnectionCreationPromise === null) {
+    reusableGeneralConnectionCreationPromise = getPoolConnection(DatabasePools.general);
+  }
+
+  try {
+    reusableGeneralConnection = await reusableGeneralConnectionCreationPromise;
+  }
+  finally {
+    reusableGeneralConnectionCreationPromise = undefined;
+  }
+
+  return reusableGeneralConnection;
+}
+
+async function invalidateReusableGeneralConnection(destroy = true): Promise<void> {
+  const currentQueue = reusableGeneralConnectionQueue;
+  try {
+    await currentQueue;
+  }
+  catch (queueError) {
+    serverLogger.warn(`Reusable general connection queue finished with error: ${queueError instanceof Error ? queueError.message : queueError}`);
+  }
+
+  if (reusableGeneralConnection === undefined || reusableGeneralConnection === null) {
+    return;
+  }
+
+  const connectionToDispose = reusableGeneralConnection;
+  reusableGeneralConnection = undefined;
+
+  try {
+    if (destroy === true) {
+      connectionToDispose.destroy();
+    }
+    else {
+      connectionToDispose.release();
+    }
+  }
+  catch (disposeError) {
+    serverLogger.error(new HoundError('Unable to dispose reusable general connection', invalidateReusableGeneralConnection, undefined, disposeError).toJSON());
+  }
+}
+
+async function useReusableGeneralConnection<T>(callback: (connection: PoolConnection) => Promise<T>): Promise<T> {
+  const execute = async (attempt: number): Promise<T> => {
+    const connection = await getReusableGeneralConnection();
+
+    try {
+      return await callback(connection);
+    }
+    catch (error) {
+      if (isFatalConnectionError(error) === false || attempt + 1 >= REUSABLE_GENERAL_CONNECTION_MAX_ATTEMPTS) {
+        throw error;
+      }
+
+      if (reusableGeneralConnection !== undefined && reusableGeneralConnection === connection) {
+        try {
+          connection.destroy();
+        }
+        catch (disposeError) {
+          serverLogger.error(new HoundError('Unable to destroy reusable general connection after fatal error', useReusableGeneralConnection, undefined, disposeError).toJSON());
+        }
+        finally {
+          reusableGeneralConnection = undefined;
+        }
+      }
+
+      return execute(attempt + 1);
+    }
+  };
+
+  return enqueueReusableGeneralConnectionTask(() => execute(0));
+}
+
 /**
  * For a given DatabasePools, attempts to acquire a pool connection from the pool and attempts to run an arbitrary query on the pool.
  * If this fails, the pool is ended and a new one is made.
@@ -132,6 +249,7 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
       // Destroy the old connections from the pool and assign the pool object to a new one
       switch (forDatabasePool) {
         case DatabasePools.general:
+          await invalidateReusableGeneralConnection();
           databasePoolForGeneral.end();
           databasePoolForGeneral = await createDatabasePool();
           serverLogger.info(`\tSuccessfully re-created databasePoolForGeneral: ${databasePoolForGeneral}`);
@@ -167,7 +285,9 @@ async function verifyDatabasePools(): Promise<void> {
 
 // Attempts to gracefully end all of the database pools
 async function endDatabasePools(): Promise<void> {
-  return new Promise((resolve) => {
+  await invalidateReusableGeneralConnection(false);
+
+  await new Promise<void>((resolve) => {
     const numberOfEndsNeeded = 2;
     let numberOfEndsCompleted = 0;
 
@@ -209,4 +329,5 @@ export {
   getPoolConnection,
   verifyDatabasePools,
   endDatabasePools,
+  useReusableGeneralConnection,
 };
