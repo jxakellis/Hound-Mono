@@ -79,13 +79,15 @@ final class HoundPageSheetHeaderView: HoundView {
         pageDescriptionLabel.snp.removeConstraints()
 
         pageHeaderLabel.snp.remakeConstraints { make in
-            make.top.equalTo(self.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.top.greaterThanOrEqualTo(self.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
             if useLeftTextAlignment {
                 make.leading.equalTo(self.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             }
             else {
                 make.centerX.equalTo(self.snp.centerX)
             }
+
+            make.centerY.equalTo(backButton.snp.centerY)
 
             if pageDescriptionLabel.isHidden {
                 make.bottom.equalTo(self.snp.bottom)
