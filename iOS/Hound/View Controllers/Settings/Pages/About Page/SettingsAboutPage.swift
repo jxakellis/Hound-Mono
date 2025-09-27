@@ -9,10 +9,6 @@
 import SnapKit
 import UIKit
 
-private enum SettingsAboutConstant {
-    static let imageHeightMultiplier: CGFloat = 9.0 / 16.0
-}
-
 final class SettingsAboutVC: HoundScrollViewController {
     // MARK: - Elements
 
@@ -39,22 +35,18 @@ final class SettingsAboutVC: HoundScrollViewController {
         stackView.spacing = Constant.Constraint.Spacing.contentIntraVert
         
         let paragraphLabels: [HoundLabel] = {
-            // TODO write this
              let sentences: [String] = [
-                "Hi! My name is Jonathan Xakellis. I have two dogs, Ginger and Penny, and created Hound to help my family better take care of them",
-                "Hound is a student project. I started it in high school ",
-                "",
-                ""
+                "Hi! My name is Jonathan Xakellis. I have two dogs, Ginger and Penny, and I created Hound as a student project to help my family take better care of them. I started it in high school and have continued to work on it throughout college.",
+                " I love to help and add any suggestions users like you may have! (You can suggest new things in the Feedback page)",
+                "P.S. All revenue from Hound's subscriptions I put directly back into the app"
             ]
             
-            // TODO change these fonts/colors
             return sentences.map { text in
                 let label = HoundLabel(huggingPriority: 320, compressionResistancePriority: 320)
                 label.numberOfLines = 0
                 label.lineBreakMode = .byWordWrapping
                 label.adjustsFontSizeToFitWidth = false
-                label.font = Constant.Visual.Font.secondaryColorDescLabel
-                label.textColor = UIColor.label
+                label.font = Constant.Visual.Font.primaryRegularLabel
                 label.text = text
                 return label
             }
@@ -64,42 +56,53 @@ final class SettingsAboutVC: HoundScrollViewController {
         
         return stackView
     }()
-
-    private let galleryHeaderLabel: HoundLabel = {
-        let label = HoundLabel(huggingPriority: 320, compressionResistancePriority: 320)
+    
+    private let gingerHeader: HoundLabel = {
+        let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryHeaderLabel
-        label.text = "Me & My Pets"
+        label.text = "Ginger"
         return label
     }()
 
-    private let contentStackView: UIStackView = {
-        let stackView = UIStackView()
+    private let gingerImageView: HoundImageView = {
+        let imageView = HoundImageView()
+        imageView.image = UIImage(named: "ginger")
+        imageView.contentMode = .scaleAspectFill
+        imageView.roundedCorners = .all
+        return imageView
+    }()
+    
+    private let pennyHeader: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.secondaryHeaderLabel
+        label.text = "Penny"
+        return label
+    }()
+
+    private let pennyImageView: HoundImageView = {
+        let imageView = HoundImageView()
+        imageView.image = UIImage(named: "penny")
+        imageView.contentMode = .scaleAspectFill
+        imageView.roundedCorners = .all
+        return imageView
+    }()
+    
+    private lazy var contentStackView: HoundStackView = {
+        let stackView = HoundStackView()
         stackView.axis = .vertical
         stackView.spacing = Constant.Constraint.Spacing.contentSectionVert
-        stackView.translatesAutoresizingMaskIntoConstraints = false
+        
+        stackView.addArrangedSubview(storyHeaderLabel)
+        stackView.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: storyHeaderLabel)
+        stackView.addArrangedSubview(paragraphsStackView)
+        
+        stackView.addArrangedSubview(gingerHeader)
+        stackView.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: gingerHeader)
+        stackView.addArrangedSubview(gingerImageView)
+        stackView.addArrangedSubview(pennyHeader)
+        stackView.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: pennyHeader)
+        stackView.addArrangedSubview(pennyImageView)
         return stackView
-    }()
-
-    private let firstImageView: HoundImageView = {
-        // TODO add pics
-        let imageView = HoundImageView(huggingPriority: 310, compressionResistancePriority: 310)
-        imageView.image = UIImage(named: "aboutPagePic1")
-        imageView.backgroundColor = UIColor.secondarySystemBackground
-        imageView.contentMode = .scaleAspectFill
-        imageView.clipsToBounds = true
-        imageView.staticCornerRadius = Constant.Visual.Layer.defaultCornerRadius
-        return imageView
-    }()
-
-    private let secondImageView: HoundImageView = {
-        // TODO add pics
-        let imageView = HoundImageView(huggingPriority: 300, compressionResistancePriority: 300)
-        imageView.image = UIImage(named: "aboutPagePic2")
-        imageView.backgroundColor = UIColor.secondarySystemBackground
-        imageView.contentMode = .scaleAspectFill
-        imageView.clipsToBounds = true
-        imageView.staticCornerRadius = Constant.Visual.Layer.defaultCornerRadius
-        return imageView
     }()
 
     // MARK: - Main
@@ -119,13 +122,6 @@ final class SettingsAboutVC: HoundScrollViewController {
         eligibleForGlobalPresenter = true
 
         pageHeaderView.backButton.addTarget(self, action: #selector(didTapBackButton(_:)), for: .touchUpInside)
-        
-        // TODO fix this spacing and make more dynamic
-        contentStackView.addArrangedSubview(storyHeaderLabel)
-        contentStackView.addArrangedSubview(paragraphsStackView)
-        contentStackView.addArrangedSubview(galleryHeaderLabel)
-        contentStackView.addArrangedSubview(firstImageView)
-        contentStackView.addArrangedSubview(secondImageView)
     }
 
     @objc private func didTapBackButton(_: Any) {
@@ -159,12 +155,12 @@ final class SettingsAboutVC: HoundScrollViewController {
             make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
         }
 
-        firstImageView.snp.makeConstraints { make in
-            make.height.equalTo(firstImageView.snp.width).multipliedBy(SettingsAboutConstant.imageHeightMultiplier)
+        gingerImageView.snp.makeConstraints { make in
+            make.height.equalTo(gingerImageView.snp.width)
         }
 
-        secondImageView.snp.makeConstraints { make in
-            make.height.equalTo(secondImageView.snp.width).multipliedBy(SettingsAboutConstant.imageHeightMultiplier)
+        pennyImageView.snp.makeConstraints { make in
+            make.height.equalTo(pennyImageView.snp.width)
         }
     }
 }
