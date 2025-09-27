@@ -152,6 +152,7 @@ function configureResLocalsHound(req: express.Request, res: express.Response): v
 
       if (req.originalUrl === '/watchdog') {
         res.locals.hound.hasSentResponse = true;
+        await logResponse(req, res, 200, JSON.stringify({ result: '' }));
         res.status(200).json({ result: '' });
         return;
       }
