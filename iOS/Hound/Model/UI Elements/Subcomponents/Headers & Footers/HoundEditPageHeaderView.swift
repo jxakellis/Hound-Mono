@@ -95,6 +95,12 @@ final class HoundEditPageHeaderView: HoundView {
         return layer
     }()
 
+    private let accentGradientMaskLayer: CAShapeLayer = {
+        let layer = CAShapeLayer()
+        layer.fillColor = UIColor.black.cgColor
+        return layer
+    }()
+
     let leadingButton: HoundButton = {
         let button = HoundButton(huggingPriority: 490, compressionResistancePriority: 490)
         button.tintColor = UIColor.systemBlue
@@ -148,6 +154,7 @@ final class HoundEditPageHeaderView: HoundView {
         titleContainerView.addSubview(titleLabel)
         accentContainerView.addSubview(accentUnderlineView)
 
+        accentGradientLayer.mask = accentGradientMaskLayer
         accentUnderlineView.layer.addSublayer(accentGradientLayer)
 
         updateAccentGradientColors()
@@ -192,8 +199,8 @@ final class HoundEditPageHeaderView: HoundView {
 
         accentContainerView.snp.makeConstraints { make in
             make.top.equalTo(titleContainerView.snp.bottom).offset(Constant.Constraint.Spacing.contentTightIntraVert)
-            make.centerX.equalTo(titleContainerView.snp.centerX)
-            make.width.equalTo(titleContainerView.snp.width)
+            make.leading.equalTo(self.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(self.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
 
         accentUnderlineView.snp.makeConstraints { make in
@@ -246,8 +253,14 @@ final class HoundEditPageHeaderView: HoundView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         accentGradientLayer.frame = accentUnderlineView.bounds
-        accentGradientLayer.cornerRadius = LocalConstant.Layout.accentCornerRadius
-        accentGradientLayer.cornerCurve = .continuous
+
+        let accentBounds = accentUnderlineView.bounds
+        let accentPath = UIBezierPath(
+            roundedRect: accentBounds,
+            cornerRadius: LocalConstant.Layout.accentCornerRadius
+        )
+        accentGradientMaskLayer.frame = accentBounds
+        accentGradientMaskLayer.path = accentPath.cgPath
         CATransaction.commit()
     }
 
