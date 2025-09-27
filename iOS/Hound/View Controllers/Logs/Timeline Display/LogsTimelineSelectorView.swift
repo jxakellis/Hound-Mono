@@ -17,7 +17,8 @@ final class LogsTimelineSelectorView: HoundView {
         enum Layout {
             static let headerSpacing = Constant.Constraint.Spacing.contentIntraVert
             static let contentInset = Constant.Constraint.Spacing.absoluteHoriInset
-            static let dayButtonSpacing = Constant.Constraint.Spacing.contentTightIntraHori
+            static let headerItemSpacing = Constant.Constraint.Spacing.contentTightIntraHori
+            static let rowSpacing = Constant.Constraint.Spacing.contentTightIntraVert
         }
 
         enum Accessibility {
@@ -26,24 +27,19 @@ final class LogsTimelineSelectorView: HoundView {
         }
     }
 
-    private struct DayItem {
-        let date: Date
-        let button: HoundButton
-    }
-
     weak var delegate: LogsTimelineSelectorViewDelegate?
 
     private var mode: LogsDisplayMode = .week
     private var referenceDate: Date = Calendar.user.startOfDay(for: Date())
     private var selectedDate: Date = Calendar.user.startOfDay(for: Date())
-    private var dayItems: [DayItem] = []
+    private var rowViews: [LogsTimelineWeekRowView] = []
 
     private let headerStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .horizontal
         stack.alignment = .center
         stack.distribution = .fill
-        stack.spacing = Constant.Layout.dayButtonSpacing
+        stack.spacing = Constant.Layout.headerItemSpacing
         return stack
     }()
 
@@ -80,36 +76,21 @@ final class LogsTimelineSelectorView: HoundView {
         return label
     }()
 
-    private let daysScrollView: UIScrollView = {
+    private let rowsScrollView: UIScrollView = {
         let scrollView = UIScrollView()
+        scrollView.showsVerticalScrollIndicator = false
         scrollView.showsHorizontalScrollIndicator = false
-        scrollView.alwaysBounceHorizontal = true
+        scrollView.alwaysBounceVertical = false
         return scrollView
     }()
 
-    private let daysStackView: HoundStackView = {
+    private let rowsStackView: HoundStackView = {
         let stack = HoundStackView()
-        stack.axis = .horizontal
-        stack.alignment = .center
-        stack.distribution = .equalSpacing
-        stack.spacing = Constant.Layout.dayButtonSpacing
+        stack.axis = .vertical
+        stack.alignment = .fill
+        stack.distribution = .fill
+        stack.spacing = Constant.Layout.rowSpacing
         return stack
-    }()
-
-    private let weekdayFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale.autoupdatingCurrent
-        formatter.timeZone = UserConfiguration.timeZone
-        formatter.setLocalizedDateFormatFromTemplate("EEE")
-        return formatter
-    }()
-
-    private let dayFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale.autoupdatingCurrent
-        formatter.timeZone = UserConfiguration.timeZone
-        formatter.setLocalizedDateFormatFromTemplate("d")
-        return formatter
     }()
 
     override init(frame: CGRect) {
@@ -134,8 +115,8 @@ final class LogsTimelineSelectorView: HoundView {
         headerStack.addArrangedSubview(titleLabel)
         headerStack.addArrangedSubview(nextButton)
 
-        addSubview(daysScrollView)
-        daysScrollView.addSubview(daysStackView)
+        addSubview(rowsScrollView)
+        rowsScrollView.addSubview(rowsStackView)
     }
 
     override func setupConstraints() {
@@ -160,18 +141,18 @@ final class LogsTimelineSelectorView: HoundView {
         ])
 
         NSLayoutConstraint.activate([
-            daysScrollView.topAnchor.constraint(equalTo: headerStack.bottomAnchor, constant: Constant.Layout.headerSpacing),
-            daysScrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            daysScrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            daysScrollView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Constant.Layout.headerSpacing)
+            rowsScrollView.topAnchor.constraint(equalTo: headerStack.bottomAnchor, constant: Constant.Layout.headerSpacing),
+            rowsScrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            rowsScrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            rowsScrollView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Constant.Layout.headerSpacing)
         ])
 
         NSLayoutConstraint.activate([
-            daysStackView.topAnchor.constraint(equalTo: daysScrollView.contentLayoutGuide.topAnchor),
-            daysStackView.bottomAnchor.constraint(equalTo: daysScrollView.contentLayoutGuide.bottomAnchor),
-            daysStackView.leadingAnchor.constraint(equalTo: daysScrollView.contentLayoutGuide.leadingAnchor, constant: Constant.Layout.contentInset),
-            daysStackView.trailingAnchor.constraint(equalTo: daysScrollView.contentLayoutGuide.trailingAnchor, constant: -Constant.Layout.contentInset),
-            daysStackView.heightAnchor.constraint(equalTo: daysScrollView.frameLayoutGuide.heightAnchor)
+            rowsStackView.topAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.topAnchor, constant: Constant.Layout.headerSpacing),
+            rowsStackView.bottomAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.bottomAnchor, constant: -Constant.Layout.headerSpacing),
+            rowsStackView.leadingAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.leadingAnchor, constant: Constant.Layout.contentInset),
+            rowsStackView.trailingAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.trailingAnchor, constant: -Constant.Layout.contentInset),
+            rowsStackView.widthAnchor.constraint(equalTo: rowsScrollView.frameLayoutGuide.widthAnchor, constant: -2 * Constant.Layout.contentInset).withPriority(.defaultHigh)
         ])
     }
 
@@ -182,7 +163,7 @@ final class LogsTimelineSelectorView: HoundView {
         self.selectedDate = Calendar.user.startOfDay(for: selectedDate)
         referenceDate = referenceAnchor(for: self.selectedDate)
 
-        rebuildDayButtons()
+        rebuildRows()
         updateTitle()
         scrollToSelectedDay(animated: false)
     }
@@ -205,98 +186,88 @@ final class LogsTimelineSelectorView: HoundView {
             return
         }
 
-        rebuildDayButtons()
+        rebuildRows()
         updateTitle()
         notifySelectionChanged()
         scrollToSelectedDay(animated: true)
     }
 
-    private func rebuildDayButtons() {
-        for view in daysStackView.arrangedSubviews {
-            daysStackView.removeArrangedSubview(view)
+    private func rebuildRows() {
+        for view in rowViews {
+            rowsStackView.removeArrangedSubview(view)
             view.removeFromSuperview()
         }
-        dayItems.removeAll()
+        rowViews.removeAll()
 
-        let calendar = Calendar.user
-        let generator = daySequence()
+        let groups = dayGroups()
+        guard groups.isEmpty == false else { return }
 
-        for date in generator {
-            let button = makeDayButton(for: date)
-            daysStackView.addArrangedSubview(button)
-            NSLayoutConstraint.activate([
-                button.createSquareAspectRatio(),
-                button.createHeightMultiplier(Constant.Constraint.Button.smallHeightMultiplier, relativeToWidthOf: self),
-                button.createMaxHeight(Constant.Constraint.Button.smallMaxHeight)
-            ])
-            dayItems.append(DayItem(date: date, button: button))
+        rowsScrollView.alwaysBounceVertical = (mode == .month)
+
+        for days in groups {
+            let rowView = LogsTimelineWeekRowView()
+            rowView.selectionHandler = { [weak self] date in
+                guard let self else { return }
+                let normalized = Calendar.user.startOfDay(for: date)
+                guard Calendar.user.isDate(normalized, inSameDayAs: self.selectedDate) == false else { return }
+                self.selectedDate = normalized
+                self.updateRowSelections()
+                self.notifySelectionChanged()
+                self.scrollToSelectedDay(animated: true)
+            }
+            rowView.configure(mode: mode, days: days, selectedDate: selectedDate)
+            rowsStackView.addArrangedSubview(rowView)
+            rowViews.append(rowView)
         }
 
-        updateButtonSelectionStates()
+        updateRowSelections()
     }
 
-    private func daySequence() -> [Date] {
+    private func dayGroups() -> [[LogsTimelineWeekRowView.DayConfiguration]] {
         let calendar = Calendar.user
         switch mode {
         case .week:
-            return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: referenceDate) }
-        case .month:
-            let range = calendar.range(of: .day, in: .month, for: referenceDate) ?? 1..<32
-            return range.compactMap { day -> Date? in
-                return calendar.date(byAdding: .day, value: day - range.lowerBound, to: referenceDate)
+            let start = referenceDate
+            let days = (0..<7).compactMap { offset -> LogsTimelineWeekRowView.DayConfiguration? in
+                guard let date = calendar.date(byAdding: .day, value: offset, to: start) else { return nil }
+                return LogsTimelineWeekRowView.DayConfiguration(date: date, isWithinDisplayedMonth: true)
             }
+            return days.isEmpty ? [] : [days]
+        case .month:
+            let monthStart = referenceDate
+            guard let range = calendar.range(of: .day, in: .month, for: monthStart) else { return [] }
+
+            let sundayIndex = 1
+            let firstWeekday = calendar.component(.weekday, from: monthStart)
+            let leadingDays = (firstWeekday - sundayIndex + 7) % 7
+
+            let daysInMonth = range.count
+            guard let lastDay = calendar.date(byAdding: .day, value: daysInMonth - 1, to: monthStart) else { return [] }
+            let lastWeekday = calendar.component(.weekday, from: lastDay)
+            let trailingDays = 6 - ((lastWeekday - sundayIndex + 7) % 7)
+
+            let totalDays = leadingDays + daysInMonth + trailingDays
+            guard let firstDisplayDate = calendar.date(byAdding: .day, value: -leadingDays, to: monthStart) else { return [] }
+
+            var groups: [[LogsTimelineWeekRowView.DayConfiguration]] = []
+            for index in 0..<totalDays {
+                guard let date = calendar.date(byAdding: .day, value: index, to: firstDisplayDate) else { continue }
+                let isWithinMonth = calendar.isDate(date, equalTo: monthStart, toGranularity: .month)
+                let configuration = LogsTimelineWeekRowView.DayConfiguration(date: date, isWithinDisplayedMonth: isWithinMonth)
+                if index % 7 == 0 {
+                    groups.append([])
+                }
+                groups[groups.count - 1].append(configuration)
+            }
+            return groups
         case .chronological:
             return []
         }
     }
 
-    private func makeDayButton(for date: Date) -> HoundButton {
-        let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
-        button.shouldInsetText = true
-        button.titleLabel?.font = Constant.Visual.Font.emphasizedTertiaryRegularLabel
-        button.titleLabel?.numberOfLines = mode == .week ? 2 : 1
-        button.titleLabel?.textAlignment = .center
-        button.titleLabel?.lineBreakMode = .byWordWrapping
-
-        let day = dayFormatter.string(from: date)
-        if mode == .week {
-            let weekday = weekdayFormatter.string(from: date)
-            button.setTitle("\(weekday)\n\(day)", for: .normal)
-        }
-        else {
-            button.setTitle(day, for: .normal)
-        }
-
-        let action = UIAction { [weak self] _ in
-            guard let self else { return }
-            self.selectedDate = Calendar.user.startOfDay(for: date)
-            self.updateButtonSelectionStates()
-            self.notifySelectionChanged()
-        }
-        button.addAction(action, for: .touchUpInside)
-
-        button.applyStyle(.borderThinGray)
-        return button
-    }
-
-    private func updateButtonSelectionStates() {
-        let calendar = Calendar.user
-        for item in dayItems {
-            let isSelected = calendar.isDate(item.date, inSameDayAs: selectedDate)
-            applySelectionStyle(isSelected: isSelected, for: item.button)
-        }
-    }
-
-    private func applySelectionStyle(isSelected: Bool, for button: HoundButton) {
-        if isSelected {
-            button.backgroundColor = UIColor.systemBlue
-            button.setTitleColor(UIColor.systemBackground, for: .normal)
-            button.applyStyle(.noBorderRounded)
-        }
-        else {
-            button.backgroundColor = UIColor.systemBackground
-            button.setTitleColor(UIColor.label, for: .normal)
-            button.applyStyle(.borderThinGray)
+    private func updateRowSelections() {
+        for row in rowViews {
+            row.updateSelection(selectedDate: selectedDate)
         }
     }
 
@@ -322,10 +293,13 @@ final class LogsTimelineSelectorView: HoundView {
     }
 
     private func scrollToSelectedDay(animated: Bool) {
-        guard let item = dayItems.first(where: { Calendar.user.isDate($0.date, inSameDayAs: selectedDate) }) else { return }
         layoutIfNeeded()
-        let rect = daysScrollView.convert(item.button.bounds, from: item.button)
-        daysScrollView.scrollRectToVisible(rect.insetBy(dx: -Constant.Layout.contentInset, dy: 0), animated: animated)
+        rowsScrollView.layoutIfNeeded()
+        guard let row = rowViews.first(where: { $0.contains(date: selectedDate) }),
+              let rectInRow = row.rectFor(date: selectedDate) else { return }
+        let convertedRect = row.convert(rectInRow, to: rowsScrollView)
+        let paddedRect = convertedRect.insetBy(dx: -Constant.Layout.contentInset, dy: -Constant.Layout.headerSpacing)
+        rowsScrollView.scrollRectToVisible(paddedRect, animated: animated)
     }
 
     private func notifySelectionChanged() {
