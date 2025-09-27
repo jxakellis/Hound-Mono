@@ -13,14 +13,17 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 # DONE
 RELEASE FEATURES
 - edit page header restyle
-
+- about page
  
 INTERNAL FEATURES
 - logAttributeOptionType rename
-- reminder alarm not appearing bug
 - new corner rounding
-- about page
 
+
+
+BUG FIXES
+- reminder alarm not appearing bug
+- duplicate main tab bar
 
 # TEST
 

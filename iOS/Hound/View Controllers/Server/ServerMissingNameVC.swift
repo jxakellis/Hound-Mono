@@ -211,7 +211,7 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
             previousTranslation: currentKeyboardTranslation
         )
         currentKeyboardTranslation = translation
-        introductionView.contentView.transform = CGAffineTransform(translationX: 0, y: -translation)
+        applyKeyboardTranslation(translation, animated: false)
     }
     
     func setup(delegate: ServerMissingNameVCDelegate, firstName: String?, lastName: String?) {
@@ -222,6 +222,11 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
             applyInitialValues()
             updateContinueButtonState()
         }
+    }
+    
+    deinit {
+        keyboardObservers.forEach { NotificationCenter.default.removeObserver($0) }
+        keyboardObservers.removeAll()
     }
     
     // MARK: - Functions
@@ -244,6 +249,7 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         currentKeyboardFrame = .zero
         currentKeyboardTranslation = 0
         introductionView.contentView.transform = .identity
+        introductionView.updateWhiteBackgroundOffset(for: 0)
         keyboardObservers = [
             NotificationCenter.default.addObserver(
                 forName: UIResponder.keyboardWillChangeFrameNotification,
@@ -285,14 +291,11 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
             ?? UInt(UIView.AnimationCurve.easeInOut.rawValue)
         let animationOptions = UIView.AnimationOptions(rawValue: animationCurveRawValue << 16).union(.beginFromCurrentState)
 
-        let transform = CGAffineTransform(translationX: 0, y: -translation)
-        UIView.animate(
-            withDuration: animationDuration,
-            delay: 0,
-            options: animationOptions,
-            animations: { [weak self] in
-                self?.introductionView.contentView.transform = transform
-            }
+        applyKeyboardTranslation(
+            translation,
+            animated: true,
+            duration: animationDuration,
+            options: animationOptions
         )
     }
 
@@ -311,17 +314,38 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         let overlap = baselineMaxY + LocalConstant.keyboardPadding - availableHeight
         return max(0, overlap)
     }
+
+    private func applyKeyboardTranslation(
+        _ translation: CGFloat,
+        animated: Bool,
+        duration: TimeInterval = Constant.Visual.Animation.moveMultipleElements,
+        options: UIView.AnimationOptions = [.beginFromCurrentState]
+    ) {
+        let adjustments = { [weak self] in
+            guard let self else { return }
+            self.introductionView.updateWhiteBackgroundOffset(for: translation)
+            self.view.layoutIfNeeded()
+        }
+
+        if animated {
+            view.layoutIfNeeded()
+            UIView.animate(
+                withDuration: duration,
+                delay: 0,
+                options: options,
+                animations: adjustments
+            )
+        }
+        else {
+            adjustments()
+        }
+    }
     
     // MARK: - Setup
 
     override func setupGeneratedViews() {
         view.backgroundColor = UIColor.systemBackground
         super.setupGeneratedViews()
-    }
-
-    deinit {
-        keyboardObservers.forEach { NotificationCenter.default.removeObserver($0) }
-        keyboardObservers.removeAll()
     }
     
     override func addSubViews() {

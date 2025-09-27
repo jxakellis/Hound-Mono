@@ -12,6 +12,10 @@ import UIKit
 /// Modular introduction view with header, description, and content slot.
 /// Designed for reuse across pages.
 final class HoundIntroductionView: HoundView {
+    private enum LocalConstant {
+        static let whiteBackgroundOverlapSpacing = Constant.Constraint.Spacing.contentTallIntraVert
+    }
+
     // MARK: - Elements
 
     let backgroundImageView: HoundImageView = {
@@ -52,6 +56,10 @@ final class HoundIntroductionView: HoundView {
         return view
     }()
 
+    // MARK: - Constraints
+
+    private var whiteBackgroundTopConstraint: Constraint?
+
     // MARK: - Setup Elements
 
     override func setupGeneratedViews() {
@@ -79,7 +87,9 @@ final class HoundIntroductionView: HoundView {
         }
 
         whiteBackgroundView.snp.makeConstraints { make in
-            make.top.equalTo(backgroundImageView.snp.bottom).offset(-Constant.Constraint.Spacing.contentTallIntraVert)
+            whiteBackgroundTopConstraint = make.top.equalTo(backgroundImageView.snp.bottom)
+                .offset(-LocalConstant.whiteBackgroundOverlapSpacing)
+                .constraint
             make.leading.trailing.bottom.equalToSuperview()
         }
 
@@ -101,5 +111,12 @@ final class HoundIntroductionView: HoundView {
             make.trailing.equalTo(safeAreaLayoutGuide.snp.trailing).offset(-Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalTo(safeAreaLayoutGuide.snp.bottom).offset(-Constant.Constraint.Spacing.absoluteVertInset)
         }
+    }
+
+    // MARK: - Functions
+
+    func updateWhiteBackgroundOffset(for translation: CGFloat) {
+        let adjustedOffset = -LocalConstant.whiteBackgroundOverlapSpacing - translation
+        whiteBackgroundTopConstraint?.update(offset: adjustedOffset)
     }
 }
