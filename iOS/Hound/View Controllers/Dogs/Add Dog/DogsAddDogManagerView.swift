@@ -393,7 +393,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         if !(dogNameTextField.text ?? "").isEmpty {
             dogNameTextField.errorMessage = nil
         }
-        endEditing(true)
+        dismissKeyboard()
         return false
     }
 
@@ -518,7 +518,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
 
     @objc private func didTapScreen(sender: UITapGestureRecognizer) {
         dropDownManager.hideDropDownIfNotTapped(sender: sender)
-        endEditing(true)
+        dismissKeyboard()
     }
 
     func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {

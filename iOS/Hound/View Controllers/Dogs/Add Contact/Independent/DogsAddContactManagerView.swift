@@ -384,7 +384,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
     // MARK: - UITextFieldDelegate
 
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        endEditing(true)
+        dismissKeyboard()
         return false
     }
 

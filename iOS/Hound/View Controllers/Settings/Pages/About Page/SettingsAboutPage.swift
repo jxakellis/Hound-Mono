@@ -102,8 +102,6 @@ final class SettingsAboutVC: HoundScrollViewController {
         return imageView
     }()
 
-    
-
     // MARK: - Main
 
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {

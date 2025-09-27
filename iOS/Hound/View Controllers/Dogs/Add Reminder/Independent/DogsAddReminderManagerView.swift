@@ -614,11 +614,6 @@ final class DogsAddReminderManagerView: HoundView,
     
     // MARK: - Functions
     
-    @objc override func dismissKeyboard() {
-        super.dismissKeyboard()
-        endEditing(true)
-    }
-    
     private func updateRecipientsLabel() {
         reminderRecipientsLabel.isEnabled = reminderIsEnabledSwitch.isOn
         if selectedRecipientUserIds.isEmpty {

@@ -12,22 +12,23 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 
 # DONE
 RELEASE FEATURES
+- edit page header restyle
 
  
 INTERNAL FEATURES
 - logAttributeOptionType rename
 - reminder alarm not appearing bug
 - new corner rounding
+- missing name view controller on sync
 
 # TEST
 
 - GENERAL REQUEST CONNECTION POOL FOR SERVER
-- SERVER SYNC MISSING NAME VALIDATION
 - ABOUT PAGE
 
 # WIP
 
-- edit page header restyle
+
 
 # QUEUE
     
@@ -111,6 +112,7 @@ INTERNAL FEATURES
 - WIDGETS
     - show recent logs
     - show upcoming reminders
+- CLOUD ICON IF ITEM NEEDS SYNC'D WITH SERVER
 ## LOW
 - TVC SELECTION ANIMATIONS
     - add back animations for when TVCs are selected. reminder, log, etc...

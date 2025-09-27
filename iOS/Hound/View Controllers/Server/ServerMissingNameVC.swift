@@ -13,20 +13,36 @@ protocol ServerMissingNameVCDelegate: AnyObject {
 }
 
 final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
-    private enum LocalConstant {
-        static let headerText = "Add Your Name"
-        static let descriptionText = "We couldn't find your first and last name on this account. Enter them to finish setting things up"
-        static let continueButtonTitle = "Save"
+    
+    // TODO BUG the keyboard covers both of these fields
+    // TODO TEST that this doesnt open if no internet
+    
+    // MARK: - UITextFieldDelegate
+    
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        if textField === firstNameTextField {
+            lastNameTextField.becomeFirstResponder()
+        }
+        else if textField === lastNameTextField {
+            didTapContinue()
+        }
+        return true
     }
     
     // MARK: - Elements
     
-    private let introductionView = HoundIntroductionView()
+    private lazy var introductionView: HoundIntroductionView = {
+        let view = HoundIntroductionView()
+        view.backgroundImageView.image = UIImage(named: "autumnForestFamilyWithDog")
+        view.pageHeaderLabel.text = "Add Your Name"
+        view.pageDescriptionLabel.text = "We couldn't find your first and last name. Enter them to finish setting things up"
+        return view
+    }()
     
     private let firstNameLabel: HoundLabel = {
         let label = HoundLabel()
         label.text = "First Name"
-        label.font = Constant.Visual.Font.primaryRegularLabel
+        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         return label
     }()
     
@@ -35,6 +51,7 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         textField.autocapitalizationType = .words
         textField.textContentType = .givenName
         textField.returnKeyType = .next
+        textField.placeholder = "Enter name..."
         textField.shouldInsetText = true
         textField.applyStyle(.borderThinGray)
         textField.delegate = self
@@ -51,7 +68,7 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
     private let lastNameLabel: HoundLabel = {
         let label = HoundLabel()
         label.text = "Last Name"
-        label.font = Constant.Visual.Font.primaryRegularLabel
+        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         return label
     }()
     
@@ -60,6 +77,7 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         textField.autocapitalizationType = .words
         textField.textContentType = .familyName
         textField.returnKeyType = .done
+        textField.placeholder = "Enter name..."
         textField.shouldInsetText = true
         textField.applyStyle(.borderThinGray)
         textField.delegate = self
@@ -82,7 +100,7 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
     
     private lazy var continueButton: HoundButton = {
         let button = HoundButton()
-        button.setTitle(LocalConstant.continueButtonTitle, for: .normal)
+        button.setTitle("Save", for: .normal)
         button.applyStyle(.buttonDefault)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.addTarget(self, action: #selector(didTapContinue), for: .touchUpInside)
@@ -96,96 +114,13 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         return stack
     }()
     
-    // MARK: - Properties
-    
-    private weak var delegate: ServerMissingNameVCDelegate?
-    private var initialFirstName: String?
-    private var initialLastName: String?
-    
-    // MARK: - Main
-    
-    override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
-        super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
-        modalPresentationStyle = .fullScreen
-    }
-    
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        fatalError("NIB/Storyboard is not supported")
-    }
-    
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        eligibleForGlobalPresenter = true
-        isModalInPresentation = true
-        introductionView.pageHeaderLabel.text = LocalConstant.headerText
-        introductionView.pageDescriptionLabel.text = LocalConstant.descriptionText
-        applyInitialValues()
-        updateContinueButtonState()
-    }
-    
-    // MARK: - Setup
-    
-    override func setupGeneratedViews() {
-        view.backgroundColor = UIColor.systemBackground
-        super.setupGeneratedViews()
-    }
-    
-    override func addSubViews() {
-        super.addSubViews()
-        view.addSubview(introductionView)
-        introductionView.contentView.addSubview(contentStack)
-    }
-    
-    override func setupConstraints() {
-        super.setupConstraints()
-        
-        NSLayoutConstraint.activate([
-            introductionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            introductionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            introductionView.topAnchor.constraint(equalTo: view.topAnchor),
-            introductionView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        ])
-        
-        NSLayoutConstraint.activate([
-            contentStack.topAnchor.constraint(equalTo: introductionView.contentView.topAnchor),
-            contentStack.leadingAnchor.constraint(equalTo: introductionView.contentView.leadingAnchor),
-            contentStack.trailingAnchor.constraint(equalTo: introductionView.contentView.trailingAnchor),
-            contentStack.bottomAnchor.constraint(lessThanOrEqualTo: introductionView.contentView.bottomAnchor)
-        ])
-        
-        NSLayoutConstraint.activate([
-            continueButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            continueButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
-    }
-    
-    func setup(delegate: ServerMissingNameVCDelegate, firstName: String?, lastName: String?) {
-        self.delegate = delegate
-        initialFirstName = firstName
-        initialLastName = lastName
-        if isViewLoaded {
-            applyInitialValues()
-            updateContinueButtonState()
-        }
-    }
-    
-    private func applyInitialValues() {
-        firstNameTextField.text = initialFirstName
-        lastNameTextField.text = initialLastName
-        firstNameTextField.errorMessage = nil
-        lastNameTextField.errorMessage = nil
-    }
-    
-    // MARK: - Actions
-    
     @objc private func textDidChange(_ textField: UITextField) {
         textField.errorMessage = nil
         updateContinueButtonState()
     }
     
     @objc private func didTapContinue() {
-        view.endEditing(true)
+        view.dismissKeyboard()
         
         let trimmedFirstName = firstNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let trimmedLastName = lastNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -235,24 +170,90 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         }
     }
     
-    // MARK: - Helpers
+    // MARK: - Properties
+    
+    private weak var delegate: ServerMissingNameVCDelegate?
+    private var initialFirstName: String?
+    private var initialLastName: String?
+    
+    // MARK: - Main
+    
+    override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
+        super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
+        modalPresentationStyle = .fullScreen
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        fatalError("NIB/Storyboard is not supported")
+    }
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        eligibleForGlobalPresenter = true
+    }
+    
+    func setup(delegate: ServerMissingNameVCDelegate, firstName: String?, lastName: String?) {
+        self.delegate = delegate
+        initialFirstName = firstName
+        initialLastName = lastName
+        if isViewLoaded {
+            applyInitialValues()
+            updateContinueButtonState()
+        }
+    }
+    
+    // MARK: - Functions
+    
+    private func applyInitialValues() {
+        firstNameTextField.text = initialFirstName
+        lastNameTextField.text = initialLastName
+        firstNameTextField.errorMessage = nil
+        lastNameTextField.errorMessage = nil
+    }
     
     private func updateContinueButtonState() {
         let firstName = firstNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let lastName = lastNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         continueButton.isEnabled = firstName.isEmpty == false && lastName.isEmpty == false
-        continueButton.alpha = continueButton.isEnabled ? 1.0 : 0.5
     }
     
-    // MARK: - UITextFieldDelegate
+    // MARK: - Setup
     
-    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        if textField === firstNameTextField {
-            lastNameTextField.becomeFirstResponder()
+    override func setupGeneratedViews() {
+        view.backgroundColor = UIColor.systemBackground
+        super.setupGeneratedViews()
+    }
+    
+    override func addSubViews() {
+        super.addSubViews()
+        view.addSubview(introductionView)
+        introductionView.contentView.addSubview(contentStack)
+    }
+    
+    override func setupConstraints() {
+        super.setupConstraints()
+        
+        introductionView.snp.makeConstraints { make in
+            make.edges.equalTo(view.snp.edges)
         }
-        else if textField === lastNameTextField {
-            didTapContinue()
+        
+        contentStack.snp.makeConstraints { make in
+            make.top.equalTo(introductionView.contentView.snp.top)
+            make.horizontalEdges.equalTo(introductionView.contentView.snp.horizontalEdges)
+            make.bottom.lessThanOrEqualTo(introductionView.contentView.snp.bottom)
         }
-        return true
+        
+        [firstNameTextField, lastNameTextField].forEach({ textField in
+            textField.snp.makeConstraints { make in
+                    make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                    make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            }
+        })
+        
+        continueButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
     }
 }

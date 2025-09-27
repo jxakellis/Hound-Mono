@@ -451,11 +451,6 @@ final class DogsAddTriggerManagerView: HoundView,
         }
     }
     
-    @objc override func dismissKeyboard() {
-        super.dismissKeyboard()
-        endEditing(true)
-    }
-    
     // MARK: - Setup
     
     func setup(dog: Dog?, triggerToUpdate: Trigger?) {
