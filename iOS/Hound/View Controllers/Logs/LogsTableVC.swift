@@ -17,7 +17,7 @@ protocol LogsTableVCDelegate: AnyObject {
 }
 
 final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
-    private enum Constant {
+    private enum LocalConstant {
         enum DayMode {
             static let fetchLimit: Int = 5_000
         }
@@ -806,11 +806,11 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         displayMode = mode
         switch mode {
         case .chronological:
-            selectedDay = nil
+            self.selectedDay = nil
             logsDisplayedLimit = logsDisplayedLimitIncrementation * 2
         case .week, .month:
-            selectedDay = normalizedDay ?? Calendar.user.startOfDay(for: Date())
-            logsDisplayedLimit = Constant.DayMode.fetchLimit
+            self.selectedDay = normalizedDay ?? Calendar.user.startOfDay(for: Date())
+            logsDisplayedLimit = LocalConstant.DayMode.fetchLimit
         }
 
         reloadTable()

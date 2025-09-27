@@ -13,7 +13,7 @@ protocol LogsTimelineSelectorViewDelegate: AnyObject {
 }
 
 final class LogsTimelineSelectorView: HoundView {
-    private enum Constant {
+    private enum LocalConstant {
         enum Layout {
             static let headerSpacing = Constant.Constraint.Spacing.contentIntraVert
             static let contentInset = Constant.Constraint.Spacing.absoluteHoriInset
@@ -39,7 +39,7 @@ final class LogsTimelineSelectorView: HoundView {
         stack.axis = .horizontal
         stack.alignment = .center
         stack.distribution = .fill
-        stack.spacing = Constant.Layout.headerItemSpacing
+        stack.spacing = LocalConstant.Layout.headerItemSpacing
         return stack
     }()
 
@@ -47,7 +47,7 @@ final class LogsTimelineSelectorView: HoundView {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
         button.setImage(UIImage(systemName: "chevron.left"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
-        button.accessibilityHint = Constant.Accessibility.previousHint
+        button.accessibilityHint = LocalConstant.Accessibility.previousHint
         let action = UIAction { [weak self] _ in
             self?.shiftRange(by: -1)
         }
@@ -59,7 +59,7 @@ final class LogsTimelineSelectorView: HoundView {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
         button.setImage(UIImage(systemName: "chevron.right"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
-        button.accessibilityHint = Constant.Accessibility.nextHint
+        button.accessibilityHint = LocalConstant.Accessibility.nextHint
         let action = UIAction { [weak self] _ in
             self?.shiftRange(by: 1)
         }
@@ -89,7 +89,7 @@ final class LogsTimelineSelectorView: HoundView {
         stack.axis = .vertical
         stack.alignment = .fill
         stack.distribution = .fill
-        stack.spacing = Constant.Layout.rowSpacing
+        stack.spacing = LocalConstant.Layout.rowSpacing
         return stack
     }()
 
@@ -123,9 +123,9 @@ final class LogsTimelineSelectorView: HoundView {
         super.setupConstraints()
 
         NSLayoutConstraint.activate([
-            headerStack.topAnchor.constraint(equalTo: topAnchor, constant: Constant.Layout.headerSpacing),
-            headerStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Constant.Layout.contentInset),
-            headerStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Constant.Layout.contentInset)
+            headerStack.topAnchor.constraint(equalTo: topAnchor, constant: LocalConstant.Layout.headerSpacing),
+            headerStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: LocalConstant.Layout.contentInset),
+            headerStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -LocalConstant.Layout.contentInset)
         ])
 
         NSLayoutConstraint.activate([
@@ -141,18 +141,18 @@ final class LogsTimelineSelectorView: HoundView {
         ])
 
         NSLayoutConstraint.activate([
-            rowsScrollView.topAnchor.constraint(equalTo: headerStack.bottomAnchor, constant: Constant.Layout.headerSpacing),
+            rowsScrollView.topAnchor.constraint(equalTo: headerStack.bottomAnchor, constant: LocalConstant.Layout.headerSpacing),
             rowsScrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
             rowsScrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            rowsScrollView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Constant.Layout.headerSpacing)
+            rowsScrollView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -LocalConstant.Layout.headerSpacing)
         ])
 
         NSLayoutConstraint.activate([
-            rowsStackView.topAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.topAnchor, constant: Constant.Layout.headerSpacing),
-            rowsStackView.bottomAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.bottomAnchor, constant: -Constant.Layout.headerSpacing),
-            rowsStackView.leadingAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.leadingAnchor, constant: Constant.Layout.contentInset),
-            rowsStackView.trailingAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.trailingAnchor, constant: -Constant.Layout.contentInset),
-            rowsStackView.widthAnchor.constraint(equalTo: rowsScrollView.frameLayoutGuide.widthAnchor, constant: -2 * Constant.Layout.contentInset).withPriority(.defaultHigh)
+            rowsStackView.topAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.topAnchor, constant: LocalConstant.Layout.headerSpacing),
+            rowsStackView.bottomAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.bottomAnchor, constant: -LocalConstant.Layout.headerSpacing),
+            rowsStackView.leadingAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.leadingAnchor, constant: LocalConstant.Layout.contentInset),
+            rowsStackView.trailingAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.trailingAnchor, constant: -LocalConstant.Layout.contentInset),
+            rowsStackView.widthAnchor.constraint(equalTo: rowsScrollView.frameLayoutGuide.widthAnchor, constant: -2 * LocalConstant.Layout.contentInset).withPriority(.defaultHigh)
         ])
     }
 
@@ -298,7 +298,7 @@ final class LogsTimelineSelectorView: HoundView {
         guard let row = rowViews.first(where: { $0.contains(date: selectedDate) }),
               let rectInRow = row.rectFor(date: selectedDate) else { return }
         let convertedRect = row.convert(rectInRow, to: rowsScrollView)
-        let paddedRect = convertedRect.insetBy(dx: -Constant.Layout.contentInset, dy: -Constant.Layout.headerSpacing)
+        let paddedRect = convertedRect.insetBy(dx: -LocalConstant.Layout.contentInset, dy: -LocalConstant.Layout.headerSpacing)
         rowsScrollView.scrollRectToVisible(paddedRect, animated: animated)
     }
 

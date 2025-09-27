@@ -14,7 +14,7 @@ final class LogsTimelineWeekRowView: HoundView {
         let isWithinDisplayedMonth: Bool
     }
 
-    private enum Constant {
+    private enum LocalConstant {
         enum Layout {
             static let dayButtonSpacing = Constant.Constraint.Spacing.contentTightIntraHori
         }
@@ -35,7 +35,7 @@ final class LogsTimelineWeekRowView: HoundView {
         stack.axis = .horizontal
         stack.alignment = .fill
         stack.distribution = .fillEqually
-        stack.spacing = Constant.Layout.dayButtonSpacing
+        stack.spacing = LocalConstant.Layout.dayButtonSpacing
         return stack
     }()
 
@@ -200,7 +200,7 @@ final class LogsTimelineWeekRowView: HoundView {
             button.backgroundColor = UIColor.systemBackground
             button.setTitleColor(dayConfiguration.isWithinDisplayedMonth || mode == .week ? UIColor.label : UIColor.secondaryLabel, for: .normal)
             button.applyStyle(.borderThinGray)
-            button.alpha = (dayConfiguration.isWithinDisplayedMonth || mode == .week) ? 1.0 : Constant.Style.outsideMonthAlpha
+            button.alpha = (dayConfiguration.isWithinDisplayedMonth || mode == .week) ? 1.0 : LocalConstant.Style.outsideMonthAlpha
         }
     }
 }
