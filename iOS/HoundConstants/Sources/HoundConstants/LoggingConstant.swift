@@ -2,7 +2,8 @@
 //  LoggingConstant.swift
 //  HoundConstants
 //
-//  Created by OpenAI on 8/6/24.
+//  Created by Jonathan Xakellis on 9/12/25.
+//  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
 import Foundation
