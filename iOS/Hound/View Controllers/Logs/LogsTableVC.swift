@@ -17,11 +17,6 @@ protocol LogsTableVCDelegate: AnyObject {
 }
 
 final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
-    private enum LocalConstant {
-        enum DayMode {
-            static let fetchLimit: Int = 5_000
-        }
-    }
     private struct ComputedLogsData {
         let groupedLogs: [[(UUID, Log)]]
         let sectionOffsets: [Int]
@@ -426,6 +421,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     }
     
     override func tableView(_: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        guard displayMode == .chronological else { return nil }
         let headerView = HoundTableHeaderFooterView()
         
         // all of these logs are of the same day (for whatever day were grouping by)
@@ -456,6 +452,16 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         }
         
         return headerView
+    }
+
+    override func tableView(_: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        guard displayMode == .chronological else { return .leastNormalMagnitude }
+        return UITableView.automaticDimension
+    }
+
+    override func tableView(_: UITableView, estimatedHeightForHeaderInSection section: Int) -> CGFloat {
+        guard displayMode == .chronological else { return .leastNormalMagnitude }
+        return UITableView.automaticDimension
     }
     
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -739,7 +745,6 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         forRowAt indexPath: IndexPath
     ) {
         guard !isLoadingMoreLogs else { return }
-        guard displayMode == .chronological else { return }
 
         // Determine how far into the dataset this cell is without iterating over
         // every section on each call. This dramatically reduces overhead when
@@ -807,11 +812,11 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         switch mode {
         case .chronological:
             self.selectedDay = nil
-            logsDisplayedLimit = logsDisplayedLimitIncrementation * 2
         case .week, .month:
             self.selectedDay = normalizedDay ?? Calendar.user.startOfDay(for: Date())
-            logsDisplayedLimit = LocalConstant.DayMode.fetchLimit
         }
+
+        logsDisplayedLimit = logsDisplayedLimitIncrementation * 2
 
         reloadTable()
     }

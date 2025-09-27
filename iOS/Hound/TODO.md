@@ -32,17 +32,15 @@ BUG FIXES
 
 ## WIP
 
-- lock screen widget (PupToDate)
-    
 - alternative log display modes
-    
-- websockets
 
 ## QUEUE
-    
 
-- VIEW PAGES
-    - instead of always having to edit something to view it, we need just standard view pages (with then an option inside to change to edit mode)
+- websockets
+   
+- lock screen widget (PupToDate)
+
+- view mode pages
     
 
 ---------------

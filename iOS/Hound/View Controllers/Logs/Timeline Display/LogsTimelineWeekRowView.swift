@@ -123,6 +123,7 @@ final class LogsTimelineWeekRowView: HoundView {
         for configuration in days {
             let button = makeDayButton(for: configuration)
             stackView.addArrangedSubview(button)
+            applyLayoutConstraints(to: button)
             dayItems.append(DayItem(configuration: configuration, button: button))
         }
 
@@ -153,6 +154,10 @@ final class LogsTimelineWeekRowView: HoundView {
         }
         button.addAction(action, for: .touchUpInside)
 
+        return button
+    }
+
+    private func applyLayoutConstraints(to button: HoundButton) {
         button.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width)
                 .multipliedBy(Constant.Constraint.Button.smallHeightMultiplier)
@@ -160,8 +165,6 @@ final class LogsTimelineWeekRowView: HoundView {
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
             make.width.equalTo(button.snp.height)
         }
-
-        return button
     }
 
     private func handleSelection(for date: Date) {

@@ -110,20 +110,6 @@ final class LogsVC: HoundViewController,
         resetFilterAndSortButton.isHidden = (resetFilterAndSortButton.alpha == 0.0) || !familyHasAtLeastOneLog || (!logsTableViewController.logsFilter.hasActiveFilter && !logsTableViewController.logsSort.hasActiveSort)
     }
 
-    private func createDisplayModeMenu() -> UIMenu {
-        let actions = LogsDisplayMode.allCases.map { mode in
-            UIAction(
-                title: mode.title,
-                image: UIImage(systemName: mode.systemImageName),
-                state: mode == displayMode ? .on : .off
-            ) { [weak self] _ in
-                guard let self else { return }
-                self.applyDisplayMode(mode, selectedDate: mode == .chronological ? self.selectedDate : nil)
-            }
-        }
-        return UIMenu(children: actions)
-    }
-
     private func applyDisplayMode(_ mode: LogsDisplayMode, selectedDate: Date?) {
         let normalizedSelectedDate: Date = {
             if let selectedDate {
@@ -141,8 +127,7 @@ final class LogsVC: HoundViewController,
         displayMode = mode
         self.selectedDate = normalizedSelectedDate
 
-        displayModeButton.setTitle(mode.title + " ▾", for: .normal)
-        displayModeButton.menu = createDisplayModeMenu()
+        updateDisplayModeButtonTitle(mode)
 
         if mode == .chronological {
             timelineSelectorView.isHidden = true
@@ -157,6 +142,15 @@ final class LogsVC: HoundViewController,
         }
 
         view.setNeedsLayout()
+    }
+
+    private func updateDisplayModeButtonTitle(_ mode: LogsDisplayMode) {
+        displayModeButton.setTitle(mode.title, for: .normal)
+    }
+
+    private func cycleDisplayMode() {
+        let nextMode = displayMode.nextMode()
+        applyDisplayMode(nextMode, selectedDate: selectedDate)
     }
 
     private func updateSelectedDate(_ date: Date) {
@@ -415,13 +409,15 @@ final class LogsVC: HoundViewController,
 
     private lazy var displayModeButton: HoundButton = {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
-        button.applyStyle(.buttonCancel)
+        button.applyStyle(.buttonDefault)
         button.shouldInsetText = true
         button.setContentHuggingPriority(.required, for: .horizontal)
         button.setContentCompressionResistancePriority(.required, for: .horizontal)
-        button.showsMenuAsPrimaryAction = true
-        button.menu = createDisplayModeMenu()
-        button.setTitle(LogsDisplayMode.chronological.title + " ▾", for: .normal)
+        let action = UIAction { [weak self] _ in
+            self?.cycleDisplayMode()
+        }
+        button.addAction(action, for: .touchUpInside)
+        button.setTitle(LogsDisplayMode.chronological.title, for: .normal)
         return button
     }()
 

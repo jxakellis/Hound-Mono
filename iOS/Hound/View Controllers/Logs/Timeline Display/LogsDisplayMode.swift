@@ -37,4 +37,16 @@ enum LogsDisplayMode: CaseIterable {
             return "calendar.badge.clock"
         }
     }
+
+    /// Returns the next mode in the user-facing cycle order.
+    func nextMode() -> LogsDisplayMode {
+        switch self {
+        case .chronological:
+            return .week
+        case .week:
+            return .month
+        case .month:
+            return .chronological
+        }
+    }
 }
