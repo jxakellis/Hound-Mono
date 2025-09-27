@@ -19,12 +19,12 @@ INTERNAL FEATURES
 - logAttributeOptionType rename
 - reminder alarm not appearing bug
 - new corner rounding
+- about page
 
 
 # TEST
 
 - general pool connections
-- about page
 - missing name view controller on sync
 
 # WIP

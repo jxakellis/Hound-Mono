@@ -192,6 +192,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     private var progressBySegment: [ProgressSegment: Progress] = [:]
     private var progressObservers: [ProgressSegment: NSKeyValueObservation] = [:]
     private var isAwaitingNameUpdate: Bool = false
+    private var didPresentNextViewController: Bool = false
     
     // MARK: - Main
     
@@ -225,6 +226,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     // MARK: - Functions
 
     private func repeatableSetup() {
+        didPresentNextViewController = false
+
         // if no stored user info, then they need to sign in so don't show welcome back
         welcomeBackLabel.isHidden = (UserInformation.userFirstName == nil && UserInformation.userLastName == nil)
         welcomeBackLabel.text = "Welcome Back, \(UserInformation.userFirstName ?? UserInformation.userLastName ?? Constant.Visual.Text.unknownName)"
@@ -489,6 +492,9 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
 
     private func presentNextViewController() {
+        guard didPresentNextViewController == false else { return }
+        didPresentNextViewController = true
+
         // hasn't shown configuration to create/update dog
         if LocalConfiguration.localHasCompletedHoundIntroductionViewController == false {
             // Created family, no dogs present
