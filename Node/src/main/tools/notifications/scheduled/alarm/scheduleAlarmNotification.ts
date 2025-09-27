@@ -64,7 +64,7 @@ async function sendAPNNotificationForFamilyHelper(familyId: string, reminderUUID
         alertBody = `It's been a bit, remember to lend a hand with ${convertActionTypeToFinalReadable(reminderAction, true, reminder.reminderCustomActionName)}`;
       }
 
-      const notificationRows = await getReminderNotificationUsersForReminderUUID(generalPoolConnection, reminderUUID);
+      const notificationRows = await getReminderNotificationUsersForReminderUUID(generalConnection, reminderUUID);
       const userIds = notificationRows.map((n) => n.userId);
 
       const customPayload = { dogUUID: reminder.dogUUID, reminderUUID, reminderLastModified: reminder.reminderLastModified ?? reminder.reminderCreated };

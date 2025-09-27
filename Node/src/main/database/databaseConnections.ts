@@ -108,10 +108,12 @@ const FATAL_CONNECTION_ERROR_MESSAGE_SUBSTRINGS = [
   'Cannot enqueue Query after fatal error',
   'read ECONNRESET',
   'Cannot enqueue Query after invoking quit',
+  'Cannot enqueue Handshake after invoking quit',
   'MySQL server has gone away',
   'Connection lost: The server closed the connection',
   'This socket has been ended by the other party',
   'write EPIPE',
+  'Pool is closed',
 ];
 
 let reusableGeneralConnection: PoolConnection | undefined;
@@ -203,7 +205,18 @@ async function invalidateReusableGeneralConnection(destroy = true): Promise<void
 
 async function useReusableGeneralConnection<T>(callback: (connection: PoolConnection) => Promise<T>): Promise<T> {
   const execute = async (attempt: number): Promise<T> => {
-    const connection = await getReusableGeneralConnection();
+    let connection: PoolConnection;
+
+    try {
+      connection = await getReusableGeneralConnection();
+    }
+    catch (error) {
+      if (isFatalConnectionError(error) === false || attempt + 1 >= REUSABLE_GENERAL_CONNECTION_MAX_ATTEMPTS) {
+        throw error;
+      }
+
+      return execute(attempt + 1);
+    }
 
     try {
       return await callback(connection);

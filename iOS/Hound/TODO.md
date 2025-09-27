@@ -11,10 +11,10 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 
 
 # DONE
-## RELEASE FEATURES
+RELEASE FEATURES
 
  
-## INTERNAL FEATURES
+INTERNAL FEATURES
 - logAttributeOptionType rename
 - reminder alarm not appearing bug
 
@@ -23,6 +23,10 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 - better server connection pooling
 
 # WIP
+
+- edit page header restyle
+
+# QUEUE
     
 - CALENDAR VIEW
     - Visualize logs on a calendar grid in addition to the daily scroll
@@ -40,8 +44,7 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 - ABOUT PAGE
     - Brief description of me and how hound came to be
     - Picture or two
-    
-- edit page header restyle
+
 - user name validation during server sync flow
 
     
