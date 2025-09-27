@@ -1,14 +1,17 @@
 //
-//  Untitled.swift
+//  LogsTimelineWeekRowView.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/27/25.
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 final class LogsTimelineWeekRowView: HoundView {
+    // MARK: - Local
+
     struct DayConfiguration {
         let date: Date
         let isWithinDisplayedMonth: Bool
@@ -24,25 +27,20 @@ final class LogsTimelineWeekRowView: HoundView {
         }
     }
 
-    var selectionHandler: ((Date) -> Void)?
-
-    private var mode: LogsDisplayMode = .week
-    private var selectedDate: Date = Calendar.user.startOfDay(for: Date())
-    private var dayItems: [DayItem] = []
-
-    private let stackView: HoundStackView = {
-        let stack = HoundStackView()
-        stack.axis = .horizontal
-        stack.alignment = .fill
-        stack.distribution = .fillEqually
-        stack.spacing = LocalConstant.Layout.dayButtonSpacing
-        return stack
-    }()
-
     private struct DayItem {
         let configuration: DayConfiguration
         let button: HoundButton
     }
+
+    // MARK: - Callback
+
+    var selectionHandler: ((Date) -> Void)?
+
+    // MARK: - Properties
+
+    private var mode: LogsDisplayMode = .week
+    private var selectedDate: Date = Calendar.user.startOfDay(for: Date())
+    private var dayItems: [DayItem] = []
 
     private let weekdayFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -60,27 +58,18 @@ final class LogsTimelineWeekRowView: HoundView {
         return formatter
     }()
 
-    private let accessibilityFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale.autoupdatingCurrent
-        formatter.timeZone = UserConfiguration.timeZone
-        formatter.setLocalizedDateFormatFromTemplate("EEEE, MMMM d, yyyy")
-        return formatter
+    // MARK: - Elements
+
+    private let stackView: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .horizontal
+        stack.alignment = .fill
+        stack.distribution = .fillEqually
+        stack.spacing = LocalConstant.Layout.dayButtonSpacing
+        return stack
     }()
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        setupGeneratedViews()
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        fatalError("NIB/Storyboard is not supported")
-    }
-
-    override func setupGeneratedViews() {
-        super.setupGeneratedViews()
-    }
+    // MARK: - Setup Elements
 
     override func addSubViews() {
         super.addSubViews()
@@ -90,13 +79,12 @@ final class LogsTimelineWeekRowView: HoundView {
     override func setupConstraints() {
         super.setupConstraints()
 
-        NSLayoutConstraint.activate([
-            stackView.topAnchor.constraint(equalTo: topAnchor),
-            stackView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            stackView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            stackView.bottomAnchor.constraint(equalTo: bottomAnchor)
-        ])
+        stackView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
     }
+
+    // MARK: - Configure
 
     func configure(mode: LogsDisplayMode, days: [DayConfiguration], selectedDate: Date) {
         guard days.count == 7 else { return }
@@ -122,6 +110,8 @@ final class LogsTimelineWeekRowView: HoundView {
         }
         return item.button.frame
     }
+
+    // MARK: - Functions
 
     private func rebuildDayButtons(with days: [DayConfiguration]) {
         for view in stackView.arrangedSubviews {
@@ -156,7 +146,6 @@ final class LogsTimelineWeekRowView: HoundView {
             button.setTitle(dayFormatter.string(from: configuration.date), for: .normal)
         }
 
-        button.accessibilityLabel = accessibilityFormatter.string(from: configuration.date)
         button.applyStyle(.borderThinGray)
 
         let action = UIAction { [weak self] _ in
@@ -164,11 +153,13 @@ final class LogsTimelineWeekRowView: HoundView {
         }
         button.addAction(action, for: .touchUpInside)
 
-        NSLayoutConstraint.activate([
-            button.createSquareAspectRatio(),
-            button.createHeightMultiplier(Constant.Constraint.Button.smallHeightMultiplier, relativeToWidthOf: self),
-            button.createMaxHeight(Constant.Constraint.Button.smallMaxHeight)
-        ])
+        button.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Button.smallHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
+            make.width.equalTo(button.snp.height)
+        }
 
         return button
     }
@@ -198,9 +189,10 @@ final class LogsTimelineWeekRowView: HoundView {
         }
         else {
             button.backgroundColor = UIColor.systemBackground
-            button.setTitleColor(dayConfiguration.isWithinDisplayedMonth || mode == .week ? UIColor.label : UIColor.secondaryLabel, for: .normal)
+            let titleColor: UIColor = dayConfiguration.isWithinDisplayedMonth || mode == .week ? .label : .secondaryLabel
+            button.setTitleColor(titleColor, for: .normal)
             button.applyStyle(.borderThinGray)
-            button.alpha = (dayConfiguration.isWithinDisplayedMonth || mode == .week) ? 1.0 : LocalConstant.Style.outsideMonthAlpha
+            button.alpha = dayConfiguration.isWithinDisplayedMonth || mode == .week ? 1.0 : LocalConstant.Style.outsideMonthAlpha
         }
     }
 }

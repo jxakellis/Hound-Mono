@@ -581,7 +581,6 @@ final class LogsVC: HoundViewController,
 
         logsTableViewController.setup(delegate: self)
         timelineSelectorView.delegate = self
-        timelineSelectorView.setupGeneratedViews()
         applyDisplayMode(displayMode, selectedDate: selectedDate)
 
         recordingIndicatorButton.isHidden = !LiveActivityManager.shared.isActive

@@ -6,6 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol LogsTimelineSelectorViewDelegate: AnyObject {
@@ -13,6 +14,8 @@ protocol LogsTimelineSelectorViewDelegate: AnyObject {
 }
 
 final class LogsTimelineSelectorView: HoundView {
+    // MARK: - Local
+
     private enum LocalConstant {
         enum Layout {
             static let headerSpacing = Constant.Constraint.Spacing.contentIntraVert
@@ -20,19 +23,20 @@ final class LogsTimelineSelectorView: HoundView {
             static let headerItemSpacing = Constant.Constraint.Spacing.contentTightIntraHori
             static let rowSpacing = Constant.Constraint.Spacing.contentTightIntraVert
         }
-
-        enum Accessibility {
-            static let previousHint = "Show previous range"
-            static let nextHint = "Show next range"
-        }
     }
 
+    // MARK: - Delegate
+
     weak var delegate: LogsTimelineSelectorViewDelegate?
+
+    // MARK: - Properties
 
     private var mode: LogsDisplayMode = .week
     private var referenceDate: Date = Calendar.user.startOfDay(for: Date())
     private var selectedDate: Date = Calendar.user.startOfDay(for: Date())
     private var rowViews: [LogsTimelineWeekRowView] = []
+
+    // MARK: - Elements
 
     private let headerStack: HoundStackView = {
         let stack = HoundStackView()
@@ -47,7 +51,6 @@ final class LogsTimelineSelectorView: HoundView {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
         button.setImage(UIImage(systemName: "chevron.left"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
-        button.accessibilityHint = LocalConstant.Accessibility.previousHint
         let action = UIAction { [weak self] _ in
             self?.shiftRange(by: -1)
         }
@@ -59,7 +62,6 @@ final class LogsTimelineSelectorView: HoundView {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
         button.setImage(UIImage(systemName: "chevron.right"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
-        button.accessibilityHint = LocalConstant.Accessibility.nextHint
         let action = UIAction { [weak self] _ in
             self?.shiftRange(by: 1)
         }
@@ -93,15 +95,7 @@ final class LogsTimelineSelectorView: HoundView {
         return stack
     }()
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        setupGeneratedViews()
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        fatalError("NIB/Storyboard is not supported")
-    }
+    // MARK: - Setup Elements
 
     override func setupGeneratedViews() {
         backgroundColor = UIColor.secondarySystemBackground
@@ -122,38 +116,43 @@ final class LogsTimelineSelectorView: HoundView {
     override func setupConstraints() {
         super.setupConstraints()
 
-        NSLayoutConstraint.activate([
-            headerStack.topAnchor.constraint(equalTo: topAnchor, constant: LocalConstant.Layout.headerSpacing),
-            headerStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: LocalConstant.Layout.contentInset),
-            headerStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -LocalConstant.Layout.contentInset)
-        ])
+        headerStack.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(LocalConstant.Layout.headerSpacing)
+            make.leading.equalToSuperview().offset(LocalConstant.Layout.contentInset)
+            make.trailing.equalToSuperview().inset(LocalConstant.Layout.contentInset)
+        }
 
-        NSLayoutConstraint.activate([
-            previousButton.createSquareAspectRatio(),
-            previousButton.createHeightMultiplier(Constant.Constraint.Button.smallHeightMultiplier, relativeToWidthOf: self),
-            previousButton.createMaxHeight(Constant.Constraint.Button.smallMaxHeight)
-        ])
+        previousButton.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Button.smallHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
+            make.width.equalTo(previousButton.snp.height)
+        }
 
-        NSLayoutConstraint.activate([
-            nextButton.createSquareAspectRatio(),
-            nextButton.createHeightMultiplier(Constant.Constraint.Button.smallHeightMultiplier, relativeToWidthOf: self),
-            nextButton.createMaxHeight(Constant.Constraint.Button.smallMaxHeight)
-        ])
+        nextButton.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Button.smallHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
+            make.width.equalTo(nextButton.snp.height)
+        }
 
-        NSLayoutConstraint.activate([
-            rowsScrollView.topAnchor.constraint(equalTo: headerStack.bottomAnchor, constant: LocalConstant.Layout.headerSpacing),
-            rowsScrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            rowsScrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            rowsScrollView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -LocalConstant.Layout.headerSpacing)
-        ])
+        rowsScrollView.snp.makeConstraints { make in
+            make.top.equalTo(headerStack.snp.bottom).offset(LocalConstant.Layout.headerSpacing)
+            make.leading.trailing.equalToSuperview()
+            make.bottom.equalToSuperview().inset(LocalConstant.Layout.headerSpacing)
+        }
 
-        NSLayoutConstraint.activate([
-            rowsStackView.topAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.topAnchor, constant: LocalConstant.Layout.headerSpacing),
-            rowsStackView.bottomAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.bottomAnchor, constant: -LocalConstant.Layout.headerSpacing),
-            rowsStackView.leadingAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.leadingAnchor, constant: LocalConstant.Layout.contentInset),
-            rowsStackView.trailingAnchor.constraint(equalTo: rowsScrollView.contentLayoutGuide.trailingAnchor, constant: -LocalConstant.Layout.contentInset),
-            rowsStackView.widthAnchor.constraint(equalTo: rowsScrollView.frameLayoutGuide.widthAnchor, constant: -2 * LocalConstant.Layout.contentInset).withPriority(.defaultHigh)
-        ])
+        rowsStackView.snp.makeConstraints { make in
+            make.top.equalTo(rowsScrollView.contentLayoutGuide.snp.top).offset(LocalConstant.Layout.headerSpacing)
+            make.bottom.equalTo(rowsScrollView.contentLayoutGuide.snp.bottom).inset(LocalConstant.Layout.headerSpacing)
+            make.leading.equalTo(rowsScrollView.contentLayoutGuide.snp.leading).offset(LocalConstant.Layout.contentInset)
+            make.trailing.equalTo(rowsScrollView.contentLayoutGuide.snp.trailing).inset(LocalConstant.Layout.contentInset)
+            make.width.equalTo(rowsScrollView.frameLayoutGuide.snp.width)
+                .offset(-2 * LocalConstant.Layout.contentInset)
+                .priority(.high)
+        }
     }
 
     func configure(mode: LogsDisplayMode, selectedDate: Date) {
