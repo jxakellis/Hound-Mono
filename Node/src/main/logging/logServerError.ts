@@ -1,5 +1,5 @@
 import { serverLogger } from './loggers.js';
-import { useReusableGeneralConnection } from '../database/databaseConnections.js';
+import { useGeneralConnection } from '../database/databaseConnections.js';
 import { databaseQuery } from '../database/databaseQuery.js';
 import { HoundError } from '../config/errors.js';
 import { formatKnownString, formatUnknownString } from '../format/formatObject.js';
@@ -25,7 +25,7 @@ async function logServerError(houndError: HoundError): Promise<void> {
 
   try {
     // Run logging updates through the managed general connection so a single shared connection handles these writes sequentially.
-    await useReusableGeneralConnection(async (generalConnection) => {
+    await useGeneralConnection(async (generalConnection) => {
       await databaseQuery(
         generalConnection,
         `INSERT INTO previousServerErrors

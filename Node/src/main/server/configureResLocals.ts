@@ -5,7 +5,7 @@ import { HTTP_STATUS } from '../config/constants.js';
 import { logResponse } from '../logging/logResponse.js';
 import { logServerError } from '../logging/logServerError.js';
 import { databaseQuery, type SQLQueryLogEntry } from '../database/databaseQuery.js';
-import { DatabasePools, getPoolConnection } from '../database/databaseConnections.js';
+import { DatabasePools, useRequestConnection } from '../database/databaseConnections.js';
 import { type ResponseBodyType, type SuccessBodyType } from '../types/ResponseBodyType.js';
 import { requestLogger } from '../logging/loggers.js';
 import { formatUnknownString } from '../format/formatObject.js';
@@ -252,7 +252,7 @@ async function configureResLocals(req: express.Request, res: express.Response, n
 
   let requestPoolConnection: PoolConnection | undefined;
   try {
-    requestPoolConnection = await getPoolConnection(DatabasePools.request);
+    requestPoolConnection = await useRequestConnection();
     if (requestPoolConnection === undefined || requestPoolConnection === null) {
       throw new HoundError('Invalid pool connection', configureResLocals, ERROR_CODES.GENERAL.POOL_CONNECTION_FAILED);
     }

@@ -1,5 +1,5 @@
 import { type RowDataPacket } from 'mysql2';
-import { DatabasePools, endDatabasePools, getPoolConnection } from './databaseConnections.js';
+import { endDatabasePools, useGeneralConnection } from './databaseConnections.js';
 import { databaseQuery } from './databaseQuery.js';
 import { serverLogger } from '../logging/loggers.js';
 import { ENV } from '../config/env.js';
@@ -44,13 +44,12 @@ async function checkForeignKeyIndexes(): Promise<void> {
     GROUP BY s.TABLE_SCHEMA, s.TABLE_NAME, s.INDEX_NAME
   `;
 
-  const databaseConnection = await getPoolConnection(DatabasePools.general);
-
   try {
-    const [fkRows, idxRows] = await Promise.all([
-      databaseQuery<FkRow[]>(databaseConnection, fkQuery, [schema]),
-      databaseQuery<IndexRow[]>(databaseConnection, idxQuery, [schema]),
-    ]);
+    await useGeneralConnection(async (databaseConnection) => {
+      const [fkRows, idxRows] = await Promise.all([
+        databaseQuery<FkRow[]>(databaseConnection, fkQuery, [schema]),
+        databaseQuery<IndexRow[]>(databaseConnection, idxQuery, [schema]),
+      ]);
 
     // Build lookup without Maps or loops
     type IndexEntry = { name: string; cols: string[] };
@@ -89,9 +88,9 @@ async function checkForeignKeyIndexes(): Promise<void> {
         'Tip: create an index whose leftmost columns match the FK column order (for composite FKs, column order matters).',
       );
     }
+    });
   }
   finally {
-    databaseConnection.release();
     await endDatabasePools();
   }
 }

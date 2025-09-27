@@ -1,7 +1,7 @@
 import express from 'express';
 import { responseLogger } from './loggers.js';
 import { logServerError } from './logServerError.js';
-import { useReusableGeneralConnection } from '../database/databaseConnections.js';
+import { useGeneralConnection } from '../database/databaseConnections.js';
 import { databaseQuery } from '../database/databaseQuery.js';
 import { formatUnknownString } from '../format/formatObject.js';
 import { HoundError } from '../config/errors.js';
@@ -20,7 +20,7 @@ async function logResponse(req: express.Request, res: express.Response, response
   }
 
   try {
-    await useReusableGeneralConnection(async (generalConnection) => {
+    await useGeneralConnection(async (generalConnection) => {
       await databaseQuery(
         generalConnection,
         'UPDATE previousRequests SET responseStatus = ?, responseDate = UTC_TIMESTAMP(3), responseBody = ?, numberOfQueries = ? WHERE requestId = ?',

@@ -1,6 +1,6 @@
 import { getReminderNotificationUsersForReminderUUID } from '../../../../../controllers/get/reminders/getReminderRecipient.js';
 import { getAllReminderActionTypes } from '../../../../../controllers/get/types/getReminderActionType.js';
-import { useReusableGeneralConnection } from '../../../../database/databaseConnections.js';
+import { useGeneralConnection } from '../../../../database/databaseConnections.js';
 import { databaseQuery } from '../../../../database/databaseQuery.js';
 
 import { schedule, getScheduledJobCount, hasSchedulerCapacity } from '../schedule.js';
@@ -26,7 +26,7 @@ import { HoundError } from '../../../../config/errors.js';
 
 async function sendAPNNotificationForFamilyHelper(familyId: string, reminderUUID: string): Promise<void> {
   try {
-    await useReusableGeneralConnection(async (generalConnection) => {
+    await useGeneralConnection(async (generalConnection) => {
       const [reminderActionTypes, reminders] = await Promise.all([
         getAllReminderActionTypes(generalConnection),
         databaseQuery<(

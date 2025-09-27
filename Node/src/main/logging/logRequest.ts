@@ -1,7 +1,7 @@
 import express from 'express';
 import { requestLogger } from './loggers.js';
 import { logServerError } from './logServerError.js';
-import { useReusableGeneralConnection } from '../database/databaseConnections.js';
+import { useGeneralConnection } from '../database/databaseConnections.js';
 import { type ResultSetHeader, databaseQuery } from '../database/databaseQuery.js';
 import { formatUnknownString, formatKnownString } from '../format/formatObject.js';
 import { HoundError, ERROR_CODES } from '../config/errors.js';
@@ -38,7 +38,7 @@ async function logRequest(req: express.Request, res: express.Response, next: exp
     }
 
     // Run logging updates through the managed general connection so a single shared connection handles these writes sequentially.
-    await useReusableGeneralConnection(async (generalConnection) => {
+    await useGeneralConnection(async (generalConnection) => {
       const result = await databaseQuery<ResultSetHeader>(
         generalConnection,
         `INSERT INTO previousRequests
@@ -86,7 +86,7 @@ async function logRequest(req: express.Request, res: express.Response, next: exp
 async function addAppVersionToLogRequest(requestId: number, appVersion: string): Promise<void> {
   try {
     // Run logging updates through the managed general connection so a single shared connection handles these writes sequentially.
-    await useReusableGeneralConnection(async (generalConnection) => {
+    await useGeneralConnection(async (generalConnection) => {
       await databaseQuery(
         generalConnection,
         'UPDATE previousRequests SET requestAppVersion = ? WHERE requestId = ?',
@@ -112,7 +112,7 @@ async function addAppVersionToLogRequest(requestId: number, appVersion: string):
 async function addUserActivityToLatestRequestDate(requestId: number, authUserId: string): Promise<void> {
   try {
     // Run logging updates through the managed general connection so a single shared connection handles these writes sequentially.
-    await useReusableGeneralConnection(async (generalConnection) => {
+    await useGeneralConnection(async (generalConnection) => {
       await databaseQuery(
         generalConnection,
         'UPDATE users SET userLatestRequestDate = UTC_TIMESTAMP(3) WHERE userId = ?',
@@ -137,7 +137,7 @@ async function addUserActivityToLatestRequestDate(requestId: number, authUserId:
 async function addUserIdToLogRequest(requestId: number, authUserId: string): Promise<void> {
   try {
     // Run logging updates through the managed general connection so a single shared connection handles these writes sequentially.
-    await useReusableGeneralConnection(async (generalConnection) => {
+    await useGeneralConnection(async (generalConnection) => {
       await databaseQuery(
         generalConnection,
         'UPDATE previousRequests SET requestUserId = ? WHERE requestId = ?',
@@ -163,7 +163,7 @@ async function addUserIdToLogRequest(requestId: number, authUserId: string): Pro
 async function addFamilyIdToLogRequest(requestId: number, authFamilyId: string): Promise<void> {
   try {
     // Run logging updates through the managed general connection so a single shared connection handles these writes sequentially.
-    await useReusableGeneralConnection(async (generalConnection) => {
+    await useGeneralConnection(async (generalConnection) => {
       await databaseQuery(
         generalConnection,
         'UPDATE previousRequests SET requestFamilyId = ? WHERE requestId = ?',

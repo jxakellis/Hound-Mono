@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { scheduleLogger } from '../../../../logging/loggers.js';
 import { schedule, getScheduledJobCount, hasSchedulerCapacity } from '../schedule.js';
-import { useReusableGeneralConnection } from '../../../../database/databaseConnections.js';
+import { useGeneralConnection } from '../../../../database/databaseConnections.js';
 import { databaseQuery } from '../../../../database/databaseQuery.js';
 import { logServerError } from '../../../../logging/logServerError.js';
 import { sendNotificationForFamilyMembers } from '../../sendHoundNotification/sendNotification.js';
@@ -238,7 +238,7 @@ async function scheduleDogBirthdayNotificationsForDog(
     let dog: DogsRow | undefined;
     let familyMembers: FamilyMemberTimeZoneRow[] = [];
 
-    await useReusableGeneralConnection(async (generalConnection) => {
+    await useGeneralConnection(async (generalConnection) => {
       if (prefetchedDog !== undefined && prefetchedDog !== null) {
         dog = prefetchedDog;
       }
@@ -315,7 +315,7 @@ async function scheduleDogBirthdayNotificationsForUser(familyId: string, userId:
 
     let dogs: DogsRow[] = [];
 
-    await useReusableGeneralConnection(async (generalConnection) => {
+    await useGeneralConnection(async (generalConnection) => {
       dogs = await databaseQuery<DogsRow[]>(
         generalConnection,
         `SELECT ${dogsColumns}

@@ -12,6 +12,8 @@ const host = ENV.NODE_ENV === 'Production' ? ENV.DB_PROD_HOST : ENV.DB_DEV_HOST;
 const password = ENV.NODE_ENV === 'Production' ? ENV.DB_PROD_PASSWORD : ENV.DB_DEV_PASSWORD;
 const database = ENV.NODE_ENV === 'Production' ? ENV.DB_PROD_DATABASE : ENV.DB_DEV_DATABASE;
 
+const GENERAL_CONNECTION_HEALTH_CHECK_QUERY = 'SELECT 1 FROM users u LIMIT 1';
+
 // CREATE DATABASE CONNECTIONS
 async function createDatabasePool(connectionLimit: number): Promise<mysql2.Pool> {
   let databasePool: (mysql2.Pool | undefined);
@@ -29,7 +31,7 @@ async function createDatabasePool(connectionLimit: number): Promise<mysql2.Pool>
       waitForConnections: true,
       // Maximum number of connection requests to queue (0 for no limit).
       queueLimit: ENV.DB_POOL_QUEUE_LIMIT,
-      // The maximum number of databaseConnections to create at once.
+      // The maximum number of connections to create at once.
       connectionLimit,
       // Time in milliseconds before a connection attempt is abandoned.
       connectTimeout: ENV.DB_CONNECT_TIMEOUT_MS,
@@ -41,6 +43,7 @@ async function createDatabasePool(connectionLimit: number): Promise<mysql2.Pool>
       dateStrings: false,
       timezone: 'Z',
     });
+
     // Ensure each connection in the pool has appropriate session settings
     databasePool.on('connection', (connection) => {
       connection.query('SET SESSION wait_timeout = ?', [ENV.DB_CONNECTION_WAIT_TIMEOUT_SEC]);
@@ -50,9 +53,7 @@ async function createDatabasePool(connectionLimit: number): Promise<mysql2.Pool>
     // Make sure the databasePool can reach an arbitrary database table
     await databaseQuery(
       databasePool,
-      `SELECT 1
-      FROM users u
-      LIMIT 1`,
+      GENERAL_CONNECTION_HEALTH_CHECK_QUERY,
     );
 
     return databasePool;
@@ -72,21 +73,21 @@ enum DatabasePools {
   request,
 }
 
-async function getPoolConnection(forDatabasePool: DatabasePools): Promise<PoolConnection> {
+async function getPoolConnection(
+  forDatabasePool: DatabasePools,
+): Promise<PoolConnection> {
   const databasePool = forDatabasePool === DatabasePools.request ? databasePoolForRequests : databasePoolForGeneral;
+
   return new Promise((resolve, reject) => {
     databasePool.getConnection(
       (error, connection) => {
         if (error !== undefined && error !== null) {
-          // Error when attempting to get a connection from the pool
           reject(new HoundError(`Unable to get a pool connection for pool ${forDatabasePool}`, getPoolConnection, undefined, error));
         }
         else if (connection === undefined || connection === null) {
-          // No error reported but no connection was returned
-          reject(new HoundError(`Unable to get a pool connection for pool ${forDatabasePool}, but did not receive an error`, getPoolConnection, undefined, error));
+          reject(new HoundError(`Pool ${forDatabasePool} returned no connection and no error`, getPoolConnection));
         }
         else {
-          // database queried successfully
           resolve(connection);
         }
       },
@@ -113,8 +114,6 @@ const FATAL_CONNECTION_ERROR_MESSAGE_SUBSTRINGS = [
   'write EPIPE',
   'Pool is closed',
 ];
-
-const GENERAL_CONNECTION_HEALTH_CHECK_QUERY = 'SELECT 1 FROM users u LIMIT 1';
 
 type ManagedGeneralConnectionStatus = 'creating' | 'available' | 'in-use' | 'validating' | 'disposed';
 
@@ -395,7 +394,7 @@ function ensureGeneralConnectionCapacity(): void {
       + generalConnectionState.inUse.size
       + generalConnectionState.pendingCreations;
 
-    const connectionsToCreate = ENV.DB_GENERAL_POOL_CONN_LIMIT - totalConnections;
+    const connectionsToCreate = Math.max(0, ENV.DB_GENERAL_POOL_CONN_LIMIT - totalConnections);
 
     for (let index = 0; index < connectionsToCreate; index += 1) {
       generalConnectionState.pendingCreations += 1;
@@ -524,6 +523,16 @@ async function acquireManagedGeneralConnection(): Promise<ManagedGeneralConnecti
         return;
       }
 
+      // Enforce a waiter queue limit for the reusable general pool
+      const qLimit = ENV.DB_POOL_QUEUE_LIMIT ?? 0;
+      if (qLimit > 0 && generalConnectionState.waiters.length >= qLimit) {
+        reject(new HoundError(
+          `Reusable general connection queue limit of ${qLimit} reached`,
+          acquireManagedGeneralConnection,
+        ));
+        return;
+      }
+
       generalConnectionState.waiters.push({ resolve, reject });
     }).catch((error) => reject(error));
   });
@@ -643,7 +652,11 @@ function isFatalConnectionError(error: unknown): boolean {
   return FATAL_CONNECTION_ERROR_MESSAGE_SUBSTRINGS.some((fatalSubstring) => message.includes(fatalSubstring));
 }
 
-async function useReusableGeneralConnection<T>(callback: (connection: PoolConnection) => Promise<T>): Promise<T> {
+async function useRequestConnection(): Promise<PoolConnection> {
+  return getPoolConnection(DatabasePools.request);
+}
+
+async function useGeneralConnection<T>(callback: (connection: PoolConnection) => Promise<T>): Promise<T> {
   const REUSABLE_GENERAL_CONNECTION_MAX_ATTEMPTS = 2;
 
   let usageCompleteResolve: (() => void) | undefined;
@@ -682,7 +695,7 @@ async function useReusableGeneralConnection<T>(callback: (connection: PoolConnec
           await releaseManagedGeneralConnection(managedConnection);
         }
         catch (releaseError) {
-          serverLogger.error(new HoundError('Unable to release reusable general connection', useReusableGeneralConnection, undefined, releaseError).toJSON());
+          serverLogger.error(new HoundError('Unable to release reusable general connection', useGeneralConnection, undefined, releaseError).toJSON());
         }
       }
     }
@@ -707,7 +720,7 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
 
     switch (forDatabasePool) {
       case DatabasePools.general:
-        await useReusableGeneralConnection(async (generalConnection) => {
+        await useGeneralConnection(async (generalConnection) => {
           const { threadId } = generalConnection;
           serverLogger.info(`\tTesting general reusable connection with threadId ${threadId}`);
 
@@ -765,7 +778,6 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
           serverLogger.info(`\tSuccessfully re-created databasePoolForRequests: ${databasePoolForRequests}`);
           break;
         default:
-        // Nowhere to assign the new database pool, so end it
           break;
       }
     }
@@ -780,7 +792,7 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
 }
 
 /**
-For all of the DatabasePools, runs verifyDatabasePool. This attempt to acquire a connection from the pool and do an arbitrary query.
+For all of the DatabasePools, runs verifyDatabasePool. This attempts to acquire a connection from the pool and do an arbitrary query.
 If this fails, that pool is ended and a new one is constructed
 */
 async function verifyDatabasePools(): Promise<void> {
@@ -831,8 +843,8 @@ async function endDatabasePools(): Promise<void> {
 
 export {
   DatabasePools,
-  getPoolConnection,
   verifyDatabasePools,
   endDatabasePools,
-  useReusableGeneralConnection,
+  useRequestConnection,
+  useGeneralConnection,
 };

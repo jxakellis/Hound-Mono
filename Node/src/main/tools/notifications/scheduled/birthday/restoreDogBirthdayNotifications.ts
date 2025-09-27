@@ -1,5 +1,5 @@
 import { scheduleLogger } from '../../../../logging/loggers.js';
-import { useReusableGeneralConnection } from '../../../../database/databaseConnections.js';
+import { useGeneralConnection } from '../../../../database/databaseConnections.js';
 import { databaseQuery } from '../../../../database/databaseQuery.js';
 import { logServerError } from '../../../../logging/logServerError.js';
 import { HoundError } from '../../../../config/errors.js';
@@ -15,7 +15,7 @@ async function restoreDogBirthdayNotificationsForAllFamilies(): Promise<void> {
 
     let dogs: DogsRow[] = [];
 
-    await useReusableGeneralConnection(async (generalConnection) => {
+    await useGeneralConnection(async (generalConnection) => {
       dogs = await databaseQuery<DogsRow[]>(
         generalConnection,
         `SELECT ${dogsColumns}

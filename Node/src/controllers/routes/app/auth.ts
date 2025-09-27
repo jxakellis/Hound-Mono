@@ -1,7 +1,7 @@
 import express from 'express';
 import { formatDict, formatUnknownString } from '../../../main/format/formatObject.js';
 import { getRefreshToken } from '../../get/auth/getToken.js';
-import { useReusableGeneralConnection } from '../../../main/database/databaseConnections.js';
+import { useGeneralConnection } from '../../../main/database/databaseConnections.js';
 import { HoundError, ERROR_CODES } from '../../../main/config/errors.js';
 import { revokeAllTokensForUser, revokeSingleTokensForUser, rotateRefreshToken } from '../../../controllers/update/auth/updateToken.js';
 import { createRefreshToken } from '../../../controllers/create/auth/createToken.js';
@@ -120,14 +120,14 @@ async function postRefresh(req: express.Request, res: express.Response): Promise
     }
 
     if (token.revokedAt !== null && token.revokedAt !== undefined) {
-      await useReusableGeneralConnection(async (generalConnection) => {
+      await useGeneralConnection(async (generalConnection) => {
         await revokeAllTokensForUser(generalConnection, token.userId);
       });
       throw new HoundError('session invalid', postRefresh, ERROR_CODES.PERMISSION.INVALID.SESSION);
     }
 
     if (token.expiresAt.getTime() <= Date.now()) {
-      await useReusableGeneralConnection(async (generalConnection) => {
+      await useGeneralConnection(async (generalConnection) => {
         await revokeSingleTokensForUser(generalConnection, token.userId, refreshToken);
       });
       throw new HoundError('token expired', postRefresh, ERROR_CODES.PERMISSION.TOKEN.EXPIRED);

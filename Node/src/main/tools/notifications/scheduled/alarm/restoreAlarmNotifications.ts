@@ -1,7 +1,7 @@
 import { scheduleAlarmNotificationsForFamily } from './scheduleAlarmNotification.js';
 
 import { logServerError } from '../../../../logging/logServerError.js';
-import { useReusableGeneralConnection } from '../../../../database/databaseConnections.js';
+import { useGeneralConnection } from '../../../../database/databaseConnections.js';
 import { databaseQuery } from '../../../../database/databaseQuery.js';
 import { type DogsRow, dogsColumns } from '../../../../types/rows/DogsRow.js';
 import { type DogRemindersRow, dogRemindersColumns } from '../../../../types/rows/DogRemindersRow.js';
@@ -15,7 +15,7 @@ async function restoreAlarmNotificationsForAllFamilies(): Promise<void> {
     scheduleLogger.debug('restoreAlarmNotificationsForAllFamilies');
 
     let reminders: DogReminderRow[] = [];
-    await useReusableGeneralConnection(async (generalConnection) => {
+    await useGeneralConnection(async (generalConnection) => {
       reminders = await databaseQuery<DogReminderRow[]>(
         generalConnection,
         `SELECT ${dogsColumns}, ${dogRemindersColumns}

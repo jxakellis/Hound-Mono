@@ -1,9 +1,9 @@
-import { useReusableGeneralConnection } from '../../../database/databaseConnections.js';
+import { useGeneralConnection } from '../../../database/databaseConnections.js';
 import { databaseQuery } from '../../../database/databaseQuery.js';
 import { userConfigurationColumns, type UserConfigurationRow } from '../../../types/rows/UserConfigurationRow.js';
 
 async function getUserToken(userId: string): Promise<UserConfigurationRow | undefined> {
-  return useReusableGeneralConnection(async (generalConnection) => {
+  return useGeneralConnection(async (generalConnection) => {
     const result = await databaseQuery<UserConfigurationRow[]>(
       generalConnection,
       `SELECT ${userConfigurationColumns}
@@ -18,7 +18,7 @@ async function getUserToken(userId: string): Promise<UserConfigurationRow | unde
 }
 
 async function getAllFamilyMemberTokens(familyId: string): Promise<UserConfigurationRow[]> {
-  return useReusableGeneralConnection(async (generalConnection) => databaseQuery<UserConfigurationRow[]>(
+  return useGeneralConnection(async (generalConnection) => databaseQuery<UserConfigurationRow[]>(
     generalConnection,
     `SELECT ${userConfigurationColumns}
     FROM userConfiguration uc
@@ -29,7 +29,7 @@ async function getAllFamilyMemberTokens(familyId: string): Promise<UserConfigura
 }
 
 async function getOtherFamilyMemberTokens(userId: string, familyId: string): Promise<UserConfigurationRow[]> {
-  return useReusableGeneralConnection(async (generalConnection) => databaseQuery<UserConfigurationRow[]>(
+  return useGeneralConnection(async (generalConnection) => databaseQuery<UserConfigurationRow[]>(
     generalConnection,
     `SELECT ${userConfigurationColumns}
     FROM userConfiguration uc
@@ -41,7 +41,7 @@ async function getOtherFamilyMemberTokens(userId: string, familyId: string): Pro
 
 async function getFamilyMemberTokensForUserIds(familyId: string, userIds: string[]): Promise<UserConfigurationRow[]> {
   if (userIds.length === 0) return [];
-  return useReusableGeneralConnection(async (generalConnection) => databaseQuery<UserConfigurationRow[]>(
+  return useGeneralConnection(async (generalConnection) => databaseQuery<UserConfigurationRow[]>(
     generalConnection,
     `SELECT ${userConfigurationColumns}
     FROM userConfiguration uc
