@@ -16,7 +16,7 @@ final class UserInformation: UserDefaultPersistable {
     
     static func persist() {
         let keychain = KeychainSwift()
-        
+
         if let userId = UserInformation.userId {
             UserDefaults.standard.set(userId, forKey: Constant.Key.userId.rawValue)
         }
@@ -56,6 +56,36 @@ final class UserInformation: UserDefaultPersistable {
         }
         else {
             HoundLogger.Storage.Account.user.error("UserInformation.persist: userLastName is nil, cannot persist to keychain")
+        }
+    }
+
+    static func persistNames() {
+        let keychain = KeychainSwift()
+
+        if let firstName = UserInformation.userFirstName {
+            let clampedFirstName = firstName.clamped(toLength: Constant.Length.User.firstName)
+            if keychain.set(clampedFirstName, forKey: Constant.Key.userFirstName.rawValue) == false {
+                HoundLogger.Storage.Account.user.error("UserInformation.persistNames: Failed to set userFirstName in keychain")
+            }
+        }
+        else {
+            if keychain.delete(Constant.Key.userFirstName.rawValue) == false,
+               keychain.lastResultCode != errSecItemNotFound {
+                HoundLogger.Storage.Account.user.error("UserInformation.persistNames: Failed to delete userFirstName from keychain")
+            }
+        }
+
+        if let lastName = UserInformation.userLastName {
+            let clampedLastName = lastName.clamped(toLength: Constant.Length.User.lastName)
+            if keychain.set(clampedLastName, forKey: Constant.Key.userLastName.rawValue) == false {
+                HoundLogger.Storage.Account.user.error("UserInformation.persistNames: Failed to set userLastName in keychain")
+            }
+        }
+        else {
+            if keychain.delete(Constant.Key.userLastName.rawValue) == false,
+               keychain.lastResultCode != errSecItemNotFound {
+                HoundLogger.Storage.Account.user.error("UserInformation.persistNames: Failed to delete userLastName from keychain")
+            }
         }
     }
     
@@ -160,6 +190,12 @@ final class UserInformation: UserDefaultPersistable {
             return false
         }
         return true
+    }
+
+    static var isMissingFirstAndLastName: Bool {
+        let trimmedFirstName = userFirstName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let trimmedLastName = userLastName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmedFirstName.isEmpty && trimmedLastName.isEmpty
     }
     
     // MARK: - Main

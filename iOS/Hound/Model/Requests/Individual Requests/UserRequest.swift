@@ -103,6 +103,61 @@ enum UserRequest {
         }
     }
 
+    @discardableResult static func updateProfile(
+        firstName: String?,
+        lastName: String?,
+        errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,
+        sourceFunction: RequestUtils.RequestSourceFunctionType = .normal,
+        authBehavior: RequestUtils.RequestAuthType = .require(customFailureHandler: nil),
+        completionHandler: @escaping (RequestUtils.ResponseStatusType, String?, String?, HoundError?) -> Void
+    ) -> Progress? {
+        var body: JSONRequestBody = [:]
+        if let firstName {
+            body[Constant.Key.userFirstName.rawValue] = .string(firstName)
+        }
+        if let lastName {
+            body[Constant.Key.userLastName.rawValue] = .string(lastName)
+        }
+
+        return RequestUtils.genericPutRequest(
+            url: baseURL.appendingPathComponent("profile"),
+            body: body,
+            errorAlert: errorAlert,
+            sourceFunction: sourceFunction,
+            authBehavior: authBehavior
+        ) { (result: RequestUtils.ResponseResult<JSONResponseData>) in
+            var resolvedFirstName = firstName
+            var resolvedLastName = lastName
+
+            if result.status == .successResponse {
+                if case let .success(_, data)? = result.envelope {
+                    let responseBody = data.toJSONResponseBody
+                    if let responseFirstName = responseBody[Constant.Key.userFirstName.rawValue].decodeAsString() {
+                        resolvedFirstName = responseFirstName
+                    }
+                    if let responseLastName = responseBody[Constant.Key.userLastName.rawValue].decodeAsString() {
+                        resolvedLastName = responseLastName
+                    }
+                }
+                else {
+                    HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in UserRequest.updateProfile")
+                }
+
+                if let updatedFirstName = resolvedFirstName {
+                    UserInformation.userFirstName = updatedFirstName
+                }
+                if let updatedLastName = resolvedLastName {
+                    UserInformation.userLastName = updatedLastName
+                }
+                if resolvedFirstName != nil || resolvedLastName != nil {
+                    UserInformation.persistNames()
+                }
+            }
+
+            completionHandler(result.status, resolvedFirstName, resolvedLastName, result.houndError)
+        }
+    }
+
     @discardableResult static func delete(
         body: JSONRequestBody = [:],
         errorAlert: RequestUtils.ResponseAutomaticErrorAlertType,

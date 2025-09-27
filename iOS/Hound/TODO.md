@@ -39,11 +39,8 @@ INTERNAL FEATURES
     - instead of always having to edit something to view it, we need just standard view pages (with then an option inside to change to edit mode)
     
 - WEBSOCKETS
-    - Use web sockets to update logs in real-time across devices
     
 - ABOUT PAGE
-    - Brief description of me and how hound came to be
-    - Picture or two
 
 - user name validation during server sync flow
 

@@ -333,6 +333,7 @@ public enum ErrorConstant {
 
     enum APIUserResponse: String, CaseIterable, ServerErrorType {
         case emailInUse = "ER_USER_EMAIL_IN_USE"
+        case nameRequired = "ER_USER_NAME_REQUIRED"
 
         func error(requestId: Int) -> HoundServerError {
             switch self {
@@ -340,6 +341,12 @@ public enum ErrorConstant {
                 return makeServerError(
                     code: self,
                     description: "That email is already associated with another account. Please sign in or use a different email",
+                    requestId: requestId
+                )
+            case .nameRequired:
+                return makeServerError(
+                    code: self,
+                    description: "We need your first and last name to finish setting up your account. Enter them to continue",
                     requestId: requestId
                 )
             }
@@ -601,6 +608,11 @@ public enum ErrorConstant {
         static let invalidEmail = "Enter a valid email"
         static let invalidPhone = "Enter a valid phone number"
         static let invalidWebsite = "Enter a valid website URL"
+    }
+
+    enum UserError {
+        static let firstNameMissing = "Enter a first name"
+        static let lastNameMissing = "Enter a last name"
     }
 
     enum DogError {

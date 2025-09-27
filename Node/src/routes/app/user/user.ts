@@ -1,7 +1,7 @@
 import express from 'express';
 
 import {
-  getUser, createUser, updateUser, deleteUser,
+  getUser, createUser, updateUser, updateUserProfile, deleteUser,
 } from '../../../controllers/routes/app/user/user.js';
 
 import { validateAndAttachUserId } from '../../../main/tools/validate/validateUser.js';
@@ -27,6 +27,7 @@ userRouter.get(['/'], getUser);
 userRouter.patch(['/'], getUser);
 
 userRouter.put(['/'], updateUser);
+userRouter.put(['/profile'], updateUserProfile);
 
 userRouter.delete(['/'], deleteUser);
 

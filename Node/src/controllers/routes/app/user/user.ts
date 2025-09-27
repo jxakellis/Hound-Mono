@@ -3,11 +3,13 @@ import express from 'express';
 import { getPrivateUsersWithConfigRow } from '../../../get/users/getUser.js';
 import { createUserForThirdPartySub } from '../../../create/users/createUser.js';
 import { updateUserForUserId } from '../../../update/users/updateUser.js';
+import { updateUserProfileForUserId } from '../../../update/users/updateUserProfile.js';
 import { deleteUserForUserId } from '../../../delete/users/deleteUser.js';
 import { ERROR_CODES, HoundError } from '../../../../main/config/errors.js';
 import { scheduleDogBirthdayNotificationsForUser } from '../../../../main/tools/notifications/scheduled/birthday/scheduleDogBirthdayNotifications.js';
 
 import { formatDict, formatNumber, formatUnknownString } from '../../../../main/format/formatObject.js';
+import { LENGTH } from '../../../../main/config/constants.js';
 import { verifyGoogleIdToken } from '../../../get/auth/getGoogleId.js';
 import { verifyAppleIdToken } from '../../../get/auth/getAppleId.js';
 /* import { verifyFacebookAccessToken } from '../../../get/auth/getFacebookId.js'; */
@@ -368,6 +370,51 @@ async function updateUser(req: express.Request, res: express.Response): Promise<
   }
 }
 
+async function updateUserProfile(req: express.Request, res: express.Response): Promise<void> {
+  try {
+    const { databaseConnection } = res.locals.hound;
+    const { authUserId } = res.locals.hound.authenticated;
+    if (databaseConnection === undefined || databaseConnection === null) {
+      throw new HoundError('databaseConnection missing', updateUserProfile, ERROR_CODES.VALUE.MISSING);
+    }
+    if (authUserId === undefined || authUserId === null) {
+      throw new HoundError('User not found or permission denied', updateUserProfile, ERROR_CODES.PERMISSION.NO.USER);
+    }
+
+    const dict = formatDict(req.body);
+    if (dict === undefined || dict === null) {
+      throw new HoundError('Invalid request body', updateUserProfile, ERROR_CODES.VALUE.INVALID);
+    }
+
+    const userFirstNameRaw = formatUnknownString(dict['userFirstName'], LENGTH.USER.FIRST_NAME);
+    const userLastNameRaw = formatUnknownString(dict['userLastName'], LENGTH.USER.LAST_NAME);
+
+    const trimmedFirstName = userFirstNameRaw?.trim();
+    const trimmedLastName = userLastNameRaw?.trim();
+
+    const hasFirstName = trimmedFirstName !== undefined && trimmedFirstName !== null && trimmedFirstName !== '';
+    const hasLastName = trimmedLastName !== undefined && trimmedLastName !== null && trimmedLastName !== '';
+
+    if (!hasFirstName && !hasLastName) {
+      throw new HoundError('userFirstName and userLastName missing', updateUserProfile, ERROR_CODES.USER.NAME_REQUIRED);
+    }
+
+    const updateResult = await updateUserProfileForUserId(
+      databaseConnection,
+      authUserId,
+      {
+        userFirstName: hasFirstName ? trimmedFirstName ?? undefined : undefined,
+        userLastName: hasLastName ? trimmedLastName ?? undefined : undefined,
+      },
+    );
+
+    return res.locals.hound.sendSuccessResponse({ data: updateResult });
+  }
+  catch (error) {
+    return res.locals.hound.sendFailureResponse(error);
+  }
+}
+
 async function deleteUser(req: express.Request, res: express.Response): Promise<void> {
   try {
     const { databaseConnection } = res.locals.hound;
@@ -392,5 +439,5 @@ async function deleteUser(req: express.Request, res: express.Response): Promise<
 }
 
 export {
-  getUser, createUser, updateUser, deleteUser,
+  getUser, createUser, updateUser, updateUserProfile, deleteUser,
 };

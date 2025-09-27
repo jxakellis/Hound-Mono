@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegate {
+final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegate, ServerMissingNameVCDelegate {
     private enum ProgressSegment: CaseIterable {
         case prewarm
         case latestVersion
@@ -57,9 +57,19 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
 
     // MARK: - ServerFamilyIntroductionVCDelegate
-    
+
     func didCreateOrJoinFamily() {
         LocalConfiguration.globalDogManager = nil
+    }
+
+    // MARK: - ServerMissingNameVCDelegate
+
+    func serverMissingNameVC(_: ServerMissingNameVC, didUpdateWith firstName: String, lastName: String) {
+        UserInformation.userFirstName = firstName
+        UserInformation.userLastName = lastName
+        UserInformation.persistNames()
+        isAwaitingNameUpdate = false
+        getUser()
     }
     
     // MARK: - Elements
@@ -181,6 +191,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     
     private var progressBySegment: [ProgressSegment: Progress] = [:]
     private var progressObservers: [ProgressSegment: NSKeyValueObservation] = [:]
+    private var isAwaitingNameUpdate: Bool = false
     
     // MARK: - Main
     
@@ -359,6 +370,21 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 // If the suer has internet and still no userId, they need to login
                 else {
                     self.failureResponseForRequest()
+                }
+                return
+            }
+
+            if UserInformation.isMissingFirstAndLastName && self.isAwaitingNameUpdate == false {
+                self.isAwaitingNameUpdate = true
+                DispatchQueue.main.async { [weak self] in
+                    guard let self else { return }
+                    let vc = ServerMissingNameVC()
+                    vc.setup(
+                        delegate: self,
+                        firstName: UserInformation.userFirstName,
+                        lastName: UserInformation.userLastName
+                    )
+                    PresentationManager.enqueueViewController(vc)
                 }
                 return
             }

@@ -34,6 +34,7 @@ const ERROR_CODES = {
   },
   USER: {
     EMAIL_IN_USE: { RAW: 'ER_USER_EMAIL_IN_USE' },
+    NAME_REQUIRED: { RAW: 'ER_USER_NAME_REQUIRED' },
   },
   FAMILY: {
     LIMIT: {
