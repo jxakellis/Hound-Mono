@@ -172,6 +172,7 @@
 		A29504A02E7CDB9800124366 /* HoundInfoBubbleCVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A295049F2E7CDB9800124366 /* HoundInfoBubbleCVC.swift */; };
 		A29614E92E878196008F177C /* ServerMissingNameVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29614E82E878191008F177C /* ServerMissingNameVC.swift */; };
 		A29614EB2E878AC7008F177C /* SettingsAboutPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29614EA2E878AC4008F177C /* SettingsAboutPage.swift */; };
+		A29614EE2E887C94008F177C /* HoundSyncNeededIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29614ED2E887C90008F177C /* HoundSyncNeededIconView.swift */; };
 		A2999CFB2DF007FA00D71164 /* HoundIntroductionDogNameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2999CFA2DF007F500D71164 /* HoundIntroductionDogNameView.swift */; };
 		A299EAA027E2C4E60042F8F4 /* SettingsAccountVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A299EA9F27E2C4E50042F8F4 /* SettingsAccountVC.swift */; };
 		A299EAA427E2C5050042F8F4 /* SettingsAppearanceVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A299EAA327E2C5050042F8F4 /* SettingsAppearanceVC.swift */; };
@@ -538,6 +539,7 @@
 		A295049F2E7CDB9800124366 /* HoundInfoBubbleCVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundInfoBubbleCVC.swift; sourceTree = "<group>"; };
 		A29614E82E878191008F177C /* ServerMissingNameVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerMissingNameVC.swift; sourceTree = "<group>"; };
 		A29614EA2E878AC4008F177C /* SettingsAboutPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAboutPage.swift; sourceTree = "<group>"; };
+		A29614ED2E887C90008F177C /* HoundSyncNeededIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundSyncNeededIconView.swift; sourceTree = "<group>"; };
 		A2999CFA2DF007F500D71164 /* HoundIntroductionDogNameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundIntroductionDogNameView.swift; sourceTree = "<group>"; };
 		A299EA9F27E2C4E50042F8F4 /* SettingsAccountVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAccountVC.swift; sourceTree = "<group>"; };
 		A299EAA327E2C5050042F8F4 /* SettingsAppearanceVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAppearanceVC.swift; sourceTree = "<group>"; };
@@ -1633,6 +1635,7 @@
 				A25820B82E729AF30019D3C8 /* HoundSheetDetent.swift */,
 				A2C2952F2E161CC5008F1054 /* HoundStackView.swift */,
 				A28E59C02DFCF96E0069E687 /* HoundSwitch.swift */,
+				A29614ED2E887C90008F177C /* HoundSyncNeededIconView.swift */,
 				A2A284862B0C85F300ACC5C0 /* HoundTabBarController.swift */,
 				A2B57EEE2A74CE6500013A1B /* HoundTableView.swift */,
 				A28E59BA2DF3A05D0069E687 /* HoundTableViewCell.swift */,
@@ -2115,6 +2118,7 @@
 				A212C3152E6361430004557A /* HoundButtonStyle.swift in Sources */,
 				A249619327E3A75E006CFDCC /* DogsAddDogReminderTVC.swift in Sources */,
 				A233519927FC946C00CDF1BF /* FamilyMember.swift in Sources */,
+				A29614EE2E887C94008F177C /* HoundSyncNeededIconView.swift in Sources */,
 				A2E66CA125534A880068CCA6 /* DogsVC.swift in Sources */,
 				A2BAFC0C2E455979004C3983 /* LogLikesTVC.swift in Sources */,
 				A2DF1ABD28865E4A00FE9E3A /* AlertRequest.swift in Sources */,

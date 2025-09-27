@@ -127,6 +127,8 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
         return stack
     }()
 
+    private let syncStatusIndicatorImageView = HoundSyncStatusIndicatorImageView()
+
     @objc private func didToggleReminderIsEnabled(_: Any) {
         guard let reminder else { return }
 
@@ -150,7 +152,7 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
         self.delegate = delegate
         reminderIsEnabledSwitch.isOn = reminder.reminderIsEnabled
         self.reminder = reminder
-        setSyncStatusIndicatorVisible(reminder.offlineModeComponents.needsSyncedWithHoundServer)
+        syncStatusIndicatorImageView.setIndicatorVisible(reminder.offlineModeComponents.needsSyncedWithHoundServer)
 
         reminderActionLabel.text = reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName, includeMatchingEmoji: true)
 
@@ -167,7 +169,7 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
 
     private func updateIndicators() {
         guard let reminder else { return }
-        setSyncStatusIndicatorVisible(reminder.offlineModeComponents.needsSyncedWithHoundServer)
+        syncStatusIndicatorImageView.setIndicatorVisible(reminder.offlineModeComponents.needsSyncedWithHoundServer)
 
         let shouldShowBell = reminder.reminderIsEnabled && !reminder.willReceiveAlarmPushNotifications
 
@@ -200,6 +202,7 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
         super.addSubViews()
         contentView.addSubview(containerView)
 
+        containerView.addSubview(syncStatusIndicatorImageView)
         containerView.addSubview(finalStack)
     }
 
@@ -244,6 +247,12 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
             make.trailing.equalTo(contentView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
 
+        syncStatusIndicatorImageView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.contentTightIntraVert)
+            make.trailing.equalTo(containerView.snp.trailing).offset(-Constant.Constraint.Spacing.contentTightIntraHori)
+            make.size.equalTo(HoundSyncStatusIndicatorImageView.defaultSize)
+        }
+
         finalStack.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
             make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
@@ -265,5 +274,10 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
 
         remakeNoNotificationIndicatorConstraints()
 //        remakeDifferentTimeZoneIndicatorConstraints()
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        syncStatusIndicatorImageView.setIndicatorVisible(false)
     }
 }

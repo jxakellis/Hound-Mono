@@ -92,6 +92,8 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
         return collectionView
     }()
 
+    private let syncStatusIndicatorImageView = HoundSyncStatusIndicatorImageView()
+
     // MARK: - Properties
 
     static let reuseIdentifier = "DogsAddDogTriggerTVC"
@@ -101,7 +103,7 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
     // MARK: - Setup
 
     func setup(trigger: Trigger) {
-        setSyncStatusIndicatorVisible(trigger.offlineModeComponents.needsSyncedWithHoundServer)
+        syncStatusIndicatorImageView.setIndicatorVisible(trigger.offlineModeComponents.needsSyncedWithHoundServer)
         logReactionsLabel.attributedText = {
             let logs = trigger.triggerLogReactions.map { $0.readableName(includeMatchingEmoji: true) }
             let logNames = logs.joined(separator: ", ", endingSeparator: " or ")
@@ -193,6 +195,7 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
         super.addSubViews()
         contentView.addSubview(containerView)
 
+        containerView.addSubview(syncStatusIndicatorImageView)
         containerView.addSubview(labelStack)
         containerView.addSubview(infoBubbleCollectionView)
         containerView.addSubview(chevronImageView)
@@ -232,6 +235,12 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
             make.trailing.equalTo(contentView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
 
+        syncStatusIndicatorImageView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.contentTightIntraVert)
+            make.trailing.equalTo(containerView.snp.trailing).offset(-Constant.Constraint.Spacing.contentTightIntraHori)
+            make.size.equalTo(HoundSyncStatusIndicatorImageView.defaultSize)
+        }
+
         remakeInfoBubbleConstraints()
 
         chevronImageView.snp.makeConstraints { make in
@@ -242,5 +251,10 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
             make.width.equalTo(chevronImageView.snp.height).multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        syncStatusIndicatorImageView.setIndicatorVisible(false)
     }
 }

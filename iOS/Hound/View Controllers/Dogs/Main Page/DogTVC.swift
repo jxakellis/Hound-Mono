@@ -90,7 +90,9 @@ final class DogTVC: HoundTableViewCell {
         
         return label
     }()
-    
+
+    private let syncStatusIndicatorImageView = HoundSyncStatusIndicatorImageView()
+
     private lazy var infoBubbleStack: HoundStackView = {
         let stack = HoundStackView(huggingPriority: 293, compressionResistancePriority: 293)
         stack.addArrangedSubview(dogRemindersLabel)
@@ -123,7 +125,7 @@ final class DogTVC: HoundTableViewCell {
     
     func setup(dog: Dog) {
         self.dog = dog
-        setSyncStatusIndicatorVisible(dog.offlineModeComponents.needsSyncedWithHoundServer)
+        syncStatusIndicatorImageView.setIndicatorVisible(dog.offlineModeComponents.needsSyncedWithHoundServer)
 
         houndPaw.roundedCorners = dog.dogIcon != nil ? .all : HoundCornerRounding.noCorners
         
@@ -236,20 +238,27 @@ final class DogTVC: HoundTableViewCell {
         super.addSubViews()
         contentView.addSubview(containerExtraBackgroundView)
         contentView.addSubview(containerView)
+        containerView.addSubview(syncStatusIndicatorImageView)
         containerView.addSubview(houndPaw)
         containerView.addSubview(chevronImageView)
         containerView.addSubview(labelStack)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         containerView.snp.makeConstraints { make in
             // Use .high priority to avoid breaking during table view height estimation
             make.verticalEdges.equalTo(contentView.snp.verticalEdges).priority(.high)
             make.horizontalEdges.equalTo(contentView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-        
+
+        syncStatusIndicatorImageView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.contentTightIntraVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.contentTightIntraHori)
+            make.size.equalTo(HoundSyncStatusIndicatorImageView.defaultSize)
+        }
+
         containerExtraBackgroundView.snp.makeConstraints { make in
             make.edges.equalTo(containerView.snp.edges)
         }
@@ -280,5 +289,10 @@ final class DogTVC: HoundTableViewCell {
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
             make.width.equalTo(chevronImageView.snp.height).multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        syncStatusIndicatorImageView.setIndicatorVisible(false)
     }
 }

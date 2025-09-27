@@ -126,7 +126,9 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         view.backgroundColor = UIColor.systemBackground
         return view
     }()
-    
+
+    private let syncStatusIndicatorImageView = HoundSyncStatusIndicatorImageView()
+
     private let logActionIconLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 300, compressionResistancePriority: 300)
         label.textAlignment = .center
@@ -491,7 +493,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
 
     private func updateSyncStatusIndicator(for log: Log?) {
         let needsSync = log?.offlineModeComponents.needsSyncedWithHoundServer == true
-        setSyncStatusIndicatorVisible(needsSync)
+        syncStatusIndicatorImageView.setIndicatorVisible(needsSync)
     }
     
     // MARK: - Setup Elements
@@ -499,6 +501,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(containerView)
+        containerView.addSubview(syncStatusIndicatorImageView)
         containerView.addSubview(topStack)
         containerView.addSubview(infoBubbleCollectionView)
         containerView.addSubview(likeButton)
@@ -563,14 +566,25 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             make.bottom.equalTo(contentView.snp.bottom).priority(.high)
             make.horizontalEdges.equalTo(contentView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-        
+
+        syncStatusIndicatorImageView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.contentTightIntraVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.contentTightIntraHori)
+            make.size.equalTo(HoundSyncStatusIndicatorImageView.defaultSize)
+        }
+
         topStack.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.contentIntraVert)
             make.leading.trailing.equalTo(containerView).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
         
         remakeInfoBubbleConstraints()
-        
+
         remakeLikeButtonConstraints()
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        syncStatusIndicatorImageView.setIndicatorVisible(false)
     }
 }
