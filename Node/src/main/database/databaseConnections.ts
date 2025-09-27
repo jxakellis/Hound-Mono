@@ -129,6 +129,74 @@ function enqueueReusableGeneralConnectionTask<T>(task: () => Promise<T>): Promis
   return taskPromise;
 }
 
+async function invalidateReusableGeneralConnection(destroy = true): Promise<void> {
+  const currentQueue = reusableGeneralConnectionQueue;
+  try {
+    await currentQueue;
+  }
+  catch (queueError) {
+    serverLogger.warn(`Reusable general connection queue finished with error: ${queueError instanceof Error ? queueError.message : queueError}`);
+  }
+
+  if (reusableGeneralConnection === undefined || reusableGeneralConnection === null) {
+    return;
+  }
+
+  const connectionToDispose = reusableGeneralConnection;
+  reusableGeneralConnection = undefined;
+
+  try {
+    if (destroy === true) {
+      connectionToDispose.destroy();
+    }
+    else {
+      connectionToDispose.release();
+    }
+  }
+  catch (disposeError) {
+    serverLogger.error(new HoundError('Unable to dispose reusable general connection', invalidateReusableGeneralConnection, undefined, disposeError).toJSON());
+  }
+}
+
+function handleReusableGeneralConnectionError(connection: PoolConnection, error: unknown): void {
+  serverLogger.error(
+    new HoundError(
+      `Reusable general connection emitted an error for thread ${connection.threadId}`,
+      handleReusableGeneralConnectionError,
+      undefined,
+      error,
+    ).toJSON(),
+  );
+
+  if (reusableGeneralConnection === connection) {
+    invalidateReusableGeneralConnection().catch((invalidateError) => {
+      serverLogger.error(
+        new HoundError(
+          'Unable to invalidate reusable general connection after emitted error',
+          handleReusableGeneralConnectionError,
+          undefined,
+          invalidateError,
+        ).toJSON(),
+      );
+    });
+    return;
+  }
+
+  try {
+    connection.destroy();
+  }
+  catch (disposeError) {
+    serverLogger.error(
+      new HoundError(
+        'Unable to destroy reusable general connection after emitted error',
+        handleReusableGeneralConnectionError,
+        undefined,
+        disposeError,
+      ).toJSON(),
+    );
+  }
+}
+
 function isFatalConnectionError(error: unknown): boolean {
   if (error === undefined || error === null) {
     return false;
@@ -165,42 +233,15 @@ async function getReusableGeneralConnection(): Promise<PoolConnection> {
   }
 
   try {
-    reusableGeneralConnection = await reusableGeneralConnectionCreationPromise;
+    const connection = await reusableGeneralConnectionCreationPromise;
+    connection.once('error', (connectionError) => handleReusableGeneralConnectionError(connection, connectionError));
+    reusableGeneralConnection = connection;
   }
   finally {
     reusableGeneralConnectionCreationPromise = undefined;
   }
 
   return reusableGeneralConnection;
-}
-
-async function invalidateReusableGeneralConnection(destroy = true): Promise<void> {
-  const currentQueue = reusableGeneralConnectionQueue;
-  try {
-    await currentQueue;
-  }
-  catch (queueError) {
-    serverLogger.warn(`Reusable general connection queue finished with error: ${queueError instanceof Error ? queueError.message : queueError}`);
-  }
-
-  if (reusableGeneralConnection === undefined || reusableGeneralConnection === null) {
-    return;
-  }
-
-  const connectionToDispose = reusableGeneralConnection;
-  reusableGeneralConnection = undefined;
-
-  try {
-    if (destroy === true) {
-      connectionToDispose.destroy();
-    }
-    else {
-      connectionToDispose.release();
-    }
-  }
-  catch (disposeError) {
-    serverLogger.error(new HoundError('Unable to dispose reusable general connection', invalidateReusableGeneralConnection, undefined, disposeError).toJSON());
-  }
 }
 
 async function useReusableGeneralConnection<T>(callback: (connection: PoolConnection) => Promise<T>): Promise<T> {
