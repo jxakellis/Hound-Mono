@@ -35,10 +35,10 @@ final class SettingsAboutVC: HoundScrollViewController {
         stackView.spacing = Constant.Constraint.Spacing.contentIntraVert
         
         let paragraphLabels: [HoundLabel] = {
-             let sentences: [String] = [
-                "Hi! My name is Jonathan Xakellis. I have two dogs, Ginger and Penny, and I created Hound as a student project to help my family take better care of them. I started it in high school and have continued to work on it throughout college.",
-                " I love to help and add any suggestions users like you may have! (You can suggest new things in the Feedback page)",
-                "P.S. All revenue from Hound's subscriptions I put directly back into the app"
+            let sentences: [String] = [
+                "Hi! I'm Jonathan Xakellis. I created Hound in high school to help my family take better care of our dogs, Ginger and Penny, and I've kept developing it throughout college.",
+                "I love collaborating with our community, so if you have an idea, drop it in the Feedback page - I read every note.",
+                "P.S. Every dollar from Hound's subscriptions goes right back into the app."
             ]
             
             return sentences.map { text in
