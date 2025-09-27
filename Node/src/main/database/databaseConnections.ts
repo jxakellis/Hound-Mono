@@ -96,6 +96,24 @@ async function getPoolConnection(forDatabasePool: DatabasePools): Promise<PoolCo
 
 const REUSABLE_GENERAL_CONNECTION_MAX_ATTEMPTS = 2;
 
+const FATAL_CONNECTION_ERROR_CODES = new Set([
+  'PROTOCOL_CONNECTION_LOST',
+  'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR',
+  'PROTOCOL_ENQUEUE_AFTER_QUIT',
+]);
+
+const FATAL_CONNECTION_ERROR_MESSAGE_SUBSTRINGS = [
+  'PROTOCOL_CONNECTION_LOST',
+  'ECONNRESET',
+  'Cannot enqueue Query after fatal error',
+  'read ECONNRESET',
+  'Cannot enqueue Query after invoking quit',
+  'MySQL server has gone away',
+  'Connection lost: The server closed the connection',
+  'This socket has been ended by the other party',
+  'write EPIPE',
+];
+
 let reusableGeneralConnection: PoolConnection | undefined;
 let reusableGeneralConnectionCreationPromise: Promise<PoolConnection> | undefined;
 let reusableGeneralConnectionQueue: Promise<void> = Promise.resolve();
@@ -120,16 +138,19 @@ function isFatalConnectionError(error: unknown): boolean {
     return true;
   }
 
+  if (maybeError.code !== undefined && maybeError.code !== null) {
+    if (FATAL_CONNECTION_ERROR_CODES.has(maybeError.code)) {
+      return true;
+    }
+  }
+
   const message = maybeError.message ?? (error instanceof Error ? error.message : undefined);
 
   if (message === undefined || message === null) {
     return false;
   }
 
-  return message.includes('PROTOCOL_CONNECTION_LOST')
-    || message.includes('ECONNRESET')
-    || message.includes('Cannot enqueue Query after fatal error')
-    || message.includes('read ECONNRESET');
+  return FATAL_CONNECTION_ERROR_MESSAGE_SUBSTRINGS.some((fatalSubstring) => message.includes(fatalSubstring));
 }
 
 async function getReusableGeneralConnection(): Promise<PoolConnection> {
