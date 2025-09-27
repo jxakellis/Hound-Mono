@@ -277,11 +277,15 @@ async function useReusableGeneralConnection<T>(callback: (connection: PoolConnec
       return await callback(connection);
     }
     catch (error) {
-      if (isFatalConnectionError(error) === false || attempt + 1 >= REUSABLE_GENERAL_CONNECTION_MAX_ATTEMPTS) {
-        throw error;
-      }
+      const fatalConnectionError = isFatalConnectionError(error);
 
-      if (connection !== undefined && reusableGeneralConnection !== undefined && reusableGeneralConnection === connection) {
+      if (
+        fatalConnectionError === true
+        && connection !== undefined
+        && connection !== null
+        && reusableGeneralConnection !== undefined
+        && reusableGeneralConnection === connection
+      ) {
         try {
           connection.destroy();
         }
@@ -293,7 +297,11 @@ async function useReusableGeneralConnection<T>(callback: (connection: PoolConnec
         }
       }
 
-      return execute(attempt + 1);
+      if (fatalConnectionError === true && attempt + 1 < REUSABLE_GENERAL_CONNECTION_MAX_ATTEMPTS) {
+        return execute(attempt + 1);
+      }
+
+      throw error;
     }
     finally {
       if (connection !== undefined && connection !== null) {
@@ -306,9 +314,9 @@ async function useReusableGeneralConnection<T>(callback: (connection: PoolConnec
 }
 
 /**
- * For a given DatabasePools, attempts to acquire a pool connection from the pool and attempts to run an arbitrary query on the pool.
- * If this fails, the pool is ended and a new one is made.
- */
+* For a given DatabasePools, attempts to acquire a pool connection from the pool and attempts to run an arbitrary query on the pool.
+* If this fails, the pool is ended and a new one is made.
+*/
 async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void> {
   try {
     serverLogger.info(`verifyDatabasePool for ${forDatabasePool}`);
@@ -354,7 +362,7 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
           serverLogger.info(`\tSuccessfully re-created databasePoolForRequests: ${databasePoolForRequests}`);
           break;
         default:
-          // Nowhere to assign the new database pool, so end it
+        // Nowhere to assign the new database pool, so end it
           break;
       }
     }
@@ -371,7 +379,7 @@ async function verifyDatabasePool(forDatabasePool: DatabasePools): Promise<void>
 /**
 For all of the DatabasePools, runs verifyDatabasePool. This attempt to acquire a connection from the pool and do an arbitrary query.
 If this fails, that pool is ended and a new one is constructed
- */
+*/
 async function verifyDatabasePools(): Promise<void> {
   await verifyDatabasePool(DatabasePools.general);
   await verifyDatabasePool(DatabasePools.request);
