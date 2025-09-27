@@ -2,7 +2,7 @@ import mysql2, { type PoolConnection, type QueryError } from 'mysql2';
 
 import { HoundError } from '../config/errors.js';
 import { serverLogger } from '../logging/loggers.js';
-import { databaseQuery } from './databaseQuery.js';
+import { databaseQuery, type SQLQueryLogEntry } from './databaseQuery.js';
 import { ENV } from '../config/env.js';
 
 // CREATE CONFIGURATION FOR DATABASE CONNECTIONS
@@ -129,6 +129,16 @@ function enqueueReusableGeneralConnectionTask<T>(task: () => Promise<T>): Promis
   return taskPromise;
 }
 
+function resetReusableGeneralConnectionQueryLog(connection: PoolConnection): void {
+  const connectionWithLog: PoolConnection & { houndQueryLog?: SQLQueryLogEntry[] } = connection;
+
+  if (connectionWithLog.houndQueryLog === undefined || connectionWithLog.houndQueryLog === null) {
+    return;
+  }
+
+  connectionWithLog.houndQueryLog = [];
+}
+
 async function invalidateReusableGeneralConnection(destroy = true): Promise<void> {
   const currentQueue = reusableGeneralConnectionQueue;
   try {
@@ -246,7 +256,7 @@ async function getReusableGeneralConnection(): Promise<PoolConnection> {
 
 async function useReusableGeneralConnection<T>(callback: (connection: PoolConnection) => Promise<T>): Promise<T> {
   const execute = async (attempt: number): Promise<T> => {
-    let connection: PoolConnection;
+    let connection: PoolConnection | undefined;
 
     try {
       connection = await getReusableGeneralConnection();
@@ -260,6 +270,10 @@ async function useReusableGeneralConnection<T>(callback: (connection: PoolConnec
     }
 
     try {
+      if (connection === undefined || connection === null) {
+        throw new HoundError('Reusable general connection missing after acquisition', useReusableGeneralConnection);
+      }
+
       return await callback(connection);
     }
     catch (error) {
@@ -267,7 +281,7 @@ async function useReusableGeneralConnection<T>(callback: (connection: PoolConnec
         throw error;
       }
 
-      if (reusableGeneralConnection !== undefined && reusableGeneralConnection === connection) {
+      if (connection !== undefined && reusableGeneralConnection !== undefined && reusableGeneralConnection === connection) {
         try {
           connection.destroy();
         }
@@ -280,6 +294,11 @@ async function useReusableGeneralConnection<T>(callback: (connection: PoolConnec
       }
 
       return execute(attempt + 1);
+    }
+    finally {
+      if (connection !== undefined && connection !== null) {
+        resetReusableGeneralConnectionQueryLog(connection);
+      }
     }
   };
 

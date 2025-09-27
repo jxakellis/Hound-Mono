@@ -20,8 +20,8 @@ INTERNAL FEATURES
 
 # TEST
 
-- better server connection pooling
-- user name validation during server sync flow
+- GENERAL REQUEST CONNECTION POOL FOR SERVER
+- SERVER SYNC MISSING NAME VALIDATION
 - ABOUT PAGE
 
 # WIP
