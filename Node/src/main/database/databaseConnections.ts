@@ -410,10 +410,14 @@ function ensureGeneralConnectionCapacity(): void {
 // eslint-disable-next-line no-use-before-define -- Helper references are declared later in the file.
 function handleManagedGeneralConnectionError(managed: ManagedGeneralConnection, error: unknown): void {
   const managedConnection = managed;
+  const warningMessage = [
+    `Reusable general connection emitted an error for thread ${managedConnection.connection.threadId}; disposing and replacing the connection.`,
+    'The underlying operation will be retried when possible.',
+  ].join(' ');
 
-  serverLogger.error(
+  serverLogger.warn(
     new HoundError(
-      `Reusable general connection emitted an error for thread ${managedConnection.connection.threadId}`,
+      warningMessage,
       handleManagedGeneralConnectionError,
       undefined,
       error,
@@ -684,12 +688,22 @@ async function useGeneralConnection<T>(callback: (connection: PoolConnection) =>
 
       if (fatalConnectionError === true) {
         releaseRequired = false;
+        const { threadId } = managedConnection.connection;
         await disposeManagedGeneralConnection(managedConnection, true);
         ensureGeneralConnectionCapacity();
 
         if (attempt + 1 < REUSABLE_GENERAL_CONNECTION_MAX_ATTEMPTS) {
           return execute(attempt + 1);
         }
+
+        serverLogger.error(
+          new HoundError(
+            `Reusable general connection ${threadId} failed to recover from a fatal error`,
+            useGeneralConnection,
+            undefined,
+            error,
+          ).toJSON(),
+        );
       }
 
       throw error;

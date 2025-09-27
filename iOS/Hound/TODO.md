@@ -7,10 +7,7 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 ---------------
 
 # 🚀 Now
-
-
-
-# DONE
+## DONE
 RELEASE FEATURES
 - edit page header restyle
 - about page
@@ -24,27 +21,27 @@ BUG FIXES
 - reminder alarm not appearing bug
 - duplicate main tab bar
 
-# TEST
+## TEST
 
 - general pool connections
 
-# WIP
+## WIP
 
-
-
-# QUEUE
-    
-- CALENDAR VIEW
-    - Visualize logs on a calendar grid in addition to the daily scroll
-    
 - LOCK SCREEN WIDGET (PupToDate)
     - similar to how i have weather and battery for my devices on LOCK screen, one with the two nearest reminders would be helpful
     - e.g. 💦 Ginger - 3h 3m
+
+## QUEUE
+    
+- CALENDAR VIEW
+    - Visualize logs on a calendar grid in addition to the daily scroll
     
 - VIEW PAGES
     - instead of always having to edit something to view it, we need just standard view pages (with then an option inside to change to edit mode)
     
 - WEBSOCKETS
+
+- CLOUD ICON IF ITEM NEEDS SYNC'D WITH SERVER
     
 
     
@@ -111,7 +108,6 @@ BUG FIXES
 - WIDGETS
     - show recent logs
     - show upcoming reminders
-- CLOUD ICON IF ITEM NEEDS SYNC'D WITH SERVER
 ## LOW
 - TVC SELECTION ANIMATIONS
     - add back animations for when TVCs are selected. reminder, log, etc...
