@@ -20,10 +20,19 @@ final class LogsTimelineWeekRowView: HoundView {
     private enum LocalConstant {
         enum Layout {
             static let dayButtonSpacing = Constant.Constraint.Spacing.contentTightIntraHori
+            static let daysPerWeek = 7
         }
 
         enum Style {
             static let outsideMonthAlpha: CGFloat = 0.45
+            static let unselectedBackgroundAlpha: CGFloat = 0.18
+
+            static var selectedBackgroundColor: UIColor { UIColor.systemBackground }
+            static var selectedTitleColor: UIColor { UIColor.systemBlue }
+            static var unselectedTitleColor: UIColor { UIColor.systemBackground }
+            static var unselectedBackgroundColor: UIColor {
+                UIColor.systemBackground.withAlphaComponent(Self.unselectedBackgroundAlpha)
+            }
         }
     }
 
@@ -87,7 +96,7 @@ final class LogsTimelineWeekRowView: HoundView {
     // MARK: - Configure
 
     func configure(mode: LogsDisplayMode, days: [DayConfiguration], selectedDate: Date) {
-        guard days.count == 7 else { return }
+        guard days.count == LocalConstant.Layout.daysPerWeek else { return }
 
         self.mode = mode
         self.selectedDate = Calendar.user.startOfDay(for: selectedDate)
@@ -132,22 +141,18 @@ final class LogsTimelineWeekRowView: HoundView {
 
     private func makeDayButton(for configuration: DayConfiguration) -> HoundButton {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
-        button.shouldInsetText = true
+        button.shouldInsetText = false
         button.titleLabel?.font = Constant.Visual.Font.emphasizedTertiaryRegularLabel
-        button.titleLabel?.numberOfLines = mode == .week ? 2 : 1
+        button.titleLabel?.numberOfLines = 1
         button.titleLabel?.textAlignment = .center
         button.titleLabel?.lineBreakMode = .byWordWrapping
 
-        if mode == .week {
-            let weekday = weekdayFormatter.string(from: configuration.date)
-            let day = dayFormatter.string(from: configuration.date)
-            button.setTitle("\(weekday)\n\(day)", for: .normal)
-        }
-        else {
-            button.setTitle(dayFormatter.string(from: configuration.date), for: .normal)
-        }
+        let day = dayFormatter.string(from: configuration.date)
+        button.setTitle(day, for: .normal)
+        let weekday = weekdayFormatter.string(from: configuration.date)
+        button.accessibilityLabel = "\(weekday) \(day)"
 
-        button.applyStyle(.borderThinGray)
+        button.applyStyle(.noBorderRounded)
 
         let action = UIAction { [weak self] _ in
             self?.handleSelection(for: configuration.date)
@@ -185,17 +190,20 @@ final class LogsTimelineWeekRowView: HoundView {
 
     private func applyStyle(for button: HoundButton, dayConfiguration: DayConfiguration, isSelected: Bool) {
         if isSelected {
-            button.backgroundColor = UIColor.systemBlue
-            button.setTitleColor(UIColor.systemBackground, for: .normal)
-            button.applyStyle(.noBorderRounded)
+            button.backgroundColor = LocalConstant.Style.selectedBackgroundColor
+            button.setTitleColor(LocalConstant.Style.selectedTitleColor, for: .normal)
             button.alpha = 1.0
         }
         else {
-            button.backgroundColor = UIColor.systemBackground
-            let titleColor: UIColor = dayConfiguration.isWithinDisplayedMonth || mode == .week ? .label : .secondaryLabel
+            let isWithinMonth = dayConfiguration.isWithinDisplayedMonth || mode == .week
+            button.backgroundColor = isWithinMonth
+                ? LocalConstant.Style.unselectedBackgroundColor
+                : .clear
+            let titleColor: UIColor = isWithinMonth
+                ? LocalConstant.Style.unselectedTitleColor
+                : LocalConstant.Style.unselectedTitleColor.withAlphaComponent(LocalConstant.Style.outsideMonthAlpha)
             button.setTitleColor(titleColor, for: .normal)
-            button.applyStyle(.borderThinGray)
-            button.alpha = dayConfiguration.isWithinDisplayedMonth || mode == .week ? 1.0 : LocalConstant.Style.outsideMonthAlpha
+            button.alpha = isWithinMonth ? 1.0 : LocalConstant.Style.outsideMonthAlpha
         }
     }
 }
