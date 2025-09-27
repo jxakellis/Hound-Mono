@@ -19,7 +19,7 @@ final class HoundInfoBubbleCVC: UICollectionViewCell {
         label.textAlignment = .center
         label.adjustsFontSizeToFitWidth = false
 
-        label.shouldRoundCorners = .all
+        label.roundedCorners = .all
         label.staticCornerRadius = nil
 
         label.shouldInsetText = true

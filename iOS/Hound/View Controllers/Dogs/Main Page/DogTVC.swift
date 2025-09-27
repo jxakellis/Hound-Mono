@@ -29,7 +29,7 @@ final class DogTVC: HoundTableViewCell {
     private let houndPaw: HoundPawImageView = {
         let imageView = HoundPawImageView(huggingPriority: 290, compressionResistancePriority: 290)
         
-        imageView.shouldRoundCorners = .all
+        imageView.roundedCorners = .all
         imageView.staticCornerRadius = nil
         
         return imageView
@@ -59,7 +59,7 @@ final class DogTVC: HoundTableViewCell {
         label.textColor = UIColor.label
         
         label.shouldInsetText = true
-        label.shouldRoundCorners = .all
+        label.roundedCorners = .all
         label.staticCornerRadius = nil
         
         return label
@@ -72,7 +72,7 @@ final class DogTVC: HoundTableViewCell {
         label.textColor = UIColor.label
         
         label.shouldInsetText = true
-        label.shouldRoundCorners = .all
+        label.roundedCorners = .all
         label.staticCornerRadius = nil
         
         return label
@@ -85,7 +85,7 @@ final class DogTVC: HoundTableViewCell {
         label.textColor = UIColor.label
         
         label.shouldInsetText = true
-        label.shouldRoundCorners = .all
+        label.roundedCorners = .all
         label.staticCornerRadius = nil
         
         return label
@@ -124,7 +124,7 @@ final class DogTVC: HoundTableViewCell {
     func setup(dog: Dog) {
         self.dog = dog
         
-        houndPaw.shouldRoundCorners = dog.dogIcon != nil ? .all : .none
+        houndPaw.roundedCorners = dog.dogIcon != nil ? .all : HoundCornerRounding.noCorners
         
         if let icon = dog.dogIcon {
             houndPaw.image = icon

@@ -462,7 +462,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         cell.setup(delegate: self, dogName: dog.dogName, dogUUID: dogUUID, log: log, sort: logsSort, filter: logsFilter)
         
         // Reset rounding before applying new corners
-        cell.containerView.shouldRoundCorners = .none
+        cell.containerView.roundedCorners = HoundCornerRounding.noCorners
         
         // Top cell: round top corners
         if indexPath.row == 0 {

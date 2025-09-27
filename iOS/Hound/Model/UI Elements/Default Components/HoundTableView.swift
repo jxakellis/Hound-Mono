@@ -26,7 +26,7 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
     var minimumEmptyStateHeight: CGFloat = 60.0
 
     var staticCornerRadius: CGFloat? = Constant.Visual.Layer.defaultCornerRadius
-    var shouldRoundCorners: HoundCornerRounding = .none {
+    var roundedCorners: HoundCornerRounding? {
         didSet {
             updateCornerRounding()
         }

@@ -16,8 +16,7 @@ class HoundImageView: UIImageView, HoundUIProtocol, HoundDynamicCorners {
     // MARK: - Properties
 
     var staticCornerRadius: CGFloat? = Constant.Visual.Layer.defaultCornerRadius
-    /// Set to `.none` to disable rounding or choose a specific corner grouping to round.
-    var shouldRoundCorners: HoundCornerRounding = .none {
+    var roundedCorners: HoundCornerRounding? {
         didSet {
             updateCornerRounding()
         }

@@ -162,7 +162,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         let cell = tableView.dequeueReusableCell(withIdentifier: DogsAddDogContactTVC.reuseIdentifier, for: indexPath)
         if let casted = cell as? DogsAddDogContactTVC {
             casted.setup(contact: contacts[indexPath.section])
-            casted.containerView.shouldRoundCorners = .all
+            casted.containerView.roundedCorners = .all
         }
         return cell
     }

@@ -9,7 +9,7 @@
 import UIKit
 
 enum HoundCornerRounding: Equatable {
-    case none
+    case noCorners
     case top
     case bottom
     case left
@@ -19,7 +19,7 @@ enum HoundCornerRounding: Equatable {
 
     fileprivate var resolvedMask: CACornerMask {
         switch self {
-        case .none:
+        case .noCorners:
             return []
         case .top:
             return .topSide
@@ -39,7 +39,7 @@ enum HoundCornerRounding: Equatable {
     fileprivate init(mask: CACornerMask) {
         switch mask {
         case []:
-            self = .none
+            self = .noCorners
         case CACornerMask.topSide:
             self = .top
         case CACornerMask.bottomSide:
@@ -59,9 +59,9 @@ enum HoundCornerRounding: Equatable {
         switch (self, additional) {
         case (.all, _), (_, .all):
             return .all
-        case (.none, _):
+        case (.noCorners, _):
             return additional
-        case (_, .none):
+        case (_, .noCorners):
             return self
         default:
             let combinedMask = resolvedMask.union(additional.resolvedMask)
@@ -79,13 +79,15 @@ private extension CACornerMask {
 }
 
 protocol HoundDynamicCorners: AnyObject {
-    var shouldRoundCorners: HoundCornerRounding { get set }
+    var roundedCorners: HoundCornerRounding? { get set }
     var staticCornerRadius: CGFloat? { get }
 }
 
 extension HoundDynamicCorners where Self: UIView {
     func updateCornerRounding() {
-        let mask = shouldRoundCorners.resolvedMask
+        guard let roundedCorners else { return }
+        
+        let mask = roundedCorners.resolvedMask
         layer.maskedCorners = mask
 
         guard mask.isEmpty == false else {
@@ -104,6 +106,6 @@ extension HoundDynamicCorners where Self: UIView {
     }
 
     func addRoundedCorners(_ rounding: HoundCornerRounding) {
-        shouldRoundCorners = shouldRoundCorners.adding(rounding)
+        roundedCorners = (roundedCorners ?? HoundCornerRounding.noCorners).adding(rounding)
     }
 }

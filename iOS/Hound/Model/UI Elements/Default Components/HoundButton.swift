@@ -16,8 +16,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
     // MARK: - Properties
 
     var staticCornerRadius: CGFloat?
-    /// Set to `.none` to disable rounding or choose a specific corner grouping to round.
-    var shouldRoundCorners: HoundCornerRounding = .none {
+    var roundedCorners: HoundCornerRounding? {
         didSet {
             updateCornerRounding()
         }

@@ -159,16 +159,16 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         settingsPagesTableViewCell.setup(page: settingsPage)
         
         if sectionPages.count == 1 {
-            settingsPagesTableViewCell.containerView.shouldRoundCorners = .all
+            settingsPagesTableViewCell.containerView.roundedCorners = .all
         }
         else if indexPath.row == 0 {
-            settingsPagesTableViewCell.containerView.shouldRoundCorners = .top
+            settingsPagesTableViewCell.containerView.roundedCorners = .top
         }
         else if indexPath.row == sectionPages.count - 1 {
-            settingsPagesTableViewCell.containerView.shouldRoundCorners = .bottom
+            settingsPagesTableViewCell.containerView.roundedCorners = .bottom
         }
         else {
-            settingsPagesTableViewCell.containerView.shouldRoundCorners = .none
+            settingsPagesTableViewCell.containerView.roundedCorners = HoundCornerRounding.noCorners
         }
         
         return settingsPagesTableViewCell

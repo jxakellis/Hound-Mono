@@ -338,7 +338,7 @@ final class DogsTableVC: HoundTableViewController {
                                     duration: Constant.Visual.Animation.showOrHideSingleElement,
                                     options: [.transitionCrossDissolve, .curveEaseInOut]
                                 ) {
-                                    aboveReminderCell.containerView.shouldRoundCorners = .bottom
+                                    aboveReminderCell.containerView.roundedCorners = .bottom
                                 }
                             }
                         }
@@ -511,7 +511,7 @@ final class DogsTableVC: HoundTableViewController {
                                 duration: Constant.Visual.Animation.showOrHideSingleElement,
                                 options: [.transitionCrossDissolve, .curveEaseInOut]
                             ) {
-                                aboveReminderCell.containerView.shouldRoundCorners = .bottom
+                                aboveReminderCell.containerView.roundedCorners = .bottom
                             }
                         }
                     }
@@ -667,10 +667,10 @@ final class DogsTableVC: HoundTableViewController {
             
             // This cell is a bottom cell
             if indexPath.row == dogManager.dogs[indexPath.section].reminderManager.dogReminders.count {
-                castedCell.containerView.shouldRoundCorners = .bottom
+                castedCell.containerView.roundedCorners = .bottom
             }
             else {
-                castedCell.containerView.shouldRoundCorners = .none
+                castedCell.containerView.roundedCorners = HoundCornerRounding.noCorners
             }
         }
         
@@ -745,7 +745,7 @@ final class DogsTableVC: HoundTableViewController {
                                     duration: Constant.Visual.Animation.showOrHideSingleElement,
                                     options: [.transitionCrossDissolve, .curveEaseInOut]
                                 ) {
-                                    aboveReminderCell.containerView.shouldRoundCorners = .bottom
+                                    aboveReminderCell.containerView.roundedCorners = .bottom
                                 }
                             }
                         }
@@ -824,8 +824,8 @@ final class DogsTableVC: HoundTableViewController {
 
     private func configureDogCell(_ cell: DogTVC, with dog: Dog) {
         cell.setup(dog: dog)
-        cell.containerView.shouldRoundCorners = .all
-        cell.containerExtraBackgroundView.shouldRoundCorners = .top
+        cell.containerView.roundedCorners = .all
+        cell.containerExtraBackgroundView.roundedCorners = .top
 
         if dog.reminderManager.dogReminders.isEmpty {
             // if there is a reminder cell below this cell, we want to the white background of the reminder cell to "continuously" flow from the reminder cell to under this cell. the only way we can make that happen, is having a white background layer below out blue table view cell (which appears if there is a cell below this)

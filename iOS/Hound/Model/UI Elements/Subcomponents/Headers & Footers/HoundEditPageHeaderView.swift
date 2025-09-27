@@ -59,7 +59,7 @@ final class HoundEditPageHeaderView: HoundView {
         view.borderWidth = LocalConstant.Layout.titleBorderWidth
         view.borderColor = LocalConstant.Color.titleBorder
         view.staticCornerRadius = Constant.Visual.Layer.defaultCornerRadius
-        view.shouldRoundCorners = .all
+        view.roundedCorners = .all
         return view
     }()
     
@@ -72,7 +72,7 @@ final class HoundEditPageHeaderView: HoundView {
     private let accentUnderlineView: HoundView = {
         let view = HoundView(huggingPriority: 480, compressionResistancePriority: 480)
         view.backgroundColor = .clear
-        view.shouldRoundCorners = .all
+        view.roundedCorners = .all
         view.staticCornerRadius = nil
         view.isUserInteractionEnabled = false
         return view

@@ -23,9 +23,9 @@ private var originalCornerRadiusKey: UInt8 = 4
 private var originalCornerCurveKey: UInt8 = 5
 
 private final class HoundCornerRoundingBox {
-    let rounding: HoundCornerRounding
+    let rounding: HoundCornerRounding?
 
-    init(rounding: HoundCornerRounding) {
+    init(rounding: HoundCornerRounding?) {
         self.rounding = rounding
     }
 }
@@ -91,7 +91,7 @@ extension UIView {
                 objc_setAssociatedObject(self, &originalBorderColorKey, styleable.borderColor, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             }
             if objc_getAssociatedObject(self, &originalShouldRoundCornersKey) == nil {
-                let box = HoundCornerRoundingBox(rounding: styleable.shouldRoundCorners)
+                let box = HoundCornerRoundingBox(rounding: styleable.roundedCorners)
                 objc_setAssociatedObject(self, &originalShouldRoundCornersKey, box, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             }
         }
@@ -144,7 +144,7 @@ extension UIView {
             }
 
             if let storedCorners = objc_getAssociatedObject(self, &originalShouldRoundCornersKey) as? HoundCornerRoundingBox {
-                styleable.shouldRoundCorners = storedCorners.rounding
+                styleable.roundedCorners = storedCorners.rounding
             }
         }
         else {

@@ -29,7 +29,7 @@ final class HoundPageSheetHeaderView: HoundView {
         button.setImage(UIImage(systemName: "xmark.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .label, backgroundCircleTintColor: .systemBackground))
 
-        button.shouldRoundCorners = .all
+        button.roundedCorners = .all
         button.shouldDismissParentViewController = true
         return button
     }()

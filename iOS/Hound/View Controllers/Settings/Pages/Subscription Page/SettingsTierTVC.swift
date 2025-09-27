@@ -18,7 +18,7 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
 
     private let containerView: HoundView = {
         let view = HoundView()
-        view.shouldRoundCorners = .all
+        view.roundedCorners = .all
         view.staticCornerRadius = Constant.Visual.Layer.defaultCornerRadius
         view.backgroundColor = UIColor.systemBackground
         return view
@@ -39,7 +39,7 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
         label.backgroundColor = UIColor.systemGreen
         label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
         label.textColor = UIColor.systemBackground
-        label.shouldRoundCorners = .all
+        label.roundedCorners = .all
         label.staticCornerRadius = nil
         return label
     }()

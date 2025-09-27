@@ -11,50 +11,50 @@ import UIKit
 struct HoundBorderStyle {
     let borderColor: UIColor
     let borderWidth: Double
-    let shouldRoundCorners: HoundCornerRounding
+    let roundedCorners: HoundCornerRounding
     
     static let noBorderRounded = HoundBorderStyle(
         borderColor: UIColor.clear,
         borderWidth: 0,
-        shouldRoundCorners: .all
+        roundedCorners: .all
     )
 
     static let borderLabel = HoundBorderStyle(
         borderColor: UIColor.label,
         borderWidth: 2,
-        shouldRoundCorners: .all
+        roundedCorners: .all
     )
 
     static let borderThinGray = HoundBorderStyle(
         borderColor: UIColor.systemGray2,
         borderWidth: 0.5,
-        shouldRoundCorners: .all
+        roundedCorners: .all
     )
 
     static let borderGreenSelection = HoundBorderStyle(
         borderColor: UIColor.systemGreen,
         borderWidth: 4,
-        shouldRoundCorners: .all
+        roundedCorners: .all
     )
 
     static let borderRed = HoundBorderStyle(
         borderColor: UIColor.systemRed,
         borderWidth: 2,
-        shouldRoundCorners: .all
+        roundedCorners: .all
     )
 }
 
 protocol HoundBorderStylable: AnyObject {
     var borderColor: UIColor? { get set }
     var borderWidth: Double { get set }
-    var shouldRoundCorners: HoundCornerRounding { get set }
+    var roundedCorners: HoundCornerRounding? { get set }
 }
 
 extension HoundBorderStylable where Self: UIView {
     func applyStyle(_ style: HoundBorderStyle) {
         borderColor = style.borderColor
         borderWidth = style.borderWidth
-        shouldRoundCorners = style.shouldRoundCorners
+        roundedCorners = style.roundedCorners
     }
 }
 

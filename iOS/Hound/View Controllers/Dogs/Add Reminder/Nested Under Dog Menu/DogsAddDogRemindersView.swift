@@ -161,7 +161,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
 
         if let castedCell = cell as? DogsAddDogReminderTVC {
             castedCell.setup(delegate: self, reminder: reminderManager.dogReminders[indexPath.section])
-            castedCell.containerView.shouldRoundCorners = .all
+            castedCell.containerView.roundedCorners = .all
         }
 
         return cell
