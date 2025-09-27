@@ -462,15 +462,15 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         cell.setup(delegate: self, dogName: dog.dogName, dogUUID: dogUUID, log: log, sort: logsSort, filter: logsFilter)
         
         // Reset rounding before applying new corners
-        cell.containerView.roundCorners(setCorners: .none)
+        cell.containerView.shouldRoundCorners = .none
         
         // Top cell: round top corners
         if indexPath.row == 0 {
-            cell.containerView.roundCorners(addCorners: .top)
+            cell.containerView.addRoundedCorners(.top)
         }
         // Bottom cell: round bottom corners
         if indexPath.row == allLogsGroupedByDate[indexPath.section].count - 1 {
-            cell.containerView.roundCorners(addCorners: .bottom)
+            cell.containerView.addRoundedCorners(.bottom)
         }
         
         return cell
@@ -578,7 +578,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                         duration: Constant.Visual.Animation.showOrHideSingleElement,
                         options: [.transitionCrossDissolve, .beginFromCurrentState]
                     ) {
-                        containerView.roundCorners(addCorners: .top)
+                        containerView.addRoundedCorners(.top)
                     }
                 }
             }
@@ -591,7 +591,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                         duration: Constant.Visual.Animation.showOrHideSingleElement,
                         options: [.transitionCrossDissolve, .beginFromCurrentState]
                     ) {
-                        containerView.roundCorners(addCorners: .bottom)
+                        containerView.addRoundedCorners(.bottom)
                     }
                 }
             }

@@ -56,51 +56,6 @@ extension UIView {
         return nil
     }
 
-    enum SetRoundedCorners {
-        case none
-        case top
-        case bottom
-        case all
-    }
-
-    func roundCorners(setCorners: SetRoundedCorners) {
-        switch setCorners {
-        case .none:
-            layer.maskedCorners = []
-        case .top:
-            layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
-        case .bottom:
-            layer.maskedCorners = [.layerMinXMaxYCorner, .layerMaxXMaxYCorner]
-        case .all:
-            layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner]
-        }
-
-        layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
-        layer.cornerCurve = .continuous
-        layer.masksToBounds = true
-    }
-
-    enum AddRoundedCorners {
-        case top
-        case bottom
-        case all
-    }
-
-    func roundCorners(addCorners: AddRoundedCorners) {
-        switch addCorners {
-        case .top:
-            layer.maskedCorners.insert([.layerMinXMinYCorner, .layerMaxXMinYCorner])
-        case .bottom:
-            layer.maskedCorners.insert([.layerMinXMaxYCorner, .layerMaxXMaxYCorner])
-        case .all:
-            layer.maskedCorners.insert([.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner])
-        }
-
-        layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
-        layer.cornerCurve = .continuous
-        layer.masksToBounds = true
-    }
-
     var closestParentViewController: UIViewController? {
         var parentResponder: UIResponder? = self
         while parentResponder != nil {

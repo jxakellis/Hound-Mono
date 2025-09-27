@@ -29,7 +29,7 @@ final class DatePickerSheetVC: HoundViewController {
         let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
         button.setImage(UIImage(systemName: "xmark.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .label, backgroundCircleTintColor: .systemBackground))
-        button.shouldRoundCorners = true
+        button.shouldRoundCorners = .all
         return button
     }()
 

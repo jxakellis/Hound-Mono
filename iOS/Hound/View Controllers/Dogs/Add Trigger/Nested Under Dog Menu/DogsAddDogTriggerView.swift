@@ -154,7 +154,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
 
         if let castedCell = cell as? DogsAddDogTriggerTVC {
             castedCell.setup(trigger: triggerManager.dogTriggers[indexPath.section])
-            castedCell.containerView.roundCorners(setCorners: .all)
+            castedCell.containerView.shouldRoundCorners = .all
         }
 
         return cell

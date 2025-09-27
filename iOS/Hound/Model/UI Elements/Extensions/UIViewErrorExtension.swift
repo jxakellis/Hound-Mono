@@ -22,6 +22,14 @@ private var originalShouldRoundCornersKey: UInt8 = 3
 private var originalCornerRadiusKey: UInt8 = 4
 private var originalCornerCurveKey: UInt8 = 5
 
+private final class HoundCornerRoundingBox {
+    let rounding: HoundCornerRounding
+
+    init(rounding: HoundCornerRounding) {
+        self.rounding = rounding
+    }
+}
+
 extension UIView {
     /// Optional message describing an input error. Setting a non-nil value
     /// outlines the view in red and displays the message below it. Setting to
@@ -83,7 +91,8 @@ extension UIView {
                 objc_setAssociatedObject(self, &originalBorderColorKey, styleable.borderColor, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             }
             if objc_getAssociatedObject(self, &originalShouldRoundCornersKey) == nil {
-                objc_setAssociatedObject(self, &originalShouldRoundCornersKey, styleable.shouldRoundCorners, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+                let box = HoundCornerRoundingBox(rounding: styleable.shouldRoundCorners)
+                objc_setAssociatedObject(self, &originalShouldRoundCornersKey, box, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             }
         }
         else {
@@ -134,8 +143,8 @@ extension UIView {
                 styleable.borderColor = storedColor
             }
 
-            if let shouldRound = objc_getAssociatedObject(self, &originalShouldRoundCornersKey) as? NSNumber {
-                styleable.shouldRoundCorners = shouldRound.boolValue
+            if let storedCorners = objc_getAssociatedObject(self, &originalShouldRoundCornersKey) as? HoundCornerRoundingBox {
+                styleable.shouldRoundCorners = storedCorners.rounding
             }
         }
         else {

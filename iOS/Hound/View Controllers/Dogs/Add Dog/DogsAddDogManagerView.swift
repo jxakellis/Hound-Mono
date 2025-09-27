@@ -358,7 +358,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
                 systemImageName: section.systemImageName,
                 title: section.title(reminderCount: reminderCount, automationCount: automationCount, contactCount: contactCount)
             )
-            casted.containerView.roundCorners(setCorners: .all)
+            casted.containerView.shouldRoundCorners = .all
         }
         return cell
     }

@@ -16,7 +16,7 @@ class HoundStackView: UIStackView, HoundUIProtocol, HoundDynamicCorners {
     // MARK: - Properties
 
     var staticCornerRadius: CGFloat? = Constant.Visual.Layer.defaultCornerRadius
-    var shouldRoundCorners: Bool = false {
+    var shouldRoundCorners: HoundCornerRounding = .none {
         didSet {
             updateCornerRounding()
         }

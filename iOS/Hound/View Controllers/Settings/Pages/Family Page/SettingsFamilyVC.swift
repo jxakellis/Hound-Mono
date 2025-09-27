@@ -234,12 +234,12 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
         if let cell = cell as? SettingsFamilyHeadTVC {
             cell.setup(displayFullName: familyMember.displayFullName ?? Constant.Visual.Text.unknownName)
-            cell.containerView.roundCorners(setCorners: .all)
+            cell.containerView.shouldRoundCorners = .all
         }
 
         if let cell = cell as? SettingsFamilyMemberTVC {
             cell.setup(displayFullName: familyMember.displayFullName ?? Constant.Visual.Text.unknownName)
-            cell.containerView.roundCorners(setCorners: .none)
+            cell.containerView.shouldRoundCorners = .none
         }
 
         return cell
