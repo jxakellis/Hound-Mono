@@ -23,6 +23,7 @@ enum SettingsPages: String, CaseIterable {
     case appearance = "Appearance"
     case notifications = "Notifications"
 
+    case about = "About"
     case website = "Website"
     case feedback = "Feedback"
     case support = "Support"
@@ -38,7 +39,7 @@ enum SettingsPages: String, CaseIterable {
         switch self {
         case .account, .family, .subscription, .appearance, .notifications:
             return .preferences
-        case .website, .feedback, .support, .exportLogs, .releaseNotes, .eula, .privacyPolicy, .termsAndConditions:
+        case .about, .website, .feedback, .support, .exportLogs, .releaseNotes, .eula, .privacyPolicy, .termsAndConditions:
             return .links
         case .logs, .generation:
             return .devTools
@@ -70,6 +71,8 @@ enum SettingsPages: String, CaseIterable {
         case .appearance:
             return nil
         case .notifications:
+            return nil
+        case .about:
             return nil
         case .releaseNotes:
             return nil
@@ -108,6 +111,8 @@ enum SettingsPages: String, CaseIterable {
             return UIImage(systemName: "doc.text")
         case .website:
             return UIImage(systemName: "globe")
+        case .about:
+            return UIImage(systemName: "pawprint") ?? UIImage(systemName: "info.circle")
         case .feedback:
             return UIImage(systemName: "square.and.pencil")
         case .support:

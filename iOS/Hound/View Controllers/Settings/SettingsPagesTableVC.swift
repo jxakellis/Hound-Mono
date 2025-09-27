@@ -223,6 +223,9 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         case .feedback:
             let vc = SurveyAppExperienceVC()
             PresentationManager.enqueueViewController(vc)
+        case .about:
+            let vc = SettingsAboutVC()
+            PresentationManager.enqueueViewController(vc)
         case .releaseNotes:
             let vc = ReleaseNotesVC()
             vc.setup(version: AppVersion.current)
