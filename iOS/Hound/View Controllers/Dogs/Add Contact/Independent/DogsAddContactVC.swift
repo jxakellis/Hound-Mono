@@ -103,7 +103,8 @@ final class DogsAddContactVC: HoundScrollViewController {
         self.contactType = contactType
         self.contactToUpdate = contactToUpdate
 
-        editPageHeaderView.setTitle(contactToUpdate == nil ? "Create \(contactType.readableValue)" : "Edit \(contactType.readableValue)")
+        // editPageHeaderView.setTitle(contactToUpdate == nil ? "Create \(contactType.readableValue)" : "Edit \(contactType.readableValue)")
+        editPageHeaderView.setTitle(contactType.readableValue)
         editPageHeaderView.isTrailingButtonEnabled = contactToUpdate != nil
         managerView.setup(contactType: contactType, contactToUpdate: contactToUpdate)
     }

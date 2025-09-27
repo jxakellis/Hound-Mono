@@ -293,7 +293,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
             let associatedLogActionTypes = fetchedReminder.reminderActionType.associatedLogActionTypes
             let logAlertActions: [HoundAlertController.Action] = associatedLogActionTypes.map { logActionType in
                 return HoundAlertController.Action(
-                    title: associatedLogActionTypes.count <= 1 ? "Log" : logActionType.convertToReadableName(customActionName: fetchedReminder.reminderCustomActionName, includeMatchingEmoji: true),
+                    title: associatedLogActionTypes.count <= 1 ? "Log \(logActionType.emoji)" : logActionType.convertToReadableName(customActionName: fetchedReminder.reminderCustomActionName, includeMatchingEmoji: true),
                     style: .default
                 ) { _ in
                     var alertController = alarmAlertController

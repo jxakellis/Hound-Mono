@@ -237,17 +237,8 @@ final class DogsTableVC: HoundTableViewController {
             message: "What would you like to do?"
         )
         
-        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
-        
-        //        let addReminderAlertAction = HoundAlertController.Action(title: "Add Reminder", style: .default) { _ in
-        //            self.delegate?.shouldOpenReminderMenu(dogUUID: dogUUID, reminder: nil)
-        //        }
-        //        let addTriggerAlertAction = HoundAlertController.Action(title: "Add Automation", style: .default) { _ in
-        //            self.delegate?.shouldOpenTriggerMenu(dog: dog, trigger: nil)
-        //        }
-        
-        let editAlertAction = HoundAlertController.Action(
-            title: "Edit",
+        let viewAlertAction = HoundAlertController.Action(
+            title: "View 👀",
             style: .default
         ) { _ in
             self.delegate?.shouldOpenDogMenu(dogUUID: dog.dogUUID)
@@ -275,10 +266,9 @@ final class DogsTableVC: HoundTableViewController {
             PresentationManager.enqueueViewController(removeDogConfirmation)
         }
         
-        //        alertController.addAction(addReminderAlertAction)
-        //        alertController.addAction(addTriggerAlertAction)
+        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         
-        alertController.addAction(editAlertAction)
+        alertController.addAction(viewAlertAction)
         
         alertController.addAction(removeAlertAction)
         
@@ -311,7 +301,7 @@ final class DogsTableVC: HoundTableViewController {
         
         let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
         
-        let editAlertAction = HoundAlertController.Action(title: "Edit", style: .default) { _ in
+        let viewAlertAction = HoundAlertController.Action(title: "View 👀", style: .default) { _ in
             self.delegate?.shouldOpenReminderMenu(dogUUID: dogUUID, reminder: reminder)
         }
         
@@ -410,7 +400,7 @@ final class DogsTableVC: HoundTableViewController {
             for logActionType in logActionTypes {
                 let fullReadableName = logActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName, includeMatchingEmoji: true)
                 let logAlertAction = HoundAlertController.Action(
-                    title: logActionTypes.count <= 1 ? "Log" : fullReadableName,
+                    title: logActionTypes.count <= 1 ? "Log \(logActionType.emoji)" : fullReadableName,
                     style: .default
                 ) { _ in
                     self.userPreemptivelyLoggedReminder(dogUUID: dog.dogUUID, reminder: reminder, logActionType: logActionType)
@@ -420,16 +410,16 @@ final class DogsTableVC: HoundTableViewController {
             }
         }
         
+        if reminder.reminderIsTriggerResult == false {
+            selectedReminderAlertController.addAction(viewAlertAction)
+        }
+        
         for logAlertAction in alertActionsForLog {
             selectedReminderAlertController.addAction(logAlertAction)
         }
         
         if shouldShowSkipOnceAction == true {
             selectedReminderAlertController.addAction(skipOnceAlertAction)
-        }
-        
-        if reminder.reminderIsTriggerResult == false {
-            selectedReminderAlertController.addAction(editAlertAction)
         }
         
         selectedReminderAlertController.addAction(removeAlertAction)

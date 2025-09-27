@@ -652,9 +652,14 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             title: "\(currentLog.logActionType.convertToReadableName(customActionName: currentLog.logCustomActionName, includeMatchingEmoji: false)) for \(dog.dogName)",
             message: "What would you like to do?")
         
+        let viewAction = HoundAlertController.Action(title: "View 👀", style: .default) { [weak self] _ in
+            self?.fetchAndEditLog(dogUUID: dogUUID, log: currentLog)
+        }
+        alert.addAction(viewAction)
+        
         if let userId = UserInformation.userId {
             let isLiked = currentLog.likedByUserIds.contains(userId)
-            let likeTitle = isLiked ? "Unlike" : "Like"
+            let likeTitle = isLiked ? "Unlike 💔" : "Like ❤️"
             let likeAction = HoundAlertController.Action(title: likeTitle, style: .default) { [weak cell] _ in
                 cell?.toggleLike()
             }
@@ -670,11 +675,6 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                 alert.addAction(seeLikesAction)
             }
         }
-        
-        let editAction = HoundAlertController.Action(title: "Edit", style: .default) { [weak self] _ in
-            self?.fetchAndEditLog(dogUUID: dogUUID, log: currentLog)
-        }
-        alert.addAction(editAction)
         
         let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
             self?.deleteLog(dogUUID: dogUUID, log: currentLog, indexPath: indexPath)
