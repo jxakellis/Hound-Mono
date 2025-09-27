@@ -9,6 +9,8 @@
 import SnapKit
 import UIKit
 
+// TODO TIMELINE if not chronological, dont show the date filter options ui and also clear any date range filter form the ui
+
 protocol LogsFilterDelegate: AnyObject {
     func didUpdateLogsFilter(logsFilter: LogsFilter)
 }
