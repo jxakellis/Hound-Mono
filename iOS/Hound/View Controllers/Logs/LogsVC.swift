@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol LogsVCDelegate: AnyObject {
@@ -26,6 +27,12 @@ final class LogsVC: HoundViewController,
 
         enum Alpha {
             static let minimumFadeDistance: CGFloat = 1.0
+            static let interactiveThreshold: CGFloat = 0.05
+        }
+
+        enum Animation {
+            static let timelineAppearScale: CGFloat = 0.9
+            static let timelineDisappearScale: CGFloat = 0.9
         }
     }
 
@@ -96,25 +103,21 @@ final class LogsVC: HoundViewController,
 
     /// Adjust button alphas and hide/show based on scroll offset and log availability
     private func applyTopControlsAlpha(_ alpha: CGFloat) {
-        addLogButton.alpha = alpha
-        sortLogsButton.alpha = alpha
-        filterLogsButton.alpha = alpha
-        resetFilterAndSortButton.alpha = alpha
-        recordingIndicatorButton.alpha = alpha
-        displayModeButton.alpha = alpha
-        if displayMode != .chronological {
-            timelineSelectorView.alpha = alpha
-            timelineSelectorView.isHidden = (timelineSelectorView.alpha == 0.0)
-        }
+        let isInteractive = alpha > LocalConstant.Alpha.interactiveThreshold
 
-        addLogButton.isHidden = (addLogButton.alpha == 0.0) || dogManager.dogs.isEmpty
-        sortLogsButton.isHidden = (sortLogsButton.alpha == 0.0) || !familyHasAtLeastOneLog
-        updateFilterLogsButton()
-        updateResetFilterAndSortButton()
-        recordingIndicatorButton.isHidden = (recordingIndicatorButton.alpha == 0.0) || !LiveActivityManager.shared.isActive
-        displayModeButton.isHidden = displayModeButton.alpha == 0.0
-        if displayMode == .chronological {
-            timelineSelectorView.isHidden = true
+        addLogButton.alpha = alpha
+        addLogButton.isUserInteractionEnabled = isInteractive && addLogButton.isHidden == false
+
+        topControlsStackView.alpha = alpha
+        topControlsStackView.isUserInteractionEnabled = isInteractive
+
+        if displayMode != .chronological || timelineSelectorView.isHidden == false {
+            timelineSelectorView.alpha = alpha
+            timelineSelectorView.isUserInteractionEnabled = isInteractive && timelineSelectorView.isHidden == false
+        }
+        else {
+            timelineSelectorView.alpha = 0.0
+            timelineSelectorView.isUserInteractionEnabled = false
         }
     }
 
@@ -127,39 +130,108 @@ final class LogsVC: HoundViewController,
     }
     
     func updateFilterLogsButton() {
-        filterLogsButton.isHidden = (filterLogsButton.alpha == 0.0) || !familyHasAtLeastOneLog
+        refreshTopControlVisibility(animated: false)
     }
-    
-    func updateResetFilterAndSortButton() {
-        resetFilterAndSortButton.isHidden = (resetFilterAndSortButton.alpha == 0.0) || !familyHasAtLeastOneLog || (!logsTableViewController.logsFilter.hasActiveFilter && !logsTableViewController.logsSort.hasActiveSort)
+
+    private func refreshTopControlVisibility(animated: Bool) {
+        addLogButton.isHidden = dogManager.dogs.isEmpty
+
+        let hasLogs = familyHasAtLeastOneLog
+        filterLogsButton.isHidden = !hasLogs
+        sortLogsButton.isHidden = !hasLogs
+
+        updateResetFilterAndSortButton(animated: animated)
+        updateRecordingIndicatorButtonVisibility()
+    }
+
+    func updateResetFilterAndSortButton(animated: Bool = false) {
+        let shouldShow = familyHasAtLeastOneLog &&
+            (logsTableViewController.logsFilter.hasActiveFilter || logsTableViewController.logsSort.hasActiveSort)
+
+        let wasHidden = resetFilterAndSortButton.isHidden
+        let wasAlphaZero = resetFilterAndSortButton.alpha == 0.0
+        let isCurrentlyVisible = wasHidden == false && wasAlphaZero == false
+
+        guard shouldShow != isCurrentlyVisible else {
+            resetFilterAndSortButton.isHidden = !shouldShow
+            resetFilterAndSortButton.alpha = shouldShow ? 1.0 : 0.0
+            resetFilterAndSortButton.isUserInteractionEnabled = shouldShow
+            return
+        }
+
+        let shouldAnimate = animated && viewIfLoaded?.window != nil
+
+        let prepareForShow = {
+            self.resetFilterAndSortButton.isHidden = false
+            self.resetFilterAndSortButton.alpha = 0.0
+        }
+
+        let performShow = {
+            self.resetFilterAndSortButton.alpha = 1.0
+            self.view.layoutIfNeeded()
+        }
+
+        let performHide = {
+            self.resetFilterAndSortButton.alpha = 0.0
+            self.view.layoutIfNeeded()
+        }
+
+        if shouldShow {
+            resetFilterAndSortButton.isUserInteractionEnabled = true
+            if shouldAnimate {
+                prepareForShow()
+                UIView.animate(
+                    withDuration: Constant.Visual.Animation.moveMultipleElements,
+                    delay: 0.0,
+                    usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                    initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                    options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
+                    animations: performShow,
+                    completion: nil
+                )
+            }
+            else {
+                resetFilterAndSortButton.isHidden = false
+                resetFilterAndSortButton.alpha = 1.0
+            }
+        }
+        else {
+            resetFilterAndSortButton.isUserInteractionEnabled = false
+            if shouldAnimate {
+                UIView.animate(
+                    withDuration: Constant.Visual.Animation.moveMultipleElements,
+                    delay: 0.0,
+                    usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                    initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                    options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
+                    animations: performHide,
+                    completion: { _ in
+                        self.resetFilterAndSortButton.isHidden = true
+                    }
+                )
+            }
+            else {
+                resetFilterAndSortButton.alpha = 0.0
+                resetFilterAndSortButton.isHidden = true
+            }
+        }
+    }
+
+    private func updateRecordingIndicatorButtonVisibility() {
+        let shouldShow = LiveActivityManager.shared.isActive
+        recordingIndicatorButton.isHidden = !shouldShow
+        recordingIndicatorButton.isUserInteractionEnabled = shouldShow
     }
     
     private var shouldResetTableViewContentOffsetOnNextLayout: Bool = false
+    private var shouldAnimateNextTableViewLayoutUpdate: Bool = false
+    private var tableViewLayoutAnimator: UIViewPropertyAnimator?
+    private var timelineVisibilityAnimator: UIViewPropertyAnimator?
     
-    private lazy var noLogsRecordedLabelTopToSafeAreaConstraint: NSLayoutConstraint = {
-        noLogsRecordedLabel.topAnchor.constraint(
-            greaterThanOrEqualTo: view.safeAreaLayoutGuide.topAnchor,
-            constant: LocalConstant.Layout.noLogsVerticalPadding
-        )
-    }()
-    
-    private lazy var noLogsRecordedLabelTopToTimelineConstraint: NSLayoutConstraint = {
-        noLogsRecordedLabel.topAnchor.constraint(
-            greaterThanOrEqualTo: timelineSelectorView.bottomAnchor,
-            constant: LocalConstant.Layout.noLogsVerticalPadding
-        )
-    }()
-    
-    private lazy var noLogsRecordedLabelBottomConstraint: NSLayoutConstraint = {
-        noLogsRecordedLabel.bottomAnchor.constraint(
-            lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor,
-            constant: -LocalConstant.Layout.noLogsVerticalPadding
-        )
-    }()
-    
-    private lazy var noLogsRecordedLabelCenterYConstraint: NSLayoutConstraint = {
-        noLogsRecordedLabel.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor)
-    }()
+    private var noLogsRecordedLabelTopToSafeAreaConstraint: Constraint?
+    private var noLogsRecordedLabelTopToTimelineConstraint: Constraint?
+    private var noLogsRecordedLabelBottomConstraint: Constraint?
+    private var noLogsRecordedLabelCenterYConstraint: Constraint?
     
     private func applyDisplayMode(_ mode: LogsDisplayMode, selectedDate: Date?) {
         let previousMode = displayMode
@@ -175,20 +247,26 @@ final class LogsVC: HoundViewController,
             }
             return self.selectedDate
         }()
-        
+
         if LocalConfiguration.localLogsDisplayMode != mode {
             LocalConfiguration.localLogsDisplayMode = mode
             LocalConfiguration.persistLocalLogsDisplayMode()
         }
-        
+
+        let timelineWasVisible = previousMode != .chronological
+        let timelineWillBeVisible = mode != .chronological
+        let shouldAnimateTransition = viewIfLoaded?.window != nil && previousMode != mode
+        if shouldAnimateTransition {
+            view.layoutIfNeeded()
+        }
+
         displayMode = mode
         if previousMode == .chronological || mode == .chronological {
             shouldResetTableViewContentOffsetOnNextLayout = true
             latestNormalizedScrollOffset = 0.0
-            updateTopControlsAlpha(normalizedOffset: 0.0)
         }
         self.selectedDate = normalizedSelectedDate
-        
+
         if mode != .chronological {
             let filter = logsTableViewController.logsFilter
             if filter.isTimeRangeEnabled {
@@ -196,46 +274,86 @@ final class LogsVC: HoundViewController,
                 didUpdateLogsFilter(logsFilter: filter)
             }
         }
-        
-        displayModeButton.setTitle(mode.title, for: .normal)
-        
-        let wasTimelineHidden = timelineSelectorView.isHidden
-        if mode == .chronological {
-            timelineSelectorView.isHidden = true
-            timelineSelectorView.alpha = 0.0
-            logsTableViewController.updateDisplayMode(.chronological, selectedDay: nil)
-        }
-        else {
-            if wasTimelineHidden {
-                timelineSelectorView.alpha = 0.0
-            }
 
-            let shouldAnimateTimeline = previousMode != mode && mode != .chronological
-            let shouldAnimateTimelineContent = shouldAnimateTimeline && wasTimelineHidden == false
+        displayModeButton.setTitle(mode.title, for: .normal)
+
+        timelineVisibilityAnimator?.stopAnimation(true)
+        timelineVisibilityAnimator = nil
+
+        if timelineWillBeVisible {
+            let shouldAnimateTimelineContent = previousMode != mode && timelineWasVisible
             timelineSelectorView.configure(
                 mode: mode,
                 selectedDate: normalizedSelectedDate,
                 animated: shouldAnimateTimelineContent
             )
             timelineSelectorView.isHidden = false
+            timelineSelectorView.isUserInteractionEnabled = true
             logsTableViewController.updateDisplayMode(mode, selectedDay: normalizedSelectedDate)
+        }
+        else {
+            timelineSelectorView.isUserInteractionEnabled = false
+            logsTableViewController.updateDisplayMode(.chronological, selectedDay: nil)
+        }
 
-            if wasTimelineHidden {
-                UIView.animate(
-                    withDuration: Constant.Visual.Animation.showOrHideSingleElement,
-                    delay: 0.0,
-                    options: [.curveEaseInOut, .allowUserInteraction],
-                    animations: {
-                        self.timelineSelectorView.alpha = 1.0
-                    },
-                    completion: nil
+        shouldAnimateNextTableViewLayoutUpdate = shouldAnimateTransition
+
+        let targetTimelineAlpha: CGFloat = timelineWillBeVisible ? 1.0 : 0.0
+
+        if shouldAnimateTransition {
+            if timelineWillBeVisible && timelineWasVisible == false {
+                timelineSelectorView.alpha = 0.0
+                timelineSelectorView.transform = CGAffineTransform(
+                    scaleX: LocalConstant.Animation.timelineAppearScale,
+                    y: LocalConstant.Animation.timelineAppearScale
                 )
             }
-            else {
-                timelineSelectorView.alpha = 1.0
+
+            let animator = UIViewPropertyAnimator(
+                duration: Constant.Visual.Animation.moveMultipleElements,
+                dampingRatio: Constant.Visual.Animation.defaultSpringDamping
+            )
+            animator.addAnimations {
+                self.timelineSelectorView.alpha = targetTimelineAlpha
+                if timelineWillBeVisible {
+                    self.timelineSelectorView.transform = .identity
+                }
+                else {
+                    self.timelineSelectorView.transform = CGAffineTransform(
+                        scaleX: LocalConstant.Animation.timelineDisappearScale,
+                        y: LocalConstant.Animation.timelineDisappearScale
+                    )
+                }
+                self.view.layoutIfNeeded()
             }
+            animator.addCompletion { [weak self] _ in
+                guard let self else { return }
+                if timelineWillBeVisible {
+                    self.timelineSelectorView.alpha = 1.0
+                    self.timelineSelectorView.transform = .identity
+                }
+                else {
+                    self.timelineSelectorView.isHidden = true
+                    self.timelineSelectorView.alpha = 0.0
+                    self.timelineSelectorView.transform = .identity
+                }
+                self.timelineVisibilityAnimator = nil
+            }
+            timelineVisibilityAnimator = animator
+            animator.startAnimation()
         }
-        
+        else {
+            timelineSelectorView.transform = .identity
+            timelineSelectorView.alpha = targetTimelineAlpha
+            timelineSelectorView.isHidden = timelineWillBeVisible == false
+            view.layoutIfNeeded()
+        }
+
+        refreshTopControlVisibility(animated: shouldAnimateTransition)
+        if previousMode == .chronological || mode == .chronological {
+            updateTopControlsAlpha(normalizedOffset: latestNormalizedScrollOffset)
+        }
+
         view.setNeedsLayout()
     }
 
@@ -298,14 +416,18 @@ final class LogsVC: HoundViewController,
     
     private func updateTableViewLayoutIfNeeded() {
         guard view.bounds.height > 0 else { return }
-        
-        noLogsRecordedLabelTopToTimelineConstraint.isActive = displayMode != .chronological && timelineSelectorView.isHidden == false
-        
+
+        noLogsRecordedLabelTopToTimelineConstraint?.isActive = displayMode != .chronological && timelineSelectorView.isHidden == false
+
         guard let tableView = logsTableViewController.tableView else { return }
-        
+
+        if tableViewLayoutAnimator != nil && shouldAnimateNextTableViewLayoutUpdate == false {
+            return
+        }
+
         let safeAreaTop = view.safeAreaInsets.top
         let safeAreaBottom = view.bounds.height - view.safeAreaInsets.bottom
-        
+
         let topControlsBottom: CGFloat = {
             guard topControlsStackView.isHidden == false, topControlsStackView.alpha > 0.0 else {
                 return safeAreaTop
@@ -314,7 +436,7 @@ final class LogsVC: HoundViewController,
         }()
 
         let timelineBottom: CGFloat = {
-            guard displayMode != .chronological, timelineSelectorView.isHidden == false else {
+            guard timelineSelectorView.isHidden == false else {
                 return topControlsBottom
             }
             return timelineSelectorView.convert(timelineSelectorView.bounds, to: view).maxY
@@ -323,15 +445,20 @@ final class LogsVC: HoundViewController,
         let anchorBottom = max(topControlsBottom, timelineBottom)
         let desiredTopInset = anchorBottom + LocalConstant.Layout.tableViewTopPadding
         let desiredBottomInset = view.safeAreaInsets.bottom + LocalConstant.Layout.tableViewBottomPadding
-        
-        let oldTopInset = tableView.contentInset.top
-        let oldBottomInset = tableView.contentInset.bottom
-        
+
+        let oldContentInset = tableView.contentInset
+        let newContentInset = UIEdgeInsets(
+            top: desiredTopInset,
+            left: oldContentInset.left,
+            bottom: desiredBottomInset,
+            right: oldContentInset.right
+        )
+
         var targetOffsetY = tableView.contentOffset.y
         var normalizedOffset = latestNormalizedScrollOffset
 
-        if oldTopInset != desiredTopInset {
-            targetOffsetY -= desiredTopInset - oldTopInset
+        if abs(oldContentInset.top - desiredTopInset) > .ulpOfOne {
+            targetOffsetY -= desiredTopInset - oldContentInset.top
         }
 
         if shouldResetTableViewContentOffsetOnNextLayout {
@@ -346,29 +473,20 @@ final class LogsVC: HoundViewController,
             normalizedOffset = 0.0
         }
 
-        if oldTopInset != desiredTopInset || oldBottomInset != desiredBottomInset {
-            tableView.contentInset.top = desiredTopInset
-            tableView.contentInset.bottom = desiredBottomInset
-        }
+        let targetOffset = CGPoint(x: tableView.contentOffset.x, y: targetOffsetY)
 
-        let currentVerticalIndicatorInsets = tableView.verticalScrollIndicatorInsets
-        let targetVerticalIndicatorInsets = UIEdgeInsets(
+        let currentIndicatorInsets = tableView.verticalScrollIndicatorInsets
+        let newIndicatorInsets = UIEdgeInsets(
             top: desiredTopInset,
-            left: currentVerticalIndicatorInsets.left,
+            left: currentIndicatorInsets.left,
             bottom: desiredBottomInset,
-            right: currentVerticalIndicatorInsets.right
+            right: currentIndicatorInsets.right
         )
-        if tableView.verticalScrollIndicatorInsets != targetVerticalIndicatorInsets {
-            tableView.verticalScrollIndicatorInsets = targetVerticalIndicatorInsets
-        }
-        
-        if abs(tableView.contentOffset.y - targetOffsetY) > .ulpOfOne {
-            tableView.contentOffset.y = targetOffsetY
-        }
-        let finalOffsetY = tableView.contentOffset.y
-        let referenceOffsetY = finalOffsetY - normalizedOffset
-        logsTableViewController.referenceContentOffsetY = referenceOffsetY
-        latestNormalizedScrollOffset = max(normalizedOffset, 0.0)
+
+        let referenceOffsetY = targetOffsetY - normalizedOffset
+        let finalNormalizedOffset = max(normalizedOffset, 0.0)
+        let newFadeDistance = max(topControlsBottom - safeAreaTop, LocalConstant.Alpha.minimumFadeDistance)
+        let finalAlpha = 1.0 - min(finalNormalizedOffset / newFadeDistance, 1.0)
 
         updateNoLogsRecordedLabelPosition(
             anchorBottom: anchorBottom,
@@ -376,8 +494,51 @@ final class LogsVC: HoundViewController,
             safeAreaBottom: safeAreaBottom
         )
 
-        topControlsFadeDistance = max(topControlsBottom - safeAreaTop, LocalConstant.Alpha.minimumFadeDistance)
-        updateTopControlsAlpha(normalizedOffset: latestNormalizedScrollOffset)
+        latestNormalizedScrollOffset = finalNormalizedOffset
+        topControlsFadeDistance = newFadeDistance
+
+        if shouldAnimateNextTableViewLayoutUpdate && tableView.window != nil {
+            shouldAnimateNextTableViewLayoutUpdate = false
+            tableViewLayoutAnimator?.stopAnimation(true)
+            let animator = UIViewPropertyAnimator(
+                duration: Constant.Visual.Animation.moveMultipleElements,
+                dampingRatio: Constant.Visual.Animation.defaultSpringDamping
+            )
+            animator.addAnimations {
+                tableView.contentInset = newContentInset
+                tableView.verticalScrollIndicatorInsets = newIndicatorInsets
+                tableView.contentOffset = targetOffset
+                self.applyTopControlsAlpha(finalAlpha)
+                self.view.layoutIfNeeded()
+            }
+            animator.addCompletion { [weak self] _ in
+                guard let self else { return }
+                self.tableViewLayoutAnimator = nil
+                tableView.contentInset = newContentInset
+                tableView.verticalScrollIndicatorInsets = newIndicatorInsets
+                tableView.contentOffset = targetOffset
+                self.logsTableViewController.referenceContentOffsetY = referenceOffsetY
+            }
+            tableViewLayoutAnimator = animator
+            animator.startAnimation()
+            return
+        }
+
+        shouldAnimateNextTableViewLayoutUpdate = false
+        tableViewLayoutAnimator = nil
+
+        if tableView.contentInset != newContentInset {
+            tableView.contentInset = newContentInset
+        }
+        if tableView.verticalScrollIndicatorInsets != newIndicatorInsets {
+            tableView.verticalScrollIndicatorInsets = newIndicatorInsets
+        }
+        if abs(tableView.contentOffset.y - targetOffset.y) > .ulpOfOne {
+            tableView.contentOffset = targetOffset
+        }
+
+        logsTableViewController.referenceContentOffsetY = referenceOffsetY
+        applyTopControlsAlpha(finalAlpha)
     }
     
     private func updateNoLogsRecordedLabelPosition(anchorBottom: CGFloat, safeAreaTop: CGFloat, safeAreaBottom: CGFloat) {
@@ -387,7 +548,7 @@ final class LogsVC: HoundViewController,
         let safeAreaCenterY = safeAreaTop + ((safeAreaBottom - safeAreaTop) / 2.0)
         let desiredCenterY = (labelTop + labelBottom) / 2.0
         
-        noLogsRecordedLabelCenterYConstraint.constant = desiredCenterY - safeAreaCenterY
+        noLogsRecordedLabelCenterYConstraint?.update(offset: desiredCenterY - safeAreaCenterY)
     }
     
     private func showCreateDogHintBubble() {
@@ -442,12 +603,12 @@ final class LogsVC: HoundViewController,
     
     @objc private func liveActivityDidStart(_: Notification) {
         HoundLogger.UI.logs.debug("LogsVC.liveActivityDidStart")
-        recordingIndicatorButton.isHidden = false
+        updateRecordingIndicatorButtonVisibility()
     }
-    
+
     @objc private func liveActivityDidStop(_ notification: Notification) {
         HoundLogger.UI.logs.debug("LogsVC.liveActivityDidStop")
-        recordingIndicatorButton.isHidden = true
+        updateRecordingIndicatorButtonVisibility()
         let notificationData = notification.userInfo?["data"] as? LiveActivityManager.LiveActivityData
         let data = notificationData ?? LiveActivityManager.shared.consumeLastCompletedSession()
         
@@ -482,7 +643,7 @@ final class LogsVC: HoundViewController,
         HoundLogger.UI.logs.debug("LogsVC.presentLiveActivityLog: preparing add log (isStopping: \(isStopping))")
         loadViewIfNeeded()
         shouldIgnoreNextLiveActivityStop = ignoreUpcomingStopNotification
-        recordingIndicatorButton.isHidden = !LiveActivityManager.shared.isActive
+        updateRecordingIndicatorButtonVisibility()
         
         if let activeLiveActivityVC = resolveLiveActivityAddLogViewController() {
             HoundLogger.UI.logs.debug("LogsVC.presentLiveActivityLog: updating live activity add log view controller")
@@ -550,9 +711,9 @@ final class LogsVC: HoundViewController,
             animations: {
                 self.filterLogsButton.badgeVisible = logsFilter.hasActiveFilter
                 self.filterLogsButton.badgeValue = logsFilter.numActiveFilters
-                self.updateResetFilterAndSortButton()
             }
         )
+        updateResetFilterAndSortButton(animated: true)
     }
     
     // MARK: - LogsSortDelegate
@@ -570,11 +731,11 @@ final class LogsVC: HoundViewController,
                 else {
                     self.sortLogsButton.imageView?.transform = CGAffineTransform(rotationAngle: .pi)
                 }
-                
+
                 self.sortLogsButton.badgeVisible = logsSort.hasActiveSort
-                self.updateResetFilterAndSortButton()
             }
         )
+        updateResetFilterAndSortButton(animated: true)
     }
     
     // MARK: - Elements
@@ -685,9 +846,7 @@ final class LogsVC: HoundViewController,
         return button
     }()
     
-    private lazy var displayModeButtonMinimumWidthConstraint: NSLayoutConstraint = {
-        displayModeButton.widthAnchor.constraint(greaterThanOrEqualTo: displayModeButton.heightAnchor)
-    }()
+    private var displayModeButtonMinimumWidthConstraint: Constraint?
     
     private lazy var recordingIndicatorButton: HoundButton = {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
@@ -819,11 +978,9 @@ final class LogsVC: HoundViewController,
     /// Set the dogManager and update UI elements and child controllers
     func setDogManager(sender: Sender, dogManager: DogManager) {
         self.dogManager = dogManager
-        
-        addLogButton.isHidden = dogManager.dogs.isEmpty
-        filterLogsButton.isHidden = !familyHasAtLeastOneLog
-        sortLogsButton.isHidden = !familyHasAtLeastOneLog
-        
+
+        refreshTopControlVisibility(animated: false)
+
         if (sender.lastLocation is LogsTableVC) == false {
             logsTableViewController.setDogManager(
                 sender: Sender(source: sender, lastLocation: self),
@@ -850,7 +1007,7 @@ final class LogsVC: HoundViewController,
         timelineSelectorView.delegate = self
         applyDisplayMode(displayMode, selectedDate: selectedDate)
 
-        recordingIndicatorButton.isHidden = !LiveActivityManager.shared.isActive
+        refreshTopControlVisibility(animated: false)
         NotificationCenter.default.addObserver(self, selector: #selector(liveActivityDidStart(_:)), name: LiveActivityManager.didStartNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(liveActivityDidStop(_:)), name: LiveActivityManager.didStopNotification, object: nil)
 
@@ -936,92 +1093,94 @@ final class LogsVC: HoundViewController,
     
     override func setupConstraints() {
         super.setupConstraints()
-        
-        // logsTableViewController.view
-        NSLayoutConstraint.activate([
-            logsTableViewController.view.topAnchor.constraint(equalTo: view.topAnchor),
-            logsTableViewController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            logsTableViewController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            logsTableViewController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor)
-        ])
-        
-        // addLogButton
-        NSLayoutConstraint.activate([
-            addLogButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            addLogButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            addLogButton.createSquareAspectRatio(),
-            addLogButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier, relativeToWidthOf: view),
-            addLogButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight)
-        ])
-        
-        // topControlsStackView
-        NSLayoutConstraint.activate([
-            topControlsStackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
-            topControlsStackView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            topControlsStackView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteCircleHoriInset)
-        ])
 
-        // displayModeButton
-        NSLayoutConstraint.activate([
-            displayModeButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            displayModeButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
+        logsTableViewController.view.snp.makeConstraints { make in
+            make.edges.equalTo(view.snp.edges)
+        }
 
-        displayModeButtonMinimumWidthConstraint.isActive = true
+        addLogButton.snp.makeConstraints { make in
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
+            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.largeHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+            make.width.equalTo(addLogButton.snp.height)
+        }
 
-        // recordingIndicatorButton
-        NSLayoutConstraint.activate([
-            recordingIndicatorButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            recordingIndicatorButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
-            recordingIndicatorButton.createSquareAspectRatio()
-        ])
+        topControlsStackView.snp.makeConstraints { make in
+            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
+        }
 
-        // sortLogsButton
-        NSLayoutConstraint.activate([
-            sortLogsButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            sortLogsButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
-            sortLogsButton.createSquareAspectRatio()
-        ])
+        displayModeButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            displayModeButtonMinimumWidthConstraint = make.width
+                .greaterThanOrEqualTo(displayModeButton.snp.height)
+                .constraint
+        }
 
-        // filterLogsButton
-        NSLayoutConstraint.activate([
-            filterLogsButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            filterLogsButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
-            filterLogsButton.createSquareAspectRatio()
-        ])
+        recordingIndicatorButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.width.equalTo(recordingIndicatorButton.snp.height)
+        }
 
-        // resetFilterAndSortButton
-        NSLayoutConstraint.activate([
-            resetFilterAndSortButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            resetFilterAndSortButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
-            resetFilterAndSortButton.createSquareAspectRatio()
-        ])
-        
-        // timelineSelectorView
-        NSLayoutConstraint.activate([
-            timelineSelectorView.topAnchor.constraint(
-                equalTo: topControlsStackView.bottomAnchor,
-                constant: LocalConstant.Layout.timelineTopSpacing
-            ),
-            timelineSelectorView.leadingAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.leadingAnchor,
-                constant: Constant.Constraint.Spacing.absoluteHoriInset
-            ),
-            timelineSelectorView.trailingAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.trailingAnchor,
-                constant: -Constant.Constraint.Spacing.absoluteHoriInset
-            )
-        ])
-        
-        // noLogsRecordedLabel
-        NSLayoutConstraint.activate([
-            noLogsRecordedLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            noLogsRecordedLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            noLogsRecordedLabelTopToSafeAreaConstraint,
-            noLogsRecordedLabelTopToTimelineConstraint,
-            noLogsRecordedLabelBottomConstraint,
-            noLogsRecordedLabelCenterYConstraint
-        ])
+        sortLogsButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.width.equalTo(sortLogsButton.snp.height)
+        }
+
+        filterLogsButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.width.equalTo(filterLogsButton.snp.height)
+        }
+
+        resetFilterAndSortButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.width.equalTo(resetFilterAndSortButton.snp.height)
+        }
+
+        timelineSelectorView.snp.makeConstraints { make in
+            make.top.equalTo(topControlsStackView.snp.bottom).offset(LocalConstant.Layout.timelineTopSpacing)
+            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
+
+        noLogsRecordedLabel.snp.makeConstraints { make in
+            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            noLogsRecordedLabelTopToSafeAreaConstraint = make.top
+                .greaterThanOrEqualTo(view.safeAreaLayoutGuide.snp.top)
+                .offset(LocalConstant.Layout.noLogsVerticalPadding)
+                .constraint
+            noLogsRecordedLabelTopToTimelineConstraint = make.top
+                .greaterThanOrEqualTo(timelineSelectorView.snp.bottom)
+                .offset(LocalConstant.Layout.noLogsVerticalPadding)
+                .constraint
+            noLogsRecordedLabelBottomConstraint = make.bottom
+                .lessThanOrEqualTo(view.safeAreaLayoutGuide.snp.bottom)
+                .inset(LocalConstant.Layout.noLogsVerticalPadding)
+                .constraint
+            noLogsRecordedLabelCenterYConstraint = make.centerY
+                .equalTo(view.safeAreaLayoutGuide.snp.centerY)
+                .constraint
+        }
     }
 }
 
