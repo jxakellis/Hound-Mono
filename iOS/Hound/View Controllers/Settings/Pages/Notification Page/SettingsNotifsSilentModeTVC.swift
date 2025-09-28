@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
@@ -236,50 +237,44 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
     override func setupConstraints() {
         super.setupConstraints()
 
-        // headerLabel
-        NSLayoutConstraint.activate([
-            headerLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
-            headerLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        headerLabel.snp.makeConstraints { make in
+            make.top.equalTo(contentView.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.leading.equalTo(contentView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
-        // isNotificationEnabledSwitch
-        NSLayoutConstraint.activate([
-            isSilentModeEnabledSwitch.centerYAnchor.constraint(equalTo: headerLabel.centerYAnchor),
-            isSilentModeEnabledSwitch.leadingAnchor.constraint(equalTo: headerLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
-            isSilentModeEnabledSwitch.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
-        ])
+        isSilentModeEnabledSwitch.snp.makeConstraints { make in
+            make.centerY.equalTo(headerLabel.snp.centerY)
+            make.leading.equalTo(headerLabel.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
+            make.trailing.equalTo(contentView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
+        }
 
-        // silentModeStartHoursDatePicker
-        NSLayoutConstraint.activate([
-            silentModeStartHoursDatePicker.topAnchor.constraint(equalTo: headerLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            silentModeStartHoursDatePicker.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            silentModeStartHoursDatePicker.createHeightMultiplier(Constant.Constraint.Input.segmentedHeightMultiplier, relativeToWidthOf: contentView),
-            silentModeStartHoursDatePicker.createMaxHeight(Constant.Constraint.Input.segmentedMaxHeight),
-            silentModeStartHoursDatePicker.createAspectRatio(2.75)
-        ])
+        silentModeStartHoursDatePicker.snp.makeConstraints { make in
+            make.top.equalTo(headerLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.leading.equalTo(contentView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
+            make.width.equalTo(silentModeStartHoursDatePicker.snp.height).multipliedBy(2.75)
+        }
 
-        // timeRangeToLabel
-        NSLayoutConstraint.activate([
-            timeRangeToLabel.leadingAnchor.constraint(equalTo: silentModeStartHoursDatePicker.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
-            timeRangeToLabel.centerYAnchor.constraint(equalTo: silentModeStartHoursDatePicker.centerYAnchor),
-            timeRangeToLabel.heightAnchor.constraint(equalTo: silentModeStartHoursDatePicker.heightAnchor)
-        ])
+        timeRangeToLabel.snp.makeConstraints { make in
+            make.leading.equalTo(silentModeStartHoursDatePicker.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
+            make.centerY.equalTo(silentModeStartHoursDatePicker.snp.centerY)
+            make.height.equalTo(silentModeStartHoursDatePicker.snp.height)
+        }
 
-        // silentModeStartHoursDatePicker
-        NSLayoutConstraint.activate([
-            silentModeEndHoursDatePicker.leadingAnchor.constraint(equalTo: timeRangeToLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
-            silentModeEndHoursDatePicker.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            silentModeEndHoursDatePicker.centerYAnchor.constraint(equalTo: silentModeStartHoursDatePicker.centerYAnchor),
-            silentModeEndHoursDatePicker.heightAnchor.constraint(equalTo: silentModeStartHoursDatePicker.heightAnchor),
-            silentModeEndHoursDatePicker.widthAnchor.constraint(equalTo: silentModeStartHoursDatePicker.widthAnchor)
-        ])
+        silentModeEndHoursDatePicker.snp.makeConstraints { make in
+            make.leading.equalTo(timeRangeToLabel.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
+            make.trailing.lessThanOrEqualTo(contentView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.centerY.equalTo(silentModeStartHoursDatePicker.snp.centerY)
+            make.height.equalTo(silentModeStartHoursDatePicker.snp.height)
+            make.width.equalTo(silentModeStartHoursDatePicker.snp.width)
+        }
 
-        // descriptionLabel
-        NSLayoutConstraint.activate([
-            descriptionLabel.topAnchor.constraint(equalTo: silentModeStartHoursDatePicker.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            descriptionLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            descriptionLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            descriptionLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset)
-        ])
+        descriptionLabel.snp.makeConstraints { make in
+            make.top.equalTo(silentModeStartHoursDatePicker.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.leading.equalTo(contentView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(contentView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(contentView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+        }
     }
 }

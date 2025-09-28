@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UITableViewDataSource {
@@ -324,64 +325,75 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
         super.setupConstraints()
 
         // pageHeaderView
-        NSLayoutConstraint.activate([
-            pageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor),
-            pageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            pageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
-        ])
+        pageHeaderView.snp.makeConstraints { make in
+            make.top.equalToSuperview()
+            make.horizontalEdges.equalToSuperview()
+        }
 
         // familyCodeHeaderLabel
-        NSLayoutConstraint.activate([
-            familyCodeHeaderLabel.topAnchor.constraint(equalTo: pageHeaderView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            familyCodeHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            familyCodeHeaderLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        familyCodeHeaderLabel.snp.makeConstraints { make in
+            make.top.equalTo(pageHeaderView.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.horizontalEdges.equalToSuperview()
+                .inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
         // familyCodeDescriptionLabel
-        NSLayoutConstraint.activate([
-            familyCodeDescriptionLabel.topAnchor.constraint(equalTo: familyCodeHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            familyCodeDescriptionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            familyCodeDescriptionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        familyCodeDescriptionLabel.snp.makeConstraints { make in
+            make.top.equalTo(familyCodeHeaderLabel.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.horizontalEdges.equalToSuperview()
+                .inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
         // shareFamilyButton
-        NSLayoutConstraint.activate([
-            shareFamilyButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            shareFamilyButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            shareFamilyButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            shareFamilyButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
-            shareFamilyButton.topAnchor.constraint(equalTo: familyCodeDescriptionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert)
-        ])
+        shareFamilyButton.snp.makeConstraints { make in
+            make.horizontalEdges.equalToSuperview()
+                .inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.top.equalTo(familyCodeDescriptionLabel.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
 
         // membersHeaderLabel
-        NSLayoutConstraint.activate([
-            membersHeaderLabel.topAnchor.constraint(equalTo: shareFamilyButton.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            membersHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            membersHeaderLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        membersHeaderLabel.snp.makeConstraints { make in
+            make.top.equalTo(shareFamilyButton.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.horizontalEdges.equalToSuperview()
+                .inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
         // familyMembersTableView
-        NSLayoutConstraint.activate([
-            familyMembersTableView.topAnchor.constraint(equalTo: membersHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            familyMembersTableView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            familyMembersTableView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        familyMembersTableView.snp.makeConstraints { make in
+            make.top.equalTo(membersHeaderLabel.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.horizontalEdges.equalToSuperview()
+                .inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
         // leaveFamilyButton
-        NSLayoutConstraint.activate([
-            leaveFamilyButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            leaveFamilyButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            leaveFamilyButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            leaveFamilyButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
-            leaveFamilyButton.topAnchor.constraint(equalTo: familyMembersTableView.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert)
-        ])
+        leaveFamilyButton.snp.makeConstraints { make in
+            make.horizontalEdges.equalToSuperview()
+                .inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.top.equalTo(familyMembersTableView.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
 
-        NSLayoutConstraint.activate([
-            leaveFamilyDescriptionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            leaveFamilyDescriptionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            leaveFamilyDescriptionLabel.topAnchor.constraint(equalTo: leaveFamilyButton.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            leaveFamilyDescriptionLabel.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset)
-        ])
+        leaveFamilyDescriptionLabel.snp.makeConstraints { make in
+            make.horizontalEdges.equalToSuperview()
+                .inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.top.equalTo(leaveFamilyButton.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.bottom.equalToSuperview()
+                .inset(Constant.Constraint.Spacing.absoluteVertInset)
+        }
     }
 }
 
