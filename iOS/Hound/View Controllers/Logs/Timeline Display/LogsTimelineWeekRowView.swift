@@ -149,8 +149,6 @@ final class LogsTimelineWeekRowView: HoundView {
         
         let day = dayFormatter.string(from: configuration.date)
         button.setTitle(day, for: .normal)
-        let weekday = weekdayFormatter.string(from: configuration.date)
-        button.accessibilityLabel = "\(weekday) \(day)"
         
         button.applyStyle(.noBorderRounded)
         

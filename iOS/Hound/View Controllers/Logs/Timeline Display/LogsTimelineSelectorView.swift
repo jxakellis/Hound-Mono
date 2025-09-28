@@ -32,10 +32,33 @@ final class LogsTimelineSelectorView: HoundView {
             static let arrowAlpha: CGFloat = 0.75
             static let weekdayAlpha: CGFloat = 0.75
         }
-        
+
+        enum Animation {
+            static let duration = Constant.Visual.Animation.moveMultipleElements
+            static let curve: UIView.AnimationOptions = .curveEaseInOut
+            static let crossDissolveOptions: UIView.AnimationOptions = [
+                .transitionCrossDissolve,
+                .allowAnimatedContent
+            ]
+        }
+
         enum Weekday {
             static let displaySymbols: [String] = ["S", "M", "T", "W", "T", "F", "S"]
             static let calendarSundayIndex = 1
+        }
+    }
+
+    private enum AnimationDirection {
+        case forward
+        case backward
+
+        var translationSign: CGFloat {
+            switch self {
+            case .forward:
+                return 1.0
+            case .backward:
+                return -1.0
+            }
         }
     }
     
@@ -49,6 +72,7 @@ final class LogsTimelineSelectorView: HoundView {
     private var referenceDate: Date = Calendar.user.startOfDay(for: Date())
     private var selectedDate: Date = Calendar.user.startOfDay(for: Date())
     private var rowViews: [LogsTimelineWeekRowView] = []
+    private var isAnimatingTransition: Bool = false
     
     // MARK: - Elements
     
@@ -213,15 +237,15 @@ final class LogsTimelineSelectorView: HoundView {
         }
     }
     
-    func configure(mode: LogsDisplayMode, selectedDate: Date) {
+    func configure(mode: LogsDisplayMode, selectedDate: Date, animated: Bool = false) {
         guard mode != .chronological else { return }
 
         self.mode = mode
         self.selectedDate = Calendar.user.startOfDay(for: selectedDate)
         referenceDate = referenceAnchor(for: self.selectedDate)
 
-        rebuildRows()
-        updateTitle()
+        rebuildRows(animated: animated)
+        updateTitle(animated: animated)
         updateWeekdayHighlight()
         scrollToSelectedDay(animated: false)
     }
@@ -256,8 +280,8 @@ final class LogsTimelineSelectorView: HoundView {
         }
 
         referenceDate = referenceAnchor(for: normalized)
-        rebuildRows()
-        updateTitle()
+        rebuildRows(animated: animated)
+        updateTitle(animated: animated)
         updateWeekdayHighlight()
         scrollToSelectedDay(animated: animated)
     }
@@ -279,7 +303,11 @@ final class LogsTimelineSelectorView: HoundView {
     }
     
     private func shiftRange(by value: Int) {
+        guard value != 0 else { return }
+        guard isAnimatingTransition == false else { return }
+
         let calendar = Calendar.user
+        let direction: AnimationDirection = value > 0 ? .forward : .backward
         switch mode {
         case .week:
             guard let newReference = calendar.date(byAdding: .weekOfYear, value: value, to: referenceDate) else { return }
@@ -295,43 +323,109 @@ final class LogsTimelineSelectorView: HoundView {
         case .chronological:
             return
         }
-        
-        rebuildRows()
-        updateTitle()
+
+        rebuildRows(animated: true, direction: direction)
+        updateTitle(animated: true)
         notifySelectionChanged()
         scrollToSelectedDay(animated: true)
     }
     
-    private func rebuildRows() {
-        for view in rowViews {
-            rowsStackView.removeArrangedSubview(view)
-            view.removeFromSuperview()
-        }
-        rowViews.removeAll()
-        
-        let groups = dayGroups()
-        rowsStackView.isHidden = groups.isEmpty
-        weekdaysStackView.isHidden = groups.isEmpty
-        guard groups.isEmpty == false else { return }
-        
-        for days in groups {
-            let rowView = LogsTimelineWeekRowView()
-            rowView.selectionHandler = { [weak self] date in
-                guard let self else { return }
-                let normalized = Calendar.user.startOfDay(for: date)
-                guard Calendar.user.isDate(normalized, inSameDayAs: self.selectedDate) == false else { return }
-                self.selectedDate = normalized
-                self.updateRowSelections()
-                self.notifySelectionChanged()
-                self.scrollToSelectedDay(animated: true)
-                self.updateWeekdayHighlight()
+    private func rebuildRows(animated: Bool = false, direction: AnimationDirection? = nil) {
+        let performUpdates = { [self] in
+            for view in rowViews {
+                rowsStackView.removeArrangedSubview(view)
+                view.removeFromSuperview()
             }
-            rowView.configure(mode: mode, days: days, selectedDate: selectedDate)
-            rowsStackView.addArrangedSubview(rowView)
-            rowViews.append(rowView)
+            rowViews.removeAll()
+
+            let groups = dayGroups()
+            rowsStackView.isHidden = groups.isEmpty
+            weekdaysStackView.isHidden = groups.isEmpty
+            guard groups.isEmpty == false else { return }
+
+            for days in groups {
+                let rowView = LogsTimelineWeekRowView()
+                rowView.selectionHandler = { [weak self] date in
+                    guard let self else { return }
+                    let normalized = Calendar.user.startOfDay(for: date)
+                    guard Calendar.user.isDate(normalized, inSameDayAs: self.selectedDate) == false else { return }
+                    self.selectedDate = normalized
+                    self.updateRowSelections()
+                    self.notifySelectionChanged()
+                    self.scrollToSelectedDay(animated: true)
+                    self.updateWeekdayHighlight()
+                }
+                rowView.configure(mode: mode, days: days, selectedDate: selectedDate)
+                rowsStackView.addArrangedSubview(rowView)
+                rowViews.append(rowView)
+            }
+
+            updateRowSelections()
         }
-        
-        updateRowSelections()
+
+        if isAnimatingTransition {
+            performUpdates()
+            return
+        }
+
+        guard animated else {
+            performUpdates()
+            return
+        }
+
+        isAnimatingTransition = true
+
+        if let direction,
+           bounds.width > 0,
+           let snapshot = contentStack.snapshotView(afterScreenUpdates: false) {
+            snapshot.frame = contentStack.frame
+            snapshot.isUserInteractionEnabled = false
+            addSubview(snapshot)
+
+            performUpdates()
+            layoutIfNeeded()
+            bringSubviewToFront(snapshot)
+
+            let translation = bounds.width * direction.translationSign
+            contentStack.transform = CGAffineTransform(translationX: translation, y: 0)
+            contentStack.alpha = 0.0
+
+            UIView.animate(
+                withDuration: LocalConstant.Animation.duration,
+                delay: 0.0,
+                options: LocalConstant.Animation.curve,
+                animations: {
+                    snapshot.transform = CGAffineTransform(translationX: -translation, y: 0)
+                    snapshot.alpha = 0.0
+                    self.contentStack.transform = .identity
+                    self.contentStack.alpha = 1.0
+                },
+                completion: { [weak self, weak snapshot] _ in
+                    snapshot?.removeFromSuperview()
+                    guard let self else { return }
+                    contentStack.transform = .identity
+                    contentStack.alpha = 1.0
+                    isAnimatingTransition = false
+                }
+            )
+        }
+        else {
+            UIView.transition(
+                with: contentStack,
+                duration: LocalConstant.Animation.duration,
+                options: LocalConstant.Animation.crossDissolveOptions,
+                animations: {
+                    performUpdates()
+                    self.layoutIfNeeded()
+                },
+                completion: { [weak self] _ in
+                    guard let self else { return }
+                    contentStack.transform = .identity
+                    contentStack.alpha = 1.0
+                    isAnimatingTransition = false
+                }
+            )
+        }
     }
     
     private func dayGroups() -> [[LogsTimelineWeekRowView.DayConfiguration]] {
@@ -384,25 +478,42 @@ final class LogsTimelineSelectorView: HoundView {
         updateWeekdayHighlight()
     }
     
-    private func updateTitle() {
+    private func updateTitle(animated: Bool = false) {
         let calendar = Calendar.user
-        switch mode {
-        case .week:
-            guard let weekEnd = calendar.date(byAdding: .day, value: 6, to: referenceDate) else { return }
-            let startTemplate = "MMM d"
-            let endTemplate: String = {
-                let startYear = calendar.component(.year, from: referenceDate)
-                let endYear = calendar.component(.year, from: weekEnd)
-                return startYear == endYear ? "MMM d" : "MMM d yyyy"
-            }()
-            let startString = referenceDate.houndFormatted(.template(startTemplate), displayTimeZone: UserConfiguration.timeZone)
-            let endString = weekEnd.houndFormatted(.template(endTemplate), displayTimeZone: UserConfiguration.timeZone)
-            titleLabel.text = "\(startString) – \(endString)"
-        case .month:
-            titleLabel.text = referenceDate.houndFormatted(.template("MMMM yyyy"), displayTimeZone: UserConfiguration.timeZone)
-        case .chronological:
-            titleLabel.text = nil
+        let newText: String? = {
+            switch mode {
+            case .week:
+                guard let weekEnd = calendar.date(byAdding: .day, value: 6, to: referenceDate) else { return titleLabel.text }
+                let startTemplate = "MMM d"
+                let endTemplate: String = {
+                    let startYear = calendar.component(.year, from: referenceDate)
+                    let endYear = calendar.component(.year, from: weekEnd)
+                    return startYear == endYear ? "MMM d" : "MMM d yyyy"
+                }()
+                let startString = referenceDate.houndFormatted(.template(startTemplate), displayTimeZone: UserConfiguration.timeZone)
+                let endString = weekEnd.houndFormatted(.template(endTemplate), displayTimeZone: UserConfiguration.timeZone)
+                return "\(startString) – \(endString)"
+            case .month:
+                return referenceDate.houndFormatted(.template("MMMM yyyy"), displayTimeZone: UserConfiguration.timeZone)
+            case .chronological:
+                return nil
+            }
+        }()
+
+        guard animated else {
+            titleLabel.text = newText
+            return
         }
+
+        UIView.transition(
+            with: titleLabel,
+            duration: LocalConstant.Animation.duration,
+            options: .transitionCrossDissolve,
+            animations: {
+                self.titleLabel.text = newText
+            },
+            completion: nil
+        )
     }
     
     private func updateWeekdayHighlight() {

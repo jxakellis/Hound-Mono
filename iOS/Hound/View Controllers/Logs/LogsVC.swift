@@ -197,7 +197,7 @@ final class LogsVC: HoundViewController,
             }
         }
         
-        updateDisplayModeButtonTitle(mode)
+        displayModeButton.setTitle(mode.title, for: .normal)
         
         if mode == .chronological {
             timelineSelectorView.isHidden = true
@@ -207,33 +207,16 @@ final class LogsVC: HoundViewController,
         else {
             timelineSelectorView.isHidden = false
             timelineSelectorView.alpha = 1.0
-            timelineSelectorView.configure(mode: mode, selectedDate: normalizedSelectedDate)
+            let shouldAnimateTimeline = previousMode != mode && mode != .chronological
+            timelineSelectorView.configure(
+                mode: mode,
+                selectedDate: normalizedSelectedDate,
+                animated: shouldAnimateTimeline
+            )
             logsTableViewController.updateDisplayMode(mode, selectedDay: normalizedSelectedDate)
         }
         
         view.setNeedsLayout()
-    }
-    
-    private func updateDisplayModeButtonTitle(_ mode: LogsDisplayMode) {
-        switch mode {
-        case .chronological:
-            displayModeButtonSquareConstraint.isActive = true
-            displayModeButton.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: .systemBlue))
-            displayModeButton.shouldInsetText = false
-            displayModeButton.setTitle(nil, for: .normal)
-            displayModeButton.setImage(UIImage(systemName: "list.bullet"), for: .normal)
-            displayModeButton.tintColor = UIColor.systemBackground
-        case .week, .month:
-            displayModeButtonSquareConstraint.isActive = false
-            displayModeButton.applyStyle(.buttonDefault)
-            displayModeButton.backgroundCircleTintColor = nil
-            displayModeButton.shouldInsetText = true
-            displayModeButton.setImage(nil, for: .normal)
-            displayModeButton.setTitle(mode.title, for: .normal)
-            displayModeButton.tintColor = nil
-        }
-        displayModeButton.accessibilityLabel = mode.title
-        displayModeButton.layoutIfNeeded()
     }
 
     @objc private func handleDaySwipe(_ gesture: UISwipeGestureRecognizer) {
@@ -366,7 +349,7 @@ final class LogsVC: HoundViewController,
             safeAreaBottom: safeAreaBottom
         )
 
-        topControlsFadeDistance = max(anchorBottom - safeAreaTop, LocalConstant.Alpha.minimumFadeDistance)
+        topControlsFadeDistance = max(topControlsBottom - safeAreaTop, LocalConstant.Alpha.minimumFadeDistance)
         updateTopControlsAlpha(normalizedOffset: latestNormalizedScrollOffset)
     }
     
@@ -663,13 +646,11 @@ final class LogsVC: HoundViewController,
     private lazy var displayModeButton: HoundButton = {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
         button.applyStyle(.buttonDefault)
-        button.setContentHuggingPriority(.required, for: .horizontal)
-        button.setContentCompressionResistancePriority(.required, for: .horizontal)
         button.titleLabel?.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
-        button.shouldInsetText = false
-        button.setImage(UIImage(systemName: "list.bullet"), for: .normal)
+        button.shouldInsetText = true
+        button.setTitle(LogsDisplayMode.chronological.title, for: .normal)
+        
         button.tintColor = UIColor.systemBackground
-        button.accessibilityLabel = LogsDisplayMode.chronological.title
         let action = UIAction { [weak self] _ in
             self?.cycleDisplayMode()
         }
@@ -679,10 +660,6 @@ final class LogsVC: HoundViewController,
     
     private lazy var displayModeButtonMinimumWidthConstraint: NSLayoutConstraint = {
         displayModeButton.widthAnchor.constraint(greaterThanOrEqualTo: displayModeButton.heightAnchor)
-    }()
-    
-    private lazy var displayModeButtonSquareConstraint: NSLayoutConstraint = {
-        displayModeButton.widthAnchor.constraint(equalTo: displayModeButton.heightAnchor)
     }()
     
     private lazy var recordingIndicatorButton: HoundButton = {
@@ -964,7 +941,6 @@ final class LogsVC: HoundViewController,
         ])
 
         displayModeButtonMinimumWidthConstraint.isActive = true
-        displayModeButtonSquareConstraint.isActive = true
 
         // recordingIndicatorButton
         NSLayoutConstraint.activate([

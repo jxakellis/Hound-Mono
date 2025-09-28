@@ -339,7 +339,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         sectionLogOffsets = result.sectionOffsets
         totalLogsCount = result.totalCount
         allLogsGroupedByDate = result.groupedLogs
-        tableView.isUserInteractionEnabled = !result.groupedLogs.isEmpty
+        tableView.isUserInteractionEnabled = (displayMode != .chronological) || !result.groupedLogs.isEmpty
 
         guard shouldReloadTable else { return }
 
