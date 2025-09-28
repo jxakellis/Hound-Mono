@@ -38,8 +38,6 @@ opt_in_rules: # Rules which are not enabled by default but you have chosen to in
  - trailing_newline # Enforces that files end with a trailing newline.
  - redundant_void_return # Flags instances where the Void return keyword is redundant.
  - modifier_order # Modifier order should be consistent.
- - whitespace_only_lines # Empty lines should not contain stray whitespace characters.
- - swiftformat # enables the `format:` block below
 
 statement_position:
   statement_mode: uncuddled_else # if,else,guard,while,etc. must not cuddle with braces.
