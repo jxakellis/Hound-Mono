@@ -6,7 +6,6 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-import SnapKit
 import UIKit
 
 private enum LocalConstant {
@@ -94,10 +93,14 @@ final class TouchIndicatorWindow: UIWindow {
         guard hasAttachedContainer == false else { return }
         hasAttachedContainer = true
 
+        indicatorContainerView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(indicatorContainerView)
-        indicatorContainerView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-        }
+        NSLayoutConstraint.activate([
+            indicatorContainerView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            indicatorContainerView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            indicatorContainerView.topAnchor.constraint(equalTo: topAnchor),
+            indicatorContainerView.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
     }
 
     private func displayIndicator(at point: CGPoint) {
@@ -212,6 +215,7 @@ private final class TouchIndicatorView: UIView {
     }
 
     private func setupRingView(configuration: TouchIndicatorWindow.Configuration) {
+        ringView.translatesAutoresizingMaskIntoConstraints = false
         ringView.backgroundColor = configuration.indicatorFillColor
         ringView.layer.cornerRadius = configuration.indicatorDiameter / 2
         ringView.layer.borderWidth = configuration.indicatorBorderWidth
@@ -219,8 +223,11 @@ private final class TouchIndicatorView: UIView {
         ringView.clipsToBounds = true
 
         addSubview(ringView)
-        ringView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-        }
+        NSLayoutConstraint.activate([
+            ringView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            ringView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            ringView.topAnchor.constraint(equalTo: topAnchor),
+            ringView.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
     }
 }

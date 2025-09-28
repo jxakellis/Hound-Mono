@@ -6,15 +6,9 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-import SnapKit
 import UIKit
 
 class BluePawVC: HoundViewController {
-    private enum LocalConstant {
-        static let headerLabelTopSpacing: CGFloat = 20.0
-        static let descriptionTopSpacing: CGFloat = 12.5
-    }
-
     // MARK: - Elements
 
     private let houndPaw: HoundPawImageView = {
@@ -93,43 +87,44 @@ class BluePawVC: HoundViewController {
     override func setupConstraints() {
         super.setupConstraints()
 
-        backButton.snp.makeConstraints { make in
-            make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
-            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
-            make.width.equalTo(backButton.snp.height)
-        }
+        // backButton
+        NSLayoutConstraint.activate([
+            backButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
+            backButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteCircleHoriInset),
+            backButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
+            backButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
+            backButton.createSquareAspectRatio()
+        ])
 
-        houndPaw.snp.makeConstraints { make in
-            make.centerX.equalTo(view.safeAreaLayoutGuide.snp.centerX)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.megaHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.megaMaxHeight)
-            make.width.equalTo(houndPaw.snp.height)
-        }
+        // pawWithHands
+        NSLayoutConstraint.activate([
+            houndPaw.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
+            houndPaw.createSquareAspectRatio(),
+            houndPaw.createHeightMultiplier(Constant.Constraint.Button.megaHeightMultiplier, relativeToWidthOf: view),
+            houndPaw.createMaxHeight(Constant.Constraint.Button.megaMaxHeight)
+        ])
 
-        headerLabel.snp.makeConstraints { make in
-            make.top.equalTo(houndPaw.snp.bottom).offset(LocalConstant.headerLabelTopSpacing)
-            make.centerY.equalTo(view.safeAreaLayoutGuide.snp.centerY)
-            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-        }
+        // headerLabel
+        NSLayoutConstraint.activate([
+            headerLabel.topAnchor.constraint(equalTo: houndPaw.bottomAnchor, constant: 20),
+            headerLabel.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor),
+            headerLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
+            headerLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
+        ])
 
-        descriptionLabel.snp.makeConstraints { make in
-            make.top.equalTo(headerLabel.snp.bottom).offset(LocalConstant.descriptionTopSpacing)
-            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-        }
+        // descriptionLabel
+        NSLayoutConstraint.activate([
+            descriptionLabel.topAnchor.constraint(equalTo: headerLabel.bottomAnchor, constant: 12.5),
+            descriptionLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
+            descriptionLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
+        ])
 
-        contentView.snp.makeConstraints { make in
-            make.top.equalTo(descriptionLabel.snp.bottom)
-            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
-        }
+        // contentView
+        NSLayoutConstraint.activate([
+            contentView.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor),
+            contentView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
+            contentView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
+            contentView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset)
+        ])
     }
 }
