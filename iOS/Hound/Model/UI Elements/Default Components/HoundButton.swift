@@ -72,17 +72,10 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
         didSet { textInsets = shouldInsetText ? customTextInsets : .zero }
     }
 
+    private var legacyContentInsets: UIEdgeInsets = .zero
+
     private func updateTextInsets() {
         let finalInsets = textInsets
-
-// this code below causes the entire app to not load and crash lol
-//        if configuration == nil {
-//            var cfg = UIButton.Configuration.plain()
-//            cfg.title = title(for: .normal)
-//          cfg.attributedTitle = attributedTitle(for: .normal)
-//            cfg.image = image(for: .normal)
-//            configuration = cfg
-//        }
 
         if var cfg = configuration {
             cfg.contentInsets = NSDirectionalEdgeInsets(
@@ -94,8 +87,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
             configuration = cfg
         }
 
-        // TODO we cant remove this line otherwise it breaks stuff
-        contentEdgeInsets = finalInsets
+        legacyContentInsets = finalInsets
 
         setNeedsLayout()
         invalidateIntrinsicContentSize()
@@ -184,6 +176,39 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
         super.layoutSubviews()
         checkForOversizedFrame()
         updateFloatingActionShadow()
+    }
+
+    override func contentRect(forBounds bounds: CGRect) -> CGRect {
+        let insets = resolvedLegacyContentInsets
+        guard insets != .zero else { return super.contentRect(forBounds: bounds) }
+
+        let insetBounds = bounds.inset(by: insets)
+        return super.contentRect(forBounds: insetBounds)
+    }
+
+    override var intrinsicContentSize: CGSize {
+        let size = super.intrinsicContentSize
+        return size.applyingLegacyInsets(resolvedLegacyContentInsets)
+    }
+
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        let insets = resolvedLegacyContentInsets
+        guard insets != .zero else { return super.sizeThatFits(size) }
+
+        let horizontalInsets = insets.left + insets.right
+        let verticalInsets = insets.top + insets.bottom
+        let adjustedSize = CGSize(
+            width: max(0, size.width - horizontalInsets),
+            height: max(0, size.height - verticalInsets)
+        )
+
+        let fitting = super.sizeThatFits(adjustedSize)
+        return fitting.applyingLegacyInsets(insets)
+    }
+
+    private var resolvedLegacyContentInsets: UIEdgeInsets {
+        guard configuration == nil else { return .zero }
+        return legacyContentInsets
     }
 
     // MARK: - Override Functions
@@ -378,5 +403,16 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
                 completion: nil
             )
         }
+    }
+}
+
+private extension CGSize {
+    func applyingLegacyInsets(_ insets: UIEdgeInsets) -> CGSize {
+        guard insets != .zero else { return self }
+
+        return CGSize(
+            width: width + insets.left + insets.right,
+            height: height + insets.top + insets.bottom
+        )
     }
 }

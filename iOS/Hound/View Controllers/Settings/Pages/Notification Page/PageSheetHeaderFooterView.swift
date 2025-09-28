@@ -34,7 +34,7 @@ class PageSheetHeaderFooterView: HoundHeaderFooterView {
             // Use .high priority to avoid breaking during table view height estimation
             make.bottom.equalTo(contentView.snp.bottom)
                 .inset(Constant.Constraint.Spacing.contentTallIntraVert)
-                .priority(.defaultHigh)
+                .priority(.high)
             make.leading.equalTo(contentView.snp.leading)
             make.trailing.equalTo(contentView.snp.trailing)
         }
