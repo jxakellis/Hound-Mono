@@ -13,6 +13,7 @@ DOCU RELEASE FEATURES
 - edit page header restyle
 - about page
 - syncStatusIndicatorImageView (cloud icon if item needs sync'd)
+- log display modes
 
 NON-DOCU RELEASE FEATURES
 - create new contact button (in DogsVC)
@@ -29,18 +30,7 @@ BUG FIXES
 
 ## TEST
 
-- alternative log display modes
-    - persisting
-    - switch between 3
-        - scrolled down on some
-        - no elements
-        - scroll around
-    - add new logs
-    - delete logs
-    - time range clears if not in chronological mode
-    - gestures
-        - tap timelinew view title to week<-->month
-        - swipe on timeline view to go to next/prev week/month
+
 
 ## WIP
 
