@@ -6,6 +6,19 @@ require 'set'
 require 'find'
 require 'pathname'
 
+# Xcode 16 introduces `PBXFileSystemSynchronizedRootGroup`, which the version of
+# the xcodeproj gem we rely on does not yet know about. Treat it like a regular
+# group so the project can still be parsed.
+module Xcodeproj
+  class Project
+    module Object
+      unless const_defined?(:PBXFileSystemSynchronizedRootGroup)
+        class PBXFileSystemSynchronizedRootGroup < PBXGroup; end
+      end
+    end
+  end
+end
+
 COMMANDS_DIR = File.expand_path(__dir__)
 REPO_ROOT = File.expand_path('..', COMMANDS_DIR)
 IOS_DIR = File.join(REPO_ROOT, 'iOS')
