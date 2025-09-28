@@ -1,3 +1,12 @@
+//
+//  SettingsNotifsCategoriesV.swift
+//  Hound
+//
+//  Created by Jonathan Xakellis on 9/28/25.
+//  Copyright © 2025 Jonathan Xakellis. All rights reserved.
+//
+
+import SnapKit
 import UIKit
 
 final class SettingsNotifsCategoriesVC: HoundViewController, UITableViewDelegate, UITableViewDataSource {
@@ -120,13 +129,9 @@ final class SettingsNotifsCategoriesVC: HoundViewController, UITableViewDelegate
     override func setupConstraints() {
         super.setupConstraints()
 
-        // tableView
-        NSLayoutConstraint.activate([
-            tableView.topAnchor.constraint(equalTo: view.topAnchor),
-            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
-        ])
+        tableView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
     }
 }
 

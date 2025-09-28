@@ -118,7 +118,6 @@
 		A25820C72E736F9B0019D3C8 /* GlobalTypesDefault.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820C62E736F960019D3C8 /* GlobalTypesDefault.swift */; };
 		A25820C92E74F8E30019D3C8 /* LogsExportVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25820C82E74F8E00019D3C8 /* LogsExportVC.swift */; };
 		A2588B9529306A7800B0ACB2 /* SettingsNotifsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9429306A7800B0ACB2 /* SettingsNotifsVC.swift */; };
-		A2588B9729306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9629306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift */; };
 		A2588B9929306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9829306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift */; };
 		A2588B9D2930760E00B0ACB2 /* SettingsNotifsSilentModeTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9C2930760E00B0ACB2 /* SettingsNotifsSilentModeTVC.swift */; };
 		A2588B9F2930779200B0ACB2 /* SettingsNotifsUseNotificationsTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588B9E2930779200B0ACB2 /* SettingsNotifsUseNotificationsTVC.swift */; };
@@ -244,6 +243,7 @@
 		A2BA2B352E7BBEA7007E342C /* RateLimitQueueManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B342E7BBEA7007E342C /* RateLimitQueueManager.swift */; };
 		A2BA2B372E7BBEC2007E342C /* ConnectivityQueueManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B362E7BBEBD007E342C /* ConnectivityQueueManager.swift */; };
 		A2BA2B392E7BBF3D007E342C /* AppStateQueueManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B382E7BBF39007E342C /* AppStateQueueManager.swift */; };
+		A2BA9C152E89CC3E0081C2B2 /* SettingsNotifsCategoriesVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA9C142E89CC3C0081C2B2 /* SettingsNotifsCategoriesVC.swift */; };
 		A2BAA06C27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */; };
 		A2BAA06E27D6ED720041F3C5 /* UserInformation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06D27D6ED720041F3C5 /* UserInformation.swift */; };
 		A2BAA07027D6ED8B0041F3C5 /* UserConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BAA06F27D6ED8B0041F3C5 /* UserConfiguration.swift */; };
@@ -487,7 +487,6 @@
 		A25820C62E736F960019D3C8 /* GlobalTypesDefault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalTypesDefault.swift; sourceTree = "<group>"; };
 		A25820C82E74F8E00019D3C8 /* LogsExportVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsExportVC.swift; sourceTree = "<group>"; };
 		A2588B9429306A7800B0ACB2 /* SettingsNotifsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsVC.swift; sourceTree = "<group>"; };
-		A2588B9629306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsCategoriesVC.swift; sourceTree = "<group>"; };
 		A2588B9829306AB700B0ACB2 /* SettingsNotifsAlarmsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsAlarmsVC.swift; sourceTree = "<group>"; };
 		A2588B9C2930760E00B0ACB2 /* SettingsNotifsSilentModeTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsSilentModeTVC.swift; sourceTree = "<group>"; };
 		A2588B9E2930779200B0ACB2 /* SettingsNotifsUseNotificationsTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsUseNotificationsTVC.swift; sourceTree = "<group>"; };
@@ -616,6 +615,7 @@
 		A2BA2B342E7BBEA7007E342C /* RateLimitQueueManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RateLimitQueueManager.swift; sourceTree = "<group>"; };
 		A2BA2B362E7BBEBD007E342C /* ConnectivityQueueManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectivityQueueManager.swift; sourceTree = "<group>"; };
 		A2BA2B382E7BBF39007E342C /* AppStateQueueManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateQueueManager.swift; sourceTree = "<group>"; };
+		A2BA9C142E89CC3C0081C2B2 /* SettingsNotifsCategoriesVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsCategoriesVC.swift; sourceTree = "<group>"; };
 		A2BAA06B27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerLoginIntroductionVC.swift; sourceTree = "<group>"; };
 		A2BAA06D27D6ED720041F3C5 /* UserInformation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserInformation.swift; sourceTree = "<group>"; };
 		A2BAA06F27D6ED8B0041F3C5 /* UserConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserConfiguration.swift; sourceTree = "<group>"; };
@@ -1047,7 +1047,7 @@
 		A2588B9A293075BF00B0ACB2 /* Categories Page */ = {
 			isa = PBXGroup;
 			children = (
-				A2588B9629306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift */,
+				A2BA9C142E89CC3C0081C2B2 /* SettingsNotifsCategoriesVC.swift */,
 				A2588BA02930875B00B0ACB2 /* SettingsNotifsCategoriesAccountTVC.swift */,
 				A2588BA22930876300B0ACB2 /* SettingsNotifsCategoriesFamilyTVC.swift */,
 				A2588BA42930877000B0ACB2 /* SettingsNotifsCategoriesLogTVC.swift */,
@@ -2264,7 +2264,6 @@
 				A2AC89FA27D2780500115831 /* WeeklyComponents.swift in Sources */,
 				A29C985427CE724300B9C8E4 /* RemindersRequest.swift in Sources */,
 				A290F38A25D4B10400429C9D /* ShowBonusInformationManager.swift in Sources */,
-				A2588B9729306AAB00B0ACB2 /* SettingsNotifsCategoriesVC.swift in Sources */,
 				A25820B22E726E7F0019D3C8 /* DogsAddDogContactTVC.swift in Sources */,
 				A207F7A0280610D6003248E8 /* DogIconManager.swift in Sources */,
 				A28E59B32DF37CE40069E687 /* SettingsNotifsCategoriesTVC.swift in Sources */,
@@ -2308,6 +2307,7 @@
 				A2101E652A6AF1B900A65396 /* HoundIntroductionDogIconView.swift in Sources */,
 				A26C35D22E767DA600077448 /* AppRefreshManager.swift in Sources */,
 				A2B678E527D13AD100424FB0 /* ServerSyncVC.swift in Sources */,
+				A2BA9C152E89CC3E0081C2B2 /* SettingsNotifsCategoriesVC.swift in Sources */,
 				A2B00F9E27FA3C2E00C6126E /* FamilyRequest.swift in Sources */,
 				A20C8E3A2E370BF0000837DA /* TriggerFixedTimeComponents.swift in Sources */,
 				A26C35B92E75139700077448 /* LiveActivityManager.swift in Sources */,

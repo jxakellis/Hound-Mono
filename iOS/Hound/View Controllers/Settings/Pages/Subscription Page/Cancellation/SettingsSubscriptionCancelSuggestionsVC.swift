@@ -6,6 +6,7 @@
 //  Copyright © 2024 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol SettingsSubscriptionCancelSuggestionsVCDelegate: AnyObject {
@@ -141,30 +142,36 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
         super.setupConstraints()
 
         // pageHeaderView
-        NSLayoutConstraint.activate([
-            pageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor),
-            pageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            pageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
-        ])
+        pageHeaderView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
+        }
 
         // suggestionTextView
-        NSLayoutConstraint.activate([
-            suggestionTextView.topAnchor.constraint(equalTo: pageHeaderView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            suggestionTextView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            suggestionTextView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            suggestionTextView.createHeightMultiplier(Constant.Constraint.Input.textViewHeightMultiplier, relativeToWidthOf: containerView),
-            suggestionTextView.createMaxHeight(Constant.Constraint.Input.textViewMaxHeight)
-        ])
+        suggestionTextView.snp.makeConstraints { make in
+            make.top.equalTo(pageHeaderView.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
+                .inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(containerView.snp.width)
+                .multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
+        }
 
         // continueButton
-        NSLayoutConstraint.activate([
-            continueButton.topAnchor.constraint(equalTo: suggestionTextView.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            continueButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
-            continueButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            continueButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            continueButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: containerView),
-            continueButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
+        continueButton.snp.makeConstraints { make in
+            make.top.equalTo(suggestionTextView.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.bottom.equalTo(containerView.snp.bottom)
+                .inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
+                .inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(containerView.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
     }
 }
 
