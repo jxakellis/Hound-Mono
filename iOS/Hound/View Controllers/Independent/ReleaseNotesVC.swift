@@ -44,7 +44,7 @@ final class ReleaseNotesVC: HoundScrollViewController,
         label.addGestureRecognizer(
             dropDownManager.showHideDropDownGesture(identifier: .version, delegate: self)
         )
-        dropDownManager.register(identifier: .version, label: label, direction: .up, autoscroll: .always)
+        dropDownManager.register(identifier: .version, label: label, direction: .down, autoscroll: .always)
         return label
     }()
 
@@ -206,8 +206,10 @@ final class ReleaseNotesVC: HoundScrollViewController,
         versionLabel.snp.makeConstraints { make in
             make.top.equalTo(notesLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
-            
+            make.bottom.equalTo(containerView.snp.bottom).inset(
+                Constant.Constraint.Spacing.absoluteVertInset + Constant.Constraint.Spacing.dropDownExpansionBuffer
+            )
+
             make.height.equalTo(containerView.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }

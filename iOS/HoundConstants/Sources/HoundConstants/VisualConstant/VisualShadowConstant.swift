@@ -14,6 +14,6 @@ extension Constant.Visual {
         public static let floatingActionColor = UIColor.white
         public static let floatingActionOpacity: Float = 0.3
         public static let floatingActionRadius: CGFloat = 8.0
-        public static let floatingActionOffset = CGSize(width: 0.0, height: 4.0)
+        public static let floatingActionOffset = CGSize(width: 0.0, height: 0.0)
     }
 }

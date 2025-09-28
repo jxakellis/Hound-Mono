@@ -15,20 +15,24 @@ extension Constant {
     public enum Constraint {
         public enum Spacing {
             // MARK: Inset of All Content Elements From Bounding View
-            
+
             public static let absoluteHoriInset: CGFloat = 20.0
             public static let absoluteVertInset: CGFloat = 10.0
             public static let absoluteCircleHoriInset: CGFloat = 10.0
-            
+
             // MARK: Spacing Between Content Elements
-            
+
             public static let contentTightIntraHori: CGFloat = 3.75
             public static let contentIntraHori: CGFloat = 7.5
-            
+
             public static let contentTightIntraVert: CGFloat = 3.75
             public static let contentIntraVert: CGFloat = 7.5
             public static let contentTallIntraVert: CGFloat = 23.75
             public static let contentSectionVert: CGFloat = 45.0
+
+            // MARK: Auxiliary Spacing
+
+            public static let dropDownExpansionBuffer: CGFloat = 250.0
         }
         
         public enum Button {

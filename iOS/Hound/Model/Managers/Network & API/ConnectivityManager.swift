@@ -37,6 +37,16 @@ extension ConnectivityPathStatus {
     case notConnected
 }
 
+extension ConnectivityStatus: CustomStringConvertible {
+    var description: String {
+        switch self {
+        case .notDetermined: return ".notDetermined"
+        case .connected:     return ".connected"
+        case .notConnected:  return ".notConnected"
+        }
+    }
+}
+
 protocol ConnectivityPathMonitoring: AnyObject {
     func setPathUpdateHandler(_ handler: @escaping @Sendable (ConnectivityPathStatus) -> Void)
     func start(queue: DispatchQueue)
@@ -166,7 +176,7 @@ final class ConnectivityManager: NSObject, HoundManagerProtocol {
             return
         }
         HoundLogger.Network.connectivity.debug(
-            "ConnectivityManager.handlePathStatus: Connectivity changed from \(previousStatus) to \(newStatus)"
+            "ConnectivityManager.handlePathStatus: Connectivity changed from \(previousStatus.description) to \(newStatus.description)"
         )
     }
 

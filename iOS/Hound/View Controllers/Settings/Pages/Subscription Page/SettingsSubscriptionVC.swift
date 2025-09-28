@@ -10,6 +10,8 @@ import KeychainSwift
 import StoreKit
 import UIKit
 
+// TODO TEST that the save xx % on the TVCs is no longer cut off
+
 private enum SubscriptionVerificationConstant {
     static let maximumAttempts = 4
     static let retryDelay: TimeInterval = 2.5

@@ -81,6 +81,12 @@ final class ConnectivityManagerTests: XCTestCase {
         XCTAssertEqual(connectivityManager.connectivityStatus, .notConnected)
     }
 
+    func testConnectivityStatusDescription() {
+        XCTAssertEqual("\(ConnectivityStatus.notDetermined)", ".notDetermined")
+        XCTAssertEqual("\(ConnectivityStatus.connected)", ".connected")
+        XCTAssertEqual("\(ConnectivityStatus.notConnected)", ".notConnected")
+    }
+
     // MARK: - Helpers
 
     private func sendStatus(_ status: ConnectivityPathStatus) {

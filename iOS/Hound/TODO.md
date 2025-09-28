@@ -10,24 +10,19 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 
 ## DONE
 DOCU RELEASE FEATURES
-- edit page header restyle
-- about page
-- syncStatusIndicatorImageView (cloud icon if item needs sync'd)
-- log display modes
+- foo
 
 NON-DOCU RELEASE FEATURES
-- create new contact button (in DogsVC)
-- missing name view controller on sync
+- change white offset background to blue btns
+- appversion dropdown opens downwards
+
  
 INTERNAL FEATURES
-- logAttributeOptionType rename
-- new corner rounding
-- general pool connections
-- PresentationQueueExclusive
+- connectivity manager more readable
+
 
 BUG FIXES
-- reminder alarm not appearing bug
-- duplicate main tab bar
+- clipping of things due to bad round corners code (info bubble, save % for subscription)
 
 ## TEST
 
