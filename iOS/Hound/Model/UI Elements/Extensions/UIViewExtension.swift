@@ -67,29 +67,6 @@ extension UIView {
         return nil
     }
 
-    func createAbsHoriInset(_ relativeTo: UIView) -> [NSLayoutConstraint] {
-        return [
-            leadingAnchor.constraint(equalTo: relativeTo.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            trailingAnchor.constraint(equalTo: relativeTo.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ]
-    }
-
-    func createHeightMultiplier(_ multiplier: CGFloat, relativeToWidthOf: UIView) -> NSLayoutConstraint {
-        return heightAnchor.constraint(equalTo: relativeToWidthOf.widthAnchor, multiplier: multiplier).withPriority(.defaultHigh)
-    }
-
-    func createMaxHeight(_ constant: CGFloat) -> NSLayoutConstraint {
-        return heightAnchor.constraint(lessThanOrEqualToConstant: constant)
-    }
-
-    func createSquareAspectRatio() -> NSLayoutConstraint {
-        return createAspectRatio(1.0)
-    }
-
-    func createAspectRatio(_ widthToHeightRatio: CGFloat) -> NSLayoutConstraint {
-        return widthAnchor.constraint(equalTo: heightAnchor, multiplier: widthToHeightRatio)
-    }
-
     func checkForOversizedFrame() {
         let maxReasonableSize: CGFloat = 5000
         if bounds.width > maxReasonableSize || bounds.height > maxReasonableSize {

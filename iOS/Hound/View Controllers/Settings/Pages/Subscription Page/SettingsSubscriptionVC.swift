@@ -7,6 +7,7 @@
 //
 
 import KeychainSwift
+import SnapKit
 import StoreKit
 import UIKit
 
@@ -612,94 +613,101 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         super.setupConstraints()
 
         // backButton
-        NSLayoutConstraint.activate([
-            backButton.topAnchor.constraint(equalTo: containerView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
-            backButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            backButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            backButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
-            backButton.createSquareAspectRatio()
-        ])
+        backButton.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.width.equalTo(backButton.snp.height)
+        }
 
         // headerLabel
-        NSLayoutConstraint.activate([
-            headerLabel.topAnchor.constraint(equalTo: containerView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
-            headerLabel.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
-            headerLabel.trailingAnchor.constraint(lessThanOrEqualTo: backButton.leadingAnchor, constant: -Constant.Constraint.Spacing.contentIntraHori)
-        ])
+        headerLabel.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.centerX.equalTo(containerView.snp.centerX)
+            make.trailing.lessThanOrEqualTo(backButton.snp.leading)
+                .offset(-Constant.Constraint.Spacing.contentIntraHori)
+        }
 
         // pawWithHands
-        NSLayoutConstraint.activate([
-            houndPaw.topAnchor.constraint(equalTo: headerLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            houndPaw.centerXAnchor.constraint(equalTo: containerView.centerXAnchor),
-            houndPaw.createHeightMultiplier(Constant.Constraint.Button.megaHeightMultiplier, relativeToWidthOf: view),
-            houndPaw.createMaxHeight(Constant.Constraint.Button.megaMaxHeight),
-            houndPaw.createSquareAspectRatio()
-        ])
+        houndPaw.snp.makeConstraints { make in
+            make.top.equalTo(headerLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.centerX.equalTo(containerView.snp.centerX)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.megaHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.megaMaxHeight)
+            make.width.equalTo(houndPaw.snp.height)
+        }
 
         // descriptionLabel
-        NSLayoutConstraint.activate([
-            descriptionLabel.topAnchor.constraint(equalTo: houndPaw.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            descriptionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            descriptionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        descriptionLabel.snp.makeConstraints { make in
+            make.top.equalTo(houndPaw.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
         // freeTrialScaledLabel
         if freeTrialScaledLabel.isHidden {
             // If the user has purchased a product from subscription group 20965379, then we don't show the free trial label
-            NSLayoutConstraint.activate([
-                freeTrialScaledLabel.heightAnchor.constraint(equalToConstant: 0),
-                freeTrialScaledLabel.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: 0),
-                freeTrialScaledLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-                freeTrialScaledLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-            ])
+            freeTrialScaledLabel.snp.makeConstraints { make in
+                make.height.equalTo(0.0)
+                make.top.equalTo(descriptionLabel.snp.bottom)
+                make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+                make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            }
         }
         else {
-            NSLayoutConstraint.activate([
-                freeTrialScaledLabel.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-                freeTrialScaledLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-                freeTrialScaledLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-            ])
+            freeTrialScaledLabel.snp.makeConstraints { make in
+                make.top.equalTo(descriptionLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
+                make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+                make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            }
         }
 
         // tableView
-        NSLayoutConstraint.activate([
-            tableView.topAnchor.constraint(equalTo: freeTrialScaledLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            tableView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            tableView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        tableView.snp.makeConstraints { make in
+            make.top.equalTo(freeTrialScaledLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
         // continueButton
-        NSLayoutConstraint.activate([
-            continueButton.topAnchor.constraint(equalTo: tableView.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            continueButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            continueButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            continueButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            continueButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
+        continueButton.snp.makeConstraints { make in
+            make.top.equalTo(tableView.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
 
         // redeemRestoreButtonStack
         if restoreButton.isHidden, redeemButton.isHidden {
-            NSLayoutConstraint.activate([
-                redeemRestoreButtonStack.topAnchor.constraint(equalTo: continueButton.bottomAnchor, constant: 0),
-                redeemRestoreButtonStack.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-                redeemRestoreButtonStack.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-            ])
+            redeemRestoreButtonStack.snp.makeConstraints { make in
+                make.top.equalTo(continueButton.snp.bottom)
+                make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+                make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            }
         }
         else {
-            NSLayoutConstraint.activate([
-                redeemRestoreButtonStack.topAnchor.constraint(equalTo: continueButton.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-                redeemRestoreButtonStack.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-                redeemRestoreButtonStack.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-            ])
+            redeemRestoreButtonStack.snp.makeConstraints { make in
+                make.top.equalTo(continueButton.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+                make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+                make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            }
         }
 
         // subscriptionDisclaimerLabel
-        NSLayoutConstraint.activate([
-            subscriptionDisclaimerLabel.topAnchor.constraint(equalTo: redeemRestoreButtonStack.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            subscriptionDisclaimerLabel.leadingAnchor.constraint(equalTo: tableView.leadingAnchor),
-            subscriptionDisclaimerLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            subscriptionDisclaimerLabel.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset)
-        ])
+        subscriptionDisclaimerLabel.snp.makeConstraints { make in
+            make.top.equalTo(redeemRestoreButtonStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalTo(tableView.snp.leading)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+        }
     }
 }
 

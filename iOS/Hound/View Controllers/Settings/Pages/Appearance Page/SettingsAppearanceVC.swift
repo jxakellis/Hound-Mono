@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 private enum InterfaceStyleOption: CaseIterable {
@@ -606,96 +607,96 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         super.setupConstraints()
 
         // pageHeaderView
-        NSLayoutConstraint.activate([
-            pageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor),
-            pageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            pageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
-        ])
+        pageHeaderView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top)
+            make.leading.equalTo(containerView.snp.leading)
+            make.trailing.equalTo(containerView.snp.trailing)
+        }
 
         // interfaceStyleHeaderLabel
-        NSLayoutConstraint.activate([
-            interfaceStyleHeaderLabel.topAnchor.constraint(equalTo: pageHeaderView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            interfaceStyleHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            interfaceStyleHeaderLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        interfaceStyleHeaderLabel.snp.makeConstraints { make in
+            make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
         // interfaceStyleSegmentedControl
-        NSLayoutConstraint.activate([
-            interfaceStyleSegmentedControl.topAnchor.constraint(equalTo: interfaceStyleHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            interfaceStyleSegmentedControl.leadingAnchor.constraint(equalTo: interfaceStyleHeaderLabel.leadingAnchor),
-            interfaceStyleSegmentedControl.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            interfaceStyleSegmentedControl.createHeightMultiplier(Constant.Constraint.Input.segmentedHeightMultiplier, relativeToWidthOf: view),
-            interfaceStyleSegmentedControl.createMaxHeight(Constant.Constraint.Input.segmentedMaxHeight)
-        ])
+        interfaceStyleSegmentedControl.snp.makeConstraints { make in
+            make.top.equalTo(interfaceStyleHeaderLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.leading.equalTo(interfaceStyleHeaderLabel.snp.leading)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
+        }
 
         // measurementHeaderLabel
-        NSLayoutConstraint.activate([
-            measurementHeaderLabel.topAnchor.constraint(equalTo: interfaceStyleSegmentedControl.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            measurementHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            measurementHeaderLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        measurementHeaderLabel.snp.makeConstraints { make in
+            make.top.equalTo(interfaceStyleSegmentedControl.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
         // measurementSystemSegmentedControl
-        NSLayoutConstraint.activate([
-            measurementSystemSegmentedControl.topAnchor.constraint(equalTo: measurementHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            measurementSystemSegmentedControl.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            measurementSystemSegmentedControl.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            measurementSystemSegmentedControl.createHeightMultiplier(Constant.Constraint.Input.segmentedHeightMultiplier, relativeToWidthOf: view),
-            measurementSystemSegmentedControl.createMaxHeight(Constant.Constraint.Input.segmentedMaxHeight)
-        ])
+        measurementSystemSegmentedControl.snp.makeConstraints { make in
+            make.top.equalTo(measurementHeaderLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
+        }
 
         // timeFormatHeaderLabel
-        NSLayoutConstraint.activate([
-            timeFormatHeaderLabel.topAnchor.constraint(equalTo: measurementSystemSegmentedControl.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            timeFormatHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            timeFormatHeaderLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        timeFormatHeaderLabel.snp.makeConstraints { make in
+            make.top.equalTo(measurementSystemSegmentedControl.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
         // timeFormatSegmentedControl
-        NSLayoutConstraint.activate([
-            timeFormatSegmentedControl.topAnchor.constraint(equalTo: timeFormatHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            timeFormatSegmentedControl.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            timeFormatSegmentedControl.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            timeFormatSegmentedControl.createHeightMultiplier(Constant.Constraint.Input.segmentedHeightMultiplier, relativeToWidthOf: view),
-            timeFormatSegmentedControl.createMaxHeight(Constant.Constraint.Input.segmentedMaxHeight)
-        ])
+        timeFormatSegmentedControl.snp.makeConstraints { make in
+            make.top.equalTo(timeFormatHeaderLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
+        }
 
         // usesDeviceTimeZoneHeaderLabel
-        NSLayoutConstraint.activate([
-            usesDeviceTimeZoneHeaderLabel.topAnchor.constraint(equalTo: timeFormatSegmentedControl.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            usesDeviceTimeZoneHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        usesDeviceTimeZoneHeaderLabel.snp.makeConstraints { make in
+            make.top.equalTo(timeFormatSegmentedControl.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
         // usesDeviceTimeZoneSwitch
-        NSLayoutConstraint.activate([
-            usesDeviceTimeZoneSwitch.centerYAnchor.constraint(equalTo: usesDeviceTimeZoneHeaderLabel.centerYAnchor),
-            usesDeviceTimeZoneSwitch.leadingAnchor.constraint(equalTo: usesDeviceTimeZoneHeaderLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
-            usesDeviceTimeZoneSwitch.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
-        ])
+        usesDeviceTimeZoneSwitch.snp.makeConstraints { make in
+            make.centerY.equalTo(usesDeviceTimeZoneHeaderLabel.snp.centerY)
+            make.leading.equalTo(usesDeviceTimeZoneHeaderLabel.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
+        }
 
         // timeZoneLabel
-        NSLayoutConstraint.activate([
-            timeZoneLabel.topAnchor.constraint(equalTo: usesDeviceTimeZoneHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            timeZoneLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            timeZoneLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            timeZoneLabel.createHeightMultiplier(Constant.Constraint.Input.textFieldHeightMultiplier, relativeToWidthOf: view),
-            timeZoneLabel.createMaxHeight(Constant.Constraint.Input.textFieldMaxHeight)
-        ])
+        timeZoneLabel.snp.makeConstraints { make in
+            make.top.equalTo(usesDeviceTimeZoneHeaderLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        }
 
         // hapticsHeaderLabel
-        NSLayoutConstraint.activate([
-            hapticsHeaderLabel.topAnchor.constraint(equalTo: timeZoneLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
+        hapticsHeaderLabel.snp.makeConstraints { make in
+            make.top.equalTo(timeZoneLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
             // extra space for dropdown to fully extend
-            hapticsHeaderLabel.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset - Constant.Constraint.Spacing.dropDownExpansionBuffer),
-            hapticsHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+            make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset + Constant.Constraint.Spacing.dropDownExpansionBuffer)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
         // hapticsEnabledSwitch
-        NSLayoutConstraint.activate([
-            hapticsEnabledSwitch.centerYAnchor.constraint(equalTo: hapticsHeaderLabel.centerYAnchor),
-            hapticsEnabledSwitch.leadingAnchor.constraint(equalTo: hapticsHeaderLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
-            hapticsEnabledSwitch.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
-        ])
+        hapticsEnabledSwitch.snp.makeConstraints { make in
+            make.centerY.equalTo(hapticsHeaderLabel.snp.centerY)
+            make.leading.equalTo(hapticsHeaderLabel.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
+        }
     }
 }
 
