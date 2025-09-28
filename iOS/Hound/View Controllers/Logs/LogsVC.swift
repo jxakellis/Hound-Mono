@@ -311,41 +311,42 @@ final class LogsVC: HoundViewController,
     private var noLogsRecordedLabelCenterYConstraint: Constraint?
     private var timelineCollapsedConstraint: Constraint?
     
-    private func applyDisplayMode(_ mode: LogsDisplayMode, selectedDate: Date?) {
+    private func applyDisplayMode(_ newMode: LogsDisplayMode, selectedDate: Date?) {
         let previousMode = displayMode
         let normalizedSelectedDate: Date = {
+            let todaysStart = Calendar.user.startOfDay(for: Date())
+            if newMode == .chronological {
+                return todaysStart
+            }
             if let selectedDate {
                 return Calendar.user.startOfDay(for: selectedDate)
             }
-            if mode == .chronological {
-                return self.selectedDate
-            }
             if displayMode == .chronological {
-                return Calendar.user.startOfDay(for: Date())
+                return todaysStart
             }
             return self.selectedDate
         }()
 
-        if LocalConfiguration.localLogsDisplayMode != mode {
-            LocalConfiguration.localLogsDisplayMode = mode
+        if LocalConfiguration.localLogsDisplayMode != newMode {
+            LocalConfiguration.localLogsDisplayMode = newMode
             LocalConfiguration.persistLocalLogsDisplayMode()
         }
 
         let timelineWasVisible = previousMode != .chronological
-        let timelineWillBeVisible = mode != .chronological
-        let shouldAnimateTransition = viewIfLoaded?.window != nil && previousMode != mode
+        let timelineWillBeVisible = newMode != .chronological
+        let shouldAnimateTransition = viewIfLoaded?.window != nil && previousMode != newMode
         if shouldAnimateTransition {
             view.layoutIfNeeded()
         }
 
-        displayMode = mode
-        if previousMode == .chronological || mode == .chronological {
+        displayMode = newMode
+        if previousMode == .chronological || newMode == .chronological {
             shouldResetTableViewContentOffsetOnNextLayout = true
             topControlsVisibilityController.resetNormalizedOffset()
         }
         self.selectedDate = normalizedSelectedDate
 
-        if mode != .chronological {
+        if newMode != .chronological {
             let filter = logsTableViewController.logsFilter
             if filter.isTimeRangeEnabled {
                 filter.disableTimeRange()
@@ -353,7 +354,7 @@ final class LogsVC: HoundViewController,
             }
         }
 
-        displayModeButton.setTitle(mode.title, for: .normal)
+        displayModeButton.setTitle(newMode.title, for: .normal)
 
         timelineVisibilityAnimator?.stopAnimation(true)
         timelineVisibilityAnimator = nil
@@ -364,15 +365,15 @@ final class LogsVC: HoundViewController,
 
         if timelineWillBeVisible {
             timelineCollapsedConstraint?.deactivate()
-            let shouldAnimateTimelineContent = previousMode != mode && timelineWasVisible
+            let shouldAnimateTimelineContent = previousMode != newMode && timelineWasVisible
             timelineSelectorView.configure(
-                mode: mode,
+                mode: newMode,
                 selectedDate: normalizedSelectedDate,
                 animated: shouldAnimateTimelineContent
             )
             timelineSelectorView.isHidden = false
             topControlsVisibilityController.setTimelineEligibility(true)
-            logsTableViewController.updateDisplayMode(mode, selectedDay: normalizedSelectedDate)
+            logsTableViewController.updateDisplayMode(newMode, selectedDay: normalizedSelectedDate)
         }
         else {
             topControlsVisibilityController.setTimelineEligibility(false)

@@ -15,6 +15,7 @@ DOCU RELEASE FEATURES
 NON-DOCU RELEASE FEATURES
 - change white offset background to blue btns
 - appversion dropdown opens downwards
+- appetiteAmount before foodType
 
  
 INTERNAL FEATURES
@@ -30,11 +31,9 @@ BUG FIXES
 
 ## WIP
 
-
+- view mode pages / save button only appears if changes made
 
 ## QUEUE
-
-- view mode pages / save button only appears if changes made
 
 - websockets
    
