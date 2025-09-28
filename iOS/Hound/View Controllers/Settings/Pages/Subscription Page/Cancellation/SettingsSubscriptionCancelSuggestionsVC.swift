@@ -106,9 +106,9 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
         modalPresentationStyle = .fullScreen
     }
 
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        fatalError("NIB/Storyboard is not supported")
+    @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    required init?(coder _: NSCoder) {
+        fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
 
     override func viewDidLoad() {

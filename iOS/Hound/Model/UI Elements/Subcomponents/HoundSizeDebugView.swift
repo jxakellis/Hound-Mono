@@ -40,8 +40,10 @@ final class HoundSizeDebugView: UIView {
         startCleanupLoop()
     }
 
-    @available(*, unavailable)
-    required init?(coder _: NSCoder) { fatalError("not supported") }
+    @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    required init?(coder _: NSCoder) {
+        fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    }
 
     deinit { cleanupTimer?.invalidate() }
 

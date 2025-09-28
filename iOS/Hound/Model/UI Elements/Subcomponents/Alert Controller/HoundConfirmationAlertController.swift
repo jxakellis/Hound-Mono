@@ -89,9 +89,9 @@ final class HoundConfirmationAlertController: HoundAlertController {
         }
     }
 
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("NIB/Storyboard is not supported")
+    @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    required init?(coder _: NSCoder) {
+        fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
 
     private static func configuration(for style: Style) -> Configuration {
