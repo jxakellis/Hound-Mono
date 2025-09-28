@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import StoreKit
 import UIKit
 
@@ -296,41 +297,39 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
         super.setupConstraints()
 
         // containerView
-        NSLayoutConstraint.activate([
-            containerView.topAnchor.constraint(equalTo: contentView.topAnchor),
-            containerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
-            containerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            containerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
-        ])
+        containerView.snp.makeConstraints { make in
+            make.verticalEdges.equalTo(contentView.snp.verticalEdges)
+            make.horizontalEdges.equalTo(contentView.snp.horizontalEdges)
+        }
 
         // alignmentViewForSavePercent
-        NSLayoutConstraint.activate([
-            alignmentViewForSavePercent.topAnchor.constraint(equalTo: containerView.topAnchor),
-            alignmentViewForSavePercent.bottomAnchor.constraint(equalTo: containerView.topAnchor),
-            alignmentViewForSavePercent.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            alignmentViewForSavePercent.trailingAnchor.constraint(equalTo: containerView.centerXAnchor)
-        ])
+        alignmentViewForSavePercent.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top)
+            make.bottom.equalTo(containerView.snp.top)
+            make.leading.equalTo(containerView.snp.leading)
+            make.trailing.equalTo(containerView.snp.centerX)
+        }
 
         // savePercentLabel
-        NSLayoutConstraint.activate([
-            savePercentLabel.centerXAnchor.constraint(equalTo: alignmentViewForSavePercent.centerXAnchor),
-            savePercentLabel.centerYAnchor.constraint(equalTo: alignmentViewForSavePercent.centerYAnchor)
-        ])
+        savePercentLabel.snp.makeConstraints { make in
+            make.centerX.equalTo(alignmentViewForSavePercent.snp.centerX)
+            make.centerY.equalTo(alignmentViewForSavePercent.snp.centerY)
+        }
 
         // priceStack
-        NSLayoutConstraint.activate([
-            priceStack.topAnchor.constraint(equalTo: containerView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
-            priceStack.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
-            priceStack.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset)
-        ])
+        priceStack.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.contentIntraHori)
+            make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+        }
 
         // checkmarkImageView
-        NSLayoutConstraint.activate([
-            checkmarkImageView.leadingAnchor.constraint(greaterThanOrEqualTo: priceStack.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
-            checkmarkImageView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.contentIntraHori),
-            checkmarkImageView.centerYAnchor.constraint(equalTo: priceStack.centerYAnchor),
-            checkmarkImageView.heightAnchor.constraint(equalTo: priceStack.heightAnchor),
-            checkmarkImageView.createSquareAspectRatio()
-        ])
+        checkmarkImageView.snp.makeConstraints { make in
+            make.leading.greaterThanOrEqualTo(priceStack.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.contentIntraHori)
+            make.centerY.equalTo(priceStack.snp.centerY)
+            make.height.equalTo(priceStack.snp.height)
+            make.width.equalTo(checkmarkImageView.snp.height)
+        }
     }
 }

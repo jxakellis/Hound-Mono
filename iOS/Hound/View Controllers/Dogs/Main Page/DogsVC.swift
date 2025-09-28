@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol DogsVCDelegate: AnyObject {
@@ -474,8 +475,8 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         return substack
     }()
 
-    private var createNewStackVisibleConstraint: NSLayoutConstraint!
-    private var createNewStackOffScreenConstraint: NSLayoutConstraint!
+    private var createNewStackVisibleConstraint: Constraint?
+    private var createNewStackOffScreenConstraint: Constraint?
     private lazy var createNewLabelsAndButtonsStackView: HoundStackView = {
         let stack = HoundStackView(arrangedSubviews: [createNewDogStack, createNewReminderStack, createNewTriggerStack, createNewContactStack])
         stack.axis = .vertical
@@ -732,8 +733,8 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
                 self.screenDimmer.alpha = 0.5
                 self.tabBarController?.tabBar.alpha = 0.25
 
-                self.createNewStackOffScreenConstraint.isActive = false
-                self.createNewStackVisibleConstraint.isActive = true
+                self.createNewStackOffScreenConstraint?.deactivate()
+                self.createNewStackVisibleConstraint?.activate()
 
                 self.view.layoutIfNeeded()
             },
@@ -757,8 +758,8 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
                 self.screenDimmer.alpha = 0
                 self.tabBarController?.tabBar.alpha = 1
 
-                self.createNewStackVisibleConstraint.isActive = false
-                self.createNewStackOffScreenConstraint.isActive = true
+                self.createNewStackVisibleConstraint?.deactivate()
+                self.createNewStackOffScreenConstraint?.activate()
 
                 self.view.layoutIfNeeded()
             },
@@ -791,52 +792,50 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
 
         // createNewButtons
         for button in [createNewDogButton, createNewContactButton, createNewReminderButton, createNewTriggerButton] {
-            NSLayoutConstraint.activate([
-                button.createSquareAspectRatio(),
-                button.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-                button.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-            ])
+            button.snp.makeConstraints { make in
+                make.width.equalTo(button.snp.height)
+                make.height.equalTo(view.snp.width)
+                    .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                    .priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            }
         }
 
         // createNewLabelsAndButtonsStackView
-        createNewStackVisibleConstraint = createNewLabelsAndButtonsStackView.trailingAnchor.constraint(equalTo: createNewMenuButton.trailingAnchor)
-        createNewStackOffScreenConstraint = createNewLabelsAndButtonsStackView.leadingAnchor.constraint(equalTo: view.trailingAnchor)
-        createNewStackVisibleConstraint.isActive = false
-        createNewStackOffScreenConstraint.isActive = true
-        NSLayoutConstraint.activate([
-            createNewLabelsAndButtonsStackView.bottomAnchor.constraint(equalTo: createNewMenuButton.topAnchor, constant: -Constant.Constraint.Spacing.contentIntraVert)
-        ])
+        createNewLabelsAndButtonsStackView.snp.makeConstraints { make in
+            createNewStackVisibleConstraint = make.trailing.equalTo(createNewMenuButton.snp.trailing).constraint
+            createNewStackOffScreenConstraint = make.leading.equalTo(view.snp.trailing).constraint
+            make.bottom.equalTo(createNewMenuButton.snp.top).offset(-Constant.Constraint.Spacing.contentIntraVert)
+        }
+        createNewStackVisibleConstraint?.deactivate()
+        createNewStackOffScreenConstraint?.activate()
 
         // logsTableViewController.view
-        NSLayoutConstraint.activate([
-            dogsTableViewController.view.topAnchor.constraint(equalTo: view.topAnchor),
-            dogsTableViewController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            dogsTableViewController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            dogsTableViewController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor)
-        ])
+        dogsTableViewController.view.snp.makeConstraints { make in
+            make.edges.equalTo(view.snp.edges)
+        }
 
         // createNewMenuButton
-        NSLayoutConstraint.activate([
-            createNewMenuButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
-            createNewMenuButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteCircleHoriInset),
-            createNewMenuButton.createSquareAspectRatio(),
-            createNewMenuButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier, relativeToWidthOf: view),
-            createNewMenuButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight)
-        ])
+        createNewMenuButton.snp.makeConstraints { make in
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
+            make.width.equalTo(createNewMenuButton.snp.height)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.largeHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+        }
 
         // screenDimmer
-        NSLayoutConstraint.activate([
-            screenDimmer.topAnchor.constraint(equalTo: view.topAnchor),
-            screenDimmer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            screenDimmer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            screenDimmer.trailingAnchor.constraint(equalTo: view.trailingAnchor)
-        ])
+        screenDimmer.snp.makeConstraints { make in
+            make.edges.equalTo(view.snp.edges)
+        }
 
         // noLogsRecordedLabel
-        NSLayoutConstraint.activate([
-            noDogsRecordedLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            noDogsRecordedLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            noDogsRecordedLabel.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor)
-        ])
+        noDogsRecordedLabel.snp.makeConstraints { make in
+            make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.centerY.equalTo(view.safeAreaLayoutGuide.snp.centerY)
+        }
     }
 }

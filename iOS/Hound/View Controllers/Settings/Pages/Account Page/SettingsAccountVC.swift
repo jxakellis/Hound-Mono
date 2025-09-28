@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol SettingsAccountVCDelegate: AnyObject {
@@ -301,107 +302,95 @@ final class SettingsAccountVC: HoundScrollViewController {
     override func setupConstraints() {
         super.setupConstraints()
 
-        // pageHeaderView
-        NSLayoutConstraint.activate([
-            pageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor),
-            pageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            pageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
-        ])
+        pageHeaderView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
+        }
 
-        // userNameHeaderLabel
-        NSLayoutConstraint.activate([
-            userNameHeaderLabel.topAnchor.constraint(equalTo: pageHeaderView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            userNameHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            userNameHeaderLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        userNameHeaderLabel.snp.makeConstraints { make in
+            make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
-        // userNameLabel
-        NSLayoutConstraint.activate([
-            userNameLabel.topAnchor.constraint(equalTo: userNameHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            userNameLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            userNameLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        userNameLabel.snp.makeConstraints { make in
+            make.top.equalTo(userNameHeaderLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
-        // userEmailHeaderLabel
-        NSLayoutConstraint.activate([
-            userEmailHeaderLabel.topAnchor.constraint(equalTo: userNameLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            userEmailHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        userEmailHeaderLabel.snp.makeConstraints { make in
+            make.top.equalTo(userNameLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
-        // copyUserEmailButton
-        NSLayoutConstraint.activate([
-            copyUserEmailButton.centerYAnchor.constraint(equalTo: userEmailHeaderLabel.centerYAnchor),
-            copyUserEmailButton.leadingAnchor.constraint(equalTo: userEmailHeaderLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
-            copyUserEmailButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -2.0 * Constant.Constraint.Spacing.absoluteHoriInset),
-            copyUserEmailButton.createHeightMultiplier(Constant.Constraint.Button.miniHeightMultiplier, relativeToWidthOf: view),
-            copyUserEmailButton.createMaxHeight(Constant.Constraint.Button.miniMaxHeight),
-            copyUserEmailButton.createSquareAspectRatio()
-        ])
+        copyUserEmailButton.snp.makeConstraints { make in
+            make.centerY.equalTo(userEmailHeaderLabel.snp.centerY)
+            make.leading.equalTo(userEmailHeaderLabel.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
+            make.trailing.equalTo(containerView.snp.trailing).inset(2.0 * Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.miniHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.miniMaxHeight)
+            make.width.equalTo(copyUserEmailButton.snp.height)
+        }
 
-        // userEmailLabel
-        NSLayoutConstraint.activate([
-            userEmailLabel.topAnchor.constraint(equalTo: userEmailHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            userEmailLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            userEmailLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        userEmailLabel.snp.makeConstraints { make in
+            make.top.equalTo(userEmailHeaderLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
-        // userIdHeaderLabel
-        NSLayoutConstraint.activate([
-            userIdHeaderLabel.topAnchor.constraint(equalTo: userEmailLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            userIdHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        userIdHeaderLabel.snp.makeConstraints { make in
+            make.top.equalTo(userEmailLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
-        // copyUserIdButton
-        NSLayoutConstraint.activate([
-            copyUserIdButton.centerYAnchor.constraint(equalTo: userIdHeaderLabel.centerYAnchor),
-            copyUserIdButton.leadingAnchor.constraint(equalTo: userIdHeaderLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
-            copyUserIdButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -2.0 * Constant.Constraint.Spacing.absoluteHoriInset),
-            copyUserIdButton.createHeightMultiplier(Constant.Constraint.Button.miniHeightMultiplier, relativeToWidthOf: view),
-            copyUserIdButton.createMaxHeight(Constant.Constraint.Button.miniMaxHeight),
-            copyUserIdButton.createSquareAspectRatio()
-        ])
+        copyUserIdButton.snp.makeConstraints { make in
+            make.centerY.equalTo(userIdHeaderLabel.snp.centerY)
+            make.leading.equalTo(userIdHeaderLabel.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
+            make.trailing.equalTo(containerView.snp.trailing).inset(2.0 * Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.miniHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.miniMaxHeight)
+            make.width.equalTo(copyUserIdButton.snp.height)
+        }
 
-        // userIdLabel
-        NSLayoutConstraint.activate([
-            userIdLabel.topAnchor.constraint(equalTo: userIdHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            userIdLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            userIdLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        userIdLabel.snp.makeConstraints { make in
+            make.top.equalTo(userIdHeaderLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
-        // redownloadDataButton
-        NSLayoutConstraint.activate([
-            redownloadDataButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            redownloadDataButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            redownloadDataButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            redownloadDataButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
-            redownloadDataButton.topAnchor.constraint(equalTo: userIdLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert)
-        ])
+        redownloadDataButton.snp.makeConstraints { make in
+            make.top.equalTo(userIdLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
 
-        // redownloadDataDescriptionLabel
-        NSLayoutConstraint.activate([
-            redownloadDataDescriptionLabel.topAnchor.constraint(equalTo: redownloadDataButton.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            redownloadDataDescriptionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            redownloadDataDescriptionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        redownloadDataDescriptionLabel.snp.makeConstraints { make in
+            make.top.equalTo(redownloadDataButton.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
-        // signOutButton
-        NSLayoutConstraint.activate([
-            signOutButton.topAnchor.constraint(equalTo: redownloadDataDescriptionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            signOutButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            signOutButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            signOutButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            signOutButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
+        signOutButton.snp.makeConstraints { make in
+            make.top.equalTo(redownloadDataDescriptionLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
 
-        // deleteAccountButton
-        NSLayoutConstraint.activate([
-            deleteAccountButton.topAnchor.constraint(equalTo: signOutButton.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            deleteAccountButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
-            deleteAccountButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            deleteAccountButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            deleteAccountButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            deleteAccountButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
+        deleteAccountButton.snp.makeConstraints { make in
+            make.top.equalTo(signOutButton.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
     }
 }
 
