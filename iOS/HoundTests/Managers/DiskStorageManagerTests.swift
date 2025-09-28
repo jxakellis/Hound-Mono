@@ -34,6 +34,7 @@ private final class DiskStorageFileManagerMock: DiskStorageFileManaging {
     var unavailableSharedContainerIdentifiers: Set<String> = []
     var sharedContainerBaseURL: URL?
     var createDirectoryError: Swift.Error?
+    var createDirectoryInvocationCounts: [URL: Int] = [:]
     var removeItemError: Swift.Error?
     var contentsOverride: [String: ContentsOverride] = [:]
 
@@ -85,6 +86,8 @@ private final class DiskStorageFileManagerMock: DiskStorageFileManaging {
         if let createDirectoryError {
             throw createDirectoryError
         }
+        let standardizedURL = url.standardizedFileURL
+        createDirectoryInvocationCounts[standardizedURL, default: 0] += 1
         try fileManager.createDirectory(at: url, withIntermediateDirectories: createIntermediates, attributes: attributes)
     }
 
@@ -231,6 +234,45 @@ final class DiskStorageManagerTests: XCTestCase {
         XCTAssertEqual(persistedURL, expectedURL)
         let storedData = try Data(contentsOf: expectedURL)
         XCTAssertEqual(storedData, sampleData)
+    }
+
+    func testPersistCachesSuccessfulDirectoryCreation() throws {
+        let environment = DiskStorageManagerTestEnvironment()
+        addTeardownBlock { environment.tearDown() }
+        let manager = environment.makeManager()
+        let location = DiskStorageManager.Location.applicationSupport(
+            subdirectories: [TestConstant.subdirectoryOne],
+            fileName: TestConstant.fileName
+        )
+
+        try manager.persist(data: sampleData, to: location)
+        let updatedData = Data("Updated Hound Disk Storage".utf8)
+        try manager.persist(data: updatedData, to: location)
+
+        let directoryURL = try manager.url(for: location).deletingLastPathComponent().standardizedFileURL
+        XCTAssertEqual(environment.fileManager.createDirectoryInvocationCounts[directoryURL], 1)
+    }
+
+    func testPersistRecreatesDirectoryAfterExternalRemoval() throws {
+        let environment = DiskStorageManagerTestEnvironment()
+        addTeardownBlock { environment.tearDown() }
+        let manager = environment.makeManager()
+        let location = DiskStorageManager.Location.applicationSupport(
+            subdirectories: [TestConstant.subdirectoryOne],
+            fileName: TestConstant.fileName
+        )
+
+        let persistedURL = try manager.persist(data: sampleData, to: location)
+        let directoryURL = persistedURL.deletingLastPathComponent().standardizedFileURL
+        try environment.fileManager.removeItem(at: persistedURL)
+        try environment.fileManager.removeItem(at: directoryURL)
+
+        let restoredData = Data("Restored Hound Disk Storage".utf8)
+        let restoredURL = try manager.persist(data: restoredData, to: location)
+        let storedData = try Data(contentsOf: restoredURL)
+
+        XCTAssertEqual(storedData, restoredData)
+        XCTAssertEqual(environment.fileManager.createDirectoryInvocationCounts[directoryURL], 2)
     }
 
     func testRetrieveReturnsStoredData() throws {

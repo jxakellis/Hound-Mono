@@ -189,6 +189,9 @@ final class DiskStorageManager: HoundManagerProtocol {
         static let globalTypesFileName = "globalTypes.archive"
     }
 
+    private let directoryCreationLock = NSLock()
+    private var ensuredDirectories: Set<URL> = []
+
     // MARK: - HoundManagerProtocol
 
     func initialize() {}
@@ -235,22 +238,25 @@ final class DiskStorageManager: HoundManagerProtocol {
         let fileURL = try url(for: location)
         let directoryURL = fileURL.deletingLastPathComponent()
 
-        do {
-            try dependencies.fileManager.createDirectory(
-                at: directoryURL,
-                withIntermediateDirectories: true,
-                attributes: nil
-            )
-        }
-        catch {
-            throw StorageError.directoryCreationFailed(url: directoryURL, underlyingError: error)
-        }
+        try ensureDirectoryExists(at: directoryURL)
 
         do {
             try data.write(to: fileURL, options: [.atomic])
         }
         catch {
-            throw StorageError.writeFailed(url: fileURL, underlyingError: error)
+            guard shouldRetryDirectoryCreation(after: error) else {
+                throw StorageError.writeFailed(url: fileURL, underlyingError: error)
+            }
+
+            invalidateEnsuredDirectory(at: directoryURL)
+            try ensureDirectoryExists(at: directoryURL)
+
+            do {
+                try data.write(to: fileURL, options: [.atomic])
+            }
+            catch {
+                throw StorageError.writeFailed(url: fileURL, underlyingError: error)
+            }
         }
 
         return fileURL
@@ -450,6 +456,56 @@ final class DiskStorageManager: HoundManagerProtocol {
             }
         }
         return fileName
+    }
+
+    private func ensureDirectoryExists(at directoryURL: URL) throws {
+        let standardizedDirectoryURL = directoryURL.standardizedFileURL
+
+        directoryCreationLock.lock()
+        defer { directoryCreationLock.unlock() }
+
+        if ensuredDirectories.contains(standardizedDirectoryURL) {
+            return
+        }
+
+        var isDirectory: ObjCBool = false
+        if dependencies.fileManager.fileExists(atPath: standardizedDirectoryURL.path, isDirectory: &isDirectory) {
+            guard isDirectory.boolValue else {
+                throw StorageError.directoryCreationFailed(url: standardizedDirectoryURL, underlyingError: nil)
+            }
+
+            ensuredDirectories.insert(standardizedDirectoryURL)
+            return
+        }
+
+        do {
+            try dependencies.fileManager.createDirectory(
+                at: standardizedDirectoryURL,
+                withIntermediateDirectories: true,
+                attributes: nil
+            )
+        }
+        catch {
+            throw StorageError.directoryCreationFailed(url: standardizedDirectoryURL, underlyingError: error)
+        }
+
+        ensuredDirectories.insert(standardizedDirectoryURL)
+    }
+
+    private func invalidateEnsuredDirectory(at directoryURL: URL) {
+        let standardizedDirectoryURL = directoryURL.standardizedFileURL
+
+        directoryCreationLock.lock()
+        ensuredDirectories.remove(standardizedDirectoryURL)
+        directoryCreationLock.unlock()
+    }
+
+    private func shouldRetryDirectoryCreation(after error: Swift.Error) -> Bool {
+        let nsError = error as NSError
+        guard nsError.domain == NSCocoaErrorDomain else {
+            return false
+        }
+        return nsError.code == NSFileNoSuchFileError
     }
 }
 
