@@ -69,3 +69,7 @@ class AppVersionOutdatedVC: BluePawVC {
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension AppVersionOutdatedVC: PresentationQueueExclusive {}

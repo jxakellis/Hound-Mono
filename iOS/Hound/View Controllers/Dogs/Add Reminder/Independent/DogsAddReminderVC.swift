@@ -349,3 +349,7 @@ final class DogsAddReminderVC: HoundScrollViewController {
         ])
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension DogsAddReminderVC: PresentationQueueExclusive {}

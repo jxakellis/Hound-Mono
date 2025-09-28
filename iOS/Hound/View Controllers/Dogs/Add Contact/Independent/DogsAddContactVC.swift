@@ -245,3 +245,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension DogsAddContactVC: PresentationQueueExclusive {}

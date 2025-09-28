@@ -69,14 +69,12 @@ class HoundError: Error {
         }
 
         guard code != Constant.Error.APIGeneralResponse.appVersionOutdated.error(requestId: -1).code else {
-            guard PresentationManager.isViewControllerEnqueued(AppVersionOutdatedVC.self) == false else { return }
             let vc = AppVersionOutdatedVC()
             PresentationManager.enqueueViewController(vc)
             return
         }
 
         guard code != Constant.Error.APIFamilyReponse.limitFamilyMemberExceeded.error(requestId: -1).code else {
-            guard PresentationManager.isViewControllerEnqueued(LimitExceededViewController.self) == false else { return }
             let vc = LimitExceededViewController()
             PresentationManager.enqueueViewController(vc)
             return

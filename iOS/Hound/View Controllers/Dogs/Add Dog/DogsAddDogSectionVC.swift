@@ -69,3 +69,7 @@ final class DogsAddDogSectionVC: HoundScrollViewController {
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension DogsAddDogSectionVC: PresentationQueueExclusive {}

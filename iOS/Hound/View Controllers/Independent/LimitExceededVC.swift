@@ -183,10 +183,14 @@ class LimitExceededViewController: BluePawVC {
             make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
-        
+
         wideBackButton.snp.makeConstraints { make in
             make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension LimitExceededViewController: PresentationQueueExclusive {}

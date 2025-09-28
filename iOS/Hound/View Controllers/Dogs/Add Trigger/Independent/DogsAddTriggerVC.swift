@@ -302,3 +302,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         ])
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension DogsAddTriggerVC: PresentationQueueExclusive {}

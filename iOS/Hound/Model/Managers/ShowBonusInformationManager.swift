@@ -138,11 +138,6 @@ final class ShowBonusInformationManager: HoundManagerProtocol {
             // Optional: only attempt if we have a presenter available
             guard PresentationManager.globalPresenter != nil else { return }
 
-            // Don't double-present: skip if currently shown or already queued
-            guard !(PresentationManager.currentPresentedViewController is SurveyAppExperienceVC),
-                  PresentationManager.isViewControllerEnqueued(SurveyAppExperienceVC.self) == false
-            else { return }
-
             PresentationManager.enqueueViewController(SurveyAppExperienceVC())
         }
     }

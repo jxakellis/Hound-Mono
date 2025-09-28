@@ -794,7 +794,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         editPageHeaderView.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top)
             make.leading.equalTo(containerView.snp.leading)
@@ -824,3 +824,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension DogsAddDogVC: PresentationQueueExclusive {}

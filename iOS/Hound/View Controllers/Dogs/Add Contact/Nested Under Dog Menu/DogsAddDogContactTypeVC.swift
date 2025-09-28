@@ -263,3 +263,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension DogsAddDogContactTypeVC: PresentationQueueExclusive {}
