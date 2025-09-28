@@ -171,7 +171,7 @@ final class LogsTimelineWeekRowView: HoundView {
                 .multipliedBy(Constant.Constraint.Button.smallHeightMultiplier)
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
-            make.width.equalTo(button.snp.height)
+            make.width.equalTo(button.snp.height).priority(.high)
         }
     }
     

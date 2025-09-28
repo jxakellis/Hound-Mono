@@ -213,9 +213,11 @@ final class LogsTimelineSelectorView: HoundView {
         
         contentStack.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(LocalConstant.Layout.contentInsetVertical)
+                .priority(.high)
             make.leading.equalToSuperview().offset(LocalConstant.Layout.contentInsetHorizontal)
             make.trailing.equalToSuperview().inset(LocalConstant.Layout.contentInsetHorizontal)
             make.bottom.equalToSuperview().inset(LocalConstant.Layout.contentInsetVertical)
+                .priority(.high)
         }
         
         previousButton.snp.makeConstraints { make in
