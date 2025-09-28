@@ -58,6 +58,7 @@ final class HoundInfoBubbleCVC: UICollectionViewCell {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
 
+    @available(*, unavailable, message: "XIB is not supported")
     override func awakeFromNib() {
         super.awakeFromNib()
         fatalError("XIB is not supported")

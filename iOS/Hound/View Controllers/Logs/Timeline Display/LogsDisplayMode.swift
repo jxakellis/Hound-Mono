@@ -8,10 +8,6 @@
 
 import UIKit
 
-// TODO if a user swipes left/right on the week/month display component, go to the previous/next week/month
-// TODO if the user clicks on the title for the week/month display, toggle between week/month
-// TODO if the user swipes left/right on logsvc, it should go to the next/previous day (if in week/month mode)
-
 /// Modes available for presenting logs to the user.
 enum LogsDisplayMode: String, CaseIterable {
     case chronological
