@@ -244,7 +244,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
 
         let saveButtonTop = saveLogButton.frame.minY
         let backButtonTop = backButton.frame.minY
-        let buttonTop = min(saveButtonTop, backButtonTop)
+        let buttonTop = isSaveLogButtonVisible ? min(saveButtonTop, backButtonTop) : backButtonTop
 
         let distanceFromBottom = view.bounds.height - buttonTop
 

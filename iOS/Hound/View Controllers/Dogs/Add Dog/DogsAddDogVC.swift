@@ -770,7 +770,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     override func calculateBaseBottomContentInset() -> CGFloat {
         let saveButtonTop = saveDogButton.convert(saveDogButton.bounds, to: view).minY
         let backButtonTop = backButton.convert(backButton.bounds, to: view).minY
-        let buttonTop = min(saveButtonTop, backButtonTop)
+        let buttonTop = isSaveDogButtonVisible ? min(saveButtonTop, backButtonTop) : backButtonTop
 
         let distanceFromBottom = view.bounds.height - buttonTop
 

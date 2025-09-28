@@ -81,7 +81,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
     override func calculateBaseBottomContentInset() -> CGFloat {
         let saveButtonTop = saveButton.convert(saveButton.bounds, to: view).minY
         let backButtonTop = backButton.convert(backButton.bounds, to: view).minY
-        let buttonTop = min(saveButtonTop, backButtonTop)
+        let buttonTop = isSaveButtonVisible ? min(saveButtonTop, backButtonTop) : backButtonTop
 
         let distanceFromBottom = view.bounds.height - buttonTop
         return distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
