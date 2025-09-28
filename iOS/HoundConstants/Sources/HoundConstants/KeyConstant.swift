@@ -360,8 +360,9 @@ extension Constant {
         case localAppVersionsWithReleaseNotesShown
         case localAppVersionsWithOutdatedAppVersionBannerShown
         case localShownHintBubbleIdentifiers
+        case localLogsDisplayMode
         case localHasUsedLiveActivity
-        
+
         case liveActivityCurrentSession
         case liveActivityLastCompletedSession
         

@@ -62,6 +62,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         let outdatedBannerVersionsRaw = LocalConfiguration.localAppVersionsWithOutdatedAppVersionBannerShown.map { $0.rawValue }
         UserDefaults.standard.set(outdatedBannerVersionsRaw, forKey: Constant.Key.localAppVersionsWithOutdatedAppVersionBannerShown.rawValue)
         persistLocalShownHintBubbleIdentifiers()
+        persistLocalLogsDisplayMode()
         persistLocalHasUsedLiveActivity()
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedHoundIntroductionViewController, forKey: Constant.Key.localHasCompletedHoundIntroductionViewController.rawValue)
         UserDefaults.standard.set(LocalConfiguration.localHasCompletedRemindersIntroductionViewController, forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
@@ -256,6 +257,25 @@ final class LocalConfiguration: UserDefaultPersistable {
             HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localAppVersionsWithOutdatedAppVersionBannerShown in UserDefaults")
         }
 
+        if let any = UserDefaults.standard.object(forKey: Constant.Key.localLogsDisplayMode.rawValue) {
+            if let str = any as? String {
+                if let mode = LogsDisplayMode(rawValue: str) {
+                    LocalConfiguration.localLogsDisplayMode = mode
+                }
+                else {
+                    LocalConfiguration.localLogsDisplayMode = .chronological
+                    HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: localLogsDisplayMode exists but is not a valid LogsDisplayMode raw value")
+                }
+            }
+            else {
+                LocalConfiguration.localLogsDisplayMode = .chronological
+                HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: localLogsDisplayMode exists but is not a String")
+            }
+        }
+        else {
+            HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: No data found for localLogsDisplayMode in UserDefaults")
+        }
+
         // before 4.3.0 we used "localShownInfoBubbleIdentifiers"
         if let any = UserDefaults.standard.object(forKey: Constant.Key.localShownHintBubbleIdentifiers.rawValue) ?? UserDefaults.standard.object(forKey: "localShownInfoBubbleIdentifiers") {
             if let ids = any as? [String] {
@@ -353,6 +373,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         LocalConfiguration.localPreviousLogCustomActionNames = []
         LocalConfiguration.localPreviousReminderCustomActionNames = []
         LocalConfiguration.localShownHintBubbleIdentifiers = []
+        LocalConfiguration.localLogsDisplayMode = .chronological
         LocalConfiguration.localHasUsedLiveActivity = false
         // these values need to remain persisted through all versions/accounts
 //        LocalConfiguration.localIsNotificationAuthorized
@@ -372,6 +393,7 @@ final class LocalConfiguration: UserDefaultPersistable {
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedRemindersIntroductionViewController.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasCompletedFamilyUpgradeIntroductionViewController.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localShownHintBubbleIdentifiers.rawValue)
+        UserDefaults.standard.removeObject(forKey: Constant.Key.localLogsDisplayMode.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.localHasUsedLiveActivity.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.liveActivityCurrentSession.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.liveActivityLastCompletedSession.rawValue)
@@ -520,6 +542,13 @@ final class LocalConfiguration: UserDefaultPersistable {
     /// Persist shown info bubble identifiers immediately so hints are not repeated if the app exits unexpectedly.
     static func persistLocalShownHintBubbleIdentifiers() {
         UserDefaults.standard.set(Array(LocalConfiguration.localShownHintBubbleIdentifiers), forKey: Constant.Key.localShownHintBubbleIdentifiers.rawValue)
+    }
+
+    /// Preferred presentation for the logs experience timeline control.
+    static var localLogsDisplayMode: LogsDisplayMode = .chronological
+    /// Persist the logs display mode so the logs tab restores the user's preference.
+    static func persistLocalLogsDisplayMode() {
+        UserDefaults.standard.set(LocalConfiguration.localLogsDisplayMode.rawValue, forKey: Constant.Key.localLogsDisplayMode.rawValue)
     }
 
     /// The latest app version according to the server. Used to determine if a new version is available (doesnt necessarily mean device is outdated)

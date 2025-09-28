@@ -160,6 +160,11 @@ final class LogsVC: HoundViewController,
             }
             return self.selectedDate
         }()
+        
+        if LocalConfiguration.localLogsDisplayMode != mode {
+                    LocalConfiguration.localLogsDisplayMode = mode
+                    LocalConfiguration.persistLocalLogsDisplayMode()
+                }
 
         displayMode = mode
         if previousMode == .chronological || mode == .chronological {
@@ -675,7 +680,7 @@ final class LogsVC: HoundViewController,
         return dogManager.dogs.contains(where: { !$0.logManager.dogLogs.isEmpty })
     }
 
-    private var displayMode: LogsDisplayMode = .chronological
+    private var displayMode: LogsDisplayMode = LocalConfiguration.localLogsDisplayMode
     private var selectedDate: Date = Calendar.user.startOfDay(for: Date())
     
     private var logsAddLogViewController: LogsAddLogVC?

@@ -141,7 +141,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     private var reloadTableWorkItem: DispatchWorkItem?
     private var reloadTableComputationIdentifier = UUID()
 
-    private var displayMode: LogsDisplayMode = .chronological
+    private var displayMode: LogsDisplayMode = LocalConfiguration.localLogsDisplayMode
     private var selectedDay: Date?
 
     // MARK: - Dog Manager

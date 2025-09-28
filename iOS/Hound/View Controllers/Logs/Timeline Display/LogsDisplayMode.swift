@@ -9,7 +9,7 @@
 import UIKit
 
 /// Modes available for presenting logs to the user.
-enum LogsDisplayMode: CaseIterable {
+enum LogsDisplayMode: String, CaseIterable {
     case chronological
     case week
     case month
