@@ -6,14 +6,59 @@ require 'set'
 require 'find'
 require 'pathname'
 
-# Xcode 16 introduces `PBXFileSystemSynchronizedRootGroup`, which the version of
-# the xcodeproj gem we rely on does not yet know about. Treat it like a regular
-# group so the project can still be parsed.
+# Xcode 16 introduces new project object types that the version of the
+# xcodeproj gem we rely on does not yet know about. Mirror the closest known
+# structures so the project can still be parsed on machines with the newer
+# Xcode format.
 module Xcodeproj
   class Project
     module Object
       unless const_defined?(:PBXFileSystemSynchronizedRootGroup)
         class PBXFileSystemSynchronizedRootGroup < PBXGroup; end
+      end
+
+      # Ensure we gracefully accept the additional attributes that Xcode 16
+      # sprinkles onto synchronized groups.
+      if const_defined?(:PBXFileSystemSynchronizedRootGroup)
+        synced_group = const_get(:PBXFileSystemSynchronizedRootGroup)
+        if synced_group.respond_to?(:attribute)
+          begin
+            synced_group.attribute :array, :exceptions
+            synced_group.attribute :hash, :explicit_file_types
+            synced_group.attribute :array, :explicit_folders
+          rescue StandardError
+            # If the gem already knows about these attributes we can safely ignore
+            # any errors raised while attempting to re-register them.
+          end
+        end
+      end
+
+      unless const_defined?(:XCLocalSwiftPackageReference)
+        base = if const_defined?(:XCRemoteSwiftPackageReference)
+                 const_get(:XCRemoteSwiftPackageReference)
+               else
+                 AbstractObject
+               end
+
+        klass = const_set(:XCLocalSwiftPackageReference, Class.new(base))
+        klass.define_singleton_method(:isa) { 'XCLocalSwiftPackageReference' }
+        klass.class_eval do
+          attr_accessor :relative_path unless method_defined?(:relative_path) && method_defined?(:relative_path=)
+
+          unless method_defined?(:relativePath)
+            define_method(:relativePath) { relative_path }
+            define_method(:relativePath=) { |value| self.relative_path = value }
+          end
+        end
+        if klass.respond_to?(:attribute)
+          begin
+            klass.attribute :string, :relative_path
+          rescue StandardError
+            # Xcodeproj may add native support for the attribute in a future
+            # release. If so, attempting to re-register it would raise; just
+            # swallow and carry on.
+          end
+        end
       end
     end
   end
