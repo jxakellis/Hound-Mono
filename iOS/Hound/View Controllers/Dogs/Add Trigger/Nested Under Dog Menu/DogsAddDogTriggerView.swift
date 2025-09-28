@@ -195,8 +195,9 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
                     usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
                     initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
                     options: [.curveEaseInOut, .beginFromCurrentState],
-                ) { [weak self] in
-                    self?.notifyDidUpdateInitialValuesIfNeeded()
+                ) { [weak self] _ in
+                    guard let self else { return }
+                    self.notifyDidUpdateInitialValuesIfNeeded()
                 }
             }
         )
