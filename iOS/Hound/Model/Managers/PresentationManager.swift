@@ -40,6 +40,8 @@ protocol PresentationStacking: AnyObject {
     @discardableResult func clean() -> Int
 }
 
+protocol PresentationQueueExclusive: AnyObject {}
+
 private struct WeakBox<T: AnyObject> {
     weak var value: T?
     init(_ value: T) { self.value = value }
@@ -419,6 +421,32 @@ final class PresentationManager: HoundManagerProtocol {
 
     // MARK: - Helpers
 
+    private func shouldPreventExclusiveDuplicate(for viewController: UIViewController) -> Bool {
+        guard viewController is PresentationQueueExclusive else { return false }
+
+        let incomingType: AnyClass = type(of: viewController)
+
+        if let current = currentPresentedViewController {
+            if current.isKind(of: incomingType) { return true }
+            if let navigationController = current as? UINavigationController,
+               navigationController.viewControllers.contains(where: { $0.isKind(of: incomingType) }) {
+                return true
+            }
+        }
+
+        if queue.contains(where: { candidate in
+            if candidate.isKind(of: incomingType) { return true }
+            if let navigationController = candidate as? UINavigationController {
+                return navigationController.viewControllers.contains { $0.isKind(of: incomingType) }
+            }
+            return false
+        }) {
+            return true
+        }
+
+        return false
+    }
+
     private func resolveAnchor(for current: UIViewController?) -> UIViewController? {
         if let current {
             if let alert = current as? HoundAlertController {
@@ -617,6 +645,11 @@ final class PresentationManager: HoundManagerProtocol {
               queue.contains(where: { $0 === vc }) == false
         else {
             HoundLogger.UI.presentation.debug("PresentationManager.enqueue: already presented or queued \(vc)")
+            return
+        }
+
+        guard shouldPreventExclusiveDuplicate(for: vc) == false else {
+            HoundLogger.UI.presentation.debug("PresentationManager.enqueue: skipping duplicate \(String(describing: type(of: vc)))")
             return
         }
         

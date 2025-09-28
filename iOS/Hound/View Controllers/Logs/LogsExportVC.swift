@@ -148,3 +148,7 @@ final class LogsExportVC: HoundViewController {
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension LogsExportVC: PresentationQueueExclusive {}

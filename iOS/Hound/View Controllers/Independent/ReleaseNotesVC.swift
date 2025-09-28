@@ -213,3 +213,7 @@ final class ReleaseNotesVC: HoundScrollViewController,
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension ReleaseNotesVC: PresentationQueueExclusive {}

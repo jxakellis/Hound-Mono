@@ -72,7 +72,7 @@ final class SettingsLogsVC: HoundViewController {
     
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         pageHeaderView.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges)
@@ -85,3 +85,7 @@ final class SettingsLogsVC: HoundViewController {
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension SettingsLogsVC: PresentationQueueExclusive {}

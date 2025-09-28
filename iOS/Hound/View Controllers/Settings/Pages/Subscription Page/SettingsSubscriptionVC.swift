@@ -700,3 +700,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         ])
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension SettingsSubscriptionVC: PresentationQueueExclusive {}

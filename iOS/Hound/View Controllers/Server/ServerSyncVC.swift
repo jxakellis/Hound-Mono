@@ -632,3 +632,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension ServerSyncVC: PresentationQueueExclusive {}

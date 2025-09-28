@@ -495,3 +495,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
 //        UserInformation.persist()
 //    }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension ServerLoginIntroductionVC: PresentationQueueExclusive {}

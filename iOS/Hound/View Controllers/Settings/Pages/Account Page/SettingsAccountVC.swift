@@ -404,3 +404,7 @@ final class SettingsAccountVC: HoundScrollViewController {
         ])
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension SettingsAccountVC: PresentationQueueExclusive {}

@@ -223,3 +223,7 @@ final class SettingsSubscriptionCancelReasonVC: HoundScrollViewController, UITab
         ])
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension SettingsSubscriptionCancelReasonVC: PresentationQueueExclusive {}

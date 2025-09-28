@@ -158,3 +158,7 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
         ])
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension FamilyUpgradeIntroductionVC: PresentationQueueExclusive {}

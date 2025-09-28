@@ -709,3 +709,7 @@ extension SettingsAppearanceVC: UIAdaptivePresentationControllerDelegate {
         presentReloadConfirmation()
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension SettingsAppearanceVC: PresentationQueueExclusive {}

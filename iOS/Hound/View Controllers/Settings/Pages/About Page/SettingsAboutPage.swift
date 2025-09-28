@@ -164,3 +164,7 @@ final class SettingsAboutVC: HoundScrollViewController {
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension SettingsAboutVC: PresentationQueueExclusive {}

@@ -384,3 +384,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
         ])
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension SettingsFamilyVC: PresentationQueueExclusive {}

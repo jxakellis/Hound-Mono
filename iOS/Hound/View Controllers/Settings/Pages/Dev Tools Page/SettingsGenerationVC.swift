@@ -155,7 +155,7 @@ final class SettingsGenerationVC: HoundScrollViewController {
     
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         pageHeaderView.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
@@ -178,3 +178,7 @@ final class SettingsGenerationVC: HoundScrollViewController {
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension SettingsGenerationVC: PresentationQueueExclusive {}

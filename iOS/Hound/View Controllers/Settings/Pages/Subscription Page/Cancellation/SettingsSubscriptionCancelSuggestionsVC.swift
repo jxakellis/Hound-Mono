@@ -167,3 +167,7 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
         ])
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension SettingsSubscriptionCancelSuggestionsVC: PresentationQueueExclusive {}
