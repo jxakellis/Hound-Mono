@@ -47,9 +47,9 @@ final class DatePickerSheetVC: HoundViewController {
         button.applyStyle(.buttonDefault)
         return button
     }()
-    
+
     // MARK: - Properties
-    
+
     weak var delegate: DatePickerSheetVCDelegate?
 
     // MARK: - Setup
@@ -73,27 +73,27 @@ final class DatePickerSheetVC: HoundViewController {
         }
         configureDetents(detents: [.medium], initialDetent: .medium)
     }
-    
+
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
         modalPresentationStyle = .pageSheet
     }
-    
+
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        
+
         cancelButton.addTarget(self, action: #selector(didTapCancel), for: .touchUpInside)
         clearButton.addTarget(self, action: #selector(didTapClear), for: .touchUpInside)
         doneButton.addTarget(self, action: #selector(didTapDone), for: .touchUpInside)
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func addSubViews() {
         super.addSubViews()
         view.addSubview(cancelButton)
@@ -123,7 +123,7 @@ final class DatePickerSheetVC: HoundViewController {
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
             make.width.equalTo(clearButton.snp.height)
         }
-        
+
         datePicker.snp.makeConstraints { make in
             make.top.greaterThanOrEqualTo(cancelButton.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
@@ -140,19 +140,19 @@ final class DatePickerSheetVC: HoundViewController {
         }
 
     }
-    
+
     // MARK: - Actions
-    
+
     @objc private func didTapCancel() {
         delegate?.datePickerSheetVCDidCancel(self)
         dismiss(animated: true)
     }
-    
+
     @objc private func didTapClear() {
         delegate?.datePickerSheetVCDidClear(self)
         dismiss(animated: true)
     }
-    
+
     @objc private func didTapDone() {
         delegate?.datePickerSheetVC(self, didSelect: datePicker.date)
         dismiss(animated: true)

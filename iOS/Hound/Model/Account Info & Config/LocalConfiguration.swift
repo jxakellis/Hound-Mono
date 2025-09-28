@@ -118,7 +118,7 @@ final class LocalConfiguration: UserDefaultPersistable {
             }
             else {
                 LocalConfiguration.resetDogManager()
-                
+
             }
         }
         catch let storageError as DiskStorageManager.StorageError {
@@ -134,7 +134,7 @@ final class LocalConfiguration: UserDefaultPersistable {
             HoundLogger.Storage.Configuration.local.error("LocalConfiguration.retrieve: Failed to retrieve dogManager from disk: \(error)")
             LocalConfiguration.resetDogManager()
         }
-        
+
         if let dataLocalPreviousLogCustomActionNames = UserDefaults.standard.data(forKey: Constant.Key.localPreviousLogCustomActionNames.rawValue) {
             if let decoded = try? NSKeyedUnarchiver.unarchivedObject(ofClasses: [NSArray.self, PreviousLogCustomActionName.self], from: dataLocalPreviousLogCustomActionNames) as? [PreviousLogCustomActionName] {
                 LocalConfiguration.localPreviousLogCustomActionNames = decoded

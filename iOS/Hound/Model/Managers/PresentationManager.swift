@@ -26,7 +26,7 @@ struct MainQueueDispatcher: MainQueueDispatching {
             DispatchQueue.main.async(execute: work)
         }
     }
-    
+
     func execute(after delay: TimeInterval, _ work: @escaping () -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
@@ -68,20 +68,20 @@ private final class AdaptiveDismissDelegate: NSObject, UIAdaptivePresentationCon
 // Manages the weak stack of global presenters.
 private final class GlobalPresenterStack: PresentationStacking {
     private var boxes: [WeakBox<UIViewController>] = []
-    
+
     var live: [UIViewController] { boxes.compactMap { $0.value } }
     var last: UIViewController? { live.last }
-    
+
     func add(_ vc: UIViewController) {
         clean()
         boxes.removeAll { $0.value == nil || $0.value === vc }
         boxes.append(WeakBox(vc))
     }
-    
+
     func remove(_ vc: UIViewController) {
         boxes.removeAll { $0.value == nil || $0.value === vc }
     }
-    
+
     @discardableResult
     func clean() -> Int {
         let before = boxes.count
@@ -108,7 +108,7 @@ private enum BannerFactory {
     ) {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedSubtitle = subtitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        
+
         // De-dupe against currently queued/displayed banners.
         let dup = NotificationBannerQueue.default.banners.contains { (b: BaseNotificationBanner) in
             let t = b.titleLabel?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -119,7 +119,7 @@ private enum BannerFactory {
             return (t == trimmedTitle)
         }
         guard dup == false else { return }
-        
+
         // Normalize style to 4 levels.
         let normalized: BannerStyle = {
             switch style {
@@ -130,7 +130,7 @@ private enum BannerFactory {
             default:       return .success
             }
         }()
-        
+
         // Left icon per style.
         let leftImage: UIImage? = {
             switch normalized {
@@ -143,10 +143,10 @@ private enum BannerFactory {
         }()
         let leftView = leftImage.map { HoundImageView(image: $0) }
         leftView?.tintColor = .white
-        
+
         let banner = FloatingNotificationBanner(title: title, subtitle: subtitle, leftView: leftView, style: normalized)
         banner.contentMode = .scaleAspectFit
-        
+
         // Duration scales with style + subtitle length.
         banner.duration = {
             let baseSuccess = 1.25
@@ -164,7 +164,7 @@ private enum BannerFactory {
             }
             return d
         }()
-        
+
         banner.backgroundColor = {
             switch normalized {
             case .success: return UIColor.systemGreen
@@ -174,7 +174,7 @@ private enum BannerFactory {
             default:       return UIColor.systemGreen
             }
         }()
-        
+
         banner.haptic = hapticsEnabled
         ? {
             switch normalized {
@@ -186,7 +186,7 @@ private enum BannerFactory {
             }
         }()
         : .none
-        
+
         let topInset: CGFloat = {
             let safeTop = UIApplication.keyWindow?.safeAreaInsets.top ?? 0.0
             let hasDynamicIsland = safeTop > 50.0
@@ -204,7 +204,7 @@ private enum BannerFactory {
                let h = scene.statusBarManager?.statusBarFrame.height { return h }
             return 20.0
         }()
-        
+
         banner.show(
             on: presenter,
             edgeInsets: UIEdgeInsets(top: topInset, left: 10, bottom: 10, right: 10),
@@ -220,9 +220,9 @@ private enum BannerFactory {
 // MARK: - Public Facade
 
 final class PresentationManager: HoundManagerProtocol {
-    
+
     // MARK: - HoundManagerProtocol
-    
+
     func initialize() {
         guard didInitialize == false else {
             HoundLogger.UI.presentation.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
@@ -244,15 +244,15 @@ final class PresentationManager: HoundManagerProtocol {
     }
     var globalPresenterStackLive: [UIViewController] { presenterStack.live }
     var globalPresenter: UIViewController? { presenterStack.last }
-    
+
     // MARK: - State
-    
+
     private let presenterStack: PresentationStacking
     private var queue: [UIViewController]
-    
+
     private let dispatcher: MainQueueDispatching
     private let fetchingInformationAlertController: (UIViewController & FetchingInformationAlertControlling)
-    
+
     init(
         presenterStack: PresentationStacking = GlobalPresenterStack(),
         dispatcher: MainQueueDispatching = MainQueueDispatcher(),
@@ -263,14 +263,14 @@ final class PresentationManager: HoundManagerProtocol {
         fetchingInformationAlertController = fetchingAlertController
         queue = []
     }
-    
+
     // MARK: - Global Presenter Management
-    
+
     func addGlobalPresenterToStack(_ vc: UIViewController) {
         dispatcher.execute {
             self.presenterStack.clean()
             self.presenterStack.add(vc)
-            
+
             if let current = self.currentPresentedViewController,
                self.presenterStack.live.contains(where: { $0 === current }) {
                 self.currentPresentedViewController = nil
@@ -278,21 +278,21 @@ final class PresentationManager: HoundManagerProtocol {
             }
         }
     }
-    
+
     func removeGlobalPresenterFromStack(_ vc: UIViewController) {
         dispatcher.execute { self.presenterStack.remove(vc) }
     }
-    
+
     // MARK: - Fetching Indicator (Public)
-    
+
     func beginFetchingInformationIndicator() {
         dispatcher.execute { self.enqueueViewController(self.fetchingInformationAlertController, forceToFront: false) }
     }
-    
+
     func endFetchingInformationIndicator(completion: (() -> Void)? = nil) {
         dispatcher.execute {
             let alert = self.fetchingInformationAlertController
-            
+
             guard alert.isBeingDismissed == false else {
                 self.dispatcher.execute(after: 0.05) { [weak self] in
                     self?.endFetchingInformationIndicator(completion: completion)
@@ -328,7 +328,7 @@ final class PresentationManager: HoundManagerProtocol {
             }
         }
     }
-    
+
     func isViewControllerEnqueued<T: UIViewController>(_: T.Type) -> Bool {
         // Ensure the check happens on the main thread so the result is accurate
         // even if called from a background thread.
@@ -336,7 +336,7 @@ final class PresentationManager: HoundManagerProtocol {
             if self.currentPresentedViewController is T { return true }
             return self.queue.contains { $0 is T }
         }
-        
+
         var result = false
         DispatchQueue.main.sync {
             if self.currentPresentedViewController is T {
@@ -348,7 +348,7 @@ final class PresentationManager: HoundManagerProtocol {
         }
         return result
     }
-    
+
     /// Dismiss back to `target` unless a `barrier` appears first in the presenting chain.
     /// If `target` is not found and `barrier` is not encountered, a new `target` is enqueued.
     /// `completion` is called when the final dismiss or enqueue path finishes.
@@ -360,11 +360,11 @@ final class PresentationManager: HoundManagerProtocol {
     ) {
         dispatcher.execute {
             _ = self.presenterStack.clean()
-            
+
             // Fast-path: if the target is already being shown or queued, we're done.
             if self.currentPresentedViewController is Target { completion?(); return }
             if self.isViewControllerEnqueued(Target.self) { completion?(); return }
-            
+
             // Pick a stable anchor to start the upward walk:
             // - If an alert is on top, use its presenter (alerts can report nil presenters during transitions).
             // - If current is being dismissed, fall back to the last known presenter.
@@ -374,12 +374,12 @@ final class PresentationManager: HoundManagerProtocol {
                 completion?()
                 return
             }
-            
+
             // Walk the modal chain upward to find the first match (closest to the top).
             var walker: UIViewController? = startVC
             var firstTarget: UIViewController?
             var firstBarrier: UIViewController?
-            
+
             while let cur = walker {
                 // barrier encountered first → stop scanning
                 if firstBarrier == nil, let barrierType, cur.isKind(of: barrierType) {
@@ -416,7 +416,7 @@ final class PresentationManager: HoundManagerProtocol {
                 }
                 return
             }
-            
+
             // Neither found (no barrier and no existing target) → create one.
             self.enqueue(Target.init(), forceToFront: true)
             completion?()
@@ -481,7 +481,7 @@ final class PresentationManager: HoundManagerProtocol {
     }
 
     // MARK: - Enqueue APIs
-    
+
     func enqueueViewController(_ vc: UIViewController, forceToFront: Bool = false) {
         dispatcher.execute { self.enqueue(vc, forceToFront: forceToFront) }
     }
@@ -489,14 +489,14 @@ final class PresentationManager: HoundManagerProtocol {
     func enqueueCriticalAlertController(_ alert: HoundAlertController) {
         dispatcher.execute { self.enqueueCriticalAlert(alert) }
     }
-    
+
     func enqueueBanner(title: String, subtitle: String?, style: BannerStyle, onTap: (() -> Void)? = nil) {
         dispatcher.execute {
             guard let presenter = self.presenterStack.last else {
                 HoundLogger.UI.presentation.error("PresentationManager.enqueueBanner: no presenter available")
                 return
             }
-            
+
             // Tap handling
             if let onTap {
                 // SwiftMessages' FloatingNotificationBanner exposes `onTap`.
@@ -506,7 +506,7 @@ final class PresentationManager: HoundManagerProtocol {
                 // For cleanliness, just rebuild here inline:
                 let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
                 let trimmedSubtitle = subtitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                
+
                 // De-dupe quickly (same logic as factory).
                 let dup = NotificationBannerQueue.default.banners.contains { (b: BaseNotificationBanner) in
                     let t = b.titleLabel?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -517,7 +517,7 @@ final class PresentationManager: HoundManagerProtocol {
                     return (t == trimmedTitle)
                 }
                 guard dup == false else { return }
-                
+
                 // Build + show with identical rules as BannerFactory (duplicated minimally to inject onTap).
                 let normalized: BannerStyle = {
                     switch style {
@@ -539,11 +539,11 @@ final class PresentationManager: HoundManagerProtocol {
                 }()
                 let leftView = leftImage.map { HoundImageView(image: $0) }
                 leftView?.tintColor = .white
-                
+
                 let banner = FloatingNotificationBanner(title: title, subtitle: subtitle, leftView: leftView, style: normalized)
                 banner.contentMode = .scaleAspectFit
                 banner.onTap = onTap
-                
+
                 banner.duration = {
                     let baseSuccess = 1.25
                     var d = baseSuccess
@@ -560,7 +560,7 @@ final class PresentationManager: HoundManagerProtocol {
                     }
                     return d
                 }()
-                
+
                 banner.backgroundColor = {
                     switch normalized {
                     case .success: return UIColor.systemGreen
@@ -570,7 +570,7 @@ final class PresentationManager: HoundManagerProtocol {
                     default:       return UIColor.systemGreen
                     }
                 }()
-                
+
                 banner.haptic = !UserConfiguration.isHapticsEnabled ? .none : {
                     switch normalized {
                     case .success: return .light
@@ -580,7 +580,7 @@ final class PresentationManager: HoundManagerProtocol {
                     default:       return .light
                     }
                 }()
-                
+
                 let topInset: CGFloat = {
                     let safeTop = UIApplication.keyWindow?.safeAreaInsets.top ?? 0.0
                     let hasDynamicIsland = safeTop > 50.0
@@ -598,7 +598,7 @@ final class PresentationManager: HoundManagerProtocol {
                        let h = scene.statusBarManager?.statusBarFrame.height { return h }
                     return 20.0
                 }()
-                
+
                 banner.show(
                     on: presenter,
                     edgeInsets: UIEdgeInsets(top: topInset, left: 10, bottom: 10, right: 10),
@@ -610,7 +610,7 @@ final class PresentationManager: HoundManagerProtocol {
                 )
                 return
             }
-            
+
             // No tap—use the factory path.
             BannerFactory.showBanner(
                 title: title,
@@ -621,9 +621,9 @@ final class PresentationManager: HoundManagerProtocol {
             )
         }
     }
-    
+
     // MARK: - Internal Queue
-    
+
     private func enqueueCriticalAlert(_ alert: HoundAlertController) {
         guard currentPresentedViewController !== alert else { return }
 
@@ -656,7 +656,7 @@ final class PresentationManager: HoundManagerProtocol {
             HoundLogger.UI.presentation.debug("PresentationManager.enqueue: skipping duplicate \(String(describing: type(of: vc)))")
             return
         }
-        
+
         // Special handling: merge alarms when possible.
         if let incoming = vc as? HoundAlarmAlertController {
             guard incoming.absorbedInto == nil else { return }
@@ -669,7 +669,7 @@ final class PresentationManager: HoundManagerProtocol {
                 }
             }
         }
-        
+
         if forceToFront {
             queue.insert(vc, at: 0)
         }
@@ -678,10 +678,10 @@ final class PresentationManager: HoundManagerProtocol {
         }
         presentNext()
     }
-    
+
     private func presentNext() {
         _ = presenterStack.clean()
-        
+
         guard let next = queue.first else {
             return
         }
@@ -724,11 +724,11 @@ final class PresentationManager: HoundManagerProtocol {
             }
             return
         }
-        
+
         // Dequeue and present.
         queue.removeFirst()
         currentPresentedViewController = next
-        
+
         presenter.present(next, animated: true) {
             self.attachDismissObserver(to: next) { [weak self, weak next] in
                 guard let self, let next else { return }
@@ -742,7 +742,7 @@ final class PresentationManager: HoundManagerProtocol {
             }
         }
     }
-    
+
     /// Manually notify the presentation manager that a view controller has been
     /// dismissed. This is used for presentation styles that do not provide a
     /// presentation controller delegate callback.
@@ -755,9 +755,9 @@ final class PresentationManager: HoundManagerProtocol {
             self.presentNext()
         }
     }
-    
+
     // MARK: - Dismiss Observers
-    
+
     private func attachDismissObserver(to vc: UIViewController, onDidDismiss: @escaping () -> Void) {
         // UIActivityViewController manages its own dismissal internally and does not
         // reliably trigger `UIPresentationControllerDelegate` callbacks. To ensure
@@ -771,7 +771,7 @@ final class PresentationManager: HoundManagerProtocol {
             }
             return
         }
-        
+
         guard let pc = vc.presentationController else { return }
         let delegate = AdaptiveDismissDelegate(onDidDismiss: onDidDismiss)
         objc_setAssociatedObject(vc, &AssocKeys.presentationDelegateKey, delegate, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
@@ -782,18 +782,18 @@ final class PresentationManager: HoundManagerProtocol {
 // MARK: - Static Convenience (optional)
 
 extension PresentationManager {
-    
+
     static var globalPresenter: UIViewController? { shared.globalPresenter }
     static var currentPresentedViewController: UIViewController? { shared.currentPresentedViewController }
-    
+
     static func addGlobalPresenterToStack(_ vc: UIViewController) { shared.addGlobalPresenterToStack(vc) }
     static func removeGlobalPresenterFromStack(_ vc: UIViewController) { shared.removeGlobalPresenterFromStack(vc) }
-    
+
     static func beginFetchingInformationIndicator() { shared.beginFetchingInformationIndicator() }
     static func endFetchingInformationIndicator(completion: (() -> Void)? = nil) { shared.endFetchingInformationIndicator(completion: completion) }
-    
+
     static func isViewControllerEnqueued<T: UIViewController>(_: T.Type) -> Bool { shared.isViewControllerEnqueued(T.self) }
-    
+
     static func dismissToViewControllerIfNotPresentingOrQueued<Target: UIViewController>(
         target: Target.Type,
         barrier: UIViewController.Type? = nil,
@@ -801,12 +801,12 @@ extension PresentationManager {
     ) {
         shared.dismissToViewControllerIfNotPresentingOrQueued(target: target, barrier: barrier, completion: completion)
     }
-    
+
     static func enqueueViewController(_ vc: UIViewController, forceToFront: Bool = false) { shared.enqueueViewController(vc, forceToFront: forceToFront) }
     static func enqueueCriticalAlertController(_ alert: HoundAlertController) { shared.enqueueCriticalAlertController(alert) }
     static func enqueueBanner(title: String, subtitle: String?, style: BannerStyle, onTap: (() -> Void)? = nil) {
         shared.enqueueBanner(title: title, subtitle: subtitle, style: style, onTap: onTap)
     }
-    
+
     static func notifyDismissal(of vc: UIViewController) { shared.notifyDismissal(of: vc) }
 }

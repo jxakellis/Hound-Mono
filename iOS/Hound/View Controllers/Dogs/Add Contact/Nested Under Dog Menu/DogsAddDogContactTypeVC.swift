@@ -18,12 +18,12 @@ protocol DogsAddDogContactTypeVCDelegate: AnyObject {
 final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataSource, UITableViewDelegate, DogsAddContactVCDelegate {
 
     // MARK: - Elements
-    
+
     private lazy var pageHeaderView: HoundViewPageHeaderView = {
            let view = HoundViewPageHeaderView(huggingPriority: 330, compressionResistancePriority: 330)
            return view
        }()
-    
+
     private lazy var tableView: HoundTableView = {
         let tableView = HoundTableView()
         tableView.dataSource = self
@@ -35,7 +35,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         tableView.emptyStateMessage = "No contacts yet..."
         return tableView
     }()
-    
+
     private lazy var addContactButton: HoundButton = {
         let button = HoundButton(huggingPriority: 350, compressionResistancePriority: 350)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
@@ -43,16 +43,16 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         button.addTarget(self, action: #selector(didTouchUpInsideAddContact), for: .touchUpInside)
         return button
     }()
-    
+
     // MARK: - Properties
-    
+
     private weak var delegate: DogsAddDogContactTypeVCDelegate?
     private var dogUUID: UUID?
     private var contactType: DogContactType?
     private var contacts: [DogContact] = []
     /// This variable is not solely based upon the existence of `dogUUID`. If it is true, then `dogUUID` MUST be provided. However, `dogUUID` can be provided and this can be false (e.g. `DogsAddDogVC` is editing a dog and opens this menu to add/edit a contact. It doesn't want server persistence, but it does have a `dogUUID` set).
     private var shouldPersistChangesToServer: Bool = false
-    
+
     // MARK: - Main
 
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
@@ -71,7 +71,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     }
 
     // MARK: - Setup
-    
+
     /// Changes made by this view controller will not be persisted to the server, and will only be used locally. `dogUUID` is optional.
     func setupWithoutServerPersistence(delegate: DogsAddDogContactTypeVCDelegate, dogUUID: UUID?, contactType: DogContactType, contacts: [DogContact]) {
         shouldPersistChangesToServer = false
@@ -94,9 +94,9 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         addContactButton.setTitle("Add \(contactType.readableValue)", for: .normal)
         tableView.reloadData()
     }
-    
+
     // MARK: - Functions
-    
+
     @objc private func didTouchUpInsideAddContact(_: Any) {
         guard let contactType else { return }
         let vc = DogsAddContactVC()
@@ -110,16 +110,16 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         }
         PresentationManager.enqueueViewController(vc)
     }
-    
+
     // MARK: - DogsAddContactVCDelegate
-    
+
     func didAddContact(sender: Sender, dogUUID: UUID?, contact: DogContact) {
         contacts.append(contact)
         contacts.sort()
         tableView.reloadData()
         delegate?.didAddContact(sender: sender, dogUUID: dogUUID, contact: contact)
     }
-    
+
     func didUpdateContact(sender: Sender, dogUUID: UUID?, contact: DogContact) {
         if let index = contacts.firstIndex(where: { $0.contactUUID == contact.contactUUID }) {
             contacts[index] = contact
@@ -135,9 +135,9 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         }
         delegate?.didRemoveContact(sender: sender, dogUUID: dogUUID, contactUUID: contactUUID)
     }
-    
+
     // MARK: - Table View Data Source
-    
+
     func numberOfSections(in _: UITableView) -> Int {
         return contacts.count
     }
@@ -185,7 +185,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
         guard editingStyle == .delete else { return }
         let contact = contacts[indexPath.section]
-        
+
         let removeConfirmation = HoundConfirmationAlertController(
             style: .delete,
             title: "Delete \(contact.contactName)",
@@ -209,7 +209,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         )
         PresentationManager.enqueueViewController(removeConfirmation)
     }
-    
+
     func tableView(_: UITableView, canEditRowAt _: IndexPath) -> Bool {
         return contacts.isEmpty == false
     }
@@ -226,9 +226,9 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         deleteAction.image = UIImage(systemName: "trash")
         return UISwipeActionsConfiguration(actions: [deleteAction])
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func addSubViews() {
         super.addSubViews()
         containerView.addSubview(pageHeaderView)
@@ -238,13 +238,13 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
 
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         pageHeaderView.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top)
             make.leading.equalTo(containerView.snp.leading)
             make.trailing.equalTo(containerView.snp.trailing)
         }
-        
+
         tableView.snp.makeConstraints { make in
             make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalTo(containerView.snp.leading)

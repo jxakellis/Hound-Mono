@@ -10,7 +10,7 @@ import Foundation
 
 enum DogContactRequest {
     static var baseURL: URL { DogsRequest.baseURL.appendingPathComponent("/contacts") }
-    
+
     private static func createBody(
         dogUUID: UUID,
         dogContacts: [DogContact]
@@ -21,7 +21,7 @@ enum DogContactRequest {
         )]
         return body
     }
-    
+
     private static func createBody(dogUUID: UUID, contactUUIDs: [UUID]) -> JSONRequestBody {
         let bodies: [JSONRequestBody] = contactUUIDs.map { contactUUID in
             var contactBody: JSONRequestBody = [:]
@@ -32,7 +32,7 @@ enum DogContactRequest {
         let body: JSONRequestBody = [Constant.Key.dogContacts.rawValue: .array(bodies.map { .object($0.compactMapValues { $0 }) })]
         return body
     }
-    
+
     @discardableResult static func get(
         dogUUID: UUID,
         contact: DogContact,
@@ -102,7 +102,7 @@ enum DogContactRequest {
             }
         }
     }
-    
+
     private static func createBatch(
         dogUUID: UUID,
         dogContacts contactsToCreate: [DogContact],
@@ -119,7 +119,7 @@ enum DogContactRequest {
             completionHandler([], .successResponse, nil)
             return nil
         }
-        
+
         return RequestUtils.genericPostRequest(
             url: baseURL,
             body: createBody(dogUUID: dogUUID, dogContacts: contactsToCreate),
@@ -252,7 +252,7 @@ enum DogContactRequest {
             completionHandler([], .successResponse, nil)
             return nil
         }
-        
+
         return RequestUtils.genericPutRequest(
             url: baseURL,
             body: createBody(dogUUID: dogUUID, dogContacts: contactsToUpdate),
@@ -384,7 +384,7 @@ enum DogContactRequest {
             completionHandler(.successResponse, nil)
             return nil
         }
-        
+
         return RequestUtils.genericDeleteRequest(
             url: baseURL,
             body: createBody(dogUUID: dogUUID, contactUUIDs: contactUUIDs),
@@ -399,12 +399,12 @@ enum DogContactRequest {
                     )
                 }
             }
-            
+
             guard result.status != .failureResponse else {
                 completionHandler(result.status, result.houndError)
                 return
             }
-            
+
             completionHandler(result.status, result.houndError)
         }
     }

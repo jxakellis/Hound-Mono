@@ -9,9 +9,9 @@
 import UIKit
 
 final class DogContactType: NSObject, NSCoding, Comparable {
-    
+
     // MARK: - Comparable
-    
+
     static func < (lhs: DogContactType, rhs: DogContactType) -> Bool {
         if lhs.sortOrder != rhs.sortOrder {
             return lhs.sortOrder < rhs.sortOrder
@@ -21,16 +21,16 @@ final class DogContactType: NSObject, NSCoding, Comparable {
         }
         return lhs.readableValue < rhs.readableValue
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? DogContactType else {
             return false
         }
         return contactTypeId == other.contactTypeId
     }
-    
+
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         guard
             let decodedContactTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.contactTypeId.rawValue),
@@ -47,7 +47,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
         else {
             return nil
         }
-        
+
         self.init(
             contactTypeId: decodedContactTypeId,
             internalValue: decodedInternalValue,
@@ -62,10 +62,10 @@ final class DogContactType: NSObject, NSCoding, Comparable {
             notesEnabled: decodedNotesEnabled
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(contactTypeId, forKey: Constant.Key.contactTypeId.rawValue)
         aCoder.encodeRigid(internalValue, forKey: Constant.Key.internalValue.rawValue)
         aCoder.encodeRigid(readableValue, forKey: Constant.Key.readableValue.rawValue)
@@ -78,9 +78,9 @@ final class DogContactType: NSObject, NSCoding, Comparable {
         aCoder.encodeRigid(websiteEnabled, forKey: Constant.Key.websiteEnabled.rawValue)
         aCoder.encodeRigid(notesEnabled, forKey: Constant.Key.notesEnabled.rawValue)
     }
-    
+
     // MARK: - Properties
-    
+
     private(set) var contactTypeId: Int
     private(set) var internalValue: String
     private(set) var readableValue: String
@@ -92,9 +92,9 @@ final class DogContactType: NSObject, NSCoding, Comparable {
     private(set) var emailEnabled: Bool
     private(set) var websiteEnabled: Bool
     private(set) var notesEnabled: Bool
-    
+
     // MARK: - Init
-    
+
     init(
         contactTypeId: Int,
         internalValue: String,
@@ -121,7 +121,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
         self.notesEnabled = notesEnabled
         super.init()
     }
-    
+
     convenience init?(fromBody: JSONResponseBody) {
         guard
             let contactTypeIdVal = fromBody[Constant.Key.contactTypeId.rawValue].decodeAsInt(),
@@ -138,7 +138,7 @@ final class DogContactType: NSObject, NSCoding, Comparable {
         else {
             return nil
         }
-        
+
         self.init(
             contactTypeId: contactTypeIdVal,
             internalValue: internalVal,
@@ -153,9 +153,9 @@ final class DogContactType: NSObject, NSCoding, Comparable {
             notesEnabled: notesEnabledVal
         )
     }
-    
+
     // MARK: - Functions
-    
+
     static func find(contactTypeId: Int) -> DogContactType {
         return GlobalTypes.shared.findDogContactType(contactTypeId: contactTypeId)
     }

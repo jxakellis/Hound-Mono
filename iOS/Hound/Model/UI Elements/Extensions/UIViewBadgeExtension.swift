@@ -35,23 +35,23 @@ extension UIView {
         get { objc_getAssociatedObject(self, &badgeLabelKey) as? HoundBadgeLabel }
         set { objc_setAssociatedObject(self, &badgeLabelKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
     }
-    
+
     private var storedBadgeValue: Int? {
         // Backing storage for the public badgeValue property.
         get { objc_getAssociatedObject(self, &badgeValueKey) as? Int }
         set { objc_setAssociatedObject(self, &badgeValueKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
     }
-    
+
     private var storedBadgeVisible: Bool {
         get { (objc_getAssociatedObject(self, &badgeVisibleKey) as? Bool) ?? false }
         set { objc_setAssociatedObject(self, &badgeVisibleKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
     }
-    
+
     private var storedBadgeColor: UIColor? {
         get { objc_getAssociatedObject(self, &badgeColorKey) as? UIColor }
         set { objc_setAssociatedObject(self, &badgeColorKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
     }
-    
+
     private var storedBadgeRatio: CGFloat {
         get {
             (objc_getAssociatedObject(self, &badgeRatioKey) as? CGFloat)
@@ -61,7 +61,7 @@ extension UIView {
             objc_setAssociatedObject(self, &badgeRatioKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
     }
-    
+
     /// Controls visibility of badge (text or empty)
     var badgeVisible: Bool {
         get { storedBadgeVisible }
@@ -70,7 +70,7 @@ extension UIView {
             updateBadgeAppearance()
         }
     }
-    
+
     /// Value to display inside badge. Setting to nil means no text.
     var badgeValue: Int? {
         get { storedBadgeValue }
@@ -79,7 +79,7 @@ extension UIView {
             updateBadgeAppearance()
         }
     }
-    
+
     /// Background color for the badge label
     var badgeColor: UIColor {
         get { storedBadgeColor ?? UIColor.houndYellow }
@@ -88,7 +88,7 @@ extension UIView {
             badgeLabel?.backgroundColor = newValue
         }
     }
-    
+
     /// Ratio used for badge width and height relative to its superview
     var badgeRatio: CGFloat {
         get { storedBadgeRatio }
@@ -99,13 +99,13 @@ extension UIView {
             updateBadgeAppearance()
         }
     }
-    
+
     private func ensureBadgeOnTop() {
         guard let badge = badgeLabel else { return }
         bringSubviewToFront(badge)
         badge.layer.zPosition = 1000
     }
-    
+
     private func updateBadgeAppearance() {
         // If badge should ever be shown, ensure label exists
         if badgeVisible {
@@ -124,10 +124,10 @@ extension UIView {
             badgeLabel?.isHidden = true
         }
     }
-    
+
     private func createBadgeLabelIfNeeded() {
         guard badgeLabel == nil else { return }
-        
+
         let label = HoundBadgeLabel()
         label.translatesAutoresizingMaskIntoConstraints = false
         label.textAlignment = .center
@@ -135,12 +135,12 @@ extension UIView {
         label.minimumScaleFactor = 0.0
         label.adjustsFontSizeToFitWidth = true
         label.isUserInteractionEnabled = false
-        
+
         label.backgroundColor = badgeColor
         label.textColor = UIColor.label
-        
+
         addSubview(label)
-        
+
         // Square with side equal to badgeRatio of view's width and height
         let ratio = badgeRatio
         NSLayoutConstraint.activate([
@@ -150,7 +150,7 @@ extension UIView {
             label.heightAnchor.constraint(equalTo: heightAnchor, multiplier: ratio).withPriority(.defaultHigh),
             label.createSquareAspectRatio()
         ])
-        
+
         badgeLabel = label
         ensureBadgeOnTop()
     }

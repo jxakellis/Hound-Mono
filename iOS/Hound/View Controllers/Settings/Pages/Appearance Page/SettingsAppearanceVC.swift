@@ -10,7 +10,7 @@ import UIKit
 
 private enum InterfaceStyleOption: CaseIterable {
     case light, dark, system
-    
+
     var title: String {
         switch self {
         case .light: return "Light"
@@ -18,7 +18,7 @@ private enum InterfaceStyleOption: CaseIterable {
         case .system: return "System"
         }
     }
-    
+
     var userInterfaceStyle: UIUserInterfaceStyle {
         switch self {
         case .light: return .light
@@ -26,7 +26,7 @@ private enum InterfaceStyleOption: CaseIterable {
         case .system: return .unspecified
         }
     }
-    
+
     static func index(for style: UIUserInterfaceStyle) -> Int {
         switch style {
         case .light: return allCases.firstIndex(of: .light) ?? 0
@@ -34,7 +34,7 @@ private enum InterfaceStyleOption: CaseIterable {
         default: return allCases.firstIndex(of: .system) ?? 0
         }
     }
-    
+
     static func from(index: Int) -> InterfaceStyleOption {
         return allCases[safe: index] ?? .system
     }
@@ -167,13 +167,13 @@ final class SettingsAppearanceVC: HoundScrollViewController,
                                   HoundDropDownDataSource,
                                   HoundDropDownManagerDelegate {
     // MARK: - UIGestureRecognizerDelegate
-    
+
     override func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
         return true
     }
-    
+
     // MARK: - Elements
-    
+
     private lazy var pageHeaderView: HoundViewPageHeaderView = {
         let view = HoundViewPageHeaderView(huggingPriority: 360, compressionResistancePriority: 360)
         view.pageHeaderLabel.text = "Appearance"
@@ -181,105 +181,105 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         view.backButton.addTarget(self, action: #selector(didTapBackButton(_:)), for: .touchUpInside)
         return view
     }()
-    
+
     private let interfaceStyleHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.text = "Theme"
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         return label
     }()
-    
+
     private let interfaceStyleSegmentedControl: HoundSegmentedControl = {
         let segmentedControl = HoundSegmentedControl()
         segmentedControl.selectedSegmentTintColor = UIColor.systemBlue
-        
+
         for (index, option) in InterfaceStyleOption.allCases.enumerated() {
             segmentedControl.insertSegment(withTitle: option.title, at: index, animated: false)
         }
-        
+
         let attributes: [NSAttributedString.Key: Any] = [.font: Constant.Visual.Font.emphasizedPrimaryRegularLabel, .foregroundColor: UIColor.systemBackground]
-        
+
         segmentedControl.setTitleTextAttributes(attributes, for: .normal)
         segmentedControl.backgroundColor = UIColor.systemGray4
         segmentedControl.selectedSegmentIndex = InterfaceStyleOption.index(for: UserConfiguration.interfaceStyle)
-        
+
         return segmentedControl
     }()
-    
+
     private let measurementHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.text = "Measurement System"
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         return label
     }()
-    
+
     private let measurementSystemSegmentedControl: HoundSegmentedControl = {
         let segmentedControl = HoundSegmentedControl()
         segmentedControl.selectedSegmentTintColor = UIColor.systemBlue
-        
+
         for (index, ms) in MeasurementSystem.allCases.enumerated() {
             segmentedControl.insertSegment(withTitle: ms.readableMeasurementSystem(), at: index, animated: false)
         }
-        
+
         let attributes: [NSAttributedString.Key: Any] = [.font: Constant.Visual.Font.emphasizedPrimaryRegularLabel, .foregroundColor: UIColor.systemBackground]
-        
+
         segmentedControl.setTitleTextAttributes(attributes, for: .normal)
         segmentedControl.backgroundColor = UIColor.systemGray4
         segmentedControl.selectedSegmentIndex = UserConfiguration.measurementSystem.rawValue
-        
+
         return segmentedControl
     }()
-    
+
     private let timeFormatHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.text = "Time Format"
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         return label
     }()
-    
+
     private let timeFormatSegmentedControl: HoundSegmentedControl = {
         let segmentedControl = HoundSegmentedControl()
         segmentedControl.selectedSegmentTintColor = UIColor.systemBlue
-        
+
         ["12-Hour", "24-Hour"].enumerated().forEach { index, title in
             segmentedControl.insertSegment(withTitle: title, at: index, animated: false)
         }
-        
+
         let attributes: [NSAttributedString.Key: Any] = [.font: Constant.Visual.Font.emphasizedPrimaryRegularLabel, .foregroundColor: UIColor.systemBackground]
-        
+
         segmentedControl.setTitleTextAttributes(attributes, for: .normal)
         segmentedControl.backgroundColor = UIColor.systemGray4
         segmentedControl.selectedSegmentIndex = UserConfiguration.is24HourTime ? 1 : 0
-        
+
         return segmentedControl
     }()
-    
+
     private let hapticsHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.text = "Haptics"
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         return label
     }()
-    
+
     private lazy var hapticsEnabledSwitch: HoundSwitch = {
         let uiSwitch = HoundSwitch(huggingPriority: 260, compressionResistancePriority: 260)
         uiSwitch.isOn = UserConfiguration.isHapticsEnabled
         return uiSwitch
     }()
-    
+
     private let usesDeviceTimeZoneHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.text = "Use Device Time Zone"
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         return label
     }()
-    
+
     private lazy var usesDeviceTimeZoneSwitch: HoundSwitch = {
         let uiSwitch = HoundSwitch(huggingPriority: 255, compressionResistancePriority: 255)
         uiSwitch.isOn = UserConfiguration.usesDeviceTimeZone
         return uiSwitch
     }()
-    
+
     private lazy var timeZoneLabel: HoundLabel = {
         let label = HoundLabel()
         label.applyStyle(.borderThinGray)
@@ -299,19 +299,19 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         initialUserTimeZone: UserConfiguration.userTimeZone,
         deviceTimeZone: UserConfiguration.deviceTimeZone
     )
-    
+
     @objc private func didUpdateInterfaceStyle(_ sender: Any) {
         guard let sender = sender as? HoundSegmentedControl else { return }
-        
+
         /// Assumes the segmented control is configured for interfaceStyle selection (0: light, 1: dark, 2: unspecified). Using the selectedSegmentIndex, queries the server to update the interfaceStyle UserConfiguration. If successful, then changes UI to new interface style and saves new UserConfiguration value. If unsuccessful, reverts the selectedSegmentIndex to the position before the change, doesn't change the UI interface style, and doesn't save the new UserConfiguration value
-        
+
         let selectedOption = InterfaceStyleOption.from(index: sender.selectedSegmentIndex)
         let beforeUpdateInterfaceStyle = UserConfiguration.interfaceStyle
-        
+
         UserConfiguration.interfaceStyle = selectedOption.userInterfaceStyle
-        
+
         let body: JSONRequestBody = [Constant.Key.userConfigurationInterfaceStyle.rawValue: .int(selectedOption.userInterfaceStyle.rawValue)]
-        
+
         UserRequest.update(
             body: body,
             errorAlert: .automaticallyAlertOnlyForFailure
@@ -324,17 +324,17 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             }
         }
     }
-    
+
     @objc private func didUpdateMeasurementSystem(_ sender: Any) {
         guard let sender = sender as? HoundSegmentedControl else { return }
-        
+
         /// Assumes the segmented control is configured for measurementSystem selection (0: imperial, 1: metric, 2: both).
         let beforeUpdateMeasurementSystem = UserConfiguration.measurementSystem
-        
+
         UserConfiguration.measurementSystem = MeasurementSystem(rawValue: sender.selectedSegmentIndex) ?? UserConfiguration.measurementSystem
-        
+
         let body: JSONRequestBody = [Constant.Key.userConfigurationMeasurementSystem.rawValue: .int(UserConfiguration.measurementSystem.rawValue)]
-        
+
         UserRequest.update(
             body: body,
             errorAlert: .automaticallyAlertOnlyForFailure
@@ -347,7 +347,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             }
         }
     }
-    
+
     @objc private func didUpdateTimeFormat(_ sender: Any) {
         guard let sender = sender as? HoundSegmentedControl else { return }
 
@@ -360,9 +360,9 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         let beforeUpdate = UserConfiguration.isHapticsEnabled
 
         UserConfiguration.isHapticsEnabled = hapticsEnabledSwitch.isOn
-        
+
         let body: JSONRequestBody = [Constant.Key.userConfigurationIsHapticsEnabled.rawValue: .bool(UserConfiguration.isHapticsEnabled)]
-        
+
         UserRequest.update(
             body: body,
             errorAlert: .automaticallyAlertOnlyForFailure
@@ -379,19 +379,19 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         reloadCoordinator.updateUsesDeviceTimeZone(usesDeviceTimeZoneSwitch.isOn)
         handleReloadStateMutation(animatedSwitch: true)
     }
-    
+
     // MARK: - Main
-    
+
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
         modalPresentationStyle = .pageSheet
     }
-    
+
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
@@ -500,11 +500,11 @@ final class SettingsAppearanceVC: HoundScrollViewController,
     }
 
     // MARK: - HoundDropDownManagerDelegate
-    
+
     @objc func didTapScreen(sender: UITapGestureRecognizer) {
         dropDownManager.hideDropDownIfNotTapped(sender: sender)
     }
-    
+
     func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
         guard let type = identifier as? SettingsAppearanceDropDownTypes else { return }
         switch type {
@@ -513,9 +513,9 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             dropDownManager.show(identifier: .timeZone, numberOfRowsToShow: rows, animated: animated)
         }
     }
-    
+
     // MARK: - HoundDropDownDataSource
-    
+
     func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
         guard let type = identifier as? SettingsAppearanceDropDownTypes else { return }
         switch type {
@@ -535,11 +535,11 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             return TimeZone.houndTimeZones.count
         }
     }
-    
+
     func numberOfSections(identifier _: any HoundDropDownType) -> Int {
         1
     }
-    
+
     func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType) {
         guard let type = identifier as? SettingsAppearanceDropDownTypes else { return }
         guard let dropDown = dropDownManager.dropDown(for: type) else { return }
@@ -551,7 +551,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             handleReloadStateMutation(animatedSwitch: false)
         }
     }
-    
+
     func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath? {
         guard let type = identifier as? SettingsAppearanceDropDownTypes else { return nil }
         switch type {
@@ -563,15 +563,15 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         }
         return nil
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         view.backgroundColor = UIColor.systemBackground
-        
+
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
         containerView.addSubview(pageHeaderView)
@@ -586,7 +586,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         containerView.addSubview(timeZoneLabel)
         containerView.addSubview(hapticsHeaderLabel)
         containerView.addSubview(hapticsEnabledSwitch)
-        
+
         let didTapScreenGesture = UITapGestureRecognizer(
             target: self,
             action: #selector(didTapScreen(sender:))
@@ -594,14 +594,14 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         didTapScreenGesture.delegate = self
         didTapScreenGesture.cancelsTouchesInView = false
         containerView.addGestureRecognizer(didTapScreenGesture)
-        
+
         interfaceStyleSegmentedControl.addTarget(self, action: #selector(didUpdateInterfaceStyle), for: .valueChanged)
         measurementSystemSegmentedControl.addTarget(self, action: #selector(didUpdateMeasurementSystem), for: .valueChanged)
         timeFormatSegmentedControl.addTarget(self, action: #selector(didUpdateTimeFormat), for: .valueChanged)
         hapticsEnabledSwitch.addTarget(self, action: #selector(didToggleHapticsEnabled), for: .valueChanged)
         usesDeviceTimeZoneSwitch.addTarget(self, action: #selector(didToggleUsesDeviceTimeZone), for: .valueChanged)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
 
@@ -611,14 +611,14 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             pageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
             pageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
         ])
-        
+
         // interfaceStyleHeaderLabel
         NSLayoutConstraint.activate([
             interfaceStyleHeaderLabel.topAnchor.constraint(equalTo: pageHeaderView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
             interfaceStyleHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             interfaceStyleHeaderLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
         ])
-        
+
         // interfaceStyleSegmentedControl
         NSLayoutConstraint.activate([
             interfaceStyleSegmentedControl.topAnchor.constraint(equalTo: interfaceStyleHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
@@ -627,14 +627,14 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             interfaceStyleSegmentedControl.createHeightMultiplier(Constant.Constraint.Input.segmentedHeightMultiplier, relativeToWidthOf: view),
             interfaceStyleSegmentedControl.createMaxHeight(Constant.Constraint.Input.segmentedMaxHeight)
         ])
-        
+
         // measurementHeaderLabel
         NSLayoutConstraint.activate([
             measurementHeaderLabel.topAnchor.constraint(equalTo: interfaceStyleSegmentedControl.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
             measurementHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             measurementHeaderLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
         ])
-        
+
         // measurementSystemSegmentedControl
         NSLayoutConstraint.activate([
             measurementSystemSegmentedControl.topAnchor.constraint(equalTo: measurementHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
@@ -643,14 +643,14 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             measurementSystemSegmentedControl.createHeightMultiplier(Constant.Constraint.Input.segmentedHeightMultiplier, relativeToWidthOf: view),
             measurementSystemSegmentedControl.createMaxHeight(Constant.Constraint.Input.segmentedMaxHeight)
         ])
-        
+
         // timeFormatHeaderLabel
         NSLayoutConstraint.activate([
             timeFormatHeaderLabel.topAnchor.constraint(equalTo: measurementSystemSegmentedControl.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
             timeFormatHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             timeFormatHeaderLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
         ])
-        
+
         // timeFormatSegmentedControl
         NSLayoutConstraint.activate([
             timeFormatSegmentedControl.topAnchor.constraint(equalTo: timeFormatHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
@@ -659,20 +659,20 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             timeFormatSegmentedControl.createHeightMultiplier(Constant.Constraint.Input.segmentedHeightMultiplier, relativeToWidthOf: view),
             timeFormatSegmentedControl.createMaxHeight(Constant.Constraint.Input.segmentedMaxHeight)
         ])
-        
+
         // usesDeviceTimeZoneHeaderLabel
         NSLayoutConstraint.activate([
             usesDeviceTimeZoneHeaderLabel.topAnchor.constraint(equalTo: timeFormatSegmentedControl.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
             usesDeviceTimeZoneHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset)
         ])
-        
+
         // usesDeviceTimeZoneSwitch
         NSLayoutConstraint.activate([
             usesDeviceTimeZoneSwitch.centerYAnchor.constraint(equalTo: usesDeviceTimeZoneHeaderLabel.centerYAnchor),
             usesDeviceTimeZoneSwitch.leadingAnchor.constraint(equalTo: usesDeviceTimeZoneHeaderLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
             usesDeviceTimeZoneSwitch.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
         ])
-        
+
         // timeZoneLabel
         NSLayoutConstraint.activate([
             timeZoneLabel.topAnchor.constraint(equalTo: usesDeviceTimeZoneHeaderLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
@@ -681,7 +681,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             timeZoneLabel.createHeightMultiplier(Constant.Constraint.Input.textFieldHeightMultiplier, relativeToWidthOf: view),
             timeZoneLabel.createMaxHeight(Constant.Constraint.Input.textFieldMaxHeight)
         ])
-        
+
         // hapticsHeaderLabel
         NSLayoutConstraint.activate([
             hapticsHeaderLabel.topAnchor.constraint(equalTo: timeZoneLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
@@ -689,7 +689,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             hapticsHeaderLabel.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset - Constant.Constraint.Spacing.dropDownExpansionBuffer),
             hapticsHeaderLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset)
         ])
-        
+
         // hapticsEnabledSwitch
         NSLayoutConstraint.activate([
             hapticsEnabledSwitch.centerYAnchor.constraint(equalTo: hapticsHeaderLabel.centerYAnchor),

@@ -10,12 +10,12 @@ import Foundation
 
 enum DogsRequest {
     static var baseURL: URL { FamilyRequest.baseURL.appendingPathComponent("/dogs") }
-    
+
     private static func appendPreviousSyncIfNeeded(to components: inout URLComponents) {
         guard let previousDogManagerSynchronization = LocalConfiguration.previousDogManagerSynchronization else {
             return
         }
-        
+
         components.queryItems = components.queryItems ?? []
         // if we have a previousDogManagerSynchronization that isn't equal to 1970 (the default value), then provide it as that means we have a custom value.
         components.queryItems?.append(
@@ -117,7 +117,7 @@ enum DogsRequest {
         }
 
         let potentialNewDogManagerSync = Date()
-        
+
         return RequestUtils.genericGetRequest(
             url: url,
             body: [:],
@@ -193,7 +193,7 @@ enum DogsRequest {
             if let dogIcon = dogToCreate.dogIcon {
                 DogIconManager.shared.addIcon(dogUUID: dogToCreate.dogUUID, dogIcon: dogIcon)
             }
-            
+
             var bodies: [JSONResponseBody]?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
@@ -265,7 +265,7 @@ enum DogsRequest {
             if let dogIcon = dogToUpdate.dogIcon {
                 DogIconManager.shared.addIcon(dogUUID: dogToUpdate.dogUUID, dogIcon: dogIcon)
             }
-            
+
             var bodies: [JSONResponseBody]?
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope {
@@ -277,7 +277,7 @@ enum DogsRequest {
                     HoundLogger.apiResponseDecoding.warning("Failed to decode success envelope in DogsRequest.update")
                 }
             }
-            
+
             if let body = bodies?.first {
                 // normally exclude toOverride as we receieve the whole thing back from the server, however this would delete our logs/reminders/etc bc we only get the dog here
                 guard let updatedDog = Dog(fromBody: body, toOverride: dogToUpdate) else {

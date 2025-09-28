@@ -33,14 +33,14 @@ final class SettingsAboutVC: HoundScrollViewController {
         let stackView = HoundStackView()
         stackView.axis = .vertical
         stackView.spacing = Constant.Constraint.Spacing.contentIntraVert
-        
+
         let paragraphLabels: [HoundLabel] = {
             let sentences: [String] = [
                 "Hi! I'm Jonathan Xakellis. I created Hound in high school to help my family take better care of our dogs, Ginger and Penny, and I've kept developing it throughout college.",
                 "I love collaborating with our community, so if you have an idea, drop it in the Feedback page - I read every note.",
                 "P.S. Every dollar from Hound's subscriptions goes right back into the app."
             ]
-            
+
             return sentences.map { text in
                 let label = HoundLabel(huggingPriority: 320, compressionResistancePriority: 320)
                 label.numberOfLines = 0
@@ -51,12 +51,12 @@ final class SettingsAboutVC: HoundScrollViewController {
                 return label
             }
         }()
-        
+
         paragraphLabels.forEach { stackView.addArrangedSubview($0) }
-        
+
         return stackView
     }()
-    
+
     private let gingerHeader: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryHeaderLabel
@@ -71,7 +71,7 @@ final class SettingsAboutVC: HoundScrollViewController {
         imageView.roundedCorners = .all
         return imageView
     }()
-    
+
     private let pennyHeader: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryHeaderLabel
@@ -86,16 +86,16 @@ final class SettingsAboutVC: HoundScrollViewController {
         imageView.roundedCorners = .all
         return imageView
     }()
-    
+
     private lazy var contentStackView: HoundStackView = {
         let stackView = HoundStackView()
         stackView.axis = .vertical
         stackView.spacing = Constant.Constraint.Spacing.contentSectionVert
-        
+
         stackView.addArrangedSubview(storyHeaderLabel)
         stackView.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: storyHeaderLabel)
         stackView.addArrangedSubview(paragraphsStackView)
-        
+
         stackView.addArrangedSubview(gingerHeader)
         stackView.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: gingerHeader)
         stackView.addArrangedSubview(gingerImageView)

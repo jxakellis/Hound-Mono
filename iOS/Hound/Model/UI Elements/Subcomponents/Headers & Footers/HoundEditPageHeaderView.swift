@@ -24,7 +24,7 @@ private enum LocalConstant {
         static let titleBorderWidth: Double = 1.5
         static let titleToButtonSpacing = Constant.Constraint.Spacing.contentTightIntraHori
     }
-    
+
     enum Color {
         static var titleText: UIColor { UIColor.systemBlue }
         // .withAlphaComponent(0.10)
@@ -39,7 +39,7 @@ private enum LocalConstant {
 
 final class HoundEditPageHeaderView: HoundView {
     // MARK: - Elements
-    
+
     private let titleLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 500, compressionResistancePriority: 500)
         label.textAlignment = .center
@@ -52,7 +52,7 @@ final class HoundEditPageHeaderView: HoundView {
         label.accessibilityTraits.insert(.header)
         return label
     }()
-    
+
     private let titleContainerView: HoundView = {
         let view = HoundView(huggingPriority: 500, compressionResistancePriority: 500)
         view.backgroundColor = LocalConstant.Color.titleBackground
@@ -62,13 +62,13 @@ final class HoundEditPageHeaderView: HoundView {
         view.roundedCorners = .all
         return view
     }()
-    
+
     private let accentContainerView: HoundView = {
         let view = HoundView(huggingPriority: 480, compressionResistancePriority: 480)
         view.isUserInteractionEnabled = false
         return view
     }()
-    
+
     private let accentUnderlineView: HoundView = {
         let view = HoundView(huggingPriority: 480, compressionResistancePriority: 480)
         view.backgroundColor = .clear
@@ -77,7 +77,7 @@ final class HoundEditPageHeaderView: HoundView {
         view.isUserInteractionEnabled = false
         return view
     }()
-    
+
     private let subtitleLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 480, compressionResistancePriority: 480)
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -88,7 +88,7 @@ final class HoundEditPageHeaderView: HoundView {
         label.adjustsFontSizeToFitWidth = false
         return label
     }()
-    
+
     private let accentGradientLayer: CAGradientLayer = {
         let layer = CAGradientLayer()
         layer.startPoint = CGPoint(x: 0.0, y: 0.5)
@@ -96,35 +96,35 @@ final class HoundEditPageHeaderView: HoundView {
         layer.locations = [0.0, 1.0]
         return layer
     }()
-    
+
     private let accentGradientMaskLayer: CAShapeLayer = {
         let layer = CAShapeLayer()
         layer.fillColor = UIColor.black.cgColor
         layer.contentsScale = UIScreen.main.scale
         return layer
     }()
-    
+
     let leadingButton: HoundButton = {
         let button = HoundButton(huggingPriority: 490, compressionResistancePriority: 490)
         button.tintColor = UIColor.systemBlue
         button.isHidden = true
         return button
     }()
-    
+
     let trailingButton: HoundButton = {
         let button = HoundButton(huggingPriority: 490, compressionResistancePriority: 490)
         button.tintColor = UIColor.systemBlue
         button.isHidden = true
         return button
     }()
-    
+
     // MARK: - Properties
-    
+
     private var accentBottomConstraint: Constraint?
     private var subtitleBottomConstraint: Constraint?
     private var titleContainerLeadingToLeadingButtonConstraint: Constraint?
     private var titleContainerTrailingToTrailingButtonConstraint: Constraint?
-    
+
     /// Controls if the leading button should be visible.
     var isLeadingButtonEnabled: Bool {
         get { !leadingButton.isHidden }
@@ -133,7 +133,7 @@ final class HoundEditPageHeaderView: HoundView {
             updateTitleContainerButtonConstraints()
         }
     }
-    
+
     /// Controls if the trailing button should be visible.
     var isTrailingButtonEnabled: Bool {
         get { !trailingButton.isHidden }
@@ -142,31 +142,31 @@ final class HoundEditPageHeaderView: HoundView {
             updateTitleContainerButtonConstraints()
         }
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func addSubViews() {
         super.addSubViews()
-        
+
         addSubview(titleContainerView)
         addSubview(accentContainerView)
         addSubview(subtitleLabel)
         addSubview(leadingButton)
         addSubview(trailingButton)
-        
+
         titleContainerView.addSubview(titleLabel)
         accentContainerView.addSubview(accentUnderlineView)
-        
+
         accentGradientLayer.mask = accentGradientMaskLayer
         accentUnderlineView.layer.addSublayer(accentGradientLayer)
-        
+
         updateAccentGradientColors()
         updateTitleContainerColors()
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         leadingButton.snp.makeConstraints { make in
             make.top.equalTo(self.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
             make.leading.equalTo(self.snp.leading).offset(LocalConstant.Layout.headerHorizontalInset)
@@ -174,7 +174,7 @@ final class HoundEditPageHeaderView: HoundView {
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
             make.width.equalTo(leadingButton.snp.height)
         }
-        
+
         trailingButton.snp.makeConstraints { make in
             make.top.equalTo(self.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
             make.trailing.equalTo(self.snp.trailing).inset(LocalConstant.Layout.headerHorizontalInset)
@@ -182,7 +182,7 @@ final class HoundEditPageHeaderView: HoundView {
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
             make.width.equalTo(trailingButton.snp.height)
         }
-        
+
         titleContainerView.snp.makeConstraints { make in
             make.top.equalTo(self.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
             make.centerX.equalTo(self.snp.centerX)
@@ -195,27 +195,27 @@ final class HoundEditPageHeaderView: HoundView {
                 .offset(-LocalConstant.Layout.titleToButtonSpacing)
                 .constraint
         }
-        
+
         titleLabel.snp.makeConstraints { make in
             make.edges.equalTo(titleContainerView.snp.edges).inset(LocalConstant.Layout.titleContentInsets)
         }
-        
+
         accentContainerView.snp.makeConstraints { make in
             make.top.equalTo(titleContainerView.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
             make.leading.equalTo(self.snp.leading).offset(LocalConstant.Layout.headerHorizontalInset)
             make.trailing.equalTo(self.snp.trailing).inset(LocalConstant.Layout.headerHorizontalInset)
         }
-        
+
         accentUnderlineView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
             make.height.equalTo(LocalConstant.Layout.accentHeight)
         }
-        
+
         accentContainerView.snp.makeConstraints { make in
             accentBottomConstraint = make.bottom.equalTo(self.snp.bottom).constraint
         }
         accentBottomConstraint?.activate()
-        
+
         subtitleLabel.snp.makeConstraints { make in
             make.top.equalTo(accentContainerView.snp.bottom).offset(Constant.Constraint.Spacing.contentTightIntraVert)
             make.leading.equalTo(self.snp.leading).offset(LocalConstant.Layout.headerHorizontalInset)
@@ -223,15 +223,15 @@ final class HoundEditPageHeaderView: HoundView {
             subtitleBottomConstraint = make.bottom.equalTo(self.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset).constraint
         }
         subtitleBottomConstraint?.deactivate()
-        
+
         updateTitleContainerButtonConstraints()
     }
-    
+
     override func layoutSubviews() {
         super.layoutSubviews()
         updateAccentGradientFrame()
     }
-    
+
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
@@ -240,33 +240,33 @@ final class HoundEditPageHeaderView: HoundView {
         }
         updateAccentGradientFrame()
     }
-    
+
     private func updateAccentGradientColors() {
         accentGradientLayer.colors = [
             LocalConstant.Color.accentGradientStart.cgColor,
             LocalConstant.Color.accentGradientEnd.cgColor
         ]
     }
-    
+
     private func updateAccentGradientFrame() {
         accentUnderlineView.layoutIfNeeded()
-        
+
         let accentBounds = accentUnderlineView.bounds
         guard accentBounds.width > .zero, accentBounds.height > .zero else {
             return
         }
-        
+
         let accentCornerRadius = accentBounds.height / 2.0
         accentUnderlineView.staticCornerRadius = accentCornerRadius
         accentUnderlineView.updateCornerRounding()
-        
+
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         accentGradientLayer.frame = accentBounds
         accentGradientLayer.cornerRadius = accentCornerRadius
         accentGradientLayer.masksToBounds = true
         accentGradientLayer.cornerCurve = .continuous
-        
+
         let accentPath = UIBezierPath(
             roundedRect: accentBounds,
             cornerRadius: accentCornerRadius
@@ -275,14 +275,14 @@ final class HoundEditPageHeaderView: HoundView {
         accentGradientMaskLayer.path = accentPath.cgPath
         CATransaction.commit()
     }
-    
+
     private func updateTitleContainerColors() {
         titleContainerView.backgroundColor = LocalConstant.Color.titleBackground
         titleContainerView.borderColor = LocalConstant.Color.titleBorder
         titleLabel.textColor = LocalConstant.Color.titleText
         subtitleLabel.textColor = LocalConstant.Color.subtitleText
     }
-    
+
     private func updateTitleContainerButtonConstraints() {
         if leadingButton.isHidden {
             titleContainerLeadingToLeadingButtonConstraint?.deactivate()
@@ -290,7 +290,7 @@ final class HoundEditPageHeaderView: HoundView {
         else {
             titleContainerLeadingToLeadingButtonConstraint?.activate()
         }
-        
+
         if trailingButton.isHidden {
             titleContainerTrailingToTrailingButtonConstraint?.deactivate()
         }
@@ -298,14 +298,14 @@ final class HoundEditPageHeaderView: HoundView {
             titleContainerTrailingToTrailingButtonConstraint?.activate()
         }
     }
-    
+
     // MARK: - Functions
-    
+
     /// Sets the header title text.
     func setTitle(_ title: String) {
         titleLabel.text = title
     }
-    
+
     /// Sets the header subtitle text. Passing `nil` hides the subtitle.
     func setSubtitle(_ subtitle: String?) {
         guard let subtitle, !subtitle.isEmpty else {
@@ -315,13 +315,13 @@ final class HoundEditPageHeaderView: HoundView {
             accentBottomConstraint?.activate()
             return
         }
-        
+
         subtitleLabel.text = subtitle
         subtitleLabel.isHidden = false
         accentBottomConstraint?.deactivate()
         subtitleBottomConstraint?.activate()
     }
-    
+
     override func didMoveToWindow() {
         super.didMoveToWindow()
         updateAccentGradientColors()

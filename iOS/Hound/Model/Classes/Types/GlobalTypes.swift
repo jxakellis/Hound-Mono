@@ -13,7 +13,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         static let fallbackIndex = 0
     }
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         guard let logActionTypes = aDecoder.decodeOptionalArray(of: LogActionType.self, forKey: Constant.Key.logActionType.rawValue),
               let reminderActionTypes = aDecoder.decodeOptionalArray(of: ReminderActionType.self, forKey: Constant.Key.reminderActionType.rawValue),
@@ -44,10 +44,10 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             constantOverrides: decodedOverrides
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(logActionTypes, forKey: Constant.Key.logActionType.rawValue)
         aCoder.encodeRigid(reminderActionTypes, forKey: Constant.Key.reminderActionType.rawValue)
         aCoder.encodeRigid(mappingLogActionTypeReminderActionTypes, forKey: Constant.Key.mappingLogActionTypeReminderActionType.rawValue)
@@ -59,9 +59,9 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         aCoder.encodeRigid(dogContactTypes, forKey: Constant.Key.dogContactType.rawValue)
         constantOverrides.encode(with: aCoder)
     }
-    
+
     // MARK: - UserDefaultPersistable
-    
+
     /// Persists all of the LocalConfiguration variables and the globalGlobalTypes to the specified UserDefaults
     static func persist() {
         guard let globalTypes = GlobalTypes.shared else {
@@ -157,9 +157,9 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
         // clear dogManager and previousDogManagerSynchronization before assigning defaults
         LocalConfiguration.resetDogManager()
     }
-    
+
     // MARK: - Properties
-    
+
     private(set) var logActionTypes: [LogActionType]
     private(set) var reminderActionTypes: [ReminderActionType]
     private(set) var mappingLogActionTypeReminderActionTypes: [MappingLogActionTypeReminderActionType]

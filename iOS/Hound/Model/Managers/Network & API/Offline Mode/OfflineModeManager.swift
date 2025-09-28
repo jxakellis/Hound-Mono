@@ -164,7 +164,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     }
 
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         self.init()
         shouldUpdateUser = aDecoder.decodeOptionalBool(forKey: Constant.Key.offlineModeManagerShouldUpdateUser.rawValue) ?? shouldUpdateUser
@@ -175,10 +175,10 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         // isSyncInProgress is false when the object is created; changed when checkForSync is invoked
         // hasDisplayedOfflineModeBanner is false when the object is created; changed when we enter offline mode
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         aCoder.encodeRigid(shouldUpdateUser, forKey: Constant.Key.offlineModeManagerShouldUpdateUser.rawValue)
         aCoder.encodeRigid(shouldGetUser, forKey: Constant.Key.offlineModeManagerShouldGetUser.rawValue)
         aCoder.encodeRigid(shouldGetFamily, forKey: Constant.Key.offlineModeManagerShouldGetFamily.rawValue)
@@ -186,11 +186,11 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         aCoder.encodeRigid(offlineModeDeletedObjects, forKey: Constant.Key.offlineModeManagerOfflineModeDeletedObjects.rawValue)
         // isSyncInProgress is false when the object is created; changed when checkForSync is invoked
     }
-    
+
     // MARK: - Properties
 
     // MARK: Sync-able Variables
-    
+
     /// If true, a updateUser request got no response. The user's local data is updated and needs to be synced with the server. This is set to true if a update request for a user request receives no response from the Hound server
     private(set) var shouldUpdateUser: Bool = false
     /// If true, a getUser request got no response. The user's data is outdated and needs to be fetched from the server. This is set to true if a get request for a user request receives no response from the Hound server
@@ -201,9 +201,9 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     private var shouldGetDogManager: Bool = false
     /// Dogs, reminders, or logs that were deleted in offline mode and need their deletion synced with the Hound server
     var offlineModeDeletedObjects: [OfflineModeDeletedObject] = []
-    
+
     // MARK: Syncing Variables
-    
+
     /// True if the process of either determining if a sync is needed or actual syncing is in progress. False if there is no active syncing.
     private(set) var isSyncInProgress: Bool = false {
         didSet {
@@ -213,7 +213,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             }
         }
     }
-    
+
     /// When Hound first enters offline mode, display a banner that it has done so.
     private(set) var hasDisplayedOfflineModeBanner: Bool = false
     /// Sends updates when OfflineModeManager syncs any dog, reminder, or log objects
@@ -245,20 +245,20 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     override convenience init() {
         self.init(dependencies: .live)
     }
-    
+
     // MARK: - Computed Properties
-    
+
     /// Returns true upon finding the first dog, reminder, or log which has needsSyncedWithHoundServer set to true. Returns false if no dog, reminder, or log needs synced.
     private var isDogManagerSyncNeeded: Bool {
         for dog in dogManagerStore.dogManager?.dogs ?? [] {
             if dog.offlineModeComponents.needsSyncedWithHoundServer == true {
                 return true
             }
-            
+
             for reminder in dog.reminderManager.dogReminders where reminder.offlineModeComponents.needsSyncedWithHoundServer == true {
                 return true
             }
-            
+
             for trigger in dog.triggerManager.dogTriggers where trigger.offlineModeComponents.needsSyncedWithHoundServer == true {
                 return true
             }
@@ -271,10 +271,10 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
                 return true
             }
         }
-        
+
         return false
     }
-    
+
     /// Returns true if any of the following need synced: getUser, getFamily, getDogManager, deletedObjects, dogManager. Returns false if nothing needs synced.
     private var isSyncNeeded: Bool {
         if shouldUpdateUser == true {
@@ -295,10 +295,10 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         if isDogManagerSyncNeeded == true {
             return true
         }
-        
+
         return false
     }
-    
+
     // MARK: - Functions
 
     // MARK: Helpers
@@ -339,14 +339,14 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
     }
 
     // MARK: Sync Queue Management
-    
+
     enum OfflineModeGetNoResponseTypes {
         case userRequestUpdate
         case userRequestGet
         case familyRequestGet
         case dogManagerGet
     }
-    
+
     /// Invoke this function with the corresponding OfflineModeGetNoResponseTypes if a get user, family, dog manager, dog, reminder, or log request received no response from the server.
     func didGetNoResponse(type: OfflineModeGetNoResponseTypes) {
         switch type {
@@ -360,9 +360,9 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             shouldGetDogManager = true
         }
     }
-    
+
     // MARK: Monitoring and Syncing
-    
+
     private func beginMonitoringIfNecessary() {
         guard isSyncInProgress == false else { return }
         guard isSyncNeeded == true else { return }
@@ -402,7 +402,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             completion?(.syncNotNeeded)
             return
         }
-        
+
         if behavior.shouldResolve(for: .connectivityUnavailable),
            connectivityStatusProvider.connectivityStatus == .notConnected {
             queueManager.fulfill(with: .connectivityUnavailable)
@@ -443,7 +443,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             }
             // If we got a response for this request, set this flag to false as we no longer need to perform the request. If the request failed, then we ignore it as it will most likely fail again.
             self.shouldGetUser = false
-            
+
             // Continue to sync more upon successful completion
             self.syncNextObject()
         }
@@ -476,7 +476,7 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             self.syncNextObject()
         }
     }
-    
+
     /// Helper function for sync. Attempts to sync getDogManager. Invokes sync or noResponseForSync depending upon its result when it completes.
     func helperSyncGetDogManager() {
         guard let globalDogManager = dogManagerStore.dogManager else {
@@ -485,22 +485,22 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
             syncNextObject()
             return
         }
-        
+
         networking.getDogManager(dogManager: globalDogManager) { fetchedDogManager, responseStatus, _ in
             guard self.shouldContinueSync(after: responseStatus) else {
                 return
             }
             // If we got a response for this request, set this flag to false as we no longer need to perform the request. If the request failed, then we ignore it as it will most likely fail again.
             self.shouldGetDogManager = false
-            
+
             if let fetchedDogManager {
                 self.notifyDogManagerUpdate(using: fetchedDogManager)
             }
-            
+
             self.syncNextObject()
         }
     }
-    
+
     /// In order of a heirarchy of priority, begins to perform requests to the Hound server to progressively re-sync the users data with the server. Waits for a single network call to finish before that request's completionHandler invokes syncNextObject()
     func syncNextObject() {
         // shouldUpdateUser should come before shouldGetUser otherwise shouldGetUser would overwrite the local changes to UserConfiguration

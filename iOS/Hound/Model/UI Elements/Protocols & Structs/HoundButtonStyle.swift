@@ -14,7 +14,7 @@ struct HoundButtonStyle {
     let backgroundColor: UIColor?
     let backgroundCircleTintColor: UIColor?
     let borderStyle: HoundBorderStyle?
-    
+
     static let buttonDefault = HoundButtonStyle(
         titleColor: .systemBackground,
         tintColor: nil,
@@ -22,7 +22,7 @@ struct HoundButtonStyle {
         backgroundCircleTintColor: nil,
         borderStyle: .noBorderRounded
     )
-    
+
     static let buttonDestructive = HoundButtonStyle(
         titleColor: .systemBackground,
         tintColor: nil,
@@ -30,7 +30,7 @@ struct HoundButtonStyle {
         backgroundCircleTintColor: nil,
         borderStyle: .noBorderRounded
     )
-    
+
     static let buttonCancel = HoundButtonStyle(
         titleColor: .label,
         tintColor: nil,
@@ -38,7 +38,7 @@ struct HoundButtonStyle {
         backgroundCircleTintColor: nil,
         borderStyle: .borderLabel
     )
-    
+
     static func icon(
         tintColor: UIColor,
         backgroundCircleTintColor: UIColor

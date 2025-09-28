@@ -15,29 +15,29 @@ protocol SettingsPagesTableVCDelegate: AnyObject {
 
 final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDelegate, SettingsGenerationVCDelegate, FamilyUpgradeIntroductionVCDelegate {
     // MARK: - SettingsAccountVCDelegate
-    
+
     func didUpdateDogManager(sender: Sender, dogManager: DogManager) {
         delegate?.didUpdateDogManager(sender: Sender(source: sender, lastLocation: self), dogManager: dogManager)
     }
-    
+
     // MARK: - FamilyUpgradeIntroductionVCDelegate
-    
+
     func didTouchUpInsideUpgrade() {
         guard UserInformation.isUserFamilyHead else {
             Constant.Error.InAppPurchaseError.purchasePermission.error().alert()
             return
         }
-        
+
         SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
             guard let vc else {
                 // Error message automatically handled
                 return
             }
-            
+
             PresentationManager.enqueueViewController(vc)
         }
     }
-    
+
     // MARK: - Properties
 
     private weak var delegate: SettingsPagesTableVCDelegate?
@@ -53,9 +53,9 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         gesture.cancelsTouchesInView = false
         return gesture
     }()
-    
+
     // MARK: - Main
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
@@ -66,10 +66,10 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
 
         view.addGestureRecognizer(secretTapGesture)
     }
-    
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        
+
         if LocalConfiguration.localHasCompletedFamilyUpgradeIntroductionViewController == false, FamilyInformation.familyActiveSubscription.productId == Subscription.Default.productId {
             let vc = FamilyUpgradeIntroductionVC()
             vc.setup(delegate: self)
@@ -81,7 +81,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         guard LocalConfiguration.localDevToolsUnlocked == false else {
             return
         }
-        
+
         var codeTextField: HoundTextField?
         let alert = HoundAlertController(title: "Dev Tools", message: devToolsWarningMessage)
         alert.addTextField { textField in
@@ -106,9 +106,9 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
 
         PresentationManager.enqueueViewController(alert)
     }
-    
+
     // MARK: - Setup
-    
+
     func setup(delegate: SettingsPagesTableVCDelegate) {
         self.delegate = delegate
     }
@@ -116,9 +116,9 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
     func setDogManager(sender _: Sender, dogManager: DogManager) {
         self.dogManager = dogManager
     }
-    
+
     // MARK: - Table View Data Source
-    
+
     private func pages(for section: SettingsSection) -> [SettingsPages] {
         SettingsPages.allCases.filter { $0.section == section && $0.isVisible }
     }
@@ -142,22 +142,22 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         headerView.setTitle(sectionEnum.title)
         return headerView
     }
-    
+
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let sectionEnum = visibleSections[indexPath.section]
         let sectionPages = pages(for: sectionEnum)
         guard let settingsPage = sectionPages[safe: indexPath.row] else {
             return HoundTableViewCell()
         }
-        
+
         let settingsPagesTableViewCell = tableView.dequeueReusableCell(withIdentifier: SettingsPagesTVC.reuseIdentifier, for: indexPath) as? SettingsPagesTVC
-        
+
         guard let settingsPagesTableViewCell else {
             return HoundTableViewCell()
         }
-        
+
         settingsPagesTableViewCell.setup(page: settingsPage)
-        
+
         if sectionPages.count == 1 {
             settingsPagesTableViewCell.containerView.roundedCorners = .all
         }
@@ -170,14 +170,14 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         else {
             settingsPagesTableViewCell.containerView.roundedCorners = HoundCornerRounding.noCorners
         }
-        
+
         return settingsPagesTableViewCell
     }
-    
+
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let sectionEnum = visibleSections[indexPath.section]
         let page = pages(for: sectionEnum)[indexPath.row]
-        
+
         switch page {
         case .account:
             let vc = SettingsAccountVC()
@@ -191,13 +191,13 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
                 Constant.Error.InAppPurchaseError.purchasePermission.error().alert()
                 return
             }
-            
+
             SettingsSubscriptionVC.fetchProductsThenGetViewController { vc in
                 guard let vc else {
                     // Error message automatically handled
                     return
                 }
-                
+
                 PresentationManager.enqueueViewController(vc)
             }
         case .appearance:
@@ -232,19 +232,19 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
             PresentationManager.enqueueViewController(vc)
         }
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         tableView.backgroundColor = UIColor.secondarySystemBackground
-        
+
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
     }

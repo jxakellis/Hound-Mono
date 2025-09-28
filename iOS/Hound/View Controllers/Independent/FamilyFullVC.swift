@@ -10,7 +10,7 @@ import SnapKit
 import UIKit
 
 class FamilyFullViewController: BluePawVC {
-    
+
     // MARK: - Elements
 
     private lazy var backButtonWide: HoundButton = {
@@ -29,7 +29,7 @@ class FamilyFullViewController: BluePawVC {
         eligibleForGlobalPresenter = true
 
         headerLabel.text = "Family Full"
-        
+
         let formatter = NumberFormatter()
         formatter.numberStyle = .spellOut
         let allowedNumberOfFamilyMembers = max(1, FamilyInformation.familyActiveSubscription.numberOfFamilyMembers)
@@ -50,9 +50,9 @@ class FamilyFullViewController: BluePawVC {
         }
 
         description.append("upgrade your subscription")
-        
+
         descriptionLabel.text = description
-        
+
         backButton.isHidden = true
     }
 

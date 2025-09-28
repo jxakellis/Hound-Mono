@@ -77,7 +77,7 @@ class HoundTableViewController: UITableViewController, HoundUIProtocol, HoundUIK
             self?.didUpdateUserTimeZone()
         }
     }
-    
+
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
         if eligibleForGlobalPresenter {
@@ -99,7 +99,7 @@ class HoundTableViewController: UITableViewController, HoundUIProtocol, HoundUIK
             PresentationManager.removeGlobalPresenterFromStack(self)
         }
     }
-    
+
     deinit {
         if let timeZoneObserver {
             NotificationCenter.default.removeObserver(timeZoneObserver)

@@ -21,7 +21,7 @@ extension Constant {
             return true
 #endif
         }()
-        
+
         /// True if the server we are contacting is our Ubuntu AWS instance, false if we are local hosting off personal computer
         public static let isProductionServer: Bool = {
 #if DEBUG
@@ -33,7 +33,7 @@ extension Constant {
             return true
 #endif
         }()
-        
+
         /// True if we are contacting the production environment side of our server, false if we are contacting the development side
         public static let isProductionDatabase: Bool = {
 #if DEBUG
@@ -44,7 +44,7 @@ extension Constant {
             return true
 #endif
         }()
-        
+
         /// All Hound servers, development or producton, support HTTPS only
         private static let urlScheme: String = isProductionServer ? "https://" : "http://"
         /// The production server is attached to a real domain name, whereas our development server is off the local network
@@ -59,7 +59,7 @@ extension Constant {
                 return "0.0.0.0"
             }
         }()
-        
+
         /// The production server uses https on port 443 for the production database and 8443 for the development database. The development server always uses http on port 80.
         private static let urlPort: String = ":443"
         /// All Hound app requests go under the app path
@@ -78,14 +78,14 @@ extension Constant {
             return false
 #endif
         }()
-        
+
         public static let googleClientID: String = {
             guard let v = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String, !v.isEmpty else {
                 fatalError("Missing GIDClientID in Info.plist")
             }
             return v
         }()
-        
+
         public static let googleServerClientID: String = {
             guard let v = Bundle.main.object(forInfoDictionaryKey: "GIDServerClientID") as? String, !v.isEmpty else {
                 fatalError("Missing GIDServerClientID in Info.plist")
@@ -93,18 +93,18 @@ extension Constant {
             return v
         }()
 
-//        public static let facebookAppID: String = {
-//            guard let v = Bundle.main.object(forInfoDictionaryKey: "FacebookAppID") as? String, !v.isEmpty else {
-//                fatalError("Missing FacebookAppID in Info.plist")
-//            }
-//            return v
-//        }()
-//
-//        public static let facebookClientToken: String = {
-//            guard let v = Bundle.main.object(forInfoDictionaryKey: "FacebookClientToken") as? String, !v.isEmpty else {
-//                fatalError("Missing FacebookClientToken in Info.plist")
-//            }
-//            return v
-//        }()
+        //        public static let facebookAppID: String = {
+        //            guard let v = Bundle.main.object(forInfoDictionaryKey: "FacebookAppID") as? String, !v.isEmpty else {
+        //                fatalError("Missing FacebookAppID in Info.plist")
+        //            }
+        //            return v
+        //        }()
+        //
+        //        public static let facebookClientToken: String = {
+        //            guard let v = Bundle.main.object(forInfoDictionaryKey: "FacebookClientToken") as? String, !v.isEmpty else {
+        //                fatalError("Missing FacebookClientToken in Info.plist")
+        //            }
+        //            return v
+        //        }()
     }
 }

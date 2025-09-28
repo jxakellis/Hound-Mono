@@ -12,7 +12,7 @@ enum HoundSheetDetent: CaseIterable {
     case third
     case medium
     case large
-    
+
     var identifier: UISheetPresentationController.Detent.Identifier {
         switch self {
         case .third:
@@ -23,7 +23,7 @@ enum HoundSheetDetent: CaseIterable {
             return .large
         }
     }
-    
+
     var detent: UISheetPresentationController.Detent {
         if #available(iOS 16.0, *) {
             switch self {

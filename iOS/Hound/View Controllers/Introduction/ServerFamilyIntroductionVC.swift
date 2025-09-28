@@ -135,7 +135,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         stack.addArrangedSubview(subDescriptionLabel)
         stack.addArrangedSubview(joinFamilyButton)
         stack.axis = .vertical
-        
+
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         stack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: subDescriptionLabel)
         return stack

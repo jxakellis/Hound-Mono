@@ -28,11 +28,11 @@ protocol ConnectivityQueueCancellable: AnyObject {
 
 final class ConnectivityQueueCancellation: ConnectivityQueueCancellable {
     private let workItem: DispatchWorkItem
-    
+
     init(workItem: DispatchWorkItem) {
         self.workItem = workItem
     }
-    
+
     func cancel() {
         workItem.cancel()
     }
@@ -40,15 +40,15 @@ final class ConnectivityQueueCancellation: ConnectivityQueueCancellable {
 
 struct ConnectivityQueueDispatcher: ConnectivityQueueDispatching {
     private let queue: DispatchQueue
-    
+
     init(queue: DispatchQueue) {
         self.queue = queue
     }
-    
+
     func async(_ work: @escaping () -> Void) {
         queue.async(execute: work)
     }
-    
+
     func asyncAfter(deadline: DispatchTime, execute work: @escaping () -> Void) -> ConnectivityQueueCancellable {
         let workItem = DispatchWorkItem(block: work)
         queue.asyncAfter(deadline: deadline, execute: workItem)
@@ -85,13 +85,13 @@ extension ConnectivityQueueManagerDependencies {
 }
 
 final class ConnectivityQueueManager: HoundManagerProtocol {
-    
+
     enum LocalConstant {
         static let queueLabel = "com.hound.connectivity-queue-manager.queue"
     }
-    
+
     // MARK: - HoundManagerProtocol
-    
+
     func initialize() {
         guard didInitialize == false else {
             HoundLogger.Network.queue.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
@@ -100,22 +100,22 @@ final class ConnectivityQueueManager: HoundManagerProtocol {
 
         didInitialize = true
     }
-    
+
     static let shared = ConnectivityQueueManager()
-    
+
     private final class QueuedTask {
         let identifier = UUID()
         let behavior: ConnectivityQueueBehavior
         let deadline: Date?
         let work: () -> Void
         var timeoutToken: ConnectivityQueueCancellable?
-        
+
         init(behavior: ConnectivityQueueBehavior, deadline: Date?, work: @escaping () -> Void) {
             self.behavior = behavior
             self.deadline = deadline
             self.work = work
         }
-        
+
         func shouldExecute(for status: ConnectivityStatus) -> Bool {
             switch (behavior, status) {
             case (.waitForConnected, .connected),
@@ -126,43 +126,43 @@ final class ConnectivityQueueManager: HoundManagerProtocol {
             }
         }
     }
-    
+
     private let connectivityManager: ConnectivityManaging
     private let dispatcher: ConnectivityQueueDispatching
     private let dateProvider: ConnectivityDateProviding
 
     private var didInitialize = false
-    
+
     private var tasks: [QueuedTask] = []
     private var statusObservation: ConnectivityStatusObservation?
-    
+
     init(dependencies: ConnectivityQueueManagerDependencies = .live) {
         connectivityManager = dependencies.connectivityManager
         dispatcher = dependencies.dispatcher
         dateProvider = dependencies.dateProvider
     }
-    
+
     func enqueue(connectivityBehavior: ConnectivityQueueBehavior, timeout: TimeInterval? = nil, _ task: @escaping () -> Void) {
         if connectivityBehavior == .waitForNone {
             task()
             return
         }
-        
+
         let currentStatus = connectivityManager.connectivityStatus
         if shouldExecuteImmediately(behavior: connectivityBehavior, status: currentStatus) {
             task()
             return
         }
-        
+
         dispatcher.async { [weak self] in
             guard let self else { return }
-            
+
             let status = connectivityManager.connectivityStatus
             if shouldExecuteImmediately(behavior: connectivityBehavior, status: status) {
                 task()
                 return
             }
-            
+
             let deadline = timeout.map { self.dateProvider.now.addingTimeInterval($0) }
             let queuedTask = QueuedTask(behavior: connectivityBehavior, deadline: deadline, work: task)
             tasks.append(queuedTask)
@@ -170,18 +170,18 @@ final class ConnectivityQueueManager: HoundManagerProtocol {
             HoundLogger.Network.queue.debug(
                 "ConnectivityQueueManager.enqueue: Waiting for \(connectivityBehavior) (current status: \(status))"
             )
-            
+
             if let timeout {
                 let identifier = queuedTask.identifier
                 queuedTask.timeoutToken = dispatcher.asyncAfter(deadline: .now() + timeout) { [weak self] in
                     self?.handleTimeout(for: identifier)
                 }
             }
-            
+
             startObserving()
         }
     }
-    
+
     private func shouldExecuteImmediately(behavior: ConnectivityQueueBehavior, status: ConnectivityStatus) -> Bool {
         switch behavior {
         case .waitForConnected:
@@ -192,7 +192,7 @@ final class ConnectivityQueueManager: HoundManagerProtocol {
             return true
         }
     }
-    
+
     private func handleTimeout(for identifier: UUID) {
         dispatcher.async { [weak self] in
             guard let self else { return }
@@ -208,29 +208,29 @@ final class ConnectivityQueueManager: HoundManagerProtocol {
             }
         }
     }
-    
+
     private func startObserving() {
         guard statusObservation == nil else { return }
         statusObservation = connectivityManager.observeConnectivityStatus { [weak self] in
             self?.handleStatusUpdate()
         }
     }
-    
+
     private func stopObserving() {
         statusObservation?.invalidate()
         statusObservation = nil
     }
-    
+
     private func handleStatusUpdate() {
         dispatcher.async { [weak self] in
             guard let self else { return }
             processTasks(for: connectivityManager.connectivityStatus)
         }
     }
-    
+
     private func processTasks(for status: ConnectivityStatus) {
         guard status != .notDetermined else { return }
-        
+
         var index = 0
         while index < tasks.count {
             let task = tasks[index]
@@ -244,12 +244,12 @@ final class ConnectivityQueueManager: HoundManagerProtocol {
                 index += 1
             }
         }
-        
+
         if tasks.isEmpty {
             stopObserving()
         }
     }
-    
+
     private func execute(task: QueuedTask) {
         task.work()
     }

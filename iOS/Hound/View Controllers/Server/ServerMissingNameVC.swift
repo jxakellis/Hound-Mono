@@ -19,7 +19,7 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
     }
 
     // MARK: - UITextFieldDelegate
-    
+
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
         if textField === firstNameTextField {
             lastNameTextField.becomeFirstResponder()
@@ -29,9 +29,9 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         }
         return true
     }
-    
+
     // MARK: - Elements
-    
+
     private lazy var introductionView: HoundIntroductionView = {
         let view = HoundIntroductionView()
         view.backgroundImageView.image = UIImage(named: "autumnForestFamilyWithDog")
@@ -39,14 +39,14 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         view.pageDescriptionLabel.text = "We couldn't find your first and last name. Enter them to finish setting things up"
         return view
     }()
-    
+
     private let firstNameLabel: HoundLabel = {
         let label = HoundLabel()
         label.text = "First Name"
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         return label
     }()
-    
+
     private lazy var firstNameTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.autocapitalizationType = .words
@@ -59,20 +59,20 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         textField.addTarget(self, action: #selector(textDidChange(_:)), for: .editingChanged)
         return textField
     }()
-    
+
     private lazy var firstNameStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(firstNameLabel)
         stack.addArrangedSubview(firstNameTextField)
         return stack
     }()
-    
+
     private let lastNameLabel: HoundLabel = {
         let label = HoundLabel()
         label.text = "Last Name"
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         return label
     }()
-    
+
     private lazy var lastNameTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.autocapitalizationType = .words
@@ -85,20 +85,20 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         textField.addTarget(self, action: #selector(textDidChange(_:)), for: .editingChanged)
         return textField
     }()
-    
+
     private lazy var lastNameStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(lastNameLabel)
         stack.addArrangedSubview(lastNameTextField)
         return stack
     }()
-    
+
     private lazy var fieldsStack: HoundStackView = {
         let stack = HoundStackView(arrangedSubviews: [firstNameStack, lastNameStack])
         stack.axis = .vertical
         stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
         return stack
     }()
-    
+
     private lazy var continueButton: HoundButton = {
         let button = HoundButton()
         button.setTitle("Save", for: .normal)
@@ -107,41 +107,41 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         button.addTarget(self, action: #selector(didTapContinue), for: .touchUpInside)
         return button
     }()
-    
+
     private lazy var contentStack: HoundStackView = {
         let stack = HoundStackView(arrangedSubviews: [fieldsStack, continueButton])
         stack.axis = .vertical
         stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
         return stack
     }()
-    
+
     @objc private func textDidChange(_ textField: UITextField) {
         textField.errorMessage = nil
         updateContinueButtonState()
     }
-    
+
     @objc private func didTapContinue() {
         view.dismissKeyboard()
-        
+
         let trimmedFirstName = firstNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let trimmedLastName = lastNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        
+
         var hasValidationError = false
         if trimmedFirstName.isEmpty {
             firstNameTextField.errorMessage = Constant.Error.UserError.firstNameMissing
             hasValidationError = true
         }
-        
+
         if trimmedLastName.isEmpty {
             lastNameTextField.errorMessage = Constant.Error.UserError.lastNameMissing
             hasValidationError = true
         }
-        
+
         guard hasValidationError == false else {
             updateContinueButtonState()
             return
         }
-        
+
         continueButton.isEnabled = false
         continueButton.alpha = 0.5
         PresentationManager.beginFetchingInformationIndicator()
@@ -154,23 +154,23 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
             guard let self else { return }
             PresentationManager.endFetchingInformationIndicator {
                 self.updateContinueButtonState()
-                
+
                 guard responseStatus == .successResponse else {
                     if responseStatus == .noResponse {
                         houndError?.alert()
                     }
                     return
                 }
-                
+
                 let finalFirstName = (updatedFirstName ?? trimmedFirstName).trimmingCharacters(in: .whitespacesAndNewlines)
                 let finalLastName = (updatedLastName ?? trimmedLastName).trimmingCharacters(in: .whitespacesAndNewlines)
-                
+
                 self.delegate?.serverMissingNameVC(self, didUpdateWith: finalFirstName, lastName: finalLastName)
                 self.dismiss(animated: true, completion: nil)
             }
         }
     }
-    
+
     // MARK: - Properties
 
     private weak var delegate: ServerMissingNameVCDelegate?
@@ -179,19 +179,19 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
     private var keyboardObservers: [NSObjectProtocol] = []
     private var currentKeyboardFrame: CGRect = .zero
     private var currentKeyboardTranslation: CGFloat = 0
-    
+
     // MARK: - Main
-    
+
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
         modalPresentationStyle = .fullScreen
     }
-    
+
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
@@ -211,7 +211,7 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         currentKeyboardTranslation = translation
         applyKeyboardTranslation(translation, animated: false)
     }
-    
+
     func setup(delegate: ServerMissingNameVCDelegate, firstName: String?, lastName: String?) {
         self.delegate = delegate
         initialFirstName = firstName
@@ -221,21 +221,21 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
             updateContinueButtonState()
         }
     }
-    
+
     deinit {
         keyboardObservers.forEach { NotificationCenter.default.removeObserver($0) }
         keyboardObservers.removeAll()
     }
-    
+
     // MARK: - Functions
-    
+
     private func applyInitialValues() {
         firstNameTextField.text = initialFirstName
         lastNameTextField.text = initialLastName
         firstNameTextField.errorMessage = nil
         lastNameTextField.errorMessage = nil
     }
-    
+
     private func updateContinueButtonState() {
         let firstName = firstNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let lastName = lastNameTextField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -338,40 +338,40 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
             adjustments()
         }
     }
-    
+
     // MARK: - Setup
 
     override func setupGeneratedViews() {
         view.backgroundColor = UIColor.systemBackground
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
         view.addSubview(introductionView)
         introductionView.contentView.addSubview(contentStack)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         introductionView.snp.makeConstraints { make in
             make.edges.equalTo(view.snp.edges)
         }
-        
+
         contentStack.snp.makeConstraints { make in
             make.top.equalTo(introductionView.contentView.snp.top)
             make.horizontalEdges.equalTo(introductionView.contentView.snp.horizontalEdges)
             make.bottom.lessThanOrEqualTo(introductionView.contentView.snp.bottom)
         }
-        
+
         [firstNameTextField, lastNameTextField].forEach({ textField in
             textField.snp.makeConstraints { make in
                     make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
                     make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
             }
         })
-        
+
         continueButton.snp.makeConstraints { make in
             make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)

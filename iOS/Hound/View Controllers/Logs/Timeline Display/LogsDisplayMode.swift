@@ -12,7 +12,7 @@ enum LogsDisplayMode: String, CaseIterable {
     case chronological
     case week
     case month
-    
+
     var title: String {
         switch self {
         case .chronological:
@@ -23,7 +23,7 @@ enum LogsDisplayMode: String, CaseIterable {
             return "Month"
         }
     }
-    
+
     func nextMode() -> LogsDisplayMode {
         switch self {
         case .chronological:

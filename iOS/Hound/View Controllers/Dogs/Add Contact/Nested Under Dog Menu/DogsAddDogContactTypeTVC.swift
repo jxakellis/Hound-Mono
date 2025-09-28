@@ -11,7 +11,7 @@ import UIKit
 
 final class DogsAddDogContactTypeTVC: HoundTableViewCell {
     // MARK: - Elements
-    
+
     let containerView: HoundView = {
         let view = HoundView()
         view.backgroundColor = UIColor.systemBackground
@@ -34,14 +34,14 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
         label.lineBreakMode = .byWordWrapping
         return label
     }()
-    
+
 //    private let countLabel: HoundLabel = {
 //        let label = HoundLabel(huggingPriority: 290, compressionResistancePriority: 290)
 //        label.font = Constant.Visual.Font.secondaryRegularLabel
 //        label.textColor = .secondaryLabel
 //        return label
 //    }()
-    
+
     private let chevronImageView: HoundImageView = {
         let imageView = HoundImageView()
         imageView.alpha = 0.75
@@ -61,7 +61,7 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
         stack.addArrangedSubview(chevronImageView)
         return stack
     }()
-    
+
     private lazy var finalStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .horizontal
@@ -72,13 +72,13 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
         stack.addArrangedSubview(trailingStack)
         return stack
     }()
-    
+
     // MARK: - Properties
-    
+
     static let reuseIdentifier = "DogsAddDogContactTypeTVC"
-    
+
     // MARK: - Setup
-    
+
     func setup(contactType: DogContactType, count c: Int, needsSync: Bool) {
         emojiLabel.text = contactType.emoji
         titleLabel.text = contactType.readableValue
@@ -101,7 +101,7 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
 
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         containerView.snp.makeConstraints { make in
             make.top.equalTo(contentView.snp.top)
             make.bottom.equalTo(contentView.snp.bottom).priority(.high)
@@ -121,7 +121,7 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
             make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.contentIntraHori)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-        
+
         chevronImageView.snp.makeConstraints { make in
             make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)

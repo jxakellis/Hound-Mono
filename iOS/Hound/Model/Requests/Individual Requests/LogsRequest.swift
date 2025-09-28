@@ -20,7 +20,7 @@ enum LogsRequest {
         )]
         return body
     }
-    
+
     private static func createBody(dogUUID: UUID, logUUIDs: [UUID]) -> JSONRequestBody {
         var bodies: [JSONRequestBody] = []
 

@@ -10,7 +10,7 @@ import SnapKit
 import UIKit
 
 final class LogsExportVC: HoundViewController {
-    
+
     // MARK: - Constants
 
     private enum LocalConstant {
@@ -99,9 +99,9 @@ final class LogsExportVC: HoundViewController {
         exportButton.isEnabled = numLogs > 0
 
         var parts: [String] = []
-        
+
         parts.append("Up to \(LocalConstant.exportLimit) logs can be exported")
-        
+
         parts.append("Only logs matching your active filter and sort settings are exported")
 
         disclaimerLabel.text = parts.joined(separator: "\n\n")

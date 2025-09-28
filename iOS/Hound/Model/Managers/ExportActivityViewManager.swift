@@ -95,9 +95,9 @@ final class ExportActivityViewManager: HoundManagerProtocol {
                 return startDate.houndFormatted(.template(template), displayTimeZone: UserConfiguration.timeZone)
             }
         }()
-        
+
         var message = "\(dogNames.joined(separator: ", ")): \(action)"
-        
+
         let timeText = startDate.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: UserConfiguration.timeZone)
         message.append(" @ \(dateText) at \(timeText)")
 

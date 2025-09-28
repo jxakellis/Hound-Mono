@@ -19,18 +19,18 @@ final class HoundHintBubble: HoundView {
         case left
         case right
     }
-    
+
     struct Style {
         let backgroundColor: UIColor
         let textColor: UIColor
         let borderColor: UIColor
-        
+
         static let regular = Style(
             backgroundColor: UIColor.systemBackground,
             textColor: UIColor.label,
             borderColor: UIColor.label
         )
-        
+
         static let blue = Style(
             backgroundColor: UIColor.systemBlue,
             textColor: UIColor.systemBackground,
@@ -39,7 +39,7 @@ final class HoundHintBubble: HoundView {
     }
 
     // MARK: - Elements
-    
+
     private let textLabel: HoundLabel = {
         let label = HoundLabel()
         label.numberOfLines = 0
@@ -47,11 +47,11 @@ final class HoundHintBubble: HoundView {
         label.textAlignment = .center
         return label
     }()
-    
+
     private let arrowView = ArrowView()
-    
+
     // MARK: - Properties
-    
+
     private let style: Style
     private(set) var direction: ArrowDirection
     private let contentInsets = UIEdgeInsets(
@@ -62,12 +62,12 @@ final class HoundHintBubble: HoundView {
     )
     private var arrowOffsetConstraint: Constraint?
     private var arrowOffset: CGFloat = 0
-    
+
     private var arrowSizeUpDown: CGSize { .init(width: Constant.Visual.Layer.defaultCornerRadius * 2,
                                                 height: Constant.Visual.Layer.defaultCornerRadius) }
     private var arrowSizeLeftRight: CGSize { .init(width: Constant.Visual.Layer.defaultCornerRadius,
                                                    height: Constant.Visual.Layer.defaultCornerRadius * 2) }
-    
+
     /// Positions the arrow view relative to the bubble for the provided direction.
     /// The arrow slightly overlaps the bubble by the border width so that there
     /// is no visible gap between the two layers.
@@ -94,15 +94,15 @@ final class HoundHintBubble: HoundView {
             }
         }
     }
-    
+
     // MARK: - Main
-    
+
     /// Creates a bubble with configurable content and arrow direction.
     init(text: String, style: Style, direction: ArrowDirection = .down) {
         self.style = style
         self.direction = direction
         super.init()
-        
+
         backgroundColor = style.backgroundColor
         borderWidth = HoundBorderStyle.borderLabel.borderWidth
         borderColor = style.borderColor
@@ -114,21 +114,21 @@ final class HoundHintBubble: HoundView {
         arrowView.fillColor = style.backgroundColor
         arrowView.borderColor = style.borderColor
         arrowView.direction = direction
-        
+
         // Updating the border width after the initial setupGeneratedViews call in
         // `HoundView` means the arrow constraints were created using the default
         // border width of `0`. Re‑apply the arrow constraints so the arrow is
         // positioned correctly relative to the new border.
         applyArrowConstraints(for: direction)
     }
-    
+
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
-    
+
     // MARK: - Functions
-    
+
     /// Changes the arrow direction and updates constraints accordingly.
     /// Safe to call after the view is added; preserves arrow offset anchor axis.
     func setDirection(_ newDirection: ArrowDirection) {
@@ -138,7 +138,7 @@ final class HoundHintBubble: HoundView {
         applyArrowConstraints(for: newDirection)
         layoutIfNeeded()
     }
-    
+
     /// Removes the bubble from its superview, optionally animating the fade out.
     func hide(animated: Bool = true) {
         let removal: () -> Void = { [weak self] in self?.removeFromSuperview() }
@@ -160,27 +160,27 @@ final class HoundHintBubble: HoundView {
             }
         )
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func addSubViews() {
         super.addSubViews()
         addSubview(textLabel)
         addSubview(arrowView)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         textLabel.snp.makeConstraints { make in
             make.edges.equalToSuperview().inset(contentInsets)
         }
-        
+
         applyArrowConstraints(for: direction)
     }
-    
+
     // MARK: - Sizing Helpers
-    
+
     /// Returns the total height for the bubble given a desired width.
     /// Accounts for content insets and the arrow direction.
     private func contentHeight(forWidth width: CGFloat) -> CGFloat {
@@ -195,7 +195,7 @@ final class HoundHintBubble: HoundView {
         }
         return height
     }
-    
+
     /// Returns the width required to display the text without wrapping.
     private func contentWidth() -> CGFloat {
         let labelSize = textLabel.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude))
@@ -208,14 +208,14 @@ final class HoundHintBubble: HoundView {
         }
         return width
     }
-    
+
     /// Calculates a size for the bubble that fits the provided constraints while
     /// attempting to respect an aspect ratio of width to height. The resulting
     /// width will always fall within the passed in min and max bounds.
     func sizeFitting(maxWidth: CGFloat, minWidth: CGFloat, aspectRatio: CGFloat) -> CGSize {
         var width = min(maxWidth, contentWidth())
         width = max(width, minWidth)
-        
+
         var height = contentHeight(forWidth: width)
         while width / height > aspectRatio && width > minWidth {
             width = max(minWidth, width - 10.0)
@@ -223,7 +223,7 @@ final class HoundHintBubble: HoundView {
         }
         return CGSize(width: width, height: height)
     }
-    
+
     /// Adjusts the horizontal/vertical offset for the arrow while keeping it
     /// inside the bounds of the bubble.
     func setArrowOffset(_ offset: CGFloat) {
@@ -247,26 +247,26 @@ private final class ArrowView: HoundView {
     var direction: HoundHintBubble.ArrowDirection = .down {
         didSet { setNeedsLayout() }
     }
-    
+
     var fillColor: UIColor = UIColor.systemBackground {
         didSet { arrowLayer.fillColor = fillColor.cgColor }
     }
-    
+
     override var borderColor: UIColor? {
         didSet {
             arrowLayer.strokeColor = borderColor?.cgColor
         }
     }
-    
+
     override var borderWidth: Double {
         get { Double(arrowLayer.lineWidth) }
         set {
             arrowLayer.lineWidth = CGFloat(newValue)
         }
     }
-    
+
     private let arrowLayer = CAShapeLayer()
-    
+
     override init() {
         super.init()
         backgroundColor = .clear
@@ -277,12 +277,12 @@ private final class ArrowView: HoundView {
         borderWidth = HoundBorderStyle.borderLabel.borderWidth
         borderColor = HoundBorderStyle.borderLabel.borderColor
     }
-    
+
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
-    
+
     override func layoutSubviews() {
         super.layoutSubviews()
         arrowLayer.frame = bounds
@@ -292,7 +292,7 @@ private final class ArrowView: HoundView {
         }
         arrowLayer.path = path(for: direction).cgPath
     }
-    
+
     private func path(for direction: HoundHintBubble.ArrowDirection) -> UIBezierPath {
         switch direction {
         case .down:

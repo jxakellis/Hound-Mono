@@ -12,7 +12,7 @@ extension UIViewController {
     @objc func dismissKeyboard() {
         view.dismissKeyboard()
     }
-    
+
     /// Dismiss back to the nearest presenting ancestor of type `T`.
     /// If not currently on the main thread, the work is scheduled on the main queue.
     /// - Note: `completion` is only called if a matching ancestor is found and the dismiss completes.
@@ -41,9 +41,9 @@ extension UIViewController {
             }
         }
     }
-    
+
     // MARK: - Main-thread implementation
-    
+
     private func _dismissTo_onMain<T: UIViewController>(
         _ targetType: T.Type,
         includingSubclasses: Bool,
@@ -52,7 +52,7 @@ extension UIViewController {
     ) {
         // Already at target → nothing to do (spec: don't call completion if not found / nothing to dismiss).
         guard (self is T) == false else { return }
-        
+
         // Walk the modal chain to find nearest ancestor matching the type.
         var ancestor = presentingViewController
         while let current = ancestor {
@@ -71,10 +71,10 @@ extension UIViewController {
             }
             ancestor = current.presentingViewController
         }
-        
+
         // No match → do nothing (and per your spec, don't call completion).
     }
-    
+
     func embedChild(_ child: UIViewController) {
         addChild(child)
         view.addSubview(child.view)

@@ -11,14 +11,14 @@ import UIKit
 
 final class DogsAddDogContactTVC: HoundTableViewCell {
     // MARK: - Elements
-    
+
     let containerView: HoundView = {
         let view = HoundView()
         view.backgroundColor = UIColor.systemBackground
         view.applyStyle(.borderThinGray)
         return view
     }()
-    
+
     private let nameLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
@@ -27,7 +27,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         label.lineBreakMode = .byWordWrapping
         return label
     }()
-    
+
     private let policyNumberLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -37,7 +37,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         label.isHidden = true
         return label
     }()
-    
+
     private let addressLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -47,7 +47,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         label.isHidden = true
         return label
     }()
-    
+
     private let phoneLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -57,7 +57,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         label.isHidden = true
         return label
     }()
-    
+
     private let emailLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -67,7 +67,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         label.isHidden = true
         return label
     }()
-    
+
     private let websiteLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -77,7 +77,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         label.isHidden = true
         return label
     }()
-    
+
     private lazy var labelStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
@@ -91,7 +91,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         stack.addArrangedSubview(websiteLabel)
         return stack
     }()
-    
+
     private let chevronImageView: HoundImageView = {
         let imageView = HoundImageView()
         imageView.alpha = 0.75
@@ -99,7 +99,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         imageView.tintColor = UIColor.systemGray4
         return imageView
     }()
-    
+
     private lazy var finalStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .horizontal
@@ -113,16 +113,16 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
     private let syncStatusIndicatorImageView = HoundSyncStatusIndicatorImageView()
 
     // MARK: - Properties
-    
+
     static let reuseIdentifier = "DogsAddDogContactTVC"
-    
+
     // MARK: - Setup
-    
+
     func setup(contact: DogContact) {
         syncStatusIndicatorImageView.setIndicatorVisible(contact.offlineModeComponents.needsSyncedWithHoundServer)
         nameLabel.text = contact.contactName
         let contactType = DogContactType.find(contactTypeId: contact.contactTypeId)
-        
+
         if contactType.policyNumberEnabled, let policy = contact.contactPolicyNumber, !policy.isEmpty {
             policyNumberLabel.text = "Policy #: \(policy)"
             policyNumberLabel.isHidden = false
@@ -130,7 +130,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         else {
             policyNumberLabel.isHidden = true
         }
-        
+
         if contactType.addressEnabled {
             var parts: [String] = []
             if let a1 = contact.contactAddress1, !a1.isEmpty { parts.append(a1) }
@@ -147,7 +147,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         else {
             addressLabel.isHidden = true
         }
-        
+
         if contactType.phoneEnabled, let phone = contact.contactPhone, !phone.isEmpty {
             phoneLabel.text = "Phone: \(phone)"
             phoneLabel.isHidden = false
@@ -155,7 +155,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         else {
             phoneLabel.isHidden = true
         }
-        
+
         if contactType.emailEnabled, let email = contact.contactEmail, !email.isEmpty {
             emailLabel.text = "Email: \(email)"
             emailLabel.isHidden = false
@@ -163,7 +163,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
         else {
             emailLabel.isHidden = true
         }
-        
+
         if contactType.websiteEnabled, let website = contact.contactWebsite, !website.isEmpty {
             websiteLabel.text = "Website: \(website)"
             websiteLabel.isHidden = false
@@ -172,19 +172,19 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
             websiteLabel.isHidden = true
         }
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(containerView)
         containerView.addSubview(syncStatusIndicatorImageView)
         containerView.addSubview(finalStack)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         containerView.snp.makeConstraints { make in
             make.top.equalTo(contentView.snp.top)
             make.bottom.equalTo(contentView.snp.bottom).priority(.high)
@@ -204,7 +204,7 @@ final class DogsAddDogContactTVC: HoundTableViewCell {
             make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.contentIntraHori)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-        
+
         chevronImageView.snp.makeConstraints { make in
             make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)

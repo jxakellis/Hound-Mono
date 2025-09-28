@@ -40,7 +40,7 @@ protocol NotificationActionHandling {
 final class NotificationActionManager: HoundManagerProtocol {
 
     // MARK: - HoundManagerProtocol
-    
+
     func initialize() {
         guard didInitialize == false else {
             HoundLogger.Features.Notifications.actions.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")

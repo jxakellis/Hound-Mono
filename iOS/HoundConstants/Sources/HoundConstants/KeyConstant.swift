@@ -11,29 +11,29 @@ import Foundation
 extension Constant {
     public enum Key: String {
         // MARK: API Response Body
-        
+
         case requestId
-        
+
         case data
         case id
         case row
         case rows
-        
+
         case error
         case message
         case code
         case sourceFunctions
-        
+
         // MARK: Authentication
-        
+
         case idToken
         case accessToken
         case refreshToken
         case signInMethod
         case accessTokenExpiration
-        
+
         // MARK: Family Information
-        
+
         case familyHeadUserId
         case familyId
         case familyCode
@@ -41,49 +41,49 @@ extension Constant {
         case familyActiveSubscription
         case familyMembers
         case previousFamilyMembers
-        
+
         // MARK: User Information
-        
+
         case userId
         case userAppAccountToken
         case userEmail
         case userFirstName
         case userLastName
-        
+
         // MARK: User Configuration
-        
+
         case previousDogManagerSynchronization
-        
+
         case userNotificationToken
-        
+
         case userConfigurationInterfaceStyle
         case userConfigurationIsHapticsEnabled
         case userConfigurationMeasurementSystem
-        
+
         case userConfigurationUsesDeviceTimeZone
         case userConfigurationUserTimeZone
         case userConfigurationDeviceTimeZone
-        
+
         case userConfigurationSnoozeLength
-        
+
         case userConfigurationIsNotificationEnabled
         case userConfigurationIsLoudNotificationEnabled
         case userConfigurationIsLogNotificationEnabled
         case userConfigurationIsReminderNotificationEnabled
         case userConfigurationNotificationSound
-        
+
         case userConfigurationIsSilentModeEnabled
         case userConfigurationSilentModeStartHour
         case userConfigurationSilentModeEndHour
         case userConfigurationSilentModeStartMinute
         case userConfigurationSilentModeEndMinute
         case userConfigurationIs24HourTime
-        
+
         // MARK: App Store Purchase
-        
+
         case userPurchasedProduct
         case userPurchasedProductFromSubscriptionGroup20965379
-        
+
         case appStoreReceiptURL
         case transactionId
         case productId
@@ -93,51 +93,51 @@ extension Constant {
         case isActive
         case autoRenewStatus
         case autoRenewProductId
-        
+
         // MARK: Offline Sync Components
-        
+
         case offlineModeComponents
         case offlineModeComponentsInitialAttemptedSyncDate
         case offlineModeComponentsInitialCreationDate
-        
+
         case offlineModeDeletedObjectDeletedDate
-        
+
         case offlineModeManager
         case offlineModeManagerShouldUpdateUser
         case offlineModeManagerShouldGetUser
         case offlineModeManagerShouldGetFamily
         case offlineModeManagerShouldGetDogManager
         case offlineModeManagerOfflineModeDeletedObjects
-        
+
         // MARK: Dog Manager
-        
+
         case dogs
-        
+
         // MARK: Dog
-        
+
         case dogLogs
         case dogReminders
         case dogTriggers
-        
+
         case dogId
         case dogUUID
         case dogName
-        
+
         case dogBirthday
         case dogSex
         case dogMicrochip
         case dogLicenseNumber
         case dogNotes
         case dogContacts
-        
+
         case dogCreated
         case dogCreatedBy
         case dogLastModified
         case dogLastModifiedBy
         case dogIsDeleted
-        
+
         // MARK: DogContact
-        
+
         case contactId
         case contactUUID
         case contactTypeId
@@ -157,9 +157,9 @@ extension Constant {
         case contactLastModified
         case contactLastModifiedBy
         case contactIsDeleted
-        
+
         // MARK: DogContactType
-        
+
         case policyNumberEnabled
         case addressEnabled
         case phoneEnabled
@@ -167,9 +167,9 @@ extension Constant {
         case websiteEnabled
         case notesEnabled
         case dogContactType
-        
+
         // MARK: Log
-        
+
         case logId
         case logUUID
         case logActionTypeId
@@ -187,17 +187,17 @@ extension Constant {
         case logLikedByUserIds
         case logAttributeValues
         case logIsDeleted
-        
+
         // MARK: LogAttributeValue
-        
+
         case attributeValueId
         case valueText
         case valueNumber
         case valueBoolean
         case valueDateTime
-        
+
         // MARK: Reminder
-        
+
         case reminderId
         case reminderUUID
         case reminderActionTypeId // also used for ReminderActionType
@@ -214,9 +214,9 @@ extension Constant {
         case reminderLastModified
         case reminderLastModifiedBy
         case reminderIsDeleted
-        
+
         // MARK: GlobalTypes
-        
+
         case logActionType
         case reminderActionType
         case mappingLogActionTypeReminderActionType
@@ -238,34 +238,34 @@ extension Constant {
         case isUnitLength
         case isUnitTemperature
         case supportsPlural
-        
+
         // MARK: LogAttributeType/LogAttribute
-        
+
         case logAttributeTypeId
         case valueType
-        
+
         // MARK: LogAttributeOptionType
-        
+
         case logAttributeOptionTypeId
-        
+
         // MARK: ReminderActionType/LogActionType
-        
+
         case emoji
         case allowsCustom
         case supportsEndDate
-        
+
         // MARK: MappingXXXType
-        
+
         case mappingId
-        
+
         // MARK: ReminderActionType/LogActionType/LogAttributeType/LogAttributeOptionType/LogUnitType/DogContactType
-        
+
         case internalValue
         case readableValue
         case sortOrder
-        
+
         // MARK: Trigger
-        
+
         case triggerId
         case triggerUUID
         case triggerLogReactions
@@ -286,23 +286,23 @@ extension Constant {
         case triggerLastModifiedBy
         case triggerActivations
         case triggerIsDeleted
-        
+
         // MARK: - Trigger Activation
-        
+
         case activationDate
-        
+
         // MARK: Snooze Components
-        
+
         case snoozeComponents
         case snoozeExecutionInterval
-        
+
         // MARK: Countdown Components
-        
+
         case countdownComponents
         case countdownExecutionInterval
-        
+
         // MARK: Weekly Components
-        
+
         case weeklyComponents
         case weeklyZonedHour
         case weeklyZonedMinute
@@ -314,22 +314,22 @@ extension Constant {
         case weeklyZonedFriday
         case weeklyZonedSaturday
         case weeklySkippedDate
-        
+
         // MARK: Monthly Components
-        
+
         case monthlyComponents
         case monthlyZonedDay
         case monthlyZonedHour
         case monthlyZonedMinute
         case monthlySkippedDate
-        
+
         // MARK: One Time Components
-        
+
         case oneTimeComponents
         case oneTimeDate
-        
+
         // MARK: Survey Feedback
-        
+
         case surveyFeedback
         case surveyFeedbackType
         case surveyFeedbackDeviceMetricModel
@@ -340,23 +340,23 @@ extension Constant {
         case surveyFeedbackUserCancellationFeedback
         case surveyFeedbackAppExperienceNumberOfStars
         case surveyFeedbackAppExperienceFeedback
-        
+
         // MARK: Latest App Version
 
         case latestAppVersion
         case oldestCompatibleAppVersionWithAPI
 
         // MARK: Local
-        
+
         case localIsNotificationAuthorized
-        
+
         case localPreviousLogCustomActionNames
         case localPreviousReminderCustomActionNames
-        
+
         case localPreviousDatesUserSurveyFeedbackAppExperienceRequested
         case localPreviousDatesUserSurveyFeedbackAppExperienceSubmitted
         case localPreviousDatesUserReviewRequested
-        
+
         case localAppVersionsWithReleaseNotesShown
         case localAppVersionsWithOutdatedAppVersionBannerShown
         case localShownHintBubbleIdentifiers
@@ -365,12 +365,12 @@ extension Constant {
 
         case liveActivityCurrentSession
         case liveActivityLastCompletedSession
-        
+
         case localHasCompletedHoundIntroductionViewController
         case localHasCompletedRemindersIntroductionViewController
         case localHasCompletedFamilyUpgradeIntroductionViewController
-        
+
         case localAppVersion
-        
+
     }
 }

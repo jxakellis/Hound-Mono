@@ -13,9 +13,9 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         static let contactTypeId = 1
         static let contactName: String = ""
     }
-    
+
     // MARK: - NSCopying
-    
+
     func copy(with _: NSZone? = nil) -> Any {
         let copy = DogContact()
         // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
@@ -40,9 +40,9 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         copy.offlineModeComponents = offlineModeComponents.copy() as? OfflineModeComponents ?? OfflineModeComponents()
         return copy
     }
-    
+
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedContactId: Int? = aDecoder.decodeOptionalInteger(forKey: Constant.Key.contactId.rawValue)
         let decodedContactUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.contactUUID.rawValue))
@@ -63,7 +63,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         let decodedContactLastModified: Date? = aDecoder.decodeOptionalString(forKey: Constant.Key.contactLastModified.rawValue)?.formatISO8601IntoDate()
         let decodedContactLastModifiedBy: String? = aDecoder.decodeOptionalString(forKey: Constant.Key.contactLastModifiedBy.rawValue)
         let decodedOfflineModeComponents = aDecoder.decodeOptionalObject(of: OfflineModeComponents.self, forKey: Constant.Key.offlineModeComponents.rawValue)
-        
+
         self.init(
             contactId: decodedContactId,
             contactUUID: decodedContactUUID,
@@ -86,10 +86,10 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             offlineModeComponents: decodedOfflineModeComponents
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         if let contactId {
             aCoder.encodeRigid(contactId, forKey: Constant.Key.contactId.rawValue)
         }
@@ -136,7 +136,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         }
         aCoder.encodeRigid(offlineModeComponents, forKey: Constant.Key.offlineModeComponents.rawValue)
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? DogContact else {
             return false
@@ -162,22 +162,22 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         if offlineModeComponents != other.offlineModeComponents { return false }
         return true
     }
-    
+
     // MARK: - Comparable
-    
+
     static func < (lhs: DogContact, rhs: DogContact) -> Bool {
         if let lhsId = lhs.contactId, let rhsId = rhs.contactId, lhsId != rhsId {
             return lhsId < rhsId
         }
         return lhs.contactUUID.uuidString < rhs.contactUUID.uuidString
     }
-    
+
     // MARK: - Properties
-    
+
     var contactId: Int?
-    
+
     private(set) var contactUUID: UUID = .init()
-    
+
     private(set) var contactCreated: Date = .init()
     private(set) var contactCreatedBy: String = Log.Default.userId
     private(set) var contactLastModified: Date?
@@ -271,16 +271,16 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             self.contactNotes = clampedNotes
         }
     }
-    
+
     /// Components that are used to track an object to determine whether it was synced with the Hound server and whether it needs to be when the device comes back online
     private(set) var offlineModeComponents: OfflineModeComponents = .init()
-    
+
     // MARK: - Init
-    
+
     override init() {
         super.init()
     }
-    
+
     init(
         contactId: Int?,
         contactUUID: UUID?,
@@ -323,7 +323,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         self.contactLastModifiedBy = contactLastModifiedBy
         self.offlineModeComponents = offlineModeComponents ?? self.offlineModeComponents
     }
-    
+
     /// Provide a dictionary literal of contact properties to instantiate DogContact. Optionally, provide a contact to override with new properties from fromBody.
     convenience init?(fromBody: JSONResponseBody, toOverride: DogContact?) {
         // Don't pull contactId, contactIsDeleted, or contactCreated from toOverride. A valid fromBody needs to provide this itself
@@ -331,17 +331,17 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         let contactUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.contactUUID.rawValue].decodeAsString())
         let contactCreated: Date? = fromBody[Constant.Key.contactCreated.rawValue].decodeAsString()?.formatISO8601IntoDate()
         let contactIsDeleted: Bool? = fromBody[Constant.Key.contactIsDeleted.rawValue]?.decodeAsBool() ?? false
-        
+
         guard let contactId, let contactUUID, let contactCreated else {
             return nil
         }
-        
+
         guard contactIsDeleted == false else {
             return nil
         }
-        
+
         let contactLastModified: Date? = fromBody[Constant.Key.contactLastModified.rawValue].decodeAsString()?.formatISO8601IntoDate()
-        
+
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer update takes precedence over our update
         if let toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= contactLastModified ?? contactCreated {
             self.init(
@@ -367,7 +367,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             )
             return
         }
-        
+
         // if the contact is the same, then we pull values from toOverride
         // if the contact is updated, then we pull values from fromBody
         let contactCreatedBy: String? = fromBody[Constant.Key.contactCreatedBy.rawValue].decodeAsString() ?? toOverride?.contactCreatedBy
@@ -384,11 +384,11 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         let contactEmail: String? = fromBody[Constant.Key.contactEmail.rawValue].decodeAsString() ?? toOverride?.contactEmail
         let contactWebsite: String? = fromBody[Constant.Key.contactWebsite.rawValue].decodeAsString() ?? toOverride?.contactWebsite
         let contactNotes: String? = fromBody[Constant.Key.contactNotes.rawValue].decodeAsString() ?? toOverride?.contactNotes
-        
+
         guard let contactTypeId, let contactName else {
             return nil
         }
-        
+
         self.init(
             contactId: contactId,
             contactUUID: contactUUID,
@@ -412,9 +412,9 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             offlineModeComponents: nil
         )
     }
-    
+
     // MARK: - Functions
-    
+
     /// Overrides server generated metadata on this contact.
     func overrideWithServerMeta(
         contactId: Int?,
@@ -431,9 +431,9 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         self.contactLastModifiedBy = contactLastModifiedBy
         self.offlineModeComponents = offlineModeComponents
     }
-    
+
     // MARK: - Request
-    
+
     /// Returns an array literal of the contact's properties. This is suitable to be used as the JSON body for a HTTP request
     func createBody(dogUUID: UUID) -> JSONRequestBody {
         var body: JSONRequestBody = [:]

@@ -19,13 +19,13 @@ enum NotificationCategory: Equatable {
         case terminate
         case kicked
     }
-    
+
     enum Family: String {
         case join
         case leave
         case lock
     }
-    
+
     enum Log: String {
         case created
         case liked
@@ -38,7 +38,7 @@ enum NotificationCategory: Equatable {
     enum Reminder: String {
         case alarm
     }
-    
+
     init?(identifier: String) {
         let lowercased = identifier.lowercased()
 
@@ -70,7 +70,7 @@ enum NotificationCategory: Equatable {
 
         self = category
     }
-    
+
     var group: String {
         switch self {
         case .user: return "user"
@@ -90,11 +90,11 @@ enum NotificationCategory: Equatable {
         case let .reminder(value): return value.rawValue
         }
     }
-    
+
     var identifier: String {
         "\(group).\(action)"
     }
-    
+
     /// Legacy identifiers expected by clients prior to the introduction of the
     /// hierarchical scheme.
     var legacyIdentifiers: [String] {
@@ -125,7 +125,7 @@ enum NotificationCategory: Equatable {
             }
         }
     }
-    
+
     /// All identifiers that represent this category, with the new hierarchical
     /// identifier first followed by legacy identifiers and their lowercase
     /// variants so that we register every form currently in use.

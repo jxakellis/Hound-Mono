@@ -34,68 +34,68 @@ extension Constant {
 
             public static let dropDownExpansionBuffer: CGFloat = 250.0
         }
-        
+
         public enum Button {
             public static let megaHeightMultiplier: CGFloat = 145.0 / screenWidth
             public static let megaMaxHeight: CGFloat = Self.megaHeightMultiplier * screenWidth * maxScaleFactor
-            
+
             public static let largeHeightMultiplier: CGFloat = 100.0 / screenWidth
             public static let largeMaxHeight: CGFloat = Self.largeHeightMultiplier * screenWidth * maxScaleFactor
-            
+
             public static let regularHeightMultiplier: CGFloat = 60.0 / screenWidth
             public static let regularMaxHeight: CGFloat = Self.regularHeightMultiplier * screenWidth * maxScaleFactor
-            
+
             public static let smallHeightMultiplier: CGFloat = 47.5 / screenWidth
             public static let smallMaxHeight: CGFloat = Self.smallHeightMultiplier * screenWidth * maxScaleFactor
-            
+
             public static let miniHeightMultiplier: CGFloat = 35.0 / screenWidth
             public static let miniMaxHeight: CGFloat = Self.miniHeightMultiplier * screenWidth * maxScaleFactor
-            
+
             public static let tinyHeightMultiplier: CGFloat = 21.5 / screenWidth
             public static let tinyMaxHeight: CGFloat = Self.tinyHeightMultiplier * screenWidth * maxScaleFactor
-            
+
             // MARK: Chevron Button
-            
+
             public static let chevronAspectRatio: CGFloat = 65.0 / 100.0
             public static let chevronHeightMultiplier: CGFloat = 27.5 / screenWidth
             public static let chevronMaxHeight: CGFloat = Self.chevronHeightMultiplier * screenWidth * maxScaleFactor
         }
-        
+
         public enum Input {
             // MARK: Text Input Field
-            
+
             public static let textFieldHeightMultiplier: CGFloat = 45.0 / screenWidth
             public static let textFieldMaxHeight: CGFloat = Self.textFieldHeightMultiplier * screenWidth * maxScaleFactor
-            
+
             // MARK: Text Input Field
-            
+
             public static let textViewHeightMultiplier: CGFloat = 135.0 / screenWidth
             public static let textViewMaxHeight: CGFloat = Self.textViewHeightMultiplier * screenWidth * maxScaleFactor
-            
+
             // MARK: Segmented Input Field
-            
+
             public static let segmentedHeightMultiplier: CGFloat = 37.5 / screenWidth
             public static let segmentedMaxHeight: CGFloat = Self.segmentedHeightMultiplier * screenWidth * maxScaleFactor
-            
+
             // MARK: Date Picker Field
-            
+
             public static let datePickerHeightMultiplier: CGFloat = 120.0 / screenWidth
             public static let datePickerMaxHeight: CGFloat = Self.datePickerHeightMultiplier * screenWidth * maxScaleFactor
-            
+
             public static let megaDatePickerHeightMultiplier: CGFloat = datePickerHeightMultiplier * 2.25
             public static let megaDatePickerMaxHeight: CGFloat = datePickerMaxHeight * 2.25
         }
-        
+
         public enum Alert {
             public static let minWidthMultiplier: CGFloat = 0.7
             public static let maxWidthMultiplier: CGFloat = (screenWidth - (Spacing.absoluteHoriInset * 2)) / screenWidth
         }
-        
+
         public enum Badge {
             /// Default width/height ratio for a badge relative to its superview.
             public static let defaultRatio: CGFloat = 0.35
         }
-        
+
         public enum HintBubble {
             public static let maxWidthMultiplier: CGFloat = 0.7
             public static let aspectRatio: CGFloat = 3.5 / 1.0

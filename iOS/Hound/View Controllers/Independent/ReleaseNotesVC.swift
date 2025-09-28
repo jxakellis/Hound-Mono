@@ -197,12 +197,12 @@ final class ReleaseNotesVC: HoundScrollViewController,
             make.top.equalTo(containerView.snp.top)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
         }
-        
+
         notesLabel.snp.makeConstraints { make in
             make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-        
+
         versionLabel.snp.makeConstraints { make in
             make.top.equalTo(notesLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)

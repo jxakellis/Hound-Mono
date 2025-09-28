@@ -21,7 +21,7 @@ enum LogsAddLogDropDownTypes: HoundDropDownType {
     case logStartDate
     case logEndDate
     case logAttribute(logAttributeTypeId: Int)
-    
+
     var rawValue: String {
         switch self {
         case .parentDog: return "DropDownParentDog"
@@ -33,7 +33,7 @@ enum LogsAddLogDropDownTypes: HoundDropDownType {
             return "DropDownLogAttribute:\(id)"
         }
     }
-    
+
     init?(rawValue: String) {
         switch true {
         case rawValue == "DropDownParentDog": self = .parentDog
@@ -61,13 +61,13 @@ final class LogsAddLogManagerView: HoundView,
                                    HoundDropDownDataSource,
                                    HoundDropDownManagerDelegate {
     // MARK: - UIGestureRecognizerDelegate
-    
+
     func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
         return true
     }
-    
+
     // MARK: - UITextFieldDelegate
-    
+
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
         if textField.isEqual(logCustomActionNameTextField) {
             showNextRequiredDropDown(animated: true)
@@ -75,11 +75,11 @@ final class LogsAddLogManagerView: HoundView,
         dismissKeyboard()
         return false
     }
-    
+
     func textFieldDidBeginEditing(_ textField: UITextField) {
         delegate?.scrollDescendantViewToVisibleIfNeeded(textField)
     }
-    
+
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         if textField.isEqual(logCustomActionNameTextField) {
             return processLogCustomActionNameTextField(shouldChangeCharactersIn: range, replacementString: string)
@@ -87,41 +87,41 @@ final class LogsAddLogManagerView: HoundView,
         else if textField.isEqual(logNumberOfLogUnitsTextField) {
             return processLogNumberOfLogUnitsTextField(shouldChangeCharactersIn: range, replacementString: string)
         }
-        
+
         return false
     }
-    
+
     private func processLogCustomActionNameTextField(shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         guard let currentText = logCustomActionNameTextField.text, let stringRange = Range(range, in: currentText) else {
             return true
         }
-        
+
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
-        
+
         return updatedText.count <= Constant.Length.Log.customActionName
     }
-    
+
     private func processLogNumberOfLogUnitsTextField(shouldChangeCharactersIn newRange: NSRange, replacementString newString: String) -> Bool {
         guard let previousText = logNumberOfLogUnitsTextField.text, let newStringRange = Range(newRange, in: previousText) else {
             return true
         }
-        
+
         var updatedText = previousText.replacingCharacters(in: newStringRange, with: newString)
-        
+
         // The user can delete whatever they want. We only want to check when they add a character
         guard updatedText.count > previousText.count else {
             return true
         }
-        
+
         // when a user inputs number of logs, it should not have a grouping separator, e.g. 12,345.67 should just be 12345.67
         updatedText = updatedText.replacingOccurrences(of: Locale.current.groupingSeparator ?? ",", with: "")
-        
+
         // number of logs units is a decimal so it can only contain 0-9 and a period (also technically a , for countries that use that instead of a .)
         let decimalSeparator: Character = Locale.current.decimalSeparator?.first ?? "."
-        
+
         var acceptableCharacters = "0123456789"
         acceptableCharacters.append(decimalSeparator)
-        
+
         var containsInvalidCharacter = false
         for character in updatedText where acceptableCharacters.firstIndex(of: character) == nil {
             containsInvalidCharacter = true
@@ -129,9 +129,9 @@ final class LogsAddLogManagerView: HoundView,
         guard containsInvalidCharacter == false else {
             return false
         }
-        
+
         // MARK: Verify period/command count
-        
+
         let occurancesOfDecimalSeparator = {
             var count = 0
             for char in updatedText where char == decimalSeparator {
@@ -139,18 +139,18 @@ final class LogsAddLogManagerView: HoundView,
             }
             return count
         }()
-        
+
         if occurancesOfDecimalSeparator > 1 {
             // If updated text has more than one period/comma, it will be an invalid decimal number
             return false
         }
-        
+
         // MARK: Verify number of digits after period or comma
-        
+
         let maxComponentsBeforeDecimalSeparator = 5
         let maxComponentsAfterDecimalSeparator = 2
         let splitText = updatedText.split(separator: decimalSeparator)
-        
+
         if occurancesOfDecimalSeparator == 0, let component = splitText.first {
             // e.g. text is "xxx" with no separator
             if component.count > maxComponentsBeforeDecimalSeparator {
@@ -188,20 +188,20 @@ final class LogsAddLogManagerView: HoundView,
                 }
             }
         }
-        
+
         // At the end of the function, update the text field's text to the updated text
         // and manually trigger any listeners since returning false prevents the normal
         // editingChanged control event from firing. Without this, dynamic UI elements
         // such as the logUnitLabel would not update when characters are added.
         logNumberOfLogUnitsTextField.text = updatedText
         didUpdateLogNumberOfLogUnits()
-        
+
         // Return false because we manually set the text field's text
         return false
     }
-    
+
     // MARK: - UITextViewDelegate
-    
+
     func textViewDidBeginEditing(_ textView: UITextView) {
         delegate?.scrollDescendantViewToVisibleIfNeeded(textView)
     }
@@ -219,11 +219,11 @@ final class LogsAddLogManagerView: HoundView,
         let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
         return updatedText.count <= Constant.Length.Log.note
     }
-    
+
     // MARK: - Elements
-    
+
     // MARK: familyMemberLabel
-    
+
     private lazy var familyMemberHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -231,7 +231,7 @@ final class LogsAddLogManagerView: HoundView,
         label.text = "Logged by"
         return label
     }()
-    
+
     private lazy var familyMemberLabel: HoundLabel = {
         let label = HoundLabel(huggingPriority: 285, compressionResistancePriority: 285)
         label.applyStyle(.borderThinGray)
@@ -240,7 +240,7 @@ final class LogsAddLogManagerView: HoundView,
         label.shouldInsetText = true
         return label
     }()
-    
+
     private lazy var familyMemberDescriptionLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryColorDescLabel
@@ -250,7 +250,7 @@ final class LogsAddLogManagerView: HoundView,
         label.adjustsFontSizeToFitWidth = false
         return label
     }()
-    
+
     private lazy var familyMemberStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(familyMemberHeaderLabel)
@@ -260,9 +260,9 @@ final class LogsAddLogManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
     }()
-    
+
     // MARK: parentDogLabel
-    
+
     private lazy var parentDogHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -270,20 +270,20 @@ final class LogsAddLogManagerView: HoundView,
         // label.text set in setup
         return label
     }()
-    
+
     private lazy var parentDogLabel: HoundLabel = {
         let label = HoundLabel()
         label.applyStyle(.borderThinGray)
         label.placeholder = "Select a pet (or pets)..."
         label.shouldInsetText = true
-        
+
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: LogsAddLogDropDownTypes.parentDog, delegate: self))
         dropDownManager.register(identifier: .parentDog, label: label, autoscroll: .always)
-        
+
         return label
     }()
-    
+
     private lazy var parentDogStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(parentDogHeaderLabel)
@@ -292,9 +292,9 @@ final class LogsAddLogManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
     }()
-    
+
     // MARK: logActionLabel
-    
+
     private lazy var logActionHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -302,7 +302,7 @@ final class LogsAddLogManagerView: HoundView,
         label.text = "What action did you perform?"
         return label
     }()
-    
+
     private lazy var logActionLabel: HoundLabel = {
         let label = HoundLabel()
         label.applyStyle(.borderThinGray)
@@ -311,10 +311,10 @@ final class LogsAddLogManagerView: HoundView,
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .logActionType, delegate: self))
         dropDownManager.register(identifier: .logActionType, label: label, autoscroll: .always)
-        
+
         return label
     }()
-    
+
     private lazy var logActionStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(logActionHeaderLabel)
@@ -323,9 +323,9 @@ final class LogsAddLogManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
     }()
-    
+
     // MARK: logCustomActionNameTextField
-    
+
     private lazy var logCustomActionNameHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -333,7 +333,7 @@ final class LogsAddLogManagerView: HoundView,
         label.text = "What would you like to call this action?"
         return label
     }()
-    
+
     private lazy var logCustomActionNameTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.delegate = self
@@ -345,7 +345,7 @@ final class LogsAddLogManagerView: HoundView,
         textField.addTarget(self, action: #selector(didUpdateLogCustomActionName), for: .editingChanged)
         return textField
     }()
-    
+
     private lazy var logCustomActionNameStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(logCustomActionNameHeaderLabel)
@@ -354,9 +354,9 @@ final class LogsAddLogManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
     }()
-    
+
     // MARK: logStartDate
-    
+
     private lazy var logStartDateHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -364,7 +364,7 @@ final class LogsAddLogManagerView: HoundView,
         label.text = "When did it happen?"
         return label
     }()
-    
+
     private lazy var logStartDateLabel: HoundLabel = {
         let label = HoundLabel()
         label.applyStyle(.borderThinGray)
@@ -373,10 +373,10 @@ final class LogsAddLogManagerView: HoundView,
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .logStartDate, delegate: self))
         dropDownManager.register(identifier: .logStartDate, label: label, autoscroll: .always)
-        
+
         return label
     }()
-    
+
     private lazy var logStartDatePicker: HoundDatePicker = {
         let datePicker = HoundDatePicker.makePrewarmedPicker(style: .wheels)
         datePicker.datePickerMode = .dateAndTime
@@ -384,25 +384,25 @@ final class LogsAddLogManagerView: HoundView,
         datePicker.preferredDatePickerStyle = .wheels
 
         datePicker.addTarget(self, action: #selector(didUpdateLogStartDate), for: .valueChanged)
-        
+
         return datePicker
     }()
-    
+
     private lazy var liveActivityStartButton: HoundButton = {
         let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
-        
+
         // Configuration must be set before assigning an SF Symbol image so scaling logic in HoundButton can apply the correct
         // symbol size. Setting configuration afterward overrides the symbol configuration and causes oversized icons.
         var configuration = UIButton.Configuration.plain()
         configuration.contentInsets = .zero
         button.configuration = configuration
-        
+
         button.setImage(UIImage(systemName: "stopwatch"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: .systemBlue))
         button.addTarget(self, action: #selector(didTouchUpInsideStartLiveActivity), for: .touchUpInside)
         return button
     }()
-    
+
     private lazy var logStartDateRowStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .horizontal
@@ -412,7 +412,7 @@ final class LogsAddLogManagerView: HoundView,
         stack.addArrangedSubview(liveActivityStartButton)
         return stack
     }()
-    
+
     private lazy var nestedLogStartDateStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(logStartDateRowStack)
@@ -421,7 +421,7 @@ final class LogsAddLogManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
     }()
-    
+
     private lazy var liveActivityView: LogsAddLogLiveActivityView = {
         let view = LogsAddLogLiveActivityView()
         view.isHidden = true
@@ -433,7 +433,7 @@ final class LogsAddLogManagerView: HoundView,
         }
         return view
     }()
-    
+
     private lazy var logStartDateAndLiveActivityStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(logStartDateHeaderLabel)
@@ -443,9 +443,9 @@ final class LogsAddLogManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
     }()
-    
+
     // MARK: logEndDate
-    
+
     private lazy var logEndDateHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -453,7 +453,7 @@ final class LogsAddLogManagerView: HoundView,
         label.text = "When did it end?"
         return label
     }()
-    
+
     private lazy var logEndDateLabel: HoundLabel = {
         let label = HoundLabel()
         label.applyStyle(.borderThinGray)
@@ -462,10 +462,10 @@ final class LogsAddLogManagerView: HoundView,
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .logEndDate, delegate: self))
         dropDownManager.register(identifier: .logEndDate, label: label, autoscroll: .always)
-        
+
         return label
     }()
-    
+
     private lazy var logEndDatePicker: HoundDatePicker = {
         let datePicker = HoundDatePicker.makePrewarmedPicker(style: .wheels)
         datePicker.datePickerMode = .dateAndTime
@@ -473,10 +473,10 @@ final class LogsAddLogManagerView: HoundView,
         datePicker.preferredDatePickerStyle = .wheels
 
         datePicker.addTarget(self, action: #selector(didUpdateLogEndDate), for: .valueChanged)
-        
+
         return datePicker
     }()
-    
+
     private lazy var nestedLogEndDateStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(logEndDateLabel)
@@ -485,7 +485,7 @@ final class LogsAddLogManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
     }()
-    
+
     private lazy var logEndDateStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(logEndDateHeaderLabel)
@@ -494,33 +494,33 @@ final class LogsAddLogManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
     }()
-    
+
     // MARK: logUnit
-    
+
     private lazy var logUnitHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         label.textColor = .label
         return label
     }()
-    
+
     private lazy var logNumberOfLogUnitsTextField: HoundTextField = {
         let textField = HoundTextField()
         textField.delegate = self
         textField.applyStyle(.borderThinGray)
         textField.placeholder = "0" + (Locale.current.decimalSeparator ?? ".") + "0"
-        
+
         textField.textAlignment = .center
         textField.keyboardType = .decimalPad
-        
+
         textField.addTarget(self, action: #selector(didUpdateLogNumberOfLogUnits), for: .editingChanged)
-        
+
         textField.autocapitalizationType = .none
         textField.textContentType = .none
-        
+
         return textField
     }()
-    
+
     private lazy var logUnitLabel: HoundLabel = {
         let label = HoundLabel()
         label.applyStyle(.borderThinGray)
@@ -529,10 +529,10 @@ final class LogsAddLogManagerView: HoundView,
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .logUnit, delegate: self))
         dropDownManager.register(identifier: .logUnit, label: label, autoscroll: .always)
-        
+
         return label
     }()
-    
+
     private lazy var nestedLogUnitStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(logNumberOfLogUnitsTextField)
@@ -541,7 +541,7 @@ final class LogsAddLogManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentIntraHori
         return stack
     }()
-    
+
     private lazy var logUnitStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(logUnitHeaderLabel)
@@ -550,9 +550,9 @@ final class LogsAddLogManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
     }()
-    
+
     // MARK: logAttributeValue
-    
+
     private struct LogAttributeUI {
         let stack: HoundStackView
         let label: HoundLabel
@@ -567,9 +567,9 @@ final class LogsAddLogManagerView: HoundView,
         stack.isHidden = true
         return stack
     }()
-    
+
     // MARK: logNote
-    
+
     private lazy var logNoteHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -577,7 +577,7 @@ final class LogsAddLogManagerView: HoundView,
         label.text = "Anything else?"
         return label
     }()
-    
+
     private lazy var logNoteTextView: HoundTextView = {
         let textView = HoundTextView()
         textView.delegate = self
@@ -586,7 +586,7 @@ final class LogsAddLogManagerView: HoundView,
         textView.placeholder = "Add any notes... (optional)"
         return textView
     }()
-    
+
     private lazy var logNoteStack: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(logNoteHeaderLabel)
@@ -595,7 +595,7 @@ final class LogsAddLogManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
     }()
-    
+
     private lazy var stackView: HoundStackView = {
         let stack = HoundStackView()
         stack.addArrangedSubview(familyMemberStack)
@@ -611,9 +611,9 @@ final class LogsAddLogManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
         return stack
     }()
-    
+
     private lazy var dropDownManager = HoundDropDownManager<LogsAddLogDropDownTypes>(rootView: self, dataSource: self, delegate: self)
-    
+
     @objc private func didUpdateLogStartDate(_: Any) {
         // By updating selectedLogStartDate, it can invalidate the quick time select options in the open drop down.
         // If a user then selects an invalid option, it will lead to incorrect data or crashing.
@@ -621,7 +621,7 @@ final class LogsAddLogManagerView: HoundView,
         selectedLogStartDate = logStartDatePicker.date
         dismissKeyboard()
     }
-    
+
     @objc private func didUpdateLogEndDate(_: Any) {
         // By updating selectedLogEndDate, it can invalidate the quick time select options in the open drop down.
         // If a user then selects an invalid option, it will lead to incorrect data or crashing.
@@ -629,7 +629,7 @@ final class LogsAddLogManagerView: HoundView,
         selectedLogEndDate = logEndDatePicker.date
         dismissKeyboard()
     }
-    
+
     @objc func didUpdateLogNumberOfLogUnits() {
         // When the user enters a number into log units, it could update the plurality of the logUnitLabel
         // (e.g. no number but "pills" then the user enters 1 so "pills" should become "pill").
@@ -643,7 +643,7 @@ final class LogsAddLogManagerView: HoundView,
         persistLiveActivityDataIfNeeded()
         scheduleDidUpdateInitialValuesIfNeeded()
     }
-    
+
     @objc private func didTouchUpInsideStartLiveActivity(_: Any) {
         guard let action = selectedLogAction, action.supportsEndDate else {
             HoundLogger.UI.logs.error("LogsAddLogManagerView.didTouchUpInsideStartLiveActivity: log action missing or does not support end date")
@@ -759,7 +759,7 @@ final class LogsAddLogManagerView: HoundView,
             toggleLiveActivityUI(isLive: false)
         }
     }
-    
+
     func applyLiveActivityData(_ data: LiveActivityManager.LiveActivityData) {
         isApplyingLiveActivityData = true
         defer {
@@ -788,7 +788,7 @@ final class LogsAddLogManagerView: HoundView,
         logEndDateLabel.errorMessage = nil
         logEndDatePicker.errorMessage = nil
     }
-    
+
     private func toggleLiveActivityUI(isLive: Bool) {
         isLiveActivityActive = isLive
         if isLive, let session = LiveActivityManager.shared.session {
@@ -796,7 +796,7 @@ final class LogsAddLogManagerView: HoundView,
         }
         updateDynamicUIElements()
     }
-    
+
     func persistLiveActivityData() {
         guard isManagingLiveActivitySession, LiveActivityManager.shared.isActive else { return }
         LiveActivityManager.shared.update(
@@ -830,21 +830,21 @@ final class LogsAddLogManagerView: HoundView,
     private var isSettingInitialValues: Bool = false
 
     var didUpdateInitialValuesHandler: (() -> Void)?
-    
+
     private var familyHasAtLeastOneLog: Bool {
         dogManager.dogs.contains { !$0.logManager.dogLogs.isEmpty }
     }
-    
+
     func constructLog(showErrorIfFailed: Bool) -> (log: Log, dogUUIDs: [UUID])? {
         guard let log: Log = logToUpdate != nil ? logToUpdate?.copy() as? Log : Log() else {
             return nil
         }
-        
+
         if let logCreatedFromReminder {
             // important to track this for dog triggers
             log.logCreatedByReminderUUID = logCreatedFromReminder
         }
-        
+
         guard selectedDogUUIDs.count >= 1 else {
             if showErrorIfFailed {
                 HapticsManager.notification(.error)
@@ -852,7 +852,7 @@ final class LogsAddLogManagerView: HoundView,
             }
             return nil
         }
-        
+
         guard let selectedLogAction else {
             if showErrorIfFailed {
                 if !logActionLabel.isHiddenInStackHierarchy() {
@@ -876,7 +876,7 @@ final class LogsAddLogManagerView: HoundView,
             }
             return nil
         }
-        
+
         if let selectedLogEndDate, selectedLogEndDate < selectedLogStartDate {
             if showErrorIfFailed {
                 if !logStartDateLabel.isHiddenInStackHierarchy() {
@@ -897,7 +897,7 @@ final class LogsAddLogManagerView: HoundView,
         }
         let endDateToUse = selectedLogAction.supportsEndDate ? selectedLogEndDate : nil
         log.setLogDate(logStartDate: selectedLogStartDate, logEndDate: endDateToUse)
-        
+
         let logNumberOfUnits: Double? = {
             let rawLogUnitString = logNumberOfLogUnitsTextField.text
             let converted = LogUnitType.convertStringToDouble(logNumberOfLogUnits: rawLogUnitString)
@@ -916,7 +916,7 @@ final class LogsAddLogManagerView: HoundView,
             logUnitTypeId: selectedLogUnitType?.logUnitTypeId,
             logNumberOfLogUnits: logNumberOfUnits
         )
-        
+
         let selectedAttributeValues: [LogAttributeValue] = selectedOptionIdByAttributeTypeId
             .sorted(by: { $0.key < $1.key })
             .map { typeId, optionId in
@@ -930,27 +930,27 @@ final class LogsAddLogManagerView: HoundView,
             }
         log.setAttributeValues(selectedAttributeValues)
         log.setLogNote(logNoteTextView.text)
-        
+
         return (log, selectedDogUUIDs)
     }
-    
+
     var didUpdateInitialValues: Bool {
         guard let initialLog else {
             // creating new log right now, so return true
             return true
         }
-        
+
         guard let newLog = constructLog(showErrorIfFailed: false) else {
             // new log has invalid settings so show warning abt exiting
             // we have an initialLog, so user HAS to be editing, and if newLog couldn't be saved then user input an invalid setting
             return false
         }
-        
+
         if initialDogUUIDs != newLog.1 { return true }
-        
+
         return initialLog != newLog.0
     }
-    
+
     private var selectedDogUUIDs: [UUID] = [] {
         didSet {
             if !selectedDogUUIDs.isEmpty {
@@ -961,7 +961,7 @@ final class LogsAddLogManagerView: HoundView,
                     // If no parent dog selected, leave text blank so placeholder displays
                     return nil
                 }
-                
+
                 // If only one dog selected, show that dog's name
                 if selectedDogUUIDs.count == 1,
                    let lastRemainingDogUUID = self.selectedDogUUIDs.first,
@@ -983,7 +983,7 @@ final class LogsAddLogManagerView: HoundView,
             notifyDidUpdateInitialValuesIfNeeded()
         }
     }
-    
+
     private var availableLogActions: [(LogActionType, String?)] = []
     private var selectedLogAction: LogActionType? {
         didSet {
@@ -994,7 +994,7 @@ final class LogsAddLogManagerView: HoundView,
             // so we only want the names to be the defaults. I.e. if our log is "Custom" with "someCustomActionName",
             // the logActionLabel should only show "Custom" and then the logCustomActionNameTextField should be "someCustomActionName".
             logActionLabel.text = selectedLogAction?.convertToReadableName(customActionName: nil, includeMatchingEmoji: true)
-            
+
             // If log action changed to something where the current logUnit is no longer valid, clear selectedLogUnitType
             if let selected = selectedLogAction {
                 let validUnits = selected.associatedLogUnitTypes
@@ -1005,7 +1005,7 @@ final class LogsAddLogManagerView: HoundView,
             else {
                 selectedLogUnitType = nil
             }
-            
+
             if selectedLogAction?.supportsEndDate == false {
                 selectedLogEndDate = nil
                 isShowingLogEndDatePicker = false
@@ -1024,7 +1024,7 @@ final class LogsAddLogManagerView: HoundView,
             notifyDidUpdateInitialValuesIfNeeded()
         }
     }
-    
+
     private var availableLogStartDateOptions: [TimeAgoQuickSelect] = []
     private var selectedLogStartDate: Date? {
         didSet {
@@ -1049,7 +1049,7 @@ final class LogsAddLogManagerView: HoundView,
             notifyDidUpdateInitialValuesIfNeeded()
         }
     }
-    
+
     private var isShowingLogStartDatePicker = false {
         didSet {
             if isShowingLogStartDatePicker {
@@ -1067,7 +1067,7 @@ final class LogsAddLogManagerView: HoundView,
             updateDynamicUIElements()
         }
     }
-    
+
     private var availableLogEndDateOptions: [AfterTimeQuickSelect] = []
     private var selectedLogEndDate: Date? {
         didSet {
@@ -1091,7 +1091,7 @@ final class LogsAddLogManagerView: HoundView,
             notifyDidUpdateInitialValuesIfNeeded()
         }
     }
-    
+
     private var isShowingLogEndDatePicker = false {
         didSet {
             if isShowingLogEndDatePicker {
@@ -1109,24 +1109,24 @@ final class LogsAddLogManagerView: HoundView,
             updateDynamicUIElements()
         }
     }
-    
+
     private var selectedOptionIdByAttributeTypeId: [Int: Int] = [:] {
         didSet {
             persistLiveActivityDataIfNeeded()
             notifyDidUpdateInitialValuesIfNeeded()
         }
     }
-    
+
     private var didAutoOpenInitialDropdown = false
-    
+
     // MARK: - Main
-    
+
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
-    
+
     // MARK: - Setup
-    
+
     func setup(
         delegate: LogsAddLogManagerViewDelegate,
         dogManager: DogManager,
@@ -1311,7 +1311,7 @@ final class LogsAddLogManagerView: HoundView,
         logEndDateLabel.errorMessage = nil
         logEndDatePicker.errorMessage = nil
     }
-    
+
     /// Prefill the view with initial values when creating a log from an alarm.
     func prefill(reminderUUID: UUID, dogUUID: UUID, logActionType: LogActionType, logStartDate: Date) {
         setManagingLiveActivitySession(false)
@@ -1322,37 +1322,37 @@ final class LogsAddLogManagerView: HoundView,
         selectedLogStartDate = logStartDate
         updateDynamicUIElements()
     }
-    
+
     // MARK: - Functions
-    
+
     private func updateDynamicUIElements() {
         let familyMemberIsHidden = logToUpdate == nil
         if familyMemberStack.isHidden != familyMemberIsHidden {
             familyMemberStack.isHidden = familyMemberIsHidden
             remakeFamilyMemberConstraints()
         }
-        
+
         let customActionNameIsHidden = selectedLogAction == nil || !(selectedLogAction?.allowsCustom ?? false)
         if logCustomActionNameStack.isHidden != customActionNameIsHidden {
             logCustomActionNameStack.isHidden = customActionNameIsHidden
             remakeCustomActionNameConstraints()
         }
-        
+
         var shouldRemakeStartConstraints = false
         var shouldRemakeEndConstraints = false
-        
+
         let nestedStartHidden = isLiveActivityActive
         if nestedLogStartDateStack.isHidden != nestedStartHidden {
             nestedLogStartDateStack.isHidden = nestedStartHidden
             shouldRemakeStartConstraints = true
         }
-        
+
         let liveActivityViewHidden = !isLiveActivityActive
         if liveActivityView.isHidden != liveActivityViewHidden {
             liveActivityView.isHidden = liveActivityViewHidden
             shouldRemakeStartConstraints = true
         }
-        
+
         let liveStartButtonHidden = !(selectedLogAction?.supportsEndDate ?? false)
             || isLiveActivityActive
             || isShowingLogStartDatePicker
@@ -1360,7 +1360,7 @@ final class LogsAddLogManagerView: HoundView,
             liveActivityStartButton.isHidden = liveStartButtonHidden
             shouldRemakeStartConstraints = true
         }
-        
+
         if isLiveActivityActive {
             if !logStartDateLabel.isHidden || !logStartDatePicker.isHidden {
                 logStartDateLabel.isHidden = true
@@ -1373,14 +1373,14 @@ final class LogsAddLogManagerView: HoundView,
             logStartDatePicker.isHidden = !isShowingLogStartDatePicker
             shouldRemakeStartConstraints = true
         }
-        
+
         let logEndDateStackHiddenDueToAction = selectedLogAction == nil || !(selectedLogAction?.supportsEndDate ?? false)
         let logEndDateStackHidden = logEndDateStackHiddenDueToAction || isLiveActivityActive
         if logEndDateStack.isHidden != logEndDateStackHidden {
             logEndDateStack.isHidden = logEndDateStackHidden
             shouldRemakeEndConstraints = true
         }
-        
+
         if isLiveActivityActive {
             if !logEndDateLabel.isHidden || !logEndDatePicker.isHidden {
                 logEndDateLabel.isHidden = true
@@ -1393,7 +1393,7 @@ final class LogsAddLogManagerView: HoundView,
             logEndDatePicker.isHidden = !isShowingLogEndDatePicker
             shouldRemakeEndConstraints = true
         }
-        
+
         let newLogUnitText = selectedLogUnitType?.pluralReadableValueNoNumUnits(
             logNumberOfLogUnits: LogUnitType.convertStringToDouble(
                 logNumberOfLogUnits: logNumberOfLogUnitsTextField.text
@@ -1411,7 +1411,7 @@ final class LogsAddLogManagerView: HoundView,
         else {
             logUnitLabel.text = newLogUnitText
         }
-        
+
         let shouldEnableLogUnits = selectedLogAction != nil
         if logUnitLabel.isEnabled != shouldEnableLogUnits {
             UIView.transition(
@@ -1426,7 +1426,7 @@ final class LogsAddLogManagerView: HoundView,
             logUnitLabel.isEnabled = shouldEnableLogUnits
         }
         logNumberOfLogUnitsTextField.isEnabled = shouldEnableLogUnits
-        
+
         let newLogUnitHeaderText: String = {
             if let unit = selectedLogUnitType {
                 if unit.isUnitMass {
@@ -1443,11 +1443,11 @@ final class LogsAddLogManagerView: HoundView,
                 }
                 return "How many?"
             }
-            
+
             guard let units = selectedLogAction?.associatedLogUnitTypes, !units.isEmpty else {
                 return "How many?"
             }
-            
+
             if units.allSatisfy({ $0.isUnitMass }) {
                 return "How much?"
             }
@@ -1474,7 +1474,7 @@ final class LogsAddLogManagerView: HoundView,
         else {
             logUnitHeaderLabel.text = newLogUnitHeaderText
         }
-        
+
         let logUnitIsHidden = selectedLogAction != nil && (selectedLogAction?.associatedLogUnitTypes.isEmpty ?? true)
         if logUnitStack.isHidden != logUnitIsHidden {
             UIView.transition(
@@ -1486,24 +1486,24 @@ final class LogsAddLogManagerView: HoundView,
             }
             remakeLogUnitConstraints()
         }
-        
+
         if shouldRemakeStartConstraints {
             remakeStartDateConstraints()
         }
         if shouldRemakeEndConstraints {
             remakeEndDateConstraints()
         }
-        
+
         performAnimatedLayoutIfNeeded(
             duration: Constant.Visual.Animation.moveMultipleElements,
             usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
             options: .curveEaseInOut
         )
-        
+
         showLiveActivityHintBubbleIfNeeded()
     }
-    
+
     private func showLiveActivityHintBubbleIfNeeded() {
         guard familyHasAtLeastOneLog else { return }
         guard logToUpdate == nil else { return }
@@ -1526,13 +1526,13 @@ final class LogsAddLogManagerView: HoundView,
             )
         }
     }
-    
+
     private func updateLogStartEndDateErrors() {
         if selectedLogStartDate != nil && (logStartDateLabel.errorMessage == Constant.Error.LogError.logStartDateMissing || logStartDatePicker.errorMessage == Constant.Error.LogError.logStartDateMissing) {
             logStartDateLabel.errorMessage = nil
             logStartDatePicker.errorMessage = nil
         }
-        
+
         guard let end = selectedLogEndDate, let start = selectedLogStartDate else {
             // if 1 or both missing, then impossible to be conflicting
             if logStartDateLabel.errorMessage == Constant.Error.LogError.logStartTooLate || logStartDatePicker.errorMessage == Constant.Error.LogError.logStartTooLate {
@@ -1545,12 +1545,12 @@ final class LogsAddLogManagerView: HoundView,
             }
             return
         }
-        
+
         // only clear errors if fixed
         guard start <= end else {
             return
         }
-        
+
         if logStartDateLabel.errorMessage == Constant.Error.LogError.logStartTooLate || logStartDatePicker.errorMessage == Constant.Error.LogError.logStartTooLate {
             logStartDateLabel.errorMessage = nil
             logStartDatePicker.errorMessage = nil
@@ -1560,7 +1560,7 @@ final class LogsAddLogManagerView: HoundView,
             logEndDatePicker.errorMessage = nil
         }
     }
-    
+
     private func formatDateRelativeToNow(_ date: Date, addExtraAtForToday: Bool) -> String {
         let extraAt = addExtraAtForToday ? "at " : ""
         if Calendar.user.isDateInToday(date) {
@@ -1583,7 +1583,7 @@ final class LogsAddLogManagerView: HoundView,
             return date.houndFormatted(.template(yearOfStart == currentYear ? "MMMMdhma" : "MMMMdyyyyhma"), displayTimeZone: UserConfiguration.timeZone)
         }
     }
-    
+
     private func rebuildLogAttributesUI() {
         logAttributeUIByTypeId.removeAll()
         logAttributesStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
@@ -1599,41 +1599,41 @@ final class LogsAddLogManagerView: HoundView,
             logAttributesStack.isHidden = true
             return
         }
-        
+
         for logAttributeType in logAttributeTypes {
             // Only dropdown-backed attributes (options). Text/number/boolean/datetime could get their own controls.
             guard logAttributeType.valueType == .option else { continue }
-            
+
             let header = HoundLabel()
             header.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
             header.textColor = .label
             header.text = logAttributeType.readableValue
-            
+
             let value = HoundLabel()
             value.applyStyle(.borderThinGray)
             value.placeholder = "Select a value... (optional)"
             value.shouldInsetText = true
-            
+
             if let selectedLogAttributeOptionTypeId = selectedOptionIdByAttributeTypeId[logAttributeType.logAttributeTypeId] {
                 let logAttributeOptionType = LogAttributeOptionType.find(logAttributeOptionTypeId: selectedLogAttributeOptionTypeId)
                 value.text = logAttributeOptionType.readableValue
             }
-            
+
             // Register this label with its own unique identifier
             let identifier: LogsAddLogDropDownTypes = .logAttribute(logAttributeTypeId: logAttributeType.logAttributeTypeId)
             value.isUserInteractionEnabled = true
             value.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: identifier, delegate: self))
             dropDownManager.register(identifier: identifier, label: value, autoscroll: .always)
-            
+
             let row = HoundStackView()
             row.axis = .vertical
             row.spacing = Constant.Constraint.Spacing.contentTightIntraVert
             row.addArrangedSubview(header)
             row.addArrangedSubview(value)
-            
+
             logAttributesStack.addArrangedSubview(row)
             logAttributeUIByTypeId[logAttributeType.logAttributeTypeId] = LogAttributeUI(stack: row, label: value)
-            
+
             value.snp.makeConstraints { make in
                 make.height.equalTo(self.snp.width)
                     .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
@@ -1641,10 +1641,10 @@ final class LogsAddLogManagerView: HoundView,
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
             }
         }
-        
+
         logAttributesStack.isHidden = logAttributeUIByTypeId.isEmpty
     }
-    
+
     @discardableResult
     func maybeAutoOpenInitialDropdownIfNeeded() -> Bool {
         guard !didAutoOpenInitialDropdown else { return true }
@@ -1659,9 +1659,9 @@ final class LogsAddLogManagerView: HoundView,
         didAutoOpenInitialDropdown = true
         return true
     }
-    
+
     // MARK: - Drop Down Handling
-    
+
     @objc func didTapScreen(sender: UITapGestureRecognizer) {
         dropDownManager.hideDropDownIfNotTapped(sender: sender)
         if let senderView = sender.view {
@@ -1671,7 +1671,7 @@ final class LogsAddLogManagerView: HoundView,
             }
         }
     }
-    
+
     /// Determine and show the next required dropdown in the log creation flow
     func showNextRequiredDropDown(animated: Bool) {
         if selectedDogUUIDs.isEmpty {
@@ -1684,7 +1684,7 @@ final class LogsAddLogManagerView: HoundView,
             willShowDropDown(LogsAddLogDropDownTypes.logStartDate, animated: animated)
         }
     }
-    
+
     func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
         guard let type = identifier as? LogsAddLogDropDownTypes else { return }
         // If showing start date and only "custom" and "now" are valid, show picker
@@ -1697,7 +1697,7 @@ final class LogsAddLogManagerView: HoundView,
             isShowingLogEndDatePicker = true
             return
         }
-        
+
         let numberOfRows: CGFloat = {
             switch type {
             case .parentDog:
@@ -1716,22 +1716,22 @@ final class LogsAddLogManagerView: HoundView,
                 return CGFloat(logAttributeType.associatedOptions.count)
             }
         }()
-        
+
         dropDownManager.show(
             identifier: type,
             numberOfRowsToShow: min(6.5, numberOfRows),
             animated: animated
         )
     }
-    
+
     // MARK: - Drop Down Data Source
-    
+
     func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
         guard let identifier = identifier as? LogsAddLogDropDownTypes else {
             HoundLogger.UI.logs.error("LogsAddLogVC.setupCellForDropDown: Unable to identifier \(identifier.rawValue)")
             return
         }
-        
+
         switch identifier {
         case .parentDog:
             let dog = dogManager.dogs[indexPath.row]
@@ -1786,13 +1786,13 @@ final class LogsAddLogManagerView: HoundView,
             cell.setCustomSelected(option.logAttributeOptionTypeId == selectedId, animated: false)
         }
     }
-    
+
     func numberOfRows(section _: Int, identifier: any HoundDropDownType) -> Int {
         guard let identifier = identifier as? LogsAddLogDropDownTypes else {
             HoundLogger.UI.logs.error("LogsAddLogVC.numberOfRows: Unable to identifier \(identifier.rawValue)")
             return 0
         }
-        
+
         switch identifier {
         case .parentDog:
             return dogManager.dogs.count
@@ -1810,12 +1810,12 @@ final class LogsAddLogManagerView: HoundView,
             return logAttributeType.associatedOptions.count
         }
     }
-    
+
     func numberOfSections(identifier _: any HoundDropDownType) -> Int {
         // Each dropdown has a single section
         return 1
     }
-    
+
     func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType) {
         guard let identifier = identifier as? LogsAddLogDropDownTypes else {
             HoundLogger.UI.logs.error("LogsAddLogVC.selectItemInDropDown: Unable to identifier \(identifier.rawValue)")
@@ -1825,12 +1825,12 @@ final class LogsAddLogManagerView: HoundView,
             HoundLogger.UI.logs.error("LogsAddLogVC.selectItemInDropDown: Unable to find drop down or cell for identifier \(identifier.rawValue)")
             return
         }
-        
+
         switch identifier {
         case LogsAddLogDropDownTypes.parentDog:
             let dog = dogManager.dogs[indexPath.row]
             let beforeCount = selectedDogUUIDs.count
-            
+
             if cell.isCustomSelected {
                 // Unselect parent dog
                 selectedDogUUIDs.removeAll { $0 == dog.dogUUID }
@@ -1840,7 +1840,7 @@ final class LogsAddLogManagerView: HoundView,
                 selectedDogUUIDs.append(dog.dogUUID)
             }
             cell.setCustomSelected(!cell.isCustomSelected, animated: true)
-            
+
             if beforeCount == 0 {
                 // After first selection, hide parent dropdown and open log action dropdown
                 dropDown.hideDropDown(animated: true)
@@ -1852,7 +1852,7 @@ final class LogsAddLogManagerView: HoundView,
             }
         case .logActionType:
             let beforeSelection = selectedLogAction
-            
+
             if cell.isCustomSelected {
                 // Unselect current log action
                 cell.setCustomSelected(false, animated: true)
@@ -1860,9 +1860,9 @@ final class LogsAddLogManagerView: HoundView,
                 // Do not hide dropdown, need selection for valid log
                 return
             }
-            
+
             cell.setCustomSelected(true, animated: true)
-            
+
             let option = availableLogActions[indexPath.row]
             selectedLogAction = option.0
             if let custom = option.1 {
@@ -1883,7 +1883,7 @@ final class LogsAddLogManagerView: HoundView,
                 // First-time selection of log action, so open next dropdown
                 showNextRequiredDropDown(animated: true)
             }
-            
+
         case .logUnit:
             if cell.isCustomSelected {
                 cell.setCustomSelected(false, animated: true)
@@ -1893,14 +1893,14 @@ final class LogsAddLogManagerView: HoundView,
                 cell.setCustomSelected(true, animated: true)
                 selectedLogUnitType = selectedLogAction?.associatedLogUnitTypes[indexPath.row]
             }
-            
+
             dropDown.hideDropDown(animated: true)
-            
+
             updateDynamicUIElements()
         case .logStartDate:
             // Time quick select cells should never stay visually selected.
             cell.setCustomSelected(true, animated: true)
-            
+
             let timeIntervalSelected = availableLogStartDateOptions[indexPath.row].valueInSeconds()
             if let interval = timeIntervalSelected {
                 // Apply the quick select option
@@ -1909,11 +1909,11 @@ final class LogsAddLogManagerView: HoundView,
             else {
                 isShowingLogStartDatePicker = true
             }
-            
+
             dropDown.hideDropDown(animated: true)
         case .logEndDate:
             cell.setCustomSelected(true, animated: true)
-            
+
             let quickSelectOption = availableLogEndDateOptions[indexPath.row]
             if quickSelectOption == .custom {
                 isShowingLogEndDatePicker = true
@@ -1921,12 +1921,12 @@ final class LogsAddLogManagerView: HoundView,
             else {
                 selectedLogEndDate = quickSelectOption.time(startingPoint: selectedLogStartDate ?? Date())
             }
-            
+
             dropDown.hideDropDown(animated: true)
         case let .logAttribute(logAttributeTypeId):
             let options = LogAttributeType.find(logAttributeTypeId: logAttributeTypeId).associatedOptions
             guard let option = options[safe: indexPath.row] else { return }
-            
+
             if selectedOptionIdByAttributeTypeId[logAttributeTypeId] == option.logAttributeOptionTypeId {
                 // toggle off
                 selectedOptionIdByAttributeTypeId.removeValue(forKey: logAttributeTypeId)
@@ -1946,11 +1946,11 @@ final class LogsAddLogManagerView: HoundView,
                     ui.label.text = nil
                 }
             }
-            
+
             dropDown.hideDropDown(animated: true)
         }
     }
-    
+
     func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath? {
         guard let identifier = identifier as? LogsAddLogDropDownTypes else { return nil }
         switch identifier {
@@ -1980,21 +1980,21 @@ final class LogsAddLogManagerView: HoundView,
             }
             return nil
         }
-        
+
         return nil
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
         addSubview(stackView)
     }
-    
+
     private func remakeFamilyMemberConstraints() {
         familyMemberLabel.snp.remakeConstraints { make in
             if !familyMemberLabel.isHiddenInStackHierarchy() {
@@ -2003,7 +2003,7 @@ final class LogsAddLogManagerView: HoundView,
             }
         }
     }
-    
+
     private func remakeCustomActionNameConstraints() {
         logCustomActionNameTextField.snp.remakeConstraints { make in
             if !logCustomActionNameTextField.isHiddenInStackHierarchy() {
@@ -2012,7 +2012,7 @@ final class LogsAddLogManagerView: HoundView,
             }
         }
     }
-    
+
     private func remakeStartDateConstraints() {
         logStartDateLabel.snp.remakeConstraints { make in
             if !logStartDateLabel.isHiddenInStackHierarchy() {
@@ -2036,7 +2036,7 @@ final class LogsAddLogManagerView: HoundView,
             }
         }
     }
-    
+
     private func remakeEndDateConstraints() {
         logEndDateLabel.snp.remakeConstraints { make in
             if !logEndDateLabel.isHiddenInStackHierarchy() {
@@ -2044,7 +2044,7 @@ final class LogsAddLogManagerView: HoundView,
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
             }
         }
-        
+
         logEndDatePicker.snp.remakeConstraints { make in
             if !logEndDatePicker.isHiddenInStackHierarchy() {
                 make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.datePickerHeightMultiplier).priority(.high)
@@ -2052,7 +2052,7 @@ final class LogsAddLogManagerView: HoundView,
             }
         }
     }
-    
+
     private func remakeLogUnitConstraints() {
         logNumberOfLogUnitsTextField.snp.remakeConstraints { make in
             make.width.equalTo(logUnitLabel.snp.width).multipliedBy(1.0 / 3.0)
@@ -2083,7 +2083,7 @@ final class LogsAddLogManagerView: HoundView,
 
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         stackView.snp.makeConstraints { make in
             make.top.equalTo(self.snp.top).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             // extra space for dropdowns
@@ -2091,27 +2091,27 @@ final class LogsAddLogManagerView: HoundView,
             make.leading.equalTo(self.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(self.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-        
+
         remakeFamilyMemberConstraints()
-        
+
         parentDogLabel.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
-        
+
         logActionLabel.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
-        
+
         remakeCustomActionNameConstraints()
-        
+
         remakeStartDateConstraints()
-        
+
         remakeEndDateConstraints()
-        
+
         remakeLogUnitConstraints()
-        
+
         logNoteTextView.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)

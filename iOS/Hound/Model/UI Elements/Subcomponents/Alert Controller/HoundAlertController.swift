@@ -10,48 +10,48 @@ import SnapKit
 import UIKit
 
 class HoundAlertController: HoundViewController {
-    
+
     enum AlertActionStyle {
         case `default`
         case cancel
         case destructive
     }
-    
+
     final class Action {
         let title: String?
         let style: AlertActionStyle
         private let handler: ((Action) -> Void)?
-        
+
         fileprivate weak var button: HoundButton?
         var isEnabled: Bool = true {
             didSet {
                 button?.isEnabled = isEnabled
             }
         }
-        
+
         init(title: String?, style: AlertActionStyle, handler: ((Action) -> Void)? = nil) {
             self.title = title
             self.style = style
             self.handler = handler
         }
-        
+
         fileprivate func invoke() {
             handler?(self)
         }
     }
-    
+
     // MARK: - Elements
-    
+
     private lazy var dimmingView: HoundView = {
         let view = HoundView()
-        
+
         let tap = UITapGestureRecognizer(target: self, action: #selector(dismissFromBackground))
         view.addGestureRecognizer(tap)
-        
+
         view.backgroundColor = UIColor.black.withAlphaComponent(0.4)
         return view
     }()
-    
+
     private let alertView: HoundView = {
         let view = HoundView()
         view.roundedCorners = .all
@@ -59,13 +59,13 @@ class HoundAlertController: HoundViewController {
         view.applyStyle(.borderLabel)
         return view
     }()
-    
+
     private let scrollView: HoundScrollView = {
         let scrollView = HoundScrollView()
         scrollView.onlyScrollIfBigger()
         return scrollView
     }()
-    
+
     private let contentStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
@@ -73,7 +73,7 @@ class HoundAlertController: HoundViewController {
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
     }()
-    
+
     private let actionsStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
@@ -81,9 +81,9 @@ class HoundAlertController: HoundViewController {
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
     }()
-    
+
     // MARK: - Properties
-    
+
     let alertTitle: String?
     let message: String?
     /// Actions that are not `.cancel`.
@@ -94,9 +94,9 @@ class HoundAlertController: HoundViewController {
     var allowDismissOnBackgroundTapWithoutCancelAction: Bool = false
     private var textFields: [HoundTextField] = []
     private var views: [UIView] = []
-    
+
     // MARK: - Main
-    
+
     init(title: String?, message: String?) {
         self.alertTitle = title
         self.message = message
@@ -104,14 +104,14 @@ class HoundAlertController: HoundViewController {
         modalPresentationStyle = .overFullScreen
         transitioningDelegate = self
     }
-    
+
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
-    
+
     // MARK: - Public API
-    
+
     func addAction(_ action: Action) {
         switch action.style {
         case .cancel:
@@ -123,7 +123,7 @@ class HoundAlertController: HoundViewController {
             actions.append(action)
         }
     }
-    
+
     func addTextField(configurationHandler: ((HoundTextField) -> Void)? = nil) {
         let textField = HoundTextField()
         textField.shouldInsetText = true
@@ -134,18 +134,18 @@ class HoundAlertController: HoundViewController {
         configurationHandler?(textField)
         textFields.append(textField)
     }
-    
+
     func addView(_ view: UIView) {
         views.append(view)
     }
-    
+
     // MARK: - Main
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         setupContent()
     }
-    
+
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         // Inform the presentation manager when the alert is fully dismissed.
@@ -153,16 +153,16 @@ class HoundAlertController: HoundViewController {
             PresentationManager.notifyDismissal(of: self)
         }
     }
-    
+
     // MARK: - Setup
-    
+
     override func setupGeneratedViews() {
         // Allow the presenting view to remain visible through our dimming view.
         view.backgroundColor = .clear
-        
+
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
         view.addSubview(dimmingView)
@@ -170,15 +170,15 @@ class HoundAlertController: HoundViewController {
         alertView.addSubview(scrollView)
         scrollView.addSubview(contentStack)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         dimmingView.snp.makeConstraints { make in
             // we make the dimming view larger than the superview so that when everything is shrunk during the dismissal animation, there is no gap
             make.edges.equalTo(view).inset(-100)
         }
-    
+
         alertView.snp.makeConstraints { make in
             make.centerY.equalTo(view.snp.centerY)
             make.centerX.equalTo(view.snp.centerX)
@@ -186,12 +186,12 @@ class HoundAlertController: HoundViewController {
             make.width.greaterThanOrEqualTo(view.snp.width).multipliedBy(Constant.Constraint.Alert.minWidthMultiplier)
             make.width.lessThanOrEqualTo(view.snp.width).multipliedBy(Constant.Constraint.Alert.maxWidthMultiplier)
         }
-        
+
         scrollView.snp.makeConstraints { make in
             make.verticalEdges.equalTo(alertView.snp.verticalEdges).inset(Constant.Constraint.Spacing.absoluteVertInset * 2.0)
             make.horizontalEdges.equalTo(alertView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-        
+
         contentStack.snp.makeConstraints { make in
             make.edges.equalTo(scrollView.contentLayoutGuide)
             make.width.equalTo(scrollView.frameLayoutGuide)
@@ -202,7 +202,7 @@ class HoundAlertController: HoundViewController {
             make.height.equalTo(scrollView.frameLayoutGuide).priority(.high)
         }
     }
-    
+
     private func setupContent() {
         if let alertTitle {
             let titleLabel = HoundLabel()
@@ -212,7 +212,7 @@ class HoundAlertController: HoundViewController {
             titleLabel.numberOfLines = 0
             contentStack.addArrangedSubview(titleLabel)
         }
-        
+
         if let message, !message.isEmpty {
             let messageLabel = HoundLabel()
             messageLabel.text = message
@@ -221,26 +221,26 @@ class HoundAlertController: HoundViewController {
             messageLabel.numberOfLines = 0
             contentStack.addArrangedSubview(messageLabel)
         }
-        
+
         var lastContentView: UIView?
-        
+
         lastContentView = contentStack.arrangedSubviews.last
         if !views.isEmpty {
             if let lastContentView {
                 contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: lastContentView)
             }
-            
+
             for view in views {
                 contentStack.addArrangedSubview(view)
             }
         }
-        
+
         lastContentView = contentStack.arrangedSubviews.last
         if !textFields.isEmpty {
             if let lastContentView {
                 contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: lastContentView)
             }
-            
+
             for textField in textFields {
                 contentStack.addArrangedSubview(textField)
                 textField.snp.makeConstraints { make in
@@ -249,7 +249,7 @@ class HoundAlertController: HoundViewController {
                 }
             }
         }
-        
+
         lastContentView = contentStack.arrangedSubviews.last
         if !actions.isEmpty {
             if let lastContentView {
@@ -262,36 +262,36 @@ class HoundAlertController: HoundViewController {
                 contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: lastContentView)
             }
         }
-        
+
         for action in actions {
             let button = makeButton(for: action)
             actionsStack.addArrangedSubview(button)
             applyWideButtonConstraints(button)
         }
-        
+
         if let cancelAction {
             let cancelButton = makeButton(for: cancelAction)
             actionsStack.addArrangedSubview(cancelButton)
             applyWideButtonConstraints(cancelButton)
         }
     }
-    
+
     private func makeButton(for action: Action) -> HoundButton {
         let button = HoundButton()
         button.setTitle(action.title, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.titleLabel?.adjustsFontSizeToFitWidth = true
-        
+
         let uiAction = UIAction { [weak self] _ in
             self?.dismiss(animated: true) {
                 action.invoke()
             }
         }
         button.addAction(uiAction, for: .touchUpInside)
-        
+
         action.button = button
         button.isEnabled = action.isEnabled
-        
+
         switch action.style {
         case .default:
             button.applyStyle(.buttonDefault)
@@ -300,10 +300,10 @@ class HoundAlertController: HoundViewController {
         case .destructive:
             button.applyStyle(.buttonDestructive)
         }
-        
+
         return button
     }
-    
+
     private func applyWideButtonConstraints(_ button: UIView) {
         button.snp.makeConstraints { make in
             make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)

@@ -37,7 +37,7 @@ final class HoundInfoBubbleCVC: UICollectionViewCell {
     static let reuseIdentifier = "HoundInfoBubbleCVC"
 
     // MARK: - Main
-    
+
     override func prepareForReuse() {
         super.prepareForReuse()
         setMaxWidth(CGFloat.greatestFiniteMagnitude)

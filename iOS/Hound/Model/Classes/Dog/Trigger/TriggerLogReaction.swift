@@ -35,7 +35,7 @@ final class TriggerLogReaction: NSObject, NSCoding, NSCopying, Comparable {
         aCoder.encodeRigid(logActionTypeId, forKey: Constant.Key.logActionTypeId.rawValue)
         aCoder.encodeRigid(logCustomActionName, forKey: Constant.Key.logCustomActionName.rawValue)
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? TriggerLogReaction else {
             return false
@@ -44,9 +44,9 @@ final class TriggerLogReaction: NSObject, NSCoding, NSCopying, Comparable {
         if logCustomActionName != other.logCustomActionName { return false }
         return true
     }
-    
+
     // MARK: - Comparable
-    
+
     static func < (lhs: TriggerLogReaction, rhs: TriggerLogReaction) -> Bool {
         let lhsType = LogActionType.find(logActionTypeId: lhs.logActionTypeId)
         let rhsType = LogActionType.find(logActionTypeId: rhs.logActionTypeId)
@@ -58,7 +58,7 @@ final class TriggerLogReaction: NSObject, NSCoding, NSCopying, Comparable {
 
         return lhs.logCustomActionName.localizedCaseInsensitiveCompare(rhs.logCustomActionName) == .orderedAscending
     }
-    
+
     // MARK: - Properties
 
     private(set) var logActionTypeId: Int = Log.Default.logActionTypeId

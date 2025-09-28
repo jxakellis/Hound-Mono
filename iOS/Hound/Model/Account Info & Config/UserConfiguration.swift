@@ -111,7 +111,7 @@ final class UserConfiguration: UserDefaultPersistable {
         else {
             HoundLogger.Storage.Configuration.user.error("UserConfiguration.retrieve: No data found for is24HourTime in UserDefaults")
         }
-        
+
         if let tokenAny = UserDefaults.standard.object(forKey: Constant.Key.userNotificationToken.rawValue) {
             if let token = tokenAny as? String {
                 UserConfiguration.userNotificationToken = token
@@ -373,7 +373,7 @@ final class UserConfiguration: UserDefaultPersistable {
     }()
 
     static var measurementSystem: MeasurementSystem = defaultMeasurementSystem
-    
+
     private static var defaultIs24HourTime: Bool = false
     static var is24HourTime: Bool = defaultIs24HourTime
 

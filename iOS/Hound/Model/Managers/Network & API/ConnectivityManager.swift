@@ -54,15 +54,15 @@ protocol ConnectivityPathMonitoring: AnyObject {
 
 final class ConnectivityPathMonitor: ConnectivityPathMonitoring {
     private let monitor: NWPathMonitor
-    
+
     init(monitor: NWPathMonitor = NWPathMonitor()) {
         self.monitor = monitor
     }
-    
+
     func setPathUpdateHandler(_ handler: @escaping @Sendable (ConnectivityPathStatus) -> Void) {
         monitor.pathUpdateHandler = { handler(ConnectivityPathStatus(status: $0.status)) }
     }
-    
+
     func start(queue: DispatchQueue) {
         monitor.start(queue: queue)
     }
@@ -74,11 +74,11 @@ protocol ConnectivityStatusObservation: AnyObject {
 
 final class ConnectivityStatusObservationWrapper: ConnectivityStatusObservation {
     private var observation: NSKeyValueObservation?
-    
+
     init(observation: NSKeyValueObservation) {
         self.observation = observation
     }
-    
+
     func invalidate() {
         observation?.invalidate()
         observation = nil
@@ -103,14 +103,14 @@ extension ConnectivityManagerDependencies {
 }
 
 final class ConnectivityManager: NSObject, HoundManagerProtocol {
-    
+
     enum LocalConstant {
         static let monitorQueueLabel = "com.hound.network-manager.monitor"
         static let statusQueueLabel = "com.hound.network-manager.status"
     }
-    
+
     // MARK: - HoundManagerProtocol
-    
+
     func initialize() {
         guard didInitialize == false else {
             HoundLogger.Network.connectivity.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
@@ -119,9 +119,9 @@ final class ConnectivityManager: NSObject, HoundManagerProtocol {
 
         didInitialize = true
     }
-    
+
     @objc static let shared = ConnectivityManager()
-    
+
     private let pathMonitor: ConnectivityPathMonitoring
     private let monitorQueue: DispatchQueue
     private let connectivityStatusQueue: DispatchQueue
@@ -156,7 +156,7 @@ final class ConnectivityManager: NSObject, HoundManagerProtocol {
         super.init()
         setUpMonitor()
     }
-    
+
     private func setUpMonitor() {
         pathMonitor.setPathUpdateHandler { [weak self] status in
             self?.handlePathStatus(status)

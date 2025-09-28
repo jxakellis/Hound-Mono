@@ -188,7 +188,7 @@ public enum ErrorConstant {
             case postFailureResponse = "ER_GENERAL_RESPONSE_POST_FAILURE"
             case putFailureResponse = "ER_GENERAL_RESPONSE_PUT_FAILURE"
             case deleteFailureResponse = "ER_GENERAL_RESPONSE_DELETE_FAILURE"
-            
+
             func error(requestId: Int) -> HoundServerError {
                 switch self {
                 case .getFailureResponse:
@@ -224,7 +224,7 @@ public enum ErrorConstant {
             case postNoResponse = "ER_GENERAL_RESPONSE_POST_NO_RESPONSE"
             case putNoResponse = "ER_GENERAL_RESPONSE_PUT_NO_RESPONSE"
             case deleteNoResponse = "ER_GENERAL_RESPONSE_DELETE_NO_RESPONSE"
-            
+
             func error() -> HoundError {
                 switch self {
                 case .getNoResponse:

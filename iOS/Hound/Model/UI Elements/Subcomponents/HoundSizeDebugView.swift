@@ -138,7 +138,7 @@ final class HoundSizeDebugView: UIView {
     }
 
     // MARK: - Cleanup loop
-    
+
     /// Finds the currently visible (topmost) view controller.
     private func topMostViewController() -> UIViewController? {
         guard var top = UIApplication.keyWindow?.rootViewController else { return nil }

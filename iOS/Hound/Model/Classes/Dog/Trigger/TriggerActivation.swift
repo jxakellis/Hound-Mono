@@ -37,9 +37,9 @@ final class TriggerActivation: NSObject, NSCoding, NSCopying, Comparable {
         }
         return Date.areTolerantlyEqual(other.activationDate, activationDate)
     }
-    
+
     // MARK: - Comparable
-    
+
     static func < (lhs: TriggerActivation, rhs: TriggerActivation) -> Bool {
         return lhs.activationDate < rhs.activationDate
     }

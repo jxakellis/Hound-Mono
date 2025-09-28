@@ -18,9 +18,9 @@ enum AppVersion: Comparable {
     case v4_4_0
     case v4_4_1
     case other(String)
-    
+
     // MARK: - Init
-    
+
     /// Creates an AppVersion from a raw value. Unknown values are stored in the `.other` case.
     init(from string: String) {
         let normalized = string.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -36,9 +36,9 @@ enum AppVersion: Comparable {
         default: self = .other(normalized)
         }
     }
-    
+
     // MARK: - Raw Value
-    
+
     var rawValue: String {
         switch self {
         case .v4_0_0: return "4.0.0"
@@ -52,13 +52,13 @@ enum AppVersion: Comparable {
         case let .other(value): return value
         }
     }
-    
+
     // MARK: - CaseIterable replacement
-    
+
     static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0, .v4_2_0, .v4_2_1, .v4_3_0, .v4_4_0, .v4_4_1] }
-    
+
     // MARK: - Comparable
-    
+
     static func < (lhs: AppVersion, rhs: AppVersion) -> Bool {
         let lhsComponents = lhs.semanticVersionComponents
         let rhsComponents = rhs.semanticVersionComponents
@@ -75,9 +75,9 @@ enum AppVersion: Comparable {
 
         return false
     }
-    
+
     // MARK: - Compatibility
-    
+
     private static let bundledOldestCompatibleAppVersionWithAPI: AppVersion = .v4_4_1
 
     /// Oldest version of the app that still works with the Hound api. Any version older than this should
@@ -89,11 +89,11 @@ enum AppVersion: Comparable {
         }
         return bundledOldestCompatibleAppVersionWithAPI
     }
-    
+
     /// Oldest version of the app that still works with local data storage. Any version older than this should
     /// have its considered incompatible and we must refresh from the server
     static let oldestCompatibleDataVersion: AppVersion = .v4_4_1
-    
+
     enum CompatibilityType {
         case api
         case data
@@ -110,9 +110,9 @@ enum AppVersion: Comparable {
             return with >= oldestCompatibleDataVersion
         }
     }
-    
+
     // MARK: - Release Notes
-    
+
     var releaseNotes: NSAttributedString {
         switch self {
         case .v4_0_0, .v4_0_1:
@@ -250,9 +250,9 @@ enum AppVersion: Comparable {
             return NSAttributedString(string: "")
         }
     }
-    
+
     // MARK: - Helpers
-    
+
     static var current: AppVersion {
         guard let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString").decodeAsString() else {
             return AppVersion.allCases.max() ?? AppVersion.oldestCompatibleDataVersion

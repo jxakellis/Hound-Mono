@@ -19,10 +19,10 @@ import Foundation
 private func decodeBool(_ any: Any?, allowNonZeroAsTrue: Bool = false) -> Bool? {
     // nil / NSNull
     guard let any, !(any is NSNull) else { return nil }
-    
+
     // Already Bool
     if let b = any as? Bool { return b }
-    
+
     // NSNumber (covers JSONSerialization and many bridges). Distinguish CFBoolean.
     if let num = any as? NSNumber {
         // If it's actually a CFBoolean (true/false), use it directly.
@@ -38,7 +38,7 @@ private func decodeBool(_ any: Any?, allowNonZeroAsTrue: Bool = false) -> Bool? 
         default: return nil
         }
     }
-    
+
     // Swift numeric types (rare if coming through Foundation, but cheap to support)
     if let i = any as? Int {
         if allowNonZeroAsTrue { return i != 0 }
@@ -56,7 +56,7 @@ private func decodeBool(_ any: Any?, allowNonZeroAsTrue: Bool = false) -> Bool? 
         default: return nil
         }
     }
-    
+
     // String forms
     if let s = any as? String {
         let v = s.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -87,7 +87,7 @@ private func decodeBool(_ any: Any?, allowNonZeroAsTrue: Bool = false) -> Bool? 
             return nil
         }
     }
-    
+
     // Anything else (arrays, dicts, etc.) → not decodable as Bool
     return nil
 }
@@ -105,16 +105,16 @@ private func decodeBool(_ any: Any??, allowNonZeroAsTrue: Bool = false) -> Bool?
 private func decodeDouble(_ any: Any?) -> Double? {
     // nil / NSNull
     guard let any, !(any is NSNull) else { return nil }
-    
+
     // Already Double
     if let d = any as? Double { return d }
     if let f = any as? Float { return Double(f) }
-    
+
     // Int → Double
     if let i = any as? Int { return Double(i) }
     if let i64 = any as? Int64 { return Double(i64) }
     if let i32 = any as? Int32 { return Double(i32) }
-    
+
     // NSNumber (covers JSONSerialization and many bridges).
     if let num = any as? NSNumber {
         // If it's actually a CFBoolean, skip (Bool shouldn't decode as Double).
@@ -123,19 +123,19 @@ private func decodeDouble(_ any: Any?) -> Double? {
         }
         return num.doubleValue
     }
-    
+
     // String → Double
     if let s = any as? String {
         let v = s.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if v.isEmpty { return nil }
         if v == "null" || v == "nil" { return nil }
-        
+
         // Try parsing as Double
         if let d = Double(v) { return d }
         // Fallback: try Int parsing and cast
         if let i = Int(v) { return Double(i) }
     }
-    
+
     // Anything else (arrays, dicts, etc.) → not decodable as Double
     return nil
 }
@@ -150,12 +150,12 @@ private func decodeDouble(_ any: Any??) -> Double? {
 private func decodeInt(_ any: Any?) -> Int? {
     // nil / NSNull
     guard let any, !(any is NSNull) else { return nil }
-    
+
     // Already Int
     if let i = any as? Int { return i }
     if let i32 = any as? Int32 { return Int(i32) }
     if let i64 = any as? Int64 { return Int(i64) }
-    
+
     // Double → Int (only if whole number)
     if let d = any as? Double {
         if d.isFinite, floor(d) == d {
@@ -169,7 +169,7 @@ private func decodeInt(_ any: Any?) -> Int? {
         }
         return nil
     }
-    
+
     // NSNumber (covers JSONSerialization and many bridges).
     if let num = any as? NSNumber {
         // If it's actually a CFBoolean, skip (Bool shouldn't decode as Int).
@@ -178,19 +178,19 @@ private func decodeInt(_ any: Any?) -> Int? {
         }
         return num.intValue
     }
-    
+
     // String → Int
     if let s = any as? String {
         let v = s.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if v.isEmpty { return nil }
         if v == "null" || v == "nil" { return nil }
-        
+
         if let i = Int(v) { return i }
         if let d = Double(v), floor(d) == d {
             return Int(d)
         }
     }
-    
+
     // Anything else (arrays, dicts, etc.) → not decodable as Int
     return nil
 }
@@ -206,7 +206,7 @@ private func decodeInt(_ any: Any??) -> Int? {
 private func decodeString(_ any: Any?) -> String? {
     // nil / NSNull
     guard let any, !(any is NSNull) else { return nil }
-    
+
     // Already String
     if let s = any as? String {
         let trimmed = s.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -214,7 +214,7 @@ private func decodeString(_ any: Any?) -> String? {
         if lower == "null" || lower == "nil" { return nil }
         return trimmed
     }
-    
+
     // NSNumber (covers JSONSerialization and many bridges).
     if let num = any as? NSNumber {
         // If it's actually a CFBoolean, convert to "true"/"false"
@@ -223,15 +223,15 @@ private func decodeString(_ any: Any?) -> String? {
         }
         return num.stringValue
     }
-    
+
     // Swift numeric types
     if let i = any as? Int { return String(i) }
     if let d = any as? Double { return String(d) }
     if let f = any as? Float { return String(f) }
-    
+
     // Bool
     if let b = any as? Bool { return b ? "true" : "false" }
-    
+
     // Anything else (arrays, dicts, etc.) → not decodable as String
     return nil
 }

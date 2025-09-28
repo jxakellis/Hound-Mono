@@ -72,7 +72,7 @@ class HoundScrollViewController: HoundViewController {
         // This avoids the scroll view appearing already scrolled down due to system adjustments when the inset is changed.
         scrollView.contentOffset.y = -view.safeAreaInsets.top
     }
-    
+
     deinit {
         NotificationCenter.default.removeObserver(self)
     }

@@ -16,21 +16,21 @@ protocol DogsAddContactVCDelegate: AnyObject {
 }
 
 final class DogsAddContactVC: HoundScrollViewController {
-   
+
     // MARK: - Elements
-    
+
     private lazy var editPageHeaderView: HoundEditPageHeaderView = {
         let view = HoundEditPageHeaderView(huggingPriority: 330, compressionResistancePriority: 330)
         view.trailingButton.setImage(UIImage(systemName: "trash.circle"), for: .normal)
         view.trailingButton.addTarget(self, action: #selector(didTouchUpInsideRemoveContact), for: .touchUpInside)
         return view
     }()
-    
+
     private let managerView: DogsAddContactManagerView = {
         let view = DogsAddContactManagerView(huggingPriority: 320, compressionResistancePriority: 320)
         return view
     }()
-    
+
     private lazy var saveButton: HoundButton = {
         let button = HoundButton(huggingPriority: 350, compressionResistancePriority: 350)
         button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .normal)
@@ -39,7 +39,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         button.addTarget(self, action: #selector(didTouchUpInsideSaveContact), for: .touchUpInside)
         return button
     }()
-    
+
     private lazy var backButton: HoundButton = {
         let button = HoundButton(huggingPriority: 340, compressionResistancePriority: 340)
         button.setImage(UIImage(systemName: "arrow.backward.circle.fill"), for: .normal)
@@ -47,16 +47,16 @@ final class DogsAddContactVC: HoundScrollViewController {
         button.addTarget(self, action: #selector(didTouchUpInsideBack), for: .touchUpInside)
         return button
     }()
-    
+
     // MARK: - Properties
-    
+
     private weak var delegate: DogsAddContactVCDelegate?
     private var dogUUID: UUID?
     private var contactType: DogContactType?
     private var contactToUpdate: DogContact?
     /// This variable is not solely based upon the existence of `dogUUID`. If it is true, then `dogUUID` MUST be provided. However, `dogUUID` can be provided and this can be false (e.g. `DogsAddDogVC` is editing a dog and opens this menu to add/edit a contact. It doesn't want server persistence, but it does have a `dogUUID` set).
     private var shouldPersistChangesToServer: Bool = false
-    
+
     // MARK: - Main
 
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
@@ -82,9 +82,9 @@ final class DogsAddContactVC: HoundScrollViewController {
         let distanceFromBottom = view.bounds.height - buttonTop
         return distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
     }
-    
+
     // MARK: - Setup
-    
+
     /// Changes made by this view controller will not be persisted to the server, and will only be used locally. `dogUUID` is optional.
     func setupWithoutServerPersistence(delegate: DogsAddContactVCDelegate, dogUUID: UUID?, contactType: DogContactType, contactToUpdate: DogContact?) {
         shouldPersistChangesToServer = false
@@ -108,9 +108,9 @@ final class DogsAddContactVC: HoundScrollViewController {
         editPageHeaderView.isTrailingButtonEnabled = contactToUpdate != nil
         managerView.setup(contactType: contactType, contactToUpdate: contactToUpdate)
     }
-    
+
     // MARK: - Functions
-    
+
     @objc private func didTouchUpInsideSaveContact(_: Any) {
         guard let contact = managerView.constructContact() else { return }
 
@@ -165,10 +165,10 @@ final class DogsAddContactVC: HoundScrollViewController {
             )
         }
     }
-    
+
     @objc private func didTouchUpInsideRemoveContact(_: Any) {
         guard let contactToUpdate else { return }
-        
+
         if shouldPersistChangesToServer, dogUUID == nil {
             HoundLogger.UI.controllers.error("DogsAddContactVC.didTouchUpInsideRemoveContact: dogUUID must be set when persisting changes to server")
         }
@@ -193,13 +193,13 @@ final class DogsAddContactVC: HoundScrollViewController {
             self.dismiss(animated: true)
         }
     }
-    
+
     @objc private func didTouchUpInsideBack(_: Any) {
         dismiss(animated: true)
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func addSubViews() {
         super.addSubViews()
         view.addSubview(saveButton)
@@ -207,7 +207,7 @@ final class DogsAddContactVC: HoundScrollViewController {
         containerView.addSubview(editPageHeaderView)
         containerView.addSubview(managerView)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
 
@@ -223,7 +223,7 @@ final class DogsAddContactVC: HoundScrollViewController {
             make.trailing.equalTo(containerView.snp.trailing)
             make.bottom.equalTo(containerView.snp.bottom)
         }
-        
+
         saveButton.snp.makeConstraints { make in
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)

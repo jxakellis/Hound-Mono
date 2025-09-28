@@ -13,7 +13,7 @@ import Security
 /// Information specific to the user.
 final class UserInformation: UserDefaultPersistable {
     // MARK: - UserDefaultPersistable
-    
+
     static func persist() {
         let keychain = KeychainSwift()
 
@@ -88,7 +88,7 @@ final class UserInformation: UserDefaultPersistable {
             }
         }
     }
-    
+
     static func retrieve() {
         let keychain = KeychainSwift()
 
@@ -144,23 +144,23 @@ final class UserInformation: UserDefaultPersistable {
             HoundLogger.Storage.Account.user.error("UserInformation.retrieve: Failed to get userLastName from keychain: \(keychain.lastResultCode)")
         }
     }
-    
+
     static func reset() {
         HoundLogger.Storage.Account.user.debug("UserInformation.reset: Resetting")
         UserInformation.userId = nil
         UserInformation.userAppAccountToken = nil
-        
+
         // Don't remove name/email. this is important as sign in with apple only provides this once.
         //        UserInformation.userEmail
         //        UserInformation.userFirstName
         //        UserInformation.userLastName
-        
+
         UserDefaults.standard.removeObject(forKey: Constant.Key.userId.rawValue)
         UserDefaults.standard.removeObject(forKey: Constant.Key.userAppAccountToken.rawValue)
     }
-    
+
     // MARK: - Properties
-    
+
     static var userId: String?
     static var userAppAccountToken: String?
     static var userEmail: String?
@@ -180,7 +180,7 @@ final class UserInformation: UserDefaultPersistable {
             self.userLastName = clampedLastName
         }
     }
-    
+
     static var hasRequiredInformation: Bool {
         guard let id = userId?.trimmingCharacters(in: .whitespacesAndNewlines),
               let token = userAppAccountToken?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -197,9 +197,9 @@ final class UserInformation: UserDefaultPersistable {
         let trimmedLastName = userLastName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return trimmedFirstName.isEmpty && trimmedLastName.isEmpty
     }
-    
+
     // MARK: - Main
-    
+
     /// Sets the UserInformation values equal to all the values found in the body. The key for the each body value must match the name of the UserConfiguration property exactly in order to be used. The value must also be able to be converted into the proper data type.
     static func setup(fromBody body: JSONResponseBody) {
         if let userId = body[Constant.Key.userId.rawValue].decodeAsString() {
@@ -218,14 +218,14 @@ final class UserInformation: UserDefaultPersistable {
             self.userLastName = userLastName.clamped(toLength: Constant.Length.User.lastName)
         }
     }
-    
+
     // MARK: - Computed Properties
-    
+
     /// The users member's full name. Handles cases where the first name and/or last name may be ""
     static var displayFullName: String {
         let trimmedFirstName = userFirstName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let trimmedLastName = userLastName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        
+
         // check to see if anything is blank
         if trimmedFirstName.isEmpty && trimmedLastName.isEmpty {
             return Constant.Visual.Text.unknownName
@@ -243,13 +243,13 @@ final class UserInformation: UserDefaultPersistable {
             return "\(trimmedFirstName) \(trimmedLastName)"
         }
     }
-    
+
     static var isUserFamilyHead: Bool {
         return FamilyInformation.findFamilyMember(userId: UserInformation.userId)?.isUserFamilyHead ?? false
     }
-    
+
     // MARK: - Function
-    
+
     /// Returns an array literal of the user information's properties. This is suitable to be used as the JSON body for a HTTP request
     static func createBody(addingOntoBody: JSONRequestBody?) -> JSONRequestBody {
         var body: JSONRequestBody = addingOntoBody ?? [:]

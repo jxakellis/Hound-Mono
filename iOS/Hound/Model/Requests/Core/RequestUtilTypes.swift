@@ -75,19 +75,19 @@ extension RequestUtils {
     enum ResponseBodyEnvelope<T: Decodable>: Decodable {
         case success(requestId: Int?, data: T)
         case failure(requestId: Int?, error: ResponseError)
-        
+
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: DynamicKey.self)
-            
+
             let requestId = try c.decodeIfPresent(Int.self, forKey: DynamicKey(Constant.Key.requestId.rawValue))
-            
+
             // Prefer the error branch if present
             if c.contains(DynamicKey(Constant.Key.error.rawValue)) {
                 let err = try c.decode(ResponseError.self, forKey: DynamicKey(Constant.Key.error.rawValue))
                 self = .failure(requestId: requestId, error: err)
                 return
             }
-            
+
             let data = try c.decode(T.self, forKey: DynamicKey(Constant.Key.data.rawValue))
             self = .success(requestId: requestId, data: data)
         }
@@ -97,13 +97,13 @@ extension RequestUtils {
         let status: RequestUtils.ResponseStatusType
         let envelope: ResponseBodyEnvelope<T>?
         let houndError: HoundError?
-        
+
         init(status: RequestUtils.ResponseStatusType, envelope: ResponseBodyEnvelope<T>?, houndError: HoundError?) {
             self.status = status
-            
+
             var adjustedEnvelope = envelope
             var adjustedHoundError = houndError
-            
+
             switch status {
             case .successResponse:
                 if adjustedEnvelope == nil {
@@ -134,7 +134,7 @@ extension RequestUtils {
                     adjustedEnvelope = nil
                 }
             }
-            
+
             self.envelope = adjustedEnvelope
             self.houndError = adjustedHoundError
         }

@@ -183,7 +183,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
 
         let completion: ([Trigger], RequestUtils.ResponseStatusType, HoundError?) -> Void = { [weak self] createdOrUpdatedTriggers, status, _ in
             guard let self, let createdOrUpdatedTrigger = createdOrUpdatedTriggers.first else { return }
-            
+
             self.view.isUserInteractionEnabled = true
             self.saveButton.isLoading = false
 
@@ -245,7 +245,7 @@ final class DogsAddTriggerVC: HoundScrollViewController {
             self.saveButton.isLoading = false
 
             guard status != .failureResponse, let createdTrigger = createdTriggers.first else { return }
-           
+
             self.delegate?.didAddTrigger(sender: Sender(source: self, lastLocation: self), dogUUID: dog.dogUUID, trigger: createdTrigger)
             HapticsManager.notification(.success)
             self.dismiss(animated: true)

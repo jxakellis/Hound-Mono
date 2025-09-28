@@ -95,38 +95,38 @@ final class ServerLoginIntroductionVC: HoundViewController,
 //        guard nsError.domain == NSURLErrorDomain else { return false }
 //        return nsError.code == NSURLErrorNotConnectedToInternet || nsError.code == NSURLErrorNetworkConnectionLost
 //    }
-    
+
     // MARK: - ASAuthorizationControllerPresentationContextProviding
 
     func presentationAnchor(for _: ASAuthorizationController) -> ASPresentationAnchor {
         // Return the window into which the authorization controller should present
         return view.window ?? ASPresentationAnchor()
     }
-    
+
     // MARK: - ASAuthorizationControllerDelegate
-    
+
     func authorizationController(controller _: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
         guard let appleIDCredential = authorization.credential as? ASAuthorizationAppleIDCredential else {
             Constant.Error.SignInWithAppleError.other.error().alert()
             return
         }
-        
+
         // Persist Apple ID info (only available on first sign–in) into UserInformation & UserDefaults
         UserInformation.userEmail = appleIDCredential.email ?? UserInformation.userEmail
         UserInformation.userFirstName = appleIDCredential.fullName?.givenName ?? UserInformation.userFirstName
         UserInformation.userLastName = appleIDCredential.fullName?.familyName ?? UserInformation.userLastName
         UserInformation.persist()
-        
+
         guard let tokenData = appleIDCredential.identityToken,
               let idToken = String(data: tokenData, encoding: .utf8)
         else {
             Constant.Error.SignInWithAppleError.notSignedIn.error().alert()
             return
         }
-        
+
         signIn(method: .apple, idToken: idToken)
     }
-    
+
     func authorizationController(controller _: ASAuthorizationController, didCompleteWithError error: Error) {
         // Handle errors from Sign In with Apple
         guard let authError = error as? ASAuthorizationError else { return }
@@ -140,9 +140,9 @@ final class ServerLoginIntroductionVC: HoundViewController,
             Constant.Error.SignInWithAppleError.other.error().alert()
         }
     }
-    
+
     // MARK: - Elements
-    
+
     private let introductionView = HoundIntroductionView()
 
 //    private let facebookLoginManager = LoginManager()
@@ -161,7 +161,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
 //        title: LocalConstant.facebookButtonTitle,
 //        action: #selector(didTouchUpInsideSignInWithFacebook)
 //    )
-    
+
     @objc private func didTouchUpInsideSignInWithGoogle() {
         GIDSignIn.sharedInstance.configuration = GIDConfiguration(
             clientID: Constant.Development.googleClientID,
@@ -172,16 +172,16 @@ final class ServerLoginIntroductionVC: HoundViewController,
                 Constant.Error.APIGeneralResponse.Failure.getFailureResponse.error(requestId: -1).alert()
                 return
             }
-            
+
             UserInformation.userEmail = user.profile?.email
             UserInformation.userFirstName = user.profile?.givenName
             UserInformation.userLastName = user.profile?.familyName
             UserInformation.persist()
-            
+
             self.signIn(method: .google, idToken: idToken)
         }
     }
-    
+
     /// Stack view containing sign-in button and description
     private lazy var signInStack: HoundStackView = {
         let stack = HoundStackView()
@@ -194,23 +194,23 @@ final class ServerLoginIntroductionVC: HoundViewController,
         stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
         return stack
     }()
-    
+
     // MARK: - Main
-    
+
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
         modalPresentationStyle = .fullScreen
     }
-    
+
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
-        
+
         introductionView.backgroundImageView.image = UIImage(named: "darkTealMeadowsMenWalkingDogs")
 
         introductionView.pageHeaderLabel.text = "Welcome to Hound"
@@ -267,13 +267,13 @@ final class ServerLoginIntroductionVC: HoundViewController,
         let appleIDProvider = ASAuthorizationAppleIDProvider()
         let request = appleIDProvider.createRequest()
         request.requestedScopes = [.fullName, .email]
-        
+
         let authorizationController = ASAuthorizationController(authorizationRequests: [request])
         authorizationController.delegate = self
         authorizationController.presentationContextProvider = self
         authorizationController.performRequests()
     }
-    
+
     private func signIn(method: SignInMethod, idToken: String) {
         PresentationManager.beginFetchingInformationIndicator()
 
@@ -291,7 +291,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
                 }
             }
         }
-        
+
         let loginCompletion: (AuthManager.AuthResult) -> Void = { loginResult in
             switch loginResult {
             case .success:
@@ -313,7 +313,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
                         }
                         return
                     }
-                    
+
                     switch method {
                     case .apple:
                         AuthManager.loginWithApple(idToken: idToken, completion: reloginCompletion)
@@ -333,7 +333,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
                 }
             }
         }
-        
+
         switch method {
         case .apple:
             AuthManager.loginWithApple(idToken: idToken, completion: loginCompletion)
@@ -349,7 +349,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
         let handler = RequestUtils.RequestAuthFailureCustomHandler(perform: { _, _ in
             return
         })
-        
+
         UserRequest.get(
             errorAlert: .automaticallyAlertOnlyForFailure,
             authBehavior: .require(customFailureHandler: handler)
@@ -363,24 +363,24 @@ final class ServerLoginIntroductionVC: HoundViewController,
             }
         }
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func addSubViews() {
         super.addSubViews()
-        
+
         view.addSubview(introductionView)
-        
+
         introductionView.contentView.addSubview(signInStack)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
 
         introductionView.snp.makeConstraints { make in
             make.edges.equalTo(view.snp.edges)
         }
-        
+
         signInStack.snp.makeConstraints { make in
             make.center.equalTo(introductionView.contentView.snp.center)
             make.width.equalTo(introductionView.contentView.snp.width)

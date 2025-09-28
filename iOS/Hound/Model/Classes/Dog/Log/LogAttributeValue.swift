@@ -90,7 +90,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         if !Date.areTolerantlyEqual(valueDateTime, other.valueDateTime) { return false }
         return true
     }
-    
+
     func equalsIgnoringId(_ other: LogAttributeValue) -> Bool {
         let copy = self.copy() as? LogAttributeValue
         guard let copy else {
@@ -175,9 +175,9 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
             valueDateTime: valueDateTime
         )
     }
-    
+
     // MARK: - Function
-    
+
     func overrideWithServerMeta(attributeValueId: Int?) {
         self.attributeValueId = attributeValueId
     }

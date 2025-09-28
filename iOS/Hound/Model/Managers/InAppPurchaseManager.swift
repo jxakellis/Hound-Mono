@@ -13,9 +13,9 @@ import StoreKit
 import UIKit
 
 final class InAppPurchaseManager: HoundManagerProtocol {
-    
+
     // MARK: - HoundManagerProtocol
-    
+
     /// Initialized InternalInAppPurchaseManager.shared. This creates the InternalInAppPurchaseManager() object, and this in turn sets that object as a observer for the PaymentQueue and as a observer for the price increase consent
     func initialize() {
         guard didInitialize == false else {

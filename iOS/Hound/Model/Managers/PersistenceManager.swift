@@ -11,7 +11,7 @@ import StoreKit
 import UIKit
 
 enum PersistenceManager {
-    
+
     /// Sometimes when the app is launchniong, it calls didEnterBackground, which causes us to save our UserDefaults even before we've loaded them
     private static var hasLoadedUserDefault: Bool = false
     /// Called by App or Scene Delegate when setting up in didFinishLaunchingWithOptions, can be either the first time setup or a recurring setup (i.e. not the app isnt being opened for the first time)
@@ -25,7 +25,7 @@ enum PersistenceManager {
         else {
             AppVersion.previousAppVersion = nil
         }
-        
+
         HoundLogger.Storage.persistence.debug("App Version: \(AppVersion.current.rawValue), Previous App Version: \(AppVersion.previousAppVersion?.rawValue ?? "nil")")
 
         // If the previousAppVersion is less than the oldestCompatibleAppVersionWithAPI, the user's data is no longer compatible and therefore should be redownloaded.
@@ -53,7 +53,7 @@ enum PersistenceManager {
         OfflineModeManager.retrieve()
         hasLoadedUserDefault = true
     }
-    
+
     private static var mostRecentPersist: Date?
     static func persistAllUserDefaults() {
         guard hasLoadedUserDefault else {
@@ -64,7 +64,7 @@ enum PersistenceManager {
             return
         }
         mostRecentPersist = Date()
-        
+
         GlobalTypes.persist()
         AuthManager.persist()
         UserInformation.persist()
@@ -73,13 +73,13 @@ enum PersistenceManager {
         LocalConfiguration.persist()
         OfflineModeManager.persist()
     }
-    
+
     /// Called by App or Scene Delegate when entering the background, used to save information, can be called when terminating for a slightly modifed case.
     static func didEnterBackground(isTerminating: Bool) {
         guard hasLoadedUserDefault else {
             return
         }
-       
+
         // Check to see if the user is eligible for loud notifications
         // Don't check for enabled reminders, as client could be out of sync with server
         if UserConfiguration.isNotificationEnabled, UserConfiguration.isLoudNotificationEnabled {
@@ -97,7 +97,7 @@ enum PersistenceManager {
 
         persistAllUserDefaults()
     }
-    
+
     static func didBecomeActive() {
         // Scene must be active for synchronizeReminderAlarmQueueIfNeeded to work
         ReminderAlarmManager.shared.synchronizeReminderAlarmQueueIfNeeded()

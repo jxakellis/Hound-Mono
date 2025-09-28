@@ -125,7 +125,7 @@ struct LiveActivityLogUnitTypeResolver: LiveActivityLogUnitTypeResolving {
 final class LiveActivityManager: HoundManagerProtocol {
 
     // MARK: - HoundManagerProtocol
-    
+
     func initialize() {
         guard didInitialize == false else {
             HoundLogger.Features.liveActivities.warning("\(String(describing: type(of: self))).initialize: Attempting to re-invoke initialize")
@@ -142,7 +142,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         }
 #endif
     }
-    
+
     // MARK: - Initialization
 
     static let shared = LiveActivityManager()
@@ -268,9 +268,9 @@ final class LiveActivityManager: HoundManagerProtocol {
 #endif
 
     var isActive: Bool { current != nil }
-    
+
     var session: LiveActivityData? { current }
-    
+
     func consumeLastCompletedSession() -> LiveActivityData? {
         defer {
             lastCompleted = nil
@@ -278,7 +278,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         }
         return lastCompleted
     }
-    
+
     func start(logActionType: LogActionType,
                dogUUIDs: [UUID],
                logCustomActionName: String?,
@@ -362,7 +362,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         HoundLogger.Features.liveActivities.debug("LiveActivityManager.start: session data stored")
         dependencies.notificationCenter.post(name: Self.didStartNotification, object: nil, userInfo: nil)
     }
-    
+
     func update(dogUUIDs: [UUID],
                 logCustomActionName: String?,
                 logUnitType: LogUnitType?,
@@ -397,7 +397,7 @@ final class LiveActivityManager: HoundManagerProtocol {
         updateActivityIfPossible(for: data)
         HoundLogger.Features.liveActivities.debug("LiveActivityManager.updateLogActionType: session log action type updated")
     }
-    
+
     func cancel() {
         guard current != nil else {
             HoundLogger.Features.liveActivities.error("LiveActivityManager.cancel: no active session")

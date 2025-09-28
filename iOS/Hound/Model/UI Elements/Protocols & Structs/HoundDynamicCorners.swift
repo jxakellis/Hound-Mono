@@ -86,7 +86,7 @@ protocol HoundDynamicCorners: AnyObject {
 extension HoundDynamicCorners where Self: UIView {
     func updateCornerRounding() {
         guard let roundedCorners else { return }
-        
+
         let mask = roundedCorners.resolvedMask
         layer.maskedCorners = mask
 

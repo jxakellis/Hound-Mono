@@ -29,11 +29,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
 //        configureFacebookSDK()
 //        ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
-        
+
         // MARK: Log Launch
 
         HoundLogger.App.configuration.debug("\n-----Device Info-----\n Model: \(UIDevice.current.model) \n Name: \(UIDevice.current.name) \n System Name: \(UIDevice.current.systemName) \n System Version: \(UIDevice.current.systemVersion)")
-        
+
         // MARK: Log Development Constants
         HoundLogger.App.configuration.debug(
             "\n-----Development Constants-----" +
@@ -61,52 +61,52 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
         return true
     }
-    
+
     // MARK: UISceneSession Lifecycle
-    
+
     func application(_: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options _: UIScene.ConnectionOptions) -> UISceneConfiguration {
         // Called when a new scene session is being created.
         // Use this function to select a configuration to create the new scene with.
         return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
     }
-    
+
     func application(_: UIApplication, didDiscardSceneSessions _: Set<UISceneSession>) {
         HoundLogger.lifecycle.debug("Application Did Discard Scene Sessions")
         // DO NOT CALL IMPORTANT LIFECYCLE OPERATIONS FROM HERE, IF ASSOCIATED SCENE OPERATION EXISTS (e.g. sceneDidEnterBackground), USE THAT INSTEAD. These function are inconsistent as should be only used as backups, as scene drive lifecycle takes precedence
         PersistenceManager.didEnterBackground(isTerminating: true)
     }
-    
+
     func applicationWillEnterForeground(_: UIApplication) {
         HoundLogger.lifecycle.debug("Application Will Enter Foreground")
         // DO NOT CALL IMPORTANT LIFECYCLE OPERATIONS FROM HERE, IF ASSOCIATED SCENE OPERATION EXISTS (e.g. sceneDidEnterBackground), USE THAT INSTEAD. These function are inconsistent as should be only used as backups, as scene drive lifecycle takes precedence
     }
-    
+
     func applicationDidEnterBackground(_: UIApplication) {
         HoundLogger.lifecycle.debug("Application Did Enter Background")
         // DO NOT CALL IMPORTANT LIFECYCLE OPERATIONS FROM HERE, IF ASSOCIATED SCENE OPERATION EXISTS (e.g. sceneDidEnterBackground), USE THAT INSTEAD. These function are inconsistent as should be only used as backups, as scene drive lifecycle takes precedence
     }
-    
+
     func applicationWillTerminate(_: UIApplication) {
         HoundLogger.lifecycle.debug("Application Will Terminate")
         // DO NOT CALL IMPORTANT LIFECYCLE OPERATIONS FROM HERE, IF ASSOCIATED SCENE OPERATION EXISTS (e.g. sceneDidEnterBackground), USE THAT INSTEAD. These function are inconsistent as should be only used as backups, as scene drive lifecycle takes precedence
         PersistenceManager.didEnterBackground(isTerminating: true)
     }
-    
+
     func application(_: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         NotificationTokenManager.shared.didRegisterForRemoteNotifications(deviceToken: deviceToken)
     }
-    
+
     func application(_: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
         HoundLogger.Features.Notifications.permissions.error("didFailToRegisterForRemoteNotificationsWithError: Failed to register for remote notifications with error: \(error.localizedDescription)")
     }
-    
+
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
         // look for the aps body
         guard let aps = userInfo["aps"] as? [String: Any] else {
             completionHandler(.noData)
             return
         }
-        
+
         guard let categoryString = aps["category"].decodeAsString(),
               let notificationCategory = NotificationCategory(identifier: categoryString) else {
             completionHandler(.noData)
@@ -177,15 +177,15 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
         completionHandler(.noData)
     }
-    
+
     func userNotificationCenter(_: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
         NotificationActionManager.shared.handle(response: response, completionHandler: completionHandler)
     }
-    
+
     func application(_: UIApplication, supportedInterfaceOrientationsFor _: UIWindow?) -> UIInterfaceOrientationMask {
         return [.portrait]
     }
-    
+
     func application(_ application: UIApplication, open url: URL,
                      options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
         return handle(url: url, options: options)

@@ -11,19 +11,19 @@ import Foundation
 extension OfflineModeManager {
     func helperSyncDogs(syncNeededDogs: [Dog]) {
         var remainingDogs = syncNeededDogs
-        
+
         guard let syncNeededDog = remainingDogs.first else {
             syncNextObject()
             return
         }
-        
+
         remainingDogs.removeFirst()
-        
+
         guard syncNeededDog.offlineModeComponents.needsSyncedWithHoundServer == true else {
             helperSyncDogs(syncNeededDogs: remainingDogs)
             return
         }
-        
+
         guard syncNeededDog.dogId != nil else {
             HoundLogger.Storage.Offline.operations.debug(
                 "\(String(describing: type(of: self))).helperSyncDogs: creating dog \(syncNeededDog.dogUUID)"
@@ -71,16 +71,16 @@ extension OfflineModeManager {
             self.helperSyncDogs(syncNeededDogs: remainingDogs)
         }
     }
-    
+
     func helperSyncReminders(syncNeededReminders: [(UUID, Reminder)]) {
         guard let first = syncNeededReminders.first else {
             syncNextObject()
             return
         }
-        
+
         let dogUUID = first.0
         let currentReminders = syncNeededReminders.filter { $0.0 == dogUUID }.map { $0.1 }
-        
+
         let remindersToCreate = currentReminders.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.reminderId == nil }
 
         guard remindersToCreate.isEmpty else {
@@ -115,12 +115,12 @@ extension OfflineModeManager {
                     guard tuple.0 == dogUUID else { return true }
                     return processedReminderUUIDs.contains(tuple.1.reminderUUID) == false
                 }
-                
+
                 self.helperSyncReminders(syncNeededReminders: remainingReminders)
             }
             return
         }
-        
+
         let remindersToUpdate = currentReminders.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.reminderId != nil }
 
         guard remindersToUpdate.isEmpty == false else {
@@ -169,16 +169,16 @@ extension OfflineModeManager {
             self.helperSyncReminders(syncNeededReminders: remainingReminders)
         }
     }
-    
+
     func helperSyncLogs(syncNeededLogs: [(UUID, Log)]) {
         guard let first = syncNeededLogs.first else {
             syncNextObject()
             return
         }
-        
+
         let dogUUID = first.0
         let currentLogs = syncNeededLogs.filter { $0.0 == dogUUID }.map { $0.1 }
-        
+
         let logsToCreate = currentLogs.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.logId == nil }
 
         guard logsToCreate.isEmpty else {
@@ -213,12 +213,12 @@ extension OfflineModeManager {
                     guard tuple.0 == dogUUID else { return true }
                     return processedLogUUIDs.contains(tuple.1.logUUID) == false
                 }
-                
+
                 self.helperSyncLogs(syncNeededLogs: remainingLogs)
             }
             return
         }
-        
+
         let logsToUpdate = currentLogs.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.logId != nil }
 
         guard logsToUpdate.isEmpty == false else {
@@ -267,16 +267,16 @@ extension OfflineModeManager {
             self.helperSyncLogs(syncNeededLogs: remainingLogs)
         }
     }
-    
+
     func helperSyncTriggers(syncNeededTriggers: [(UUID, Trigger)]) {
         guard let first = syncNeededTriggers.first else {
             syncNextObject()
             return
         }
-        
+
         let dogUUID = first.0
         let currentTriggers = syncNeededTriggers.filter { $0.0 == dogUUID }.map { $0.1 }
-        
+
         let triggersToCreate = currentTriggers.filter {
             $0.offlineModeComponents.needsSyncedWithHoundServer && $0.triggerId == nil
         }
@@ -313,12 +313,12 @@ extension OfflineModeManager {
                     guard tuple.0 == dogUUID else { return true }
                     return processedTriggerUUIDs.contains(tuple.1.triggerUUID) == false
                 }
-                
+
                 self.helperSyncTriggers(syncNeededTriggers: remainingTriggers)
             }
             return
         }
-        
+
         let triggersToUpdate = currentTriggers.filter {
             $0.offlineModeComponents.needsSyncedWithHoundServer && $0.triggerId != nil
         }
@@ -369,16 +369,16 @@ extension OfflineModeManager {
             self.helperSyncTriggers(syncNeededTriggers: remainingTriggers)
         }
     }
-    
+
     func helperSyncContacts(syncNeededContacts: [(UUID, DogContact)]) {
         guard let first = syncNeededContacts.first else {
             syncNextObject()
             return
         }
-        
+
         let dogUUID = first.0
         let currentContacts = syncNeededContacts.filter { $0.0 == dogUUID }.map { $0.1 }
-        
+
         let contactsToCreate = currentContacts.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.contactId == nil }
 
         guard contactsToCreate.isEmpty else {
@@ -413,12 +413,12 @@ extension OfflineModeManager {
                     guard tuple.0 == dogUUID else { return true }
                     return processedContactUUIDs.contains(tuple.1.contactUUID) == false
                 }
-                
+
                 self.helperSyncContacts(syncNeededContacts: remainingContacts)
             }
             return
         }
-        
+
         let contactsToUpdate = currentContacts.filter { $0.offlineModeComponents.needsSyncedWithHoundServer && $0.contactId != nil }
 
         guard contactsToUpdate.isEmpty == false else {
@@ -467,13 +467,13 @@ extension OfflineModeManager {
             self.helperSyncContacts(syncNeededContacts: remainingContacts)
         }
     }
-    
+
     func helperSyncDogsRemindersLogsTriggers() {
         guard let globalDogManager = dogManagerStore.dogManager else {
             syncNextObject()
             return
         }
-        
+
         let syncNeededDogs = globalDogManager.dogs
             .filter { $0.offlineModeComponents.needsSyncedWithHoundServer }
             .sorted { first, second in
@@ -510,7 +510,7 @@ private extension OfflineModeManager {
                 return (firstReminder.offlineModeComponents.initialAttemptedSyncDate ?? firstReminder.offlineModeComponents.initialCreationDate)
                 <= (secondReminder.offlineModeComponents.initialAttemptedSyncDate ?? secondReminder.offlineModeComponents.initialCreationDate)
             }
-        
+
         guard syncNeededReminders.isEmpty == false else {
             HoundLogger.Storage.Offline.operations.debug(
                 "\(String(describing: type(of: self))).processReminderSyncIfNeeded: no reminders require sync, evaluating triggers"
@@ -538,7 +538,7 @@ private extension OfflineModeManager {
                 return (firstTrigger.offlineModeComponents.initialAttemptedSyncDate ?? firstTrigger.offlineModeComponents.initialCreationDate)
                 <= (secondTrigger.offlineModeComponents.initialAttemptedSyncDate ?? secondTrigger.offlineModeComponents.initialCreationDate)
             }
-        
+
         guard syncNeededTriggers.isEmpty == false else {
             HoundLogger.Storage.Offline.operations.debug(
                 "\(String(describing: type(of: self))).processTriggerSyncIfNeeded: no triggers require sync, evaluating contacts"
@@ -566,7 +566,7 @@ private extension OfflineModeManager {
                 return (firstContact.offlineModeComponents.initialAttemptedSyncDate ?? firstContact.offlineModeComponents.initialCreationDate)
                 <= (secondContact.offlineModeComponents.initialAttemptedSyncDate ?? secondContact.offlineModeComponents.initialCreationDate)
             }
-        
+
         guard syncNeededContacts.isEmpty == false else {
             HoundLogger.Storage.Offline.operations.debug(
                 "\(String(describing: type(of: self))).processContactSyncIfNeeded: no contacts require sync, evaluating logs"
@@ -594,7 +594,7 @@ private extension OfflineModeManager {
                 return (firstLog.offlineModeComponents.initialAttemptedSyncDate ?? firstLog.offlineModeComponents.initialCreationDate)
                 <= (secondLog.offlineModeComponents.initialAttemptedSyncDate ?? secondLog.offlineModeComponents.initialCreationDate)
             }
-        
+
         guard syncNeededLogs.isEmpty == false else {
             HoundLogger.Storage.Offline.operations.debug(
                 "\(String(describing: type(of: self))).processLogSyncIfNeeded: no logs require sync"

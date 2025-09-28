@@ -21,7 +21,7 @@ public enum RigidValue {
     case object(NSCoding & AnyObject) // any NSCoding object (incl. custom classes)
     case array([RigidValue]) // homogeneous or mixed
     case dict([String: RigidValue]) // string-keyed dictionaries
-    
+
     fileprivate func toFoundation() -> Any {
         switch self {
         case let .int(v): return NSNumber(value: v)
@@ -73,19 +73,19 @@ public extension NSCoder {
     func encodeRigid<T: RigidValueConvertible>(_ value: T, forKey key: String) {
         encode(value.rigidValue.toFoundation(), forKey: key)
     }
-    
+
     func encodeRigid<T: NSCoding & AnyObject>(_ object: T, forKey key: String) {
         encode(object, forKey: key)
     }
-    
+
     func encodeRigid<T: NSCoding & AnyObject>(_ array: [T], forKey key: String) {
         encode(array as NSArray, forKey: key)
     }
-    
+
     func encodeRigid<T: NSCoding & AnyObject & Hashable>(_ set: Set<T>, forKey key: String) {
         encode(Array(set) as NSArray, forKey: key)
     }
-    
+
     func encodeRigid<V: NSCoding & AnyObject>(_ dict: [String: V], forKey key: String) {
         encode(dict as NSDictionary, forKey: key)
     }
@@ -200,7 +200,7 @@ extension NSCoder {
         if let d = decodeObject(of: NSDate.self, forKey: key) as Date? { return d }
         return nil
     }
-    
+
     func decodeOptionalArray<T: NSCoding & NSObject>(of type: T.Type, forKey key: String) -> [T]? {
         guard containsValue(forKey: key) else { return nil }
 
@@ -222,12 +222,12 @@ extension NSCoder {
 
         return nil
     }
-    
+
     func decodeOptionalSet<T: NSCoding & NSObject & Hashable>(of type: T.Type, forKey key: String) -> Set<T>? {
         guard let array: [T] = decodeOptionalArray(of: type, forKey: key) else { return nil }
         return Set(array)
     }
-    
+
     func decodeOptionalDictionary<V: NSCoding & NSObject>(of valueType: V.Type, forKey key: String) -> [String: V]? {
         guard containsValue(forKey: key) else { return nil }
 
@@ -252,5 +252,5 @@ extension NSCoder {
 
         return nil
     }
-    
+
 }

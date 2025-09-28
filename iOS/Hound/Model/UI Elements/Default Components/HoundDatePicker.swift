@@ -10,11 +10,11 @@ import UIKit
 
 final class HoundDatePicker: UIDatePicker, HoundUIProtocol {
     // MARK: - HoundUIProtocol
-    
+
     var properties: JSONRequestBody = [:]
-    
+
     // MARK: - Main
-    
+
     init(huggingPriority: Float = UILayoutPriority.defaultLow.rawValue, compressionResistancePriority: Float = UILayoutPriority.defaultLow.rawValue) {
         super.init(frame: .zero)
         configureLayoutPriorities(
@@ -23,7 +23,7 @@ final class HoundDatePicker: UIDatePicker, HoundUIProtocol {
         )
         applyDefaultSetup()
     }
-    
+
     init() {
         super.init(frame: .zero)
         let priority = UILayoutPriority.defaultLow.rawValue
@@ -33,31 +33,31 @@ final class HoundDatePicker: UIDatePicker, HoundUIProtocol {
         )
         applyDefaultSetup()
     }
-    
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         applyDefaultSetup()
     }
-    
+
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
-    
+
     override func layoutSubviews() {
         super.layoutSubviews()
         checkForOversizedFrame()
     }
-    
+
     // MARK: - Functions
-    
+
     private func configureLayoutPriorities(huggingPriority: Float, compressionResistancePriority: Float) {
         setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .horizontal)
         setContentHuggingPriority(UILayoutPriority(huggingPriority), for: .vertical)
         setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .horizontal)
         setContentCompressionResistancePriority(UILayoutPriority(compressionResistancePriority), for: .vertical)
     }
-    
+
     private func applyDefaultSetup() {
         contentMode = .scaleToFill
         contentHorizontalAlignment = .center
@@ -161,7 +161,7 @@ extension HoundDatePicker {
             return formatter
         }()
     }
-    
+
     /// Prewarm frequently used date picker configurations so the first on-screen presentation does not stutter.
     /// - Parameters:
     ///   - behavior: The scheduling strategy used for any newly queued picker creation work.
@@ -421,7 +421,7 @@ extension HoundDatePicker {
 
         return picker
     }
-    
+
     /// Returns a date picker that prefers using prewarmed caches when available.
     @MainActor
     static func makePrewarmedPicker(
@@ -431,7 +431,7 @@ extension HoundDatePicker {
         compressionResistancePriority: Float = UILayoutPriority.defaultLow.rawValue
     ) -> HoundDatePicker {
         let configuration = PrewarmConfiguration(style: style, mode: mode)
-        
+
         func takeCachedPicker(for configuration: PrewarmConfiguration) -> HoundDatePicker? {
             dispatchPrecondition(condition: .onQueue(.main))
             var cachedPicker: HoundDatePicker?
@@ -440,10 +440,10 @@ extension HoundDatePicker {
                 cachedPicker = cached.removeLast()
                 PrewarmConstant.cachedPickers[configuration] = cached
             }
-            
+
             return cachedPicker
         }
-        
+
         let picker: HoundDatePicker
         if let cachedPicker = takeCachedPicker(for: configuration) {
             picker = cachedPicker
@@ -455,7 +455,7 @@ extension HoundDatePicker {
             )
         }
         scheduleTopUp(for: configuration, behavior: .deferred)
-        
+
         picker.configureLayoutPriorities(
             huggingPriority: huggingPriority,
             compressionResistancePriority: compressionResistancePriority

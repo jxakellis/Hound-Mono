@@ -25,7 +25,7 @@ final class LogsAddLogLiveActivityView: HoundView {
         label.textColor = .systemRed
         return label
     }()
-    
+
     private lazy var stopButton: HoundButton = {
         let button = HoundButton()
         button.setImage(UIImage(systemName: "stop.circle"), for: .normal)
@@ -61,22 +61,22 @@ final class LogsAddLogLiveActivityView: HoundView {
         stack.addArrangedSubview(descriptionLabel)
         return stack
     }()
-    
+
     // MARK: - Properties
-    
+
     private var timer: Timer?
     private var startDate: Date?
 
     var onStop: (() -> Void)?
-    
+
     // MARK: - Main
-    
+
     deinit {
         timer?.invalidate()
     }
-    
+
     // MARK: - Setup
-    
+
     func configure(startDate: Date) {
         self.startDate = startDate
         let formatter = DateFormatter()
@@ -86,13 +86,13 @@ final class LogsAddLogLiveActivityView: HoundView {
         startTimeLabel.text = formatter.string(from: startDate)
         startTimer()
     }
-    
+
     // MARK: - Functions
-    
+
     @objc private func didTouchUpInsideStop() {
         onStop?()
     }
-    
+
     private func startTimer() {
         timer?.invalidate()
         updateDuration()
@@ -100,7 +100,7 @@ final class LogsAddLogLiveActivityView: HoundView {
             self?.updateDuration()
         }
     }
-    
+
     private func updateDuration() {
         guard let start = startDate else { return }
         let interval = Date().timeIntervalSince(start)
@@ -110,9 +110,9 @@ final class LogsAddLogLiveActivityView: HoundView {
         formatter.zeroFormattingBehavior = .pad
         durationLabel.text = formatter.string(from: interval)
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func addSubViews() {
         super.addSubViews()
         addSubview(contentStack)

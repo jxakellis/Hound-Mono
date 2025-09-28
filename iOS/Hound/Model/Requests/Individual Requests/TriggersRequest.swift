@@ -22,7 +22,7 @@ enum TriggersRequest {
         )]
         return body
     }
-    
+
     private static func createBody(dogUUID: UUID, triggerUUIDs: [UUID]) -> JSONRequestBody {
         var bodies: [JSONRequestBody] = []
 

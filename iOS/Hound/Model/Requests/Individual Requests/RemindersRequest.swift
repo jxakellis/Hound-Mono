@@ -19,7 +19,7 @@ enum RemindersRequest {
         )]
         return body
     }
-    
+
     private static func createBody(dogUUID: UUID, reminderUUIDs: [UUID]) -> JSONRequestBody {
         var bodies: [JSONRequestBody] = []
 

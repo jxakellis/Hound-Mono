@@ -18,7 +18,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
     }
 
     // MARK: - NSCopying
-    
+
     func copy(with _: NSZone? = nil) -> Any {
         let copy = Log()
         // IMPORTANT: The setter method for properties may modify values. We want to clone exactly what is stored, so access stored properties directly.
@@ -39,12 +39,12 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         copy.offlineModeComponents = offlineModeComponents.copy() as? OfflineModeComponents ?? OfflineModeComponents()
         copy.likedByUserIds = likedByUserIds
         copy.attributeValues = attributeValues.compactMap { $0.copy() as? LogAttributeValue }
-        
+
         return copy
     }
-    
+
     // MARK: - NSCoding
-    
+
     required convenience init?(coder aDecoder: NSCoder) {
         let decodedLogId: Int? = aDecoder.decodeOptionalInteger(forKey: Constant.Key.logId.rawValue)
         let decodedLogUUID: UUID? = UUID.fromString(UUIDString: aDecoder.decodeOptionalString(forKey: Constant.Key.logUUID.rawValue))
@@ -63,7 +63,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         let decodedLikedByUserIds = aDecoder.decodeOptionalArray(of: NSString.self, forKey: Constant.Key.logLikedByUserIds.rawValue) as? [String]
         let decodedAttributeValues = aDecoder.decodeOptionalArray(of: LogAttributeValue.self, forKey: Constant.Key.logAttributeValues.rawValue)
         let decodedOfflineModeComponents = aDecoder.decodeOptionalObject(of: OfflineModeComponents.self, forKey: Constant.Key.offlineModeComponents.rawValue)
-        
+
         self.init(
             logId: decodedLogId,
             logUUID: decodedLogUUID,
@@ -84,10 +84,10 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             offlineModeComponents: decodedOfflineModeComponents
         )
     }
-    
+
     func encode(with aCoder: NSCoder) {
         // IMPORTANT ENCODING INFORMATION. DO NOT ENCODE NIL FOR PRIMATIVE TYPES. If encoding a data type which requires a decoding function other than decodeObject (e.g. decodeObject, decodeDouble...), the value that you encode CANNOT be nil. If nil is encoded, then one of these custom decoding functions trys to decode it, a cascade of erros will happen that results in a completely default dog being decoded.
-        
+
         if let logId {
             aCoder.encodeRigid(logId, forKey: Constant.Key.logId.rawValue)
         }
@@ -120,7 +120,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         aCoder.encodeRigid(attributeValues, forKey: Constant.Key.logAttributeValues.rawValue)
         aCoder.encodeRigid(offlineModeComponents, forKey: Constant.Key.offlineModeComponents.rawValue)
     }
-    
+
     override func isEqual(_ object: Any?) -> Bool {
         guard let other = object as? Log else {
             return false
@@ -144,9 +144,9 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         if offlineModeComponents != other.offlineModeComponents { return false }
         return true
     }
-    
+
     // MARK: - Comparable
-    
+
     static func < (lhs: Log, rhs: Log) -> Bool {
         // this sort is purposefully "wrong"
         // there are many ways logs can be sorted, so we do a simple sort that is consistent here
@@ -155,18 +155,18 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         }
         return lhs.logUUID.uuidString < rhs.logUUID.uuidString
     }
-    
+
     // MARK: - Properties
-    
+
     /// The logId given to this log from the Hound database
     var logId: Int?
-    
+
     /// The UUID of this log that is generated locally upon creation. Useful in identifying the log before/in the process of creating it
     private(set) var logUUID: UUID = .init()
     func setUUID(_ logUUID: UUID) {
         self.logUUID = logUUID
     }
-    
+
     private(set) var logCreated: Date = .init()
     private(set) var logCreatedBy: String = Default.userId
     private(set) var logLastModified: Date?
@@ -177,7 +177,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         self.logActionTypeId = logActionTypeId
         // Check to see if logUnitTypeId are compatible with the new logActionTypeId
         let logUnitTypeIds = LogActionType.find(logActionTypeId: logActionTypeId).associatedLogUnitTypes.map { $0.logUnitTypeId }
-        
+
         if let logUnitTypeId {
             if !logUnitTypeIds.contains(logUnitTypeId) {
                 logNumberOfLogUnits = nil
@@ -188,18 +188,18 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             logNumberOfLogUnits = nil
             logUnitTypeId = nil
         }
-        
+
         let validLogAttributeTypes = LogActionType.find(logActionTypeId: logActionTypeId).associatedLogAttributeTypes
         attributeValues = attributeValues.filter { attributeValue in validLogAttributeTypes.contains(where: { logAttributeType in
             attributeValue.logAttributeTypeId == logAttributeType.logAttributeTypeId
         })
         }
     }
-    
+
     var logActionType: LogActionType {
         return LogActionType.find(logActionTypeId: logActionTypeId)
     }
-    
+
     private(set) var logCustomActionName: String = ""
     func setLogCustomActionName(_ logCustomActionName: String?) {
         guard let logCustomActionName else {
@@ -210,7 +210,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .clamped(toLength: Constant.Length.Log.customActionName)
     }
-    
+
     private(set) var logStartDate: Date = Default.logStartDate
     private(set) var logEndDate: Date?
     var readableDuration: String? {
@@ -219,11 +219,11 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         }
         return logStartDate.distance(to: logEndDate).readable(capitalizeWords: false, abbreviationLevel: .short, maxComponents: 2, enforceSequentialComponents: true)
     }
-    
+
     /// logStartDate takes precendence over logEndDate. Therefore, if the times overlap incorrectly, i.e. logStartDate is after logEndDate, then logStartDate is set its value, then logEndDate is adjusted so that it is later than logStartDate.
     func setLogDate(logStartDate: Date, logEndDate: Date?) {
         self.logStartDate = logStartDate
-        
+
         if let logEndDate {
             // If logStartDate is after logEndDate, that is incorrect. Therefore, disregard it
             self.logEndDate = logStartDate >= logEndDate ? nil : logEndDate
@@ -232,7 +232,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             self.logEndDate = nil
         }
     }
-    
+
     private(set) var logNote: String = ""
     func setLogNote(_ logNote: String?) {
         guard let logNote else {
@@ -243,16 +243,16 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .clamped(toLength: Constant.Length.Log.note)
     }
-    
+
     private(set) var logUnitTypeId: Int?
-    
+
     var logUnitType: LogUnitType? {
         guard let logUnitTypeId else {
             return nil
         }
         return LogUnitType.find(logUnitTypeId: logUnitTypeId)
     }
-    
+
     private(set) var logNumberOfLogUnits: Double?
     /// If numberOfUnits or logUnitTypeId is nil, both are set to nil. The logUnitTypeId provided must be in the array of LogUnitTypes that are valid for this log's logActionTypeId.
     func setLogUnit(logUnitTypeId: Int?, logNumberOfLogUnits: Double?) {
@@ -261,23 +261,23 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             self.logUnitTypeId = nil
             return
         }
-        
+
         let logUnitTypeIds = logActionType
             .associatedLogUnitTypes
             .map { $0.logUnitTypeId }
-        
+
         guard logUnitTypeIds.contains(logUnitTypeId) else {
             self.logNumberOfLogUnits = nil
             self.logUnitTypeId = nil
             return
         }
-        
+
         self.logNumberOfLogUnits = round(logNumberOfLogUnits * 100.0) / 100.0
         self.logUnitTypeId = logUnitTypeId
     }
-    
+
     var logCreatedByReminderUUID: UUID?
-    
+
     private(set) var likedByUserIds: Set<String> = []
     func setLogLike(_ liked: Bool) {
         if liked {
@@ -287,11 +287,11 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             likedByUserIds.remove(Default.userId)
         }
     }
-    
+
     func setLogLikes(_ userIds: Set<String>) {
         likedByUserIds = userIds
     }
-    
+
     private(set) var attributeValues: [LogAttributeValue] = []
     var readableAttributeValues: [String] {
         var typesAndOptions: [(type: LogAttributeType, option: LogAttributeOptionType)] = attributeValues.compactMap { attributeValue in
@@ -312,19 +312,19 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             "\(type.readableValue): \(option.readableValue)"
         }
     }
-    
+
     func setAttributeValues(_ attributeValues: [LogAttributeValue]) {
         self.attributeValues = attributeValues.filter { attributeValue in
             self.logActionType.associatedLogAttributeTypes.contains(where: { $0.logAttributeTypeId == attributeValue.logAttributeTypeId })
         }
         self.attributeValues.sort(by: { $0 <= $1 })
     }
-    
+
     /// Components that are used to track an object to determine whether it was synced with the Hound server and whether it needs to be when the device comes back online
     private(set) var offlineModeComponents: OfflineModeComponents = .init()
-    
+
     // MARK: - Main
-    
+
     init(
         logId: Int? = nil,
         logUUID: UUID? = nil,
@@ -363,7 +363,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         self.attributeValues.sort(by: { $0 <= $1 })
         self.offlineModeComponents = offlineModeComponents ?? self.offlineModeComponents
     }
-    
+
     /// Provide a dictionary literal of log properties to instantiate log. Optionally, provide a log to override with new properties from fromBody.
     convenience init?(fromBody: JSONResponseBody, toOverride: Log?) {
         // Don't pull logId or logIsDeleted from toOverride. A valid fromBody needs to provide this itself
@@ -371,17 +371,17 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         let logUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logUUID.rawValue].decodeAsString())
         let logCreated: Date? = (fromBody[Constant.Key.logCreated.rawValue].decodeAsString())?.formatISO8601IntoDate()
         let logIsDeleted: Bool? = fromBody[Constant.Key.logIsDeleted.rawValue]?.decodeAsBool() ?? false
-        
+
         guard let logId, let logUUID, let logCreated else {
             return nil
         }
-        
+
         guard logIsDeleted == false else {
             return nil
         }
-        
+
         let logLastModified: Date? = (fromBody[Constant.Key.logLastModified.rawValue].decodeAsString())?.formatISO8601IntoDate()
-        
+
         // If we have pulled an update from the server which is more outdated than our local change, then ignore the data from the server. Otherwise, the newer server update takes precedence over our offline update
         if let toOverride, let initialAttemptedSyncDate = toOverride.offlineModeComponents.initialAttemptedSyncDate, initialAttemptedSyncDate >= logLastModified ?? logCreated {
             self.init(
@@ -405,51 +405,51 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             )
             return
         }
-        
+
         // if the log is the same, then we pull values from toOverride
         // if the log is updated, then we pull values from fromBody
         let logCreatedBy = fromBody[Constant.Key.logCreatedBy.rawValue].decodeAsString() ?? toOverride?.logCreatedBy
         let logLastModifiedBy: String? = fromBody[Constant.Key.logLastModifiedBy.rawValue].decodeAsString() ?? toOverride?.logLastModifiedBy
-        
+
         let logActionTypeId: Int? = fromBody[Constant.Key.logActionTypeId.rawValue].decodeAsInt() ?? toOverride?.logActionTypeId
-        
+
         let logCustomActionName: String? = fromBody[Constant.Key.logCustomActionName.rawValue].decodeAsString() ?? toOverride?.logCustomActionName
-        
+
         let logStartDate: Date? = {
             if let logStartDateString = fromBody[Constant.Key.logStartDate.rawValue].decodeAsString() {
                 return logStartDateString.formatISO8601IntoDate()
             }
             return nil
         }() ?? toOverride?.logStartDate
-        
+
         let logEndDate: Date? = {
             if let logEndDateString = fromBody[Constant.Key.logEndDate.rawValue].decodeAsString() {
                 return logEndDateString.formatISO8601IntoDate()
             }
             return nil
         }() ?? toOverride?.logEndDate
-        
+
         let logNote: String? = fromBody[Constant.Key.logNote.rawValue].decodeAsString() ?? toOverride?.logNote
-        
+
         let logUnitTypeId: Int? = fromBody[Constant.Key.logUnitTypeId.rawValue].decodeAsInt() ?? toOverride?.logUnitTypeId
-        
+
         let logNumberOfLogUnits: Double? = fromBody[Constant.Key.logNumberOfLogUnits.rawValue]?.decodeAsDouble() ?? toOverride?.logNumberOfLogUnits
         let logCreatedByReminderUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logCreatedByReminderUUID.rawValue].decodeAsString()) ?? toOverride?.logCreatedByReminderUUID
-        
+
         let likedByUserIds: Set<String>? = {
             if let arr = fromBody[Constant.Key.logLikedByUserIds.rawValue] as? [String] {
                 return Set(arr)
             }
             return nil
         }() ?? toOverride?.likedByUserIds
-        
+
         let attributeValues: [LogAttributeValue]? = {
             if let arr = fromBody[Constant.Key.logAttributeValues.rawValue] as? [JSONResponseBody] {
                 return arr.compactMap { LogAttributeValue(fromBody: $0) }
             }
             return nil
         }() ?? toOverride?.attributeValues
-        
+
         self.init(
             logId: logId,
             logUUID: logUUID,
@@ -471,9 +471,9 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             offlineModeComponents: nil
         )
     }
-    
+
     // MARK: - Functions
-    
+
     func overrideWithServerMeta(
         logId: Int?,
         logCreated: Date,
@@ -489,17 +489,17 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         self.logLastModified = logLastModified
         self.logLastModifiedBy = logLastModifiedBy
         self.offlineModeComponents = offlineModeComponents
-        
+
         // Link server-assigned attributeValueIds to our local attributes by exact value match (ignoring id).
         // We do NOT replace our array; we only stamp the ids where we find a precise match.
         guard serverAttributeValues.isEmpty == false else { return }
-        
+
         var unmatched: [LogAttributeValue] = []
-        
+
         for serverAV in serverAttributeValues {
             // Only meaningful if the server provided an id.
             guard let newId = serverAV.attributeValueId else { continue }
-            
+
             if let local = self.attributeValues.first(where: { $0.equalsIgnoringId(serverAV) }) {
                 // Stamp the id onto the matching local value.
                 local.overrideWithServerMeta(attributeValueId: newId)
@@ -508,37 +508,37 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
                 unmatched.append(serverAV)
             }
         }
-        
+
         if unmatched.isEmpty == false {
             HoundLogger.apiResponse.warning(
                 "overrideWithServerMeta: \(unmatched.count) server attributeValues had no exact local match to stamp ids onto.\nServer-only (sample):\n\(HoundLogger.describe(Array(unmatched.prefix(3))))"
             )
         }
-        
+
         // Keep local ordering rules intact after any id changes.
         self.attributeValues.sort(by: { $0 <= $1 })
     }
-    
+
     /// Returns true if any major property of the log matches the provided search text
     func matchesSearchText(_ searchText: String) -> Bool {
         let trimmed = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard trimmed.isEmpty == false else { return true }
-        
+
         if logActionType.readableValue.lowercased().contains(trimmed) { return true }
         if logCustomActionName.lowercased().contains(trimmed) { return true }
         if logActionType.convertToReadableName(customActionName: logCustomActionName, includeMatchingEmoji: true).lowercased().contains(trimmed) { return true }
-        
+
         if readableAttributeValues.contains(where: { $0.lowercased().contains(trimmed) }) { return true }
-        
+
         if logNote.lowercased().contains(trimmed) { return true }
-        
+
         if let logUnitType, let num = logNumberOfLogUnits {
             if logUnitType.pluralReadableValueWithNumUnits(logNumberOfLogUnits: num)?.lowercased().contains(trimmed) ?? false { return true }
         }
-        
+
         return false
     }
-    
+
     /// Returns an array literal of the logs's properties. This is suitable to be used as the JSON body for a HTTP request
     func createBody(dogUUID: UUID) -> JSONRequestBody {
         var body: JSONRequestBody = [:]

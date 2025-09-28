@@ -10,7 +10,7 @@ import Foundation
 import UIKit
 
 final class HoundAlarmAlertController: HoundAlertController {
-    
+
     // MARK: - Properties
 
     private(set) var absorbedInto: HoundAlarmAlertController?
@@ -27,7 +27,7 @@ final class HoundAlarmAlertController: HoundAlertController {
         self.absorbedReminders = []
         super.init(title: title, message: message)
     }
-    
+
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
@@ -41,7 +41,7 @@ final class HoundAlarmAlertController: HoundAlertController {
         guard toAbsorb.absorbedInto == nil else {
             return false
         }
-        
+
         // we can only absorb if the dog/reminder match
         guard dogUUID == toAbsorb.dogUUID else {
             return false

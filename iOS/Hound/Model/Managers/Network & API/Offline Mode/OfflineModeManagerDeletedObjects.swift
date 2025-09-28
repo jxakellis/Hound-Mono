@@ -17,55 +17,55 @@ extension OfflineModeManager {
         case contact
         case unknown
     }
-    
+
     func addDeletedObjectToQueue(object: OfflineModeDeletedObject) {
         guard offlineModeDeletedObjects.contains(where: { $0 == object }) == false else { return }
-        
+
         offlineModeDeletedObjects.append(object)
-        
+
         offlineModeDeletedObjects.sort { first, second in
             let firstCategory = deletedObjectCategory(for: first)
             let secondCategory = deletedObjectCategory(for: second)
-            
+
             if firstCategory != secondCategory {
                 return firstCategory.rawValue < secondCategory.rawValue
             }
-            
+
             return first.deletedDate <= second.deletedDate
         }
     }
-    
+
     func helperSyncDeletedObject() {
         guard let firstDeletedObject = offlineModeDeletedObjects.first else {
             syncNextObject()
             return
         }
-        
+
         if let deletedDog = firstDeletedObject as? OfflineModeDeletedDog {
             syncDeletedDog(deletedDog)
             return
         }
-        
+
         if let deletedReminder = firstDeletedObject as? OfflineModeDeletedReminder {
             syncDeletedReminders(for: deletedReminder.dogUUID)
             return
         }
-        
+
         if let deletedLog = firstDeletedObject as? OfflineModeDeletedLog {
             syncDeletedLogs(for: deletedLog.dogUUID)
             return
         }
-        
+
         if let deletedTrigger = firstDeletedObject as? OfflineModeDeletedTrigger {
             syncDeletedTriggers(for: deletedTrigger.dogUUID)
             return
         }
-        
+
         if let deletedContact = firstDeletedObject as? OfflineModeDeletedDogContact {
             syncDeletedContacts(for: deletedContact.dogUUID)
             return
         }
-        
+
         HoundLogger.Storage.Offline.operations.warning(
             "Encountered an unknown OfflineModeDeletedObject type: \(type(of: firstDeletedObject)) with properties: \(firstDeletedObject). This object will not be synced with the Hound server"
         )
@@ -93,7 +93,7 @@ private extension OfflineModeManager {
             return .unknown
         }
     }
-    
+
     func leadingDeletedObjects<T>(
         matching dogUUID: UUID,
         transform: (OfflineModeDeletedObject) -> T?,
@@ -107,7 +107,7 @@ private extension OfflineModeManager {
         }
         return results
     }
-    
+
     func removeDeletedObjects<T>(
         matching dogUUID: UUID,
         identifiers: Set<UUID>,
@@ -121,7 +121,7 @@ private extension OfflineModeManager {
             return identifiers.contains(typed[keyPath: identifierKeyPath])
         }
     }
-    
+
     func removeObjectsAssociated(with dogUUID: UUID) {
         offlineModeDeletedObjects.removeAll { element in
             switch element {
@@ -140,7 +140,7 @@ private extension OfflineModeManager {
             }
         }
     }
-    
+
     func syncDeletedDog(_ deletedDog: OfflineModeDeletedDog) {
         HoundLogger.Storage.Offline.operations.debug(
             "\(String(describing: type(of: self))).syncDeletedDog: deleting dog \(deletedDog.dogUUID)"
@@ -185,7 +185,7 @@ private extension OfflineModeManager {
                 dogUUIDKeyPath: \OfflineModeDeletedReminder.dogUUID,
                 identifierKeyPath: \OfflineModeDeletedReminder.reminderUUID
             )
-            
+
             self.updateStoredDog(for: dogUUID) { dog in
                 var didUpdate = false
                 for uuid in reminderUUIDs where dog.reminderManager.removeReminder(reminderUUID: uuid) {
@@ -193,11 +193,11 @@ private extension OfflineModeManager {
                 }
                 return didUpdate
             }
-            
+
             self.syncNextObject()
         }
     }
-    
+
     func syncDeletedLogs(for dogUUID: UUID) {
         let logs = leadingDeletedObjects(
             matching: dogUUID,
@@ -224,7 +224,7 @@ private extension OfflineModeManager {
                 dogUUIDKeyPath: \OfflineModeDeletedLog.dogUUID,
                 identifierKeyPath: \OfflineModeDeletedLog.logUUID
             )
-            
+
             self.updateStoredDog(for: dogUUID) { dog in
                 var didUpdate = false
                 for uuid in logUUIDs where dog.logManager.removeLog(logUUID: uuid) {
@@ -232,11 +232,11 @@ private extension OfflineModeManager {
                 }
                 return didUpdate
             }
-            
+
             self.syncNextObject()
         }
     }
-    
+
     func syncDeletedTriggers(for dogUUID: UUID) {
         let triggers = leadingDeletedObjects(
             matching: dogUUID,
@@ -263,7 +263,7 @@ private extension OfflineModeManager {
                 dogUUIDKeyPath: \OfflineModeDeletedTrigger.dogUUID,
                 identifierKeyPath: \OfflineModeDeletedTrigger.triggerUUID
             )
-            
+
             self.updateStoredDog(for: dogUUID) { dog in
                 var didUpdate = false
                 for uuid in triggerUUIDs where dog.triggerManager.removeTrigger(triggerUUID: uuid) {
@@ -271,11 +271,11 @@ private extension OfflineModeManager {
                 }
                 return didUpdate
             }
-            
+
             self.syncNextObject()
         }
     }
-    
+
     func syncDeletedContacts(for dogUUID: UUID) {
         let contacts = leadingDeletedObjects(
             matching: dogUUID,
@@ -302,7 +302,7 @@ private extension OfflineModeManager {
                 dogUUIDKeyPath: \OfflineModeDeletedDogContact.dogUUID,
                 identifierKeyPath: \OfflineModeDeletedDogContact.contactUUID
             )
-            
+
             self.updateStoredDog(for: dogUUID) { dog in
                 var didUpdate = false
                 for uuid in contactUUIDs where dog.contactManager.removeContact(contactUUID: uuid) {
@@ -310,7 +310,7 @@ private extension OfflineModeManager {
                 }
                 return didUpdate
             }
-            
+
             self.syncNextObject()
         }
     }
