@@ -26,8 +26,10 @@ final class LogsVC: HoundViewController,
                     LogsFilterDelegate, LogsSortDelegate {
     private enum LocalConstant {
         enum Layout {
-            static let tableViewContentPadding = Constant.Constraint.Spacing.absoluteVertInset
+            static let tableViewTopPadding = Constant.Constraint.Spacing.absoluteVertInset
+            static let tableViewBottomPadding = Constant.Constraint.Spacing.absoluteVertInset
             static let noLogsVerticalPadding = Constant.Constraint.Spacing.absoluteVertInset
+            static let timelineTopSpacing = Constant.Constraint.Spacing.contentIntraVert
         }
     }
     
@@ -284,8 +286,8 @@ final class LogsVC: HoundViewController,
         }()
         
         let anchorBottom = max(topControlBottom, timelineBottom)
-        let desiredTopInset = anchorBottom + LocalConstant.Layout.tableViewContentPadding
-        let desiredBottomInset = LocalConstant.Layout.tableViewContentPadding
+        let desiredTopInset = anchorBottom + LocalConstant.Layout.tableViewTopPadding
+        let desiredBottomInset = view.safeAreaInsets.bottom + LocalConstant.Layout.tableViewBottomPadding
         
         let oldTopInset = tableView.contentInset.top
         let oldBottomInset = tableView.contentInset.bottom
@@ -309,6 +311,16 @@ final class LogsVC: HoundViewController,
         if oldTopInset != desiredTopInset || oldBottomInset != desiredBottomInset {
             tableView.contentInset.top = desiredTopInset
             tableView.contentInset.bottom = desiredBottomInset
+        }
+
+        let targetScrollIndicatorInsets = UIEdgeInsets(
+            top: desiredTopInset,
+            left: tableView.scrollIndicatorInsets.left,
+            bottom: desiredBottomInset,
+            right: tableView.scrollIndicatorInsets.right
+        )
+        if tableView.scrollIndicatorInsets != targetScrollIndicatorInsets {
+            tableView.scrollIndicatorInsets = targetScrollIndicatorInsets
         }
         
         if abs(tableView.contentOffset.y - targetOffsetY) > .ulpOfOne {
@@ -874,7 +886,10 @@ final class LogsVC: HoundViewController,
         
         // timelineSelectorView
         NSLayoutConstraint.activate([
-            timelineSelectorView.topAnchor.constraint(equalTo: displayModeButton.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
+            timelineSelectorView.topAnchor.constraint(
+                equalTo: displayModeButton.bottomAnchor,
+                constant: LocalConstant.Layout.timelineTopSpacing
+            ),
             timelineSelectorView.leadingAnchor.constraint(
                 equalTo: view.safeAreaLayoutGuide.leadingAnchor,
                 constant: Constant.Constraint.Spacing.absoluteHoriInset

@@ -92,6 +92,11 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
                 trailing: finalInsets.right
             )
             configuration = cfg
+            return
+        }
+
+        if contentEdgeInsets != finalInsets {
+            contentEdgeInsets = finalInsets
         }
     }
 

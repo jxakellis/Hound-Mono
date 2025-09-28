@@ -37,6 +37,7 @@ BUG FIXES
         - scroll around
     - add new logs
     - delete logs
+    - time range clears if not in chronological mode
 
 ## WIP
 

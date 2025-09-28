@@ -175,7 +175,9 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         // self.enableDummyHeaderView = true
         tableView.register(LogTVC.self, forCellReuseIdentifier: LogTVC.reuseIdentifier)
         // tableView.contentInset is set in LogsVC
-        
+
+        tableView.contentInsetAdjustmentBehavior = .never
+
         tableView.refreshControl = UIRefreshControl()
         tableView.refreshControl?.addTarget(self, action: #selector(refreshTableData), for: .valueChanged)
     }
