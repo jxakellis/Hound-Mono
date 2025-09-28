@@ -13,7 +13,7 @@ extension Constant.Visual {
 
         public static let megaHeaderLabel = UIFont.systemFont(ofSize: 47.5, weight: .bold)
 
-        public static let primaryHeaderLabel = UIFont.systemFont(ofSize: 35.0, weight: .bold)
+        public static let primaryHeaderLabel = UIFont.systemFont(ofSize: 33.5, weight: .bold)
 
         public static let secondaryHeaderLabel = UIFont.systemFont(ofSize: 25.0, weight: .medium)
         public static let emphasizedSecondaryHeaderLabel = UIFont.systemFont(ofSize: 25.0, weight: .semibold)
