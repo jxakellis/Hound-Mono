@@ -219,3 +219,7 @@ final class SettingsNotifsAlarmsVC: HoundViewController,
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension SettingsNotifsAlarmsVC: PresentationQueueExclusive {}

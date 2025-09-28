@@ -855,3 +855,7 @@ class LogsFilterVC: HoundScrollViewController,
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension LogsFilterVC: PresentationQueueExclusive {}

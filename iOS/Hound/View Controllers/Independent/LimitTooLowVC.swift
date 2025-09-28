@@ -57,3 +57,7 @@ class LimitTooLowViewController: BluePawVC {
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension LimitTooLowViewController: PresentationQueueExclusive {}

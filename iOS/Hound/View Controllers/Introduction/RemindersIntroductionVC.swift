@@ -204,3 +204,7 @@ final class RemindersIntroductionVC: HoundViewController {
         ])
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension RemindersIntroductionVC: PresentationQueueExclusive {}

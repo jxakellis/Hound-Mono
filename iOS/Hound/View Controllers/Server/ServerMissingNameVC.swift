@@ -380,3 +380,7 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension ServerMissingNameVC: PresentationQueueExclusive {}

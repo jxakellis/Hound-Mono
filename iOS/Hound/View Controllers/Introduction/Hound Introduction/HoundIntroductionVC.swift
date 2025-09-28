@@ -232,3 +232,7 @@ final class HoundIntroductionVC: HoundViewController,
         ])
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension HoundIntroductionVC: PresentationQueueExclusive {}

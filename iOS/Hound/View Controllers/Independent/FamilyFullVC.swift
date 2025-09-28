@@ -80,3 +80,7 @@ class FamilyFullViewController: BluePawVC {
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension FamilyFullViewController: PresentationQueueExclusive {}

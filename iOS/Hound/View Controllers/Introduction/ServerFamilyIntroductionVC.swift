@@ -315,3 +315,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
         ])
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension ServerFamilyIntroductionVC: PresentationQueueExclusive {}

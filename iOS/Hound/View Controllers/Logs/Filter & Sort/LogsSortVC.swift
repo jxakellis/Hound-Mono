@@ -414,3 +414,7 @@ class LogsSortVC: HoundScrollViewController,
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension LogsSortVC: PresentationQueueExclusive {}

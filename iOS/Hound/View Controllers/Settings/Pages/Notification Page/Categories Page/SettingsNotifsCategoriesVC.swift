@@ -129,3 +129,7 @@ final class SettingsNotifsCategoriesVC: HoundViewController, UITableViewDelegate
         ])
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension SettingsNotifsCategoriesVC: PresentationQueueExclusive {}
