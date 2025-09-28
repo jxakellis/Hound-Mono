@@ -69,7 +69,7 @@ final class TriggerFixedTimeComponents: NSObject, NSCoding, NSCopying {
             triggerFixedTimeType: triggerFixedTimeType,
             triggerFixedTimeTypeAmount: triggerFixedTimeTypeAmount,
             triggerFixedTimeHour: triggerFixedTimeHour,
-            triggerFixedTimeMinute: triggerFixedTimeMinute,
+            triggerFixedTimeMinute: triggerFixedTimeMinute
         )
     }
 
@@ -126,7 +126,7 @@ final class TriggerFixedTimeComponents: NSObject, NSCoding, NSCopying {
         triggerFixedTimeType: TriggerFixedTimeType? = nil,
         triggerFixedTimeTypeAmount: Int? = nil,
         triggerFixedTimeHour: Int? = nil,
-        triggerFixedTimeMinute: Int? = nil,
+        triggerFixedTimeMinute: Int? = nil
     ) {
         super.init()
         self.triggerFixedTimeType = triggerFixedTimeType ?? self.triggerFixedTimeType

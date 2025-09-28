@@ -89,7 +89,7 @@ final class HoundDropDownManager<T: HoundDropDownType> {
                 viewPositionReference: referenceFrame,
                 offset: offset,
                 direction: entry.direction,
-                autoscrollBehavior: entry.autoscroll,
+                autoscrollBehavior: entry.autoscroll
             )
             entry.dropDown = drop
             entries[identifier] = entry
@@ -127,7 +127,7 @@ final class HoundDropDownManager<T: HoundDropDownType> {
             action: #selector(HoundDropDownManager.didTapLabel(sender:))
         )
         gesture.name = identifier.rawValue
-        gesture.self.delegate = delegate
+        gesture.delegate = delegate
         gesture.cancelsTouchesInView = false
         return gesture
     }
