@@ -13,6 +13,108 @@ protocol LogsVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
+private final class LogsTopControlsVisibilityController {
+    struct Elements {
+        weak var addLogButton: HoundButton?
+        weak var topControlsStackView: HoundStackView?
+        weak var timelineView: LogsTimelineSelectorView?
+    }
+
+    private let interactiveThreshold: CGFloat
+    private let minimumFadeDistance: CGFloat
+    private let elements: Elements
+
+    private(set) var normalizedOffset: CGFloat = 0.0
+    private(set) var fadeDistance: CGFloat
+    private var currentAlpha: CGFloat = 1.0
+    private var isTimelineEligible: Bool = false
+    private var isTimelineAlphaSuspended: Bool = false
+
+    init(elements: Elements, interactiveThreshold: CGFloat, minimumFadeDistance: CGFloat) {
+        self.elements = elements
+        self.interactiveThreshold = interactiveThreshold
+        self.minimumFadeDistance = minimumFadeDistance
+        fadeDistance = minimumFadeDistance
+    }
+
+    func handleScroll(normalizedOffset newOffset: CGFloat) {
+        normalizedOffset = max(newOffset, 0.0)
+        applyResolvedAlpha()
+    }
+
+    func resetNormalizedOffset() {
+        normalizedOffset = 0.0
+        applyResolvedAlpha()
+    }
+
+    func resolvedAlpha(normalizedOffset: CGFloat, fadeDistance: CGFloat) -> CGFloat {
+        let clampedDistance = max(fadeDistance, minimumFadeDistance)
+        let clampedOffset = max(normalizedOffset, 0.0)
+        let progress = min(clampedOffset / clampedDistance, 1.0)
+        return 1.0 - progress
+    }
+
+    func applyAlphaDuringAnimation(_ alpha: CGFloat) {
+        currentAlpha = max(min(alpha, 1.0), 0.0)
+        applyCurrentAlpha()
+    }
+
+    func commitState(normalizedOffset newOffset: CGFloat, fadeDistance newFadeDistance: CGFloat) {
+        fadeDistance = max(newFadeDistance, minimumFadeDistance)
+        normalizedOffset = max(newOffset, 0.0)
+        applyResolvedAlpha()
+    }
+
+    func refresh() {
+        applyCurrentAlpha()
+    }
+
+    func setTimelineEligibility(_ isEligible: Bool) {
+        isTimelineEligible = isEligible
+        applyCurrentAlpha()
+    }
+
+    func setTimelineAlphaManagementSuspended(_ isSuspended: Bool) {
+        isTimelineAlphaSuspended = isSuspended
+        guard isSuspended == false else { return }
+        applyCurrentAlpha()
+    }
+
+    private func applyResolvedAlpha() {
+        currentAlpha = resolvedAlpha(normalizedOffset: normalizedOffset, fadeDistance: fadeDistance)
+        applyCurrentAlpha()
+    }
+
+    private func applyCurrentAlpha() {
+        let resolvedAlpha = currentAlpha
+        let isInteractive = resolvedAlpha > interactiveThreshold
+
+        if let addButton = elements.addLogButton {
+            addButton.alpha = resolvedAlpha
+            addButton.isUserInteractionEnabled = isInteractive && addButton.isHidden == false
+        }
+
+        if let controlsStack = elements.topControlsStackView {
+            controlsStack.alpha = resolvedAlpha
+            controlsStack.isUserInteractionEnabled = isInteractive
+        }
+
+        guard let timelineView = elements.timelineView else { return }
+
+        let shouldEnableTimelineInteraction = isTimelineEligible && isInteractive && timelineView.isHidden == false
+        timelineView.isUserInteractionEnabled = shouldEnableTimelineInteraction
+
+        guard isTimelineAlphaSuspended == false else { return }
+
+        if isTimelineEligible {
+            timelineView.alpha = resolvedAlpha
+        }
+        else {
+            timelineView.alpha = 0.0
+        }
+    }
+}
+
 final class LogsVC: HoundViewController,
                     LogsTableVCDelegate,
                     LogsAddLogDelegate,
@@ -98,35 +200,7 @@ final class LogsVC: HoundViewController,
     }
 
     func logsTableViewController(_ controller: LogsTableVC, didScrollWithNormalizedOffset normalizedOffset: CGFloat) {
-        updateTopControlsAlpha(normalizedOffset: normalizedOffset)
-    }
-
-    /// Adjust button alphas and hide/show based on scroll offset and log availability
-    private func applyTopControlsAlpha(_ alpha: CGFloat) {
-        let isInteractive = alpha > LocalConstant.Alpha.interactiveThreshold
-
-        addLogButton.alpha = alpha
-        addLogButton.isUserInteractionEnabled = isInteractive && addLogButton.isHidden == false
-
-        topControlsStackView.alpha = alpha
-        topControlsStackView.isUserInteractionEnabled = isInteractive
-
-        if displayMode != .chronological || timelineSelectorView.isHidden == false {
-            timelineSelectorView.alpha = alpha
-            timelineSelectorView.isUserInteractionEnabled = isInteractive && timelineSelectorView.isHidden == false
-        }
-        else {
-            timelineSelectorView.alpha = 0.0
-            timelineSelectorView.isUserInteractionEnabled = false
-        }
-    }
-
-    private func updateTopControlsAlpha(normalizedOffset: CGFloat) {
-        latestNormalizedScrollOffset = max(normalizedOffset, 0.0)
-        let fadeDistance = max(topControlsFadeDistance, LocalConstant.Alpha.minimumFadeDistance)
-        let progress = min(latestNormalizedScrollOffset / fadeDistance, 1.0)
-        let alpha = 1.0 - progress
-        applyTopControlsAlpha(alpha)
+        topControlsVisibilityController.handleScroll(normalizedOffset: normalizedOffset)
     }
     
     func updateFilterLogsButton() {
@@ -142,6 +216,8 @@ final class LogsVC: HoundViewController,
 
         updateResetFilterAndSortButton(animated: animated)
         updateRecordingIndicatorButtonVisibility()
+
+        topControlsVisibilityController.refresh()
     }
 
     func updateResetFilterAndSortButton(animated: Bool = false) {
@@ -265,7 +341,7 @@ final class LogsVC: HoundViewController,
         displayMode = mode
         if previousMode == .chronological || mode == .chronological {
             shouldResetTableViewContentOffsetOnNextLayout = true
-            latestNormalizedScrollOffset = 0.0
+            topControlsVisibilityController.resetNormalizedOffset()
         }
         self.selectedDate = normalizedSelectedDate
 
@@ -282,6 +358,10 @@ final class LogsVC: HoundViewController,
         timelineVisibilityAnimator?.stopAnimation(true)
         timelineVisibilityAnimator = nil
 
+        if shouldAnimateTransition {
+            topControlsVisibilityController.setTimelineAlphaManagementSuspended(true)
+        }
+
         if timelineWillBeVisible {
             timelineCollapsedConstraint?.deactivate()
             let shouldAnimateTimelineContent = previousMode != mode && timelineWasVisible
@@ -291,11 +371,11 @@ final class LogsVC: HoundViewController,
                 animated: shouldAnimateTimelineContent
             )
             timelineSelectorView.isHidden = false
-            timelineSelectorView.isUserInteractionEnabled = true
+            topControlsVisibilityController.setTimelineEligibility(true)
             logsTableViewController.updateDisplayMode(mode, selectedDay: normalizedSelectedDate)
         }
         else {
-            timelineSelectorView.isUserInteractionEnabled = false
+            topControlsVisibilityController.setTimelineEligibility(false)
             logsTableViewController.updateDisplayMode(.chronological, selectedDay: nil)
         }
 
@@ -344,6 +424,7 @@ final class LogsVC: HoundViewController,
                     self.timelineSelectorView.transform = .identity
                     self.timelineCollapsedConstraint?.activate()
                 }
+                self.topControlsVisibilityController.setTimelineAlphaManagementSuspended(false)
                 self.timelineVisibilityAnimator = nil
                 self.updateTableViewLayoutIfNeeded()
             }
@@ -364,13 +445,12 @@ final class LogsVC: HoundViewController,
                 timelineCollapsedConstraint?.activate()
             }
             view.layoutIfNeeded()
+            topControlsVisibilityController.setTimelineAlphaManagementSuspended(false)
             updateTableViewLayoutIfNeeded()
         }
 
         refreshTopControlVisibility(animated: shouldAnimateTransition)
-        if previousMode == .chronological || mode == .chronological {
-            updateTopControlsAlpha(normalizedOffset: latestNormalizedScrollOffset)
-        }
+        topControlsVisibilityController.refresh()
 
         view.setNeedsLayout()
     }
@@ -478,7 +558,7 @@ final class LogsVC: HoundViewController,
         )
 
         var targetOffsetY = tableView.contentOffset.y
-        var normalizedOffset = latestNormalizedScrollOffset
+        var normalizedOffset = topControlsVisibilityController.normalizedOffset
 
         if abs(oldContentInset.top - desiredTopInset) > .ulpOfOne {
             targetOffsetY -= desiredTopInset - oldContentInset.top
@@ -530,16 +610,16 @@ final class LogsVC: HoundViewController,
             return max(distanceToButtons, topControlsBottom - safeAreaTop)
         }()
         let newFadeDistance = max(rawFadeDistance, LocalConstant.Alpha.minimumFadeDistance)
-        let finalAlpha = 1.0 - min(finalNormalizedOffset / newFadeDistance, 1.0)
+        let finalAlpha = topControlsVisibilityController.resolvedAlpha(
+            normalizedOffset: finalNormalizedOffset,
+            fadeDistance: newFadeDistance
+        )
 
         updateNoLogsRecordedLabelPosition(
             anchorBottom: anchorBottom,
             safeAreaTop: safeAreaTop,
             safeAreaBottom: safeAreaBottom
         )
-
-        latestNormalizedScrollOffset = finalNormalizedOffset
-        topControlsFadeDistance = newFadeDistance
 
         if shouldAnimateNextTableViewLayoutUpdate && tableView.window != nil {
             shouldAnimateNextTableViewLayoutUpdate = false
@@ -552,7 +632,7 @@ final class LogsVC: HoundViewController,
                 tableView.contentInset = newContentInset
                 tableView.verticalScrollIndicatorInsets = newIndicatorInsets
                 tableView.contentOffset = targetOffset
-                self.applyTopControlsAlpha(finalAlpha)
+                self.topControlsVisibilityController.applyAlphaDuringAnimation(finalAlpha)
                 self.view.layoutIfNeeded()
             }
             animator.addCompletion { [weak self] _ in
@@ -562,6 +642,10 @@ final class LogsVC: HoundViewController,
                 tableView.verticalScrollIndicatorInsets = newIndicatorInsets
                 tableView.contentOffset = targetOffset
                 self.logsTableViewController.referenceContentOffsetY = referenceOffsetY
+                self.topControlsVisibilityController.commitState(
+                    normalizedOffset: finalNormalizedOffset,
+                    fadeDistance: newFadeDistance
+                )
             }
             tableViewLayoutAnimator = animator
             animator.startAnimation()
@@ -582,7 +666,10 @@ final class LogsVC: HoundViewController,
         }
 
         logsTableViewController.referenceContentOffsetY = referenceOffsetY
-        applyTopControlsAlpha(finalAlpha)
+        topControlsVisibilityController.commitState(
+            normalizedOffset: finalNormalizedOffset,
+            fadeDistance: newFadeDistance
+        )
     }
     
     private func updateNoLogsRecordedLabelPosition(anchorBottom: CGFloat, safeAreaTop: CGFloat, safeAreaBottom: CGFloat) {
@@ -992,6 +1079,16 @@ final class LogsVC: HoundViewController,
         view.isHidden = true
         return view
     }()
+
+    private lazy var topControlsVisibilityController = LogsTopControlsVisibilityController(
+        elements: .init(
+            addLogButton: addLogButton,
+            topControlsStackView: topControlsStackView,
+            timelineView: timelineSelectorView
+        ),
+        interactiveThreshold: LocalConstant.Alpha.interactiveThreshold,
+        minimumFadeDistance: LocalConstant.Alpha.minimumFadeDistance
+    )
     
     // MARK: - Properties
     
@@ -1015,9 +1112,6 @@ final class LogsVC: HoundViewController,
     private var shouldShowCreateDogHintBubbleOnAppear: Bool = false
     private var hasShownResetFilterAndSortButton: Bool = false
 
-    private var topControlsFadeDistance: CGFloat = 100.0
-    private var latestNormalizedScrollOffset: CGFloat = 0.0
-    
     // MARK: - Dog Manager
     
     private(set) var dogManager: DogManager = .init()
