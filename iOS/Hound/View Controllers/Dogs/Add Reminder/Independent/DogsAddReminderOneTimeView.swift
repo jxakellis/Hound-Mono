@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol DogsAddReminderOneTimeViewDelegate: AnyObject {
@@ -100,14 +101,10 @@ final class DogsAddReminderOneTimeView: HoundView {
     override func setupConstraints() {
         super.setupConstraints()
 
-        // oneTimeDatePicker
-        NSLayoutConstraint.activate([
-            oneTimeDatePicker.topAnchor.constraint(equalTo: topAnchor),
-            oneTimeDatePicker.leadingAnchor.constraint(equalTo: leadingAnchor),
-            oneTimeDatePicker.trailingAnchor.constraint(equalTo: trailingAnchor),
-            oneTimeDatePicker.bottomAnchor.constraint(equalTo: bottomAnchor),
-            oneTimeDatePicker.createHeightMultiplier(Constant.Constraint.Input.megaDatePickerHeightMultiplier, relativeToWidthOf: self),
-            oneTimeDatePicker.createMaxHeight(Constant.Constraint.Input.megaDatePickerMaxHeight)
-        ])
+        oneTimeDatePicker.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.megaDatePickerHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.megaDatePickerMaxHeight)
+        }
     }
 }

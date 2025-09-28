@@ -147,8 +147,8 @@ extension UIView {
         label.snp.makeConstraints { make in
             make.top.equalToSuperview()
             make.trailing.equalToSuperview()
-            make.width.equalToSuperview().multipliedBy(ratio).priority(.defaultHigh)
-            make.height.equalToSuperview().multipliedBy(ratio).priority(.defaultHigh)
+            make.width.equalToSuperview().multipliedBy(ratio).priority(.high)
+            make.height.equalToSuperview().multipliedBy(ratio).priority(.high)
             make.width.equalTo(label.snp.height)
         }
 

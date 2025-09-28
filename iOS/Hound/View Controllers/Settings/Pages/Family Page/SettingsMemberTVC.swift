@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 final class SettingsFamilyMemberTVC: HoundTableViewCell {
@@ -23,8 +24,9 @@ final class SettingsFamilyMemberTVC: HoundTableViewCell {
         return label
     }()
 
-    private var chevronLeadingConstraint: GeneralLayoutConstraint!
-    private var chevronTrailingConstraint: GeneralLayoutConstraint!
+    private var chevronLeadingConstraint: Constraint?
+    private var chevronTrailingConstraint: Constraint?
+    private let chevronSpacing: CGFloat = Constant.Constraint.Spacing.contentIntraHori
     private let chevronImageView: HoundImageView = {
         let imageView = HoundImageView(huggingPriority: 300, compressionResistancePriority: 300)
 
@@ -58,13 +60,13 @@ final class SettingsFamilyMemberTVC: HoundTableViewCell {
 
         if UserInformation.isUserFamilyHead {
             chevronImageView.isHidden = false
-            chevronLeadingConstraint.restore()
-            chevronTrailingConstraint.restore()
+            chevronLeadingConstraint?.update(offset: chevronSpacing)
+            chevronTrailingConstraint?.update(offset: -chevronSpacing)
         }
         else {
             chevronImageView.isHidden = true
-            chevronLeadingConstraint.constant = 0.0
-            chevronTrailingConstraint.constant = 0.0
+            chevronLeadingConstraint?.update(offset: 0.0)
+            chevronTrailingConstraint?.update(offset: 0.0)
         }
     }
 
@@ -90,39 +92,40 @@ final class SettingsFamilyMemberTVC: HoundTableViewCell {
         let iconSize: CGFloat = 30
 
         // containerView
-        NSLayoutConstraint.activate([
-            containerView.topAnchor.constraint(equalTo: contentView.topAnchor),
-            containerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
-            containerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            containerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
-        ])
+        containerView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
 
         // iconView
-        NSLayoutConstraint.activate([
-            iconView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
-            iconView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
-            iconView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            iconView.widthAnchor.constraint(equalTo: iconView.heightAnchor),
-            iconView.heightAnchor.constraint(equalToConstant: iconSize)
-        ])
+        iconView.snp.makeConstraints { make in
+            make.verticalEdges.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.width.equalTo(iconView.snp.height)
+            make.height.equalTo(iconSize)
+        }
 
         // displayFullNameLabel
-        NSLayoutConstraint.activate([
-            displayFullNameLabel.centerYAnchor.constraint(equalTo: iconView.centerYAnchor),
-            displayFullNameLabel.heightAnchor.constraint(equalTo: iconView.heightAnchor),
-            displayFullNameLabel.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori)
-        ])
+        displayFullNameLabel.snp.makeConstraints { make in
+            make.centerY.equalTo(iconView.snp.centerY)
+            make.height.equalTo(iconView.snp.height)
+            make.leading.equalTo(iconView.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
+        }
 
         // chevronImageView
-        chevronLeadingConstraint = GeneralLayoutConstraint(chevronImageView.leadingAnchor.constraint(equalTo: displayFullNameLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori))
-        chevronTrailingConstraint = GeneralLayoutConstraint(containerView.trailingAnchor.constraint(equalTo: chevronImageView.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori))
-        NSLayoutConstraint.activate([
-            chevronLeadingConstraint.constraint,
-            chevronTrailingConstraint.constraint,
-            chevronImageView.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
-            chevronImageView.createAspectRatio(Constant.Constraint.Button.chevronAspectRatio),
-            chevronImageView.createHeightMultiplier(Constant.Constraint.Button.chevronHeightMultiplier, relativeToWidthOf: contentView),
-            chevronImageView.createMaxHeight(Constant.Constraint.Button.chevronMaxHeight)
-        ])
+        chevronImageView.snp.makeConstraints { make in
+            chevronLeadingConstraint = make.leading.equalTo(displayFullNameLabel.snp.trailing)
+                .offset(chevronSpacing)
+                .constraint
+            chevronTrailingConstraint = make.trailing.equalToSuperview()
+                .offset(-chevronSpacing)
+                .constraint
+            make.centerY.equalToSuperview()
+            make.width.equalTo(chevronImageView.snp.height)
+                .multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
+            make.height.equalTo(contentView.snp.width)
+                .multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
+        }
     }
 }

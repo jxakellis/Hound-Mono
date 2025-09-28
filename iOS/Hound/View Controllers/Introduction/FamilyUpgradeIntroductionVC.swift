@@ -158,7 +158,10 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
         }
 
         maybeLaterButton.snp.makeConstraints { make in
-            make.height.equalTo(upgradeButton.snp.height)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
     }
 }
