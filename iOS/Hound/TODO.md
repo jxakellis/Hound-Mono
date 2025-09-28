@@ -43,8 +43,6 @@ BUG FIXES
    
 - lock screen widget (PupToDate)
 
-- view mode pages
-    
 
 ---------------
 
@@ -116,6 +114,7 @@ BUG FIXES
 - WIDGETS
     - show recent logs
     - show upcoming reminders
+- VIEW MODE PAGES
     
 ## LOW
 - TVC SELECTION ANIMATIONS

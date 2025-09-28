@@ -8,8 +8,6 @@
 
 import UIKit
 
-// TODO add 4.4.0 AND make oldestCompatibleDataVersion 4.4.0 (just incase logAttributeOption change borked anything)
-
 enum AppVersion: Comparable {
     case v4_0_0
     case v4_0_1
@@ -17,6 +15,7 @@ enum AppVersion: Comparable {
     case v4_2_0
     case v4_2_1
     case v4_3_0
+    case v4_4_0
     case other(String)
     
     // MARK: - Init
@@ -31,6 +30,7 @@ enum AppVersion: Comparable {
         case "4.2.0": self = .v4_2_0
         case "4.2.1": self = .v4_2_1
         case "4.3.0": self = .v4_3_0
+        case "4.4.0": self = .v4_4_0
         default: self = .other(normalized)
         }
     }
@@ -45,13 +45,14 @@ enum AppVersion: Comparable {
         case .v4_2_0: return "4.2.0"
         case .v4_2_1: return "4.2.1"
         case .v4_3_0: return "4.3.0"
+        case .v4_4_0: return "4.4.0"
         case let .other(value): return value
         }
     }
     
     // MARK: - CaseIterable replacement
     
-    static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0, .v4_2_0, .v4_2_1, .v4_3_0] }
+    static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0, .v4_2_0, .v4_2_1, .v4_3_0, .v4_4_0] }
     
     // MARK: - Comparable
     
@@ -88,7 +89,7 @@ enum AppVersion: Comparable {
     
     /// Oldest version of the app that still works with local data storage. Any version older than this should
     /// have its considered incompatible and we must refresh from the server
-    static let oldestCompatibleDataVersion: AppVersion = .v4_3_0
+    static let oldestCompatibleDataVersion: AppVersion = .v4_4_0
     
     enum CompatibilityType {
         case api
@@ -225,6 +226,21 @@ enum AppVersion: Comparable {
             builder.addFeature(
                 title: "Temperature Logs",
                 description: "Track your pet's body temperature with the new Temperature log"
+            )
+            return builder.buildAttributedString()
+        case .v4_4_0:
+            var builder = ReleaseNotesBuilder()
+            builder.addFeature(
+                title: "Display Modes",
+                description: "View your logs by most recent (default) or browse a calendar to view specific days"
+            )
+            builder.addFeature(
+                title: "Sync Icon",
+                description: "Created an item while offline? Now, an icon is displayed if an item is waiting sync with Hound's server"
+            )
+            builder.addFeature(
+                title: "About Page",
+                description: "Want to learn more about Hound? Visit the About page"
             )
             return builder.buildAttributedString()
         case .other:

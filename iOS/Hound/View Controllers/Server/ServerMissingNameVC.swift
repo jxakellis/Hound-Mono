@@ -18,8 +18,6 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
         static let keyboardPadding = Constant.Constraint.Spacing.contentTallIntraVert
     }
 
-    // TODO TEST that this doesnt open if no internet
-    
     // MARK: - UITextFieldDelegate
     
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
