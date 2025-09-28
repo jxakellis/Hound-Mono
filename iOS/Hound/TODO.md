@@ -20,6 +20,10 @@ NON-DOCU RELEASE FEATURES
 - timeline view tweaks 
     - if go to chronological mode, reset the selected day for week/month
     - if go to previous/next week/month, dont change the selected day, keep the old one the same
+- more animations
+    - text appear/disablled for reminder disabled so not notifs
+    - switch between reminder type modes
+    - switch between automation time modes
     
  
 INTERNAL FEATURES

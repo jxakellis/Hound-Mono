@@ -655,68 +655,85 @@ final class DogsAddReminderManagerView: HoundView,
         (hasRecipients && !UserConfiguration.isNotificationEnabled) ||
         (hasRecipients && !UserConfiguration.isReminderNotificationEnabled)
         
-        notificationsDisabledLabel.isHidden = !shouldShowDisclaimer
+        let message = NSMutableAttributedString()
+        if !reminderEnabled {
+            message.append(NSAttributedString(
+                string: "Your reminder is currently ",
+                attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
+            ))
+            message.append(NSAttributedString(
+                string: "off",
+                attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
+            ))
+            message.append(NSAttributedString(
+                string: ", so no alarms will sound",
+                attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
+            ))
+        }
+        else if !userIsRecipient {
+            message.append(NSAttributedString(
+                string: "You're ",
+                attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
+            ))
+            message.append(NSAttributedString(
+                string: "not",
+                attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
+            ))
+            message.append(NSAttributedString(
+                string: " a recipient for this reminder, so you won't be notified",
+                attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
+            ))
+        }
+        else if !UserConfiguration.isNotificationEnabled {
+            message.append(NSAttributedString(
+                string: "Your notifications are ",
+                attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
+            ))
+            message.append(NSAttributedString(
+                string: "disabled",
+                attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
+            ))
+            message.append(NSAttributedString(
+                string: ", so you won't receive any push notifications (you can change this in Hound's settings)",
+                attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
+            ))
+        }
+        else if !UserConfiguration.isReminderNotificationEnabled {
+            message.append(NSAttributedString(
+                string: "Your reminder notifications are ",
+                attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
+            ))
+            message.append(NSAttributedString(
+                string: "disabled",
+                attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
+            ))
+            message.append(NSAttributedString(
+                string: ", so you won’t get push notifications for reminders (you can change this in Hound's settings)",
+                attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
+            ))
+        }
         
-        notificationsDisabledLabel.attributedText = {
-            let message = NSMutableAttributedString()
-            if !reminderEnabled {
-                message.append(NSAttributedString(
-                    string: "Your reminder is currently ",
-                    attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
-                ))
-                message.append(NSAttributedString(
-                    string: "off",
-                    attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
-                ))
-                message.append(NSAttributedString(
-                    string: ", so no alarms will sound",
-                    attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
-                ))
+        notificationsDisabledLabel.attributedText = message
+        
+        let shouldHideDisclaimer = !shouldShowDisclaimer
+        if notificationsDisabledLabel.isHidden != shouldHideDisclaimer {
+            UIView.transition(
+                with: notificationsDisabledLabel,
+                duration: Constant.Visual.Animation.showOrHideSingleElement,
+                options: [.transitionCrossDissolve, .showHideTransitionViews]
+            ) {
+                self.notificationsDisabledLabel.isHidden = shouldHideDisclaimer
             }
-            else if !userIsRecipient {
-                message.append(NSAttributedString(
-                    string: "You're ",
-                    attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
-                ))
-                message.append(NSAttributedString(
-                    string: "not",
-                    attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
-                ))
-                message.append(NSAttributedString(
-                    string: " a recipient for this reminder, so you won't be notified",
-                    attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
-                ))
-            }
-            else if !UserConfiguration.isNotificationEnabled {
-                message.append(NSAttributedString(
-                    string: "Your notifications are ",
-                    attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
-                ))
-                message.append(NSAttributedString(
-                    string: "disabled",
-                    attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
-                ))
-                message.append(NSAttributedString(
-                    string: ", so you won't receive any push notifications (you can change this in Hound's settings)",
-                    attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
-                ))
-            }
-            else if !UserConfiguration.isReminderNotificationEnabled {
-                message.append(NSAttributedString(
-                    string: "Your reminder notifications are ",
-                    attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
-                ))
-                message.append(NSAttributedString(
-                    string: "disabled",
-                    attributes: [.font: Constant.Visual.Font.emphasizedSecondaryColorDescLabel]
-                ))
-                message.append(NSAttributedString(
-                    string: ", so you won’t get push notifications for reminders (you can change this in Hound's settings)",
-                    attributes: [.font: Constant.Visual.Font.secondaryColorDescLabel]
-                ))
-            }
-            return message
-        }()
+            performAnimatedLayoutIfNeeded(
+                duration: Constant.Visual.Animation.showOrHideSingleElement,
+                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                options: [.curveEaseInOut, .beginFromCurrentState]
+            )
+        }
+        else {
+            notificationsDisabledLabel.isHidden = shouldHideDisclaimer
+        }
         notifyDidUpdateInitialValuesIfNeeded()
     }
     
