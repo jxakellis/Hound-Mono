@@ -11,6 +11,7 @@ import UIKit
 
 protocol LogsTimelineSelectorViewDelegate: AnyObject {
     func logsTimelineSelectorView(_ view: LogsTimelineSelectorView, didSelectDate date: Date)
+    func logsTimelineSelectorViewDidRequestDisplayModeToggle(_ view: LogsTimelineSelectorView)
 }
 
 final class LogsTimelineSelectorView: HoundView {
@@ -102,6 +103,7 @@ final class LogsTimelineSelectorView: HoundView {
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         label.numberOfLines = 1
         label.textColor = LocalConstant.Style.headerTitleColor
+        label.isUserInteractionEnabled = true
         return label
     }()
     
@@ -134,12 +136,34 @@ final class LogsTimelineSelectorView: HoundView {
         stack.spacing = LocalConstant.Layout.rowSpacing
         return stack
     }()
+
+    private lazy var swipeLeftGesture: UISwipeGestureRecognizer = {
+        let gesture = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipe(_:)))
+        gesture.direction = .left
+        gesture.cancelsTouchesInView = false
+        return gesture
+    }()
+
+    private lazy var swipeRightGesture: UISwipeGestureRecognizer = {
+        let gesture = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipe(_:)))
+        gesture.direction = .right
+        gesture.cancelsTouchesInView = false
+        return gesture
+    }()
+
+    private lazy var titleTapGestureRecognizer: UITapGestureRecognizer = {
+        let gesture = UITapGestureRecognizer(target: self, action: #selector(handleTitleTap))
+        return gesture
+    }()
     
     // MARK: - Setup Elements
     
     override func setupGeneratedViews() {
         backgroundColor = LocalConstant.Style.backgroundColor
         roundedCorners = .all
+        addGestureRecognizer(swipeLeftGesture)
+        addGestureRecognizer(swipeRightGesture)
+        titleLabel.addGestureRecognizer(titleTapGestureRecognizer)
         super.setupGeneratedViews()
     }
     
@@ -191,15 +215,67 @@ final class LogsTimelineSelectorView: HoundView {
     
     func configure(mode: LogsDisplayMode, selectedDate: Date) {
         guard mode != .chronological else { return }
-        
+
         self.mode = mode
         self.selectedDate = Calendar.user.startOfDay(for: selectedDate)
         referenceDate = referenceAnchor(for: self.selectedDate)
-        
+
         rebuildRows()
         updateTitle()
         updateWeekdayHighlight()
         scrollToSelectedDay(animated: false)
+    }
+
+    func updateSelectedDate(_ date: Date, animated: Bool) {
+        guard mode != .chronological else { return }
+
+        let normalized = Calendar.user.startOfDay(for: date)
+        guard Calendar.user.isDate(normalized, inSameDayAs: selectedDate) == false else { return }
+
+        let calendar = Calendar.user
+        let isWithinDisplayedRange: Bool = {
+            switch mode {
+            case .week:
+                let rangeStart = referenceDate
+                guard let rangeEnd = calendar.date(byAdding: .day, value: 6, to: rangeStart) else { return false }
+                return normalized >= rangeStart && normalized <= rangeEnd
+            case .month:
+                return calendar.isDate(normalized, equalTo: referenceDate, toGranularity: .month)
+            case .chronological:
+                return false
+            }
+        }()
+
+        selectedDate = normalized
+
+        if isWithinDisplayedRange {
+            updateRowSelections()
+            updateWeekdayHighlight()
+            scrollToSelectedDay(animated: animated)
+            return
+        }
+
+        referenceDate = referenceAnchor(for: normalized)
+        rebuildRows()
+        updateTitle()
+        updateWeekdayHighlight()
+        scrollToSelectedDay(animated: animated)
+    }
+
+    @objc private func handleSwipe(_ gesture: UISwipeGestureRecognizer) {
+        guard mode != .chronological else { return }
+        switch gesture.direction {
+        case .left:
+            shiftRange(by: 1)
+        case .right:
+            shiftRange(by: -1)
+        default:
+            break
+        }
+    }
+
+    @objc private func handleTitleTap() {
+        delegate?.logsTimelineSelectorViewDidRequestDisplayModeToggle(self)
     }
     
     private func shiftRange(by value: Int) {

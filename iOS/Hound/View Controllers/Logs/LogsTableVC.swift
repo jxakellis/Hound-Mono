@@ -12,7 +12,7 @@ protocol LogsTableVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
     func didSelectLog(dogUUID: UUID, log: Log)
     func shouldUpdateNoLogsRecorded(isHidden: Bool)
-    func shouldUpdateAlphaForButtons(alpha: Double)
+    func logsTableViewController(_ controller: LogsTableVC, didScrollWithNormalizedOffset normalizedOffset: CGFloat)
     func updateFilterLogsButton()
 }
 
@@ -55,10 +55,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         
         // Sometimes the default contentOffset.y isn't 0.0; adjust it to 0.0
         let adjustedContentOffsetY = scrollView.contentOffset.y - referenceContentOffsetY
-        // When contentOffset.y reaches alphaConstant, UI element's alpha becomes 0
-        let alphaConstant = 100.0
-        let alpha: Double = max(1.0 - (adjustedContentOffsetY / alphaConstant), 0.0)
-        delegate?.shouldUpdateAlphaForButtons(alpha: alpha)
+        delegate?.logsTableViewController(self, didScrollWithNormalizedOffset: adjustedContentOffsetY)
         
         // If an info bubble is visible, keep it positioned relative to the
         // cell as the table scrolls.

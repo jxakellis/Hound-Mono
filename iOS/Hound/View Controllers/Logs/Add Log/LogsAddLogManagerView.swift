@@ -421,8 +421,8 @@ final class LogsAddLogManagerView: HoundView,
         return stack
     }()
     
-    private lazy var liveActivityView: LogsLiveActivityView = {
-        let view = LogsLiveActivityView()
+    private lazy var liveActivityView: LogsAddLogLiveActivityView = {
+        let view = LogsAddLogLiveActivityView()
         view.isHidden = true
         view.onStop = { [weak self] in
             guard let self else { return }
