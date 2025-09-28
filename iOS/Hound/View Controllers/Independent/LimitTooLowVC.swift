@@ -6,6 +6,7 @@
 //  Copyright © 2024 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 class LimitTooLowViewController: BluePawVC {
@@ -45,12 +46,14 @@ class LimitTooLowViewController: BluePawVC {
         super.setupConstraints()
 
         // backButton
-        NSLayoutConstraint.activate([
-            bigBackButton.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 35),
-            bigBackButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            bigBackButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            bigBackButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: contentView),
-            bigBackButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
+        bigBackButton.snp.makeConstraints { make in
+            make.top.equalTo(contentView.snp.top).offset(35)
+            make.horizontalEdges.equalTo(contentView.snp.horizontalEdges)
+
+            make.height.equalTo(contentView.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
     }
 }

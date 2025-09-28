@@ -6,6 +6,7 @@
 //  Copyright © 2024 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 class AppVersionOutdatedVC: BluePawVC {
@@ -59,12 +60,12 @@ class AppVersionOutdatedVC: BluePawVC {
         super.setupConstraints()
 
         // openAppStoreButton
-        NSLayoutConstraint.activate([
-            openAppStoreButton.topAnchor.constraint(equalTo: contentView.topAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            openAppStoreButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            openAppStoreButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            openAppStoreButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            openAppStoreButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
+        openAppStoreButton.snp.makeConstraints { make in
+            make.top.equalTo(contentView.snp.top).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalTo(contentView.snp.leading)
+            make.trailing.equalTo(contentView.snp.trailing)
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
     }
 }
