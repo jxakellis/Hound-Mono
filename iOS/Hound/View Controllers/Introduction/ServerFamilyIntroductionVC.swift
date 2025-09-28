@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol ServerFamilyIntroductionVCDelegate: AnyObject {
@@ -286,33 +287,29 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
     override func setupConstraints() {
         super.setupConstraints()
 
-        // introductionView
-        NSLayoutConstraint.activate([
-            introductionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            introductionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            introductionView.topAnchor.constraint(equalTo: view.topAnchor),
-            introductionView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        ])
+        introductionView.snp.makeConstraints { make in
+            make.edges.equalTo(view.snp.edges)
+        }
 
-        // stack
-        NSLayoutConstraint.activate([
-            stack.centerXAnchor.constraint(equalTo: introductionView.contentView.centerXAnchor),
-            stack.centerYAnchor.constraint(equalTo: introductionView.contentView.centerYAnchor),
-            stack.leadingAnchor.constraint(equalTo: introductionView.contentView.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: introductionView.contentView.trailingAnchor)
-        ])
+        stack.snp.makeConstraints { make in
+            make.centerX.equalTo(introductionView.contentView.snp.centerX)
+            make.centerY.equalTo(introductionView.contentView.snp.centerY)
+            make.horizontalEdges.equalTo(introductionView.contentView.snp.horizontalEdges)
+        }
 
-        // createFamilyButton
-        NSLayoutConstraint.activate([
-            createFamilyButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            createFamilyButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
+        createFamilyButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
 
-        // joinFamilyButton
-        NSLayoutConstraint.activate([
-            joinFamilyButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            joinFamilyButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
+        joinFamilyButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
     }
 }
 

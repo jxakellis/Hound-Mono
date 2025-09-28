@@ -6,6 +6,7 @@
 //  Copyright © 2024 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol SettingsSubscriptionCancelReasonTVCDelegate: AnyObject {
@@ -101,28 +102,26 @@ final class SettingsSubscriptionCancelReasonTVC: HoundTableViewCell {
     override func setupConstraints() {
         super.setupConstraints()
 
+        let checkmarkButtonVerticalInset = Constant.Constraint.Spacing.absoluteVertInset / 2.0
+
         // containerView
-        NSLayoutConstraint.activate([
-            containerView.topAnchor.constraint(equalTo: contentView.topAnchor),
-            containerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
-            containerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            containerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
-        ])
+        containerView.snp.makeConstraints { make in
+            make.verticalEdges.equalTo(contentView.snp.verticalEdges)
+            make.horizontalEdges.equalTo(contentView.snp.horizontalEdges)
+        }
 
         // cancellationReasonLabel
-        NSLayoutConstraint.activate([
-            cancellationReasonLabel.topAnchor.constraint(equalTo: containerView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset),
-            cancellationReasonLabel.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset),
-            cancellationReasonLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori)
-        ])
+        cancellationReasonLabel.snp.makeConstraints { make in
+            make.verticalEdges.equalTo(containerView.snp.verticalEdges).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.contentIntraHori)
+        }
 
         // checkmarkButton
-        NSLayoutConstraint.activate([
-            checkmarkButton.topAnchor.constraint(equalTo: containerView.topAnchor, constant: Constant.Constraint.Spacing.absoluteVertInset / 2.0),
-            checkmarkButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -(Constant.Constraint.Spacing.absoluteVertInset / 2.0)),
-            checkmarkButton.leadingAnchor.constraint(greaterThanOrEqualTo: cancellationReasonLabel.trailingAnchor, constant: Constant.Constraint.Spacing.contentIntraHori),
-            checkmarkButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.contentIntraHori),
-            checkmarkButton.createSquareAspectRatio()
-        ])
+        checkmarkButton.snp.makeConstraints { make in
+            make.verticalEdges.equalTo(containerView.snp.verticalEdges).inset(checkmarkButtonVerticalInset)
+            make.leading.greaterThanOrEqualTo(cancellationReasonLabel.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
+            make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.contentIntraHori)
+            make.width.equalTo(checkmarkButton.snp.height)
+        }
     }
 }

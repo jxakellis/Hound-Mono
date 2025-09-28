@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol DogsAddReminderWeeklyViewDelegate: AnyObject {
@@ -291,30 +292,31 @@ final class DogsAddReminderWeeklyView: HoundView {
     override func setupConstraints() {
         super.setupConstraints()
 
-        // weekdayStack
-        NSLayoutConstraint.activate([
-            weekdayStack.topAnchor.constraint(equalTo: topAnchor),
-            weekdayStack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            weekdayStack.trailingAnchor.constraint(equalTo: trailingAnchor)
-        ])
-
-        // weekdayButtons
-        for button in weekdayButtons {
-            NSLayoutConstraint.activate([
-                button.createSquareAspectRatio(),
-                button.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: self),
-                button.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-            ])
+        weekdayStack.snp.makeConstraints { make in
+            make.top.equalTo(self.snp.top)
+            make.leading.equalTo(self.snp.leading)
+            make.trailing.equalTo(self.snp.trailing)
         }
 
-        // timeOfDayDatePicker
-        NSLayoutConstraint.activate([
-            timeOfDayDatePicker.topAnchor.constraint(equalTo: weekdayStack.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            timeOfDayDatePicker.bottomAnchor.constraint(equalTo: bottomAnchor),
-            timeOfDayDatePicker.leadingAnchor.constraint(equalTo: leadingAnchor),
-            timeOfDayDatePicker.trailingAnchor.constraint(equalTo: trailingAnchor),
-            timeOfDayDatePicker.createHeightMultiplier(Constant.Constraint.Input.megaDatePickerHeightMultiplier, relativeToWidthOf: self),
-            timeOfDayDatePicker.createMaxHeight(Constant.Constraint.Input.megaDatePickerMaxHeight)
-        ])
+        for button in weekdayButtons {
+            button.snp.makeConstraints { make in
+                make.width.equalTo(button.snp.height)
+                make.height.equalTo(self.snp.width)
+                    .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                    .priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            }
+        }
+
+        timeOfDayDatePicker.snp.makeConstraints { make in
+            make.top.equalTo(weekdayStack.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.bottom.equalTo(self.snp.bottom)
+            make.leading.equalTo(self.snp.leading)
+            make.trailing.equalTo(self.snp.trailing)
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Input.megaDatePickerHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.megaDatePickerMaxHeight)
+        }
     }
 }
