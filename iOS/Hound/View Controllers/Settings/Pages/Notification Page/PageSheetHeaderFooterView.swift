@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 class PageSheetHeaderFooterView: HoundHeaderFooterView {
@@ -28,12 +29,14 @@ class PageSheetHeaderFooterView: HoundHeaderFooterView {
 
     override func setupConstraints() {
         super.setupConstraints()
-        NSLayoutConstraint.activate([
-            pageSheetHeaderView.topAnchor.constraint(equalTo: contentView.topAnchor),
+        pageSheetHeaderView.snp.makeConstraints { make in
+            make.top.equalTo(contentView.snp.top)
             // Use .high priority to avoid breaking during table view height estimation
-            pageSheetHeaderView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -Constant.Constraint.Spacing.contentTallIntraVert).withPriority(.defaultHigh),
-            pageSheetHeaderView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            pageSheetHeaderView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
-        ])
+            make.bottom.equalTo(contentView.snp.bottom)
+                .inset(Constant.Constraint.Spacing.contentTallIntraVert)
+                .priority(.defaultHigh)
+            make.leading.equalTo(contentView.snp.leading)
+            make.trailing.equalTo(contentView.snp.trailing)
+        }
     }
 }

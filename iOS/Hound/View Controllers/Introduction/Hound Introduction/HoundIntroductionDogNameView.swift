@@ -6,6 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol HoundIntroductionDogNameViewDelegate: AnyObject {
@@ -130,7 +131,6 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
         mainStack = UIStackView(arrangedSubviews: [dogNameTextField, continueButton])
         mainStack.axis = .vertical
         mainStack.spacing = Constant.Constraint.Spacing.contentSectionVert
-        mainStack.translatesAutoresizingMaskIntoConstraints = false
 
         introductionView.contentView.addSubview(mainStack)
 
@@ -140,21 +140,26 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
     override func setupConstraints() {
         super.setupConstraints()
 
-        NSLayoutConstraint.activate([
-            introductionView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            introductionView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            introductionView.topAnchor.constraint(equalTo: topAnchor),
-            introductionView.bottomAnchor.constraint(equalTo: bottomAnchor),
+        introductionView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
 
-            mainStack.centerXAnchor.constraint(equalTo: introductionView.contentView.centerXAnchor),
-            mainStack.centerYAnchor.constraint(equalTo: introductionView.contentView.centerYAnchor),
-            mainStack.leadingAnchor.constraint(equalTo: introductionView.contentView.leadingAnchor),
-            mainStack.trailingAnchor.constraint(equalTo: introductionView.contentView.trailingAnchor),
+        mainStack.snp.makeConstraints { make in
+            make.centerX.equalTo(introductionView.contentView.snp.centerX)
+            make.centerY.equalTo(introductionView.contentView.snp.centerY)
+            make.leading.equalTo(introductionView.contentView.snp.leading)
+            make.trailing.equalTo(introductionView.contentView.snp.trailing)
+        }
 
-            dogNameTextField.heightAnchor.constraint(equalTo: continueButton.heightAnchor),
+        dogNameTextField.snp.makeConstraints { make in
+            make.height.equalTo(continueButton.snp.height)
+        }
 
-            continueButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: self),
-            continueButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
+        continueButton.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
     }
 }
