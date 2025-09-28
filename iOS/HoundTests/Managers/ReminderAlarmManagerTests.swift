@@ -443,13 +443,12 @@ final class ReminderAlarmManagerTests: XCTestCase {
 
         fetchCall.completion(fetchedReminder, .successResponse, nil)
 
-        XCTAssertTrue(environment.timing.completions.isEmpty)
-        XCTAssertEqual(environment.timing.rescheduled.count, 1)
-        if let rescheduled = environment.timing.rescheduled.first {
-            XCTAssertEqual(rescheduled.dogName, "Atlas")
-            XCTAssertEqual(rescheduled.dogUUID, dogUUID)
-            XCTAssertTrue(rescheduled.reminder.isEqual(fetchedReminder))
+        XCTAssertEqual(environment.timing.completions.count, 1)
+        if let completion = environment.timing.completions.first {
+            XCTAssertEqual(completion.reminderUUID, reminder.reminderUUID)
+            XCTAssertEqual(completion.type, .alarmTimer)
         }
+        XCTAssertTrue(environment.timing.rescheduled.isEmpty)
 
         XCTAssertEqual(delegate.added.count, 1)
         if let added = delegate.added.first {
@@ -623,10 +622,12 @@ final class ReminderAlarmManagerTests: XCTestCase {
         XCTAssertTrue(environment.requestPerformer.updateCalls.isEmpty)
         XCTAssertTrue(environment.requestPerformer.deleteCalls.isEmpty)
 
-        XCTAssertEqual(environment.timing.completions.count, 1)
-        if let completion = environment.timing.completions.first {
-            XCTAssertEqual(completion.reminderUUID, reminder.reminderUUID)
-            XCTAssertEqual(completion.type, .alarmTimer)
+        XCTAssertTrue(environment.timing.completions.isEmpty)
+        XCTAssertEqual(environment.timing.rescheduled.count, 1)
+        if let rescheduled = environment.timing.rescheduled.first {
+            XCTAssertEqual(rescheduled.dogName, "Atlas")
+            XCTAssertEqual(rescheduled.dogUUID, dogUUID)
+            XCTAssertTrue(rescheduled.reminder.isEqual(fetchedReminder))
         }
     }
 
@@ -665,10 +666,12 @@ final class ReminderAlarmManagerTests: XCTestCase {
 
         fetchCall.completion(fetchedReminder, .successResponse, nil)
 
-        XCTAssertEqual(environment.timing.completions.count, 1)
-        if let completion = environment.timing.completions.first {
-            XCTAssertEqual(completion.reminderUUID, reminder.reminderUUID)
-            XCTAssertEqual(completion.type, .alarmTimer)
+        XCTAssertTrue(environment.timing.completions.isEmpty)
+        XCTAssertEqual(environment.timing.rescheduled.count, 1)
+        if let rescheduled = environment.timing.rescheduled.first {
+            XCTAssertEqual(rescheduled.dogName, "Atlas")
+            XCTAssertEqual(rescheduled.dogUUID, dogUUID)
+            XCTAssertTrue(rescheduled.reminder.isEqual(fetchedReminder))
         }
 
         XCTAssertTrue(environment.presentation.enqueued.isEmpty)
