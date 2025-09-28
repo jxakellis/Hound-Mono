@@ -496,15 +496,55 @@ final class DogsAddTriggerManagerView: HoundView,
     private func transitionVisibility(for view: UIView, isHidden: Bool, animated: Bool) {
         guard animated else {
             view.isHidden = isHidden
+            view.alpha = 1
             return
         }
 
-        UIView.transition(
-            with: view,
-            duration: Constant.Visual.Animation.showOrHideSingleElement,
-            options: [.transitionCrossDissolve, .showHideTransitionViews]
-        ) {
-            view.isHidden = isHidden
+        guard view.isHidden != isHidden else { return }
+
+        let animationDuration = Constant.Visual.Animation.showOrHideSingleElement
+        let animationOptions: UIView.AnimationOptions = [.curveEaseInOut, .beginFromCurrentState]
+
+        if isHidden {
+            let snapshot = view.snapshotView(afterScreenUpdates: false)
+
+            view.isHidden = true
+            view.alpha = 1
+
+            guard let snapshot else { return }
+
+            snapshot.frame = view.convert(view.bounds, to: self)
+            snapshot.alpha = 1
+            snapshot.isUserInteractionEnabled = false
+            addSubview(snapshot)
+
+            UIView.animate(
+                withDuration: animationDuration,
+                delay: 0,
+                options: animationOptions,
+                animations: {
+                    snapshot.alpha = 0
+                },
+                completion: { _ in
+                    snapshot.removeFromSuperview()
+                }
+            )
+        }
+        else {
+            view.alpha = 0
+            view.isHidden = false
+
+            UIView.animate(
+                withDuration: animationDuration,
+                delay: 0,
+                options: animationOptions,
+                animations: {
+                    view.alpha = 1
+                },
+                completion: { _ in
+                    view.alpha = 1
+                }
+            )
         }
     }
 
