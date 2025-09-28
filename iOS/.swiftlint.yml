@@ -44,7 +44,7 @@ statement_position:
 
 trailing_whitespace: # Enforces no trailing whitespace
     severity: warning
-    ignores_empty_lines: true # Allows trailing white-space in empty lines
+    ignores_empty_lines: false # Empty lines should not contain stray whitespace
     ignores_comments: true # Allows trailing white-space in comment lines
     
 excluded: # Paths to ignore during linting. Takes precedence over `included`.
