@@ -94,7 +94,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
             configuration = cfg
         }
 
-        contentEdgeInsets = finalInsets
+        // contentEdgeInsets = finalInsets
 
         setNeedsLayout()
         invalidateIntrinsicContentSize()
