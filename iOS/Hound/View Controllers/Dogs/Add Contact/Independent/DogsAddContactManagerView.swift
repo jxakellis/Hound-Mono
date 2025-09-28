@@ -28,6 +28,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.delegate = self
         textField.autocapitalizationType = .words
         textField.textContentType = .name
+        textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
 
@@ -55,6 +56,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.keyboardType = .asciiCapable
         textField.autocapitalizationType = .allCharacters
         textField.textContentType = .none
+        textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
 
@@ -78,6 +80,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.delegate = self
         textField.textContentType = .streetAddressLine1
         textField.autocapitalizationType = .words
+        textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
     private lazy var address2TextField: HoundTextField = {
@@ -86,6 +89,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.delegate = self
         textField.textContentType = .streetAddressLine2
         textField.autocapitalizationType = .words
+        textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
     private lazy var cityTextField: HoundTextField = {
@@ -94,6 +98,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.delegate = self
         textField.autocapitalizationType = .words
         textField.textContentType = .addressCity
+        textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
     private lazy var stateTextField: HoundTextField = {
@@ -102,6 +107,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.delegate = self
         textField.autocapitalizationType = .allCharacters
         textField.textContentType = .addressState
+        textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
     private lazy var zipTextField: HoundTextField = {
@@ -111,6 +117,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.keyboardType = .numbersAndPunctuation
         textField.textContentType = .postalCode
         textField.autocapitalizationType = .allCharacters
+        textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
 
@@ -141,6 +148,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.keyboardType = .phonePad
         textField.textContentType = .telephoneNumber
         textField.autocapitalizationType = .none
+        textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
     private lazy var phoneStack: HoundStackView = {
@@ -164,6 +172,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.keyboardType = .emailAddress
         textField.textContentType = .emailAddress
         textField.autocapitalizationType = .none
+        textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
     private lazy var emailStack: HoundStackView = {
@@ -187,6 +196,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.keyboardType = .URL
         textField.textContentType = .URL
         textField.autocapitalizationType = .none
+        textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
     private lazy var websiteStack: HoundStackView = {
@@ -230,10 +240,27 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
 
     private var contactType: DogContactType?
     private var contactToUpdate: DogContact?
+    private var initialContact: DogContact?
+    private var isSettingInitialValues: Bool = false
+
+    var didUpdateInitialValuesHandler: (() -> Void)?
+
+    var didUpdateInitialValues: Bool {
+        guard let initialContact else {
+            return true
+        }
+        guard let currentContact = snapshotContact() else {
+            return false
+        }
+        return initialContact != currentContact
+    }
 
     // MARK: - Setup
 
     func setup(contactType: DogContactType, contactToUpdate: DogContact?) {
+        isSettingInitialValues = true
+        defer { isSettingInitialValues = false }
+
         self.contactType = contactType
         self.contactToUpdate = contactToUpdate
 
@@ -262,6 +289,11 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         remakeEmailConstraints()
         remakeWebsiteConstraints()
         remakeNotesConstraints()
+
+        initialContact = contactToUpdate?.copy() as? DogContact
+        if initialContact == nil {
+            notifyDidUpdateInitialValuesIfNeeded()
+        }
     }
 
     func constructContact() -> DogContact? {
@@ -427,7 +459,11 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         default:
             limit = Int.max
         }
-        return updatedText.count <= limit
+        let shouldApplyChange = updatedText.count <= limit
+        if shouldApplyChange {
+            scheduleDidUpdateInitialValuesIfNeeded()
+        }
+        return shouldApplyChange
     }
 
     // MARK: - UITextViewDelegate
@@ -440,7 +476,15 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         let currentText = textView.text ?? ""
         guard let stringRange = Range(range, in: currentText) else { return false }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
-        return updatedText.count <= Constant.Length.DogContact.notes
+        let shouldApplyChange = updatedText.count <= Constant.Length.DogContact.notes
+        if shouldApplyChange {
+            scheduleDidUpdateInitialValuesIfNeeded()
+        }
+        return shouldApplyChange
+    }
+
+    func textViewDidChange(_: UITextView) {
+        scheduleDidUpdateInitialValuesIfNeeded()
     }
 
     // MARK: - Setup Elements
@@ -572,5 +616,52 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.backgroundColor = UIColor.systemBackground
         textField.applyStyle(.borderThinGray)
         return textField
+    }
+
+    // MARK: - Change Tracking
+
+    private func snapshotContact() -> DogContact? {
+        guard let contactType else { return nil }
+        let contact = (contactToUpdate?.copy() as? DogContact) ?? DogContact()
+        contact.contactTypeId = contactType.contactTypeId
+        let trimmedName = (nameTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        contact.contactName = trimmedName
+
+        contact.contactPolicyNumber = policyStack.isHidden ? nil : policyTextField.text
+        if addressStack.isHidden {
+            contact.contactAddress1 = nil
+            contact.contactAddress2 = nil
+            contact.contactCity = nil
+            contact.contactState = nil
+            contact.contactZip = nil
+        }
+        else {
+            contact.contactAddress1 = address1TextField.text
+            contact.contactAddress2 = address2TextField.text
+            contact.contactCity = cityTextField.text
+            contact.contactState = stateTextField.text
+            contact.contactZip = zipTextField.text
+        }
+        contact.contactPhone = phoneStack.isHidden ? nil : phoneTextField.text
+        contact.contactEmail = emailStack.isHidden ? nil : emailTextField.text
+        contact.contactWebsite = websiteStack.isHidden ? nil : websiteTextField.text
+        contact.contactNotes = notesStack.isHidden ? nil : notesTextView.text
+        return contact
+    }
+
+    @objc private func textFieldEditingChanged(_: UITextField) {
+        scheduleDidUpdateInitialValuesIfNeeded()
+    }
+
+    private func notifyDidUpdateInitialValuesIfNeeded() {
+        guard isSettingInitialValues == false else { return }
+        didUpdateInitialValuesHandler?()
+    }
+
+    private func scheduleDidUpdateInitialValuesIfNeeded() {
+        guard isSettingInitialValues == false else { return }
+        DispatchQueue.main.async { [weak self] in
+            self?.notifyDidUpdateInitialValuesIfNeeded()
+        }
     }
 }

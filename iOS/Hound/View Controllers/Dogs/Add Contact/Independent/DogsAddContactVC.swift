@@ -56,6 +56,9 @@ final class DogsAddContactVC: HoundScrollViewController {
     private var contactToUpdate: DogContact?
     /// This variable is not solely based upon the existence of `dogUUID`. If it is true, then `dogUUID` MUST be provided. However, `dogUUID` can be provided and this can be false (e.g. `DogsAddDogVC` is editing a dog and opens this menu to add/edit a contact. It doesn't want server persistence, but it does have a `dogUUID` set).
     private var shouldPersistChangesToServer: Bool = false
+    private var isSaveButtonVisible: Bool = true
+
+    private var shouldAlwaysShowSaveButton: Bool { contactToUpdate == nil }
 
     // MARK: - Main
 
@@ -72,6 +75,43 @@ final class DogsAddContactVC: HoundScrollViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
+    }
+
+    private func updateSaveButtonVisibility(animated: Bool = true) {
+        guard shouldAlwaysShowSaveButton == false else {
+            setSaveButtonVisible(true, animated: animated)
+            return
+        }
+
+        setSaveButtonVisible(managerView.didUpdateInitialValues, animated: animated)
+    }
+
+    private func setSaveButtonVisible(_ isVisible: Bool, animated: Bool) {
+        guard isVisible != isSaveButtonVisible else { return }
+        isSaveButtonVisible = isVisible
+
+        let animations = {
+            self.saveButton.alpha = isVisible ? 1 : 0
+        }
+
+        let completion: (Bool) -> Void = { _ in
+            self.saveButton.isUserInteractionEnabled = isVisible
+            self.saveButton.isAccessibilityElement = isVisible
+        }
+
+        if animated {
+            UIView.animate(
+                withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+                delay: 0,
+                options: [.curveEaseInOut, .beginFromCurrentState],
+                animations: animations,
+                completion: completion
+            )
+        }
+        else {
+            animations()
+            completion(true)
+        }
     }
 
     override func calculateBaseBottomContentInset() -> CGFloat {
@@ -106,7 +146,12 @@ final class DogsAddContactVC: HoundScrollViewController {
         // editPageHeaderView.setTitle(contactToUpdate == nil ? "Create \(contactType.readableValue)" : "Edit \(contactType.readableValue)")
         editPageHeaderView.setTitle("\(contactType.emoji) \(contactType.readableValue)")
         editPageHeaderView.isTrailingButtonEnabled = contactToUpdate != nil
+        managerView.didUpdateInitialValuesHandler = { [weak self] in
+            self?.updateSaveButtonVisibility()
+        }
         managerView.setup(contactType: contactType, contactToUpdate: contactToUpdate)
+
+        updateSaveButtonVisibility(animated: false)
     }
 
     // MARK: - Functions
