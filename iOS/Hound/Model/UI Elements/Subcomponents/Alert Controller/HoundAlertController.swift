@@ -374,8 +374,10 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
 
             let duration = transitionDuration(using: transitionContext)
 
+            let alertFadeFraction = 0.6
+
             UIView.animate(
-                withDuration: duration * Constant.Visual.Animation.alertFadeFraction,
+                withDuration: duration * alertFadeFraction,
                 delay: 0,
                 options: [self.isPresenting ? .curveEaseOut : .curveEaseIn, .beginFromCurrentState],
                 animations: {
