@@ -502,7 +502,6 @@ final class DogsAddTriggerManagerView: HoundView,
 
         guard view.isHidden != isHidden else { return }
 
-        let animationDuration = Constant.Visual.Animation.showOrHideSingleElement
         let animationOptions: UIView.AnimationOptions = [.curveEaseInOut, .beginFromCurrentState]
 
         if isHidden {
@@ -519,7 +518,7 @@ final class DogsAddTriggerManagerView: HoundView,
             addSubview(snapshot)
 
             UIView.animate(
-                withDuration: animationDuration,
+                withDuration: Constant.Visual.Animation.hideMultipleElements,
                 delay: 0,
                 options: animationOptions,
                 animations: {
@@ -535,7 +534,7 @@ final class DogsAddTriggerManagerView: HoundView,
             view.isHidden = false
 
             UIView.animate(
-                withDuration: animationDuration,
+                withDuration: Constant.Visual.Animation.showMultipleElements,
                 delay: 0,
                 options: animationOptions,
                 animations: {
