@@ -23,6 +23,7 @@ INTERNAL FEATURES
 - logAttributeOptionType rename
 - new corner rounding
 - general pool connections
+- PresentationQueueExclusive
 
 BUG FIXES
 - reminder alarm not appearing bug

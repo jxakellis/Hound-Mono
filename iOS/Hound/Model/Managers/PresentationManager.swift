@@ -42,6 +42,10 @@ protocol PresentationStacking: AnyObject {
 
 protocol PresentationQueueExclusive: AnyObject {}
 
+protocol FetchingInformationAlertControlling: AnyObject where Self: UIViewController {}
+
+extension HoundFetchingAlertController: FetchingInformationAlertControlling {}
+
 private struct WeakBox<T: AnyObject> {
     weak var value: T?
     init(_ value: T) { self.value = value }
@@ -247,12 +251,12 @@ final class PresentationManager: HoundManagerProtocol {
     private var queue: [UIViewController]
     
     private let dispatcher: MainQueueDispatching
-    private let fetchingInformationAlertController: HoundFetchingAlertController
+    private let fetchingInformationAlertController: (UIViewController & FetchingInformationAlertControlling)
     
     init(
         presenterStack: PresentationStacking = GlobalPresenterStack(),
         dispatcher: MainQueueDispatching = MainQueueDispatcher(),
-        fetchingAlertController: HoundFetchingAlertController = HoundFetchingAlertController()
+        fetchingAlertController: (UIViewController & FetchingInformationAlertControlling) = HoundFetchingAlertController()
     ) {
         self.presenterStack = presenterStack
         self.dispatcher = dispatcher

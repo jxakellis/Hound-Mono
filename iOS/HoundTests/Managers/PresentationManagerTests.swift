@@ -35,7 +35,7 @@ private final class MainQueueDispatcherStub: MainQueueDispatching {
 
 private final class PresentationStackStub: PresentationStacking {
     private(set) var presenters: [UIViewController] = []
-    
+
     var live: [UIViewController] { presenters }
     var last: UIViewController? { presenters.last }
     
@@ -51,6 +51,14 @@ private final class PresentationStackStub: PresentationStacking {
     @discardableResult func clean() -> Int { 0 }
 }
 
+private protocol SimulatedPresentable: AnyObject {
+    var onSimulatedDismiss: (() -> Void)? { get set }
+    func prepareForPresentation(by presenter: UIViewController)
+    func overridePresentingViewController(_ presenter: UIViewController?)
+    func overridePresentedViewController(_ viewController: UIViewController?)
+    func simulateDismissal()
+}
+
 private final class TestPresentationController: UIPresentationController {
     var onDidDismiss: (() -> Void)?
 
@@ -60,7 +68,7 @@ private final class TestPresentationController: UIPresentationController {
     }
 }
 
-private class TestPresentedViewController: UIViewController {
+private class TestPresentedViewController: UIViewController, SimulatedPresentable {
     private(set) var testPresentationController: TestPresentationController?
     private weak var simulatedPresentingViewController: UIViewController?
     private weak var simulatedPresentedViewController: UIViewController?
@@ -125,6 +133,80 @@ private final class TrackingPresentedViewController: TestPresentedViewController
     }
 }
 
+private class TestHoundAlertController: HoundAlertController, SimulatedPresentable {
+    private(set) var testPresentationController: TestPresentationController?
+    private weak var simulatedPresentingViewController: UIViewController?
+    private weak var simulatedPresentedViewController: UIViewController?
+    var onSimulatedDismiss: (() -> Void)?
+    private(set) var dismissCallCount = 0
+    private(set) var lastDismissAnimated: Bool?
+
+    init(title: String? = nil, message: String? = nil) {
+        super.init(title: title, message: message)
+    }
+
+    @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    required init?(coder _: NSCoder) {
+        fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    }
+
+    override var presentationController: UIPresentationController? {
+        testPresentationController ?? super.presentationController
+    }
+
+    override var presentingViewController: UIViewController? {
+        simulatedPresentingViewController ?? super.presentingViewController
+    }
+
+    override var presentedViewController: UIViewController? {
+        simulatedPresentedViewController ?? super.presentedViewController
+    }
+
+    func prepareForPresentation(by presenter: UIViewController) {
+        overridePresentingViewController(presenter)
+        let controller = TestPresentationController(
+            presentedViewController: self,
+            presenting: presenter
+        )
+        testPresentationController = controller
+        controller.onDidDismiss = { [weak self] in
+            self?.onSimulatedDismiss?()
+        }
+    }
+
+    func overridePresentingViewController(_ presenter: UIViewController?) {
+        simulatedPresentingViewController = presenter
+    }
+
+    func overridePresentedViewController(_ viewController: UIViewController?) {
+        if let existing = simulatedPresentedViewController,
+           existing !== viewController,
+           let simulated = existing as? SimulatedPresentable {
+            simulated.overridePresentingViewController(nil)
+        }
+        simulatedPresentedViewController = viewController
+        if let presented = viewController as? SimulatedPresentable {
+            presented.overridePresentingViewController(self)
+        }
+    }
+
+    func simulateDismissal() {
+        testPresentationController?.simulateDismissal()
+        testPresentationController = nil
+        overridePresentingViewController(nil)
+        overridePresentedViewController(nil)
+    }
+
+    override func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
+        dismissCallCount += 1
+        lastDismissAnimated = flag
+        simulateDismissal()
+        completion?()
+    }
+}
+
+private final class FetchingAlertControllerStub: TestHoundAlertController, FetchingInformationAlertControlling {}
+
 private final class TestPresenterViewController: UIViewController {
     private(set) var presentedControllers: [UIViewController] = []
     private weak var simulatedPresentedController: UIViewController?
@@ -151,7 +233,7 @@ private final class TestPresenterViewController: UIViewController {
             controller.removeFromParent()
             controller.didMove(toParent: nil)
         }
-        if let presented = controller as? TestPresentedViewController {
+        if let presented = controller as? SimulatedPresentable {
             presented.overridePresentingViewController(nil)
             presented.overridePresentedViewController(nil)
         }
@@ -164,7 +246,7 @@ private final class TestPresenterViewController: UIViewController {
         clearPresentedController(simulatedPresentedController)
     }
 
-    func simulateExternalPresentation(_ viewController: TestPresentedViewController) {
+    func simulateExternalPresentation(_ viewController: UIViewController & SimulatedPresentable) {
         addChild(viewController)
         setPresentedController(viewController)
         viewController.didMove(toParent: self)
@@ -184,11 +266,11 @@ private final class TestPresenterViewController: UIViewController {
         addChild(viewControllerToPresent)
         setPresentedController(viewControllerToPresent)
         viewControllerToPresent.didMove(toParent: self)
-        if let testController = viewControllerToPresent as? TestPresentedViewController {
-            testController.prepareForPresentation(by: self)
-            testController.onSimulatedDismiss = { [weak self, weak testController] in
+        if let simulated = viewControllerToPresent as? SimulatedPresentable {
+            simulated.prepareForPresentation(by: self)
+            simulated.onSimulatedDismiss = { [weak self, weak viewControllerToPresent] in
                 guard let self else { return }
-                self.clearPresentedController(testController)
+                self.clearPresentedController(viewControllerToPresent)
             }
         }
         completion?()
@@ -201,6 +283,7 @@ private struct PresentationTestEnvironment {
     let presenter: TestPresenterViewController
     let presenterWindow: UIWindow
     let manager: PresentationManager
+    let fetching: FetchingAlertControllerStub
 }
 
 final class PresentationManagerTests: XCTestCase {
@@ -219,24 +302,28 @@ final class PresentationManagerTests: XCTestCase {
         let dispatcher = MainQueueDispatcherStub()
         let presenter = TestPresenterViewController()
         presenter.loadViewIfNeeded()
-        
+
         let window = UIWindow(frame: UIScreen.main.bounds)
         window.rootViewController = presenter
         window.makeKeyAndVisible()
-        
+
         stack.add(presenter)
-        
+
+        let fetching = FetchingAlertControllerStub()
+
         let manager = PresentationManager(
             presenterStack: stack,
-            dispatcher: dispatcher
+            dispatcher: dispatcher,
+            fetchingAlertController: fetching
         )
-        
+
         return PresentationTestEnvironment(
             stack: stack,
             dispatcher: dispatcher,
             presenter: presenter,
             presenterWindow: window,
-            manager: manager
+            manager: manager,
+            fetching: fetching
         )
     }
     
@@ -485,8 +572,167 @@ final class PresentationManagerTests: XCTestCase {
             }
 
             XCTAssertEqual(target.dismissCallCount, 1)
-            XCTAssertEqual(target.lastDismissAnimated, false)
+            XCTAssertFalse(target.lastDismissAnimated ?? true)
             XCTAssertEqual(completionCallCount, 1)
+        }
+    }
+
+    func testEnqueuePreventsExclusiveDuplicateTypes() {
+        performOnMain {
+            final class ExclusiveViewController: TestPresentedViewController, PresentationQueueExclusive {}
+
+            let env = self.makeEnvironment()
+            let first = ExclusiveViewController()
+            let followUp = TestPresentedViewController()
+            let duplicate = ExclusiveViewController()
+
+            env.manager.enqueueViewController(first)
+            env.manager.enqueueViewController(followUp)
+            env.manager.enqueueViewController(duplicate)
+
+            XCTAssertTrue(env.manager.currentPresentedViewController === first)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 1)
+
+            first.simulateDismissal()
+            env.dispatcher.runScheduledTasks()
+
+            XCTAssertTrue(env.manager.currentPresentedViewController === followUp)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 2)
+            XCTAssertFalse(env.presenter.presentedControllers.contains { $0 === duplicate })
+
+            followUp.simulateDismissal()
+            env.dispatcher.runScheduledTasks()
+
+            XCTAssertNil(env.manager.currentPresentedViewController)
+        }
+    }
+
+    func testPresentNextRetriesWhenPresenterUnavailable() {
+        performOnMain {
+            let env = self.makeEnvironment()
+            let blocking = TestPresentedViewController()
+            env.presenter.simulateExternalPresentation(blocking)
+
+            let queued = TestPresentedViewController()
+            env.manager.enqueueViewController(queued)
+
+            XCTAssertEqual(env.dispatcher.scheduled.count, 1)
+            if let scheduled = env.dispatcher.scheduled.first {
+                XCTAssertEqual(scheduled.delay, 0.05, accuracy: 0.0001)
+            }
+            XCTAssertNil(env.manager.currentPresentedViewController)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 0)
+
+            env.presenter.simulatePresenterDismissal()
+            env.dispatcher.runScheduledTasks()
+
+            XCTAssertTrue(env.manager.currentPresentedViewController === queued)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 1)
+        }
+    }
+
+    func testDismissToViewControllerWhenTargetQueuedCallsCompletion() {
+        performOnMain {
+            final class QueuedTargetViewController: TestPresentedViewController {}
+
+            let env = self.makeEnvironment()
+            let current = TestPresentedViewController()
+            let queuedTarget = QueuedTargetViewController()
+
+            env.manager.enqueueViewController(current)
+            env.manager.enqueueViewController(queuedTarget)
+
+            var completionCount = 0
+            env.manager.dismissToViewControllerIfNotPresentingOrQueued(
+                target: QueuedTargetViewController.self,
+                barrier: nil,
+                animated: true
+            ) {
+                completionCount += 1
+            }
+
+            XCTAssertEqual(completionCount, 1)
+            XCTAssertTrue(env.manager.currentPresentedViewController === current)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 1)
+
+            current.simulateDismissal()
+            env.dispatcher.runScheduledTasks()
+
+            XCTAssertTrue(env.manager.currentPresentedViewController === queuedTarget)
+        }
+    }
+
+    func testBeginAndEndFetchingIndicatorLifecycle() {
+        performOnMain {
+            let env = self.makeEnvironment()
+
+            env.manager.beginFetchingInformationIndicator()
+
+            XCTAssertTrue(env.manager.currentPresentedViewController === env.fetching)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 1)
+            XCTAssertEqual(env.fetching.dismissCallCount, 0)
+
+            var completionCount = 0
+            env.manager.endFetchingInformationIndicator {
+                completionCount += 1
+            }
+
+            XCTAssertEqual(env.fetching.dismissCallCount, 1)
+            XCTAssertTrue(env.fetching.lastDismissAnimated ?? false)
+            XCTAssertEqual(completionCount, 1)
+            XCTAssertNil(env.manager.currentPresentedViewController)
+        }
+    }
+
+    func testEndFetchingIndicatorWhenStillQueuedPreventsPresentation() {
+        performOnMain {
+            let env = self.makeEnvironment()
+            let blocking = TestPresentedViewController()
+            env.presenter.simulateExternalPresentation(blocking)
+
+            env.manager.beginFetchingInformationIndicator()
+            XCTAssertEqual(env.dispatcher.scheduled.count, 1)
+
+            env.manager.endFetchingInformationIndicator()
+
+            XCTAssertEqual(env.fetching.dismissCallCount, 0)
+
+            env.presenter.simulatePresenterDismissal()
+            env.dispatcher.runScheduledTasks()
+
+            XCTAssertNil(env.manager.currentPresentedViewController)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 0)
+            XCTAssertFalse(env.manager.isViewControllerEnqueued(FetchingAlertControllerStub.self))
+        }
+    }
+
+    func testEnqueueCriticalAlertControllerReplacesExistingAlerts() {
+        performOnMain {
+            let env = self.makeEnvironment()
+
+            let regularAlert = TestHoundAlertController()
+            env.manager.enqueueViewController(regularAlert)
+
+            let queuedAlert = TestHoundAlertController()
+            env.manager.enqueueViewController(queuedAlert)
+
+            let trailing = TestPresentedViewController()
+            env.manager.enqueueViewController(trailing)
+
+            XCTAssertTrue(env.manager.currentPresentedViewController === regularAlert)
+
+            let critical = TestHoundAlertController()
+            env.manager.enqueueCriticalAlertController(critical)
+
+            XCTAssertEqual(regularAlert.dismissCallCount, 1)
+            XCTAssertTrue(env.manager.currentPresentedViewController === critical)
+            XCTAssertTrue(env.presenter.presentedControllers.contains { $0 === critical })
+            XCTAssertFalse(env.presenter.presentedControllers.contains { $0 === queuedAlert })
+
+            critical.simulateDismissal()
+            env.dispatcher.runScheduledTasks()
+
+            XCTAssertTrue(env.manager.currentPresentedViewController === trailing)
         }
     }
 }
