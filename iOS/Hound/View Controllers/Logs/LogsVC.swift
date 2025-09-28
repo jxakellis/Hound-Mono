@@ -186,8 +186,8 @@ final class LogsVC: HoundViewController,
             noLogsRecordedLabel.text = "No logs found with the current filter!\n\nTry changing or clearing it..."
         }
         else if displayMode != .chronological {
-            let formattedDay = selectedDate.houndFormatted(.template("EEEE, MMM d"), displayTimeZone: UserConfiguration.timeZone)
-            noLogsRecordedLabel.text = "No logs recorded on \(formattedDay).\n\nTry choosing a different day..."
+            let formattedDay = selectedDate.houndFormatted(.template("EEEE, MMMM d"), displayTimeZone: UserConfiguration.timeZone)
+            noLogsRecordedLabel.text = "No logs recorded on \(formattedDay)"
         }
         else if dogManager.dogs.count == 1, let dog = dogManager.dogs.first {
             noLogsRecordedLabel.text = "No logs created yet!\n\nTry adding some to \(dog.dogName)..."
