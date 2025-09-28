@@ -455,18 +455,6 @@ final class LogsVC: HoundViewController,
         view.setNeedsLayout()
     }
 
-    @objc private func handleDaySwipe(_ gesture: UISwipeGestureRecognizer) {
-        guard displayMode != .chronological else { return }
-        switch gesture.direction {
-        case .left:
-            navigateDay(by: 1)
-        case .right:
-            navigateDay(by: -1)
-        default:
-            break
-        }
-    }
-
     private func navigateDay(by offset: Int) {
         guard offset != 0 else { return }
         guard let newDate = Calendar.user.date(byAdding: .day, value: offset, to: selectedDate) else { return }
@@ -946,22 +934,6 @@ final class LogsVC: HoundViewController,
         return view
     }()
 
-    private lazy var previousDaySwipeGesture: UISwipeGestureRecognizer = {
-        let gesture = UISwipeGestureRecognizer(target: self, action: #selector(handleDaySwipe(_:)))
-        gesture.direction = .right
-        gesture.cancelsTouchesInView = false
-        gesture.delegate = self
-        return gesture
-    }()
-
-    private lazy var nextDaySwipeGesture: UISwipeGestureRecognizer = {
-        let gesture = UISwipeGestureRecognizer(target: self, action: #selector(handleDaySwipe(_:)))
-        gesture.direction = .left
-        gesture.cancelsTouchesInView = false
-        gesture.delegate = self
-        return gesture
-    }()
-
     private lazy var displayModeButton: HoundButton = {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
         button.applyStyle(.buttonDefault)
@@ -1151,19 +1123,6 @@ final class LogsVC: HoundViewController,
         refreshTopControlVisibility(animated: false)
         NotificationCenter.default.addObserver(self, selector: #selector(liveActivityDidStart(_:)), name: LiveActivityManager.didStartNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(liveActivityDidStop(_:)), name: LiveActivityManager.didStopNotification, object: nil)
-
-        logsTableViewController.tableView.addGestureRecognizer(previousDaySwipeGesture)
-        logsTableViewController.tableView.addGestureRecognizer(nextDaySwipeGesture)
-        for gesture in logsTableViewController.tableView.gestureRecognizers ?? [] {
-            guard let swipeGesture = gesture as? UISwipeGestureRecognizer else { continue }
-            if swipeGesture === nextDaySwipeGesture || swipeGesture === previousDaySwipeGesture { continue }
-            if swipeGesture.direction.contains(.left) {
-                nextDaySwipeGesture.require(toFail: swipeGesture)
-            }
-            if swipeGesture.direction.contains(.right) {
-                previousDaySwipeGesture.require(toFail: swipeGesture)
-            }
-        }
     }
     
     override func viewDidLayoutSubviews() {

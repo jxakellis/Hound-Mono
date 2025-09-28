@@ -41,7 +41,6 @@ BUG FIXES
     - gestures
         - tap timelinew view title to week<-->month
         - swipe on timeline view to go to next/prev week/month
-        - swipe on logstablevc to go to next/prev day
 
 ## WIP
 
