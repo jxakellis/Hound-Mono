@@ -16,6 +16,7 @@ enum AppVersion: Comparable {
     case v4_2_1
     case v4_3_0
     case v4_4_0
+    case v4_4_1
     case other(String)
     
     // MARK: - Init
@@ -31,6 +32,7 @@ enum AppVersion: Comparable {
         case "4.2.1": self = .v4_2_1
         case "4.3.0": self = .v4_3_0
         case "4.4.0": self = .v4_4_0
+        case "4.4.1": self = .v4_4_1
         default: self = .other(normalized)
         }
     }
@@ -46,13 +48,14 @@ enum AppVersion: Comparable {
         case .v4_2_1: return "4.2.1"
         case .v4_3_0: return "4.3.0"
         case .v4_4_0: return "4.4.0"
+        case .v4_4_1: return "4.4.1"
         case let .other(value): return value
         }
     }
     
     // MARK: - CaseIterable replacement
     
-    static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0, .v4_2_0, .v4_2_1, .v4_3_0, .v4_4_0] }
+    static var allCases: [AppVersion] { [.v4_0_0, .v4_0_1, .v4_1_0, .v4_2_0, .v4_2_1, .v4_3_0, .v4_4_0, .v4_4_1] }
     
     // MARK: - Comparable
     
@@ -75,7 +78,7 @@ enum AppVersion: Comparable {
     
     // MARK: - Compatibility
     
-    private static let bundledOldestCompatibleAppVersionWithAPI: AppVersion = .v4_2_1
+    private static let bundledOldestCompatibleAppVersionWithAPI: AppVersion = .v4_4_1
 
     /// Oldest version of the app that still works with the Hound api. Any version older than this should
     /// have its considered incompatible and must update. Unless overridden via `LocalConfiguration`, this
@@ -89,7 +92,7 @@ enum AppVersion: Comparable {
     
     /// Oldest version of the app that still works with local data storage. Any version older than this should
     /// have its considered incompatible and we must refresh from the server
-    static let oldestCompatibleDataVersion: AppVersion = .v4_4_0
+    static let oldestCompatibleDataVersion: AppVersion = .v4_4_1
     
     enum CompatibilityType {
         case api
@@ -228,7 +231,7 @@ enum AppVersion: Comparable {
                 description: "Track your pet's body temperature with the new Temperature log"
             )
             return builder.buildAttributedString()
-        case .v4_4_0:
+        case .v4_4_0, .v4_4_1:
             var builder = ReleaseNotesBuilder()
             builder.addFeature(
                 title: "Display Modes",
