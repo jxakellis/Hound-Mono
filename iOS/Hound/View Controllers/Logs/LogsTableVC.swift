@@ -421,7 +421,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     
     override func tableView(_: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         guard displayMode == .chronological else { return nil }
-        let headerView = HoundTableHeaderFooterView()
+        let headerView = HoundTVTableHeaderFooterView()
         
         // all of these logs are of the same day (for whatever day were grouping by)
         let logForSection = allLogsGroupedByDate[section].first?.1

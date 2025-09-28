@@ -12,8 +12,8 @@ import UIKit
 final class LogLikesVC: HoundScrollViewController, UITableViewDelegate, UITableViewDataSource {
     // MARK: - Elements
 
-    private lazy var pageHeaderView: HoundPageSheetHeaderView = {
-        let view = HoundPageSheetHeaderView()
+    private lazy var pageHeaderView: HoundViewPageHeaderView = {
+        let view = HoundViewPageHeaderView()
         view.pageHeaderLabel.text = "Likes"
         return view
     }()

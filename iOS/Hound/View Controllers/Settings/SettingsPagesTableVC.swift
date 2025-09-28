@@ -137,7 +137,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
     }
 
     override func tableView(_: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        let headerView = HoundTableHeaderFooterView()
+        let headerView = HoundTVTableHeaderFooterView()
         let sectionEnum = visibleSections[section]
         headerView.setTitle(sectionEnum.title)
         return headerView

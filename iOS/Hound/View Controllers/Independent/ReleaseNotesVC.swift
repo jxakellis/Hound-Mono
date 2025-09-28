@@ -18,8 +18,8 @@ final class ReleaseNotesVC: HoundScrollViewController,
                              HoundDropDownManagerDelegate {
     // MARK: - Elements
 
-    private let pageHeaderView: HoundPageSheetHeaderView = {
-        let view = HoundPageSheetHeaderView(huggingPriority: 350, compressionResistancePriority: 350)
+    private let pageHeaderView: HoundViewPageHeaderView = {
+        let view = HoundViewPageHeaderView(huggingPriority: 350, compressionResistancePriority: 350)
         view.useLeftTextAlignment = false
 
         view.isDescriptionEnabled = true

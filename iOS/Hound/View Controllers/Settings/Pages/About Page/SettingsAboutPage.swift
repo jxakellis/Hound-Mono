@@ -12,8 +12,8 @@ import UIKit
 final class SettingsAboutVC: HoundScrollViewController {
     // MARK: - Elements
 
-    private let pageHeaderView: HoundPageSheetHeaderView = {
-        let view = HoundPageSheetHeaderView(huggingPriority: 360, compressionResistancePriority: 360)
+    private let pageHeaderView: HoundViewPageHeaderView = {
+        let view = HoundViewPageHeaderView(huggingPriority: 360, compressionResistancePriority: 360)
         view.useLeftTextAlignment = false
         view.pageHeaderLabel.text = "About Hound"
         view.isDescriptionEnabled = true

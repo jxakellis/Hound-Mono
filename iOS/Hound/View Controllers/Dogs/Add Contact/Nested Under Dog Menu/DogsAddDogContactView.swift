@@ -89,7 +89,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
     func tableView(_: UITableView, viewForFooterInSection section: Int) -> UIView? {
         let lastSection = GlobalTypes.shared.dogContactTypes.count - 1
         guard section != lastSection else { return nil }
-        let footer = HoundHeaderFooterView()
+        let footer = HoundTVHeaderFooterView()
         return footer
     }
 

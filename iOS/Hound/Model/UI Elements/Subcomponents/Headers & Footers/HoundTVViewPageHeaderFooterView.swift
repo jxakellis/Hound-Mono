@@ -1,5 +1,5 @@
 //
-//  PageSheetHeaderFooterView.swift
+//  HoundViewPageHeaderFooterView.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 7/30/23.
@@ -9,10 +9,10 @@
 import SnapKit
 import UIKit
 
-class PageSheetHeaderFooterView: HoundHeaderFooterView {
+class HoundTVViewPageHeaderFooterView: HoundTVHeaderFooterView {
     // MARK: - Elements
 
-    private let pageSheetHeaderView = HoundPageSheetHeaderView()
+    private let pageSheetHeaderView = HoundViewPageHeaderView()
 
     // MARK: - Setup
 

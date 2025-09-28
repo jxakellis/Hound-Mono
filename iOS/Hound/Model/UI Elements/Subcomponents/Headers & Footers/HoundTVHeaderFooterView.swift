@@ -1,5 +1,5 @@
 //
-//  HoundHeaderFooterView.swift
+//  HoundTVHeaderFooterView.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 6/25/25.
@@ -8,7 +8,7 @@
 
 import UIKit
 
-class HoundHeaderFooterView: UITableViewHeaderFooterView, HoundUIProtocol, HoundUIKitProtocol {
+class HoundTVHeaderFooterView: UITableViewHeaderFooterView, HoundUIProtocol, HoundUIKitProtocol {
     // MARK: - HoundUIProtocol
 
     var properties: JSONRequestBody = [:]

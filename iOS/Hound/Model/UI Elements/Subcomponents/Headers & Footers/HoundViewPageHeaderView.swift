@@ -1,5 +1,5 @@
 //
-//  HoundPageSheetHeaderView.swift
+//  HoundViewPageHeaderView.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 6/25/25.
@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-final class HoundPageSheetHeaderView: HoundView {
+final class HoundViewPageHeaderView: HoundView {
     // MARK: - Elements
 
     lazy var pageHeaderLabel: HoundLabel = {
@@ -48,6 +48,10 @@ final class HoundPageSheetHeaderView: HoundView {
 
     // MARK: - Properties
 
+    private var pageHeaderTopAlignmentConstraint: Constraint?
+    private var pageHeaderCenterYConstraint: Constraint?
+    private var isPageHeaderLabelTopAligned = false
+
     var useLeftTextAlignment: Bool = true {
         didSet {
             pageHeaderLabel.textAlignment = useLeftTextAlignment ? .left : .center
@@ -80,6 +84,7 @@ final class HoundPageSheetHeaderView: HoundView {
 
         pageHeaderLabel.snp.remakeConstraints { make in
             make.top.greaterThanOrEqualTo(self.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
+            pageHeaderTopAlignmentConstraint = make.top.equalTo(self.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset).constraint
             if useLeftTextAlignment {
                 make.leading.equalTo(self.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             }
@@ -87,12 +92,16 @@ final class HoundPageSheetHeaderView: HoundView {
                 make.centerX.equalTo(self.snp.centerX)
             }
 
-            make.centerY.equalTo(backButton.snp.centerY)
+            pageHeaderCenterYConstraint = make.centerY.equalTo(backButton.snp.centerY).constraint
 
             if pageDescriptionLabel.isHidden {
                 make.bottom.equalTo(self.snp.bottom)
             }
         }
+
+        pageHeaderTopAlignmentConstraint?.deactivate()
+        pageHeaderCenterYConstraint?.activate()
+        isPageHeaderLabelTopAligned = false
 
         pageDescriptionLabel.snp.remakeConstraints { make in
             if !pageDescriptionLabel.isHidden {
@@ -118,5 +127,33 @@ final class HoundPageSheetHeaderView: HoundView {
         }
 
         remakeHeaderAndDescriptionConstraints()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        updateHeaderVerticalAlignment()
+    }
+
+    private func updateHeaderVerticalAlignment() {
+        guard pageHeaderLabel.bounds.width > 0 else { return }
+        let fittingSize = pageHeaderLabel.sizeThatFits(CGSize(width: pageHeaderLabel.bounds.width, height: CGFloat.greatestFiniteMagnitude))
+        guard fittingSize.height > 0, pageHeaderLabel.font.lineHeight > 0 else { return }
+
+        let estimatedLineCount = Int((fittingSize.height / pageHeaderLabel.font.lineHeight).rounded(.up))
+        let shouldAlignToTop = estimatedLineCount > 1
+
+        guard shouldAlignToTop != isPageHeaderLabelTopAligned else { return }
+
+        if shouldAlignToTop {
+            pageHeaderCenterYConstraint?.deactivate()
+            pageHeaderTopAlignmentConstraint?.activate()
+        }
+        else {
+            pageHeaderTopAlignmentConstraint?.deactivate()
+            pageHeaderCenterYConstraint?.activate()
+        }
+
+        isPageHeaderLabelTopAligned = shouldAlignToTop
+        setNeedsLayout()
     }
 }

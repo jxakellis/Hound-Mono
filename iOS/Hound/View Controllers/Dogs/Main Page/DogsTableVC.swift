@@ -636,7 +636,7 @@ final class DogsTableVC: HoundTableViewController {
     }
     
     override func tableView(_: UITableView, viewForHeaderInSection _: Int) -> UIView? {
-        let footer = HoundHeaderFooterView()
+        let footer = HoundTVHeaderFooterView()
         return footer
     }
     

@@ -52,8 +52,8 @@ class LogsFilterVC: HoundScrollViewController,
     
     // MARK: - Elements
     
-    private lazy var pageHeaderView: HoundPageSheetHeaderView = {
-        let view = HoundPageSheetHeaderView(huggingPriority: 350, compressionResistancePriority: 350)
+    private lazy var pageHeaderView: HoundViewPageHeaderView = {
+        let view = HoundViewPageHeaderView(huggingPriority: 350, compressionResistancePriority: 350)
         view.pageHeaderLabel.text = "Filter"
         view.backButton.shouldDismissParentViewController = false
         view.backButton.addTarget(self, action: #selector(didTapBack), for: .touchUpInside)

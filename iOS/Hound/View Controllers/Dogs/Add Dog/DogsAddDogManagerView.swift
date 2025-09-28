@@ -424,7 +424,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
     func tableView(_: UITableView, viewForFooterInSection section: Int) -> UIView? {
         let lastSection = orderedSections.count - 1
         guard section != lastSection else { return nil }
-        let footer = HoundHeaderFooterView()
+        let footer = HoundTVHeaderFooterView()
         return footer
     }
 

@@ -12,8 +12,8 @@ import UIKit
 final class DogsAddDogSectionVC: HoundScrollViewController {
     // MARK: - Elements
 
-    private lazy var pageHeaderView: HoundPageSheetHeaderView = {
-        let view = HoundPageSheetHeaderView(huggingPriority: 330, compressionResistancePriority: 330)
+    private lazy var pageHeaderView: HoundViewPageHeaderView = {
+        let view = HoundViewPageHeaderView(huggingPriority: 330, compressionResistancePriority: 330)
         return view
     }()
 

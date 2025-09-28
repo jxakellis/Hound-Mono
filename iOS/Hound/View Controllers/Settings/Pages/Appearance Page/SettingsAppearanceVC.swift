@@ -174,8 +174,8 @@ final class SettingsAppearanceVC: HoundScrollViewController,
     
     // MARK: - Elements
     
-    private lazy var pageHeaderView: HoundPageSheetHeaderView = {
-        let view = HoundPageSheetHeaderView(huggingPriority: 360, compressionResistancePriority: 360)
+    private lazy var pageHeaderView: HoundViewPageHeaderView = {
+        let view = HoundViewPageHeaderView(huggingPriority: 360, compressionResistancePriority: 360)
         view.pageHeaderLabel.text = "Appearance"
         view.backButton.shouldDismissParentViewController = false
         view.backButton.addTarget(self, action: #selector(didTapBackButton(_:)), for: .touchUpInside)

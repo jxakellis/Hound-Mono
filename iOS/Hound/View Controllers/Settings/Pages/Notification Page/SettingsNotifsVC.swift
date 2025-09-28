@@ -104,7 +104,7 @@ final class SettingsNotifsVC: HoundViewController, UITableViewDelegate, UITableV
     }
 
     func tableView(_: UITableView, viewForHeaderInSection _: Int) -> UIView? {
-        let headerView = PageSheetHeaderFooterView()
+        let headerView = HoundTVViewPageHeaderFooterView()
         headerView.setup(title: "Notifications")
         return headerView
     }

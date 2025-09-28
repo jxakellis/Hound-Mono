@@ -24,8 +24,8 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
 
     // MARK: - Elements
 
-    private let pageHeaderView: HoundPageSheetHeaderView = {
-        let view = HoundPageSheetHeaderView(huggingPriority: 350, compressionResistancePriority: 350)
+    private let pageHeaderView: HoundViewPageHeaderView = {
+        let view = HoundViewPageHeaderView(huggingPriority: 350, compressionResistancePriority: 350)
         view.useLeftTextAlignment = false
 
         view.pageHeaderLabel.text = "Sorry to See You Go!"

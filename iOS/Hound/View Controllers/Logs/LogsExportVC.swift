@@ -19,8 +19,8 @@ final class LogsExportVC: HoundViewController {
 
     // MARK: - Elements
 
-    private let pageHeaderView: HoundPageSheetHeaderView = {
-        let view = HoundPageSheetHeaderView()
+    private let pageHeaderView: HoundViewPageHeaderView = {
+        let view = HoundViewPageHeaderView()
         view.pageHeaderLabel.text = "Export Logs"
         view.useLeftTextAlignment = false
 

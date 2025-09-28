@@ -19,8 +19,8 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
 
     // MARK: - Elements
     
-    private lazy var pageHeaderView: HoundPageSheetHeaderView = {
-           let view = HoundPageSheetHeaderView(huggingPriority: 330, compressionResistancePriority: 330)
+    private lazy var pageHeaderView: HoundViewPageHeaderView = {
+           let view = HoundViewPageHeaderView(huggingPriority: 330, compressionResistancePriority: 330)
            return view
        }()
     
@@ -154,7 +154,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     func tableView(_: UITableView, viewForFooterInSection section: Int) -> UIView? {
         let lastSection = contacts.count - 1
         guard section != lastSection else { return nil }
-        let footer = HoundHeaderFooterView()
+        let footer = HoundTVHeaderFooterView()
         return footer
     }
 

@@ -29,8 +29,8 @@ final class SettingsSubscriptionCancelReasonVC: HoundScrollViewController, UITab
 
     // MARK: - Elements
 
-    private let pageHeaderView: HoundPageSheetHeaderView = {
-        let view = HoundPageSheetHeaderView(huggingPriority: 350, compressionResistancePriority: 350)
+    private let pageHeaderView: HoundViewPageHeaderView = {
+        let view = HoundViewPageHeaderView(huggingPriority: 350, compressionResistancePriority: 350)
         view.useLeftTextAlignment = false
 
         view.pageHeaderLabel.text = "Sorry to See You Go!"
@@ -134,7 +134,7 @@ final class SettingsSubscriptionCancelReasonVC: HoundScrollViewController, UITab
             return nil
         }
 
-        let footer = HoundHeaderFooterView()
+        let footer = HoundTVHeaderFooterView()
         return footer
     }
 

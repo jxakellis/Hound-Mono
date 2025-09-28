@@ -516,7 +516,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
             return nil
         }
 
-        let footer = HoundHeaderFooterView()
+        let footer = HoundTVHeaderFooterView()
         return footer
     }
 

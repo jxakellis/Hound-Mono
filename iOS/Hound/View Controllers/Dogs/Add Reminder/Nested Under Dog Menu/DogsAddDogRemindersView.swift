@@ -152,7 +152,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
         let lastSection = reminderManager.dogReminders.count - 1
         guard section != lastSection else { return nil }
 
-        let footer = HoundHeaderFooterView()
+        let footer = HoundTVHeaderFooterView()
         return footer
     }
 

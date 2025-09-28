@@ -1,5 +1,5 @@
 //
-//  HoundTableHeaderFooterView.swift
+//  HoundTVTableHeaderFooterView.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 6/20/25.
@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-class HoundTableHeaderFooterView: HoundHeaderFooterView {
+class HoundTVTableHeaderFooterView: HoundTVHeaderFooterView {
     // MARK: - Views
 
     private let headerLabel: HoundLabel = {

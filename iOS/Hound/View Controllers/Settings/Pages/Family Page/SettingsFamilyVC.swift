@@ -11,8 +11,8 @@ import UIKit
 final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UITableViewDataSource {
     // MARK: - Elements
 
-    private let pageHeaderView: HoundPageSheetHeaderView = {
-        let view = HoundPageSheetHeaderView(huggingPriority: 380, compressionResistancePriority: 380)
+    private let pageHeaderView: HoundViewPageHeaderView = {
+        let view = HoundViewPageHeaderView(huggingPriority: 380, compressionResistancePriority: 380)
         view.pageHeaderLabel.text = "Family"
         return view
     }()

@@ -88,7 +88,7 @@ final class SettingsNotifsAlarmsVC: HoundViewController,
     }
 
     func tableView(_: UITableView, viewForHeaderInSection _: Int) -> UIView? {
-        let headerView = PageSheetHeaderFooterView()
+        let headerView = HoundTVViewPageHeaderFooterView()
         headerView.setup(title: "Alarms")
         return headerView
     }

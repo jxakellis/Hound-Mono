@@ -42,8 +42,8 @@ class LogsSortVC: HoundScrollViewController,
     
     // MARK: - Elements
     
-    private lazy var pageHeaderView: HoundPageSheetHeaderView = {
-        let view = HoundPageSheetHeaderView(huggingPriority: 350, compressionResistancePriority: 350)
+    private lazy var pageHeaderView: HoundViewPageHeaderView = {
+        let view = HoundViewPageHeaderView(huggingPriority: 350, compressionResistancePriority: 350)
         view.pageHeaderLabel.text = "Sort"
         view.backButton.shouldDismissParentViewController = false
         

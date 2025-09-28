@@ -145,7 +145,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
         let lastSection = triggerManager.dogTriggers.count - 1
         guard section != lastSection else { return nil }
 
-        let footer = HoundHeaderFooterView()
+        let footer = HoundTVHeaderFooterView()
         return footer
     }
 

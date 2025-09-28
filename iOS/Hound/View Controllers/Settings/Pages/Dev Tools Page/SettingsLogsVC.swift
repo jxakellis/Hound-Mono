@@ -12,8 +12,8 @@ import UIKit
 final class SettingsLogsVC: HoundViewController {
     // MARK: - Elements
     
-    private let pageHeaderView: HoundPageSheetHeaderView = {
-        let view = HoundPageSheetHeaderView()
+    private let pageHeaderView: HoundViewPageHeaderView = {
+        let view = HoundViewPageHeaderView()
         view.pageHeaderLabel.text = "Logs"
         view.isDescriptionEnabled = true
         view.pageDescriptionLabel.text = "Do NOT use Hound's Development Tools unless you are debugging Hound. These actions overwrite local data and can create unstable states"
