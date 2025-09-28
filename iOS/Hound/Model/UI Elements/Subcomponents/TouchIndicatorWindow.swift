@@ -179,10 +179,9 @@ private final class TouchIndicatorView: UIView {
                                       y: configuration.indicatorInitialScale)
     }
 
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        fatalError("init(coder:) has not been implemented")
+    @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    required init?(coder _: NSCoder) {
+        fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
 
     func animate(duration: TimeInterval, finalScale: CGFloat) {
