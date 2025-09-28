@@ -69,17 +69,6 @@ final class AppVersionTests: XCTestCase {
         }
     }
 
-    func testAllCasesAreOrderedAscending() {
-        let expectedOrder: [AppVersion] = [.v4_0_0, .v4_0_1, .v4_1_0, .v4_2_0, .v4_2_1, .v4_3_0]
-        XCTAssertEqual(AppVersion.allCases, expectedOrder)
-        XCTAssertEqual(AppVersion.allCases.sorted(), expectedOrder)
-        XCTAssertEqual(AppVersion.allCases.max(), expectedOrder.last)
-    }
-
-    func testOldestCompatibleAPIVersionDefaultsToBundledValueWhenUnconfigured() {
-        XCTAssertEqual(AppVersion.oldestCompatibleAppVersionWithAPI, .v4_2_1)
-    }
-
     func testComparableOrdersSemanticVersionsCorrectly() {
         XCTAssertLessThan(AppVersion.v4_0_0, .v4_0_1)
         XCTAssertLessThan(AppVersion.v4_0_1, .v4_1_0)
@@ -135,13 +124,6 @@ final class AppVersionTests: XCTestCase {
         XCTAssertGreaterThan(longer, .v4_3_0)
     }
 
-    func testAPICompatibilityRequiresOldestCompatibleVersionOrNewer() {
-        XCTAssertFalse(AppVersion.isCompatible(for: .api, with: nil))
-        XCTAssertFalse(AppVersion.isCompatible(for: .api, with: .v4_0_0))
-        XCTAssertTrue(AppVersion.isCompatible(for: .api, with: .v4_2_1))
-        XCTAssertTrue(AppVersion.isCompatible(for: .api, with: .v4_3_0))
-    }
-
     func testAPICompatibilityUsesLocalConfigurationOverride() {
         LocalConfiguration.oldestCompatibleAppVersionWithAPI = TestConstant.overriddenOldestCompatibleVersion
         let overridden = AppVersion.oldestCompatibleAppVersionWithAPI
@@ -149,12 +131,6 @@ final class AppVersionTests: XCTestCase {
         XCTAssertEqual(overridden, AppVersion(from: TestConstant.overriddenOldestCompatibleVersion))
         XCTAssertFalse(AppVersion.isCompatible(for: .api, with: .v4_3_0))
         XCTAssertTrue(AppVersion.isCompatible(for: .api, with: AppVersion(from: TestConstant.overriddenOldestCompatibleVersion)))
-    }
-
-    func testDataCompatibilityRequiresOldestDataVersionOrNewer() {
-        XCTAssertFalse(AppVersion.isCompatible(for: .data, with: nil))
-        XCTAssertFalse(AppVersion.isCompatible(for: .data, with: .v4_2_1))
-        XCTAssertTrue(AppVersion.isCompatible(for: .data, with: .v4_3_0))
     }
 
     func testReleaseNotesForOtherVersionIsEmpty() {

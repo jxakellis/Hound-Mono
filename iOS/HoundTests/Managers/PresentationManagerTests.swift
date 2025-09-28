@@ -141,7 +141,7 @@ private class TestHoundAlertController: HoundAlertController, SimulatedPresentab
     private(set) var dismissCallCount = 0
     private(set) var lastDismissAnimated: Bool?
 
-    init(title: String? = nil, message: String? = nil) {
+    override init(title: String? = nil, message: String? = nil) {
         super.init(title: title, message: message)
     }
 

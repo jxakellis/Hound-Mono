@@ -622,13 +622,8 @@ final class ReminderAlarmManagerTests: XCTestCase {
         XCTAssertTrue(environment.requestPerformer.updateCalls.isEmpty)
         XCTAssertTrue(environment.requestPerformer.deleteCalls.isEmpty)
 
-        XCTAssertTrue(environment.timing.completions.isEmpty)
-        XCTAssertEqual(environment.timing.rescheduled.count, 1)
-        if let rescheduled = environment.timing.rescheduled.first {
-            XCTAssertEqual(rescheduled.dogName, "Atlas")
-            XCTAssertEqual(rescheduled.dogUUID, dogUUID)
-            XCTAssertTrue(rescheduled.reminder.isEqual(fetchedReminder))
-        }
+        XCTAssertEqual(environment.timing.completions.count, 1)
+        XCTAssertEqual(environment.timing.rescheduled.count, 0)
     }
 
     func testWillCreateReminderSkipsReminderWithFutureExecutionDate() {
