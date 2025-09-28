@@ -177,23 +177,37 @@ final class LogsVC: HoundViewController,
     func shouldUpdateNoLogsRecorded(isHidden: Bool) {
         noLogsRecordedLabel.isHidden = isHidden
         updateCreateDogHintBubbleVisibility()
+
+        func setNoLogsCreatedYet() {
+            if dogManager.dogs.count == 1, let dog = dogManager.dogs.first {
+                noLogsRecordedLabel.text = "No logs created yet!\n\nTry adding some to \(dog.dogName)..."
+            }
+            else {
+                noLogsRecordedLabel.text = "No logs created yet!\n\nTry adding some to one of your pets..."
+            }
+        }
+
         guard !dogManager.dogs.isEmpty else {
             noLogsRecordedLabel.text = "No logs created yet!\n\nTry creating a pet and adding some logs to it..."
             return
         }
 
-        if logsTableViewController.logsFilter.hasActiveFilter, familyHasAtLeastOneLog {
-            noLogsRecordedLabel.text = "No logs found with the current filter!\n\nTry changing or clearing it..."
+        guard familyHasAtLeastOneLog else {
+            if logsTableViewController.logsFilter.hasActiveFilter {
+                noLogsRecordedLabel.text = "No logs found with the current filter!\n\nTry changing or clearing it..."
+            }
+            else {
+                setNoLogsCreatedYet()
+            }
+            return
         }
-        else if displayMode != .chronological {
+
+        if displayMode != .chronological {
             let formattedDay = selectedDate.houndFormatted(.template("EEEE, MMMM d"), displayTimeZone: UserConfiguration.timeZone)
             noLogsRecordedLabel.text = "No logs recorded on \(formattedDay)"
         }
-        else if dogManager.dogs.count == 1, let dog = dogManager.dogs.first {
-            noLogsRecordedLabel.text = "No logs created yet!\n\nTry adding some to \(dog.dogName)..."
-        }
         else {
-            noLogsRecordedLabel.text = "No logs created yet!\n\nTry adding some to one of your pets..."
+            setNoLogsCreatedYet()
         }
 
         view.setNeedsLayout()
