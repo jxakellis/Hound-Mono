@@ -6,6 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 private var houndErrorLabelKey: UInt8 = 0
@@ -65,17 +66,16 @@ extension UIView {
             newLabel.numberOfLines = 0
             newLabel.lineBreakMode = .byWordWrapping
             newLabel.adjustsFontSizeToFitWidth = false
-            newLabel.translatesAutoresizingMaskIntoConstraints = false
             objc_setAssociatedObject(self, &houndErrorLabelKey, newLabel, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             label = newLabel
 
             if let superview {
                 superview.addSubview(newLabel)
-                NSLayoutConstraint.activate([
-                    newLabel.topAnchor.constraint(equalTo: bottomAnchor),
-                    newLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
-                    newLabel.trailingAnchor.constraint(equalTo: trailingAnchor)
-                ])
+                newLabel.snp.makeConstraints { make in
+                    make.top.equalTo(self.snp.bottom)
+                    make.leading.equalTo(self.snp.leading)
+                    make.trailing.equalTo(self.snp.trailing)
+                }
             }
         }
 

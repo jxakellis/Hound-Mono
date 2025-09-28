@@ -6,6 +6,7 @@
 //  Copyright © 2024 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import StoreKit
 import UIKit
 
@@ -269,53 +270,54 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         super.setupConstraints()
 
         // pageHeaderView
-        NSLayoutConstraint.activate([
-            pageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor),
-            pageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            pageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
-        ])
+        pageHeaderView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
+        }
 
         // starsStackView
-        NSLayoutConstraint.activate([
-            starsStackView.topAnchor.constraint(equalTo: pageHeaderView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            starsStackView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset * 2.0),
-            starsStackView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
-        ])
+        starsStackView.snp.makeConstraints { make in
+            make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
+        }
 
         // Make all stars equal size and square
         for starButton in orderedStarButtons {
-            NSLayoutConstraint.activate([
-                starButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier * 1.5, relativeToWidthOf: view),
-                starButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight * 1.5),
-                starButton.createSquareAspectRatio()
-            ])
+            starButton.snp.makeConstraints { make in
+                make.height.equalTo(view.snp.width)
+                    .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier * 1.5)
+                    .priority(.high)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight * 1.5)
+                make.width.equalTo(starButton.snp.height)
+            }
         }
 
         // descriptionLabel
-        NSLayoutConstraint.activate([
-            descriptionLabel.topAnchor.constraint(equalTo: starsStackView.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            descriptionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            descriptionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
+        descriptionLabel.snp.makeConstraints { make in
+            make.top.equalTo(starsStackView.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
 
         // suggestionTextView
-        NSLayoutConstraint.activate([
-            suggestionTextView.topAnchor.constraint(equalTo: descriptionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            suggestionTextView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            suggestionTextView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            suggestionTextView.createHeightMultiplier(Constant.Constraint.Input.textViewHeightMultiplier, relativeToWidthOf: view),
-            suggestionTextView.createMaxHeight(Constant.Constraint.Input.textViewMaxHeight)
-        ])
+        suggestionTextView.snp.makeConstraints { make in
+            make.top.equalTo(descriptionLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
+        }
 
         // submitButton
-        NSLayoutConstraint.activate([
-            submitButton.topAnchor.constraint(equalTo: suggestionTextView.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            submitButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            submitButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            submitButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            submitButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
-            submitButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset)
-        ])
+        submitButton.snp.makeConstraints { make in
+            make.top.equalTo(suggestionTextView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
+        }
     }
 }
 

@@ -1,3 +1,4 @@
+import SnapKit
 import UIKit
 
 final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCorners {
@@ -230,10 +231,9 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
         }
         if let emptyView = emptyStateView, emptyView.superview !== self {
             addSubview(emptyView)
-            NSLayoutConstraint.activate([
-                emptyView.centerYAnchor.constraint(equalTo: centerYAnchor),
-                emptyView.centerXAnchor.constraint(equalTo: centerXAnchor)
-            ])
+            emptyView.snp.makeConstraints { make in
+                make.center.equalToSuperview()
+            }
         }
     }
 }

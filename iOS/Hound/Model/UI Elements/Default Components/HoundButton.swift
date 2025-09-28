@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCorners {
@@ -350,16 +351,14 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
                     self.imageView?.alpha = 0
 
                     let indicator = UIActivityIndicatorView(style: .large)
-                    indicator.translatesAutoresizingMaskIntoConstraints = false
                     indicator.hidesWhenStopped = true
                     indicator.startAnimating()
                     indicator.color = UIColor.systemBackground
 
                     self.addSubview(indicator)
-                    NSLayoutConstraint.activate([
-                        indicator.centerYAnchor.constraint(equalTo: self.centerYAnchor),
-                        indicator.centerXAnchor.constraint(equalTo: self.centerXAnchor)
-                    ])
+                    indicator.snp.makeConstraints { make in
+                        make.center.equalToSuperview()
+                    }
                     self.loadingIndicator = indicator
                 },
                 completion: nil
