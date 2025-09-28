@@ -465,11 +465,11 @@ LOCK TABLES `logAttributeType` WRITE;
 /*!40000 ALTER TABLE `logAttributeType` DISABLE KEYS */;
 INSERT INTO `logAttributeType` VALUES
 (1,'stoolQuality','Stool Quality','option',10),
+(6,'appetiteAmount','Appetite','option',15),
 (2,'foodType','Food Type','option',20),
 (3,'trainingSkill','Training Skill','text',30),
 (4,'vaccineType','Vaccine Type','option',40),
 (5,'medicineName','Medicine Type','option',50),
-(6,'appetiteAmount','Appetite','option',90),
 (7,'trainingOutcome','Outcome','option',130);
 /*!40000 ALTER TABLE `logAttributeType` ENABLE KEYS */;
 UNLOCK TABLES;

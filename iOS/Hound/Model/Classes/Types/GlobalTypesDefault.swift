@@ -252,11 +252,11 @@ extension GlobalTypes {
         ]
         let logAttributeTypes = [
             LogAttributeType(logAttributeTypeId: 1, internalValue: "stoolQuality", readableValue: "Stool Quality", valueType: .option, sortOrder: 10),
+            LogAttributeType(logAttributeTypeId: 6, internalValue: "appetiteAmount", readableValue: "Appetite", valueType: .option, sortOrder: 15),
             LogAttributeType(logAttributeTypeId: 2, internalValue: "foodType", readableValue: "Food Type", valueType: .option, sortOrder: 20),
             LogAttributeType(logAttributeTypeId: 3, internalValue: "trainingSkill", readableValue: "Training Skill", valueType: .text, sortOrder: 30),
             LogAttributeType(logAttributeTypeId: 4, internalValue: "vaccineType", readableValue: "Vaccine Type", valueType: .option, sortOrder: 40),
             LogAttributeType(logAttributeTypeId: 5, internalValue: "medicineName", readableValue: "Medicine Type", valueType: .option, sortOrder: 50),
-            LogAttributeType(logAttributeTypeId: 6, internalValue: "appetiteAmount", readableValue: "Appetite", valueType: .option, sortOrder: 90),
             LogAttributeType(logAttributeTypeId: 7, internalValue: "trainingOutcome", readableValue: "Outcome", valueType: .option, sortOrder: 130)
         ]
         let dogContactTypes = [

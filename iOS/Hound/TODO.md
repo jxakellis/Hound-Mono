@@ -10,7 +10,7 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 
 ## DONE
 DOCU RELEASE FEATURES
-- foo
+- 
 
 NON-DOCU RELEASE FEATURES
 - change white offset background to blue btns
@@ -33,6 +33,8 @@ BUG FIXES
 
 
 ## QUEUE
+
+- view mode pages / save button only appears if changes made
 
 - websockets
    
@@ -109,7 +111,6 @@ BUG FIXES
 - WIDGETS
     - show recent logs
     - show upcoming reminders
-- VIEW MODE PAGES
     
 ## LOW
 - TVC SELECTION ANIMATIONS
