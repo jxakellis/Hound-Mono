@@ -57,6 +57,9 @@ final class DogsAddTriggerVC: HoundScrollViewController {
     private var shouldPersistChangesToServer: Bool = false
     private var dog: Dog?
     private var triggerToUpdate: Trigger?
+    private var isSaveButtonVisible: Bool = true
+
+    private var shouldAlwaysShowSaveButton: Bool { triggerToUpdate == nil }
 
     // MARK: - Main
 
@@ -84,6 +87,43 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         return distanceFromBottom + Constant.Constraint.Spacing.absoluteVertInset
     }
 
+    private func updateSaveButtonVisibility(animated: Bool = true) {
+        guard shouldAlwaysShowSaveButton == false else {
+            setSaveButtonVisible(true, animated: animated)
+            return
+        }
+
+        setSaveButtonVisible(managerView.didUpdateInitialValues, animated: animated)
+    }
+
+    private func setSaveButtonVisible(_ isVisible: Bool, animated: Bool) {
+        guard isVisible != isSaveButtonVisible else { return }
+        isSaveButtonVisible = isVisible
+
+        let animations = {
+            self.saveButton.alpha = isVisible ? 1 : 0
+        }
+
+        let completion: (Bool) -> Void = { _ in
+            self.saveButton.isUserInteractionEnabled = isVisible
+            self.saveButton.isAccessibilityElement = isVisible
+        }
+
+        if animated {
+            UIView.animate(
+                withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+                delay: 0,
+                options: [.curveEaseInOut, .beginFromCurrentState],
+                animations: animations,
+                completion: completion
+            )
+        }
+        else {
+            animations()
+            completion(true)
+        }
+    }
+
     // MARK: - Setup
 
     /// Changes made by this view controller will not be persisted to the server, and will only be used locally. Dog is optional
@@ -103,11 +143,17 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         self.dog = dog
         self.triggerToUpdate = triggerToUpdate
 
+        managerView.didUpdateInitialValuesHandler = { [weak self] in
+            self?.updateSaveButtonVisibility()
+        }
+
         // editPageHeaderView.setTitle(triggerToUpdate == nil ? "Create Automation" : "Edit Automation")
         editPageHeaderView.setTitle("Automation")
         editPageHeaderView.isLeadingButtonEnabled = triggerToUpdate != nil
         editPageHeaderView.isTrailingButtonEnabled = triggerToUpdate != nil
         managerView.setup(dog: dog, triggerToUpdate: triggerToUpdate)
+
+        updateSaveButtonVisibility(animated: false)
     }
 
     // MARK: - Functions

@@ -56,8 +56,9 @@ final class DogsAddReminderManagerView: HoundView,
         
         // add their new text to the existing text
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
-        
+
         // make sure the result is under the defined character limit
+        scheduleDidUpdateInitialValuesIfNeeded()
         return updatedText.count <= Constant.Length.Reminder.customActionName
     }
     
@@ -294,6 +295,7 @@ final class DogsAddReminderManagerView: HoundView,
             let dropDown = dropDownManager.dropDown(for: .reminderRecipients)
             dropDown?.hideDropDown(animated: true)
         }
+        notifyDidUpdateInitialValuesIfNeeded()
     }
     
     // MARK: - Properties
@@ -321,31 +323,35 @@ final class DogsAddReminderManagerView: HoundView,
     private var availableReminderTypes: [ReminderType] {
         return ReminderType.allCases
     }
-    
+
     private var availableTimeZones = Array(TimeZone.houndTimeZones.reversed())
+    private var isSettingInitialValues: Bool = false
+
+    var didUpdateInitialValuesHandler: (() -> Void)?
     private(set) var selectedReminderAction: ReminderActionType? {
         didSet {
             reminderActionLabel.text = selectedReminderAction?.convertToReadableName(customActionName: nil, includeMatchingEmoji: true)
             
             let customActionNameIsHidden = selectedReminderAction?.allowsCustom != true
-            if reminderCustomActionNameTextField.isHidden != customActionNameIsHidden {
-                UIView.transition(
-                    with: reminderCustomActionNameTextField,
-                    duration: Constant.Visual.Animation.showOrHideSingleElement,
-                    options: [.transitionCrossDissolve, .showHideTransitionViews]
-                ) {
-                    self.reminderCustomActionNameTextField.isHidden = customActionNameIsHidden
-                }
-
-                remakeCustomActionNameConstraints()
-                performAnimatedLayoutIfNeeded(
-                    duration: Constant.Visual.Animation.showOrHideSingleElement,
-                    usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                    initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                    options: [.curveEaseInOut, .beginFromCurrentState]
-                )
+        if reminderCustomActionNameTextField.isHidden != customActionNameIsHidden {
+            UIView.transition(
+                with: reminderCustomActionNameTextField,
+                duration: Constant.Visual.Animation.showOrHideSingleElement,
+                options: [.transitionCrossDissolve, .showHideTransitionViews]
+            ) {
+                self.reminderCustomActionNameTextField.isHidden = customActionNameIsHidden
             }
+
+            remakeCustomActionNameConstraints()
+            performAnimatedLayoutIfNeeded(
+                duration: Constant.Visual.Animation.showOrHideSingleElement,
+                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                options: [.curveEaseInOut, .beginFromCurrentState]
+            )
         }
+        notifyDidUpdateInitialValuesIfNeeded()
+    }
     }
     
     var selectedReminderActionIndexPath: IndexPath? {
@@ -400,13 +406,14 @@ final class DogsAddReminderManagerView: HoundView,
             
             // hide if not any of the views that use TZ
             let timeZoneIsHidden = selectedReminderType != ReminderType.oneTime && selectedReminderType != ReminderType.weekly && selectedReminderType != ReminderType.monthly
-            if timeZoneStack.isHidden != timeZoneIsHidden {
-                timeZoneStack.isHidden = timeZoneIsHidden
-                remakeTimeZoneConstraints()
-            }
-            
-            updateReminderTypeDescriptionLabel()
+        if timeZoneStack.isHidden != timeZoneIsHidden {
+            timeZoneStack.isHidden = timeZoneIsHidden
+            remakeTimeZoneConstraints()
         }
+
+        updateReminderTypeDescriptionLabel()
+        notifyDidUpdateInitialValuesIfNeeded()
+    }
     }
     
     private var selectedTimeZone: TimeZone? {
@@ -421,11 +428,12 @@ final class DogsAddReminderManagerView: HoundView,
                 }
                 timeZoneDisclaimerLabel.text = text
             }
-            else {
-                timeZoneDisclaimerLabel.text = nil
-            }
-            timeZoneDisclaimerLabel.isHidden = timeZoneDisclaimerLabel.text == nil
+        else {
+            timeZoneDisclaimerLabel.text = nil
         }
+        timeZoneDisclaimerLabel.isHidden = timeZoneDisclaimerLabel.text == nil
+        notifyDidUpdateInitialValuesIfNeeded()
+    }
     }
     
     func constructReminder(showErrorIfFailed: Bool) -> Reminder? {
@@ -541,9 +549,12 @@ final class DogsAddReminderManagerView: HoundView,
     // MARK: - Setup
     
     func setup(reminderToUpdate: Reminder?) {
+        isSettingInitialValues = true
+        defer { isSettingInitialValues = false }
+
         self.reminderToUpdate = reminderToUpdate
         initialReminder = reminderToUpdate?.copy() as? Reminder
-        
+
         // reminderActionLabel
         selectedReminderAction = reminderToUpdate?.reminderActionType
         
@@ -631,8 +642,9 @@ final class DogsAddReminderManagerView: HoundView,
         else {
             reminderRecipientsLabel.text = "Multiple"
         }
+        notifyDidUpdateInitialValuesIfNeeded()
     }
-    
+
     private func updateDisclaimerLabel() {
         let reminderEnabled = reminderIsEnabledSwitch.isOn
         let userIsRecipient = selectedRecipientUserIds.contains(UserInformation.userId ?? Constant.Visual.Text.unknownUserId)
@@ -705,6 +717,7 @@ final class DogsAddReminderManagerView: HoundView,
             }
             return message
         }()
+        notifyDidUpdateInitialValuesIfNeeded()
     }
     
     private func updateReminderTypeDescriptionLabel() {
@@ -719,6 +732,7 @@ final class DogsAddReminderManagerView: HoundView,
             reminderTypeDescriptionLabel.text = monthlyView.descriptionLabelText
         }
         reminderTypeDescriptionLabel.isHidden = reminderTypeDescriptionLabel.text == nil
+        notifyDidUpdateInitialValuesIfNeeded()
     }
     
     // MARK: - Drop Down Handling
@@ -823,6 +837,7 @@ final class DogsAddReminderManagerView: HoundView,
             guard !cell.isCustomSelected else {
                 cell.setCustomSelected(false, animated: true)
                 selectedReminderAction = nil
+                notifyDidUpdateInitialValuesIfNeeded()
                 return
             }
             
@@ -840,8 +855,9 @@ final class DogsAddReminderManagerView: HoundView,
             reminderActionLabel.errorMessage = nil
             
             dropDown.hideDropDown(animated: true)
-            
+
             showNextRequiredDropDown(animated: true)
+            notifyDidUpdateInitialValuesIfNeeded()
         case .reminderRecipients:
             let member = availableFamilyMembers[indexPath.row]
             
@@ -862,6 +878,7 @@ final class DogsAddReminderManagerView: HoundView,
             // recipient label text changes and disclaimer label maybe appears/disappears
             updateRecipientsLabel()
             updateDisclaimerLabel()
+            notifyDidUpdateInitialValuesIfNeeded()
         case .reminderType:
             let type = availableReminderTypes[indexPath.row]
             
@@ -873,10 +890,12 @@ final class DogsAddReminderManagerView: HoundView,
             cell.setCustomSelected(true, animated: true)
             selectedReminderType = type
             dropDown.hideDropDown(animated: true)
+            notifyDidUpdateInitialValuesIfNeeded()
         case .reminderTimeZone:
             guard !cell.isCustomSelected else {
                 cell.setCustomSelected(false, animated: true)
                 selectedTimeZone = nil
+                notifyDidUpdateInitialValuesIfNeeded()
                 return
             }
             
@@ -890,15 +909,16 @@ final class DogsAddReminderManagerView: HoundView,
             
             let timeZone = availableTimeZones[indexPath.row]
             selectedTimeZone = timeZone
-            
+
             timeZoneLabel.errorMessage = nil
-            
+
             onceView.updateDisplayedTimeZone(timeZone)
             // nothing for countdown view
             weeklyView.updateDisplayedTimeZone(timeZone)
             monthlyView.updateDisplayedTimeZone(timeZone)
-            
+
             dropDown.hideDropDown(animated: true)
+            notifyDidUpdateInitialValuesIfNeeded()
         }
     }
     
@@ -958,7 +978,7 @@ final class DogsAddReminderManagerView: HoundView,
     
     private func remakeTimeZoneConstraints() {
         let shouldHideTimeZone = timeZoneLabel.isHidden || timeZoneStack.isHidden
-        
+
         // they might conflict in the process of updating
         reminderViewsStack.snp.removeConstraints()
         timeZoneStack.snp.removeConstraints()
@@ -989,7 +1009,19 @@ final class DogsAddReminderManagerView: HoundView,
             }
         }
     }
-    
+
+    private func notifyDidUpdateInitialValuesIfNeeded() {
+        guard isSettingInitialValues == false else { return }
+        didUpdateInitialValuesHandler?()
+    }
+
+    private func scheduleDidUpdateInitialValuesIfNeeded() {
+        guard isSettingInitialValues == false else { return }
+        DispatchQueue.main.async { [weak self] in
+            self?.notifyDidUpdateInitialValuesIfNeeded()
+        }
+    }
+
     override func setupConstraints() {
         super.setupConstraints()
         

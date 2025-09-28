@@ -656,13 +656,15 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     }
     
     // MARK: - Properties
-    
+
     private var didSetupCustomSubviews: Bool = false
-    
+
     private weak var delegate: DogsAddDogVCDelegate?
-    
+
     private var dogManager: DogManager?
     private var dogToUpdate: Dog?
+
+    private var isSaveDogButtonVisible: Bool = true
     
     private var initialDogName: String?
     private var initialDogIcon: UIImage?
@@ -704,9 +706,11 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         if contactsView.didUpdateInitialValues {
             return true
         }
-        
+
         return false
     }
+
+    private var shouldAlwaysShowSaveDogButton: Bool { dogToUpdate == nil }
     
     // MARK: - Main
     
@@ -719,11 +723,48 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
         DogIconManager.shared.didSelectDogIconController.delegate = self
+    }
+
+    private func updateSaveDogButtonVisibility(animated: Bool = true) {
+        guard shouldAlwaysShowSaveDogButton == false else {
+            setSaveDogButtonVisible(true, animated: animated)
+            return
+        }
+
+        setSaveDogButtonVisible(didUpdateInitialValues, animated: animated)
+    }
+
+    private func setSaveDogButtonVisible(_ isVisible: Bool, animated: Bool) {
+        guard isVisible != isSaveDogButtonVisible else { return }
+        isSaveDogButtonVisible = isVisible
+
+        let animations = {
+            self.saveDogButton.alpha = isVisible ? 1 : 0
+        }
+
+        let completion: (Bool) -> Void = { _ in
+            self.saveDogButton.isUserInteractionEnabled = isVisible
+            self.saveDogButton.isAccessibilityElement = isVisible
+        }
+
+        if animated {
+            UIView.animate(
+                withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+                delay: 0,
+                options: [.curveEaseInOut, .beginFromCurrentState],
+                animations: animations,
+                completion: completion
+            )
+        }
+        else {
+            animations()
+            completion(true)
+        }
     }
     
     override func calculateBaseBottomContentInset() -> CGFloat {
@@ -742,7 +783,20 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         self.delegate = delegate
         self.dogManager = dogManager
         self.dogToUpdate = dogToUpdate
-        
+
+        managerView.didUpdateInitialValuesHandler = { [weak self] in
+            self?.updateSaveDogButtonVisibility()
+        }
+        remindersView.didUpdateInitialValuesHandler = { [weak self] in
+            self?.updateSaveDogButtonVisibility()
+        }
+        triggersView.didUpdateInitialValuesHandler = { [weak self] in
+            self?.updateSaveDogButtonVisibility()
+        }
+        contactsView.didUpdateInitialValuesHandler = { [weak self] in
+            self?.updateSaveDogButtonVisibility()
+        }
+
         //        editPageHeaderView.setTitle(dogToUpdate == nil ? "Create Dog" : "Edit Dog")
         editPageHeaderView.setTitle("Pet Info")
         editPageHeaderView.isTrailingButtonEnabled = dogToUpdate != nil
@@ -777,6 +831,8 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         initialDogMicrochip = dogToUpdate?.dogMicrochip
         initialDogLicenseNumber = dogToUpdate?.dogLicenseNumber
         initialDogNotes = dogToUpdate?.dogNotes
+
+        updateSaveDogButtonVisibility(animated: false)
     }
     
     // MARK: - Functions

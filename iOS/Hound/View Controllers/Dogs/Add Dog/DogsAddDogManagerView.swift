@@ -20,7 +20,15 @@ private enum DogsAddDogManagerDropDownType: String, HoundDropDownType {
     case sex
 }
 
-final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate, UITextViewDelegate, UIGestureRecognizerDelegate, HoundDropDownDataSource, HoundDropDownManagerDelegate, DatePickerSheetVCDelegate {
+final class DogsAddDogManagerView: HoundView,
+                                UITableViewDataSource,
+                                UITableViewDelegate,
+                                UITextFieldDelegate,
+                                UITextViewDelegate,
+                                UIGestureRecognizerDelegate,
+                                HoundDropDownDataSource,
+                                HoundDropDownManagerDelegate,
+                                DatePickerSheetVCDelegate {
     // MARK: - Sections
 
     private enum Section: CaseIterable {
@@ -264,11 +272,25 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
 
     var dogName: String? { dogNameTextField.text }
     var dogIcon: UIImage? { dogIconButton.image(for: .normal) }
-    var dogBirthday: Date?
-    var dogSex: String?
-    var dogMicrochip: String?
-    var dogLicenseNumber: String?
-    var dogNotes: String?
+    var dogBirthday: Date? {
+        didSet { notifyDidUpdateInitialValuesIfNeeded() }
+    }
+
+    var dogSex: String? {
+        didSet { notifyDidUpdateInitialValuesIfNeeded() }
+    }
+
+    var dogMicrochip: String? {
+        didSet { notifyDidUpdateInitialValuesIfNeeded() }
+    }
+
+    var dogLicenseNumber: String? {
+        didSet { notifyDidUpdateInitialValuesIfNeeded() }
+    }
+
+    var dogNotes: String? {
+        didSet { notifyDidUpdateInitialValuesIfNeeded() }
+    }
     private var birthdayWasEdited = false
     private var birthdayBeforeEditing: Date?
     private var birthdayWasEditedBeforeEditing = false
@@ -290,6 +312,8 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
             dogIconButton.setTitle("Choose", for: .normal)
             dogIconButton.setTitleColor(.placeholderText, for: .normal)
         }
+
+        notifyDidUpdateInitialValuesIfNeeded()
     }
 
     func setup(
@@ -308,6 +332,9 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         automationsNeedSync: Bool,
         contactsNeedSync: Bool
     ) {
+        isSettingInitialValues = true
+        defer { isSettingInitialValues = false }
+
         self.delegate = delegate
         dogNameTextField.text = dogName
         setDogIcon(dogIcon)
@@ -463,12 +490,17 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
         switch textField {
         case dogNameTextField:
+            scheduleDidUpdateInitialValuesIfNeeded()
             return updatedText.count <= Constant.Length.Dog.name
         case birthdayTextField:
             return false
         case microchipTextField:
+            dogMicrochip = updatedText
+            scheduleDidUpdateInitialValuesIfNeeded()
             return updatedText.count <= Constant.Length.Dog.microchipNumber
         case licenseTextField:
+            dogLicenseNumber = updatedText
+            scheduleDidUpdateInitialValuesIfNeeded()
             return updatedText.count <= Constant.Length.Dog.licenseNumber
         default:
             return true
@@ -481,6 +513,8 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         let currentText = textView.text ?? ""
         guard let stringRange = Range(range, in: currentText) else { return false }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: text)
+        dogNotes = updatedText
+        scheduleDidUpdateInitialValuesIfNeeded()
         return updatedText.count <= Constant.Length.Dog.notes
     }
 
@@ -530,6 +564,7 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         birthdayWasEdited = true
         birthdayBeforeEditing = nil
         birthdayWasEditedBeforeEditing = false
+        dogBirthday = utcDate
     }
 
     func datePickerSheetVCDidClear(_: DatePickerSheetVC) {
@@ -537,23 +572,41 @@ final class DogsAddDogManagerView: HoundView, UITableViewDataSource, UITableView
         birthdayWasEdited = false
         birthdayBeforeEditing = nil
         birthdayWasEditedBeforeEditing = false
+        dogBirthday = nil
     }
-    
+
     func datePickerSheetVCDidCancel(_: DatePickerSheetVC) {
             if birthdayWasEditedBeforeEditing {
                 birthdayWasEdited = true
                 if let previousBirthday = birthdayBeforeEditing {
                     birthdayDatePickerDate = previousBirthday
                     birthdayTextField.text = birthdayFormatter.string(from: previousBirthday)
+                    dogBirthday = previousBirthday
                 }
             }
             else {
                 birthdayWasEdited = false
                 birthdayTextField.text = nil
+                dogBirthday = nil
             }
             birthdayBeforeEditing = nil
             birthdayWasEditedBeforeEditing = false
         }
+
+    private var isSettingInitialValues: Bool = false
+    var didUpdateInitialValuesHandler: (() -> Void)?
+
+    private func notifyDidUpdateInitialValuesIfNeeded() {
+        guard isSettingInitialValues == false else { return }
+        didUpdateInitialValuesHandler?()
+    }
+
+    private func scheduleDidUpdateInitialValuesIfNeeded() {
+        guard isSettingInitialValues == false else { return }
+        DispatchQueue.main.async { [weak self] in
+            self?.notifyDidUpdateInitialValuesIfNeeded()
+        }
+    }
 
     // MARK: - Gestures
 

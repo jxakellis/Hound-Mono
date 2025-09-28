@@ -12,11 +12,15 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 DOCU RELEASE FEATURES
 - 
 
+
 NON-DOCU RELEASE FEATURES
 - change white offset background to blue btns
 - appversion dropdown opens downwards
 - appetiteAmount before foodType
-
+- timeline view tweaks 
+    - if go to chronological mode, reset the selected day for week/month
+    - if go to previous/next week/month, dont change the selected day, keep the old one the same
+    
  
 INTERNAL FEATURES
 - connectivity manager more readable
@@ -30,10 +34,6 @@ BUG FIXES
 
 
 ## WIP
-
-- timeline view tweaks 
-    - if go to chronological mode, reset the selected day for week/month
-    - if go to previous/next week/month, dont change the selected day, keep the old one the same
 
 - view mode pages
     - "edit" -> "view"

@@ -13,11 +13,15 @@ protocol DogsAddDogRemindersViewDelegate: AnyObject {
     func didUpdateReminderCount()
 }
 
-final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableViewDelegate, DogsAddDogReminderTVCDelegate {
+final class DogsAddDogRemindersView: HoundView,
+                                    UITableViewDataSource,
+                                    UITableViewDelegate,
+                                    DogsAddDogReminderTVCDelegate {
     // MARK: - DogsAddDogReminderTVCDelegate
 
     func didUpdateReminderIsEnabled(sender _: Sender, reminderUUID: UUID, reminderIsEnabled: Bool) {
         reminderManager.findReminder(reminderUUID: reminderUUID)?.reminderIsEnabled = reminderIsEnabled
+        notifyDidUpdateInitialValuesIfNeeded()
     }
 
     // MARK: - Elements
@@ -100,6 +104,9 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
     // MARK: - Setup
 
     func setup(delegate: DogsAddDogRemindersViewDelegate, reminderManager: DogReminderManager?) {
+        isSettingInitialValues = true
+        defer { isSettingInitialValues = false }
+
         self.delegate = delegate
 
         self.reminderManager = (reminderManager?.copy() as? DogReminderManager) ?? self.reminderManager
@@ -115,6 +122,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
         delegate?.didUpdateReminderCount()
         // not in view so no animation
         tableView.reloadData()
+        notifyDidUpdateInitialValuesIfNeeded()
     }
 
     func didUpdateReminder(reminder: Reminder) {
@@ -122,6 +130,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
         delegate?.didUpdateReminderCount()
         // not in view so no animation
         tableView.reloadData()
+        notifyDidUpdateInitialValuesIfNeeded()
     }
 
     func didRemoveReminder(reminderUUID: UUID) {
@@ -129,6 +138,7 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
         delegate?.didUpdateReminderCount()
         // not in view so no animation
         tableView.reloadData()
+        notifyDidUpdateInitialValuesIfNeeded()
     }
 
     // MARK: - Table View Data Source
@@ -202,7 +212,9 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
                     animations: { [weak self] in
                         self?.layoutIfNeeded()
                     },
-                    completion: nil
+                    completion: { [weak self] _ in
+                        self?.notifyDidUpdateInitialValuesIfNeeded()
+                    }
                 )
             }
         )
@@ -253,5 +265,13 @@ final class DogsAddDogRemindersView: HoundView, UITableViewDataSource, UITableVi
             addReminderButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: self),
             addReminderButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
+    }
+
+    var didUpdateInitialValuesHandler: (() -> Void)?
+    private var isSettingInitialValues: Bool = false
+
+    private func notifyDidUpdateInitialValuesIfNeeded() {
+        guard isSettingInitialValues == false else { return }
+        didUpdateInitialValuesHandler?()
     }
 }

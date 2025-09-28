@@ -33,6 +33,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
 
     private(set) var contactManager: DogContactManager = .init()
     private(set) var initialContactManager: DogContactManager = .init()
+    private var isSettingInitialValues: Bool = false
 
     var didUpdateInitialValues: Bool {
         if initialContactManager.dogContacts.count != contactManager.dogContacts.count { return true }
@@ -42,9 +43,14 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         return false
     }
 
+    var didUpdateInitialValuesHandler: (() -> Void)?
+
     // MARK: - Setup
 
     func setup(delegate: DogsAddDogContactViewDelegate, contactManager: DogContactManager?) {
+        isSettingInitialValues = true
+        defer { isSettingInitialValues = false }
+
         self.delegate = delegate
         self.contactManager = (contactManager?.copy() as? DogContactManager) ?? DogContactManager()
         initialContactManager = (contactManager?.copy() as? DogContactManager) ?? DogContactManager()
@@ -57,18 +63,21 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         contactManager.addContact(contact: contact)
         tableView.reloadData()
         delegate?.didUpdateContactCount()
+        notifyDidUpdateInitialValuesIfNeeded()
     }
 
     func didUpdateContact(contact: DogContact) {
         contactManager.addContact(contact: contact)
         tableView.reloadData()
         delegate?.didUpdateContactCount()
+        notifyDidUpdateInitialValuesIfNeeded()
     }
 
     func didRemoveContact(contactUUID: UUID) {
         contactManager.removeContact(contactUUID: contactUUID)
         tableView.reloadData()
         delegate?.didUpdateContactCount()
+        notifyDidUpdateInitialValuesIfNeeded()
     }
 
     // MARK: - Table View Data Source
@@ -124,5 +133,10 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         tableView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
+    }
+
+    private func notifyDidUpdateInitialValuesIfNeeded() {
+        guard isSettingInitialValues == false else { return }
+        didUpdateInitialValuesHandler?()
     }
 }

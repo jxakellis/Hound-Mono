@@ -50,7 +50,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         let managerView = LogsAddLogManagerView()
         return managerView
     }()
-    
+
     private lazy var backButton: HoundButton = {
         let button = HoundButton()
         
@@ -181,6 +181,9 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
     private var dogManager: DogManager = .init()
     private var dogUUIDToUpdate: UUID?
     private var logToUpdate: Log?
+    private var isSaveLogButtonVisible: Bool = true
+
+    private var shouldAlwaysShowSaveLogButton: Bool { logToUpdate == nil }
     
     // MARK: - Main
     
@@ -198,6 +201,43 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
         enableSwipeBackToDismiss = true
+    }
+
+    private func updateSaveLogButtonVisibility(animated: Bool = true) {
+        guard shouldAlwaysShowSaveLogButton == false else {
+            setSaveLogButtonVisible(true, animated: animated)
+            return
+        }
+
+        setSaveLogButtonVisible(logsAddLogManagerView.didUpdateInitialValues, animated: animated)
+    }
+
+    private func setSaveLogButtonVisible(_ isVisible: Bool, animated: Bool) {
+        guard isVisible != isSaveLogButtonVisible else { return }
+        isSaveLogButtonVisible = isVisible
+
+        let animations = {
+            self.saveLogButton.alpha = isVisible ? 1 : 0
+        }
+
+        let completion: (Bool) -> Void = { _ in
+            self.saveLogButton.isUserInteractionEnabled = isVisible
+            self.saveLogButton.isAccessibilityElement = isVisible
+        }
+
+        if animated {
+            UIView.animate(
+                withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+                delay: 0,
+                options: [.curveEaseInOut, .beginFromCurrentState],
+                animations: animations,
+                completion: completion
+            )
+        }
+        else {
+            animations()
+            completion(true)
+        }
     }
     override func calculateBaseBottomContentInset() -> CGFloat {
         view.layoutIfNeeded()
@@ -252,6 +292,10 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         self.logToUpdate = logToUpdate
         didEnsureInitialDropDownIsOpen = false
 
+        logsAddLogManagerView.didUpdateInitialValuesHandler = { [weak self] in
+            self?.updateSaveLogButtonVisibility()
+        }
+
         if dogUUIDToUpdate != nil {
             // editPageHeaderView.setTitle("Edit Log")
             editPageHeaderView.isTrailingButtonEnabled = true
@@ -265,6 +309,8 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
         editPageHeaderView.isLeadingButtonEnabled = dogUUIDToUpdate != nil
 
         logsAddLogManagerView.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: dogUUIDToUpdate, logToUpdate: logToUpdate)
+
+        updateSaveLogButtonVisibility(animated: false)
     }
     
     /// Prefill the add log view controller with initial values when logging from an alarm.

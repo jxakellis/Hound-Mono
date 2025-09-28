@@ -70,6 +70,9 @@ final class DogsAddReminderVC: HoundScrollViewController {
 
     private var reminderToUpdate: Reminder?
     private var reminderToUpdateDogUUID: UUID?
+    private var isSaveReminderButtonVisible: Bool = true
+
+    private var shouldAlwaysShowSaveReminderButton: Bool { reminderToUpdate == nil }
 
     // MARK: - Main
 
@@ -86,6 +89,43 @@ final class DogsAddReminderVC: HoundScrollViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
+    }
+
+    private func updateSaveReminderButtonVisibility(animated: Bool = true) {
+        guard shouldAlwaysShowSaveReminderButton == false else {
+            setSaveReminderButtonVisible(true, animated: animated)
+            return
+        }
+
+        setSaveReminderButtonVisible(dogsAddReminderManagerView.didUpdateInitialValues, animated: animated)
+    }
+
+    private func setSaveReminderButtonVisible(_ isVisible: Bool, animated: Bool) {
+        guard isVisible != isSaveReminderButtonVisible else { return }
+        isSaveReminderButtonVisible = isVisible
+
+        let animations = {
+            self.saveReminderButton.alpha = isVisible ? 1 : 0
+        }
+
+        let completion: (Bool) -> Void = { _ in
+            self.saveReminderButton.isUserInteractionEnabled = isVisible
+            self.saveReminderButton.isAccessibilityElement = isVisible
+        }
+
+        if animated {
+            UIView.animate(
+                withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+                delay: 0,
+                options: [.curveEaseInOut, .beginFromCurrentState],
+                animations: animations,
+                completion: completion
+            )
+        }
+        else {
+            animations()
+            completion(true)
+        }
     }
 
     override func calculateBaseBottomContentInset() -> CGFloat {
@@ -108,12 +148,18 @@ final class DogsAddReminderVC: HoundScrollViewController {
         self.reminderToUpdateDogUUID = reminderToUpdateDogUUID
         self.reminderToUpdate = reminderToUpdate
 
+        dogsAddReminderManagerView.didUpdateInitialValuesHandler = { [weak self] in
+            self?.updateSaveReminderButtonVisibility()
+        }
+
         // editPageHeaderView.setTitle(reminderToUpdate == nil ? "Create Reminder" : "Edit Reminder")
         editPageHeaderView.setTitle("Reminder")
         editPageHeaderView.isLeadingButtonEnabled = reminderToUpdate != nil
         editPageHeaderView.isTrailingButtonEnabled = reminderToUpdate != nil
 
         dogsAddReminderManagerView.setup(reminderToUpdate: reminderToUpdate)
+
+        updateSaveReminderButtonVisibility(animated: false)
     }
 
     // MARK: - Functions

@@ -209,6 +209,7 @@ final class LogsAddLogManagerView: HoundView,
     func textViewDidChange(_ textView: UITextView) {
         if textView.isEqual(logNoteTextView) {
             persistLiveActivityDataIfNeeded()
+            scheduleDidUpdateInitialValuesIfNeeded()
         }
     }
 
@@ -635,10 +636,12 @@ final class LogsAddLogManagerView: HoundView,
         // So by setting logUnitTypeSelected it updates logUnitLabel.
         updateDynamicUIElements()
         persistLiveActivityDataIfNeeded()
+        notifyDidUpdateInitialValuesIfNeeded()
     }
 
     @objc private func didUpdateLogCustomActionName(_: Any) {
         persistLiveActivityDataIfNeeded()
+        scheduleDidUpdateInitialValuesIfNeeded()
     }
     
     @objc private func didTouchUpInsideStartLiveActivity(_: Any) {
@@ -824,6 +827,9 @@ final class LogsAddLogManagerView: HoundView,
     private var logCreatedFromReminder: UUID?
     private var hasRegisteredLiveActivityStopObserver = false
     private var isApplyingLiveActivityData = false
+    private var isSettingInitialValues: Bool = false
+
+    var didUpdateInitialValuesHandler: (() -> Void)?
     
     private var familyHasAtLeastOneLog: Bool {
         dogManager.dogs.contains { !$0.logManager.dogLogs.isEmpty }
@@ -974,6 +980,7 @@ final class LogsAddLogManagerView: HoundView,
                 return nil
             }()
             persistLiveActivityDataIfNeeded()
+            notifyDidUpdateInitialValuesIfNeeded()
         }
     }
     
@@ -1007,12 +1014,14 @@ final class LogsAddLogManagerView: HoundView,
             rebuildLogAttributesUI()
             updateDynamicUIElements()
             persistLiveActivityDataIfNeeded()
+            notifyDidUpdateInitialValuesIfNeeded()
         }
     }
 
     private var selectedLogUnitType: LogUnitType? {
         didSet {
             persistLiveActivityDataIfNeeded()
+            notifyDidUpdateInitialValuesIfNeeded()
         }
     }
     
@@ -1027,15 +1036,17 @@ final class LogsAddLogManagerView: HoundView,
                 selectedLogEndDate = start
                 updateLogStartEndDateErrors()
             }
-            
+
             guard let start = selectedLogStartDate else {
                 logStartDateLabel.text = nil
+                notifyDidUpdateInitialValuesIfNeeded()
                 return
             }
             updateLogStartEndDateErrors()
-            
+
             logStartDateLabel.text = formatDateRelativeToNow(start, addExtraAtForToday: false)
             logStartDatePicker.date = start
+            notifyDidUpdateInitialValuesIfNeeded()
         }
     }
     
@@ -1070,12 +1081,14 @@ final class LogsAddLogManagerView: HoundView,
             }
             guard let end = selectedLogEndDate else {
                 logEndDateLabel.text = nil
+                notifyDidUpdateInitialValuesIfNeeded()
                 return
             }
             updateLogStartEndDateErrors()
-            
+
             logEndDateLabel.text = formatDateRelativeToNow(end, addExtraAtForToday: false)
             logEndDatePicker.date = end
+            notifyDidUpdateInitialValuesIfNeeded()
         }
     }
     
@@ -1100,6 +1113,7 @@ final class LogsAddLogManagerView: HoundView,
     private var selectedOptionIdByAttributeTypeId: [Int: Int] = [:] {
         didSet {
             persistLiveActivityDataIfNeeded()
+            notifyDidUpdateInitialValuesIfNeeded()
         }
     }
     
@@ -1119,6 +1133,9 @@ final class LogsAddLogManagerView: HoundView,
         dogUUIDToUpdate: UUID?,
         logToUpdate: Log?
     ) {
+        isSettingInitialValues = true
+        defer { isSettingInitialValues = false }
+
         self.delegate = delegate
         self.dogManager = dogManager
         self.logToUpdate = logToUpdate
@@ -2051,7 +2068,19 @@ final class LogsAddLogManagerView: HoundView,
             }
         }
     }
-    
+
+    private func notifyDidUpdateInitialValuesIfNeeded() {
+        guard isSettingInitialValues == false else { return }
+        didUpdateInitialValuesHandler?()
+    }
+
+    private func scheduleDidUpdateInitialValuesIfNeeded() {
+        guard isSettingInitialValues == false else { return }
+        DispatchQueue.main.async { [weak self] in
+            self?.notifyDidUpdateInitialValuesIfNeeded()
+        }
+    }
+
     override func setupConstraints() {
         super.setupConstraints()
         

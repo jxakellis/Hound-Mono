@@ -66,6 +66,9 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
     /// dogTriggers is either a copy of dogToUpdate's triggers or a DogTriggerManager initialized to a default array of triggers. This is purposeful so that either, if you dont have a dogToUpdate, you can still create triggers, and if you do have a dogToUpdate, you don't directly update the dogToUpdate until save is pressed
     private(set) var triggerManager: DogTriggerManager = .init(dogTriggers: Trigger.Default.triggers)
     private(set) var initialTriggerManager: DogTriggerManager = .init(dogTriggers: Trigger.Default.triggers)
+    private var isSettingInitialValues: Bool = false
+
+    var didUpdateInitialValuesHandler: (() -> Void)?
 
     var didUpdateInitialValues: Bool {
         // if current triggers has more triggers than initial triggers, the loop below won't catch it, as the loop below just looks to see if each initial trigger is still present in current triggers.
@@ -93,6 +96,9 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
     // MARK: - Setup
 
     func setup(delegate: DogsAddDogTriggersViewDelegate, triggerManager: DogTriggerManager?) {
+        isSettingInitialValues = true
+        defer { isSettingInitialValues = false }
+
         self.delegate = delegate
 
         self.triggerManager = (triggerManager?.copy() as? DogTriggerManager) ?? self.triggerManager
@@ -108,6 +114,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
         delegate?.didUpdateTriggerCount()
         // not in view so no animation
         tableView.reloadData()
+        notifyDidUpdateInitialValuesIfNeeded()
     }
 
     func didUpdateTrigger(trigger: Trigger) {
@@ -115,6 +122,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
         delegate?.didUpdateTriggerCount()
         // not in view so no animation
         tableView.reloadData()
+        notifyDidUpdateInitialValuesIfNeeded()
     }
 
     func didRemoveTrigger(triggerUUID: UUID) {
@@ -122,6 +130,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
         delegate?.didUpdateTriggerCount()
         // not in view so no animation
         tableView.reloadData()
+        notifyDidUpdateInitialValuesIfNeeded()
     }
 
     // MARK: - Table View Data Source
@@ -186,7 +195,9 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
                     usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
                     initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
                     options: [.curveEaseInOut, .beginFromCurrentState],
-                )
+                ) { [weak self] in
+                    self?.notifyDidUpdateInitialValuesIfNeeded()
+                }
             }
         )
         PresentationManager.enqueueViewController(removeTriggerConfirmation)
@@ -236,5 +247,10 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
             addTriggerButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: self),
             addTriggerButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
         ])
+    }
+
+    private func notifyDidUpdateInitialValuesIfNeeded() {
+        guard isSettingInitialValues == false else { return }
+        didUpdateInitialValuesHandler?()
     }
 }

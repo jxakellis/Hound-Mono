@@ -44,6 +44,7 @@ final class DogsAddTriggerManagerView: HoundView,
         }
 
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+        scheduleDidUpdateInitialValuesIfNeeded()
         return updatedText.count <= Constant.Length.Reminder.customActionName
     }
 
@@ -55,6 +56,7 @@ final class DogsAddTriggerManagerView: HoundView,
     
     func didUpdateDescriptionLabel() {
         updateTriggerTypeDescriptionLabel()
+        notifyDidUpdateInitialValuesIfNeeded()
     }
     
     // MARK: - Elements
@@ -305,14 +307,17 @@ final class DogsAddTriggerManagerView: HoundView,
                 nestedConditionsStack.errorMessage = nil
             }
         }
+        notifyDidUpdateInitialValuesIfNeeded()
     }
     
     @objc private func didInteractWithTimeDelayView() {
         timeDelayView.errorMessage = nil
+        notifyDidUpdateInitialValuesIfNeeded()
     }
-    
+
     @objc private func didInteractWithFixedTimeView() {
         fixedTimeView.errorMessage = nil
+        notifyDidUpdateInitialValuesIfNeeded()
     }
     
     // MARK: - Properties
@@ -320,10 +325,10 @@ final class DogsAddTriggerManagerView: HoundView,
     private var dog: Dog?
     private var initialTrigger: Trigger?
     private var triggerToUpdate: Trigger?
-    
+
     private var availableLogReactions: [TriggerLogReaction] = []
     private var selectedLogReactions: [TriggerLogReaction] = []
-    
+
     private var availableReminderResults: [TriggerReminderResult] = []
     private var selectedReminderResult: TriggerReminderResult?
     private let availableTriggerTypes: [TriggerType] = TriggerType.allCases
@@ -335,6 +340,10 @@ final class DogsAddTriggerManagerView: HoundView,
             updateTriggerTypeDescriptionLabel()
         }
     }
+
+    private var isSettingInitialValues: Bool = false
+
+    var didUpdateInitialValuesHandler: (() -> Void)?
     
     var didUpdateInitialValues: Bool {
         guard let initialTrigger else {
@@ -440,8 +449,9 @@ final class DogsAddTriggerManagerView: HoundView,
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
             options: [.curveEaseInOut, .beginFromCurrentState]
         )
+        notifyDidUpdateInitialValuesIfNeeded()
     }
-    
+
     private func updateTriggerTypeDescriptionLabel() {
         switch selectedTriggerType {
         case .timeDelay:
@@ -449,11 +459,27 @@ final class DogsAddTriggerManagerView: HoundView,
         case .fixedTime:
             triggerTypeDescriptionLabel.text = fixedTimeView.descriptionLabelText
         }
+        notifyDidUpdateInitialValuesIfNeeded()
+    }
+
+    private func notifyDidUpdateInitialValuesIfNeeded() {
+        guard isSettingInitialValues == false else { return }
+        didUpdateInitialValuesHandler?()
+    }
+
+    private func scheduleDidUpdateInitialValuesIfNeeded() {
+        guard isSettingInitialValues == false else { return }
+        DispatchQueue.main.async { [weak self] in
+            self?.notifyDidUpdateInitialValuesIfNeeded()
+        }
     }
     
     // MARK: - Setup
     
     func setup(dog: Dog?, triggerToUpdate: Trigger?) {
+        isSettingInitialValues = true
+        defer { isSettingInitialValues = false }
+
         self.dog = dog
         self.triggerToUpdate = triggerToUpdate
         initialTrigger = triggerToUpdate?.copy() as? Trigger
