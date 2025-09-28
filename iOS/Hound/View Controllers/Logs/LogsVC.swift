@@ -148,72 +148,73 @@ final class LogsVC: HoundViewController,
         let shouldShow = familyHasAtLeastOneLog &&
             (logsTableViewController.logsFilter.hasActiveFilter || logsTableViewController.logsSort.hasActiveSort)
 
-        let wasHidden = resetFilterAndSortButton.isHidden
-        let wasAlphaZero = resetFilterAndSortButton.alpha == 0.0
-        let isCurrentlyVisible = wasHidden == false && wasAlphaZero == false
+        if shouldShow {
+            hasShownResetFilterAndSortButton = true
+        }
+
+        let shouldHideViewCompletely = familyHasAtLeastOneLog == false ||
+            (hasShownResetFilterAndSortButton == false && shouldShow == false)
+        resetFilterAndSortButton.isHidden = shouldHideViewCompletely
+
+        let isCurrentlyVisible = resetFilterAndSortButton.alpha > 0.0
 
         guard shouldShow != isCurrentlyVisible else {
-            resetFilterAndSortButton.isHidden = !shouldShow
-            resetFilterAndSortButton.alpha = shouldShow ? 1.0 : 0.0
             resetFilterAndSortButton.isUserInteractionEnabled = shouldShow
+            resetFilterAndSortButton.isAccessibilityElement = shouldShow
             return
         }
 
         let shouldAnimate = animated && viewIfLoaded?.window != nil
 
-        let prepareForShow = {
-            self.resetFilterAndSortButton.isHidden = false
-            self.resetFilterAndSortButton.alpha = 0.0
-        }
-
-        let performShow = {
-            self.resetFilterAndSortButton.alpha = 1.0
-            self.view.layoutIfNeeded()
-        }
-
-        let performHide = {
-            self.resetFilterAndSortButton.alpha = 0.0
-            self.view.layoutIfNeeded()
-        }
-
         if shouldShow {
+            let performShow = {
+                self.resetFilterAndSortButton.alpha = 1.0
+            }
+
+            resetFilterAndSortButton.isHidden = false
+            resetFilterAndSortButton.alpha = shouldAnimate ? 0.0 : 1.0
             resetFilterAndSortButton.isUserInteractionEnabled = true
-            if shouldAnimate {
-                prepareForShow()
-                UIView.animate(
-                    withDuration: Constant.Visual.Animation.moveMultipleElements,
-                    delay: 0.0,
-                    usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                    initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                    options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
-                    animations: performShow,
-                    completion: nil
-                )
-            }
-            else {
-                resetFilterAndSortButton.isHidden = false
-                resetFilterAndSortButton.alpha = 1.0
-            }
+            resetFilterAndSortButton.isAccessibilityElement = true
+
+            guard shouldAnimate else { return }
+
+            UIView.animate(
+                withDuration: Constant.Visual.Animation.moveMultipleElements,
+                delay: 0.0,
+                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
+                animations: performShow,
+                completion: nil
+            )
         }
         else {
-            resetFilterAndSortButton.isUserInteractionEnabled = false
-            if shouldAnimate {
-                UIView.animate(
-                    withDuration: Constant.Visual.Animation.moveMultipleElements,
-                    delay: 0.0,
-                    usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                    initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                    options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
-                    animations: performHide,
-                    completion: { _ in
-                        self.resetFilterAndSortButton.isHidden = true
-                    }
-                )
+            let performHide = {
+                self.resetFilterAndSortButton.alpha = 0.0
             }
-            else {
-                resetFilterAndSortButton.alpha = 0.0
-                resetFilterAndSortButton.isHidden = true
+
+            let finalizeHide = {
+                self.resetFilterAndSortButton.isUserInteractionEnabled = false
+                self.resetFilterAndSortButton.isAccessibilityElement = false
             }
+
+            guard shouldAnimate else {
+                performHide()
+                finalizeHide()
+                return
+            }
+
+            UIView.animate(
+                withDuration: Constant.Visual.Animation.moveMultipleElements,
+                delay: 0.0,
+                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
+                animations: performHide,
+                completion: { _ in
+                    finalizeHide()
+                }
+            )
         }
     }
 
@@ -227,11 +228,12 @@ final class LogsVC: HoundViewController,
     private var shouldAnimateNextTableViewLayoutUpdate: Bool = false
     private var tableViewLayoutAnimator: UIViewPropertyAnimator?
     private var timelineVisibilityAnimator: UIViewPropertyAnimator?
-    
+
     private var noLogsRecordedLabelTopToSafeAreaConstraint: Constraint?
     private var noLogsRecordedLabelTopToTimelineConstraint: Constraint?
     private var noLogsRecordedLabelBottomConstraint: Constraint?
     private var noLogsRecordedLabelCenterYConstraint: Constraint?
+    private var timelineCollapsedConstraint: Constraint?
     
     private func applyDisplayMode(_ mode: LogsDisplayMode, selectedDate: Date?) {
         let previousMode = displayMode
@@ -281,6 +283,7 @@ final class LogsVC: HoundViewController,
         timelineVisibilityAnimator = nil
 
         if timelineWillBeVisible {
+            timelineCollapsedConstraint?.deactivate()
             let shouldAnimateTimelineContent = previousMode != mode && timelineWasVisible
             timelineSelectorView.configure(
                 mode: mode,
@@ -319,6 +322,7 @@ final class LogsVC: HoundViewController,
                     self.timelineSelectorView.transform = .identity
                 }
                 else {
+                    self.timelineCollapsedConstraint?.activate()
                     self.timelineSelectorView.transform = CGAffineTransform(
                         scaleX: LocalConstant.Animation.timelineDisappearScale,
                         y: LocalConstant.Animation.timelineDisappearScale
@@ -331,22 +335,36 @@ final class LogsVC: HoundViewController,
                 if timelineWillBeVisible {
                     self.timelineSelectorView.alpha = 1.0
                     self.timelineSelectorView.transform = .identity
+                    self.timelineSelectorView.isHidden = false
+                    self.timelineCollapsedConstraint?.deactivate()
                 }
                 else {
                     self.timelineSelectorView.isHidden = true
                     self.timelineSelectorView.alpha = 0.0
                     self.timelineSelectorView.transform = .identity
+                    self.timelineCollapsedConstraint?.activate()
                 }
                 self.timelineVisibilityAnimator = nil
+                self.updateTableViewLayoutIfNeeded()
             }
             timelineVisibilityAnimator = animator
             animator.startAnimation()
         }
         else {
-            timelineSelectorView.transform = .identity
-            timelineSelectorView.alpha = targetTimelineAlpha
-            timelineSelectorView.isHidden = timelineWillBeVisible == false
+            if timelineWillBeVisible {
+                timelineSelectorView.transform = .identity
+                timelineSelectorView.alpha = 1.0
+                timelineSelectorView.isHidden = false
+                timelineCollapsedConstraint?.deactivate()
+            }
+            else {
+                timelineSelectorView.transform = .identity
+                timelineSelectorView.alpha = 0.0
+                timelineSelectorView.isHidden = true
+                timelineCollapsedConstraint?.activate()
+            }
             view.layoutIfNeeded()
+            updateTableViewLayoutIfNeeded()
         }
 
         refreshTopControlVisibility(animated: shouldAnimateTransition)
@@ -428,12 +446,17 @@ final class LogsVC: HoundViewController,
         let safeAreaTop = view.safeAreaInsets.top
         let safeAreaBottom = view.bounds.height - view.safeAreaInsets.bottom
 
-        let topControlsBottom: CGFloat = {
-            guard topControlsStackView.isHidden == false, topControlsStackView.alpha > 0.0 else {
-                return safeAreaTop
-            }
-            return topControlsStackView.convert(topControlsStackView.bounds, to: view).maxY
-        }()
+        let topControlsFrameInView = topControlsStackView.convert(topControlsStackView.bounds, to: view)
+        let topControlsBottom: CGFloat
+        let topControlsCenterY: CGFloat
+        if topControlsStackView.isHidden {
+            topControlsBottom = safeAreaTop
+            topControlsCenterY = safeAreaTop
+        }
+        else {
+            topControlsBottom = topControlsFrameInView.maxY
+            topControlsCenterY = topControlsFrameInView.midY
+        }
 
         let timelineBottom: CGFloat = {
             guard timelineSelectorView.isHidden == false else {
@@ -475,6 +498,20 @@ final class LogsVC: HoundViewController,
 
         let targetOffset = CGPoint(x: tableView.contentOffset.x, y: targetOffsetY)
 
+        tableView.layoutIfNeeded()
+
+        let firstRowTopInView: CGFloat? = {
+            guard tableView.numberOfSections > 0 else { return nil }
+            for section in 0..<tableView.numberOfSections {
+                let rows = tableView.numberOfRows(inSection: section)
+                guard rows > 0 else { continue }
+                let indexPath = IndexPath(row: 0, section: section)
+                let rowRect = tableView.rectForRow(at: indexPath)
+                return rowRect.minY - targetOffsetY
+            }
+            return nil
+        }()
+
         let currentIndicatorInsets = tableView.verticalScrollIndicatorInsets
         let newIndicatorInsets = UIEdgeInsets(
             top: desiredTopInset,
@@ -485,7 +522,14 @@ final class LogsVC: HoundViewController,
 
         let referenceOffsetY = targetOffsetY - normalizedOffset
         let finalNormalizedOffset = max(normalizedOffset, 0.0)
-        let newFadeDistance = max(topControlsBottom - safeAreaTop, LocalConstant.Alpha.minimumFadeDistance)
+        let rawFadeDistance: CGFloat = {
+            guard let firstRowTopInView, topControlsStackView.isHidden == false else {
+                return topControlsBottom - safeAreaTop
+            }
+            let distanceToButtons = firstRowTopInView - topControlsCenterY
+            return max(distanceToButtons, topControlsBottom - safeAreaTop)
+        }()
+        let newFadeDistance = max(rawFadeDistance, LocalConstant.Alpha.minimumFadeDistance)
         let finalAlpha = 1.0 - min(finalNormalizedOffset / newFadeDistance, 1.0)
 
         updateNoLogsRecordedLabelPosition(
@@ -880,8 +924,10 @@ final class LogsVC: HoundViewController,
             for: .normal
         )
         button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
-        
-        button.isHidden = true
+
+        button.alpha = 0.0
+        button.isUserInteractionEnabled = false
+        button.isAccessibilityElement = false
         
         let action = UIAction { [weak self] _ in
             guard let self else { return }
@@ -967,6 +1013,7 @@ final class LogsVC: HoundViewController,
     private weak var delegate: LogsVCDelegate?
 
     private var shouldShowCreateDogHintBubbleOnAppear: Bool = false
+    private var hasShownResetFilterAndSortButton: Bool = false
 
     private var topControlsFadeDistance: CGFloat = 100.0
     private var latestNormalizedScrollOffset: CGFloat = 0.0
@@ -1160,7 +1207,9 @@ final class LogsVC: HoundViewController,
             make.top.equalTo(topControlsStackView.snp.bottom).offset(LocalConstant.Layout.timelineTopSpacing)
             make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            timelineCollapsedConstraint = make.height.equalTo(0.0).constraint
         }
+        timelineCollapsedConstraint?.deactivate()
 
         noLogsRecordedLabel.snp.makeConstraints { make in
             make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
