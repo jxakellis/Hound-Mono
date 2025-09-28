@@ -327,9 +327,9 @@ final class Trigger: NSObject, NSCoding, NSCopying, Comparable {
         let triggerId = fromBody[Constant.Key.triggerId.rawValue].decodeAsInt()
         let triggerUUID = UUID.fromString(UUIDString: fromBody[Constant.Key.triggerUUID.rawValue].decodeAsString())
         let triggerCreated = (fromBody[Constant.Key.triggerCreated.rawValue].decodeAsString())?.formatISO8601IntoDate()
-        let triggerIsDeleted = fromBody[Constant.Key.triggerIsDeleted.rawValue]?.decodeAsBool()
+        let triggerIsDeleted = fromBody[Constant.Key.triggerIsDeleted.rawValue]?.decodeAsBool() ?? false
         
-        guard let triggerId, let triggerUUID, let triggerCreated, let triggerIsDeleted else {
+        guard let triggerId, let triggerUUID, let triggerCreated else {
             return nil
         }
         

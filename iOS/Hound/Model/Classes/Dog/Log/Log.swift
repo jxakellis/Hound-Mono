@@ -370,9 +370,9 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         let logId: Int? = fromBody[Constant.Key.logId.rawValue].decodeAsInt()
         let logUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.logUUID.rawValue].decodeAsString())
         let logCreated: Date? = (fromBody[Constant.Key.logCreated.rawValue].decodeAsString())?.formatISO8601IntoDate()
-        let logIsDeleted: Bool? = fromBody[Constant.Key.logIsDeleted.rawValue]?.decodeAsBool()
+        let logIsDeleted: Bool? = fromBody[Constant.Key.logIsDeleted.rawValue]?.decodeAsBool() ?? false
         
-        guard let logId, let logUUID, let logCreated, let logIsDeleted else {
+        guard let logId, let logUUID, let logCreated else {
             return nil
         }
         

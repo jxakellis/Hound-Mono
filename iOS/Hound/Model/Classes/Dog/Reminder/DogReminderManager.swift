@@ -66,9 +66,9 @@ final class DogReminderManager: NSObject, NSCoding, NSCopying {
             // Don't pull properties from toOverride. A valid fromBody needs to provide this itself
             let reminderId = fromBody[Constant.Key.reminderId.rawValue].decodeAsInt()
             let reminderUUID = UUID.fromString(UUIDString: fromBody[Constant.Key.reminderUUID.rawValue].decodeAsString())
-            let reminderIsDeleted = fromBody[Constant.Key.reminderIsDeleted.rawValue]?.decodeAsBool()
+            let reminderIsDeleted = fromBody[Constant.Key.reminderIsDeleted.rawValue]?.decodeAsBool() ?? false
 
-            guard reminderId != nil, let reminderUUID, let reminderIsDeleted else {
+            guard reminderId != nil, let reminderUUID else {
                 // couldn't construct essential components to intrepret reminder
                 continue
             }

@@ -517,9 +517,9 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         let reminderId: Int? = fromBody[Constant.Key.reminderId.rawValue].decodeAsInt()
         let reminderUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.reminderUUID.rawValue].decodeAsString())
         let reminderCreated: Date? = (fromBody[Constant.Key.reminderCreated.rawValue].decodeAsString())?.formatISO8601IntoDate()
-        let reminderIsDeleted: Bool? = fromBody[Constant.Key.reminderIsDeleted.rawValue]?.decodeAsBool()
+        let reminderIsDeleted: Bool? = fromBody[Constant.Key.reminderIsDeleted.rawValue]?.decodeAsBool() ?? false
         
-        guard let reminderId, let reminderUUID, let reminderCreated, let reminderIsDeleted else {
+        guard let reminderId, let reminderUUID, let reminderCreated else {
             return nil
         }
         

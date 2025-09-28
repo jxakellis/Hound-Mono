@@ -330,9 +330,9 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
         let contactId: Int? = fromBody[Constant.Key.contactId.rawValue].decodeAsInt()
         let contactUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.contactUUID.rawValue].decodeAsString())
         let contactCreated: Date? = fromBody[Constant.Key.contactCreated.rawValue].decodeAsString()?.formatISO8601IntoDate()
-        let contactIsDeleted: Bool? = fromBody[Constant.Key.contactIsDeleted.rawValue]?.decodeAsBool()
+        let contactIsDeleted: Bool? = fromBody[Constant.Key.contactIsDeleted.rawValue]?.decodeAsBool() ?? false
         
-        guard let contactId, let contactUUID, let contactCreated, let contactIsDeleted else {
+        guard let contactId, let contactUUID, let contactCreated else {
             return nil
         }
         

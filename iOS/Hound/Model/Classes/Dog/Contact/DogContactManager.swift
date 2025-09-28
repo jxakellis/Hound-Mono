@@ -64,9 +64,9 @@ final class DogContactManager: NSObject, NSCoding, NSCopying {
         
         for body in fromBody {
             let contactUUID: UUID? = UUID.fromString(UUIDString: body[Constant.Key.contactUUID.rawValue].decodeAsString())
-            let contactIsDeleted: Bool? = body[Constant.Key.contactIsDeleted.rawValue]?.decodeAsBool()
+            let contactIsDeleted: Bool? = body[Constant.Key.contactIsDeleted.rawValue]?.decodeAsBool() ?? false
             
-            guard let contactUUID, let contactIsDeleted else {
+            guard let contactUUID else {
                 continue
             }
             

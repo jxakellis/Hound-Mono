@@ -319,9 +319,9 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
         let dogId: Int? = fromBody[Constant.Key.dogId.rawValue].decodeAsInt()
         let dogUUID: UUID? = UUID.fromString(UUIDString: fromBody[Constant.Key.dogUUID.rawValue].decodeAsString())
         let dogCreated: Date? = (fromBody[Constant.Key.dogCreated.rawValue].decodeAsString())?.formatISO8601IntoDate()
-        let dogIsDeleted: Bool? = fromBody[Constant.Key.dogIsDeleted.rawValue]?.decodeAsBool()
+        let dogIsDeleted: Bool? = fromBody[Constant.Key.dogIsDeleted.rawValue]?.decodeAsBool() ?? false
         
-        guard let dogId, let dogUUID, let dogCreated, let dogIsDeleted else {
+        guard let dogId, let dogUUID, let dogCreated else {
             return nil
         }
         
