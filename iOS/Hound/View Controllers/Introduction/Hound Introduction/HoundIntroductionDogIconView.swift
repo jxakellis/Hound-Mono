@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol HoundIntroductionDogIconViewDelegate: AnyObject {
@@ -97,7 +98,6 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
         mainStack.axis = .vertical
         mainStack.spacing = Constant.Constraint.Spacing.contentSectionVert
         mainStack.alignment = .center
-        mainStack.translatesAutoresizingMaskIntoConstraints = false
 
         introductionView.contentView.addSubview(mainStack)
 
@@ -108,25 +108,30 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
     override func setupConstraints() {
         super.setupConstraints()
 
-        NSLayoutConstraint.activate([
-            introductionView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            introductionView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            introductionView.topAnchor.constraint(equalTo: topAnchor),
-            introductionView.bottomAnchor.constraint(equalTo: bottomAnchor),
+        introductionView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
 
-            mainStack.centerXAnchor.constraint(equalTo: introductionView.contentView.centerXAnchor),
-            mainStack.centerYAnchor.constraint(equalTo: introductionView.contentView.centerYAnchor),
-            mainStack.leadingAnchor.constraint(equalTo: introductionView.contentView.leadingAnchor),
-            mainStack.trailingAnchor.constraint(equalTo: introductionView.contentView.trailingAnchor),
+        mainStack.snp.makeConstraints { make in
+            make.centerX.equalTo(introductionView.contentView)
+            make.centerY.equalTo(introductionView.contentView)
+            make.leading.trailing.equalTo(introductionView.contentView)
+        }
 
-            dogIconButton.createSquareAspectRatio(),
-            dogIconButton.createHeightMultiplier(Constant.Constraint.Button.largeHeightMultiplier * 1.25, relativeToWidthOf: self),
-            dogIconButton.createMaxHeight(Constant.Constraint.Button.largeMaxHeight * 1.25),
+        dogIconButton.snp.makeConstraints { make in
+            make.width.equalTo(dogIconButton.snp.height)
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Button.largeHeightMultiplier * 1.25)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight * 1.25)
+        }
 
-            finishButton.leadingAnchor.constraint(equalTo: mainStack.leadingAnchor),
-            finishButton.trailingAnchor.constraint(equalTo: mainStack.trailingAnchor),
-            finishButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: self),
-            finishButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
+        finishButton.snp.makeConstraints { make in
+            make.leading.trailing.equalTo(mainStack)
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
     }
 }

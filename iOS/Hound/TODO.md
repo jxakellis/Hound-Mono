@@ -24,6 +24,9 @@ NON-DOCU RELEASE FEATURES
     - text appear/disablled for reminder disabled so not notifs
     - switch between reminder type modes
     - switch between automation time modes
+- view mode pages
+    - "edit" -> "view"
+    - save button only appears if changes made
     
  
 INTERNAL FEATURES
@@ -40,9 +43,6 @@ BUG FIXES
 
 ## WIP
 
-- view mode pages
-    - "edit" -> "view"
-    - save button only appears if changes made
 
 ## QUEUE
 

@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 final class SettingsFamilyHeadTVC: HoundTableViewCell {
@@ -63,29 +64,22 @@ final class SettingsFamilyHeadTVC: HoundTableViewCell {
         let inset: CGFloat = 5
         let iconSize: CGFloat = 50
 
-        // containerView
-        NSLayoutConstraint.activate([
-            containerView.topAnchor.constraint(equalTo: contentView.topAnchor),
-            containerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
-            containerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            containerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
-        ])
+        containerView.snp.makeConstraints { make in
+            make.edges.equalTo(contentView)
+        }
 
-        // iconView
-        NSLayoutConstraint.activate([
-            iconView.topAnchor.constraint(equalTo: containerView.topAnchor, constant: inset),
-            iconView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -inset),
-            iconView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: inset),
-            iconView.createSquareAspectRatio(),
-            iconView.heightAnchor.constraint(equalToConstant: iconSize)
-        ])
+        iconView.snp.makeConstraints { make in
+            make.verticalEdges.equalTo(containerView).inset(inset)
+            make.leading.equalTo(containerView).offset(inset)
+            make.width.equalTo(iconView.snp.height)
+            make.height.equalTo(iconSize)
+        }
 
-        // displayFullNameLabel
-        NSLayoutConstraint.activate([
-            displayFullNameLabel.centerYAnchor.constraint(equalTo: iconView.centerYAnchor),
-            displayFullNameLabel.heightAnchor.constraint(equalTo: iconView.heightAnchor),
-            displayFullNameLabel.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: inset),
-            displayFullNameLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -inset)
-        ])
+        displayFullNameLabel.snp.makeConstraints { make in
+            make.centerY.equalTo(iconView.snp.centerY)
+            make.height.equalTo(iconView.snp.height)
+            make.leading.equalTo(iconView.snp.trailing).offset(inset)
+            make.trailing.equalTo(containerView).inset(inset)
+        }
     }
 }

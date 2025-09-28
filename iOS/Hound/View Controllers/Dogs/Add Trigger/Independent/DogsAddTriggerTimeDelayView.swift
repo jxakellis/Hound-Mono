@@ -6,6 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol DogsAddTriggerTimeDelayViewDelegate: AnyObject {
@@ -73,13 +74,14 @@ final class DogsAddTriggerTimeDelayView: HoundView {
     override func setupConstraints() {
         super.setupConstraints()
 
-        NSLayoutConstraint.activate([
-            countdownDatePicker.topAnchor.constraint(equalTo: topAnchor),
-            countdownDatePicker.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            countdownDatePicker.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            countdownDatePicker.bottomAnchor.constraint(equalTo: bottomAnchor),
-            countdownDatePicker.createHeightMultiplier(Constant.Constraint.Input.megaDatePickerHeightMultiplier, relativeToWidthOf: self),
-            countdownDatePicker.createMaxHeight(Constant.Constraint.Input.megaDatePickerMaxHeight)
-        ])
+        countdownDatePicker.snp.makeConstraints { make in
+            make.top.equalToSuperview()
+            make.horizontalEdges.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalToSuperview()
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Input.megaDatePickerHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.megaDatePickerMaxHeight)
+        }
     }
 }

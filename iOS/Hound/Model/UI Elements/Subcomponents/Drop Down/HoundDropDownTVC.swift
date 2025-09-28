@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 class HoundDropDownTVC: HoundTableViewCell {
@@ -84,27 +85,27 @@ class HoundDropDownTVC: HoundTableViewCell {
 
     override func addSubViews() {
         super.addSubViews()
-        label.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(label)
-        separatorView.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(separatorView)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
-        let bottomConstraint = label.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -LayoutConstant.verticalInset)
-        bottomConstraint.priority = .defaultHigh
+        label.snp.makeConstraints { make in
+            make.top.equalTo(contentView.snp.top).inset(LayoutConstant.verticalInset)
+            make.bottom.equalTo(contentView.snp.bottom)
+                .inset(LayoutConstant.verticalInset)
+                .priority(.high)
+            make.leading.equalTo(contentView.snp.leading).inset(LayoutConstant.horizontalInset)
+            make.trailing.equalTo(contentView.snp.trailing).inset(LayoutConstant.horizontalInset)
+        }
 
-        NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: contentView.topAnchor, constant: LayoutConstant.verticalInset),
-            bottomConstraint,
-            label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: LayoutConstant.horizontalInset),
-            label.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -LayoutConstant.horizontalInset),
-            separatorView.heightAnchor.constraint(equalToConstant: SeparatorAppearance.height),
-            separatorView.leadingAnchor.constraint(equalTo: label.leadingAnchor),
-            separatorView.trailingAnchor.constraint(equalTo: label.trailingAnchor),
-            separatorView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
-        ])
+        separatorView.snp.makeConstraints { make in
+            make.height.equalTo(SeparatorAppearance.height)
+            make.leading.equalTo(label.snp.leading)
+            make.trailing.equalTo(label.snp.trailing)
+            make.bottom.equalTo(contentView.snp.bottom)
+        }
     }
 
     private func applySelectionAppearance(_ selected: Bool) {
