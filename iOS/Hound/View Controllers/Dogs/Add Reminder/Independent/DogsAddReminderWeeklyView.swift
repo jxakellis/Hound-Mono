@@ -275,8 +275,8 @@ final class DogsAddReminderWeeklyView: HoundView {
         case fridayButton: return .friday
         case saturdayButton: return .saturday
         default:
-            // TODO valueForWeekdayButton switch this from a fatal error to printing an error message instead and then do like .sunday or something
-            fatalError("DogsAddReminderWeeklyView.valueForWeekdayButton: Unrecognized weekday button")
+            HoundLogger.UI.components.error("DogsAddReminderWeeklyView.valueForWeekdayButton: Unrecognized weekday button")
+            return .sunday
         }
     }
 
