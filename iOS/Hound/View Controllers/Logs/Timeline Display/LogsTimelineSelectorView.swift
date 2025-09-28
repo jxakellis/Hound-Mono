@@ -97,7 +97,7 @@ final class LogsTimelineSelectorView: HoundView {
 
     private let titleLabel: HoundLabel = {
         let label = HoundLabel()
-        label.font = Constant.Visual.Font.secondaryRegularLabel
+        label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
         label.textAlignment = .center
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         label.numberOfLines = 1
@@ -172,18 +172,20 @@ final class LogsTimelineSelectorView: HoundView {
 
         previousButton.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Button.smallHeightMultiplier)
+                .multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier)
                 .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
             make.width.equalTo(previousButton.snp.height)
+                .multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
 
         nextButton.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Button.smallHeightMultiplier)
+                .multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier)
                 .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
             make.width.equalTo(nextButton.snp.height)
+                .multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
     }
 

@@ -24,6 +24,13 @@ final class LogsVC: HoundViewController,
                     LogsTableVCDelegate,
                     LogsAddLogDelegate,
                     LogsFilterDelegate, LogsSortDelegate {
+    private enum LocalConstant {
+        enum Layout {
+            static let tableViewContentPadding = Constant.Constraint.Spacing.absoluteVertInset
+            static let noLogsVerticalPadding = Constant.Constraint.Spacing.absoluteVertInset
+        }
+    }
+
     // MARK: - UIGestureRecognizerDelegate
     
     /// Allow multiple gesture recognizers to be recognized at once
@@ -76,6 +83,8 @@ final class LogsVC: HoundViewController,
         else {
             noLogsRecordedLabel.text = "No logs created yet!\n\nTry adding some to one of your pets..."
         }
+
+        view.setNeedsLayout()
     }
     
     /// Adjust button alphas and hide/show based on scroll offset and log availability
@@ -110,7 +119,35 @@ final class LogsVC: HoundViewController,
         resetFilterAndSortButton.isHidden = (resetFilterAndSortButton.alpha == 0.0) || !familyHasAtLeastOneLog || (!logsTableViewController.logsFilter.hasActiveFilter && !logsTableViewController.logsSort.hasActiveSort)
     }
 
+    private var shouldResetTableViewContentOffsetOnNextLayout: Bool = false
+
+    private lazy var noLogsRecordedLabelTopToSafeAreaConstraint: NSLayoutConstraint = {
+        noLogsRecordedLabel.topAnchor.constraint(
+            greaterThanOrEqualTo: view.safeAreaLayoutGuide.topAnchor,
+            constant: LocalConstant.Layout.noLogsVerticalPadding
+        )
+    }()
+
+    private lazy var noLogsRecordedLabelTopToTimelineConstraint: NSLayoutConstraint = {
+        noLogsRecordedLabel.topAnchor.constraint(
+            greaterThanOrEqualTo: timelineSelectorView.bottomAnchor,
+            constant: LocalConstant.Layout.noLogsVerticalPadding
+        )
+    }()
+
+    private lazy var noLogsRecordedLabelBottomConstraint: NSLayoutConstraint = {
+        noLogsRecordedLabel.bottomAnchor.constraint(
+            lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor,
+            constant: -LocalConstant.Layout.noLogsVerticalPadding
+        )
+    }()
+
+    private lazy var noLogsRecordedLabelCenterYConstraint: NSLayoutConstraint = {
+        noLogsRecordedLabel.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor)
+    }()
+
     private func applyDisplayMode(_ mode: LogsDisplayMode, selectedDate: Date?) {
+        let previousMode = displayMode
         let normalizedSelectedDate: Date = {
             if let selectedDate {
                 return Calendar.user.startOfDay(for: selectedDate)
@@ -125,6 +162,9 @@ final class LogsVC: HoundViewController,
         }()
 
         displayMode = mode
+        if previousMode == .chronological || mode == .chronological {
+            shouldResetTableViewContentOffsetOnNextLayout = true
+        }
         self.selectedDate = normalizedSelectedDate
 
         updateDisplayModeButtonTitle(mode)
@@ -196,6 +236,87 @@ final class LogsVC: HoundViewController,
         }
         
         showCreateDogHintBubble()
+    }
+
+    // MARK: - Layout
+
+    private func updateTableViewLayoutIfNeeded() {
+        guard view.bounds.height > 0 else { return }
+
+        noLogsRecordedLabelTopToTimelineConstraint.isActive = displayMode != .chronological && timelineSelectorView.isHidden == false
+
+        guard let tableView = logsTableViewController.tableView else { return }
+        
+        let safeAreaTop = view.safeAreaInsets.top
+        let safeAreaBottom = view.bounds.height - view.safeAreaInsets.bottom
+
+        let topControls: [UIView] = [
+            displayModeButton,
+            recordingIndicatorButton,
+            resetFilterAndSortButton,
+            filterLogsButton,
+            sortLogsButton
+        ]
+
+        let topControlBottom = topControls
+            .filter { $0.isHidden == false && $0.alpha > 0.0 }
+            .map { $0.convert($0.bounds, to: view).maxY }
+            .max() ?? safeAreaTop
+
+        let timelineBottom: CGFloat = {
+            guard displayMode != .chronological, timelineSelectorView.isHidden == false else {
+                return topControlBottom
+            }
+            return timelineSelectorView.convert(timelineSelectorView.bounds, to: view).maxY
+        }()
+
+        let anchorBottom = max(topControlBottom, timelineBottom)
+        let desiredTopInset = anchorBottom + LocalConstant.Layout.tableViewContentPadding
+        let desiredBottomInset = LocalConstant.Layout.tableViewContentPadding
+
+        let oldTopInset = tableView.contentInset.top
+        let oldBottomInset = tableView.contentInset.bottom
+
+        var targetOffsetY = tableView.contentOffset.y
+
+        if oldTopInset != desiredTopInset {
+            targetOffsetY -= desiredTopInset - oldTopInset
+        }
+
+        if shouldResetTableViewContentOffsetOnNextLayout {
+            targetOffsetY = -desiredTopInset
+            shouldResetTableViewContentOffsetOnNextLayout = false
+        }
+
+        let minimumOffsetY = -desiredTopInset
+        if targetOffsetY < minimumOffsetY {
+            targetOffsetY = minimumOffsetY
+        }
+
+        if oldTopInset != desiredTopInset || oldBottomInset != desiredBottomInset {
+            tableView.contentInset.top = desiredTopInset
+            tableView.contentInset.bottom = desiredBottomInset
+        }
+
+        if abs(tableView.contentOffset.y - targetOffsetY) > .ulpOfOne {
+            tableView.contentOffset.y = targetOffsetY
+        }
+
+        updateNoLogsRecordedLabelPosition(
+            anchorBottom: anchorBottom,
+            safeAreaTop: safeAreaTop,
+            safeAreaBottom: safeAreaBottom
+        )
+    }
+
+    private func updateNoLogsRecordedLabelPosition(anchorBottom: CGFloat, safeAreaTop: CGFloat, safeAreaBottom: CGFloat) {
+        let labelTop = max(safeAreaTop, anchorBottom + LocalConstant.Layout.noLogsVerticalPadding)
+        let labelBottom = max(labelTop, safeAreaBottom - LocalConstant.Layout.noLogsVerticalPadding)
+
+        let safeAreaCenterY = safeAreaTop + ((safeAreaBottom - safeAreaTop) / 2.0)
+        let desiredCenterY = (labelTop + labelBottom) / 2.0
+
+        noLogsRecordedLabelCenterYConstraint.constant = desiredCenterY - safeAreaCenterY
     }
     
     private func showCreateDogHintBubble() {
@@ -613,32 +734,9 @@ final class LogsVC: HoundViewController,
     
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        
-        let topControls: [UIView] = [displayModeButton, recordingIndicatorButton, resetFilterAndSortButton, filterLogsButton, sortLogsButton]
-        let topControlBottom = topControls
-            .filter { !$0.isHidden }
-            .map { $0.convert($0.bounds, to: view).maxY }
-            .max() ?? 0.0
 
-        let timelineBottom: CGFloat = {
-            guard timelineSelectorView.isHidden == false else { return topControlBottom }
-            return timelineSelectorView.convert(timelineSelectorView.bounds, to: view).maxY
-        }()
-
-        let newTopInset = timelineBottom + Constant.Constraint.Spacing.absoluteVertInset
-        let oldTopInset = logsTableViewController.tableView.contentInset.top
-
-        if oldTopInset != newTopInset {
-            logsTableViewController.tableView.contentInset.top = newTopInset
-
-            let offsetAdjustment = newTopInset - oldTopInset
-            logsTableViewController.tableView.contentOffset.y -= offsetAdjustment
-        }
-        
-        if logsTableViewController.tableView.contentInset.bottom != Constant.Constraint.Spacing.absoluteVertInset {
-            logsTableViewController.tableView.contentInset.bottom = Constant.Constraint.Spacing.absoluteVertInset
-        }
-        
+        updateTableViewLayoutIfNeeded()
+        view.bringSubviewToFront(noLogsRecordedLabel)
         HintBubbleManager.shared.updatePosition(.logsCreateDog)
     }
     
@@ -764,15 +862,24 @@ final class LogsVC: HoundViewController,
         // timelineSelectorView
         NSLayoutConstraint.activate([
             timelineSelectorView.topAnchor.constraint(equalTo: displayModeButton.bottomAnchor, constant: Constant.Constraint.Spacing.contentTallIntraVert),
-            timelineSelectorView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-            timelineSelectorView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor)
+            timelineSelectorView.leadingAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.leadingAnchor,
+                constant: Constant.Constraint.Spacing.absoluteHoriInset
+            ),
+            timelineSelectorView.trailingAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.trailingAnchor,
+                constant: -Constant.Constraint.Spacing.absoluteHoriInset
+            )
         ])
 
         // noLogsRecordedLabel
         NSLayoutConstraint.activate([
             noLogsRecordedLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
             noLogsRecordedLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            noLogsRecordedLabel.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor)
+            noLogsRecordedLabelTopToSafeAreaConstraint,
+            noLogsRecordedLabelTopToTimelineConstraint,
+            noLogsRecordedLabelBottomConstraint,
+            noLogsRecordedLabelCenterYConstraint
         ])
     }
 }
