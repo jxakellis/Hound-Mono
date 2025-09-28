@@ -297,7 +297,7 @@ final class PresentationManagerTests: XCTestCase {
         wait(for: [expectation], timeout: 1.0)
     }
     
-    private func makeEnvironment() -> PresentationTestEnvironment {
+    private func makeEnvironment(addPresenterToStack: Bool = true) -> PresentationTestEnvironment {
         let stack = PresentationStackStub()
         let dispatcher = MainQueueDispatcherStub()
         let presenter = TestPresenterViewController()
@@ -307,7 +307,9 @@ final class PresentationManagerTests: XCTestCase {
         window.rootViewController = presenter
         window.makeKeyAndVisible()
 
-        stack.add(presenter)
+        if addPresenterToStack {
+            stack.add(presenter)
+        }
 
         let fetching = FetchingAlertControllerStub()
 
@@ -655,6 +657,27 @@ final class PresentationManagerTests: XCTestCase {
         }
     }
 
+    func testEnqueueExclusiveDuplicateInsideNavigationStackIsPrevented() {
+        performOnMain {
+            final class ExclusiveViewController: TestPresentedViewController, PresentationQueueExclusive {}
+
+            let env = self.makeEnvironment()
+            let exclusive = ExclusiveViewController()
+            let navigation = UINavigationController(rootViewController: exclusive)
+
+            env.manager.enqueueViewController(navigation)
+
+            XCTAssertTrue(env.manager.currentPresentedViewController === navigation)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 1)
+
+            let duplicate = ExclusiveViewController()
+            env.manager.enqueueViewController(duplicate)
+
+            XCTAssertEqual(env.presenter.presentedControllers.count, 1)
+            XCTAssertFalse(env.presenter.presentedControllers.contains { $0 === duplicate })
+        }
+    }
+
     func testPresentNextRetriesWhenPresenterUnavailable() {
         performOnMain {
             let env = self.makeEnvironment()
@@ -751,6 +774,32 @@ final class PresentationManagerTests: XCTestCase {
             XCTAssertNil(env.manager.currentPresentedViewController)
             XCTAssertEqual(env.presenter.presentedControllers.count, 0)
             XCTAssertFalse(env.manager.isViewControllerEnqueued(FetchingAlertControllerStub.self))
+        }
+    }
+
+    func testDismissToViewControllerWhenNoPresenterDefersUntilPresenterAvailable() {
+        performOnMain {
+            let env = self.makeEnvironment(addPresenterToStack: false)
+
+            var completionCallCount = 0
+            env.manager.dismissToViewControllerIfNotPresentingOrQueued(
+                target: TestPresentedViewController.self,
+                barrier: nil,
+                animated: false
+            ) {
+                completionCallCount += 1
+            }
+
+            XCTAssertEqual(completionCallCount, 1)
+            XCTAssertNil(env.manager.currentPresentedViewController)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 0)
+            XCTAssertEqual(env.dispatcher.scheduled.count, 1)
+
+            env.manager.addGlobalPresenterToStack(env.presenter)
+            env.dispatcher.runScheduledTasks()
+
+            XCTAssertTrue(env.manager.currentPresentedViewController is TestPresentedViewController)
+            XCTAssertEqual(env.presenter.presentedControllers.count, 1)
         }
     }
 
