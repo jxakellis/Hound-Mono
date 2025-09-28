@@ -133,7 +133,7 @@
 		A26A7585263CFF8C0026DE34 /* LogsAddLogVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26A7584263CFF8C0026DE34 /* LogsAddLogVC.swift */; };
 		A26AF36E25807887005D5DAB /* DateExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26AF36D25807887005D5DAB /* DateExtension.swift */; };
 		A26C35B92E75139700077448 /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35B82E75139300077448 /* LiveActivityManager.swift */; };
-		A26C35BB2E7514A100077448 /* LogsLiveActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35BA2E75149D00077448 /* LogsLiveActivityView.swift */; };
+		A26C35BB2E7514A100077448 /* LogsAddLogLiveActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35BA2E75149D00077448 /* LogsAddLogLiveActivityView.swift */; };
 		A26C35C42E75F25D00077448 /* NSCoderExtensionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35C32E75F25600077448 /* NSCoderExtensionTests.swift */; };
 		A26C35CA2E7672D600077448 /* SettingsGenerationVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35C92E7672D300077448 /* SettingsGenerationVC.swift */; };
 		A26C35D02E767D2900077448 /* HoundManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35CF2E767D2900077448 /* HoundManager.swift */; };
@@ -502,7 +502,7 @@
 		A26A7584263CFF8C0026DE34 /* LogsAddLogVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsAddLogVC.swift; sourceTree = "<group>"; };
 		A26AF36D25807887005D5DAB /* DateExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateExtension.swift; sourceTree = "<group>"; };
 		A26C35B82E75139300077448 /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
-		A26C35BA2E75149D00077448 /* LogsLiveActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsLiveActivityView.swift; sourceTree = "<group>"; };
+		A26C35BA2E75149D00077448 /* LogsAddLogLiveActivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsAddLogLiveActivityView.swift; sourceTree = "<group>"; };
 		A26C35C32E75F25600077448 /* NSCoderExtensionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSCoderExtensionTests.swift; sourceTree = "<group>"; };
 		A26C35C92E7672D300077448 /* SettingsGenerationVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsGenerationVC.swift; sourceTree = "<group>"; };
 		A26C35CF2E767D2900077448 /* HoundManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundManager.swift; sourceTree = "<group>"; };
@@ -1507,7 +1507,7 @@
 			isa = PBXGroup;
 			children = (
 				A2BAFC1A2E4978E1004C3983 /* LogsAddLogManagerView.swift */,
-				A26C35BA2E75149D00077448 /* LogsLiveActivityView.swift */,
+				A26C35BA2E75149D00077448 /* LogsAddLogLiveActivityView.swift */,
 				A26A7584263CFF8C0026DE34 /* LogsAddLogVC.swift */,
 			);
 			path = "Add Log";
@@ -2334,7 +2334,7 @@
 				A239532E2B76075A00098CED /* OfflineModeManager.swift in Sources */,
 				A2DB6A732AF7621B0060F9FB /* MeasurementSystem.swift in Sources */,
 				A28E59BD2DF3A3CB0069E687 /* HoundScrollView.swift in Sources */,
-				A26C35BB2E7514A100077448 /* LogsLiveActivityView.swift in Sources */,
+				A26C35BB2E7514A100077448 /* LogsAddLogLiveActivityView.swift in Sources */,
 				A2588BAD29308AD100B0ACB2 /* SettingsNotifsAlarmsNotificationSoundsTVC.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

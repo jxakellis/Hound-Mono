@@ -1,5 +1,5 @@
 //
-//  LogsLiveActivityView.swift
+//  LogsAddLogLiveActivityView.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/12/25.
@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-final class LogsLiveActivityView: HoundView {
+final class LogsAddLogLiveActivityView: HoundView {
 
     // MARK: - Elements
 

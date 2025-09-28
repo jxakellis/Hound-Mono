@@ -38,6 +38,10 @@ BUG FIXES
     - add new logs
     - delete logs
     - time range clears if not in chronological mode
+    - gestures
+        - tap timelinew view title to week<-->month
+        - swipe on timeline view to go to next/prev week/month
+        - swipe on logstablevc to go to next/prev day
 
 ## WIP
 
