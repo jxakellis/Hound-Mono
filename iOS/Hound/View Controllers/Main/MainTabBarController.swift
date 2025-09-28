@@ -400,3 +400,7 @@ class MainTabBarController: HoundTabBarController,
         super.setupConstraints()
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension MainTabBarController: PresentationQueueExclusive {}

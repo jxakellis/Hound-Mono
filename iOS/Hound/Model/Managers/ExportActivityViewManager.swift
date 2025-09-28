@@ -253,3 +253,7 @@ final class ExportActivityViewManager: HoundManagerProtocol {
         PresentationManager.enqueueViewController(activityViewController)
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension UIActivityViewController: PresentationQueueExclusive {}

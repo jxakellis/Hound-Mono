@@ -35,3 +35,7 @@ final class HoundFetchingAlertController: HoundAlertController {
         spinner.startAnimating()
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension HoundFetchingAlertController: PresentationQueueExclusive {}

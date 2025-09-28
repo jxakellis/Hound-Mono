@@ -70,3 +70,7 @@ final class DogIconSourceSelectionAlertController: HoundAlertController {
         PresentationManager.enqueueViewController(imagePickerController)
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension UIImagePickerController: PresentationQueueExclusive {}

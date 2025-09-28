@@ -136,3 +136,7 @@ final class LogLikesVC: HoundScrollViewController, UITableViewDelegate, UITableV
         }
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension LogLikesVC: PresentationQueueExclusive {}

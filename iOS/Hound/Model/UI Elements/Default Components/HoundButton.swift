@@ -178,13 +178,13 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
         updateFloatingActionShadow()
     }
 
-    override func contentRect(forBounds bounds: CGRect) -> CGRect {
-        let insets = resolvedLegacyContentInsets
-        guard insets != .zero else { return super.contentRect(forBounds: bounds) }
-
-        let insetBounds = bounds.inset(by: insets)
-        return super.contentRect(forBounds: insetBounds)
-    }
+//    override func contentRect(forBounds bounds: CGRect) -> CGRect {
+//        let insets = resolvedLegacyContentInsets
+//        guard insets != .zero else { return super.contentRect(forBounds: bounds) }
+//
+//        let insetBounds = bounds.inset(by: insets)
+//        return super.contentRect(forBounds: insetBounds)
+//    }
 
     override var intrinsicContentSize: CGSize {
         let size = super.intrinsicContentSize

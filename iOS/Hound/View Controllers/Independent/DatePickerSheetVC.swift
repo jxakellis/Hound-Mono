@@ -158,3 +158,7 @@ final class DatePickerSheetVC: HoundViewController {
         dismiss(animated: true)
     }
 }
+
+// MARK: - PresentationQueueExclusive
+
+extension DatePickerSheetVC: PresentationQueueExclusive {}

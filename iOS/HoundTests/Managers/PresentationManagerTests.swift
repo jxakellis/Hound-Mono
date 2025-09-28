@@ -607,6 +607,54 @@ final class PresentationManagerTests: XCTestCase {
         }
     }
 
+    func testEnqueuePreventsDuplicateSystemViewControllers() {
+        performOnMain {
+            let env = self.makeEnvironment()
+
+            let share = UIActivityViewController(activityItems: ["value"], applicationActivities: nil)
+            let shareDuplicate = UIActivityViewController(activityItems: ["value-2"], applicationActivities: nil)
+
+            let initialCount = env.presenter.presentedControllers.count
+            env.manager.enqueueViewController(share)
+            XCTAssertEqual(env.presenter.presentedControllers.count, initialCount + 1)
+            XCTAssertTrue(env.manager.currentPresentedViewController === share)
+
+            env.manager.enqueueViewController(shareDuplicate)
+            XCTAssertEqual(env.presenter.presentedControllers.count, initialCount + 1)
+            XCTAssertFalse(env.presenter.presentedControllers.contains { $0 === shareDuplicate })
+
+            env.manager.notifyDismissal(of: share)
+
+            let picker = UIImagePickerController()
+            let pickerDuplicate = UIImagePickerController()
+
+            let beforePickerCount = env.presenter.presentedControllers.count
+            env.manager.enqueueViewController(picker)
+            XCTAssertEqual(env.presenter.presentedControllers.count, beforePickerCount + 1)
+            XCTAssertTrue(env.manager.currentPresentedViewController === picker)
+
+            env.manager.enqueueViewController(pickerDuplicate)
+            XCTAssertEqual(env.presenter.presentedControllers.count, beforePickerCount + 1)
+            XCTAssertFalse(env.presenter.presentedControllers.contains { $0 === pickerDuplicate })
+
+            env.manager.notifyDismissal(of: picker)
+
+            let datePicker = DatePickerSheetVC()
+            let datePickerDuplicate = DatePickerSheetVC()
+
+            let beforeDatePickerCount = env.presenter.presentedControllers.count
+            env.manager.enqueueViewController(datePicker)
+            XCTAssertEqual(env.presenter.presentedControllers.count, beforeDatePickerCount + 1)
+            XCTAssertTrue(env.manager.currentPresentedViewController === datePicker)
+
+            env.manager.enqueueViewController(datePickerDuplicate)
+            XCTAssertEqual(env.presenter.presentedControllers.count, beforeDatePickerCount + 1)
+            XCTAssertFalse(env.presenter.presentedControllers.contains { $0 === datePickerDuplicate })
+
+            env.manager.notifyDismissal(of: datePicker)
+        }
+    }
+
     func testPresentNextRetriesWhenPresenterUnavailable() {
         performOnMain {
             let env = self.makeEnvironment()
