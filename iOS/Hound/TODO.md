@@ -29,10 +29,18 @@ BUG FIXES
 
 ## TEST
 
+- alternative log display modes
+    - persisting
+    - switch between 3
+        - scrolled down on some
+        - no elements
+        - scroll around
+    - add new logs
+    - delete logs
 
 ## WIP
 
-- alternative log display modes
+
 
 ## QUEUE
 

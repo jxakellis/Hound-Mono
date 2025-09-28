@@ -11,22 +11,22 @@ import UIKit
 
 final class LogsTimelineWeekRowView: HoundView {
     // MARK: - Local
-
+    
     struct DayConfiguration {
         let date: Date
         let isWithinDisplayedMonth: Bool
     }
-
+    
     private enum LocalConstant {
         enum Layout {
             static let dayButtonSpacing = Constant.Constraint.Spacing.contentTightIntraHori
             static let daysPerWeek = 7
         }
-
+        
         enum Style {
             static let outsideMonthAlpha: CGFloat = 0.45
             static let unselectedBackgroundAlpha: CGFloat = 0.18
-
+            
             static var selectedBackgroundColor: UIColor { UIColor.systemBackground }
             static var selectedTitleColor: UIColor { UIColor.systemBlue }
             static var unselectedTitleColor: UIColor { UIColor.systemBackground }
@@ -35,22 +35,22 @@ final class LogsTimelineWeekRowView: HoundView {
             }
         }
     }
-
+    
     private struct DayItem {
         let configuration: DayConfiguration
         let button: HoundButton
     }
-
+    
     // MARK: - Callback
-
+    
     var selectionHandler: ((Date) -> Void)?
-
+    
     // MARK: - Properties
-
+    
     private var mode: LogsDisplayMode = .week
     private var selectedDate: Date = Calendar.user.startOfDay(for: Date())
     private var dayItems: [DayItem] = []
-
+    
     private let weekdayFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale.autoupdatingCurrent
@@ -58,7 +58,7 @@ final class LogsTimelineWeekRowView: HoundView {
         formatter.setLocalizedDateFormatFromTemplate("EEE")
         return formatter
     }()
-
+    
     private let dayFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale.autoupdatingCurrent
@@ -66,9 +66,9 @@ final class LogsTimelineWeekRowView: HoundView {
         formatter.setLocalizedDateFormatFromTemplate("d")
         return formatter
     }()
-
+    
     // MARK: - Elements
-
+    
     private let stackView: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .horizontal
@@ -77,68 +77,68 @@ final class LogsTimelineWeekRowView: HoundView {
         stack.spacing = LocalConstant.Layout.dayButtonSpacing
         return stack
     }()
-
+    
     // MARK: - Setup Elements
-
+    
     override func addSubViews() {
         super.addSubViews()
         addSubview(stackView)
     }
-
+    
     override func setupConstraints() {
         super.setupConstraints()
-
+        
         stackView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
     }
-
+    
     // MARK: - Configure
-
+    
     func configure(mode: LogsDisplayMode, days: [DayConfiguration], selectedDate: Date) {
         guard days.count == LocalConstant.Layout.daysPerWeek else { return }
-
+        
         self.mode = mode
         self.selectedDate = Calendar.user.startOfDay(for: selectedDate)
-
+        
         rebuildDayButtons(with: days)
     }
-
+    
     func updateSelection(selectedDate: Date) {
         self.selectedDate = Calendar.user.startOfDay(for: selectedDate)
         refreshButtonStyles()
     }
-
+    
     func contains(date: Date) -> Bool {
         return dayItems.contains { Calendar.user.isDate($0.configuration.date, inSameDayAs: date) }
     }
-
+    
     func rectFor(date: Date) -> CGRect? {
         guard let item = dayItems.first(where: { Calendar.user.isDate($0.configuration.date, inSameDayAs: date) }) else {
             return nil
         }
         return item.button.frame
     }
-
+    
     // MARK: - Functions
-
+    
     private func rebuildDayButtons(with days: [DayConfiguration]) {
         for view in stackView.arrangedSubviews {
             stackView.removeArrangedSubview(view)
             view.removeFromSuperview()
         }
         dayItems.removeAll()
-
+        
         for configuration in days {
             let button = makeDayButton(for: configuration)
             stackView.addArrangedSubview(button)
             applyLayoutConstraints(to: button)
             dayItems.append(DayItem(configuration: configuration, button: button))
         }
-
+        
         refreshButtonStyles()
     }
-
+    
     private func makeDayButton(for configuration: DayConfiguration) -> HoundButton {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
         button.shouldInsetText = false
@@ -146,22 +146,22 @@ final class LogsTimelineWeekRowView: HoundView {
         button.titleLabel?.numberOfLines = 1
         button.titleLabel?.textAlignment = .center
         button.titleLabel?.lineBreakMode = .byWordWrapping
-
+        
         let day = dayFormatter.string(from: configuration.date)
         button.setTitle(day, for: .normal)
         let weekday = weekdayFormatter.string(from: configuration.date)
         button.accessibilityLabel = "\(weekday) \(day)"
-
+        
         button.applyStyle(.noBorderRounded)
-
+        
         let action = UIAction { [weak self] _ in
             self?.handleSelection(for: configuration.date)
         }
         button.addAction(action, for: .touchUpInside)
-
+        
         return button
     }
-
+    
     private func applyLayoutConstraints(to button: HoundButton) {
         button.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width)
@@ -171,7 +171,7 @@ final class LogsTimelineWeekRowView: HoundView {
             make.width.equalTo(button.snp.height)
         }
     }
-
+    
     private func handleSelection(for date: Date) {
         let normalizedDate = Calendar.user.startOfDay(for: date)
         guard Calendar.user.isDate(normalizedDate, inSameDayAs: selectedDate) == false else { return }
@@ -179,7 +179,7 @@ final class LogsTimelineWeekRowView: HoundView {
         refreshButtonStyles()
         selectionHandler?(normalizedDate)
     }
-
+    
     private func refreshButtonStyles() {
         let calendar = Calendar.user
         for item in dayItems {
@@ -187,7 +187,7 @@ final class LogsTimelineWeekRowView: HoundView {
             applyStyle(for: item.button, dayConfiguration: item.configuration, isSelected: isSelected)
         }
     }
-
+    
     private func applyStyle(for button: HoundButton, dayConfiguration: DayConfiguration, isSelected: Bool) {
         if isSelected {
             button.backgroundColor = LocalConstant.Style.selectedBackgroundColor
@@ -197,11 +197,11 @@ final class LogsTimelineWeekRowView: HoundView {
         else {
             let isWithinMonth = dayConfiguration.isWithinDisplayedMonth || mode == .week
             button.backgroundColor = isWithinMonth
-                ? LocalConstant.Style.unselectedBackgroundColor
-                : .clear
+            ? LocalConstant.Style.unselectedBackgroundColor
+            : .clear
             let titleColor: UIColor = isWithinMonth
-                ? LocalConstant.Style.unselectedTitleColor
-                : LocalConstant.Style.unselectedTitleColor.withAlphaComponent(LocalConstant.Style.outsideMonthAlpha)
+            ? LocalConstant.Style.unselectedTitleColor
+            : LocalConstant.Style.unselectedTitleColor.withAlphaComponent(LocalConstant.Style.outsideMonthAlpha)
             button.setTitleColor(titleColor, for: .normal)
             button.alpha = isWithinMonth ? 1.0 : LocalConstant.Style.outsideMonthAlpha
         }

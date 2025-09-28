@@ -9,8 +9,6 @@
 import SnapKit
 import UIKit
 
-// TODO TIMELINE if not chronological, dont show the date filter options ui and also clear any date range filter form the ui
-
 protocol LogsFilterDelegate: AnyObject {
     func didUpdateLogsFilter(logsFilter: LogsFilter)
 }
@@ -326,6 +324,8 @@ class LogsFilterVC: HoundScrollViewController,
     
     private var filter: LogsFilter?
     private var initialFilter: LogsFilter?
+    private var displayMode: LogsDisplayMode = .chronological
+    private var shouldShowTimeRangeOptions: Bool { displayMode == .chronological }
     
     private var didUpdateInitialFilter: Bool {
         guard let filter, let initialFilter else { return false }
@@ -353,18 +353,29 @@ class LogsFilterVC: HoundScrollViewController,
     
     // MARK: - Setup
     
-    func setup(delegate: LogsFilterDelegate, filter: LogsFilter) {
+    func setup(delegate: LogsFilterDelegate, filter: LogsFilter, displayMode: LogsDisplayMode) {
         self.delegate = delegate
-        self.filter = (filter.copy() as? LogsFilter) ?? filter
-        initialFilter = (filter.copy() as? LogsFilter) ?? initialFilter
+        self.displayMode = displayMode
         
+        let workingFilter = (filter.copy() as? LogsFilter) ?? filter
+        let initialFilterCopy = (filter.copy() as? LogsFilter) ?? filter
+        
+        if !shouldShowTimeRangeOptions {
+            workingFilter.disableTimeRange()
+            initialFilterCopy.disableTimeRange()
+        }
+        
+        self.filter = workingFilter
+        initialFilter = initialFilterCopy
+        
+        updateTimeRangeVisibility()
         updateTimeRangeField(animated: false)
         
-        timeRangeFromDatePicker.setDate(filter.timeRangeFromDate, animated: false)
-        timeRangeToDatePicker.setDate(filter.timeRangeToDate, animated: false)
+        timeRangeFromDatePicker.setDate(workingFilter.timeRangeFromDate, animated: false)
+        timeRangeToDatePicker.setDate(workingFilter.timeRangeToDate, animated: false)
         
-        searchTextField.text = filter.searchText
-        onlyShowMyLikesSwitch.setOn(filter.onlyShowMyLikes, animated: false)
+        searchTextField.text = workingFilter.searchText
+        onlyShowMyLikesSwitch.setOn(workingFilter.onlyShowMyLikes, animated: false)
         
         updateFilterDogText()
         updateFilterLogActionsText()
@@ -372,6 +383,15 @@ class LogsFilterVC: HoundScrollViewController,
     }
     
     // MARK: - Functions
+    
+    private func updateTimeRangeVisibility() {
+        let shouldShow = shouldShowTimeRangeOptions
+        timeRangeStack.isHidden = !shouldShow
+        timeRangeStack.isUserInteractionEnabled = shouldShow
+        if !shouldShow {
+            dropDownManager.hide(identifier: .filterTimeRange, animated: false)
+        }
+    }
     
     private func updateTimeRangeField(animated _: Bool) {
         guard let filter else { return }
@@ -391,12 +411,12 @@ class LogsFilterVC: HoundScrollViewController,
         else {
             timeRangeDateStack.isHidden = isHidden
         }
-
+        
         remakeTimeRangeDateConstraints()
-
+        
         let duration = isHidden
-            ? Constant.Visual.Animation.hideMultipleElements
-            : Constant.Visual.Animation.showMultipleElements
+        ? Constant.Visual.Animation.hideMultipleElements
+        : Constant.Visual.Animation.showMultipleElements
         self.view.performAnimatedLayoutIfNeeded(
             duration: duration,
             usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
@@ -486,6 +506,10 @@ class LogsFilterVC: HoundScrollViewController,
     
     func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
         guard let type = identifier as? LogsFilterDropDownTypes else { return }
+        if type == .filterTimeRange, shouldShowTimeRangeOptions == false {
+            dropDownManager.hide(identifier: type, animated: animated)
+            return
+        }
         
         let rows: CGFloat = {
             switch type {
@@ -510,6 +534,8 @@ class LogsFilterVC: HoundScrollViewController,
         guard let type = identifier as? LogsFilterDropDownTypes else { return }
         switch type {
         case .filterTimeRange:
+            guard shouldShowTimeRangeOptions else { return }
+            guard indexPath.row < filter.availableTimeRangeFields.count else { return }
             let timeRangeField = filter.availableTimeRangeFields[indexPath.row]
             cell.setCustomSelected(filter.timeRangeField == timeRangeField, animated: false)
             cell.label.text = timeRangeField.readableValue
@@ -535,6 +561,7 @@ class LogsFilterVC: HoundScrollViewController,
         guard let type = identifier as? LogsFilterDropDownTypes else { return 0 }
         switch type {
         case .filterTimeRange:
+            guard shouldShowTimeRangeOptions else { return 0 }
             return filter.availableTimeRangeFields.count
         case .filterDogs:
             return filter.availableDogs.count
@@ -561,6 +588,8 @@ class LogsFilterVC: HoundScrollViewController,
         
         switch type {
         case .filterTimeRange:
+            guard shouldShowTimeRangeOptions else { return }
+            guard indexPath.row < filter.availableTimeRangeFields.count else { return }
             guard !cell.isCustomSelected else {
                 cell.setCustomSelected(false, animated: true)
                 filter.timeRangeField = nil

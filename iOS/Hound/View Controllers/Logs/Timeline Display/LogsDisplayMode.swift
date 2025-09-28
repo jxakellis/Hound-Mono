@@ -13,7 +13,7 @@ enum LogsDisplayMode: String, CaseIterable {
     case chronological
     case week
     case month
-
+    
     /// Human readable title for the mode.
     var title: String {
         switch self {
@@ -25,7 +25,7 @@ enum LogsDisplayMode: String, CaseIterable {
             return "Month"
         }
     }
-
+    
     /// SFSymbol name representing the mode.
     var systemImageName: String {
         switch self {
@@ -37,7 +37,7 @@ enum LogsDisplayMode: String, CaseIterable {
             return "calendar.badge.clock"
         }
     }
-
+    
     /// Returns the next mode in the user-facing cycle order.
     func nextMode() -> LogsDisplayMode {
         switch self {

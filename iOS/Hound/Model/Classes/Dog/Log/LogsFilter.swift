@@ -121,14 +121,18 @@ final class LogsFilter: NSObject, NSCopying {
 
     // MARK: - Functions
 
+    func disableTimeRange() {
+        timeRangeField = nil
+        timeRangeFromDate = LogsFilter.defaultTimeRangeFromDate
+        timeRangeToDate = LogsFilter.defaultTimeRangeToDate
+    }
+
     func reset() {
         filteredDogsUUIDs = Set()
         filteredLogActionActionTypeIds = Set()
         filteredFamilyMemberUserIds = Set()
         onlyShowMyLikes = false
         searchText = ""
-        timeRangeField = nil
-        timeRangeFromDate = LogsFilter.defaultTimeRangeFromDate
-        timeRangeToDate = LogsFilter.defaultTimeRangeToDate
+        disableTimeRange()
     }
 }

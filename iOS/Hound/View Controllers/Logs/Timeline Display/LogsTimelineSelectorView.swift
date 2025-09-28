@@ -15,7 +15,7 @@ protocol LogsTimelineSelectorViewDelegate: AnyObject {
 
 final class LogsTimelineSelectorView: HoundView {
     // MARK: - Local
-
+    
     private enum LocalConstant {
         enum Layout {
             static let contentInsetHorizontal = Constant.Constraint.Spacing.absoluteHoriInset
@@ -24,33 +24,33 @@ final class LogsTimelineSelectorView: HoundView {
             static let headerItemSpacing = Constant.Constraint.Spacing.contentTightIntraHori
             static let rowSpacing = Constant.Constraint.Spacing.contentTightIntraVert
         }
-
+        
         enum Style {
             static let backgroundColor = UIColor.systemBlue
             static let headerTitleColor = UIColor.systemBackground
             static let arrowAlpha: CGFloat = 0.75
             static let weekdayAlpha: CGFloat = 0.75
         }
-
+        
         enum Weekday {
             static let displaySymbols: [String] = ["S", "M", "T", "W", "T", "F", "S"]
             static let calendarSundayIndex = 1
         }
     }
-
+    
     // MARK: - Delegate
-
+    
     weak var delegate: LogsTimelineSelectorViewDelegate?
-
+    
     // MARK: - Properties
-
+    
     private var mode: LogsDisplayMode = .week
     private var referenceDate: Date = Calendar.user.startOfDay(for: Date())
     private var selectedDate: Date = Calendar.user.startOfDay(for: Date())
     private var rowViews: [LogsTimelineWeekRowView] = []
-
+    
     // MARK: - Elements
-
+    
     private let contentStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
@@ -59,7 +59,7 @@ final class LogsTimelineSelectorView: HoundView {
         stack.spacing = LocalConstant.Layout.sectionSpacing
         return stack
     }()
-
+    
     private let headerStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .horizontal
@@ -68,7 +68,7 @@ final class LogsTimelineSelectorView: HoundView {
         stack.spacing = LocalConstant.Layout.headerItemSpacing
         return stack
     }()
-
+    
     private lazy var previousButton: HoundButton = {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
         button.setImage(UIImage(systemName: "chevron.left"), for: .normal)
@@ -81,7 +81,7 @@ final class LogsTimelineSelectorView: HoundView {
         button.addAction(action, for: .touchUpInside)
         return button
     }()
-
+    
     private lazy var nextButton: HoundButton = {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
         button.setImage(UIImage(systemName: "chevron.right"), for: .normal)
@@ -94,7 +94,7 @@ final class LogsTimelineSelectorView: HoundView {
         button.addAction(action, for: .touchUpInside)
         return button
     }()
-
+    
     private let titleLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
@@ -104,7 +104,7 @@ final class LogsTimelineSelectorView: HoundView {
         label.textColor = LocalConstant.Style.headerTitleColor
         return label
     }()
-
+    
     private let weekdaysStackView: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .horizontal
@@ -113,7 +113,7 @@ final class LogsTimelineSelectorView: HoundView {
         stack.spacing = LocalConstant.Layout.headerItemSpacing
         return stack
     }()
-
+    
     private lazy var weekdayLabels: [HoundLabel] = {
         LocalConstant.Weekday.displaySymbols.map { symbol in
             let label = HoundLabel()
@@ -125,7 +125,7 @@ final class LogsTimelineSelectorView: HoundView {
             return label
         }
     }()
-
+    
     private let rowsStackView: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
@@ -134,42 +134,42 @@ final class LogsTimelineSelectorView: HoundView {
         stack.spacing = LocalConstant.Layout.rowSpacing
         return stack
     }()
-
+    
     // MARK: - Setup Elements
-
+    
     override func setupGeneratedViews() {
         backgroundColor = LocalConstant.Style.backgroundColor
         roundedCorners = .all
         super.setupGeneratedViews()
     }
-
+    
     override func addSubViews() {
         super.addSubViews()
-
+        
         addSubview(contentStack)
         contentStack.addArrangedSubview(headerStack)
         contentStack.addArrangedSubview(weekdaysStackView)
         contentStack.addArrangedSubview(rowsStackView)
-
+        
         headerStack.addArrangedSubview(previousButton)
         headerStack.addArrangedSubview(titleLabel)
         headerStack.addArrangedSubview(nextButton)
-
+        
         weekdayLabels.forEach { label in
             weekdaysStackView.addArrangedSubview(label)
         }
     }
-
+    
     override func setupConstraints() {
         super.setupConstraints()
-
+        
         contentStack.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(LocalConstant.Layout.contentInsetVertical)
             make.leading.equalToSuperview().offset(LocalConstant.Layout.contentInsetHorizontal)
             make.trailing.equalToSuperview().inset(LocalConstant.Layout.contentInsetHorizontal)
             make.bottom.equalToSuperview().inset(LocalConstant.Layout.contentInsetVertical)
         }
-
+        
         previousButton.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width)
                 .multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier)
@@ -178,7 +178,7 @@ final class LogsTimelineSelectorView: HoundView {
             make.width.equalTo(previousButton.snp.height)
                 .multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
-
+        
         nextButton.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width)
                 .multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier)
@@ -188,20 +188,20 @@ final class LogsTimelineSelectorView: HoundView {
                 .multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
     }
-
+    
     func configure(mode: LogsDisplayMode, selectedDate: Date) {
         guard mode != .chronological else { return }
-
+        
         self.mode = mode
         self.selectedDate = Calendar.user.startOfDay(for: selectedDate)
         referenceDate = referenceAnchor(for: self.selectedDate)
-
+        
         rebuildRows()
         updateTitle()
         updateWeekdayHighlight()
         scrollToSelectedDay(animated: false)
     }
-
+    
     private func shiftRange(by value: Int) {
         let calendar = Calendar.user
         switch mode {
@@ -219,25 +219,25 @@ final class LogsTimelineSelectorView: HoundView {
         case .chronological:
             return
         }
-
+        
         rebuildRows()
         updateTitle()
         notifySelectionChanged()
         scrollToSelectedDay(animated: true)
     }
-
+    
     private func rebuildRows() {
         for view in rowViews {
             rowsStackView.removeArrangedSubview(view)
             view.removeFromSuperview()
         }
         rowViews.removeAll()
-
+        
         let groups = dayGroups()
         rowsStackView.isHidden = groups.isEmpty
         weekdaysStackView.isHidden = groups.isEmpty
         guard groups.isEmpty == false else { return }
-
+        
         for days in groups {
             let rowView = LogsTimelineWeekRowView()
             rowView.selectionHandler = { [weak self] date in
@@ -254,10 +254,10 @@ final class LogsTimelineSelectorView: HoundView {
             rowsStackView.addArrangedSubview(rowView)
             rowViews.append(rowView)
         }
-
+        
         updateRowSelections()
     }
-
+    
     private func dayGroups() -> [[LogsTimelineWeekRowView.DayConfiguration]] {
         let calendar = Calendar.user
         switch mode {
@@ -272,19 +272,19 @@ final class LogsTimelineSelectorView: HoundView {
         case .month:
             let monthStart = referenceDate
             guard let range = calendar.range(of: .day, in: .month, for: monthStart) else { return [] }
-
+            
             let daysPerWeek = LocalConstant.Weekday.displaySymbols.count
             let firstWeekday = calendar.component(.weekday, from: monthStart)
             let leadingDays = (firstWeekday - LocalConstant.Weekday.calendarSundayIndex + daysPerWeek) % daysPerWeek
-
+            
             let daysInMonth = range.count
             guard let lastDay = calendar.date(byAdding: .day, value: daysInMonth - 1, to: monthStart) else { return [] }
             let lastWeekday = calendar.component(.weekday, from: lastDay)
             let trailingDays = (daysPerWeek - 1) - ((lastWeekday - LocalConstant.Weekday.calendarSundayIndex + daysPerWeek) % daysPerWeek)
-
+            
             let totalDays = leadingDays + daysInMonth + trailingDays
             guard let firstDisplayDate = calendar.date(byAdding: .day, value: -leadingDays, to: monthStart) else { return [] }
-
+            
             var groups: [[LogsTimelineWeekRowView.DayConfiguration]] = []
             for index in 0..<totalDays {
                 guard let date = calendar.date(byAdding: .day, value: index, to: firstDisplayDate) else { continue }
@@ -300,14 +300,14 @@ final class LogsTimelineSelectorView: HoundView {
             return []
         }
     }
-
+    
     private func updateRowSelections() {
         for row in rowViews {
             row.updateSelection(selectedDate: selectedDate)
         }
         updateWeekdayHighlight()
     }
-
+    
     private func updateTitle() {
         let calendar = Calendar.user
         switch mode {
@@ -328,29 +328,29 @@ final class LogsTimelineSelectorView: HoundView {
             titleLabel.text = nil
         }
     }
-
+    
     private func updateWeekdayHighlight() {
         guard weekdayLabels.isEmpty == false else { return }
-
+        
         let calendar = Calendar.user
         let weekday = calendar.component(.weekday, from: selectedDate)
         let count = weekdayLabels.count
         let index = (weekday - LocalConstant.Weekday.calendarSundayIndex + count) % count
-
+        
         for (position, label) in weekdayLabels.enumerated() {
             let alpha: CGFloat = position == index ? 1.0 : LocalConstant.Style.weekdayAlpha
             label.textColor = LocalConstant.Style.headerTitleColor.withAlphaComponent(alpha)
         }
     }
-
+    
     private func scrollToSelectedDay(animated: Bool) {
         _ = animated
     }
-
+    
     private func notifySelectionChanged() {
         delegate?.logsTimelineSelectorView(self, didSelectDate: selectedDate)
     }
-
+    
     private func referenceAnchor(for date: Date) -> Date {
         switch mode {
         case .week:
@@ -361,7 +361,7 @@ final class LogsTimelineSelectorView: HoundView {
             return date
         }
     }
-
+    
     private func startOfWeek(containing date: Date) -> Date {
         let calendar = Calendar.user
         let normalized = calendar.startOfDay(for: date)
@@ -370,13 +370,13 @@ final class LogsTimelineSelectorView: HoundView {
         let offset = (weekday - LocalConstant.Weekday.calendarSundayIndex + daysPerWeek) % daysPerWeek
         return calendar.date(byAdding: .day, value: -offset, to: normalized) ?? normalized
     }
-
+    
     private func startOfMonth(containing date: Date) -> Date {
         let calendar = Calendar.user
         let comps = calendar.dateComponents([.year, .month], from: date)
         return calendar.date(from: comps).map { calendar.startOfDay(for: $0) } ?? calendar.startOfDay(for: date)
     }
-
+    
     private func weekdayOffset() -> Int {
         let calendar = Calendar.user
         let referenceWeekday = calendar.component(.weekday, from: referenceDate)
