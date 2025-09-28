@@ -11,7 +11,6 @@ const dogLogAttributeValueColumns = `
   dlav.logAttributeTypeId,
   dlav.valueType,
   dlav.logAttributeOptionTypeId,
-  dlav.logAttributeOptionTypeId AS logAttributeOptionId,
   dlav.valueText,
   dlav.valueNumber,
   dlav.valueBoolean,
@@ -25,8 +24,6 @@ type DogLogAttributeValueRow = {
   logAttributeTypeId: number
   valueType: LogAttributeValueType
   logAttributeOptionTypeId: number | null | undefined
-  // TODO FUTURE DEPRECIATE legacy logAttributeOptionId once all clients send logAttributeOptionTypeId
-  logAttributeOptionId: number | null | undefined
   valueText: string | null | undefined
   valueNumber: number | null | undefined
   valueBoolean: number | null | undefined
@@ -42,18 +39,7 @@ function initNotYetCreatedDogLogAttributeValue(logUUID: string, object?: unknown
   }
   const logAttributeTypeId = formatNumber(dict['logAttributeTypeId']);
   const valueType = formatUnknownString(dict['valueType']);
-  const rawLogAttributeOptionTypeId = formatNumber(dict['logAttributeOptionTypeId']);
-  // TODO FUTURE DEPRECIATE legacy logAttributeOptionId once all clients send logAttributeOptionTypeId
-  const rawLogAttributeOptionId = formatNumber(dict['logAttributeOptionId']);
-  if (
-    rawLogAttributeOptionTypeId !== undefined && rawLogAttributeOptionTypeId !== null
-    && rawLogAttributeOptionId !== undefined && rawLogAttributeOptionId !== null
-    && rawLogAttributeOptionTypeId !== rawLogAttributeOptionId
-  ) {
-    throw new HoundError('logAttributeOptionTypeId and logAttributeOptionId mismatch', initNotYetCreatedDogLogAttributeValue, ERROR_CODES.VALUE.INVALID);
-  }
-  const logAttributeOptionTypeId = rawLogAttributeOptionTypeId ?? rawLogAttributeOptionId;
-  const logAttributeOptionId = rawLogAttributeOptionId ?? rawLogAttributeOptionTypeId;
+  const logAttributeOptionTypeId = formatNumber(dict['logAttributeOptionTypeId']);
   const valueText = formatUnknownString(dict['valueText']);
   const valueNumber = formatNumber(dict['valueNumber']);
   const valueBoolean = formatNumber(dict['valueBoolean']);
@@ -74,7 +60,6 @@ function initNotYetCreatedDogLogAttributeValue(logUUID: string, object?: unknown
     logAttributeTypeId,
     valueType,
     logAttributeOptionTypeId,
-    logAttributeOptionId,
     valueText,
     valueNumber,
     valueBoolean,
@@ -113,7 +98,6 @@ function normalizeNotYetCreated(
     logAttributeTypeId: v.logAttributeTypeId,
     valueType: v.valueType,
     logAttributeOptionTypeId: null,
-    logAttributeOptionId: null,
     valueText: null,
     valueNumber: null,
     valueBoolean: null,
@@ -121,10 +105,7 @@ function normalizeNotYetCreated(
   };
   switch (v.valueType) {
     case 'option': {
-      const optionId = v.logAttributeOptionTypeId ?? v.logAttributeOptionId ?? null;
-      base.logAttributeOptionTypeId = optionId;
-      // TODO FUTURE DEPRECIATE legacy logAttributeOptionId assignments when clients no longer require it
-      base.logAttributeOptionId = optionId;
+      base.logAttributeOptionTypeId = v.logAttributeOptionTypeId;
       break;
     }
     case 'text': base.valueText = v.valueText ?? null; break;
@@ -144,7 +125,6 @@ function normalizeExisting(v: DogLogAttributeValueRow): DogLogAttributeValueRow 
     logAttributeTypeId: v.logAttributeTypeId,
     valueType: v.valueType,
     logAttributeOptionTypeId: null,
-    logAttributeOptionId: null,
     valueText: null,
     valueNumber: null,
     valueBoolean: null,
@@ -152,10 +132,7 @@ function normalizeExisting(v: DogLogAttributeValueRow): DogLogAttributeValueRow 
   };
   switch (v.valueType) {
     case 'option': {
-      const optionId = v.logAttributeOptionTypeId ?? v.logAttributeOptionId ?? null;
-      base.logAttributeOptionTypeId = optionId;
-      // TODO FUTURE DEPRECIATE legacy logAttributeOptionId assignments when clients no longer require it
-      base.logAttributeOptionId = optionId;
+      base.logAttributeOptionTypeId = v.logAttributeOptionTypeId;
       break;
     }
     case 'text': base.valueText = v.valueText ?? null; break;
@@ -174,8 +151,8 @@ function payloadEquals(
   if (a.valueType !== b.valueType) return false;
   switch (a.valueType) {
     case 'option': {
-      const aOptionId = a.logAttributeOptionTypeId ?? a.logAttributeOptionId ?? null;
-      const bOptionId = b.logAttributeOptionTypeId ?? b.logAttributeOptionId ?? null;
+      const aOptionId = a.logAttributeOptionTypeId ?? null;
+      const bOptionId = b.logAttributeOptionTypeId ?? null;
       return aOptionId === bOptionId;
     }
     case 'text': return (a.valueText ?? null) === (b.valueText ?? null);

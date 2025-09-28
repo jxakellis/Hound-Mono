@@ -12,7 +12,7 @@ async function createMultipleLogAttributeValues(
     value.logUUID,
     value.logAttributeTypeId,
     value.valueType,
-    value.logAttributeOptionTypeId ?? value.logAttributeOptionId, // TODO FUTURE DEPRECIATE legacy logAttributeOptionId fallback
+    value.logAttributeOptionTypeId,
     formatUnknownString(value?.valueText, LENGTH.LOG.NOTE),
     value.valueNumber,
     value.valueBoolean,

@@ -50,8 +50,6 @@ async function getGlobalTypes(req: express.Request, res: express.Response): Prom
       mappingLogActionTypeLogUnitType,
       logAttributeType,
       logAttributeOptionType,
-      // TODO FUTURE DEPRECAITE
-      logAttributeOption: logAttributeOptionType,
       mappingLogActionTypeLogAttributeType,
       dogContactType,
       limit: LIMIT,

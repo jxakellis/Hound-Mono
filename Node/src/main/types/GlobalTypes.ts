@@ -17,8 +17,6 @@ type GlobalTypes = {
     mappingLogActionTypeLogUnitType: MappingLogActionTypeLogUnitTypeRow[]
     logAttributeType: LogAttributeTypeRow[]
     logAttributeOptionType: LogAttributeOptionTypeRow[]
-    // TODO FUTURE DEPRECAITE logAttributeOption
-    logAttributeOption: LogAttributeOptionTypeRow[]
     mappingLogActionTypeLogAttributeType: MappingLogActionTypeLogAttributeTypeRow[]
     dogContactType: DogContactTypeRow[]
     limit: LimitConstant

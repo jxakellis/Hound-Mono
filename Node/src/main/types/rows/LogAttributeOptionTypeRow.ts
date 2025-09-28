@@ -1,13 +1,10 @@
 const logAttributeOptionTypeColumns = `
   laot.logAttributeOptionTypeId,
-  laot.logAttributeOptionTypeId as logAttributeOptionId,
   laot.logAttributeTypeId,
   laot.internalValue,
   laot.readableValue,
   laot.sortOrder
 `;
-
-// TODO FUTURE DEPRECIATE remove logAttributeOptionId
 
 type LogAttributeOptionTypeRow = {
   logAttributeOptionTypeId: number;

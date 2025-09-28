@@ -3,8 +3,8 @@ import { type TransactionsRow } from '../types/rows/TransactionsRow.js';
 const SERVER = {
   // App versions of the iOS Hound app that work properly with the server.
   // A version would be depreciated if an endpoint path is changed or endpoint data return format is changed
-  LATEST_APP_VERSION: '4.3.0',
-  OLDEST_COMPATIBLE_APP_VERSION_WITH_API: '4.3.0',
+  LATEST_APP_VERSION: '4.4.0',
+  OLDEST_COMPATIBLE_APP_VERSION_WITH_API: '4.4.0',
   // KEEP THIS THE SAME AS THE FRONTEND
   // Accept small discrepancies when comparing dates to avoid false mismatches when the server / database truncates sub-second values.
   DATE_EQUALITY_TOLERANCE_MS: 1_000,

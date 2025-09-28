@@ -19,7 +19,7 @@ async function updateSingleLogAttributeValue(
     [
       logAttributeValue.logAttributeTypeId,
       logAttributeValue.valueType,
-      logAttributeValue.logAttributeOptionTypeId ?? logAttributeValue.logAttributeOptionId, // TODO FUTURE DEPRECIATE legacy logAttributeOptionId fallback
+      logAttributeValue.logAttributeOptionTypeId,
       logAttributeValue.valueText,
       logAttributeValue.valueNumber,
       logAttributeValue.valueBoolean,
