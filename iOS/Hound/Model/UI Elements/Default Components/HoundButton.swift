@@ -72,8 +72,6 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
         didSet { textInsets = shouldInsetText ? customTextInsets : .zero }
     }
 
-    private var layoutTextInsets: UIEdgeInsets = .zero
-
     private func updateTextInsets() {
         let finalInsets = textInsets
 
@@ -86,8 +84,6 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
 //            configuration = cfg
 //        }
 
-        layoutTextInsets = finalInsets
-
         if var cfg = configuration {
             cfg.contentInsets = NSDirectionalEdgeInsets(
                 top: finalInsets.top,
@@ -97,6 +93,8 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
             )
             configuration = cfg
         }
+
+        contentEdgeInsets = finalInsets
 
         setNeedsLayout()
         invalidateIntrinsicContentSize()
@@ -185,38 +183,6 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
         super.layoutSubviews()
         checkForOversizedFrame()
         updateFloatingActionShadow()
-    }
-
-    override func contentRect(forBounds bounds: CGRect) -> CGRect {
-        let insetBounds = bounds.inset(by: layoutTextInsets)
-        // TODO 'contentRect(forBounds:)' was deprecated in iOS 15.0: Override layoutSubviews, call super, and position views as you desire.
-        return super.contentRect(forBounds: insetBounds)
-    }
-
-    override func sizeThatFits(_ size: CGSize) -> CGSize {
-        let horizontalInsets = layoutTextInsets.left + layoutTextInsets.right
-        let verticalInsets = layoutTextInsets.top + layoutTextInsets.bottom
-        let targetSize = CGSize(
-            width: max(0.0, size.width - horizontalInsets),
-            height: max(0.0, size.height - verticalInsets)
-        )
-        var fittedSize = super.sizeThatFits(targetSize)
-        fittedSize.width += horizontalInsets
-        fittedSize.height += verticalInsets
-        return fittedSize
-    }
-
-    override var intrinsicContentSize: CGSize {
-        var size = super.intrinsicContentSize
-        let horizontalInsets = layoutTextInsets.left + layoutTextInsets.right
-        let verticalInsets = layoutTextInsets.top + layoutTextInsets.bottom
-        if size.width != UIView.noIntrinsicMetric {
-            size.width += horizontalInsets
-        }
-        if size.height != UIView.noIntrinsicMetric {
-            size.height += verticalInsets
-        }
-        return size
     }
 
     // MARK: - Override Functions
