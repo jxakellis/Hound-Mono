@@ -89,18 +89,27 @@ final class RemindersIntroductionVC: HoundViewController {
         maybeLaterButton.isEnabled = false
 
         NotificationPermissionsManager.shared.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: true) {
-            guard let dog = self.dogManager.dogs.first else {
+            let recommendedPlans: [(dog: Dog, reminders: [Reminder], triggers: [Trigger])] = self.dogManager.dogs.map { dog in
+                (dog: dog, reminders: Reminder.Default.reminders, triggers: Trigger.Default.triggers)
+            }
+
+            guard recommendedPlans.isEmpty == false else {
                 self.dismiss(animated: true, completion: nil)
                 return
             }
 
-            let remindersToCreate = Reminder.Default.reminders
-            var createdReminders: [Reminder] = []
-            let triggersToCreate = Trigger.Default.triggers
-            var createdTriggers: [Trigger] = []
+            var createdRemindersByDog: [UUID: [Reminder]] = [:]
+            var createdTriggersByDog: [UUID: [Trigger]] = [:]
             PresentationManager.beginFetchingInformationIndicator()
 
-            let numTasks = (remindersToCreate.isEmpty ? 0 : 1) + (triggersToCreate.isEmpty ? 0 : 1)
+            let numTasks = recommendedPlans.reduce(into: 0) { total, plan in
+                if plan.reminders.isEmpty == false {
+                    total += 1
+                }
+                if plan.triggers.isEmpty == false {
+                    total += 1
+                }
+            }
             guard numTasks > 0 else {
                 PresentationManager.endFetchingInformationIndicator {
                     self.dismiss(animated: true, completion: nil)
@@ -112,8 +121,14 @@ final class RemindersIntroductionVC: HoundViewController {
                 // do nothing when an individual task completes
             } completedAllTasksCompletionHandler: {
                 PresentationManager.endFetchingInformationIndicator {
-                    dog.reminderManager.addReminders(reminders: createdReminders)
-                    dog.triggerManager.addTriggers(dogTriggers: createdTriggers)
+                    for plan in recommendedPlans {
+                        if let reminders = createdRemindersByDog[plan.dog.dogUUID] {
+                            plan.dog.reminderManager.addReminders(reminders: reminders)
+                        }
+                        if let triggers = createdTriggersByDog[plan.dog.dogUUID] {
+                            plan.dog.triggerManager.addTriggers(dogTriggers: triggers)
+                        }
+                    }
                     self.delegate?.didUpdateDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                     self.dismiss(animated: true, completion: nil)
                 }
@@ -124,32 +139,34 @@ final class RemindersIntroductionVC: HoundViewController {
                 }
             }
 
-            if !remindersToCreate.isEmpty {
-                RemindersRequest.create(
-                    dogUUID: dog.dogUUID,
-                    dogReminders: remindersToCreate,
-                    errorAlert: .automaticallyAlertOnlyForFailure
-                ) { r, responseStatus, _ in
-                    guard responseStatus != .failureResponse else {
-                        completionTracker.failedTask()
-                        return
+            recommendedPlans.forEach { plan in
+                if plan.reminders.isEmpty == false {
+                    RemindersRequest.create(
+                        dogUUID: plan.dog.dogUUID,
+                        dogReminders: plan.reminders,
+                        errorAlert: .automaticallyAlertOnlyForFailure
+                    ) { reminders, responseStatus, _ in
+                        guard responseStatus != .failureResponse else {
+                            completionTracker.failedTask()
+                            return
+                        }
+                        createdRemindersByDog[plan.dog.dogUUID] = reminders
+                        completionTracker.completedTask()
                     }
-                    createdReminders = r
-                    completionTracker.completedTask()
                 }
-            }
-            if !triggersToCreate.isEmpty {
-                TriggersRequest.create(
-                    dogUUID: dog.dogUUID,
-                    dogTriggers: triggersToCreate,
-                    errorAlert: .automaticallyAlertOnlyForFailure
-                ) { t, responseStatus, _ in
-                    guard responseStatus != .failureResponse else {
-                        completionTracker.failedTask()
-                        return
+                if plan.triggers.isEmpty == false {
+                    TriggersRequest.create(
+                        dogUUID: plan.dog.dogUUID,
+                        dogTriggers: plan.triggers,
+                        errorAlert: .automaticallyAlertOnlyForFailure
+                    ) { triggers, responseStatus, _ in
+                        guard responseStatus != .failureResponse else {
+                            completionTracker.failedTask()
+                            return
+                        }
+                        createdTriggersByDog[plan.dog.dogUUID] = triggers
+                        completionTracker.completedTask()
                     }
-                    createdTriggers = t
-                    completionTracker.completedTask()
                 }
             }
         }
