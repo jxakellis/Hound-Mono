@@ -94,6 +94,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
             configuration = cfg
         }
 
+        // TODO we cant remove this line otherwise it breaks stuff
         contentEdgeInsets = finalInsets
 
         setNeedsLayout()
