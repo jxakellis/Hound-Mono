@@ -262,19 +262,20 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         defer { isSettingInitialValues = false }
 
         self.contactType = contactType
-        self.contactToUpdate = contactToUpdate
+        let sanitizedContactToUpdate = sanitizedContact(from: contactToUpdate)
+        self.contactToUpdate = sanitizedContactToUpdate
 
-        nameTextField.text = contactToUpdate?.contactName
-        policyTextField.text = contactToUpdate?.contactPolicyNumber
-        address1TextField.text = contactToUpdate?.contactAddress1
-        address2TextField.text = contactToUpdate?.contactAddress2
-        cityTextField.text = contactToUpdate?.contactCity
-        stateTextField.text = contactToUpdate?.contactState
-        zipTextField.text = contactToUpdate?.contactZip
-        phoneTextField.text = contactToUpdate?.contactPhone
-        emailTextField.text = contactToUpdate?.contactEmail
-        websiteTextField.text = contactToUpdate?.contactWebsite
-        notesTextView.text = contactToUpdate?.contactNotes
+        nameTextField.text = sanitizedContactToUpdate?.contactName
+        policyTextField.text = sanitizedContactToUpdate?.contactPolicyNumber
+        address1TextField.text = sanitizedContactToUpdate?.contactAddress1
+        address2TextField.text = sanitizedContactToUpdate?.contactAddress2
+        cityTextField.text = sanitizedContactToUpdate?.contactCity
+        stateTextField.text = sanitizedContactToUpdate?.contactState
+        zipTextField.text = sanitizedContactToUpdate?.contactZip
+        phoneTextField.text = sanitizedContactToUpdate?.contactPhone
+        emailTextField.text = sanitizedContactToUpdate?.contactEmail
+        websiteTextField.text = sanitizedContactToUpdate?.contactWebsite
+        notesTextView.text = sanitizedContactToUpdate?.contactNotes
 
         policyStack.isHidden = !contactType.policyNumberEnabled
         addressStack.isHidden = !contactType.addressEnabled
@@ -290,7 +291,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         remakeWebsiteConstraints()
         remakeNotesConstraints()
 
-        initialContact = contactToUpdate?.copy() as? DogContact
+        initialContact = sanitizedContactToUpdate?.copy() as? DogContact
         if initialContact == nil {
             notifyDidUpdateInitialValuesIfNeeded()
         }
@@ -310,7 +311,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
             contact.contactPolicyNumber = nil
         }
         else {
-            contact.contactPolicyNumber = policyTextField.text
+            contact.contactPolicyNumber = sanitizedOptionalText(policyTextField.text)
         }
 
         if addressStack.isHidden {
@@ -321,39 +322,39 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
             contact.contactZip = nil
         }
         else {
-            contact.contactAddress1 = address1TextField.text
-            contact.contactAddress2 = address2TextField.text
-            contact.contactCity = cityTextField.text
-            contact.contactState = stateTextField.text
-            contact.contactZip = zipTextField.text
+            contact.contactAddress1 = sanitizedOptionalText(address1TextField.text)
+            contact.contactAddress2 = sanitizedOptionalText(address2TextField.text)
+            contact.contactCity = sanitizedOptionalText(cityTextField.text)
+            contact.contactState = sanitizedOptionalText(stateTextField.text)
+            contact.contactZip = sanitizedOptionalText(zipTextField.text)
         }
 
         if phoneStack.isHidden {
             contact.contactPhone = nil
         }
         else {
-            contact.contactPhone = phoneTextField.text
+            contact.contactPhone = sanitizedOptionalText(phoneTextField.text)
         }
 
         if emailStack.isHidden {
             contact.contactEmail = nil
         }
         else {
-            contact.contactEmail = emailTextField.text
+            contact.contactEmail = sanitizedOptionalText(emailTextField.text)
         }
 
         if websiteStack.isHidden {
             contact.contactWebsite = nil
         }
         else {
-            contact.contactWebsite = websiteTextField.text
+            contact.contactWebsite = sanitizedOptionalText(websiteTextField.text)
         }
 
         if notesStack.isHidden {
             contact.contactNotes = nil
         }
         else {
-            contact.contactNotes = notesTextView.text
+            contact.contactNotes = sanitizedOptionalText(notesTextView.text)
         }
         return contact
     }
@@ -618,6 +619,29 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         return textField
     }
 
+    private func sanitizedOptionalText(_ text: String?) -> String? {
+        guard let text else { return nil }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.isEmpty == false else { return nil }
+        return text
+    }
+
+    private func sanitizedContact(from contact: DogContact?) -> DogContact? {
+        guard let contact else { return nil }
+        guard let sanitizedCopy = contact.copy() as? DogContact else { return contact }
+        sanitizedCopy.contactPolicyNumber = sanitizedOptionalText(contact.contactPolicyNumber)
+        sanitizedCopy.contactAddress1 = sanitizedOptionalText(contact.contactAddress1)
+        sanitizedCopy.contactAddress2 = sanitizedOptionalText(contact.contactAddress2)
+        sanitizedCopy.contactCity = sanitizedOptionalText(contact.contactCity)
+        sanitizedCopy.contactState = sanitizedOptionalText(contact.contactState)
+        sanitizedCopy.contactZip = sanitizedOptionalText(contact.contactZip)
+        sanitizedCopy.contactPhone = sanitizedOptionalText(contact.contactPhone)
+        sanitizedCopy.contactEmail = sanitizedOptionalText(contact.contactEmail)
+        sanitizedCopy.contactWebsite = sanitizedOptionalText(contact.contactWebsite)
+        sanitizedCopy.contactNotes = sanitizedOptionalText(contact.contactNotes)
+        return sanitizedCopy
+    }
+
     // MARK: - Change Tracking
 
     private func snapshotContact() -> DogContact? {
@@ -627,7 +651,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         let trimmedName = (nameTextField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         contact.contactName = trimmedName
 
-        contact.contactPolicyNumber = policyStack.isHidden ? nil : policyTextField.text
+        contact.contactPolicyNumber = policyStack.isHidden ? nil : sanitizedOptionalText(policyTextField.text)
         if addressStack.isHidden {
             contact.contactAddress1 = nil
             contact.contactAddress2 = nil
@@ -636,16 +660,16 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
             contact.contactZip = nil
         }
         else {
-            contact.contactAddress1 = address1TextField.text
-            contact.contactAddress2 = address2TextField.text
-            contact.contactCity = cityTextField.text
-            contact.contactState = stateTextField.text
-            contact.contactZip = zipTextField.text
+            contact.contactAddress1 = sanitizedOptionalText(address1TextField.text)
+            contact.contactAddress2 = sanitizedOptionalText(address2TextField.text)
+            contact.contactCity = sanitizedOptionalText(cityTextField.text)
+            contact.contactState = sanitizedOptionalText(stateTextField.text)
+            contact.contactZip = sanitizedOptionalText(zipTextField.text)
         }
-        contact.contactPhone = phoneStack.isHidden ? nil : phoneTextField.text
-        contact.contactEmail = emailStack.isHidden ? nil : emailTextField.text
-        contact.contactWebsite = websiteStack.isHidden ? nil : websiteTextField.text
-        contact.contactNotes = notesStack.isHidden ? nil : notesTextView.text
+        contact.contactPhone = phoneStack.isHidden ? nil : sanitizedOptionalText(phoneTextField.text)
+        contact.contactEmail = emailStack.isHidden ? nil : sanitizedOptionalText(emailTextField.text)
+        contact.contactWebsite = websiteStack.isHidden ? nil : sanitizedOptionalText(websiteTextField.text)
+        contact.contactNotes = notesStack.isHidden ? nil : sanitizedOptionalText(notesTextView.text)
         return contact
     }
 
