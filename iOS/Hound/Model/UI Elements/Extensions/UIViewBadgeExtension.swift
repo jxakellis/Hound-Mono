@@ -7,6 +7,7 @@
 //
 
 import ObjectiveC
+import SnapKit
 import UIKit
 
 // Associated object keys used to store properties on UIView. Swift extensions
@@ -143,13 +144,13 @@ extension UIView {
 
         // Square with side equal to badgeRatio of view's width and height
         let ratio = badgeRatio
-        NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: topAnchor),
-            label.trailingAnchor.constraint(equalTo: trailingAnchor),
-            label.widthAnchor.constraint(equalTo: widthAnchor, multiplier: ratio).withPriority(.defaultHigh),
-            label.heightAnchor.constraint(equalTo: heightAnchor, multiplier: ratio).withPriority(.defaultHigh),
-            label.createSquareAspectRatio()
-        ])
+        label.snp.makeConstraints { make in
+            make.top.equalToSuperview()
+            make.trailing.equalToSuperview()
+            make.width.equalToSuperview().multipliedBy(ratio).priority(.defaultHigh)
+            make.height.equalToSuperview().multipliedBy(ratio).priority(.defaultHigh)
+            make.width.equalTo(label.snp.height)
+        }
 
         badgeLabel = label
         ensureBadgeOnTop()

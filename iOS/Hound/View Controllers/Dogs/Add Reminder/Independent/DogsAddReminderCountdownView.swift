@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol DogsAddReminderCountdownViewDelegate: AnyObject {
@@ -71,13 +72,10 @@ final class DogsAddReminderCountdownView: HoundView {
         super.setupConstraints()
 
         // countdownDatePicker
-        NSLayoutConstraint.activate([
-            countdownDatePicker.topAnchor.constraint(equalTo: topAnchor),
-            countdownDatePicker.leadingAnchor.constraint(equalTo: leadingAnchor),
-            countdownDatePicker.trailingAnchor.constraint(equalTo: trailingAnchor),
-            countdownDatePicker.bottomAnchor.constraint(equalTo: bottomAnchor),
-            countdownDatePicker.createHeightMultiplier(Constant.Constraint.Input.megaDatePickerHeightMultiplier, relativeToWidthOf: self),
-            countdownDatePicker.createMaxHeight(Constant.Constraint.Input.megaDatePickerMaxHeight)
-        ])
+        countdownDatePicker.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.megaDatePickerHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.megaDatePickerMaxHeight)
+        }
     }
 }
