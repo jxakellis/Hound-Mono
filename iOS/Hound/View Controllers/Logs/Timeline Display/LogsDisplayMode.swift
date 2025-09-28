@@ -16,7 +16,7 @@ enum LogsDisplayMode: String, CaseIterable {
     var title: String {
         switch self {
         case .chronological:
-            return "Recent"
+            return "Latest"
         case .week:
             return "Week"
         case .month:
