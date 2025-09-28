@@ -344,7 +344,7 @@ final class DogsAddReminderManagerView: HoundView,
 
                 remakeCustomActionNameConstraints()
                 performAnimatedLayoutIfNeeded(
-                    duration: Constant.Visual.Animation.showOrHideSingleElement,
+                    duration: Constant.Visual.Animation.moveMultipleElements,
                     usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
                     initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
                     options: [.curveEaseInOut, .beginFromCurrentState]
@@ -727,7 +727,7 @@ final class DogsAddReminderManagerView: HoundView,
                 self.notificationsDisabledLabel.isHidden = shouldHideDisclaimer
             }
             performAnimatedLayoutIfNeeded(
-                duration: Constant.Visual.Animation.showOrHideSingleElement,
+                duration: Constant.Visual.Animation.moveMultipleElements,
                 usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
                 initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
                 options: [.curveEaseInOut, .beginFromCurrentState]

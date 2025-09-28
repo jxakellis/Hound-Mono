@@ -826,7 +826,7 @@ final class LogsVC: HoundViewController,
         logsTableViewController.logsFilter = logsFilter
         UIView.transition(
             with: filterLogsButton,
-            duration: Constant.Visual.Animation.showOrHideSingleElement,
+            duration: Constant.Visual.Animation.selectSingleElement,
             options: .transitionCrossDissolve,
             animations: {
                 self.filterLogsButton.badgeVisible = logsFilter.hasActiveFilter
@@ -842,7 +842,7 @@ final class LogsVC: HoundViewController,
         logsTableViewController.logsSort = logsSort
         UIView.transition(
             with: sortLogsButton,
-            duration: Constant.Visual.Animation.showOrHideSingleElement,
+            duration: Constant.Visual.Animation.selectSingleElement,
             options: .transitionCrossDissolve,
             animations: {
                 if logsSort.sortDirection == .descending {

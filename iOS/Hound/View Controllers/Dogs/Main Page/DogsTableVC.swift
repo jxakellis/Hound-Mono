@@ -325,7 +325,7 @@ final class DogsTableVC: HoundTableViewController {
                             if let aboveReminderCell {
                                 UIView.transition(
                                     with: aboveReminderCell.containerView,
-                                    duration: Constant.Visual.Animation.showOrHideSingleElement,
+                                    duration: Constant.Visual.Animation.selectSingleElement,
                                     options: [.transitionCrossDissolve, .curveEaseInOut]
                                 ) {
                                     aboveReminderCell.containerView.roundedCorners = .bottom
@@ -498,7 +498,7 @@ final class DogsTableVC: HoundTableViewController {
                         if let aboveReminderCell {
                             UIView.transition(
                                 with: aboveReminderCell.containerView,
-                                duration: Constant.Visual.Animation.showOrHideSingleElement,
+                                duration: Constant.Visual.Animation.selectSingleElement,
                                 options: [.transitionCrossDissolve, .curveEaseInOut]
                             ) {
                                 aboveReminderCell.containerView.roundedCorners = .bottom
@@ -732,7 +732,7 @@ final class DogsTableVC: HoundTableViewController {
                             if let aboveReminderCell {
                                 UIView.transition(
                                     with: aboveReminderCell.containerView,
-                                    duration: Constant.Visual.Animation.showOrHideSingleElement,
+                                    duration: Constant.Visual.Animation.selectSingleElement,
                                     options: [.transitionCrossDissolve, .curveEaseInOut]
                                 ) {
                                     aboveReminderCell.containerView.roundedCorners = .bottom

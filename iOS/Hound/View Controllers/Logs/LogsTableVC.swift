@@ -597,7 +597,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                 if let containerView = belowLogCell?.containerView {
                     UIView.transition(
                         with: containerView,
-                        duration: Constant.Visual.Animation.showOrHideSingleElement,
+                        duration: Constant.Visual.Animation.selectSingleElement,
                         options: [.transitionCrossDissolve, .beginFromCurrentState]
                     ) {
                         containerView.addRoundedCorners(.top)
@@ -610,7 +610,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                 if let containerView = aboveLogCell?.containerView {
                     UIView.transition(
                         with: containerView,
-                        duration: Constant.Visual.Animation.showOrHideSingleElement,
+                        duration: Constant.Visual.Animation.selectSingleElement,
                         options: [.transitionCrossDissolve, .beginFromCurrentState]
                     ) {
                         containerView.addRoundedCorners(.bottom)
