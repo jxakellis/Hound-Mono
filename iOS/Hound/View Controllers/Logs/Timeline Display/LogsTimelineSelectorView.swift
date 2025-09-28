@@ -222,18 +222,18 @@ final class LogsTimelineSelectorView: HoundView {
         
         previousButton.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier)
+                .multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier * 1.25)
                 .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight * 1.25)
             make.width.equalTo(previousButton.snp.height)
                 .multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
         
         nextButton.snp.makeConstraints { make in
             make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier)
+                .multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier * 1.25)
                 .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight * 1.25)
             make.width.equalTo(nextButton.snp.height)
                 .multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
