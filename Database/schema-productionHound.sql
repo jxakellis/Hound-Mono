@@ -178,7 +178,7 @@ CREATE TABLE `dogLogAttributeValue` (
   `logUUID` char(36) NOT NULL,
   `logAttributeTypeId` bigint(20) unsigned NOT NULL,
   `valueType` enum('option','text','number','boolean','datetime') NOT NULL,
-  `logAttributeOptionId` bigint(20) unsigned DEFAULT NULL,
+  `logAttributeOptionTypeId` bigint(20) unsigned DEFAULT NULL,
   `valueText` varchar(500) DEFAULT NULL,
   `valueNumber` double DEFAULT NULL,
   `valueBoolean` tinyint(1) DEFAULT NULL,
@@ -186,8 +186,8 @@ CREATE TABLE `dogLogAttributeValue` (
   PRIMARY KEY (`attributeValueId`),
   KEY `dlav_IX_logUUID` (`logUUID`),
   KEY `dlav_IX_logAttributeTypeId` (`logAttributeTypeId`),
-  KEY `dlav_IX_logAttributeOptionId_logAttributeTypeId` (`logAttributeOptionId`,`logAttributeTypeId`),
-  CONSTRAINT `dlav_FK_logAttrOptionId_logAttrTypeId_logAttrOption` FOREIGN KEY (`logAttributeOptionId`, `logAttributeTypeId`) REFERENCES `logAttributeOption` (`logAttributeOptionId`, `logAttributeTypeId`) ON UPDATE CASCADE,
+  KEY `dlav_IX_logAttributeOptionTypeId_logAttributeTypeId` (`logAttributeOptionTypeId`,`logAttributeTypeId`),
+  CONSTRAINT `dlav_FK_logAttrOptionTypeId_logAttrTypeId_logAttrOptionType` FOREIGN KEY (`logAttributeOptionTypeId`, `logAttributeTypeId`) REFERENCES `logAttributeOptionType` (`logAttributeOptionTypeId`, `logAttributeTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dlav_FK_logAttributeTypeId_logAttributeType` FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `dlav_FK_logUUID_dogLogs` FOREIGN KEY (`logUUID`) REFERENCES `dogLogs` (`logUUID`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -201,13 +201,12 @@ CREATE TABLE `dogLogAttributeValue` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`admin`@`%`*/ /*!50003 TRIGGER `BEFORE_INSERT_dlav_VALIDATE`
-BEFORE INSERT ON `dogLogAttributeValue`
+/*!50003 CREATE*/ /*!50017 DEFINER=`admin`@`%`*/ /*!50003 TRIGGER BEFORE_INSERT_dlav_VALIDATE
+BEFORE INSERT ON dogLogAttributeValue
 FOR EACH ROW
 BEGIN
   DECLARE attrVT VARCHAR(16);
 
-  -- Attribute type must exist and match
   SELECT valueType INTO attrVT
   FROM logAttributeType
   WHERE logAttributeTypeId = NEW.logAttributeTypeId;
@@ -219,47 +218,45 @@ BEGIN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Value type does not match attribute type';
   END IF;
 
-  -- Exactly one correctly-typed value
   IF NEW.valueType = 'option' THEN
-    IF NEW.logAttributeOptionId IS NULL
+    IF NEW.logAttributeOptionTypeId IS NULL
        OR NEW.valueText IS NOT NULL OR NEW.valueNumber IS NOT NULL
        OR NEW.valueBoolean IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
-      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For option, only logAttributeOptionId must be set';
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For option, only logAttributeOptionTypeId must be set';
     END IF;
     IF NOT EXISTS (
-      SELECT 1 FROM logAttributeOption
-      WHERE logAttributeOptionId = NEW.logAttributeOptionId
+      SELECT 1 FROM logAttributeOptionType
+      WHERE logAttributeOptionTypeId = NEW.logAttributeOptionTypeId
         AND logAttributeTypeId = NEW.logAttributeTypeId
     ) THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Option does not belong to the attribute type';
     END IF;
   ELSEIF NEW.valueType = 'text' THEN
     IF NEW.valueText IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueNumber IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueNumber IS NOT NULL
        OR NEW.valueBoolean IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For text, only valueText must be set';
     END IF;
   ELSEIF NEW.valueType = 'number' THEN
     IF NEW.valueNumber IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueText IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueText IS NOT NULL
        OR NEW.valueBoolean IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For number, only valueNumber must be set';
     END IF;
   ELSEIF NEW.valueType = 'boolean' THEN
     IF NEW.valueBoolean IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueText IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueText IS NOT NULL
        OR NEW.valueNumber IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For boolean, only valueBoolean must be set';
     END IF;
   ELSEIF NEW.valueType = 'datetime' THEN
     IF NEW.valueDateTime IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueText IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueText IS NOT NULL
        OR NEW.valueNumber IS NOT NULL OR NEW.valueBoolean IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For datetime, only valueDateTime must be set';
     END IF;
   END IF;
 
-  -- Attribute must be allowed for the log's action type
   IF NOT EXISTS (
     SELECT 1
       FROM dogLogs dl
@@ -285,8 +282,8 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`admin`@`%`*/ /*!50003 TRIGGER `BEFORE_UPDATE_dlav_VALIDATE`
-BEFORE UPDATE ON `dogLogAttributeValue`
+/*!50003 CREATE*/ /*!50017 DEFINER=`admin`@`%`*/ /*!50003 TRIGGER BEFORE_UPDATE_dlav_VALIDATE
+BEFORE UPDATE ON dogLogAttributeValue
 FOR EACH ROW
 BEGIN
   DECLARE attrVT VARCHAR(16);
@@ -303,39 +300,39 @@ BEGIN
   END IF;
 
   IF NEW.valueType = 'option' THEN
-    IF NEW.logAttributeOptionId IS NULL
+    IF NEW.logAttributeOptionTypeId IS NULL
        OR NEW.valueText IS NOT NULL OR NEW.valueNumber IS NOT NULL
        OR NEW.valueBoolean IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
-      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For option, only logAttributeOptionId must be set';
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For option, only logAttributeOptionTypeId must be set';
     END IF;
     IF NOT EXISTS (
-      SELECT 1 FROM logAttributeOption
-      WHERE logAttributeOptionId = NEW.logAttributeOptionId
+      SELECT 1 FROM logAttributeOptionType
+      WHERE logAttributeOptionTypeId = NEW.logAttributeOptionTypeId
         AND logAttributeTypeId = NEW.logAttributeTypeId
     ) THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Option does not belong to the attribute type';
     END IF;
   ELSEIF NEW.valueType = 'text' THEN
     IF NEW.valueText IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueNumber IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueNumber IS NOT NULL
        OR NEW.valueBoolean IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For text, only valueText must be set';
     END IF;
   ELSEIF NEW.valueType = 'number' THEN
     IF NEW.valueNumber IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueText IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueText IS NOT NULL
        OR NEW.valueBoolean IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For number, only valueNumber must be set';
     END IF;
   ELSEIF NEW.valueType = 'boolean' THEN
     IF NEW.valueBoolean IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueText IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueText IS NOT NULL
        OR NEW.valueNumber IS NOT NULL OR NEW.valueDateTime IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For boolean, only valueBoolean must be set';
     END IF;
   ELSEIF NEW.valueType = 'datetime' THEN
     IF NEW.valueDateTime IS NULL
-       OR NEW.logAttributeOptionId IS NOT NULL OR NEW.valueText IS NOT NULL
+       OR NEW.logAttributeOptionTypeId IS NOT NULL OR NEW.valueText IS NOT NULL
        OR NEW.valueNumber IS NOT NULL OR NEW.valueBoolean IS NOT NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'For datetime, only valueDateTime must be set';
     END IF;
@@ -765,22 +762,22 @@ CREATE TABLE `logActionType` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `logAttributeOption`
+-- Table structure for table `logAttributeOptionType`
 --
 
-DROP TABLE IF EXISTS `logAttributeOption`;
+DROP TABLE IF EXISTS `logAttributeOptionType`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
-CREATE TABLE `logAttributeOption` (
-  `logAttributeOptionId` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+CREATE TABLE `logAttributeOptionType` (
+  `logAttributeOptionTypeId` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `logAttributeTypeId` bigint(20) unsigned NOT NULL,
   `internalValue` varchar(64) NOT NULL,
   `readableValue` varchar(100) NOT NULL,
   `sortOrder` smallint(5) unsigned NOT NULL,
-  PRIMARY KEY (`logAttributeOptionId`),
+  PRIMARY KEY (`logAttributeOptionTypeId`),
   UNIQUE KEY `lao_UN_type_internal` (`logAttributeTypeId`,`internalValue`),
   UNIQUE KEY `lao_UN_type_sortOrder` (`logAttributeTypeId`,`sortOrder`),
-  UNIQUE KEY `lao_UN_id_type` (`logAttributeOptionId`,`logAttributeTypeId`),
+  UNIQUE KEY `laot_UN_id_type` (`logAttributeOptionTypeId`,`logAttributeTypeId`),
   KEY `lao_IX_logAttributeTypeId` (`logAttributeTypeId`),
   CONSTRAINT `lao_FK_logAttributeTypeId_logAttributeType` FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -1259,4 +1256,4 @@ CREATE TABLE `users` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-26 16:46:25
+-- Dump completed on 2025-09-28  0:34:41
