@@ -31,7 +31,13 @@ BUG FIXES
 
 ## WIP
 
-- view mode pages / save button only appears if changes made
+- timeline view tweaks 
+    - if go to chronological mode, reset the selected day for week/month
+    - if go to previous/next week/month, dont change the selected day, keep the old one the same
+
+- view mode pages
+    - "edit" -> "view"
+    - save button only appears if changes made
 
 ## QUEUE
 

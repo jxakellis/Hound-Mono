@@ -310,25 +310,24 @@ final class LogsTimelineSelectorView: HoundView {
 
         let calendar = Calendar.user
         let direction: AnimationDirection = value > 0 ? .forward : .backward
+        let previousSelectedDate = selectedDate
+
         switch mode {
         case .week:
             guard let newReference = calendar.date(byAdding: .weekOfYear, value: value, to: referenceDate) else { return }
             referenceDate = calendar.startOfDay(for: newReference)
-            selectedDate = calendar.date(byAdding: .day, value: weekdayOffset(), to: referenceDate) ?? referenceDate
         case .month:
             guard let newReference = calendar.date(byAdding: .month, value: value, to: referenceDate) else { return }
             referenceDate = calendar.startOfDay(for: newReference)
-            let currentDay = calendar.component(.day, from: selectedDate)
-            let range = calendar.range(of: .day, in: .month, for: referenceDate) ?? 1..<32
-            let clampedDay = min(max(range.lowerBound, currentDay), range.upperBound - 1)
-            selectedDate = calendar.date(byAdding: .day, value: clampedDay - range.lowerBound, to: referenceDate) ?? referenceDate
         case .chronological:
             return
         }
 
         rebuildRows(animated: true, direction: direction)
         updateTitle(animated: true)
-        notifySelectionChanged()
+        if previousSelectedDate != selectedDate {
+            notifySelectionChanged()
+        }
         scrollToSelectedDay(animated: true)
     }
     
@@ -566,10 +565,4 @@ final class LogsTimelineSelectorView: HoundView {
         return calendar.date(from: comps).map { calendar.startOfDay(for: $0) } ?? calendar.startOfDay(for: date)
     }
     
-    private func weekdayOffset() -> Int {
-        let calendar = Calendar.user
-        let referenceWeekday = calendar.component(.weekday, from: referenceDate)
-        let selectedWeekday = calendar.component(.weekday, from: selectedDate)
-        return (selectedWeekday - referenceWeekday + 7) % 7
-    }
 }
