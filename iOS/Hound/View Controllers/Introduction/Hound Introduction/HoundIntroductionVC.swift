@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 final class HoundIntroductionVC: HoundViewController,
@@ -187,49 +188,26 @@ final class HoundIntroductionVC: HoundViewController,
     override func setupConstraints() {
         super.setupConstraints()
 
-        // scrollView
-        let scrollViewTop = scrollView.topAnchor.constraint(equalTo: view.topAnchor)
-        let scrollViewBottom = scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        let scrollViewLeading = scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor)
-        let scrollViewTrailing = scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        scrollView.snp.makeConstraints { make in
+            make.edges.equalTo(view.snp.edges)
+        }
 
-        // dogNamePage
-        let dogNamePageTop = dogNamePage.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor)
-        let dogNamePageBottom = dogNamePage.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor)
-        let dogNamePageLeading = dogNamePage.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor)
-        let dogNamePageWidth = dogNamePage.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor)
-        let dogNamePageHeight = dogNamePage.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor)
+        dogNamePage.snp.makeConstraints { make in
+            make.top.equalTo(scrollView.contentLayoutGuide.snp.top)
+            make.bottom.equalTo(scrollView.contentLayoutGuide.snp.bottom)
+            make.leading.equalTo(scrollView.contentLayoutGuide.snp.leading)
+            make.width.equalTo(scrollView.frameLayoutGuide.snp.width)
+            make.height.equalTo(scrollView.frameLayoutGuide.snp.height)
+        }
 
-        // dogIconPage
-        let dogIconPageTop = dogIconPage.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor)
-        let dogIconPageBottom = dogIconPage.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor)
-        let dogIconPageLeading = dogIconPage.leadingAnchor.constraint(equalTo: dogNamePage.trailingAnchor)
-        let dogIconPageWidth = dogIconPage.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor)
-        let dogIconPageHeight = dogIconPage.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor)
-        let dogIconPageTrailing = dogIconPage.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor)
-
-        NSLayoutConstraint.activate([
-            // scrollView
-            scrollViewTop,
-            scrollViewBottom,
-            scrollViewLeading,
-            scrollViewTrailing,
-
-            // dogNamePage
-            dogNamePageTop,
-            dogNamePageBottom,
-            dogNamePageLeading,
-            dogNamePageWidth,
-            dogNamePageHeight,
-
-            // dogIconPage
-            dogIconPageTop,
-            dogIconPageBottom,
-            dogIconPageLeading,
-            dogIconPageWidth,
-            dogIconPageHeight,
-            dogIconPageTrailing
-        ])
+        dogIconPage.snp.makeConstraints { make in
+            make.top.equalTo(scrollView.contentLayoutGuide.snp.top)
+            make.bottom.equalTo(scrollView.contentLayoutGuide.snp.bottom)
+            make.leading.equalTo(dogNamePage.snp.trailing)
+            make.width.equalTo(scrollView.frameLayoutGuide.snp.width)
+            make.height.equalTo(scrollView.frameLayoutGuide.snp.height)
+            make.trailing.equalTo(scrollView.contentLayoutGuide.snp.trailing)
+        }
     }
 }
 

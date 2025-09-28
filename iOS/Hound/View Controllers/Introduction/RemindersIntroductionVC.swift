@@ -6,6 +6,7 @@
 //  Copyright © 2023 Jonathan Xakellis. All rights reserved.
 //
 
+import SnapKit
 import UIKit
 
 protocol RemindersIntroductionVCDelegate: AnyObject {
@@ -195,7 +196,6 @@ final class RemindersIntroductionVC: HoundViewController {
         buttonStack = UIStackView(arrangedSubviews: [setUpRemindersButton, maybeLaterButton])
         buttonStack.axis = .vertical
         buttonStack.spacing = Constant.Constraint.Spacing.contentSectionVert
-        buttonStack.translatesAutoresizingMaskIntoConstraints = false
 
         introductionView.contentView.addSubview(buttonStack)
     }
@@ -203,22 +203,26 @@ final class RemindersIntroductionVC: HoundViewController {
     override func setupConstraints() {
         super.setupConstraints()
 
-        NSLayoutConstraint.activate([
-            introductionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            introductionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            introductionView.topAnchor.constraint(equalTo: view.topAnchor),
-            introductionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        introductionView.snp.makeConstraints { make in
+            make.edges.equalTo(view.snp.edges)
+        }
 
-            buttonStack.centerXAnchor.constraint(equalTo: introductionView.contentView.centerXAnchor),
-            buttonStack.centerYAnchor.constraint(equalTo: introductionView.contentView.centerYAnchor),
-            buttonStack.leadingAnchor.constraint(equalTo: introductionView.contentView.leadingAnchor),
-            buttonStack.trailingAnchor.constraint(equalTo: introductionView.contentView.trailingAnchor),
+        buttonStack.snp.makeConstraints { make in
+            make.centerX.equalTo(introductionView.contentView.snp.centerX)
+            make.centerY.equalTo(introductionView.contentView.snp.centerY)
+            make.horizontalEdges.equalTo(introductionView.contentView.snp.horizontalEdges)
+        }
 
-            setUpRemindersButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            setUpRemindersButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight),
+        setUpRemindersButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
 
-            maybeLaterButton.heightAnchor.constraint(equalTo: setUpRemindersButton.heightAnchor)
-        ])
+        maybeLaterButton.snp.makeConstraints { make in
+            make.height.equalTo(setUpRemindersButton.snp.height)
+        }
     }
 }
 
