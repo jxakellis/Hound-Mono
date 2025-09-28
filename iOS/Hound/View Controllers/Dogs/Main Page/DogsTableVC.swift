@@ -19,12 +19,12 @@ protocol DogsTableVCDelegate: AnyObject {
 final class DogsTableVC: HoundTableViewController {
     /// Wait 24 hours before showing the info bubble to a user that they can add info to their dog (assuming none of their dogs have any info)
     private static let dogInfoHintBubbleGracePeriod: TimeInterval = 60.0 * 60.0 * 24.0
-
+    
     private struct DogInfoBubbleSnapshot: Equatable {
         let reminderCount: Int
         let automationCount: Int
         let contactCount: Int
-
+        
         init(dog: Dog) {
             reminderCount = dog.reminderManager.dogReminders.count
             automationCount = dog.triggerManager.dogTriggers.count
@@ -49,11 +49,11 @@ final class DogsTableVC: HoundTableViewController {
     // MARK: - Properties
     
     private weak var delegate: DogsTableVCDelegate?
-
+    
     private var loopTimer: Timer?
-
+    
     private var dogInfoBubbleSnapshots: [UUID: DogInfoBubbleSnapshot] = [:]
-
+    
     // MARK: - Dog Manager
     
     private(set) var dogManager: DogManager = .init()
@@ -75,10 +75,10 @@ final class DogsTableVC: HoundTableViewController {
         if sender.lastLocation is DogsReminderTVC {
             reloadVisibleCellsNextAlarmLabels()
         }
-
+        
         let updatedDogUUIDs = updateDogInfoBubbleSnapshots(with: dogManager)
         refreshDogInfoBubbles(for: updatedDogUUIDs)
-
+        
         // start up loop timer, normally done in view will appear but sometimes view has appeared and doesn't need a loop but then it can get a dogManager update which requires a loop. This happens due to reminder added in DogsIntroduction page.
         if viewIsBeingViewed == true, loopTimer == nil {
             loopTimer = Timer(fireAt: Date(), interval: 1.0, target: self, selector: #selector(reloadVisibleCellsNextAlarmLabels), userInfo: nil, repeats: true)
@@ -262,7 +262,7 @@ final class DogsTableVC: HoundTableViewController {
                     }
                 }
             )
-
+            
             PresentationManager.enqueueViewController(removeDogConfirmation)
         }
         
@@ -317,7 +317,7 @@ final class DogsTableVC: HoundTableViewController {
                         guard responseStatus != .failureResponse else {
                             return
                         }
-
+                        
                         let numReminders = self.dogManager.dogs[indexPath.section].reminderManager.dogReminders.count
                         if numReminders > 1 && indexPath.row == numReminders {
                             // there is a reminder above its its the new bottom, so it needs its corners rounded
@@ -338,7 +338,7 @@ final class DogsTableVC: HoundTableViewController {
                     }
                 }
             )
-
+            
             PresentationManager.enqueueViewController(removeReminderConfirmation)
         }
         
@@ -698,7 +698,7 @@ final class DogsTableVC: HoundTableViewController {
                         guard responseStatus != .failureResponse else {
                             return
                         }
-
+                        
                         self.dogManager.removeDog(dogUUID: dog.dogUUID)
                         self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
                         self.tableView.deleteSections([indexPath.section], with: .automatic)
@@ -724,7 +724,7 @@ final class DogsTableVC: HoundTableViewController {
                         guard responseStatus != .failureResponse else {
                             return
                         }
-
+                        
                         let numReminders = self.dogManager.dogs[indexPath.section].reminderManager.dogReminders.count
                         if numReminders > 1 && indexPath.row == numReminders {
                             // there is a reminder above its its the new bottom, so it needs its corners rounded
@@ -746,7 +746,7 @@ final class DogsTableVC: HoundTableViewController {
                 }
             )
         }
-
+        
         if let removeConfirmation {
             PresentationManager.enqueueViewController(removeConfirmation)
         }
@@ -770,13 +770,13 @@ final class DogsTableVC: HoundTableViewController {
     override func tableView(_: UITableView, canEditRowAt _: IndexPath) -> Bool {
         dogManager.dogs.count >= 1
     }
-
+    
     // MARK: - Dog Cell Management
-
+    
     private func updateDogInfoBubbleSnapshots(with dogManager: DogManager) -> Set<UUID> {
         var updatedDogUUIDs: Set<UUID> = []
         var newSnapshots: [UUID: DogInfoBubbleSnapshot] = [:]
-
+        
         for dog in dogManager.dogs {
             let snapshot = DogInfoBubbleSnapshot(dog: dog)
             if dogInfoBubbleSnapshots[dog.dogUUID] != snapshot {
@@ -784,25 +784,25 @@ final class DogsTableVC: HoundTableViewController {
             }
             newSnapshots[dog.dogUUID] = snapshot
         }
-
+        
         dogInfoBubbleSnapshots = newSnapshots
         return updatedDogUUIDs
     }
-
+    
     private func refreshDogInfoBubbles(for dogUUIDs: Set<UUID>) {
         guard dogUUIDs.isEmpty == false else { return }
         guard isViewLoaded else { return }
-
+        
         for (sectionIndex, dog) in dogManager.dogs.enumerated() where dogUUIDs.contains(dog.dogUUID) {
             let indexPath = IndexPath(row: 0, section: sectionIndex)
             guard let dogCell = tableView.cellForRow(at: indexPath) as? DogTVC else { continue }
-
+            
             dogCell.updateInfoBubbles(
                 reminderCount: dog.reminderManager.dogReminders.count,
                 automationCount: dog.triggerManager.dogTriggers.count,
                 contactCount: dog.contactManager.dogContacts.count
             )
-
+            
             if dog.reminderManager.dogReminders.isEmpty {
                 dogCell.containerExtraBackgroundView.isHidden = true
             }
@@ -811,12 +811,12 @@ final class DogsTableVC: HoundTableViewController {
             }
         }
     }
-
+    
     private func configureDogCell(_ cell: DogTVC, with dog: Dog) {
         cell.setup(dog: dog)
         cell.containerView.roundedCorners = .all
         cell.containerExtraBackgroundView.roundedCorners = .top
-
+        
         if dog.reminderManager.dogReminders.isEmpty {
             // if there is a reminder cell below this cell, we want to the white background of the reminder cell to "continuously" flow from the reminder cell to under this cell. the only way we can make that happen, is having a white background layer below out blue table view cell (which appears if there is a cell below this)
             cell.containerExtraBackgroundView.isHidden = true
@@ -825,9 +825,9 @@ final class DogsTableVC: HoundTableViewController {
             cell.containerExtraBackgroundView.isHidden = false
         }
     }
-
+    
     // MARK: - Setup Elements
-
+    
     override func setupGeneratedViews() {
         tableView.backgroundColor = UIColor.secondarySystemBackground
         

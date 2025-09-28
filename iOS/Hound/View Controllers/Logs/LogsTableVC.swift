@@ -22,7 +22,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         let sectionOffsets: [Int]
         let totalCount: Int
     }
-
+    
     // MARK: - LogTVCDelegate
     
     func didUpdateLogLikes(sender: Sender, dogUUID: UUID, log: Log) {
@@ -71,7 +71,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             delegate?.shouldUpdateNoLogsRecorded(isHidden: !allLogsGroupedByDate.isEmpty)
         }
     }
-
+    
     private var storedLogsSort: LogsSort = .init()
     var logsSort: LogsSort {
         get {
@@ -130,26 +130,26 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     private var sectionLogOffsets: [Int] = []
     /// Total number of logs currently materialized in `allLogsGroupedByDate`.
     private var totalLogsCount: Int = 0
-
+    
     private let reloadComputationQueue = DispatchQueue(
         label: "com.hound.logs.table.reload",
         qos: .userInitiated
     )
     private var reloadTableWorkItem: DispatchWorkItem?
     private var reloadTableComputationIdentifier = UUID()
-
+    
     private var displayMode: LogsDisplayMode = LocalConfiguration.localLogsDisplayMode
     private var selectedDay: Date?
-
+    
     // MARK: - Dog Manager
-
+    
     private(set) var dogManager: DogManager = .init()
     
     /// Update dogManager and refresh UI accordingly
     func setDogManager(sender: Sender, dogManager: DogManager) {
         self.dogManager = dogManager
         logsFilter.dogManagerForDogUUIDs = dogManager
-
+        
         if sender.source is LogsTableVC || sender.source is LogTVC {
             delegate?.didUpdateDogManager(sender: Sender(source: sender, lastLocation: self), dogManager: dogManager)
         }
@@ -161,7 +161,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                 tableViewDataSourceHasBeenUpdated = true
             }
         }
-
+        
         delegate?.updateFilterLogsButton()
     }
     
@@ -172,9 +172,9 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         // self.enableDummyHeaderView = true
         tableView.register(LogTVC.self, forCellReuseIdentifier: LogTVC.reuseIdentifier)
         // tableView.contentInset is set in LogsVC
-
+        
         tableView.contentInsetAdjustmentBehavior = .never
-
+        
         tableView.refreshControl = UIRefreshControl()
         tableView.refreshControl?.addTarget(self, action: #selector(refreshTableData), for: .valueChanged)
     }
@@ -256,10 +256,10 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     private func reloadTable(completion: (() -> Void)? = nil) {
         reloadTableWorkItem?.cancel()
         reloadTableWorkItem = nil
-
+        
         let identifier = UUID()
         reloadTableComputationIdentifier = identifier
-
+        
         let dogManagerSnapshot = dogManager
         let sortSnapshot = (logsSort.copy() as? LogsSort) ?? logsSort
         let filterSnapshot: LogsFilter = {
@@ -272,7 +272,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         }()
         let limitSnapshot = logsDisplayedLimit
         let selectedDaySnapshot = selectedDay
-
+        
         if allowReloadTable == false {
             let result = LogsTableVC.computeGroupedLogs(
                 dogManager: dogManagerSnapshot,
@@ -285,7 +285,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             completion?()
             return
         }
-
+        
         let workCompletion = completion
         let workItem = DispatchWorkItem { [weak self] in
             let result = LogsTableVC.computeGroupedLogs(
@@ -306,7 +306,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         reloadTableWorkItem = workItem
         reloadComputationQueue.async(execute: workItem)
     }
-
+    
     private static func computeGroupedLogs(
         dogManager: DogManager,
         filter: LogsFilter,
@@ -327,22 +327,22 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             sectionOffsets.append(runningOffset)
             runningOffset += section.count
         }
-
+        
         return ComputedLogsData(
             groupedLogs: groupedLogs,
             sectionOffsets: sectionOffsets,
             totalCount: runningOffset
         )
     }
-
+    
     private func applyReloadResult(_ result: ComputedLogsData, shouldReloadTable: Bool) {
         sectionLogOffsets = result.sectionOffsets
         totalLogsCount = result.totalCount
         allLogsGroupedByDate = result.groupedLogs
         tableView.isUserInteractionEnabled = (displayMode != .chronological) || !result.groupedLogs.isEmpty
-
+        
         guard shouldReloadTable else { return }
-
+        
         tableView.reloadData()
         DispatchQueue.main.async { [self] in
             // Capture self strongly; the refresh should complete even if VC is being dismissed
@@ -452,12 +452,12 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         
         return headerView
     }
-
+    
     override func tableView(_: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
         guard displayMode == .chronological else { return .leastNormalMagnitude }
         return UITableView.automaticDimension
     }
-
+    
     override func tableView(_: UITableView, estimatedHeightForHeaderInSection section: Int) -> CGFloat {
         guard displayMode == .chronological else { return .leastNormalMagnitude }
         return UITableView.automaticDimension
@@ -626,7 +626,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                 self.tableView.deleteRows(at: [indexPath], with: .automatic)
             }
             self.tableView.endUpdates()
-
+            
             self.view.performAnimatedLayoutIfNeeded(
                 duration: Constant.Visual.Animation.moveMultipleElements,
                 usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
@@ -744,7 +744,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         forRowAt indexPath: IndexPath
     ) {
         guard !isLoadingMoreLogs else { return }
-
+        
         // Determine how far into the dataset this cell is without iterating over
         // every section on each call. This dramatically reduces overhead when
         // displaying thousands of rows.
@@ -757,7 +757,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         
         isLoadingMoreLogs = true
         logsDisplayedLimit += logsDisplayedLimitIncrementation
-
+        
         DispatchQueue.main.async { [weak self] in
             self?.reloadTable {
                 self?.isLoadingMoreLogs = false
@@ -786,14 +786,14 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
     override func setupConstraints() {
         super.setupConstraints()
     }
-
+    
     deinit {
         reloadTableWorkItem?.cancel()
     }
-
+    
     func updateDisplayMode(_ mode: LogsDisplayMode, selectedDay: Date?) {
         let normalizedDay = selectedDay.map { Calendar.user.startOfDay(for: $0) }
-
+        
         if displayMode == mode {
             switch mode {
             case .chronological:
@@ -806,7 +806,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
                 }
             }
         }
-
+        
         displayMode = mode
         switch mode {
         case .chronological:
@@ -814,9 +814,9 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         case .week, .month:
             self.selectedDay = normalizedDay ?? Calendar.user.startOfDay(for: Date())
         }
-
+        
         logsDisplayedLimit = logsDisplayedLimitIncrementation * 2
-
+        
         reloadTable()
     }
 }

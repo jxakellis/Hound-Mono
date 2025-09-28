@@ -18,7 +18,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         case family
         case dogs
         case offlineSync
-
+        
         var weight: Double {
             switch self {
             case .prewarm:
@@ -31,14 +31,14 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 return LocalConstant.offlineModeSyncWeight
             }
         }
-
+        
         static var totalWeight: Double {
             return allCases.reduce(0.0) { partialResult, segment in
                 return partialResult + segment.weight
             }
         }
     }
-
+    
     private enum LocalConstant {
         static let prewarmWeight: Double = 1.0
         static let generalRequestWeight: Double = 1.0
@@ -55,15 +55,15 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         static let dogsLogsRemindersFetchingLabel = "Fetching Pets, Logs, and Reminders..."
         static let finalSyncFetchingLabel = "Syncing Offline Changes..."
     }
-
+    
     // MARK: - ServerFamilyIntroductionVCDelegate
-
+    
     func didCreateOrJoinFamily() {
         LocalConfiguration.globalDogManager = nil
     }
-
+    
     // MARK: - ServerMissingNameVCDelegate
-
+    
     func serverMissingNameVC(_: ServerMissingNameVC, didUpdateWith firstName: String, lastName: String) {
         UserInformation.userFirstName = firstName
         UserInformation.userLastName = lastName
@@ -102,7 +102,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         
         button.setTitle("Retry Connection", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
-
+        
         button.applyStyle(.buttonCancel)
         
         return button
@@ -114,7 +114,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         
         button.setTitle("Retry Login", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
-
+        
         button.applyStyle(.buttonCancel)
         
         return button
@@ -126,7 +126,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         
         button.setTitle("Go to Login Page", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
-
+        
         button.applyStyle(.buttonCancel)
         
         return button
@@ -166,7 +166,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     private var areButtonsHidden: Bool {
         return retryConnectionButton.isHidden && retryLoginButton.isHidden && goToLoginPageButton.isHidden
     }
-
+    
     private var serverSyncAuthFailureBehavior: RequestUtils.RequestAuthType {
         let handler = RequestUtils.RequestAuthFailureCustomHandler(perform: { [weak self] _, _ in
             guard let self else { return }
@@ -174,10 +174,10 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 self?.failureResponseForRequest()
             }
         })
-
+        
         return .require(customFailureHandler: handler)
     }
-
+    
     private func updateFetchingLabel(_ text: String) {
         DispatchQueue.main.async { [weak self] in
             // Avoid retaining the view controller while waiting for main queue
@@ -219,15 +219,15 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-
+        
         invalidateProgressObservers()
     }
-
+    
     // MARK: - Functions
-
+    
     private func repeatableSetup() {
         didPresentNextViewController = false
-
+        
         // if no stored user info, then they need to sign in so don't show welcome back
         welcomeBackLabel.isHidden = (UserInformation.userFirstName == nil && UserInformation.userLastName == nil)
         welcomeBackLabel.text = "Welcome Back, \(UserInformation.userFirstName ?? UserInformation.userLastName ?? Constant.Visual.Text.unknownName)"
@@ -237,20 +237,20 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         retryLoginButton.isHidden = true
         goToLoginPageButton.isHidden = true
         fetchingRequestLabel.isHidden = true
-
+        
         // reset progress view so repeated appearances start fresh
         resetProgressTracking()
-
+        
         beginPrewarmIfNeeded()
     }
-
+    
     private func beginPrewarmIfNeeded() {
         let didRequirePrewarm = HoundDatePicker.prewarmIfNeeded(behavior: .blocking, completionQueue: DispatchQueue.main) { [weak self] didPrewarm in
             guard didPrewarm, let self else { return }
             self.markSegmentComplete(.prewarm)
             self.beginRequestsWhenAppIsActive()
         }
-
+        
         if didRequirePrewarm {
             updateFetchingLabel(LocalConstant.prewarmFetchingLabel)
         }
@@ -259,19 +259,19 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             beginRequestsWhenAppIsActive()
         }
     }
-
+    
     private func beginRequestsWhenAppIsActive() {
         guard UIApplication.shared.applicationState == .active else {
             updateFetchingLabel(LocalConstant.waitingForActiveFetchingLabel)
             // Before fetching user or any other information, retrieve the latest app version then types from the server
             AppStateQueueManager.shared.enqueue(behavior: .requireAppActive) { [weak self] in
                 guard let self else { return }
-
+                
                 self.getLatestAppVersion()
             }
             return
         }
-
+        
         getLatestAppVersion()
     }
     
@@ -286,7 +286,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             self.fetchingRequestLabel.isHidden = true
         }
     }
-
+    
     private func noResponseForRequest() {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
@@ -311,7 +311,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         }
         register(progress: progress, for: .latestVersion)
     }
-
+    
     private func getGlobalTypes() {
         updateFetchingLabel(LocalConstant.typesFetchingLabel)
         let progress = GlobalTypesRequest.get(errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, houndError in
@@ -319,7 +319,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 self.failureResponseForRequest()
                 return
             }
-
+            
             guard GlobalTypes.shared != nil else {
                 // Hound NEEDS NEEDS NEEDS GlobalTypes.shared otherwise nothing can load (how do you convert type id to actual displayable info, etc...)
                 if responseStatus == .noResponse {
@@ -331,7 +331,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 }
                 return
             }
-
+            
             self.markSegmentComplete(.globalTypes)
             if AuthManager.hasRequiredInformationToAuth {
                 self.getUser()
@@ -345,7 +345,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         }
         register(progress: progress, for: .globalTypes)
     }
-
+    
     private func getUser() {
         updateFetchingLabel(LocalConstant.userFetchingLabel)
         let progress = UserRequest.get(
@@ -376,11 +376,11 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 }
                 return
             }
-
+            
             let shouldRequestMissingNameUpdate = responseStatus == .successResponse
-                && UserInformation.isMissingFirstAndLastName
-                && self.isAwaitingNameUpdate == false
-
+            && UserInformation.isMissingFirstAndLastName
+            && self.isAwaitingNameUpdate == false
+            
             if shouldRequestMissingNameUpdate {
                 self.isAwaitingNameUpdate = true
                 DispatchQueue.main.async { [weak self] in
@@ -395,13 +395,13 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 }
                 return
             }
-
+            
             self.markSegmentComplete(.user)
             self.getFamilyInformation()
         }
         register(progress: progress, for: .user)
     }
-
+    
     private func getFamilyInformation() {
         updateFetchingLabel(LocalConstant.familyFetchingLabel)
         let progress = FamilyRequest.get(
@@ -430,13 +430,13 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 }
                 return
             }
-
+            
             self.markSegmentComplete(.family)
             self.getDogs()
         }
         register(progress: progress, for: .family)
     }
-
+    
     private func getDogs() {
         updateFetchingLabel(LocalConstant.dogsLogsRemindersFetchingLabel)
         let dogManager = LocalConfiguration.globalDogManager ?? DogManager()
@@ -449,17 +449,17 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 self.failureResponseForRequest()
                 return
             }
-
+            
             LocalConfiguration.globalDogManager = fetchedDogManager
-
+            
             self.markSegmentComplete(.dogs)
             self.performFinalOfflineSyncStep()
         }
         register(progress: progress, for: .dogs)
     }
-
+    
     // MARK: - Final Sync
-
+    
     private func performFinalOfflineSyncStep() {
         guard Thread.isMainThread else {
             DispatchQueue.main.async { [weak self] in
@@ -467,34 +467,34 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
             return
         }
-
+        
         let shouldDisplayFinalSyncLabel =
-            OfflineModeManager.shared.hasActiveOrPendingSync ||
-            ConnectivityManager.shared.connectivityStatus != .connected
-
+        OfflineModeManager.shared.hasActiveOrPendingSync ||
+        ConnectivityManager.shared.connectivityStatus != .connected
+        
         if shouldDisplayFinalSyncLabel {
             updateFetchingLabel(LocalConstant.finalSyncFetchingLabel)
         }
-
+        
         let progress = Progress(totalUnitCount: LocalConstant.offlineModeSyncTotalUnitCount)
         register(progress: progress, for: .offlineSync)
-
+        
         OfflineModeManager.shared.checkForSync(
             behavior: .waitForSyncCompletionOrSyncNotNeededOrConnectivityUnavailable
         ) { [weak self] _ in
             DispatchQueue.main.async {
                 guard let self else { return }
-
+                
                 self.markSegmentComplete(.offlineSync)
                 self.presentNextViewController()
             }
         }
     }
-
+    
     private func presentNextViewController() {
         guard didPresentNextViewController == false else { return }
         didPresentNextViewController = true
-
+        
         // hasn't shown configuration to create/update dog
         if LocalConfiguration.localHasCompletedHoundIntroductionViewController == false {
             // Created family, no dogs present
@@ -512,36 +512,36 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     
     // The .fractionCompleted variable on one of the progress objects was updated. Therefore, we must update our loading bar
     // MARK: - Progress Tracking
-
+    
     private func invalidateProgressObservers() {
         progressObservers.values.forEach { observer in
             observer.invalidate()
         }
         progressObservers.removeAll()
     }
-
+    
     private func resetProgressTracking() {
         invalidateProgressObservers()
         progressBySegment.removeAll()
         getRequestsProgressView.setProgress(0.0, animated: false)
     }
-
+    
     private func register(progress: Progress?, for segment: ProgressSegment) {
         progressObservers[segment]?.invalidate()
         progressObservers.removeValue(forKey: segment)
-
+        
         guard let progress else {
             progressBySegment.removeValue(forKey: segment)
             return
         }
-
+        
         progressBySegment[segment] = progress
         progressObservers[segment] = progress.observe(\.fractionCompleted, options: [.new]) { [weak self] _, _ in
             self?.updateProgressView()
         }
         updateProgressView()
     }
-
+    
     private func markSegmentComplete(_ segment: ProgressSegment) {
         if let progress = progressBySegment[segment] {
             progress.completedUnitCount = progress.totalUnitCount
@@ -551,12 +551,12 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             progress.completedUnitCount = progress.totalUnitCount
             progressBySegment[segment] = progress
         }
-
+        
         progressObservers[segment]?.invalidate()
         progressObservers.removeValue(forKey: segment)
         updateProgressView()
     }
-
+    
     private func updateProgressView() {
         DispatchQueue.main.async { [weak self] in
             // Avoid retaining self while waiting to update progress view
@@ -565,12 +565,12 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
                 let fractionCompleted = self.progressBySegment[segment]?.fractionCompleted ?? 0.0
                 return partialResult + (fractionCompleted * segment.weight)
             }
-
+            
             guard ProgressSegment.totalWeight > 0 else {
                 self.getRequestsProgressView.setProgress(0.0, animated: true)
                 return
             }
-
+            
             let normalizedProgress = completedWeight / ProgressSegment.totalWeight
             self.getRequestsProgressView.setProgress(Float(normalizedProgress), animated: true)
         }
