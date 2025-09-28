@@ -98,6 +98,7 @@ class LogsFilterVC: HoundScrollViewController,
         let label = HoundLabel(huggingPriority: 300, compressionResistancePriority: 300)
         label.text = "to"
         label.font = Constant.Visual.Font.primaryRegularLabel
+        label.textAlignment = .center
         return label
     }()
     
@@ -115,18 +116,17 @@ class LogsFilterVC: HoundScrollViewController,
         stack.addArrangedSubview(timeRangeToHeaderLabel)
         stack.addArrangedSubview(timeRangeToDatePicker)
         stack.axis = .vertical
-        stack.alignment = .center
+        stack.alignment = .fill
         stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
     }()
-    
+
     private lazy var timeRangeStack: HoundStackView = {
-        let stack = HoundStackView()
-        stack.addArrangedSubview(timeRangeSectionLabel)
+        let stack = HoundStackView.inputFieldStack(timeRangeSectionLabel)
         stack.addArrangedSubview(timeRangeFieldLabel)
         stack.addArrangedSubview(timeRangeDateStack)
-        stack.axis = .vertical
-        stack.spacing = Constant.Constraint.Spacing.contentIntraVert
+        stack.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: timeRangeSectionLabel)
+        stack.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: timeRangeFieldLabel)
         return stack
     }()
     
@@ -141,6 +141,26 @@ class LogsFilterVC: HoundScrollViewController,
         let uiSwitch = HoundSwitch(huggingPriority: 230, compressionResistancePriority: 230)
         uiSwitch.addTarget(self, action: #selector(didToggleOnlyShowMyLikes), for: .valueChanged)
         return uiSwitch
+    }()
+
+    private let onlyShowMyLikesSpacerView: UIView = {
+        let view = UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        view.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return view
+    }()
+
+    private lazy var onlyShowMyLikesStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.distribution = .fill
+        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
+        stack.addArrangedSubview(onlyShowMyLikesSectionLabel)
+        stack.addArrangedSubview(onlyShowMyLikesSpacerView)
+        stack.addArrangedSubview(onlyShowMyLikesSwitch)
+        return stack
     }()
     
     private let searchSectionLabel: HoundLabel = {
@@ -161,6 +181,13 @@ class LogsFilterVC: HoundScrollViewController,
         textField.autocapitalizationType = .none
         textField.textContentType = .none
         return textField
+    }()
+
+    private lazy var searchStack: HoundStackView = {
+        let stack = HoundStackView.inputFieldStack(searchSectionLabel)
+        stack.addArrangedSubview(searchTextField)
+        stack.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: searchSectionLabel)
+        return stack
     }()
     
     private let dogsSectionLabel: HoundLabel = {
@@ -185,8 +212,15 @@ class LogsFilterVC: HoundScrollViewController,
             )
         )
         dropDownManager.register(identifier: .filterDogs, label: label, autoscroll: .always)
-        
+
         return label
+    }()
+
+    private lazy var dogsStack: HoundStackView = {
+        let stack = HoundStackView.inputFieldStack(dogsSectionLabel)
+        stack.addArrangedSubview(filterDogsLabel)
+        stack.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: dogsSectionLabel)
+        return stack
     }()
     
     private let logActionsSectionLabel: HoundLabel = {
@@ -211,8 +245,15 @@ class LogsFilterVC: HoundScrollViewController,
             )
         )
         dropDownManager.register(identifier: .filterLogActions, label: label, autoscroll: .always)
-        
+
         return label
+    }()
+
+    private lazy var logActionsStack: HoundStackView = {
+        let stack = HoundStackView.inputFieldStack(logActionsSectionLabel)
+        stack.addArrangedSubview(filterLogActionsSectionLabel)
+        stack.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: logActionsSectionLabel)
+        return stack
     }()
     
     private let familyMembersSectionLabel: HoundLabel = {
@@ -237,8 +278,15 @@ class LogsFilterVC: HoundScrollViewController,
             )
         )
         dropDownManager.register(identifier: .filterFamilyMembers, label: label, autoscroll: .always)
-        
+
         return label
+    }()
+
+    private lazy var familyMembersStack: HoundStackView = {
+        let stack = HoundStackView.inputFieldStack(familyMembersSectionLabel)
+        stack.addArrangedSubview(filterFamilyMembersLabel)
+        stack.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: familyMembersSectionLabel)
+        return stack
     }()
     
     private lazy var resetButton: HoundButton = {
@@ -256,15 +304,43 @@ class LogsFilterVC: HoundScrollViewController,
     
     private lazy var applyButton: HoundButton = {
         let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
-        
+
         button.setTitle("Apply", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
-        
+
         button.applyStyle(.buttonDefault)
-        
+
         button.addTarget(self, action: #selector(didTapApplyFilter), for: .touchUpInside)
-        
+
         return button
+    }()
+
+    private lazy var buttonsStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .vertical
+        stack.alignment = .fill
+        stack.distribution = .fill
+        stack.spacing = Constant.Constraint.Spacing.contentSectionVert
+        stack.addArrangedSubview(applyButton)
+        stack.addArrangedSubview(resetButton)
+        return stack
+    }()
+
+    private lazy var contentStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .vertical
+        stack.alignment = .fill
+        stack.distribution = .fill
+        stack.spacing = Constant.Constraint.Spacing.contentSectionVert
+        stack.addArrangedSubview(timeRangeStack)
+        stack.addArrangedSubview(onlyShowMyLikesStack)
+        stack.addArrangedSubview(searchStack)
+        stack.addArrangedSubview(dogsStack)
+        stack.addArrangedSubview(logActionsStack)
+        stack.addArrangedSubview(familyMembersStack)
+        stack.addArrangedSubview(buttonsStack)
+        stack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: familyMembersStack)
+        return stack
     }()
     
     private lazy var dropDownManager = HoundDropDownManager<LogsFilterDropDownTypes>(
@@ -701,27 +777,9 @@ class LogsFilterVC: HoundScrollViewController,
     override func addSubViews() {
         super.addSubViews()
         containerView.addSubview(pageHeaderView)
-        
-        containerView.addSubview(timeRangeStack)
-        
-        containerView.addSubview(onlyShowMyLikesSectionLabel)
-        containerView.addSubview(onlyShowMyLikesSwitch)
-        
-        containerView.addSubview(searchSectionLabel)
-        containerView.addSubview(searchTextField)
-        
-        containerView.addSubview(filterDogsLabel)
-        containerView.addSubview(dogsSectionLabel)
-        
-        containerView.addSubview(filterLogActionsSectionLabel)
-        containerView.addSubview(logActionsSectionLabel)
-        
-        containerView.addSubview(filterFamilyMembersLabel)
-        containerView.addSubview(familyMembersSectionLabel)
-        
-        containerView.addSubview(resetButton)
-        containerView.addSubview(applyButton)
-        
+
+        containerView.addSubview(contentStack)
+
         let didTapScreenGesture = UITapGestureRecognizer(target: self, action: #selector(didTapScreen(sender:)))
         didTapScreenGesture.delegate = self
         didTapScreenGesture.cancelsTouchesInView = false
@@ -746,121 +804,54 @@ class LogsFilterVC: HoundScrollViewController,
     
     override func setupConstraints() {
         super.setupConstraints()
-        
-        // pageHeaderView
-        NSLayoutConstraint.activate([
-            pageHeaderView.topAnchor.constraint(equalTo: containerView.topAnchor),
-            pageHeaderView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            pageHeaderView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
-        ])
-        
-        timeRangeStack.snp.makeConstraints { make in
-            make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.leading.trailing.equalTo(containerView).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+
+        pageHeaderView.snp.makeConstraints { make in
+            make.top.equalTo(containerView.snp.top)
+            make.leading.equalTo(containerView.snp.leading)
+            make.trailing.equalTo(containerView.snp.trailing)
         }
+
+        contentStack.snp.makeConstraints { make in
+            make.top.equalTo(pageHeaderView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.horizontalEdges.equalTo(containerView).inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.bottom.equalTo(containerView.snp.bottom).offset(-Constant.Constraint.Spacing.absoluteVertInset * 2.0)
+        }
+
         timeRangeFieldLabel.snp.makeConstraints { make in
             make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
-        
+
         remakeTimeRangeDateConstraints()
-        
-        // onlyShowMyLikesSectionLabel
-        NSLayoutConstraint.activate([
-            onlyShowMyLikesSectionLabel.topAnchor.constraint(equalTo: timeRangeStack.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            onlyShowMyLikesSectionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            onlyShowMyLikesSectionLabel.trailingAnchor.constraint(lessThanOrEqualTo: onlyShowMyLikesSwitch.leadingAnchor, constant: -Constant.Constraint.Spacing.contentIntraHori)
-        ])
-        
-        // onlyShowMyLikesSwitch
-        NSLayoutConstraint.activate([
-            onlyShowMyLikesSwitch.centerYAnchor.constraint(equalTo: onlyShowMyLikesSectionLabel.centerYAnchor),
-            onlyShowMyLikesSwitch.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
-        ])
-        
-        // searchSectionLabel
-        NSLayoutConstraint.activate([
-            searchSectionLabel.topAnchor.constraint(equalTo: onlyShowMyLikesSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            searchSectionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            searchSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
-        
-        // searchTextField
-        NSLayoutConstraint.activate([
-            searchTextField.topAnchor.constraint(equalTo: searchSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            searchTextField.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            searchTextField.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            searchTextField.createHeightMultiplier(Constant.Constraint.Input.textFieldHeightMultiplier, relativeToWidthOf: view),
-            searchTextField.createMaxHeight(Constant.Constraint.Input.textFieldMaxHeight)
-        ])
-        
-        // dogsSectionLabel
-        NSLayoutConstraint.activate([
-            dogsSectionLabel.topAnchor.constraint(equalTo: searchTextField.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            dogsSectionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            dogsSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
-        
-        // filterDogsLabel
-        NSLayoutConstraint.activate([
-            filterDogsLabel.topAnchor.constraint(equalTo: dogsSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            filterDogsLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            filterDogsLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            filterDogsLabel.createMaxHeight(Constant.Constraint.Input.textFieldMaxHeight),
-            filterDogsLabel.createHeightMultiplier(Constant.Constraint.Input.textFieldHeightMultiplier, relativeToWidthOf: view)
-        ])
-        
-        // logActionsSectionLabel
-        NSLayoutConstraint.activate([
-            logActionsSectionLabel.topAnchor.constraint(equalTo: filterDogsLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            logActionsSectionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            logActionsSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-        ])
-        
-        // filterLogActionsSectionLabel
-        NSLayoutConstraint.activate([
-            filterLogActionsSectionLabel.topAnchor.constraint(equalTo: logActionsSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            filterLogActionsSectionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            filterLogActionsSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            filterLogActionsSectionLabel.createMaxHeight(Constant.Constraint.Input.textFieldMaxHeight),
-            filterLogActionsSectionLabel.createHeightMultiplier(Constant.Constraint.Input.textFieldHeightMultiplier, relativeToWidthOf: view)
-            
-        ])
-        
-        // familyMembersSectionLabel
-        NSLayoutConstraint.activate([
-            familyMembersSectionLabel.topAnchor.constraint(equalTo: filterLogActionsSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            familyMembersSectionLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            familyMembersSectionLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset)
-            
-        ])
-        
-        // filterFamilyMembersLabel
-        NSLayoutConstraint.activate([
-            filterFamilyMembersLabel.topAnchor.constraint(equalTo: familyMembersSectionLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentIntraVert),
-            filterFamilyMembersLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            filterFamilyMembersLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            filterFamilyMembersLabel.createMaxHeight(Constant.Constraint.Input.textFieldMaxHeight),
-            filterFamilyMembersLabel.createHeightMultiplier(Constant.Constraint.Input.textFieldHeightMultiplier, relativeToWidthOf: view)
-        ])
-        
-        // applyButton
-        NSLayoutConstraint.activate([
-            applyButton.topAnchor.constraint(equalTo: filterFamilyMembersLabel.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            applyButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            applyButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            applyButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            applyButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
-        
-        // resetButton
-        NSLayoutConstraint.activate([
-            resetButton.topAnchor.constraint(equalTo: applyButton.bottomAnchor, constant: Constant.Constraint.Spacing.contentSectionVert),
-            resetButton.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -Constant.Constraint.Spacing.absoluteVertInset * 2.0),
-            resetButton.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: Constant.Constraint.Spacing.absoluteHoriInset),
-            resetButton.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -Constant.Constraint.Spacing.absoluteHoriInset),
-            resetButton.createHeightMultiplier(Constant.Constraint.Button.regularHeightMultiplier, relativeToWidthOf: view),
-            resetButton.createMaxHeight(Constant.Constraint.Button.regularMaxHeight)
-        ])
+
+        searchTextField.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        }
+
+        filterDogsLabel.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        }
+
+        filterLogActionsSectionLabel.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        }
+
+        filterFamilyMembersLabel.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        }
+
+        applyButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
+
+        resetButton.snp.makeConstraints { make in
+            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+        }
     }
 }

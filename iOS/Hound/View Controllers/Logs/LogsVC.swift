@@ -199,21 +199,41 @@ final class LogsVC: HoundViewController,
         
         displayModeButton.setTitle(mode.title, for: .normal)
         
+        let wasTimelineHidden = timelineSelectorView.isHidden
         if mode == .chronological {
             timelineSelectorView.isHidden = true
             timelineSelectorView.alpha = 0.0
             logsTableViewController.updateDisplayMode(.chronological, selectedDay: nil)
         }
         else {
-            timelineSelectorView.isHidden = false
-            timelineSelectorView.alpha = 1.0
+            if wasTimelineHidden {
+                timelineSelectorView.alpha = 0.0
+            }
+
             let shouldAnimateTimeline = previousMode != mode && mode != .chronological
+            let shouldAnimateTimelineContent = shouldAnimateTimeline && wasTimelineHidden == false
             timelineSelectorView.configure(
                 mode: mode,
                 selectedDate: normalizedSelectedDate,
-                animated: shouldAnimateTimeline
+                animated: shouldAnimateTimelineContent
             )
+            timelineSelectorView.isHidden = false
             logsTableViewController.updateDisplayMode(mode, selectedDay: normalizedSelectedDate)
+
+            if wasTimelineHidden {
+                UIView.animate(
+                    withDuration: Constant.Visual.Animation.showOrHideSingleElement,
+                    delay: 0.0,
+                    options: [.curveEaseInOut, .allowUserInteraction],
+                    animations: {
+                        self.timelineSelectorView.alpha = 1.0
+                    },
+                    completion: nil
+                )
+            }
+            else {
+                timelineSelectorView.alpha = 1.0
+            }
         }
         
         view.setNeedsLayout()
@@ -308,21 +328,24 @@ final class LogsVC: HoundViewController,
         let oldBottomInset = tableView.contentInset.bottom
         
         var targetOffsetY = tableView.contentOffset.y
-        
+        var normalizedOffset = latestNormalizedScrollOffset
+
         if oldTopInset != desiredTopInset {
             targetOffsetY -= desiredTopInset - oldTopInset
         }
-        
+
         if shouldResetTableViewContentOffsetOnNextLayout {
             targetOffsetY = -desiredTopInset
             shouldResetTableViewContentOffsetOnNextLayout = false
+            normalizedOffset = 0.0
         }
-        
+
         let minimumOffsetY = -desiredTopInset
         if targetOffsetY < minimumOffsetY {
             targetOffsetY = minimumOffsetY
+            normalizedOffset = 0.0
         }
-        
+
         if oldTopInset != desiredTopInset || oldBottomInset != desiredBottomInset {
             tableView.contentInset.top = desiredTopInset
             tableView.contentInset.bottom = desiredBottomInset
@@ -342,6 +365,10 @@ final class LogsVC: HoundViewController,
         if abs(tableView.contentOffset.y - targetOffsetY) > .ulpOfOne {
             tableView.contentOffset.y = targetOffsetY
         }
+        let finalOffsetY = tableView.contentOffset.y
+        let referenceOffsetY = finalOffsetY - normalizedOffset
+        logsTableViewController.referenceContentOffsetY = referenceOffsetY
+        latestNormalizedScrollOffset = max(normalizedOffset, 0.0)
 
         updateNoLogsRecordedLabelPosition(
             anchorBottom: anchorBottom,

@@ -22,17 +22,22 @@ final class LogsTimelineWeekRowView: HoundView {
             static let dayButtonSpacing = Constant.Constraint.Spacing.contentTightIntraHori
             static let daysPerWeek = 7
         }
-        
+
         enum Style {
             static let outsideMonthAlpha: CGFloat = 0.45
             static let unselectedBackgroundAlpha: CGFloat = 0.18
-            
+
             static var selectedBackgroundColor: UIColor { UIColor.systemBackground }
             static var selectedTitleColor: UIColor { UIColor.systemBlue }
             static var unselectedTitleColor: UIColor { UIColor.systemBackground }
             static var unselectedBackgroundColor: UIColor {
                 UIColor.systemBackground.withAlphaComponent(Self.unselectedBackgroundAlpha)
             }
+        }
+
+        enum Animation {
+            static let duration = Constant.Visual.Animation.selectSingleElement
+            static let options: UIView.AnimationOptions = [.transitionCrossDissolve, .allowAnimatedContent]
         }
     }
     
@@ -104,9 +109,9 @@ final class LogsTimelineWeekRowView: HoundView {
         rebuildDayButtons(with: days)
     }
     
-    func updateSelection(selectedDate: Date) {
+    func updateSelection(selectedDate: Date, animated: Bool = false) {
         self.selectedDate = Calendar.user.startOfDay(for: selectedDate)
-        refreshButtonStyles()
+        refreshButtonStyles(animated: animated)
     }
     
     func contains(date: Date) -> Bool {
@@ -136,7 +141,7 @@ final class LogsTimelineWeekRowView: HoundView {
             dayItems.append(DayItem(configuration: configuration, button: button))
         }
         
-        refreshButtonStyles()
+        refreshButtonStyles(animated: false)
     }
     
     private func makeDayButton(for configuration: DayConfiguration) -> HoundButton {
@@ -174,34 +179,59 @@ final class LogsTimelineWeekRowView: HoundView {
         let normalizedDate = Calendar.user.startOfDay(for: date)
         guard Calendar.user.isDate(normalizedDate, inSameDayAs: selectedDate) == false else { return }
         selectedDate = normalizedDate
-        refreshButtonStyles()
+        refreshButtonStyles(animated: true)
         selectionHandler?(normalizedDate)
     }
     
-    private func refreshButtonStyles() {
+    private func refreshButtonStyles(animated: Bool) {
         let calendar = Calendar.user
         for item in dayItems {
             let isSelected = calendar.isDate(item.configuration.date, inSameDayAs: selectedDate)
-            applyStyle(for: item.button, dayConfiguration: item.configuration, isSelected: isSelected)
+            applyStyle(
+                for: item.button,
+                dayConfiguration: item.configuration,
+                isSelected: isSelected,
+                animated: animated
+            )
         }
     }
-    
-    private func applyStyle(for button: HoundButton, dayConfiguration: DayConfiguration, isSelected: Bool) {
-        if isSelected {
-            button.backgroundColor = LocalConstant.Style.selectedBackgroundColor
-            button.setTitleColor(LocalConstant.Style.selectedTitleColor, for: .normal)
-            button.alpha = 1.0
+
+    private func applyStyle(for button: HoundButton,
+                            dayConfiguration: DayConfiguration,
+                            isSelected: Bool,
+                            animated: Bool) {
+        let updates = {
+            button.isSelected = isSelected
+            if isSelected {
+                button.backgroundColor = LocalConstant.Style.selectedBackgroundColor
+                button.setTitleColor(LocalConstant.Style.selectedTitleColor, for: .normal)
+                button.alpha = 1.0
+            }
+            else {
+                let isWithinMonth = dayConfiguration.isWithinDisplayedMonth || self.mode == .week
+                button.backgroundColor = isWithinMonth
+                ? LocalConstant.Style.unselectedBackgroundColor
+                : .clear
+                let titleColor: UIColor = isWithinMonth
+                ? LocalConstant.Style.unselectedTitleColor
+                : LocalConstant.Style.unselectedTitleColor.withAlphaComponent(LocalConstant.Style.outsideMonthAlpha)
+                button.setTitleColor(titleColor, for: .normal)
+                button.alpha = isWithinMonth ? 1.0 : LocalConstant.Style.outsideMonthAlpha
+            }
+        }
+
+        let shouldAnimate = animated && button.isSelected != isSelected
+        if shouldAnimate {
+            UIView.transition(
+                with: button,
+                duration: LocalConstant.Animation.duration,
+                options: LocalConstant.Animation.options,
+                animations: updates,
+                completion: nil
+            )
         }
         else {
-            let isWithinMonth = dayConfiguration.isWithinDisplayedMonth || mode == .week
-            button.backgroundColor = isWithinMonth
-            ? LocalConstant.Style.unselectedBackgroundColor
-            : .clear
-            let titleColor: UIColor = isWithinMonth
-            ? LocalConstant.Style.unselectedTitleColor
-            : LocalConstant.Style.unselectedTitleColor.withAlphaComponent(LocalConstant.Style.outsideMonthAlpha)
-            button.setTitleColor(titleColor, for: .normal)
-            button.alpha = isWithinMonth ? 1.0 : LocalConstant.Style.outsideMonthAlpha
+            updates()
         }
     }
 }

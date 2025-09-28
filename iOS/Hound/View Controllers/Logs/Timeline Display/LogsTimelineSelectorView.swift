@@ -273,7 +273,7 @@ final class LogsTimelineSelectorView: HoundView {
         selectedDate = normalized
 
         if isWithinDisplayedRange {
-            updateRowSelections()
+            updateRowSelections(animated: animated)
             updateWeekdayHighlight()
             scrollToSelectedDay(animated: animated)
             return
@@ -350,7 +350,7 @@ final class LogsTimelineSelectorView: HoundView {
                     let normalized = Calendar.user.startOfDay(for: date)
                     guard Calendar.user.isDate(normalized, inSameDayAs: self.selectedDate) == false else { return }
                     self.selectedDate = normalized
-                    self.updateRowSelections()
+                    self.updateRowSelections(animated: true)
                     self.notifySelectionChanged()
                     self.scrollToSelectedDay(animated: true)
                     self.updateWeekdayHighlight()
@@ -360,7 +360,7 @@ final class LogsTimelineSelectorView: HoundView {
                 rowViews.append(rowView)
             }
 
-            updateRowSelections()
+            updateRowSelections(animated: false)
         }
 
         if isAnimatingTransition {
@@ -471,9 +471,9 @@ final class LogsTimelineSelectorView: HoundView {
         }
     }
     
-    private func updateRowSelections() {
+    private func updateRowSelections(animated: Bool) {
         for row in rowViews {
-            row.updateSelection(selectedDate: selectedDate)
+            row.updateSelection(selectedDate: selectedDate, animated: animated)
         }
         updateWeekdayHighlight()
     }

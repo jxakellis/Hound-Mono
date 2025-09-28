@@ -189,6 +189,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
 
     override func contentRect(forBounds bounds: CGRect) -> CGRect {
         let insetBounds = bounds.inset(by: layoutTextInsets)
+        // TODO 'contentRect(forBounds:)' was deprecated in iOS 15.0: Override layoutSubviews, call super, and position views as you desire.
         return super.contentRect(forBounds: insetBounds)
     }
 
