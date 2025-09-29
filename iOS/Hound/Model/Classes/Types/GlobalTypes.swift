@@ -22,9 +22,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
               let logUnitTypes = aDecoder.decodeOptionalArray(of: LogUnitType.self, forKey: Constant.Key.logUnitType.rawValue),
               let mappingLogActionTypeLogUnitTypes = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogUnitType.self, forKey: Constant.Key.mappingLogActionTypeLogUnitType.rawValue),
               let logAttributeTypes = aDecoder.decodeOptionalArray(of: LogAttributeType.self, forKey: Constant.Key.logAttributeType.rawValue),
-              // logAttributeOption depreciated after 4.3.0
-              let logAttributeOptionTypes = aDecoder.decodeOptionalArray(of: LogAttributeOptionType.self, forKey: Constant.Key.logAttributeOptionType.rawValue)
-              ?? aDecoder.decodeOptionalArray(of: LogAttributeOptionType.self, forKey: "logAttributeOption"),
+              let logAttributeOptionTypes = aDecoder.decodeOptionalArray(of: LogAttributeOptionType.self, forKey: Constant.Key.logAttributeOptionType.rawValue),
               let mappingLogActionTypeLogAttributeTypes = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogAttributeType.self, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue),
               let dogContactTypes = aDecoder.decodeOptionalArray(of: DogContactType.self, forKey: Constant.Key.dogContactType.rawValue)
         else {
@@ -524,9 +522,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
             let logUnitTypesArr = fromBody[Constant.Key.logUnitType.rawValue] as? [JSONResponseBody],
             let mappingLogActionTypeLogUnitTypeArr = fromBody[Constant.Key.mappingLogActionTypeLogUnitType.rawValue] as? [JSONResponseBody],
             let logAttributeTypeArr = fromBody[Constant.Key.logAttributeType.rawValue] as? [JSONResponseBody],
-            // logAttributeOption depreciated after 4.3.0
-            let logAttributeOptionTypeArr = (fromBody[Constant.Key.logAttributeOptionType.rawValue] as? [JSONResponseBody])
-            ?? (fromBody["logAttributeOption"] as? [JSONResponseBody]),
+            let logAttributeOptionTypeArr = (fromBody[Constant.Key.logAttributeOptionType.rawValue] as? [JSONResponseBody]),
             let mappingLogActionTypeLogAttributeTypeArr = fromBody[Constant.Key.mappingLogActionTypeLogAttributeType.rawValue] as? [JSONResponseBody],
             let dogContactTypeArr = fromBody[Constant.Key.dogContactType.rawValue] as? [JSONResponseBody]
         else {

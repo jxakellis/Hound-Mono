@@ -37,9 +37,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
             let valueType = LogAttributeValueType(rawValue: valueTypeRaw)
         else { return nil }
 
-        // logAttributeOptionId depreciated after 4.3.0
         let logAttributeOptionTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.logAttributeOptionTypeId.rawValue)
-            ?? aDecoder.decodeOptionalInteger(forKey: "logAttributeOptionId")
         let valueText = aDecoder.decodeOptionalString(forKey: Constant.Key.valueText.rawValue)
         let valueNumber = aDecoder.decodeOptionalDouble(forKey: Constant.Key.valueNumber.rawValue)
         let valueBoolean = aDecoder.decodeOptionalBool(forKey: Constant.Key.valueBoolean.rawValue)
@@ -156,9 +154,7 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         else { return nil }
 
         let attributeValueId = fromBody[Constant.Key.attributeValueId.rawValue].decodeAsInt()
-        // logAttributeOptionId depreciated after 4.3.0
         let logAttributeOptionTypeId = fromBody[Constant.Key.logAttributeOptionTypeId.rawValue].decodeAsInt()
-            ?? fromBody["logAttributeOptionId"].decodeAsInt()
         let valueText = fromBody[Constant.Key.valueText.rawValue].decodeAsString()
         let valueNumber = fromBody[Constant.Key.valueNumber.rawValue]?.decodeAsDouble()
         let valueBoolean = fromBody[Constant.Key.valueBoolean.rawValue]?.decodeAsBool()
@@ -190,8 +186,6 @@ final class LogAttributeValue: NSObject, NSCoding, NSCopying, Comparable {
         body[Constant.Key.logAttributeTypeId.rawValue] = .int(logAttributeTypeId)
         body[Constant.Key.valueType.rawValue] = .string(valueType.rawValue)
         body[Constant.Key.logAttributeOptionTypeId.rawValue] = .int(logAttributeOptionTypeId)
-        // logAttributeOptionId depreciated after 4.3.0
-        body["logAttributeOptionId"] = .int(logAttributeOptionTypeId)
         body[Constant.Key.valueText.rawValue] = .string(valueText)
         body[Constant.Key.valueNumber.rawValue] = .double(valueNumber)
         body[Constant.Key.valueBoolean.rawValue] = .bool(valueBoolean)
