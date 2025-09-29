@@ -154,6 +154,25 @@ private final class ReminderAlarmMainQueueSchedulerStub: ReminderAlarmMainQueueS
     }
 }
 
+private final class ReminderAlarmAppStateQueueManagerStub: ReminderAlarmAppStateQueueManaging {
+    struct EnqueueCall {
+        let behavior: AppReadyBehavior
+        let task: () -> Void
+    }
+
+    private(set) var enqueueCalls: [EnqueueCall] = []
+
+    func enqueue(behavior: AppReadyBehavior, _ task: @escaping () -> Void) {
+        enqueueCalls.append(EnqueueCall(behavior: behavior, task: task))
+    }
+
+    func runAll() {
+        let calls = enqueueCalls
+        enqueueCalls.removeAll()
+        calls.forEach { $0.task() }
+    }
+}
+
 private final class ReminderAlarmManagerDelegateStub: ReminderAlarmManagerDelegate {
     struct Added {
         let sender: Sender
@@ -188,6 +207,7 @@ private struct ReminderAlarmTestEnvironment {
     let dateProvider: ReminderAlarmDateProviderStub
     let snoozeProvider: ReminderAlarmSnoozeProviderStub
     let scheduler: ReminderAlarmMainQueueSchedulerStub
+    let appStateQueue: ReminderAlarmAppStateQueueManagerStub
     let manager: ReminderAlarmManager
 }
 
@@ -205,6 +225,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
         let dateProvider = ReminderAlarmDateProviderStub(currentDate: currentDate)
         let snoozeProvider = ReminderAlarmSnoozeProviderStub(snoozeLength: snoozeLength)
         let scheduler = ReminderAlarmMainQueueSchedulerStub()
+        let appStateQueue = ReminderAlarmAppStateQueueManagerStub()
 
         let manager = ReminderAlarmManager(
             application: application,
@@ -214,7 +235,8 @@ final class ReminderAlarmManagerTests: XCTestCase {
             bonusInformationManager: bonus,
             dateProvider: dateProvider,
             snoozeProvider: snoozeProvider,
-            scheduler: scheduler
+            scheduler: scheduler,
+            appStateQueue: appStateQueue
         )
 
         return ReminderAlarmTestEnvironment(
@@ -226,6 +248,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
             dateProvider: dateProvider,
             snoozeProvider: snoozeProvider,
             scheduler: scheduler,
+            appStateQueue: appStateQueue,
             manager: manager
         )
     }
@@ -250,6 +273,11 @@ final class ReminderAlarmManagerTests: XCTestCase {
         XCTAssertTrue(manager.isAlarmQueued(dogUUID: dogUUID, reminderUUID: reminderUUID))
         XCTAssertTrue(environment.requestPerformer.fetchCalls.isEmpty)
         XCTAssertTrue(environment.presentation.enqueued.isEmpty)
+        XCTAssertEqual(environment.appStateQueue.enqueueCalls.count, 1)
+        if let call = environment.appStateQueue.enqueueCalls.first {
+            XCTAssertEqual(call.behavior, .requireAppActive)
+        }
+        XCTAssertTrue(environment.scheduler.scheduled.isEmpty)
 
         let duplicate = TestHelper.Reminder.makeOneTime(
             basis: basis,
@@ -263,6 +291,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
         XCTAssertEqual(manager.queuedAlarmCount, 1)
         XCTAssertTrue(manager.isAlarmQueued(dogUUID: dogUUID, reminderUUID: reminderUUID))
         XCTAssertTrue(environment.requestPerformer.fetchCalls.isEmpty)
+        XCTAssertEqual(environment.appStateQueue.enqueueCalls.count, 1)
     }
 
     func testSynchronizeReminderAlarmQueueProcessesQueuedAlarms() {
@@ -283,10 +312,11 @@ final class ReminderAlarmManagerTests: XCTestCase {
         XCTAssertEqual(manager.queuedAlarmCount, 1)
         XCTAssertTrue(environment.requestPerformer.fetchCalls.isEmpty)
         XCTAssertTrue(environment.scheduler.scheduled.isEmpty)
+        XCTAssertEqual(environment.appStateQueue.enqueueCalls.count, 1)
 
         environment.application.applicationState = .active
 
-        manager.synchronizeReminderAlarmQueueIfNeeded()
+        environment.appStateQueue.runAll()
 
         XCTAssertEqual(manager.queuedAlarmCount, 0)
         XCTAssertEqual(environment.scheduler.scheduled.count, 1)
@@ -320,11 +350,13 @@ final class ReminderAlarmManagerTests: XCTestCase {
         manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
 
         XCTAssertEqual(manager.queuedAlarmCount, 1)
+        XCTAssertEqual(environment.appStateQueue.enqueueCalls.count, 1)
 
         manager.synchronizeReminderAlarmQueueIfNeeded()
 
         XCTAssertEqual(manager.queuedAlarmCount, 1)
         XCTAssertTrue(environment.scheduler.scheduled.isEmpty)
+        XCTAssertEqual(environment.appStateQueue.enqueueCalls.count, 1)
     }
 
     func testSynchronizeReminderAlarmQueueSchedulesMultipleAlarmsSequentially() {
@@ -357,9 +389,11 @@ final class ReminderAlarmManagerTests: XCTestCase {
         manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminderTwo)
         manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminderThree)
 
+        XCTAssertEqual(environment.appStateQueue.enqueueCalls.count, 1)
+
         environment.application.applicationState = .active
 
-        manager.synchronizeReminderAlarmQueueIfNeeded()
+        environment.appStateQueue.runAll()
 
         XCTAssertEqual(manager.queuedAlarmCount, 0)
         XCTAssertEqual(environment.scheduler.scheduled.count, 3)
@@ -388,19 +422,17 @@ final class ReminderAlarmManagerTests: XCTestCase {
         manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
 
         XCTAssertEqual(manager.queuedAlarmCount, 1)
-        XCTAssertEqual(environment.scheduler.scheduled.count, 1)
+        XCTAssertTrue(environment.scheduler.scheduled.isEmpty)
+        XCTAssertEqual(environment.appStateQueue.enqueueCalls.count, 1)
 
-        environment.scheduler.runAll()
-        XCTAssertEqual(manager.queuedAlarmCount, 0)
-        XCTAssertEqual(environment.scheduler.scheduled.count, 1)
-
-        environment.scheduler.runAll()
+        manager.synchronizeReminderAlarmQueueIfNeeded()
         XCTAssertEqual(manager.queuedAlarmCount, 1)
-        XCTAssertEqual(environment.scheduler.scheduled.count, 1)
+        XCTAssertTrue(environment.scheduler.scheduled.isEmpty)
+        XCTAssertEqual(environment.appStateQueue.enqueueCalls.count, 1)
 
         environment.application.applicationState = .active
 
-        environment.scheduler.runAll()
+        environment.appStateQueue.runAll()
         XCTAssertEqual(manager.queuedAlarmCount, 0)
         XCTAssertEqual(environment.scheduler.scheduled.count, 1)
 

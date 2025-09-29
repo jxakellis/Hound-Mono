@@ -149,6 +149,16 @@ struct ReminderAlarmMainQueueScheduler: ReminderAlarmMainQueueScheduling {
     }
 }
 
+protocol ReminderAlarmAppStateQueueManaging {
+    func enqueue(behavior: AppReadyBehavior, _ task: @escaping () -> Void)
+}
+
+struct ReminderAlarmAppStateQueueManagerAdapter: ReminderAlarmAppStateQueueManaging {
+    func enqueue(behavior: AppReadyBehavior, _ task: @escaping () -> Void) {
+        AppStateQueueManager.shared.enqueue(behavior: behavior, task)
+    }
+}
+
 final class ReminderAlarmManager: HoundManagerProtocol {
     private class AlarmQueueItem {
         private(set) var dogName: String
@@ -197,6 +207,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
     private let dateProvider: ReminderAlarmDateProviding
     private let snoozeProvider: ReminderAlarmSnoozeProviding
     private let scheduler: ReminderAlarmMainQueueScheduling
+    private let appStateQueue: ReminderAlarmAppStateQueueManaging
 
     private var hasPendingQueueSynchronization: Bool = false
 
@@ -218,7 +229,8 @@ final class ReminderAlarmManager: HoundManagerProtocol {
         bonusInformationManager: ReminderAlarmBonusInforming = ReminderAlarmBonusInformationManagerAdapter(),
         dateProvider: ReminderAlarmDateProviding = ReminderAlarmDateProvider(),
         snoozeProvider: ReminderAlarmSnoozeProviding = ReminderAlarmSnoozeProvider(),
-        scheduler: ReminderAlarmMainQueueScheduling = ReminderAlarmMainQueueScheduler()
+        scheduler: ReminderAlarmMainQueueScheduling = ReminderAlarmMainQueueScheduler(),
+        appStateQueue: ReminderAlarmAppStateQueueManaging = ReminderAlarmAppStateQueueManagerAdapter()
     ) {
         self.application = application
         self.requestPerformer = requestPerformer
@@ -228,6 +240,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
         self.dateProvider = dateProvider
         self.snoozeProvider = snoozeProvider
         self.scheduler = scheduler
+        self.appStateQueue = appStateQueue
     }
 
     /// Removes any queued alarms matching the provided dog and reminder UUIDs.
@@ -241,41 +254,30 @@ final class ReminderAlarmManager: HoundManagerProtocol {
         }
     }
 
-    private func scheduleQueuedAlarmSynchronizationIfNeeded() {
+    private func enqueueQueueSynchronizationIfNeeded() {
+        guard alarmQueue.isEmpty == false else { return }
         guard hasPendingQueueSynchronization == false else { return }
 
         hasPendingQueueSynchronization = true
-        scheduler.schedule(after: LocalConstant.alarmQueueProcessingInterval) { [weak self] in
-            self?.synchronizeReminderAlarmQueueIfNeeded()
+        appStateQueue.enqueue(behavior: .requireAppActive) { [weak self] in
+            guard let self else { return }
+
+            self.hasPendingQueueSynchronization = false
+            self.synchronizeReminderAlarmQueueIfNeeded()
         }
     }
 
-    /// Creates HoundAlarmAlertController to show the user about their alarm going off. We query the server with the information provided first to make sure it is up to date.
-    func willCreateAndShowReminderAlarm(dogName: String, dogUUID: UUID, reminder reminderToGet: Reminder) {
-        // If the app is not active (background or inactive), add the willCreateAndShowReminderAlarm to the queue. Once the app is brought to the foreground, executes synchronizeReminderAlarmQueueIfNeeded to attempt to reshow all of these alarms. This ensures that when the alarms are presented, the app is open. Otherwise, we could refresh the information for an alarm and present it, only for it to sit in the background for an hour while the app is closed, making the alarm outdated.
-        let applicationState = application.applicationState
-        guard applicationState == .active else {
-            // make sure we don't have multiple of the same alarm in the alarm queue
-            alarmQueue.removeAll { item in
-                item.dogUUID == dogUUID && item.reminder.reminderUUID == reminderToGet.reminderUUID
-            }
-            alarmQueue.append(AlarmQueueItem(dogName: dogName, dogUUID: dogUUID, reminder: reminderToGet))
-            if applicationState == .inactive {
-                scheduleQueuedAlarmSynchronizationIfNeeded()
-            }
-            return
-        }
-        // before presenting alarm, make sure we are up to date locally
-        requestPerformer.fetchReminder(dogUUID: dogUUID, reminder: reminderToGet) { [weak self] fetchedReminder, responseStatus, _ in
+    private func processReminderAlarm(dogName: String, dogUUID: UUID, reminder reminderToFetch: Reminder) {
+        requestPerformer.fetchReminder(dogUUID: dogUUID, reminder: reminderToFetch) { [weak self] fetchedReminder, responseStatus, _ in
             guard let self else { return }
             guard responseStatus != .failureResponse else {
-                self.timingManager.didCompleteForReminderTimer(reminderUUID: reminderToGet.reminderUUID, type: .alarmTimer)
+                self.timingManager.didCompleteForReminderTimer(reminderUUID: reminderToFetch.reminderUUID, type: .alarmTimer)
                 return
             }
 
             guard let fetchedReminder else {
-                self.timingManager.didCompleteForReminderTimer(reminderUUID: reminderToGet.reminderUUID, type: .alarmTimer)
-                self.delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminderUUID: reminderToGet.reminderUUID)
+                self.timingManager.didCompleteForReminderTimer(reminderUUID: reminderToFetch.reminderUUID, type: .alarmTimer)
+                self.delegate.didRemoveReminder(sender: Sender(source: self, lastLocation: self), dogUUID: dogUUID, reminderUUID: reminderToFetch.reminderUUID)
                 return
             }
 
@@ -389,27 +391,38 @@ final class ReminderAlarmManager: HoundManagerProtocol {
         }
     }
 
+    /// Creates HoundAlarmAlertController to show the user about their alarm going off. We query the server with the information provided first to make sure it is up to date.
+    func willCreateAndShowReminderAlarm(dogName: String, dogUUID: UUID, reminder reminderToGet: Reminder) {
+        removeFromAlarmQueue(dogUUID: dogUUID, reminderUUID: reminderToGet.reminderUUID)
+
+        guard application.applicationState == .active else {
+            alarmQueue.append(AlarmQueueItem(dogName: dogName, dogUUID: dogUUID, reminder: reminderToGet))
+            enqueueQueueSynchronizationIfNeeded()
+            return
+        }
+
+        if !alarmQueue.isEmpty {
+            synchronizeReminderAlarmQueueIfNeeded()
+        }
+        processReminderAlarm(dogName: dogName, dogUUID: dogUUID, reminder: reminderToGet)
+    }
+
     /// Once the app is brought back into the foreground, meaning the alarms in the alarm queue can be presented, call this function to iterate through and present any alarms in the alarm queue
     func synchronizeReminderAlarmQueueIfNeeded() {
-        hasPendingQueueSynchronization = false
-        // Only attempt to show the alarms if the app isn't in the background
-        guard application.applicationState != .background else { return }
+        guard alarmQueue.isEmpty == false else { return }
+
+        guard application.applicationState == .active else {
+            enqueueQueueSynchronizationIfNeeded()
+            return
+        }
 
         let copiedAlarmQueue = alarmQueue
         alarmQueue = []
 
-        // We can't iterate over alarmQueue as willCreateAndShowReminderAlarm could potentially add items to alarmQueue. That means we need to empty alarmQueue before iterating over to avoid mixing.
         for (index, alarmQueueItem) in copiedAlarmQueue.enumerated() {
-            // First alarm (at front of queue... should come first): execute queries right now
-            // Second alarm: execute queries after 25 ms to help ensure it comes second
-            // Thirds alarm: execute queries after 50 ms to help ensure it comes third
-            scheduler.schedule(after: LocalConstant.alarmQueueProcessingInterval * Double(index)) {
-                self.willCreateAndShowReminderAlarm(dogName: alarmQueueItem.dogName, dogUUID: alarmQueueItem.dogUUID, reminder: alarmQueueItem.reminder)
+            scheduler.schedule(after: LocalConstant.alarmQueueProcessingInterval * Double(index)) { [weak self] in
+                self?.processReminderAlarm(dogName: alarmQueueItem.dogName, dogUUID: alarmQueueItem.dogUUID, reminder: alarmQueueItem.reminder)
             }
-        }
-
-        if application.applicationState == .inactive, alarmQueue.isEmpty == false {
-            scheduleQueuedAlarmSynchronizationIfNeeded()
         }
     }
 
