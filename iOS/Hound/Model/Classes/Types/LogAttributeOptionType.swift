@@ -26,11 +26,8 @@ final class LogAttributeOptionType: NSObject, Comparable, NSCoding {
     // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
-        // logAttributeOptionId depreciated after 4.3.0
-        let decodedOptionTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.logAttributeOptionTypeId.rawValue)
-            ?? aDecoder.decodeOptionalInteger(forKey: "logAttributeOptionId")
         guard
-            let logAttributeOptionTypeId = decodedOptionTypeId,
+            let logAttributeOptionTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.logAttributeOptionTypeId.rawValue),
             let decodedTypeId = aDecoder.decodeOptionalInteger(forKey: Constant.Key.logAttributeTypeId.rawValue),
             let decodedInternal = aDecoder.decodeOptionalString(forKey: Constant.Key.internalValue.rawValue),
             let decodedReadable = aDecoder.decodeOptionalString(forKey: Constant.Key.readableValue.rawValue),
@@ -83,11 +80,8 @@ final class LogAttributeOptionType: NSObject, Comparable, NSCoding {
     }
 
     convenience init?(fromBody: JSONResponseBody) {
-        // logAttributeOptionId depreciated after 4.3.0
-        let decodedOptionTypeId = fromBody[Constant.Key.logAttributeOptionTypeId.rawValue].decodeAsInt()
-            ?? fromBody["logAttributeOptionId"].decodeAsInt()
         guard
-            let idVal = decodedOptionTypeId,
+            let idVal = fromBody[Constant.Key.logAttributeOptionTypeId.rawValue].decodeAsInt(),
             let typeIdVal = fromBody[Constant.Key.logAttributeTypeId.rawValue].decodeAsInt(),
             let internalVal = fromBody[Constant.Key.internalValue.rawValue].decodeAsString(),
             let readableVal = fromBody[Constant.Key.readableValue.rawValue].decodeAsString(),
