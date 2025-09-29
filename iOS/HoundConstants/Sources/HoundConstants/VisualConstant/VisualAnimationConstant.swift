@@ -11,7 +11,7 @@ extension Constant.Visual {
         public static let showMultipleElements = 0.300
         public static let hideMultipleElements = 0.225
         /// Duration after selecting a ui element. For example: toggling weekday(s) for a weekly reminder or setCustomSelected for a drop down table view cell
-        public static let selectSingleElement = 0.150
+        public static let selectSingleElement = 0.135
         public static let showOrHideSingleElement = 0.175
         public static let showOrHideAlert = 0.350
         /// Default damping ratio for subtle spring animations

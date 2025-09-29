@@ -20,6 +20,7 @@ final class HoundTableViewCellSelectionAnimator {
         let highlightColor: UIColor
         let highlightedAlpha: CGFloat
         let animationDuration: TimeInterval
+        let minimumHighlightedDuration: TimeInterval
         let cornerRadius: CGFloat?
         let usesContinuousCorners: Bool
         let selectionHighlightBehavior: SelectionHighlightBehavior
@@ -29,7 +30,8 @@ final class HoundTableViewCellSelectionAnimator {
                 overlayInsets: .zero,
                 highlightColor: UIColor.label,
                 highlightedAlpha: 0.08,
-                animationDuration: Constant.Visual.Animation.selectSingleElement,
+                animationDuration: 0.225,
+                minimumHighlightedDuration: 0.225,
                 cornerRadius: nil,
                 usesContinuousCorners: true,
                 selectionHighlightBehavior: .ignoresSystemSelection
@@ -53,6 +55,8 @@ final class HoundTableViewCellSelectionAnimator {
     private var isSystemHighlighted = false
     private var isSystemSelected = false
     private var isCustomHighlighted = false
+    private var highlightAnimator: UIViewPropertyAnimator?
+    private var highlightBeganAt: Date?
 
     init(displayView: UIView, configuration: Configuration) {
         self.displayView = displayView
@@ -75,6 +79,9 @@ final class HoundTableViewCellSelectionAnimator {
     }
 
     func tearDown() {
+        highlightAnimator?.stopAnimation(true)
+        highlightAnimator = nil
+        highlightBeganAt = nil
         overlayView.removeFromSuperview()
     }
 
@@ -134,23 +141,63 @@ final class HoundTableViewCellSelectionAnimator {
 
         isCurrentlyHighlighted = shouldHighlight
 
-        let animations = { [overlayView] in
-            overlayView.alpha = targetAlpha
+        if shouldHighlight {
+            highlightBeganAt = Date()
         }
 
-        overlayView.layer.removeAllAnimations()
+        animateOverlayAlpha(
+            to: targetAlpha,
+            animated: animated,
+            enforceMinimumVisibleDuration: shouldHighlight == false
+        )
+    }
+
+    private func animateOverlayAlpha(
+        to targetAlpha: CGFloat,
+        animated: Bool,
+        enforceMinimumVisibleDuration: Bool
+    ) {
+        highlightAnimator?.stopAnimation(true)
+        highlightAnimator = nil
 
         guard animated else {
-            animations()
+            overlayView.alpha = targetAlpha
+            if targetAlpha == 0.0 {
+                highlightBeganAt = nil
+            }
             return
         }
 
-        UIView.animate(
-            withDuration: configuration.animationDuration,
-            delay: 0.0,
-            options: [.beginFromCurrentState, .allowUserInteraction],
-            animations: animations,
-            completion: nil
-        )
+        let delay = enforceMinimumVisibleDuration ? highlightFadeOutDelay() : 0.0
+
+        let animator = UIViewPropertyAnimator(duration: configuration.animationDuration,
+                                              curve: .easeInOut) { [weak self] in
+            guard let self else { return }
+            self.overlayView.alpha = targetAlpha
+        }
+        animator.addCompletion { [weak self] _ in
+            guard let self else { return }
+            if targetAlpha == 0.0 {
+                self.highlightBeganAt = nil
+            }
+            self.highlightAnimator = nil
+        }
+
+        highlightAnimator = animator
+
+        if delay > 0.0 {
+            animator.startAnimation(afterDelay: delay)
+        } else {
+            animator.startAnimation()
+        }
+    }
+
+    private func highlightFadeOutDelay() -> TimeInterval {
+        guard let highlightBeganAt else { return 0.0 }
+
+        let elapsed = Date().timeIntervalSince(highlightBeganAt)
+        let minimumDuration = configuration.minimumHighlightedDuration
+
+        return max(0.0, minimumDuration - elapsed)
     }
 }
