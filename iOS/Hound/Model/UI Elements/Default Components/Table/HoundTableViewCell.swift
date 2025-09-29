@@ -126,6 +126,10 @@ class HoundTableViewCell: UITableViewCell, HoundUIProtocol, HoundUIKitProtocol {
         selectionAnimator = HoundTableViewCellSelectionAnimator(displayView: displayView, configuration: configuration)
     }
 
+    func setSelectionAnimationCustomHighlighted(_ highlighted: Bool, animated: Bool) {
+        selectionAnimator?.setCustomHighlighted(highlighted, animated: animated)
+    }
+
     /// Recalculates the cell's height within its containing table view.
     func findParentTableViewAndRelayoutCells() {
         layoutIfNeeded()
