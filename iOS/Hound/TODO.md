@@ -99,6 +99,8 @@ BUG FIXES
     - this would them be turned into a leaderboard for the top steps total for dogs / top walk of the month
 - MULTIPLE TIMES OF DAY FOR SINGLE REMINDERS
     - e.g. a reminder could be for MWF, then a user instead of a single time of day 7:00AM they could make as many times as they want
+- VACATION MODE FOR REMINDERS
+    - allow families to pause notifications for selected dogs and time ranges without deleting or editing their reminder logic; resume automatically once the break ends
     
 ## LOW
 - YEAR IN REVIEW
