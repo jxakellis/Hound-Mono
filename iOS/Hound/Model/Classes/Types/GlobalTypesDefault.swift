@@ -136,8 +136,11 @@ extension GlobalTypes {
         let mappingLogActionTypeLogAttributeTypes = [
             MappingLogActionTypeLogAttributeType(mappingId: 1, logActionTypeId: 1, logAttributeTypeId: 2),
             MappingLogActionTypeLogAttributeType(mappingId: 2, logActionTypeId: 1, logAttributeTypeId: 6),
+            MappingLogActionTypeLogAttributeType(mappingId: 13, logActionTypeId: 4, logAttributeTypeId: 9),
             MappingLogActionTypeLogAttributeType(mappingId: 3, logActionTypeId: 5, logAttributeTypeId: 1),
             MappingLogActionTypeLogAttributeType(mappingId: 4, logActionTypeId: 6, logAttributeTypeId: 1),
+            MappingLogActionTypeLogAttributeType(mappingId: 14, logActionTypeId: 6, logAttributeTypeId: 9),
+            MappingLogActionTypeLogAttributeType(mappingId: 12, logActionTypeId: 8, logAttributeTypeId: 8),
             MappingLogActionTypeLogAttributeType(mappingId: 5, logActionTypeId: 12, logAttributeTypeId: 5),
             MappingLogActionTypeLogAttributeType(mappingId: 6, logActionTypeId: 13, logAttributeTypeId: 4),
             MappingLogActionTypeLogAttributeType(mappingId: 7, logActionTypeId: 18, logAttributeTypeId: 3),
@@ -248,16 +251,30 @@ extension GlobalTypes {
             LogAttributeOptionType(logAttributeOptionTypeId: 83, logAttributeTypeId: 7, internalValue: "good", readableValue: "Good", sortOrder: 20),
             LogAttributeOptionType(logAttributeOptionTypeId: 84, logAttributeTypeId: 7, internalValue: "someProgress", readableValue: "Some progress", sortOrder: 30),
             LogAttributeOptionType(logAttributeOptionTypeId: 85, logAttributeTypeId: 7, internalValue: "struggled", readableValue: "Struggled", sortOrder: 40),
-            LogAttributeOptionType(logAttributeOptionTypeId: 86, logAttributeTypeId: 7, internalValue: "refused", readableValue: "Didn't Eat", sortOrder: 50)
+            LogAttributeOptionType(logAttributeOptionTypeId: 86, logAttributeTypeId: 7, internalValue: "refused", readableValue: "Didn't Eat", sortOrder: 50),
+            LogAttributeOptionType(logAttributeOptionTypeId: 87, logAttributeTypeId: 8, internalValue: "pee", readableValue: "Pee", sortOrder: 10),
+            LogAttributeOptionType(logAttributeOptionTypeId: 88, logAttributeTypeId: 8, internalValue: "poo", readableValue: "Poo", sortOrder: 20),
+            LogAttributeOptionType(logAttributeOptionTypeId: 89, logAttributeTypeId: 8, internalValue: "peeAndPoo", readableValue: "Pee & Poo", sortOrder: 30),
+            LogAttributeOptionType(logAttributeOptionTypeId: 90, logAttributeTypeId: 8, internalValue: "vomit", readableValue: "Throw Up", sortOrder: 40),
+            LogAttributeOptionType(logAttributeOptionTypeId: 91, logAttributeTypeId: 8, internalValue: "other", readableValue: "Other", sortOrder: 50),
+            LogAttributeOptionType(logAttributeOptionTypeId: 92, logAttributeTypeId: 9, internalValue: "clear", readableValue: "Clear", sortOrder: 10),
+            LogAttributeOptionType(logAttributeOptionTypeId: 93, logAttributeTypeId: 9, internalValue: "paleYellow", readableValue: "Pale Yellow", sortOrder: 20),
+            LogAttributeOptionType(logAttributeOptionTypeId: 94, logAttributeTypeId: 9, internalValue: "darkYellow", readableValue: "Dark Yellow", sortOrder: 30),
+            LogAttributeOptionType(logAttributeOptionTypeId: 95, logAttributeTypeId: 9, internalValue: "orange", readableValue: "Orange", sortOrder: 40),
+            LogAttributeOptionType(logAttributeOptionTypeId: 96, logAttributeTypeId: 9, internalValue: "pinkRed", readableValue: "Pink or Red", sortOrder: 50),
+            LogAttributeOptionType(logAttributeOptionTypeId: 97, logAttributeTypeId: 9, internalValue: "brown", readableValue: "Brown", sortOrder: 60),
+            LogAttributeOptionType(logAttributeOptionTypeId: 98, logAttributeTypeId: 9, internalValue: "cloudy", readableValue: "Cloudy", sortOrder: 70)
         ]
         let logAttributeTypes = [
             LogAttributeType(logAttributeTypeId: 1, internalValue: "stoolQuality", readableValue: "Stool Quality", valueType: .option, sortOrder: 10),
-            LogAttributeType(logAttributeTypeId: 6, internalValue: "appetiteAmount", readableValue: "Appetite", valueType: .option, sortOrder: 15),
             LogAttributeType(logAttributeTypeId: 2, internalValue: "foodType", readableValue: "Food Type", valueType: .option, sortOrder: 20),
             LogAttributeType(logAttributeTypeId: 3, internalValue: "trainingSkill", readableValue: "Training Skill", valueType: .text, sortOrder: 30),
             LogAttributeType(logAttributeTypeId: 4, internalValue: "vaccineType", readableValue: "Vaccine Type", valueType: .option, sortOrder: 40),
             LogAttributeType(logAttributeTypeId: 5, internalValue: "medicineName", readableValue: "Medicine Type", valueType: .option, sortOrder: 50),
-            LogAttributeType(logAttributeTypeId: 7, internalValue: "trainingOutcome", readableValue: "Outcome", valueType: .option, sortOrder: 130)
+            LogAttributeType(logAttributeTypeId: 6, internalValue: "appetiteAmount", readableValue: "Appetite", valueType: .option, sortOrder: 15),
+            LogAttributeType(logAttributeTypeId: 7, internalValue: "trainingOutcome", readableValue: "Outcome", valueType: .option, sortOrder: 130),
+            LogAttributeType(logAttributeTypeId: 8, internalValue: "accidentType", readableValue: "Type", valueType: .option, sortOrder: 12),
+            LogAttributeType(logAttributeTypeId: 9, internalValue: "urine", readableValue: "Urine", valueType: .option, sortOrder: 14)
         ]
         let dogContactTypes = [
             DogContactType(contactTypeId: 1, internalValue: "insurance", readableValue: "Insurance", emoji: "🛡️", sortOrder: 10, policyNumberEnabled: true, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: true, notesEnabled: true),
