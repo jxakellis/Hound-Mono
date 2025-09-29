@@ -10,7 +10,7 @@ import UIKit
 
 final class TriggerTimeDelayComponents: NSObject, NSCoding, NSCopying {
     enum Default {
-        static let triggerTimeDelay: Double = 60 * 30
+        static let triggerTimeDelay: Double = 60 * 20
     }
 
     // MARK: - NSCopying
