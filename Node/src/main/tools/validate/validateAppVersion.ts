@@ -5,7 +5,7 @@ import {
 } from '../../format/formatObject.js';
 import { HoundError, ERROR_CODES } from '../../config/errors.js';
 
-import { SERVER } from '../../config/constants.js';
+import { HTTP_STATUS, SERVER } from '../../config/constants.js';
 
 const VERSION_DELIMITER = '.';
 const DECIMAL_RADIX = 10;
@@ -113,7 +113,7 @@ async function validateAppVersion(req: express.Request, res: express.Response, n
     }
   }
   catch (error) {
-    return res.locals.hound.sendFailureResponse(error);
+    return res.locals.hound.sendFailureResponse(error, HTTP_STATUS.UPGRADE_REQUIRED);
   }
 
   return next();
