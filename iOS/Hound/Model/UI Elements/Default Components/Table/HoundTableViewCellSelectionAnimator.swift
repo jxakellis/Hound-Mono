@@ -21,17 +21,12 @@ final class HoundTableViewCellSelectionAnimator {
         static var `default`: Configuration {
             Configuration(
                 overlayInsets: .zero,
-                highlightColor: Appearance.defaultHighlightColor,
-                highlightedAlpha: Appearance.defaultHighlightedAlpha,
+                highlightColor: UIColor.label,
+                highlightedAlpha: 0.08,
                 animationDuration: Constant.Visual.Animation.selectSingleElement,
                 cornerRadius: nil,
                 usesContinuousCorners: true
             )
-        }
-
-        private enum Appearance {
-            static let defaultHighlightColor = UIColor.label
-            static let defaultHighlightedAlpha: CGFloat = 0.08
         }
     }
 
