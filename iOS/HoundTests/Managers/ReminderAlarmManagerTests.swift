@@ -372,6 +372,46 @@ final class ReminderAlarmManagerTests: XCTestCase {
         XCTAssertEqual(environment.requestPerformer.fetchCalls.count, 3)
     }
 
+    func testQueuedAlarmReprocessesAfterInactiveState() {
+        let environment = makeEnvironment(applicationState: .inactive)
+        let manager = environment.manager
+
+        let dogUUID = UUID()
+        let basis = TestHelper.Time.Date.iso8601("2024-02-01T05:00:00Z")
+        let reminder = TestHelper.Reminder.makeOneTime(
+            basis: basis,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: basis,
+            uuid: UUID()
+        )
+
+        manager.willCreateAndShowReminderAlarm(dogName: "Atlas", dogUUID: dogUUID, reminder: reminder)
+
+        XCTAssertEqual(manager.queuedAlarmCount, 1)
+        XCTAssertEqual(environment.scheduler.scheduled.count, 1)
+
+        environment.scheduler.runAll()
+        XCTAssertEqual(manager.queuedAlarmCount, 0)
+        XCTAssertEqual(environment.scheduler.scheduled.count, 1)
+
+        environment.scheduler.runAll()
+        XCTAssertEqual(manager.queuedAlarmCount, 1)
+        XCTAssertEqual(environment.scheduler.scheduled.count, 1)
+
+        environment.application.applicationState = .active
+
+        environment.scheduler.runAll()
+        XCTAssertEqual(manager.queuedAlarmCount, 0)
+        XCTAssertEqual(environment.scheduler.scheduled.count, 1)
+
+        environment.scheduler.runAll()
+        XCTAssertEqual(environment.requestPerformer.fetchCalls.count, 1)
+        if let fetchCall = environment.requestPerformer.fetchCalls.first {
+            XCTAssertEqual(fetchCall.dogUUID, dogUUID)
+            XCTAssertEqual(fetchCall.reminder.reminderUUID, reminder.reminderUUID)
+        }
+    }
+
     func testWillCreateReminderHandlesMissingReminder() {
         let environment = makeEnvironment(applicationState: .active)
         let manager = environment.manager
