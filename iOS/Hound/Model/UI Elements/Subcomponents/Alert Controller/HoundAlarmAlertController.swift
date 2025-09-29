@@ -52,8 +52,17 @@ final class HoundAlarmAlertController: HoundAlertController {
             return false
         }
 
-        absorbedReminders.append(originalReminder)
-        absorbedReminders.append(contentsOf: toAbsorb.absorbedReminders)
+        let remindersToAbsorb = [toAbsorb.originalReminder] + toAbsorb.absorbedReminders
+
+        for reminder in remindersToAbsorb {
+            let reminderAlreadyAbsorbed = absorbedReminders.contains { absorbedReminder in
+                return absorbedReminder.reminderUUID == reminder.reminderUUID
+            }
+
+            if reminderAlreadyAbsorbed == false {
+                absorbedReminders.append(reminder)
+            }
+        }
         toAbsorb.absorbedInto = self
 
         return true
