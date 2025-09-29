@@ -85,7 +85,7 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
                 errorAlert: .automaticallyAlertForNone
             ) { _, _ in }
 
-        InAppPurchaseManager.shared.showManageSubscriptions()
+            InAppPurchaseManager.shared.showManageSubscriptions()
             delegate?.didShowManageSubscriptions()
         }
         button.addAction(action, for: .touchUpInside)

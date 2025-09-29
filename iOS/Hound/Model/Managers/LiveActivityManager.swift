@@ -9,7 +9,7 @@
 import UIKit
 
 #if canImport(ActivityKit)
-import ActivityKit
+    import ActivityKit
 #endif
 
 // MARK: - Manager Dependencies
@@ -123,7 +123,6 @@ struct LiveActivityLogUnitTypeResolver: LiveActivityLogUnitTypeResolving {
 }
 
 final class LiveActivityManager: HoundManagerProtocol {
-
     // MARK: - HoundManagerProtocol
 
     func initialize() {
@@ -136,11 +135,11 @@ final class LiveActivityManager: HoundManagerProtocol {
 
         restorePersistedSessions()
 
-#if canImport(ActivityKit)
-        if #available(iOS 16.2, *) {
-            rebindExistingActivityIfNeeded()
-        }
-#endif
+        #if canImport(ActivityKit)
+            if #available(iOS 16.2, *) {
+                rebindExistingActivityIfNeeded()
+            }
+        #endif
     }
 
     // MARK: - Initialization
@@ -262,10 +261,10 @@ final class LiveActivityManager: HoundManagerProtocol {
         )
     }
 
-#if canImport(ActivityKit)
-    // Stored as `Any` so manager compiles on iOS versions without ActivityKit
-    private var activity: Any?
-#endif
+    #if canImport(ActivityKit)
+        // Stored as `Any` so manager compiles on iOS versions without ActivityKit
+        private var activity: Any?
+    #endif
 
     var isActive: Bool { current != nil }
 
@@ -293,53 +292,53 @@ final class LiveActivityManager: HoundManagerProtocol {
         let start = dependencies.dateProvider.now()
         var liveActivityIdentifier: String?
 
-#if canImport(ActivityKit)
-        if #available(iOS 16.2, *) {
-            if ActivityAuthorizationInfo().areActivitiesEnabled {
-                let logName = makeLiveActivityLogName(
-                    logActionType: logActionType,
-                    logCustomActionName: logCustomActionName
-                )
-                let attributes = HoundLiveActivityAttributes(
-                    logActionTypeId: logActionType.logActionTypeId,
-                    logName: logName
-                )
-                let content = HoundLiveActivityAttributes.ContentState(
-                    logActionTypeId: logActionType.logActionTypeId,
-                    logName: logName,
-                    startDate: start
-                )
+        #if canImport(ActivityKit)
+            if #available(iOS 16.2, *) {
+                if ActivityAuthorizationInfo().areActivitiesEnabled {
+                    let logName = makeLiveActivityLogName(
+                        logActionType: logActionType,
+                        logCustomActionName: logCustomActionName
+                    )
+                    let attributes = HoundLiveActivityAttributes(
+                        logActionTypeId: logActionType.logActionTypeId,
+                        logName: logName
+                    )
+                    let content = HoundLiveActivityAttributes.ContentState(
+                        logActionTypeId: logActionType.logActionTypeId,
+                        logName: logName,
+                        startDate: start
+                    )
 
-                do {
-                    HoundLogger.Features.liveActivities.debug("LiveActivityManager.start: requesting activity")
-                    let requestedActivity = try Activity<HoundLiveActivityAttributes>.request(
-                        attributes: attributes,
-                        contentState: content
-                    )
-                    activity = requestedActivity
-                    liveActivityIdentifier = requestedActivity.id
-                    HoundLogger.Features.liveActivities.debug("LiveActivityManager.start: started activity")
+                    do {
+                        HoundLogger.Features.liveActivities.debug("LiveActivityManager.start: requesting activity")
+                        let requestedActivity = try Activity<HoundLiveActivityAttributes>.request(
+                            attributes: attributes,
+                            contentState: content
+                        )
+                        activity = requestedActivity
+                        liveActivityIdentifier = requestedActivity.id
+                        HoundLogger.Features.liveActivities.debug("LiveActivityManager.start: started activity")
+                    }
+                    catch {
+                        HoundLogger.Features.liveActivities.error(
+                            "LiveActivityManager.start: failed to start activity: \(error.localizedDescription)"
+                        )
+                        Self.presentStartFailureBanner(reason: .generic)
+                    }
                 }
-                catch {
-                    HoundLogger.Features.liveActivities.error(
-                        "LiveActivityManager.start: failed to start activity: \(error.localizedDescription)"
-                    )
-                    Self.presentStartFailureBanner(reason: .generic)
+                else {
+                    HoundLogger.Features.liveActivities.error("LiveActivityManager.start: activities are disabled")
+                    Self.presentStartFailureBanner(reason: .activitiesDisabled)
                 }
             }
             else {
-                HoundLogger.Features.liveActivities.error("LiveActivityManager.start: activities are disabled")
-                Self.presentStartFailureBanner(reason: .activitiesDisabled)
+                HoundLogger.Features.liveActivities.error("LiveActivityManager.start: ActivityKit unavailable")
+                Self.presentStartFailureBanner(reason: .unsupportedOSVersion)
             }
-        }
-        else {
-            HoundLogger.Features.liveActivities.error("LiveActivityManager.start: ActivityKit unavailable")
+        #else
+            HoundLogger.Features.liveActivities.error("LiveActivityManager.start: ActivityKit framework unavailable")
             Self.presentStartFailureBanner(reason: .unsupportedOSVersion)
-        }
-#else
-        HoundLogger.Features.liveActivities.error("LiveActivityManager.start: ActivityKit framework unavailable")
-        Self.presentStartFailureBanner(reason: .unsupportedOSVersion)
-#endif
+        #endif
 
         current = LiveActivityData(
             activityIdentifier: liveActivityIdentifier,
@@ -406,11 +405,11 @@ final class LiveActivityManager: HoundManagerProtocol {
 
         let identifier = current?.activityIdentifier
 
-#if canImport(ActivityKit)
-        if #available(iOS 16.2, *) {
-            endActivityIfPossible(identifier: identifier)
-        }
-#endif
+        #if canImport(ActivityKit)
+            if #available(iOS 16.2, *) {
+                endActivityIfPossible(identifier: identifier)
+            }
+        #endif
 
         current = nil
         lastCompleted = nil
@@ -429,11 +428,11 @@ final class LiveActivityManager: HoundManagerProtocol {
         let identifier = data.activityIdentifier
         data.endDate = dependencies.dateProvider.now()
 
-#if canImport(ActivityKit)
-        if #available(iOS 16.2, *) {
-            endActivityIfPossible(identifier: identifier)
-        }
-#endif
+        #if canImport(ActivityKit)
+            if #available(iOS 16.2, *) {
+                endActivityIfPossible(identifier: identifier)
+            }
+        #endif
 
         data.activityIdentifier = nil
         current = nil
@@ -465,23 +464,23 @@ final class LiveActivityManager: HoundManagerProtocol {
     }
 
     private func updateActivityIfPossible(for data: LiveActivityData) {
-#if canImport(ActivityKit)
-        if #available(iOS 16.2, *),
-           let updatingActivity = resolvedActivity(identifier: data.activityIdentifier) {
-            let content = HoundLiveActivityAttributes.ContentState(
-                logActionTypeId: data.logActionType.logActionTypeId,
-                logName: makeLiveActivityLogName(
-                    logActionType: data.logActionType,
-                    logCustomActionName: data.logCustomActionName
-                ),
-                startDate: data.startDate
-            )
+        #if canImport(ActivityKit)
+            if #available(iOS 16.2, *),
+               let updatingActivity = resolvedActivity(identifier: data.activityIdentifier) {
+                let content = HoundLiveActivityAttributes.ContentState(
+                    logActionTypeId: data.logActionType.logActionTypeId,
+                    logName: makeLiveActivityLogName(
+                        logActionType: data.logActionType,
+                        logCustomActionName: data.logCustomActionName
+                    ),
+                    startDate: data.startDate
+                )
 
-            Task {
-                await updatingActivity.update(using: content)
+                Task {
+                    await updatingActivity.update(using: content)
+                }
             }
-        }
-#endif
+        #endif
     }
 
     private func persistCurrentSession() {
@@ -529,69 +528,69 @@ final class LiveActivityManager: HoundManagerProtocol {
         }
     }
 
-#if canImport(ActivityKit)
-    @available(iOS 16.2, *)
-    private func rebindExistingActivityIfNeeded() {
-        guard let identifier = current?.activityIdentifier else { return }
+    #if canImport(ActivityKit)
+        @available(iOS 16.2, *)
+        private func rebindExistingActivityIfNeeded() {
+            guard let identifier = current?.activityIdentifier else { return }
 
-        if let reboundActivity = resolvedActivity(identifier: identifier) {
-            activity = reboundActivity
+            if let reboundActivity = resolvedActivity(identifier: identifier) {
+                activity = reboundActivity
+            }
+            else {
+                HoundLogger.Features.liveActivities.warning(
+                    "LiveActivityManager.rebindExistingActivityIfNeeded: unable to locate activity for identifier \(identifier)"
+                )
+            }
         }
-        else {
-            HoundLogger.Features.liveActivities.warning(
-                "LiveActivityManager.rebindExistingActivityIfNeeded: unable to locate activity for identifier \(identifier)"
-            )
-        }
-    }
 
-    @available(iOS 16.2, *)
-    private func resolvedActivity(identifier: String?) -> Activity<HoundLiveActivityAttributes>? {
-        if let typedActivity = activity as? Activity<HoundLiveActivityAttributes> {
+        @available(iOS 16.2, *)
+        private func resolvedActivity(identifier: String?) -> Activity<HoundLiveActivityAttributes>? {
+            if let typedActivity = activity as? Activity<HoundLiveActivityAttributes> {
+                if let identifier,
+                   typedActivity.id == identifier {
+                    return typedActivity
+                }
+
+                if identifier == nil {
+                    return typedActivity
+                }
+            }
+
+            let activeActivities = Activity<HoundLiveActivityAttributes>.activities
+
             if let identifier,
-               typedActivity.id == identifier {
+               let matchedActivity = activeActivities.first(where: { $0.id == identifier }) {
+                activity = matchedActivity
+                return matchedActivity
+            }
+
+            if let fallbackActivity = activeActivities.first {
+                activity = fallbackActivity
+                return fallbackActivity
+            }
+
+            if let typedActivity = activity as? Activity<HoundLiveActivityAttributes> {
                 return typedActivity
             }
 
-            if identifier == nil {
-                return typedActivity
+            return nil
+        }
+
+        @available(iOS 16.2, *)
+        private func endActivityIfPossible(identifier: String?) {
+            guard let endingActivity = resolvedActivity(identifier: identifier) else {
+                let identifierDescription = identifier ?? "nil"
+                HoundLogger.Features.liveActivities.error(
+                    "LiveActivityManager.endActivityIfPossible: unable to locate active activity (identifier: \(identifierDescription))"
+                )
+                return
             }
+
+            Task {
+                await endingActivity.end(dismissalPolicy: .immediate)
+            }
+
+            activity = nil
         }
-
-        let activeActivities = Activity<HoundLiveActivityAttributes>.activities
-
-        if let identifier,
-           let matchedActivity = activeActivities.first(where: { $0.id == identifier }) {
-            activity = matchedActivity
-            return matchedActivity
-        }
-
-        if let fallbackActivity = activeActivities.first {
-            activity = fallbackActivity
-            return fallbackActivity
-        }
-
-        if let typedActivity = activity as? Activity<HoundLiveActivityAttributes> {
-            return typedActivity
-        }
-
-        return nil
-    }
-
-    @available(iOS 16.2, *)
-    private func endActivityIfPossible(identifier: String?) {
-        guard let endingActivity = resolvedActivity(identifier: identifier) else {
-            let identifierDescription = identifier ?? "nil"
-            HoundLogger.Features.liveActivities.error(
-                "LiveActivityManager.endActivityIfPossible: unable to locate active activity (identifier: \(identifierDescription))"
-            )
-            return
-        }
-
-        Task {
-            await endingActivity.end(dismissalPolicy: .immediate)
-        }
-
-        activity = nil
-    }
-#endif
+    #endif
 }

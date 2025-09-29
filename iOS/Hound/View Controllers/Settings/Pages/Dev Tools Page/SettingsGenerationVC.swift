@@ -14,7 +14,6 @@ protocol SettingsGenerationVCDelegate: AnyObject {
 }
 
 final class SettingsGenerationVC: HoundScrollViewController {
-
     // MARK: - Elements
 
     private let pageHeaderView: HoundViewPageHeaderView = {

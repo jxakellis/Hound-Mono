@@ -32,7 +32,7 @@ extension Array where Element: Comparable {
     /// Elements must conform to Comparable to provide a deterministic sort for comparison.
     func isEqualIgnoringOrder(to other: [Element]) -> Bool {
         guard count == other.count else { return false }
-        return self.sorted() == other.sorted()
+        return sorted() == other.sorted()
     }
 }
 

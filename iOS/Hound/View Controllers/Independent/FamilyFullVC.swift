@@ -10,7 +10,6 @@ import SnapKit
 import UIKit
 
 class FamilyFullViewController: BluePawVC {
-
     // MARK: - Elements
 
     private lazy var backButtonWide: HoundButton = {

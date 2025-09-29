@@ -31,7 +31,7 @@ enum HoundCornerRounding: Equatable {
             return .rightSide
         case .all:
             return .allCorners
-        case .custom(mask: let mask):
+        case let .custom(mask: mask):
             return mask
         }
     }

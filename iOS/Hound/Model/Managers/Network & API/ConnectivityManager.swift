@@ -41,8 +41,8 @@ extension ConnectivityStatus: CustomStringConvertible {
     var description: String {
         switch self {
         case .notDetermined: return ".notDetermined"
-        case .connected:     return ".connected"
-        case .notConnected:  return ".notConnected"
+        case .connected: return ".connected"
+        case .notConnected: return ".notConnected"
         }
     }
 }
@@ -103,7 +103,6 @@ extension ConnectivityManagerDependencies {
 }
 
 final class ConnectivityManager: NSObject, HoundManagerProtocol {
-
     enum LocalConstant {
         static let monitorQueueLabel = "com.hound.network-manager.monitor"
         static let statusQueueLabel = "com.hound.network-manager.status"

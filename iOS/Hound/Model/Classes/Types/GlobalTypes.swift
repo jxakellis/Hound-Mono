@@ -12,6 +12,7 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
     private enum CacheConstant {
         static let fallbackIndex = 0
     }
+
     // MARK: - NSCoding
 
     required convenience init?(coder aDecoder: NSCoder) {
@@ -23,9 +24,10 @@ final class GlobalTypes: NSObject, NSCoding, UserDefaultPersistable {
               let logAttributeTypes = aDecoder.decodeOptionalArray(of: LogAttributeType.self, forKey: Constant.Key.logAttributeType.rawValue),
               // logAttributeOption depreciated after 4.3.0
               let logAttributeOptionTypes = aDecoder.decodeOptionalArray(of: LogAttributeOptionType.self, forKey: Constant.Key.logAttributeOptionType.rawValue)
-                ?? aDecoder.decodeOptionalArray(of: LogAttributeOptionType.self, forKey: "logAttributeOption"),
+              ?? aDecoder.decodeOptionalArray(of: LogAttributeOptionType.self, forKey: "logAttributeOption"),
               let mappingLogActionTypeLogAttributeTypes = aDecoder.decodeOptionalArray(of: MappingLogActionTypeLogAttributeType.self, forKey: Constant.Key.mappingLogActionTypeLogAttributeType.rawValue),
-              let dogContactTypes = aDecoder.decodeOptionalArray(of: DogContactType.self, forKey: Constant.Key.dogContactType.rawValue) else {
+              let dogContactTypes = aDecoder.decodeOptionalArray(of: DogContactType.self, forKey: Constant.Key.dogContactType.rawValue)
+        else {
             return nil
         }
 

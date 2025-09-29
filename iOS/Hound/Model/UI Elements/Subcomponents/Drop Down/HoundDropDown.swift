@@ -47,7 +47,6 @@ private enum LocalConstant {
 }
 
 final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate, UITableViewDataSource {
-
     typealias Identifier = T
 
     // MARK: - UITableViewDelegate & UITableViewDataSource

@@ -55,11 +55,11 @@ enum LogsAddLogDropDownTypes: HoundDropDownType {
 }
 
 final class LogsAddLogManagerView: HoundView,
-                                   UIGestureRecognizerDelegate,
-                                   UITextFieldDelegate,
-                                   UITextViewDelegate,
-                                   HoundDropDownDataSource,
-                                   HoundDropDownManagerDelegate {
+    UIGestureRecognizerDelegate,
+    UITextFieldDelegate,
+    UITextViewDelegate,
+    HoundDropDownDataSource,
+    HoundDropDownManagerDelegate {
     // MARK: - UIGestureRecognizerDelegate
 
     func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
@@ -697,7 +697,8 @@ final class LogsAddLogManagerView: HoundView,
         guard previousLogAction?.logActionTypeId != newLogAction.logActionTypeId else { return }
         guard isApplyingLiveActivityData == false,
               isManagingLiveActivitySession,
-              LiveActivityManager.shared.isActive else {
+              LiveActivityManager.shared.isActive
+        else {
             return
         }
 
@@ -1057,11 +1058,11 @@ final class LogsAddLogManagerView: HoundView,
                     isShowingLogEndDatePicker = false
                 }
                 logStartDatePicker.date = selectedLogStartDate
-                ?? Date.roundDate(
-                    targetDate: Date(),
-                    roundingInterval: Double(60 * logStartDatePicker.minuteInterval),
-                    roundingMethod: .toNearestOrAwayFromZero
-                )
+                    ?? Date.roundDate(
+                        targetDate: Date(),
+                        roundingInterval: Double(60 * logStartDatePicker.minuteInterval),
+                        roundingMethod: .toNearestOrAwayFromZero
+                    )
                 selectedLogStartDate = logStartDatePicker.date
             }
             updateDynamicUIElements()
@@ -1099,11 +1100,11 @@ final class LogsAddLogManagerView: HoundView,
                     isShowingLogStartDatePicker = false
                 }
                 logEndDatePicker.date = selectedLogEndDate
-                ?? Date.roundDate(
-                    targetDate: Date(),
-                    roundingInterval: Double(60 * logEndDatePicker.minuteInterval),
-                    roundingMethod: .toNearestOrAwayFromZero
-                )
+                    ?? Date.roundDate(
+                        targetDate: Date(),
+                        roundingInterval: Double(60 * logEndDatePicker.minuteInterval),
+                        roundingMethod: .toNearestOrAwayFromZero
+                    )
                 selectedLogEndDate = logEndDatePicker.date
             }
             updateDynamicUIElements()
@@ -1177,9 +1178,9 @@ final class LogsAddLogManagerView: HoundView,
         }
 
         parentDogHeaderLabel.text = logToUpdate != nil ? "Pet taken care of"
-        : dogManager.dogs.count <= 1
-        ? "Which pet did you take care of?"
-        : "Which pet(s) did you take care of?"
+            : dogManager.dogs.count <= 1
+            ? "Which pet did you take care of?"
+            : "Which pet(s) did you take care of?"
 
         familyMemberLabel.text = FamilyInformation.findFamilyMember(userId: logToUpdate?.logCreatedBy)?.displayFullName
         familyMemberDescriptionLabel.text = {
@@ -1883,7 +1884,6 @@ final class LogsAddLogManagerView: HoundView,
                 // First-time selection of log action, so open next dropdown
                 showNextRequiredDropDown(animated: true)
             }
-
         case .logUnit:
             if cell.isCustomSelected {
                 cell.setCustomSelected(false, animated: true)
@@ -1982,12 +1982,6 @@ final class LogsAddLogManagerView: HoundView,
         }
 
         return nil
-    }
-
-    // MARK: - Setup Elements
-
-    override func setupGeneratedViews() {
-        super.setupGeneratedViews()
     }
 
     override func addSubViews() {

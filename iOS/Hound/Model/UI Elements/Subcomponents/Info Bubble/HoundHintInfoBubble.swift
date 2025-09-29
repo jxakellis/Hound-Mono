@@ -248,7 +248,7 @@ private final class ArrowView: HoundView {
         didSet { setNeedsLayout() }
     }
 
-    var fillColor: UIColor = UIColor.systemBackground {
+    var fillColor: UIColor = .systemBackground {
         didSet { arrowLayer.fillColor = fillColor.cgColor }
     }
 

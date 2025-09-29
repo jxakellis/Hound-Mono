@@ -29,9 +29,7 @@ enum AuthManager: UserDefaultPersistable {
 
     private static let keychain = KeychainSwift()
     private static let tokenRefreshLeeway: TimeInterval = 5 * 60
-    private static let offlineErrorCodes: Set<String> = {
-        return Set([Constant.Error.APIGeneralRequest.noInternetConnection.code] + Constant.Error.APIGeneralResponse.NoResponse.allCases.map({ $0.code }))
-    }()
+    private static let offlineErrorCodes: Set<String> = Set([Constant.Error.APIGeneralRequest.noInternetConnection.code] + Constant.Error.APIGeneralResponse.NoResponse.allCases.map { $0.code })
 
     enum AuthResult {
         case success
@@ -122,7 +120,7 @@ enum AuthManager: UserDefaultPersistable {
             refreshInProgress = false
             return capturedWaiters
         }
-        waiters.forEach { waiter in
+        for waiter in waiters {
             waiter(result)
         }
         completion(result)
@@ -313,9 +311,9 @@ enum AuthManager: UserDefaultPersistable {
     /// Handles login failures by attempting account creation when needed and
     /// mapping server errors to `LoginResult`.
     private static func handleLoginFailure(
-        idToken: String,
-        method: SignInMethod,
-        request: @escaping LoginRequestFunction,
+        idToken _: String,
+        method _: SignInMethod,
+        request _: @escaping LoginRequestFunction,
         status: RequestUtils.ResponseStatusType,
         error: HoundError?,
         completion: @escaping (AuthResult) -> Void

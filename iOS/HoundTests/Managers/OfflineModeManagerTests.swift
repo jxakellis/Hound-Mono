@@ -10,7 +10,6 @@
 import XCTest
 
 private final class OfflineModeNetworkingMock: OfflineModeNetworking {
-
     private(set) var getUserCalls = 0
     private var getUserCompletions: [(RequestUtils.ResponseStatusType, HoundError?) -> Void] = []
 
@@ -498,8 +497,7 @@ private final class OfflineModeQueueMock: OfflineModeQueueHandling {
         for (behavior, completion) in queuedRequests {
             if behavior.shouldResolve(for: event) {
                 completionsToExecute.append(completion)
-            }
-            else {
+            } else {
                 remainingRequests.append((behavior, completion))
             }
         }
@@ -562,7 +560,6 @@ private struct OfflineModeManagerTestEnvironment {
 }
 
 final class OfflineModeManagerTests: XCTestCase {
-
     private enum TestConstant {
         static let retryDelay: TimeInterval = 4.0
         static let initialTimestamp: TimeInterval = 1_700_000_000
@@ -572,9 +569,9 @@ final class OfflineModeManagerTests: XCTestCase {
         static let updatedDogName = "Updated Pup"
         static let createdDogName = "Created Pup"
         static let reminderIdentifier = 21
-                static let createdReminderActionName = "Created Reminder"
-                static let updatedReminderActionName = "Updated Reminder"
-                static let initialReminderActionName = "Initial Reminder"
+        static let createdReminderActionName = "Created Reminder"
+        static let updatedReminderActionName = "Updated Reminder"
+        static let initialReminderActionName = "Initial Reminder"
     }
 
     func testCheckForSyncDoesNothingWhenSyncNotNeeded() {
@@ -920,110 +917,110 @@ final class OfflineModeManagerTests: XCTestCase {
         let refreshedDog = environment.dogManagerStore.dogManager?.findDog(dogUUID: storedDog.dogUUID)
         XCTAssertEqual(refreshedDog?.dogName, TestConstant.updatedDogName)
     }
-    
+
     func testHelperSyncRemindersCreatesReminderMarksAndUpdatesStore() {
-            let environment = OfflineModeManagerTestEnvironment()
-            let manager = environment.makeManager()
-            let delegate = OfflineModeManagerDelegateMock()
-            manager.delegate = delegate
+        let environment = OfflineModeManagerTestEnvironment()
+        let manager = environment.makeManager()
+        let delegate = OfflineModeManagerDelegateMock()
+        manager.delegate = delegate
 
-            let dog = makeDog(needsSync: false)
-            let reminder = makeReminder(
-                reminderId: nil,
-                needsSync: true,
-                customActionName: TestConstant.initialReminderActionName
-            )
-            dog.reminderManager.addReminder(reminder: reminder)
+        let dog = makeDog(needsSync: false)
+        let reminder = makeReminder(
+            reminderId: nil,
+            needsSync: true,
+            customActionName: TestConstant.initialReminderActionName
+        )
+        dog.reminderManager.addReminder(reminder: reminder)
 
-            let dogManager = DogManager()
-            dogManager.addDog(dog: dog)
-            environment.dogManagerStore.dogManager = dogManager
+        let dogManager = DogManager()
+        dogManager.addDog(dog: dog)
+        environment.dogManagerStore.dogManager = dogManager
 
-            manager.helperSyncReminders(syncNeededReminders: [(dog.dogUUID, reminder)])
+        manager.helperSyncReminders(syncNeededReminders: [(dog.dogUUID, reminder)])
 
-            XCTAssertEqual(environment.networking.createReminderCalls.count, 1)
-            guard let createCall = environment.networking.createReminderCalls.first else {
-                XCTFail("Expected create reminders request")
-                return
-            }
-            XCTAssertEqual(createCall.0, dog.dogUUID)
-            XCTAssertEqual(createCall.1.count, 1)
-            XCTAssertTrue(createCall.1.first === reminder)
-
-            let createdReminder = Reminder(
-                reminderId: TestConstant.reminderIdentifier,
-                reminderUUID: reminder.reminderUUID,
-                reminderCustomActionName: TestConstant.createdReminderActionName,
-                offlineModeComponents: OfflineModeComponents()
-            )
-
-            environment.networking.completeCreateReminders(
-                reminders: [createdReminder],
-                status: .successResponse
-            )
-
-            XCTAssertFalse(reminder.offlineModeComponents.needsSyncedWithHoundServer)
-            XCTAssertFalse(createdReminder.offlineModeComponents.needsSyncedWithHoundServer)
-
-            let storedDog = environment.dogManagerStore.dogManager?.findDog(dogUUID: dog.dogUUID)
-            let storedReminder = storedDog?.reminderManager.findReminder(reminderUUID: reminder.reminderUUID)
-            XCTAssertEqual(storedReminder?.reminderId, TestConstant.reminderIdentifier)
-            XCTAssertEqual(storedReminder?.reminderCustomActionName, TestConstant.createdReminderActionName)
-            XCTAssertFalse(storedReminder?.offlineModeComponents.needsSyncedWithHoundServer ?? true)
-            XCTAssertFalse(delegate.receivedDogManagers.isEmpty)
+        XCTAssertEqual(environment.networking.createReminderCalls.count, 1)
+        guard let createCall = environment.networking.createReminderCalls.first else {
+            XCTFail("Expected create reminders request")
+            return
         }
+        XCTAssertEqual(createCall.0, dog.dogUUID)
+        XCTAssertEqual(createCall.1.count, 1)
+        XCTAssertTrue(createCall.1.first === reminder)
 
-        func testHelperSyncRemindersUpdatesReminderMarksAndUpdatesStore() {
-            let environment = OfflineModeManagerTestEnvironment()
-            let manager = environment.makeManager()
-            let delegate = OfflineModeManagerDelegateMock()
-            manager.delegate = delegate
+        let createdReminder = Reminder(
+            reminderId: TestConstant.reminderIdentifier,
+            reminderUUID: reminder.reminderUUID,
+            reminderCustomActionName: TestConstant.createdReminderActionName,
+            offlineModeComponents: OfflineModeComponents()
+        )
 
-            let dog = makeDog(needsSync: false)
-            let reminder = makeReminder(
-                reminderId: TestConstant.reminderIdentifier,
-                needsSync: true,
-                customActionName: TestConstant.initialReminderActionName
-            )
-            dog.reminderManager.addReminder(reminder: reminder)
+        environment.networking.completeCreateReminders(
+            reminders: [createdReminder],
+            status: .successResponse
+        )
 
-            let dogManager = DogManager()
-            dogManager.addDog(dog: dog)
-            environment.dogManagerStore.dogManager = dogManager
+        XCTAssertFalse(reminder.offlineModeComponents.needsSyncedWithHoundServer)
+        XCTAssertFalse(createdReminder.offlineModeComponents.needsSyncedWithHoundServer)
 
-            manager.helperSyncReminders(syncNeededReminders: [(dog.dogUUID, reminder)])
+        let storedDog = environment.dogManagerStore.dogManager?.findDog(dogUUID: dog.dogUUID)
+        let storedReminder = storedDog?.reminderManager.findReminder(reminderUUID: reminder.reminderUUID)
+        XCTAssertEqual(storedReminder?.reminderId, TestConstant.reminderIdentifier)
+        XCTAssertEqual(storedReminder?.reminderCustomActionName, TestConstant.createdReminderActionName)
+        XCTAssertFalse(storedReminder?.offlineModeComponents.needsSyncedWithHoundServer ?? true)
+        XCTAssertFalse(delegate.receivedDogManagers.isEmpty)
+    }
 
-            XCTAssertEqual(environment.networking.updateReminderCalls.count, 1)
-            guard let updateCall = environment.networking.updateReminderCalls.first else {
-                XCTFail("Expected update reminders request")
-                return
-            }
-            XCTAssertEqual(updateCall.0, dog.dogUUID)
-            XCTAssertEqual(updateCall.1.count, 1)
-            XCTAssertTrue(updateCall.1.first === reminder)
+    func testHelperSyncRemindersUpdatesReminderMarksAndUpdatesStore() {
+        let environment = OfflineModeManagerTestEnvironment()
+        let manager = environment.makeManager()
+        let delegate = OfflineModeManagerDelegateMock()
+        manager.delegate = delegate
 
-            let updatedReminder = Reminder(
-                reminderId: TestConstant.reminderIdentifier,
-                reminderUUID: reminder.reminderUUID,
-                reminderCustomActionName: TestConstant.updatedReminderActionName,
-                offlineModeComponents: OfflineModeComponents()
-            )
+        let dog = makeDog(needsSync: false)
+        let reminder = makeReminder(
+            reminderId: TestConstant.reminderIdentifier,
+            needsSync: true,
+            customActionName: TestConstant.initialReminderActionName
+        )
+        dog.reminderManager.addReminder(reminder: reminder)
 
-            environment.networking.completeUpdateReminders(
-                reminders: [updatedReminder],
-                status: .successResponse
-            )
+        let dogManager = DogManager()
+        dogManager.addDog(dog: dog)
+        environment.dogManagerStore.dogManager = dogManager
 
-            XCTAssertFalse(reminder.offlineModeComponents.needsSyncedWithHoundServer)
-            XCTAssertFalse(updatedReminder.offlineModeComponents.needsSyncedWithHoundServer)
+        manager.helperSyncReminders(syncNeededReminders: [(dog.dogUUID, reminder)])
 
-            let storedDog = environment.dogManagerStore.dogManager?.findDog(dogUUID: dog.dogUUID)
-            let storedReminder = storedDog?.reminderManager.findReminder(reminderUUID: reminder.reminderUUID)
-            XCTAssertEqual(storedReminder?.reminderId, TestConstant.reminderIdentifier)
-            XCTAssertEqual(storedReminder?.reminderCustomActionName, TestConstant.updatedReminderActionName)
-            XCTAssertFalse(storedReminder?.offlineModeComponents.needsSyncedWithHoundServer ?? true)
-            XCTAssertFalse(delegate.receivedDogManagers.isEmpty)
+        XCTAssertEqual(environment.networking.updateReminderCalls.count, 1)
+        guard let updateCall = environment.networking.updateReminderCalls.first else {
+            XCTFail("Expected update reminders request")
+            return
         }
+        XCTAssertEqual(updateCall.0, dog.dogUUID)
+        XCTAssertEqual(updateCall.1.count, 1)
+        XCTAssertTrue(updateCall.1.first === reminder)
+
+        let updatedReminder = Reminder(
+            reminderId: TestConstant.reminderIdentifier,
+            reminderUUID: reminder.reminderUUID,
+            reminderCustomActionName: TestConstant.updatedReminderActionName,
+            offlineModeComponents: OfflineModeComponents()
+        )
+
+        environment.networking.completeUpdateReminders(
+            reminders: [updatedReminder],
+            status: .successResponse
+        )
+
+        XCTAssertFalse(reminder.offlineModeComponents.needsSyncedWithHoundServer)
+        XCTAssertFalse(updatedReminder.offlineModeComponents.needsSyncedWithHoundServer)
+
+        let storedDog = environment.dogManagerStore.dogManager?.findDog(dogUUID: dog.dogUUID)
+        let storedReminder = storedDog?.reminderManager.findReminder(reminderUUID: reminder.reminderUUID)
+        XCTAssertEqual(storedReminder?.reminderId, TestConstant.reminderIdentifier)
+        XCTAssertEqual(storedReminder?.reminderCustomActionName, TestConstant.updatedReminderActionName)
+        XCTAssertFalse(storedReminder?.offlineModeComponents.needsSyncedWithHoundServer ?? true)
+        XCTAssertFalse(delegate.receivedDogManagers.isEmpty)
+    }
 
     func testMarkRequestedObjectsAsSyncedOnlyMarksMatchingIdentifiers() {
         let environment = OfflineModeManagerTestEnvironment()
@@ -1178,21 +1175,21 @@ final class OfflineModeManagerTests: XCTestCase {
         }
         return dog
     }
-    
+
     private func makeReminder(
-            reminderId: Int?,
-            needsSync: Bool,
-            customActionName: String
-        ) -> Reminder {
-            let reminder = Reminder(
-                reminderId: reminderId,
-                reminderUUID: UUID(),
-                reminderCustomActionName: customActionName,
-                offlineModeComponents: OfflineModeComponents()
-            )
-            if needsSync {
-                reminder.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
-            }
-            return reminder
+        reminderId: Int?,
+        needsSync: Bool,
+        customActionName: String
+    ) -> Reminder {
+        let reminder = Reminder(
+            reminderId: reminderId,
+            reminderUUID: UUID(),
+            reminderCustomActionName: customActionName,
+            offlineModeComponents: OfflineModeComponents()
+        )
+        if needsSync {
+            reminder.offlineModeComponents.updateInitialAttemptedSyncDate(initialAttemptedSyncDate: Date())
         }
+        return reminder
+    }
 }

@@ -289,7 +289,7 @@ final class DogsTableVC: HoundTableViewController {
         if !reminder.reminderIsEnabled {
             alertControllerDescription += "Currently, reminder is disabled and will not sound"
         }
-        if reminder.reminderIsEnabled && !reminder.willReceiveAlarmPushNotifications {
+        if reminder.reminderIsEnabled, !reminder.willReceiveAlarmPushNotifications {
             alertControllerDescription += alertControllerDescription.isEmpty ? "" : "\n"
             alertControllerDescription += "Currently, you will NOT receive push notifications for this reminder"
         }
@@ -319,7 +319,7 @@ final class DogsTableVC: HoundTableViewController {
                         }
 
                         let numReminders = self.dogManager.dogs[indexPath.section].reminderManager.dogReminders.count
-                        if numReminders > 1 && indexPath.row == numReminders {
+                        if numReminders > 1, indexPath.row == numReminders {
                             // there is a reminder above its its the new bottom, so it needs its corners rounded
                             let aboveReminderCell = self.tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
                             if let aboveReminderCell {
@@ -386,9 +386,9 @@ final class DogsTableVC: HoundTableViewController {
                 self.userSelectedUnskipReminder(dog: dog, reminder: reminder)
 
                 let bannerTitle = (logToUndo != nil
-                                   ? "Undid "
-                                   : "Unskipped ")
-                + (reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))
+                    ? "Undid "
+                    : "Unskipped ")
+                    + (reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))
                 PresentationManager.enqueueBanner(title: bannerTitle, subtitle: nil, style: .success)
             }
             alertActionsForLog.append(logAlertAction)
@@ -444,13 +444,13 @@ final class DogsTableVC: HoundTableViewController {
         }
 
         func handleTriggerCreation(createdLog: Log) {
-            let result = self.dogManager.findDog(dogUUID: dogUUID)?.logManager.addLog(log: createdLog, invokeDogTriggers: true)
-            self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-            self.tableView.reloadData()
+            let result = dogManager.findDog(dogUUID: dogUUID)?.logManager.addLog(log: createdLog, invokeDogTriggers: true)
+            setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
+            tableView.reloadData()
 
             guard let result else {
-                self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                self.tableView.reloadData()
+                setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
+                tableView.reloadData()
                 return
             }
 
@@ -523,7 +523,8 @@ final class DogsTableVC: HoundTableViewController {
 
             RemindersRequest.update(dogUUID: dogUUID, dogReminders: [reminderToUpdate], errorAlert: .automaticallyAlertOnlyForFailure) { updatedReminders, responseStatus, _ in
                 guard responseStatus != .failureResponse,
-                      let updatedReminder = updatedReminders.first else {
+                      let updatedReminder = updatedReminders.first
+                else {
                     return
                 }
 
@@ -646,8 +647,8 @@ final class DogsTableVC: HoundTableViewController {
         }
 
         let cell = indexPath.row == 0
-        ? tableView.dequeueReusableCell(withIdentifier: DogTVC.reuseIdentifier, for: indexPath)
-        : tableView.dequeueReusableCell(withIdentifier: DogsReminderTVC.reuseIdentifier, for: indexPath)
+            ? tableView.dequeueReusableCell(withIdentifier: DogTVC.reuseIdentifier, for: indexPath)
+            : tableView.dequeueReusableCell(withIdentifier: DogsReminderTVC.reuseIdentifier, for: indexPath)
 
         if let castedCell = cell as? DogTVC {
             configureDogCell(castedCell, with: dogManager.dogs[indexPath.section])
@@ -726,7 +727,7 @@ final class DogsTableVC: HoundTableViewController {
                         }
 
                         let numReminders = self.dogManager.dogs[indexPath.section].reminderManager.dogReminders.count
-                        if numReminders > 1 && indexPath.row == numReminders {
+                        if numReminders > 1, indexPath.row == numReminders {
                             // there is a reminder above its its the new bottom, so it needs its corners rounded
                             let aboveReminderCell = tableView.cellForRow(at: IndexPath(row: indexPath.row - 1, section: indexPath.section)) as? DogsReminderTVC
                             if let aboveReminderCell {
@@ -832,13 +833,5 @@ final class DogsTableVC: HoundTableViewController {
         tableView.backgroundColor = UIColor.secondarySystemBackground
 
         super.setupGeneratedViews()
-    }
-
-    override func addSubViews() {
-        super.addSubViews()
-    }
-
-    override func setupConstraints() {
-        super.setupConstraints()
     }
 }

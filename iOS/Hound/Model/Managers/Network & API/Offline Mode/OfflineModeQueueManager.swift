@@ -9,7 +9,6 @@
 import Foundation
 
 final class OfflineModeQueueManager: OfflineModeQueueHandling {
-
     private enum LocalConstant {
         static let queueLabel = "com.hound.offline-mode.queue-manager.queue"
     }

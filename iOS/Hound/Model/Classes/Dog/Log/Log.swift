@@ -13,6 +13,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         static var userId: String {
             UserInformation.userId ?? Constant.Visual.Text.unknownHash
         }
+
         static let logActionTypeId = 1
         static var logStartDate: Date { Date() }
     }
@@ -500,7 +501,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
             // Only meaningful if the server provided an id.
             guard let newId = serverAV.attributeValueId else { continue }
 
-            if let local = self.attributeValues.first(where: { $0.equalsIgnoringId(serverAV) }) {
+            if let local = attributeValues.first(where: { $0.equalsIgnoringId(serverAV) }) {
                 // Stamp the id onto the matching local value.
                 local.overrideWithServerMeta(attributeValueId: newId)
             }
@@ -516,7 +517,7 @@ final class Log: NSObject, NSCoding, NSCopying, Comparable {
         }
 
         // Keep local ordering rules intact after any id changes.
-        self.attributeValues.sort(by: { $0 <= $1 })
+        attributeValues.sort(by: { $0 <= $1 })
     }
 
     /// Returns true if any major property of the log matches the provided search text

@@ -6,8 +6,8 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-@testable import Hound
 import Foundation
+@testable import Hound
 import XCTest
 
 private final class LiveActivityDateProviderStub: LiveActivityDateProviding {
@@ -313,8 +313,7 @@ final class LiveActivityManagerTests: XCTestCase {
             XCTAssertEqual(decodedUnits, numberOfUnits)
             XCTAssertEqual(decoded.logAttributeOptionTypeSelections, attributeSelections)
             XCTAssertEqual(decoded.logNote, note)
-        }
-        catch {
+        } catch {
             return XCTFail("Expected to decode persisted current session payload: \(error)")
         }
     }
@@ -333,11 +332,11 @@ final class LiveActivityManagerTests: XCTestCase {
         let secondUnit = makeLogUnitType(id: 22, symbol: "km")
         let logActionResolver = LiveActivityLogActionTypeResolverStub(resolved: [
             firstAction.logActionTypeId: firstAction,
-            secondAction.logActionTypeId: secondAction
+            secondAction.logActionTypeId: secondAction,
         ])
         let logUnitResolver = LiveActivityLogUnitTypeResolverStub(resolved: [
             firstUnit.logUnitTypeId: firstUnit,
-            secondUnit.logUnitTypeId: secondUnit
+            secondUnit.logUnitTypeId: secondUnit,
         ])
 
         let dependencies = makeDependencies(
@@ -526,7 +525,7 @@ final class LiveActivityManagerTests: XCTestCase {
         let logUnitType = makeLogUnitType(id: 15)
         let logActionResolver = LiveActivityLogActionTypeResolverStub(resolved: [
             initialAction.logActionTypeId: initialAction,
-            updatedAction.logActionTypeId: updatedAction
+            updatedAction.logActionTypeId: updatedAction,
         ])
         let logUnitResolver = LiveActivityLogUnitTypeResolverStub(resolved: [logUnitType.logUnitTypeId: logUnitType])
 
@@ -718,8 +717,7 @@ final class LiveActivityManagerTests: XCTestCase {
             XCTAssertNil(decoded.logNumberOfLogUnits)
             XCTAssertEqual(decoded.logAttributeOptionTypeSelections, [:])
             XCTAssertNil(decoded.logNote)
-        }
-        catch {
+        } catch {
             return XCTFail("Expected to decode persisted last session payload: \(error)")
         }
 
@@ -831,7 +829,7 @@ final class LiveActivityManagerTests: XCTestCase {
         let notificationCenter = LiveActivityNotificationCenterStub()
         let staleData = Data("stale".utf8)
         let userDefaults = LiveActivityUserDefaultsStub(storage: [
-            Constant.Key.liveActivityLastCompletedSession.rawValue: staleData
+            Constant.Key.liveActivityLastCompletedSession.rawValue: staleData,
         ])
         let localConfiguration = LiveActivityLocalConfigurationStub()
 
@@ -901,7 +899,7 @@ final class LiveActivityManagerTests: XCTestCase {
         XCTAssertEqual(userDefaults.removeCalls.count, 2)
         XCTAssertEqual(userDefaults.removeCalls.map { $0.key }.sorted(), [
             Constant.Key.liveActivityCurrentSession.rawValue,
-            Constant.Key.liveActivityLastCompletedSession.rawValue
+            Constant.Key.liveActivityLastCompletedSession.rawValue,
         ])
         XCTAssertEqual(userDefaults.setCalls.count, 1)
         XCTAssertNil(userDefaults.data(forKey: Constant.Key.liveActivityCurrentSession.rawValue))
@@ -998,7 +996,7 @@ final class LiveActivityManagerTests: XCTestCase {
         let restoredUserDefaults = LiveActivityUserDefaultsStub(
             storage: [
                 Constant.Key.liveActivityCurrentSession.rawValue: currentData,
-                Constant.Key.liveActivityLastCompletedSession.rawValue: lastData
+                Constant.Key.liveActivityLastCompletedSession.rawValue: lastData,
             ]
         )
 
@@ -1076,11 +1074,11 @@ final class LiveActivityManagerTests: XCTestCase {
         let secondUnit = makeLogUnitType(id: 2007)
         let logActionResolver = LiveActivityLogActionTypeResolverStub(resolved: [
             firstAction.logActionTypeId: firstAction,
-            secondAction.logActionTypeId: secondAction
+            secondAction.logActionTypeId: secondAction,
         ])
         let logUnitResolver = LiveActivityLogUnitTypeResolverStub(resolved: [
             firstUnit.logUnitTypeId: firstUnit,
-            secondUnit.logUnitTypeId: secondUnit
+            secondUnit.logUnitTypeId: secondUnit,
         ])
 
         let dependencies = makeDependencies(
@@ -1191,8 +1189,7 @@ final class LiveActivityManagerTests: XCTestCase {
             XCTAssertEqual(restoredLast.logNote, "Recovered note")
             XCTAssertEqual(userDefaults.removeCalls.count, 1)
             XCTAssertEqual(userDefaults.removeCalls.first?.key, Constant.Key.liveActivityLastCompletedSession.rawValue)
-        }
-        catch {
+        } catch {
             XCTFail("Expected to encode manual persisted payloads: \(error)")
         }
     }
@@ -1203,7 +1200,7 @@ final class LiveActivityManagerTests: XCTestCase {
         let invalidData = Data("invalid".utf8)
         let userDefaults = LiveActivityUserDefaultsStub(storage: [
             Constant.Key.liveActivityCurrentSession.rawValue: invalidData,
-            Constant.Key.liveActivityLastCompletedSession.rawValue: invalidData
+            Constant.Key.liveActivityLastCompletedSession.rawValue: invalidData,
         ])
         let localConfiguration = LiveActivityLocalConfigurationStub()
 
@@ -1229,7 +1226,7 @@ final class LiveActivityManagerTests: XCTestCase {
         let removedKeys = Set(userDefaults.removeCalls.map { $0.key })
         XCTAssertEqual(removedKeys, Set([
             Constant.Key.liveActivityCurrentSession.rawValue,
-            Constant.Key.liveActivityLastCompletedSession.rawValue
+            Constant.Key.liveActivityLastCompletedSession.rawValue,
         ]))
         XCTAssertNil(userDefaults.rawValue(forKey: Constant.Key.liveActivityCurrentSession.rawValue))
         XCTAssertNil(userDefaults.rawValue(forKey: Constant.Key.liveActivityLastCompletedSession.rawValue))

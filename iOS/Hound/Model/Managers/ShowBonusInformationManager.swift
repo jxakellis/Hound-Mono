@@ -11,7 +11,6 @@ import StoreKit
 import UIKit
 
 final class ShowBonusInformationManager: HoundManagerProtocol {
-
     // MARK: - HoundManagerProtocol
 
     func initialize() {

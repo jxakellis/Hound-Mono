@@ -99,7 +99,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return
         }
 
-        urlContexts.forEach { context in
+        for context in urlContexts {
             var options: [UIApplication.OpenURLOptionsKey: Any] = [:]
             if let sourceApplication = context.options.sourceApplication {
                 options[.sourceApplication] = sourceApplication

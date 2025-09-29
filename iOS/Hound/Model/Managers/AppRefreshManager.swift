@@ -9,7 +9,6 @@
 import UIKit
 
 final class AppRefreshManager: HoundManagerProtocol {
-
     enum Default {
         static let pendingOfflineRetryDelay: TimeInterval = 1.0
     }
@@ -70,7 +69,8 @@ final class AppRefreshManager: HoundManagerProtocol {
 
             guard let mainTBC = mainTabBarController,
                   let dogManager,
-                  mainTBC.viewIfLoaded?.window != nil else {
+                  mainTBC.viewIfLoaded?.window != nil
+            else {
                 return
             }
 
@@ -128,7 +128,8 @@ private extension AppRefreshManager {
         let workItem = DispatchWorkItem { [weak self, weak mainTabBarController, weak dogManager] in
             guard let self else { return }
             guard let mainTabBarController,
-                  let dogManager else {
+                  let dogManager
+            else {
                 return
             }
             self.attemptDogManagerRefresh(

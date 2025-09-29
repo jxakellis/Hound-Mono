@@ -46,10 +46,10 @@ public enum ErrorConstant {
     }
 
     private static func register<ErrorEnum>(
-        _ type: ErrorEnum.Type,
+        _: ErrorEnum.Type,
         in lookup: inout [String: ErrorFactory]
     ) where ErrorEnum: CaseIterable, ErrorEnum: HoundErrorType {
-        ErrorEnum.allCases.forEach { errorCase in
+        for errorCase in ErrorEnum.allCases {
             register(errorCase, in: &lookup)
         }
     }
@@ -209,7 +209,7 @@ public enum ErrorConstant {
                         description: "Hound couldn't update your data. \(Constant.Error.restartHoundAndRetry)",
                         requestId: requestId
                     )
-                case  .deleteFailureResponse:
+                case .deleteFailureResponse:
                     return makeServerError(
                         code: Failure.deleteFailureResponse,
                         description: "Hound couldn't delete your data. \(Constant.Error.restartHoundAndRetry)",
@@ -242,7 +242,7 @@ public enum ErrorConstant {
                         code: NoResponse.putNoResponse,
                         description: "We couldn't reach Hound's server to update your data. \(Constant.Error.verifyInternetConnection)"
                     )
-                case  .deleteNoResponse:
+                case .deleteNoResponse:
                     return makeError(
                         code: NoResponse.deleteNoResponse,
                         description: "We couldn't reach Hound's server to delete your data. \(Constant.Error.verifyInternetConnection)"
@@ -355,6 +355,7 @@ public enum ErrorConstant {
 
     enum APIFamilyReponse: String, CaseIterable, ServerErrorType {
         // MARK: Limit
+
         case limitFamilyMemberTooLow = "ER_FAMILY_LIMIT_FAMILY_MEMBER_TOO_LOW"
         case limitDogTooLow = "ER_FAMILY_LIMIT_DOG_TOO_LOW"
         case limitLogTooLow = "ER_FAMILY_LIMIT_LOG_TOO_LOW"
@@ -363,17 +364,20 @@ public enum ErrorConstant {
         case limitFamilyMemberExceeded = "ER_FAMILY_LIMIT_FAMILY_MEMBER_EXCEEDED"
 
         // MARK: Deleted
+
         case deletedDog = "ER_FAMILY_DELETED_DOG"
         case deletedLog = "ER_FAMILY_DELETED_LOG"
         case deletedReminder = "ER_FAMILY_DELETED_REMINDER"
         case deletedTrigger = "ER_FAMILY_DELETED_TRIGGER"
 
         // MARK: Join
+
         case joinFamilyCodeInvalid = "ER_FAMILY_JOIN_FAMILY_CODE_INVALID"
         case joinFamilyLocked = "ER_FAMILY_JOIN_FAMILY_LOCKED"
         case joinInFamilyAlready = "ER_FAMILY_JOIN_IN_FAMILY_ALREADY"
 
         // MARK: Leave
+
         case leaveSubscriptionActive = "ER_FAMILY_LEAVE_SUBSCRIPTION_ACTIVE"
         case leaveStillFamilyMembers = "ER_FAMILY_LEAVE_STILL_FAMILY_MEMBERS"
         case subscriptionDifferentAccount = "ER_FAMILY_SUBSCRIPTION_DIFFERENT_ACCOUNT"

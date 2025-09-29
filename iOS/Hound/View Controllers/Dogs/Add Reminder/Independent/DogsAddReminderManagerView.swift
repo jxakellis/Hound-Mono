@@ -17,14 +17,14 @@ enum DogsAddReminderDropDownTypes: String, HoundDropDownType {
 }
 
 final class DogsAddReminderManagerView: HoundView,
-                                        UITextFieldDelegate,
-                                        UIGestureRecognizerDelegate,
-                                        DogsAddReminderCountdownViewDelegate,
-                                        DogsAddReminderWeeklyViewDelegate,
-                                        HoundDropDownDataSource,
-                                        HoundDropDownManagerDelegate,
-                                        DogsAddReminderMonthlyViewDelegate,
-                                        DogsAddReminderOneTimeViewDelegate {
+    UITextFieldDelegate,
+    UIGestureRecognizerDelegate,
+    DogsAddReminderCountdownViewDelegate,
+    DogsAddReminderWeeklyViewDelegate,
+    HoundDropDownDataSource,
+    HoundDropDownManagerDelegate,
+    DogsAddReminderMonthlyViewDelegate,
+    DogsAddReminderOneTimeViewDelegate {
     // MARK: - DogsAddReminderCountdownViewDelegate, DogsAddReminderWeeklyViewDelegate, DogsAddReminderMonthlyViewDelegate, DogsAddReminderOneTimeViewDelegate
 
     func willDismissKeyboard() {
@@ -369,7 +369,7 @@ final class DogsAddReminderManagerView: HoundView,
         }
 
         // if we only find 1 match for a given reminder type, then there are no PreviousReminderCustomNames or in the mix, so the one availableReminderActions of type selectedReminderAction is our selected guy
-        guard matchingTypes.count > 1, (reminderCustomActionNameTextField.text?.hasText() ?? false) else {
+        guard matchingTypes.count > 1, reminderCustomActionNameTextField.text?.hasText() ?? false else {
             // first.2 is just the index of selectedReminderAction in availableReminderActions
             return IndexPath(row: first.2, section: 0)
         }
@@ -578,7 +578,7 @@ final class DogsAddReminderManagerView: HoundView,
         // onceView
         if reminderToUpdate?.reminderType == .oneTime {
             let date = Date().distance(to: reminderToUpdate?.oneTimeComponents.oneTimeDate ?? Date()) > 0 ?
-            reminderToUpdate?.oneTimeComponents.oneTimeDate : nil
+                reminderToUpdate?.oneTimeComponents.oneTimeDate : nil
             onceView.setup(
                 delegate: self,
                 components: date != nil ? OneTimeComponents(oneTimeDate: date) : nil,
@@ -652,10 +652,10 @@ final class DogsAddReminderManagerView: HoundView,
         let userIsRecipient = selectedRecipientUserIds.contains(UserInformation.userId ?? Constant.Visual.Text.unknownUserId)
         let hasRecipients = !selectedRecipientUserIds.isEmpty
         let shouldShowDisclaimer =
-        !reminderEnabled ||
-        !userIsRecipient ||
-        (hasRecipients && !UserConfiguration.isNotificationEnabled) ||
-        (hasRecipients && !UserConfiguration.isReminderNotificationEnabled)
+            !reminderEnabled ||
+            !userIsRecipient ||
+            (hasRecipients && !UserConfiguration.isNotificationEnabled) ||
+            (hasRecipients && !UserConfiguration.isReminderNotificationEnabled)
 
         let message = NSMutableAttributedString()
         if !reminderEnabled {
@@ -763,9 +763,9 @@ final class DogsAddReminderManagerView: HoundView,
     @discardableResult
     private func updateTimeZoneVisibility(animated: Bool) -> Bool {
         let shouldHideTimeZone =
-        selectedReminderType != ReminderType.oneTime &&
-        selectedReminderType != ReminderType.weekly &&
-        selectedReminderType != ReminderType.monthly
+            selectedReminderType != ReminderType.oneTime &&
+            selectedReminderType != ReminderType.weekly &&
+            selectedReminderType != ReminderType.monthly
 
         guard timeZoneStack.isHidden != shouldHideTimeZone else { return false }
 

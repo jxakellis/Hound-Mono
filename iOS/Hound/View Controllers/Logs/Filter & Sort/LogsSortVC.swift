@@ -19,9 +19,9 @@ enum LogsSortDropDownTypes: String, HoundDropDownType {
 }
 
 class LogsSortVC: HoundScrollViewController,
-                  HoundDropDownDataSource,
-                  HoundDropDownManagerDelegate,
-                  UIAdaptivePresentationControllerDelegate {
+    HoundDropDownDataSource,
+    HoundDropDownManagerDelegate,
+    UIAdaptivePresentationControllerDelegate {
     // MARK: - UIGestureRecognizerDelegate
 
     override func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {

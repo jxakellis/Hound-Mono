@@ -9,7 +9,6 @@
 import UIKit
 
 final class HapticsManager: HoundManagerProtocol {
-
     // MARK: - HoundManagerProtocol
 
     func initialize() {

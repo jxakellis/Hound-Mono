@@ -134,8 +134,8 @@ final class DogTVC: HoundTableViewCell {
         }
         else {
             houndPaw.image = UITraitCollection.current.userInterfaceStyle == .dark
-            ? UIImage(named: "blackPaw") ?? UIImage()
-            : UIImage(named: "whitePaw") ?? UIImage()
+                ? UIImage(named: "blackPaw") ?? UIImage()
+                : UIImage(named: "whitePaw") ?? UIImage()
         }
 
         dogNameLabel.text = dog.dogName
@@ -165,8 +165,8 @@ final class DogTVC: HoundTableViewCell {
         )
         else {
             let baseText = numReminders == 0
-            ? "No reminders"
-            : "\(numReminders) reminder\(numReminders > 1 ? "s" : "")"
+                ? "No reminders"
+                : "\(numReminders) reminder\(numReminders > 1 ? "s" : "")"
             return NSAttributedString(string: baseText)
         }
 
@@ -190,8 +190,8 @@ final class DogTVC: HoundTableViewCell {
         )
         else {
             let baseText = numAutomations == 0
-            ? "No automations"
-            : "\(numAutomations) automation\(numAutomations > 1 ? "s" : "")"
+                ? "No automations"
+                : "\(numAutomations) automation\(numAutomations > 1 ? "s" : "")"
             return NSAttributedString(string: baseText)
         }
 
@@ -215,8 +215,8 @@ final class DogTVC: HoundTableViewCell {
         )
         else {
             let baseText = numContacts == 0
-            ? "No contacts"
-            : "\(numContacts) contacts\(numContacts > 1 ? "s" : "")"
+                ? "No contacts"
+                : "\(numContacts) contacts\(numContacts > 1 ? "s" : "")"
             return NSAttributedString(string: baseText)
         }
 

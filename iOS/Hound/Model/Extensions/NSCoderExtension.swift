@@ -191,7 +191,7 @@ extension NSCoder {
         return decodeObject(of: type, forKey: key)
     }
 
-    func decodeOptionalObject(of type: Date.Type, forKey key: String) -> Date? {
+    func decodeOptionalObject(of _: Date.Type, forKey key: String) -> Date? {
         guard containsValue(forKey: key) else { return nil }
         // Non-secure path first
         if let d = decodeObject(forKey: key) as? Date { return d }
@@ -252,5 +252,4 @@ extension NSCoder {
 
         return nil
     }
-
 }

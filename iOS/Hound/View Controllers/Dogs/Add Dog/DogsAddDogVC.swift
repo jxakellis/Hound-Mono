@@ -216,11 +216,11 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         return view
     }()
 
-    private let contactsView: DogsAddDogContactView = DogsAddDogContactView()
+    private let contactsView: DogsAddDogContactView = .init()
 
-    private let remindersView: DogsAddDogRemindersView = DogsAddDogRemindersView()
+    private let remindersView: DogsAddDogRemindersView = .init()
 
-    private let triggersView: DogsAddDogTriggersView = DogsAddDogTriggersView()
+    private let triggersView: DogsAddDogTriggersView = .init()
 
     private lazy var saveDogButton: HoundButton = {
         let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)

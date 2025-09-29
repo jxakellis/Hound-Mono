@@ -236,6 +236,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             self.dogSex = clampedSex
         }
     }
+
     var dogMicrochip: String? {
         didSet {
             guard let dogMicrochip else { return }
@@ -244,6 +245,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             self.dogMicrochip = clampedMicrochip
         }
     }
+
     var dogLicenseNumber: String? {
         didSet {
             guard let dogLicenseNumber else { return }
@@ -252,6 +254,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
             self.dogLicenseNumber = clampedLicenseNumber
         }
     }
+
     var dogNotes: String? {
         didSet {
             guard let dogNotes else { return }
@@ -263,11 +266,11 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
 
     var hasInfo: Bool {
         dogBirthday != nil ||
-        dogSex != nil ||
-        !(dogMicrochip ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
-        !(dogLicenseNumber ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
-        !(dogNotes ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
-        contactManager.dogContacts.isEmpty == false
+            dogSex != nil ||
+            !(dogMicrochip ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+            !(dogLicenseNumber ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+            !(dogNotes ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+            contactManager.dogContacts.isEmpty == false
     }
 
     // MARK: - Main
@@ -473,7 +476,7 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
 
             // If the reminderActionType can have customActionName, then the customActionName need to also match.
             return associatedReminderActionType.allowsCustom == false
-            || (dogReminder.reminderCustomActionName == logCustomActionName)
+                || (dogReminder.reminderCustomActionName == logCustomActionName)
         }
 
         // Filter out reminders that are already skipping

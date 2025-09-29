@@ -9,7 +9,6 @@
 import UIKit
 
 final class HoundConfirmationAlertController: HoundAlertController {
-
     enum Style {
         case discardChanges
         case delete

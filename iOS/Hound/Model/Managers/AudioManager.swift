@@ -12,7 +12,6 @@ import MediaPlayer
 import UIKit
 
 final class AudioManager: HoundManagerProtocol {
-
     private enum LocalConstant {
         static let workerQueueLabel = "com.hound.audio-manager.worker"
         static let vibrationRepeatDelay: TimeInterval = 1.0
@@ -64,6 +63,7 @@ final class AudioManager: HoundManagerProtocol {
     }
 
     // MARK: - General Audio
+
     func playAudio(audioPath: String, numberOfLoops: Int) {
         playSound(named: audioPath, volume: 1.0, mixWithOthers: true, numberOfLoops: numberOfLoops)
     }
@@ -80,11 +80,13 @@ final class AudioManager: HoundManagerProtocol {
     }
 
     // MARK: - Silent Audio
+
     func playSilenceAudio() {
         playSound(named: "silence", volume: 0, mixWithOthers: true, numberOfLoops: -1)
     }
 
     // MARK: - Loud Audio
+
     func playLoudNotification() {
         guard UserConfiguration.isNotificationEnabled,
               UserConfiguration.isLoudNotificationEnabled,

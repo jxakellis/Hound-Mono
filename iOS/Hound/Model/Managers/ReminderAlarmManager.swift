@@ -292,7 +292,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
 
             let associatedLogActionTypes = fetchedReminder.reminderActionType.associatedLogActionTypes
             let logAlertActions: [HoundAlertController.Action] = associatedLogActionTypes.map { logActionType in
-                return HoundAlertController.Action(
+                HoundAlertController.Action(
                     title: associatedLogActionTypes.count <= 1 ? "Log \(logActionType.emoji)" : logActionType.convertToReadableName(customActionName: fetchedReminder.reminderCustomActionName, includeMatchingEmoji: true),
                     style: .default
                 ) { _ in
@@ -305,7 +305,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
                     }
 
                     // all of these should be of the same dog and the same action type/custom name
-                    for alarmReminder in ([alertController.originalReminder] + alertController.absorbedReminders) {
+                    for alarmReminder in [alertController.originalReminder] + alertController.absorbedReminders {
                         self.userSelectedPrepareToLogAlarm(dogUUID: dogUUID, reminder: alarmReminder)
                         self.timingManager.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
                     }
@@ -334,7 +334,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
                     }
                 }
 
-                for alarmReminder in ([alertController.originalReminder] + alertController.absorbedReminders) {
+                for alarmReminder in [alertController.originalReminder] + alertController.absorbedReminders {
                     self.userSelectedSnoozeAlarm(dogUUID: dogUUID, reminder: alarmReminder)
                     self.timingManager.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
                 }
@@ -354,7 +354,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
                     }
                 }
 
-                for alarmReminder in ([alertController.originalReminder] + alertController.absorbedReminders) {
+                for alarmReminder in [alertController.originalReminder] + alertController.absorbedReminders {
                     self.userSelectedDismissAlarm(dogUUID: dogUUID, reminder: alarmReminder)
                     self.timingManager.didCompleteForReminderTimer(reminderUUID: alarmReminder.reminderUUID, type: .alarmTimer)
                 }
@@ -362,7 +362,7 @@ final class ReminderAlarmManager: HoundManagerProtocol {
                 self.bonusInformationManager.requestSurveyAppExperienceIfNeeded()
             }
 
-            logAlertActions.forEach { logAlertAction in
+            for logAlertAction in logAlertActions {
                 alarmAlertController.addAction(logAlertAction)
             }
 

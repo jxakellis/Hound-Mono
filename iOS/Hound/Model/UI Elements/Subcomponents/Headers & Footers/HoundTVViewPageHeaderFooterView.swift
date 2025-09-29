@@ -1,5 +1,5 @@
 //
-//  HoundViewPageHeaderFooterView.swift
+//  HoundTVViewPageHeaderFooterView.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 7/30/23.

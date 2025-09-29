@@ -64,7 +64,7 @@ class HoundView: UIView, HoundUIProtocol, HoundUIKitProtocol, HoundDynamicBorder
 
     var borderColor: UIColor? {
         didSet {
-             layer.borderColor = borderColor?.cgColor
+            layer.borderColor = borderColor?.cgColor
         }
     }
 

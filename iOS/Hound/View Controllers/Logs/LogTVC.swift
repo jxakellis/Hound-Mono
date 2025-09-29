@@ -75,9 +75,10 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
 
         guard indexPath.item < infoItems.count,
               let cell = collectionView.dequeueReusableCell(
-                withReuseIdentifier: HoundInfoBubbleCVC.reuseIdentifier,
-                for: indexPath
-              ) as? HoundInfoBubbleCVC else {
+                  withReuseIdentifier: HoundInfoBubbleCVC.reuseIdentifier,
+                  for: indexPath
+              ) as? HoundInfoBubbleCVC
+        else {
             return UICollectionViewCell()
         }
         cell.setup(text: infoItems[indexPath.item])

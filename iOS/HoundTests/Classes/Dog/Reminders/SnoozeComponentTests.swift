@@ -22,7 +22,7 @@ final class SnoozeComponentsTests: XCTestCase {
         // adding one hour crosses into DST resulting in 2024-03-10T07:30:00Z
         XCTAssertEqual(rem.reminderExecutionDate, TestHelper.Time.Date.iso8601("2024-03-10T07:30:00Z"))
     }
-    
+
     func testSnoozeAcrossDSTFallBack() {
         let tz = TestHelper.Time.Zone.named("America/New_York")
         let base = TestHelper.Time.Date.iso8601("2024-11-03T04:30:00Z") // 0:30 EDT before fall back
@@ -35,7 +35,7 @@ final class SnoozeComponentsTests: XCTestCase {
         // adding two hours lands in repeated hour at 2024-11-03T06:30:00Z
         XCTAssertEqual(rem.reminderExecutionDate, TestHelper.Time.Date.iso8601("2024-11-03T06:30:00Z"))
     }
-    
+
     func testResetForNextAlarmClearsSnooze() {
         let base = TestHelper.Time.Date.iso8601("2024-05-01T00:00:00Z")
         let rem = TestHelper.Reminder.makeCountdown(
@@ -50,25 +50,25 @@ final class SnoozeComponentsTests: XCTestCase {
         XCTAssertEqual(rem.snoozeComponents.executionInterval, 0.0)
         XCTAssertFalse(rem.snoozeComponents.isSnoozing)
     }
-    
+
     func testChangeExecutionIntervalValidation() {
         let comp = SnoozeComponents(executionInterval: 60)
         XCTAssertTrue(comp.changeExecutionInterval(120))
         XCTAssertEqual(comp.executionInterval, 120)
         XCTAssertTrue(comp.isSnoozing)
-        
+
         XCTAssertTrue(comp.changeExecutionInterval(0.0))
         XCTAssertEqual(comp.executionInterval, 0.0)
         XCTAssertFalse(comp.isSnoozing)
-        
+
         XCTAssertTrue(comp.changeExecutionInterval(0.1))
         XCTAssertEqual(comp.executionInterval, 0.1)
         XCTAssertTrue(comp.isSnoozing)
-        
+
         XCTAssertFalse(comp.changeExecutionInterval(-0.1))
         XCTAssertEqual(comp.executionInterval, 0.1)
         XCTAssertTrue(comp.isSnoozing)
-        
+
         XCTAssertFalse(comp.changeExecutionInterval(-5))
         XCTAssertTrue(comp.isSnoozing)
     }

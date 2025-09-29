@@ -116,9 +116,9 @@ private final class LogsTopControlsVisibilityController {
 }
 
 final class LogsVC: HoundViewController,
-                    LogsTableVCDelegate,
-                    LogsAddLogDelegate,
-                    LogsFilterDelegate, LogsSortDelegate {
+    LogsTableVCDelegate,
+    LogsAddLogDelegate,
+    LogsFilterDelegate, LogsSortDelegate {
     private enum LocalConstant {
         enum Layout {
             static let tableViewTopPadding = Constant.Constraint.Spacing.absoluteVertInset
@@ -213,7 +213,7 @@ final class LogsVC: HoundViewController,
         view.setNeedsLayout()
     }
 
-    func logsTableViewController(_ controller: LogsTableVC, didScrollWithNormalizedOffset normalizedOffset: CGFloat) {
+    func logsTableViewController(_: LogsTableVC, didScrollWithNormalizedOffset normalizedOffset: CGFloat) {
         topControlsVisibilityController.handleScroll(normalizedOffset: normalizedOffset)
     }
 
@@ -399,7 +399,7 @@ final class LogsVC: HoundViewController,
         let targetTimelineAlpha: CGFloat = timelineWillBeVisible ? 1.0 : 0.0
 
         if shouldAnimateTransition {
-            if timelineWillBeVisible && timelineWasVisible == false {
+            if timelineWillBeVisible, timelineWasVisible == false {
                 timelineSelectorView.alpha = 0.0
                 timelineSelectorView.transform = CGAffineTransform(
                     scaleX: LocalConstant.Animation.timelineAppearScale,
@@ -522,7 +522,7 @@ final class LogsVC: HoundViewController,
 
         guard let tableView = logsTableViewController.tableView else { return }
 
-        if tableViewLayoutAnimator != nil && shouldAnimateNextTableViewLayoutUpdate == false {
+        if tableViewLayoutAnimator != nil, shouldAnimateNextTableViewLayoutUpdate == false {
             return
         }
 
@@ -585,7 +585,7 @@ final class LogsVC: HoundViewController,
 
         let firstRowTopInView: CGFloat? = {
             guard tableView.numberOfSections > 0 else { return nil }
-            for section in 0..<tableView.numberOfSections {
+            for section in 0 ..< tableView.numberOfSections {
                 let rows = tableView.numberOfRows(inSection: section)
                 guard rows > 0 else { continue }
                 let indexPath = IndexPath(row: 0, section: section)
@@ -624,7 +624,7 @@ final class LogsVC: HoundViewController,
             safeAreaBottom: safeAreaBottom
         )
 
-        if shouldAnimateNextTableViewLayoutUpdate && tableView.window != nil {
+        if shouldAnimateNextTableViewLayoutUpdate, tableView.window != nil {
             shouldAnimateNextTableViewLayoutUpdate = false
             tableViewLayoutAnimator?.stopAnimation(true)
             let animator = UIViewPropertyAnimator(
@@ -712,7 +712,8 @@ final class LogsVC: HoundViewController,
             guard HintBubbleManager.shared.hasShown(.logsCreateDog) == false else { return }
 
             guard let mainTabBarController = (self.tabBarController as? MainTabBarController)
-                    ?? MainTabBarController.mainTabBarController else {
+                ?? MainTabBarController.mainTabBarController
+            else {
                 self.shouldShowCreateDogHintBubbleOnAppear = true
                 return
             }
@@ -813,7 +814,8 @@ final class LogsVC: HoundViewController,
 
         guard let activeAddLogVC = logsAddLogViewController,
               activeAddLogVC.viewIfLoaded?.window != nil,
-              activeAddLogVC.isManagingLiveActivitySession else {
+              activeAddLogVC.isManagingLiveActivitySession
+        else {
             return nil
         }
 
@@ -1304,11 +1306,11 @@ final class LogsVC: HoundViewController,
 // MARK: - LogsTimelineSelectorViewDelegate
 
 extension LogsVC: LogsTimelineSelectorViewDelegate {
-    func logsTimelineSelectorView(_ view: LogsTimelineSelectorView, didSelectDate date: Date) {
+    func logsTimelineSelectorView(_: LogsTimelineSelectorView, didSelectDate date: Date) {
         updateSelectedDate(date, source: .timeline)
     }
 
-    func logsTimelineSelectorViewDidRequestDisplayModeToggle(_ view: LogsTimelineSelectorView) {
+    func logsTimelineSelectorViewDidRequestDisplayModeToggle(_: LogsTimelineSelectorView) {
         guard displayMode != .chronological else { return }
         let nextMode: LogsDisplayMode = displayMode == .week ? .month : .week
         applyDisplayMode(nextMode, selectedDate: selectedDate)

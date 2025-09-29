@@ -1,117 +1,181 @@
-#!/usr/bin/env ruby
-# frozen_string_literal: true
+# Create a robust, drop-in replacement shell script that embeds Python.
+# This avoids the `xcodeproj` gem entirely and should run as a normal `.command` on macOS.
+#
+# Path: /mnt/data/findOrphanedSwiftFiles.command
+script_path = "/mnt/data/findOrphanedSwiftFiles.command"
+bash_script = r"""#!/bin/zsh
+# findOrphanedSwiftFiles.command
+# - Works with Xcode 15/16 .pbxproj (objectVersion 70+)
+# - No Ruby gems required; uses plutil + embedded Python 3
+# - Lists .swift files on disk that are NOT referenced by the Xcode project
+#
+# Usage:
+#   Double-click in Finder, or run:
+#     ./findOrphanedSwiftFiles.command [path/to/YourProject.xcodeproj]
+#
+set -euo pipefail
 
-require 'xcodeproj'
-require 'set'
-require 'find'
-require 'pathname'
+warn() { printf "❗ %s\n" "$*" >&2; }
+die() { printf "❌ %s\n" "$*" >&2; exit 1; }
 
-# Xcode 16 introduces new project object types that the version of the
-# xcodeproj gem we rely on does not yet know about. Mirror the closest known
-# structures so the project can still be parsed on machines with the newer
-# Xcode format.
-module Xcodeproj
-  class Project
-    module Object
-      unless const_defined?(:PBXFileSystemSynchronizedRootGroup)
-        class PBXFileSystemSynchronizedRootGroup < PBXGroup; end
-      end
+# Resolve script dir
+SCRIPT_DIR="$(cd -- "$(dirname "${(%):-%N}")" && pwd)"
+# Default search root is parent of the Commands folder (repo root-like)
+DEFAULT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-      # Ensure we gracefully accept the additional attributes that Xcode 16
-      # sprinkles onto synchronized groups.
-      if const_defined?(:PBXFileSystemSynchronizedRootGroup)
-        synced_group = const_get(:PBXFileSystemSynchronizedRootGroup)
-        if synced_group.respond_to?(:attribute)
-          begin
-            synced_group.attribute :array, :exceptions
-            synced_group.attribute :hash, :explicit_file_types
-            synced_group.attribute :array, :explicit_folders
-          rescue StandardError
-            # If the gem already knows about these attributes we can safely ignore
-            # any errors raised while attempting to re-register them.
-          end
-        end
-      end
+PLUTIL="/usr/bin/plutil"
+[[ -x "$PLUTIL" ]] || die "plutil not found at $PLUTIL"
 
-      unless const_defined?(:XCLocalSwiftPackageReference)
-        base = if const_defined?(:XCRemoteSwiftPackageReference)
-                 const_get(:XCRemoteSwiftPackageReference)
-               else
-                 AbstractObject
-               end
-
-        klass = const_set(:XCLocalSwiftPackageReference, Class.new(base))
-        klass.define_singleton_method(:isa) { 'XCLocalSwiftPackageReference' }
-        klass.class_eval do
-          attr_accessor :relative_path unless method_defined?(:relative_path) && method_defined?(:relative_path=)
-
-          unless method_defined?(:relativePath)
-            define_method(:relativePath) { relative_path }
-            define_method(:relativePath=) { |value| self.relative_path = value }
-          end
-        end
-        if klass.respond_to?(:attribute)
-          begin
-            klass.attribute :string, :relative_path
-          rescue StandardError
-            # Xcodeproj may add native support for the attribute in a future
-            # release. If so, attempting to re-register it would raise; just
-            # swallow and carry on.
-          end
-        end
-      end
-    end
-  end
-end
-
-COMMANDS_DIR = File.expand_path(__dir__)
-REPO_ROOT = File.expand_path('..', COMMANDS_DIR)
-IOS_DIR = File.join(REPO_ROOT, 'iOS')
-
-abort("❌ iOS directory not found at: #{IOS_DIR}") unless Dir.exist?(IOS_DIR)
-
-Dir.chdir(IOS_DIR)
-
-# Locate a .xcodeproj (prefer Hound.xcodeproj if present, or accept arg)
-proj_path = ARGV[0]
-proj_path ||= if File.directory?('Hound.xcodeproj')
-  'Hound.xcodeproj'
+# Pick Xcode project:
+XCPROJ=""
+if [[ $# -ge 1 ]]; then
+  ARG="$1"
+  if [[ -d "$ARG" && "$ARG" == *.xcodeproj ]]; then
+    XCPROJ="$(cd "$ARG" && pwd)"
+  elif [[ -f "$ARG" && "$(basename "$ARG")" == "project.pbxproj" ]]; then
+    XCPROJ="$(cd "$(dirname "$ARG")" && pwd)"
+  elif [[ -d "$ARG" ]]; then
+    # Search inside provided dir
+    XCPROJ="$(/usr/bin/find "$ARG" -type d -name "*.xcodeproj" -not -path "*/Pods/*" -print -quit)"
+  fi
 else
-  Dir.glob('*.xcodeproj').first
-end
+  # Search from DEFAULT_ROOT
+  XCPROJ="$(/usr/bin/find "$DEFAULT_ROOT" -type d -name "*.xcodeproj" -not -path "*/Pods/*" -print -quit)"
+fi
 
-abort("❌ No .xcodeproj found in: #{IOS_DIR}\n   Pass one explicitly, e.g.: \"#{$PROGRAM_NAME}\" Hound.xcodeproj") unless proj_path && File.directory?(proj_path)
+[[ -n "${XCPROJ:-}" ]] || die "Could not locate a *.xcodeproj. Pass one as an argument."
+[[ -d "$XCPROJ" ]] || die "Not a directory: $XCPROJ"
 
-project = Xcodeproj::Project.open(proj_path)
+PBXPROJ="$XCPROJ/project.pbxproj"
+[[ -f "$PBXPROJ" ]] || die "Could not find $PBXPROJ"
 
-# All .swift files referenced anywhere in the project (Navigator)
-ref_paths = Set.new
-project.files.each do |fr|
-  next unless fr && fr.path
-  rp = fr.real_path
-  next unless rp
-  abs = File.expand_path(rp.to_s)
-  ref_paths << abs if abs.end_with?('.swift')
-end
+# Convert to JSON and pipe to Python for analysis.
+# We pass the dir containing the .xcodeproj (scan root) via env.
+XCODEPROJ_DIR="$(cd "$(dirname "$XCPROJ")" && pwd)"
 
-# All .swift files physically on disk (ignore Pods, .git, build, DerivedData)
-ignore_rx = [%r{/\.(git|svn)/}, %r{/Pods/}, %r{/(build|DerivedData)/}]
-disk_paths = []
-Find.find(IOS_DIR) do |p|
-  next unless p.end_with?('.swift')
-  next if ignore_rx.any? { |rx| p.match?(rx) }
-  disk_paths << File.expand_path(p)
-end
+"$PLUTIL" -convert json -o - "$PBXPROJ" | /usr/bin/python3 - "$XCODEPROJ_DIR" <<'PYCODE'
+import json, sys, os, re
+from pathlib import Path
 
-orphans = (Set.new(disk_paths) - ref_paths).to_a.sort
+if sys.version_info < (3,8):
+    print("Python 3.8+ required", file=sys.stderr)
+    sys.exit(2)
 
-if orphans.empty?
-  puts "✅ No orphan .swift files found (project-aware)."
-else
-  puts "⚠️  Orphan .swift files (on disk but NOT referenced in the project):"
-  orphans.each_with_index do |abs, i|
-    rel = Pathname.new(abs).relative_path_from(Pathname.new(IOS_DIR)).to_s
-    puts "#{i + 1}. ./#{rel}"
-  end
-  puts "\nTip: Drag any needed files back into Xcode or delete the leftovers."
-end
+# Read JSON from stdin
+try:
+    project = json.load(sys.stdin)
+except Exception as e:
+    print(f"Failed to parse project JSON: {e}", file=sys.stderr)
+    sys.exit(4)
+
+xcodeproj_dir = Path(sys.argv[1]).resolve()  # directory that contains the .xcodeproj
+
+objects = project.get("objects", {})
+# Build parent map child_id -> parent_group_id
+parent = {}
+for oid, obj in objects.items():
+    if not isinstance(obj, dict): continue
+    isa = obj.get("isa")
+    if isa in ("PBXGroup", "PBXVariantGroup"):
+        for child_id in obj.get("children", []) or []:
+            parent[child_id] = oid
+
+def resolve_full_path(file_obj_id):
+    obj = objects.get(file_obj_id, {})
+    if obj.get("isa") != "PBXFileReference":
+        return None
+    path = obj.get("path")
+    name = obj.get("name")
+    source_tree = obj.get("sourceTree", "<group>")
+
+    leaf = path or name
+    if not leaf:
+        return None
+
+    # Absolute path
+    if leaf.startswith("/"):
+        return Path(leaf).resolve()
+
+    # Determine base
+    if source_tree == "SOURCE_ROOT":
+        base = xcodeproj_dir
+    elif source_tree in ("<group>", None):
+        base = None  # will compute via group chain
+    else:
+        # Unknown/virtual roots: treat as SOURCE_ROOT to best-effort resolve
+        base = xcodeproj_dir
+
+    parts = [leaf]
+
+    # If <group>, walk up through groups accumulating 'path' or 'name'
+    if source_tree in ("<group>", None):
+        current = parent.get(file_obj_id)
+        while current:
+            g = objects.get(current, {})
+            if not isinstance(g, dict): break
+            g_path = g.get("path") or g.get("name")
+            if g_path:
+                parts.append(g_path)
+            current = parent.get(current)
+
+    p = Path(*reversed(parts))
+    if base is None:
+        base = xcodeproj_dir
+    return (base / p).resolve()
+
+# Collect referenced .swift paths
+referenced = set()
+for oid, obj in objects.items():
+    if not isinstance(obj, dict): continue
+    if obj.get("isa") != "PBXFileReference": continue
+
+    path = obj.get("path") or obj.get("name")
+    if not path: continue
+
+    lkft = obj.get("lastKnownFileType") or obj.get("explicitFileType")
+    is_swift = path.endswith(".swift") or lkft == "sourcecode.swift"
+    if not is_swift: continue
+
+    full = resolve_full_path(oid)
+    if full:
+        referenced.add(str(full))
+
+# Walk disk for .swift files under the project directory
+IGNORE_DIRS = re.compile(r"/(Pods|Carthage|\\.build|DerivedData|Build|build|\\.swiftpm|\\.git|node_modules)(/|$)")
+on_disk = set()
+for root, dirs, files in os.walk(xcodeproj_dir):
+    # Prune ignored dirs
+    pruned = []
+    for d in list(dirs):
+        if IGNORE_DIRS.search(os.path.join(root, d)):
+            pruned.append(d)
+    for d in pruned:
+        dirs.remove(d)
+
+    for f in files:
+        if f.endswith(".swift"):
+            on_disk.add(str(Path(root, f).resolve()))
+
+orphans = sorted(on_disk - referenced)
+
+if not orphans:
+    print("✅ No orphan .swift files found.")
+else:
+    print("⚠️ Orphan .swift files (on disk but NOT referenced in the project):")
+    for i, abs_path in enumerate(orphans, 1):
+        try:
+            rel = str(Path(abs_path).resolve().relative_to(xcodeproj_dir))
+        except Exception:
+            rel = abs_path
+        print(f"{i}. ./{rel}")
+    print("\nTip: Drag required files into Xcode (avoid copying if already tracked) or delete leftovers.")
+PYCODE
+"""
+with open(script_path, "w") as f:
+    f.write(bash_script)
+
+import os, stat
+st = os.stat(script_path)
+os.chmod(script_path, st.st_mode | stat.S_IEXEC)
+
+script_path

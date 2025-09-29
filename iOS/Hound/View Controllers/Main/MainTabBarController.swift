@@ -9,16 +9,15 @@
 import UIKit
 
 class MainTabBarController: HoundTabBarController,
-                                  ReminderTimingManagerDelegate,
-                                  LogsAddLogDelegate,
-                                  RemindersIntroductionVCDelegate,
-                                  ReminderAlarmManagerDelegate,
-                                  LogsVCDelegate,
-                                  DogsVCDelegate,
-                                  SettingsPagesTableVCDelegate,
-                                  OfflineModeManagerDelegate,
-                                  UITabBarControllerDelegate {
-
+    ReminderTimingManagerDelegate,
+    LogsAddLogDelegate,
+    RemindersIntroductionVCDelegate,
+    ReminderAlarmManagerDelegate,
+    LogsVCDelegate,
+    DogsVCDelegate,
+    SettingsPagesTableVCDelegate,
+    OfflineModeManagerDelegate,
+    UITabBarControllerDelegate {
     // MARK: LogsVCDelegate && DogsVCDelegate
 
     func didUpdateDogManager(sender: Sender, dogManager: DogManager) {
@@ -240,7 +239,8 @@ class MainTabBarController: HoundTabBarController,
     private func findTabBarItemImageView(index: Int) -> UIImageView? {
         guard let tabBarItems = tabBar.items,
               tabBarItems.count > index,
-              let itemView = tabBarItems[index].value(forKey: "view") as? UIView else {
+              let itemView = tabBarItems[index].value(forKey: "view") as? UIView
+        else {
             return nil
         }
 
@@ -394,10 +394,6 @@ class MainTabBarController: HoundTabBarController,
         }()
 
         viewControllers = [logsNavController, dogsNavController, settingsNavController]
-    }
-
-    override func setupConstraints() {
-        super.setupConstraints()
     }
 }
 

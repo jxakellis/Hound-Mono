@@ -244,26 +244,29 @@ private func decodeString(_ any: Any??) -> String? {
 extension Optional where Wrapped == Any {
     func decodeAsBool(allowNonZeroAsTrue: Bool = false) -> Bool? {
         switch self {
-        case .some(let v): return decodeBool(v as Any?, allowNonZeroAsTrue: allowNonZeroAsTrue)
-        case .none:        return nil
+        case let .some(v): return decodeBool(v as Any?, allowNonZeroAsTrue: allowNonZeroAsTrue)
+        case .none: return nil
         }
     }
+
     func decodeAsDouble() -> Double? {
         switch self {
-        case .some(let v): return decodeDouble(v as Any?)
-        case .none:        return nil
+        case let .some(v): return decodeDouble(v as Any?)
+        case .none: return nil
         }
     }
+
     func decodeAsInt() -> Int? {
         switch self {
-        case .some(let v): return decodeInt(v as Any?)
-        case .none:        return nil
+        case let .some(v): return decodeInt(v as Any?)
+        case .none: return nil
         }
     }
+
     func decodeAsString() -> String? {
         switch self {
-        case .some(let v): return decodeString(v as Any?)
-        case .none:        return nil
+        case let .some(v): return decodeString(v as Any?)
+        case .none: return nil
         }
     }
 }
@@ -272,12 +275,15 @@ extension Optional where Wrapped == Any? {
     func decodeAsBool(allowNonZeroAsTrue: Bool = false) -> Bool? {
         decodeBool(self, allowNonZeroAsTrue: allowNonZeroAsTrue)
     }
+
     func decodeAsDouble() -> Double? {
         decodeDouble(self)
     }
+
     func decodeAsInt() -> Int? {
         decodeInt(self)
     }
+
     func decodeAsString() -> String? {
         decodeString(self)
     }

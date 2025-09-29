@@ -14,8 +14,8 @@ private enum ReleaseNotesDropDownTypes: String, HoundDropDownType {
 }
 
 final class ReleaseNotesVC: HoundScrollViewController,
-                             HoundDropDownDataSource,
-                             HoundDropDownManagerDelegate {
+    HoundDropDownDataSource,
+    HoundDropDownManagerDelegate {
     // MARK: - Elements
 
     private let pageHeaderView: HoundViewPageHeaderView = {

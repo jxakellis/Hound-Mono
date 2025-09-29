@@ -9,7 +9,6 @@
 import UIKit
 
 final class ExportActivityViewManager: HoundManagerProtocol {
-
     // MARK: - HoundManagerProtocol
 
     func initialize() {

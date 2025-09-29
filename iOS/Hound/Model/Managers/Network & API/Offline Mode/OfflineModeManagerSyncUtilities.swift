@@ -22,7 +22,8 @@ extension OfflineModeManager {
 
     func updateStoredDog(for dogUUID: UUID, update: (Dog) -> Bool) {
         guard let globalDogManager = dogManagerStore.dogManager,
-              let dog = globalDogManager.findDog(dogUUID: dogUUID) else {
+              let dog = globalDogManager.findDog(dogUUID: dogUUID)
+        else {
             return
         }
 

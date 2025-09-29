@@ -31,7 +31,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         }
         // Ensure our local data source reflects the updated like state so that
         // when cells are reused, they display the correct heart selection.
-        for sectionIndex in 0..<allLogsGroupedByDate.count {
+        for sectionIndex in 0 ..< allLogsGroupedByDate.count {
             if let rowIndex = allLogsGroupedByDate[sectionIndex]
                 .firstIndex(where: { $0.1.logUUID == log.logUUID }) {
                 allLogsGroupedByDate[sectionIndex][rowIndex].1 = log
@@ -371,8 +371,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             for (sectionIndex, section) in self.allLogsGroupedByDate.enumerated() {
                 for (rowIndex, element) in section.enumerated() {
                     let (_, log) = element
-                    if log.logCreatedBy != userId && log.likedByUserIds.contains(userId) == false {
-
+                    if log.logCreatedBy != userId, log.likedByUserIds.contains(userId) == false {
                         let familyMemberName = FamilyInformation
                             .findFamilyMember(userId: log.logCreatedBy)?
                             .displayPartialName ?? Constant.Visual.Text.unknownName
@@ -453,12 +452,12 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         return headerView
     }
 
-    override func tableView(_: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+    override func tableView(_: UITableView, heightForHeaderInSection _: Int) -> CGFloat {
         guard displayMode == .chronological else { return .leastNormalMagnitude }
         return UITableView.automaticDimension
     }
 
-    override func tableView(_: UITableView, estimatedHeightForHeaderInSection section: Int) -> CGFloat {
+    override func tableView(_: UITableView, estimatedHeightForHeaderInSection _: Int) -> CGFloat {
         guard displayMode == .chronological else { return .leastNormalMagnitude }
         return UITableView.automaticDimension
     }
@@ -575,7 +574,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
             // the data source with the same number of rows even though we plan
             // to delete one, causing a crash. Reduce `logsDisplayedLimit` by one
             // so the data source reflects the removed log.
-            if self.totalLogsCount == self.logsDisplayedLimit && self.logsDisplayedLimit > 0 {
+            if self.totalLogsCount == self.logsDisplayedLimit, self.logsDisplayedLimit > 0 {
                 self.logsDisplayedLimit -= 1
             }
 
@@ -672,7 +671,8 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
 
         let alert = HoundAlertController(
             title: "\(currentLog.logActionType.convertToReadableName(customActionName: currentLog.logCustomActionName, includeMatchingEmoji: false)) for \(dog.dogName)",
-            message: "What would you like to do?")
+            message: "What would you like to do?"
+        )
 
         let viewAction = HoundAlertController.Action(title: "View 👀", style: .default) { [weak self] _ in
             self?.fetchAndEditLog(dogUUID: dogUUID, log: currentLog)
@@ -777,14 +777,6 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         tableView.backgroundColor = UIColor.secondarySystemBackground
 
         super.setupGeneratedViews()
-    }
-
-    override func addSubViews() {
-        super.addSubViews()
-    }
-
-    override func setupConstraints() {
-        super.setupConstraints()
     }
 
     deinit {

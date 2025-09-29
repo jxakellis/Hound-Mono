@@ -31,7 +31,7 @@ final class LogsTimelineWeekRowView: HoundView {
             static var selectedTitleColor: UIColor { UIColor.systemBlue }
             static var unselectedTitleColor: UIColor { UIColor.systemBackground }
             static var unselectedBackgroundColor: UIColor {
-                UIColor.systemBackground.withAlphaComponent(Self.unselectedBackgroundAlpha)
+                UIColor.systemBackground.withAlphaComponent(unselectedBackgroundAlpha)
             }
         }
 
@@ -210,11 +210,11 @@ final class LogsTimelineWeekRowView: HoundView {
             else {
                 let isWithinMonth = dayConfiguration.isWithinDisplayedMonth || self.mode == .week
                 button.backgroundColor = isWithinMonth
-                ? LocalConstant.Style.unselectedBackgroundColor
-                : .clear
+                    ? LocalConstant.Style.unselectedBackgroundColor
+                    : .clear
                 let titleColor: UIColor = isWithinMonth
-                ? LocalConstant.Style.unselectedTitleColor
-                : LocalConstant.Style.unselectedTitleColor.withAlphaComponent(LocalConstant.Style.outsideMonthAlpha)
+                    ? LocalConstant.Style.unselectedTitleColor
+                    : LocalConstant.Style.unselectedTitleColor.withAlphaComponent(LocalConstant.Style.outsideMonthAlpha)
                 button.setTitleColor(titleColor, for: .normal)
                 button.alpha = isWithinMonth ? 1.0 : LocalConstant.Style.outsideMonthAlpha
             }

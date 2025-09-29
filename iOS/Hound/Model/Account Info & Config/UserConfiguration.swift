@@ -304,8 +304,8 @@ final class UserConfiguration: UserDefaultPersistable {
             self.userTimeZone = TimeZone(identifier: userTimeZone)
         }
         if let is24HourTime = body[Constant.Key.userConfigurationIs24HourTime.rawValue]?.decodeAsBool() {
-                   self.is24HourTime = is24HourTime
-               }
+            self.is24HourTime = is24HourTime
+        }
         if let snoozeLength = body[Constant.Key.userConfigurationSnoozeLength.rawValue]?.decodeAsDouble() {
             self.snoozeLength = snoozeLength
         }

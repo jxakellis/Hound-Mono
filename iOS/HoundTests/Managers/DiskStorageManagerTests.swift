@@ -10,7 +10,6 @@
 import XCTest
 
 private final class DiskStorageFileManagerMock: DiskStorageFileManaging {
-
     enum MockError: Swift.Error {
         case expected
     }
@@ -50,8 +49,8 @@ private final class DiskStorageFileManagerMock: DiskStorageFileManaging {
 
     func url(
         for directory: FileManager.SearchPathDirectory,
-        in domainMask: FileManager.SearchPathDomainMask,
-        appropriateFor url: URL?,
+        in _: FileManager.SearchPathDomainMask,
+        appropriateFor _: URL?,
         create shouldCreate: Bool
     ) throws -> URL {
         if let result = urlResults[directory] {
@@ -133,7 +132,6 @@ private final class DiskStorageFileManagerMock: DiskStorageFileManaging {
 }
 
 private final class DiskStorageUUIDProviderMock: DiskStorageUUIDProviding {
-
     var uuidStrings: [String]
     private let fallbackIdentifier: String
 
@@ -151,7 +149,6 @@ private final class DiskStorageUUIDProviderMock: DiskStorageUUIDProviding {
 }
 
 private struct DiskStorageManagerTestEnvironment {
-
     let rootURL: URL
     let fileManager: DiskStorageFileManagerMock
     let uuidProvider: DiskStorageUUIDProviderMock
@@ -179,7 +176,6 @@ private struct DiskStorageManagerTestEnvironment {
 }
 
 final class DiskStorageManagerTests: XCTestCase {
-
     enum TestConstant {
         static let fallbackUUID = "fallback-uuid"
         static let uuidOne = "uuid-one"
@@ -579,7 +575,7 @@ final class DiskStorageManagerTests: XCTestCase {
         let url = try manager.url(for: location)
         let expectedFileName = [
             TestConstant.prefix,
-            TestConstant.uuidOne
+            TestConstant.uuidOne,
         ].joined(separator: TestConstant.fileNameSeparator) + "." + TestConstant.validExtension
 
         XCTAssertEqual(url.lastPathComponent, expectedFileName)

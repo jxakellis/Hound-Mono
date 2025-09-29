@@ -45,7 +45,7 @@ extension UIViewController {
     // MARK: - Main-thread implementation
 
     private func _dismissTo_onMain<T: UIViewController>(
-        _ targetType: T.Type,
+        _: T.Type,
         includingSubclasses: Bool,
         animated: Bool,
         completion: (() -> Void)?

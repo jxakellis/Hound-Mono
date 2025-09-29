@@ -10,7 +10,6 @@ import SnapKit
 import UIKit
 
 final class DogsReminderTVC: HoundTableViewCell {
-
     // MARK: - Elements
 
     let containerView: HoundView = {

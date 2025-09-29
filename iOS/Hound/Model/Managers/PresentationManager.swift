@@ -60,7 +60,7 @@ private enum AssocKeys {
 private final class AdaptiveDismissDelegate: NSObject, UIAdaptivePresentationControllerDelegate {
     private let onDidDismiss: () -> Void
     init(onDidDismiss: @escaping () -> Void) { self.onDidDismiss = onDidDismiss }
-    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    func presentationControllerDidDismiss(_: UIPresentationController) {
         onDidDismiss()
     }
 }
@@ -114,9 +114,9 @@ private enum BannerFactory {
             let t = b.titleLabel?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             if let f = b as? FloatingNotificationBanner {
                 let s = f.subtitleLabel?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                return (t == trimmedTitle && s == trimmedSubtitle)
+                return t == trimmedTitle && s == trimmedSubtitle
             }
-            return (t == trimmedTitle)
+            return t == trimmedTitle
         }
         guard dup == false else { return }
 
@@ -124,10 +124,10 @@ private enum BannerFactory {
         let normalized: BannerStyle = {
             switch style {
             case .success: return .success
-            case .info:    return .info
+            case .info: return .info
             case .warning: return .warning
-            case .danger:  return .danger
-            default:       return .success
+            case .danger: return .danger
+            default: return .success
             }
         }()
 
@@ -135,10 +135,10 @@ private enum BannerFactory {
         let leftImage: UIImage? = {
             switch normalized {
             case .success: return UIImage(systemName: "checkmark.circle")
-            case .info:    return UIImage(systemName: "info.circle")
+            case .info: return UIImage(systemName: "info.circle")
             case .warning: return UIImage(systemName: "exclamationmark.triangle")
-            case .danger:  return UIImage(systemName: "exclamationmark.triangle")
-            default:       return UIImage(systemName: "exclamationmark.triangle")
+            case .danger: return UIImage(systemName: "exclamationmark.triangle")
+            default: return UIImage(systemName: "exclamationmark.triangle")
             }
         }()
         let leftView = leftImage.map { HoundImageView(image: $0) }
@@ -153,10 +153,10 @@ private enum BannerFactory {
             var d = baseSuccess
             switch normalized {
             case .success: d = baseSuccess
-            case .info:    d = 4.5
+            case .info: d = 4.5
             case .warning: d = 3.0
-            case .danger:  d = 2.25
-            default:       d = baseSuccess
+            case .danger: d = 2.25
+            default: d = baseSuccess
             }
             if let s = subtitle, s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
                 let chars = s.filter { $0.isWhitespace == false }
@@ -168,24 +168,24 @@ private enum BannerFactory {
         banner.backgroundColor = {
             switch normalized {
             case .success: return UIColor.systemGreen
-            case .info:    return UIColor.systemBlue
+            case .info: return UIColor.systemBlue
             case .warning: return UIColor.houndYellow
-            case .danger:  return UIColor.systemRed
-            default:       return UIColor.systemGreen
+            case .danger: return UIColor.systemRed
+            default: return UIColor.systemGreen
             }
         }()
 
         banner.haptic = hapticsEnabled
-        ? {
-            switch normalized {
-            case .success: return .light
-            case .info:    return .medium
-            case .warning: return .medium
-            case .danger:  return .heavy
-            default:       return .light
-            }
-        }()
-        : .none
+            ? {
+                switch normalized {
+                case .success: return .light
+                case .info: return .medium
+                case .warning: return .medium
+                case .danger: return .heavy
+                default: return .light
+                }
+            }()
+            : .none
 
         let topInset: CGFloat = {
             let safeTop = UIApplication.keyWindow?.safeAreaInsets.top ?? 0.0
@@ -220,7 +220,6 @@ private enum BannerFactory {
 // MARK: - Public Facade
 
 final class PresentationManager: HoundManagerProtocol {
-
     // MARK: - HoundManagerProtocol
 
     func initialize() {
@@ -242,6 +241,7 @@ final class PresentationManager: HoundManagerProtocol {
             //        HoundLogger.UI.presentation.debug("globalPresenterStack(live): \(presenterStack.live)")
         }
     }
+
     var globalPresenterStackLive: [UIViewController] { presenterStack.live }
     var globalPresenter: UIViewController? { presenterStack.last }
 
@@ -251,7 +251,7 @@ final class PresentationManager: HoundManagerProtocol {
     private var queue: [UIViewController]
 
     private let dispatcher: MainQueueDispatching
-    private let fetchingInformationAlertController: (UIViewController & FetchingInformationAlertControlling)
+    private let fetchingInformationAlertController: UIViewController & FetchingInformationAlertControlling
 
     init(
         presenterStack: PresentationStacking = GlobalPresenterStack(),
@@ -333,8 +333,8 @@ final class PresentationManager: HoundManagerProtocol {
         // Ensure the check happens on the main thread so the result is accurate
         // even if called from a background thread.
         if Thread.isMainThread {
-            if self.currentPresentedViewController is T { return true }
-            return self.queue.contains { $0 is T }
+            if currentPresentedViewController is T { return true }
+            return queue.contains { $0 is T }
         }
 
         var result = false
@@ -370,7 +370,7 @@ final class PresentationManager: HoundManagerProtocol {
             // - If current is being dismissed, fall back to the last known presenter.
             guard let startVC = self.resolveAnchor(for: self.currentPresentedViewController) else {
                 // No visible stack—just ensure the target exists.
-                self.enqueue(Target.init(), forceToFront: true)
+                self.enqueue(Target(), forceToFront: true)
                 completion?()
                 return
             }
@@ -418,7 +418,7 @@ final class PresentationManager: HoundManagerProtocol {
             }
 
             // Neither found (no barrier and no existing target) → create one.
-            self.enqueue(Target.init(), forceToFront: true)
+            self.enqueue(Target(), forceToFront: true)
             completion?()
         }
     }
@@ -512,9 +512,9 @@ final class PresentationManager: HoundManagerProtocol {
                     let t = b.titleLabel?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                     if let f = b as? FloatingNotificationBanner {
                         let s = f.subtitleLabel?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                        return (t == trimmedTitle && s == trimmedSubtitle)
+                        return t == trimmedTitle && s == trimmedSubtitle
                     }
-                    return (t == trimmedTitle)
+                    return t == trimmedTitle
                 }
                 guard dup == false else { return }
 
@@ -522,19 +522,19 @@ final class PresentationManager: HoundManagerProtocol {
                 let normalized: BannerStyle = {
                     switch style {
                     case .success: return .success
-                    case .info:    return .info
+                    case .info: return .info
                     case .warning: return .warning
-                    case .danger:  return .danger
-                    default:       return .success
+                    case .danger: return .danger
+                    default: return .success
                     }
                 }()
                 let leftImage: UIImage? = {
                     switch normalized {
                     case .success: return UIImage(systemName: "checkmark.circle")
-                    case .info:    return UIImage(systemName: "info.circle")
+                    case .info: return UIImage(systemName: "info.circle")
                     case .warning: return UIImage(systemName: "exclamationmark.triangle")
-                    case .danger:  return UIImage(systemName: "exclamationmark.triangle")
-                    default:       return UIImage(systemName: "exclamationmark.triangle")
+                    case .danger: return UIImage(systemName: "exclamationmark.triangle")
+                    default: return UIImage(systemName: "exclamationmark.triangle")
                     }
                 }()
                 let leftView = leftImage.map { HoundImageView(image: $0) }
@@ -549,10 +549,10 @@ final class PresentationManager: HoundManagerProtocol {
                     var d = baseSuccess
                     switch normalized {
                     case .success: d = baseSuccess
-                    case .info:    d = 4.5
+                    case .info: d = 4.5
                     case .warning: d = 3.0
-                    case .danger:  d = 2.25
-                    default:       d = baseSuccess
+                    case .danger: d = 2.25
+                    default: d = baseSuccess
                     }
                     if let s = subtitle, s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
                         let chars = s.filter { $0.isWhitespace == false }
@@ -564,20 +564,20 @@ final class PresentationManager: HoundManagerProtocol {
                 banner.backgroundColor = {
                     switch normalized {
                     case .success: return UIColor.systemGreen
-                    case .info:    return UIColor.systemBlue
+                    case .info: return UIColor.systemBlue
                     case .warning: return UIColor.houndYellow
-                    case .danger:  return UIColor.systemRed
-                    default:       return UIColor.systemGreen
+                    case .danger: return UIColor.systemRed
+                    default: return UIColor.systemGreen
                     }
                 }()
 
                 banner.haptic = !UserConfiguration.isHapticsEnabled ? .none : {
                     switch normalized {
                     case .success: return .light
-                    case .info:    return .medium
+                    case .info: return .medium
                     case .warning: return .medium
-                    case .danger:  return .heavy
-                    default:       return .light
+                    case .danger: return .heavy
+                    default: return .light
                     }
                 }()
 
@@ -782,7 +782,6 @@ final class PresentationManager: HoundManagerProtocol {
 // MARK: - Static Convenience (optional)
 
 extension PresentationManager {
-
     static var globalPresenter: UIViewController? { shared.globalPresenter }
     static var currentPresentedViewController: UIViewController? { shared.currentPresentedViewController }
 

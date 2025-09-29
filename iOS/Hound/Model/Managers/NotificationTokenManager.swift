@@ -44,7 +44,6 @@ struct NotificationTokenUserUpdater: NotificationTokenUserUpdating {
 }
 
 final class NotificationTokenManager: HoundManagerProtocol {
-
     // MARK: - HoundManagerProtocol
 
     func initialize() {

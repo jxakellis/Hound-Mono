@@ -102,12 +102,6 @@ final class SettingsNotifsCategoriesLogTVC: HoundTableViewCell {
         )
     }
 
-    // MARK: - Setup Elements
-
-    override func setupGeneratedViews() {
-        super.setupGeneratedViews()
-    }
-
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(headerLabel)

@@ -63,7 +63,6 @@ enum DogsRequest {
             if result.status == .successResponse {
                 if case let .success(_, data)? = result.envelope,
                    let newDogBody = data.toJSONResponseBody[Constant.Key.row.rawValue] as? JSONResponseBody {
-
                     // DONT OVERRIDE PREVIOUSDOGMANAGER SYNC BC THIS IS JUST ONE DOG (NOT WHOLE DOG MANAGER)
 
                     let status = result.status

@@ -172,6 +172,7 @@ final class UserInformation: UserDefaultPersistable {
             self.userFirstName = clampedFirstName
         }
     }
+
     static var userLastName: String? {
         didSet {
             guard let userLastName else { return }

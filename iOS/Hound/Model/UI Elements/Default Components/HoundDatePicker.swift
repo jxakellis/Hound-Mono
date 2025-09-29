@@ -187,7 +187,7 @@ extension HoundDatePicker {
             let pendingCompletion = PrewarmCompletion(queue: completionQueue, handler: completion)
             PrewarmConstant.pendingCompletions.append(pendingCompletion)
 
-            PrewarmConstant.configurations.forEach { configuration in
+            for configuration in PrewarmConstant.configurations {
                 queuedCount += enqueueTopUpLocked(for: configuration, behavior: behavior)
             }
 

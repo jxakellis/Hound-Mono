@@ -1,5 +1,5 @@
 //
-//  ConstantOverrides.swift
+//  ConstantOverride.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/25/25.
@@ -187,7 +187,9 @@ private extension ConstantOverrides {
         if let dict = value as? [String: Any?] { return dict }
         if let dict = value as? [String: Any] {
             var converted: JSONResponseBody = [:]
-            for (key, element) in dict { converted[key] = element }
+            for (key, element) in dict {
+                converted[key] = element
+            }
             return converted
         }
         if let dict = value as? NSDictionary {

@@ -15,12 +15,12 @@ enum TestHelper {
         enum Calendar {}
         enum Date {}
     }
-    
+
     enum Reminder {
         enum Components {
             enum Weekdays {}
         }
-        
+
         enum Builder {}
     }
 }
@@ -29,7 +29,7 @@ extension TestHelper.Time.Zone {
     static var utc: Foundation.TimeZone {
         return Foundation.TimeZone.houndUTC
     }
-    
+
     static func named(_ identifier: String) -> Foundation.TimeZone {
         guard let timeZone = Foundation.TimeZone(identifier: identifier) else {
             preconditionFailure("Invalid time zone identifier: \(identifier)")
@@ -42,7 +42,7 @@ extension TestHelper.Time.Calendar {
     static var utc: Foundation.Calendar {
         return gregorian(in: TestHelper.Time.Zone.utc)
     }
-    
+
     static func gregorian(in timeZone: Foundation.TimeZone) -> Foundation.Calendar {
         var calendar = Foundation.Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
@@ -57,7 +57,7 @@ extension TestHelper.Time.Date {
         }
         return date
     }
-    
+
     static func iso8601OrNil(_ string: String) -> Foundation.Date? {
         return string.formatISO8601IntoDate()
     }
@@ -67,7 +67,7 @@ extension TestHelper.Reminder.Components {
     static func countdown(_ interval: TimeInterval?) -> CountdownComponents {
         return CountdownComponents(executionInterval: interval)
     }
-    
+
     static func weekly(days: [Weekday], hour: Int, minute: Int, skipped: Foundation.Date?) -> WeeklyComponents {
         let components = WeeklyComponents()
         _ = components.setZonedWeekdays(days)
@@ -76,15 +76,15 @@ extension TestHelper.Reminder.Components {
         components.skippedDate = skipped
         return components
     }
-    
+
     static func monthly(day: Int, hour: Int, minute: Int, skipped: Foundation.Date?) -> MonthlyComponents {
         return MonthlyComponents(zonedDay: day, zonedHour: hour, zonedMinute: minute, skippedDate: skipped)
     }
-    
+
     static func oneTime(date: Foundation.Date) -> OneTimeComponents {
         return OneTimeComponents(oneTimeDate: date)
     }
-    
+
     static func snooze(_ interval: TimeInterval?) -> SnoozeComponents {
         return SnoozeComponents(executionInterval: interval)
     }
@@ -94,11 +94,11 @@ extension TestHelper.Reminder.Components.Weekdays {
     static var everyday: [Weekday] {
         return Weekday.allCases
     }
-    
+
     static var weekdays: [Weekday] {
         return [.monday, .tuesday, .wednesday, .thursday, .friday]
     }
-    
+
     static var weekends: [Weekday] {
         return [.sunday, .saturday]
     }
@@ -130,7 +130,7 @@ extension TestHelper.Reminder.Builder {
         let resolvedMonthly = monthlyComponents ?? monthly.map { TestHelper.Reminder.Components.monthly(day: $0.day, hour: $0.hour, minute: $0.minute, skipped: $0.skipped) }
         let resolvedOneTime = oneTimeComponents ?? oneTimeDate.map(TestHelper.Reminder.Components.oneTime)
         let resolvedSnooze = snoozeComponents ?? snoozeInterval.map(TestHelper.Reminder.Components.snooze)
-        
+
         return Reminder(
             reminderUUID: uuid,
             reminderActionTypeId: actionTypeId,
@@ -147,7 +147,7 @@ extension TestHelper.Reminder.Builder {
             snoozeComponents: resolvedSnooze
         )
     }
-    
+
     static func countdown(
         basis: Foundation.Date,
         timeZone: Foundation.TimeZone? = TestHelper.Time.Zone.utc,
@@ -174,7 +174,7 @@ extension TestHelper.Reminder.Builder {
             snoozeComponents: snoozeComponents
         )
     }
-    
+
     static func weekly(
         basis: Foundation.Date,
         timeZone: Foundation.TimeZone? = TestHelper.Time.Zone.utc,
@@ -204,7 +204,7 @@ extension TestHelper.Reminder.Builder {
             snoozeComponents: snoozeComponents
         )
     }
-    
+
     static func monthly(
         basis: Foundation.Date,
         timeZone: Foundation.TimeZone? = TestHelper.Time.Zone.utc,
@@ -234,7 +234,7 @@ extension TestHelper.Reminder.Builder {
             snoozeComponents: snoozeComponents
         )
     }
-    
+
     static func oneTime(
         basis: Foundation.Date,
         timeZone: Foundation.TimeZone? = TestHelper.Time.Zone.utc,
@@ -305,7 +305,7 @@ extension TestHelper.Reminder {
             snoozeComponents: snoozeComponents
         )
     }
-    
+
     static func makeCountdown(
         basis: Foundation.Date,
         timeZone: Foundation.TimeZone? = TestHelper.Time.Zone.utc,
@@ -331,7 +331,7 @@ extension TestHelper.Reminder {
             snoozeComponents: snoozeComponents
         )
     }
-    
+
     static func makeWeekly(
         basis: Foundation.Date,
         timeZone: Foundation.TimeZone? = TestHelper.Time.Zone.utc,
@@ -363,7 +363,7 @@ extension TestHelper.Reminder {
             snoozeComponents: snoozeComponents
         )
     }
-    
+
     static func makeMonthly(
         basis: Foundation.Date,
         timeZone: Foundation.TimeZone? = TestHelper.Time.Zone.utc,
@@ -395,7 +395,7 @@ extension TestHelper.Reminder {
             snoozeComponents: snoozeComponents
         )
     }
-    
+
     static func makeOneTime(
         basis: Foundation.Date,
         timeZone: Foundation.TimeZone? = TestHelper.Time.Zone.utc,

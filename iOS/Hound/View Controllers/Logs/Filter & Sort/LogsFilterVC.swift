@@ -21,10 +21,10 @@ enum LogsFilterDropDownTypes: String, HoundDropDownType {
 }
 
 class LogsFilterVC: HoundScrollViewController,
-                    HoundDropDownDataSource,
-                    HoundDropDownManagerDelegate,
-                    UITextFieldDelegate,
-                    UIAdaptivePresentationControllerDelegate {
+    HoundDropDownDataSource,
+    HoundDropDownManagerDelegate,
+    UITextFieldDelegate,
+    UIAdaptivePresentationControllerDelegate {
     // MARK: - UITextFieldDelegate
 
     func textFieldShouldReturn(_: UITextField) -> Bool {
@@ -491,9 +491,9 @@ class LogsFilterVC: HoundScrollViewController,
         remakeTimeRangeDateConstraints()
 
         let duration = isHidden
-        ? Constant.Visual.Animation.hideMultipleElements
-        : Constant.Visual.Animation.showMultipleElements
-        self.view.performAnimatedLayoutIfNeeded(
+            ? Constant.Visual.Animation.hideMultipleElements
+            : Constant.Visual.Animation.showMultipleElements
+        view.performAnimatedLayoutIfNeeded(
             duration: duration,
             usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
             initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,

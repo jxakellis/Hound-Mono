@@ -191,6 +191,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             contactName = clampedName
         }
     }
+
     var contactPolicyNumber: String? {
         didSet {
             guard let contactPolicyNumber else { return }
@@ -199,6 +200,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             self.contactPolicyNumber = clampedPolicyNumber
         }
     }
+
     var contactAddress1: String? {
         didSet {
             guard let contactAddress1 else { return }
@@ -207,6 +209,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             self.contactAddress1 = clampedAddress1
         }
     }
+
     var contactAddress2: String? {
         didSet {
             guard let contactAddress2 else { return }
@@ -215,6 +218,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             self.contactAddress2 = clampedAddress2
         }
     }
+
     var contactCity: String? {
         didSet {
             guard let contactCity else { return }
@@ -223,6 +227,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             self.contactCity = clampedCity
         }
     }
+
     var contactState: String? {
         didSet {
             guard let contactState else { return }
@@ -231,6 +236,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             self.contactState = clampedState
         }
     }
+
     var contactZip: String? {
         didSet {
             guard let contactZip else { return }
@@ -239,6 +245,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             self.contactZip = clampedZip
         }
     }
+
     var contactPhone: String? {
         didSet {
             guard let contactPhone else { return }
@@ -247,6 +254,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             self.contactPhone = clampedPhone
         }
     }
+
     var contactEmail: String? {
         didSet {
             guard let contactEmail else { return }
@@ -255,6 +263,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             self.contactEmail = clampedEmail
         }
     }
+
     var contactWebsite: String? {
         didSet {
             guard let contactWebsite else { return }
@@ -263,6 +272,7 @@ final class DogContact: NSObject, NSCoding, NSCopying, Comparable {
             self.contactWebsite = clampedWebsite
         }
     }
+
     var contactNotes: String? {
         didSet {
             guard let contactNotes else { return }

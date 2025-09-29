@@ -64,7 +64,7 @@ enum AppVersion: Comparable {
         let rhsComponents = rhs.semanticVersionComponents
         let count = max(lhsComponents.count, rhsComponents.count)
 
-        for index in 0..<count {
+        for index in 0 ..< count {
             let lhsComponent = index < lhsComponents.count ? lhsComponents[index] : .empty
             let rhsComponent = index < rhsComponents.count ? rhsComponents[index] : .empty
 
@@ -98,6 +98,7 @@ enum AppVersion: Comparable {
         case api
         case data
     }
+
     static func isCompatible(for compatibilityType: CompatibilityType, with: AppVersion?) -> Bool {
         guard let with else {
             return false
@@ -321,7 +322,6 @@ private enum SemanticVersionComponent: Equatable {
 
                 return nil
             }
-
         case (.numeric, .text), (.numeric, .empty):
             return false
         case (.text, .numeric), (.empty, .numeric):

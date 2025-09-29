@@ -12,6 +12,7 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
     private enum DisplayConstant {
         static let minimumDisplayableLogUnits = 0.01
     }
+
     // MARK: - Comparable
 
     static func < (lhs: LogUnitType, rhs: LogUnitType) -> Bool {
@@ -163,7 +164,8 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
     static func readableRoundedNumUnits(logNumberOfLogUnits: Double?) -> String? {
         guard let logNumberOfLogUnits,
               logNumberOfLogUnits == 0.0 ||
-              logNumberOfLogUnits >= DisplayConstant.minimumDisplayableLogUnits else {
+              logNumberOfLogUnits >= DisplayConstant.minimumDisplayableLogUnits
+        else {
             // Values between zero and the minimum display threshold are too small to show
             return nil
         }
@@ -217,7 +219,8 @@ final class LogUnitType: NSObject, Comparable, NSCoding {
         let readableNumUnits = LogUnitType.readableRoundedNumUnits(logNumberOfLogUnits: convertedLogNumberOfLogUnits)
 
         guard let pluralReadableValueNoNumUnits,
-              let readableNumUnits else {
+              let readableNumUnits
+        else {
             // If we reach this point readableNumUnits was below the display threshold
             return nil
         }

@@ -14,10 +14,10 @@ protocol DogsVCDelegate: AnyObject {
 }
 
 final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelegate, DogsAddReminderVCDelegate, DogsAddTriggerVCDelegate, DogsAddContactVCDelegate {
-
     private enum LocalConstant {
         static let animationDurationMultiplier = 1.75
     }
+
     // MARK: - UIGestureRecognizerDelegate
 
     override func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {

@@ -10,7 +10,6 @@ import SnapKit
 import UIKit
 
 final class HintBubbleManager: HoundManagerProtocol {
-
     // MARK: - HoundManagerProtocol
 
     func initialize() {
@@ -52,7 +51,7 @@ final class HintBubbleManager: HoundManagerProtocol {
 
         var text: String {
             switch self {
-            case .logDoubleTapToLike(let familyMemberName):
+            case let .logDoubleTapToLike(familyMemberName):
                 return "Double-tap to like and show \(familyMemberName) some love!"
             case .remindersAddDog:
                 return "Tap here to add your first pet!"
@@ -89,7 +88,7 @@ final class HintBubbleManager: HoundManagerProtocol {
             delegate = self
         }
 
-        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
             true
         }
     }
@@ -162,7 +161,7 @@ final class HintBubbleManager: HoundManagerProtocol {
             minWidth: 0.0,
             aspectRatio: Constant.Constraint.HintBubble.aspectRatio
         )
-        let width  = size.width
+        let width = size.width
         let height = size.height
 
         layoutBubble(bubble,
@@ -236,7 +235,7 @@ final class HintBubbleManager: HoundManagerProtocol {
             return
         }
 
-        let width  = current.bubble.bounds.width
+        let width = current.bubble.bounds.width
         let height = current.bubble.bounds.height
 
         layoutBubble(current.bubble,
@@ -247,7 +246,7 @@ final class HintBubbleManager: HoundManagerProtocol {
                      placement: current.placement)
     }
 
-    @objc private func didTapBubble(_ gesture: UITapGestureRecognizer) {
+    @objc private func didTapBubble(_: UITapGestureRecognizer) {
         hide()
     }
 

@@ -9,7 +9,6 @@
 import UIKit
 
 final class HoundFetchingAlertController: HoundAlertController {
-
     // MARK: - Elements
 
     private let spinner: UIActivityIndicatorView = {

@@ -63,8 +63,8 @@ struct RateLimitQueueManagerConfiguration {
 extension RateLimitQueueManagerConfiguration {
     static let live = RateLimitQueueManagerConfiguration(
         requestsPerTimePeriod: 50,
-        rateLimitEvaluationTimePeriod: (10.0 * 1.2),
-        rateLimitTimeOutTimePeriod: (10.0 * 1.2)
+        rateLimitEvaluationTimePeriod: 10.0 * 1.2,
+        rateLimitTimeOutTimePeriod: 10.0 * 1.2
     )
 }
 
@@ -185,7 +185,8 @@ final class RateLimitQueueManager: HoundManagerProtocol {
 
         let thresholdIndex = houndServerRequestDates.count - configuration.requestsPerTimePeriod
         guard thresholdIndex >= 0,
-              let oldestRequestAtStartOfTimePeriod = houndServerRequestDates[safe: thresholdIndex] else {
+              let oldestRequestAtStartOfTimePeriod = houndServerRequestDates[safe: thresholdIndex]
+        else {
             return 0.0
         }
 

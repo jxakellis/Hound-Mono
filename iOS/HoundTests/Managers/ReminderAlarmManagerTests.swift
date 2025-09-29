@@ -6,8 +6,8 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-@testable import Hound
 import Foundation
+@testable import Hound
 import UIKit
 import XCTest
 
@@ -756,7 +756,7 @@ final class ReminderAlarmManagerTests: XCTestCase {
         XCTAssertEqual(environment.requestPerformer.updateCalls.count, 1)
         if let updateCall = environment.requestPerformer.updateCalls.first {
             updateCall.completion([], .failureResponse, HoundError(code: ReminderAlarmManagerTestError.failure, description: "Update failed", onTap: nil))
-            
+
             XCTAssertTrue(updateCall.reminders.first === reminder)
             XCTAssertFalse(updateCall.reminders.first === reminderCopy)
             XCTAssertEqual(updateCall.reminders.first?.snoozeComponents.executionInterval, snoozeLength)

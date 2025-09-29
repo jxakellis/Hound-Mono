@@ -34,7 +34,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
 
         static var totalWeight: Double {
             return allCases.reduce(0.0) { partialResult, segment in
-                return partialResult + segment.weight
+                partialResult + segment.weight
             }
         }
     }
@@ -378,8 +378,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             }
 
             let shouldRequestMissingNameUpdate = responseStatus == .successResponse
-            && UserInformation.isMissingFirstAndLastName
-            && self.isAwaitingNameUpdate == false
+                && UserInformation.isMissingFirstAndLastName
+                && self.isAwaitingNameUpdate == false
 
             if shouldRequestMissingNameUpdate {
                 self.isAwaitingNameUpdate = true
@@ -469,8 +469,8 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         }
 
         let shouldDisplayFinalSyncLabel =
-        OfflineModeManager.shared.hasActiveOrPendingSync ||
-        ConnectivityManager.shared.connectivityStatus != .connected
+            OfflineModeManager.shared.hasActiveOrPendingSync ||
+            ConnectivityManager.shared.connectivityStatus != .connected
 
         if shouldDisplayFinalSyncLabel {
             updateFetchingLabel(LocalConstant.finalSyncFetchingLabel)
@@ -511,10 +511,11 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
     }
 
     // The .fractionCompleted variable on one of the progress objects was updated. Therefore, we must update our loading bar
+
     // MARK: - Progress Tracking
 
     private func invalidateProgressObservers() {
-        progressObservers.values.forEach { observer in
+        for observer in progressObservers.values {
             observer.invalidate()
         }
         progressObservers.removeAll()
@@ -624,7 +625,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
 
-        [retryConnectionButton, retryLoginButton, goToLoginPageButton].forEach { button in
+        for button in [retryConnectionButton, retryLoginButton, goToLoginPageButton] {
             button.snp.makeConstraints { make in
                 make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
                 make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)

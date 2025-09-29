@@ -105,7 +105,8 @@ enum GenerationManager {
 
         for _ in 0 ..< numberOfLogs {
             guard let logActionType = GlobalTypes.shared.logActionTypes.randomElement(),
-                  let dog = toDogManager.dogs.randomElement() else {
+                  let dog = toDogManager.dogs.randomElement()
+            else {
                 continue
             }
 
@@ -156,7 +157,9 @@ enum GenerationManager {
         for (dogUUID, logs) in logsByDog {
             LogsRequest.create(dogUUID: dogUUID, dogLogs: logs, errorAlert: .automaticallyAlertForNone) { createdLogs, responseStatus, _ in
                 guard responseStatus != .failureResponse, let dog = toDogManager.findDog(dogUUID: dogUUID) else {
-                    for _ in logs { completionTracker.failedTask() }
+                    for _ in logs {
+                        completionTracker.failedTask()
+                    }
                     return
                 }
 
@@ -572,7 +575,7 @@ enum GenerationManager {
 
         let sharedScreenshotBirthday = screenshotBirthday()
         let sharedScreenshotLicenseNumber = screenshotLicenseNumber()
-        [bella, charlie].forEach { dog in
+        for dog in [bella, charlie] {
             dog.dogBirthday = sharedScreenshotBirthday
             dog.dogMicrochip = ScreenshotDogConstants.microchipNumber
             dog.dogLicenseNumber = sharedScreenshotLicenseNumber
@@ -580,10 +583,10 @@ enum GenerationManager {
             dog.contactManager.addContacts(contacts: makeScreenshotContacts())
         }
 
-        [(bella, ScreenshotDogConstants.gingerIconAssetName), (charlie, ScreenshotDogConstants.pennyIconAssetName)].forEach {
-            guard let icon = UIImage(named: $0.1) else { return }
-            DogIconManager.shared.addIcon(dogUUID: $0.0.dogUUID, dogIcon: icon)
-            $0.0.dogIcon = icon
+        for item in [(bella, ScreenshotDogConstants.gingerIconAssetName), (charlie, ScreenshotDogConstants.pennyIconAssetName)] {
+            guard let icon = UIImage(named: item.1) else { continue }
+            DogIconManager.shared.addIcon(dogUUID: item.0.dogUUID, dogIcon: icon)
+            item.0.dogIcon = icon
         }
 
         // --- 2. Reminders ---

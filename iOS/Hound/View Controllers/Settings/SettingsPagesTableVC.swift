@@ -174,7 +174,7 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         return settingsPagesTableViewCell
     }
 
-    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+    override func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
         let sectionEnum = visibleSections[indexPath.section]
         let page = pages(for: sectionEnum)[indexPath.row]
 
@@ -239,13 +239,5 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
         tableView.backgroundColor = UIColor.secondarySystemBackground
 
         super.setupGeneratedViews()
-    }
-
-    override func addSubViews() {
-        super.addSubViews()
-    }
-
-    override func setupConstraints() {
-        super.setupConstraints()
     }
 }

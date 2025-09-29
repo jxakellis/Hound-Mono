@@ -11,74 +11,74 @@ import XCTest
 
 final class MonthlyComponentsTests: XCTestCase {
     // MARK: - Next Execution Tests
-    
+
     func testNextExecutionNormalMonth() {
         let tz = TestHelper.Time.Zone.utc
-        
+
         let comp = TestHelper.Reminder.Components.monthly(day: 15, hour: 10, minute: 15, skipped: nil)
         let basis = TestHelper.Time.Date.iso8601("2024-01-10T00:00:00Z")
-        
+
         let next = comp.nextExecutionDate(reminderExecutionBasis: basis, reminderTimeZone: tz)
         let expected = TestHelper.Time.Date.iso8601("2024-01-15T10:15:00Z")
-        
+
         XCTAssertEqual(next, expected)
     }
-    
+
     func testNextExecutionFirstDay() {
         let tz = TestHelper.Time.Zone.utc
-        
+
         let comp = TestHelper.Reminder.Components.monthly(day: 1, hour: 10, minute: 15, skipped: nil)
         let basis = TestHelper.Time.Date.iso8601("2024-01-10T00:00:00Z")
-        
+
         let next = comp.nextExecutionDate(reminderExecutionBasis: basis, reminderTimeZone: tz)
         let expected = TestHelper.Time.Date.iso8601("2024-02-01T10:15:00Z")
-        
+
         XCTAssertEqual(next, expected)
     }
-    
+
     func testNextExecutionDayUnderflowTo30() {
         let tz = TestHelper.Time.Zone.utc
-        
+
         let comp = TestHelper.Reminder.Components.monthly(day: 31, hour: 8, minute: 0, skipped: nil)
         let basis = TestHelper.Time.Date.iso8601("2024-04-01T00:00:00Z")
-        
+
         let next = comp.nextExecutionDate(reminderExecutionBasis: basis, reminderTimeZone: tz)
         let expected = TestHelper.Time.Date.iso8601("2024-04-30T08:00:00Z")
-        
+
         XCTAssertEqual(next, expected)
     }
-    
+
     func testNextExecutionDayNoUnderflow() {
         let tz = TestHelper.Time.Zone.utc
-        
+
         let comp = TestHelper.Reminder.Components.monthly(day: 31, hour: 8, minute: 0, skipped: nil)
         let basis = TestHelper.Time.Date.iso8601("2024-05-01T00:00:00Z")
-        
+
         let next = comp.nextExecutionDate(reminderExecutionBasis: basis, reminderTimeZone: tz)
         let expected = TestHelper.Time.Date.iso8601("2024-05-31T08:00:00Z")
-        
+
         XCTAssertEqual(next, expected)
     }
-    
+
     func testNextExecutionDSTSpringForward() {
         let comp = TestHelper.Reminder.Components.monthly(day: 10, hour: 2, minute: 30, skipped: nil)
         let noDSTBasis = TestHelper.Time.Date.iso8601("2024-02-01T00:00:00Z")
         let basis = TestHelper.Time.Date.iso8601("2024-03-01T00:00:00Z")
         let tz = TestHelper.Time.Zone.named("America/New_York")
-        
+
         // For February, 2:30 AM EST (UTC-5) = 07:30 UTC
         let noDSTNext = comp.nextExecutionDate(reminderExecutionBasis: noDSTBasis, reminderTimeZone: tz)
         let noDSTExpected = TestHelper.Time.Date.iso8601("2024-02-10T07:30:00Z")
         XCTAssertEqual(noDSTNext, noDSTExpected)
-        
+
         // For March 10, 2024, 2:30 AM does NOT exist, so it should jump to 3:30 AM EDT (UTC-4) = 07:30 UTC
         let next = comp.nextExecutionDate(reminderExecutionBasis: basis, reminderTimeZone: tz)
         let expected = TestHelper.Time.Date.iso8601("2024-03-10T07:30:00Z") // 3:30 AM EDT
         XCTAssertEqual(next, expected)
     }
-    
+
     // MARK: - Previous Execution Tests
-    
+
     func testPreviousExecutionDST() {
         let comp = TestHelper.Reminder.Components.monthly(day: 14, hour: 2, minute: 30, skipped: nil)
         let basis = TestHelper.Time.Date.iso8601("2024-03-15T12:00:00Z")
@@ -87,7 +87,7 @@ final class MonthlyComponentsTests: XCTestCase {
         let expected = "2024-03-14T06:30:00Z" // DST consideration
         XCTAssertEqual(prev, TestHelper.Time.Date.iso8601(expected))
     }
-    
+
     func testPreviousExecutionDayOverflow() {
         let comp = TestHelper.Reminder.Components.monthly(day: 31, hour: 9, minute: 0, skipped: nil)
         let basis = TestHelper.Time.Date.iso8601("2024-04-15T00:00:00Z")
@@ -96,7 +96,7 @@ final class MonthlyComponentsTests: XCTestCase {
         let expected = TestHelper.Time.Date.iso8601("2024-03-31T13:00:00Z") // previous month (March)
         XCTAssertEqual(prev, expected)
     }
-    
+
     func testPreviousExecutionLeapYear() {
         let comp = TestHelper.Reminder.Components.monthly(day: 31, hour: 9, minute: 0, skipped: nil)
         let basis = TestHelper.Time.Date.iso8601("2024-03-15T00:00:00Z")
@@ -104,9 +104,9 @@ final class MonthlyComponentsTests: XCTestCase {
         let expected = "2024-02-29T09:00:00Z"
         XCTAssertEqual(prev, TestHelper.Time.Date.iso8601(expected))
     }
-    
+
     // MARK: - Skipping Behavior Tests
-    
+
     func testSkippingBehavior() {
         let skipped = TestHelper.Time.Date.iso8601("2024-06-05T12:00:00Z")
         let comp = TestHelper.Reminder.Components.monthly(day: 5, hour: 12, minute: 0, skipped: skipped)
@@ -115,24 +115,24 @@ final class MonthlyComponentsTests: XCTestCase {
         let expected = TestHelper.Time.Date.iso8601("2024-07-05T12:00:00Z")
         XCTAssertEqual(next, expected)
     }
-    
+
     // MARK: - Readable Recurrence Tests
-    
+
     func testLocalConversion() {
         let est = TestHelper.Time.Zone.named("America/New_York")
         let gmt = TestHelper.Time.Zone.named("GMT")
         // 2024-01-10 is always standard time (EST, UTC-5)
         let comp = TestHelper.Reminder.Components.monthly(day: 10, hour: 22, minute: 15, skipped: nil)
         let basis = TestHelper.Time.Date.iso8601("2024-01-10T00:00:00-05:00")
-        
+
         let estReadable = comp.readableRecurrence(reminderExecutionBasis: basis, reminderTimeZone: est, displayTimeZone: est)
         XCTAssertEqual(estReadable.normalizeSpaces(), "Every 10th at 10:15 PM")
-        
+
         let local = comp.readableRecurrence(reminderExecutionBasis: basis, reminderTimeZone: est, displayTimeZone: gmt)
         // 10:15 PM EST converts to 3:15 AM GMT on the 11th
         XCTAssertEqual(local.normalizeSpaces(), "Every 11th at 3:15 AM")
     }
-    
+
     func testNotSkippingExecutionAcrossTimeZones() {
         let expectations: [String: String] = [
             "UTC": "2024-01-15T10:00:00Z",
@@ -148,7 +148,7 @@ final class MonthlyComponentsTests: XCTestCase {
             XCTAssertEqual(next, TestHelper.Time.Date.iso8601(expected))
         }
     }
-    
+
     func testNextExecutionWhileSkipping() {
         let date = TestHelper.Time.Date.iso8601("2024-08-20T08:00:00Z")
         let comp = TestHelper.Reminder.Components.monthly(day: 20, hour: 8, minute: 0, skipped: date)
@@ -158,7 +158,7 @@ final class MonthlyComponentsTests: XCTestCase {
         // first execution on 2024-08-20T08:00:00Z is skipped; next is 2024-09-20T08:00:00Z
         XCTAssertEqual(next, TestHelper.Time.Date.iso8601("2024-09-20T08:00:00Z"))
     }
-    
+
     func testPreviousExecutionLeapYearUTC() {
         let tz = TestHelper.Time.Zone.utc
         let comp = TestHelper.Reminder.Components.monthly(day: 31, hour: 9, minute: 0, skipped: nil)
@@ -167,17 +167,17 @@ final class MonthlyComponentsTests: XCTestCase {
         // previous valid date is 2024-02-29 at 09:00 UTC
         XCTAssertEqual(prev, TestHelper.Time.Date.iso8601("2024-02-29T09:00:00Z"))
     }
-    
+
     func testDSTFallBackAmbiguousTime() {
         let tz = TestHelper.Time.Zone.named("America/New_York")
-        
+
         let comp = TestHelper.Reminder.Components.monthly(day: 3, hour: 1, minute: 30, skipped: nil)
         let basis = TestHelper.Time.Date.iso8601("2024-10-20T00:00:00Z")
         let next = comp.nextExecutionDate(reminderExecutionBasis: basis, reminderTimeZone: tz)
         // falls on DST change day: 2024-11-03 at 1:30 AM EDT -> 05:30 UTC
         XCTAssertEqual(next, TestHelper.Time.Date.iso8601("2024-11-03T05:30:00Z"))
     }
-    
+
     func testReadableRecurrenceDifferentTimeZone() {
         let comp = TestHelper.Reminder.Components.monthly(day: 15, hour: 22, minute: 45, skipped: nil)
         let est = TestHelper.Time.Zone.named("America/New_York")
@@ -192,7 +192,7 @@ final class MonthlyComponentsTests: XCTestCase {
         let expected = "Every \(d)\(d.daySuffix()) at \(String.convert(hour: h, minute: m, displayTimeZone: pst))"
         XCTAssertEqual(comp.readableRecurrence(reminderExecutionBasis: basis, reminderTimeZone: est, displayTimeZone: pst), expected)
     }
-    
+
     func testConfigureFromDate() {
         let date = TestHelper.Time.Date.iso8601("2024-07-04T18:30:00Z")
         let tz = TestHelper.Time.Zone.utc
@@ -202,7 +202,7 @@ final class MonthlyComponentsTests: XCTestCase {
         XCTAssertEqual(comp.zonedHour, 18)
         XCTAssertEqual(comp.zonedMinute, 30)
     }
-    
+
     func testApplyFromOtherComponent() {
         let base = TestHelper.Reminder.Components.monthly(day: 5, hour: 7, minute: 0, skipped: nil)
         let other = TestHelper.Reminder.Components.monthly(day: 10, hour: 20, minute: 45, skipped: nil)
@@ -211,7 +211,7 @@ final class MonthlyComponentsTests: XCTestCase {
         XCTAssertEqual(base.zonedHour, 20)
         XCTAssertEqual(base.zonedMinute, 45)
     }
-    
+
     func testReminderIntegrationNextDate() {
         let rem = TestHelper.Reminder.makeMonthly(
             basis: TestHelper.Time.Date.iso8601("2024-05-01T00:00:00Z"),
@@ -224,7 +224,7 @@ final class MonthlyComponentsTests: XCTestCase {
         // next occurrence is 2024-05-20 at 07:00 UTC
         XCTAssertEqual(next, TestHelper.Time.Date.iso8601("2024-05-20T07:00:00Z"))
     }
-    
+
     func testReminderIntegrationSkipping() {
         let rem = TestHelper.Reminder.makeMonthly(
             basis: TestHelper.Time.Date.iso8601("2024-06-01T00:00:00Z"),

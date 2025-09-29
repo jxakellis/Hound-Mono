@@ -30,7 +30,7 @@ private final class NotificationAuthorizationCenterStub: NotificationAuthorizati
 
 private final class NotificationRemoteRegistrationHandlerStub: NotificationRemoteRegistrationHandling {
     private(set) var registerCount: Int = 0
-    
+
     func registerForRemoteNotifications() {
         registerCount += 1
     }
@@ -40,7 +40,7 @@ private final class NotificationAuthorizationStorageStub: NotificationAuthorizat
     var localIsNotificationAuthorized: Bool
     var isNotificationEnabled: Bool
     var isLoudNotificationEnabled: Bool
-    
+
     init(localIsNotificationAuthorized: Bool, isNotificationEnabled: Bool, isLoudNotificationEnabled: Bool) {
         self.localIsNotificationAuthorized = localIsNotificationAuthorized
         self.isNotificationEnabled = isNotificationEnabled
@@ -53,9 +53,9 @@ private final class NotificationUserUpdaterStub: NotificationUserUpdating {
         let body: JSONRequestBody
         let completionHandler: (RequestUtils.ResponseStatusType, HoundError?) -> Void
     }
-    
+
     private(set) var calls: [Call] = []
-    
+
     func update(body: JSONRequestBody, completionHandler: @escaping (RequestUtils.ResponseStatusType, HoundError?) -> Void) {
         calls.append(Call(body: body, completionHandler: completionHandler))
     }
@@ -66,9 +66,9 @@ private final class NotificationPermissionPromptStub: NotificationPermissionProm
         let enableAction: () -> Void
         let notNowAction: () -> Void
     }
-    
+
     private(set) var prompts: [Prompt] = []
-    
+
     func presentPermissionPrompt(enableAction: @escaping () -> Void, notNowAction: @escaping () -> Void) {
         prompts.append(Prompt(enableAction: enableAction, notNowAction: notNowAction))
     }
@@ -98,7 +98,7 @@ private final class NotificationPermissionMainQueueDispatcherStub: NotificationP
 
 private final class NotificationSettingsSynchronizationNotifierStub: NotificationSettingsSynchronizationNotifying {
     private(set) var callCount: Int = 0
-    
+
     func didSynchronizeNotificationAuthorization() {
         callCount += 1
     }
@@ -113,8 +113,7 @@ private func assertBody(
 ) {
     if case let .some(.bool(.some(actual))) = body[key] {
         XCTAssertEqual(actual, expected, file: file, line: line)
-    }
-    else {
+    } else {
         XCTFail("Expected bool value for key \(key)", file: file, line: line)
     }
 }
@@ -128,7 +127,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let prompt = NotificationPermissionPromptStub()
         let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
-        
+
         let manager = NotificationPermissionsManager(
             authorizationCenter: authorizationCenter,
             remoteRegistrationHandler: remoteHandler,
@@ -138,12 +137,12 @@ final class NotificationPermissionsManagerTests: XCTestCase {
             mainQueue: mainQueue,
             settingsNotifier: notifier
         )
-        
+
         var completionCalled = false
         manager.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: false) {
             completionCalled = true
         }
-        
+
         XCTAssertTrue(completionCalled)
         XCTAssertEqual(remoteHandler.registerCount, 1)
         XCTAssertTrue(authorizationCenter.requestCalls.isEmpty)
@@ -153,7 +152,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         XCTAssertTrue(storage.isNotificationEnabled)
         XCTAssertTrue(storage.isLoudNotificationEnabled)
     }
-    
+
     func testRequestAuthorizationPerformsRequestAndUpdatesState() {
         let authorizationCenter = NotificationAuthorizationCenterStub()
         let remoteHandler = NotificationRemoteRegistrationHandlerStub()
@@ -162,7 +161,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let prompt = NotificationPermissionPromptStub()
         let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
-        
+
         let manager = NotificationPermissionsManager(
             authorizationCenter: authorizationCenter,
             remoteRegistrationHandler: remoteHandler,
@@ -172,28 +171,28 @@ final class NotificationPermissionsManagerTests: XCTestCase {
             mainQueue: mainQueue,
             settingsNotifier: notifier
         )
-        
+
         var completionCalled = false
         manager.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: false) {
             completionCalled = true
         }
-        
+
         XCTAssertEqual(authorizationCenter.requestCalls.count, 1)
         guard let request = authorizationCenter.requestCalls.first else {
             return XCTFail("Expected request authorization call")
         }
-        
+
         request.completionHandler(true, nil)
         XCTAssertTrue(storage.localIsNotificationAuthorized)
         XCTAssertTrue(storage.isNotificationEnabled)
         XCTAssertTrue(storage.isLoudNotificationEnabled)
         XCTAssertEqual(remoteHandler.registerCount, 1)
         XCTAssertEqual(userUpdater.calls.count, 1)
-        
+
         let body = userUpdater.calls[0].body
         assertBody(body, bool: true, for: Constant.Key.userConfigurationIsNotificationEnabled.rawValue)
         assertBody(body, bool: true, for: Constant.Key.userConfigurationIsLoudNotificationEnabled.rawValue)
-        
+
         userUpdater.calls[0].completionHandler(.successResponse, nil)
         XCTAssertTrue(completionCalled)
     }
@@ -252,7 +251,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let prompt = NotificationPermissionPromptStub()
         let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
-        
+
         let manager = NotificationPermissionsManager(
             authorizationCenter: authorizationCenter,
             remoteRegistrationHandler: remoteHandler,
@@ -262,19 +261,19 @@ final class NotificationPermissionsManagerTests: XCTestCase {
             mainQueue: mainQueue,
             settingsNotifier: notifier
         )
-        
+
         var completionCalled = false
         manager.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: false) {
             completionCalled = true
         }
-        
+
         guard let request = authorizationCenter.requestCalls.first else {
             return XCTFail("Expected request authorization call")
         }
-        
+
         request.completionHandler(true, nil)
         XCTAssertEqual(userUpdater.calls.count, 1)
-        
+
         userUpdater.calls[0].completionHandler(.failureResponse, nil)
         XCTAssertFalse(storage.isNotificationEnabled)
         XCTAssertFalse(storage.isLoudNotificationEnabled)
@@ -330,7 +329,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         XCTAssertEqual(remoteHandler.registerCount, 1)
         XCTAssertTrue(mainQueue.enqueuedWork.isEmpty)
     }
-    
+
     func testRequestAuthorizationAdvisoryNotNow() {
         let authorizationCenter = NotificationAuthorizationCenterStub()
         let remoteHandler = NotificationRemoteRegistrationHandlerStub()
@@ -339,7 +338,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let prompt = NotificationPermissionPromptStub()
         let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
-        
+
         let manager = NotificationPermissionsManager(
             authorizationCenter: authorizationCenter,
             remoteRegistrationHandler: remoteHandler,
@@ -349,21 +348,21 @@ final class NotificationPermissionsManagerTests: XCTestCase {
             mainQueue: mainQueue,
             settingsNotifier: notifier
         )
-        
+
         var completionCalled = false
         manager.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: true) {
             completionCalled = true
         }
-        
+
         XCTAssertEqual(prompt.prompts.count, 1)
         XCTAssertTrue(authorizationCenter.requestCalls.isEmpty)
-        
+
         prompt.prompts[0].notNowAction()
         XCTAssertTrue(completionCalled)
         XCTAssertEqual(remoteHandler.registerCount, 0)
         XCTAssertTrue(userUpdater.calls.isEmpty)
     }
-    
+
     func testRequestAuthorizationAdvisoryEnableRequestsAuthorization() {
         let authorizationCenter = NotificationAuthorizationCenterStub()
         let remoteHandler = NotificationRemoteRegistrationHandlerStub()
@@ -372,7 +371,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let prompt = NotificationPermissionPromptStub()
         let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
-        
+
         let manager = NotificationPermissionsManager(
             authorizationCenter: authorizationCenter,
             remoteRegistrationHandler: remoteHandler,
@@ -383,12 +382,12 @@ final class NotificationPermissionsManagerTests: XCTestCase {
             settingsNotifier: notifier
         )
         manager.requestNotificationAuthorization(shouldAdviseUserBeforeRequestingNotifications: true, completionHandler: nil)
-        
+
         XCTAssertEqual(prompt.prompts.count, 1)
         prompt.prompts[0].enableAction()
         XCTAssertEqual(authorizationCenter.requestCalls.count, 1)
     }
-    
+
     func testSynchronizeAuthorizationAuthorizedStatus() {
         let authorizationCenter = NotificationAuthorizationCenterStub()
         let remoteHandler = NotificationRemoteRegistrationHandlerStub()
@@ -397,7 +396,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let prompt = NotificationPermissionPromptStub()
         let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
-        
+
         let manager = NotificationPermissionsManager(
             authorizationCenter: authorizationCenter,
             remoteRegistrationHandler: remoteHandler,
@@ -450,7 +449,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         XCTAssertEqual(remoteHandler.registerCount, 1)
         XCTAssertTrue(mainQueue.enqueuedWork.isEmpty)
     }
-    
+
     func testSynchronizeAuthorizationDeniedUpdatesSettingsAndRevertsOnFailure() {
         let authorizationCenter = NotificationAuthorizationCenterStub()
         let remoteHandler = NotificationRemoteRegistrationHandlerStub()
@@ -459,7 +458,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let prompt = NotificationPermissionPromptStub()
         let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
-        
+
         let manager = NotificationPermissionsManager(
             authorizationCenter: authorizationCenter,
             remoteRegistrationHandler: remoteHandler,
@@ -469,24 +468,24 @@ final class NotificationPermissionsManagerTests: XCTestCase {
             mainQueue: mainQueue,
             settingsNotifier: notifier
         )
-        
+
         manager.synchronizeNotificationAuthorization()
         XCTAssertEqual(authorizationCenter.statusRequests.count, 1)
         authorizationCenter.statusRequests[0](.denied)
-        
+
         XCTAssertFalse(storage.localIsNotificationAuthorized)
         XCTAssertFalse(storage.isNotificationEnabled)
         XCTAssertFalse(storage.isLoudNotificationEnabled)
         XCTAssertEqual(notifier.callCount, 1)
         XCTAssertEqual(userUpdater.calls.count, 1)
-        
+
         userUpdater.calls[0].completionHandler(.failureResponse, nil)
         XCTAssertTrue(storage.isNotificationEnabled)
         XCTAssertTrue(storage.isLoudNotificationEnabled)
         XCTAssertEqual(notifier.callCount, 2)
         XCTAssertEqual(remoteHandler.registerCount, 0)
     }
-    
+
     func testSynchronizeAuthorizationDeniedWithoutChangesSkipsUpdate() {
         let authorizationCenter = NotificationAuthorizationCenterStub()
         let remoteHandler = NotificationRemoteRegistrationHandlerStub()
@@ -495,7 +494,7 @@ final class NotificationPermissionsManagerTests: XCTestCase {
         let prompt = NotificationPermissionPromptStub()
         let mainQueue = NotificationPermissionMainQueueDispatcherStub()
         let notifier = NotificationSettingsSynchronizationNotifierStub()
-        
+
         let manager = NotificationPermissionsManager(
             authorizationCenter: authorizationCenter,
             remoteRegistrationHandler: remoteHandler,
@@ -505,10 +504,10 @@ final class NotificationPermissionsManagerTests: XCTestCase {
             mainQueue: mainQueue,
             settingsNotifier: notifier
         )
-        
+
         manager.synchronizeNotificationAuthorization()
         authorizationCenter.statusRequests[0](.denied)
-        
+
         XCTAssertFalse(storage.localIsNotificationAuthorized)
         XCTAssertTrue(userUpdater.calls.isEmpty)
         XCTAssertEqual(notifier.callCount, 0)

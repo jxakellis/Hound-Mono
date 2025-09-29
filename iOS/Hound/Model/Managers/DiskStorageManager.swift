@@ -63,7 +63,6 @@ struct DiskStorageUUIDProvider: DiskStorageUUIDProviding {
 // MARK: - Manager
 
 final class DiskStorageManager: HoundManagerProtocol {
-
     // MARK: - Types
 
     enum Location: Hashable {
@@ -343,9 +342,9 @@ final class DiskStorageManager: HoundManagerProtocol {
             catch {
                 throw StorageError.urlUnavailable(location: location, underlyingError: error)
             }
-            return (
-                try directoryURL(baseURL: baseURL, subdirectories: subdirectories, location: location),
-                try validated(fileName: fileName, location: location)
+            return try (
+                directoryURL(baseURL: baseURL, subdirectories: subdirectories, location: location),
+                validated(fileName: fileName, location: location)
             )
         case let .caches(subdirectories, fileName):
             let baseURL: URL
@@ -360,9 +359,9 @@ final class DiskStorageManager: HoundManagerProtocol {
             catch {
                 throw StorageError.urlUnavailable(location: location, underlyingError: error)
             }
-            return (
-                try directoryURL(baseURL: baseURL, subdirectories: subdirectories, location: location),
-                try validated(fileName: fileName, location: location)
+            return try (
+                directoryURL(baseURL: baseURL, subdirectories: subdirectories, location: location),
+                validated(fileName: fileName, location: location)
             )
         case let .documents(subdirectories, fileName):
             let baseURL: URL
@@ -377,23 +376,23 @@ final class DiskStorageManager: HoundManagerProtocol {
             catch {
                 throw StorageError.urlUnavailable(location: location, underlyingError: error)
             }
-            return (
-                try directoryURL(baseURL: baseURL, subdirectories: subdirectories, location: location),
-                try validated(fileName: fileName, location: location)
+            return try (
+                directoryURL(baseURL: baseURL, subdirectories: subdirectories, location: location),
+                validated(fileName: fileName, location: location)
             )
         case let .temporary(subdirectories, fileName):
             let baseURL = dependencies.fileManager.temporaryDirectoryURL
-            return (
-                try directoryURL(baseURL: baseURL, subdirectories: subdirectories, location: location),
-                try validated(fileName: fileName, location: location)
+            return try (
+                directoryURL(baseURL: baseURL, subdirectories: subdirectories, location: location),
+                validated(fileName: fileName, location: location)
             )
         case let .sharedContainer(groupIdentifier, subdirectories, fileName):
             guard let baseURL = dependencies.fileManager.containerURL(forSecurityApplicationGroupIdentifier: groupIdentifier) else {
                 throw StorageError.urlUnavailable(location: location, underlyingError: nil)
             }
-            return (
-                try directoryURL(baseURL: baseURL, subdirectories: subdirectories, location: location),
-                try validated(fileName: fileName, location: location)
+            return try (
+                directoryURL(baseURL: baseURL, subdirectories: subdirectories, location: location),
+                validated(fileName: fileName, location: location)
             )
         }
     }
@@ -416,7 +415,7 @@ final class DiskStorageManager: HoundManagerProtocol {
             guard component.isEmpty == false else {
                 return nil
             }
-            guard component != "." && component != ".." else {
+            guard component != ".", component != ".." else {
                 throw StorageError.invalidPathComponent(component: component, location: location, underlyingError: nil)
             }
             guard component.contains(Constant.pathSeparator) == false else {

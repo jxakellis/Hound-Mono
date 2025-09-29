@@ -365,12 +365,12 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
             make.bottom.lessThanOrEqualTo(introductionView.contentView.snp.bottom)
         }
 
-        [firstNameTextField, lastNameTextField].forEach({ textField in
+        for textField in [firstNameTextField, lastNameTextField] {
             textField.snp.makeConstraints { make in
-                    make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
-                    make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
             }
-        })
+        }
 
         continueButton.snp.makeConstraints { make in
             make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)

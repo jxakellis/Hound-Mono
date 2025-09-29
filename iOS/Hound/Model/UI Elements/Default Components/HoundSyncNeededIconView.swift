@@ -1,5 +1,5 @@
 //
-//  HoundSyncNeededView.swift
+//  HoundSyncNeededIconView.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/27/25.

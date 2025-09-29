@@ -10,22 +10,22 @@ import UIKit
 
 /**
  Update GlobalTypesDefault.swift (the iOS fallback) to be in sync with dump-types-developmentHound.sql (the server source).
- 
+
  Task
  - Treat the SQL dump as the single source of truth for “global types.” Read both files, parse the SQL, and update the Swift fallback so it mirrors the SQL exactly.
- 
+
  Transformations
  - The order that which entries appear in the INSERT INTO statement is the same order which they should the GlobalTypesDefault arrays
  — Convert SQL tinyint(1)/bit to Swift Bool when the existing Swift field is Bool; otherwise keep the existing Swift type.
  — Keep date/time values as they currently appear in Swift (e.g., String vs Date); if the Swift model uses Strings, format ISO-8601 if needed.
  — Preserve Unicode as-is (including emojis).
  — If SQL has a column that doesn’t exist in the Swift entity, leave a brief comment in all capitals on every line where that field would be (e.g., // NEW XXX (the column name) IGNORED).
- 
+
  Code edit scope and style
  — Only modify the data returned by defaultGlobalTypes()
  — Preserve existing Swift formatting
  — Keep arrays/dictionaries ordered as they are in the INSERT INTO statement
- 
+
  Notes
  — Never generate or alter SQL. Only reflect it in Swift.
  */

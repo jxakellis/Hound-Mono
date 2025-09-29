@@ -118,7 +118,6 @@ struct NotificationSettingsSynchronizationNotifier: NotificationSettingsSynchron
 }
 
 final class NotificationPermissionsManager: HoundManagerProtocol {
-
     // MARK: - HoundManagerProtocol
 
     func initialize() {

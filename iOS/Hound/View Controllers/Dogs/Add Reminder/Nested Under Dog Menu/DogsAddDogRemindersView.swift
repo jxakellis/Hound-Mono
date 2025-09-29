@@ -15,9 +15,9 @@ protocol DogsAddDogRemindersViewDelegate: AnyObject {
 }
 
 final class DogsAddDogRemindersView: HoundView,
-                                    UITableViewDataSource,
-                                    UITableViewDelegate,
-                                    DogsAddDogReminderTVCDelegate {
+    UITableViewDataSource,
+    UITableViewDelegate,
+    DogsAddDogReminderTVCDelegate {
     // MARK: - DogsAddDogReminderTVCDelegate
 
     func didUpdateReminderIsEnabled(sender _: Sender, reminderUUID: UUID, reminderIsEnabled: Bool) {

@@ -140,7 +140,7 @@ final class RemindersIntroductionVC: HoundViewController {
                 }
             }
 
-            recommendedPlans.forEach { plan in
+            for plan in recommendedPlans {
                 if plan.reminders.isEmpty == false {
                     RemindersRequest.create(
                         dogUUID: plan.dog.dogUUID,

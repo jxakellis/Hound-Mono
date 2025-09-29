@@ -278,7 +278,7 @@ enum RequestUtils {
                 requestId: requestId,
                 responseError: responseError
             )
-            let serverErr = codeStr.flatMap({ Constant.Error.error(errorCode: $0, requestId: requestId) })
+            let serverErr = codeStr.flatMap { Constant.Error.error(errorCode: $0, requestId: requestId) }
             let authErr = AuthManager.AuthFailureResult.from(houndError: serverErr)
             let err = serverErr ?? fallbackErr
 
@@ -412,7 +412,7 @@ enum RequestUtils {
         //        let normalizedSource = normalizedServerErrorField(responseError.sourceFunctions)
         let normalizedCode = normalizedServerErrorField(responseError.code) ?? "ER_DYNAMIC_UNKNOWN"
 
-        var description: String = "Hound had a problem with your data"
+        var description = "Hound had a problem with your data"
 
         if let normalizedMessage {
             description += " \(normalizedMessage)"
@@ -447,7 +447,7 @@ enum RequestUtils {
         switch behavior {
         case .ignore:
             break
-        case .require(customFailureHandler: let customFailureHandler):
+        case let .require(customFailureHandler: customFailureHandler):
             if let customFailureHandler {
                 customFailureHandler.perform(authError, houndError)
             }
@@ -465,9 +465,9 @@ enum RequestUtils {
             PresentationManager.dismissToViewControllerIfNotPresentingOrQueued(target: ServerSyncVC.self, barrier: ServerLoginIntroductionVC.self)
         }
         else if houndError.code == Constant.Error.APIFamilyReponse.deletedDog.error(requestId: -1).code ||
-                    houndError.code == Constant.Error.APIFamilyReponse.deletedLog.error(requestId: -1).code ||
-                    houndError.code == Constant.Error.APIFamilyReponse.deletedReminder.error(requestId: -1).code ||
-                    houndError.code == Constant.Error.APIFamilyReponse.deletedTrigger.error(requestId: -1).code {
+            houndError.code == Constant.Error.APIFamilyReponse.deletedLog.error(requestId: -1).code ||
+            houndError.code == Constant.Error.APIFamilyReponse.deletedReminder.error(requestId: -1).code ||
+            houndError.code == Constant.Error.APIFamilyReponse.deletedTrigger.error(requestId: -1).code {
             AppRefreshManager.shared.requestDogManagerRefresh()
         }
         else if houndError.code == Constant.Error.APIGeneralResponse.rateLimitExceeded.error(requestId: -1).code {

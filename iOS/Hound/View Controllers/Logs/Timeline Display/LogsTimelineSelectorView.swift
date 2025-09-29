@@ -140,17 +140,15 @@ final class LogsTimelineSelectorView: HoundView {
         return stack
     }()
 
-    private lazy var weekdayLabels: [HoundLabel] = {
-        LocalConstant.Weekday.displaySymbols.map { symbol in
-            let label = HoundLabel()
-            label.text = symbol
-            label.font = Constant.Visual.Font.emphasizedTertiaryRegularLabel
-            label.textAlignment = .center
-            label.textColor = LocalConstant.Style.headerTitleColor.withAlphaComponent(LocalConstant.Style.weekdayAlpha)
-            label.numberOfLines = 1
-            return label
-        }
-    }()
+    private lazy var weekdayLabels: [HoundLabel] = LocalConstant.Weekday.displaySymbols.map { symbol in
+        let label = HoundLabel()
+        label.text = symbol
+        label.font = Constant.Visual.Font.emphasizedTertiaryRegularLabel
+        label.textAlignment = .center
+        label.textColor = LocalConstant.Style.headerTitleColor.withAlphaComponent(LocalConstant.Style.weekdayAlpha)
+        label.numberOfLines = 1
+        return label
+    }
 
     private let rowsStackView: HoundStackView = {
         let stack = HoundStackView()
@@ -203,7 +201,7 @@ final class LogsTimelineSelectorView: HoundView {
         headerStack.addArrangedSubview(titleLabel)
         headerStack.addArrangedSubview(nextButton)
 
-        weekdayLabels.forEach { label in
+        for label in weekdayLabels {
             weekdaysStackView.addArrangedSubview(label)
         }
     }
@@ -435,7 +433,7 @@ final class LogsTimelineSelectorView: HoundView {
         case .week:
             let start = referenceDate
             let daysPerWeek = LocalConstant.Weekday.displaySymbols.count
-            let days = (0..<daysPerWeek).compactMap { offset -> LogsTimelineWeekRowView.DayConfiguration? in
+            let days = (0 ..< daysPerWeek).compactMap { offset -> LogsTimelineWeekRowView.DayConfiguration? in
                 guard let date = calendar.date(byAdding: .day, value: offset, to: start) else { return nil }
                 return LogsTimelineWeekRowView.DayConfiguration(date: date, isWithinDisplayedMonth: true)
             }
@@ -457,7 +455,7 @@ final class LogsTimelineSelectorView: HoundView {
             guard let firstDisplayDate = calendar.date(byAdding: .day, value: -leadingDays, to: monthStart) else { return [] }
 
             var groups: [[LogsTimelineWeekRowView.DayConfiguration]] = []
-            for index in 0..<totalDays {
+            for index in 0 ..< totalDays {
                 guard let date = calendar.date(byAdding: .day, value: index, to: firstDisplayDate) else { continue }
                 let isWithinMonth = calendar.isDate(date, equalTo: monthStart, toGranularity: .month)
                 let configuration = LogsTimelineWeekRowView.DayConfiguration(date: date, isWithinDisplayedMonth: isWithinMonth)
@@ -564,5 +562,4 @@ final class LogsTimelineSelectorView: HoundView {
         let comps = calendar.dateComponents([.year, .month], from: date)
         return calendar.date(from: comps).map { calendar.startOfDay(for: $0) } ?? calendar.startOfDay(for: date)
     }
-
 }

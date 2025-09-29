@@ -152,13 +152,13 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         guard limit > 0 else { return [] }
 
         let logPassesFilter: (Log) -> Bool = { log in
-            if filter.filteredLogActionActionTypeIds.isEmpty == false &&
-                filter.filteredLogActionActionTypeIds.contains(log.logActionTypeId) == false {
+            if filter.filteredLogActionActionTypeIds.isEmpty == false,
+               filter.filteredLogActionActionTypeIds.contains(log.logActionTypeId) == false {
                 return false
             }
 
-            if filter.filteredFamilyMemberUserIds.isEmpty == false &&
-                filter.filteredFamilyMemberUserIds.contains(log.logCreatedBy) == false {
+            if filter.filteredFamilyMemberUserIds.isEmpty == false,
+               filter.filteredFamilyMemberUserIds.contains(log.logCreatedBy) == false {
                 return false
             }
 
@@ -167,7 +167,7 @@ final class DogManager: NSObject, NSCoding, NSCopying {
                 if timeRangeField.dateForDateType(log) > filter.timeRangeToDate { return false }
             }
 
-            if filter.searchText.isEmpty == false && log.matchesSearchText(filter.searchText) == false {
+            if filter.searchText.isEmpty == false, log.matchesSearchText(filter.searchText) == false {
                 return false
             }
 

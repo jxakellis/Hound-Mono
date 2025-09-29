@@ -101,7 +101,6 @@ private final class AppStateQueueNotificationCenterStub: AppStateQueueNotificati
 }
 
 final class AppStateQueueManagerTests: XCTestCase {
-
     private func makeManager(
         applicationState: UIApplication.State,
         notificationCenter: AppStateQueueNotificationCenterStub = AppStateQueueNotificationCenterStub(),
@@ -233,25 +232,25 @@ final class AppStateQueueManagerTests: XCTestCase {
         XCTAssertEqual(notificationCenter.addedObservers.count, 1)
         XCTAssertEqual(notificationCenter.removedObservers.count, 1)
     }
-    
+
     func testEnqueueFlushesQueuedTasksWhenApplicationBecomesReadyBeforeNotification() {
-            let (manager, application, notificationCenter, _) = makeManager(applicationState: .background)
+        let (manager, application, notificationCenter, _) = makeManager(applicationState: .background)
 
-            var executionOrder: [String] = []
-            manager.enqueue(behavior: .requireAppActive) {
-                executionOrder.append("first")
-            }
-
-            application.applicationState = .active
-
-            manager.enqueue(behavior: .requireAppActive) {
-                executionOrder.append("second")
-            }
-
-            XCTAssertEqual(executionOrder, ["first", "second"])
-            XCTAssertEqual(notificationCenter.addedObservers.count, 1)
-            XCTAssertEqual(notificationCenter.removedObservers.count, 1)
+        var executionOrder: [String] = []
+        manager.enqueue(behavior: .requireAppActive) {
+            executionOrder.append("first")
         }
+
+        application.applicationState = .active
+
+        manager.enqueue(behavior: .requireAppActive) {
+            executionOrder.append("second")
+        }
+
+        XCTAssertEqual(executionOrder, ["first", "second"])
+        XCTAssertEqual(notificationCenter.addedObservers.count, 1)
+        XCTAssertEqual(notificationCenter.removedObservers.count, 1)
+    }
 
     func testFlushWhileNotReadyKeepsObserverActive() {
         let (manager, application, notificationCenter, mainQueue) = makeManager(applicationState: .inactive)
@@ -303,27 +302,27 @@ final class AppStateQueueManagerTests: XCTestCase {
         XCTAssertEqual(notificationCenter.removedObservers.count, 1)
         XCTAssertEqual(mainQueue.asyncCallCount, 3)
     }
-    
+
     func testObserverReAddedWhenNewTaskQueuedAfterQueueEmpties() {
-            let (manager, application, notificationCenter, _) = makeManager(applicationState: .background)
+        let (manager, application, notificationCenter, _) = makeManager(applicationState: .background)
 
-            manager.enqueue(behavior: .requireAppActive) {}
+        manager.enqueue(behavior: .requireAppActive) {}
 
-            application.applicationState = .active
-            notificationCenter.send(name: UIApplication.didBecomeActiveNotification)
+        application.applicationState = .active
+        notificationCenter.send(name: UIApplication.didBecomeActiveNotification)
 
-            XCTAssertEqual(notificationCenter.addedObservers.count, 1)
-            XCTAssertEqual(notificationCenter.removedObservers.count, 1)
+        XCTAssertEqual(notificationCenter.addedObservers.count, 1)
+        XCTAssertEqual(notificationCenter.removedObservers.count, 1)
 
-            application.applicationState = .background
+        application.applicationState = .background
 
-            var secondTaskExecuted = false
-            manager.enqueue(behavior: .requireAppActive) {
-                secondTaskExecuted = true
-            }
-
-            XCTAssertFalse(secondTaskExecuted)
-            XCTAssertEqual(notificationCenter.addedObservers.count, 2)
-            XCTAssertEqual(notificationCenter.removedObservers.count, 1)
+        var secondTaskExecuted = false
+        manager.enqueue(behavior: .requireAppActive) {
+            secondTaskExecuted = true
         }
+
+        XCTAssertFalse(secondTaskExecuted)
+        XCTAssertEqual(notificationCenter.addedObservers.count, 2)
+        XCTAssertEqual(notificationCenter.removedObservers.count, 1)
+    }
 }

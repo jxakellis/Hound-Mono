@@ -56,7 +56,7 @@ extension UIView {
     private var storedBadgeRatio: CGFloat {
         get {
             (objc_getAssociatedObject(self, &badgeRatioKey) as? CGFloat)
-            ?? Constant.Constraint.Badge.defaultRatio
+                ?? Constant.Constraint.Badge.defaultRatio
         }
         set {
             objc_setAssociatedObject(self, &badgeRatioKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)

@@ -42,12 +42,6 @@ final class SettingsNotifsAlarmsTVC: HoundTableViewCell {
 
     static let reuseIdentifier = "SettingsNotifsAlarmsTVC"
 
-    // MARK: - Setup Elements
-
-    override func setupGeneratedViews() {
-        super.setupGeneratedViews()
-    }
-
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(headerLabel)

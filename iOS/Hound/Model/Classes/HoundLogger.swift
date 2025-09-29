@@ -122,18 +122,18 @@ struct HoundLogger {
 
     static let general = HoundLogger(path: ["general"], category: "General")
 
-    struct App {
+    enum App {
         static let root = HoundLogger(path: ["app"], category: "App")
         static let lifecycle = HoundLogger(path: ["app", "lifecycle"], category: "App Lifecycle")
         static let configuration = HoundLogger(path: ["app", "configuration"], category: "App Configuration")
         static let initialization = HoundLogger(path: ["app", "initialization"], category: "App Initialization")
     }
 
-    struct Network {
+    enum Network {
         static let root = HoundLogger(path: ["network"], category: "Network")
         static let request = HoundLogger(path: ["network", "request"], category: "Network Request")
 
-        struct Response {
+        enum Response {
             static let root = HoundLogger(path: ["network", "response"], category: "Network Response")
             static let handling = HoundLogger(path: ["network", "response", "handling"], category: "Network Response Handling")
             static let decoding = HoundLogger(path: ["network", "response", "decoding"], category: "Network Response Decoding")
@@ -143,7 +143,7 @@ struct HoundLogger {
         static let connectivity = HoundLogger(path: ["network", "connectivity"], category: "Network Connectivity")
     }
 
-    struct UI {
+    enum UI {
         static let root = HoundLogger(path: ["ui"], category: "UI")
         static let presentation = HoundLogger(path: ["ui", "presentation"], category: "UI Presentation")
         static let logs = HoundLogger(path: ["ui", "logs"], category: "UI Logs")
@@ -151,7 +151,7 @@ struct HoundLogger {
         static let controllers = HoundLogger(path: ["ui", "controllers"], category: "UI Controllers")
     }
 
-    struct Features {
+    enum Features {
         static let root = HoundLogger(path: ["features"], category: "Features")
         static let authentication = HoundLogger(path: ["features", "authentication"], category: "Authentication")
         static let purchases = HoundLogger(path: ["features", "purchases"], category: "Purchases")
@@ -160,36 +160,36 @@ struct HoundLogger {
         static let liveActivities = HoundLogger(path: ["features", "liveActivities"], category: "Live Activities")
         static let generation = HoundLogger(path: ["features", "generation"], category: "Generation")
 
-        struct Notifications {
+        enum Notifications {
             static let root = HoundLogger(path: ["features", "notifications"], category: "Notifications")
             static let actions = HoundLogger(path: ["features", "notifications", "actions"], category: "Notification Actions")
             static let permissions = HoundLogger(path: ["features", "notifications", "permissions"], category: "Notification Permissions")
         }
     }
 
-    struct Storage {
+    enum Storage {
         static let root = HoundLogger(path: ["data"], category: "Data")
         static let persistence = HoundLogger(path: ["data", "persistence"], category: "Data Persistence")
         static let media = HoundLogger(path: ["data", "media"], category: "Data Media")
 
-        struct Configuration {
+        enum Configuration {
             static let root = HoundLogger(path: ["data", "configuration"], category: "Data Configuration")
             static let user = HoundLogger(path: ["data", "configuration", "user"], category: "User Configuration Data")
             static let local = HoundLogger(path: ["data", "configuration", "local"], category: "Local Configuration Data")
         }
 
-        struct Account {
+        enum Account {
             static let root = HoundLogger(path: ["data", "account"], category: "Account Data")
             static let user = HoundLogger(path: ["data", "account", "user"], category: "User Account Data")
             static let family = HoundLogger(path: ["data", "account", "family"], category: "Family Account Data")
         }
 
-        struct Offline {
+        enum Offline {
             static let root = HoundLogger(path: ["data", "offline"], category: "Offline Data")
             static let operations = HoundLogger(path: ["data", "offline", "operations"], category: "Offline Data Operations")
         }
 
-        struct Global {
+        enum Global {
             static let root = HoundLogger(path: ["data", "global"], category: "Global Data")
             static let types = HoundLogger(path: ["data", "global", "types"], category: "Global Types Data")
         }
@@ -200,7 +200,7 @@ struct HoundLogger {
     static let apiResponse = Network.Response.handling
     static let apiResponseDecoding = Network.Response.decoding
 
-    struct Diagnostics {
+    enum Diagnostics {
         static let root = HoundLogger(path: ["diagnostics"], category: "Diagnostics")
         static let errors = HoundLogger(path: ["diagnostics", "errors"], category: "Diagnostics Errors")
     }

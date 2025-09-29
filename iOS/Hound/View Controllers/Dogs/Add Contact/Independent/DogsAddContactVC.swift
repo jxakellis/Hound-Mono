@@ -16,7 +16,6 @@ protocol DogsAddContactVCDelegate: AnyObject {
 }
 
 final class DogsAddContactVC: HoundScrollViewController {
-
     // MARK: - Elements
 
     private lazy var editPageHeaderView: HoundEditPageHeaderView = {

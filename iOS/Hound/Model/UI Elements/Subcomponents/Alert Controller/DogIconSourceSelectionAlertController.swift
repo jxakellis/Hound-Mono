@@ -1,5 +1,5 @@
 //
-//  Untitled.swift
+//  DogIconSourceSelectionAlertController.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/23/25.
@@ -9,7 +9,6 @@
 import UIKit
 
 final class DogIconSourceSelectionAlertController: HoundAlertController {
-
     private enum LocalConstant {
         static let title = "Choose Image"
         static let message = "Your personal pet icons aren't shared with other family members"

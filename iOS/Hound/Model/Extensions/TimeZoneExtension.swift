@@ -267,20 +267,20 @@ extension TimeZone {
         }
 
         static func updateDefaultReferenceDate(_ referenceDate: Date, locale: Locale) {
-        if locale.identifier == Locale.autoupdatingCurrent.identifier {
-            cacheLock.lock()
-            defaultReferenceDateStorage = referenceDate
-            cacheLock.unlock()
-        }
-    }
-
-            static func clearCaches() {
+            if locale.identifier == Locale.autoupdatingCurrent.identifier {
                 cacheLock.lock()
-                localeCaches.removeAll()
-                sortedTimeZoneCaches.removeAll()
-                defaultReferenceDateStorage = Date()
+                defaultReferenceDateStorage = referenceDate
                 cacheLock.unlock()
             }
+        }
+
+        static func clearCaches() {
+            cacheLock.lock()
+            localeCaches.removeAll()
+            sortedTimeZoneCaches.removeAll()
+            defaultReferenceDateStorage = Date()
+            cacheLock.unlock()
+        }
     }
 
     static var houndTimeZones: [TimeZone] {
@@ -320,9 +320,9 @@ extension TimeZone {
         Cache.isCachePrepared(for: locale)
     }
 
-        static func clearHoundCachesForTesting() {
-            Cache.clearCaches()
-        }
+    static func clearHoundCachesForTesting() {
+        Cache.clearCaches()
+    }
 
     // MARK: - Time Zone Constructions
 

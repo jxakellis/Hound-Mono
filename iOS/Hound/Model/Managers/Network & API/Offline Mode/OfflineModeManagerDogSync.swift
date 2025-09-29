@@ -478,7 +478,7 @@ extension OfflineModeManager {
             .filter { $0.offlineModeComponents.needsSyncedWithHoundServer }
             .sorted { first, second in
                 (first.offlineModeComponents.initialAttemptedSyncDate ?? first.offlineModeComponents.initialCreationDate)
-                <= (second.offlineModeComponents.initialAttemptedSyncDate ?? second.offlineModeComponents.initialCreationDate)
+                    <= (second.offlineModeComponents.initialAttemptedSyncDate ?? second.offlineModeComponents.initialCreationDate)
             }
 
         guard syncNeededDogs.isEmpty == false else {
@@ -508,7 +508,7 @@ private extension OfflineModeManager {
                 let firstReminder = first.1
                 let secondReminder = second.1
                 return (firstReminder.offlineModeComponents.initialAttemptedSyncDate ?? firstReminder.offlineModeComponents.initialCreationDate)
-                <= (secondReminder.offlineModeComponents.initialAttemptedSyncDate ?? secondReminder.offlineModeComponents.initialCreationDate)
+                    <= (secondReminder.offlineModeComponents.initialAttemptedSyncDate ?? secondReminder.offlineModeComponents.initialCreationDate)
             }
 
         guard syncNeededReminders.isEmpty == false else {
@@ -536,7 +536,7 @@ private extension OfflineModeManager {
                 let firstTrigger = first.1
                 let secondTrigger = second.1
                 return (firstTrigger.offlineModeComponents.initialAttemptedSyncDate ?? firstTrigger.offlineModeComponents.initialCreationDate)
-                <= (secondTrigger.offlineModeComponents.initialAttemptedSyncDate ?? secondTrigger.offlineModeComponents.initialCreationDate)
+                    <= (secondTrigger.offlineModeComponents.initialAttemptedSyncDate ?? secondTrigger.offlineModeComponents.initialCreationDate)
             }
 
         guard syncNeededTriggers.isEmpty == false else {
@@ -564,7 +564,7 @@ private extension OfflineModeManager {
                 let firstContact = first.1
                 let secondContact = second.1
                 return (firstContact.offlineModeComponents.initialAttemptedSyncDate ?? firstContact.offlineModeComponents.initialCreationDate)
-                <= (secondContact.offlineModeComponents.initialAttemptedSyncDate ?? secondContact.offlineModeComponents.initialCreationDate)
+                    <= (secondContact.offlineModeComponents.initialAttemptedSyncDate ?? secondContact.offlineModeComponents.initialCreationDate)
             }
 
         guard syncNeededContacts.isEmpty == false else {
@@ -592,7 +592,7 @@ private extension OfflineModeManager {
                 let firstLog = first.1
                 let secondLog = second.1
                 return (firstLog.offlineModeComponents.initialAttemptedSyncDate ?? firstLog.offlineModeComponents.initialCreationDate)
-                <= (secondLog.offlineModeComponents.initialAttemptedSyncDate ?? secondLog.offlineModeComponents.initialCreationDate)
+                    <= (secondLog.offlineModeComponents.initialAttemptedSyncDate ?? secondLog.offlineModeComponents.initialCreationDate)
             }
 
         guard syncNeededLogs.isEmpty == false else {

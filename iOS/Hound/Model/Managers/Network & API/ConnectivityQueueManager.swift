@@ -85,7 +85,6 @@ extension ConnectivityQueueManagerDependencies {
 }
 
 final class ConnectivityQueueManager: HoundManagerProtocol {
-
     enum LocalConstant {
         static let queueLabel = "com.hound.connectivity-queue-manager.queue"
     }
@@ -119,7 +118,7 @@ final class ConnectivityQueueManager: HoundManagerProtocol {
         func shouldExecute(for status: ConnectivityStatus) -> Bool {
             switch (behavior, status) {
             case (.waitForConnected, .connected),
-                (.waitForNotConnected, .notConnected):
+                 (.waitForNotConnected, .notConnected):
                 return true
             default:
                 return false

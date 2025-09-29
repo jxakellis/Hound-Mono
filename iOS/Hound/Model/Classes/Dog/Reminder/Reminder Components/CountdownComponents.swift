@@ -12,6 +12,7 @@ final class CountdownComponents: NSObject, NSCoding, NSCopying {
     enum Default {
         static let executionInterval: Double = 60 * 60 * 2
     }
+
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {

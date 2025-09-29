@@ -10,7 +10,6 @@ import SnapKit
 import UIKit
 
 class LimitExceededViewController: BluePawVC {
-
     // MARK: - Elements
 
     private lazy var upgradeSubscriptionButton: HoundButton = {

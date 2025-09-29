@@ -7,6 +7,7 @@
 //
 
 import AuthenticationServices
+
 // import FBSDKCoreKit
 // import FBSDKLoginKit
 import GoogleSignIn
@@ -16,10 +17,9 @@ import UIKit
 // private typealias FacebookPermission = FBSDKLoginKit.Permission
 
 final class ServerLoginIntroductionVC: HoundViewController,
-                                       ASAuthorizationControllerDelegate,
-                                       ASAuthorizationControllerPresentationContextProviding,
-                                       UITextFieldDelegate {
-
+    ASAuthorizationControllerDelegate,
+    ASAuthorizationControllerPresentationContextProviding,
+    UITextFieldDelegate {
     private enum LocalConstant {
         static let appleButtonTitle = "Continue with Apple"
         static let googleButtonTitle = "Continue with Google"
@@ -347,7 +347,6 @@ final class ServerLoginIntroductionVC: HoundViewController,
     private func finishLogin() {
         // don't show the force resign in alert if fails
         let handler = RequestUtils.RequestAuthFailureCustomHandler(perform: { _, _ in
-            return
         })
 
         UserRequest.get(

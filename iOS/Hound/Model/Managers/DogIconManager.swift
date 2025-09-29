@@ -26,7 +26,6 @@ protocol DogIconLegacyStoring {
 }
 
 final class DogIconLegacyStorage: DogIconLegacyStoring {
-
     private let fileManager: FileManager
 
     init(fileManager: FileManager = .default) {
@@ -73,7 +72,6 @@ final class DogIconCache: DogIconCaching {
 }
 
 final class DogIconManager: HoundManagerProtocol {
-
     private enum LocalConstant {
         static let scaledIconPointSize: CGFloat = 300.0
         static let legacyFileNamePrefix = "dog"
@@ -98,7 +96,7 @@ final class DogIconManager: HoundManagerProtocol {
     // MARK: - Properties
 
     /// Present `pickDogIconAlertController` to prompt the user with an action sheet asking if they want to open their camera or choose from their gallery for their dog icon. Set `didSelectDogIconController.delegate` to allow you to receive the dog icon that the user selected.
-    let didSelectDogIconController: UIImagePickerController = UIImagePickerController()
+    let didSelectDogIconController: UIImagePickerController = .init()
     lazy var pickDogIconAlertController = DogIconSourceSelectionAlertController(imagePickerController: didSelectDogIconController)
 
     private let diskStorage: DogIconDiskStorageManaging
@@ -319,7 +317,7 @@ final class DogIconManager: HoundManagerProtocol {
             return nil
         }
 
-        let uuidString = String(fileName[uuidStartIndex..<uuidEndIndex])
+        let uuidString = String(fileName[uuidStartIndex ..< uuidEndIndex])
         return UUID(uuidString: uuidString)
     }
 }

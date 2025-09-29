@@ -48,18 +48,18 @@ enum LogUnitTypeConverter {
         let conversions = GlobalTypes.shared.logUnitTypes.filter { logUnitType in
             logUnitType.isUnitMass && UnitMass.from(symbol: logUnitType.unitSymbol) != nil
         }
-            .filter { logUnitType in
-                switch targetSystem {
-                case .imperial: return logUnitType.isImperial
-                case .metric: return logUnitType.isMetric
-                case .both: return logUnitType.isMetric || logUnitType.isImperial
-                }
+        .filter { logUnitType in
+            switch targetSystem {
+            case .imperial: return logUnitType.isImperial
+            case .metric: return logUnitType.isMetric
+            case .both: return logUnitType.isMetric || logUnitType.isImperial
             }
-            .compactMap { lut in
-                let unit = UnitMass.from(symbol: lut.unitSymbol)! // swiftlint:disable:this force_unwrapping
-                let converted = measurement.converted(to: unit).value
-                return (lut, converted)
-            }
+        }
+        .compactMap { lut in
+            let unit = UnitMass.from(symbol: lut.unitSymbol)! // swiftlint:disable:this force_unwrapping
+            let converted = measurement.converted(to: unit).value
+            return (lut, converted)
+        }
 
         // We want to return the conversion with the greatest type and a value above 1.0
         // e.g. if we have 24 oz and 1.5 lbs, we want 1.5 lbs since that is a greater unit, but if 8 oz and 0.5 lbs, then return oz
@@ -84,18 +84,18 @@ enum LogUnitTypeConverter {
         let conversions = GlobalTypes.shared.logUnitTypes.filter { lut in
             lut.isUnitVolume && UnitVolume.from(symbol: lut.unitSymbol) != nil
         }
-            .filter { logUnitType in
-                switch targetSystem {
-                case .imperial: return logUnitType.isImperial
-                case .metric: return logUnitType.isMetric
-                case .both: return logUnitType.isMetric || logUnitType.isImperial
-                }
+        .filter { logUnitType in
+            switch targetSystem {
+            case .imperial: return logUnitType.isImperial
+            case .metric: return logUnitType.isMetric
+            case .both: return logUnitType.isMetric || logUnitType.isImperial
             }
-            .compactMap { lut in
-                let unit = UnitVolume.from(symbol: lut.unitSymbol)! // swiftlint:disable:this force_unwrapping
-                let converted = measurement.converted(to: unit).value
-                return (lut, converted)
-            }
+        }
+        .compactMap { lut in
+            let unit = UnitVolume.from(symbol: lut.unitSymbol)! // swiftlint:disable:this force_unwrapping
+            let converted = measurement.converted(to: unit).value
+            return (lut, converted)
+        }
 
         // We want to return the conversion with the greatest type and a value above 1.0
         // e.g. if we have 24 oz and 1.5 lbs, we want 1.5 lbs since that is a greater unit, but if 8 oz and 0.5 lbs, then return oz
@@ -120,18 +120,18 @@ enum LogUnitTypeConverter {
         let conversions = GlobalTypes.shared.logUnitTypes.filter { lut in
             lut.isUnitLength && UnitLength.from(symbol: lut.unitSymbol) != nil
         }
-            .filter { logUnitType in
-                switch targetSystem {
-                case .imperial: return logUnitType.isImperial
-                case .metric: return logUnitType.isMetric
-                case .both: return logUnitType.isMetric || logUnitType.isImperial
-                }
+        .filter { logUnitType in
+            switch targetSystem {
+            case .imperial: return logUnitType.isImperial
+            case .metric: return logUnitType.isMetric
+            case .both: return logUnitType.isMetric || logUnitType.isImperial
             }
-            .compactMap { lut in
-                let unit = UnitLength.from(symbol: lut.unitSymbol)! // swiftlint:disable:this force_unwrapping
-                let converted = measurement.converted(to: unit).value
-                return (lut, converted)
-            }
+        }
+        .compactMap { lut in
+            let unit = UnitLength.from(symbol: lut.unitSymbol)! // swiftlint:disable:this force_unwrapping
+            let converted = measurement.converted(to: unit).value
+            return (lut, converted)
+        }
 
         // We want to return the conversion with the greatest type and a value above 1.0
         // e.g. if we have 24 oz and 1.5 lbs, we want 1.5 lbs since that is a greater unit, but if 8 oz and 0.5 lbs, then return oz
@@ -158,18 +158,18 @@ enum LogUnitTypeConverter {
         let conversions = GlobalTypes.shared.logUnitTypes.filter { lut in
             lut.isUnitTemperature && UnitTemperature.from(symbol: lut.unitSymbol) != nil
         }
-            .filter { logUnitType in
-                switch targetSystem {
-                case .imperial: return logUnitType.isImperial
-                case .metric: return logUnitType.isMetric
-                case .both: return logUnitType.isMetric || logUnitType.isImperial
-                }
+        .filter { logUnitType in
+            switch targetSystem {
+            case .imperial: return logUnitType.isImperial
+            case .metric: return logUnitType.isMetric
+            case .both: return logUnitType.isMetric || logUnitType.isImperial
             }
-            .compactMap { lut in
-                let unit = UnitTemperature.from(symbol: lut.unitSymbol)! // swiftlint:disable:this force_unwrapping
-                let converted = measurement.converted(to: unit).value
-                return (lut, converted)
-            }
+        }
+        .compactMap { lut in
+            let unit = UnitTemperature.from(symbol: lut.unitSymbol)! // swiftlint:disable:this force_unwrapping
+            let converted = measurement.converted(to: unit).value
+            return (lut, converted)
+        }
 
         let sortedByValue = conversions.sorted { $0.1 < $1.1 }
 

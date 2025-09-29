@@ -21,14 +21,14 @@ private enum DogsAddDogManagerDropDownType: String, HoundDropDownType {
 }
 
 final class DogsAddDogManagerView: HoundView,
-                                UITableViewDataSource,
-                                UITableViewDelegate,
-                                UITextFieldDelegate,
-                                UITextViewDelegate,
-                                UIGestureRecognizerDelegate,
-                                HoundDropDownDataSource,
-                                HoundDropDownManagerDelegate,
-                                DatePickerSheetVCDelegate {
+    UITableViewDataSource,
+    UITableViewDelegate,
+    UITextFieldDelegate,
+    UITextViewDelegate,
+    UIGestureRecognizerDelegate,
+    HoundDropDownDataSource,
+    HoundDropDownManagerDelegate,
+    DatePickerSheetVCDelegate {
     // MARK: - Sections
 
     private enum Section: CaseIterable {
@@ -230,7 +230,7 @@ final class DogsAddDogManagerView: HoundView,
 
     private lazy var notesStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(notesHeaderLabel)
-       stack.addArrangedSubview(notesTextView)
+        stack.addArrangedSubview(notesTextView)
         return stack
     }()
 
@@ -291,6 +291,7 @@ final class DogsAddDogManagerView: HoundView,
     var dogNotes: String? {
         didSet { notifyDidUpdateInitialValuesIfNeeded() }
     }
+
     private var birthdayWasEdited = false
     private var birthdayBeforeEditing: Date?
     private var birthdayWasEditedBeforeEditing = false
@@ -431,7 +432,7 @@ final class DogsAddDogManagerView: HoundView,
         return cell
     }
 
-    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+    func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
         let section = orderedSections[indexPath.section]
         switch section {
         case .reminders:
@@ -576,22 +577,22 @@ final class DogsAddDogManagerView: HoundView,
     }
 
     func datePickerSheetVCDidCancel(_: DatePickerSheetVC) {
-            if birthdayWasEditedBeforeEditing {
-                birthdayWasEdited = true
-                if let previousBirthday = birthdayBeforeEditing {
-                    birthdayDatePickerDate = previousBirthday
-                    birthdayTextField.text = birthdayFormatter.string(from: previousBirthday)
-                    dogBirthday = previousBirthday
-                }
+        if birthdayWasEditedBeforeEditing {
+            birthdayWasEdited = true
+            if let previousBirthday = birthdayBeforeEditing {
+                birthdayDatePickerDate = previousBirthday
+                birthdayTextField.text = birthdayFormatter.string(from: previousBirthday)
+                dogBirthday = previousBirthday
             }
-            else {
-                birthdayWasEdited = false
-                birthdayTextField.text = nil
-                dogBirthday = nil
-            }
-            birthdayBeforeEditing = nil
-            birthdayWasEditedBeforeEditing = false
         }
+        else {
+            birthdayWasEdited = false
+            birthdayTextField.text = nil
+            dogBirthday = nil
+        }
+        birthdayBeforeEditing = nil
+        birthdayWasEditedBeforeEditing = false
+    }
 
     private var isSettingInitialValues: Bool = false
     var didUpdateInitialValuesHandler: (() -> Void)?

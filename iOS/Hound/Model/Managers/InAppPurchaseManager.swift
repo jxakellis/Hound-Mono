@@ -13,7 +13,6 @@ import StoreKit
 import UIKit
 
 final class InAppPurchaseManager: HoundManagerProtocol {
-
     // MARK: - HoundManagerProtocol
 
     /// Initialized InternalInAppPurchaseManager.shared. This creates the InternalInAppPurchaseManager() object, and this in turn sets that object as a observer for the PaymentQueue and as a observer for the price increase consent
@@ -129,7 +128,8 @@ private final class InternalInAppPurchaseManager: NSObject, SKProductsRequestDel
         }
 
         guard MainTabBarController.isInViewHierarchy,
-              let mainTabBarController = MainTabBarController.mainTabBarController else {
+              let mainTabBarController = MainTabBarController.mainTabBarController
+        else {
             // The main tab bar controller either doesn't exist yet or isn't visible, so defer until the UI finishes loading. AppRefreshManager.setupOnMainAppearance will call showPriceConsentIfNeeded once the controller is ready.
             return false
         }

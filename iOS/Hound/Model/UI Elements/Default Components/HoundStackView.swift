@@ -33,7 +33,7 @@ class HoundStackView: UIStackView, HoundUIProtocol, HoundDynamicCorners {
 
     var borderColor: UIColor? {
         didSet {
-             layer.borderColor = borderColor?.cgColor
+            layer.borderColor = borderColor?.cgColor
         }
     }
 

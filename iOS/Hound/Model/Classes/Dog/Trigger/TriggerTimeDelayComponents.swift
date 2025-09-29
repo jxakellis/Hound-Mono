@@ -12,6 +12,7 @@ final class TriggerTimeDelayComponents: NSObject, NSCoding, NSCopying {
     enum Default {
         static let triggerTimeDelay: Double = 60 * 30
     }
+
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {

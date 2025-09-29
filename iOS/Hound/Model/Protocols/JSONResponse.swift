@@ -1,5 +1,5 @@
 //
-//  JSONResponseBody.swift
+//  JSONResponse.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 8/25/25.

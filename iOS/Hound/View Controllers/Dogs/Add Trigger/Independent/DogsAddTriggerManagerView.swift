@@ -15,12 +15,12 @@ enum DogsAddTriggerDropDownTypes: String, HoundDropDownType {
 }
 
 final class DogsAddTriggerManagerView: HoundView,
-                                       UIGestureRecognizerDelegate,
-                                       UITextFieldDelegate,
-                                       DogsAddTriggerTimeDelayViewDelegate,
-                                       DogsAddTriggerFixedTimeViewDelegate,
-                                       HoundDropDownDataSource,
-                                       HoundDropDownManagerDelegate {
+    UIGestureRecognizerDelegate,
+    UITextFieldDelegate,
+    DogsAddTriggerTimeDelayViewDelegate,
+    DogsAddTriggerFixedTimeViewDelegate,
+    HoundDropDownDataSource,
+    HoundDropDownManagerDelegate {
     // MARK: - UIGestureRecognizerDelegate
 
     func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
@@ -800,9 +800,9 @@ final class DogsAddTriggerManagerView: HoundView,
 
             if let previousSelected = availableReminderResults.firstIndex(where: { reminderResult in
                 reminderResult.reminderActionTypeId == selectedReminderResult?.reminderActionTypeId
-                && ((selectedReminderResult?.reminderCustomActionName.hasText() ?? false)
-                    ? reminderResult.reminderCustomActionName == selectedReminderResult?.reminderCustomActionName
-                    : true)
+                    && ((selectedReminderResult?.reminderCustomActionName.hasText() ?? false)
+                        ? reminderResult.reminderCustomActionName == selectedReminderResult?.reminderCustomActionName
+                        : true)
             }) {
                 let previouslySelectedIndexPath = IndexPath(row: previousSelected, section: 0)
                 let previousSelectedCell = dropDown.dropDownTableView?.cellForRow(at: previouslySelectedIndexPath) as? HoundDropDownTVC

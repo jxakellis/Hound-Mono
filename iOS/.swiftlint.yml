@@ -30,7 +30,7 @@ opt_in_rules: # Rules which are not enabled by default but you have chosen to in
   - vertical_whitespace # Enforces a maximum number of consecutive empty lines. This can help to prevent random whitespace and maintain cleaner code.
   - trailing_comma # Enforces trailing commas in array and dictionary literals. This makes version control diffs cleaner and editing code easier.
   - unneeded_parentheses_in_closure_argument # Disallows parentheses around non-escaping closure parameters when they can be omitted. This can make your code more readable and idiomatic.
-  - redundant_optional_initialization # Flags redundant initializations of optional types to nil.
+  - implicit_optional_initialization # Flags redundant initializations of optional types to nil.
   - redundant_nil_coalescing # Flags instances where nil coalescing is applied to an optional that has a default value.
   - discarded_notification_center_observer # Flags discarding of NotificationCenter observers as it can lead to potential memory leak.
   - closure_end_indentation # Enforces that the end closure's bracket/brace aligns with the line where the trailing closure begins.

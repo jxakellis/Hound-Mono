@@ -1,5 +1,5 @@
 //
-//  SettingsNotifsCategoriesV.swift
+//  SettingsNotifsCategoriesVC.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/28/25.

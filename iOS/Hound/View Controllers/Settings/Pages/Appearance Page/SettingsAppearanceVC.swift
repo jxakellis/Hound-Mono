@@ -165,8 +165,8 @@ enum SettingsAppearanceDropDownTypes: String, HoundDropDownType {
 }
 
 final class SettingsAppearanceVC: HoundScrollViewController,
-                                  HoundDropDownDataSource,
-                                  HoundDropDownManagerDelegate {
+    HoundDropDownDataSource,
+    HoundDropDownManagerDelegate {
     // MARK: - UIGestureRecognizerDelegate
 
     override func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
@@ -242,7 +242,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         let segmentedControl = HoundSegmentedControl()
         segmentedControl.selectedSegmentTintColor = UIColor.systemBlue
 
-        ["12-Hour", "24-Hour"].enumerated().forEach { index, title in
+        for (index, title) in ["12-Hour", "24-Hour"].enumerated() {
             segmentedControl.insertSegment(withTitle: title, at: index, animated: false)
         }
 
@@ -701,11 +701,11 @@ final class SettingsAppearanceVC: HoundScrollViewController,
 }
 
 extension SettingsAppearanceVC: UIAdaptivePresentationControllerDelegate {
-    func presentationControllerShouldDismiss(_ presentationController: UIPresentationController) -> Bool {
+    func presentationControllerShouldDismiss(_: UIPresentationController) -> Bool {
         return !reloadCoordinator.hasPendingChanges
     }
 
-    func presentationControllerDidAttemptToDismiss(_ presentationController: UIPresentationController) {
+    func presentationControllerDidAttemptToDismiss(_: UIPresentationController) {
         guard reloadCoordinator.hasPendingChanges else { return }
         presentReloadConfirmation()
     }

@@ -90,7 +90,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         return 1
     }
 
-    func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
+    func tableView(_: UITableView, heightForFooterInSection section: Int) -> CGFloat {
         let lastSection = GlobalTypes.shared.dogContactTypes.count - 1
         return section == lastSection ? 0 : Constant.Constraint.Spacing.contentTallIntraVert
     }
@@ -115,7 +115,7 @@ final class DogsAddDogContactView: HoundView, UITableViewDataSource, UITableView
         return cell
     }
 
-    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+    func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
         let type = GlobalTypes.shared.dogContactTypes[indexPath.section]
         let contacts = contactManager.dogContacts.filter { $0.contactTypeId == type.contactTypeId }
         delegate?.shouldOpenContactType(contactType: type, contacts: contacts)

@@ -11,6 +11,7 @@ import UIKit
 
 final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextViewDelegate, UIGestureRecognizerDelegate {
     // MARK: - Elements
+
     private let nameHeaderLabel: HoundLabel = {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -83,6 +84,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
+
     private lazy var address2TextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
         textField.placeholder = "Apt, Suite, Unit, Building"
@@ -92,6 +94,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
+
     private lazy var cityTextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
         textField.placeholder = "City"
@@ -101,6 +104,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
+
     private lazy var stateTextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
         textField.placeholder = "State / Province"
@@ -110,6 +114,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
+
     private lazy var zipTextField: HoundTextField = {
         let textField = DogsAddContactManagerView.standardTextField()
         textField.placeholder = "ZIP / Postal Code"
@@ -151,6 +156,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
+
     private lazy var phoneStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(phoneHeaderLabel)
         stack.addArrangedSubview(phoneTextField)
@@ -175,6 +181,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
+
     private lazy var emailStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(emailHeaderLabel)
         stack.addArrangedSubview(emailTextField)
@@ -199,6 +206,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textField.addTarget(self, action: #selector(textFieldEditingChanged(_:)), for: .editingChanged)
         return textField
     }()
+
     private lazy var websiteStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(websiteHeaderLabel)
         stack.addArrangedSubview(websiteTextField)
@@ -223,6 +231,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         textView.returnKeyType = .done
         return textView
     }()
+
     private lazy var notesStack: HoundStackView = {
         let stack = HoundStackView.inputFieldStack(notesHeaderLabel)
         stack.addArrangedSubview(notesTextView)
@@ -416,7 +425,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
 
     // MARK: - UITextFieldDelegate
 
-    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+    func textFieldShouldReturn(_: UITextField) -> Bool {
         dismissKeyboard()
         return false
     }
@@ -517,7 +526,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
             websiteTextField
         ]
 
-        textFields.forEach { textField in
+        for textField in textFields {
             textField.snp.makeConstraints { make in
                 make.height.equalTo(self.snp.width)
                     .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
@@ -553,7 +562,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
     }
 
     private func remakeAddressConstraints() {
-        [address1TextField, address2TextField, cityTextField, stateTextField, zipTextField].forEach { field in
+        for field in [address1TextField, address2TextField, cityTextField, stateTextField, zipTextField] {
             field.snp.remakeConstraints { make in
                 if !addressStack.isHidden {
                     make.height.equalTo(self.snp.width)

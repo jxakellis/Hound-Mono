@@ -9,7 +9,6 @@
 import UIKit
 
 final class DogContactManager: NSObject, NSCoding, NSCopying {
-
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {

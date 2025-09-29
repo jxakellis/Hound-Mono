@@ -10,7 +10,6 @@ import Foundation
 import UIKit
 
 final class HoundAlarmAlertController: HoundAlertController {
-
     // MARK: - Properties
 
     private(set) var absorbedInto: HoundAlarmAlertController?
@@ -23,8 +22,8 @@ final class HoundAlarmAlertController: HoundAlertController {
 
     init(title: String?, message: String?, dogUUID: UUID, reminder: Reminder) {
         self.dogUUID = dogUUID
-        self.originalReminder = reminder
-        self.absorbedReminders = []
+        originalReminder = reminder
+        absorbedReminders = []
         super.init(title: title, message: message)
     }
 

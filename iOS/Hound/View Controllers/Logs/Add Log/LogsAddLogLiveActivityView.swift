@@ -10,7 +10,6 @@ import SnapKit
 import UIKit
 
 final class LogsAddLogLiveActivityView: HoundView {
-
     // MARK: - Elements
 
     private let startTimeLabel: HoundLabel = {

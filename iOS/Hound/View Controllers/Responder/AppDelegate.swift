@@ -16,14 +16,13 @@ import UserNotifications
 @UIApplicationMain
 
 final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-
 //    private enum LocalConstant {
 //        static let facebookGraphAPIVersion = "v19.0"
 //        static let isFacebookAdvertiserIDCollectionEnabled = false
 //        static let isFacebookAutoLogAppEventsEnabled = false
 //    }
 
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
         HoundLogger.lifecycle.debug("Application Did Finish Launching with Options")
 
@@ -35,6 +34,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         HoundLogger.App.configuration.debug("\n-----Device Info-----\n Model: \(UIDevice.current.model) \n Name: \(UIDevice.current.name) \n System Name: \(UIDevice.current.systemName) \n System Version: \(UIDevice.current.systemVersion)")
 
         // MARK: Log Development Constants
+
         HoundLogger.App.configuration.debug(
             "\n-----Development Constants-----" +
                 "\n isProductionEnvironment: \(Constant.Development.isProductionEnvironment)" +
@@ -108,7 +108,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         }
 
         guard let categoryString = aps["category"].decodeAsString(),
-              let notificationCategory = NotificationCategory(identifier: categoryString) else {
+              let notificationCategory = NotificationCategory(identifier: categoryString)
+        else {
             completionHandler(.noData)
             return
         }
@@ -132,7 +133,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             // If we invoke on 'NOTIFICATION_CATEGORY_REMINDER' as well, then everytime a reminder triggers its alarm and a notification comes thru, it will cause a refresh. This will cause a weird interaction as we will be simultaneously showing an alert in app
             AppRefreshManager.shared.requestDogManagerRefresh()
             if application.applicationState == .active,
-               (logAction == .created || logAction == .liked),
+               logAction == .created || logAction == .liked,
                let alert = aps["alert"] {
                 _ = presentBannerIfPossible(alert: alert, style: .info)
             }
@@ -186,13 +187,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         return [.portrait]
     }
 
-    func application(_ application: UIApplication, open url: URL,
+    func application(_: UIApplication, open url: URL,
                      options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
         return handle(url: url, options: options)
     }
 
     @discardableResult
-    func handle(url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+    func handle(url: URL, options _: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
         if url == Constant.Link.stopLiveActivity {
             AppStateQueueManager.shared.enqueue(behavior: .requireAppActive) { [weak self] in
                 self?.handleLiveActivityDeepLink(stopActivity: true)

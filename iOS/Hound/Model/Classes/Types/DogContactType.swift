@@ -9,7 +9,6 @@
 import UIKit
 
 final class DogContactType: NSObject, NSCoding, Comparable {
-
     // MARK: - Comparable
 
     static func < (lhs: DogContactType, rhs: DogContactType) -> Bool {
@@ -159,5 +158,4 @@ final class DogContactType: NSObject, NSCoding, Comparable {
     static func find(contactTypeId: Int) -> DogContactType {
         return GlobalTypes.shared.findDogContactType(contactTypeId: contactTypeId)
     }
-
 }

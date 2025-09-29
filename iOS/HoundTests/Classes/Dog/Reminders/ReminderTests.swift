@@ -20,7 +20,7 @@ final class ReminderTests: XCTestCase {
         )
         XCTAssertEqual(rem.reminderExecutionDate, execDate)
     }
-    
+
     func testCountdownReminderExecution() {
         let rem = Reminder(
             reminderType: .countdown,
@@ -30,7 +30,7 @@ final class ReminderTests: XCTestCase {
         )
         XCTAssertEqual(rem.reminderExecutionDate, TestHelper.Time.Date.iso8601("2024-01-01T00:01:00Z"))
     }
-    
+
     func testWeeklyReminderExecutionInDifferentTZ() {
         let rem = Reminder(
             reminderType: .weekly,
@@ -43,7 +43,7 @@ final class ReminderTests: XCTestCase {
         // next Monday at 09:00 EDT is 2024-05-13T13:00:00Z in UTC
         XCTAssertEqual(next, TestHelper.Time.Date.iso8601("2024-05-13T13:00:00Z"))
     }
-    
+
     func testMonthlyReminderExecutionSkipsAndDisables() {
         let rem = Reminder(
             reminderType: .monthly,
@@ -58,7 +58,7 @@ final class ReminderTests: XCTestCase {
         rem.disableIsSkipping()
         XCTAssertFalse(rem.monthlyComponents.isSkipping)
     }
-    
+
     func testSnoozeOverridesReminder() {
         let rem = Reminder(
             reminderType: .weekly,
@@ -70,7 +70,7 @@ final class ReminderTests: XCTestCase {
         // 1 hour snooze from 2024-06-01T00:00:00Z results in 2024-06-01T01:00:00Z
         XCTAssertEqual(rem.reminderExecutionDate, TestHelper.Time.Date.iso8601("2024-06-01T01:00:00Z"))
     }
-    
+
     func testWeeklyReminderDSTSpringForward() {
         let rem = Reminder(
             reminderType: .weekly,
@@ -82,7 +82,7 @@ final class ReminderTests: XCTestCase {
         // next Sunday 2:30 AM occurs on 2024-03-03 which is 07:30 UTC
         XCTAssertEqual(next, TestHelper.Time.Date.iso8601("2024-03-03T07:30:00Z"))
     }
-    
+
     func testWeeklyReminderDSTFallBack() {
         let rem = Reminder(
             reminderType: .weekly,
@@ -94,7 +94,7 @@ final class ReminderTests: XCTestCase {
         // next Sunday 1:30 AM before fall back is 2024-10-20 at 05:30 UTC
         XCTAssertEqual(next, TestHelper.Time.Date.iso8601("2024-10-20T05:30:00Z"))
     }
-    
+
     func testWeeklyMultipleDaysPreviousNext() {
         let rem = Reminder(
             reminderType: .weekly,
@@ -110,7 +110,7 @@ final class ReminderTests: XCTestCase {
         // previous occurrence is Wednesday 2024-05-15 at 09:00 UTC
         XCTAssertEqual(prev, TestHelper.Time.Date.iso8601("2024-05-15T09:00:00Z"))
     }
-    
+
     func testMonthlyDayOverflowNextAndPrevious() {
         let rem = Reminder(
             reminderType: .monthly,
@@ -126,7 +126,7 @@ final class ReminderTests: XCTestCase {
         // previous execution was 2024-03-31 at 08:00 UTC
         XCTAssertEqual(prev, TestHelper.Time.Date.iso8601("2024-03-31T08:00:00Z"))
     }
-    
+
     func testDisableIsSkippingDateWeekly() {
         let rem = Reminder(
             reminderType: .weekly,
@@ -137,7 +137,7 @@ final class ReminderTests: XCTestCase {
         // disabling skipping should return the first scheduled date 2024-07-07 at 06:00 UTC
         XCTAssertEqual(rem.disableIsSkippingDate, TestHelper.Time.Date.iso8601("2024-07-07T06:00:00Z"))
     }
-    
+
     func testDisableIsSkippingDateSnoozedReturnsNil() {
         let rem = Reminder(
             reminderType: .weekly,
@@ -148,7 +148,7 @@ final class ReminderTests: XCTestCase {
         )
         XCTAssertNil(rem.disableIsSkippingDate)
     }
-    
+
     func testDisableIsSkippingDateMonthly() {
         let rem = Reminder(
             reminderType: .monthly,
@@ -230,14 +230,14 @@ final class ReminderTests: XCTestCase {
             offlineModeComponents: offline
         )
     }
-    
+
     func testCustomActionNameSanitization() {
         let rem = makeFullReminder(type: .countdown)
         rem.reminderCustomActionName = "   extremely long custom name that should be truncated to thirty two characters  "
         XCTAssertLessThanOrEqual(rem.reminderCustomActionName.count, Constant.Length.Reminder.customActionName)
         XCTAssertFalse(rem.reminderCustomActionName.hasPrefix(" "))
     }
-    
+
     func testChangeTypeResetsExecutionBasis() {
         let rem = makeFullReminder(type: .countdown)
         let before = rem.reminderExecutionBasis
@@ -245,7 +245,7 @@ final class ReminderTests: XCTestCase {
         XCTAssertEqual(rem.reminderType, .weekly)
         XCTAssertGreaterThan(rem.reminderExecutionBasis, before)
     }
-    
+
     func testEnableDisableAndReset() {
         let rem = makeFullReminder(type: .weekly)
         rem.reminderIsEnabled = false
@@ -253,7 +253,7 @@ final class ReminderTests: XCTestCase {
         rem.reminderIsEnabled = true
         XCTAssertNotNil(rem.reminderExecutionDate)
     }
-    
+
     func testSkippingAndDisableIsSkippingDate() {
         let rem = makeFullReminder(type: .weekly)
         let skipDate = TestHelper.Time.Date.iso8601("2024-05-05T15:00:00Z")
@@ -263,14 +263,14 @@ final class ReminderTests: XCTestCase {
         rem.disableIsSkipping()
         XCTAssertFalse(rem.weeklyComponents.isSkipping)
     }
-    
+
     func testSnoozeOverridesExecution() {
         let rem = makeFullReminder(type: .countdown)
         rem.snoozeComponents.changeExecutionInterval(300)
         // 5 minute snooze from 2024-01-01T00:00:00Z results in 2024-01-01T00:05:00Z
         XCTAssertEqual(rem.reminderExecutionDate, TestHelper.Time.Date.iso8601("2024-01-01T00:05:00Z"))
     }
-    
+
     func testResetForNextAlarmResetsState() {
         let basis = TestHelper.Time.Date.iso8601("2024-06-01T00:00:00Z")
         let rem = Reminder(reminderType: .weekly,
@@ -285,7 +285,7 @@ final class ReminderTests: XCTestCase {
         XCTAssertEqual(rem.snoozeComponents.executionInterval, 0.0)
         XCTAssertGreaterThan(rem.reminderExecutionBasis, oldBasis)
     }
-    
+
     func testMonthlyNextExecutionCrossesYear() {
         let rem = Reminder(reminderType: .monthly,
                            reminderExecutionBasis: TestHelper.Time.Date.iso8601("2024-12-20T00:00:00Z"),
@@ -294,7 +294,7 @@ final class ReminderTests: XCTestCase {
         let next = rem.reminderExecutionDate
         XCTAssertEqual(next, TestHelper.Time.Date.iso8601("2025-01-15T09:00:00Z"))
     }
-    
+
     func testWeeklyComparisonUsesLocalTime() {
         let previousUsesDevice = UserConfiguration.usesDeviceTimeZone
         let previousTZ = UserConfiguration.userTimeZone
@@ -304,10 +304,10 @@ final class ReminderTests: XCTestCase {
             UserConfiguration.usesDeviceTimeZone = previousUsesDevice
             UserConfiguration.userTimeZone = previousTZ
         }
-        
+
         let pst = TestHelper.Time.Zone.named("America/Los_Angeles")
         let est = TestHelper.Time.Zone.named("America/New_York")
-        
+
         let lhs = Reminder(reminderId: 1,
                            reminderType: .weekly,
                            reminderTimeZone: pst,
@@ -316,10 +316,10 @@ final class ReminderTests: XCTestCase {
                            reminderType: .weekly,
                            reminderTimeZone: est,
                            weeklyComponents: TestHelper.Reminder.Components.weekly(days: [.monday], hour: 9, minute: 0, skipped: nil))
-        
+
         XCTAssertTrue(rhs < lhs)
     }
-    
+
     func testDuplicateResetsIdentifiersAndTiming() {
         let reminder = makeFullReminder(type: .weekly)
         let skipped = TestHelper.Time.Date.iso8601("2024-05-05T09:00:00Z")
@@ -327,11 +327,11 @@ final class ReminderTests: XCTestCase {
         XCTAssertTrue(reminder.weeklyComponents.isSkipping)
         reminder.snoozeComponents.changeExecutionInterval(180)
         let basisBeforeDuplicate = reminder.reminderExecutionBasis
-        
+
         guard let duplicate = reminder.duplicate() else {
             return XCTFail("Expected duplicate reminder")
         }
-        
+
         XCTAssertNil(duplicate.reminderId)
         XCTAssertNotEqual(duplicate.reminderUUID, reminder.reminderUUID)
         XCTAssertEqual(duplicate.reminderType, reminder.reminderType)

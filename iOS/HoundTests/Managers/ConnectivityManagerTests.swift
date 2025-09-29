@@ -10,7 +10,6 @@
 import XCTest
 
 final class ConnectivityManagerTests: XCTestCase {
-
     private enum TestConstant {
         static let monitorQueueLabel = "com.hound.tests.connectivity-manager.monitor-queue"
     }
@@ -96,7 +95,6 @@ final class ConnectivityManagerTests: XCTestCase {
 }
 
 private final class MockConnectivityPathMonitor: ConnectivityPathMonitoring {
-
     private var handler: (@Sendable (ConnectivityPathStatus) -> Void)?
 
     private(set) var setHandlerCallCount = 0
@@ -119,8 +117,7 @@ private final class MockConnectivityPathMonitor: ConnectivityPathMonitoring {
             queue.async {
                 handler(status)
             }
-        }
-        else {
+        } else {
             handler(status)
         }
     }

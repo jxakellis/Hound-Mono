@@ -79,10 +79,6 @@ class HoundDropDownTVC: HoundTableViewCell {
         )
     }
 
-    override func setupGeneratedViews() {
-        super.setupGeneratedViews()
-    }
-
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(label)

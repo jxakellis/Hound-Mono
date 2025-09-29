@@ -30,7 +30,7 @@ final class HoundTextView: UITextView, HoundUIProtocol, HoundDynamicBorder, Houn
 
     var borderColor: UIColor? {
         didSet {
-             layer.borderColor = borderColor?.cgColor
+            layer.borderColor = borderColor?.cgColor
         }
     }
 
@@ -246,7 +246,7 @@ final class HoundTextView: UITextView, HoundUIProtocol, HoundDynamicBorder, Houn
     }
 
     override func insertText(_ text: String) {
-        if text == "\n" && returnKeyType == .done {
+        if text == "\n", returnKeyType == .done {
             resignFirstResponder()
         }
         else {

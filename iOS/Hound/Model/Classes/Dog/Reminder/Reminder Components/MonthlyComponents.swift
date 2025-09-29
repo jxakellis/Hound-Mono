@@ -14,6 +14,7 @@ final class MonthlyComponents: NSObject, NSCoding, NSCopying {
         static var zonedHour: Int = 7
         static var zonedMinute: Int = 0
     }
+
     // MARK: - NSCopying
 
     func copy(with _: NSZone? = nil) -> Any {

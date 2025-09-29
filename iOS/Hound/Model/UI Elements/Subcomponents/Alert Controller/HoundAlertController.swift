@@ -10,7 +10,6 @@ import SnapKit
 import UIKit
 
 class HoundAlertController: HoundViewController {
-
     enum AlertActionStyle {
         case `default`
         case cancel
@@ -98,7 +97,7 @@ class HoundAlertController: HoundViewController {
     // MARK: - Main
 
     init(title: String?, message: String?) {
-        self.alertTitle = title
+        alertTitle = title
         self.message = message
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .overFullScreen
@@ -327,15 +326,15 @@ class HoundAlertController: HoundViewController {
 
 extension HoundAlertController: UIViewControllerTransitioningDelegate {
     func animationController(
-        forPresented presented: UIViewController,
-        presenting: UIViewController,
-        source: UIViewController
+        forPresented _: UIViewController,
+        presenting _: UIViewController,
+        source _: UIViewController
     ) -> UIViewControllerAnimatedTransitioning? {
         FadeAnimator(isPresenting: true)
     }
 
     func animationController(
-        forDismissed dismissed: UIViewController
+        forDismissed _: UIViewController
     ) -> UIViewControllerAnimatedTransitioning? {
         FadeAnimator(isPresenting: false)
     }
@@ -348,7 +347,7 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
         }
 
         func transitionDuration(
-            using transitionContext: UIViewControllerContextTransitioning?
+            using _: UIViewControllerContextTransitioning?
         ) -> TimeInterval {
             Constant.Visual.Animation.showOrHideAlert
         }
@@ -379,7 +378,7 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
             UIView.animate(
                 withDuration: duration * alertFadeFraction,
                 delay: 0,
-                options: [self.isPresenting ? .curveEaseOut : .curveEaseIn, .beginFromCurrentState],
+                options: [isPresenting ? .curveEaseOut : .curveEaseIn, .beginFromCurrentState],
                 animations: {
                     view.alpha = self.isPresenting ? 1.0 : 0.0
                 },
@@ -404,7 +403,6 @@ extension HoundAlertController: UIViewControllerTransitioningDelegate {
                     transitionContext.completeTransition(finished)
                 }
             )
-
         }
     }
 }

@@ -72,12 +72,6 @@ final class SettingsNotifsAlarmsNotificationSoundsTVC: HoundTableViewCell {
         notificationSoundLabel.isUserInteractionEnabled = UserConfiguration.isNotificationEnabled
     }
 
-    // MARK: - Setup Elements
-
-    override func setupGeneratedViews() {
-        super.setupGeneratedViews()
-    }
-
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(headerLabel)

@@ -16,13 +16,12 @@ protocol DogsAddDogContactTypeVCDelegate: AnyObject {
 }
 
 final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataSource, UITableViewDelegate, DogsAddContactVCDelegate {
-
     // MARK: - Elements
 
     private lazy var pageHeaderView: HoundViewPageHeaderView = {
-           let view = HoundViewPageHeaderView(huggingPriority: 330, compressionResistancePriority: 330)
-           return view
-       }()
+        let view = HoundViewPageHeaderView(huggingPriority: 330, compressionResistancePriority: 330)
+        return view
+    }()
 
     private lazy var tableView: HoundTableView = {
         let tableView = HoundTableView()
@@ -39,7 +38,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
     private lazy var addContactButton: HoundButton = {
         let button = HoundButton(huggingPriority: 350, compressionResistancePriority: 350)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
-               button.applyStyle(.buttonDefault)
+        button.applyStyle(.buttonDefault)
         button.addTarget(self, action: #selector(didTouchUpInsideAddContact), for: .touchUpInside)
         return button
     }()
@@ -146,7 +145,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         return 1
     }
 
-    func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
+    func tableView(_: UITableView, heightForFooterInSection section: Int) -> CGFloat {
         let lastSection = contacts.count - 1
         return section == lastSection ? 0 : Constant.Constraint.Spacing.contentTallIntraVert
     }
@@ -167,7 +166,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         return cell
     }
 
-    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+    func tableView(_: UITableView, didSelectRowAt indexPath: IndexPath) {
         guard let contactType else { return }
         let contact = contacts[indexPath.section]
         let vc = DogsAddContactVC()
@@ -182,7 +181,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
         PresentationManager.enqueueViewController(vc)
     }
 
-    func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
+    func tableView(_: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
         guard editingStyle == .delete else { return }
         let contact = contacts[indexPath.section]
 

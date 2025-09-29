@@ -11,7 +11,6 @@ import UIKit
 import XCTest
 
 private final class DogIconDiskStorageStub: DogIconDiskStorageManaging {
-
     enum StubError: Error {
         case persistFailed
         case retrieveFailed
@@ -95,7 +94,6 @@ private final class DogIconDiskStorageStub: DogIconDiskStorageManaging {
 }
 
 private final class DogIconLegacyStorageStub: DogIconLegacyStoring {
-
     private enum Constant {
         static let fileScheme = "file"
     }
@@ -111,7 +109,7 @@ private final class DogIconLegacyStorageStub: DogIconLegacyStoring {
         return documentDirectory
     }
 
-    func contentsOfDirectory(at url: URL) throws -> [URL] {
+    func contentsOfDirectory(at _: URL) throws -> [URL] {
         switch directoryContentsResult {
         case let .success(contents):
             return contents
@@ -124,8 +122,7 @@ private final class DogIconLegacyStorageStub: DogIconLegacyStoring {
         let pathURL: URL
         if let url = URL(string: path), url.scheme == Constant.fileScheme {
             pathURL = url
-        }
-        else {
+        } else {
             pathURL = URL(fileURLWithPath: path)
         }
         return fileContents[pathURL]
@@ -144,16 +141,16 @@ private final class DogIconCacheStub: DogIconCaching {
     var cached: [UUID: UIImage] = [:]
     private(set) var storeCalls: [(UUID, UIImage)] = []
     private(set) var removeCalls: [UUID] = []
-    
+
     func cachedIcon(dogUUID: UUID) -> UIImage? {
         cached[dogUUID]
     }
-    
+
     func cache(icon: UIImage, dogUUID: UUID) {
         cached[dogUUID] = icon
         storeCalls.append((dogUUID, icon))
     }
-    
+
     func removeIcon(dogUUID: UUID) {
         cached.removeValue(forKey: dogUUID)
         removeCalls.append(dogUUID)
@@ -161,7 +158,6 @@ private final class DogIconCacheStub: DogIconCaching {
 }
 
 final class DogIconManagerTests: XCTestCase {
-    
     private enum TestConstant {
         static let testImageSize = CGSize(width: 6.0, height: 6.0)
         static let scaledIconPointSize: CGFloat = 300.0
@@ -337,11 +333,11 @@ final class DogIconManagerTests: XCTestCase {
         XCTAssertTrue(cache.storeCalls.isEmpty)
         XCTAssertNil(cache.cached[dogUUID])
     }
-    
+
     func testAddIconSavesToStorageAndCachesResult() {
         let dogUUID = UUID()
         let newIcon = makeTestImage(color: .red)
-        
+
         let storage = DogIconDiskStorageStub()
         let cache = DogIconCacheStub()
 

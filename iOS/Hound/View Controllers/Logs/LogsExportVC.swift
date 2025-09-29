@@ -10,7 +10,6 @@ import SnapKit
 import UIKit
 
 final class LogsExportVC: HoundViewController {
-
     // MARK: - Constants
 
     private enum LocalConstant {

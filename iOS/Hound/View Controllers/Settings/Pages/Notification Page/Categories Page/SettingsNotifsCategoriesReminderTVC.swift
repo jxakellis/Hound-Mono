@@ -124,12 +124,6 @@ final class SettingsNotifsCategoriesReminderTVC: HoundTableViewCell {
         isReminderNotificationEnabledSwitch.setOn(UserConfiguration.isReminderNotificationEnabled, animated: animated)
     }
 
-    // MARK: - Setup Elements
-
-    override func setupGeneratedViews() {
-        super.setupGeneratedViews()
-    }
-
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(headerLabel)

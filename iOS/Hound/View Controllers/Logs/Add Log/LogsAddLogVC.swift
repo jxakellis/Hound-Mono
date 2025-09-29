@@ -13,7 +13,6 @@ protocol LogsAddLogDelegate: AnyObject {
 }
 
 final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelegate {
-
     // MARK: - UIGestureRecognizerDelegate
 
     override func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
@@ -239,6 +238,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             completion(true)
         }
     }
+
     override func calculateBaseBottomContentInset() -> CGFloat {
         view.layoutIfNeeded()
 

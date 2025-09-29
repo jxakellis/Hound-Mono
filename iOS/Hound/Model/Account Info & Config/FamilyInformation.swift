@@ -180,6 +180,7 @@ final class FamilyInformation: UserDefaultPersistable {
             FamilyInformation.familyCode = clampedFamilyCode
         }
     }
+
     private(set) static var previousFamilyMembers: [FamilyMember] = []
     private(set) static var familyMembers: [FamilyMember] = []
 
@@ -188,13 +189,15 @@ final class FamilyInformation: UserDefaultPersistable {
     static var hasRequiredInformation: Bool {
         guard let familyId,
               let familyHeadUserId,
-              let familyCode else {
+              let familyCode
+        else {
             return false
         }
 
         guard !familyId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               !familyHeadUserId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !familyCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+              !familyCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        else {
             return false
         }
 

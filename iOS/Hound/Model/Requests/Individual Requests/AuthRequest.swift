@@ -49,7 +49,6 @@ enum AuthRequest {
         authBehavior: RequestUtils.RequestAuthType = .ignore,
         completionHandler: @escaping (String?, String?, RequestUtils.ResponseStatusType, HoundError?) -> Void
     ) -> Progress? {
-
         let body: JSONRequestBody = [Constant.Key.idToken.rawValue: .string(idToken)]
         return RequestUtils.genericPostRequest(
             url: baseURL.appendingPathComponent("apple"),

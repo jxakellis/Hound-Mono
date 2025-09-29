@@ -122,7 +122,6 @@ struct TimeZoneReloadAlertFactory: TimeZoneReloadAlertCreating {
 }
 
 final class TimeZoneManager: HoundManagerProtocol {
-
     enum LocalConstant {
         static let reloadCountdownInterval: TimeInterval = 1.0
         static let reloadCountdownStart = 5

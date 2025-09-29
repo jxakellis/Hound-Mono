@@ -118,7 +118,6 @@ final class LocalConfiguration: UserDefaultPersistable {
             }
             else {
                 LocalConfiguration.resetDogManager()
-
             }
         }
         catch let storageError as DiskStorageManager.StorageError {

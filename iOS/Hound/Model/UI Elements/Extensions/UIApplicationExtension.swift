@@ -27,8 +27,8 @@ extension UIApplication {
 extension UIApplication.State: @retroactive CustomStringConvertible {
     public var description: String {
         switch self {
-        case .active:     return ".active"
-        case .inactive:   return ".inactive"
+        case .active: return ".active"
+        case .inactive: return ".inactive"
         case .background: return ".background"
         @unknown default: return ".unknown(\(rawValue))"
         }

@@ -47,6 +47,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
         static var reminderRecipientUserIds: [String] {
             FamilyInformation.familyMembers.map { $0.userId }
         }
+
         static var reminders: [Reminder] {
             [defaultReminderOne, defaultReminderTwo, defaultReminderThree]
         }
@@ -711,7 +712,7 @@ final class Reminder: NSObject, NSCoding, NSCopying, Comparable {
 
         switch reminderType {
         case .oneTime: break
-            // oneTime can't skip
+        // oneTime can't skip
         case .countdown:
             resetForNextAlarm()
         case .weekly:

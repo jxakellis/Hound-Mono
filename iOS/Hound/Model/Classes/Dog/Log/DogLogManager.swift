@@ -176,7 +176,8 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
     /// To prevent spamming of triggers, we dont allow triggers to create identical reminders within 5 minutes of each other
     private func triggerReminderIsDuplicate(_ newReminder: Reminder, existingReminders: [Reminder]) -> Bool {
         guard newReminder.reminderIsTriggerResult,
-              let newDate = newReminder.reminderExecutionDate else {
+              let newDate = newReminder.reminderExecutionDate
+        else {
             return false
         }
 
@@ -184,7 +185,8 @@ final class DogLogManager: NSObject, NSCoding, NSCopying {
             guard existing.reminderIsTriggerResult,
                   existing.reminderActionTypeId == newReminder.reminderActionTypeId,
                   existing.reminderCustomActionName == newReminder.reminderCustomActionName,
-                  let existingDate = existing.reminderExecutionDate else {
+                  let existingDate = existing.reminderExecutionDate
+            else {
                 return false
             }
 
