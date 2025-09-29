@@ -253,7 +253,7 @@ CREATE TABLE `mappingLogActionTypeLogAttributeType` (
   KEY `mlatlat_IX_logAttributeTypeId` (`logAttributeTypeId`),
   CONSTRAINT `mlatlat_FK_logActionTypeId_logActionType` FOREIGN KEY (`logActionTypeId`) REFERENCES `logActionType` (`logActionTypeId`) ON UPDATE CASCADE,
   CONSTRAINT `mlatlat_FK_logAttributeTypeId_logAttributeType` FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -265,8 +265,10 @@ LOCK TABLES `mappingLogActionTypeLogAttributeType` WRITE;
 INSERT INTO `mappingLogActionTypeLogAttributeType` VALUES
 (1,1,2),
 (2,1,6),
+(13,4,9),
 (3,5,1),
 (4,6,1),
+(14,6,9),
 (12,8,8),
 (5,12,5),
 (6,13,4),
@@ -340,7 +342,7 @@ CREATE TABLE `logAttributeOptionType` (
   UNIQUE KEY `laot_UN_id_type` (`logAttributeOptionTypeId`,`logAttributeTypeId`),
   KEY `lao_IX_logAttributeTypeId` (`logAttributeTypeId`),
   CONSTRAINT `lao_FK_logAttributeTypeId_logAttributeType` FOREIGN KEY (`logAttributeTypeId`) REFERENCES `logAttributeType` (`logAttributeTypeId`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=92 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=99 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -440,7 +442,14 @@ INSERT INTO `logAttributeOptionType` VALUES
 (88,8,'poo','Poo',20),
 (89,8,'peeAndPoo','Pee & Poo',30),
 (90,8,'vomit','Throw Up',40),
-(91,8,'other','Other',50);
+(91,8,'other','Other',50),
+(92,9,'clear','Clear',10),
+(93,9,'paleYellow','Pale Yellow',20),
+(94,9,'darkYellow','Dark Yellow',30),
+(95,9,'orange','Orange',40),
+(96,9,'pinkRed','Pink or Red',50),
+(97,9,'brown','Brown',60),
+(98,9,'cloudy','Cloudy',70);
 /*!40000 ALTER TABLE `logAttributeOptionType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -460,7 +469,7 @@ CREATE TABLE `logAttributeType` (
   PRIMARY KEY (`logAttributeTypeId`),
   UNIQUE KEY `lat_UN_internalValue` (`internalValue`),
   UNIQUE KEY `lat_UN_sortOrder` (`sortOrder`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -477,7 +486,8 @@ INSERT INTO `logAttributeType` VALUES
 (5,'medicineName','Medicine Type','option',50),
 (6,'appetiteAmount','Appetite','option',15),
 (7,'trainingOutcome','Outcome','option',130),
-(8,'accidentType','Type','option',12);
+(8,'accidentType','Type','option',12),
+(9,'urine','Urine','option',14);
 /*!40000 ALTER TABLE `logAttributeType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -531,4 +541,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-29 12:48:14
+-- Dump completed on 2025-09-29 15:07:00

@@ -41,3 +41,68 @@ SELECT `logAttributeTypeId`, 'other', 'Other', 50
 FROM `logAttributeType`
 WHERE `internalValue` = 'accidentType'
 ON DUPLICATE KEY UPDATE `readableValue` = VALUES(`readableValue`), `sortOrder` = VALUES(`sortOrder`);
+
+
+
+
+INSERT INTO `logAttributeType` (`internalValue`, `readableValue`, `valueType`, `sortOrder`)
+VALUES ('urine', 'Urine Color', 'option', 14)
+ON DUPLICATE KEY UPDATE `readableValue` = VALUES(`readableValue`), `valueType` = VALUES(`valueType`), `sortOrder` = VALUES(`sortOrder`);
+
+INSERT INTO `mappingLogActionTypeLogAttributeType` (`logActionTypeId`, `logAttributeTypeId`)
+SELECT lat.`logActionTypeId`, latt.`logAttributeTypeId`
+FROM `logActionType` AS lat
+CROSS JOIN `logAttributeType` AS latt
+WHERE lat.`internalValue` = 'pee'
+  AND latt.`internalValue` = 'urine'
+ON DUPLICATE KEY UPDATE `logAttributeTypeId` = VALUES(`logAttributeTypeId`);
+
+INSERT INTO `mappingLogActionTypeLogAttributeType` (`logActionTypeId`, `logAttributeTypeId`)
+SELECT lat.`logActionTypeId`, latt.`logAttributeTypeId`
+FROM `logActionType` AS lat
+CROSS JOIN `logAttributeType` AS latt
+WHERE lat.`internalValue` = 'both'
+  AND latt.`internalValue` = 'urine'
+ON DUPLICATE KEY UPDATE `logAttributeTypeId` = VALUES(`logAttributeTypeId`);
+
+INSERT INTO `logAttributeOptionType` (`logAttributeTypeId`, `internalValue`, `readableValue`, `sortOrder`)
+SELECT latt.`logAttributeTypeId`, 'clear', 'Clear', 10
+FROM `logAttributeType` AS latt
+WHERE latt.`internalValue` = 'urine'
+ON DUPLICATE KEY UPDATE `readableValue` = VALUES(`readableValue`), `sortOrder` = VALUES(`sortOrder`);
+
+INSERT INTO `logAttributeOptionType` (`logAttributeTypeId`, `internalValue`, `readableValue`, `sortOrder`)
+SELECT latt.`logAttributeTypeId`, 'paleYellow', 'Pale Yellow', 20
+FROM `logAttributeType` AS latt
+WHERE latt.`internalValue` = 'urine'
+ON DUPLICATE KEY UPDATE `readableValue` = VALUES(`readableValue`), `sortOrder` = VALUES(`sortOrder`);
+
+INSERT INTO `logAttributeOptionType` (`logAttributeTypeId`, `internalValue`, `readableValue`, `sortOrder`)
+SELECT latt.`logAttributeTypeId`, 'darkYellow', 'Dark Yellow', 30
+FROM `logAttributeType` AS latt
+WHERE latt.`internalValue` = 'urine'
+ON DUPLICATE KEY UPDATE `readableValue` = VALUES(`readableValue`), `sortOrder` = VALUES(`sortOrder`);
+
+INSERT INTO `logAttributeOptionType` (`logAttributeTypeId`, `internalValue`, `readableValue`, `sortOrder`)
+SELECT latt.`logAttributeTypeId`, 'orange', 'Orange', 40
+FROM `logAttributeType` AS latt
+WHERE latt.`internalValue` = 'urine'
+ON DUPLICATE KEY UPDATE `readableValue` = VALUES(`readableValue`), `sortOrder` = VALUES(`sortOrder`);
+
+INSERT INTO `logAttributeOptionType` (`logAttributeTypeId`, `internalValue`, `readableValue`, `sortOrder`)
+SELECT latt.`logAttributeTypeId`, 'pinkRed', 'Pink or Red', 50
+FROM `logAttributeType` AS latt
+WHERE latt.`internalValue` = 'urine'
+ON DUPLICATE KEY UPDATE `readableValue` = VALUES(`readableValue`), `sortOrder` = VALUES(`sortOrder`);
+
+INSERT INTO `logAttributeOptionType` (`logAttributeTypeId`, `internalValue`, `readableValue`, `sortOrder`)
+SELECT latt.`logAttributeTypeId`, 'brown', 'Brown', 60
+FROM `logAttributeType` AS latt
+WHERE latt.`internalValue` = 'urine'
+ON DUPLICATE KEY UPDATE `readableValue` = VALUES(`readableValue`), `sortOrder` = VALUES(`sortOrder`);
+
+INSERT INTO `logAttributeOptionType` (`logAttributeTypeId`, `internalValue`, `readableValue`, `sortOrder`)
+SELECT latt.`logAttributeTypeId`, 'cloudy', 'Cloudy', 70
+FROM `logAttributeType` AS latt
+WHERE latt.`internalValue` = 'urine'
+ON DUPLICATE KEY UPDATE `readableValue` = VALUES(`readableValue`), `sortOrder` = VALUES(`sortOrder`);
