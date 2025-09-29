@@ -450,7 +450,7 @@ final class LogsAddLogManagerView: HoundView,
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         label.textColor = .label
-        label.text = "Skip Matching Reminder(s)"
+        label.text = "Skip Upcoming Reminder(s)"
         label.numberOfLines = 0
         return label
     }()
@@ -2228,11 +2228,11 @@ final class LogsAddLogManagerView: HoundView,
 
     private func skipMatchingRemindersDescriptionText() -> String {
         guard !matchingRemindersToSkip.isEmpty else { return "" }
-        guard shouldSkipMatchingReminders else { return "Will not skip any reminders" }
+        guard shouldSkipMatchingReminders else { return "No reminders will be updated" }
 
         let actionDescription = selectedLogAction?.convertToReadableName(
             customActionName: trimmedCustomActionName(),
-            includeMatchingEmoji: true
+            includeMatchingEmoji: false
         ) ?? "Reminder"
 
         let shouldIncludeDogName = dogManager.dogs.count > 1
@@ -2242,8 +2242,8 @@ final class LogsAddLogManagerView: HoundView,
 
             guard let executionDate = reminder.reminderExecutionDate else {
                 return shouldIncludeDogName
-                ? "Will Skip \(actionDescription) for \(dogName)"
-                : "Will Skip \(actionDescription)"
+                ? "Skips the upcoming \(actionDescription) for \(dogName)"
+                : "Skips the upcoming \(actionDescription)"
             }
 
             let timeText = executionDate.houndFormatted(
@@ -2265,8 +2265,8 @@ final class LogsAddLogManagerView: HoundView,
             }()
 
             return shouldIncludeDogName
-            ? "Will Skip \(actionDescription) for \(dogName) @ \(timeText) (\(relativeText))"
-            : "Will Skip \(actionDescription) @ \(timeText) (\(relativeText))"
+            ? "Skips the upcoming \(actionDescription) for \(dogName) @ \(timeText) (\(relativeText))"
+            : "Skips the upcoming \(actionDescription) @ \(timeText) (\(relativeText))"
         }
 
         return descriptions.joined(separator: "\n")

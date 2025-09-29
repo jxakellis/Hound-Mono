@@ -545,18 +545,19 @@ final class PresentationManager: HoundManagerProtocol {
                 banner.onTap = onTap
 
                 banner.duration = {
-                    let baseSuccess = 1.25
+                    let baseSuccess = 2.0
                     var d = baseSuccess
                     switch normalized {
                     case .success: d = baseSuccess
-                    case .info: d = 4.5
-                    case .warning: d = 3.0
-                    case .danger: d = 2.25
+                    case .info: d = 4.0
+                    case .warning: d = 3.25
+                    case .danger: d = 2.5
                     default: d = baseSuccess
                     }
+
                     if let s = subtitle, s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
                         let chars = s.filter { $0.isWhitespace == false }
-                        d += Double(chars.count) * 0.032
+                        d += Double(chars.count) * 0.035
                     }
                     return d
                 }()

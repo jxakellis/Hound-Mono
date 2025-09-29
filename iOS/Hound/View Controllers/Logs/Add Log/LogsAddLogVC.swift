@@ -106,7 +106,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
 
         // Check to see if we are updating or adding a log
         guard let dogUUIDToUpdate, logToUpdate != nil else {
-            willAddLog(dogUUIDs: newLog.dogUUIDs, log: newLog.log)
+            willCreateLog(dogUUIDs: newLog.dogUUIDs, log: newLog.log)
             return
         }
 
@@ -181,6 +181,8 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
     private var dogUUIDToUpdate: UUID?
     private var logToUpdate: Log?
     private var isSaveLogButtonVisible: Bool = true
+
+    private var pendingTriggerAutomationBannerContext: TriggerAutomationBannerContext?
 
     private var shouldAlwaysShowSaveLogButton: Bool { logToUpdate == nil }
 
@@ -338,8 +340,9 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
 
     // MARK: - Add / Update Log Tasks
 
-    private func willAddLog(dogUUIDs: [UUID], log: Log) {
+    private func willCreateLog(dogUUIDs: [UUID], log: Log) {
         saveLogButton.isLoading = true
+        pendingTriggerAutomationBannerContext = nil
 
         let remindersToSkip: [(UUID, Reminder)] = logsAddLogManagerView.shouldSkipMatchingReminders
             ? logsAddLogManagerView.matchingRemindersToSkip
@@ -355,6 +358,9 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 dogManager: self.dogManager
             )
         } completedAllTasksCompletionHandler: {
+            self.pendingTriggerAutomationBannerContext = self.makeTriggerAutomationBannerContext(
+                triggerRemindersByDogUUID: triggerRemindersByDogUUID
+            )
             // create all the triggers silently in the background
             for (dogUUID, remindersToCreate) in triggerRemindersByDogUUID {
                 guard let dog = self.dogManager.findDog(dogUUID: dogUUID) else {
@@ -380,6 +386,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             self.dismiss(animated: true) {
                 // Request reviews or surveys after dismissal
                 ShowBonusInformationManager.requestSurveyAppExperienceIfNeeded()
+                self.enqueueAutomationBannerIfNeeded()
             }
         } failedTaskCompletionHandler: {
             self.saveLogButton.isLoading = false
@@ -486,6 +493,117 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
                 ShowBonusInformationManager.requestSurveyAppExperienceIfNeeded()
             }
         }
+    }
+
+    // MARK: - Trigger Automation Banner
+
+    private func makeTriggerAutomationBannerContext(
+        triggerRemindersByDogUUID: [UUID: [Reminder]]
+    ) -> TriggerAutomationBannerContext? {
+        var totalReminderCount = 0
+        var soonestReminderDetail: TriggerAutomationBannerContext.ReminderDetail?
+
+        for (dogUUID, reminders) in triggerRemindersByDogUUID {
+            guard let dog = dogManager.findDog(dogUUID: dogUUID) else { continue }
+
+            for reminder in reminders {
+                guard let executionDate = reminder.reminderExecutionDate else { continue }
+
+                totalReminderCount += 1
+                let detail = TriggerAutomationBannerContext.ReminderDetail(
+                    reminderName: reminder.reminderActionType.convertToReadableName(
+                        customActionName: reminder.reminderCustomActionName,
+                        includeMatchingEmoji: true
+                    ),
+                    dogName: dog.dogName,
+                    executionDate: executionDate
+                )
+
+                guard let currentSoonest = soonestReminderDetail else {
+                    soonestReminderDetail = detail
+                    continue
+                }
+
+                if executionDate < currentSoonest.executionDate {
+                    soonestReminderDetail = detail
+                }
+            }
+        }
+
+        guard let soonestReminderDetail, totalReminderCount > 0 else {
+            return nil
+        }
+
+        return TriggerAutomationBannerContext(
+            totalReminderCount: totalReminderCount,
+            soonestReminder: soonestReminderDetail
+        )
+    }
+
+    private func enqueueAutomationBannerIfNeeded() {
+        guard let context = pendingTriggerAutomationBannerContext else { return }
+        pendingTriggerAutomationBannerContext = nil
+
+        let timingDescription = automationBannerTimingDescription(for: context.soonestReminder.executionDate)
+        let title: String
+        let subtitle: String
+
+        if context.totalReminderCount > 1 {
+            title = Constant.Visual.BannerText.automationsActivatedTitle
+            subtitle = Constant.Visual.BannerText.automationsActivatedSubtitle(
+                reminderCount: context.totalReminderCount,
+                reminderName: context.soonestReminder.reminderName,
+                dogName: context.soonestReminder.dogName,
+                relativeText: timingDescription.relativeText,
+                absoluteText: timingDescription.absoluteText
+            )
+        }
+        else {
+            title = Constant.Visual.BannerText.automationActivatedTitle
+            subtitle = Constant.Visual.BannerText.automationActivatedSubtitle(
+                reminderName: context.soonestReminder.reminderName,
+                dogName: context.soonestReminder.dogName,
+                relativeText: timingDescription.relativeText,
+                absoluteText: timingDescription.absoluteText
+            )
+        }
+
+        PresentationManager.enqueueBanner(title: title, subtitle: subtitle, style: .success)
+    }
+
+    private func automationBannerTimingDescription(for executionDate: Date) -> (relativeText: String, absoluteText: String) {
+        let absoluteText = executionDate.houndFormatted(
+            .formatStyle(date: .abbreviated, time: .shortened),
+            displayTimeZone: UserConfiguration.timeZone
+        )
+
+        let interval = executionDate.timeIntervalSince(Date())
+        let relativeText: String
+
+        if interval <= 0 {
+            relativeText = "now"
+        }
+        else {
+            let formattedInterval = interval.readable(
+                abbreviationLevel: .short,
+                maxComponents: 2,
+                enforceSequentialComponents: true
+            )
+            relativeText = "in \(formattedInterval)"
+        }
+
+        return (relativeText: relativeText, absoluteText: absoluteText)
+    }
+
+    private struct TriggerAutomationBannerContext {
+        struct ReminderDetail {
+            let reminderName: String
+            let dogName: String
+            let executionDate: Date
+        }
+
+        let totalReminderCount: Int
+        let soonestReminder: ReminderDetail
     }
 
     // MARK: - Setup Elements

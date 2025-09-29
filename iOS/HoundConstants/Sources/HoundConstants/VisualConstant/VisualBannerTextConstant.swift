@@ -37,6 +37,28 @@ extension Constant.Visual {
         public static let surveyFeedbackAppExperienceTitle = "Your Bark, Our Command! 📣"
         public static let surveyFeedbackAppExperienceSubtitle = "Thanks for sharing! We're listening and committed to enhancing your Hound experience"
 
+        public static let automationActivatedTitle = "Automation Activated ⚡️"
+        public static func automationActivatedSubtitle(
+            reminderName: String,
+            dogName: String,
+            relativeText: String,
+            absoluteText: String
+        ) -> String {
+            "Created \(reminderName) for \(dogName)\n\nIt'll go off \(relativeText) at \(absoluteText)"
+        }
+
+        public static let automationsActivatedTitle = "Automations Activated ⚡️"
+        public static func automationsActivatedSubtitle(
+            reminderCount: Int,
+            reminderName: String,
+            dogName: String,
+            relativeText: String,
+            absoluteText: String
+        ) -> String {
+            let reminderWord = reminderCount == 1 ? "reminder" : "reminders"
+            return "Multiple automations ran and created \(reminderCount) follow-up \(reminderWord)\n\nNext up: \(reminderName) for \(dogName) goes off \(relativeText) at \(absoluteText)"
+        }
+
         // MARK: - .info (banner style)
 
         public static let houndUpdatedTitle: String = "Fresh Paws on the Block! 🐾"
