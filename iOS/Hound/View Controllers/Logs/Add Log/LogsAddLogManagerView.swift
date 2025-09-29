@@ -450,7 +450,7 @@ final class LogsAddLogManagerView: HoundView,
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         label.textColor = .label
-        label.text = "Skip Upcoming Reminder(s)"
+        label.text = "Skip Upcoming Reminders"
         label.numberOfLines = 0
         return label
     }()
@@ -2200,6 +2200,22 @@ final class LogsAddLogManagerView: HoundView,
             }
         }
 
+        let newHeaderText = skipMatchingRemindersHeaderText()
+        if skipMatchingRemindersHeaderLabel.text != newHeaderText {
+            if shouldAnimate {
+                UIView.transition(
+                    with: skipMatchingRemindersHeaderLabel,
+                    duration: Constant.Visual.Animation.selectSingleElement,
+                    options: .transitionCrossDissolve
+                ) {
+                    self.skipMatchingRemindersHeaderLabel.text = newHeaderText
+                }
+            }
+            else {
+                skipMatchingRemindersHeaderLabel.text = newHeaderText
+            }
+        }
+
         let newDescription = shouldHideStack ? "" : skipMatchingRemindersDescriptionText()
         if skipMatchingRemindersDescriptionLabel.text != newDescription {
             if shouldAnimate {
@@ -2226,6 +2242,14 @@ final class LogsAddLogManagerView: HoundView,
         }
     }
 
+    private func skipMatchingRemindersHeaderText() -> String {
+        let reminderCount = matchingRemindersToSkip.count
+        if reminderCount == 1 {
+            return "Skip Upcoming Reminder"
+        }
+        return "Skip Upcoming Reminders"
+    }
+
     private func skipMatchingRemindersDescriptionText() -> String {
         guard !matchingRemindersToSkip.isEmpty else { return "" }
         guard shouldSkipMatchingReminders else { return "No reminders will be updated" }
@@ -2242,8 +2266,8 @@ final class LogsAddLogManagerView: HoundView,
 
             guard let executionDate = reminder.reminderExecutionDate else {
                 return shouldIncludeDogName
-                ? "Skips the upcoming \(actionDescription) for \(dogName)"
-                : "Skips the upcoming \(actionDescription)"
+                ? "Will skip the upcoming \(actionDescription) for \(dogName)"
+                : "Will skip the upcoming \(actionDescription)"
             }
 
             let timeText = executionDate.houndFormatted(
@@ -2265,8 +2289,8 @@ final class LogsAddLogManagerView: HoundView,
             }()
 
             return shouldIncludeDogName
-            ? "Skips the upcoming \(actionDescription) for \(dogName) @ \(timeText) (\(relativeText))"
-            : "Skips the upcoming \(actionDescription) @ \(timeText) (\(relativeText))"
+            ? "Will skip the upcoming \(actionDescription) for \(dogName) @ \(timeText) (\(relativeText))"
+            : "Will skip the upcoming \(actionDescription) @ \(timeText) (\(relativeText))"
         }
 
         return descriptions.joined(separator: "\n")
