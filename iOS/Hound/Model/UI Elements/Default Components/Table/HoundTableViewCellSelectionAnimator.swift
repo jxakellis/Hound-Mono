@@ -210,7 +210,8 @@ final class HoundTableViewCellSelectionAnimator {
 
         if delay > 0.0 {
             animator.startAnimation(afterDelay: delay)
-        } else {
+        }
+        else {
             animator.startAnimation()
         }
     }
