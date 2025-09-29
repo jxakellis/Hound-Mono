@@ -627,6 +627,7 @@ final class PresentationManagerTests: XCTestCase {
             XCTAssertFalse(env.presenter.presentedControllers.contains { $0 === shareDuplicate })
 
             env.manager.notifyDismissal(of: share)
+            env.presenter.simulatePresenterDismissal()
 
             let picker = UIImagePickerController()
             let pickerDuplicate = UIImagePickerController()
@@ -641,6 +642,7 @@ final class PresentationManagerTests: XCTestCase {
             XCTAssertFalse(env.presenter.presentedControllers.contains { $0 === pickerDuplicate })
 
             env.manager.notifyDismissal(of: picker)
+            env.presenter.simulatePresenterDismissal()
 
             let datePicker = DatePickerSheetVC()
             let datePickerDuplicate = DatePickerSheetVC()
@@ -655,6 +657,7 @@ final class PresentationManagerTests: XCTestCase {
             XCTAssertFalse(env.presenter.presentedControllers.contains { $0 === datePickerDuplicate })
 
             env.manager.notifyDismissal(of: datePicker)
+            env.presenter.simulatePresenterDismissal()
         }
     }
 
