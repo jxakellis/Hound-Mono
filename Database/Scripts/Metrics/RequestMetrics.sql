@@ -412,6 +412,73 @@ ORDER BY
 LIMIT 20;
 
 
+/*
+ * REQUESTS AROUND NON-200 STATUSES
+ */
+WITH reportingConstants AS (
+    SELECT
+        '/watchdog' AS heartbeatEndpoint,
+        5 AS contextWindow,
+        200 AS successStatus,
+        404 AS invalidPathStatus
+),
+orderedRequests AS (
+    SELECT
+        pr.requestId,
+        pr.requestDate,
+        pr.requestMethod,
+        pr.requestOriginalURL,
+        pr.requestUserId,
+        pr.requestFamilyId,
+        pr.responseStatus,
+        pr.responseDate,
+        pr.numberOfQueries,
+        ROW_NUMBER() OVER (ORDER BY pr.requestDate, pr.requestId) AS chronologicalIndex
+    FROM previousRequests pr
+    CROSS JOIN reportingConstants rc
+    WHERE pr.requestOriginalURL <> rc.heartbeatEndpoint
+),
+flaggedRequests AS (
+    SELECT
+        orq.chronologicalIndex
+    FROM orderedRequests orq
+    CROSS JOIN reportingConstants rc
+    WHERE (orq.responseStatus IS NULL OR orq.responseStatus <> rc.successStatus)
+        AND (orq.responseStatus IS NULL OR orq.responseStatus <> rc.invalidPathStatus)
+),
+requestsWithContext AS (
+    SELECT DISTINCT
+        orq.chronologicalIndex,
+        orq.requestId,
+        orq.requestDate,
+        orq.requestMethod,
+        orq.requestOriginalURL,
+        orq.requestUserId,
+        orq.requestFamilyId,
+        orq.responseStatus,
+        orq.responseDate,
+        orq.numberOfQueries
+    FROM orderedRequests orq
+    JOIN flaggedRequests fr
+        ON orq.chronologicalIndex BETWEEN fr.chronologicalIndex - rc.contextWindow AND fr.chronologicalIndex + rc.contextWindow
+    CROSS JOIN reportingConstants rc
+)
+SELECT
+    rwc.chronologicalIndex AS 'Sequence #',
+    rwc.requestDate AS 'Request Date',
+    rwc.requestMethod AS 'Method',
+    rwc.requestOriginalURL AS 'Endpoint',
+    rwc.requestUserId AS 'User',
+    rwc.requestFamilyId AS 'Family',
+    rwc.responseStatus AS 'Status',
+    rwc.responseDate AS 'Response Date',
+    rwc.numberOfQueries AS 'Queries',
+    CASE WHEN fr.chronologicalIndex IS NOT NULL THEN 'Flagged' ELSE 'Context' END AS 'Entry Type'
+FROM requestsWithContext rwc
+LEFT JOIN flaggedRequests fr ON rwc.chronologicalIndex = fr.chronologicalIndex
+ORDER BY rwc.chronologicalIndex;
+
+
 
 /*
  * RESPONSE STATUS DISTRIBUTION (LAST 30 DAYS)

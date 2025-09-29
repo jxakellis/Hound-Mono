@@ -14,28 +14,12 @@ DOCU RELEASE FEATURES
 
 
 NON-DOCU RELEASE FEATURES
-- change white offset background to blue btns
-- appversion dropdown opens downwards
-- appetiteAmount before foodType
-- timeline view tweaks 
-    - if go to chronological mode, reset the selected day for week/month
-    - if go to previous/next week/month, dont change the selected day, keep the old one the same
-- more animations
-    - text appear/disablled for reminder disabled so not notifs
-    - switch between reminder type modes
-    - switch between automation time modes
-- view mode pages
-    - "edit" -> "view"
-    - save button only appears if changes made
-- table view cell selection animations
-    
+
  
 INTERNAL FEATURES
-- connectivity manager more readable
 
 
 BUG FIXES
-- clipping of things due to bad round corners code (info bubble, save % for subscription)
 
 
 ## TEST
