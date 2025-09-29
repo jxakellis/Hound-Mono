@@ -97,9 +97,6 @@ enum PersistenceManager {
     }
 
     static func didBecomeActive() {
-        // Scene must be active for synchronizeReminderAlarmQueueIfNeeded to work
-        ReminderAlarmManager.shared.synchronizeReminderAlarmQueueIfNeeded()
-
         // If the app hasn't refreshed the dogManager for a given amount of time, then refresh the data.
         if let previousDogManagerSynchronization = LocalConfiguration.previousDogManagerSynchronization, previousDogManagerSynchronization.distance(to: Date()) >= 1 {
             AppRefreshManager.shared.requestDogManagerRefresh()
