@@ -352,7 +352,7 @@ final class DogsTableVC: HoundTableViewController {
         }
 
         // DETERMINES IF ITS A LOG BUTTON OR UNDO LOG BUTTON
-        let shouldUndoLogOrUnskip: Bool = {
+        let shouldShowUndoSkipAction: Bool = {
             guard reminder.reminderIsEnabled == true && !reminder.snoozeComponents.isSnoozing else {
                 return false
             }
@@ -361,7 +361,7 @@ final class DogsTableVC: HoundTableViewController {
         }()
 
         let shouldShowSkipOnceAction: Bool = {
-            guard shouldUndoLogOrUnskip == false else {
+            guard !shouldShowUndoSkipAction else {
                 return false
             }
 
@@ -376,19 +376,14 @@ final class DogsTableVC: HoundTableViewController {
         var alertActionsForLog: [HoundAlertController.Action] = []
 
         // ADD LOG BUTTONS (MULTIPLE IF POTTY OR OTHER SPECIAL CASE)
-        if shouldUndoLogOrUnskip == true {
-            let logToUndo = findLogFromSkippedReminder(dog: dog, reminder: reminder)
-
+        if shouldShowUndoSkipAction {
             let logAlertAction = HoundAlertController.Action(
-                title: logToUndo != nil ? "Undo Log" : "Undo Skip",
+                title: "Undo Skip",
                 style: .default
             ) { _ in
                 self.userSelectedUnskipReminder(dog: dog, reminder: reminder)
 
-                let bannerTitle = (logToUndo != nil
-                    ? "Undid "
-                    : "Unskipped ")
-                    + (reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName))
+                let bannerTitle = "Unskipped " + reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName)
                 PresentationManager.enqueueBanner(title: bannerTitle, subtitle: nil, style: .success)
             }
             alertActionsForLog.append(logAlertAction)
@@ -554,32 +549,6 @@ final class DogsTableVC: HoundTableViewController {
         }
     }
 
-    /// If a reminder was skipped, it could have either been a preemptive log (meaning there was a log created) or it was skipped without a log. Thus, locate the log if it exists.
-    private func findLogFromSkippedReminder(dog: Dog, reminder: Reminder) -> Log? {
-        // this is the time that the reminder's next alarm was skipped. at this same moment, a log was added. If this log is still there, with it's date unmodified by the user, then we remove it.
-        let dateOfLogToRemove: Date? = {
-            if reminder.reminderType == .weekly {
-                return reminder.weeklyComponents.skippedDate
-            }
-            else if reminder.reminderType == .monthly {
-                return reminder.monthlyComponents.skippedDate
-            }
-
-            return nil
-        }()
-
-        guard let dateOfLogToRemove else {
-            return nil
-        }
-
-        // find log that is incredibly close the time where the reminder was skipped, once found, then we delete it.
-        let logToRemove = dog.logManager.dogLogs.first(where: { log in
-            abs(dateOfLogToRemove.distance(to: log.logStartDate)) < 0.001
-        })
-
-        return logToRemove
-    }
-
     /// The user went to unlog/unskip a reminder on the reminders page. Must update skipping information. Note: only weekly/monthly reminders can be skipped therefore only they can be unskipped.
     private func userSelectedUnskipReminder(dog: Dog, reminder reminderToUpdate: Reminder) {
         // we can only unskip a weekly/monthly reminder that is currently isSkipping == true
@@ -595,22 +564,6 @@ final class DogsTableVC: HoundTableViewController {
             self.dogManager.findDog(dogUUID: dog.dogUUID)?.reminderManager.addReminder(reminder: updatedReminder)
             self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
             self.tableView.reloadData()
-
-            // find log that is incredibly close the time where the reminder was skipped, once found, then we delete it.
-            guard let logToRemove = self.findLogFromSkippedReminder(dog: dog, reminder: updatedReminder) else {
-                return
-            }
-
-            // log to remove from unlog event. Attempt to delete the log server side
-            LogsRequest.delete(dogUUID: dog.dogUUID, logUUIDs: [logToRemove.logUUID], errorAlert: .automaticallyAlertOnlyForFailure) { responseStatusLogDelete, _ in
-                guard responseStatusLogDelete != .failureResponse else {
-                    return
-                }
-
-                self.dogManager.findDog(dogUUID: dog.dogUUID)?.logManager.removeLog(logUUID: logToRemove.logUUID)
-                self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                self.tableView.reloadData()
-            }
         }
     }
 
