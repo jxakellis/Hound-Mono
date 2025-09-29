@@ -503,6 +503,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(containerView)
+        setSelectionAnimationDisplayView(containerView)
         containerView.addSubview(syncStatusIndicatorImageView)
         containerView.addSubview(topStack)
         containerView.addSubview(infoBubbleCollectionView)

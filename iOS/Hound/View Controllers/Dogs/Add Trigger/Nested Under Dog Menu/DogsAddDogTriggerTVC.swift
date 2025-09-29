@@ -188,6 +188,7 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(containerView)
+        setSelectionAnimationDisplayView(containerView)
 
         containerView.addSubview(syncStatusIndicatorImageView)
         containerView.addSubview(labelStack)

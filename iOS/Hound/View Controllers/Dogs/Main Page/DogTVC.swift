@@ -238,6 +238,7 @@ final class DogTVC: HoundTableViewCell {
         super.addSubViews()
         contentView.addSubview(containerExtraBackgroundView)
         contentView.addSubview(containerView)
+        setSelectionAnimationDisplayView(containerView)
         containerView.addSubview(syncStatusIndicatorImageView)
         containerView.addSubview(houndPaw)
         containerView.addSubview(chevronImageView)

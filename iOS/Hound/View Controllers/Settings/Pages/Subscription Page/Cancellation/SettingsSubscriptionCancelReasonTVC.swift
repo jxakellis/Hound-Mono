@@ -89,6 +89,7 @@ final class SettingsSubscriptionCancelReasonTVC: HoundTableViewCell {
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(containerView)
+        setSelectionAnimationDisplayView(containerView)
         containerView.addSubview(cancellationReasonLabel)
         containerView.addSubview(checkmarkButton)
     }

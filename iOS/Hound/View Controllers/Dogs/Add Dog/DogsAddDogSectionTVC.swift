@@ -73,6 +73,7 @@ final class DogsAddDogSectionTVC: HoundTableViewCell {
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(containerView)
+        setSelectionAnimationDisplayView(containerView)
         containerView.addSubview(syncStatusIndicatorImageView)
         containerView.addSubview(finalStack)
     }

@@ -281,6 +281,7 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(containerView)
+        setSelectionAnimationDisplayView(containerView)
         contentView.addSubview(savePercentLabel)
         containerView.addSubview(alignmentViewForSavePercent)
         containerView.addSubview(priceStack)

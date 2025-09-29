@@ -53,6 +53,7 @@ final class LogLikesTVC: HoundTableViewCell {
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(containerView)
+        setSelectionAnimationDisplayView(containerView)
         containerView.addSubview(stack)
     }
 

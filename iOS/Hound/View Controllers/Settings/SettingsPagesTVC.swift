@@ -61,6 +61,7 @@ final class SettingsPagesTVC: HoundTableViewCell {
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(containerView)
+        setSelectionAnimationDisplayView(containerView)
         containerView.addSubview(pageImageView)
         containerView.addSubview(headerLabel)
         containerView.addSubview(chevronImageView)

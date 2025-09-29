@@ -54,6 +54,7 @@
 		A22D33602E65F843004FC6E7 /* FamilyFullVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */; };
 		A22D33622E65FC17004FC6E7 /* SettingsPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22D33612E65FC15004FC6E7 /* SettingsPages.swift */; };
 		A22DEAB4298D88AD0036F7B6 /* UIPasteboardExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22DEAB3298D88AD0036F7B6 /* UIPasteboardExtension.swift */; };
+		A23093312E8A0FD600B7B62A /* HoundTableViewCellSelectionAnimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A23093302E8A0FD500B7B62A /* HoundTableViewCellSelectionAnimator.swift */; };
 		A233519527FC92F800CDF1BF /* FamilyInformation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A233519427FC92F800CDF1BF /* FamilyInformation.swift */; };
 		A233519927FC946C00CDF1BF /* FamilyMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = A233519827FC946C00CDF1BF /* FamilyMember.swift */; };
 		A2385B972E86441D0034FE54 /* ConstantOverride.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2385B962E8644180034FE54 /* ConstantOverride.swift */; };
@@ -418,6 +419,7 @@
 		A22D335F2E65F840004FC6E7 /* FamilyFullVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyFullVC.swift; sourceTree = "<group>"; };
 		A22D33612E65FC15004FC6E7 /* SettingsPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPages.swift; sourceTree = "<group>"; };
 		A22DEAB3298D88AD0036F7B6 /* UIPasteboardExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIPasteboardExtension.swift; sourceTree = "<group>"; };
+		A23093302E8A0FD500B7B62A /* HoundTableViewCellSelectionAnimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundTableViewCellSelectionAnimator.swift; sourceTree = "<group>"; };
 		A233519427FC92F800CDF1BF /* FamilyInformation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyInformation.swift; sourceTree = "<group>"; };
 		A233519827FC946C00CDF1BF /* FamilyMember.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyMember.swift; sourceTree = "<group>"; };
 		A2385B962E8644180034FE54 /* ConstantOverride.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConstantOverride.swift; sourceTree = "<group>"; };
@@ -884,6 +886,17 @@
 				A22D335D2E65F6F6004FC6E7 /* SettingsLogsVC.swift */,
 			);
 			path = "Dev Tools Page";
+			sourceTree = "<group>";
+		};
+		A23093322E8A111900B7B62A /* Table */ = {
+			isa = PBXGroup;
+			children = (
+				A2B57EEE2A74CE6500013A1B /* HoundTableView.swift */,
+				A28E59BA2DF3A05D0069E687 /* HoundTableViewCell.swift */,
+				A23093302E8A0FD500B7B62A /* HoundTableViewCellSelectionAnimator.swift */,
+				A2A284882B0C860600ACC5C0 /* HoundTableViewController.swift */,
+			);
+			path = Table;
 			sourceTree = "<group>";
 		};
 		A233519327FC908300CDF1BF /* Family Page */ = {
@@ -1655,13 +1668,11 @@
 				A28E59C02DFCF96E0069E687 /* HoundSwitch.swift */,
 				A29614ED2E887C90008F177C /* HoundSyncNeededIconView.swift */,
 				A2A284862B0C85F300ACC5C0 /* HoundTabBarController.swift */,
-				A2B57EEE2A74CE6500013A1B /* HoundTableView.swift */,
-				A28E59BA2DF3A05D0069E687 /* HoundTableViewCell.swift */,
-				A2A284882B0C860600ACC5C0 /* HoundTableViewController.swift */,
 				A26FA13B27F513B100546306 /* HoundTextField.swift */,
 				A26FA13927F5119800546306 /* HoundTextView.swift */,
 				A27D941A2A7AE70E00B3C65F /* HoundView.swift */,
 				A2A284842B0C835C00ACC5C0 /* HoundViewController.swift */,
+				A23093322E8A111900B7B62A /* Table */,
 			);
 			path = "Default Components";
 			sourceTree = "<group>";
@@ -2160,6 +2171,7 @@
 				A2FAB3F62E1858EA00E85392 /* HoundPawButton.swift in Sources */,
 				A2BAA06C27D6C5520041F3C5 /* ServerLoginIntroductionVC.swift in Sources */,
 				A29400AB2652DA2100725F1C /* SettingsPagesTableVC.swift in Sources */,
+				A23093312E8A0FD600B7B62A /* HoundTableViewCellSelectionAnimator.swift in Sources */,
 				A28E59BF2DFCF6400069E687 /* HoundDatePicker.swift in Sources */,
 				A2588BA52930877000B0ACB2 /* SettingsNotifsCategoriesLogTVC.swift in Sources */,
 				A2EB0F082E66B20900241A3D /* HintBubbleManager.swift in Sources */,

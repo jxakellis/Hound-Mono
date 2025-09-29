@@ -60,6 +60,8 @@ class HoundTableViewCell: UITableViewCell, HoundUIProtocol, HoundUIKitProtocol {
         return nil
     }
 
+    private var selectionAnimator: HoundTableViewCellSelectionAnimator?
+
     // MARK: - Main
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
@@ -81,6 +83,22 @@ class HoundTableViewCell: UITableViewCell, HoundUIProtocol, HoundUIKitProtocol {
     override func layoutSubviews() {
         super.layoutSubviews()
         checkForOversizedFrame()
+        selectionAnimator?.updateLayout()
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        selectionAnimator?.reset(animated: false)
+    }
+
+    override func setHighlighted(_ highlighted: Bool, animated: Bool) {
+        super.setHighlighted(highlighted, animated: animated)
+        selectionAnimator?.setHighlighted(highlighted, animated: animated)
+    }
+
+    override func setSelected(_ selected: Bool, animated: Bool) {
+        super.setSelected(selected, animated: animated)
+        selectionAnimator?.setSelected(selected, animated: animated)
     }
 
     // MARK: - Functions
@@ -91,7 +109,21 @@ class HoundTableViewCell: UITableViewCell, HoundUIProtocol, HoundUIKitProtocol {
         contentView.backgroundColor = UIColor.clear
         selectedBackgroundView?.backgroundColor = UIColor.clear
 
+        setSelectionAnimationDisplayView(contentView)
+
         setupGeneratedViews()
+    }
+
+    func setSelectionAnimationDisplayView(
+        _ displayView: UIView?,
+        configuration: HoundTableViewCellSelectionAnimator.Configuration = .default
+    ) {
+        selectionAnimator?.tearDown()
+        selectionAnimator = nil
+
+        guard let displayView else { return }
+
+        selectionAnimator = HoundTableViewCellSelectionAnimator(displayView: displayView, configuration: configuration)
     }
 
     /// Recalculates the cell's height within its containing table view.

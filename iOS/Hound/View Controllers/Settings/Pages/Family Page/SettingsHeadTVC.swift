@@ -48,6 +48,7 @@ final class SettingsFamilyHeadTVC: HoundTableViewCell {
     override func addSubViews() {
         super.addSubViews()
         contentView.addSubview(containerView)
+        setSelectionAnimationDisplayView(containerView)
         containerView.addSubview(iconView)
         containerView.addSubview(displayFullNameLabel)
     }
