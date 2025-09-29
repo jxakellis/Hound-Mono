@@ -31,7 +31,7 @@ final class HoundTableViewCellSelectionAnimator {
                 highlightColor: UIColor.label,
                 highlightedAlpha: 0.08,
                 animationDuration: 0.225,
-                minimumHighlightedDuration: 0.225,
+                minimumHighlightedDuration: Constant.Visual.Animation.selectSingleElement,
                 cornerRadius: nil,
                 usesContinuousCorners: true,
                 selectionHighlightBehavior: .ignoresSystemSelection
@@ -56,6 +56,7 @@ final class HoundTableViewCellSelectionAnimator {
     private var isSystemSelected = false
     private var isCustomHighlighted = false
     private var highlightAnimator: UIViewPropertyAnimator?
+    private var currentAnimationTargetAlpha: CGFloat?
     private var highlightBeganAt: Date?
 
     init(displayView: UIView, configuration: Configuration) {
@@ -79,8 +80,12 @@ final class HoundTableViewCellSelectionAnimator {
     }
 
     func tearDown() {
-        highlightAnimator?.stopAnimation(true)
+        if let animator = highlightAnimator {
+            animator.stopAnimation(true)
+            animator.finishAnimation(at: .current)
+        }
         highlightAnimator = nil
+        currentAnimationTargetAlpha = nil
         highlightBeganAt = nil
         overlayView.removeFromSuperview()
     }
@@ -113,17 +118,17 @@ final class HoundTableViewCellSelectionAnimator {
         isSystemHighlighted = false
         isSystemSelected = false
         isCustomHighlighted = false
-        updateHighlight(animated: animated)
+        updateHighlight(animated: animated, forceImmediateUpdate: true)
     }
 
     func setCustomHighlighted(_ highlighted: Bool, animated: Bool) {
         guard highlighted != isCustomHighlighted else { return }
 
         isCustomHighlighted = highlighted
-        updateHighlight(animated: animated)
+        updateHighlight(animated: animated, forceImmediateUpdate: animated == false)
     }
 
-    private func updateHighlight(animated: Bool) {
+    private func updateHighlight(animated: Bool, forceImmediateUpdate: Bool = false) {
         let shouldHighlight: Bool
         switch configuration.selectionHighlightBehavior {
         case .ignoresSystemSelection:
@@ -148,19 +153,35 @@ final class HoundTableViewCellSelectionAnimator {
         animateOverlayAlpha(
             to: targetAlpha,
             animated: animated,
-            enforceMinimumVisibleDuration: shouldHighlight == false
+            enforceMinimumVisibleDuration: shouldHighlight == false,
+            forceImmediateUpdate: forceImmediateUpdate
         )
     }
 
     private func animateOverlayAlpha(
         to targetAlpha: CGFloat,
         animated: Bool,
-        enforceMinimumVisibleDuration: Bool
+        enforceMinimumVisibleDuration: Bool,
+        forceImmediateUpdate: Bool
     ) {
-        highlightAnimator?.stopAnimation(true)
-        highlightAnimator = nil
+        let shouldAnimate = animated || (enforceMinimumVisibleDuration && forceImmediateUpdate == false)
 
-        guard animated else {
+        if shouldAnimate == false,
+           forceImmediateUpdate == false,
+           let existingTargetAlpha = currentAnimationTargetAlpha,
+           abs(existingTargetAlpha - targetAlpha) <= AnimationConstant.minimumAlphaDifference,
+           highlightAnimator != nil {
+            return
+        }
+
+        if let animator = highlightAnimator {
+            animator.stopAnimation(true)
+            animator.finishAnimation(at: .current)
+        }
+        highlightAnimator = nil
+        currentAnimationTargetAlpha = nil
+
+        guard shouldAnimate else {
             overlayView.alpha = targetAlpha
             if targetAlpha == 0.0 {
                 highlightBeganAt = nil
@@ -181,9 +202,11 @@ final class HoundTableViewCellSelectionAnimator {
                 self.highlightBeganAt = nil
             }
             self.highlightAnimator = nil
+            self.currentAnimationTargetAlpha = nil
         }
 
         highlightAnimator = animator
+        currentAnimationTargetAlpha = targetAlpha
 
         if delay > 0.0 {
             animator.startAnimation(afterDelay: delay)
