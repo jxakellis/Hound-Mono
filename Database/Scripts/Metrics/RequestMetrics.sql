@@ -422,61 +422,71 @@ WITH reportingConstants AS (
         200 AS successStatus,
         404 AS invalidPathStatus
 ),
-orderedRequests AS (
+flaggedRequests AS (
     SELECT
-        pr.requestId,
-        pr.requestDate,
-        pr.requestMethod,
-        pr.requestOriginalURL,
-        pr.requestUserId,
-        pr.requestFamilyId,
-        pr.responseStatus,
-        pr.responseDate,
-        pr.numberOfQueries,
-        ROW_NUMBER() OVER (ORDER BY pr.requestDate, pr.requestId) AS chronologicalIndex
+        pr.requestId
     FROM previousRequests pr
     CROSS JOIN reportingConstants rc
     WHERE pr.requestOriginalURL <> rc.heartbeatEndpoint
+        AND (
+            pr.responseStatus IS NULL
+            OR pr.responseStatus <> rc.successStatus
+        )
+        AND (
+            pr.responseStatus IS NULL
+            OR pr.responseStatus <> rc.invalidPathStatus
+        )
 ),
-flaggedRequests AS (
+contextRequests AS (
     SELECT
-        orq.chronologicalIndex
-    FROM orderedRequests orq
+        ctx.requestId,
+        ctx.requestDate,
+        ctx.requestMethod,
+        ctx.requestOriginalURL,
+        ctx.requestUserId,
+        ctx.requestFamilyId,
+        ctx.responseStatus,
+        ctx.responseDate,
+        ctx.numberOfQueries,
+        CASE WHEN ctx.requestId = fr.requestId THEN 1 ELSE 0 END AS isFlagged
+    FROM flaggedRequests fr
     CROSS JOIN reportingConstants rc
-    WHERE (orq.responseStatus IS NULL OR orq.responseStatus <> rc.successStatus)
-        AND (orq.responseStatus IS NULL OR orq.responseStatus <> rc.invalidPathStatus)
+    JOIN previousRequests ctx
+        ON ctx.requestId BETWEEN fr.requestId - rc.contextWindow AND fr.requestId + rc.contextWindow
+    WHERE ctx.requestOriginalURL <> rc.heartbeatEndpoint
 ),
-requestsWithContext AS (
-    SELECT DISTINCT
-        orq.chronologicalIndex,
-        orq.requestId,
-        orq.requestDate,
-        orq.requestMethod,
-        orq.requestOriginalURL,
-        orq.requestUserId,
-        orq.requestFamilyId,
-        orq.responseStatus,
-        orq.responseDate,
-        orq.numberOfQueries
-    FROM orderedRequests orq
-    JOIN flaggedRequests fr
-        ON orq.chronologicalIndex BETWEEN fr.chronologicalIndex - rc.contextWindow AND fr.chronologicalIndex + rc.contextWindow
-    CROSS JOIN reportingConstants rc
+rankedContext AS (
+    SELECT
+        cr.requestId,
+        cr.requestDate,
+        cr.requestMethod,
+        cr.requestOriginalURL,
+        cr.requestUserId,
+        cr.requestFamilyId,
+        cr.responseStatus,
+        cr.responseDate,
+        cr.numberOfQueries,
+        cr.isFlagged,
+        ROW_NUMBER() OVER (
+            PARTITION BY cr.requestId
+            ORDER BY cr.isFlagged DESC, cr.requestDate DESC, cr.requestId DESC
+        ) AS dedupeRank
+    FROM contextRequests cr
 )
 SELECT
-    rwc.chronologicalIndex AS 'Sequence #',
-    rwc.requestDate AS 'Request Date',
-    rwc.requestMethod AS 'Method',
-    rwc.requestOriginalURL AS 'Endpoint',
-    rwc.requestUserId AS 'User',
-    rwc.requestFamilyId AS 'Family',
-    rwc.responseStatus AS 'Status',
-    rwc.responseDate AS 'Response Date',
-    rwc.numberOfQueries AS 'Queries',
-    CASE WHEN fr.chronologicalIndex IS NOT NULL THEN 'Flagged' ELSE 'Context' END AS 'Entry Type'
-FROM requestsWithContext rwc
-LEFT JOIN flaggedRequests fr ON rwc.chronologicalIndex = fr.chronologicalIndex
-ORDER BY rwc.chronologicalIndex;
+    ROW_NUMBER() OVER (ORDER BY rcx.requestDate DESC, rcx.requestId DESC) AS 'Sequence #',
+    rcx.requestDate AS 'Request Date',
+    rcx.requestMethod AS 'Method',
+    rcx.requestOriginalURL AS 'Endpoint',
+    rcx.requestUserId AS 'User',
+    rcx.requestFamilyId AS 'Family',
+    rcx.responseStatus AS 'Status',
+    rcx.responseDate AS 'Response Date',
+    rcx.numberOfQueries AS 'Queries',
+    CASE WHEN rcx.isFlagged = 1 THEN 'Flagged' ELSE 'Context' END AS 'Entry Type'
+FROM rankedContext rcx
+WHERE rcx.dedupeRank = 1
+ORDER BY rcx.requestDate DESC, rcx.requestId DESC;
 
 
 
