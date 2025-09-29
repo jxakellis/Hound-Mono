@@ -444,6 +444,63 @@ final class LogsAddLogManagerView: HoundView,
         return stack
     }()
 
+    // MARK: skipMatchingReminders
+
+    private lazy var skipMatchingRemindersHeaderLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+        label.textColor = .label
+        label.text = "Skip Matching Reminder(s)"
+        label.numberOfLines = 0
+        return label
+    }()
+
+    private lazy var skipMatchingRemindersSwitch: HoundSwitch = {
+        let uiSwitch = HoundSwitch(huggingPriority: 300, compressionResistancePriority: 300)
+        uiSwitch.isOn = true
+        uiSwitch.addTarget(self, action: #selector(didToggleSkipMatchingReminders), for: .valueChanged)
+        return uiSwitch
+    }()
+
+    private lazy var skipMatchingRemindersRowStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.spacing = Constant.Constraint.Spacing.absoluteHoriInset
+        stack.addArrangedSubview(skipMatchingRemindersHeaderLabel)
+
+        let trailingPaddingView = HoundView()
+        let paddedSwitchStack = HoundStackView(arrangedSubviews: [skipMatchingRemindersSwitch, trailingPaddingView])
+        paddedSwitchStack.axis = .horizontal
+        paddedSwitchStack.spacing = 0
+        trailingPaddingView.snp.makeConstraints { make in
+            make.width.equalTo(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(skipMatchingRemindersSwitch.snp.height)
+        }
+        stack.addArrangedSubview(paddedSwitchStack)
+
+        return stack
+    }()
+
+    private lazy var skipMatchingRemindersDescriptionLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.secondaryColorDescLabel
+        label.textColor = .secondaryLabel
+        label.numberOfLines = 0
+        label.adjustsFontSizeToFitWidth = false
+        return label
+    }()
+
+    private lazy var skipMatchingRemindersStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .vertical
+        stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
+        stack.addArrangedSubview(skipMatchingRemindersRowStack)
+        stack.addArrangedSubview(skipMatchingRemindersDescriptionLabel)
+        stack.isHidden = true
+        return stack
+    }()
+
     // MARK: logEndDate
 
     private lazy var logEndDateHeaderLabel: HoundLabel = {
@@ -603,6 +660,7 @@ final class LogsAddLogManagerView: HoundView,
         stack.addArrangedSubview(logActionStack)
         stack.addArrangedSubview(logCustomActionNameStack)
         stack.addArrangedSubview(logStartDateAndLiveActivityStack)
+        stack.addArrangedSubview(skipMatchingRemindersStack)
         stack.addArrangedSubview(logEndDateStack)
         stack.addArrangedSubview(logAttributesStack)
         stack.addArrangedSubview(logUnitStack)
@@ -642,6 +700,7 @@ final class LogsAddLogManagerView: HoundView,
     @objc private func didUpdateLogCustomActionName(_: Any) {
         persistLiveActivityDataIfNeeded()
         scheduleDidUpdateInitialValuesIfNeeded()
+        updateMatchingReminders(shouldAnimateStack: true)
     }
 
     @objc private func didTouchUpInsideStartLiveActivity(_: Any) {
@@ -836,6 +895,19 @@ final class LogsAddLogManagerView: HoundView,
         dogManager.dogs.contains { !$0.logManager.dogLogs.isEmpty }
     }
 
+    private(set) var matchingRemindersToSkip: [(UUID, Reminder)] = []
+
+    var shouldSkipMatchingReminders: Bool {
+        if logToUpdate != nil {
+            return false
+        }
+        if logCreatedFromReminder != nil {
+            return !matchingRemindersToSkip.isEmpty
+        }
+        guard !matchingRemindersToSkip.isEmpty else { return false }
+        return skipMatchingRemindersSwitch.isOn
+    }
+
     func constructLog(showErrorIfFailed: Bool) -> (log: Log, dogUUIDs: [UUID])? {
         guard let log: Log = logToUpdate != nil ? logToUpdate?.copy() as? Log : Log() else {
             return nil
@@ -982,6 +1054,7 @@ final class LogsAddLogManagerView: HoundView,
             }()
             persistLiveActivityDataIfNeeded()
             notifyDidUpdateInitialValuesIfNeeded()
+            updateMatchingReminders(shouldAnimateStack: !isSettingInitialValues)
         }
     }
 
@@ -1012,6 +1085,7 @@ final class LogsAddLogManagerView: HoundView,
                 isShowingLogEndDatePicker = false
             }
 
+            updateMatchingReminders(shouldAnimateStack: !isSettingInitialValues)
             rebuildLogAttributesUI()
             updateDynamicUIElements()
             persistLiveActivityDataIfNeeded()
@@ -1273,6 +1347,7 @@ final class LogsAddLogManagerView: HoundView,
 
         rebuildLogAttributesUI()
         updateDynamicUIElements()
+        refreshSkipMatchingReminderUI(shouldAnimate: false)
     }
 
     private func resetForNewConfiguration() {
@@ -1305,6 +1380,10 @@ final class LogsAddLogManagerView: HoundView,
         logNumberOfLogUnitsTextField.text = nil
         logNoteTextView.text = nil
 
+        skipMatchingRemindersSwitch.setOn(true, animated: false)
+        matchingRemindersToSkip = []
+        refreshSkipMatchingReminderUI(shouldAnimate: false)
+
         parentDogLabel.errorMessage = nil
         logActionLabel.errorMessage = nil
         logStartDateLabel.errorMessage = nil
@@ -1322,6 +1401,7 @@ final class LogsAddLogManagerView: HoundView,
         selectedLogAction = logActionType
         selectedLogStartDate = logStartDate
         updateDynamicUIElements()
+        updateMatchingReminders(shouldAnimateStack: false)
     }
 
     // MARK: - Functions
@@ -1487,6 +1567,8 @@ final class LogsAddLogManagerView: HoundView,
             }
             remakeLogUnitConstraints()
         }
+
+        refreshSkipMatchingReminderUI(shouldAnimate: false)
 
         if shouldRemakeStartConstraints {
             remakeStartDateConstraints()
@@ -1869,6 +1951,7 @@ final class LogsAddLogManagerView: HoundView,
             if let custom = option.1 {
                 logCustomActionNameTextField.text = custom
                 persistLiveActivityDataIfNeeded()
+                updateMatchingReminders(shouldAnimateStack: !isSettingInitialValues)
                 //            else if selectedLogAction?.allowsCustom == true {
                 //                // If custom log action is allowed, begin editing textField
                 //                logCustomActionNameTextField.becomeFirstResponder()
@@ -2061,6 +2144,132 @@ final class LogsAddLogManagerView: HoundView,
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
             }
         }
+    }
+
+    private func trimmedCustomActionName() -> String? {
+        guard selectedLogAction?.allowsCustom == true else { return nil }
+        let trimmed = logCustomActionNameTextField.text?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let trimmed, trimmed.isEmpty == false else { return nil }
+        return trimmed
+    }
+
+    private func updateMatchingReminders(shouldAnimateStack: Bool) {
+        guard logToUpdate == nil else {
+            matchingRemindersToSkip = []
+            refreshSkipMatchingReminderUI(shouldAnimate: shouldAnimateStack)
+            return
+        }
+
+        guard let action = selectedLogAction, !selectedDogUUIDs.isEmpty else {
+            matchingRemindersToSkip = []
+            refreshSkipMatchingReminderUI(shouldAnimate: shouldAnimateStack)
+            return
+        }
+
+        let customActionName = trimmedCustomActionName()
+        matchingRemindersToSkip = dogManager.matchingReminders(
+            dogUUIDs: selectedDogUUIDs,
+            logActionType: action,
+            logCustomActionName: customActionName
+        )
+        refreshSkipMatchingReminderUI(shouldAnimate: shouldAnimateStack)
+    }
+
+    @objc private func didToggleSkipMatchingReminders(_: HoundSwitch) {
+        refreshSkipMatchingReminderUI(shouldAnimate: true)
+    }
+
+    private func refreshSkipMatchingReminderUI(shouldAnimate: Bool) {
+        let shouldHideStack = logToUpdate != nil
+            || logCreatedFromReminder != nil
+            || matchingRemindersToSkip.isEmpty
+
+        if skipMatchingRemindersStack.isHidden != shouldHideStack {
+            if shouldAnimate {
+                UIView.transition(
+                    with: skipMatchingRemindersStack,
+                    duration: Constant.Visual.Animation.showOrHideSingleElement,
+                    options: [.transitionCrossDissolve, .showHideTransitionViews]
+                ) {
+                    self.skipMatchingRemindersStack.isHidden = shouldHideStack
+                }
+            }
+            else {
+                skipMatchingRemindersStack.isHidden = shouldHideStack
+            }
+        }
+
+        let newDescription = shouldHideStack ? "" : skipMatchingRemindersDescriptionText()
+        if skipMatchingRemindersDescriptionLabel.text != newDescription {
+            if shouldAnimate {
+                UIView.transition(
+                    with: skipMatchingRemindersDescriptionLabel,
+                    duration: Constant.Visual.Animation.selectSingleElement,
+                    options: .transitionCrossDissolve
+                ) {
+                    self.skipMatchingRemindersDescriptionLabel.text = newDescription
+                }
+            }
+            else {
+                skipMatchingRemindersDescriptionLabel.text = newDescription
+            }
+        }
+
+        if shouldAnimate {
+            performAnimatedLayoutIfNeeded(
+                duration: Constant.Visual.Animation.moveMultipleElements,
+                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                options: .curveEaseInOut
+            )
+        }
+    }
+
+    private func skipMatchingRemindersDescriptionText() -> String {
+        guard !matchingRemindersToSkip.isEmpty else { return "" }
+        guard shouldSkipMatchingReminders else { return "Will not skip any reminders" }
+
+        let actionDescription = selectedLogAction?.convertToReadableName(
+            customActionName: trimmedCustomActionName(),
+            includeMatchingEmoji: true
+        ) ?? "Reminder"
+
+        let shouldIncludeDogName = dogManager.dogs.count > 1
+        let descriptions: [String] = matchingRemindersToSkip.compactMap { dogUUID, reminder in
+            guard let dog = dogManager.findDog(dogUUID: dogUUID) else { return nil }
+            let dogName = dog.dogName
+
+            guard let executionDate = reminder.reminderExecutionDate else {
+                return shouldIncludeDogName
+                ? "Will Skip \(actionDescription) for \(dogName)"
+                : "Will Skip \(actionDescription)"
+            }
+
+            let timeText = executionDate.houndFormatted(
+                .formatStyle(date: .omitted, time: .shortened),
+                displayTimeZone: UserConfiguration.timeZone
+            )
+
+            let interval = executionDate.timeIntervalSince(Date())
+            let relativeText: String = {
+                if interval <= 0 {
+                    return "now"
+                }
+                let formatted = interval.readable(
+                    abbreviationLevel: .short,
+                    maxComponents: 2,
+                    enforceSequentialComponents: true
+                )
+                return "in \(formatted)"
+            }()
+
+            return shouldIncludeDogName
+            ? "Will Skip \(actionDescription) for \(dogName) @ \(timeText) (\(relativeText))"
+            : "Will Skip \(actionDescription) @ \(timeText) (\(relativeText))"
+        }
+
+        return descriptions.joined(separator: "\n")
     }
 
     private func notifyDidUpdateInitialValuesIfNeeded() {

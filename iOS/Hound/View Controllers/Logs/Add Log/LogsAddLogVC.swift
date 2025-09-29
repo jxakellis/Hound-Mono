@@ -341,15 +341,13 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
     private func willAddLog(dogUUIDs: [UUID], log: Log) {
         saveLogButton.isLoading = true
 
-        let matchingReminders: [(UUID, Reminder)] = dogManager.matchingReminders(
-            dogUUIDs: dogUUIDs,
-            logActionType: LogActionType.find(logActionTypeId: log.logActionTypeId),
-            logCustomActionName: log.logCustomActionName
-        )
+        let remindersToSkip: [(UUID, Reminder)] = logsAddLogManagerView.shouldSkipMatchingReminders
+            ? logsAddLogManagerView.matchingRemindersToSkip
+            : []
 
         var triggerRemindersByDogUUID: [UUID: [Reminder]] = [:]
         let completionTracker = CompletionTracker(
-            numberOfTasks: dogUUIDs.count + matchingReminders.count
+            numberOfTasks: dogUUIDs.count + remindersToSkip.count
         ) {
             // Each time a task completes, update the dog manager so everything else updates
             self.delegate?.didUpdateDogManager(
@@ -387,7 +385,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
             self.saveLogButton.isLoading = false
         }
 
-        for (dogUUID, matchingReminderToUpdate) in matchingReminders {
+        for (dogUUID, matchingReminderToUpdate) in remindersToSkip {
             matchingReminderToUpdate.enableIsSkipping(skippedDate: log.logStartDate)
 
             RemindersRequest.update(
