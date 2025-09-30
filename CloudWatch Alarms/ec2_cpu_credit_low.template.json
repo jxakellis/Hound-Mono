@@ -1,0 +1,18 @@
+{
+  "AlarmName": "Hound-__ENV__-EC2-CPUCreditLow-__INSTANCE_ID__",
+  "AlarmDescription": "CPU credit balance low for 10m (T-family only). Env=__ENV__, InstanceId=__INSTANCE_ID__",
+  "Namespace": "AWS/EC2",
+  "MetricName": "CPUCreditBalance",
+  "Dimensions": [{ "Name": "InstanceId", "Value": "__INSTANCE_ID__" }],
+  "Statistic": "Average",
+  "Period": 300,
+  "EvaluationPeriods": 2,
+  "DatapointsToAlarm": 2,
+  "Threshold": 20,
+  "ComparisonOperator": "LessThanThreshold",
+  "TreatMissingData": "notBreaching",
+  "Unit": "Count",
+  "AlarmActions": ["__SNS_TOPIC_ARN__"],
+  "OKActions": ["__SNS_TOPIC_ARN__"]
+}
+

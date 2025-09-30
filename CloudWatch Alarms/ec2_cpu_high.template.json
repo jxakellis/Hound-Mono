@@ -1,0 +1,18 @@
+{
+  "AlarmName": "Hound-__ENV__-EC2-CPUHigh-__INSTANCE_ID__",
+  "AlarmDescription": "EC2 CPU ≥80% for 10m (2×5m). Env=__ENV__, InstanceId=__INSTANCE_ID__",
+  "Namespace": "AWS/EC2",
+  "MetricName": "CPUUtilization",
+  "Dimensions": [{ "Name": "InstanceId", "Value": "__INSTANCE_ID__" }],
+  "Statistic": "Average",
+  "Period": 300,
+  "EvaluationPeriods": 2,
+  "DatapointsToAlarm": 2,
+  "Threshold": 80,
+  "ComparisonOperator": "GreaterThanThreshold",
+  "TreatMissingData": "notBreaching",
+  "Unit": "Percent",
+  "AlarmActions": ["__SNS_TOPIC_ARN__"],
+  "OKActions": ["__SNS_TOPIC_ARN__"]
+}
+

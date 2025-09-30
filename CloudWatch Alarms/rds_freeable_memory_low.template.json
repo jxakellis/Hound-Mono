@@ -1,0 +1,18 @@
+{
+  "AlarmName": "Hound-__ENV__-RDS-FreeableMemLow-__DB_INSTANCE_ID__",
+  "AlarmDescription": "RDS FreeableMemory low for 10m. Set threshold appropriate to DB size. Env=__ENV__, DB=__DB_INSTANCE_ID__",
+  "Namespace": "AWS/RDS",
+  "MetricName": "FreeableMemory",
+  "Dimensions": [{ "Name": "DBInstanceIdentifier", "Value": "__DB_INSTANCE_ID__" }],
+  "Statistic": "Average",
+  "Period": 300,
+  "EvaluationPeriods": 2,
+  "DatapointsToAlarm": 2,
+  "Threshold": 104857600,
+  "ComparisonOperator": "LessThanThreshold",
+  "TreatMissingData": "notBreaching",
+  "Unit": "Bytes",
+  "AlarmActions": ["__SNS_TOPIC_ARN__"],
+  "OKActions": ["__SNS_TOPIC_ARN__"]
+}
+

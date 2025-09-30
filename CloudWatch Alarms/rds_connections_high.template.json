@@ -1,0 +1,18 @@
+{
+  "AlarmName": "Hound-__ENV__-RDS-ConnectionsHigh-__DB_INSTANCE_ID__",
+  "AlarmDescription": "RDS DatabaseConnections unusually high for 10m. Env=__ENV__, DB=__DB_INSTANCE_ID__",
+  "Namespace": "AWS/RDS",
+  "MetricName": "DatabaseConnections",
+  "Dimensions": [{ "Name": "DBInstanceIdentifier", "Value": "__DB_INSTANCE_ID__" }],
+  "Statistic": "Average",
+  "Period": 300,
+  "EvaluationPeriods": 2,
+  "DatapointsToAlarm": 2,
+  "Threshold": 80,
+  "ComparisonOperator": "GreaterThanThreshold",
+  "TreatMissingData": "notBreaching",
+  "Unit": "Count",
+  "AlarmActions": ["__SNS_TOPIC_ARN__"],
+  "OKActions": ["__SNS_TOPIC_ARN__"]
+}
+

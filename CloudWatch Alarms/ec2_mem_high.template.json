@@ -1,0 +1,18 @@
+{
+  "AlarmName": "Hound-__ENV__-EC2-MemHigh-__INSTANCE_ID__",
+  "AlarmDescription": "CWAgent mem_used_percent ≥90% for 10m. Env=__ENV__, InstanceId=__INSTANCE_ID__",
+  "Namespace": "CWAgent",
+  "MetricName": "mem_used_percent",
+  "Dimensions": [{ "Name": "InstanceId", "Value": "__INSTANCE_ID__" }],
+  "Statistic": "Average",
+  "Period": 300,
+  "EvaluationPeriods": 2,
+  "DatapointsToAlarm": 2,
+  "Threshold": 90,
+  "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+  "TreatMissingData": "notBreaching",
+  "Unit": "Percent",
+  "AlarmActions": ["__SNS_TOPIC_ARN__"],
+  "OKActions": ["__SNS_TOPIC_ARN__"]
+}
+

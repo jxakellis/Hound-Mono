@@ -1,0 +1,18 @@
+{
+  "AlarmName": "Hound-__ENV__-RDS-CPUHigh-__DB_INSTANCE_ID__",
+  "AlarmDescription": "RDS CPU ≥80% for 10m (2×5m). Env=__ENV__, DB=__DB_INSTANCE_ID__",
+  "Namespace": "AWS/RDS",
+  "MetricName": "CPUUtilization",
+  "Dimensions": [{ "Name": "DBInstanceIdentifier", "Value": "__DB_INSTANCE_ID__" }],
+  "Statistic": "Average",
+  "Period": 300,
+  "EvaluationPeriods": 2,
+  "DatapointsToAlarm": 2,
+  "Threshold": 80,
+  "ComparisonOperator": "GreaterThanThreshold",
+  "TreatMissingData": "notBreaching",
+  "Unit": "Percent",
+  "AlarmActions": ["__SNS_TOPIC_ARN__"],
+  "OKActions": ["__SNS_TOPIC_ARN__"]
+}
+
