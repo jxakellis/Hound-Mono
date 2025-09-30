@@ -49,6 +49,20 @@ BUG FIXES
 
 ## WIP
 
+- LOG ANALYTICS PAGE (like DogLog)
+    - day by day bar graph
+        - for this given day, have a vertical bar
+        - each segment is the number of logs (e.g. 3/5 of height for 3 feed logs, 1/5 of height for walk log, 1/5 height for train log)
+        - you can see day by day how many logs you've had and what the breakdown is like
+    - bins
+        - 24 bins for the 24 hours
+        - selectable time frame (past day, week, month)
+        - shows how many logs for that given bin
+    - efficency
+        - have it used sorted log stores for calculations (if possible)
+        - have the filter button on both logs and analytics page, then apply those filters to the analytics
+        - have defined colors for every log type
+
 
 
 ## QUEUE
@@ -83,15 +97,7 @@ BUG FIXES
 
 # FEATURE SETS
 ## HIGH
-- LOG ANALYTICS PAGE (like DogLog)
-    - day by day bar graph
-        - for this given day, have a vertical bar
-        - each segment is the number of logs (e.g. 3/5 of height for 3 feed logs, 1/5 of height for walk log, 1/5 height for train log)
-        - you can see day by day how many logs you've had and what the breakdown is like
-    - bins
-        - 24 bins for the 24 hours
-        - selectable time frame (past day, week, month)
-        - shows how many logs for that given bin
+
     
 ## MEDIUM
 - MULTIPLE FAMILIES SIMULTANOUESLY
