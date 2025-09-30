@@ -23,7 +23,6 @@ opt_in_rules: # Rules which are not enabled by default but you have chosen to in
   - force_unwrapping # Prohibits force unwrapping.
   - empty_count # Prefer checking isEmpty over comparing count == 0.
   - empty_string # Prefer checking isEmpty over comparing string to an empty string literal.
-  - sorted_imports # Enforces sorted import statements.
   - yoda_condition # Enforces normal style of boolean expressions (not Yoda conditions).
   - force_try # Prohibits `try!`. This is an unsafe operation as it can lead to runtime errors. Instead, you should handle errors explicitly.
   - force_cast # Prohibits `as!`. Like `try!`, this operation can also lead to runtime errors. Instead, use conditional casting (`as?`).

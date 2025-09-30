@@ -7,8 +7,8 @@
 //
 
 #if canImport(WidgetKit)
-import SwiftUI
 import HoundConstants
+import SwiftUI
 import WidgetKit
 
 @available(iOS 16.0, *)
@@ -45,7 +45,7 @@ private enum AlarmsUpNextSnapshotLoader {
         return snapshotStore.loadSnapshot()
     }
 
-    private static let snapshotStore = WidgetSnapshotStore<AlarmsUpNextWidgetSnapshot>(
+    private static let snapshotStore = SnapshotStore<AlarmsUpNextWidgetSnapshot>(
         userDefaults: UserDefaults(suiteName: Constant.Widget.appGroupIdentifier),
         storageKey: Constant.Widget.Storage.alarmsUpNextSnapshotKey
     )

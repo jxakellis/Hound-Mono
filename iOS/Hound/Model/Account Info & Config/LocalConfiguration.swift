@@ -115,7 +115,7 @@ final class LocalConfiguration: UserDefaultPersistable {
             let dataDogManager = try DiskStorageManager.shared.retrieve(.dogManager)
             if let dogManager = decodeDogManager(data: dataDogManager) {
                 LocalConfiguration.globalDogManager = dogManager
-                AlarmWidgetManager.shared.synchronize(dogManager: dogManager)
+                AlarmsUpNextWidgetManager.shared.synchronize(dogManager: dogManager)
             }
             else {
                 LocalConfiguration.resetDogManager()
@@ -428,7 +428,7 @@ final class LocalConfiguration: UserDefaultPersistable {
             LiveActivityManager.shared.cancel()
         }
 
-        AlarmWidgetManager.shared.synchronize(dogManager: nil)
+        AlarmsUpNextWidgetManager.shared.synchronize(dogManager: nil)
         OfflineModeManager.reset()
     }
 

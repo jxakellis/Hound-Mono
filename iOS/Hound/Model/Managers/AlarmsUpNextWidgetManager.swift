@@ -6,6 +6,7 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
+import HoundConstants
 import Foundation
 import WidgetKit
 
@@ -22,7 +23,7 @@ final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
     }
 
     private let queue: DispatchQueue
-    private let snapshotStore: WidgetSnapshotStore<AlarmsUpNextWidgetSnapshot>
+    private let snapshotStore: SnapshotStore<AlarmsUpNextWidgetSnapshot>
     private let dateProvider: () -> Date
 
     private var cachedSnapshot: AlarmsUpNextWidgetSnapshot?
@@ -30,7 +31,7 @@ final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
     // MARK: - Initialization
 
     init(
-        snapshotStore: WidgetSnapshotStore<AlarmsUpNextWidgetSnapshot> = WidgetSnapshotStore(
+        snapshotStore: SnapshotStore<AlarmsUpNextWidgetSnapshot> = SnapshotStore(
             userDefaults: UserDefaults(suiteName: Constant.Widget.appGroupIdentifier),
             storageKey: Constant.Widget.Storage.alarmsUpNextSnapshotKey
         ),
@@ -119,7 +120,7 @@ final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
             try snapshotStore.persist(snapshot: snapshot)
             cachedSnapshot = snapshot
         }
-        catch let storeError as WidgetSnapshotStore<AlarmsUpNextWidgetSnapshot>.StoreError {
+        catch let storeError as SnapshotStore<AlarmsUpNextWidgetSnapshot>.StoreError {
             switch storeError {
             case .userDefaultsUnavailable:
                 HoundLogger.Features.widgets.error("AlarmsUpNextWidgetManager.persist: App group UserDefaults unavailable")
