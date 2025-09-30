@@ -48,7 +48,7 @@ class MainTabBarController: HoundTabBarController,
         self.dogManager = dogManager
         LocalConfiguration.globalDogManager = dogManager
         ReminderTimingManager.shared.initializeReminderTimers(dogManager: dogManager)
-        AlarmWidgetManager.shared.synchronize(dogManager: dogManager)
+        AlarmsUpNextWidgetManager.shared.synchronize(dogManager: dogManager)
 
         // Propagate to DogsVC if sender isn't DogsVC
         if (sender.lastLocation is DogsVC) == false {

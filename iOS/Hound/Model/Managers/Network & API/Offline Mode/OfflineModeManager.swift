@@ -315,13 +315,13 @@ final class OfflineModeManager: NSObject, NSCoding, UserDefaultPersistable, Houn
         let sender = Sender(source: self, lastLocation: self)
 
         if let dogManager {
-            AlarmWidgetManager.shared.synchronize(dogManager: dogManager)
+            AlarmsUpNextWidgetManager.shared.synchronize(dogManager: dogManager)
             delegate?.didUpdateDogManager(sender: sender, dogManager: dogManager)
             return
         }
 
         guard let dogManager = dogManagerStore.dogManager else { return }
-        AlarmWidgetManager.shared.synchronize(dogManager: dogManager)
+        AlarmsUpNextWidgetManager.shared.synchronize(dogManager: dogManager)
         delegate?.didUpdateDogManager(sender: sender, dogManager: dogManager)
     }
 

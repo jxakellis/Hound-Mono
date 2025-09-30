@@ -31,7 +31,7 @@ final class HoundManager {
 
     private init() {
         managersByCategory = [
-            .appLaunch: [{ AppRefreshManager.shared }, { AppStateQueueManager.shared }, { AudioManager.shared }, { ConnectivityManager.shared }, { ConnectivityQueueManager.shared }, { DogIconManager.shared }, { ExportActivityViewManager.shared }, { HapticsManager.shared }, { HintBubbleManager.shared }, { LiveActivityManager.shared }, { NotificationActionManager.shared }, { NotificationPermissionsManager.shared }, { OfflineModeManager.shared }, { RateLimitQueueManager.shared }, { ReminderAlarmManager.shared }, { AlarmWidgetManager.shared }],
+            .appLaunch: [{ AppRefreshManager.shared }, { AppStateQueueManager.shared }, { AudioManager.shared }, { ConnectivityManager.shared }, { ConnectivityQueueManager.shared }, { DogIconManager.shared }, { ExportActivityViewManager.shared }, { HapticsManager.shared }, { HintBubbleManager.shared }, { LiveActivityManager.shared }, { NotificationActionManager.shared }, { NotificationPermissionsManager.shared }, { OfflineModeManager.shared }, { RateLimitQueueManager.shared }, { ReminderAlarmManager.shared }, { AlarmsUpNextWidgetManager.shared }],
             .mainTabBarAppeared: [{ InAppPurchaseManager.shared }, { NotificationTokenManager.shared }, { ReminderTimingManager.shared }, { ShowBonusInformationManager.shared }, { TimeZoneManager.shared }]
         ]
     }

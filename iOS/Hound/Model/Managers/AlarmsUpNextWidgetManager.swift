@@ -12,10 +12,10 @@ import WidgetKit
 // TODO WIDGETS make sure this is testable
 // TODO WIDGETS write tests
 
-final class AlarmWidgetManager: HoundManagerProtocol {
+final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
     // MARK: - Properties
 
-    static let shared = AlarmWidgetManager()
+    static let shared = AlarmsUpNextWidgetManager()
 
     private enum LocalConstant {
         static let queueLabel = "com.hound.widget.next-alarm"
@@ -128,7 +128,7 @@ final class AlarmWidgetManager: HoundManagerProtocol {
 
     private func persist(snapshot: AlarmsUpNextWidgetSnapshot) {
         guard let userDefaults else {
-            HoundLogger.Features.widgets.error("AlarmWidgetManager.persist: App group UserDefaults unavailable")
+            HoundLogger.Features.widgets.error("AlarmsUpNextWidgetManager.persist: App group UserDefaults unavailable")
             cachedSnapshot = snapshot
             return
         }
@@ -139,7 +139,7 @@ final class AlarmWidgetManager: HoundManagerProtocol {
             cachedSnapshot = snapshot
         }
         catch {
-            HoundLogger.Features.widgets.error("AlarmWidgetManager.persist: Failed to encode snapshot: \(error.localizedDescription)")
+            HoundLogger.Features.widgets.error("AlarmsUpNextWidgetManager.persist: Failed to encode snapshot: \(error.localizedDescription)")
         }
     }
 

@@ -12,8 +12,7 @@
 		A117FD26060C6C5BC45C109F /* Pods_HoundTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 933A9A9A1289381C75174BE0 /* Pods_HoundTests.framework */; };
 		A2040BA3262A13B000D9667E /* PersistenceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2040BA2262A13B000D9667E /* PersistenceManager.swift */; };
 		A207F7A0280610D6003248E8 /* DogIconManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A207F79F280610D6003248E8 /* DogIconManager.swift */; };
-		A20B70512E8C8CB900842538 /* AlarmWidgetManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B70502E8C8CB600842538 /* AlarmWidgetManager.swift */; };
-		A20B70532E8C8CE600842538 /* AlarmWidgetManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B70522E8C8CDD00842538 /* AlarmWidgetManager.swift */; };
+		A20B70532E8C8CE600842538 /* AlarmsUpNextWidgetManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B70522E8C8CDD00842538 /* AlarmsUpNextWidgetManager.swift */; };
 		A20C8E3A2E370BF0000837DA /* TriggerFixedTimeComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20C8E392E370BE9000837DA /* TriggerFixedTimeComponents.swift */; };
 		A20C8E3C2E370D54000837DA /* TriggerTimeDelayComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20C8E3B2E370D4C000837DA /* TriggerTimeDelayComponents.swift */; };
 		A20C8E3E2E388AA3000837DA /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20C8E3D2E388AA0000837DA /* AppVersion.swift */; };
@@ -375,8 +374,7 @@
 		933A9A9A1289381C75174BE0 /* Pods_HoundTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_HoundTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2040BA2262A13B000D9667E /* PersistenceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceManager.swift; sourceTree = "<group>"; };
 		A207F79F280610D6003248E8 /* DogIconManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogIconManager.swift; sourceTree = "<group>"; };
-		A20B70502E8C8CB600842538 /* AlarmWidgetManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmWidgetManager.swift; sourceTree = "<group>"; };
-		A20B70522E8C8CDD00842538 /* AlarmWidgetManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmWidgetManager.swift; sourceTree = "<group>"; };
+		A20B70522E8C8CDD00842538 /* AlarmsUpNextWidgetManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmsUpNextWidgetManager.swift; sourceTree = "<group>"; };
 		A20C8E392E370BE9000837DA /* TriggerFixedTimeComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriggerFixedTimeComponents.swift; sourceTree = "<group>"; };
 		A20C8E3B2E370D4C000837DA /* TriggerTimeDelayComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriggerTimeDelayComponents.swift; sourceTree = "<group>"; };
 		A20C8E3D2E388AA0000837DA /* AppVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersion.swift; sourceTree = "<group>"; };
@@ -1124,7 +1122,7 @@
 		A258AEED25661530005242E4 /* Managers */ = {
 			isa = PBXGroup;
 			children = (
-				A20B70522E8C8CDD00842538 /* AlarmWidgetManager.swift */,
+				A20B70522E8C8CDD00842538 /* AlarmsUpNextWidgetManager.swift */,
 				A26C35D12E767DA300077448 /* AppRefreshManager.swift */,
 				A2EBFB9D264F6A1A001AAF18 /* AudioManager.swift */,
 				A2BD344C2E80877F005FC1A7 /* DiskStorageManager.swift */,
@@ -1410,7 +1408,6 @@
 		A2B80F3C2E791FB4001B72BD /* Managers */ = {
 			isa = PBXGroup;
 			children = (
-				A20B70502E8C8CB600842538 /* AlarmWidgetManager.swift */,
 				A2BA2B2A2E7A2779007E342C /* AppStateQueueManagerTests.swift */,
 				A29504982E7BC54800124366 /* ConnectivityManagerTests.swift */,
 				A295049A2E7BC55A00124366 /* ConnectivityQueueManagerTests.swift */,
@@ -2053,7 +2050,6 @@
 				A2EFABC62E36A1A8006AC481 /* MonthlyComponentTests.swift in Sources */,
 				A2B80F422E7921EA001B72BD /* OfflineModeManagerTests.swift in Sources */,
 				A2B80F542E7944A4001B72BD /* NotificationPermissionManagerTests.swift in Sources */,
-				A20B70512E8C8CB900842538 /* AlarmWidgetManager.swift in Sources */,
 				A2BA2B2B2E7A277D007E342C /* AppStateQueueManagerTests.swift in Sources */,
 				A2EFABC72E36A1A8006AC481 /* ReminderTests.swift in Sources */,
 				A2B80F212E791AB6001B72BD /* CompletionTrackerTests.swift in Sources */,
@@ -2287,7 +2283,7 @@
 				A258209F2E724F530019D3C8 /* DogContactManager.swift in Sources */,
 				A2101E612A69B03E00A65396 /* UIViewExtension.swift in Sources */,
 				A2AC89FC27D2781600115831 /* MonthlyComponents.swift in Sources */,
-				A20B70532E8C8CE600842538 /* AlarmWidgetManager.swift in Sources */,
+				A20B70532E8C8CE600842538 /* AlarmsUpNextWidgetManager.swift in Sources */,
 				A20C8E402E388B40000837DA /* ReleaseNoteBuilder.swift in Sources */,
 				A2FAB4072E1B547F00E85392 /* HoundLogger.swift in Sources */,
 				A2FAB3FA2E1B08FF00E85392 /* HoundDynamicBorder.swift in Sources */,
