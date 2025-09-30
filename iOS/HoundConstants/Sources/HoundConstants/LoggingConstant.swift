@@ -206,6 +206,12 @@ extension Constant {
                             children: []
                         ),
                         Node(
+                            identifier: "widgets",
+                            isEnabled: true,
+                            minimumLevel: .debug,
+                            children: []
+                        ),
+                        Node(
                             identifier: "generation",
                             isEnabled: true,
                             minimumLevel: .debug,

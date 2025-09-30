@@ -10,11 +10,16 @@
 import SwiftUI
 import WidgetKit
 
-@available(iOS 16.2, *)
 @main
-struct HoundLiveActivityBundle: WidgetBundle {
+struct HoundWidgetsBundle: WidgetBundle {
     var body: some Widget {
-        HoundLiveActivity()
+        if #available(iOS 16.0, *) {
+            AlarmsUpNextWidget()
+        }
+
+        if #available(iOS 16.2, *) {
+            HoundLiveActivity()
+        }
     }
 }
 #endif

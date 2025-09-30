@@ -1,8 +1,30 @@
 # 🤖 CODEX PROMPTS
 
+## GENERAL
 ANY CODE YOUR WRITE MUST FOLLOW STANDARD HOUND CODE CONVENTIONS. THIS MEANS YOU MUST WRITE CODE IN HOUNDS STYLE, TONE, AND FORMATTING. IF YOU ADD COMMENTS, THEY SHOULD BE EITHER TO EXPLAIN NICHE/CONFUSING CONCEPTS TO ADD GENUINE VALUE (NO SURFACE LEVEL COMMENTS THAT ARENT HELPFUL TO A DEVELOPER) OR FOLLOW STANDARD HOUND STYLE CONVETION (E.G. IN SWIFT CODE THERE ARE STANDARD MARKs TO USE). REMEMBER, LOOK AT OTHER HOUND FILES IN ORDER TO FOLLOW STANDARD CONVENTIONS.
 
+
+## SQL BASED
 If you have to make changes to SQL, do this by adding new lines to the bottom of the expisting Development Modifications.sql script. Do NOT edit any of the other sql files. Do NOT edit any of the existing sql lines in Development Modifications.sql. If you have to make changes, that is done by adding new lines to the bottom of the file.
+
+## HAVE CODEX WRITE CODEX PROMPTS
+
+Task:
+
+I want you to brainstorm the following feature:
+
+xxx
+
+The idea is that i have a very narrow idea for this feature. It will be more expansive. The idea is that you should research through all of Hound's frontend and backend to understand what is currently implemented and available.
+
+Next, your deliverable item is a prompt I can use for codex:
+- The prompt should descibe WHAT the feature is and WHAT it'll do and it'll work
+- It should NOT describe the specific HOW to implement functionality (e.g. don't mention adding code to specific files or classes)
+- Instead, it should be a bullet point style list. It should first outline the goal of the feature, then each bullet point should specific additonal behavior, funcionality, how it should how, what cases to consider. Codex can figure out how to implement it.
+- It simply needs guidelines on what it is even trying to implement.
+- Do NOT reference any specific files or pieces of code. It should ONLY be a text response, outline goals, what the feature its, what it'll do, what requirements it had
+
+Research through all of Hound to generate this
 
 ---------------
 
@@ -33,7 +55,7 @@ BUG FIXES
 
 - websockets
    
-- lock screen widget (PupToDate)
+- lock screen widget (NextAlarm)
 
 
 ---------------
@@ -80,9 +102,7 @@ BUG FIXES
     - this would them be turned into a leaderboard for the top steps total for dogs / top walk of the month
 - MULTIPLE TIMES OF DAY FOR SINGLE REMINDERS
     - e.g. a reminder could be for MWF, then a user instead of a single time of day 7:00AM they could make as many times as they want
-- VACATION MODE FOR REMINDERS
-    - allow families to pause notifications for selected dogs and time ranges without deleting or editing their reminder logic; resume automatically once the break ends
-    
+
 ## LOW
 - YEAR IN REVIEW
     - be able to see cumulative counts for different logs/things for a given year
@@ -98,7 +118,8 @@ BUG FIXES
 - LOCATION-BASED REMINDERS
   - Trigger reminders when arriving at or leaving locations like home, the dog park, or the vet clinic.
   - Include geofence management and battery‑friendly location updates
-
+- VACATION MODE FOR REMINDERS
+    - allow families to pause notifications for selected dogs and time ranges without deleting or editing their reminder logic; resume automatically once the break ends
 
 
 # UI & STYLING

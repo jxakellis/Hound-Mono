@@ -158,6 +158,7 @@ struct HoundLogger {
         static let reminders = HoundLogger(path: ["features", "reminders"], category: "Reminders")
         static let engagement = HoundLogger(path: ["features", "engagement"], category: "Engagement Features")
         static let liveActivities = HoundLogger(path: ["features", "liveActivities"], category: "Live Activities")
+        static let widgets = HoundLogger(path: ["features", "widgets"], category: "Widgets")
         static let generation = HoundLogger(path: ["features", "generation"], category: "Generation")
 
         enum Notifications {
