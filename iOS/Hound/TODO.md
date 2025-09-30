@@ -10,7 +10,6 @@ If you have to make changes to SQL, do this by adding new lines to the bottom of
 
 ## DONE
 DOCU RELEASE FEATURES
-- 
 
 
 NON-DOCU RELEASE FEATURES
