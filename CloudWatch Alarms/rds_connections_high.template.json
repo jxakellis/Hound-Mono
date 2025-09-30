@@ -8,7 +8,7 @@
   "Period": 300,
   "EvaluationPeriods": 2,
   "DatapointsToAlarm": 2,
-  "Threshold": 80,
+  "Threshold": 25,
   "ComparisonOperator": "GreaterThanThreshold",
   "TreatMissingData": "notBreaching",
   "Unit": "Count",

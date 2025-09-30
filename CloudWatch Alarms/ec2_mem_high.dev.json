@@ -1,9 +1,13 @@
 {
-  "AlarmName": "Hound-__ENV__-EC2-MemHigh-__INSTANCE_ID__",
-  "AlarmDescription": "CWAgent mem_used_percent ≥90% for 10m. Env=__ENV__, InstanceId=__INSTANCE_ID__",
+  "AlarmName": "Hound-dev-EC2-MemHigh-i-042282e082e237bc4",
+  "AlarmDescription": "CWAgent mem_used_percent ≥90% for 10m (2×5m) on dev EC2.",
   "Namespace": "CWAgent",
   "MetricName": "mem_used_percent",
-  "Dimensions": [{ "Name": "InstanceId", "Value": "__INSTANCE_ID__" }],
+  "Dimensions": [
+    { "Name": "InstanceId",   "Value": "i-042282e082e237bc4" },
+    { "Name": "ImageId",      "Value": "ami-097a2df4ac947655f" },
+    { "Name": "InstanceType", "Value": "t2.micro" }
+  ],
   "Statistic": "Average",
   "Period": 300,
   "EvaluationPeriods": 2,

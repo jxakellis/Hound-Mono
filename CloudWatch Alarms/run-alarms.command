@@ -58,11 +58,15 @@ if [[ "$SERVICE" == "EC2" ]]; then
   [[ -n "$SNS_TOPIC_ARN" ]] || { echo "❌ Missing SNS topic for INSTANCE alarms."; exit 1; }
 else
   if [[ "$ENV_NAME" == "prod" ]]; then
+    DB_INSTANCE_ID="${PROD_DB_ID:-}"
     SNS_TOPIC_ARN="${SNS_TOPIC_PROD_DATABASE:-}"
   elif [[ "$ENV_NAME" == "dev" ]]; then
+    DB_INSTANCE_ID="${DEV_DB_ID:-}"
     SNS_TOPIC_ARN="${SNS_TOPIC_DEV_DATABASE:-}"
   fi
-  read -rp "Enter RDS DBInstanceIdentifier (e.g., hound-prod-db): " DB_INSTANCE_ID
+  if [[ -z "$DB_INSTANCE_ID" ]]; then
+    read -rp "Enter RDS DBInstanceIdentifier (e.g., hound-prod-db): " DB_INSTANCE_ID
+  fi
   [[ -n "$DB_INSTANCE_ID" ]] || { echo "❌ DBInstanceIdentifier required."; exit 1; }
   if [[ -z "$SNS_TOPIC_ARN" ]]; then
     read -rp "Enter SNS Topic ARN for DATABASE alarms: " SNS_TOPIC_ARN
@@ -90,6 +94,7 @@ TMP_JSON="$TMP_DIR/alarm.$(date +%s).$$.json"
 
 # Replace placeholders safely (paths quoted; works with spaces)
 sed -e "s|__ENV__|${ENV_NAME}|g" \
+    -e "s|__REGION__|${REGION}|g" \
     -e "s|__SNS_TOPIC_ARN__|${SNS_TOPIC_ARN}|g" \
     -e "s|__INSTANCE_ID__|${INSTANCE_ID}|g" \
     -e "s|__DB_INSTANCE_ID__|${DB_INSTANCE_ID}|g" \
