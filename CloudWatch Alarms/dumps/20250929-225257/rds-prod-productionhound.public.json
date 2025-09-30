@@ -1,0 +1,25 @@
+{
+  "DBInstances": [
+    {
+      "DBInstanceIdentifier": "productionhound",
+      "DBInstanceClass": "db.t3.micro",
+      "Engine": "mariadb",
+      "EngineVersion": "10.6.20",
+      "DBInstanceStatus": "available",
+      "AllocatedStorage": 30,
+      "MaxAllocatedStorage": 500,
+      "StorageType": "gp2",
+      "StorageEncrypted": true,
+      "MultiAZ": false,
+      "PubliclyAccessible": true,
+      "AutoMinorVersionUpgrade": true,
+      "DeletionProtection": true,
+      "PerformanceInsightsEnabled": null,
+      "BackupRetentionPeriod": 7,
+      "PreferredBackupWindow": "08:00-08:30",
+      "PreferredMaintenanceWindow": "sat:07:00-sat:07:30",
+      "CopyTagsToSnapshot": true,
+      "Tags": []
+    }
+  ]
+}

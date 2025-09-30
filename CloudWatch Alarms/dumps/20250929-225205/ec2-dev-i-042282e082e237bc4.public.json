@@ -1,0 +1,37 @@
+{
+  "Instances": [
+    {
+      "InstanceId": "i-042282e082e237bc4",
+      "ImageId": "ami-097a2df4ac947655f",
+      "InstanceType": "t2.micro",
+      "Architecture": "x86_64",
+      "PlatformDetails": "Linux/UNIX",
+      "LaunchTime": "2025-07-31T22:35:32+00:00",
+      "State": {
+        "Name": "running"
+      },
+      "Monitoring": {
+        "State": "enabled"
+      },
+      "Placement": {
+        "AvailabilityZone": "us-east-2c"
+      },
+      "RootDeviceName": "/dev/sda1",
+      "BlockDeviceMappings": [
+        {
+          "DeviceName": "/dev/sda1",
+          "Ebs": {
+            "Encrypted": null,
+            "VolumeSize": null
+          }
+        }
+      ],
+      "Tags": [
+        {
+          "Key": "Name",
+          "Value": "developmentHoundInstance"
+        }
+      ]
+    }
+  ]
+}
