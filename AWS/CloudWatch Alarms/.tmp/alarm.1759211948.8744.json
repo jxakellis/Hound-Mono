@@ -1,0 +1,26 @@
+{
+  "AlarmName": "Hound-dev-EC2-DiskRoot85-i-042282e082e237bc4",
+  "AlarmDescription": "Root filesystem used ≥85% for 10m (2×5m) on dev EC2.",
+  "Metrics": [
+    {
+      "Id": "srch",
+      "Expression": "SEARCH('{CWAgent,InstanceId,i-042282e082e237bc4,ImageId,ami-097a2df4ac947655f,InstanceType,t2.micro,metricname,disk_used_percent,path,/}', 'Average', 300)",
+      "ReturnData": false
+    },
+    {
+      "Id": "maxroot",
+      "Expression": "MAX(METRICS())",
+      "Label": "disk_used_percent(path=/, max over device/fstype)",
+      "ReturnData": true
+    }
+  ],
+  "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+  "Threshold": 85,
+  "EvaluationPeriods": 2,
+  "DatapointsToAlarm": 2,
+  "TreatMissingData": "notBreaching",
+  "ActionsEnabled": true,
+  "AlarmActions": ["arn:aws:sns:us-east-2:264510621694:DEVELOPMENT_HOUND_INSTANCE"],
+  "OKActions": ["arn:aws:sns:us-east-2:264510621694:DEVELOPMENT_HOUND_INSTANCE"]
+}
+

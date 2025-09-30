@@ -1,8 +1,8 @@
 {
-  "AlarmName": "Hound-__ENV__-EC2-StatusCheckFailed-__INSTANCE_ID__",
-  "AlarmDescription": "Any EC2 status check failed for 2×1m; auto-recover. Env=__ENV__, InstanceId=__INSTANCE_ID__",
+  "AlarmName": "Hound-__ENV__-EC2-StatusCheckFailedSystem-__INSTANCE_ID__",
+  "AlarmDescription": "EC2 system status check failed for 2×1m; auto-recover. Env=__ENV__, InstanceId=__INSTANCE_ID__",
   "Namespace": "AWS/EC2",
-  "MetricName": "StatusCheckFailed",
+  "MetricName": "StatusCheckFailed_System",
   "Dimensions": [{ "Name": "InstanceId", "Value": "__INSTANCE_ID__" }],
   "Statistic": "Maximum",
   "Period": 60,

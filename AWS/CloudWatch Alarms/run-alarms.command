@@ -100,12 +100,18 @@ sed -e "s|__ENV__|${ENV_NAME}|g" \
     -e "s|__DB_INSTANCE_ID__|${DB_INSTANCE_ID}|g" \
     "$SCRIPT_DIR/$TEMPLATE" > "$TMP_JSON"
 
-# Read alarm name from stdin (no argv indexing)
-ALARM_NAME="$(/usr/bin/python3 - <<'PY'
-import json, sys
-print(json.load(sys.stdin).get("AlarmName","(unnamed)"))
+# Extract the alarm name without relying on stdin gymnastics
+ALARM_NAME="$(
+  /usr/bin/python3 - "$TMP_JSON" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as alarm_file:
+    alarm = json.load(alarm_file)
+
+print(alarm.get("AlarmName", "(unnamed)"))
 PY
-< "$TMP_JSON")"
+)"
 
 echo "▶ Applying alarm:"
 echo "   Service:    $SERVICE"
