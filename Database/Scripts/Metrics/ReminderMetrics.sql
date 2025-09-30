@@ -102,46 +102,6 @@ ORDER BY
     COUNT(*) DESC,
     rl.reminderAction;
 
-
-/*
- * REMINDER COMPLETION TIMELINESS (MINUTES, LAST 30 DAYS)
- */
-WITH timeframeConstants AS (
-    SELECT 30 AS daysToReview
-),
-reminderCompletionDelays AS (
-    SELECT
-        COALESCE(rat.readableValue, dr.reminderCustomActionName) AS reminderAction,
-        dr.reminderType,
-        TIMESTAMPDIFF(MINUTE, dr.reminderExecutionDate, dl.logStartDate) AS minutesFromSchedule
-    FROM dogLogs dl
-    JOIN dogReminders dr ON dl.logCreatedByReminderUUID = dr.reminderUUID
-    LEFT JOIN reminderActionType rat ON dr.reminderActionTypeId = rat.reminderActionTypeId
-    CROSS JOIN timeframeConstants tc
-    WHERE
-        dl.logIsDeleted = 0
-        AND dr.reminderIsDeleted = 0
-        AND dr.reminderExecutionDate IS NOT NULL
-        AND dl.logStartDate >= DATE_SUB(CURRENT_TIMESTAMP, INTERVAL tc.daysToReview DAY)
-        AND dr.reminderExecutionDate >= DATE_SUB(CURRENT_TIMESTAMP, INTERVAL tc.daysToReview DAY)
-)
-SELECT
-    rcd.reminderAction AS 'Action',
-    rcd.reminderType AS 'Reminder Type',
-    AVG(rcd.minutesFromSchedule) AS 'Average Minutes From Scheduled Time',
-    AVG(ABS(rcd.minutesFromSchedule)) AS 'Average Absolute Minutes Difference',
-    MIN(rcd.minutesFromSchedule) AS 'Earliest Completion (Minutes)',
-    MAX(rcd.minutesFromSchedule) AS 'Latest Completion (Minutes)',
-    COUNT(*) AS 'Logged Completions'
-FROM reminderCompletionDelays rcd
-GROUP BY
-    rcd.reminderAction,
-    rcd.reminderType
-ORDER BY
-    AVG(ABS(rcd.minutesFromSchedule)) ASC,
-    rcd.reminderAction;
-
-
 /*
  * REMINDER RECIPIENT DISTRIBUTION
  */
