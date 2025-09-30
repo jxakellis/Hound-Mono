@@ -80,7 +80,7 @@ enum AppVersion: Comparable {
 
     // MARK: - Compatibility
 
-    private static let bundledOldestCompatibleAppVersionWithAPI: AppVersion = min(.v4_4_0, AppVersion.current)
+    private static let bundledOldestCompatibleAppVersionWithAPI: AppVersion = min(.v4_4_1, AppVersion.current)
 
     /// Oldest version of the app that still works with the Hound api. Any version older than this should
     /// have its considered incompatible and must update. Unless overridden via `LocalConfiguration`, this
@@ -94,7 +94,7 @@ enum AppVersion: Comparable {
 
     /// Oldest version of the app that still works with local data storage. Any version older than this should
     /// have its considered incompatible and we must refresh from the server
-    static let oldestCompatibleDataVersion: AppVersion = min(.v4_4_0, AppVersion.current)
+    static let oldestCompatibleDataVersion: AppVersion = min(.v4_4_1, AppVersion.current)
 
     enum CompatibilityType {
         case api
