@@ -1,24 +1,24 @@
 //
 //  AlarmsUpNextWidgetSnapshot.swift
-//  Hound
+//  HoundConstants
 //
 //  Created by Jonathan Xakellis on 9/30/25.
 //
 
 import Foundation
 
-struct AlarmsUpNextWidgetSnapshot: Codable, Equatable {
-    struct Reminder: Codable, Equatable, Identifiable {
-        let reminderUUID: UUID
-        let dogName: String
-        let emoji: String
-        let actionName: String
-        let isSnoozing: Bool
-        let executionDate: Date
+public struct AlarmsUpNextWidgetSnapshot: Codable, Equatable {
+    public struct Reminder: Codable, Equatable, Identifiable {
+        public let reminderUUID: UUID
+        public let dogName: String
+        public let emoji: String
+        public let actionName: String
+        public let isSnoozing: Bool
+        public let executionDate: Date
 
-        var id: UUID { reminderUUID }
+        public var id: UUID { reminderUUID }
 
-        init(
+        public init(
             reminderUUID: UUID,
             dogName: String,
             emoji: String,
@@ -35,11 +35,11 @@ struct AlarmsUpNextWidgetSnapshot: Codable, Equatable {
         }
     }
 
-    let generatedAt: Date
-    let familyHasMultipleDogs: Bool
-    let reminders: [Reminder]
+    public let generatedAt: Date
+    public let familyHasMultipleDogs: Bool
+    public let reminders: [Reminder]
 
-    init(
+    public init(
         generatedAt: Date,
         familyHasMultipleDogs: Bool,
         reminders: [Reminder]
@@ -51,7 +51,7 @@ struct AlarmsUpNextWidgetSnapshot: Codable, Equatable {
 }
 
 extension AlarmsUpNextWidgetSnapshot {
-    static func placeholder(date: Date = Date()) -> AlarmsUpNextWidgetSnapshot {
+    public static func placeholder(date: Date = Date()) -> AlarmsUpNextWidgetSnapshot {
         let hour: TimeInterval = 60.0 * 60.0
         let minute: TimeInterval = 60.0
         let firstSampleDate = date.addingTimeInterval((3.0 * hour) + (3.0 * minute))
@@ -79,20 +79,20 @@ extension AlarmsUpNextWidgetSnapshot {
         )
     }
 
-    func upcomingReminders(relativeTo referenceDate: Date) -> [Reminder] {
+    public func upcomingReminders(relativeTo referenceDate: Date) -> [Reminder] {
         reminders
             .filter { $0.executionDate >= referenceDate }
             .sorted { $0.executionDate < $1.executionDate }
     }
 
-    func upcomingReminders(relativeTo referenceDate: Date, maximumCount: Int) -> [Reminder] {
+    public func upcomingReminders(relativeTo referenceDate: Date, maximumCount: Int) -> [Reminder] {
         guard maximumCount > 0 else { return [] }
         let upcoming = upcomingReminders(relativeTo: referenceDate)
         if upcoming.count <= maximumCount { return upcoming }
         return Array(upcoming.prefix(maximumCount))
     }
 
-    func isStale(relativeTo referenceDate: Date, allowedAge: TimeInterval) -> Bool {
+    public func isStale(relativeTo referenceDate: Date, allowedAge: TimeInterval) -> Bool {
         referenceDate.timeIntervalSince(generatedAt) > allowedAge
     }
 }

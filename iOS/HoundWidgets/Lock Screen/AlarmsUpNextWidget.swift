@@ -8,6 +8,7 @@
 
 #if canImport(WidgetKit)
 import SwiftUI
+import HoundConstants
 import WidgetKit
 
 @available(iOS 16.0, *)
