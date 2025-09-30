@@ -1,0 +1,24 @@
+{
+  "AlarmName": "Hound-__ENV__-EC2-DiskUsedHigh-__INSTANCE_ID__",
+  "AlarmDescription": "CWAgent disk_used_percent ≥85% for 15m (3×5m) on __ENV__ EC2 (path __MOUNT_PATH__).",
+  "Namespace": "CWAgent",
+  "MetricName": "disk_used_percent",
+  "Dimensions": [
+    { "Name": "InstanceId",   "Value": "__INSTANCE_ID__" },
+    { "Name": "ImageId",      "Value": "__IMAGE_ID__" },
+    { "Name": "InstanceType", "Value": "__INSTANCE_TYPE__" },
+    { "Name": "path",         "Value": "__MOUNT_PATH__" },
+    { "Name": "device",       "Value": "__DEVICE__" },
+    { "Name": "fstype",       "Value": "__FILE_SYSTEM_TYPE__" }
+  ],
+  "Statistic": "Average",
+  "Period": 300,
+  "EvaluationPeriods": 3,
+  "DatapointsToAlarm": 3,
+  "Threshold": 85,
+  "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+  "TreatMissingData": "notBreaching",
+  "Unit": "Percent",
+  "AlarmActions": ["__SNS_TOPIC_ARN__"],
+  "OKActions": ["__SNS_TOPIC_ARN__"]
+}
