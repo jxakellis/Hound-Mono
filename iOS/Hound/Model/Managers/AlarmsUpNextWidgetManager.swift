@@ -22,9 +22,7 @@ final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
     }
 
     private let queue: DispatchQueue
-    private let userDefaults: UserDefaults?
-    private let encoder: JSONEncoder
-    private let decoder: JSONDecoder
+    private let snapshotStore: WidgetSnapshotStore<AlarmsUpNextWidgetSnapshot>
     private let dateProvider: () -> Date
 
     private var cachedSnapshot: AlarmsUpNextWidgetSnapshot?
@@ -32,27 +30,17 @@ final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
     // MARK: - Initialization
 
     init(
-        userDefaults: UserDefaults? = UserDefaults(suiteName: Constant.Widget.appGroupIdentifier),
+        snapshotStore: WidgetSnapshotStore<AlarmsUpNextWidgetSnapshot> = WidgetSnapshotStore(
+            userDefaults: UserDefaults(suiteName: Constant.Widget.appGroupIdentifier),
+            storageKey: Constant.Widget.Storage.alarmsUpNextSnapshotKey
+        ),
         dateProvider: @escaping () -> Date = Date.init
     ) {
         queue = DispatchQueue(label: LocalConstant.queueLabel)
-        self.userDefaults = userDefaults
+        self.snapshotStore = snapshotStore
         self.dateProvider = dateProvider
 
-        encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-
-        decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-
-        if let userDefaults,
-           let data = userDefaults.data(forKey: Constant.Widget.Storage.alarmsUpNextSnapshotKey),
-           let snapshot = try? decoder.decode(AlarmsUpNextWidgetSnapshot.self, from: data) {
-            cachedSnapshot = snapshot
-        }
-        else {
-            cachedSnapshot = nil
-        }
+        cachedSnapshot = snapshotStore.loadSnapshot()
     }
 
     // MARK: - HoundManagerProtocol
@@ -127,19 +115,21 @@ final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
     }
 
     private func persist(snapshot: AlarmsUpNextWidgetSnapshot) {
-        guard let userDefaults else {
-            HoundLogger.Features.widgets.error("AlarmsUpNextWidgetManager.persist: App group UserDefaults unavailable")
-            cachedSnapshot = snapshot
-            return
-        }
-
         do {
-            let data = try encoder.encode(snapshot)
-            userDefaults.set(data, forKey: Constant.Widget.Storage.alarmsUpNextSnapshotKey)
+            try snapshotStore.persist(snapshot: snapshot)
             cachedSnapshot = snapshot
+        }
+        catch let storeError as WidgetSnapshotStore<AlarmsUpNextWidgetSnapshot>.StoreError {
+            switch storeError {
+            case .userDefaultsUnavailable:
+                HoundLogger.Features.widgets.error("AlarmsUpNextWidgetManager.persist: App group UserDefaults unavailable")
+                cachedSnapshot = snapshot
+            case .encodingFailed(let underlyingError):
+                HoundLogger.Features.widgets.error("AlarmsUpNextWidgetManager.persist: Failed to encode snapshot: \(underlyingError.localizedDescription)")
+            }
         }
         catch {
-            HoundLogger.Features.widgets.error("AlarmsUpNextWidgetManager.persist: Failed to encode snapshot: \(error.localizedDescription)")
+            HoundLogger.Features.widgets.error("AlarmsUpNextWidgetManager.persist: Failed to persist snapshot: \(error.localizedDescription)")
         }
     }
 

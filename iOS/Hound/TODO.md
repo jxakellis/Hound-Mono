@@ -84,8 +84,14 @@ BUG FIXES
 # FEATURE SETS
 ## HIGH
 - LOG ANALYTICS PAGE (like DogLog)
-    - e.g. for the past 14 days for feed, you've had this many logs for each days
-    - further, you could aggregate this data then bin it by hour, so over the past 14 days youve had x logs between 6-7am, x logs between 7-8am, etc.
+    - day by day bar graph
+        - for this given day, have a vertical bar
+        - each segment is the number of logs (e.g. 3/5 of height for 3 feed logs, 1/5 of height for walk log, 1/5 height for train log)
+        - you can see day by day how many logs you've had and what the breakdown is like
+    - bins
+        - 24 bins for the 24 hours
+        - selectable time frame (past day, week, month)
+        - shows how many logs for that given bin
     
 ## MEDIUM
 - MULTIPLE FAMILIES SIMULTANOUESLY

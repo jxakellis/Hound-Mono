@@ -1,24 +1,24 @@
 //
 //  AlarmsUpNextWidgetSnapshot.swift
-//  HoundConstants
+//  Hound
 //
 //  Created by Jonathan Xakellis on 9/30/25.
 //
 
 import Foundation
 
-public struct AlarmsUpNextWidgetSnapshot: Codable, Equatable {
-    public struct Reminder: Codable, Equatable, Identifiable {
-        public let reminderUUID: UUID
-        public let dogName: String
-        public let emoji: String
-        public let actionName: String
-        public let isSnoozing: Bool
-        public let executionDate: Date
+struct AlarmsUpNextWidgetSnapshot: Codable, Equatable {
+    struct Reminder: Codable, Equatable, Identifiable {
+        let reminderUUID: UUID
+        let dogName: String
+        let emoji: String
+        let actionName: String
+        let isSnoozing: Bool
+        let executionDate: Date
 
-        public var id: UUID { reminderUUID }
+        var id: UUID { reminderUUID }
 
-        public init(
+        init(
             reminderUUID: UUID,
             dogName: String,
             emoji: String,
@@ -35,11 +35,11 @@ public struct AlarmsUpNextWidgetSnapshot: Codable, Equatable {
         }
     }
 
-    public let generatedAt: Date
-    public let familyHasMultipleDogs: Bool
-    public let reminders: [Reminder]
+    let generatedAt: Date
+    let familyHasMultipleDogs: Bool
+    let reminders: [Reminder]
 
-    public init(
+    init(
         generatedAt: Date,
         familyHasMultipleDogs: Bool,
         reminders: [Reminder]
@@ -50,9 +50,11 @@ public struct AlarmsUpNextWidgetSnapshot: Codable, Equatable {
     }
 }
 
-public extension AlarmsUpNextWidgetSnapshot {
+extension AlarmsUpNextWidgetSnapshot {
     static func placeholder(date: Date = Date()) -> AlarmsUpNextWidgetSnapshot {
-        let sampleDate = date.addingTimeInterval(60.0 * 60.0)
+        let hour: TimeInterval = 60.0 * 60.0
+        let minute: TimeInterval = 60.0
+        let firstSampleDate = date.addingTimeInterval((3.0 * hour) + (3.0 * minute))
         return AlarmsUpNextWidgetSnapshot(
             generatedAt: date,
             familyHasMultipleDogs: true,
@@ -63,7 +65,7 @@ public extension AlarmsUpNextWidgetSnapshot {
                     emoji: "🚽",
                     actionName: "Potty",
                     isSnoozing: false,
-                    executionDate: sampleDate
+                    executionDate: firstSampleDate
                 ),
                 Reminder(
                     reminderUUID: UUID(),
@@ -71,9 +73,26 @@ public extension AlarmsUpNextWidgetSnapshot {
                     emoji: "🍗",
                     actionName: "Feed",
                     isSnoozing: false,
-                    executionDate: sampleDate.addingTimeInterval(60.0 * 60.0)
+                    executionDate: firstSampleDate.addingTimeInterval((2.0 * hour) + (4.0 * minute))
                 )
             ]
         )
+    }
+
+    func upcomingReminders(relativeTo referenceDate: Date) -> [Reminder] {
+        reminders
+            .filter { $0.executionDate >= referenceDate }
+            .sorted { $0.executionDate < $1.executionDate }
+    }
+
+    func upcomingReminders(relativeTo referenceDate: Date, maximumCount: Int) -> [Reminder] {
+        guard maximumCount > 0 else { return [] }
+        let upcoming = upcomingReminders(relativeTo: referenceDate)
+        if upcoming.count <= maximumCount { return upcoming }
+        return Array(upcoming.prefix(maximumCount))
+    }
+
+    func isStale(relativeTo referenceDate: Date, allowedAge: TimeInterval) -> Bool {
+        referenceDate.timeIntervalSince(generatedAt) > allowedAge
     }
 }

@@ -44,32 +44,24 @@ struct AlarmsUpNextProvider: TimelineProvider {
 @available(iOS 16.0, *)
 private enum AlarmsUpNextSnapshotLoader {
     static func snapshot() -> AlarmsUpNextWidgetSnapshot? {
-        guard let userDefaults = UserDefaults(suiteName: Constant.Widget.appGroupIdentifier) else {
-            return nil
-        }
-
-        guard let data = userDefaults.data(forKey: Constant.Widget.Storage.alarmsUpNextSnapshotKey) else {
-            return nil
-        }
-
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return try? decoder.decode(AlarmsUpNextWidgetSnapshot.self, from: data)
+        return snapshotStore.loadSnapshot()
     }
+
+    private static let snapshotStore = WidgetSnapshotStore<AlarmsUpNextWidgetSnapshot>(
+        userDefaults: UserDefaults(suiteName: Constant.Widget.appGroupIdentifier),
+        storageKey: Constant.Widget.Storage.alarmsUpNextSnapshotKey
+    )
 }
 
 @available(iOS 16.0, *)
 private enum AlarmsUpNextTimelineCalculator {
     static func reloadDate(for snapshot: AlarmsUpNextWidgetSnapshot, relativeTo referenceDate: Date) -> Date {
-        let futureExecutionDates = snapshot.reminders
-            .map(\.executionDate)
-            .filter { $0 > referenceDate }
-
-        let earliestReminder = futureExecutionDates.min()
+        let upcomingReminders = snapshot.upcomingReminders(relativeTo: referenceDate)
+        let earliestReminder = upcomingReminders.first?.executionDate
         let base = earliestReminder?
             .addingTimeInterval(Constant.Widget.Timeline.reloadGracePeriod)
             ?? referenceDate.addingTimeInterval(
-                snapshot.reminders.isEmpty ? Constant.Widget.Timeline.noReminderReloadInterval : Constant.Widget.Timeline.defaultReloadInterval
+                upcomingReminders.isEmpty ? Constant.Widget.Timeline.noReminderReloadInterval : Constant.Widget.Timeline.defaultReloadInterval
             )
 
         let minimum = referenceDate.addingTimeInterval(Constant.Widget.Timeline.minimumReloadInterval)
@@ -127,10 +119,9 @@ struct AlarmsUpNextWidgetEntryView: View {
     }
 
     private var displayedReminders: [AlarmsUpNextWidgetSnapshot.Reminder] {
-        Array(
-            entry.snapshot.reminders
-                .filter { $0.executionDate >= entry.date }
-                .prefix(Constant.Widget.maximumDisplayedAlarmCount)
+        entry.snapshot.upcomingReminders(
+            relativeTo: entry.date,
+            maximumCount: Constant.Widget.maximumDisplayedAlarmCount
         )
     }
 
@@ -139,7 +130,10 @@ struct AlarmsUpNextWidgetEntryView: View {
     }
 
     private var isSnapshotStale: Bool {
-        entry.snapshot.generatedAt.distance(to: entry.date) > Constant.Widget.Timeline.staleSnapshotInterval
+        entry.snapshot.isStale(
+            relativeTo: entry.date,
+            allowedAge: Constant.Widget.Timeline.staleSnapshotInterval
+        )
     }
 
     private var emptyStateText: String {
