@@ -148,9 +148,11 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
     func scrollToTop(animated: Bool) {
         tableView.setContentOffset(CGPoint(x: 0.0, y: -tableView.adjustedContentInset.top), animated: animated)
     }
-    
+
+    // MARK: - Accessors
+
     var rangeButtonView: UIView {
-        return rangeButton
+        rangeButton
     }
 
     // MARK: - Actions

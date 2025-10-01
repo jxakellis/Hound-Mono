@@ -38,6 +38,8 @@ final class StatsVC: HoundViewController {
         self.delegate = delegate
     }
 
+    // MARK: - Overrides
+
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true

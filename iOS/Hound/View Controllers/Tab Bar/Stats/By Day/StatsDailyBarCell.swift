@@ -183,8 +183,6 @@ final class StatsDailyBarCell: UICollectionViewCell {
         updateMaximum(totalCount: maxVisibleTotal)
     }
 
-    // MARK: - Helpers
-
     func updateMaximum(totalCount: Int) {
         guard let breakdown else {
             barHeightConstraint?.update(offset: 0.0)

@@ -19,7 +19,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
     // MARK: - Local Constant
 
-    enum LocalConstant {
+    private enum LocalConstant {
         enum Layout {
             static let barHeight: CGFloat = 180.0
             static let itemWidth: CGFloat = 72.0
@@ -68,30 +68,6 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         return label
     }()
     
-    // MARK: - Configuration
-
-    func update(viewModel: ViewModel) {
-        self.viewModel = viewModel
-        currentMaxVisibleCount = 0
-        collectionView.reloadData()
-        
-        let hasData = viewModel.breakdowns.contains(where: { $0.totalCount > 0 })
-        noDataLabel.isHidden = hasData
-        
-        DispatchQueue.main.async { [weak self] in
-            self?.recalculateVisibleMaximum()
-        }
-    }
-    
-    func scrollToLatestDay(animated: Bool) {
-        guard viewModel.breakdowns.isEmpty == false else { return }
-        let indexPath = IndexPath(item: viewModel.breakdowns.count - 1, section: 0)
-        DispatchQueue.main.async { [weak self] in
-            self?.collectionView.scrollToItem(at: indexPath, at: .right, animated: animated)
-            self?.recalculateVisibleMaximum()
-        }
-    }
-
     // MARK: - Overrides
 
     override func addSubViews() {
@@ -99,18 +75,42 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         addSubview(collectionView)
         addSubview(noDataLabel)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         collectionView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
             make.height.equalTo(LocalConstant.Layout.barHeight + Constant.Constraint.Spacing.contentTallIntraVert)
         }
-        
+
         noDataLabel.snp.makeConstraints { make in
             make.center.equalToSuperview()
             make.leading.greaterThanOrEqualToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
+    }
+
+    // MARK: - Configuration
+
+    func update(viewModel: ViewModel) {
+        self.viewModel = viewModel
+        currentMaxVisibleCount = 0
+        collectionView.reloadData()
+
+        let hasData = viewModel.breakdowns.contains(where: { $0.totalCount > 0 })
+        noDataLabel.isHidden = hasData
+
+        DispatchQueue.main.async { [weak self] in
+            self?.recalculateVisibleMaximum()
+        }
+    }
+
+    func scrollToLatestDay(animated: Bool) {
+        guard viewModel.breakdowns.isEmpty == false else { return }
+        let indexPath = IndexPath(item: viewModel.breakdowns.count - 1, section: 0)
+        DispatchQueue.main.async { [weak self] in
+            self?.collectionView.scrollToItem(at: indexPath, at: .right, animated: animated)
+            self?.recalculateVisibleMaximum()
         }
     }
 

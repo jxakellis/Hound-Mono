@@ -156,6 +156,8 @@ final class StatsManagerView: HoundView {
         updateActiveContentVisibility()
     }
 
+    // MARK: - Accessors
+
     var rangeButtonView: UIView {
         hourlyBinsView.rangeButtonView
     }

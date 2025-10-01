@@ -8,7 +8,7 @@
 
 import UIKit
 
-// MARK: - Daily Breakdown
+// MARK: - StatsDailyBreakdown
 
 struct StatsDailyBreakdown {
     struct Segment {
@@ -21,14 +21,14 @@ struct StatsDailyBreakdown {
     let segments: [Segment]
 }
 
-// MARK: - Hourly Bin
+// MARK: - StatsHourlyBin
 
 struct StatsHourlyBin {
     let hour: Int
     let count: Int
 }
 
-// MARK: - Time Range
+// MARK: - StatsTimeRange
 
 enum StatsTimeRange: CaseIterable {
     case pastDay
@@ -83,7 +83,7 @@ enum StatsTimeRange: CaseIterable {
     }
 }
 
-// MARK: - Analytics Provider
+// MARK: - StatsAnalyticsProvider
 
 struct StatsAnalyticsProvider {
     private let dogManager: DogManager
@@ -169,6 +169,8 @@ struct StatsAnalyticsProvider {
     }
 }
 
+// MARK: - StatsLogActionTypeColorProvider
+
 private enum StatsLogActionTypeColorProvider {
     private static let palette: [UIColor] = [
         UIColor.systemBlue,
@@ -212,6 +214,8 @@ private enum StatsLogActionTypeColorProvider {
         }
     }
 }
+
+// MARK: - LogActionType + StatsColor
 
 extension LogActionType {
     var statsColor: UIColor {
