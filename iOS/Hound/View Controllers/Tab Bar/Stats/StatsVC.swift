@@ -13,58 +13,24 @@ protocol StatsVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
-// TODO add MARK statements
-// TODO split into StatsVC and StatsManagerView
-
 final class StatsVC: HoundViewController {
+    // MARK: - Local Constant
+
     private enum LocalConstant {
         enum Analytics {
             static let dayCount = 30
         }
-
-        enum Layout {
-            static let contentInsets = UIEdgeInsets(
-                top: Constant.Constraint.Spacing.absoluteVertInset,
-                left: Constant.Constraint.Spacing.absoluteHoriInset,
-                bottom: Constant.Constraint.Spacing.absoluteVertInset,
-                right: Constant.Constraint.Spacing.absoluteHoriInset
-            )
-        }
     }
+
+    // MARK: - Properties
 
     weak var delegate: StatsVCDelegate?
 
     private var dogManager: DogManager = LocalConfiguration.globalDogManager ?? DogManager()
     private var selectedRange: StatsTimeRange = .pastWeek
     private var hasPerformedInitialScroll = false
-    private var legendHasContent = false
 
-    private let scrollView: UIScrollView = {
-        let scrollView = UIScrollView()
-        scrollView.alwaysBounceVertical = true
-        scrollView.showsVerticalScrollIndicator = true
-        scrollView.keyboardDismissMode = .interactive
-        return scrollView
-    }()
-
-    private let contentStack: HoundStackView = {
-        let stack = HoundStackView()
-        stack.axis = .vertical
-        stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
-        return stack
-    }()
-
-    private let segmentedControl: HoundSegmentedControl = {
-        let control = HoundSegmentedControl()
-        control.insertSegment(withTitle: "Daily", at: 0, animated: false)
-        control.insertSegment(withTitle: "Hourly", at: 1, animated: false)
-        control.selectedSegmentIndex = 0
-        return control
-    }()
-
-    private let legendView = StatsLegendView()
-    private let dailyCountsView = StatsDailyCountsView()
-    private let hourlyBinsView = StatsHourlyBinsView()
+    private let managerView = StatsManagerView()
 
     // MARK: - Setup
 
@@ -77,40 +43,23 @@ final class StatsVC: HoundViewController {
         eligibleForGlobalPresenter = true
         title = "Stats"
 
-        segmentedControl.addTarget(self, action: #selector(didChangeSegment(_:)), for: .valueChanged)
-        hourlyBinsView.onSelectRange = { [weak self] in
+        managerView.onSelectRange = { [weak self] in
             self?.presentRangeSelector()
         }
 
-        updateActiveContentVisibility()
         reloadAnalytics()
     }
 
     override func addSubViews() {
         super.addSubViews()
-        view.addSubview(scrollView)
-        scrollView.addSubview(contentStack)
-
-        contentStack.addArrangedSubview(segmentedControl)
-        contentStack.addArrangedSubview(legendView)
-        contentStack.addArrangedSubview(dailyCountsView)
-        contentStack.addArrangedSubview(hourlyBinsView)
+        view.addSubview(managerView)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
 
-        scrollView.snp.makeConstraints { make in
+        managerView.snp.makeConstraints { make in
             make.edges.equalTo(view.safeAreaLayoutGuide)
-        }
-
-        contentStack.snp.makeConstraints { make in
-            make.edges.equalTo(scrollView.contentLayoutGuide).inset(LocalConstant.Layout.contentInsets)
-            make.width.equalTo(scrollView.frameLayoutGuide).offset(-(LocalConstant.Layout.contentInsets.left + LocalConstant.Layout.contentInsets.right))
-        }
-
-        segmentedControl.snp.makeConstraints { make in
-            make.height.equalTo(Constant.Constraint.Input.segmentedMaxHeight)
         }
     }
 
@@ -136,11 +85,6 @@ final class StatsVC: HoundViewController {
 
     // MARK: - Actions
 
-    @objc private func didChangeSegment(_ sender: UISegmentedControl) {
-        updateActiveContentVisibility()
-        focusOnActiveSegment()
-    }
-
     private func presentRangeSelector() {
         let alertController = UIAlertController(title: "Select Time Range", message: nil, preferredStyle: .actionSheet)
 
@@ -155,21 +99,14 @@ final class StatsVC: HoundViewController {
         alertController.addAction(UIAlertAction(title: "Cancel", style: .cancel))
 
         if let popover = alertController.popoverPresentationController {
-            popover.sourceView = hourlyBinsView.rangeButtonView
-            popover.sourceRect = hourlyBinsView.rangeButtonView.bounds
+            popover.sourceView = managerView.rangeButtonView
+            popover.sourceRect = managerView.rangeButtonView.bounds
         }
 
         present(alertController, animated: true)
     }
 
-    // MARK: - Helpers
-
-    private func updateActiveContentVisibility() {
-        let isDailySelected = segmentedControl.selectedSegmentIndex == 0
-        dailyCountsView.isHidden = isDailySelected == false
-        hourlyBinsView.isHidden = isDailySelected
-        legendView.isHidden = (legendHasContent == false) || (isDailySelected == false)
-    }
+    // MARK: - Analytics
 
     private func reloadAnalytics() {
         let calendar = Calendar.user
@@ -181,16 +118,15 @@ final class StatsVC: HoundViewController {
             breakdowns: dailyBreakdowns,
             displayTimeZone: UserConfiguration.timeZone
         )
-        dailyCountsView.update(viewModel: dailyViewModel)
+        managerView.updateDaily(viewModel: dailyViewModel)
         updateLegend(with: dailyBreakdowns)
 
         if hasPerformedInitialScroll == false {
-            dailyCountsView.scrollToLatestDay(animated: false)
+            managerView.scrollDailyToLatest(animated: false)
             hasPerformedInitialScroll = true
         }
 
         reloadHourlyBins(referenceDate: referenceDate, provider: provider)
-        updateActiveContentVisibility()
     }
 
     private func reloadHourlyBins(referenceDate: Date = Date(), provider: StatsAnalyticsProvider? = nil) {
@@ -214,7 +150,7 @@ final class StatsVC: HoundViewController {
             rangeDescription: selectedRange.description,
             rows: rows
         )
-        hourlyBinsView.update(viewModel: viewModel)
+        managerView.updateHourly(viewModel: viewModel)
     }
 
     private func updateLegend(with breakdowns: [StatsDailyBreakdown]) {
@@ -237,17 +173,12 @@ final class StatsVC: HoundViewController {
             )
         }
 
-        legendHasContent = entries.isEmpty == false
-        legendView.update(entries: entries)
-        legendView.isHidden = (legendHasContent == false) || (segmentedControl.selectedSegmentIndex != 0)
+        managerView.updateLegend(entries: entries)
     }
 
+    // MARK: - Navigation
+
     func focusOnActiveSegment() {
-        if segmentedControl.selectedSegmentIndex == 0 {
-            dailyCountsView.scrollToLatestDay(animated: true)
-        }
-        else {
-            hourlyBinsView.scrollToTop(animated: true)
-        }
+        managerView.focusOnActiveSegment(animated: true)
     }
 }

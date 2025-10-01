@@ -9,23 +9,27 @@
 import SnapKit
 import UIKit
 
-// TODO add MARK statements
-
 final class StatsDailyBarCell: UICollectionViewCell {
+    // MARK: - Local Constant
+
     static let reuseIdentifier = "StatsDailyBarCell"
-    
+
     private enum LocalConstant {
         enum Layout {
             static let barHeight: CGFloat = StatsDailyCountsView.LocalConstant.Layout.barHeight
         }
     }
-    
+
+    // MARK: - Formatter
+
     private static let numberFormatter: NumberFormatter = {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         return formatter
     }()
-    
+
+    // MARK: - Properties
+
     private let totalLabel: UILabel = {
         let label = UILabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
@@ -78,12 +82,14 @@ final class StatsDailyBarCell: UICollectionViewCell {
     
     private var barHeightConstraint: Constraint?
     private var breakdown: StatsDailyBreakdown?
-    
+
+    // MARK: - Lifecycle
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupLayout()
     }
-    
+
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
@@ -99,10 +105,12 @@ final class StatsDailyBarCell: UICollectionViewCell {
         weekdayLabel.text = nil
         dateLabel.text = nil
     }
-    
+
+    // MARK: - Setup
+
     private func setupLayout() {
         contentView.backgroundColor = UIColor.clear
-        
+
         contentView.addSubview(totalLabel)
         contentView.addSubview(barContainer)
         contentView.addSubview(weekdayLabel)
@@ -146,12 +154,14 @@ final class StatsDailyBarCell: UICollectionViewCell {
             make.bottom.equalToSuperview()
         }
     }
-    
+
+    // MARK: - Configuration
+
     func configure(breakdown: StatsDailyBreakdown, displayTimeZone: TimeZone, maxVisibleTotal: Int) {
         self.breakdown = breakdown
-        
+
         segmentStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        
+
         let total = breakdown.totalCount
         totalLabel.text = StatsDailyBarCell.numberFormatter.string(from: NSNumber(value: total)) ?? "\(total)"
         weekdayLabel.text = breakdown.date.houndFormatted(.template("EEE"), displayTimeZone: displayTimeZone)
@@ -161,18 +171,20 @@ final class StatsDailyBarCell: UICollectionViewCell {
             for segment in breakdown.segments {
                 let segmentView = UIView()
                 segmentView.backgroundColor = segment.logActionType.statsColor
-                segmentStackView.addArrangedSubview(segmentView)
-                
+                segmentStackView.insertArrangedSubview(segmentView, at: 0)
+
                 let ratio = CGFloat(segment.count) / CGFloat(total)
                 segmentView.snp.makeConstraints { make in
                     make.height.equalTo(barFillView.snp.height).multipliedBy(ratio)
                 }
             }
         }
-        
+
         updateMaximum(totalCount: maxVisibleTotal)
     }
-    
+
+    // MARK: - Helpers
+
     func updateMaximum(totalCount: Int) {
         guard let breakdown else {
             barHeightConstraint?.update(offset: 0.0)

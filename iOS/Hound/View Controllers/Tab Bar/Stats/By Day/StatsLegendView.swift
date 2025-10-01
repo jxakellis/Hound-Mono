@@ -9,20 +9,24 @@
 import SnapKit
 import UIKit
 
-// TODO add MARK statements
-
 final class StatsLegendView: HoundView {
+    // MARK: - Entry
+
     struct Entry {
         let title: String
         let color: UIColor
     }
-    
+
+    // MARK: - Local Constant
+
     private enum LocalConstant {
         enum Layout {
             static let colorSize: CGFloat = 12.0
         }
     }
-    
+
+    // MARK: - Properties
+
     private let scrollView: UIScrollView = {
         let scrollView = UIScrollView()
         scrollView.showsHorizontalScrollIndicator = false
@@ -37,6 +41,8 @@ final class StatsLegendView: HoundView {
         return stack
     }()
     
+    // MARK: - Overrides
+
     override func addSubViews() {
         super.addSubViews()
         addSubview(scrollView)
@@ -60,7 +66,9 @@ final class StatsLegendView: HoundView {
             make.height.equalTo(scrollView.frameLayoutGuide)
         }
     }
-    
+
+    // MARK: - Configuration
+
     func update(entries: [Entry]) {
         stackView.arrangedSubviews.forEach { view in
             stackView.removeArrangedSubview(view)

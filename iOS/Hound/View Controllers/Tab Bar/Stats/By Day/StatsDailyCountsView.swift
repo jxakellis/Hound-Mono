@@ -9,28 +9,32 @@
 import SnapKit
 import UIKit
 
-// TODO add MARK statements
-
 final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
+    // MARK: - View Model
+
     struct ViewModel {
         let breakdowns: [StatsDailyBreakdown]
         let displayTimeZone: TimeZone
     }
-    
+
+    // MARK: - Local Constant
+
     enum LocalConstant {
         enum Layout {
             static let barHeight: CGFloat = 180.0
             static let itemWidth: CGFloat = 72.0
         }
-        
+
         enum Style {
             static let emptyMessage = "No logs recorded yet"
         }
     }
-    
+
+    // MARK: - Properties
+
     private var viewModel = ViewModel(breakdowns: [], displayTimeZone: UserConfiguration.timeZone)
     private var currentMaxVisibleCount: Int = 0
-    
+
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.scrollDirection = .horizontal
@@ -64,8 +68,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         return label
     }()
     
-    // MARK: - Functions
-    
+    // MARK: - Configuration
+
     func update(viewModel: ViewModel) {
         self.viewModel = viewModel
         currentMaxVisibleCount = 0
@@ -87,9 +91,9 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             self?.recalculateVisibleMaximum()
         }
     }
-    
+
     // MARK: - Overrides
-    
+
     override func addSubViews() {
         super.addSubViews()
         addSubview(collectionView)
@@ -109,9 +113,9 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             make.leading.greaterThanOrEqualToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
     }
-    
+
     // MARK: - UICollectionViewDataSource
-    
+
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         return viewModel.breakdowns.count
     }
@@ -130,7 +134,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         )
         return cell
     }
-    
+
     // MARK: - UICollectionViewDelegateFlowLayout
     
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
@@ -145,7 +149,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
         recalculateVisibleMaximum()
     }
-    
+
     // MARK: - UIScrollViewDelegate
     
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
@@ -160,7 +164,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         guard decelerate == false else { return }
         recalculateVisibleMaximum()
     }
-    
+
     // MARK: - Helpers
     
     private func recalculateVisibleMaximum() {

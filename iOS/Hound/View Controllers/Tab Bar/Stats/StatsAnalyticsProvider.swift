@@ -1,5 +1,5 @@
 //
-//  Untitled.swift
+//  StatsAnalyticsProvider.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/30/25.
@@ -8,23 +8,27 @@
 
 import UIKit
 
-// TODO add MARK statements
+// MARK: - Daily Breakdown
 
 struct StatsDailyBreakdown {
     struct Segment {
         let logActionType: LogActionType
         let count: Int
     }
-    
+
     let date: Date
     let totalCount: Int
     let segments: [Segment]
 }
 
+// MARK: - Hourly Bin
+
 struct StatsHourlyBin {
     let hour: Int
     let count: Int
 }
+
+// MARK: - Time Range
 
 enum StatsTimeRange: CaseIterable {
     case pastDay
@@ -79,21 +83,25 @@ enum StatsTimeRange: CaseIterable {
     }
 }
 
+// MARK: - Analytics Provider
+
 struct StatsAnalyticsProvider {
     private let dogManager: DogManager
     private let calendar: Calendar
-    
+
     init(dogManager: DogManager, calendar: Calendar) {
         self.dogManager = dogManager
         self.calendar = calendar
     }
     
+    // MARK: - Daily Analytics
+
     func dailyBreakdowns(last numberOfDays: Int, referenceDate: Date = Date()) -> [StatsDailyBreakdown] {
         guard numberOfDays > 0 else { return [] }
-        
+
         let referenceDayStart = calendar.startOfDay(for: referenceDate)
         let earliestDayStart = calendar.date(byAdding: .day, value: -(numberOfDays - 1), to: referenceDayStart) ?? referenceDayStart
-        
+
         var dayStarts: [Date] = []
         for offset in 0 ..< numberOfDays {
             if let date = calendar.date(byAdding: .day, value: offset, to: earliestDayStart) {
@@ -133,7 +141,9 @@ struct StatsAnalyticsProvider {
             return StatsDailyBreakdown(date: dayStart, totalCount: total, segments: segments)
         }
     }
-    
+
+    // MARK: - Hourly Analytics
+
     func hourlyBins(range: StatsTimeRange, referenceDate: Date = Date()) -> [StatsHourlyBin] {
         var bins: [StatsHourlyBin] = []
         bins.reserveCapacity(24)

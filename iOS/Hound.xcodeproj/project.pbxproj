@@ -20,6 +20,7 @@
 		A20B706F2E8CBD5B00842538 /* StatsHourlyBinsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B706E2E8CBD5700842538 /* StatsHourlyBinsView.swift */; };
 		A20B70712E8CBD6D00842538 /* StatsHourlyBinCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B70702E8CBD6700842538 /* StatsHourlyBinCell.swift */; };
 		A20B70732E8CBDB100842538 /* StatsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B70722E8CBDAF00842538 /* StatsVC.swift */; };
+		A20B70752E8CC19B00842538 /* StatsManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B70742E8CC19900842538 /* StatsManagerView.swift */; };
 		A20C8E3A2E370BF0000837DA /* TriggerFixedTimeComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20C8E392E370BE9000837DA /* TriggerFixedTimeComponents.swift */; };
 		A20C8E3C2E370D54000837DA /* TriggerTimeDelayComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20C8E3B2E370D4C000837DA /* TriggerTimeDelayComponents.swift */; };
 		A20C8E3E2E388AA3000837DA /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20C8E3D2E388AA0000837DA /* AppVersion.swift */; };
@@ -389,6 +390,7 @@
 		A20B706E2E8CBD5700842538 /* StatsHourlyBinsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsHourlyBinsView.swift; sourceTree = "<group>"; };
 		A20B70702E8CBD6700842538 /* StatsHourlyBinCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsHourlyBinCell.swift; sourceTree = "<group>"; };
 		A20B70722E8CBDAF00842538 /* StatsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsVC.swift; sourceTree = "<group>"; };
+		A20B70742E8CC19900842538 /* StatsManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsManagerView.swift; sourceTree = "<group>"; };
 		A20C8E392E370BE9000837DA /* TriggerFixedTimeComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriggerFixedTimeComponents.swift; sourceTree = "<group>"; };
 		A20C8E3B2E370D4C000837DA /* TriggerTimeDelayComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriggerTimeDelayComponents.swift; sourceTree = "<group>"; };
 		A20C8E3D2E388AA0000837DA /* AppVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersion.swift; sourceTree = "<group>"; };
@@ -787,6 +789,7 @@
 		A20B70622E8CBC9800842538 /* Stats */ = {
 			isa = PBXGroup;
 			children = (
+				A20B70742E8CC19900842538 /* StatsManagerView.swift */,
 				A20B70642E8CBCC300842538 /* StatsAnalyticsProvider.swift */,
 				A20B70722E8CBDAF00842538 /* StatsVC.swift */,
 				A20B706D2E8CBD4400842538 /* Bins */,
@@ -2299,6 +2302,7 @@
 				A2B9DAED262B2E0A00A47D57 /* LogsVC.swift in Sources */,
 				A2EB7A84285ACEE60063A3B9 /* SettingsTierTVC.swift in Sources */,
 				A2C295212E0B9886008F1054 /* BluePawVC.swift in Sources */,
+				A20B70752E8CC19B00842538 /* StatsManagerView.swift in Sources */,
 				A250FEB72B732743005409FD /* LimitExceededVC.swift in Sources */,
 				A20C999925686B7600E2C9C8 /* ReminderTimingManager.swift in Sources */,
 				A25070EB26DD9DF50056CFC4 /* UIImageExtension.swift in Sources */,

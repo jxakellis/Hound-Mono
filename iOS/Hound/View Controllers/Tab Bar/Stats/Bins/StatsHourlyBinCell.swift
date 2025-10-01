@@ -1,5 +1,5 @@
 //
-//  StatsHourly.swift
+//  StatsHourlyBinCell.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/30/25.
@@ -9,19 +9,21 @@
 import SnapKit
 import UIKit
 
-// TODO add MARK statements
-
 final class StatsHourlyBinCell: HoundTableViewCell {
+    // MARK: - Local Constant
+
     static let reuseIdentifier = "StatsHourlyBinCell"
-    
+
     private enum LocalConstant {
         enum Layout {
             static let progressHeight: CGFloat = 6.0
         }
     }
-    
+
+    // MARK: - Properties
+
     private let containerView = HoundView()
-    
+
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -45,7 +47,9 @@ final class StatsHourlyBinCell: HoundTableViewCell {
         view.clipsToBounds = true
         return view
     }()
-    
+
+    // MARK: - Lifecycle
+
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         configureLayout()
@@ -55,7 +59,9 @@ final class StatsHourlyBinCell: HoundTableViewCell {
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
-    
+
+    // MARK: - Setup
+
     private func configureLayout() {
         backgroundColor = UIColor.clear
         contentView.backgroundColor = UIColor.clear
@@ -98,7 +104,9 @@ final class StatsHourlyBinCell: HoundTableViewCell {
             make.bottom.equalToSuperview().inset(Constant.Constraint.Spacing.contentTightIntraVert)
         }
     }
-    
+
+    // MARK: - Configuration
+
     func configure(title: String, count: Int, maxCount: Int) {
         titleLabel.text = title
         countLabel.text = "\(count)"

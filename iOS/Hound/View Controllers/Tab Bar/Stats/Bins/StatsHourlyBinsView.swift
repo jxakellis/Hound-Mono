@@ -9,35 +9,41 @@
 import SnapKit
 import UIKit
 
-// TODO add MARK statements
-
 final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDelegate {
+    // MARK: - Row
+
     struct Row {
         let title: String
         let count: Int
     }
-    
+
+    // MARK: - View Model
+
     struct ViewModel {
         let rangeTitle: String
         let rangeDescription: String
         let rows: [Row]
     }
-    
+
+    // MARK: - Local Constant
+
     private enum LocalConstant {
         enum Layout {
             static let tableRowHeight: CGFloat = 56.0
         }
-        
+
         enum Style {
             static let emptyMessage = "No logs match this range yet"
         }
     }
-    
+
+    // MARK: - Properties
+
     var onSelectRange: (() -> Void)?
-    
+
     private var rows: [Row] = []
     private var maxCount: Int = 0
-    
+
     private let headerStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
@@ -90,11 +96,13 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
         return table
     }()
     
+    // MARK: - Overrides
+
     override func addSubViews() {
         super.addSubViews()
         addSubview(headerStack)
         addSubview(tableView)
-        
+
         headerStack.addArrangedSubview(rangeButton)
         headerStack.addArrangedSubview(rangeDescriptionLabel)
     }
@@ -116,7 +124,7 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
             make.leading.trailing.bottom.equalToSuperview()
         }
     }
-    
+
     override func setupGeneratedViews() {
         super.setupGeneratedViews()
         tableView.dataSource = self
@@ -124,12 +132,14 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
         tableView.register(StatsHourlyBinCell.self, forCellReuseIdentifier: StatsHourlyBinCell.reuseIdentifier)
         rangeButton.addTarget(self, action: #selector(didTapRangeButton), for: .touchUpInside)
     }
-    
+
+    // MARK: - Configuration
+
     func update(viewModel: ViewModel) {
         rangeButton.setTitle(viewModel.rangeTitle, for: .normal)
         rangeDescriptionLabel.text = viewModel.rangeDescription
         rangeDescriptionLabel.isHidden = viewModel.rangeDescription.isEmpty
-        
+
         rows = viewModel.rows
         maxCount = viewModel.rows.map(\.count).max() ?? 0
         tableView.reloadData()
@@ -142,7 +152,7 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
     var rangeButtonView: UIView {
         return rangeButton
     }
-    
+
     // MARK: - Actions
     
     @objc private func didTapRangeButton() {
