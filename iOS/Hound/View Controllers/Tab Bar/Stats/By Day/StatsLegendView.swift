@@ -64,7 +64,7 @@ final class StatsLegendView: HoundView {
                 bottom: Constant.Constraint.Spacing.contentTightIntraVert,
                 right: Constant.Constraint.Spacing.absoluteHoriInset
             ))
-            make.height.equalTo(scrollView.frameLayoutGuide)
+            make.height.equalTo(scrollView.frameLayoutGuide).priority(.low)
         }
     }
 

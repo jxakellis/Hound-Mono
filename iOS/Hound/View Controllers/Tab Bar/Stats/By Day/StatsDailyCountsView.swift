@@ -13,8 +13,10 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     // MARK: - View Model
 
     struct ViewModel {
-        let breakdowns: [StatsDailyBreakdown]
+        var breakdowns: [StatsDailyBreakdown]
         let displayTimeZone: TimeZone
+        let calendar: Calendar
+        let binSize: StatsBinSize
     }
 
     // MARK: - Local Constant
@@ -23,6 +25,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         enum Layout {
             static let minimumHeight: CGFloat = 180.0
             static let itemWidth: CGFloat = 72.0
+            static let loadTriggerBuffer: CGFloat = Constant.Constraint.Spacing.contentIntraHori
         }
 
         enum Style {
@@ -32,8 +35,17 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
     // MARK: - Properties
 
-    private var viewModel = ViewModel(breakdowns: [], displayTimeZone: UserConfiguration.timeZone)
+    var onRequestOlderBreakdowns: (() -> Void)?
+
+    private var viewModel = ViewModel(
+        breakdowns: [],
+        displayTimeZone: UserConfiguration.timeZone,
+        calendar: Calendar.user,
+        binSize: .daily
+    )
     private var currentMaxVisibleCount: Int = 0
+    private var isRequestingOlderBreakdowns = false
+    private var canRequestOlderBreakdowns = true
 
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -95,6 +107,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     func update(viewModel: ViewModel) {
         self.viewModel = viewModel
         currentMaxVisibleCount = 0
+        canRequestOlderBreakdowns = true
+        isRequestingOlderBreakdowns = false
         collectionView.reloadData()
 
         let hasData = viewModel.breakdowns.contains(where: { $0.totalCount > 0 })
@@ -105,7 +119,35 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         }
     }
 
-    func scrollToLatestDay(animated: Bool) {
+    func prepend(breakdowns: [StatsDailyBreakdown]) {
+        guard breakdowns.isEmpty == false else { return }
+
+        let existingCount = viewModel.breakdowns.count
+        viewModel.breakdowns.insert(contentsOf: breakdowns, at: 0)
+
+        let previousOffset = collectionView.contentOffset
+        let layoutSpacing = (collectionView.collectionViewLayout as? UICollectionViewFlowLayout)?.minimumLineSpacing ?? 0.0
+        let indexPaths = breakdowns.enumerated().map { IndexPath(item: $0.offset, section: 0) }
+
+        collectionView.performBatchUpdates {
+            collectionView.insertItems(at: indexPaths)
+        } completion: { [weak self] _ in
+            guard let self else { return }
+            if existingCount > 0 {
+                let insertedWidth = CGFloat(breakdowns.count) * (LocalConstant.Layout.itemWidth + layoutSpacing)
+                let adjustedOffset = CGPoint(x: previousOffset.x + insertedWidth, y: previousOffset.y)
+                collectionView.setContentOffset(adjustedOffset, animated: false)
+            }
+            self.recalculateVisibleMaximum()
+        }
+    }
+
+    func completeLoadingOlderData(hasMore: Bool) {
+        canRequestOlderBreakdowns = hasMore
+        isRequestingOlderBreakdowns = false
+    }
+
+    func scrollToLatestEntry(animated: Bool) {
         guard viewModel.breakdowns.isEmpty == false else { return }
         let indexPath = IndexPath(item: viewModel.breakdowns.count - 1, section: 0)
         DispatchQueue.main.async { [weak self] in
@@ -127,11 +169,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
         let breakdown = viewModel.breakdowns[indexPath.item]
         let appliedMaximum = max(currentMaxVisibleCount, breakdown.totalCount)
-        cell.configure(
-            breakdown: breakdown,
-            displayTimeZone: viewModel.displayTimeZone,
-            maxVisibleTotal: appliedMaximum
-        )
+        let label = label(for: breakdown)
+        cell.configure(breakdown: breakdown, label: label, maxVisibleTotal: appliedMaximum)
         return cell
     }
 
@@ -154,15 +193,18 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         recalculateVisibleMaximum()
+        evaluateLoadRequestIfNeeded()
     }
 
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
         recalculateVisibleMaximum()
+        evaluateLoadRequestIfNeeded()
     }
 
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         guard decelerate == false else { return }
         recalculateVisibleMaximum()
+        evaluateLoadRequestIfNeeded()
     }
 
     // MARK: - Helpers
@@ -188,5 +230,36 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             }
             cell.updateMaximum(totalCount: currentMaxVisibleCount)
         }
+    }
+
+    private func label(for breakdown: StatsDailyBreakdown) -> StatsDailyBarCell.Label {
+        switch viewModel.binSize {
+        case .daily:
+            let weekdayText = breakdown.date.houndFormatted(.template("EEE"), displayTimeZone: viewModel.displayTimeZone)
+            let dateText = breakdown.date.houndFormatted(.template("MMM d"), displayTimeZone: viewModel.displayTimeZone)
+            return StatsDailyBarCell.Label(topText: weekdayText, bottomText: dateText)
+        case .weekly:
+            let startText = breakdown.date.houndFormatted(.template("MMM d"), displayTimeZone: viewModel.displayTimeZone)
+            let endDate = viewModel.calendar.date(byAdding: .day, value: 6, to: breakdown.date) ?? breakdown.date
+            let endText = endDate.houndFormatted(.template("MMM d"), displayTimeZone: viewModel.displayTimeZone)
+            return StatsDailyBarCell.Label(topText: startText, bottomText: endText)
+        case .monthly:
+            let monthText = breakdown.date.houndFormatted(.template("MMM"), displayTimeZone: viewModel.displayTimeZone)
+            let yearText = breakdown.date.houndFormatted(.template("yyyy"), displayTimeZone: viewModel.displayTimeZone)
+            return StatsDailyBarCell.Label(topText: monthText, bottomText: yearText)
+        case .hourly:
+            return StatsDailyBarCell.Label(topText: "", bottomText: "")
+        }
+    }
+
+    private func evaluateLoadRequestIfNeeded() {
+        guard canRequestOlderBreakdowns, isRequestingOlderBreakdowns == false else { return }
+        guard collectionView.numberOfItems(inSection: 0) > 0 else { return }
+
+        let threshold = -collectionView.contentInset.left + LocalConstant.Layout.loadTriggerBuffer
+        guard collectionView.contentOffset.x <= threshold else { return }
+
+        isRequestingOlderBreakdowns = true
+        onRequestOlderBreakdowns?()
     }
 }

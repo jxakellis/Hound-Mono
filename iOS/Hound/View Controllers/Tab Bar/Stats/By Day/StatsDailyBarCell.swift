@@ -14,6 +14,24 @@ final class StatsDailyBarCell: UICollectionViewCell {
 
     static let reuseIdentifier = "StatsDailyBarCell"
 
+    struct Label {
+        let topText: String
+        let bottomText: String
+
+        var combinedText: String {
+            switch (topText.isEmpty, bottomText.isEmpty) {
+            case (false, false):
+                return "\(topText)\n\(bottomText)"
+            case (false, true):
+                return topText
+            case (true, false):
+                return bottomText
+            case (true, true):
+                return ""
+            }
+        }
+    }
+
     // MARK: - Formatter
 
     private static let numberFormatter: NumberFormatter = {
@@ -125,7 +143,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
 
     // MARK: - Configuration
 
-    func configure(breakdown: StatsDailyBreakdown, displayTimeZone: TimeZone, maxVisibleTotal: Int) {
+    func configure(breakdown: StatsDailyBreakdown, label: Label, maxVisibleTotal: Int) {
         self.breakdown = breakdown
 
         segmentViews.forEach { $0.removeFromSuperview() }
@@ -133,9 +151,8 @@ final class StatsDailyBarCell: UICollectionViewCell {
 
         let total = breakdown.totalCount
         totalLabel.text = StatsDailyBarCell.numberFormatter.string(from: NSNumber(value: total)) ?? "\(total)"
-        let weekdayText = breakdown.date.houndFormatted(.template("EEE"), displayTimeZone: displayTimeZone)
-        let dateText = breakdown.date.houndFormatted(.template("MMM d"), displayTimeZone: displayTimeZone)
-        dateLabel.text = "\(weekdayText)\n\(dateText)"
+        dateLabel.text = label.combinedText
+        dateLabel.numberOfLines = label.bottomText.isEmpty ? 1 : 2
 
         if total > 0 {
             var previousSegment: UIView?
