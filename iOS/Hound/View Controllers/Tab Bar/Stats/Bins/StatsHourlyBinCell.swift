@@ -15,6 +15,7 @@ final class StatsHourlyBinCell: HoundTableViewCell {
     static let reuseIdentifier = "StatsHourlyBinCell"
 
     private enum LocalConstant {
+        // TODO this should probably by dynamic
         enum Layout {
             static let progressHeight: CGFloat = 6.0
         }
@@ -30,7 +31,7 @@ final class StatsHourlyBinCell: HoundTableViewCell {
         label.textColor = UIColor.label
         return label
     }()
-    
+
     private let countLabel: UILabel = {
         let label = UILabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -38,7 +39,7 @@ final class StatsHourlyBinCell: HoundTableViewCell {
         label.textAlignment = .right
         return label
     }()
-    
+
     private let progressView: UIProgressView = {
         let view = UIProgressView(progressViewStyle: .default)
         view.progressTintColor = UIColor.systemBlue
@@ -54,7 +55,7 @@ final class StatsHourlyBinCell: HoundTableViewCell {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         configureLayout()
     }
-    
+
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
@@ -65,12 +66,12 @@ final class StatsHourlyBinCell: HoundTableViewCell {
     private func configureLayout() {
         backgroundColor = UIColor.clear
         contentView.backgroundColor = UIColor.clear
-        
+
         containerView.backgroundColor = UIColor.secondarySystemBackground
         containerView.layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
         containerView.layer.masksToBounds = true
         setSelectionAnimationDisplayView(containerView)
-        
+
         contentView.addSubview(containerView)
         containerView.snp.makeConstraints { make in
             make.edges.equalToSuperview().inset(UIEdgeInsets(
@@ -80,22 +81,22 @@ final class StatsHourlyBinCell: HoundTableViewCell {
                 right: Constant.Constraint.Spacing.absoluteHoriInset
             ))
         }
-        
+
         containerView.addSubview(titleLabel)
         containerView.addSubview(countLabel)
         containerView.addSubview(progressView)
-        
+
         titleLabel.snp.makeConstraints { make in
             make.top.equalToSuperview().inset(Constant.Constraint.Spacing.contentTightIntraVert)
             make.leading.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.lessThanOrEqualTo(countLabel.snp.leading).offset(-Constant.Constraint.Spacing.contentIntraHori)
         }
-        
+
         countLabel.snp.makeConstraints { make in
             make.top.equalTo(titleLabel)
             make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
-        
+
         progressView.snp.makeConstraints { make in
             make.top.equalTo(titleLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentTightIntraVert)
             make.leading.equalTo(titleLabel)

@@ -20,6 +20,7 @@ final class StatsLegendView: HoundView {
     // MARK: - Local Constant
 
     private enum LocalConstant {
+        // TODO this should probably be dynamic
         enum Layout {
             static let colorSize: CGFloat = 12.0
         }
@@ -33,14 +34,14 @@ final class StatsLegendView: HoundView {
         scrollView.alwaysBounceHorizontal = true
         return scrollView
     }()
-    
+
     private let stackView: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .horizontal
         stack.spacing = Constant.Constraint.Spacing.contentIntraHori
         return stack
     }()
-    
+
     // MARK: - Overrides
 
     override func addSubViews() {
@@ -48,14 +49,14 @@ final class StatsLegendView: HoundView {
         addSubview(scrollView)
         scrollView.addSubview(stackView)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         scrollView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
-        
+
         stackView.snp.makeConstraints { make in
             make.edges.equalTo(scrollView.contentLayoutGuide).inset(UIEdgeInsets(
                 top: Constant.Constraint.Spacing.contentTightIntraVert,
@@ -74,12 +75,12 @@ final class StatsLegendView: HoundView {
             stackView.removeArrangedSubview(view)
             view.removeFromSuperview()
         }
-        
+
         for entry in entries {
             let container = HoundStackView()
             container.axis = .horizontal
             container.spacing = Constant.Constraint.Spacing.contentTightIntraHori
-            
+
             let colorView = UIView()
             colorView.backgroundColor = entry.color
             colorView.layer.cornerRadius = LocalConstant.Layout.colorSize / 2.0
@@ -88,16 +89,16 @@ final class StatsLegendView: HoundView {
             colorView.snp.makeConstraints { make in
                 make.width.height.equalTo(LocalConstant.Layout.colorSize)
             }
-            
+
             let label = UILabel()
             label.font = Constant.Visual.Font.tertiaryRegularLabel
             label.textColor = UIColor.secondaryLabel
             label.text = entry.title
             container.addArrangedSubview(label)
-            
+
             stackView.addArrangedSubview(container)
         }
-        
+
         isHidden = entries.isEmpty
     }
 }

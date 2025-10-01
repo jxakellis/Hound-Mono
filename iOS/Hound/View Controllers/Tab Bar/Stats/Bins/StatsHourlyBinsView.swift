@@ -50,7 +50,7 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
     }()
-    
+
     private let rangeButton: HoundButton = {
         let button = HoundButton()
         button.shouldInsetText = true
@@ -70,7 +70,7 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
         }
         return button
     }()
-    
+
     private let rangeDescriptionLabel: UILabel = {
         let label = UILabel()
         label.font = Constant.Visual.Font.tertiaryRegularLabel
@@ -78,7 +78,7 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
         label.numberOfLines = 0
         return label
     }()
-    
+
     private let tableView: HoundTableView = {
         let table = HoundTableView()
         table.separatorStyle = .none
@@ -95,7 +95,7 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
         )
         return table
     }()
-    
+
     // MARK: - Overrides
 
     override func addSubViews() {
@@ -106,19 +106,19 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
         headerStack.addArrangedSubview(rangeButton)
         headerStack.addArrangedSubview(rangeDescriptionLabel)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         headerStack.snp.makeConstraints { make in
             make.top.equalToSuperview()
             make.leading.trailing.equalToSuperview()
         }
-        
+
         rangeButton.snp.makeConstraints { make in
             make.height.equalTo(Constant.Constraint.Input.segmentedMaxHeight)
         }
-        
+
         tableView.snp.makeConstraints { make in
             make.top.equalTo(headerStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.trailing.bottom.equalToSuperview()
@@ -144,7 +144,7 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
         maxCount = viewModel.rows.map(\.count).max() ?? 0
         tableView.reloadData()
     }
-    
+
     func scrollToTop(animated: Bool) {
         tableView.setContentOffset(CGPoint(x: 0.0, y: -tableView.adjustedContentInset.top), animated: animated)
     }
@@ -156,32 +156,30 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
     }
 
     // MARK: - Actions
-    
+
     @objc private func didTapRangeButton() {
         onSelectRange?()
     }
-    
+
     // MARK: - UITableViewDataSource
-    
+
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return rows.count
     }
-    
+
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard let cell = tableView.dequeueReusableCell(withIdentifier: StatsHourlyBinCell.reuseIdentifier, for: indexPath) as? StatsHourlyBinCell else {
             return UITableViewCell()
         }
-        
+
         let row = rows[indexPath.row]
         cell.configure(title: row.title, count: row.count, maxCount: maxCount)
         return cell
     }
-    
+
     // MARK: - UITableViewDelegate
-    
+
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         return LocalConstant.Layout.tableRowHeight
     }
 }
-
-

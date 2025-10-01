@@ -15,6 +15,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
     static let reuseIdentifier = "StatsDailyBarCell"
 
     private enum LocalConstant {
+        // TODO probably should be dynamic
         enum Layout {
             static let barHeight: CGFloat = StatsDailyCountsView.LocalConstant.Layout.barHeight
         }
@@ -37,9 +38,9 @@ final class StatsDailyBarCell: UICollectionViewCell {
         label.textColor = UIColor.label
         return label
     }()
-    
+
     private let barContainer = UIView()
-    
+
     private let barBackgroundView: UIView = {
         let view = UIView()
         view.backgroundColor = UIColor.systemGray5
@@ -47,14 +48,14 @@ final class StatsDailyBarCell: UICollectionViewCell {
         view.clipsToBounds = true
         return view
     }()
-    
+
     private let barFillView: UIView = {
         let view = UIView()
         view.layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
         view.clipsToBounds = true
         return view
     }()
-    
+
     private let segmentStackView: UIStackView = {
         let stack = UIStackView()
         stack.axis = .vertical
@@ -63,7 +64,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
         stack.spacing = 0.0
         return stack
     }()
-    
+
     private let weekdayLabel: UILabel = {
         let label = UILabel()
         label.font = Constant.Visual.Font.tertiaryRegularLabel
@@ -71,7 +72,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
         label.textColor = UIColor.secondaryLabel
         return label
     }()
-    
+
     private let dateLabel: UILabel = {
         let label = UILabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
@@ -79,7 +80,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
         label.textColor = UIColor.label
         return label
     }()
-    
+
     private var barHeightConstraint: Constraint?
     private var breakdown: StatsDailyBreakdown?
 
@@ -94,7 +95,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
-    
+
     override func prepareForReuse() {
         super.prepareForReuse()
         breakdown = nil
@@ -115,39 +116,39 @@ final class StatsDailyBarCell: UICollectionViewCell {
         contentView.addSubview(barContainer)
         contentView.addSubview(weekdayLabel)
         contentView.addSubview(dateLabel)
-        
+
         totalLabel.snp.makeConstraints { make in
             make.top.equalToSuperview()
             make.leading.trailing.equalToSuperview()
         }
-        
+
         barContainer.snp.makeConstraints { make in
             make.top.equalTo(totalLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
             make.leading.trailing.equalToSuperview()
             make.height.equalTo(LocalConstant.Layout.barHeight)
         }
-        
+
         barContainer.addSubview(barBackgroundView)
         barBackgroundView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
-        
+
         barContainer.addSubview(barFillView)
         barFillView.snp.makeConstraints { make in
             make.leading.trailing.bottom.equalToSuperview()
             barHeightConstraint = make.height.equalTo(0.0).constraint
         }
-        
+
         barFillView.addSubview(segmentStackView)
         segmentStackView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
-        
+
         weekdayLabel.snp.makeConstraints { make in
             make.top.equalTo(barContainer.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
             make.leading.trailing.equalToSuperview()
         }
-        
+
         dateLabel.snp.makeConstraints { make in
             make.top.equalTo(weekdayLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentTightIntraVert)
             make.leading.trailing.equalToSuperview()
@@ -166,7 +167,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
         totalLabel.text = StatsDailyBarCell.numberFormatter.string(from: NSNumber(value: total)) ?? "\(total)"
         weekdayLabel.text = breakdown.date.houndFormatted(.template("EEE"), displayTimeZone: displayTimeZone)
         dateLabel.text = breakdown.date.houndFormatted(.template("MMM d"), displayTimeZone: displayTimeZone)
-        
+
         if total > 0 {
             for segment in breakdown.segments {
                 let segmentView = UIView()
@@ -189,13 +190,13 @@ final class StatsDailyBarCell: UICollectionViewCell {
             barFillView.isHidden = true
             return
         }
-        
+
         guard totalCount > 0, breakdown.totalCount > 0 else {
             barHeightConstraint?.update(offset: 0.0)
             barFillView.isHidden = true
             return
         }
-        
+
         let ratio = CGFloat(breakdown.totalCount) / CGFloat(totalCount)
         let resolvedHeight = ratio * LocalConstant.Layout.barHeight
         barHeightConstraint?.update(offset: resolvedHeight)

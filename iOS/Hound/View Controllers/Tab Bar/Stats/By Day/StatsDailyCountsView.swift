@@ -19,7 +19,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
     // MARK: - Local Constant
 
-    private enum LocalConstant {
+    enum LocalConstant {
+        // TODO bar height should be dynamic. it should be based on the available free region for display.
         enum Layout {
             static let barHeight: CGFloat = 180.0
             static let itemWidth: CGFloat = 72.0
@@ -40,7 +41,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         layout.scrollDirection = .horizontal
         layout.minimumInteritemSpacing = 0.0
         layout.minimumLineSpacing = Constant.Constraint.Spacing.contentIntraHori
-        
+
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.backgroundColor = UIColor.clear
         collectionView.showsHorizontalScrollIndicator = false
@@ -56,7 +57,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         collectionView.register(StatsDailyBarCell.self, forCellWithReuseIdentifier: StatsDailyBarCell.reuseIdentifier)
         return collectionView
     }()
-    
+
     private let noDataLabel: UILabel = {
         let label = UILabel()
         label.textAlignment = .center
@@ -67,7 +68,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         label.isHidden = true
         return label
     }()
-    
+
     // MARK: - Overrides
 
     override func addSubViews() {
@@ -119,12 +120,12 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         return viewModel.breakdowns.count
     }
-    
+
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: StatsDailyBarCell.reuseIdentifier, for: indexPath) as? StatsDailyBarCell else {
             return UICollectionViewCell()
         }
-        
+
         let breakdown = viewModel.breakdowns[indexPath.item]
         let appliedMaximum = max(currentMaxVisibleCount, breakdown.totalCount)
         cell.configure(
@@ -136,50 +137,50 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     }
 
     // MARK: - UICollectionViewDelegateFlowLayout
-    
+
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         let height = max(collectionView.bounds.height, LocalConstant.Layout.barHeight + Constant.Constraint.Spacing.contentTallIntraVert)
         return CGSize(width: LocalConstant.Layout.itemWidth, height: height)
     }
-    
+
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
         recalculateVisibleMaximum()
     }
-    
+
     func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
         recalculateVisibleMaximum()
     }
 
     // MARK: - UIScrollViewDelegate
-    
+
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         recalculateVisibleMaximum()
     }
-    
+
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
         recalculateVisibleMaximum()
     }
-    
+
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         guard decelerate == false else { return }
         recalculateVisibleMaximum()
     }
 
     // MARK: - Helpers
-    
+
     private func recalculateVisibleMaximum() {
         let visibleIndexPaths = collectionView.indexPathsForVisibleItems
         guard visibleIndexPaths.isEmpty == false else { return }
-        
+
         let maxCount = visibleIndexPaths
             .compactMap { indexPath -> Int? in
                 guard indexPath.item < viewModel.breakdowns.count else { return nil }
                 return viewModel.breakdowns[indexPath.item].totalCount
             }
             .max() ?? 0
-        
+
         currentMaxVisibleCount = maxCount
-        
+
         for indexPath in visibleIndexPaths {
             guard indexPath.item < viewModel.breakdowns.count,
                   let cell = collectionView.cellForItem(at: indexPath) as? StatsDailyBarCell
@@ -190,7 +191,3 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         }
     }
 }
-
-
-
-

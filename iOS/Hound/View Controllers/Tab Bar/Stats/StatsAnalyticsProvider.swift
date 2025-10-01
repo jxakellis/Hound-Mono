@@ -36,7 +36,7 @@ enum StatsTimeRange: CaseIterable {
     case pastTwoWeeks
     case pastMonth
     case pastThreeMonths
-    
+
     var displayName: String {
         switch self {
         case .pastDay:
@@ -51,7 +51,7 @@ enum StatsTimeRange: CaseIterable {
             return "Past 3 Months"
         }
     }
-    
+
     var description: String {
         switch self {
         case .pastDay:
@@ -66,7 +66,7 @@ enum StatsTimeRange: CaseIterable {
             return "Aggregated from the last 3 months"
         }
     }
-    
+
     func startDate(using calendar: Calendar, referenceDate: Date) -> Date {
         switch self {
         case .pastDay:
@@ -93,7 +93,7 @@ struct StatsAnalyticsProvider {
         self.dogManager = dogManager
         self.calendar = calendar
     }
-    
+
     // MARK: - Daily Analytics
 
     func dailyBreakdowns(last numberOfDays: Int, referenceDate: Date = Date()) -> [StatsDailyBreakdown] {
@@ -108,14 +108,15 @@ struct StatsAnalyticsProvider {
                 dayStarts.append(date)
             }
         }
-        
+
         var countsByDay: [Date: [Int: Int]] = [:]
         for day in dayStarts {
             countsByDay[day] = [:]
         }
-        
+
         let latestIncludedDate = referenceDate
-        
+
+        // TODO it is probably more efficency to use the cached dog logs for each dog, since it persists the sort order and allows us to not have to go through it every time
         for dog in dogManager.dogs {
             for log in dog.logManager.dogLogs {
                 let logDate = log.logStartDate
@@ -127,9 +128,9 @@ struct StatsAnalyticsProvider {
                 countsByDay[dayStart] = dayCounts
             }
         }
-        
+
         let sortedLogActionTypes = StatsLogActionTypeColorProvider.sortedLogActionTypes()
-        
+
         return dayStarts.map { dayStart -> StatsDailyBreakdown in
             let dayCounts = countsByDay[dayStart] ?? [:]
             let segments: [StatsDailyBreakdown.Segment] = sortedLogActionTypes.compactMap { actionType in
@@ -147,10 +148,11 @@ struct StatsAnalyticsProvider {
     func hourlyBins(range: StatsTimeRange, referenceDate: Date = Date()) -> [StatsHourlyBin] {
         var bins: [StatsHourlyBin] = []
         bins.reserveCapacity(24)
-        
+
         let startDate = range.startDate(using: calendar, referenceDate: referenceDate)
         var counts = Array(repeating: 0, count: 24)
-        
+
+        // TODO it is probably more efficency to use the cached dog logs for each dog, since it persists the sort order and allows us to not have to go through it every time
         for dog in dogManager.dogs {
             for log in dog.logManager.dogLogs {
                 let logDate = log.logStartDate
@@ -160,11 +162,11 @@ struct StatsAnalyticsProvider {
                 counts[hour] += 1
             }
         }
-        
+
         for (hour, count) in counts.enumerated() {
             bins.append(StatsHourlyBin(hour: hour, count: count))
         }
-        
+
         return bins
     }
 }
@@ -172,6 +174,7 @@ struct StatsAnalyticsProvider {
 // MARK: - StatsLogActionTypeColorProvider
 
 private enum StatsLogActionTypeColorProvider {
+    // TODO me might want to add color as a property of the log action types in the future
     private static let palette: [UIColor] = [
         UIColor.systemBlue,
         UIColor.systemGreen,
@@ -186,10 +189,10 @@ private enum StatsLogActionTypeColorProvider {
         UIColor.systemCyan,
         UIColor.systemYellow
     ]
-    
+
     private static var cachedAssignments: [Int: UIColor] = [:]
     private static var cachedIdentifiers: [Int] = []
-    
+
     static func color(for logActionTypeId: Int) -> UIColor {
         let currentActionTypes = sortedLogActionTypes()
         let identifiers = currentActionTypes.map(\.logActionTypeId)
@@ -201,10 +204,10 @@ private enum StatsLogActionTypeColorProvider {
                 cachedAssignments[actionType.logActionTypeId] = palette[paletteIndex]
             }
         }
-        
+
         return cachedAssignments[logActionTypeId] ?? UIColor.systemGray
     }
-    
+
     static func sortedLogActionTypes() -> [LogActionType] {
         return GlobalTypes.shared.logActionTypes.sorted { lhs, rhs in
             if lhs.sortOrder != rhs.sortOrder {
