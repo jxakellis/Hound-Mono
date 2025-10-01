@@ -9,7 +9,16 @@
 import SnapKit
 import UIKit
 
-final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDelegate {
+private enum StatsHourlyBinsDropDownType: String, HoundDropDownType {
+    case range = "StatsHourlyRange"
+}
+
+final class StatsHourlyBinsView: HoundView,
+    UITableViewDataSource,
+    UITableViewDelegate,
+    HoundDropDownDataSource,
+    HoundDropDownManagerDelegate,
+    UIGestureRecognizerDelegate {
     // MARK: - Row
 
     struct Row {
@@ -20,7 +29,8 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
     // MARK: - View Model
 
     struct ViewModel {
-        let rangeTitle: String
+        let selectedRange: StatsTimeRange
+        let availableRanges: [StatsTimeRange]
         let rangeDescription: String
         let rows: [Row]
     }
@@ -39,10 +49,18 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
 
     // MARK: - Properties
 
-    var onSelectRange: (() -> Void)?
+    var onRangeChange: ((StatsTimeRange) -> Void)?
 
     private var rows: [Row] = []
     private var maxCount: Int = 0
+    private var availableRanges: [StatsTimeRange] = StatsTimeRange.allCases
+    private var selectedRange: StatsTimeRange = .pastWeek
+
+    private lazy var dropDownManager = HoundDropDownManager<StatsHourlyBinsDropDownType>(
+        rootView: self,
+        dataSource: self,
+        delegate: self
+    )
 
     private let headerStack: HoundStackView = {
         let stack = HoundStackView()
@@ -51,24 +69,16 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
         return stack
     }()
 
-    private let rangeButton: HoundButton = {
-        let button = HoundButton()
-        button.shouldInsetText = true
-        button.configuration = .plain()
-        button.contentHorizontalAlignment = .leading
-        button.setTitleColor(UIColor.systemBlue, for: .normal)
-        button.titleLabel?.font = Constant.Visual.Font.secondaryRegularLabel
-        button.layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
-        button.layer.masksToBounds = true
-        button.backgroundColor = UIColor.systemGray6
-        button.tintColor = UIColor.systemBlue
-        button.setImage(UIImage(systemName: "chevron.down"), for: .normal)
-        if var configuration = button.configuration {
-            configuration.imagePlacement = .trailing
-            configuration.imagePadding = Constant.Constraint.Spacing.contentIntraHori
-            button.configuration = configuration
-        }
-        return button
+    private lazy var rangeLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.applyStyle(.borderThinGray)
+        label.shouldInsetText = true
+        label.font = Constant.Visual.Font.secondaryRegularLabel
+        label.textColor = UIColor.label
+        label.isUserInteractionEnabled = true
+        label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .range, delegate: self))
+        dropDownManager.register(identifier: .range, label: label, direction: .down, autoscroll: .always)
+        return label
     }()
 
     private let rangeDescriptionLabel: UILabel = {
@@ -103,7 +113,7 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
         addSubview(headerStack)
         addSubview(tableView)
 
-        headerStack.addArrangedSubview(rangeButton)
+        headerStack.addArrangedSubview(rangeLabel)
         headerStack.addArrangedSubview(rangeDescriptionLabel)
     }
 
@@ -115,8 +125,11 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
             make.leading.trailing.equalToSuperview()
         }
 
-        rangeButton.snp.makeConstraints { make in
-            make.height.equalTo(Constant.Constraint.Input.segmentedMaxHeight)
+        rangeLabel.snp.makeConstraints { make in
+            make.height.equalTo(rangeLabel.snp.width)
+                .multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
         }
 
         tableView.snp.makeConstraints { make in
@@ -130,13 +143,19 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
         tableView.dataSource = self
         tableView.delegate = self
         tableView.register(StatsHourlyBinCell.self, forCellReuseIdentifier: StatsHourlyBinCell.reuseIdentifier)
-        rangeButton.addTarget(self, action: #selector(didTapRangeButton), for: .touchUpInside)
+
+        let tapGesture = UITapGestureRecognizer(target: self, action: #selector(didTapBackground(sender:)))
+        tapGesture.delegate = self
+        tapGesture.cancelsTouchesInView = false
+        addGestureRecognizer(tapGesture)
     }
 
     // MARK: - Configuration
 
     func update(viewModel: ViewModel) {
-        rangeButton.setTitle(viewModel.rangeTitle, for: .normal)
+        availableRanges = viewModel.availableRanges
+        selectedRange = viewModel.selectedRange
+        rangeLabel.text = viewModel.selectedRange.displayName
         rangeDescriptionLabel.text = viewModel.rangeDescription
         rangeDescriptionLabel.isHidden = viewModel.rangeDescription.isEmpty
 
@@ -151,14 +170,8 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
 
     // MARK: - Accessors
 
-    var rangeButtonView: UIView {
-        rangeButton
-    }
-
-    // MARK: - Actions
-
-    @objc private func didTapRangeButton() {
-        onSelectRange?()
+    @objc private func didTapBackground(sender: UITapGestureRecognizer) {
+        dropDownManager.hideDropDownIfNotTapped(sender: sender)
     }
 
     // MARK: - UITableViewDataSource
@@ -181,5 +194,62 @@ final class StatsHourlyBinsView: HoundView, UITableViewDataSource, UITableViewDe
 
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         return LocalConstant.Layout.tableRowHeight
+    }
+
+    // MARK: - HoundDropDownDataSource
+
+    func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
+        guard let type = identifier as? StatsHourlyBinsDropDownType else { return }
+
+        let rowsToShow = min(CGFloat(availableRanges.count), 6.5)
+        dropDownManager.show(identifier: type, numberOfRowsToShow: rowsToShow, animated: animated)
+    }
+
+    func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
+        guard identifier is StatsHourlyBinsDropDownType else { return }
+
+        let range = availableRanges[indexPath.row]
+        cell.label.text = range.displayName
+        cell.setCustomSelected(range == selectedRange, animated: false)
+    }
+
+    func numberOfRows(section _: Int, identifier: any HoundDropDownType) -> Int {
+        guard identifier is StatsHourlyBinsDropDownType else { return 0 }
+        return availableRanges.count
+    }
+
+    func numberOfSections(identifier: any HoundDropDownType) -> Int {
+        guard identifier is StatsHourlyBinsDropDownType else { return 0 }
+        return 1
+    }
+
+    func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType) {
+        guard let type = identifier as? StatsHourlyBinsDropDownType else { return }
+        guard let dropDown = dropDownManager.dropDown(for: type),
+              let cell = dropDown.dropDownTableView?.cellForRow(at: indexPath) as? HoundDropDownTVC
+        else {
+            return
+        }
+
+        let range = availableRanges[indexPath.row]
+        guard range != selectedRange else { return }
+
+        selectedRange = range
+        rangeLabel.text = range.displayName
+        cell.setCustomSelected(true, animated: true)
+        dropDown.hideDropDown(animated: true)
+        onRangeChange?(range)
+    }
+
+    func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath? {
+        guard identifier is StatsHourlyBinsDropDownType else { return nil }
+        guard let index = availableRanges.firstIndex(of: selectedRange) else { return nil }
+        return IndexPath(row: index, section: 0)
+    }
+
+    // MARK: - UIGestureRecognizerDelegate
+
+    func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
+        true
     }
 }

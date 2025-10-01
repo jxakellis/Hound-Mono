@@ -45,8 +45,9 @@ final class StatsVC: HoundViewController {
         eligibleForGlobalPresenter = true
         title = "Stats"
 
-        managerView.onSelectRange = { [weak self] in
-            self?.presentRangeSelector()
+        managerView.onRangeChange = { [weak self] range in
+            self?.selectedRange = range
+            self?.reloadHourlyBins()
         }
 
         reloadAnalytics()
@@ -86,27 +87,6 @@ final class StatsVC: HoundViewController {
     }
 
     // MARK: - Actions
-
-    private func presentRangeSelector() {
-        let alertController = UIAlertController(title: "Select Time Range", message: nil, preferredStyle: .actionSheet)
-
-        for range in StatsTimeRange.allCases {
-            let action = UIAlertAction(title: range.displayName, style: .default) { [weak self] _ in
-                self?.selectedRange = range
-                self?.reloadHourlyBins()
-            }
-            alertController.addAction(action)
-        }
-
-        alertController.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-
-        if let popover = alertController.popoverPresentationController {
-            popover.sourceView = managerView.rangeButtonView
-            popover.sourceRect = managerView.rangeButtonView.bounds
-        }
-
-        present(alertController, animated: true)
-    }
 
     // MARK: - Analytics
 
@@ -148,7 +128,8 @@ final class StatsVC: HoundViewController {
         }
 
         let viewModel = StatsHourlyBinsView.ViewModel(
-            rangeTitle: selectedRange.displayName,
+            selectedRange: selectedRange,
+            availableRanges: StatsTimeRange.allCases,
             rangeDescription: selectedRange.description,
             rows: rows
         )

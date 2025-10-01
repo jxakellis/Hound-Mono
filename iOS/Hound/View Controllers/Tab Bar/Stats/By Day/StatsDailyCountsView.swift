@@ -20,9 +20,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     // MARK: - Local Constant
 
     enum LocalConstant {
-        // TODO bar height should be dynamic. it should be based on the available free region for display.
         enum Layout {
-            static let barHeight: CGFloat = 180.0
+            static let minimumHeight: CGFloat = 180.0
             static let itemWidth: CGFloat = 72.0
         }
 
@@ -82,7 +81,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
         collectionView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
-            make.height.equalTo(LocalConstant.Layout.barHeight + Constant.Constraint.Spacing.contentTallIntraVert)
+            make.height.greaterThanOrEqualTo(LocalConstant.Layout.minimumHeight)
         }
 
         noDataLabel.snp.makeConstraints { make in
@@ -139,7 +138,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     // MARK: - UICollectionViewDelegateFlowLayout
 
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let height = max(collectionView.bounds.height, LocalConstant.Layout.barHeight + Constant.Constraint.Spacing.contentTallIntraVert)
+        let height = max(collectionView.bounds.height, LocalConstant.Layout.minimumHeight)
         return CGSize(width: LocalConstant.Layout.itemWidth, height: height)
     }
 

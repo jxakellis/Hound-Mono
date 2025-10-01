@@ -687,6 +687,10 @@ final class PresentationManager: HoundManagerProtocol {
             return
         }
         if let current = currentPresentedViewController {
+            guard !current.isBeingPresented && !current.isBeingDismissed else {
+                HoundLogger.UI.presentation.debug("PresentationManager.presentNext: presentation animation in progress")
+                return
+            }
             // If the currently tracked view controller no longer has a presenter
             // and its view has been detached from the window hierarchy, then it
             // has effectively been dismissed without notifying the presentation

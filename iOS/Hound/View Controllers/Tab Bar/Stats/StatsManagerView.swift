@@ -42,24 +42,9 @@ final class StatsManagerView: HoundView {
     // MARK: - Properties
 
     var onSegmentChange: ((Segment) -> Void)?
-    var onSelectRange: (() -> Void)?
+    var onRangeChange: ((StatsTimeRange) -> Void)?
 
     private var legendHasContent = false
-
-    private let scrollView: UIScrollView = {
-        let scrollView = UIScrollView()
-        scrollView.alwaysBounceVertical = true
-        scrollView.showsVerticalScrollIndicator = true
-        scrollView.keyboardDismissMode = .interactive
-        return scrollView
-    }()
-
-    private let contentStack: HoundStackView = {
-        let stack = HoundStackView()
-        stack.axis = .vertical
-        stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
-        return stack
-    }()
 
     private let segmentedControl: HoundSegmentedControl = {
         let control = HoundSegmentedControl()
@@ -70,39 +55,70 @@ final class StatsManagerView: HoundView {
         return control
     }()
 
+    private let dailyContainer = UIView()
+    private let hourlyContainer = UIView()
+
     private let legendView = StatsLegendView()
     private let dailyCountsView = StatsDailyCountsView()
     private let hourlyBinsView = StatsHourlyBinsView()
+
+    private var dailyCountsToLegendConstraint: Constraint?
+    private var dailyCountsToContainerConstraint: Constraint?
 
     // MARK: - Overrides
 
     override func addSubViews() {
         super.addSubViews()
-        addSubview(scrollView)
-        scrollView.addSubview(contentStack)
+        addSubview(segmentedControl)
+        addSubview(dailyContainer)
+        addSubview(hourlyContainer)
 
-        contentStack.addArrangedSubview(segmentedControl)
-        contentStack.addArrangedSubview(legendView)
-        contentStack.addArrangedSubview(dailyCountsView)
-        contentStack.addArrangedSubview(hourlyBinsView)
+        dailyContainer.addSubview(dailyCountsView)
+        dailyContainer.addSubview(legendView)
+
+        hourlyContainer.addSubview(hourlyBinsView)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
 
-        scrollView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-        }
-
-        contentStack.snp.makeConstraints { make in
-            make.edges.equalTo(scrollView.contentLayoutGuide).inset(LocalConstant.Layout.contentInsets)
-            make.width.equalTo(scrollView.frameLayoutGuide).offset(
-                -(LocalConstant.Layout.contentInsets.left + LocalConstant.Layout.contentInsets.right)
-            )
-        }
-
         segmentedControl.snp.makeConstraints { make in
-            make.height.equalTo(Constant.Constraint.Input.segmentedMaxHeight)
+            make.top.equalToSuperview().inset(LocalConstant.Layout.contentInsets.top)
+            make.leading.equalToSuperview().inset(LocalConstant.Layout.contentInsets.left)
+            make.trailing.equalToSuperview().inset(LocalConstant.Layout.contentInsets.right)
+            make.height.equalTo(segmentedControl.snp.width)
+                .multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
+        }
+
+        dailyContainer.snp.makeConstraints { make in
+            make.top.equalTo(segmentedControl.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
+            make.leading.equalToSuperview().inset(LocalConstant.Layout.contentInsets.left)
+            make.trailing.equalToSuperview().inset(LocalConstant.Layout.contentInsets.right)
+            make.bottom.equalToSuperview().inset(LocalConstant.Layout.contentInsets.bottom)
+        }
+
+        hourlyContainer.snp.makeConstraints { make in
+            make.edges.equalTo(dailyContainer)
+        }
+
+        dailyCountsView.snp.makeConstraints { make in
+            make.top.leading.trailing.equalToSuperview()
+            make.height.greaterThanOrEqualTo(StatsDailyCountsView.LocalConstant.Layout.minimumHeight)
+            dailyCountsToLegendConstraint = make.bottom.equalTo(legendView.snp.top)
+                .offset(-Constant.Constraint.Spacing.contentTallIntraVert)
+                .constraint
+            dailyCountsToContainerConstraint = make.bottom.equalToSuperview().constraint
+        }
+        dailyCountsToContainerConstraint?.deactivate()
+
+        legendView.snp.makeConstraints { make in
+            make.leading.trailing.bottom.equalToSuperview()
+        }
+
+        hourlyBinsView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
         }
     }
 
@@ -110,10 +126,11 @@ final class StatsManagerView: HoundView {
         super.setupGeneratedViews()
 
         segmentedControl.addTarget(self, action: #selector(didChangeSegment(_:)), for: .valueChanged)
-        hourlyBinsView.onSelectRange = { [weak self] in
-            self?.onSelectRange?()
+        hourlyBinsView.onRangeChange = { [weak self] range in
+            self?.onRangeChange?(range)
         }
 
+        hourlyContainer.isHidden = true
         updateActiveContentVisibility()
     }
 
@@ -156,12 +173,6 @@ final class StatsManagerView: HoundView {
         updateActiveContentVisibility()
     }
 
-    // MARK: - Accessors
-
-    var rangeButtonView: UIView {
-        hourlyBinsView.rangeButtonView
-    }
-
     // MARK: - Actions
 
     @objc private func didChangeSegment(_ sender: UISegmentedControl) {
@@ -178,13 +189,22 @@ final class StatsManagerView: HoundView {
 
     private func updateActiveContentVisibility() {
         let segment = resolvedSegment()
-        dailyCountsView.isHidden = segment != .dailyCounts
-        hourlyBinsView.isHidden = segment != .hourlyBins
+        dailyContainer.isHidden = segment != .dailyCounts
+        hourlyContainer.isHidden = segment != .hourlyBins
         updateLegendVisibility()
     }
 
     private func updateLegendVisibility() {
         let shouldShowLegend = legendHasContent && resolvedSegment() == .dailyCounts
         legendView.isHidden = shouldShowLegend == false
+
+        if shouldShowLegend {
+            dailyCountsToContainerConstraint?.deactivate()
+            dailyCountsToLegendConstraint?.activate()
+        }
+        else {
+            dailyCountsToLegendConstraint?.deactivate()
+            dailyCountsToContainerConstraint?.activate()
+        }
     }
 }

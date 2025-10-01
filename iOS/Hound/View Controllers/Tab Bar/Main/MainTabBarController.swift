@@ -384,7 +384,7 @@ class MainTabBarController: HoundTabBarController,
             navController.navigationBar.isHidden = true
             navController.tabBarItem = UITabBarItem(
                 title: "Stats",
-                image: UIImage(systemName: "chart.bar"),
+                image: UIImage(systemName: "chart.bar.xaxis"),
                 tag: MainTabBarControllerIndexes.stats.rawValue
             )
 
@@ -425,7 +425,7 @@ class MainTabBarController: HoundTabBarController,
             return navController
         }()
 
-        viewControllers = [logsNavController, statsNavController, dogsNavController, settingsNavController]
+        viewControllers = [logsNavController, dogsNavController, statsNavController, settingsNavController]
     }
 }
 
