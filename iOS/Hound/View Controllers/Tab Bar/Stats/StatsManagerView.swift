@@ -148,7 +148,6 @@ final class StatsManagerView: HoundView,
 
         binSizeLabel.text = selectedBinSize.displayName
         hourlyContainer.isHidden = true
-        dropDownManager.shouldDismissOnSelection = true
 
         aggregatedCountsView.onRequestOlderBreakdowns = { [weak self] in
             self?.onRequestOlderAggregatedData?()
