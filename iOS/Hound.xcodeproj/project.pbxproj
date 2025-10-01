@@ -13,6 +13,13 @@
 		A2040BA3262A13B000D9667E /* PersistenceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2040BA2262A13B000D9667E /* PersistenceManager.swift */; };
 		A207F7A0280610D6003248E8 /* DogIconManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A207F79F280610D6003248E8 /* DogIconManager.swift */; };
 		A20B70532E8C8CE600842538 /* AlarmsUpNextWidgetManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B70522E8C8CDD00842538 /* AlarmsUpNextWidgetManager.swift */; };
+		A20B70652E8CBCC400842538 /* StatsAnalyticsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B70642E8CBCC300842538 /* StatsAnalyticsProvider.swift */; };
+		A20B70672E8CBCEB00842538 /* StatsDailyCountsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B70662E8CBCE700842538 /* StatsDailyCountsView.swift */; };
+		A20B70692E8CBCFA00842538 /* StatsDailyBarCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B70682E8CBCF900842538 /* StatsDailyBarCell.swift */; };
+		A20B706B2E8CBD0E00842538 /* StatsLegendView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B706A2E8CBD0B00842538 /* StatsLegendView.swift */; };
+		A20B706F2E8CBD5B00842538 /* StatsHourlyBinsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B706E2E8CBD5700842538 /* StatsHourlyBinsView.swift */; };
+		A20B70712E8CBD6D00842538 /* StatsHourlyBinCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B70702E8CBD6700842538 /* StatsHourlyBinCell.swift */; };
+		A20B70732E8CBDB100842538 /* StatsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20B70722E8CBDAF00842538 /* StatsVC.swift */; };
 		A20C8E3A2E370BF0000837DA /* TriggerFixedTimeComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20C8E392E370BE9000837DA /* TriggerFixedTimeComponents.swift */; };
 		A20C8E3C2E370D54000837DA /* TriggerTimeDelayComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20C8E3B2E370D4C000837DA /* TriggerTimeDelayComponents.swift */; };
 		A20C8E3E2E388AA3000837DA /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20C8E3D2E388AA0000837DA /* AppVersion.swift */; };
@@ -375,6 +382,13 @@
 		A2040BA2262A13B000D9667E /* PersistenceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceManager.swift; sourceTree = "<group>"; };
 		A207F79F280610D6003248E8 /* DogIconManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogIconManager.swift; sourceTree = "<group>"; };
 		A20B70522E8C8CDD00842538 /* AlarmsUpNextWidgetManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmsUpNextWidgetManager.swift; sourceTree = "<group>"; };
+		A20B70642E8CBCC300842538 /* StatsAnalyticsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsAnalyticsProvider.swift; sourceTree = "<group>"; };
+		A20B70662E8CBCE700842538 /* StatsDailyCountsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsDailyCountsView.swift; sourceTree = "<group>"; };
+		A20B70682E8CBCF900842538 /* StatsDailyBarCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsDailyBarCell.swift; sourceTree = "<group>"; };
+		A20B706A2E8CBD0B00842538 /* StatsLegendView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsLegendView.swift; sourceTree = "<group>"; };
+		A20B706E2E8CBD5700842538 /* StatsHourlyBinsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsHourlyBinsView.swift; sourceTree = "<group>"; };
+		A20B70702E8CBD6700842538 /* StatsHourlyBinCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsHourlyBinCell.swift; sourceTree = "<group>"; };
+		A20B70722E8CBDAF00842538 /* StatsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsVC.swift; sourceTree = "<group>"; };
 		A20C8E392E370BE9000837DA /* TriggerFixedTimeComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriggerFixedTimeComponents.swift; sourceTree = "<group>"; };
 		A20C8E3B2E370D4C000837DA /* TriggerTimeDelayComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TriggerTimeDelayComponents.swift; sourceTree = "<group>"; };
 		A20C8E3D2E388AA0000837DA /* AppVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersion.swift; sourceTree = "<group>"; };
@@ -770,6 +784,48 @@
 			path = Pods;
 			sourceTree = "<group>";
 		};
+		A20B70622E8CBC9800842538 /* Stats */ = {
+			isa = PBXGroup;
+			children = (
+				A20B70642E8CBCC300842538 /* StatsAnalyticsProvider.swift */,
+				A20B70722E8CBDAF00842538 /* StatsVC.swift */,
+				A20B706D2E8CBD4400842538 /* Bins */,
+				A20B706C2E8CBD2000842538 /* By Day */,
+			);
+			path = Stats;
+			sourceTree = "<group>";
+		};
+		A20B70632E8CBCAA00842538 /* Tab Bar */ = {
+			isa = PBXGroup;
+			children = (
+				A27C138A25AD2A520031B6A0 /* Dogs */,
+				A2B9DAE7262B2DD500A47D57 /* Logs */,
+				A2E447032636FF9A0087B1A3 /* Main */,
+				A27C138C25AD2A620031B6A0 /* Settings */,
+				A20B70622E8CBC9800842538 /* Stats */,
+			);
+			path = "Tab Bar";
+			sourceTree = "<group>";
+		};
+		A20B706C2E8CBD2000842538 /* By Day */ = {
+			isa = PBXGroup;
+			children = (
+				A20B706A2E8CBD0B00842538 /* StatsLegendView.swift */,
+				A20B70682E8CBCF900842538 /* StatsDailyBarCell.swift */,
+				A20B70662E8CBCE700842538 /* StatsDailyCountsView.swift */,
+			);
+			path = "By Day";
+			sourceTree = "<group>";
+		};
+		A20B706D2E8CBD4400842538 /* Bins */ = {
+			isa = PBXGroup;
+			children = (
+				A20B70702E8CBD6700842538 /* StatsHourlyBinCell.swift */,
+				A20B706E2E8CBD5700842538 /* StatsHourlyBinsView.swift */,
+			);
+			path = Bins;
+			sourceTree = "<group>";
+		};
 		A20C87DB2636338700CC6AEF /* Main Page */ = {
 			isa = PBXGroup;
 			children = (
@@ -1086,12 +1142,9 @@
 			children = (
 				A2A223D92B707AC300780D1A /* Independent */,
 				A2C295242E0B9FB9008F1054 /* Introduction */,
-				A2B9DAE7262B2DD500A47D57 /* Logs */,
-				A2E447032636FF9A0087B1A3 /* Main */,
-				A27C138A25AD2A520031B6A0 /* Dogs */,
 				A27100B92A74073B002103B6 /* Responder */,
 				A224D02727E125900083CFCB /* Server */,
-				A27C138C25AD2A620031B6A0 /* Settings */,
+				A20B70632E8CBCAA00842538 /* Tab Bar */,
 			);
 			path = "View Controllers";
 			sourceTree = "<group>";
@@ -2192,11 +2245,14 @@
 				A249619127E3A642006CFDCC /* HoundIntroductionVC.swift in Sources */,
 				A2BAA07227D6EDA20041F3C5 /* LocalConfiguration.swift in Sources */,
 				A25820AC2E726C170019D3C8 /* DogsAddContactVC.swift in Sources */,
+				A20B70672E8CBCEB00842538 /* StatsDailyCountsView.swift in Sources */,
+				A20B706B2E8CBD0E00842538 /* StatsLegendView.swift in Sources */,
 				A25820B72E7296780019D3C8 /* DatePickerSheetVC.swift in Sources */,
 				A25820B52E726EF90019D3C8 /* DogsAddDogContactTypeVC.swift in Sources */,
 				A24F1326264064D70023BB84 /* HoundLabel.swift in Sources */,
 				A2AA5CEF27FE487200FD0134 /* DogTVC.swift in Sources */,
 				A26FA13C27F513B100546306 /* HoundTextField.swift in Sources */,
+				A20B706F2E8CBD5B00842538 /* StatsHourlyBinsView.swift in Sources */,
 				A29614EB2E878AC7008F177C /* SettingsAboutPage.swift in Sources */,
 				A2FAB4142E1E11FE00E85392 /* DogsAddTriggerFixedTimeView.swift in Sources */,
 				A2FAB4182E1E122C00E85392 /* DogsAddTriggerTimeDelayView.swift in Sources */,
@@ -2265,6 +2321,7 @@
 				A2581B7627FDDF350099AFB8 /* NotificationSound.swift in Sources */,
 				A2A801112B782B6200CF1BEB /* GeneralProtocols.swift in Sources */,
 				A2AC8A0227D2D9B500115831 /* DogLogManager.swift in Sources */,
+				A20B70652E8CBCC400842538 /* StatsAnalyticsProvider.swift in Sources */,
 				A2AC8A0027D2782C00115831 /* SnoozeComponents.swift in Sources */,
 				A2B80F462E792AA4001B72BD /* OfflineModeManagerDeletedObjects.swift in Sources */,
 				A254803E2B6B77D9002E3A4C /* AppVersionOutdatedVC.swift in Sources */,
@@ -2276,6 +2333,8 @@
 				A2AC89FA27D2780500115831 /* WeeklyComponents.swift in Sources */,
 				A29C985427CE724300B9C8E4 /* RemindersRequest.swift in Sources */,
 				A290F38A25D4B10400429C9D /* ShowBonusInformationManager.swift in Sources */,
+				A20B70732E8CBDB100842538 /* StatsVC.swift in Sources */,
+				A20B70712E8CBD6D00842538 /* StatsHourlyBinCell.swift in Sources */,
 				A25820B22E726E7F0019D3C8 /* DogsAddDogContactTVC.swift in Sources */,
 				A207F7A0280610D6003248E8 /* DogIconManager.swift in Sources */,
 				A28E59B32DF37CE40069E687 /* SettingsNotifsCategoriesTVC.swift in Sources */,
@@ -2340,6 +2399,7 @@
 				A27D941B2A7AE70E00B3C65F /* HoundView.swift in Sources */,
 				A27100BD2A74264F002103B6 /* SettingsPagesTVC.swift in Sources */,
 				A21AAF292DED32210077C89D /* MappingLogActionTypeLogUnitType.swift in Sources */,
+				A20B70692E8CBCFA00842538 /* StatsDailyBarCell.swift in Sources */,
 				A245FD902E514E1800D98900 /* AuthRequest.swift in Sources */,
 				A2CBC2732E83131A00784381 /* RequestUtilTypes.swift in Sources */,
 				A2B18E3825E8A4C000951AC3 /* PresentationManager.swift in Sources */,

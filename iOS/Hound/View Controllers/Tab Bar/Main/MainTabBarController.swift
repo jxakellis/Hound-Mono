@@ -17,7 +17,8 @@ class MainTabBarController: HoundTabBarController,
     DogsVCDelegate,
     SettingsPagesTableVCDelegate,
     OfflineModeManagerDelegate,
-    UITabBarControllerDelegate {
+    UITabBarControllerDelegate,
+    StatsVCDelegate {
     // MARK: LogsVCDelegate && DogsVCDelegate
 
     func didUpdateDogManager(sender: Sender, dogManager: DogManager) {
@@ -50,16 +51,22 @@ class MainTabBarController: HoundTabBarController,
         ReminderTimingManager.shared.initializeReminderTimers(dogManager: dogManager)
         AlarmsUpNextWidgetManager.shared.synchronize(dogManager: dogManager)
 
-        // Propagate to DogsVC if sender isn't DogsVC
-        if (sender.lastLocation is DogsVC) == false {
-            dogsViewController.setDogManager(
+        // Propagate to LogsVC if sender isn't LogsVC
+        if (sender.lastLocation is LogsVC) == false {
+            logsViewController.setDogManager(
                 sender: Sender(source: sender, lastLocation: self),
                 dogManager: dogManager
             )
         }
-        // Propagate to LogsVC if sender isn't LogsVC
-        if (sender.lastLocation is LogsVC) == false {
-            logsViewController.setDogManager(
+        // Propagate to StatsVC if sender isn't StatsVC
+        if (sender.lastLocation is StatsVC) == false {
+            statsViewController.setDogManager(
+                sender: Sender(source: sender, lastLocation: self),
+                dogManager: dogManager
+            )
+        }
+        if (sender.lastLocation is DogsVC) == false {
+            dogsViewController.setDogManager(
                 sender: Sender(source: sender, lastLocation: self),
                 dogManager: dogManager
             )
@@ -89,13 +96,15 @@ class MainTabBarController: HoundTabBarController,
 
     enum MainTabBarControllerIndexes: Int {
         case logs = 0
-        case reminders = 1
-        case settings = 2
+        case stats = 1
+        case reminders = 2
+        case settings = 3
     }
 
     static var mainTabBarController: MainTabBarController?
 
     private let logsViewController = LogsVC()
+    private let statsViewController = StatsVC()
     private let dogsViewController = DogsVC()
     private let settingsPagesTableViewController = SettingsPagesTableVC(style: .grouped)
 
@@ -139,6 +148,9 @@ class MainTabBarController: HoundTabBarController,
 
         logsViewController.setup(delegate: self)
         logsViewController.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
+
+        statsViewController.setup(delegate: self)
+        statsViewController.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
 
         dogsViewController.setup(delegate: self)
         dogsViewController.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: dogManager)
@@ -214,6 +226,8 @@ class MainTabBarController: HoundTabBarController,
         switch newIndex {
         case MainTabBarControllerIndexes.logs.rawValue:
             logsViewController.logsTableViewController.scrollToTop(animated: true)
+        case MainTabBarControllerIndexes.stats.rawValue:
+            statsViewController.focusOnActiveSegment()
         case MainTabBarControllerIndexes.reminders.rawValue:
             dogsViewController.scrollDogsTableViewControllerToTop()
 
@@ -360,6 +374,23 @@ class MainTabBarController: HoundTabBarController,
             return navController
         }()
 
+        let statsNavController = {
+            let navController = UINavigationController(rootViewController: statsViewController)
+            navController.navigationBar.barTintColor = UIColor.systemBackground
+            navController.navigationBar.titleTextAttributes = [
+                NSAttributedString.Key.font: UIFont.boldSystemFont(ofSize: 20),
+                NSAttributedString.Key.foregroundColor: UIColor.systemBlue
+            ]
+            navController.navigationBar.isHidden = true
+            navController.tabBarItem = UITabBarItem(
+                title: "Stats",
+                image: UIImage(systemName: "chart.bar"),
+                tag: MainTabBarControllerIndexes.stats.rawValue
+            )
+
+            return navController
+        }()
+
         let dogsNavController = {
             let navController = UINavigationController(rootViewController: dogsViewController)
             navController.navigationBar.barTintColor = UIColor.systemBackground
@@ -394,7 +425,7 @@ class MainTabBarController: HoundTabBarController,
             return navController
         }()
 
-        viewControllers = [logsNavController, dogsNavController, settingsNavController]
+        viewControllers = [logsNavController, statsNavController, dogsNavController, settingsNavController]
     }
 }
 

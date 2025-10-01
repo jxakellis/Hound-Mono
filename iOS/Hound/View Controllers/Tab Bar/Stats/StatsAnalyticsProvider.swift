@@ -1,0 +1,210 @@
+//
+//  Untitled.swift
+//  Hound
+//
+//  Created by Jonathan Xakellis on 9/30/25.
+//  Copyright © 2025 Jonathan Xakellis. All rights reserved.
+//
+
+import UIKit
+
+// TODO add MARK statements
+
+struct StatsDailyBreakdown {
+    struct Segment {
+        let logActionType: LogActionType
+        let count: Int
+    }
+    
+    let date: Date
+    let totalCount: Int
+    let segments: [Segment]
+}
+
+struct StatsHourlyBin {
+    let hour: Int
+    let count: Int
+}
+
+enum StatsTimeRange: CaseIterable {
+    case pastDay
+    case pastWeek
+    case pastTwoWeeks
+    case pastMonth
+    case pastThreeMonths
+    
+    var displayName: String {
+        switch self {
+        case .pastDay:
+            return "Past Day"
+        case .pastWeek:
+            return "Past Week"
+        case .pastTwoWeeks:
+            return "Past 2 Weeks"
+        case .pastMonth:
+            return "Past Month"
+        case .pastThreeMonths:
+            return "Past 3 Months"
+        }
+    }
+    
+    var description: String {
+        switch self {
+        case .pastDay:
+            return "Aggregated from the last 24 hours"
+        case .pastWeek:
+            return "Aggregated from the last 7 days"
+        case .pastTwoWeeks:
+            return "Aggregated from the last 14 days"
+        case .pastMonth:
+            return "Aggregated from the last month"
+        case .pastThreeMonths:
+            return "Aggregated from the last 3 months"
+        }
+    }
+    
+    func startDate(using calendar: Calendar, referenceDate: Date) -> Date {
+        switch self {
+        case .pastDay:
+            return calendar.date(byAdding: .day, value: -1, to: referenceDate) ?? referenceDate
+        case .pastWeek:
+            return calendar.date(byAdding: .day, value: -7, to: referenceDate) ?? referenceDate
+        case .pastTwoWeeks:
+            return calendar.date(byAdding: .day, value: -14, to: referenceDate) ?? referenceDate
+        case .pastMonth:
+            return calendar.date(byAdding: .month, value: -1, to: referenceDate) ?? referenceDate
+        case .pastThreeMonths:
+            return calendar.date(byAdding: .month, value: -3, to: referenceDate) ?? referenceDate
+        }
+    }
+}
+
+struct StatsAnalyticsProvider {
+    private let dogManager: DogManager
+    private let calendar: Calendar
+    
+    init(dogManager: DogManager, calendar: Calendar) {
+        self.dogManager = dogManager
+        self.calendar = calendar
+    }
+    
+    func dailyBreakdowns(last numberOfDays: Int, referenceDate: Date = Date()) -> [StatsDailyBreakdown] {
+        guard numberOfDays > 0 else { return [] }
+        
+        let referenceDayStart = calendar.startOfDay(for: referenceDate)
+        let earliestDayStart = calendar.date(byAdding: .day, value: -(numberOfDays - 1), to: referenceDayStart) ?? referenceDayStart
+        
+        var dayStarts: [Date] = []
+        for offset in 0 ..< numberOfDays {
+            if let date = calendar.date(byAdding: .day, value: offset, to: earliestDayStart) {
+                dayStarts.append(date)
+            }
+        }
+        
+        var countsByDay: [Date: [Int: Int]] = [:]
+        for day in dayStarts {
+            countsByDay[day] = [:]
+        }
+        
+        let latestIncludedDate = referenceDate
+        
+        for dog in dogManager.dogs {
+            for log in dog.logManager.dogLogs {
+                let logDate = log.logStartDate
+                guard logDate >= earliestDayStart, logDate <= latestIncludedDate else { continue }
+                let dayStart = calendar.startOfDay(for: logDate)
+                guard countsByDay[dayStart] != nil else { continue }
+                var dayCounts = countsByDay[dayStart] ?? [:]
+                dayCounts[log.logActionTypeId, default: 0] += 1
+                countsByDay[dayStart] = dayCounts
+            }
+        }
+        
+        let sortedLogActionTypes = StatsLogActionTypeColorProvider.sortedLogActionTypes()
+        
+        return dayStarts.map { dayStart -> StatsDailyBreakdown in
+            let dayCounts = countsByDay[dayStart] ?? [:]
+            let segments: [StatsDailyBreakdown.Segment] = sortedLogActionTypes.compactMap { actionType in
+                let count = dayCounts[actionType.logActionTypeId] ?? 0
+                guard count > 0 else { return nil }
+                return StatsDailyBreakdown.Segment(logActionType: actionType, count: count)
+            }
+            let total = dayCounts.values.reduce(0, +)
+            return StatsDailyBreakdown(date: dayStart, totalCount: total, segments: segments)
+        }
+    }
+    
+    func hourlyBins(range: StatsTimeRange, referenceDate: Date = Date()) -> [StatsHourlyBin] {
+        var bins: [StatsHourlyBin] = []
+        bins.reserveCapacity(24)
+        
+        let startDate = range.startDate(using: calendar, referenceDate: referenceDate)
+        var counts = Array(repeating: 0, count: 24)
+        
+        for dog in dogManager.dogs {
+            for log in dog.logManager.dogLogs {
+                let logDate = log.logStartDate
+                guard logDate >= startDate, logDate <= referenceDate else { continue }
+                let hour = calendar.component(.hour, from: logDate)
+                guard hour >= 0, hour < counts.count else { continue }
+                counts[hour] += 1
+            }
+        }
+        
+        for (hour, count) in counts.enumerated() {
+            bins.append(StatsHourlyBin(hour: hour, count: count))
+        }
+        
+        return bins
+    }
+}
+
+private enum StatsLogActionTypeColorProvider {
+    private static let palette: [UIColor] = [
+        UIColor.systemBlue,
+        UIColor.systemGreen,
+        UIColor.systemOrange,
+        UIColor.systemPurple,
+        UIColor.systemTeal,
+        UIColor.systemPink,
+        UIColor.systemIndigo,
+        UIColor.systemBrown,
+        UIColor.systemRed,
+        UIColor.systemMint,
+        UIColor.systemCyan,
+        UIColor.systemYellow
+    ]
+    
+    private static var cachedAssignments: [Int: UIColor] = [:]
+    private static var cachedIdentifiers: [Int] = []
+    
+    static func color(for logActionTypeId: Int) -> UIColor {
+        let currentActionTypes = sortedLogActionTypes()
+        let identifiers = currentActionTypes.map(\.logActionTypeId)
+        if identifiers != cachedIdentifiers {
+            cachedIdentifiers = identifiers
+            cachedAssignments = [:]
+            for (index, actionType) in currentActionTypes.enumerated() {
+                let paletteIndex = index % palette.count
+                cachedAssignments[actionType.logActionTypeId] = palette[paletteIndex]
+            }
+        }
+        
+        return cachedAssignments[logActionTypeId] ?? UIColor.systemGray
+    }
+    
+    static func sortedLogActionTypes() -> [LogActionType] {
+        return GlobalTypes.shared.logActionTypes.sorted { lhs, rhs in
+            if lhs.sortOrder != rhs.sortOrder {
+                return lhs.sortOrder < rhs.sortOrder
+            }
+            return lhs.logActionTypeId < rhs.logActionTypeId
+        }
+    }
+}
+
+extension LogActionType {
+    var statsColor: UIColor {
+        return StatsLogActionTypeColorProvider.color(for: logActionTypeId)
+    }
+}
