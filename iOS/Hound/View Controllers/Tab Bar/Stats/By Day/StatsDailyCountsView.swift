@@ -17,6 +17,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         let displayTimeZone: TimeZone
         let calendar: Calendar
         let binSize: StatsBinSize
+        let activeDate: Date
     }
 
     // MARK: - Local Constant
@@ -24,7 +25,10 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     enum LocalConstant {
         enum Layout {
             static let minimumHeight: CGFloat = 180.0
-            static let itemWidth: CGFloat = 72.0
+            static let referenceWidth: CGFloat = 375.0
+            static let referenceItemWidth: CGFloat = 68.0
+            static let minimumItemWidth: CGFloat = 52.0
+            static let maximumItemWidth: CGFloat = 110.0
             static let loadTriggerBuffer: CGFloat = Constant.Constraint.Spacing.contentIntraHori
         }
 
@@ -41,11 +45,14 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         breakdowns: [],
         displayTimeZone: UserConfiguration.timeZone,
         calendar: Calendar.user,
-        binSize: .daily
+        binSize: .daily,
+        activeDate: Date()
     )
     private var currentMaxVisibleCount: Int = 0
     private var isRequestingOlderBreakdowns = false
     private var canRequestOlderBreakdowns = true
+    private var currentItemWidth: CGFloat = LocalConstant.Layout.referenceItemWidth
+    private var cachedCollectionWidth: CGFloat = 0.0
 
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -102,6 +109,11 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         }
     }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        updateItemWidthIfNeeded()
+    }
+
     // MARK: - Configuration
 
     func update(viewModel: ViewModel) {
@@ -109,7 +121,9 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         currentMaxVisibleCount = 0
         canRequestOlderBreakdowns = true
         isRequestingOlderBreakdowns = false
+        cachedCollectionWidth = 0.0
         collectionView.reloadData()
+        setNeedsLayout()
 
         let hasData = viewModel.breakdowns.contains(where: { $0.totalCount > 0 })
         noDataLabel.isHidden = hasData
@@ -134,7 +148,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         } completion: { [weak self] _ in
             guard let self else { return }
             if existingCount > 0 {
-                let insertedWidth = CGFloat(breakdowns.count) * (LocalConstant.Layout.itemWidth + layoutSpacing)
+                let insertedWidth = CGFloat(breakdowns.count) * (currentItemWidth + layoutSpacing)
                 let adjustedOffset = CGPoint(x: previousOffset.x + insertedWidth, y: previousOffset.y)
                 collectionView.setContentOffset(adjustedOffset, animated: false)
             }
@@ -147,9 +161,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         isRequestingOlderBreakdowns = false
     }
 
-    func scrollToLatestEntry(animated: Bool) {
-        guard viewModel.breakdowns.isEmpty == false else { return }
-        let indexPath = IndexPath(item: viewModel.breakdowns.count - 1, section: 0)
+    func scrollToActiveEntry(animated: Bool) {
+        guard let indexPath = activeIndexPath() else { return }
         DispatchQueue.main.async { [weak self] in
             self?.collectionView.scrollToItem(at: indexPath, at: .right, animated: animated)
             self?.recalculateVisibleMaximum()
@@ -177,8 +190,12 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     // MARK: - UICollectionViewDelegateFlowLayout
 
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
+        let width = resolvedItemWidth(for: collectionView.bounds.width)
+        if abs(width - currentItemWidth) > .ulpOfOne {
+            currentItemWidth = width
+        }
         let height = max(collectionView.bounds.height, LocalConstant.Layout.minimumHeight)
-        return CGSize(width: LocalConstant.Layout.itemWidth, height: height)
+        return CGSize(width: currentItemWidth, height: height)
     }
 
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
@@ -235,20 +252,114 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     private func label(for breakdown: StatsDailyBreakdown) -> StatsDailyBarCell.Label {
         switch viewModel.binSize {
         case .hourly:
-            let startText = breakdown.date.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: viewModel.displayTimeZone)
-            let endDate = viewModel.calendar.date(byAdding: .hour, value: 1, to: breakdown.date) ?? breakdown.date
-            let endText = endDate.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: viewModel.displayTimeZone)
-            return StatsDailyBarCell.Label(topText: startText, bottomText: endText)
+            let timeText = breakdown.date.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: viewModel.displayTimeZone)
+            return StatsDailyBarCell.Label(topText: timeText, bottomText: "")
         case .daily:
+            var calendar = viewModel.calendar
+            calendar.timeZone = viewModel.displayTimeZone
+            calendar.firstWeekday = StatsConstant.Week.firstWeekday
+            calendar.minimumDaysInFirstWeek = 1
+
+            let today = calendar.startOfDay(for: Date())
+            let dayStart = calendar.startOfDay(for: breakdown.date)
+
+            if calendar.isDate(dayStart, inSameDayAs: today) {
+                return StatsDailyBarCell.Label(topText: "Today", bottomText: "")
+            }
+
+            if let yesterday = calendar.date(byAdding: .day, value: -1, to: today), calendar.isDate(dayStart, inSameDayAs: yesterday) {
+                return StatsDailyBarCell.Label(topText: "Yesterday", bottomText: "")
+            }
+
+            if let tomorrow = calendar.date(byAdding: .day, value: 1, to: today), calendar.isDate(dayStart, inSameDayAs: tomorrow) {
+                return StatsDailyBarCell.Label(topText: "Tomorrow", bottomText: "")
+            }
+
+            let pastDifference = calendar.dateComponents([.day], from: dayStart, to: today).day ?? 0
+            if pastDifference > 1, pastDifference < 7 {
+                let weekdayText = breakdown.date.houndFormatted(.template("EEEE"), displayTimeZone: viewModel.displayTimeZone)
+                return StatsDailyBarCell.Label(topText: weekdayText, bottomText: "")
+            }
+
+            let futureDifference = calendar.dateComponents([.day], from: today, to: dayStart).day ?? 0
+            if futureDifference > 1, futureDifference < 7 {
+                let weekdayText = breakdown.date.houndFormatted(.template("EEEE"), displayTimeZone: viewModel.displayTimeZone)
+                return StatsDailyBarCell.Label(topText: weekdayText, bottomText: "")
+            }
+
             let weekdayText = breakdown.date.houndFormatted(.template("EEE"), displayTimeZone: viewModel.displayTimeZone)
             let dateText = breakdown.date.houndFormatted(.template("MMM d"), displayTimeZone: viewModel.displayTimeZone)
             return StatsDailyBarCell.Label(topText: weekdayText, bottomText: dateText)
         case .weekly:
+            var calendar = viewModel.calendar
+            calendar.timeZone = viewModel.displayTimeZone
+            calendar.firstWeekday = StatsConstant.Week.firstWeekday
+            calendar.minimumDaysInFirstWeek = 1
+
             let startText = breakdown.date.houndFormatted(.template("MMM d"), displayTimeZone: viewModel.displayTimeZone)
-            let endDate = viewModel.calendar.date(byAdding: .day, value: 6, to: breakdown.date) ?? breakdown.date
+            let endDate = calendar.date(byAdding: .day, value: 6, to: breakdown.date) ?? breakdown.date
             let endText = endDate.houndFormatted(.template("MMM d"), displayTimeZone: viewModel.displayTimeZone)
+
+            if calendar.isDate(Date(), equalTo: breakdown.date, toGranularity: .weekOfYear) {
+                let rangeText = "\(startText) - \(endText)"
+                return StatsDailyBarCell.Label(topText: "This Week", bottomText: rangeText)
+            }
+
             return StatsDailyBarCell.Label(topText: startText, bottomText: endText)
         }
+    }
+
+    private func resolvedItemWidth(for boundsWidth: CGFloat) -> CGFloat {
+        guard boundsWidth > 0 else { return currentItemWidth }
+
+        let referenceWidth = LocalConstant.Layout.referenceWidth
+        guard referenceWidth > 0 else { return LocalConstant.Layout.referenceItemWidth }
+
+        let widthScale = boundsWidth / referenceWidth
+        let clampedScale = min(max(widthScale, 0.85), 1.35)
+        let scaledWidth = LocalConstant.Layout.referenceItemWidth * clampedScale
+        let clampedWidth = min(max(scaledWidth, LocalConstant.Layout.minimumItemWidth), LocalConstant.Layout.maximumItemWidth)
+        return clampedWidth
+    }
+
+    private func updateItemWidthIfNeeded() {
+        let boundsWidth = collectionView.bounds.width
+        guard boundsWidth > 0 else { return }
+
+        if abs(boundsWidth - cachedCollectionWidth) > .ulpOfOne {
+            cachedCollectionWidth = boundsWidth
+            let width = resolvedItemWidth(for: boundsWidth)
+            if abs(width - currentItemWidth) > .ulpOfOne {
+                currentItemWidth = width
+                collectionView.collectionViewLayout.invalidateLayout()
+            }
+        }
+    }
+
+    private func activeIndexPath() -> IndexPath? {
+        guard viewModel.breakdowns.isEmpty == false else { return nil }
+
+        var calendar = viewModel.calendar
+        calendar.timeZone = viewModel.displayTimeZone
+        calendar.firstWeekday = StatsConstant.Week.firstWeekday
+        calendar.minimumDaysInFirstWeek = 1
+
+        switch viewModel.binSize {
+        case .hourly:
+            if let index = viewModel.breakdowns.firstIndex(where: { calendar.isDate($0.date, equalTo: viewModel.activeDate, toGranularity: .hour) }) {
+                return IndexPath(item: index, section: 0)
+            }
+        case .daily:
+            if let index = viewModel.breakdowns.firstIndex(where: { calendar.isDate($0.date, inSameDayAs: viewModel.activeDate) }) {
+                return IndexPath(item: index, section: 0)
+            }
+        case .weekly:
+            if let index = viewModel.breakdowns.firstIndex(where: { calendar.isDate($0.date, equalTo: viewModel.activeDate, toGranularity: .weekOfYear) }) {
+                return IndexPath(item: index, section: 0)
+            }
+        }
+
+        return IndexPath(item: viewModel.breakdowns.count - 1, section: 0)
     }
 
     private func evaluateLoadRequestIfNeeded() {

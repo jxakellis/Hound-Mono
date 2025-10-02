@@ -126,10 +126,10 @@ final class StatsHourlyBinsView: HoundView,
         }
 
         rangeLabel.snp.makeConstraints { make in
-            make.height.equalTo(rangeLabel.snp.width)
-                .multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier)
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
                 .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
         tableView.snp.makeConstraints { make in

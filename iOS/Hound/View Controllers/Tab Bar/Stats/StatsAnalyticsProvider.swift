@@ -8,6 +8,12 @@
 
 import UIKit
 
+enum StatsConstant {
+    enum Week {
+        static let firstWeekday: Int = 1
+    }
+}
+
 // MARK: - StatsDailyBreakdown
 
 struct StatsDailyBreakdown {
@@ -241,10 +247,14 @@ struct StatsAnalyticsProvider {
     // MARK: - Private Helpers
 
     private func weekStart(for referenceDate: Date) -> Date {
-        if let weekInterval = calendar.dateInterval(of: .weekOfYear, for: referenceDate) {
-            return weekInterval.start
-        }
-        return calendar.startOfDay(for: referenceDate)
+        var calendar = self.calendar
+        calendar.firstWeekday = StatsConstant.Week.firstWeekday
+        calendar.minimumDaysInFirstWeek = 1
+
+        let normalizedReference = calendar.startOfDay(for: referenceDate)
+        let weekday = calendar.component(.weekday, from: normalizedReference)
+        let distance = (weekday - calendar.firstWeekday + 7) % 7
+        return calendar.date(byAdding: .day, value: -distance, to: normalizedReference) ?? normalizedReference
     }
 
     private func weeklyBreakdowns(last numberOfWeeks: Int, referenceDate: Date) -> [StatsDailyBreakdown] {

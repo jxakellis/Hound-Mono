@@ -22,6 +22,8 @@ final class StatsVC: HoundViewController {
             static let additionalDailyCount = 30
             static let initialWeeklyCount = 26
             static let additionalWeeklyCount = 26
+            static let futureDailyCount = 14
+            static let futureWeeklyCount = 8
         }
     }
 
@@ -29,6 +31,7 @@ final class StatsVC: HoundViewController {
 
     private struct AggregatedState {
         var breakdowns: [StatsDailyBreakdown]
+        var activeDate: Date
     }
 
     // MARK: - Properties
@@ -136,11 +139,13 @@ final class StatsVC: HoundViewController {
 
     private func displayHourly(range: StatsTimeRange, provider: StatsAnalyticsProvider, referenceDate: Date, shouldScroll: Bool) {
         let breakdowns = provider.hourlyBreakdowns(range: range, referenceDate: referenceDate)
+        let activeDate = normalizedAnchorDate(for: .hourly, referenceDate: referenceDate)
         let viewModel = StatsDailyCountsView.ViewModel(
             breakdowns: breakdowns,
             displayTimeZone: UserConfiguration.timeZone,
             calendar: analyticsCalendar,
-            binSize: .hourly
+            binSize: .hourly,
+            activeDate: activeDate
         )
         managerView.updateAggregated(viewModel: viewModel)
         managerView.completeAggregatedLoad(hasMore: false)
@@ -158,7 +163,8 @@ final class StatsVC: HoundViewController {
             breakdowns: state.breakdowns,
             displayTimeZone: UserConfiguration.timeZone,
             calendar: analyticsCalendar,
-            binSize: binSize
+            binSize: binSize,
+            activeDate: state.activeDate
         )
         managerView.updateAggregated(viewModel: viewModel)
         updateLegend(with: state.breakdowns)
@@ -218,13 +224,21 @@ final class StatsVC: HoundViewController {
     // MARK: - Helpers
 
     private func ensureAggregatedState(for binSize: StatsBinSize, provider: StatsAnalyticsProvider, referenceDate: Date) -> AggregatedState {
-        if let state = aggregatedStates[binSize] {
+        let anchorDate = normalizedAnchorDate(for: binSize, referenceDate: referenceDate)
+
+        if var state = aggregatedStates[binSize] {
+            if state.activeDate != anchorDate {
+                state.activeDate = anchorDate
+                state.breakdowns = extendBreakdownsWithFuturePlaceholders(state.breakdowns, binSize: binSize, activeDate: anchorDate)
+                aggregatedStates[binSize] = state
+            }
             return state
         }
 
         let count = initialAggregatedCount(for: binSize)
-        let breakdowns = provider.aggregatedBreakdowns(binSize: binSize, count: count, referenceDate: referenceDate)
-        let state = AggregatedState(breakdowns: breakdowns)
+        var breakdowns = provider.aggregatedBreakdowns(binSize: binSize, count: count, referenceDate: referenceDate)
+        breakdowns = extendBreakdownsWithFuturePlaceholders(breakdowns, binSize: binSize, activeDate: anchorDate)
+        let state = AggregatedState(breakdowns: breakdowns, activeDate: anchorDate)
         aggregatedStates[binSize] = state
         return state
     }
@@ -252,6 +266,68 @@ final class StatsVC: HoundViewController {
         managerView.updateLegend(entries: entries)
     }
 
+    private func normalizedAnchorDate(for binSize: StatsBinSize, referenceDate: Date) -> Date {
+        switch binSize {
+        case .hourly:
+            var components = analyticsCalendar.dateComponents([.year, .month, .day, .hour], from: referenceDate)
+            components.minute = 0
+            components.second = 0
+            components.nanosecond = 0
+            return analyticsCalendar.date(from: components) ?? referenceDate
+        case .daily:
+            return analyticsCalendar.startOfDay(for: referenceDate)
+        case .weekly:
+            return analyticsCalendar.startOfWeek(for: referenceDate, firstWeekday: StatsConstant.Week.firstWeekday)
+        }
+    }
+
+    private func futurePlaceholderCount(for binSize: StatsBinSize) -> Int {
+        switch binSize {
+        case .daily:
+            return LocalConstant.Analytics.futureDailyCount
+        case .weekly:
+            return LocalConstant.Analytics.futureWeeklyCount
+        case .hourly:
+            return 0
+        }
+    }
+
+    private func extendBreakdownsWithFuturePlaceholders(_ breakdowns: [StatsDailyBreakdown], binSize: StatsBinSize, activeDate: Date) -> [StatsDailyBreakdown] {
+        guard breakdowns.isEmpty == false else { return breakdowns }
+
+        let futureCount = futurePlaceholderCount(for: binSize)
+        guard futureCount > 0 else { return breakdowns }
+
+        var extended = breakdowns
+        var comparisonCalendar = analyticsCalendar
+        comparisonCalendar.firstWeekday = StatsConstant.Week.firstWeekday
+        comparisonCalendar.minimumDaysInFirstWeek = 1
+
+        for offset in 1 ... futureCount {
+            guard let futureDate = analyticsCalendar.date(byAdding: binSize.calendarComponent, value: offset, to: activeDate) else { continue }
+            let normalizedFuture = normalizedAnchorDate(for: binSize, referenceDate: futureDate)
+
+            let alreadyIncluded = extended.contains { breakdown in
+                switch binSize {
+                case .hourly:
+                    return comparisonCalendar.isDate(breakdown.date, equalTo: normalizedFuture, toGranularity: .hour)
+                case .daily:
+                    return comparisonCalendar.isDate(breakdown.date, inSameDayAs: normalizedFuture)
+                case .weekly:
+                    return comparisonCalendar.isDate(breakdown.date, equalTo: normalizedFuture, toGranularity: .weekOfYear)
+                }
+            }
+
+            guard alreadyIncluded == false else { continue }
+
+            let placeholder = StatsDailyBreakdown(date: normalizedFuture, totalCount: 0, segments: [])
+            extended.append(placeholder)
+        }
+
+        extended.sort { $0.date < $1.date }
+        return extended
+    }
+
     private func performInitialScrollIfNeeded(for binSize: StatsBinSize, animated: Bool) {
         guard performedInitialScroll[binSize] != true else { return }
 
@@ -259,7 +335,7 @@ final class StatsVC: HoundViewController {
         case .hourly:
             managerView.focusOnActiveContent(animated: animated)
         case .daily, .weekly:
-            managerView.scrollAggregatedToLatest(animated: animated)
+            managerView.scrollAggregatedToActive(animated: animated)
         }
 
         performedInitialScroll[binSize] = true

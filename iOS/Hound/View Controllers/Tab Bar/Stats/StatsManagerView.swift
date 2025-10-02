@@ -55,7 +55,24 @@ final class StatsManagerView: HoundView,
         return stack
     }()
 
-    private let binSizeSegmentedControl = HoundSegmentedControl()
+    private let binSizeSegmentedControl: HoundSegmentedControl = {
+        let segmentedControl = HoundSegmentedControl()
+        segmentedControl.selectedSegmentTintColor = UIColor.systemBlue
+        segmentedControl.backgroundColor = UIColor.systemGray4
+
+        let normalAttributes: [NSAttributedString.Key: Any] = [
+            .font: Constant.Visual.Font.emphasizedPrimaryRegularLabel,
+            .foregroundColor: UIColor.label
+        ]
+        let selectedAttributes: [NSAttributedString.Key: Any] = [
+            .font: Constant.Visual.Font.emphasizedPrimaryRegularLabel,
+            .foregroundColor: UIColor.systemBackground
+        ]
+
+        segmentedControl.setTitleTextAttributes(normalAttributes, for: .normal)
+        segmentedControl.setTitleTextAttributes(selectedAttributes, for: .selected)
+        return segmentedControl
+    }()
 
     private let rangeStack: HoundStackView = {
         let stack = HoundStackView()
@@ -119,17 +136,17 @@ final class StatsManagerView: HoundView,
         }
 
         binSizeSegmentedControl.snp.makeConstraints { make in
-            make.height.equalTo(binSizeSegmentedControl.snp.width)
+            make.height.equalTo(self.snp.width)
                 .multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier)
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
         }
 
         rangeLabel.snp.makeConstraints { make in
-            make.height.equalTo(rangeLabel.snp.width)
-                .multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier)
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
                 .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
         countsContainer.snp.makeConstraints { make in
@@ -214,12 +231,12 @@ final class StatsManagerView: HoundView,
         rangeDescriptionLabel.isHidden = selectedRange.description.isEmpty
     }
 
-    func scrollAggregatedToLatest(animated: Bool) {
-        aggregatedCountsView.scrollToLatestEntry(animated: animated)
+    func scrollAggregatedToActive(animated: Bool) {
+        aggregatedCountsView.scrollToActiveEntry(animated: animated)
     }
 
     func focusOnActiveContent(animated: Bool) {
-        aggregatedCountsView.scrollToLatestEntry(animated: animated)
+        aggregatedCountsView.scrollToActiveEntry(animated: animated)
     }
 
     func setSelectedBinSize(_ binSize: StatsBinSize) {

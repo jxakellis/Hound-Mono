@@ -29,4 +29,15 @@ extension Calendar {
     static var houndUTC: Calendar {
         return Calendar.fromZone(TimeZone.houndUTC)
     }
+
+    func startOfWeek(for date: Date, firstWeekday: Int) -> Date {
+        var calendar = self
+        calendar.firstWeekday = firstWeekday
+        calendar.minimumDaysInFirstWeek = 1
+
+        let normalizedReference = calendar.startOfDay(for: date)
+        let weekday = calendar.component(.weekday, from: normalizedReference)
+        let distance = (weekday - firstWeekday + 7) % 7
+        return calendar.date(byAdding: .day, value: -distance, to: normalizedReference) ?? normalizedReference
+    }
 }
