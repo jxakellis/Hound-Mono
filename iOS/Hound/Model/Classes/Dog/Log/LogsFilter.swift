@@ -8,6 +8,8 @@
 
 import Foundation
 
+// TODO write tests for this
+
 final class LogsFilter: NSObject, NSCopying {
     // MARK: - NSCopying
 
@@ -134,5 +136,78 @@ final class LogsFilter: NSObject, NSCopying {
         onlyShowMyLikes = false
         searchText = ""
         disableTimeRange()
+    }
+}
+
+// MARK: - LogsFilterEvaluator
+
+struct LogsFilterEvaluator {
+    private let filteredActionIds: Set<Int>
+    private let filteredFamilyMemberIds: Set<String>
+    private let normalizedSearchText: String
+    private let onlyShowMyLikes: Bool
+    private let timeRangeField: LogsDateType?
+    private let timeRangeFromDate: Date
+    private let timeRangeToDate: Date
+    private let userId: String?
+
+    private let shouldFilterActions: Bool
+    private let shouldFilterFamilyMembers: Bool
+    private let shouldFilterSearchText: Bool
+    private let shouldFilterLikes: Bool
+    private let shouldFilterTimeRange: Bool
+
+    init(filter: LogsFilter) {
+        filteredActionIds = filter.filteredLogActionActionTypeIds
+        filteredFamilyMemberIds = filter.filteredFamilyMemberUserIds
+        let trimmedSearchText = filter.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        normalizedSearchText = trimmedSearchText
+        onlyShowMyLikes = filter.onlyShowMyLikes
+        timeRangeField = filter.timeRangeField
+        timeRangeFromDate = filter.timeRangeFromDate
+        timeRangeToDate = filter.timeRangeToDate
+        userId = UserInformation.userId
+
+        shouldFilterActions = filteredActionIds.isEmpty == false
+        shouldFilterFamilyMembers = filteredFamilyMemberIds.isEmpty == false
+        shouldFilterSearchText = trimmedSearchText.isEmpty == false
+        shouldFilterLikes = onlyShowMyLikes && userId != nil
+        shouldFilterTimeRange = timeRangeField != nil
+    }
+
+    var requiresEvaluation: Bool {
+        return shouldFilterActions || shouldFilterFamilyMembers || shouldFilterSearchText || shouldFilterLikes || shouldFilterTimeRange
+    }
+
+    func matches(_ log: Log) -> Bool {
+        if shouldFilterActions && filteredActionIds.contains(log.logActionTypeId) == false {
+            return false
+        }
+
+        if shouldFilterFamilyMembers && filteredFamilyMemberIds.contains(log.logCreatedBy) == false {
+            return false
+        }
+
+        if shouldFilterTimeRange, let timeRangeField {
+            let dateValue = timeRangeField.dateForDateType(log)
+            if dateValue < timeRangeFromDate { return false }
+            if dateValue > timeRangeToDate { return false }
+        }
+
+        if shouldFilterSearchText && log.matchesSearchText(normalizedSearchText) == false {
+            return false
+        }
+
+        if shouldFilterLikes {
+            guard let userId, log.likedByUserIds.contains(userId) else { return false }
+        }
+
+        return true
+    }
+}
+
+extension LogsFilter {
+    func makeEvaluator() -> LogsFilterEvaluator {
+        return LogsFilterEvaluator(filter: self)
     }
 }

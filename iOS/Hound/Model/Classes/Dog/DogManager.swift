@@ -8,6 +8,8 @@
 
 import UIKit
 
+// TODO write test for this
+
 final class DogManager: NSObject, NSCoding, NSCopying {
     // MARK: - NSCopying
 
@@ -151,73 +153,19 @@ final class DogManager: NSObject, NSCoding, NSCopying {
     func allLogsGroupedByDate(filter: LogsFilter, sort: LogsSort, limit: Int, restrictToDay: Date? = nil) -> [[(UUID, Log)]] {
         guard limit > 0 else { return [] }
 
-        let logPassesFilter = makeLogPassesFilter(filter: filter)
+        let evaluator = filter.makeEvaluator()
 
         if let restrictToDay {
-            return allLogsGroupedByDate(filter: filter, sort: sort, day: restrictToDay, limit: limit, logPassesFilter: logPassesFilter)
+            return allLogsGroupedByDate(filter: filter, sort: sort, day: restrictToDay, limit: limit, evaluator: evaluator)
         }
 
-        // Prepare sequences of sorted logs for all dogs that pass the dog filter
-        typealias DogLogSequence = (uuid: UUID, logs: [Log], index: Int)
-        var sequences: [DogLogSequence] = []
-
-        for dog in dogs {
-            if filter.filteredDogsUUIDs.isEmpty == false, filter.filteredDogsUUIDs.contains(dog.dogUUID) == false {
-                continue
-            }
-
-            var sortedLogs = dog.logManager.sortedDogLogs(dateType: sort.dateType, sortDirection: sort.sortDirection)
-            if sortedLogs.count > limit {
-                sortedLogs = Array(sortedLogs.prefix(limit))
-            }
-            sequences.append((uuid: dog.dogUUID, logs: sortedLogs, index: 0))
-        }
-
-        // Merge sequences by repeatedly selecting the next log across all dogs
-        var dogUUIDLogPairs: [(UUID, Log)] = []
-        dogUUIDLogPairs.reserveCapacity(limit)
-
-        // This loop performs a k-way merge across all dogs' sorted logs, only materializing up to the display limit.
-        while dogUUIDLogPairs.count < limit {
-            var bestSequenceIndex: Int?
-
-            // Find the next "best" log among all dogs, according to the sort order
-            for i in sequences.indices {
-                // Advance each sequence to the next log that satisfies the filters
-                while sequences[i].index < sequences[i].logs.count,
-                      logPassesFilter(sequences[i].logs[sequences[i].index]) == false {
-                    sequences[i].index += 1
-                }
-
-                // If this sequence is exhausted, skip it
-                guard sequences[i].index < sequences[i].logs.count else { continue }
-
-                if let currentBest = bestSequenceIndex {
-                    let currentBestLog = sequences[currentBest].logs[sequences[currentBest].index]
-                    let candidateLog = sequences[i].logs[sequences[i].index]
-                    // Compare logs using the requested sort field and direction
-                    let comparison = sort.dateType.compare(lhs: candidateLog, rhs: currentBestLog)
-                    let replace = sort.sortDirection == .ascending
-                        ? (comparison == .orderedAscending)
-                        : (comparison == .orderedDescending)
-                    // First valid candidate found
-                    if replace { bestSequenceIndex = i }
-                }
-                else {
-                    bestSequenceIndex = i
-                }
-            }
-
-            // If no more logs are available, break
-            guard let sequenceIndex = bestSequenceIndex else { break }
-
-            // Add the selected log to the result and advance its sequence
-            let sequence = sequences[sequenceIndex]
-            let log = sequence.logs[sequence.index]
-            dogUUIDLogPairs.append((sequence.uuid, log))
-            sequences[sequenceIndex].index += 1
-        }
-
+        let sequences = filteredLogSequences(
+            filter: filter,
+            sort: sort,
+            limitPerDog: limit,
+            evaluator: evaluator
+        )
+        let dogUUIDLogPairs = mergedLogPairs(from: sequences, sort: sort, limit: limit)
         return groupLogsByDay(dogUUIDLogPairs: dogUUIDLogPairs, sort: sort)
     }
 
@@ -226,80 +174,34 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         sort: LogsSort,
         day: Date,
         limit: Int,
-        logPassesFilter: (Log) -> Bool
+        evaluator: LogsFilterEvaluator
     ) -> [[(UUID, Log)]] {
         let calendar = Calendar.user
         let startOfDay = calendar.startOfDay(for: day)
         guard let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay) else { return [] }
 
-        typealias DogLogSequence = (uuid: UUID, logs: [Log], index: Int)
-        var sequences: [DogLogSequence] = []
-
-        for dog in dogs {
-            if filter.filteredDogsUUIDs.isEmpty == false, filter.filteredDogsUUIDs.contains(dog.dogUUID) == false {
-                continue
-            }
-
-            let sortedLogs = dog.logManager.sortedDogLogs(dateType: sort.dateType, sortDirection: sort.sortDirection)
-            var matchingLogs: [Log] = []
-            matchingLogs.reserveCapacity(min(limit, sortedLogs.count))
-
-            for log in sortedLogs {
+        let sequences = filteredLogSequences(
+            filter: filter,
+            sort: sort,
+            limitPerDog: limit,
+            evaluator: evaluator,
+            additionalFilter: { log in
                 let dateValue = sort.dateType.dateForDateType(log)
 
                 if sort.sortDirection == .descending {
-                    if dateValue < startOfDay { break }
-                    if dateValue >= endOfDay { continue }
+                    if dateValue < startOfDay { return .excludeAndStop }
+                    if dateValue >= endOfDay { return .excludeAndContinue }
                 }
                 else {
-                    if dateValue >= endOfDay { break }
-                    if dateValue < startOfDay { continue }
+                    if dateValue >= endOfDay { return .excludeAndStop }
+                    if dateValue < startOfDay { return .excludeAndContinue }
                 }
 
-                guard logPassesFilter(log) else { continue }
-                matchingLogs.append(log)
-
-                if matchingLogs.count >= limit {
-                    break
-                }
+                return .include
             }
+        )
 
-            if matchingLogs.isEmpty == false {
-                sequences.append((uuid: dog.dogUUID, logs: matchingLogs, index: 0))
-            }
-        }
-
-        var dogUUIDLogPairs: [(UUID, Log)] = []
-        dogUUIDLogPairs.reserveCapacity(limit)
-
-        while dogUUIDLogPairs.count < limit {
-            var bestSequenceIndex: Int?
-
-            for i in sequences.indices {
-                guard sequences[i].index < sequences[i].logs.count else { continue }
-
-                if let currentBest = bestSequenceIndex {
-                    let currentBestLog = sequences[currentBest].logs[sequences[currentBest].index]
-                    let candidateLog = sequences[i].logs[sequences[i].index]
-                    let comparison = sort.dateType.compare(lhs: candidateLog, rhs: currentBestLog)
-                    let replace = sort.sortDirection == .ascending
-                        ? (comparison == .orderedAscending)
-                        : (comparison == .orderedDescending)
-                    if replace { bestSequenceIndex = i }
-                }
-                else {
-                    bestSequenceIndex = i
-                }
-            }
-
-            guard let sequenceIndex = bestSequenceIndex else { break }
-
-            let sequence = sequences[sequenceIndex]
-            let log = sequence.logs[sequence.index]
-            dogUUIDLogPairs.append((sequence.uuid, log))
-            sequences[sequenceIndex].index += 1
-        }
-
+        let dogUUIDLogPairs = mergedLogPairs(from: sequences, sort: sort, limit: limit)
         return groupLogsByDay(dogUUIDLogPairs: dogUUIDLogPairs, sort: sort)
     }
 
@@ -323,29 +225,32 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         }
 
         let daySet = Set(uniqueDays)
-        let logPassesFilter = makeLogPassesFilter(filter: filter)
+        let evaluator = filter.makeEvaluator()
 
-        for dog in dogs {
-            if filter.filteredDogsUUIDs.isEmpty == false,
-               filter.filteredDogsUUIDs.contains(dog.dogUUID) == false {
-                continue
-            }
-
-            let sortedLogs = dog.logManager.sortedDogLogs(dateType: sort.dateType, sortDirection: sort.sortDirection)
-            for log in sortedLogs {
+        let sequences = filteredLogSequences(
+            filter: filter,
+            sort: sort,
+            limitPerDog: nil,
+            evaluator: evaluator,
+            additionalFilter: { log in
                 let dateValue = sort.dateType.dateForDateType(log)
 
                 if sort.sortDirection == .descending {
-                    if dateValue < earliestDay { break }
-                    if dateValue >= rangeEndExclusive { continue }
+                    if dateValue < earliestDay { return .excludeAndStop }
+                    if dateValue >= rangeEndExclusive { return .excludeAndContinue }
                 }
                 else {
-                    if dateValue >= rangeEndExclusive { break }
-                    if dateValue < earliestDay { continue }
+                    if dateValue >= rangeEndExclusive { return .excludeAndStop }
+                    if dateValue < earliestDay { return .excludeAndContinue }
                 }
 
-                guard logPassesFilter(log) else { continue }
+                return .include
+            }
+        )
 
+        for sequence in sequences {
+            for log in sequence.logs {
+                let dateValue = sort.dateType.dateForDateType(log)
                 let normalized = calendar.startOfDay(for: dateValue)
                 guard daySet.contains(normalized) else { continue }
 
@@ -376,6 +281,143 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         return allLogsGroupedByDate
     }
 
+    // MARK: - Filtered Logs
+
+    /// Represents how `filteredLogSequences` should handle a log when applying an additional filter.
+    enum AdditionalLogFilterResult {
+        case include
+        case excludeAndContinue
+        case excludeAndStop
+    }
+
+    typealias AdditionalLogFilter = (Log) -> AdditionalLogFilterResult
+
+    struct FilteredLogSequence {
+        let dogUUID: UUID
+        let logs: [Log]
+    }
+
+    /// Returns sorted sequences of logs for each dog that satisfies the provided filter constraints.
+    /// - Parameters:
+    ///   - filter: The base `LogsFilter` to evaluate.
+    ///   - sort: The sort order used to obtain each dog's logs.
+    ///   - limitPerDog: Optional maximum number of logs to include per dog after filtering.
+    ///   - evaluator: A prebuilt evaluator used to check each log against `filter`.
+    ///   - additionalFilter: Optional, more granular filter that can skip or halt iteration for individual logs.
+    func filteredLogSequences(
+        filter: LogsFilter,
+        sort: LogsSort,
+        limitPerDog: Int?,
+        evaluator: LogsFilterEvaluator,
+        additionalFilter: AdditionalLogFilter? = nil
+    ) -> [FilteredLogSequence] {
+        let normalizedLimit = (limitPerDog ?? 0) > 0 ? limitPerDog : nil
+        let requiresEvaluation = evaluator.requiresEvaluation
+        let filteredDogUUIDs = filter.filteredDogsUUIDs
+
+        var sequences: [FilteredLogSequence] = []
+        sequences.reserveCapacity(dogs.count)
+
+        for dog in dogs {
+            if filteredDogUUIDs.isEmpty == false,
+               filteredDogUUIDs.contains(dog.dogUUID) == false {
+                continue
+            }
+
+            var sortedLogs = dog.logManager.sortedDogLogs(dateType: sort.dateType, sortDirection: sort.sortDirection)
+
+            if requiresEvaluation == false, additionalFilter == nil {
+                if let limit = normalizedLimit, sortedLogs.count > limit {
+                    sortedLogs = Array(sortedLogs.prefix(limit))
+                }
+
+                guard sortedLogs.isEmpty == false else { continue }
+                sequences.append(FilteredLogSequence(dogUUID: dog.dogUUID, logs: sortedLogs))
+                continue
+            }
+
+            var filteredLogs: [Log] = []
+            filteredLogs.reserveCapacity(normalizedLimit ?? sortedLogs.count)
+            var shouldTerminateSequence = false
+
+            for log in sortedLogs {
+                if let additionalFilter {
+                    let evaluation = additionalFilter(log)
+                    switch evaluation {
+                    case .include:
+                        break
+                    case .excludeAndContinue:
+                        continue
+                    case .excludeAndStop:
+                        shouldTerminateSequence = true
+                    }
+                }
+
+                if shouldTerminateSequence {
+                    break
+                }
+
+                if requiresEvaluation && evaluator.matches(log) == false {
+                    continue
+                }
+
+                filteredLogs.append(log)
+                if let limit = normalizedLimit, filteredLogs.count >= limit {
+                    break
+                }
+            }
+
+            guard filteredLogs.isEmpty == false else { continue }
+            sequences.append(FilteredLogSequence(dogUUID: dog.dogUUID, logs: filteredLogs))
+        }
+
+        return sequences
+    }
+
+    private func mergedLogPairs(
+        from sequences: [FilteredLogSequence],
+        sort: LogsSort,
+        limit: Int
+    ) -> [(UUID, Log)] {
+        typealias SequenceState = (uuid: UUID, logs: [Log], index: Int)
+        var sequenceStates: [SequenceState] = sequences.map { sequence in
+            return SequenceState(uuid: sequence.dogUUID, logs: sequence.logs, index: 0)
+        }
+
+        var dogUUIDLogPairs: [(UUID, Log)] = []
+        dogUUIDLogPairs.reserveCapacity(limit)
+
+        while dogUUIDLogPairs.count < limit {
+            var bestSequenceIndex: Int?
+
+            for i in sequenceStates.indices {
+                guard sequenceStates[i].index < sequenceStates[i].logs.count else { continue }
+
+                if let currentBest = bestSequenceIndex {
+                    let currentBestLog = sequenceStates[currentBest].logs[sequenceStates[currentBest].index]
+                    let candidateLog = sequenceStates[i].logs[sequenceStates[i].index]
+                    let comparison = sort.dateType.compare(lhs: candidateLog, rhs: currentBestLog)
+                    let replace = sort.sortDirection == .ascending
+                        ? (comparison == .orderedAscending)
+                        : (comparison == .orderedDescending)
+                    if replace { bestSequenceIndex = i }
+                }
+                else {
+                    bestSequenceIndex = i
+                }
+            }
+
+            guard let sequenceIndex = bestSequenceIndex else { break }
+
+            let sequence = sequenceStates[sequenceIndex]
+            let log = sequence.logs[sequence.index]
+            dogUUIDLogPairs.append((sequence.uuid, log))
+            sequenceStates[sequenceIndex].index += 1
+        }
+
+        return dogUUIDLogPairs
+    }
+
     /// Iterates through all dogs for a given array of dogUUIDs. Finds all reminders for each of those dogs where the reminder is enabled, its reminderActionType matches, and its reminderCustomActionName matches.
     func matchingReminders(dogUUIDs: [UUID], logActionType: LogActionType, logCustomActionName: String?) -> [(UUID, Reminder)] {
         var allMatchingReminders: [(UUID, Reminder)] = []
@@ -389,43 +431,5 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         }
 
         return allMatchingReminders
-    }
-
-    private func makeLogPassesFilter(filter: LogsFilter) -> (Log) -> Bool {
-        let filteredActionIds = filter.filteredLogActionActionTypeIds
-        let filteredFamilyMemberIds = filter.filteredFamilyMemberUserIds
-        let searchText = filter.searchText
-        let onlyShowMyLikes = filter.onlyShowMyLikes
-        let timeRangeField = filter.timeRangeField
-        let timeRangeFromDate = filter.timeRangeFromDate
-        let timeRangeToDate = filter.timeRangeToDate
-
-        return { log in
-            if filteredActionIds.isEmpty == false,
-               filteredActionIds.contains(log.logActionTypeId) == false {
-                return false
-            }
-
-            if filteredFamilyMemberIds.isEmpty == false,
-               filteredFamilyMemberIds.contains(log.logCreatedBy) == false {
-                return false
-            }
-
-            if let timeRangeField {
-                let dateValue = timeRangeField.dateForDateType(log)
-                if dateValue < timeRangeFromDate { return false }
-                if dateValue > timeRangeToDate { return false }
-            }
-
-            if searchText.isEmpty == false, log.matchesSearchText(searchText) == false {
-                return false
-            }
-
-            if onlyShowMyLikes {
-                guard let userId = UserInformation.userId, log.likedByUserIds.contains(userId) else { return false }
-            }
-
-            return true
-        }
     }
 }

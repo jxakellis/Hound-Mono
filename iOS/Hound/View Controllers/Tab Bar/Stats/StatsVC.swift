@@ -46,6 +46,40 @@ final class StatsVC: HoundViewController {
     private var aggregatedStates: [StatsBinSize: AggregatedState] = [:]
     private var performedInitialScroll: [StatsBinSize: Bool] = [:]
     private var isLoadingOlderAggregated = false
+    private let logsFilterConfiguration: LogsFilterConfiguration = .withoutTimeRange
+    private let logsSortConfiguration: LogsSortConfiguration = .default
+    private var storedLogsFilter: LogsFilter = .init(dogManagerForDogUUIDs: DogManager())
+    var logsFilter: LogsFilter {
+        get { storedLogsFilter }
+        set {
+            storedLogsFilter = logsFilterConfiguration.sanitizedCopy(from: newValue)
+            storedLogsFilter.dogManagerForDogUUIDs = dogManager
+
+            guard viewIfLoaded?.window != nil else {
+                analyticsNeedsReloadOnAppear = true
+                return
+            }
+
+            reloadAnalytics()
+        }
+    }
+
+    private var storedLogsSort: LogsSort = .init()
+    var logsSort: LogsSort {
+        get { storedLogsSort }
+        set {
+            storedLogsSort = logsSortConfiguration.sanitizedCopy(from: newValue)
+
+            guard viewIfLoaded?.window != nil else {
+                analyticsNeedsReloadOnAppear = true
+                return
+            }
+
+            reloadAnalytics()
+        }
+    }
+
+    private var analyticsNeedsReloadOnAppear = false
 
     private let managerView = StatsManagerView()
 
@@ -82,6 +116,15 @@ final class StatsVC: HoundViewController {
         reloadAnalytics()
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+
+        if analyticsNeedsReloadOnAppear {
+            reloadAnalytics()
+            analyticsNeedsReloadOnAppear = false
+        }
+    }
+
     override func addSubViews() {
         super.addSubViews()
         view.addSubview(managerView)
@@ -104,6 +147,7 @@ final class StatsVC: HoundViewController {
 
     func setDogManager(sender: Sender, dogManager: DogManager) {
         self.dogManager = dogManager
+        storedLogsFilter.dogManagerForDogUUIDs = dogManager
         reloadAnalytics()
 
         if (sender.lastLocation is MainTabBarController) == false {
@@ -119,13 +163,27 @@ final class StatsVC: HoundViewController {
     private func reloadAnalytics() {
         analyticsCalendar = Calendar.user
         let referenceDate = Date()
-        let provider = StatsAnalyticsProvider(dogManager: dogManager, calendar: analyticsCalendar)
+        storedLogsFilter.dogManagerForDogUUIDs = dogManager
+        let analyticsFilter = logsFilterConfiguration.sanitizedCopy(from: storedLogsFilter)
+        analyticsFilter.dogManagerForDogUUIDs = dogManager
+        storedLogsFilter = analyticsFilter
+
+        let analyticsSort = logsSortConfiguration.sanitizedCopy(from: storedLogsSort)
+        storedLogsSort = analyticsSort
+
+        let provider = StatsAnalyticsProvider(
+            dogManager: dogManager,
+            calendar: analyticsCalendar,
+            filter: analyticsFilter,
+            sort: analyticsSort
+        )
         analyticsProvider = provider
         aggregatedStates = [:]
         performedInitialScroll = [:]
         managerView.setSelectedBinSize(selectedBinSize)
         managerView.updateRangeSelection(selectedRange: selectedRange, availableRanges: StatsTimeRange.allCases)
         displayCounts(for: selectedBinSize, provider: provider, referenceDate: referenceDate, shouldScroll: true)
+        analyticsNeedsReloadOnAppear = false
     }
 
     private func displayCounts(for binSize: StatsBinSize, provider: StatsAnalyticsProvider, referenceDate: Date, shouldScroll: Bool) {

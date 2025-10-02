@@ -117,26 +117,47 @@ enum StatsTimeRange: CaseIterable {
 struct StatsAnalyticsProvider {
     private let dogManager: DogManager
     private let calendar: Calendar
+    private let filter: LogsFilter
+    private let sort: LogsSort
+    private let evaluator: LogsFilterEvaluator
 
-    init(dogManager: DogManager, calendar: Calendar) {
+    init(dogManager: DogManager, calendar: Calendar, filter: LogsFilter, sort: LogsSort) {
         self.dogManager = dogManager
         self.calendar = calendar
+
+        let filterCopy = (filter.copy() as? LogsFilter) ?? LogsFilter(dogManagerForDogUUIDs: dogManager)
+        filterCopy.dogManagerForDogUUIDs = dogManager
+        self.filter = filterCopy
+
+        let sortCopy = (sort.copy() as? LogsSort) ?? LogsSort()
+        self.sort = sortCopy
+
+        evaluator = filterCopy.makeEvaluator()
     }
 
     // MARK: - Accessors
 
     func earliestLogDate() -> Date? {
+        let sequences = dogManager.filteredLogSequences(
+            filter: filter,
+            sort: sort,
+            limitPerDog: nil,
+            evaluator: evaluator
+        )
+
         var earliestDate: Date?
-        for dog in dogManager.dogs {
-            for log in dog.logManager.dogLogs {
+        for sequence in sequences {
+            for log in sequence.logs {
+                let logDate = log.logStartDate
                 if let existingDate = earliestDate {
-                    earliestDate = min(existingDate, log.logStartDate)
+                    earliestDate = min(existingDate, logDate)
                 }
                 else {
-                    earliestDate = log.logStartDate
+                    earliestDate = logDate
                 }
             }
         }
+
         return earliestDate
     }
 
@@ -160,18 +181,15 @@ struct StatsAnalyticsProvider {
             countsByDay[day] = [:]
         }
 
-        let latestIncludedDate = referenceDate
+        let sequences = filteredSequences(startDate: earliestDayStart, endDate: referenceDate)
 
-        // TODO it is probably more efficency to use the cached dog logs for each dog, since it persists the sort order and allows us to not have to go through it every time
-        for dog in dogManager.dogs {
-            for log in dog.logManager.dogLogs {
+        for sequence in sequences {
+            for log in sequence.logs {
                 let logDate = log.logStartDate
-                guard logDate >= earliestDayStart, logDate <= latestIncludedDate else { continue }
+                guard logDate >= earliestDayStart, logDate <= referenceDate else { continue }
                 let dayStart = calendar.startOfDay(for: logDate)
                 guard countsByDay[dayStart] != nil else { continue }
-                var dayCounts = countsByDay[dayStart] ?? [:]
-                dayCounts[log.logActionTypeId, default: 0] += 1
-                countsByDay[dayStart] = dayCounts
+                countsByDay[dayStart, default: [:]][log.logActionTypeId, default: 0] += 1
             }
         }
 
@@ -179,11 +197,7 @@ struct StatsAnalyticsProvider {
 
         return dayStarts.map { dayStart -> StatsDailyBreakdown in
             let dayCounts = countsByDay[dayStart] ?? [:]
-            let segments: [StatsDailyBreakdown.Segment] = sortedLogActionTypes.compactMap { actionType in
-                let count = dayCounts[actionType.logActionTypeId] ?? 0
-                guard count > 0 else { return nil }
-                return StatsDailyBreakdown.Segment(logActionType: actionType, count: count)
-            }
+            let segments = makeSegments(from: dayCounts, using: sortedLogActionTypes)
             let total = dayCounts.values.reduce(0, +)
             return StatsDailyBreakdown(date: dayStart, totalCount: total, segments: segments)
         }
@@ -213,19 +227,16 @@ struct StatsAnalyticsProvider {
         }
 
         let rangeStartDate = range.startDate(using: calendar, referenceDate: referenceDate)
-        let latestIncludedDate = referenceDate
+        let sequences = filteredSequences(startDate: rangeStartDate, endDate: referenceDate)
 
-        // TODO it is probably more efficency to use the cached dog logs for each dog, since it persists the sort order and allows us to not have to go through it every time
-        for dog in dogManager.dogs {
-            for log in dog.logManager.dogLogs {
+        for sequence in sequences {
+            for log in sequence.logs {
                 let logDate = log.logStartDate
-                guard logDate >= rangeStartDate, logDate <= latestIncludedDate else { continue }
+                guard logDate >= rangeStartDate, logDate <= referenceDate else { continue }
                 let hour = calendar.component(.hour, from: logDate)
                 guard (0 ..< 24).contains(hour) else { continue }
 
-                var hourCounts = countsByHour[hour] ?? [:]
-                hourCounts[log.logActionTypeId, default: 0] += 1
-                countsByHour[hour] = hourCounts
+                countsByHour[hour, default: [:]][log.logActionTypeId, default: 0] += 1
             }
         }
 
@@ -233,11 +244,7 @@ struct StatsAnalyticsProvider {
 
         return (0 ..< 24).map { hour -> StatsDailyBreakdown in
             let hourCounts = countsByHour[hour] ?? [:]
-            let segments: [StatsDailyBreakdown.Segment] = sortedLogActionTypes.compactMap { actionType in
-                let count = hourCounts[actionType.logActionTypeId] ?? 0
-                guard count > 0 else { return nil }
-                return StatsDailyBreakdown.Segment(logActionType: actionType, count: count)
-            }
+            let segments = makeSegments(from: hourCounts, using: sortedLogActionTypes)
             let total = hourCounts.values.reduce(0, +)
             let hourDate = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: startOfReferenceDay) ?? startOfReferenceDay
             return StatsDailyBreakdown(date: hourDate, totalCount: total, segments: segments)
@@ -277,17 +284,15 @@ struct StatsAnalyticsProvider {
             countsByWeek[start] = [:]
         }
 
-        let latestIncludedDate = referenceDate
+        let sequences = filteredSequences(startDate: earliestWeekStart, endDate: referenceDate)
 
-        for dog in dogManager.dogs {
-            for log in dog.logManager.dogLogs {
+        for sequence in sequences {
+            for log in sequence.logs {
                 let logDate = log.logStartDate
-                guard logDate >= earliestWeekStart, logDate <= latestIncludedDate else { continue }
-                let weekStart = weekStart(for: logDate)
-                guard weekStart >= earliestWeekStart, weekStart <= referenceWeekStart else { continue }
-                var weekCounts = countsByWeek[weekStart] ?? [:]
-                weekCounts[log.logActionTypeId, default: 0] += 1
-                countsByWeek[weekStart] = weekCounts
+                guard logDate >= earliestWeekStart, logDate <= referenceDate else { continue }
+                let logWeekStart = weekStart(for: logDate)
+                guard countsByWeek[logWeekStart] != nil else { continue }
+                countsByWeek[logWeekStart, default: [:]][log.logActionTypeId, default: 0] += 1
             }
         }
 
@@ -295,16 +300,34 @@ struct StatsAnalyticsProvider {
 
         return weekStarts.map { start -> StatsDailyBreakdown in
             let counts = countsByWeek[start] ?? [:]
-            let segments: [StatsDailyBreakdown.Segment] = sortedLogActionTypes.compactMap { actionType in
-                let count = counts[actionType.logActionTypeId] ?? 0
-                guard count > 0 else { return nil }
-                return StatsDailyBreakdown.Segment(logActionType: actionType, count: count)
-            }
+            let segments = makeSegments(from: counts, using: sortedLogActionTypes)
             let total = counts.values.reduce(0, +)
             return StatsDailyBreakdown(date: start, totalCount: total, segments: segments)
         }
     }
 
+    private func filteredSequences(startDate: Date, endDate: Date) -> [DogManager.FilteredLogSequence] {
+        return dogManager.filteredLogSequences(
+            filter: filter,
+            sort: sort,
+            limitPerDog: nil,
+            evaluator: evaluator,
+            additionalFilter: { log in
+                let logDate = log.logStartDate
+                if logDate < startDate { return .excludeAndContinue }
+                if logDate > endDate { return .excludeAndContinue }
+                return .include
+            }
+        )
+    }
+
+    private func makeSegments(from counts: [Int: Int], using actionTypes: [LogActionType]) -> [StatsDailyBreakdown.Segment] {
+        return actionTypes.compactMap { actionType in
+            let count = counts[actionType.logActionTypeId] ?? 0
+            guard count > 0 else { return nil }
+            return StatsDailyBreakdown.Segment(logActionType: actionType, count: count)
+        }
+    }
 }
 
 // MARK: - StatsLogActionTypeColorProvider
