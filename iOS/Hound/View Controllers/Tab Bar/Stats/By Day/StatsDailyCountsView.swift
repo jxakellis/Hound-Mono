@@ -40,6 +40,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     // MARK: - Properties
 
     var onRequestOlderBreakdowns: (() -> Void)?
+    var onVisibleBreakdownsChange: (([StatsDailyBreakdown]) -> Void)?
 
     private var viewModel = ViewModel(
         breakdowns: [],
@@ -55,6 +56,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     private var canRequestOlderBreakdowns = true
     private var currentItemWidth: CGFloat = LocalConstant.Layout.referenceItemWidth
     private var cachedCollectionWidth: CGFloat = 0.0
+    private var lastVisibleItemIndexes: Set<Int>? = nil
 
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -124,11 +126,15 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         canRequestOlderBreakdowns = true
         isRequestingOlderBreakdowns = false
         cachedCollectionWidth = 0.0
+        lastVisibleItemIndexes = nil
         collectionView.reloadData()
         setNeedsLayout()
 
         let hasData = viewModel.breakdowns.contains(where: { $0.totalCount > 0 })
         noDataLabel.isHidden = hasData
+        if hasData == false {
+            onVisibleBreakdownsChange?([])
+        }
 
         DispatchQueue.main.async { [weak self] in
             self?.setNeedsVisibleMaximumUpdate(animated: false, deferIfScrolling: false)
@@ -140,6 +146,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
         let existingCount = viewModel.breakdowns.count
         viewModel.breakdowns.insert(contentsOf: breakdowns, at: 0)
+        lastVisibleItemIndexes = nil
 
         let previousOffset = collectionView.contentOffset
         let layoutSpacing = (collectionView.collectionViewLayout as? UICollectionViewFlowLayout)?.minimumLineSpacing ?? 0.0
@@ -275,8 +282,6 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         shouldAnimatePendingVisibleMaximumUpdate = false
 
         let visibleIndexPaths = collectionView.indexPathsForVisibleItems
-        guard visibleIndexPaths.isEmpty == false else { return }
-
         let maxCount = visibleIndexPaths
             .compactMap { indexPath -> Int? in
                 guard indexPath.item < viewModel.breakdowns.count else { return nil }
@@ -295,6 +300,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             }
             cell.updateMaximum(totalCount: currentMaxVisibleCount, animated: shouldAnimateUpdate)
         }
+
+        notifyVisibleBreakdownsChange(indexPaths: visibleIndexPaths)
     }
 
     private func label(for breakdown: StatsDailyBreakdown) -> StatsDailyBarCell.Label {
@@ -316,22 +323,22 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             }
 
             if let yesterday = calendar.date(byAdding: .day, value: -1, to: today), calendar.isDate(dayStart, inSameDayAs: yesterday) {
-                return StatsDailyBarCell.Label(topText: "Yesterday", bottomText: "")
+                return StatsDailyBarCell.Label(topText: "Yday", bottomText: "")
             }
 
             if let tomorrow = calendar.date(byAdding: .day, value: 1, to: today), calendar.isDate(dayStart, inSameDayAs: tomorrow) {
-                return StatsDailyBarCell.Label(topText: "Tomorrow", bottomText: "")
+                return StatsDailyBarCell.Label(topText: "Tmr", bottomText: "")
             }
 
             let pastDifference = calendar.dateComponents([.day], from: dayStart, to: today).day ?? 0
             if pastDifference > 1, pastDifference < 7 {
-                let weekdayText = breakdown.date.houndFormatted(.template("EEEE"), displayTimeZone: viewModel.displayTimeZone)
+                let weekdayText = breakdown.date.houndFormatted(.template("EEE"), displayTimeZone: viewModel.displayTimeZone)
                 return StatsDailyBarCell.Label(topText: weekdayText, bottomText: "")
             }
 
             let futureDifference = calendar.dateComponents([.day], from: today, to: dayStart).day ?? 0
             if futureDifference > 1, futureDifference < 7 {
-                let weekdayText = breakdown.date.houndFormatted(.template("EEEE"), displayTimeZone: viewModel.displayTimeZone)
+                let weekdayText = breakdown.date.houndFormatted(.template("EEE"), displayTimeZone: viewModel.displayTimeZone)
                 return StatsDailyBarCell.Label(topText: weekdayText, bottomText: "")
             }
 
@@ -419,5 +426,27 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
         isRequestingOlderBreakdowns = true
         onRequestOlderBreakdowns?()
+    }
+
+    private func notifyVisibleBreakdownsChange(indexPaths: [IndexPath]) {
+        let orderedIndexes = indexPaths
+            .sorted { lhs, rhs in lhs.item < rhs.item }
+            .compactMap { indexPath -> Int? in
+                guard indexPath.item < viewModel.breakdowns.count else { return nil }
+                return indexPath.item
+            }
+
+        let indexSet = Set(orderedIndexes)
+        if lastVisibleItemIndexes == indexSet { return }
+        lastVisibleItemIndexes = indexSet
+
+        let breakdowns = orderedIndexes
+            .compactMap { index -> StatsDailyBreakdown? in
+                guard index < viewModel.breakdowns.count else { return nil }
+                return viewModel.breakdowns[index]
+            }
+            .filter { $0.totalCount > 0 }
+
+        onVisibleBreakdownsChange?(breakdowns)
     }
 }

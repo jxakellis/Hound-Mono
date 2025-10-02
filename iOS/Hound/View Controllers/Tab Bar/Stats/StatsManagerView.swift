@@ -36,11 +36,13 @@ final class StatsManagerView: HoundView,
     var onBinSizeChange: ((StatsBinSize) -> Void)?
     var onRangeChange: ((StatsTimeRange) -> Void)?
     var onRequestOlderAggregatedData: (() -> Void)?
+    var onVisibleBreakdownsChange: (([StatsDailyBreakdown]) -> Void)?
 
     private let binSizes: [StatsBinSize] = StatsBinSize.allCases
     private var selectedBinSize: StatsBinSize = .daily
     private var availableRanges: [StatsTimeRange] = StatsTimeRange.allCases
     private var selectedRange: StatsTimeRange = .pastWeek
+    private var selectedRangeTotalLogs: Int = 0
 
     private lazy var dropDownManager = HoundDropDownManager<StatsManagerDropDownType>(
         rootView: self,
@@ -206,11 +208,16 @@ final class StatsManagerView: HoundView,
         binSizeSegmentedControl.addTarget(self, action: #selector(didChangeBinSize(sender:)), for: .valueChanged)
 
         rangeLabel.text = selectedRange.displayName
-        rangeDescriptionLabel.text = selectedRange.description
-        rangeDescriptionLabel.isHidden = selectedRange.description.isEmpty
+        let descriptionText = selectedRange.description(totalLogs: selectedRangeTotalLogs)
+        rangeDescriptionLabel.text = descriptionText
+        rangeDescriptionLabel.isHidden = descriptionText.isEmpty
 
         aggregatedCountsView.onRequestOlderBreakdowns = { [weak self] in
             self?.onRequestOlderAggregatedData?()
+        }
+
+        aggregatedCountsView.onVisibleBreakdownsChange = { [weak self] breakdowns in
+            self?.onVisibleBreakdownsChange?(breakdowns)
         }
 
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(didTapBackground(sender:)))
@@ -240,12 +247,14 @@ final class StatsManagerView: HoundView,
         legendView.isHidden = entries.isEmpty
     }
 
-    func updateRangeSelection(selectedRange: StatsTimeRange, availableRanges: [StatsTimeRange]) {
+    func updateRangeSelection(selectedRange: StatsTimeRange, availableRanges: [StatsTimeRange], totalLogs: Int) {
         self.availableRanges = availableRanges
         self.selectedRange = selectedRange
+        selectedRangeTotalLogs = max(totalLogs, 0)
         rangeLabel.text = selectedRange.displayName
-        rangeDescriptionLabel.text = selectedRange.description
-        rangeDescriptionLabel.isHidden = selectedRange.description.isEmpty
+        let descriptionText = selectedRange.description(totalLogs: selectedRangeTotalLogs)
+        rangeDescriptionLabel.text = descriptionText
+        rangeDescriptionLabel.isHidden = descriptionText.isEmpty
     }
 
     func scrollAggregatedToActive(animated: Bool) {
@@ -300,9 +309,11 @@ final class StatsManagerView: HoundView,
         guard range != selectedRange else { return }
 
         selectedRange = range
+        selectedRangeTotalLogs = 0
         rangeLabel.text = range.displayName
-        rangeDescriptionLabel.text = range.description
-        rangeDescriptionLabel.isHidden = range.description.isEmpty
+        let descriptionText = range.description(totalLogs: selectedRangeTotalLogs)
+        rangeDescriptionLabel.text = descriptionText
+        rangeDescriptionLabel.isHidden = descriptionText.isEmpty
         onRangeChange?(range)
     }
 

@@ -12,6 +12,12 @@ import UIKit
 final class StatsDailyBarCell: UICollectionViewCell {
     // MARK: - Local Constant
 
+    private enum LocalConstant {
+        enum Layout {
+            static let minimumDateLabelHeight = Constant.Visual.Font.secondaryRegularLabel.lineHeight * 2.0
+        }
+    }
+
     static let reuseIdentifier = "StatsDailyBarCell"
 
     struct Label {
@@ -75,11 +81,15 @@ final class StatsDailyBarCell: UICollectionViewCell {
         label.numberOfLines = 2
         label.minimumScaleFactor = 0.75
         label.adjustsFontSizeToFitWidth = true
+        label.setContentCompressionResistancePriority(.required, for: .vertical)
+        label.setContentHuggingPriority(.defaultHigh, for: .vertical)
         return label
     }()
 
     private var breakdown: StatsDailyBreakdown?
     private var segmentViews: [UIView] = []
+    private var currentBarFillRatio: CGFloat = 0.0
+    private var shouldAnimateNextUpdate = false
 
     // MARK: - Lifecycle
 
@@ -102,6 +112,8 @@ final class StatsDailyBarCell: UICollectionViewCell {
         barFillView.isHidden = true
         totalLabel.text = nil
         dateLabel.text = nil
+        currentBarFillRatio = 0.0
+        shouldAnimateNextUpdate = false
     }
 
     // MARK: - Setup
@@ -138,6 +150,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
         dateLabel.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview()
             make.bottom.equalToSuperview()
+            make.height.greaterThanOrEqualTo(LocalConstant.Layout.minimumDateLabelHeight)
         }
     }
 
@@ -152,7 +165,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
         let total = breakdown.totalCount
         totalLabel.text = StatsDailyBarCell.numberFormatter.string(from: NSNumber(value: total)) ?? "\(total)"
         dateLabel.text = label.combinedText
-        dateLabel.numberOfLines = label.bottomText.isEmpty ? 1 : 2
+        shouldAnimateNextUpdate = total > 0
 
         if total > 0 {
             var previousSegment: UIView?
@@ -203,18 +216,25 @@ final class StatsDailyBarCell: UICollectionViewCell {
         guard let breakdown else {
             updateBarFillHeight(ratio: 0.0, animated: animated)
             barFillView.isHidden = true
+            currentBarFillRatio = 0.0
+            shouldAnimateNextUpdate = false
             return
         }
 
         guard totalCount > 0, breakdown.totalCount > 0 else {
             updateBarFillHeight(ratio: 0.0, animated: animated)
             barFillView.isHidden = true
+            currentBarFillRatio = 0.0
+            shouldAnimateNextUpdate = breakdown.totalCount > 0
             return
         }
 
         let ratio = min(CGFloat(breakdown.totalCount) / CGFloat(totalCount), 1.0)
-        updateBarFillHeight(ratio: ratio, animated: animated)
+        let ratioChanged = abs(ratio - currentBarFillRatio) > .ulpOfOne
+        let shouldAnimateChange = (animated || shouldAnimateNextUpdate) && ratioChanged
+        updateBarFillHeight(ratio: ratio, animated: shouldAnimateChange)
         barFillView.isHidden = false
+        shouldAnimateNextUpdate = false
     }
 
     // MARK: - Helpers
@@ -230,6 +250,8 @@ final class StatsDailyBarCell: UICollectionViewCell {
                 make.height.equalTo(barContainer.snp.height).multipliedBy(ratio)
             }
         }
+
+        currentBarFillRatio = ratio
 
         let animations = {
             self.contentView.layoutIfNeeded()

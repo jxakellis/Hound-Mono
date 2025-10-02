@@ -66,6 +66,12 @@ enum StatsTimeRange: CaseIterable {
     case pastMonth
     case pastThreeMonths
 
+    private static let numberFormatter: NumberFormatter = {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        return formatter
+    }()
+
     var displayName: String {
         switch self {
         case .pastDay:
@@ -81,18 +87,36 @@ enum StatsTimeRange: CaseIterable {
         }
     }
 
-    var description: String {
+    func description(totalLogs: Int) -> String {
+        let safeTotal = max(totalLogs, 0)
+        let formattedTotal = StatsTimeRange.numberFormatter.string(from: NSNumber(value: safeTotal)) ?? "\(safeTotal)"
+
         switch self {
         case .pastDay:
-            return "Aggregated from the last 24 hours"
+            // Option 1: Showing \(formattedTotal) logs from the past 24 hours.
+            // Option 2: Viewing \(formattedTotal) logs recorded during the last 24 hours.
+            // Option 3: Tracking \(formattedTotal) logs captured within the past 24 hours.
+            return "Showing \(formattedTotal) logs from the past 24 hours"
         case .pastWeek:
-            return "Aggregated from the last 7 days"
+            // Option 1: Showing \(formattedTotal) logs from the past 7 days.
+            // Option 2: Viewing \(formattedTotal) logs recorded over the last 7 days.
+            // Option 3: Tracking \(formattedTotal) logs captured within the past 7 days.
+            return "Showing \(formattedTotal) logs from the past 7 days"
         case .pastTwoWeeks:
-            return "Aggregated from the last 14 days"
+            // Option 1: Showing \(formattedTotal) logs from the past 14 days.
+            // Option 2: Viewing \(formattedTotal) logs recorded over the last 14 days.
+            // Option 3: Tracking \(formattedTotal) logs captured within the past 14 days.
+            return "Showing \(formattedTotal) logs from the past 14 days"
         case .pastMonth:
-            return "Aggregated from the last month"
+            // Option 1: Showing \(formattedTotal) logs from the past month.
+            // Option 2: Viewing \(formattedTotal) logs recorded over the last month.
+            // Option 3: Tracking \(formattedTotal) logs captured within the past month.
+            return "Showing \(formattedTotal) logs from the past month"
         case .pastThreeMonths:
-            return "Aggregated from the last 3 months"
+            // Option 1: Showing \(formattedTotal) logs from the past 3 months.
+            // Option 2: Viewing \(formattedTotal) logs recorded over the last 3 months.
+            // Option 3: Tracking \(formattedTotal) logs captured within the past 3 months.
+            return "Showing \(formattedTotal) logs from the past 3 months"
         }
     }
 

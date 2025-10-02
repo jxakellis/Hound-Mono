@@ -111,6 +111,9 @@ final class StatsVC: HoundViewController {
         managerView.onRequestOlderAggregatedData = { [weak self] in
             self?.loadMoreAggregatedData()
         }
+        managerView.onVisibleBreakdownsChange = { [weak self] breakdowns in
+            self?.updateLegend(with: breakdowns)
+        }
         managerView.setSelectedBinSize(selectedBinSize)
 
         reloadAnalytics()
@@ -181,7 +184,11 @@ final class StatsVC: HoundViewController {
         aggregatedStates = [:]
         performedInitialScroll = [:]
         managerView.setSelectedBinSize(selectedBinSize)
-        managerView.updateRangeSelection(selectedRange: selectedRange, availableRanges: StatsTimeRange.allCases)
+        managerView.updateRangeSelection(
+            selectedRange: selectedRange,
+            availableRanges: StatsTimeRange.allCases,
+            totalLogs: 0
+        )
         displayCounts(for: selectedBinSize, provider: provider, referenceDate: referenceDate, shouldScroll: true)
         analyticsNeedsReloadOnAppear = false
     }
@@ -198,6 +205,9 @@ final class StatsVC: HoundViewController {
     private func displayHourly(range: StatsTimeRange, provider: StatsAnalyticsProvider, referenceDate: Date, shouldScroll: Bool) {
         let breakdowns = provider.hourlyBreakdowns(range: range, referenceDate: referenceDate)
         let activeDate = normalizedAnchorDate(for: .hourly, referenceDate: referenceDate)
+        let totalLogs = breakdowns.reduce(into: 0) { partialResult, breakdown in
+            partialResult += breakdown.totalCount
+        }
         let viewModel = StatsDailyCountsView.ViewModel(
             breakdowns: breakdowns,
             displayTimeZone: UserConfiguration.timeZone,
@@ -207,8 +217,11 @@ final class StatsVC: HoundViewController {
         )
         managerView.updateAggregated(viewModel: viewModel)
         managerView.completeAggregatedLoad(hasMore: false)
-        managerView.updateRangeSelection(selectedRange: range, availableRanges: StatsTimeRange.allCases)
-        updateLegend(with: breakdowns)
+        managerView.updateRangeSelection(
+            selectedRange: range,
+            availableRanges: StatsTimeRange.allCases,
+            totalLogs: totalLogs
+        )
 
         if shouldScroll {
             performInitialScrollIfNeeded(for: .hourly, animated: false)
@@ -225,7 +238,6 @@ final class StatsVC: HoundViewController {
             activeDate: state.activeDate
         )
         managerView.updateAggregated(viewModel: viewModel)
-        updateLegend(with: state.breakdowns)
         managerView.completeAggregatedLoad(hasMore: true)
 
         if shouldScroll {
@@ -275,7 +287,6 @@ final class StatsVC: HoundViewController {
         state.breakdowns.insert(contentsOf: newBreakdowns, at: 0)
         aggregatedStates[selectedBinSize] = state
         managerView.prependAggregatedBreakdowns(newBreakdowns)
-        updateLegend(with: state.breakdowns)
         managerView.completeAggregatedLoad(hasMore: true)
     }
 
@@ -302,8 +313,14 @@ final class StatsVC: HoundViewController {
     }
 
     private func updateLegend(with breakdowns: [StatsDailyBreakdown]) {
+        let segments = breakdowns.flatMap { $0.segments }
+        guard segments.isEmpty == false else {
+            managerView.updateLegend(entries: [])
+            return
+        }
+
         var uniqueActionTypes: [Int: LogActionType] = [:]
-        for segment in breakdowns.flatMap({ $0.segments }) {
+        for segment in segments {
             uniqueActionTypes[segment.logActionType.logActionTypeId] = segment.logActionType
         }
 

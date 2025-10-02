@@ -32,6 +32,8 @@ final class StatsLegendView: HoundView {
         let scrollView = UIScrollView()
         scrollView.showsHorizontalScrollIndicator = false
         scrollView.alwaysBounceHorizontal = true
+        scrollView.setContentCompressionResistancePriority(.required, for: .vertical)
+        scrollView.setContentHuggingPriority(.required, for: .vertical)
         return scrollView
     }()
 
@@ -39,6 +41,7 @@ final class StatsLegendView: HoundView {
         let stack = HoundStackView()
         stack.axis = .horizontal
         stack.spacing = Constant.Constraint.Spacing.contentIntraHori
+        stack.alignment = .center
         return stack
     }()
 
@@ -64,7 +67,7 @@ final class StatsLegendView: HoundView {
                 bottom: Constant.Constraint.Spacing.contentTightIntraVert,
                 right: Constant.Constraint.Spacing.absoluteHoriInset
             ))
-            make.height.equalTo(scrollView.frameLayoutGuide).priority(.low)
+            make.height.greaterThanOrEqualTo(scrollView.frameLayoutGuide).priority(.low)
         }
     }
 
