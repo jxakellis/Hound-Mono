@@ -12,6 +12,7 @@ import UIKit
 protocol LogsTimelineSelectorViewDelegate: AnyObject {
     func logsTimelineSelectorView(_ view: LogsTimelineSelectorView, didSelectDate date: Date)
     func logsTimelineSelectorViewDidRequestDisplayModeToggle(_ view: LogsTimelineSelectorView)
+    func logsTimelineSelectorView(_ view: LogsTimelineSelectorView, logCountsFor dates: [Date]) -> [Date: Int]
 }
 
 final class LogsTimelineSelectorView: HoundView {
@@ -73,6 +74,7 @@ final class LogsTimelineSelectorView: HoundView {
     private var selectedDate: Date = Calendar.user.startOfDay(for: Date())
     private var rowViews: [LogsTimelineWeekRowView] = []
     private var isAnimatingTransition: Bool = false
+    private var dayLogCounts: [Date: Int] = [:]
 
     // MARK: - Elements
 
@@ -360,6 +362,8 @@ final class LogsTimelineSelectorView: HoundView {
             }
 
             updateRowSelections(animated: false)
+            dayLogCounts = [:]
+            refreshLogCounts()
         }
 
         if isAnimatingTransition {
@@ -475,6 +479,34 @@ final class LogsTimelineSelectorView: HoundView {
             row.updateSelection(selectedDate: selectedDate, animated: animated)
         }
         updateWeekdayHighlight()
+    }
+
+    func refreshLogCounts() {
+        guard mode != .chronological else { return }
+        guard rowViews.isEmpty == false else {
+            dayLogCounts = [:]
+            return
+        }
+
+        let calendar = Calendar.user
+        let uniqueDates = Set(
+            rowViews.flatMap { row in
+                row.displayedDayConfigurations.map { calendar.startOfDay(for: $0.date) }
+            }
+        )
+        guard uniqueDates.isEmpty == false else {
+            dayLogCounts = [:]
+            rowViews.forEach { $0.updateLogCounts([:]) }
+            return
+        }
+
+        let sortedDates = uniqueDates.sorted()
+        let counts = delegate?.logsTimelineSelectorView(self, logCountsFor: sortedDates) ?? [:]
+        dayLogCounts = counts
+
+        for row in rowViews {
+            row.updateLogCounts(dayLogCounts)
+        }
     }
 
     private func updateTitle(animated: Bool = false) {

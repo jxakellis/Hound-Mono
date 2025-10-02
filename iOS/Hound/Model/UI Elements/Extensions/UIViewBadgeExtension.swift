@@ -17,6 +17,7 @@ private var badgeValueKey: UInt8 = 1
 private var badgeVisibleKey: UInt8 = 2
 private var badgeColorKey: UInt8 = 3
 private var badgeRatioKey: UInt8 = 4
+private var badgeTextKey: UInt8 = 5
 
 private final class HoundBadgeLabel: UILabel {
     override func layoutSubviews() {
@@ -41,6 +42,11 @@ extension UIView {
         // Backing storage for the public badgeValue property.
         get { objc_getAssociatedObject(self, &badgeValueKey) as? Int }
         set { objc_setAssociatedObject(self, &badgeValueKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
+    }
+
+    private var storedBadgeText: String? {
+        get { objc_getAssociatedObject(self, &badgeTextKey) as? String }
+        set { objc_setAssociatedObject(self, &badgeTextKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
     }
 
     private var storedBadgeVisible: Bool {
@@ -81,6 +87,15 @@ extension UIView {
         }
     }
 
+    /// Custom text to display instead of the numeric badge value.
+    var badgeText: String? {
+        get { storedBadgeText }
+        set {
+            storedBadgeText = newValue
+            updateBadgeAppearance()
+        }
+    }
+
     /// Background color for the badge label
     var badgeColor: UIColor {
         get { storedBadgeColor ?? UIColor.houndYellow }
@@ -114,7 +129,10 @@ extension UIView {
             badgeLabel?.isHidden = false
             ensureBadgeOnTop()
             badgeLabel?.backgroundColor = badgeColor
-            if let value = badgeValue {
+            if let text = badgeText {
+                badgeLabel?.text = text
+            }
+            else if let value = badgeValue {
                 badgeLabel?.text = String(value)
             }
             else {

@@ -450,6 +450,28 @@ final class LogsVC: HoundViewController,
         }
     }
 
+    private func timelineLogCounts(for dates: [Date]) -> [Date: Int] {
+        guard dates.isEmpty == false else { return [:] }
+
+        let normalizedDates = dates.map { Calendar.user.startOfDay(for: $0) }
+        let dogManagerSnapshot = dogManager
+        let sortSnapshot = (logsTableViewController.logsSort.copy() as? LogsSort) ?? logsTableViewController.logsSort
+        let filterSnapshot: LogsFilter = {
+            if let copy = logsTableViewController.logsFilter.copy() as? LogsFilter {
+                copy.dogManagerForDogUUIDs = dogManagerSnapshot
+                return copy
+            }
+            logsTableViewController.logsFilter.dogManagerForDogUUIDs = dogManagerSnapshot
+            return logsTableViewController.logsFilter
+        }()
+
+        return dogManagerSnapshot.logCountsByDay(
+            filter: filterSnapshot,
+            sort: sortSnapshot,
+            days: normalizedDates
+        )
+    }
+
     private func updateCreateDogHintBubbleVisibility() {
         guard dogManager.dogs.isEmpty else {
             shouldShowCreateDogHintBubbleOnAppear = false
@@ -798,6 +820,7 @@ final class LogsVC: HoundViewController,
     func didUpdateLogsFilter(logsFilter: LogsFilter) {
         logsTableViewController.logsFilter = logsFilter
         applyFilterSortUIState(animated: true)
+        timelineSelectorView.refreshLogCounts()
     }
 
     // MARK: - LogsSortDelegate
@@ -805,6 +828,7 @@ final class LogsVC: HoundViewController,
     func didUpdateLogsSort(logsSort: LogsSort) {
         logsTableViewController.logsSort = logsSort
         applyFilterSortUIState(animated: true)
+        timelineSelectorView.refreshLogCounts()
     }
 
     // MARK: - LogsFilterSortControlsViewDelegate
@@ -1007,6 +1031,7 @@ final class LogsVC: HoundViewController,
         }
 
         updateCreateDogHintBubbleVisibility()
+        timelineSelectorView.refreshLogCounts()
     }
 
     // MARK: - Main
@@ -1169,6 +1194,11 @@ final class LogsVC: HoundViewController,
 // MARK: - LogsTimelineSelectorViewDelegate
 
 extension LogsVC: LogsTimelineSelectorViewDelegate {
+    func logsTimelineSelectorView(_ view: LogsTimelineSelectorView, logCountsFor dates: [Date]) -> [Date: Int] {
+        _ = view
+        return timelineLogCounts(for: dates)
+    }
+
     func logsTimelineSelectorView(_: LogsTimelineSelectorView, didSelectDate date: Date) {
         updateSelectedDate(date, source: .timeline)
     }

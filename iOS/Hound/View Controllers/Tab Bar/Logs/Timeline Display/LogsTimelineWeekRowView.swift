@@ -39,6 +39,11 @@ final class LogsTimelineWeekRowView: HoundView {
             static let duration = Constant.Visual.Animation.selectSingleElement
             static let options: UIView.AnimationOptions = [.transitionCrossDissolve, .allowAnimatedContent]
         }
+
+        enum DayBadge {
+            static let overflowThreshold = 9
+            static let overflowText = "9+"
+        }
     }
 
     private struct DayItem {
@@ -55,6 +60,7 @@ final class LogsTimelineWeekRowView: HoundView {
     private var mode: LogsDisplayMode = .week
     private var selectedDate: Date = Calendar.user.startOfDay(for: Date())
     private var dayItems: [DayItem] = []
+    private var dayLogCounts: [Date: Int] = [:]
 
     private let weekdayFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -142,6 +148,7 @@ final class LogsTimelineWeekRowView: HoundView {
         }
 
         refreshButtonStyles(animated: false)
+        updateLogCounts(dayLogCounts)
     }
 
     private func makeDayButton(for configuration: DayConfiguration) -> HoundButton {
@@ -161,6 +168,8 @@ final class LogsTimelineWeekRowView: HoundView {
             self?.handleSelection(for: configuration.date)
         }
         button.addAction(action, for: .touchUpInside)
+
+        applyBadge(for: configuration.date, to: button)
 
         return button
     }
@@ -232,6 +241,48 @@ final class LogsTimelineWeekRowView: HoundView {
         }
         else {
             updates()
+        }
+    }
+
+    // MARK: - Log Counts
+
+    func updateLogCounts(_ counts: [Date: Int]) {
+        dayLogCounts = counts
+
+        let calendar = Calendar.user
+        for item in dayItems {
+            let normalizedDate = calendar.startOfDay(for: item.configuration.date)
+            let count = counts[normalizedDate] ?? 0
+            applyBadge(count, to: item.button)
+        }
+    }
+
+    var displayedDayConfigurations: [DayConfiguration] {
+        return dayItems.map { $0.configuration }
+    }
+
+    private func applyBadge(for date: Date, to button: HoundButton) {
+        let normalizedDate = Calendar.user.startOfDay(for: date)
+        let count = dayLogCounts[normalizedDate] ?? 0
+        applyBadge(count, to: button)
+    }
+
+    private func applyBadge(_ count: Int, to button: HoundButton) {
+        guard count > 0 else {
+            button.badgeVisible = false
+            button.badgeValue = nil
+            button.badgeText = nil
+            return
+        }
+
+        button.badgeVisible = true
+        if count > LocalConstant.DayBadge.overflowThreshold {
+            button.badgeValue = nil
+            button.badgeText = LocalConstant.DayBadge.overflowText
+        }
+        else {
+            button.badgeText = nil
+            button.badgeValue = count
         }
     }
 }

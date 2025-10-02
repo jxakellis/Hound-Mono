@@ -151,32 +151,7 @@ final class DogManager: NSObject, NSCoding, NSCopying {
     func allLogsGroupedByDate(filter: LogsFilter, sort: LogsSort, limit: Int, restrictToDay: Date? = nil) -> [[(UUID, Log)]] {
         guard limit > 0 else { return [] }
 
-        let logPassesFilter: (Log) -> Bool = { log in
-            if filter.filteredLogActionActionTypeIds.isEmpty == false,
-               filter.filteredLogActionActionTypeIds.contains(log.logActionTypeId) == false {
-                return false
-            }
-
-            if filter.filteredFamilyMemberUserIds.isEmpty == false,
-               filter.filteredFamilyMemberUserIds.contains(log.logCreatedBy) == false {
-                return false
-            }
-
-            if let timeRangeField = filter.timeRangeField {
-                if timeRangeField.dateForDateType(log) < filter.timeRangeFromDate { return false }
-                if timeRangeField.dateForDateType(log) > filter.timeRangeToDate { return false }
-            }
-
-            if filter.searchText.isEmpty == false, log.matchesSearchText(filter.searchText) == false {
-                return false
-            }
-
-            if filter.onlyShowMyLikes {
-                guard let userId = UserInformation.userId, log.likedByUserIds.contains(userId) else { return false }
-            }
-
-            return true
-        }
+        let logPassesFilter = makeLogPassesFilter(filter: filter)
 
         if let restrictToDay {
             return allLogsGroupedByDate(filter: filter, sort: sort, day: restrictToDay, limit: limit, logPassesFilter: logPassesFilter)
@@ -328,6 +303,59 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         return groupLogsByDay(dogUUIDLogPairs: dogUUIDLogPairs, sort: sort)
     }
 
+    func logCountsByDay(filter: LogsFilter, sort: LogsSort, days: [Date]) -> [Date: Int] {
+        guard days.isEmpty == false else { return [:] }
+
+        let calendar = Calendar.user
+        let normalizedDays = days.map { calendar.startOfDay(for: $0) }
+        let uniqueDays = Array(Set(normalizedDays)).sorted()
+        guard let earliestDay = uniqueDays.first,
+              let latestDay = uniqueDays.last,
+              let rangeEndExclusive = calendar.date(byAdding: .day, value: 1, to: latestDay)
+        else {
+            return [:]
+        }
+
+        var counts: [Date: Int] = [:]
+        counts.reserveCapacity(uniqueDays.count)
+        for day in uniqueDays {
+            counts[day] = 0
+        }
+
+        let daySet = Set(uniqueDays)
+        let logPassesFilter = makeLogPassesFilter(filter: filter)
+
+        for dog in dogs {
+            if filter.filteredDogsUUIDs.isEmpty == false,
+               filter.filteredDogsUUIDs.contains(dog.dogUUID) == false {
+                continue
+            }
+
+            let sortedLogs = dog.logManager.sortedDogLogs(dateType: sort.dateType, sortDirection: sort.sortDirection)
+            for log in sortedLogs {
+                let dateValue = sort.dateType.dateForDateType(log)
+
+                if sort.sortDirection == .descending {
+                    if dateValue < earliestDay { break }
+                    if dateValue >= rangeEndExclusive { continue }
+                }
+                else {
+                    if dateValue >= rangeEndExclusive { break }
+                    if dateValue < earliestDay { continue }
+                }
+
+                guard logPassesFilter(log) else { continue }
+
+                let normalized = calendar.startOfDay(for: dateValue)
+                guard daySet.contains(normalized) else { continue }
+
+                counts[normalized, default: 0] += 1
+            }
+        }
+
+        return counts
+    }
+
     private func groupLogsByDay(
         dogUUIDLogPairs: [(UUID, Log)],
         sort: LogsSort
@@ -361,5 +389,43 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         }
 
         return allMatchingReminders
+    }
+
+    private func makeLogPassesFilter(filter: LogsFilter) -> (Log) -> Bool {
+        let filteredActionIds = filter.filteredLogActionActionTypeIds
+        let filteredFamilyMemberIds = filter.filteredFamilyMemberUserIds
+        let searchText = filter.searchText
+        let onlyShowMyLikes = filter.onlyShowMyLikes
+        let timeRangeField = filter.timeRangeField
+        let timeRangeFromDate = filter.timeRangeFromDate
+        let timeRangeToDate = filter.timeRangeToDate
+
+        return { log in
+            if filteredActionIds.isEmpty == false,
+               filteredActionIds.contains(log.logActionTypeId) == false {
+                return false
+            }
+
+            if filteredFamilyMemberIds.isEmpty == false,
+               filteredFamilyMemberIds.contains(log.logCreatedBy) == false {
+                return false
+            }
+
+            if let timeRangeField {
+                let dateValue = timeRangeField.dateForDateType(log)
+                if dateValue < timeRangeFromDate { return false }
+                if dateValue > timeRangeToDate { return false }
+            }
+
+            if searchText.isEmpty == false, log.matchesSearchText(searchText) == false {
+                return false
+            }
+
+            if onlyShowMyLikes {
+                guard let userId = UserInformation.userId, log.likedByUserIds.contains(userId) else { return false }
+            }
+
+            return true
+        }
     }
 }
