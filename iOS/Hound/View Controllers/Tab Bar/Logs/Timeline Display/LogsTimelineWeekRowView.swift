@@ -163,6 +163,7 @@ final class LogsTimelineWeekRowView: HoundView {
         button.setTitle(day, for: .normal)
 
         button.applyStyle(.noBorderRounded)
+        button.allowsRoundedCornerOverflow = true
 
         let action = UIAction { [weak self] _ in
             self?.handleSelection(for: configuration.date)

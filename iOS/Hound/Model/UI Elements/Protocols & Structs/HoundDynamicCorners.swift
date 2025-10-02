@@ -81,9 +81,12 @@ private extension CACornerMask {
 protocol HoundDynamicCorners: AnyObject {
     var roundedCorners: HoundCornerRounding? { get set }
     var staticCornerRadius: CGFloat? { get }
+    var shouldMaskRoundedCorners: Bool { get }
 }
 
 extension HoundDynamicCorners where Self: UIView {
+    var shouldMaskRoundedCorners: Bool { true }
+
     func updateCornerRounding() {
         guard let roundedCorners else { return }
 
@@ -98,7 +101,7 @@ extension HoundDynamicCorners where Self: UIView {
         }
 
         let roundedCornerRadius = staticCornerRadius ?? (bounds.height / 2.0)
-        let shouldMaskToBounds: Bool = roundedCornerRadius > .zero
+        let shouldMaskToBounds = shouldMaskRoundedCorners && roundedCornerRadius > .zero
 
         layer.cornerCurve = shouldMaskToBounds ? .continuous : .circular
         layer.masksToBounds = shouldMaskToBounds

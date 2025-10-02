@@ -73,6 +73,13 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
         didSet { textInsets = shouldInsetText ? customTextInsets : .zero }
     }
 
+    var allowsRoundedCornerOverflow: Bool = false {
+        didSet {
+            guard oldValue != allowsRoundedCornerOverflow else { return }
+            updateCornerRounding()
+        }
+    }
+
     private var legacyContentInsets: UIEdgeInsets = .zero
 
     private func updateTextInsets() {
@@ -129,6 +136,8 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
             updateFloatingActionShadow()
         }
     }
+
+    var shouldMaskRoundedCorners: Bool { allowsRoundedCornerOverflow == false }
 
     override var isEnabled: Bool {
         didSet {

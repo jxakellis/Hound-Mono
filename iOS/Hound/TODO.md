@@ -38,6 +38,7 @@ NON-DOCU RELEASE FEATURES
 
  
 INTERNAL FEATURES
+- date range for generation manager
 
 
 BUG FIXES
@@ -45,14 +46,15 @@ BUG FIXES
 
 ## TEST
 
-
-- date range for generation manager
 - for each day for week/month timeline, show num logs
 
 
 ## WIP
 
 - log filter / sort independent component
+    - make sure works for regular logs
+    - switch between chrono/week/month and it should clear date range
+    - make sure works for analytics
 
 - stats page
     - day by day bar graph

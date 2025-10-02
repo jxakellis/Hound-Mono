@@ -142,6 +142,9 @@ extension UIView {
         else {
             badgeLabel?.isHidden = true
         }
+
+        badgeLabel?.setNeedsLayout()
+        badgeLabel?.layoutIfNeeded()
     }
 
     private func createBadgeLabelIfNeeded() {
@@ -154,6 +157,7 @@ extension UIView {
         label.minimumScaleFactor = 0.0
         label.adjustsFontSizeToFitWidth = true
         label.isUserInteractionEnabled = false
+        label.layer.cornerCurve = .continuous
 
         label.backgroundColor = badgeColor
         label.textColor = UIColor.label
@@ -165,12 +169,15 @@ extension UIView {
         label.snp.makeConstraints { make in
             make.top.equalToSuperview()
             make.trailing.equalToSuperview()
-            make.width.equalToSuperview().multipliedBy(ratio).priority(.high)
             make.height.equalToSuperview().multipliedBy(ratio).priority(.high)
             make.width.equalTo(label.snp.height)
+            // needs to be lessThanOrEqualToSuperview so that it doesnt drive the constarints of the superview itself and force it to be a square
+            make.width.lessThanOrEqualToSuperview().multipliedBy(ratio).priority(.high)
         }
 
         badgeLabel = label
         ensureBadgeOnTop()
+        badgeLabel?.setNeedsLayout()
+        badgeLabel?.layoutIfNeeded()
     }
 }
