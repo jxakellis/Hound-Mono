@@ -322,14 +322,6 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
                 return StatsDailyBarCell.Label(topText: "Today", bottomText: "")
             }
 
-            if let yesterday = calendar.date(byAdding: .day, value: -1, to: today), calendar.isDate(dayStart, inSameDayAs: yesterday) {
-                return StatsDailyBarCell.Label(topText: "Yday", bottomText: "")
-            }
-
-            if let tomorrow = calendar.date(byAdding: .day, value: 1, to: today), calendar.isDate(dayStart, inSameDayAs: tomorrow) {
-                return StatsDailyBarCell.Label(topText: "Tmr", bottomText: "")
-            }
-
             let pastDifference = calendar.dateComponents([.day], from: dayStart, to: today).day ?? 0
             if pastDifference > 1, pastDifference < 7 {
                 let weekdayText = breakdown.date.houndFormatted(.template("EEE"), displayTimeZone: viewModel.displayTimeZone)
