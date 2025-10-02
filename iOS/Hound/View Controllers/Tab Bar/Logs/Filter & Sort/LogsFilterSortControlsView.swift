@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-protocol LogsFilterSortControlsViewDelegate: LogsFilterDelegate, LogsSortDelegate: AnyObject {
+protocol LogsFilterSortControlsViewDelegate: LogsFilterDelegate, LogsSortDelegate {
     func logsFilterSortControlsViewCurrentFilter(_ view: LogsFilterSortControlsView) -> LogsFilter
     func logsFilterSortControlsViewCurrentSort(_ view: LogsFilterSortControlsView) -> LogsSort
 }
