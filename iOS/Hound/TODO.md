@@ -32,7 +32,7 @@ Research through all of Hound to generate this
 
 ## DONE
 DOCU RELEASE FEATURES
-
+- timeline view: badge w/ num logs for each day
 
 NON-DOCU RELEASE FEATURES
 
@@ -46,7 +46,7 @@ BUG FIXES
 
 ## TEST
 
-- timeline view: badge w/ num logs for each day
+
 
 
 ## WIP

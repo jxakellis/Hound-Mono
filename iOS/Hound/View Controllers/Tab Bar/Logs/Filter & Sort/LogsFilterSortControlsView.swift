@@ -15,10 +15,6 @@ protocol LogsFilterSortControlsViewDelegate: LogsFilterDelegate, LogsSortDelegat
 }
 
 final class LogsFilterSortControlsView: UIView {
-    private enum LocalConstant {
-        static let buttonDimension: CGFloat = Constant.Constraint.Button.regularMaxHeight
-    }
-
     weak var delegate: LogsFilterSortControlsViewDelegate?
 
     var filterConfiguration: LogsFilterConfiguration = .chronological
@@ -115,7 +111,7 @@ final class LogsFilterSortControlsView: UIView {
 
         [resetButton, filterButton, sortButton].forEach { button in
             button.snp.makeConstraints { make in
-                make.height.equalTo(LocalConstant.buttonDimension)
+                make.height.equalToSuperview()
                 make.width.equalTo(button.snp.height)
             }
         }
@@ -183,7 +179,6 @@ final class LogsFilterSortControlsView: UIView {
             resetButton.isUserInteractionEnabled = shouldShow && isUserInteractionEnabled
             resetButton.isAccessibilityElement = shouldShow && isUserInteractionEnabled
             applyInteractivityState()
-            invalidateIntrinsicContentSize()
             return
         }
 
@@ -193,7 +188,6 @@ final class LogsFilterSortControlsView: UIView {
             resetButton.isHidden = false
             resetButton.isUserInteractionEnabled = isUserInteractionEnabled
             resetButton.isAccessibilityElement = isUserInteractionEnabled
-            invalidateIntrinsicContentSize()
 
             if shouldAnimate {
                 resetButton.alpha = 0.0
@@ -208,7 +202,6 @@ final class LogsFilterSortControlsView: UIView {
                     },
                     completion: { _ in
                         self.applyInteractivityState()
-                        self.invalidateIntrinsicContentSize()
                     }
                 )
             }
@@ -235,7 +228,6 @@ final class LogsFilterSortControlsView: UIView {
                     completion: { _ in
                         finalizeHide()
                         self.applyInteractivityState()
-                        self.invalidateIntrinsicContentSize()
                     }
                 )
             }
@@ -247,7 +239,6 @@ final class LogsFilterSortControlsView: UIView {
 
         if shouldAnimate == false {
             applyInteractivityState()
-            invalidateIntrinsicContentSize()
         }
     }
 
@@ -301,21 +292,5 @@ final class LogsFilterSortControlsView: UIView {
             resetButton.isUserInteractionEnabled = true
             resetButton.isAccessibilityElement = true
         }
-    }
-
-    override var intrinsicContentSize: CGSize {
-        let visibleButtonCount = stackView.arrangedSubviews
-            .filter { $0.isHidden == false }
-            .count
-
-        guard visibleButtonCount > 0 else {
-            return CGSize(width: 0.0, height: LocalConstant.buttonDimension)
-        }
-
-        let baseDimension = LocalConstant.buttonDimension
-        let totalSpacing = stackView.spacing * CGFloat(max(visibleButtonCount - 1, 0))
-        let width = (CGFloat(visibleButtonCount) * baseDimension) + totalSpacing
-
-        return CGSize(width: width, height: baseDimension)
     }
 }
